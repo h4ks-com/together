@@ -1,5 +1,6 @@
 // Together: sky, the playable first-person player, and the Windows build that is refreshed on every batch run.
 using System.IO;
+using System.Linq;
 using UnityEditor;
 using UnityEditor.Build.Reporting;
 using UnityEngine;
@@ -157,7 +158,11 @@ public static class TogetherExtras
         PlayerSettings.resizableWindow = true;
         PlayerSettings.SetScriptingBackend(UnityEditor.Build.NamedBuildTarget.Standalone, ScriptingImplementation.Mono2x);
         PlayerSettings.macOS.microphoneUsageDescription = "Together uses your microphone for voice chat with the other players.";
-        UnityEditor.OSXStandalone.UserBuildSettings.architecture = osArch;
+        // UnityEditor.OSXStandalone only exists where Mac build support is installed; reached by name so this file still
+        // compiles on a Unity that has only Windows support (as on the Windows CI runner)
+        var macSettings = System.AppDomain.CurrentDomain.GetAssemblies()
+            .Select(a => a.GetType("UnityEditor.OSXStandalone.UserBuildSettings")).FirstOrDefault(t => t != null);
+        macSettings?.GetProperty("architecture", System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Static)?.SetValue(null, osArch);
         EditorUserBuildSettings.SetPlatformSettings("Standalone", "OSXUniversal", "Architecture", arch);
         var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions
         {
