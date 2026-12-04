@@ -33,11 +33,13 @@ jobs:
           - name: Windows
             targetPlatform: StandaloneWindows64
             buildMethod: TogetherNet.InstallAndBuild
+            image: unityci/editor:ubuntu-6000.3.29f1-windows-mono-4
             output: Build
             artifact: Together-Windows
           - name: Mac
             targetPlatform: StandaloneOSX
             buildMethod: TogetherNet.InstallAndBuildMac
+            image: unityci/editor:ubuntu-6000.3.29f1-mac-mono-4
             output: Build_Mac
             artifact: Together-Mac
     steps:
@@ -101,6 +103,8 @@ jobs:
           projectPath: Game
           targetPlatform: ${{ matrix.targetPlatform }}
           buildMethod: ${{ matrix.buildMethod }}
+          # the builder picks image line 3 by default, which isn't published for this Unity version; line 4 is
+          customImage: ${{ matrix.image }}
           allowDirtyBuild: true
 
       - name: Check the build is there
