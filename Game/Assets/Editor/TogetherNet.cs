@@ -130,6 +130,26 @@ public static class TogetherNet
         }
     }
 
+    /// <summary>Batch entry (CI): as InstallAndBuild, but only the two Mac apps. CI builds each platform on its own
+    /// runner, whose Unity has only that platform's build support.</summary>
+    public static void InstallAndBuildMac()
+    {
+        try
+        {
+            EditorSceneManager.OpenScene("Assets/Scenes/Apartment.unity");
+            AddToScene();
+            EditorSceneManager.MarkAllScenesDirty();
+            EditorSceneManager.SaveOpenScenes();
+            TogetherExtras.BuildMac();
+            Debug.Log("[Together] mac build finished OK");
+        }
+        catch (System.Exception e)
+        {
+            Debug.LogError("[Together] mac build FAILED: " + e);
+            EditorApplication.Exit(1);
+        }
+    }
+
     /// <summary>Batch entry: open the baked scene, add what is missing, save, build the player.</summary>
     public static void InstallAndBuild()
     {

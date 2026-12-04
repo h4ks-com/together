@@ -538,12 +538,17 @@ namespace Together.Build
         void FillTiles()
         {
             foreach (Transform t in _tiles) Destroy(t.gameObject);
+            _tiles.anchoredPosition = new Vector2(0, _tiles.anchoredPosition.y);      // a new category starts at its beginning
             foreach (var it in _catalogue.Where(c => c.cat == _category))
             {
                 var id = it.id;
                 var tile = new GameObject(id).AddComponent<Image>();
                 tile.transform.SetParent(_tiles, false);
                 tile.rectTransform.sizeDelta = new Vector2(150, 176);
+                // the row's width is worked out from these; without them the row measured almost nothing wide, so the
+                // list thought it had nowhere to scroll and sprang back to the start
+                var size = tile.gameObject.AddComponent<LayoutElement>();
+                size.preferredWidth = 150; size.preferredHeight = 176;
                 tile.color = new Color(0.97f, 0.93f, 0.95f, 1f);
                 var pic = new GameObject("Picture").AddComponent<RawImage>();
                 pic.transform.SetParent(tile.transform, false);

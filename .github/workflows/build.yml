@@ -1,0 +1,147 @@
+# Builds the game for Windows and Mac on every push to main (download them from the run's "Artifacts"), and
+# publishes them as a GitHub release when a version tag (v1.0, v1.2.3, ...) is pushed.
+#
+# Needs three repository secrets (Settings > Secrets and variables > Actions):
+#   UNITY_EMAIL     the Unity account's email
+#   UNITY_PASSWORD  the Unity account's password
+#   UNITY_LICENSE   the whole text of a Unity licence file (.ulf); how to get one: https://game.ci/docs/github/activation
+# Until they are set, the build is skipped (the run shows a note) instead of failing.
+name: Build game
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+    paths-ignore: ['**.md', 'Relay/**', 'LICENSE']
+  workflow_dispatch:
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: Unity licence set?
+    runs-on: ubuntu-latest
+    outputs:
+      ok: ${{ steps.c.outputs.ok }}
+    steps:
+      - id: c
+        env:
+          L: ${{ secrets.UNITY_LICENSE }}
+          E: ${{ secrets.UNITY_EMAIL }}
+          P: ${{ secrets.UNITY_PASSWORD }}
+        run: |
+          if [ -n "$L" ] && [ -n "$E" ] && [ -n "$P" ]; then echo ok=true >> "$GITHUB_OUTPUT"
+          else echo "::notice::Skipping the build: add the UNITY_LICENSE, UNITY_EMAIL and UNITY_PASSWORD secrets to turn it on."; echo ok=false >> "$GITHUB_OUTPUT"; fi
+
+  build:
+    name: ${{ matrix.name }}
+    needs: check
+    if: needs.check.outputs.ok == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Windows
+            targetPlatform: StandaloneWindows64
+            buildMethod: TogetherNet.InstallAndBuild
+            output: Build
+            artifact: Together-Windows
+          - name: Mac
+            targetPlatform: StandaloneOSX
+            buildMethod: TogetherNet.InstallAndBuildMac
+            output: Build_Mac
+            artifact: Together-Mac
+    steps:
+      - name: Make room on the runner (the Unity image is large)
+        uses: jlumbroso/free-disk-space@v1.3.1
+        with:
+          tool-cache: false
+          android: true
+          dotnet: true
+          haskell: true
+          large-packages: false
+
+      - uses: actions/checkout@v4
+
+      # LFS files (models, textures, lightmaps) are cached and only downloaded again when they change
+      - name: List LFS files
+        run: git lfs ls-files -l | cut -d' ' -f1 | sort > .lfs-assets-id
+      - name: Restore LFS cache
+        uses: actions/cache@v4
+        id: lfs-cache
+        with:
+          path: .git/lfs
+          key: ${{ runner.os }}-lfs-${{ hashFiles('.lfs-assets-id') }}
+      - name: Pull LFS files
+        run: |
+          git lfs pull
+          rm .lfs-assets-id
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Fetch the bundled helper programs (ffmpeg, Node, YouTube receiver, whisper)
+        run: bash ./tools/fetch_helpers.sh
+
+      - name: Restore Unity's Library cache
+        uses: actions/cache@v4
+        with:
+          path: Game/Library
+          key: Library-${{ matrix.targetPlatform }}-${{ hashFiles('Game/Packages/packages-lock.json') }}
+          restore-keys: Library-${{ matrix.targetPlatform }}-
+
+      - name: Build
+        uses: game-ci/unity-builder@v4
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          projectPath: Game
+          targetPlatform: ${{ matrix.targetPlatform }}
+          buildMethod: ${{ matrix.buildMethod }}
+          allowDirtyBuild: true
+
+      - name: Check the build is there
+        run: |
+          test -d "${{ matrix.output }}" || { echo "no ${{ matrix.output }} folder: the Unity build didn't produce one"; exit 1; }
+          sudo chown -R "$(id -u):$(id -g)" "${{ matrix.output }}"
+          du -sh "${{ matrix.output }}"
+
+      - name: Upload
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.artifact }}
+          path: ${{ matrix.output }}
+          retention-days: 14
+
+  release:
+    name: Release
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+      - name: Zip each build
+        run: |
+          cd dist
+          (cd Together-Windows && zip -qr -y "../Together-Windows-${GITHUB_REF_NAME}.zip" .)
+          for d in Together-Mac/*/; do
+            n=$(basename "$d")
+            case "$n" in *Apple*) tag=AppleChip ;; *Intel*) tag=Intel ;; *) tag=$(echo "$n" | tr -c 'A-Za-z0-9' '-') ;; esac
+            (cd "$d" && zip -qr -y "../../Together-Mac-${tag}-${GITHUB_REF_NAME}.zip" .)
+          done
+          ls -la *.zip
+      - name: Publish the release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/*.zip
+          generate_release_notes: true
