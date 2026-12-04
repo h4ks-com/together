@@ -41,7 +41,7 @@ crashlytics-build.properties
 /playtest/
 /Shots/
 *.log
-/bake_and_build.out
+/*.out
 /diag.txt
 __pycache__/
 *.pyc
