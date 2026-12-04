@@ -1,0 +1,18 @@
+{
+ "id": "plant_monstera",
+ "cat": "plants",
+ "size": [
+  1.084,
+  1.201,
+  1.032
+ ],
+ "tris": 4400,
+ "tris_modelled": 4400,
+ "materials": {
+  "ceramic_terracotta": "#E9A987",
+  "plant_soil": "#5A4234",
+  "plant_stalk": "#6FAE6A",
+  "plant_monstera_dark": "#3B7A48",
+  "plant_monstera_green": "#4E9A5A"
+ }
+}

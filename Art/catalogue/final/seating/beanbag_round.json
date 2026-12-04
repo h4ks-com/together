@@ -1,0 +1,15 @@
+{
+ "id": "beanbag_round",
+ "cat": "seating",
+ "size": [
+  0.823,
+  0.823,
+  0.51
+ ],
+ "tris": 1548,
+ "tris_modelled": 1548,
+ "materials": {
+  "fabric_mint": "#A8E6CF",
+  "fabric_mint_deep": "#8ED6B8"
+ }
+}

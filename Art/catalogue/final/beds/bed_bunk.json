@@ -1,0 +1,17 @@
+{
+ "id": "bed_bunk",
+ "cat": "beds",
+ "size": [
+  1.167,
+  2.05,
+  1.641
+ ],
+ "tris": 14000,
+ "tris_modelled": 29592,
+ "materials": {
+  "wood_pine": "#D4A373",
+  "fabric_cream": "#F7EBDD",
+  "fabric_duvet_blue": "#B9D8F0",
+  "fabric_duvet_pink": "#F4C2CC"
+ }
+}

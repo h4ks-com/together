@@ -1,0 +1,19 @@
+{
+ "id": "bicycle",
+ "cat": "outdoor",
+ "size": [
+  1.708,
+  0.448,
+  1.106
+ ],
+ "tris": 3576,
+ "tris_modelled": 3576,
+ "materials": {
+  "rubber_bike_tyre": "#2E2E36",
+  "metal_bike_chrome": "#D8DCE6",
+  "paint_bike_mint": "#A8E6CF",
+  "plastic_bike_saddle": "#F2C6DE",
+  "rubber_bike_grip": "#5E4A5C",
+  "wood_bike_basket": "#D9B98A"
+ }
+}

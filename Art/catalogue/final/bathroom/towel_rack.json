@@ -1,0 +1,18 @@
+{
+ "id": "towel_rack",
+ "cat": "bathroom",
+ "size": [
+  0.8,
+  0.308,
+  0.933
+ ],
+ "tris": 6000,
+ "tris_modelled": 7220,
+ "materials": {
+  "wood_honey": "#DA9970",
+  "fabric_pink": "#F5C6D6",
+  "fabric_mint": "#BFE8D6",
+  "fabric_cream": "#F2DCC4",
+  "metal_brass": "#D9B36A"
+ }
+}

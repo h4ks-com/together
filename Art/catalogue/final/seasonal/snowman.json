@@ -1,0 +1,19 @@
+{
+ "id": "snowman",
+ "cat": "seasonal",
+ "size": [
+  1.014,
+  0.667,
+  1.4
+ ],
+ "tris": 2864,
+ "tris_modelled": 2864,
+ "materials": {
+  "paint_snow_white": "#FFFFFF",
+  "plastic_coal_black": "#2B2730",
+  "paint_carrot": "#FF8A3D",
+  "fabric_top_hat_black": "#2F2D36",
+  "fabric_scarf_red": "#E85D5D",
+  "wood_snowman_stick": "#8C6446"
+ }
+}

@@ -1,0 +1,19 @@
+{
+ "id": "router_plant",
+ "cat": "electronics",
+ "size": [
+  0.22,
+  0.229,
+  0.217
+ ],
+ "tris": 1236,
+ "tris_modelled": 1236,
+ "materials": {
+  "plastic_white": "#F7F5F0",
+  "plastic_mint": "#A6E0CF",
+  "paint_led_mint": "#A6E0CF",
+  "paint_led_blue": "#8EC9FF",
+  "plastic_dark": "#24212A",
+  "plastic_charcoal": "#3A3642"
+ }
+}

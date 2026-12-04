@@ -1,0 +1,18 @@
+{
+ "id": "plant_bonsai",
+ "cat": "plants",
+ "size": [
+  0.4,
+  0.283,
+  0.386
+ ],
+ "tris": 7700,
+ "tris_modelled": 7700,
+ "materials": {
+  "ceramic_blue": "#9CC3DE",
+  "plant_moss": "#6E8A5A",
+  "wood_bonsai_bark": "#7A5A44",
+  "plant_bonsai_light": "#7BBE72",
+  "plant_bonsai_green": "#4F9A5C"
+ }
+}

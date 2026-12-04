@@ -1,0 +1,160 @@
+using System;
+using System.Collections.Generic;
+using LiteNetLib;
+using LiteNetLib.Utils;
+using Together.Media;
+using UnityEngine;
+
+namespace Together.Net
+{
+    /// <summary>
+    /// The radios, shared. The host keeps the list of stations (in the menu: Radio stations), anyone can switch any radio
+    /// to the next station, and the host's game decides, so everyone hears the same station from each radio.
+    /// Each player's game plays the stream itself (the relay carries only which station is on).
+    /// </summary>
+    public partial class NetGame
+    {
+        const byte MsgRadioStations = 22, MsgRadioState = 23, MsgRadioRequest = 24;
+
+        [Serializable] public class Station { public string name, url; }
+        [Serializable] class StationList { public List<Station> stations = new List<Station>(); }
+
+        /// <summary>The stations the radios can play: the host's list (while in someone else's room, theirs).</summary>
+        public List<Station> Stations { get; private set; } = new List<Station>();
+        List<Station> _myStations;      // my own saved list, kept while I'm a guest
+
+        static readonly Station[] DefaultStations =
+        {
+            new Station { name = "Groove Salad (SomaFM)", url = "https://ice1.somafm.com/groovesalad-128-mp3" },
+            new Station { name = "Lush (SomaFM)", url = "https://ice1.somafm.com/lush-128-mp3" },
+            new Station { name = "Drone Zone (SomaFM)", url = "https://ice1.somafm.com/dronezone-128-mp3" },
+        };
+
+        void RadioStart()
+        {
+            var json = PlayerPrefs.GetString("tg.radio.stations", "");
+            try { _myStations = string.IsNullOrEmpty(json) ? null : JsonUtility.FromJson<StationList>(json).stations; } catch (Exception) { }
+            if (_myStations == null) _myStations = new List<Station>(DefaultStations);
+            Stations = _myStations;
+            // test: -tg-radio <n> switches radio n to the first station once the house is ready
+            var a = Environment.GetCommandLineArgs();
+            int i = Array.IndexOf(a, "-tg-radio");
+            if (i >= 0 && i + 1 < a.Length && int.TryParse(a[i + 1], out int which)) StartCoroutine(TestRadio(which));
+        }
+
+        System.Collections.IEnumerator TestRadio(int which)
+        {
+            yield return new WaitForSeconds(5f);
+            Debug.Log($"[Radio] test: {Radio.All.Count} radios in the house: {string.Join(", ", Radio.All.ConvertAll(r => r.label))}");
+            if (which < Radio.All.Count) RequestNextStation(Radio.All[which]);
+        }
+
+        public bool CanEditStations => !InRoom || IsHost;
+
+        /// <summary>The host changed the list: save it and tell everyone.</summary>
+        public void StationsChanged()
+        {
+            if (!CanEditStations) return;
+            PlayerPrefs.SetString("tg.radio.stations", JsonUtility.ToJson(new StationList { stations = _myStations }));
+            PlayerPrefs.Save();
+            foreach (var r in Radio.All)       // a radio on a station that no longer exists goes off
+                if (r.Station >= Stations.Count) SetRadio(r.Index, -1, false);
+            if (InRoom) SendStations(RelayProtocol.Everyone);
+        }
+
+        public void RequestNextStation(Radio radio)
+        {
+            int next = radio.Station + 1;
+            if (next >= Stations.Count) next = -1;
+            if (!InRoom || IsHost) { SetRadio(radio.Index, next, true); return; }
+            _w.Reset();
+            _w.Put(MsgRadioRequest);
+            _w.Put((byte)radio.Index);
+            _w.Put((short)next);
+            _client.SendToHost(_w, DeliveryMethod.ReliableOrdered);
+        }
+
+        void SetRadio(int index, int station, bool announce)
+        {
+            if (index < 0 || index >= Radio.All.Count) return;
+            var s = station >= 0 && station < Stations.Count ? Stations[station] : null;
+            Radio.All[index].Tune(s != null ? station : -1, s?.name, s?.url, announce);
+            if (InRoom && IsHost)
+            {
+                _w.Reset();
+                _w.Put(MsgRadioState);
+                _w.Put((byte)index);
+                _w.Put((short)(s != null ? station : -1));
+                _w.Put(announce);
+                _client.SendToPeer(RelayProtocol.Everyone, _w, DeliveryMethod.ReliableOrdered);
+            }
+        }
+
+        void SendStations(byte to)
+        {
+            _w.Reset();
+            _w.Put(MsgRadioStations);
+            _w.Put((byte)Stations.Count);
+            foreach (var s in Stations) { _w.Put(s.name ?? ""); _w.Put(s.url ?? ""); }
+            _client.SendToPeer(to, _w, DeliveryMethod.ReliableOrdered);
+        }
+
+        /// <summary>Someone has just arrived: the host tells them the stations and what every radio is playing.</summary>
+        void SendRadios(byte to)
+        {
+            SendStations(to);
+            foreach (var r in Radio.All)
+            {
+                _w.Reset();
+                _w.Put(MsgRadioState);
+                _w.Put((byte)r.Index);
+                _w.Put((short)r.Station);
+                _w.Put(false);
+                _client.SendToPeer(to, _w, DeliveryMethod.ReliableOrdered);
+            }
+        }
+
+        /// <summary>Back to my own station list when I leave someone's room.</summary>
+        void RadioLeftRoom()
+        {
+            Stations = _myStations;
+            foreach (var r in Radio.All) r.Tune(-1, null, null, false);
+        }
+
+        bool RadioData(byte type, byte from, NetDataReader r)
+        {
+            switch (type)
+            {
+                case MsgRadioStations:
+                {
+                    if (from != RelayProtocol.HostId) return true;
+                    var list = new List<Station>();
+                    for (int n = r.GetByte(); n > 0; n--) list.Add(new Station { name = r.GetString(), url = r.GetString() });
+                    Stations = list;
+                    return true;
+                }
+                case MsgRadioState:
+                {
+                    if (from != RelayProtocol.HostId) return true;
+                    int index = r.GetByte();
+                    int station = r.GetShort();
+                    bool announce = r.GetBool();
+                    if (index < Radio.All.Count)
+                    {
+                        var s = station >= 0 && station < Stations.Count ? Stations[station] : null;
+                        Radio.All[index].Tune(s != null ? station : -1, s?.name, s?.url, announce);
+                    }
+                    return true;
+                }
+                case MsgRadioRequest:
+                {
+                    int index = r.GetByte();
+                    int station = r.GetShort();
+                    if (IsHost) SetRadio(index, station, true);
+                    return true;
+                }
+            }
+            return false;
+        }
+    }
+}

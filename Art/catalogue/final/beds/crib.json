@@ -1,0 +1,17 @@
+{
+ "id": "crib",
+ "cat": "beds",
+ "size": [
+  0.745,
+  1.245,
+  0.924
+ ],
+ "tris": 10000,
+ "tris_modelled": 14828,
+ "materials": {
+  "wood_honey": "#E3B98A",
+  "fabric_cream": "#F7EBDD",
+  "fabric_sheet_mint": "#CDEBDD",
+  "paint_pink": "#F6C6D6"
+ }
+}

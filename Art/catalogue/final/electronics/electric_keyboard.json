@@ -1,0 +1,20 @@
+{
+ "id": "electric_keyboard",
+ "cat": "electronics",
+ "size": [
+  1.3,
+  0.369,
+  0.775
+ ],
+ "tris": 4196,
+ "tris_modelled": 4196,
+ "materials": {
+  "paint_keyboard_pink": "#F3B6C8",
+  "paint_keyboard_cream": "#FBF1E4",
+  "plastic_white": "#F7F5F0",
+  "plastic_black": "#2B2730",
+  "paint_led_mint": "#A6E0CF",
+  "metal_chrome": "#DDE3E8",
+  "rubber_black": "#2A2A2E"
+ }
+}

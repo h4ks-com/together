@@ -1,0 +1,16 @@
+{
+ "id": "bird_bath",
+ "cat": "outdoor",
+ "size": [
+  0.639,
+  0.639,
+  0.8
+ ],
+ "tris": 5000,
+ "tris_modelled": 10248,
+ "materials": {
+  "stone_bird_bath": "#DCD6CB",
+  "glass_bird_bath_water": "#B9E4EE",
+  "stone_bird_bath_moss": "#A9B89A"
+ }
+}

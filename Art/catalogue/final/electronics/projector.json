@@ -1,0 +1,20 @@
+{
+ "id": "projector",
+ "cat": "electronics",
+ "size": [
+  0.32,
+  0.246,
+  0.13
+ ],
+ "tris": 2418,
+ "tris_modelled": 2418,
+ "materials": {
+  "plastic_white": "#F7F5F0",
+  "plastic_lilac": "#C9B6F0",
+  "plastic_black": "#2B2730",
+  "glass_clear": "#EAF6FF",
+  "paint_led_mint": "#A6E0CF",
+  "plastic_dark": "#24212A",
+  "rubber_black": "#2A2A2E"
+ }
+}

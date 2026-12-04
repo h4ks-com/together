@@ -1,0 +1,19 @@
+{
+ "id": "perfume_set",
+ "cat": "decor",
+ "size": [
+  0.3,
+  0.18,
+  0.128
+ ],
+ "tris": 3284,
+ "tris_modelled": 3284,
+ "materials": {
+  "wood_perfume_tray": "#E8C9A8",
+  "glass_perfume": "#F1E4F5",
+  "glass_perfume_rose": "#F4B6CB",
+  "metal_perfume_gold": "#D9B06A",
+  "glass_perfume_mint": "#B8E6D2",
+  "glass_perfume_gold": "#F5D98E"
+ }
+}

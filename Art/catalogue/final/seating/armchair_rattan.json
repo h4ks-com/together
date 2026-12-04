@@ -1,0 +1,16 @@
+{
+ "id": "armchair_rattan",
+ "cat": "seating",
+ "size": [
+  0.714,
+  0.725,
+  0.911
+ ],
+ "tris": 6360,
+ "tris_modelled": 6360,
+ "materials": {
+  "wood_rattan": "#D9B27C",
+  "wood_rattan_dark": "#B98E5C",
+  "fabric_cream": "#F2DCC4"
+ }
+}

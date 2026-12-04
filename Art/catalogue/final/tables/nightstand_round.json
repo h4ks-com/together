@@ -1,0 +1,16 @@
+{
+ "id": "nightstand_round",
+ "cat": "tables",
+ "size": [
+  0.481,
+  0.488,
+  0.479
+ ],
+ "tris": 6000,
+ "tris_modelled": 12732,
+ "materials": {
+  "paint_pink": "#F6B8C8",
+  "wood_honey": "#D9A06B",
+  "metal_brass": "#D9B36A"
+ }
+}

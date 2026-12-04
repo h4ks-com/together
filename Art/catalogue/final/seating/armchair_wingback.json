@@ -1,0 +1,17 @@
+{
+ "id": "armchair_wingback",
+ "cat": "seating",
+ "size": [
+  0.94,
+  0.74,
+  1.091
+ ],
+ "tris": 12000,
+ "tris_modelled": 12656,
+ "materials": {
+  "fabric_sage": "#A8C5A0",
+  "metal_brass": "#D9B36A",
+  "fabric_sage_deep": "#93B38C",
+  "wood_mahogany": "#7E4B33"
+ }
+}

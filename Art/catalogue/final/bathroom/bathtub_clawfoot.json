@@ -1,0 +1,15 @@
+{
+ "id": "bathtub_clawfoot",
+ "cat": "bathroom",
+ "size": [
+  1.7,
+  0.76,
+  0.876
+ ],
+ "tris": 8000,
+ "tris_modelled": 8120,
+ "materials": {
+  "ceramic_white": "#F7F7F2",
+  "metal_brass": "#D9B36A"
+ }
+}

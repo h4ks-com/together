@@ -1,0 +1,16 @@
+{
+ "id": "bath_mat",
+ "cat": "bathroom",
+ "size": [
+  0.814,
+  0.514,
+  0.057
+ ],
+ "tris": 2000,
+ "tris_modelled": 8112,
+ "materials": {
+  "fabric_mint": "#BFE8D6",
+  "fabric_pink": "#F5C6D6",
+  "fabric_cream": "#F2DCC4"
+ }
+}

@@ -1,0 +1,16 @@
+{
+ "id": "dining_chair_wood",
+ "cat": "seating",
+ "size": [
+  0.42,
+  0.4,
+  0.951
+ ],
+ "tris": 7652,
+ "tris_modelled": 7652,
+ "materials": {
+  "wood_oak_light": "#D9A66B",
+  "fabric_peach_pad": "#FFD1B3",
+  "wood_oak_dark": "#C08E55"
+ }
+}

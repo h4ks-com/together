@@ -1,0 +1,1413 @@
+{
+ "rooms": [
+  {
+   "id": "B_Cinema",
+   "name": "Cinema and games room",
+   "storey": "B",
+   "rect": [
+    0,
+    0,
+    10,
+    21
+   ],
+   "z": -3.3,
+   "h": 3.0,
+   "kind": "room"
+  },
+  {
+   "id": "B_HallS",
+   "name": "Basement corridor",
+   "storey": "B",
+   "rect": [
+    10,
+    0,
+    16,
+    8
+   ],
+   "z": -3.3,
+   "h": 3.0,
+   "kind": "hall"
+  },
+  {
+   "id": "B_HallW",
+   "name": "Basement corridor",
+   "storey": "B",
+   "rect": [
+    10,
+    8,
+    11.75,
+    14
+   ],
+   "z": -3.3,
+   "h": 3.0,
+   "kind": "hall"
+  },
+  {
+   "id": "B_HallE",
+   "name": "Basement corridor",
+   "storey": "B",
+   "rect": [
+    14.25,
+    8,
+    16,
+    14
+   ],
+   "z": -3.3,
+   "h": 3.0,
+   "kind": "hall"
+  },
+  {
+   "id": "B_HallN",
+   "name": "Basement corridor",
+   "storey": "B",
+   "rect": [
+    10,
+    14,
+    16,
+    21
+   ],
+   "z": -3.3,
+   "h": 3.0,
+   "kind": "hall"
+  },
+  {
+   "id": "B_Laundry",
+   "name": "Laundry",
+   "storey": "B",
+   "rect": [
+    16,
+    0,
+    26,
+    8
+   ],
+   "z": -3.3,
+   "h": 3.0,
+   "kind": "room"
+  },
+  {
+   "id": "B_Locked",
+   "name": "The locked room",
+   "storey": "B",
+   "rect": [
+    16,
+    8,
+    26,
+    21
+   ],
+   "z": -3.3,
+   "h": 3.0,
+   "kind": "locked"
+  },
+  {
+   "id": "G_KitchenDining",
+   "name": "Kitchen and dining room",
+   "storey": "G",
+   "rect": [
+    0,
+    0,
+    10,
+    21
+   ],
+   "z": 0,
+   "h": 3.0,
+   "kind": "room"
+  },
+  {
+   "id": "G_HallS",
+   "name": "Entrance hall",
+   "storey": "G",
+   "rect": [
+    10,
+    0,
+    16,
+    8
+   ],
+   "z": 0,
+   "h": 3.0,
+   "kind": "hall"
+  },
+  {
+   "id": "G_HallW",
+   "name": "Hall",
+   "storey": "G",
+   "rect": [
+    10,
+    8,
+    11.75,
+    14
+   ],
+   "z": 0,
+   "h": 3.0,
+   "kind": "hall"
+  },
+  {
+   "id": "G_HallE",
+   "name": "Hall",
+   "storey": "G",
+   "rect": [
+    14.25,
+    8,
+    16,
+    14
+   ],
+   "z": 0,
+   "h": 3.0,
+   "kind": "hall"
+  },
+  {
+   "id": "G_HallN",
+   "name": "Back hall",
+   "storey": "G",
+   "rect": [
+    10,
+    14,
+    16,
+    21
+   ],
+   "z": 0,
+   "h": 3.0,
+   "kind": "hall"
+  },
+  {
+   "id": "G_Living",
+   "name": "Living room",
+   "storey": "G",
+   "rect": [
+    16,
+    0,
+    26,
+    21
+   ],
+   "z": 0,
+   "h": 3.0,
+   "kind": "room"
+  },
+  {
+   "id": "U_Bed1",
+   "name": "Bedroom 1",
+   "storey": "U",
+   "rect": [
+    0,
+    0,
+    10,
+    7
+   ],
+   "z": 3.3,
+   "h": 2.8,
+   "kind": "room"
+  },
+  {
+   "id": "U_Bed2",
+   "name": "Bedroom 2",
+   "storey": "U",
+   "rect": [
+    0,
+    7,
+    10,
+    14
+   ],
+   "z": 3.3,
+   "h": 2.8,
+   "kind": "room"
+  },
+  {
+   "id": "U_Bed3",
+   "name": "Bedroom 3",
+   "storey": "U",
+   "rect": [
+    0,
+    14,
+    10,
+    21
+   ],
+   "z": 3.3,
+   "h": 2.8,
+   "kind": "room"
+  },
+  {
+   "id": "U_HallS",
+   "name": "Landing",
+   "storey": "U",
+   "rect": [
+    10,
+    0,
+    16,
+    8
+   ],
+   "z": 3.3,
+   "h": 2.8,
+   "kind": "hall"
+  },
+  {
+   "id": "U_HallW",
+   "name": "Landing",
+   "storey": "U",
+   "rect": [
+    10,
+    8,
+    11.75,
+    14
+   ],
+   "z": 3.3,
+   "h": 2.8,
+   "kind": "hall"
+  },
+  {
+   "id": "U_HallE",
+   "name": "Landing",
+   "storey": "U",
+   "rect": [
+    14.25,
+    8,
+    16,
+    14
+   ],
+   "z": 3.3,
+   "h": 2.8,
+   "kind": "hall"
+  },
+  {
+   "id": "U_HallN",
+   "name": "Landing",
+   "storey": "U",
+   "rect": [
+    10,
+    14,
+    16,
+    21
+   ],
+   "z": 3.3,
+   "h": 2.8,
+   "kind": "hall"
+  },
+  {
+   "id": "U_Bed4",
+   "name": "Bedroom 4",
+   "storey": "U",
+   "rect": [
+    16,
+    0,
+    26,
+    7
+   ],
+   "z": 3.3,
+   "h": 2.8,
+   "kind": "room"
+  },
+  {
+   "id": "U_Bath",
+   "name": "Bathroom",
+   "storey": "U",
+   "rect": [
+    16,
+    7,
+    26,
+    13
+   ],
+   "z": 3.3,
+   "h": 2.8,
+   "kind": "room"
+  },
+  {
+   "id": "U_Her",
+   "name": "Her bedroom",
+   "storey": "U",
+   "rect": [
+    16,
+    13,
+    26,
+    21
+   ],
+   "z": 3.3,
+   "h": 2.8,
+   "kind": "room"
+  },
+  {
+   "id": "A_Nook",
+   "name": "Attic storage nook",
+   "storey": "A",
+   "rect": [
+    0,
+    0,
+    5,
+    21
+   ],
+   "z": 6.4,
+   "h": 3.2,
+   "kind": "attic"
+  },
+  {
+   "id": "A_Den",
+   "name": "Attic den",
+   "storey": "A",
+   "rect": [
+    5,
+    0,
+    16,
+    21
+   ],
+   "z": 6.4,
+   "h": 3.2,
+   "kind": "attic"
+  },
+  {
+   "id": "A_Terrace",
+   "name": "Roof terrace",
+   "storey": "A",
+   "rect": [
+    16,
+    0,
+    26,
+    21
+   ],
+   "z": 6.4,
+   "h": 3.2,
+   "kind": "outdoor"
+  },
+  {
+   "id": "Stair",
+   "name": "Stairs",
+   "storey": "*",
+   "rect": [
+    11.75,
+    8,
+    14.25,
+    14
+   ],
+   "z": -3.3,
+   "h": 10.75,
+   "kind": "stair"
+  },
+  {
+   "id": "Terrace",
+   "name": "Terrace",
+   "storey": "G",
+   "rect": [
+    13,
+    21,
+    26,
+    22.85
+   ],
+   "z": 0,
+   "h": 2.6,
+   "kind": "outdoor"
+  }
+ ],
+ "windows": [
+  {
+   "room": "G_KitchenDining",
+   "side": "W",
+   "at": 2.2,
+   "w": 2.0,
+   "zb": 1.05,
+   "zt": 2.4,
+   "mullions": 1,
+   "name": "Win_G_KitchenDining_W0"
+  },
+  {
+   "room": "G_KitchenDining",
+   "side": "W",
+   "at": 7.0,
+   "w": 1.6,
+   "zb": 0.9,
+   "zt": 2.4,
+   "mullions": 1,
+   "name": "Win_G_KitchenDining_W1"
+  },
+  {
+   "room": "G_KitchenDining",
+   "side": "W",
+   "at": 13.0,
+   "w": 1.6,
+   "zb": 0.9,
+   "zt": 2.4,
+   "mullions": 1,
+   "name": "Win_G_KitchenDining_W2"
+  },
+  {
+   "room": "G_KitchenDining",
+   "side": "W",
+   "at": 18.0,
+   "w": 1.6,
+   "zb": 0.9,
+   "zt": 2.4,
+   "mullions": 1,
+   "name": "Win_G_KitchenDining_W3"
+  },
+  {
+   "room": "G_KitchenDining",
+   "side": "S",
+   "at": 2.8,
+   "w": 1.6,
+   "zb": 1.05,
+   "zt": 2.4,
+   "mullions": 1,
+   "name": "Win_G_KitchenDining_S4"
+  },
+  {
+   "room": "G_KitchenDining",
+   "side": "S",
+   "at": 7.5,
+   "w": 1.6,
+   "zb": 0.9,
+   "zt": 2.4,
+   "mullions": 1,
+   "name": "Win_G_KitchenDining_S5"
+  },
+  {
+   "room": "G_KitchenDining",
+   "side": "N",
+   "at": 3.0,
+   "w": 1.6,
+   "zb": 0.9,
+   "zt": 2.4,
+   "mullions": 1,
+   "name": "Win_G_KitchenDining_N6"
+  },
+  {
+   "room": "G_KitchenDining",
+   "side": "N",
+   "at": 7.0,
+   "w": 1.6,
+   "zb": 0.9,
+   "zt": 2.4,
+   "mullions": 1,
+   "name": "Win_G_KitchenDining_N7"
+  },
+  {
+   "room": "G_HallS",
+   "side": "S",
+   "at": 11.2,
+   "w": 0.9,
+   "zb": 0.9,
+   "zt": 2.3,
+   "mullions": 0,
+   "name": "Win_G_HallS_S8"
+  },
+  {
+   "room": "G_HallS",
+   "side": "S",
+   "at": 14.8,
+   "w": 0.9,
+   "zb": 0.9,
+   "zt": 2.3,
+   "mullions": 0,
+   "name": "Win_G_HallS_S9"
+  },
+  {
+   "room": "G_HallN",
+   "side": "N",
+   "at": 13.0,
+   "w": 1.6,
+   "zb": 0.9,
+   "zt": 2.4,
+   "mullions": 1,
+   "name": "Win_G_HallN_N10"
+  },
+  {
+   "room": "G_Living",
+   "side": "S",
+   "at": 19.0,
+   "w": 1.6,
+   "zb": 0.9,
+   "zt": 2.4,
+   "mullions": 1,
+   "name": "Win_G_Living_S11"
+  },
+  {
+   "room": "G_Living",
+   "side": "S",
+   "at": 23.0,
+   "w": 1.6,
+   "zb": 0.9,
+   "zt": 2.4,
+   "mullions": 1,
+   "name": "Win_G_Living_S12"
+  },
+  {
+   "room": "G_Living",
+   "side": "E",
+   "at": 2.2,
+   "w": 1.6,
+   "zb": 0.9,
+   "zt": 2.4,
+   "mullions": 1,
+   "name": "Win_G_Living_E13"
+  },
+  {
+   "room": "G_Living",
+   "side": "E",
+   "at": 9.0,
+   "w": 1.6,
+   "zb": 0.9,
+   "zt": 2.4,
+   "mullions": 1,
+   "name": "Win_G_Living_E14"
+  },
+  {
+   "room": "G_Living",
+   "side": "E",
+   "at": 12.0,
+   "w": 1.6,
+   "zb": 0.9,
+   "zt": 2.4,
+   "mullions": 1,
+   "name": "Win_G_Living_E15"
+  },
+  {
+   "room": "G_Living",
+   "side": "E",
+   "at": 18.0,
+   "w": 1.6,
+   "zb": 0.9,
+   "zt": 2.4,
+   "mullions": 1,
+   "name": "Win_G_Living_E16"
+  },
+  {
+   "room": "G_Living",
+   "side": "N",
+   "at": 17.5,
+   "w": 1.4,
+   "zb": 0.9,
+   "zt": 2.4,
+   "mullions": 1,
+   "name": "Win_G_Living_N17"
+  },
+  {
+   "room": "U_Bed1",
+   "side": "W",
+   "at": 3.5,
+   "w": 1.6,
+   "zb": 4.2,
+   "zt": 5.6,
+   "mullions": 1,
+   "name": "Win_U_Bed1_W18"
+  },
+  {
+   "room": "U_Bed1",
+   "side": "S",
+   "at": 5.0,
+   "w": 1.6,
+   "zb": 4.2,
+   "zt": 5.6,
+   "mullions": 1,
+   "name": "Win_U_Bed1_S19"
+  },
+  {
+   "room": "U_Bed2",
+   "side": "W",
+   "at": 10.5,
+   "w": 1.6,
+   "zb": 4.2,
+   "zt": 5.6,
+   "mullions": 1,
+   "name": "Win_U_Bed2_W20"
+  },
+  {
+   "room": "U_Bed3",
+   "side": "W",
+   "at": 17.5,
+   "w": 1.6,
+   "zb": 4.2,
+   "zt": 5.6,
+   "mullions": 1,
+   "name": "Win_U_Bed3_W21"
+  },
+  {
+   "room": "U_Bed3",
+   "side": "N",
+   "at": 5.0,
+   "w": 1.6,
+   "zb": 4.2,
+   "zt": 5.6,
+   "mullions": 1,
+   "name": "Win_U_Bed3_N22"
+  },
+  {
+   "room": "U_Bed4",
+   "side": "E",
+   "at": 3.5,
+   "w": 1.6,
+   "zb": 4.2,
+   "zt": 5.6,
+   "mullions": 1,
+   "name": "Win_U_Bed4_E23"
+  },
+  {
+   "room": "U_Bed4",
+   "side": "S",
+   "at": 21.0,
+   "w": 1.6,
+   "zb": 4.2,
+   "zt": 5.6,
+   "mullions": 1,
+   "name": "Win_U_Bed4_S24"
+  },
+  {
+   "room": "U_Bath",
+   "side": "E",
+   "at": 9.5,
+   "w": 1.0,
+   "zb": 4.8,
+   "zt": 5.5,
+   "mullions": 0,
+   "name": "Win_U_Bath_E25"
+  },
+  {
+   "room": "U_Her",
+   "side": "N",
+   "at": 18.5,
+   "w": 2.6,
+   "zb": 3.8,
+   "zt": 5.8,
+   "mullions": 2,
+   "name": "Win_U_Her_N26"
+  },
+  {
+   "room": "U_Her",
+   "side": "E",
+   "at": 16.6,
+   "w": 1.5,
+   "zb": 4.1499999999999995,
+   "zt": 5.65,
+   "mullions": 1,
+   "name": "Win_U_Her_E27"
+  },
+  {
+   "room": "U_HallS",
+   "side": "S",
+   "at": 13.0,
+   "w": 1.4,
+   "zb": 4.2,
+   "zt": 5.6,
+   "mullions": 1,
+   "name": "Win_U_HallS_S28"
+  },
+  {
+   "room": "U_HallN",
+   "side": "N",
+   "at": 13.0,
+   "w": 1.4,
+   "zb": 4.2,
+   "zt": 5.6,
+   "mullions": 1,
+   "name": "Win_U_HallN_N29"
+  },
+  {
+   "room": "A_Nook",
+   "side": "W",
+   "at": 10.5,
+   "w": 1.4,
+   "zb": 7.300000000000001,
+   "zt": 9.0,
+   "mullions": 1,
+   "name": "Win_A_Nook_W"
+  }
+ ],
+ "roofWindows": [
+  {
+   "name": "RoofWindow_S0",
+   "centre": [
+    2.5,
+    1.595544457435608,
+    8.175000190734863
+   ],
+   "w": 0.96,
+   "l": 1.5,
+   "normal": [
+    0.0,
+    -0.5,
+    0.8660253882408142
+   ]
+  },
+  {
+   "name": "RoofWindow_S1",
+   "centre": [
+    8.5,
+    1.595544457435608,
+    8.175000190734863
+   ],
+   "w": 0.9600000000000009,
+   "l": 1.5,
+   "normal": [
+    0.0,
+    -0.5,
+    0.8660253882408142
+   ]
+  },
+  {
+   "name": "RoofWindow_S2",
+   "centre": [
+    13.0,
+    1.595544457435608,
+    8.175000190734863
+   ],
+   "w": 0.9600000000000009,
+   "l": 1.5,
+   "normal": [
+    0.0,
+    -0.5,
+    0.8660253882408142
+   ]
+  },
+  {
+   "name": "RoofWindow_N0",
+   "centre": [
+    2.5,
+    19.404455184936523,
+    8.175000190734863
+   ],
+   "w": 0.96,
+   "l": 1.5,
+   "normal": [
+    0.0,
+    0.5,
+    0.8660253882408142
+   ]
+  },
+  {
+   "name": "RoofWindow_N1",
+   "centre": [
+    8.5,
+    19.404455184936523,
+    8.175000190734863
+   ],
+   "w": 0.9600000000000009,
+   "l": 1.5,
+   "normal": [
+    0.0,
+    0.5,
+    0.8660253882408142
+   ]
+  },
+  {
+   "name": "RoofWindow_N2",
+   "centre": [
+    13.0,
+    19.404455184936523,
+    8.175000190734863
+   ],
+   "w": 0.9600000000000009,
+   "l": 1.5,
+   "normal": [
+    0.0,
+    0.5,
+    0.8660253882408142
+   ]
+  }
+ ],
+ "ramps": [
+  "Ramp_B_1",
+  "Ramp_B_2",
+  "Ramp_B_Block",
+  "Ramp_G_1",
+  "Ramp_G_2",
+  "Ramp_U_1",
+  "Ramp_U_2"
+ ],
+ "spawn": [
+  13,
+  1.6,
+  0,
+  0
+ ],
+ "groups": [
+  {
+   "key": "TV_Unit",
+   "name": "TV_Unit",
+   "members": [
+    "TV_Unit",
+    "TV_Body",
+    "TV_Screen",
+    "TV_Shelf",
+    "Vase_TVUnit",
+    "Plant_TVUnit",
+    "Plant_TVShelf",
+    "Frame_TVShelf",
+    "Books_TVShelf",
+    "Ornament_TVShelf",
+    "TV_IdleScreen"
+   ]
+  },
+  {
+   "key": "Sofa_Back_1_piping_0",
+   "name": "Sofa_U",
+   "members": [
+    "Rug_Living",
+    "CoffeeTable",
+    "Sofa_U",
+    "Gamepad_1",
+    "Gamepad_2",
+    "Mug_Coffee_1",
+    "Mug_Coffee_2",
+    "Books_CoffeeTable",
+    "TV_Remote",
+    "Magazine_1",
+    "Magazine_2",
+    "Magazine_3",
+    "PopcornBowl",
+    "Eerie_Bear_Sofa",
+    "ThrowPillow_5_piping_0",
+    "ThrowPillow_5",
+    "ThrowPillow_4_piping_0",
+    "ThrowPillow_4",
+    "ThrowPillow_3_piping_0",
+    "ThrowPillow_3",
+    "ThrowPillow_2_piping_0",
+    "ThrowPillow_2",
+    "ThrowPillow_1_piping_0",
+    "ThrowPillow_1",
+    "Sofa_Seat_8_piping_1",
+    "Sofa_Seat_8_piping_0",
+    "Sofa_Seat_8",
+    "Sofa_Seat_7_piping_1",
+    "Sofa_Seat_7_piping_0",
+    "Sofa_Seat_7",
+    "Sofa_Seat_6_piping_1",
+    "Sofa_Seat_6_piping_0",
+    "Sofa_Seat_6",
+    "Sofa_Seat_5_piping_1",
+    "Sofa_Seat_5_piping_0",
+    "Sofa_Seat_5",
+    "Sofa_Seat_4_piping_1",
+    "Sofa_Seat_4_piping_0",
+    "Sofa_Seat_4",
+    "Sofa_Seat_3_piping_1",
+    "Sofa_Seat_3_piping_0",
+    "Sofa_Seat_3",
+    "Sofa_Seat_2_piping_1",
+    "Sofa_Seat_2_piping_0",
+    "Sofa_Seat_2",
+    "Sofa_Seat_1_piping_1",
+    "Sofa_Seat_1_piping_0",
+    "Sofa_Seat_1",
+    "Sofa_Back_8_piping_1",
+    "Sofa_Back_8_piping_0",
+    "Sofa_Back_8",
+    "Sofa_Back_7_piping_1",
+    "Sofa_Back_7_piping_0",
+    "Sofa_Back_7",
+    "Sofa_Back_6_piping_1",
+    "Sofa_Back_6_piping_0",
+    "Sofa_Back_6",
+    "Sofa_Back_5_piping_1",
+    "Sofa_Back_5_piping_0",
+    "Sofa_Back_5",
+    "Sofa_Back_4_piping_1",
+    "Sofa_Back_4_piping_0",
+    "Sofa_Back_4",
+    "Sofa_Back_3_piping_1",
+    "Sofa_Back_3_piping_0",
+    "Sofa_Back_3",
+    "Sofa_Back_2_piping_1",
+    "Sofa_Back_2_piping_0",
+    "Sofa_Back_2",
+    "Sofa_Back_1_piping_1",
+    "Sofa_Back_1_piping_0",
+    "Sofa_Back_1",
+    "Blanket"
+   ]
+  },
+  {
+   "key": "Armchair",
+   "name": "Armchair",
+   "members": [
+    "Armchair",
+    "FloorLamp",
+    "FloorLamp_Shade",
+    "FloorLamp_Bulb",
+    "Books_Armchair"
+   ]
+  },
+  {
+   "key": "Bookcase",
+   "name": "Bookcase",
+   "members": [
+    "Bookcase",
+    "Bookcase_Books"
+   ]
+  },
+  {
+   "key": "RecordCabinet",
+   "name": "RecordCabinet",
+   "members": [
+    "RecordCabinet",
+    "RecordPlayer",
+    "RecordPlayer_Disc"
+   ]
+  },
+  {
+   "key": "Counter_Hatch",
+   "name": "BarCounter",
+   "members": [
+    "BarCounter",
+    "BarStool_1",
+    "BarStool_2",
+    "BarStool_3",
+    "Counter_Hatch",
+    "Kitchen_Pendant_2",
+    "Kitchen_Pendant_2_Shade",
+    "Mug_Bar_1",
+    "Plant_Bar",
+    "Eerie_Card_1",
+    "Eerie_Card_2",
+    "Eerie_Card_3"
+   ]
+  },
+  {
+   "key": "CeilingLamp_Living",
+   "name": "CeilingLamp_Living_Shade",
+   "members": [
+    "CeilingLamp_Living",
+    "CeilingLamp_Living_Shade"
+   ]
+  },
+  {
+   "key": "Frame_E1",
+   "name": "Frame_E1",
+   "members": [
+    "Frame_E1",
+    "Frame_E2",
+    "Frame_E3",
+    "Frame_E4",
+    "Art_E1",
+    "Art_E2",
+    "Art_E3",
+    "Art_E4"
+   ]
+  },
+  {
+   "key": "Frame_W1",
+   "name": "Plant_Big",
+   "members": [
+    "Frame_W1",
+    "Plant_Big",
+    "Art_W1"
+   ]
+  },
+  {
+   "key": "Frame_W2",
+   "name": "Frame_W2",
+   "members": [
+    "Frame_W2",
+    "Art_W2"
+   ]
+  },
+  {
+   "key": "Frame_N1",
+   "name": "Art_N1",
+   "members": [
+    "Frame_N1",
+    "Art_N1"
+   ]
+  },
+  {
+   "key": "Counter_S_left",
+   "name": "Splashback",
+   "members": [
+    "Counter_S_left",
+    "Counter_S_right",
+    "Counter_W",
+    "WallCab_L",
+    "WallCab_R",
+    "Splashback",
+    "Sink",
+    "Stove",
+    "Hood",
+    "ChoppingBoard",
+    "Kettle",
+    "Jar_1",
+    "Jar_2",
+    "Jar_3",
+    "Plant_Kitchen_1",
+    "Plant_Kitchen_2",
+    "VegBasket",
+    "Plate_1",
+    "Plate_2",
+    "Plate_3",
+    "Plate_4",
+    "Toaster",
+    "UtensilPot",
+    "Kitchen_OpenShelf_Stub",
+    "HangingMugs",
+    "DishRack",
+    "SinkDishes",
+    "TeaTowel"
+   ]
+  },
+  {
+   "key": "Fridge",
+   "name": "Fridge",
+   "members": [
+    "Fridge",
+    "Fridge_Door_Top",
+    "Fridge_Door_Bottom",
+    "Fridge_Trim",
+    "FridgePhotos"
+   ]
+  },
+  {
+   "key": "Pantry",
+   "name": "Pantry",
+   "members": [
+    "Pantry",
+    "WallClock",
+    "WallClock_HourHand",
+    "WallClock_MinuteHand"
+   ]
+  },
+  {
+   "key": "BaySill",
+   "name": "Bed_Frame",
+   "members": [
+    "BaySill",
+    "Wardrobe",
+    "Wardrobe_Door_1",
+    "Wardrobe_Door_2",
+    "ShelfTower",
+    "ShelfTower_Books",
+    "BedNook_Valance",
+    "FairyLights_Nook_Bulbs",
+    "FairyLights_Nook_Wire",
+    "Plush_Bear",
+    "Plush_Bunny",
+    "Plush_Bear_Small",
+    "Plush_Bunny_Shelf",
+    "Bed_Frame",
+    "Bed_Mattress",
+    "Shelf_Box_1",
+    "Shelf_Box_1_Lid",
+    "Shelf_Box_2",
+    "Shelf_Box_2_Lid",
+    "Shelf_Box_3",
+    "Shelf_Box_3_Lid",
+    "Shelf_Box_4",
+    "Shelf_Box_4_Lid",
+    "Shelf_Globe",
+    "Shelf_Globe_Stand",
+    "Shelf_Globe_Land",
+    "BedNook_Sheer_R",
+    "BedNook_Sheer_L",
+    "Bed_Pillow_2_piping_0",
+    "Bed_Pillow_2",
+    "Bed_Pillow_1_piping_0",
+    "Bed_Pillow_1",
+    "Bed_Duvet",
+    "Bed_Cushion_2_piping_0",
+    "Bed_Cushion_2",
+    "Bed_Cushion_1_piping_0",
+    "Bed_Cushion_1"
+   ]
+  },
+  {
+   "key": "FairyLights_Wall_Bulbs",
+   "name": "FairyLights_Wall_Wire",
+   "members": [
+    "FairyLights_Wall_Bulbs",
+    "FairyLights_Wall_Wire"
+   ]
+  },
+  {
+   "key": "Desk",
+   "name": "Desk",
+   "members": [
+    "Desk",
+    "PC_Monitor",
+    "PC_Screen",
+    "PC_Tower_Keyboard",
+    "DeskLamp",
+    "DeskLamp_Shade",
+    "DeskChair",
+    "Mug_Desk",
+    "PenCup",
+    "StickyNotes_1",
+    "StickyNotes_2",
+    "Diary",
+    "PC_Wallpaper",
+    "Manga_Desk"
+   ]
+  },
+  {
+   "key": "StandingMirror",
+   "name": "StandingMirror",
+   "members": [
+    "DressingTable",
+    "DressingMirror_Frame",
+    "DressingMirror_Glass",
+    "DressingMirror_Stem",
+    "DressingStool",
+    "StandingMirror",
+    "StandingMirror_Glass",
+    "Perfume_1",
+    "Perfume_2",
+    "Perfume_3",
+    "JewelleryBox",
+    "Poster_1"
+   ]
+  },
+  {
+   "key": "Rug_FloorNook",
+   "name": "Rug_FloorNook",
+   "members": [
+    "Rug_FloorNook",
+    "LowTable",
+    "FloorCushion_1",
+    "FloorCushion_2",
+    "FloorCushion_3",
+    "FloorCushion_4",
+    "Cards_Hand",
+    "Cards_Deck",
+    "Mug_LowTable_1",
+    "Mug_LowTable_2",
+    "SnackBowl",
+    "Rug_Bedside",
+    "Slipper_1",
+    "Slipper_2",
+    "Beanbag",
+    "Manga_1",
+    "Manga_2",
+    "Bedroom_FloorLamp",
+    "Bedroom_FloorLamp_Shade",
+    "SnackBag"
+   ]
+  },
+  {
+   "key": "ChestOfDrawers",
+   "name": "ChestOfDrawers",
+   "members": [
+    "ChestOfDrawers",
+    "Vase_Roses",
+    "Frame_Chest",
+    "ChestLamp",
+    "ChestLamp_Shade"
+   ]
+  },
+  {
+   "key": "Bedroom_Pendant_1",
+   "name": "Bedroom_Pendant_1",
+   "members": [
+    "Bedroom_Pendant_1",
+    "Bedroom_Pendant_1_Shade",
+    "Bedroom_Pendant_2",
+    "Bedroom_Pendant_2_Shade"
+   ]
+  },
+  {
+   "key": "Hall_Runner",
+   "name": "Hall_Runner",
+   "members": [
+    "Hall_Runner",
+    "Eerie_Bunny_Hall"
+   ]
+  },
+  {
+   "key": "Hall_CeilingLamp",
+   "name": "Hall_CeilingLamp_Shade",
+   "members": [
+    "Hall_CeilingLamp",
+    "Hall_CeilingLamp_Shade"
+   ]
+  },
+  {
+   "key": "ShowerRail",
+   "name": "Bathtub_Rim",
+   "members": [
+    "Bathtub",
+    "Bathtub_Water",
+    "Bathtub_Tap",
+    "RubberDuck",
+    "ShowerRail",
+    "Bathtub_Rim",
+    "Bathtub_Feet",
+    "ShowerCurtain"
+   ]
+  },
+  {
+   "key": "Vanity_Bits",
+   "name": "Vanity",
+   "members": [
+    "Bath_Mirror_Frame",
+    "Bath_Mirror_Glass",
+    "Vanity_Bits",
+    "Vanity",
+    "Vanity_Basin",
+    "Vanity_Tap",
+    "Bath_MirrorLamp_Base",
+    "Bath_MirrorLamp_Shade"
+   ]
+  },
+  {
+   "key": "Bath_Shelf",
+   "name": "Bath_Shelf",
+   "members": [
+    "Bath_Shelf"
+   ]
+  },
+  {
+   "key": "ToiletRoll",
+   "name": "ToiletRoll",
+   "members": [
+    "ToiletRoll"
+   ]
+  },
+  {
+   "key": "TowelRail",
+   "name": "TowelRail",
+   "members": [
+    "TowelRail",
+    "Bath_TowelShelf",
+    "Bath_FoldedTowel_1",
+    "Bath_FoldedTowel_2",
+    "Bath_FoldedTowel_3",
+    "Bath_RolledTowel_1",
+    "Bath_RolledTowel_2",
+    "Towel_2",
+    "Towel_1"
+   ]
+  },
+  {
+   "key": "BathMat",
+   "name": "BathMat",
+   "members": [
+    "BathMat"
+   ]
+  },
+  {
+   "key": "Bath_CeilingLamp_Shade",
+   "name": "Bath_CeilingLamp_Shade",
+   "members": [
+    "Bath_CeilingLamp_Shade"
+   ]
+  },
+  {
+   "key": "Mug_Bar_2",
+   "name": "Mug_Bar_2",
+   "members": [
+    "Mug_Bar_2"
+   ]
+  },
+  {
+   "key": "Toilet",
+   "name": "Toilet",
+   "members": [
+    "Toilet"
+   ]
+  },
+  {
+   "key": "Bath_Stool",
+   "name": "Bath_Plant",
+   "members": [
+    "Bath_Stool",
+    "Bath_Plant"
+   ]
+  },
+  {
+   "key": "BathMat_2",
+   "name": "BathMat_2",
+   "members": [
+    "BathMat_2"
+   ]
+  },
+  {
+   "key": "Poster_2",
+   "name": "Poster_2",
+   "members": [
+    "Poster_2"
+   ]
+  },
+  {
+   "key": "Poster_3",
+   "name": "Pinboard_Frame",
+   "members": [
+    "Poster_3",
+    "Pinboard",
+    "Pinboard_Frame",
+    "Pinboard_Notes"
+   ]
+  },
+  {
+   "key": "Poster_4",
+   "name": "Poster_4",
+   "members": [
+    "Poster_4"
+   ]
+  },
+  {
+   "key": "Poster_5",
+   "name": "Poster_5",
+   "members": [
+    "Poster_5"
+   ]
+  },
+  {
+   "key": "Eerie_Bear_Doorway",
+   "name": "Eerie_Bear_Doorway",
+   "members": [
+    "Eerie_Bear_Doorway"
+   ]
+  },
+  {
+   "key": "Manga_3",
+   "name": "Manga_3",
+   "members": [
+    "Manga_3"
+   ]
+  },
+  {
+   "key": "ShoeCabinet",
+   "name": "ShoeCabinet",
+   "members": [
+    "ShoeCabinet",
+    "ShoeCabinet_Door_1",
+    "ShoeCabinet_Door_2",
+    "Hall_TableLamp",
+    "Hall_TableLamp_Shade",
+    "Hall_Mirror_Frame",
+    "Hall_Mirror_Glass",
+    "KeyDish",
+    "Keys"
+   ]
+  },
+  {
+   "key": "Bathrobe",
+   "name": "Bathrobe",
+   "members": [
+    "Bathrobe"
+   ]
+  }
+ ],
+ "storeys": [
+  {
+   "id": "B",
+   "name": "Basement",
+   "z": -3.3,
+   "h": 3.0
+  },
+  {
+   "id": "G",
+   "name": "Downstairs",
+   "z": 0,
+   "h": 3.0
+  },
+  {
+   "id": "U",
+   "name": "Upstairs",
+   "z": 3.3,
+   "h": 2.8
+  },
+  {
+   "id": "A",
+   "name": "Attic",
+   "z": 6.4,
+   "h": 3.2
+  }
+ ],
+ "plot": [
+  -14,
+  -14,
+  40,
+  36
+ ],
+ "ground": -0.2
+}

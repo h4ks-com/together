@@ -1,0 +1,16 @@
+{
+ "id": "curtains_pair",
+ "cat": "decor",
+ "size": [
+  2.2,
+  0.158,
+  1.837
+ ],
+ "tris": 4340,
+ "tris_modelled": 4340,
+ "materials": {
+  "fabric_curtain_lilac": "#D7C6F0",
+  "fabric_curtain_cream": "#FBF4EA",
+  "metal_curtain_brass": "#D8A95B"
+ }
+}

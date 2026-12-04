@@ -1,0 +1,17 @@
+{
+ "id": "candle_holder",
+ "cat": "decor",
+ "size": [
+  0.167,
+  0.167,
+  0.3
+ ],
+ "tris": 3000,
+ "tris_modelled": 3132,
+ "materials": {
+  "metal_candle_brass": "#D8A95B",
+  "paper_candle_wax": "#FFF6E4",
+  "fabric_candle_wick": "#3A2E28",
+  "lamp_bulb_candle": "#FFE7A8"
+ }
+}

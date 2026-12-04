@@ -1,0 +1,498 @@
+using System;
+using System.Collections.Generic;
+using LiteNetLib;
+using LiteNetLib.Utils;
+using Together.Player;
+using Together.World;
+using UnityEngine;
+using UnityEngine.InputSystem;
+
+namespace Together.Net
+{
+    /// <summary>
+    /// The multiplayer session: hosting or joining through the relay, showing the other players, and keeping the shared
+    /// things in step (where everyone is, the time of day, who is wearing which jacket, chat).
+    /// The host's game is the one that decides; guests ask the host and show what it tells them.
+    /// </summary>
+    public partial class NetGame : MonoBehaviour
+    {
+        public static NetGame Instance { get; private set; }
+
+        const byte MsgState = 1, MsgMood = 3, MsgJacketRequest = 4, MsgJacketState = 5, MsgChat = 6, MsgSnapshot = 7;
+        const float SendRate = 1f / 20f;
+
+        public string relayAddress = "127.0.0.1";
+        public int relayPort = RelayProtocol.DefaultPort;
+        public string relayKey = "";
+        public string playerName = "Player";
+        public string joinCode = "";
+
+        public bool InRoom => _client != null && _client.Connected;
+        public bool IsHost => _client != null && _client.IsHost;
+        public int MyId => InRoom ? _client.MyId : 0;
+        public string Status { get; private set; } = "Not connected. Playing alone.";
+
+        RelayClient _client;
+        readonly Dictionary<byte, RemotePlayer> _players = new Dictionary<byte, RemotePlayer>();
+        readonly Dictionary<byte, string> _names = new Dictionary<byte, string>();
+        readonly NetDataWriter _w = new NetDataWriter();
+        readonly List<(string text, float until)> _chat = new List<(string, float)>();
+        FirstPersonController _me;
+        MoodController _moods;
+        float _sendTimer, _logTimer;
+        bool _typing, _autoTest, _settingsFromArgs;
+        bool _menu => Together.UI.MainMenu.Instance != null && Together.UI.MainMenu.Instance.IsOpen;
+        public string InviteCode => _client != null ? _client.Code : "";
+        string _chatLine = "";
+
+        // ------------------------------------------------------------------ lifecycle
+
+        void Awake()
+        {
+            Instance = this;
+            relayAddress = PlayerPrefs.GetString("tg.relay", relayAddress);
+            relayPort = PlayerPrefs.GetInt("tg.port", relayPort);
+            relayKey = PlayerPrefs.GetString("tg.key", relayKey);
+            playerName = PlayerPrefs.GetString("tg.name", Environment.UserName);
+            avatarPath = PlayerPrefs.GetString("tg.avatar", "");
+        }
+
+        void Start()
+        {
+            _me = FindFirstObjectByType<FirstPersonController>();
+            _moods = FindFirstObjectByType<MoodController>();
+            MoodController.UserChanged += OnMoodChangedHere;
+            VoiceStart();
+            TalkStart();
+
+            // Command line, for starting straight into a room (and for automated tests):
+            //   -tg-relay <address> -tg-port <n> -tg-key <key> -tg-name <name>   then  -tg-host   or   -tg-join <code>
+            var args = Environment.GetCommandLineArgs();
+            string Arg(string flag)
+            {
+                int i = Array.IndexOf(args, flag);
+                return i >= 0 && i + 1 < args.Length ? args[i + 1] : null;
+            }
+            bool fromArgs = false;
+            if (Arg("-tg-relay") != null) { relayAddress = Arg("-tg-relay"); fromArgs = true; }
+            if (Arg("-tg-port") != null) int.TryParse(Arg("-tg-port"), out relayPort);
+            if (Arg("-tg-key") != null) relayKey = Arg("-tg-key");
+            if (Arg("-tg-name") != null) playerName = Arg("-tg-name");
+            if (Arg("-tg-avatar") != null) avatarPath = Arg("-tg-avatar") == "none" ? "" : Arg("-tg-avatar");
+            if (!string.IsNullOrWhiteSpace(avatarPath)) LoadMyAvatar();
+            _autoTest = Array.IndexOf(args, "-tg-autotest") >= 0;
+            _settingsFromArgs = fromArgs || _autoTest;
+            TvStart();
+            YtStart();
+            RadioStart();
+            BuildStart();
+            if (_autoTest) AudioListener.volume = 0f;      // automated runs must never make a sound on the computer
+            if (Array.IndexOf(args, "-tg-host") >= 0) Host();
+            else if (Arg("-tg-join") != null) { joinCode = Arg("-tg-join"); Join(); }
+            if (Together.Avatars.AvatarLineup.Requested(out _, out _)) { gameObject.AddComponent<Together.Avatars.AvatarLineup>(); return; }
+            if (Together.UI.MainMenu.Instance == null) Together.UI.MainMenu.Create();
+            Together.UI.Settings.Apply();
+            if (!_autoTest && !InRoom && Array.IndexOf(args, "-tg-host") < 0 && Arg("-tg-join") == null) Together.UI.MainMenu.Instance.Open(false);
+        }
+
+        void OnDestroy()
+        {
+            MoodController.UserChanged -= OnMoodChangedHere;
+            VoiceStop();
+            TvStop();
+            _client?.Stop();
+        }
+
+        void OnApplicationQuit() => _client?.Stop();
+
+        // ------------------------------------------------------------------ hosting and joining
+
+        public void Host() => Connect(true);
+        public void Join() => Connect(false);
+
+        void Connect(bool host)
+        {
+            Leave(false);
+            if (!_settingsFromArgs)      // settings given on the command line (tests, shortcuts) are for that run only
+            {
+                PlayerPrefs.SetString("tg.relay", relayAddress);
+                PlayerPrefs.SetInt("tg.port", relayPort);
+                PlayerPrefs.SetString("tg.key", relayKey);
+                PlayerPrefs.SetString("tg.name", playerName);
+                PlayerPrefs.Save();
+            }
+
+            _client = new RelayClient();
+            _client.RoomCreated += code =>
+            {
+                Status = "Hosting. Invite code: " + code;
+                Debug.Log("[Net] room code " + code);
+                OfferAvatar();
+                if (_moods != null) _moods.keysEnabled = true;
+            };
+            _client.Joined += (id, hostName) =>
+            {
+                Status = $"In {hostName}'s room as player {id + 1}.";
+                Debug.Log($"[Net] joined as {id}, host is {hostName}");
+                if (_me != null) _me.playerId = id;
+                OfferAvatar();
+                if (Wardrobe.Instance != null)      // start from the host's picture of who wears what
+                    foreach (var j in Wardrobe.Instance.jackets)
+                        if (!j.OnRail && j.Wearer != Jacket.GirlId) j.HangUp();
+                if (_moods != null) _moods.keysEnabled = false;     // the host sets the time of day
+            };
+            _client.PeerJoined += OnPeerJoined;
+            _client.PeerLeft += OnPeerLeft;
+            _client.Data += OnData;
+            _client.Disconnected += why =>
+            {
+                Status = why;
+                Debug.Log("[Net] disconnected: " + why);
+                ClearRoom();
+            };
+            Status = host ? "Opening a room on the relay…" : "Joining…";
+            _client.Start(relayAddress, relayPort, relayKey, playerName, host, joinCode);
+        }
+
+        public void Leave(bool say = true)
+        {
+            if (_client != null)
+            {
+                _client.Stop();
+                _client = null;
+                if (say) Status = "Left the room. Playing alone.";
+            }
+            ClearRoom();
+        }
+
+        void ClearRoom()
+        {
+            foreach (var p in _players.Values)
+                if (p != null) Destroy(p.gameObject);
+            foreach (var id in new List<byte>(_speech.Keys)) TalkForget(id);
+            _players.Clear();
+            _names.Clear();
+            if (_moods != null) _moods.keysEnabled = true;
+            if (_me != null) _me.playerId = 0;
+            if (_myStations != null && Stations != _myStations) RadioLeftRoom();
+            BuildLeftRoom();      // and to their own house
+            if (Wardrobe.Instance != null)      // leaving the room puts every player's jacket back on the rail (hers stays on her)
+                foreach (var j in Wardrobe.Instance.jackets)
+                    if (!j.OnRail && j.Wearer != Jacket.GirlId) j.HangUp();
+        }
+
+        void OnPeerJoined(byte id, string name)
+        {
+            _names[id] = name;
+            if (!_players.ContainsKey(id)) _players[id] = RemotePlayer.Create(id, name);
+            Say($"{name} is here.");
+            Debug.Log($"[Net] peer joined {id} {name}");
+            OfferAvatar();
+            if (IsHost) { SendSnapshot(id); SendRadios(id); SendHouse(id); }
+        }
+
+        void OnPeerLeft(byte id)
+        {
+            if (_players.TryGetValue(id, out var p) && p != null) Destroy(p.gameObject);
+            _players.Remove(id);
+            if (_names.TryGetValue(id, out var name)) Say($"{name} left.");
+            _names.Remove(id);
+            Debug.Log($"[Net] peer left {id}");
+            AvatarForget(id);
+            VoiceForget(id);
+            TalkForget(id);
+            if (IsHost && Wardrobe.Instance != null)
+            {
+                var j = Wardrobe.Instance.WornBy(id);
+                if (j != null) { j.HangUp(); BroadcastJacket(j); }
+            }
+        }
+
+        // ------------------------------------------------------------------ every frame
+
+        void Update()
+        {
+            _client?.Poll();
+            HandleKeys();
+            ActionsUpdate();
+            TvUpdate();
+            YtUpdate();
+            if (_autoTest) { AutoTestWalk(); if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-tg-nojacket") < 0) AutoTestActions(); }
+            AvatarUpdate();
+            VoiceUpdate();
+            TalkUpdate();
+            if (!InRoom) return;
+
+            _sendTimer += Time.unscaledDeltaTime;
+            if (_sendTimer >= SendRate && _me != null)
+            {
+                _sendTimer = 0;
+                _w.Reset();
+                _w.Put(MsgState);
+                var p = _me.transform.position;
+                _w.Put(p.x); _w.Put(p.y); _w.Put(p.z);
+                _w.Put(_me.transform.eulerAngles.y);
+                _w.Put(_me.head != null ? Mathf.DeltaAngle(0, _me.head.localEulerAngles.x) : 0f);      // signed: + is looking down
+                _w.Put(_me.Seated);
+                _client.SendToOthers(_w, DeliveryMethod.Sequenced);
+            }
+
+            _logTimer += Time.unscaledDeltaTime;
+            if (_autoTest && _logTimer > 2f)
+            {
+                _logTimer = 0;
+                var parts = new List<string>();
+                foreach (var kv in _players)
+                {
+                    parts.Add($"{kv.Key}@{kv.Value.transform.position.x:0.0},{kv.Value.transform.position.z:0.0}");
+                }
+                var worn = new List<string>();
+                if (Wardrobe.Instance != null) foreach (var j in Wardrobe.Instance.jackets) if (!j.OnRail) worn.Add($"{j.id}:{j.Wearer}");
+                Debug.Log($"[Net] sees {_players.Count} other player(s): {string.Join(" ", parts)} mood={(_moods != null ? _moods.Current : "?")} worn=[{string.Join(",", worn)}] hears=[{VoiceLevels()}]");
+            }
+        }
+
+        float _testClock, _shotClock;
+        int _shotsTaken;
+        int _testStep;
+
+        /// <summary>Scripted actions for the automated test: the host changes the time of day and takes a jacket; the
+        /// first guest then asks for the same jacket (must be refused) and a different one (must be given).</summary>
+        void AutoTestActions()
+        {
+            if (!InRoom || Wardrobe.Instance == null || Wardrobe.Instance.jackets.Count < 2) return;
+            _testClock += Time.unscaledDeltaTime;
+            var js = Wardrobe.Instance.jackets;
+            if (IsHost && _testStep == 0 && _testClock > 12f) { _testStep = 1; if (_moods != null) { _moods.Set("night"); OnMoodChangedHere("night"); } }
+            if (IsHost && _testStep == 1 && _testClock > 15f) { _testStep = 2; RequestWear(js[0]); }
+            if (!IsHost && MyId == 1 && _testStep == 0 && _testClock > 14f) { _testStep = 1; RequestWear(js[0]); }
+            if (!IsHost && MyId == 1 && _testStep == 1 && _testClock > 16f) { _testStep = 2; RequestWear(js[1]); }
+            if (!IsHost && MyId == 2 && _testStep == 0 && _testClock > 18f) { _testStep = 1; SendTyped("This is my typed line, spoken."); }
+            if (!IsHost && MyId == 1 && _testStep == 2 && _testClock > 24f) { _testStep = 3; SendTyped("Has anyone seen the remote? It was on the table a minute ago."); }
+        }
+
+        void AutoTestWalk()
+        {
+            if (_me == null) return;
+            var cc = _me.GetComponent<CharacterController>();
+            if (cc != null && cc.enabled) cc.enabled = false;
+            {
+                var pa = System.Environment.GetCommandLineArgs();
+                int pi = System.Array.IndexOf(pa, "-tg-pose");      // test: hold a fixed spot, facing and look angle
+                if (pi >= 0 && pi + 1 < pa.Length)
+                {
+                    var v = pa[pi + 1].Split(',');
+                    float F(int k) => float.Parse(v[k], System.Globalization.CultureInfo.InvariantCulture);
+                    _me.transform.position = new Vector3(F(0), 0.05f, F(1));
+                    _me.SetLook(F(2), F(3));
+                    _shotClock += Time.unscaledDeltaTime;
+                    int si = System.Array.IndexOf(pa, "-tg-shot");
+                    if (si >= 0 && _shotsTaken == 0 && _shotClock > 20f) { ScreenCapture.CaptureScreenshot(pa[si + 1]); _shotsTaken = 1; }
+                    return;
+                }
+            }
+            if (InRoom && MyId == 2)      // the third player stands back and watches the other two, and takes a picture
+            {
+                _me.transform.position = new Vector3(-13f, 0.05f, -1.2f);
+                _me.SetLook(180f, 8f);
+                _shotClock += Time.unscaledDeltaTime;
+                var shot = System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-tg-shot");
+                if (shot >= 0 && _shotsTaken < 2 && _shotClock > (_shotsTaken == 0 ? 18.9f : 25.4f))
+                {
+                    var path = System.Environment.GetCommandLineArgs()[shot + 1];
+                    ScreenCapture.CaptureScreenshot(_shotsTaken == 0 ? path : path.Replace(".png", "_2.png"));
+                    _shotsTaken++;
+                    Debug.Log("[Net] screenshot taken");
+                }
+                return;
+            }
+            if (InRoom && MyId == 1 && _testClock > 22f)      // stand still facing the watcher while saying a line
+            {
+                _me.transform.position = new Vector3(-13.4f, 0.05f, -3.2f);
+                _me.SetLook(0f, 0f);
+                return;
+            }
+            float t = Time.time * 0.6f + (IsHost ? 0f : 2f);
+            _me.transform.position = new Vector3(-13f + Mathf.Cos(t) * 0.5f, 0.05f, -4.2f + Mathf.Sin(t) * 0.9f);
+            _me.SetLook(Mathf.Atan2(-Mathf.Sin(t), Mathf.Cos(t) * 1.8f) * Mathf.Rad2Deg + 90f, 0f);
+        }
+
+        // ------------------------------------------------------------------ messages
+
+        void OnData(byte from, NetDataReader r)
+        {
+            if (r.AvailableBytes < 1) return;
+            byte type = r.GetByte();
+            if (AvatarData(type, from, r) || VoiceData(type, from, r) || DoorData(type, from, r) || ActionData(type, from, r) || TvData(type, from, r) || YtData(type, from, r) || RadioData(type, from, r) || BuildData(type, from, r)) return;
+            switch (type)
+            {
+                case MsgState:
+                {
+                    if (!_players.TryGetValue(from, out var p))
+                    {
+                        _players[from] = p = RemotePlayer.Create(from, _names.TryGetValue(from, out var n) ? n : "Player");
+                    }
+                    var pos = new Vector3(r.GetFloat(), r.GetFloat(), r.GetFloat());
+                    p.SetTarget(pos, r.GetFloat(), r.GetFloat(), r.GetBool());
+                    break;
+                }
+                case MsgMood:
+                    if (from == RelayProtocol.HostId && _moods != null) _moods.Set(r.GetString());
+                    break;
+                case MsgSnapshot:
+                    if (from != RelayProtocol.HostId) break;
+                    if (_moods != null) _moods.Set(r.GetString());
+                    for (int n = r.GetInt(); n > 0; n--) ApplyJacket(r.GetString(), r.GetInt());
+                    break;
+                case MsgJacketRequest:
+                    if (IsHost) HostWear(from, r.GetString());
+                    break;
+                case MsgJacketState:
+                    if (from == RelayProtocol.HostId) ApplyJacket(r.GetString(), r.GetInt());
+                    break;
+                case MsgChat:
+                    ChatReceived(from, r);
+                    break;
+            }
+        }
+
+        void SendSnapshot(byte to)
+        {
+            _w.Reset();
+            _w.Put(MsgSnapshot);
+            _w.Put(_moods != null && _moods.Current != null ? _moods.Current : "day");
+            var js = Wardrobe.Instance != null ? Wardrobe.Instance.jackets : new List<Jacket>();
+            _w.Put(js.Count);
+            foreach (var j in js) { _w.Put(j.id); _w.Put(j.Wearer); }
+            _client.SendToPeer(to, _w, DeliveryMethod.ReliableOrdered);
+            SendDoors(to);
+        }
+
+        void OnMoodChangedHere(string mood)
+        {
+            if (!InRoom || !IsHost) return;
+            _w.Reset();
+            _w.Put(MsgMood);
+            _w.Put(mood);
+            _client.SendToPeer(RelayProtocol.Everyone, _w, DeliveryMethod.ReliableOrdered);
+        }
+
+        // ------------------------------------------------------------------ jackets
+
+        /// <summary>The local player wants to put this jacket on (or, with null, hang theirs back up).</summary>
+        public void RequestWear(Jacket jacket)
+        {
+            string id = jacket != null ? jacket.id : "";
+            if (Wardrobe.Instance == null) return;
+            if (!InRoom)
+            {
+                if (jacket == null) Wardrobe.Instance.TakeOff(0);
+                else Wardrobe.Instance.Wear(jacket, 0, _me != null ? _me.GetComponentInChildren<Animator>() : null);
+                return;
+            }
+            if (IsHost) { HostWear(RelayProtocol.HostId, id); return; }
+            _w.Reset();
+            _w.Put(MsgJacketRequest);
+            _w.Put(id);
+            _client.SendToHost(_w, DeliveryMethod.ReliableOrdered);
+        }
+
+        void HostWear(byte who, string jacketId)
+        {
+            var wardrobe = Wardrobe.Instance;
+            if (wardrobe == null) return;
+            var before = wardrobe.WornBy(who);
+            if (string.IsNullOrEmpty(jacketId))
+            {
+                wardrobe.TakeOff(who);
+                if (before != null) BroadcastJacket(before);
+                return;
+            }
+            var jacket = wardrobe.jackets.Find(j => j.id == jacketId);
+            if (jacket == null || !jacket.OnRail) return;        // someone (maybe her) already has it
+            wardrobe.Wear(jacket, who, BodyOf(who));
+            if (before != null) BroadcastJacket(before);
+            BroadcastJacket(jacket);
+        }
+
+        void BroadcastJacket(Jacket j)
+        {
+            _w.Reset();
+            _w.Put(MsgJacketState);
+            _w.Put(j.id);
+            _w.Put(j.Wearer);
+            _client.SendToPeer(RelayProtocol.Everyone, _w, DeliveryMethod.ReliableOrdered);
+        }
+
+        void ApplyJacket(string jacketId, int wearer)
+        {
+            var wardrobe = Wardrobe.Instance;
+            if (wardrobe == null) return;
+            var j = wardrobe.jackets.Find(x => x.id == jacketId);
+            if (j == null || j.Wearer == wearer) return;
+            if (!j.OnRail) j.HangUp();
+            if (wearer >= 0) j.PutOn(wearer, wearer == Jacket.GirlId ? null : BodyOf((byte)wearer));
+        }
+
+        Animator BodyOf(byte who)
+        {
+            if (who == MyId) return _me != null ? _me.GetComponentInChildren<Animator>() : null;
+            return _players.TryGetValue(who, out var p) && p != null ? p.GetComponentInChildren<Animator>() : null;
+        }
+
+        // ------------------------------------------------------------------ chat, keys and the session panel
+
+        void Say(string line)
+        {
+            _chat.Add((line, Time.unscaledTime + 9f));
+            if (_chat.Count > 8) _chat.RemoveAt(0);
+        }
+
+        void HandleKeys()
+        {
+            var kb = Keyboard.current;
+            if (kb == null) return;
+            if (Controls.DownAlways("chat") && !_menu)
+            {
+                if (_typing)
+                {
+                    SendTyped(_chatLine);
+                    _chatLine = "";
+                    _typing = false;
+                }
+                else _typing = true;
+                if (_me != null) _me.inputCaptured = _menu || _typing;
+            }
+        }
+
+        void OnGUI()
+        {
+            float s = Screen.height / 720f;
+            GUI.matrix = Matrix4x4.TRS(Vector3.zero, Quaternion.identity, new Vector3(s, s, 1));
+            float w = Screen.width / s;
+
+            // chat lines, bottom left
+            float y = 720 - 70;
+            for (int i = _chat.Count - 1; i >= 0; i--)
+            {
+                if (_chat[i].until < Time.unscaledTime && !_typing) continue;
+                GUI.Label(new Rect(22, y, 700, 24), _chat[i].text);
+                y -= 22;
+            }
+            if (_typing)
+            {
+                GUI.SetNextControlName("chat");
+                _chatLine = GUI.TextField(new Rect(20, 720 - 44, 520, 26), _chatLine, 300);
+                GUI.FocusControl("chat");
+            }
+        }
+
+        static void Row(string label, ref string value)
+        {
+            GUILayout.BeginHorizontal();
+            GUILayout.Label(label, GUILayout.Width(120));
+            value = GUILayout.TextField(value ?? "", GUILayout.Width(270));
+            GUILayout.EndHorizontal();
+        }
+    }
+}

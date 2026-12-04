@@ -1,0 +1,19 @@
+{
+ "id": "plant_cactus_set",
+ "cat": "plants",
+ "size": [
+  0.314,
+  0.234,
+  0.252
+ ],
+ "tris": 6000,
+ "tris_modelled": 17940,
+ "materials": {
+  "ceramic_pink": "#F4B6C2",
+  "plant_soil": "#6B5444",
+  "plant_cactus_green": "#7FBF8A",
+  "plant_spine_cream": "#F7F0D8",
+  "ceramic_mint": "#B8E3D3",
+  "ceramic_lilac": "#CDB8E8"
+ }
+}

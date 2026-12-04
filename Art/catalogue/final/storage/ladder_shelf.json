@@ -1,0 +1,20 @@
+{
+ "id": "ladder_shelf",
+ "cat": "storage",
+ "size": [
+  0.6,
+  0.298,
+  1.828
+ ],
+ "tris": 8956,
+ "tris_modelled": 8956,
+ "materials": {
+  "wood_honey": "#DA9970",
+  "wood_walnut": "#A96E4E",
+  "ceramic_mint": "#A6C5C3",
+  "stone_soil": "#6B5141",
+  "plant_leaf_dark": "#5E9C62",
+  "plant_leaf_green": "#7DB873",
+  "ceramic_pink": "#F2B5C4"
+ }
+}

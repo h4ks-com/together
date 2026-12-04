@@ -1,0 +1,18 @@
+{
+ "id": "lantern_garden",
+ "cat": "lights",
+ "size": [
+  0.16,
+  0.16,
+  0.491
+ ],
+ "tris": 1552,
+ "tris_modelled": 1552,
+ "materials": {
+  "metal_iron_dark": "#4F6B5C",
+  "metal_iron_green": "#6E8C7A",
+  "glass_amber": "#FFD79A",
+  "paper_candle_cream": "#FFF6E6",
+  "lamp_flame": "#FFE49A"
+ }
+}

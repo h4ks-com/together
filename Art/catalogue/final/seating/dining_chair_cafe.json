@@ -1,0 +1,15 @@
+{
+ "id": "dining_chair_cafe",
+ "cat": "seating",
+ "size": [
+  0.41,
+  0.419,
+  0.856
+ ],
+ "tris": 4124,
+ "tris_modelled": 4124,
+ "materials": {
+  "wood_bentwood_dark": "#5E3B24",
+  "wood_bentwood_shadow": "#4C2F1B"
+ }
+}

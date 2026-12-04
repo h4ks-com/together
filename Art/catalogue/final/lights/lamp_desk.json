@@ -1,0 +1,19 @@
+{
+ "id": "lamp_desk",
+ "cat": "lights",
+ "size": [
+  0.493,
+  0.26,
+  0.5
+ ],
+ "tris": 2446,
+ "tris_modelled": 2446,
+ "materials": {
+  "paint_lamp_mint_dark": "#7FC4B0",
+  "rubber_black": "#2A2A2E",
+  "metal_steel": "#C9CCD2",
+  "paint_lamp_mint": "#A6E0CF",
+  "plastic_black": "#2B2730",
+  "lamp_shade_mint": "#D9F5EC"
+ }
+}

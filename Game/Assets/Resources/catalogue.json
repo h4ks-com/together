@@ -1,0 +1,3625 @@
+{
+ "items": [
+  {
+   "id": "bath_mat",
+   "cat": "bathroom",
+   "name": "fluffy bath mat",
+   "size": [
+    0.814,
+    0.514,
+    0.057
+   ],
+   "tris": 2000,
+   "materials": {
+    "fabric_mint": "#BFE8D6",
+    "fabric_pink": "#F5C6D6",
+    "fabric_cream": "#F2DCC4"
+   },
+   "fbx": "Assets/Art/Catalogue/bathroom/bath_mat.fbx",
+   "thumb": "Art/catalogue/final/bathroom/bath_mat.png"
+  },
+  {
+   "id": "bathtub_clawfoot",
+   "cat": "bathroom",
+   "name": "clawfoot bathtub, white",
+   "size": [
+    1.7,
+    0.76,
+    0.876
+   ],
+   "tris": 8000,
+   "materials": {
+    "ceramic_white": "#F7F7F2",
+    "metal_brass": "#D9B36A"
+   },
+   "fbx": "Assets/Art/Catalogue/bathroom/bathtub_clawfoot.fbx",
+   "thumb": "Art/catalogue/final/bathroom/bathtub_clawfoot.png"
+  },
+  {
+   "id": "laundry_basket",
+   "cat": "bathroom",
+   "name": "laundry basket with clothes",
+   "size": [
+    0.44,
+    0.44,
+    0.476
+   ],
+   "tris": 5000,
+   "materials": {
+    "wood_pale": "#E8C9A8",
+    "wood_honey": "#DA9970",
+    "fabric_pink": "#F5C6D6",
+    "fabric_mint": "#BFE8D6",
+    "fabric_lilac": "#D9C7F0"
+   },
+   "fbx": "Assets/Art/Catalogue/bathroom/laundry_basket.fbx",
+   "thumb": "Art/catalogue/final/bathroom/laundry_basket.png"
+  },
+  {
+   "id": "rubber_duck",
+   "cat": "bathroom",
+   "name": "rubber duck",
+   "size": [
+    0.082,
+    0.12,
+    0.097
+   ],
+   "tris": 1656,
+   "materials": {
+    "rubber_yellow": "#FFE070",
+    "rubber_orange": "#FFA64D",
+    "rubber_black": "#2B2730"
+   },
+   "fbx": "Assets/Art/Catalogue/bathroom/rubber_duck.fbx",
+   "thumb": "Art/catalogue/final/bathroom/rubber_duck.png"
+  },
+  {
+   "id": "shower_cubicle",
+   "cat": "bathroom",
+   "name": "glass shower cubicle",
+   "size": [
+    0.94,
+    0.96,
+    2.1
+   ],
+   "tris": 1588,
+   "materials": {
+    "ceramic_white": "#F7F7F2",
+    "glass_clear": "#E9F4F5",
+    "metal_chrome": "#DDE2E6"
+   },
+   "fbx": "Assets/Art/Catalogue/bathroom/shower_cubicle.fbx",
+   "thumb": "Art/catalogue/final/bathroom/shower_cubicle.png"
+  },
+  {
+   "id": "sink_pedestal",
+   "cat": "bathroom",
+   "name": "pedestal sink with mirror",
+   "size": [
+    0.6,
+    0.445,
+    1.581
+   ],
+   "tris": 5836,
+   "materials": {
+    "ceramic_white": "#F7F7F2",
+    "metal_chrome": "#DDE2E6",
+    "wood_pale": "#E8C9A8",
+    "mirror": "#D8E4EA"
+   },
+   "fbx": "Assets/Art/Catalogue/bathroom/sink_pedestal.fbx",
+   "thumb": "Art/catalogue/final/bathroom/sink_pedestal.png"
+  },
+  {
+   "id": "toilet",
+   "cat": "bathroom",
+   "name": "toilet, white porcelain",
+   "size": [
+    0.48,
+    0.75,
+    0.76
+   ],
+   "tris": 4484,
+   "materials": {
+    "ceramic_white": "#F7F7F2",
+    "metal_chrome": "#DDE2E6"
+   },
+   "fbx": "Assets/Art/Catalogue/bathroom/toilet.fbx",
+   "thumb": "Art/catalogue/final/bathroom/toilet.png"
+  },
+  {
+   "id": "towel_rack",
+   "cat": "bathroom",
+   "name": "towel rack with fluffy towels",
+   "size": [
+    0.8,
+    0.308,
+    0.933
+   ],
+   "tris": 6000,
+   "materials": {
+    "wood_honey": "#DA9970",
+    "fabric_pink": "#F5C6D6",
+    "fabric_mint": "#BFE8D6",
+    "fabric_cream": "#F2DCC4",
+    "metal_brass": "#D9B36A"
+   },
+   "fbx": "Assets/Art/Catalogue/bathroom/towel_rack.fbx",
+   "thumb": "Art/catalogue/final/bathroom/towel_rack.png"
+  },
+  {
+   "id": "washing_machine",
+   "cat": "bathroom",
+   "name": "front loading washing machine",
+   "size": [
+    0.62,
+    0.63,
+    0.885
+   ],
+   "tris": 1716,
+   "materials": {
+    "paint_white": "#F7F7F2",
+    "paint_lilac": "#D9C7F0",
+    "plastic_black": "#2B2730",
+    "metal_chrome": "#DDE2E6",
+    "glass_smoked": "#4A4E5A",
+    "plastic_cream": "#FFF6EE"
+   },
+   "fbx": "Assets/Art/Catalogue/bathroom/washing_machine.fbx",
+   "thumb": "Art/catalogue/final/bathroom/washing_machine.png"
+  },
+  {
+   "id": "bed_bunk",
+   "cat": "beds",
+   "name": "wooden bunk bed with ladder",
+   "size": [
+    1.167,
+    2.05,
+    1.641
+   ],
+   "tris": 14000,
+   "materials": {
+    "wood_pine": "#D4A373",
+    "fabric_cream": "#F7EBDD",
+    "fabric_duvet_blue": "#B9D8F0",
+    "fabric_duvet_pink": "#F4C2CC"
+   },
+   "fbx": "Assets/Art/Catalogue/beds/bed_bunk.fbx",
+   "thumb": "Art/catalogue/final/beds/bed_bunk.png"
+  },
+  {
+   "id": "bed_canopy",
+   "cat": "beds",
+   "name": "canopy bed with sheer curtains",
+   "size": [
+    1.52,
+    2.06,
+    2.241
+   ],
+   "tris": 17999,
+   "materials": {
+    "wood_honey": "#D9A06B",
+    "fabric_cream": "#F7EBDD",
+    "fabric_duvet_lilac": "#D9C7F2",
+    "metal_brass": "#D9B36A",
+    "fabric_sheer_pink": "#FBE3EA"
+   },
+   "fbx": "Assets/Art/Catalogue/beds/bed_canopy.fbx",
+   "thumb": "Art/catalogue/final/beds/bed_canopy.png"
+  },
+  {
+   "id": "bed_double",
+   "cat": "beds",
+   "name": "double bed with fluffy duvet, pillows",
+   "size": [
+    1.76,
+    2.18,
+    1.001
+   ],
+   "tris": 16000,
+   "materials": {
+    "wood_walnut": "#9C6B45",
+    "fabric_duvet_cream": "#FBF0E4",
+    "fabric_duvet_blue": "#B9D8F0"
+   },
+   "fbx": "Assets/Art/Catalogue/beds/bed_double.fbx",
+   "thumb": "Art/catalogue/final/beds/bed_double.png"
+  },
+  {
+   "id": "bed_single",
+   "cat": "beds",
+   "name": "single bed with pastel duvet",
+   "size": [
+    1.07,
+    2.04,
+    0.951
+   ],
+   "tris": 14000,
+   "materials": {
+    "wood_honey": "#D9A06B",
+    "fabric_cream": "#F7EBDD",
+    "fabric_duvet_pink": "#F4C2CC"
+   },
+   "fbx": "Assets/Art/Catalogue/beds/bed_single.fbx",
+   "thumb": "Art/catalogue/final/beds/bed_single.png"
+  },
+  {
+   "id": "crib",
+   "cat": "beds",
+   "name": "pastel wooden crib",
+   "size": [
+    0.745,
+    1.245,
+    0.924
+   ],
+   "tris": 10000,
+   "materials": {
+    "wood_honey": "#E3B98A",
+    "fabric_cream": "#F7EBDD",
+    "fabric_sheet_mint": "#CDEBDD",
+    "paint_pink": "#F6C6D6"
+   },
+   "fbx": "Assets/Art/Catalogue/beds/crib.fbx",
+   "thumb": "Art/catalogue/final/beds/crib.png"
+  },
+  {
+   "id": "daybed",
+   "cat": "beds",
+   "name": "daybed with cushions, white frame",
+   "size": [
+    0.9,
+    2.0,
+    0.851
+   ],
+   "tris": 14000,
+   "materials": {
+    "paint_white": "#F7F3EE",
+    "fabric_cream": "#F2DCC4",
+    "fabric_cushion_peach": "#FFC9A8",
+    "fabric_cushion_mint": "#BFE8D6",
+    "fabric_cushion_lilac": "#D9C7F2"
+   },
+   "fbx": "Assets/Art/Catalogue/beds/daybed.fbx",
+   "thumb": "Art/catalogue/final/beds/daybed.png"
+  },
+  {
+   "id": "futon",
+   "cat": "beds",
+   "name": "japanese futon mattress on floor",
+   "size": [
+    1.28,
+    1.99,
+    0.315
+   ],
+   "tris": 4800,
+   "materials": {
+    "fabric_futon_cream": "#F3E6D3",
+    "fabric_futon_mint": "#CDEBDD",
+    "fabric_blanket_rose": "#F2B8C4",
+    "fabric_cream_pillow": "#FBF3E8"
+   },
+   "fbx": "Assets/Art/Catalogue/beds/futon.fbx",
+   "thumb": "Art/catalogue/final/beds/futon.png"
+  },
+  {
+   "id": "birdcage",
+   "cat": "decor",
+   "name": "decorative birdcage",
+   "size": [
+    0.276,
+    0.294,
+    0.534
+   ],
+   "tris": 4674,
+   "materials": {
+    "metal_birdcage_ring": "#C8E9DA",
+    "metal_birdcage_mint": "#B9E0CF",
+    "metal_birdcage_brass": "#D8A95B",
+    "wood_birdcage_perch": "#C8956A"
+   },
+   "fbx": "Assets/Art/Catalogue/decor/birdcage.fbx",
+   "thumb": "Art/catalogue/final/decor/birdcage.png"
+  },
+  {
+   "id": "books_stack",
+   "cat": "decor",
+   "name": "stack of books",
+   "size": [
+    0.25,
+    0.135,
+    0.159
+   ],
+   "tris": 1392,
+   "materials": {
+    "paint_book_rose": "#E8A3B2",
+    "paper_book_pages": "#F5EDDC",
+    "metal_gilt": "#D9B75A",
+    "paint_book_mint": "#A8D8C0",
+    "paint_book_lilac": "#B9A6E0",
+    "paint_book_butter": "#F4DC8C"
+   },
+   "fbx": "Assets/Art/Catalogue/decor/books_stack.fbx",
+   "thumb": "Art/catalogue/final/decor/books_stack.png"
+  },
+  {
+   "id": "candle_holder",
+   "cat": "decor",
+   "name": "brass candle holder",
+   "size": [
+    0.167,
+    0.167,
+    0.3
+   ],
+   "tris": 3000,
+   "materials": {
+    "metal_candle_brass": "#D8A95B",
+    "paper_candle_wax": "#FFF6E4",
+    "fabric_candle_wick": "#3A2E28",
+    "lamp_bulb_candle": "#FFE7A8"
+   },
+   "fbx": "Assets/Art/Catalogue/decor/candle_holder.fbx",
+   "thumb": "Art/catalogue/final/decor/candle_holder.png"
+  },
+  {
+   "id": "clock_alarm",
+   "cat": "decor",
+   "name": "retro alarm clock",
+   "size": [
+    0.15,
+    0.072,
+    0.129
+   ],
+   "tris": 2840,
+   "materials": {
+    "plastic_alarm_pink": "#F2B5C4",
+    "plastic_alarm_face": "#FFF8EC",
+    "paint_alarm_ink": "#4E4258",
+    "metal_alarm_brass": "#D8A95B",
+    "rubber_alarm_foot": "#5A4E60"
+   },
+   "fbx": "Assets/Art/Catalogue/decor/clock_alarm.fbx",
+   "thumb": "Art/catalogue/final/decor/clock_alarm.png"
+  },
+  {
+   "id": "clock_wall",
+   "cat": "decor",
+   "name": "round wall clock, pastel",
+   "size": [
+    0.356,
+    0.044,
+    0.391
+   ],
+   "tris": 1404,
+   "materials": {
+    "paint_clock_mint": "#B9E4D3",
+    "paint_clock_cream": "#FFF8EC",
+    "paint_clock_ink": "#5B4B6B",
+    "metal_brass_clock": "#D8A95B"
+   },
+   "fbx": "Assets/Art/Catalogue/decor/clock_wall.fbx",
+   "thumb": "Art/catalogue/final/decor/clock_wall.png"
+  },
+  {
+   "id": "curtains_pair",
+   "cat": "decor",
+   "name": "pair of pastel curtains on rod",
+   "size": [
+    2.2,
+    0.158,
+    1.837
+   ],
+   "tris": 4340,
+   "materials": {
+    "fabric_curtain_lilac": "#D7C6F0",
+    "fabric_curtain_cream": "#FBF4EA",
+    "metal_curtain_brass": "#D8A95B"
+   },
+   "fbx": "Assets/Art/Catalogue/decor/curtains_pair.fbx",
+   "thumb": "Art/catalogue/final/decor/curtains_pair.png"
+  },
+  {
+   "id": "diffuser",
+   "cat": "decor",
+   "name": "aroma diffuser with mist",
+   "size": [
+    0.08,
+    0.08,
+    0.2
+   ],
+   "tris": 2948,
+   "materials": {
+    "glass_diffuser_bottle": "#E9F4F7",
+    "glass_diffuser_liquid": "#F6D6E4",
+    "wood_diffuser_cap": "#B98A5E",
+    "plant_diffuser_reed": "#E2C58E"
+   },
+   "fbx": "Assets/Art/Catalogue/decor/diffuser.fbx",
+   "thumb": "Art/catalogue/final/decor/diffuser.png"
+  },
+  {
+   "id": "dreamcatcher",
+   "cat": "decor",
+   "name": "dreamcatcher with feathers",
+   "size": [
+    0.335,
+    0.019,
+    0.6
+   ],
+   "tris": 3338,
+   "materials": {
+    "wood_dreamcatcher_hoop": "#C99A6A",
+    "fabric_dreamcatcher_cord": "#F4E7D2",
+    "ceramic_dreamcatcher_bead": "#F4B6C6",
+    "paint_dreamcatcher_feather": "#E9E2F5",
+    "paint_dreamcatcher_feather2": "#B8D9EA"
+   },
+   "fbx": "Assets/Art/Catalogue/decor/dreamcatcher.fbx",
+   "thumb": "Art/catalogue/final/decor/dreamcatcher.png"
+  },
+  {
+   "id": "fishbowl",
+   "cat": "decor",
+   "name": "goldfish bowl",
+   "size": [
+    0.301,
+    0.301,
+    0.223
+   ],
+   "tris": 4000,
+   "materials": {
+    "glass_fishbowl": "#DDF1F6",
+    "glass_fishbowl_water": "#9AD2E6",
+    "stone_fishbowl_gravel": "#E9D8C2",
+    "plant_fishbowl_weed": "#7FB88A",
+    "plastic_goldfish_orange": "#F5893A"
+   },
+   "fbx": "Assets/Art/Catalogue/decor/fishbowl.fbx",
+   "thumb": "Art/catalogue/final/decor/fishbowl.png"
+  },
+  {
+   "id": "globe",
+   "cat": "decor",
+   "name": "desk globe on stand",
+   "size": [
+    0.29,
+    0.294,
+    0.427
+   ],
+   "tris": 4000,
+   "materials": {
+    "wood_walnut_globe": "#8A5A3C",
+    "metal_brass_globe": "#D8A95B",
+    "paint_globe_ocean": "#A9D6E5",
+    "paint_globe_land": "#B9DDA0"
+   },
+   "fbx": "Assets/Art/Catalogue/decor/globe.fbx",
+   "thumb": "Art/catalogue/final/decor/globe.png"
+  },
+  {
+   "id": "jewellery_box",
+   "cat": "decor",
+   "name": "jewellery box, open",
+   "size": [
+    0.25,
+    0.193,
+    0.243
+   ],
+   "tris": 1116,
+   "materials": {
+    "wood_jewel_box": "#C48A6A",
+    "fabric_jewel_velvet": "#8FB5D8",
+    "metal_jewel_gold": "#E0B86A",
+    "ceramic_jewel_pearl": "#FFF7EE"
+   },
+   "fbx": "Assets/Art/Catalogue/decor/jewellery_box.fbx",
+   "thumb": "Art/catalogue/final/decor/jewellery_box.png"
+  },
+  {
+   "id": "perfume_set",
+   "cat": "decor",
+   "name": "perfume bottles on a tray",
+   "size": [
+    0.3,
+    0.18,
+    0.128
+   ],
+   "tris": 3284,
+   "materials": {
+    "wood_perfume_tray": "#E8C9A8",
+    "glass_perfume": "#F1E4F5",
+    "glass_perfume_rose": "#F4B6CB",
+    "metal_perfume_gold": "#D9B06A",
+    "glass_perfume_mint": "#B8E6D2",
+    "glass_perfume_gold": "#F5D98E"
+   },
+   "fbx": "Assets/Art/Catalogue/decor/perfume_set.fbx",
+   "thumb": "Art/catalogue/final/decor/perfume_set.png"
+  },
+  {
+   "id": "rug_rect",
+   "cat": "decor",
+   "name": "patterned rectangular rug",
+   "size": [
+    2.502,
+    1.6,
+    0.032
+   ],
+   "tris": 1456,
+   "materials": {
+    "fabric_rug_sage": "#B9D8C0",
+    "fabric_rug_cream": "#F7EBDD",
+    "fabric_rug_lilac": "#C9B6E8",
+    "fabric_rug_rose": "#E9A6B5",
+    "fabric_rug_fringe": "#FBF4EA"
+   },
+   "fbx": "Assets/Art/Catalogue/decor/rug_rect.fbx",
+   "thumb": "Art/catalogue/final/decor/rug_rect.png"
+  },
+  {
+   "id": "rug_round",
+   "cat": "decor",
+   "name": "round fluffy rug, pastel",
+   "size": [
+    1.884,
+    1.885,
+    0.032
+   ],
+   "tris": 2000,
+   "materials": {
+    "fabric_rug_pink": "#F4C6D3",
+    "fabric_rug_cream": "#F7EBDD",
+    "fabric_rug_lilac": "#C9B6E8",
+    "fabric_rug_fringe": "#FBF4EA"
+   },
+   "fbx": "Assets/Art/Catalogue/decor/rug_round.fbx",
+   "thumb": "Art/catalogue/final/decor/rug_round.png"
+  },
+  {
+   "id": "throw_blanket_folded",
+   "cat": "decor",
+   "name": "folded knitted blanket",
+   "size": [
+    0.508,
+    0.394,
+    0.189
+   ],
+   "tris": 3000,
+   "materials": {
+    "fabric_knit_peach": "#F6C9B3",
+    "fabric_knit_cream": "#FBEFE2",
+    "fabric_knit_mint": "#A9DCC6",
+    "fabric_knit_fringe": "#FBEFE2"
+   },
+   "fbx": "Assets/Art/Catalogue/decor/throw_blanket_folded.fbx",
+   "thumb": "Art/catalogue/final/decor/throw_blanket_folded.png"
+  },
+  {
+   "id": "throw_pillow_heart",
+   "cat": "decor",
+   "name": "heart shaped cushion",
+   "size": [
+    0.408,
+    0.126,
+    0.369
+   ],
+   "tris": 2084,
+   "materials": {
+    "fabric_pillow_rose": "#F5B7C5",
+    "fabric_pillow_seam": "#E58FA5",
+    "fabric_pillow_cream": "#FBF4EA"
+   },
+   "fbx": "Assets/Art/Catalogue/decor/throw_pillow_heart.fbx",
+   "thumb": "Art/catalogue/final/decor/throw_pillow_heart.png"
+  },
+  {
+   "id": "vase_ceramic",
+   "cat": "decor",
+   "name": "ceramic vase, wavy shape",
+   "size": [
+    0.217,
+    0.209,
+    0.353
+   ],
+   "tris": 3000,
+   "materials": {
+    "ceramic_vase_peach": "#F6C7A8",
+    "ceramic_vase_cream": "#FBF0E4"
+   },
+   "fbx": "Assets/Art/Catalogue/decor/vase_ceramic.fbx",
+   "thumb": "Art/catalogue/final/decor/vase_ceramic.png"
+  },
+  {
+   "id": "wall_tapestry",
+   "cat": "decor",
+   "name": "wall tapestry with moon design",
+   "size": [
+    1.06,
+    0.052,
+    1.29
+   ],
+   "tris": 1350,
+   "materials": {
+    "fabric_tapestry_sage": "#AFC9B8",
+    "fabric_tapestry_indigo": "#4A4E7A",
+    "fabric_tapestry_cream": "#FBF0DC",
+    "fabric_tapestry_gold": "#E8C77A",
+    "wood_tapestry_rod": "#9A6B45",
+    "fabric_tapestry_tassel": "#F7E7C9"
+   },
+   "fbx": "Assets/Art/Catalogue/decor/wall_tapestry.fbx",
+   "thumb": "Art/catalogue/final/decor/wall_tapestry.png"
+  },
+  {
+   "id": "arcade_cabinet",
+   "cat": "electronics",
+   "name": "retro arcade cabinet",
+   "size": [
+    0.62,
+    0.58,
+    1.66
+   ],
+   "tris": 3304,
+   "materials": {
+    "wood_plywood_pink": "#E9A3B8",
+    "rubber_black": "#2A2A2E",
+    "paint_arcade_kick": "#F7D978",
+    "paint_arcade_dark": "#5B4C78",
+    "metal_chrome": "#DDE3E8",
+    "plastic_red": "#E8607A",
+    "plastic_black": "#2B2730",
+    "plastic_mint": "#A6E0CF",
+    "plastic_yellow": "#F7D978",
+    "plastic_blue": "#8EC9FF",
+    "tv_screen": "#2F3B55",
+    "paint_marquee": "#FF9EC4"
+   },
+   "fbx": "Assets/Art/Catalogue/electronics/arcade_cabinet.fbx",
+   "thumb": "Art/catalogue/final/electronics/arcade_cabinet.png"
+  },
+  {
+   "id": "computer_desk_setup",
+   "cat": "electronics",
+   "name": "desktop computer with monitor",
+   "size": [
+    0.64,
+    0.25,
+    0.52
+   ],
+   "tris": 3964,
+   "materials": {
+    "plastic_white": "#F7F5F0",
+    "pc_screen": "#2F3B55",
+    "plastic_grey": "#B9BCC4",
+    "plastic_lilac": "#C9B6F0",
+    "paint_led_mint": "#A6E0CF",
+    "plastic_black": "#2B2730"
+   },
+   "fbx": "Assets/Art/Catalogue/electronics/computer_desk_setup.fbx",
+   "thumb": "Art/catalogue/final/electronics/computer_desk_setup.png"
+  },
+  {
+   "id": "electric_keyboard",
+   "cat": "electronics",
+   "name": "electric keyboard piano on stand",
+   "size": [
+    1.3,
+    0.369,
+    0.775
+   ],
+   "tris": 4196,
+   "materials": {
+    "paint_keyboard_pink": "#F3B6C8",
+    "paint_keyboard_cream": "#FBF1E4",
+    "plastic_white": "#F7F5F0",
+    "plastic_black": "#2B2730",
+    "paint_led_mint": "#A6E0CF",
+    "metal_chrome": "#DDE3E8",
+    "rubber_black": "#2A2A2E"
+   },
+   "fbx": "Assets/Art/Catalogue/electronics/electric_keyboard.fbx",
+   "thumb": "Art/catalogue/final/electronics/electric_keyboard.png"
+  },
+  {
+   "id": "fan_standing",
+   "cat": "electronics",
+   "name": "retro standing fan",
+   "size": [
+    0.434,
+    0.434,
+    1.311
+   ],
+   "tris": 5000,
+   "materials": {
+    "paint_fan_mint": "#A6E0CF",
+    "plastic_cream": "#FBF3E2",
+    "metal_chrome": "#DDE3E8",
+    "plastic_pink": "#F08FAE",
+    "rubber_black": "#2A2A2E"
+   },
+   "fbx": "Assets/Art/Catalogue/electronics/fan_standing.fbx",
+   "thumb": "Art/catalogue/final/electronics/fan_standing.png"
+  },
+  {
+   "id": "game_console",
+   "cat": "electronics",
+   "name": "game console with controller",
+   "size": [
+    0.362,
+    0.262,
+    0.073
+   ],
+   "tris": 1988,
+   "materials": {
+    "plastic_white": "#F7F5F0",
+    "plastic_black": "#2B2730",
+    "plastic_dark": "#24212A",
+    "paint_led_blue": "#8EC9FF",
+    "plastic_pink": "#F08FAE",
+    "plastic_lilac": "#C9B6F0"
+   },
+   "fbx": "Assets/Art/Catalogue/electronics/game_console.fbx",
+   "thumb": "Art/catalogue/final/electronics/game_console.png"
+  },
+  {
+   "id": "laptop",
+   "cat": "electronics",
+   "name": "open laptop with stickers",
+   "size": [
+    0.34,
+    0.313,
+    0.224
+   ],
+   "tris": 992,
+   "materials": {
+    "plastic_silver": "#C9CED6",
+    "plastic_white": "#F7F5F0",
+    "plastic_charcoal": "#3A3642",
+    "rubber_black": "#2A2A2E",
+    "pc_screen": "#2F3B55",
+    "paint_sticker_pink": "#F08FAE",
+    "paint_sticker_mint": "#A6E0CF",
+    "paint_sticker_yellow": "#F7D978"
+   },
+   "fbx": "Assets/Art/Catalogue/electronics/laptop.fbx",
+   "thumb": "Art/catalogue/final/electronics/laptop.png"
+  },
+  {
+   "id": "projector",
+   "cat": "electronics",
+   "name": "home cinema projector",
+   "size": [
+    0.32,
+    0.246,
+    0.13
+   ],
+   "tris": 2418,
+   "materials": {
+    "plastic_white": "#F7F5F0",
+    "plastic_lilac": "#C9B6F0",
+    "plastic_black": "#2B2730",
+    "glass_clear": "#EAF6FF",
+    "paint_led_mint": "#A6E0CF",
+    "plastic_dark": "#24212A",
+    "rubber_black": "#2A2A2E"
+   },
+   "fbx": "Assets/Art/Catalogue/electronics/projector.fbx",
+   "thumb": "Art/catalogue/final/electronics/projector.png"
+  },
+  {
+   "id": "projector_screen",
+   "cat": "electronics",
+   "name": "pull down projector screen on stand",
+   "size": [
+    1.812,
+    0.798,
+    1.786
+   ],
+   "tris": 972,
+   "materials": {
+    "plastic_white": "#F7F5F0",
+    "plastic_black": "#2B2730",
+    "fabric_screen_white": "#F4F2EE",
+    "metal_chrome": "#DDE3E8",
+    "rubber_black": "#2A2A2E"
+   },
+   "fbx": "Assets/Art/Catalogue/electronics/projector_screen.fbx",
+   "thumb": "Art/catalogue/final/electronics/projector_screen.png"
+  },
+  {
+   "id": "radio_boombox",
+   "cat": "electronics",
+   "name": "pastel boombox stereo",
+   "size": [
+    0.5,
+    0.216,
+    0.45
+   ],
+   "tris": 5000,
+   "materials": {
+    "paint_boombox_pink": "#F3B6C8",
+    "paint_boombox_cream": "#FBF1E4",
+    "rubber_black": "#2A2A2E",
+    "plastic_black": "#2B2730",
+    "fabric_speaker_dark": "#3A3442",
+    "plastic_grey": "#B9BCC4",
+    "glass_smoke": "#6E7280",
+    "plastic_white": "#F7F5F0",
+    "paint_button_pink": "#F08FAE",
+    "paint_button_mint": "#8FD3C1",
+    "paint_button_yellow": "#F7D978",
+    "metal_steel": "#C9CCD2"
+   },
+   "fbx": "Assets/Art/Catalogue/electronics/radio_boombox.fbx",
+   "thumb": "Art/catalogue/final/electronics/radio_boombox.png"
+  },
+  {
+   "id": "radio_kitchen",
+   "cat": "electronics",
+   "name": "small kitchen radio, mint",
+   "size": [
+    0.3,
+    0.15,
+    0.276
+   ],
+   "tris": 1872,
+   "materials": {
+    "plastic_mint": "#A6E0CF",
+    "rubber_black": "#2A2A2E",
+    "plastic_cream": "#FBF3E2",
+    "fabric_grille_cream": "#E9DCC0",
+    "plastic_dark": "#34303C",
+    "metal_chrome": "#DDE3E8",
+    "paint_dial_cream": "#F7EED8",
+    "paint_pointer_red": "#E8607A",
+    "plastic_black": "#2B2730"
+   },
+   "fbx": "Assets/Art/Catalogue/electronics/radio_kitchen.fbx",
+   "thumb": "Art/catalogue/final/electronics/radio_kitchen.png"
+  },
+  {
+   "id": "radio_retro",
+   "cat": "electronics",
+   "name": "retro wooden radio with dial",
+   "size": [
+    0.4,
+    0.188,
+    0.372
+   ],
+   "tris": 2896,
+   "materials": {
+    "wood_walnut": "#B98158",
+    "rubber_black": "#2A2A2E",
+    "fabric_grille_cream": "#E9DCC0",
+    "metal_brass": "#D9B36A",
+    "paint_dial_cream": "#F7EED8",
+    "glass_clear": "#EAF6FF",
+    "paint_pointer_red": "#E8607A",
+    "plastic_black": "#2B2730",
+    "metal_steel": "#C9CCD2"
+   },
+   "fbx": "Assets/Art/Catalogue/electronics/radio_retro.fbx",
+   "thumb": "Art/catalogue/final/electronics/radio_retro.png"
+  },
+  {
+   "id": "record_player",
+   "cat": "electronics",
+   "name": "record player turntable, wood",
+   "size": [
+    0.44,
+    0.348,
+    0.152
+   ],
+   "tris": 2864,
+   "materials": {
+    "wood_walnut": "#B98158",
+    "wood_maple": "#E2B98A",
+    "rubber_black": "#2A2A2E",
+    "plastic_charcoal": "#3A3642",
+    "metal_chrome": "#DDE3E8",
+    "plastic_black": "#2B2730",
+    "paper_label_pink": "#F08FAE",
+    "metal_brass": "#D9B36A",
+    "plastic_cream": "#FBF3E2"
+   },
+   "fbx": "Assets/Art/Catalogue/electronics/record_player.fbx",
+   "thumb": "Art/catalogue/final/electronics/record_player.png"
+  },
+  {
+   "id": "router_plant",
+   "cat": "electronics",
+   "name": "wifi router",
+   "size": [
+    0.22,
+    0.229,
+    0.217
+   ],
+   "tris": 1236,
+   "materials": {
+    "plastic_white": "#F7F5F0",
+    "plastic_mint": "#A6E0CF",
+    "paint_led_mint": "#A6E0CF",
+    "paint_led_blue": "#8EC9FF",
+    "plastic_dark": "#24212A",
+    "plastic_charcoal": "#3A3642"
+   },
+   "fbx": "Assets/Art/Catalogue/electronics/router_plant.fbx",
+   "thumb": "Art/catalogue/final/electronics/router_plant.png"
+  },
+  {
+   "id": "speaker_bookshelf",
+   "cat": "electronics",
+   "name": "pair of bookshelf speakers",
+   "size": [
+    0.36,
+    0.213,
+    0.32
+   ],
+   "tris": 3000,
+   "materials": {
+    "wood_oak": "#C99A6B",
+    "fabric_grille_mint": "#A9D8C8",
+    "rubber_black": "#2A2A2E",
+    "plastic_black": "#2B2730",
+    "plastic_charcoal": "#3A3642",
+    "metal_brass": "#D9B36A"
+   },
+   "fbx": "Assets/Art/Catalogue/electronics/speaker_bookshelf.fbx",
+   "thumb": "Art/catalogue/final/electronics/speaker_bookshelf.png"
+  },
+  {
+   "id": "tv_flat",
+   "cat": "electronics",
+   "name": "flat screen television",
+   "size": [
+    1.3,
+    0.44,
+    1.25
+   ],
+   "tris": 1132,
+   "materials": {
+    "plastic_black": "#2B2730",
+    "plastic_charcoal": "#3A3642",
+    "tv_screen": "#2F3B55",
+    "metal_chrome": "#DDE3E8"
+   },
+   "fbx": "Assets/Art/Catalogue/electronics/tv_flat.fbx",
+   "thumb": "Art/catalogue/final/electronics/tv_flat.png"
+  },
+  {
+   "id": "tv_retro",
+   "cat": "electronics",
+   "name": "retro crt television, cream",
+   "size": [
+    0.586,
+    0.45,
+    0.558
+   ],
+   "tris": 4912,
+   "materials": {
+    "paint_crt_cream": "#F3E7D0",
+    "paint_crt_cream_dark": "#E2CFB1",
+    "tv_screen": "#2F3B55",
+    "plastic_charcoal": "#3A3642",
+    "plastic_black": "#2B2730",
+    "metal_chrome": "#DDE3E8",
+    "rubber_black": "#2A2A2E"
+   },
+   "fbx": "Assets/Art/Catalogue/electronics/tv_retro.fbx",
+   "thumb": "Art/catalogue/final/electronics/tv_retro.png"
+  },
+  {
+   "id": "corkboard",
+   "cat": "frames",
+   "name": "cork board with notes",
+   "size": [
+    0.8,
+    0.044,
+    0.6
+   ],
+   "tris": 1606,
+   "materials": {
+    "wood_honey": "#DA9970",
+    "wood_cork": "#D4A373",
+    "photo_slot": "#D9D9D9",
+    "paper_note_butter": "#FFF1A8",
+    "plastic_pin_red": "#EE5577",
+    "paper_note_mint": "#D3F0E0",
+    "paper_note_rose": "#FFD1DC"
+   },
+   "fbx": "Assets/Art/Catalogue/frames/corkboard.fbx",
+   "thumb": "Art/catalogue/final/frames/corkboard.png"
+  },
+  {
+   "id": "frame_desk_heart",
+   "cat": "frames",
+   "name": "heart shaped photo frame on stand",
+   "size": [
+    0.209,
+    0.08,
+    0.21
+   ],
+   "tris": 1434,
+   "materials": {
+    "paint_pastel_rose": "#F2A7B8",
+    "paint_pastel_rose_dark": "#E08FA3",
+    "photo_slot": "#D9D9D9"
+   },
+   "fbx": "Assets/Art/Catalogue/frames/frame_desk_heart.fbx",
+   "thumb": "Art/catalogue/final/frames/frame_desk_heart.png"
+  },
+  {
+   "id": "frame_desk_small",
+   "cat": "frames",
+   "name": "small standing photo frame, empty",
+   "size": [
+    0.13,
+    0.083,
+    0.2
+   ],
+   "tris": 1002,
+   "materials": {
+    "wood_walnut": "#A96E4E",
+    "paint_pastel_pink": "#F2B5C4",
+    "photo_slot": "#D9D9D9"
+   },
+   "fbx": "Assets/Art/Catalogue/frames/frame_desk_small.fbx",
+   "thumb": "Art/catalogue/final/frames/frame_desk_small.png"
+  },
+  {
+   "id": "frame_polaroid_string",
+   "cat": "frames",
+   "name": "string of polaroid photos with pegs",
+   "size": [
+    1.087,
+    0.012,
+    0.228
+   ],
+   "tris": 1634,
+   "materials": {
+    "fabric_cord_cream": "#EFE3CC",
+    "metal_brass": "#D9B36A",
+    "paper_polaroid": "#FBF8F1",
+    "photo_slot": "#D9D9D9",
+    "wood_peg": "#DDB58A"
+   },
+   "fbx": "Assets/Art/Catalogue/frames/frame_polaroid_string.fbx",
+   "thumb": "Art/catalogue/final/frames/frame_polaroid_string.png"
+  },
+  {
+   "id": "frame_wall_landscape",
+   "cat": "frames",
+   "name": "empty wooden picture frame, landscape",
+   "size": [
+    0.708,
+    0.054,
+    0.508
+   ],
+   "tris": 910,
+   "materials": {
+    "wood_walnut": "#A96E4E",
+    "wood_honey": "#DA9970",
+    "photo_slot": "#D9D9D9"
+   },
+   "fbx": "Assets/Art/Catalogue/frames/frame_wall_landscape.fbx",
+   "thumb": "Art/catalogue/final/frames/frame_wall_landscape.png"
+  },
+  {
+   "id": "frame_wall_ornate",
+   "cat": "frames",
+   "name": "ornate gold picture frame, empty",
+   "size": [
+    0.886,
+    0.082,
+    0.726
+   ],
+   "tris": 4000,
+   "materials": {
+    "metal_gold": "#E8C872",
+    "metal_gold_dark": "#C9A24E",
+    "photo_slot": "#D9D9D9"
+   },
+   "fbx": "Assets/Art/Catalogue/frames/frame_wall_ornate.fbx",
+   "thumb": "Art/catalogue/final/frames/frame_wall_ornate.png"
+  },
+  {
+   "id": "frame_wall_portrait",
+   "cat": "frames",
+   "name": "empty white picture frame, portrait",
+   "size": [
+    0.458,
+    0.054,
+    0.608
+   ],
+   "tris": 910,
+   "materials": {
+    "paint_white": "#FBF7F0",
+    "paint_white_dark": "#EDE5D6",
+    "photo_slot": "#D9D9D9"
+   },
+   "fbx": "Assets/Art/Catalogue/frames/frame_wall_portrait.fbx",
+   "thumb": "Art/catalogue/final/frames/frame_wall_portrait.png"
+  },
+  {
+   "id": "frame_wall_round",
+   "cat": "frames",
+   "name": "round wooden picture frame, empty",
+   "size": [
+    0.501,
+    0.058,
+    0.544
+   ],
+   "tris": 2000,
+   "materials": {
+    "wood_walnut": "#A96E4E",
+    "wood_honey": "#DA9970",
+    "photo_slot": "#D9D9D9"
+   },
+   "fbx": "Assets/Art/Catalogue/frames/frame_wall_round.fbx",
+   "thumb": "Art/catalogue/final/frames/frame_wall_round.png"
+  },
+  {
+   "id": "mirror_floor",
+   "cat": "frames",
+   "name": "arched floor mirror, gold",
+   "size": [
+    0.68,
+    0.12,
+    1.781
+   ],
+   "tris": 2702,
+   "materials": {
+    "metal_gold": "#E8C872",
+    "metal_gold_dark": "#C9A24E",
+    "mirror": "#E8EEF2"
+   },
+   "fbx": "Assets/Art/Catalogue/frames/mirror_floor.fbx",
+   "thumb": "Art/catalogue/final/frames/mirror_floor.png"
+  },
+  {
+   "id": "mirror_sunburst",
+   "cat": "frames",
+   "name": "sunburst wall mirror",
+   "size": [
+    0.62,
+    0.061,
+    0.794
+   ],
+   "tris": 5000,
+   "materials": {
+    "metal_gold": "#E8C872",
+    "mirror": "#E8EEF2",
+    "metal_gold_dark": "#C9A24E"
+   },
+   "fbx": "Assets/Art/Catalogue/frames/mirror_sunburst.fbx",
+   "thumb": "Art/catalogue/final/frames/mirror_sunburst.png"
+  },
+  {
+   "id": "bread_basket",
+   "cat": "kitchen",
+   "name": "basket of bread loaves",
+   "size": [
+    0.332,
+    0.332,
+    0.162
+   ],
+   "tris": 4000,
+   "materials": {
+    "wood_pale": "#E8C9A8",
+    "wood_honey": "#DA9970",
+    "paint_toast": "#E8B878",
+    "paint_cream": "#F6E7CF"
+   },
+   "fbx": "Assets/Art/Catalogue/kitchen/bread_basket.fbx",
+   "thumb": "Art/catalogue/final/kitchen/bread_basket.png"
+  },
+  {
+   "id": "cake_stand",
+   "cat": "kitchen",
+   "name": "strawberry cake on a cake stand",
+   "size": [
+    0.287,
+    0.287,
+    0.326
+   ],
+   "tris": 4000,
+   "materials": {
+    "ceramic_cream": "#F6F0E8",
+    "metal_brass": "#D9B36A",
+    "paint_cream": "#F6E7CF",
+    "paint_pink": "#FFC4D6",
+    "fruit_red": "#F2545B",
+    "plant_leaf": "#8DBE8A"
+   },
+   "fbx": "Assets/Art/Catalogue/kitchen/cake_stand.fbx",
+   "thumb": "Art/catalogue/final/kitchen/cake_stand.png"
+  },
+  {
+   "id": "coffee_machine",
+   "cat": "kitchen",
+   "name": "espresso coffee machine",
+   "size": [
+    0.31,
+    0.35,
+    0.27
+   ],
+   "tris": 1848,
+   "materials": {
+    "paint_mint": "#BFE8D6",
+    "plastic_black": "#2B2730",
+    "metal_steel": "#C9CCD2",
+    "metal_chrome": "#DDE2E6",
+    "glass_smoked": "#3E3A44",
+    "plastic_cream": "#FFF6EE"
+   },
+   "fbx": "Assets/Art/Catalogue/kitchen/coffee_machine.fbx",
+   "thumb": "Art/catalogue/final/kitchen/coffee_machine.png"
+  },
+  {
+   "id": "dish_rack",
+   "cat": "kitchen",
+   "name": "dish rack with plates",
+   "size": [
+    0.42,
+    0.28,
+    0.212
+   ],
+   "tris": 3744,
+   "materials": {
+    "plastic_cream": "#FFF6EE",
+    "metal_steel": "#C9CCD2",
+    "ceramic_cream": "#F6F0E8",
+    "ceramic_pink": "#FFD9DE",
+    "ceramic_mint": "#BFE0D0"
+   },
+   "fbx": "Assets/Art/Catalogue/kitchen/dish_rack.fbx",
+   "thumb": "Art/catalogue/final/kitchen/dish_rack.png"
+  },
+  {
+   "id": "fridge_retro",
+   "cat": "kitchen",
+   "name": "retro fridge, pastel mint",
+   "size": [
+    0.62,
+    0.683,
+    1.6
+   ],
+   "tris": 1140,
+   "materials": {
+    "paint_mint": "#BFE8D6",
+    "metal_chrome": "#DDE2E6",
+    "plastic_black": "#2B2730"
+   },
+   "fbx": "Assets/Art/Catalogue/kitchen/fridge_retro.fbx",
+   "thumb": "Art/catalogue/final/kitchen/fridge_retro.png"
+  },
+  {
+   "id": "fruit_bowl",
+   "cat": "kitchen",
+   "name": "bowl of fruit",
+   "size": [
+    0.282,
+    0.282,
+    0.196
+   ],
+   "tris": 4000,
+   "materials": {
+    "ceramic_cream": "#F6F0E8",
+    "ceramic_pink": "#FFD9DE",
+    "fruit_red": "#F2545B",
+    "fruit_orange": "#FFB84D",
+    "fruit_yellow": "#F7E26B",
+    "fruit_green": "#9BCB6B",
+    "wood_caramel": "#CC9367"
+   },
+   "fbx": "Assets/Art/Catalogue/kitchen/fruit_bowl.fbx",
+   "thumb": "Art/catalogue/final/kitchen/fruit_bowl.png"
+  },
+  {
+   "id": "kettle",
+   "cat": "kitchen",
+   "name": "electric kettle, pastel",
+   "size": [
+    0.232,
+    0.185,
+    0.237
+   ],
+   "tris": 3000,
+   "materials": {
+    "paint_lilac": "#D9C7F0",
+    "metal_chrome": "#DDE2E6",
+    "plastic_black": "#2B2730"
+   },
+   "fbx": "Assets/Art/Catalogue/kitchen/kettle.fbx",
+   "thumb": "Art/catalogue/final/kitchen/kettle.png"
+  },
+  {
+   "id": "kitchen_island",
+   "cat": "kitchen",
+   "name": "kitchen island with stools",
+   "size": [
+    1.84,
+    1.306,
+    0.941
+   ],
+   "tris": 10000,
+   "materials": {
+    "paint_sage": "#C9DDC0",
+    "plastic_black": "#2B2730",
+    "metal_brass": "#D9B36A",
+    "wood_caramel": "#CC9367",
+    "wood_honey": "#DA9970"
+   },
+   "fbx": "Assets/Art/Catalogue/kitchen/kitchen_island.fbx",
+   "thumb": "Art/catalogue/final/kitchen/kitchen_island.png"
+  },
+  {
+   "id": "microwave",
+   "cat": "kitchen",
+   "name": "microwave oven, pink",
+   "size": [
+    0.5,
+    0.458,
+    0.306
+   ],
+   "tris": 1924,
+   "materials": {
+    "paint_pink": "#FFC4D6",
+    "plastic_black": "#2B2730",
+    "glass_smoked": "#3E3A44",
+    "metal_chrome": "#DDE2E6",
+    "paint_pink_dark": "#F2A7BE",
+    "plastic_cream": "#FFF6EE"
+   },
+   "fbx": "Assets/Art/Catalogue/kitchen/microwave.fbx",
+   "thumb": "Art/catalogue/final/kitchen/microwave.png"
+  },
+  {
+   "id": "pot_plant_herbs",
+   "cat": "kitchen",
+   "name": "herb pots on a tray",
+   "size": [
+    0.4,
+    0.2,
+    0.202
+   ],
+   "tris": 5000,
+   "materials": {
+    "wood_pale": "#E8C9A8",
+    "ceramic_terracotta": "#F0B9A0",
+    "paper_soil": "#8C6B55",
+    "plant_basil": "#7FB77E",
+    "ceramic_sage": "#CFE3CB",
+    "plant_mint": "#9ED5B5",
+    "plant_sage": "#A8C9A0"
+   },
+   "fbx": "Assets/Art/Catalogue/kitchen/pot_plant_herbs.fbx",
+   "thumb": "Art/catalogue/final/kitchen/pot_plant_herbs.png"
+  },
+  {
+   "id": "rice_cooker",
+   "cat": "kitchen",
+   "name": "cute rice cooker",
+   "size": [
+    0.279,
+    0.3,
+    0.286
+   ],
+   "tris": 3000,
+   "materials": {
+    "paint_pink": "#FFC4D6",
+    "paint_cream": "#F6E7CF",
+    "plastic_black": "#2B2730",
+    "glass_smoked": "#3E3A44",
+    "plastic_cream": "#FFF6EE"
+   },
+   "fbx": "Assets/Art/Catalogue/kitchen/rice_cooker.fbx",
+   "thumb": "Art/catalogue/final/kitchen/rice_cooker.png"
+  },
+  {
+   "id": "spice_rack",
+   "cat": "kitchen",
+   "name": "spice rack with jars",
+   "size": [
+    0.421,
+    0.085,
+    0.376
+   ],
+   "tris": 5000,
+   "materials": {
+    "wood_honey": "#DA9970",
+    "wood_pale": "#E8C9A8",
+    "glass_clear": "#E9F4F5",
+    "paint_saffron": "#F2B233",
+    "metal_brass": "#D9B36A",
+    "paint_paprika": "#E0603A",
+    "paint_cinnamon": "#B5713E",
+    "plant_herb": "#7FB77E"
+   },
+   "fbx": "Assets/Art/Catalogue/kitchen/spice_rack.fbx",
+   "thumb": "Art/catalogue/final/kitchen/spice_rack.png"
+  },
+  {
+   "id": "stand_mixer",
+   "cat": "kitchen",
+   "name": "stand mixer, pastel pink",
+   "size": [
+    0.387,
+    0.367,
+    0.4
+   ],
+   "tris": 4000,
+   "materials": {
+    "paint_pink": "#FFC4D6",
+    "metal_chrome": "#DDE2E6",
+    "paint_pink_dark": "#F2A7BE",
+    "plastic_black": "#2B2730",
+    "metal_steel": "#C9CCD2",
+    "paint_cream": "#F6E7CF"
+   },
+   "fbx": "Assets/Art/Catalogue/kitchen/stand_mixer.fbx",
+   "thumb": "Art/catalogue/final/kitchen/stand_mixer.png"
+  },
+  {
+   "id": "stove_retro",
+   "cat": "kitchen",
+   "name": "retro gas stove oven, cream",
+   "size": [
+    0.9,
+    0.688,
+    0.89
+   ],
+   "tris": 3144,
+   "materials": {
+    "paint_cream": "#F6E7CF",
+    "plastic_black": "#2B2730",
+    "metal_steel": "#C9CCD2",
+    "plastic_cream": "#FFF6EE",
+    "glass_smoked": "#4A4550",
+    "metal_chrome": "#DDE2E6"
+   },
+   "fbx": "Assets/Art/Catalogue/kitchen/stove_retro.fbx",
+   "thumb": "Art/catalogue/final/kitchen/stove_retro.png"
+  },
+  {
+   "id": "teapot_set",
+   "cat": "kitchen",
+   "name": "teapot with two cups",
+   "size": [
+    0.328,
+    0.26,
+    0.182
+   ],
+   "tris": 4000,
+   "materials": {
+    "wood_pale": "#E8C9A8",
+    "ceramic_pink": "#FFD9DE",
+    "metal_brass": "#D9B36A",
+    "ceramic_cream": "#F6F0E8",
+    "tea": "#C97B4A"
+   },
+   "fbx": "Assets/Art/Catalogue/kitchen/teapot_set.fbx",
+   "thumb": "Art/catalogue/final/kitchen/teapot_set.png"
+  },
+  {
+   "id": "toaster",
+   "cat": "kitchen",
+   "name": "retro toaster",
+   "size": [
+    0.3,
+    0.214,
+    0.176
+   ],
+   "tris": 1084,
+   "materials": {
+    "paint_red": "#F4A09A",
+    "metal_chrome": "#DDE2E6",
+    "metal_dark": "#6E6A74",
+    "plastic_black": "#2B2730"
+   },
+   "fbx": "Assets/Art/Catalogue/kitchen/toaster.fbx",
+   "thumb": "Art/catalogue/final/kitchen/toaster.png"
+  },
+  {
+   "id": "trash_can",
+   "cat": "kitchen",
+   "name": "pedal bin, pastel yellow",
+   "size": [
+    0.272,
+    0.301,
+    0.496
+   ],
+   "tris": 3000,
+   "materials": {
+    "paint_yellow": "#FFE9A3",
+    "metal_chrome": "#DDE2E6",
+    "paint_yellow_dark": "#F7D977",
+    "plastic_black": "#2B2730"
+   },
+   "fbx": "Assets/Art/Catalogue/kitchen/trash_can.fbx",
+   "thumb": "Art/catalogue/final/kitchen/trash_can.png"
+  },
+  {
+   "id": "candles_set",
+   "cat": "lights",
+   "name": "set of three candles on a tray",
+   "size": [
+    0.29,
+    0.29,
+    0.261
+   ],
+   "tris": 3000,
+   "materials": {
+    "ceramic_cream": "#F6EFE2",
+    "ceramic_peach": "#F7C7A8",
+    "paper_candle_cream": "#FFF6E6",
+    "plastic_black": "#2B2730",
+    "lamp_flame": "#FFE49A",
+    "paper_candle_pink": "#F6BFD0",
+    "paper_candle_mint": "#BFE6D6"
+   },
+   "fbx": "Assets/Art/Catalogue/lights/candles_set.fbx",
+   "thumb": "Art/catalogue/final/lights/candles_set.png"
+  },
+  {
+   "id": "fairy_light_jar",
+   "cat": "lights",
+   "name": "glass jar with fairy lights",
+   "size": [
+    0.189,
+    0.189,
+    0.25
+   ],
+   "tris": 3000,
+   "materials": {
+    "glass_clear": "#EAF6FF",
+    "fabric_fill_cream": "#FBF4E4",
+    "wood_cork": "#C9A27A",
+    "plastic_clear_wire": "#E9E4DC",
+    "fairy_light": "#FFF0C0"
+   },
+   "fbx": "Assets/Art/Catalogue/lights/fairy_light_jar.fbx",
+   "thumb": "Art/catalogue/final/lights/fairy_light_jar.png"
+  },
+  {
+   "id": "lamp_desk",
+   "cat": "lights",
+   "name": "adjustable desk lamp, mint",
+   "size": [
+    0.493,
+    0.26,
+    0.5
+   ],
+   "tris": 2446,
+   "materials": {
+    "paint_lamp_mint_dark": "#7FC4B0",
+    "rubber_black": "#2A2A2E",
+    "metal_steel": "#C9CCD2",
+    "paint_lamp_mint": "#A6E0CF",
+    "plastic_black": "#2B2730",
+    "lamp_shade_mint": "#D9F5EC"
+   },
+   "fbx": "Assets/Art/Catalogue/lights/lamp_desk.fbx",
+   "thumb": "Art/catalogue/final/lights/lamp_desk.png"
+  },
+  {
+   "id": "lamp_floor_arc",
+   "cat": "lights",
+   "name": "arc floor lamp, brass",
+   "size": [
+    1.212,
+    0.414,
+    1.911
+   ],
+   "tris": 3698,
+   "materials": {
+    "stone_marble_cream": "#EFE6D8",
+    "metal_brass": "#D9B36A",
+    "lamp_bulb": "#FFF4DC",
+    "lamp_shade": "#FFE9C7"
+   },
+   "fbx": "Assets/Art/Catalogue/lights/lamp_floor_arc.fbx",
+   "thumb": "Art/catalogue/final/lights/lamp_floor_arc.png"
+  },
+  {
+   "id": "lamp_floor_paper",
+   "cat": "lights",
+   "name": "paper lantern floor lamp",
+   "size": [
+    0.417,
+    0.417,
+    1.371
+   ],
+   "tris": 5530,
+   "materials": {
+    "wood_bamboo": "#D9B07E",
+    "wood_bamboo_dark": "#B98158",
+    "paper_lantern_peach": "#FFD3B6",
+    "metal_brass": "#D9B36A",
+    "lamp_bulb": "#FFF4DC"
+   },
+   "fbx": "Assets/Art/Catalogue/lights/lamp_floor_paper.fbx",
+   "thumb": "Art/catalogue/final/lights/lamp_floor_paper.png"
+  },
+  {
+   "id": "lamp_lava",
+   "cat": "lights",
+   "name": "lava lamp, purple",
+   "size": [
+    0.2,
+    0.2,
+    0.382
+   ],
+   "tris": 2998,
+   "materials": {
+    "plastic_black": "#2B2730",
+    "metal_chrome": "#DDE3E8",
+    "glass_clear": "#EAF6FF",
+    "paint_lava_purple": "#9B6FD6",
+    "paint_lava_pink": "#F08FC8",
+    "lamp_bulb": "#FFF4DC"
+   },
+   "fbx": "Assets/Art/Catalogue/lights/lamp_lava.fbx",
+   "thumb": "Art/catalogue/final/lights/lamp_lava.png"
+  },
+  {
+   "id": "lamp_moon",
+   "cat": "lights",
+   "name": "moon lamp on wooden stand",
+   "size": [
+    0.166,
+    0.166,
+    0.25
+   ],
+   "tris": 3000,
+   "materials": {
+    "lamp_shade_moon": "#FFF6E0",
+    "paint_moon_crater": "#EADBC0",
+    "wood_walnut": "#B98158"
+   },
+   "fbx": "Assets/Art/Catalogue/lights/lamp_moon.fbx",
+   "thumb": "Art/catalogue/final/lights/lamp_moon.png"
+  },
+  {
+   "id": "lamp_neon_heart",
+   "cat": "lights",
+   "name": "neon heart sign",
+   "size": [
+    0.5,
+    0.045,
+    0.478
+   ],
+   "tris": 1364,
+   "materials": {
+    "wood_plate_dark": "#4A3A4E",
+    "metal_brass": "#D9B36A",
+    "paint_neon_pink": "#FF7FB8"
+   },
+   "fbx": "Assets/Art/Catalogue/lights/lamp_neon_heart.fbx",
+   "thumb": "Art/catalogue/final/lights/lamp_neon_heart.png"
+  },
+  {
+   "id": "lamp_pendant_glass",
+   "cat": "lights",
+   "name": "glass globe pendant lamp",
+   "size": [
+    0.2,
+    0.2,
+    0.34
+   ],
+   "tris": 3000,
+   "materials": {
+    "glass_frosted_pink": "#F6C6D6",
+    "metal_brass": "#D9B36A",
+    "lamp_bulb": "#FFF4DC",
+    "fabric_cord_cream": "#F3EBDD"
+   },
+   "fbx": "Assets/Art/Catalogue/lights/lamp_pendant_glass.fbx",
+   "thumb": "Art/catalogue/final/lights/lamp_pendant_glass.png"
+  },
+  {
+   "id": "lamp_pendant_rattan",
+   "cat": "lights",
+   "name": "rattan pendant lamp shade",
+   "size": [
+    0.41,
+    0.41,
+    0.5
+   ],
+   "tris": 4184,
+   "materials": {
+    "wood_rattan": "#D8B98A",
+    "wood_rattan_dark": "#B8955F",
+    "metal_brass": "#D9B36A",
+    "lamp_bulb": "#FFF4DC",
+    "fabric_cord_cream": "#F3EBDD"
+   },
+   "fbx": "Assets/Art/Catalogue/lights/lamp_pendant_rattan.fbx",
+   "thumb": "Art/catalogue/final/lights/lamp_pendant_rattan.png"
+  },
+  {
+   "id": "lamp_table_ceramic",
+   "cat": "lights",
+   "name": "ceramic table lamp with pleated shade",
+   "size": [
+    0.33,
+    0.33,
+    0.513
+   ],
+   "tris": 5000,
+   "materials": {
+    "ceramic_mint": "#A6C5C3",
+    "ceramic_mint_dark": "#8FB3B1",
+    "fabric_felt_dark": "#6E6270",
+    "metal_brass": "#D9B36A",
+    "lamp_bulb": "#FFF4DC",
+    "lamp_shade_cream": "#FFF0D8",
+    "fabric_trim_cream": "#F4E2C4"
+   },
+   "fbx": "Assets/Art/Catalogue/lights/lamp_table_ceramic.fbx",
+   "thumb": "Art/catalogue/final/lights/lamp_table_ceramic.png"
+  },
+  {
+   "id": "lamp_table_mushroom",
+   "cat": "lights",
+   "name": "mushroom table lamp, pink",
+   "size": [
+    0.33,
+    0.33,
+    0.254
+   ],
+   "tris": 4000,
+   "materials": {
+    "ceramic_cream": "#F6EFE2",
+    "ceramic_cream_dark": "#E8DCC8",
+    "metal_brass": "#D9B36A",
+    "lamp_shade_pink": "#F5A3C0",
+    "lamp_bulb": "#FFF4DC",
+    "paint_cap_spot": "#FFF4F8"
+   },
+   "fbx": "Assets/Art/Catalogue/lights/lamp_table_mushroom.fbx",
+   "thumb": "Art/catalogue/final/lights/lamp_table_mushroom.png"
+  },
+  {
+   "id": "lantern_garden",
+   "cat": "lights",
+   "name": "garden lantern with candle",
+   "size": [
+    0.16,
+    0.16,
+    0.491
+   ],
+   "tris": 1552,
+   "materials": {
+    "metal_iron_dark": "#4F6B5C",
+    "metal_iron_green": "#6E8C7A",
+    "glass_amber": "#FFD79A",
+    "paper_candle_cream": "#FFF6E6",
+    "lamp_flame": "#FFE49A"
+   },
+   "fbx": "Assets/Art/Catalogue/lights/lantern_garden.fbx",
+   "thumb": "Art/catalogue/final/lights/lantern_garden.png"
+  },
+  {
+   "id": "bbq_grill",
+   "cat": "outdoor",
+   "name": "kettle barbecue grill",
+   "size": [
+    0.866,
+    0.764,
+    0.906
+   ],
+   "tris": 5000,
+   "materials": {
+    "metal_enamel_coral": "#E8736B",
+    "metal_grate": "#9EA3AD",
+    "metal_ash_tin": "#3C3F47",
+    "metal_leg_dark": "#4A4D55",
+    "metal_enamel_lid": "#F08A80",
+    "wood_grill_handle": "#D9AE7E"
+   },
+   "fbx": "Assets/Art/Catalogue/outdoor/bbq_grill.fbx",
+   "thumb": "Art/catalogue/final/outdoor/bbq_grill.png"
+  },
+  {
+   "id": "bicycle",
+   "cat": "outdoor",
+   "name": "pastel city bicycle with basket",
+   "size": [
+    1.708,
+    0.448,
+    1.106
+   ],
+   "tris": 3576,
+   "materials": {
+    "rubber_bike_tyre": "#2E2E36",
+    "metal_bike_chrome": "#D8DCE6",
+    "paint_bike_mint": "#A8E6CF",
+    "plastic_bike_saddle": "#F2C6DE",
+    "rubber_bike_grip": "#5E4A5C",
+    "wood_bike_basket": "#D9B98A"
+   },
+   "fbx": "Assets/Art/Catalogue/outdoor/bicycle.fbx",
+   "thumb": "Art/catalogue/final/outdoor/bicycle.png"
+  },
+  {
+   "id": "bird_bath",
+   "cat": "outdoor",
+   "name": "stone bird bath",
+   "size": [
+    0.639,
+    0.639,
+    0.8
+   ],
+   "tris": 5000,
+   "materials": {
+    "stone_bird_bath": "#DCD6CB",
+    "glass_bird_bath_water": "#B9E4EE",
+    "stone_bird_bath_moss": "#A9B89A"
+   },
+   "fbx": "Assets/Art/Catalogue/outdoor/bird_bath.fbx",
+   "thumb": "Art/catalogue/final/outdoor/bird_bath.png"
+  },
+  {
+   "id": "deck_chair",
+   "cat": "outdoor",
+   "name": "striped deck chair",
+   "size": [
+    0.716,
+    1.05,
+    0.85
+   ],
+   "tris": 5000,
+   "materials": {
+    "wood_deck_chair": "#D9B38C",
+    "fabric_stripe_cream": "#FFF4E6",
+    "fabric_stripe_pink": "#F5A3B5"
+   },
+   "fbx": "Assets/Art/Catalogue/outdoor/deck_chair.fbx",
+   "thumb": "Art/catalogue/final/outdoor/deck_chair.png"
+  },
+  {
+   "id": "fire_pit",
+   "cat": "outdoor",
+   "name": "outdoor fire pit",
+   "size": [
+    0.968,
+    0.968,
+    0.674
+   ],
+   "tris": 4796,
+   "materials": {
+    "stone_fire_pit": "#C6BDB0",
+    "stone_fire_pit_rim": "#B5ABA0",
+    "stone_fire_coal": "#3A3230",
+    "wood_fire_log": "#8C6446",
+    "lamp_fire_ember": "#FFD27A",
+    "lamp_fire_flame": "#FFB04D"
+   },
+   "fbx": "Assets/Art/Catalogue/outdoor/fire_pit.fbx",
+   "thumb": "Art/catalogue/final/outdoor/fire_pit.png"
+  },
+  {
+   "id": "garden_bench",
+   "cat": "outdoor",
+   "name": "garden bench, white iron",
+   "size": [
+    1.406,
+    0.597,
+    0.932
+   ],
+   "tris": 2088,
+   "materials": {
+    "metal_iron_white": "#F2F2EE"
+   },
+   "fbx": "Assets/Art/Catalogue/outdoor/garden_bench.fbx",
+   "thumb": "Art/catalogue/final/outdoor/garden_bench.png"
+  },
+  {
+   "id": "garden_gnome",
+   "cat": "outdoor",
+   "name": "garden gnome",
+   "size": [
+    0.271,
+    0.181,
+    0.4
+   ],
+   "tris": 4000,
+   "materials": {
+    "fabric_gnome_robe": "#7FA6D9",
+    "paint_gnome_hat": "#E85D5D",
+    "rubber_gnome_boot": "#6B4A2F",
+    "ceramic_gnome_skin": "#F5D3B3",
+    "fabric_gnome_beard": "#F4F1EC",
+    "plastic_gnome_eye": "#2B2730",
+    "paint_gnome_cheek": "#F7A8A8"
+   },
+   "fbx": "Assets/Art/Catalogue/outdoor/garden_gnome.fbx",
+   "thumb": "Art/catalogue/final/outdoor/garden_gnome.png"
+  },
+  {
+   "id": "hammock_stand",
+   "cat": "outdoor",
+   "name": "hammock on a wooden stand",
+   "size": [
+    2.7,
+    1.32,
+    1.005
+   ],
+   "tris": 8000,
+   "materials": {
+    "wood_hammock_stand": "#C99A6E",
+    "fabric_hammock_cream": "#FFF3E0",
+    "fabric_hammock_stripe": "#F4B6C9",
+    "fabric_rope_natural": "#E9D9B8"
+   },
+   "fbx": "Assets/Art/Catalogue/outdoor/hammock_stand.fbx",
+   "thumb": "Art/catalogue/final/outdoor/hammock_stand.png"
+  },
+  {
+   "id": "hot_tub",
+   "cat": "outdoor",
+   "name": "wooden hot tub",
+   "size": [
+    2.098,
+    2.098,
+    0.942
+   ],
+   "tris": 6000,
+   "materials": {
+    "wood_hot_tub": "#C98B5A",
+    "glass_hot_tub_water": "#9FD8E8",
+    "metal_hot_tub_hoop": "#8C8A86"
+   },
+   "fbx": "Assets/Art/Catalogue/outdoor/hot_tub.fbx",
+   "thumb": "Art/catalogue/final/outdoor/hot_tub.png"
+  },
+  {
+   "id": "mailbox",
+   "cat": "outdoor",
+   "name": "mailbox on a post",
+   "size": [
+    0.391,
+    0.266,
+    1.222
+   ],
+   "tris": 2712,
+   "materials": {
+    "wood_mailbox_post": "#B98C5E",
+    "paint_mailbox_blue": "#8FB8E8",
+    "metal_mailbox_slot": "#3A3D46",
+    "metal_mailbox_brass": "#D9B36A",
+    "paint_mailbox_flag": "#F26B6B"
+   },
+   "fbx": "Assets/Art/Catalogue/outdoor/mailbox.fbx",
+   "thumb": "Art/catalogue/final/outdoor/mailbox.png"
+  },
+  {
+   "id": "parasol",
+   "cat": "outdoor",
+   "name": "garden parasol umbrella",
+   "size": [
+    2.587,
+    2.587,
+    2.301
+   ],
+   "tris": 5000,
+   "materials": {
+    "stone_parasol_base": "#C9C3BA",
+    "wood_parasol_pole": "#B98A5E",
+    "metal_parasol_brass": "#D9B36A",
+    "fabric_parasol_pink": "#F6A6B8",
+    "fabric_parasol_cream": "#FFF1DC"
+   },
+   "fbx": "Assets/Art/Catalogue/outdoor/parasol.fbx",
+   "thumb": "Art/catalogue/final/outdoor/parasol.png"
+  },
+  {
+   "id": "patio_set",
+   "cat": "outdoor",
+   "name": "bistro table with two chairs",
+   "size": [
+    1.566,
+    0.741,
+    0.943
+   ],
+   "tris": 7856,
+   "materials": {
+    "metal_iron_mint": "#BFE8D8",
+    "paint_bistro_top": "#FFFFFF",
+    "fabric_cushion_cream": "#FFF2DC"
+   },
+   "fbx": "Assets/Art/Catalogue/outdoor/patio_set.fbx",
+   "thumb": "Art/catalogue/final/outdoor/patio_set.png"
+  },
+  {
+   "id": "swing_seat",
+   "cat": "outdoor",
+   "name": "porch swing seat",
+   "size": [
+    2.0,
+    0.58,
+    1.54
+   ],
+   "tris": 2248,
+   "materials": {
+    "wood_porch_beam": "#B98C5E",
+    "wood_porch_swing": "#E3C29A",
+    "fabric_swing_cushion": "#BFE3F2",
+    "metal_chain_brass": "#C9B17A"
+   },
+   "fbx": "Assets/Art/Catalogue/outdoor/swing_seat.fbx",
+   "thumb": "Art/catalogue/final/outdoor/swing_seat.png"
+  },
+  {
+   "id": "watering_can",
+   "cat": "outdoor",
+   "name": "metal watering can",
+   "size": [
+    0.4,
+    0.176,
+    0.247
+   ],
+   "tris": 3000,
+   "materials": {
+    "metal_can_mint": "#A9DCCB",
+    "metal_can_rim": "#7FC2AE",
+    "metal_can_rose": "#8FCFBD"
+   },
+   "fbx": "Assets/Art/Catalogue/outdoor/watering_can.fbx",
+   "thumb": "Art/catalogue/final/outdoor/watering_can.png"
+  },
+  {
+   "id": "bush_round",
+   "cat": "plants",
+   "name": "round garden bush",
+   "size": [
+    1.0,
+    0.937,
+    0.876
+   ],
+   "tris": 7912,
+   "materials": {
+    "plant_grass_soil": "#7DAA6A",
+    "wood_bush_stem": "#6B5444",
+    "plant_bush_green": "#5FAE6C",
+    "plant_bush_deep": "#4A9460",
+    "plant_bush_light": "#8DCB80",
+    "paint_bush_pink": "#FFA8C5"
+   },
+   "fbx": "Assets/Art/Catalogue/plants/bush_round.fbx",
+   "thumb": "Art/catalogue/final/plants/bush_round.png"
+  },
+  {
+   "id": "flowers_sunflowers",
+   "cat": "plants",
+   "name": "sunflowers in a jug",
+   "size": [
+    0.523,
+    0.424,
+    0.665
+   ],
+   "tris": 7844,
+   "materials": {
+    "ceramic_butter": "#FFF0B8",
+    "plant_sunflower_stem": "#5E9A58",
+    "plant_sunflower_centre": "#5B3A24",
+    "paint_sunflower_yellow": "#FFC93C",
+    "plant_sunflower_leaf": "#5EA86A"
+   },
+   "fbx": "Assets/Art/Catalogue/plants/flowers_sunflowers.fbx",
+   "thumb": "Art/catalogue/final/plants/flowers_sunflowers.png"
+  },
+  {
+   "id": "flowers_tulips",
+   "cat": "plants",
+   "name": "tulips in a glass vase",
+   "size": [
+    0.189,
+    0.195,
+    0.46
+   ],
+   "tris": 6000,
+   "materials": {
+    "glass_clear": "#E4F4F2",
+    "plant_tulip_stem": "#5A9A5F",
+    "paint_tulip_0": "#F78FA7",
+    "plant_tulip_leaf": "#6BB577",
+    "paint_tulip_1": "#FFD36E",
+    "paint_tulip_2": "#FF7B7B",
+    "paint_tulip_3": "#FFB3D1",
+    "paint_tulip_4": "#C9A6F2"
+   },
+   "fbx": "Assets/Art/Catalogue/plants/flowers_tulips.fbx",
+   "thumb": "Art/catalogue/final/plants/flowers_tulips.png"
+  },
+  {
+   "id": "flowers_vase_roses",
+   "cat": "plants",
+   "name": "vase of pink roses",
+   "size": [
+    0.24,
+    0.24,
+    0.486
+   ],
+   "tris": 8000,
+   "materials": {
+    "glass_clear": "#E4F4F2",
+    "plant_rose_stem": "#4C8A56",
+    "paint_rose_pink": "#F0799B",
+    "paint_rose_deep": "#D9557C",
+    "plant_rose_leaf": "#5BA56A"
+   },
+   "fbx": "Assets/Art/Catalogue/plants/flowers_vase_roses.fbx",
+   "thumb": "Art/catalogue/final/plants/flowers_vase_roses.png"
+  },
+  {
+   "id": "plant_bonsai",
+   "cat": "plants",
+   "name": "bonsai tree in pot",
+   "size": [
+    0.4,
+    0.283,
+    0.386
+   ],
+   "tris": 7700,
+   "materials": {
+    "ceramic_blue": "#9CC3DE",
+    "plant_moss": "#6E8A5A",
+    "wood_bonsai_bark": "#7A5A44",
+    "plant_bonsai_light": "#7BBE72",
+    "plant_bonsai_green": "#4F9A5C"
+   },
+   "fbx": "Assets/Art/Catalogue/plants/plant_bonsai.fbx",
+   "thumb": "Art/catalogue/final/plants/plant_bonsai.png"
+  },
+  {
+   "id": "plant_cactus_set",
+   "cat": "plants",
+   "name": "three small cacti in pots",
+   "size": [
+    0.314,
+    0.234,
+    0.252
+   ],
+   "tris": 6000,
+   "materials": {
+    "ceramic_pink": "#F4B6C2",
+    "plant_soil": "#6B5444",
+    "plant_cactus_green": "#7FBF8A",
+    "plant_spine_cream": "#F7F0D8",
+    "ceramic_mint": "#B8E3D3",
+    "ceramic_lilac": "#CDB8E8"
+   },
+   "fbx": "Assets/Art/Catalogue/plants/plant_cactus_set.fbx",
+   "thumb": "Art/catalogue/final/plants/plant_cactus_set.png"
+  },
+  {
+   "id": "plant_fiddle",
+   "cat": "plants",
+   "name": "fiddle leaf fig in pot",
+   "size": [
+    0.98,
+    0.986,
+    1.629
+   ],
+   "tris": 5080,
+   "materials": {
+    "ceramic_cream": "#F4E6D4",
+    "plant_soil": "#5A4234",
+    "wood_fig_trunk": "#8A6A4E",
+    "plant_fiddle_vein": "#6FAE6A",
+    "plant_fiddle_green": "#3F8A4E"
+   },
+   "fbx": "Assets/Art/Catalogue/plants/plant_fiddle.fbx",
+   "thumb": "Art/catalogue/final/plants/plant_fiddle.png"
+  },
+  {
+   "id": "plant_hanging",
+   "cat": "plants",
+   "name": "hanging plant in macrame holder",
+   "size": [
+    0.497,
+    0.514,
+    1.0
+   ],
+   "tris": 6578,
+   "materials": {
+    "ceramic_peach": "#F7C3A8",
+    "plant_soil": "#5A4234",
+    "fabric_macrame": "#EDE0C8",
+    "plant_trailing_green": "#5DA66B"
+   },
+   "fbx": "Assets/Art/Catalogue/plants/plant_hanging.fbx",
+   "thumb": "Art/catalogue/final/plants/plant_hanging.png"
+  },
+  {
+   "id": "plant_monstera",
+   "cat": "plants",
+   "name": "monstera plant in pot",
+   "size": [
+    1.084,
+    1.201,
+    1.032
+   ],
+   "tris": 4400,
+   "materials": {
+    "ceramic_terracotta": "#E9A987",
+    "plant_soil": "#5A4234",
+    "plant_stalk": "#6FAE6A",
+    "plant_monstera_dark": "#3B7A48",
+    "plant_monstera_green": "#4E9A5A"
+   },
+   "fbx": "Assets/Art/Catalogue/plants/plant_monstera.fbx",
+   "thumb": "Art/catalogue/final/plants/plant_monstera.png"
+  },
+  {
+   "id": "plant_palm",
+   "cat": "plants",
+   "name": "palm plant in woven basket",
+   "size": [
+    1.5,
+    1.434,
+    1.234
+   ],
+   "tris": 2816,
+   "materials": {
+    "wood_wicker": "#D9B98A",
+    "plant_soil": "#5A4234",
+    "wood_palm_trunk": "#9C7A58",
+    "plant_palm_dark": "#3A7D4A",
+    "plant_palm_green": "#4E9A5A"
+   },
+   "fbx": "Assets/Art/Catalogue/plants/plant_palm.fbx",
+   "thumb": "Art/catalogue/final/plants/plant_palm.png"
+  },
+  {
+   "id": "plant_snake",
+   "cat": "plants",
+   "name": "snake plant in ceramic pot",
+   "size": [
+    0.276,
+    0.364,
+    0.738
+   ],
+   "tris": 4496,
+   "materials": {
+    "ceramic_sage": "#B9D3B0",
+    "plant_soil": "#5A4234",
+    "plant_snake_banded": "#8DB26A",
+    "plant_snake_green": "#3E7F4B"
+   },
+   "fbx": "Assets/Art/Catalogue/plants/plant_snake.fbx",
+   "thumb": "Art/catalogue/final/plants/plant_snake.png"
+  },
+  {
+   "id": "plant_succulent",
+   "cat": "plants",
+   "name": "succulent in a cute pot",
+   "size": [
+    0.15,
+    0.15,
+    0.087
+   ],
+   "tris": 3824,
+   "materials": {
+    "ceramic_yellow": "#FBE3A0",
+    "plant_soil": "#6B5444",
+    "plant_succulent_green": "#8CC79A",
+    "plant_succulent_pink": "#E9A9B8"
+   },
+   "fbx": "Assets/Art/Catalogue/plants/plant_succulent.fbx",
+   "thumb": "Art/catalogue/final/plants/plant_succulent.png"
+  },
+  {
+   "id": "planter_box",
+   "cat": "plants",
+   "name": "wooden planter box with flowers",
+   "size": [
+    1.003,
+    0.342,
+    0.49
+   ],
+   "tris": 3864,
+   "materials": {
+    "wood_planter_pine": "#E3B98A",
+    "plant_soil": "#5A4234",
+    "plant_planter_deep": "#4A9460",
+    "plant_planter_green": "#5FAE6C",
+    "paint_planter_0": "#FF8FB1",
+    "paint_planter_1": "#FFD36E",
+    "paint_planter_2": "#FFFFFF",
+    "paint_planter_3": "#C9A6F2"
+   },
+   "fbx": "Assets/Art/Catalogue/plants/planter_box.fbx",
+   "thumb": "Art/catalogue/final/plants/planter_box.png"
+  },
+  {
+   "id": "tree_garden",
+   "cat": "plants",
+   "name": "small cherry blossom tree",
+   "size": [
+    1.799,
+    1.644,
+    3.265
+   ],
+   "tris": 11756,
+   "materials": {
+    "plant_grass_soil": "#7DAA6A",
+    "wood_cherry_bark": "#7D5A4E",
+    "paint_blossom_pink": "#FFC4D6",
+    "paint_blossom_white": "#FFF0F5",
+    "paint_blossom_rose": "#F7A8C4"
+   },
+   "fbx": "Assets/Art/Catalogue/plants/tree_garden.fbx",
+   "thumb": "Art/catalogue/final/plants/tree_garden.png"
+  },
+  {
+   "id": "balloons",
+   "cat": "seasonal",
+   "name": "bunch of heart balloons",
+   "size": [
+    0.732,
+    0.468,
+    1.462
+   ],
+   "tris": 3998,
+   "materials": {
+    "paint_balloon_0": "#FF8FB1",
+    "fabric_balloon_string": "#FFFFFF",
+    "paint_balloon_1": "#FF6B81",
+    "paint_balloon_2": "#C9A6F2",
+    "paint_balloon_3": "#FFB3D1",
+    "paint_balloon_4": "#F78FA7",
+    "plastic_balloon_weight": "#F2F2F0"
+   },
+   "fbx": "Assets/Art/Catalogue/seasonal/balloons.fbx",
+   "thumb": "Art/catalogue/final/seasonal/balloons.png"
+  },
+  {
+   "id": "christmas_tree",
+   "cat": "seasonal",
+   "name": "decorated christmas tree",
+   "size": [
+    1.945,
+    1.9,
+    2.106
+   ],
+   "tris": 7312,
+   "materials": {
+    "ceramic_tree_stand": "#E85D5D",
+    "wood_tree_trunk": "#8C6446",
+    "plant_christmas_deep": "#276B43",
+    "plant_christmas_green": "#2F7D4E",
+    "paint_bauble_0": "#FF9EC1",
+    "paint_bauble_1": "#FFD36E",
+    "paint_bauble_2": "#C9A6F2",
+    "paint_bauble_3": "#9ED8F0",
+    "fairy_light_warm": "#FFF1B0",
+    "metal_star_gold": "#F5C84C"
+   },
+   "fbx": "Assets/Art/Catalogue/seasonal/christmas_tree.fbx",
+   "thumb": "Art/catalogue/final/seasonal/christmas_tree.png"
+  },
+  {
+   "id": "gift_boxes",
+   "cat": "seasonal",
+   "name": "pile of wrapped gift boxes",
+   "size": [
+    0.624,
+    0.254,
+    0.262
+   ],
+   "tris": 1056,
+   "materials": {
+    "paper_gift_pink": "#F4A9C0",
+    "paper_ribbon_gold": "#F5C84C",
+    "paper_gift_blue": "#9CC8F0",
+    "paper_ribbon_white": "#FFFFFF",
+    "paper_gift_mint": "#A8E6CF",
+    "paper_gift_cream": "#FFF1DC"
+   },
+   "fbx": "Assets/Art/Catalogue/seasonal/gift_boxes.fbx",
+   "thumb": "Art/catalogue/final/seasonal/gift_boxes.png"
+  },
+  {
+   "id": "pumpkin_lantern",
+   "cat": "seasonal",
+   "name": "carved pumpkin lantern",
+   "size": [
+    0.385,
+    0.385,
+    0.325
+   ],
+   "tris": 3428,
+   "materials": {
+    "paint_pumpkin_orange": "#FF9A3C",
+    "wood_pumpkin_stem": "#6E8A3E",
+    "plant_pumpkin_leaf": "#5E9A4A",
+    "lamp_pumpkin_glow": "#FFD27A"
+   },
+   "fbx": "Assets/Art/Catalogue/seasonal/pumpkin_lantern.fbx",
+   "thumb": "Art/catalogue/final/seasonal/pumpkin_lantern.png"
+  },
+  {
+   "id": "snowman",
+   "cat": "seasonal",
+   "name": "snowman with scarf",
+   "size": [
+    1.014,
+    0.667,
+    1.4
+   ],
+   "tris": 2864,
+   "materials": {
+    "paint_snow_white": "#FFFFFF",
+    "plastic_coal_black": "#2B2730",
+    "paint_carrot": "#FF8A3D",
+    "fabric_top_hat_black": "#2F2D36",
+    "fabric_scarf_red": "#E85D5D",
+    "wood_snowman_stick": "#8C6446"
+   },
+   "fbx": "Assets/Art/Catalogue/seasonal/snowman.fbx",
+   "thumb": "Art/catalogue/final/seasonal/snowman.png"
+  },
+  {
+   "id": "armchair_rattan",
+   "cat": "seating",
+   "name": "rattan armchair with cream cushion",
+   "size": [
+    0.714,
+    0.725,
+    0.911
+   ],
+   "tris": 6360,
+   "materials": {
+    "wood_rattan": "#D9B27C",
+    "wood_rattan_dark": "#B98E5C",
+    "fabric_cream": "#F2DCC4"
+   },
+   "fbx": "Assets/Art/Catalogue/seating/armchair_rattan.fbx",
+   "thumb": "Art/catalogue/final/seating/armchair_rattan.png"
+  },
+  {
+   "id": "armchair_velvet",
+   "cat": "seating",
+   "name": "plush velvet armchair, pastel pink",
+   "size": [
+    0.91,
+    0.77,
+    0.906
+   ],
+   "tris": 8784,
+   "materials": {
+    "fabric_velvet_pink": "#F2A7B8",
+    "fabric_velvet_rose": "#E68FA5",
+    "wood_walnut": "#9A6A4A"
+   },
+   "fbx": "Assets/Art/Catalogue/seating/armchair_velvet.fbx",
+   "thumb": "Art/catalogue/final/seating/armchair_velvet.png"
+  },
+  {
+   "id": "armchair_wingback",
+   "cat": "seating",
+   "name": "wingback armchair, sage green fabric",
+   "size": [
+    0.94,
+    0.74,
+    1.091
+   ],
+   "tris": 12000,
+   "materials": {
+    "fabric_sage": "#A8C5A0",
+    "metal_brass": "#D9B36A",
+    "fabric_sage_deep": "#93B38C",
+    "wood_mahogany": "#7E4B33"
+   },
+   "fbx": "Assets/Art/Catalogue/seating/armchair_wingback.fbx",
+   "thumb": "Art/catalogue/final/seating/armchair_wingback.png"
+  },
+  {
+   "id": "bar_stool_round",
+   "cat": "seating",
+   "name": "round bar stool, wood and brass",
+   "size": [
+    0.436,
+    0.436,
+    0.755
+   ],
+   "tris": 4820,
+   "materials": {
+    "wood_teak": "#B9804F",
+    "metal_brass": "#D9B36A"
+   },
+   "fbx": "Assets/Art/Catalogue/seating/bar_stool_round.fbx",
+   "thumb": "Art/catalogue/final/seating/bar_stool_round.png"
+  },
+  {
+   "id": "beanbag_round",
+   "cat": "seating",
+   "name": "round beanbag chair, mint green",
+   "size": [
+    0.823,
+    0.823,
+    0.51
+   ],
+   "tris": 1548,
+   "materials": {
+    "fabric_mint": "#A8E6CF",
+    "fabric_mint_deep": "#8ED6B8"
+   },
+   "fbx": "Assets/Art/Catalogue/seating/beanbag_round.fbx",
+   "thumb": "Art/catalogue/final/seating/beanbag_round.png"
+  },
+  {
+   "id": "bench_wooden",
+   "cat": "seating",
+   "name": "wooden bench with cushion",
+   "size": [
+    1.4,
+    0.48,
+    0.561
+   ],
+   "tris": 5012,
+   "materials": {
+    "wood_oak_light": "#D9A66B",
+    "wood_oak_dark": "#C08E55",
+    "fabric_pink_pad": "#F4B6C2"
+   },
+   "fbx": "Assets/Art/Catalogue/seating/bench_wooden.fbx",
+   "thumb": "Art/catalogue/final/seating/bench_wooden.png"
+  },
+  {
+   "id": "dining_chair_cafe",
+   "cat": "seating",
+   "name": "bentwood cafe chair, dark wood",
+   "size": [
+    0.41,
+    0.419,
+    0.856
+   ],
+   "tris": 4124,
+   "materials": {
+    "wood_bentwood_dark": "#5E3B24",
+    "wood_bentwood_shadow": "#4C2F1B"
+   },
+   "fbx": "Assets/Art/Catalogue/seating/dining_chair_cafe.fbx",
+   "thumb": "Art/catalogue/final/seating/dining_chair_cafe.png"
+  },
+  {
+   "id": "dining_chair_wood",
+   "cat": "seating",
+   "name": "wooden dining chair with spindle back",
+   "size": [
+    0.42,
+    0.4,
+    0.951
+   ],
+   "tris": 7652,
+   "materials": {
+    "wood_oak_light": "#D9A66B",
+    "fabric_peach_pad": "#FFD1B3",
+    "wood_oak_dark": "#C08E55"
+   },
+   "fbx": "Assets/Art/Catalogue/seating/dining_chair_wood.fbx",
+   "thumb": "Art/catalogue/final/seating/dining_chair_wood.png"
+  },
+  {
+   "id": "egg_chair_hanging",
+   "cat": "seating",
+   "name": "hanging egg chair, rattan, with stand",
+   "size": [
+    0.874,
+    0.874,
+    2.093
+   ],
+   "tris": 8758,
+   "materials": {
+    "wood_rattan": "#D9B27C",
+    "wood_rattan_dark": "#B98E5C",
+    "fabric_cream": "#F2DCC4",
+    "metal_chrome": "#D8DCE4"
+   },
+   "fbx": "Assets/Art/Catalogue/seating/egg_chair_hanging.fbx",
+   "thumb": "Art/catalogue/final/seating/egg_chair_hanging.png"
+  },
+  {
+   "id": "floor_cushion_square",
+   "cat": "seating",
+   "name": "square floor cushion with tassels",
+   "size": [
+    0.6,
+    0.6,
+    0.208
+   ],
+   "tris": 2064,
+   "materials": {
+    "fabric_butter": "#F7E3A1",
+    "fabric_butter_deep": "#EFD27E"
+   },
+   "fbx": "Assets/Art/Catalogue/seating/floor_cushion_square.fbx",
+   "thumb": "Art/catalogue/final/seating/floor_cushion_square.png"
+  },
+  {
+   "id": "gaming_chair",
+   "cat": "seating",
+   "name": "gaming chair, pastel purple and black",
+   "size": [
+    0.86,
+    0.644,
+    1.304
+   ],
+   "tris": 11944,
+   "materials": {
+    "fabric_black_soft": "#2B2730",
+    "metal_chrome": "#D8DCE4",
+    "fabric_purple_pastel": "#B9A3E3",
+    "fabric_purple_deep": "#9F86D2"
+   },
+   "fbx": "Assets/Art/Catalogue/seating/gaming_chair.fbx",
+   "thumb": "Art/catalogue/final/seating/gaming_chair.png"
+  },
+  {
+   "id": "office_chair",
+   "cat": "seating",
+   "name": "cute office desk chair, white and pink",
+   "size": [
+    0.66,
+    0.56,
+    1.07
+   ],
+   "tris": 7216,
+   "materials": {
+    "metal_chrome": "#D8DCE4",
+    "plastic_black": "#2B2730",
+    "plastic_white": "#F7F5F2",
+    "fabric_pink_mesh": "#F5B5C8"
+   },
+   "fbx": "Assets/Art/Catalogue/seating/office_chair.fbx",
+   "thumb": "Art/catalogue/final/seating/office_chair.png"
+  },
+  {
+   "id": "ottoman_tufted",
+   "cat": "seating",
+   "name": "tufted ottoman footstool, dusty rose",
+   "size": [
+    0.78,
+    0.78,
+    0.481
+   ],
+   "tris": 4276,
+   "materials": {
+    "fabric_rose_dusty": "#C98D9A",
+    "fabric_rose_shadow": "#B77B88",
+    "wood_walnut": "#9A6A4A",
+    "metal_brass": "#D9B36A"
+   },
+   "fbx": "Assets/Art/Catalogue/seating/ottoman_tufted.fbx",
+   "thumb": "Art/catalogue/final/seating/ottoman_tufted.png"
+  },
+  {
+   "id": "pouf_knitted",
+   "cat": "seating",
+   "name": "knitted pouf ottoman, peach",
+   "size": [
+    0.515,
+    0.507,
+    0.42
+   ],
+   "tris": 3024,
+   "materials": {
+    "fabric_knit_peach": "#FFC4A3",
+    "fabric_knit_peach_deep": "#F5AE8A"
+   },
+   "fbx": "Assets/Art/Catalogue/seating/pouf_knitted.fbx",
+   "thumb": "Art/catalogue/final/seating/pouf_knitted.png"
+  },
+  {
+   "id": "rocking_chair",
+   "cat": "seating",
+   "name": "wooden rocking chair with cushion",
+   "size": [
+    0.58,
+    0.918,
+    1.047
+   ],
+   "tris": 10000,
+   "materials": {
+    "wood_maple_dark": "#B98756",
+    "wood_maple": "#D0A070",
+    "fabric_cream_pad": "#FBE7D0"
+   },
+   "fbx": "Assets/Art/Catalogue/seating/rocking_chair.fbx",
+   "thumb": "Art/catalogue/final/seating/rocking_chair.png"
+  },
+  {
+   "id": "sofa_chesterfield",
+   "cat": "seating",
+   "name": "chesterfield sofa, caramel leather",
+   "size": [
+    2.12,
+    0.92,
+    0.961
+   ],
+   "tris": 15024,
+   "materials": {
+    "wood_mahogany": "#7E4B33",
+    "fabric_leather_caramel": "#B9743F",
+    "metal_brass": "#D9B36A",
+    "fabric_leather_dark": "#9A5E33"
+   },
+   "fbx": "Assets/Art/Catalogue/seating/sofa_chesterfield.fbx",
+   "thumb": "Art/catalogue/final/seating/sofa_chesterfield.png"
+  },
+  {
+   "id": "sofa_loveseat_round",
+   "cat": "seating",
+   "name": "rounded loveseat, cream boucle fabric",
+   "size": [
+    1.56,
+    0.88,
+    0.921
+   ],
+   "tris": 6692,
+   "materials": {
+    "fabric_boucle_cream": "#F2E4CF",
+    "fabric_boucle_shadow": "#E4D2B8",
+    "wood_pale": "#E8C9A8"
+   },
+   "fbx": "Assets/Art/Catalogue/seating/sofa_loveseat_round.fbx",
+   "thumb": "Art/catalogue/final/seating/sofa_loveseat_round.png"
+  },
+  {
+   "id": "sofa_two_seat",
+   "cat": "seating",
+   "name": "small two seat sofa, lilac fabric",
+   "size": [
+    1.67,
+    0.795,
+    0.876
+   ],
+   "tris": 10824,
+   "materials": {
+    "fabric_lilac": "#C7B3E5",
+    "fabric_lilac_deep": "#B49FD6",
+    "wood_walnut": "#9A6A4A"
+   },
+   "fbx": "Assets/Art/Catalogue/seating/sofa_two_seat.fbx",
+   "thumb": "Art/catalogue/final/seating/sofa_two_seat.png"
+  },
+  {
+   "id": "stool_milking",
+   "cat": "seating",
+   "name": "small three legged wooden stool",
+   "size": [
+    0.317,
+    0.317,
+    0.374
+   ],
+   "tris": 4000,
+   "materials": {
+    "wood_honey": "#DA9970",
+    "wood_caramel": "#CC9367"
+   },
+   "fbx": "Assets/Art/Catalogue/seating/stool_milking.fbx",
+   "thumb": "Art/catalogue/final/seating/stool_milking.png"
+  },
+  {
+   "id": "bookcase_low",
+   "cat": "storage",
+   "name": "low bookshelf with books and plants",
+   "size": [
+    1.24,
+    0.38,
+    0.9
+   ],
+   "tris": 11644,
+   "materials": {
+    "wood_honey": "#DA9970",
+    "wood_walnut": "#A96E4E",
+    "wood_caramel": "#CC9367",
+    "paper_book_butter": "#F5E08E",
+    "paper_book_sky": "#A8CDE8",
+    "paper_book_cream": "#F3E9D2",
+    "paper_book_rose": "#F2A7B8",
+    "paper_book_mint": "#A8D8C8",
+    "paper_book_lilac": "#C7B5E0",
+    "ceramic_mint": "#A6C5C3",
+    "stone_soil": "#6B5141",
+    "plant_leaf_green": "#7DB873"
+   },
+   "fbx": "Assets/Art/Catalogue/storage/bookcase_low.fbx",
+   "thumb": "Art/catalogue/final/storage/bookcase_low.png"
+  },
+  {
+   "id": "bookcase_tall",
+   "cat": "storage",
+   "name": "tall bookcase full of books",
+   "size": [
+    0.96,
+    0.4,
+    2.0
+   ],
+   "tris": 14872,
+   "materials": {
+    "wood_honey": "#DA9970",
+    "wood_walnut": "#A96E4E",
+    "wood_caramel": "#CC9367",
+    "paper_book_lilac": "#C7B5E0",
+    "paper_book_mint": "#A8D8C8",
+    "paper_book_cream": "#F3E9D2",
+    "paper_book_sky": "#A8CDE8",
+    "paper_book_terra": "#D98E73",
+    "paper_book_rose": "#F2A7B8",
+    "paper_book_butter": "#F5E08E",
+    "ceramic_pink": "#F2B5C4",
+    "stone_soil": "#6B5141",
+    "plant_leaf_green": "#7DB873"
+   },
+   "fbx": "Assets/Art/Catalogue/storage/bookcase_tall.fbx",
+   "thumb": "Art/catalogue/final/storage/bookcase_tall.png"
+  },
+  {
+   "id": "coat_stand",
+   "cat": "storage",
+   "name": "wooden coat stand",
+   "size": [
+    0.441,
+    0.441,
+    1.77
+   ],
+   "tris": 6000,
+   "materials": {
+    "wood_caramel": "#CC9367",
+    "wood_honey": "#DA9970",
+    "metal_brass": "#D9B36A"
+   },
+   "fbx": "Assets/Art/Catalogue/storage/coat_stand.fbx",
+   "thumb": "Art/catalogue/final/storage/coat_stand.png"
+  },
+  {
+   "id": "cube_shelf",
+   "cat": "storage",
+   "name": "cube shelf with baskets",
+   "size": [
+    1.1,
+    0.36,
+    1.1
+   ],
+   "tris": 10000,
+   "materials": {
+    "wood_honey": "#DA9970",
+    "wood_caramel": "#CC9367",
+    "paint_cream": "#F6EFE2",
+    "wood_straw": "#E6C48E",
+    "wood_straw_dark": "#C9A36B",
+    "ceramic_mint": "#A6C5C3",
+    "plant_leaf_green": "#7DB873"
+   },
+   "fbx": "Assets/Art/Catalogue/storage/cube_shelf.fbx",
+   "thumb": "Art/catalogue/final/storage/cube_shelf.png"
+  },
+  {
+   "id": "dresser_drawers",
+   "cat": "storage",
+   "name": "chest of drawers, cream, brass knobs",
+   "size": [
+    1.14,
+    0.547,
+    0.951
+   ],
+   "tris": 8000,
+   "materials": {
+    "wood_caramel": "#CC9367",
+    "paint_cream": "#F6EFE2",
+    "paint_cream_dark": "#E9DCC4",
+    "metal_brass": "#D9B36A"
+   },
+   "fbx": "Assets/Art/Catalogue/storage/dresser_drawers.fbx",
+   "thumb": "Art/catalogue/final/storage/dresser_drawers.png"
+  },
+  {
+   "id": "filing_cabinet",
+   "cat": "storage",
+   "name": "small pastel filing cabinet",
+   "size": [
+    0.462,
+    0.553,
+    0.701
+   ],
+   "tris": 4652,
+   "materials": {
+    "paint_pastel_peach": "#F8C9A8",
+    "paint_pastel_peach_dark": "#EDB48C",
+    "paper_label": "#FFFDF6",
+    "ink_8": "#EE5577",
+    "metal_brass": "#D9B36A"
+   },
+   "fbx": "Assets/Art/Catalogue/storage/filing_cabinet.fbx",
+   "thumb": "Art/catalogue/final/storage/filing_cabinet.png"
+  },
+  {
+   "id": "ladder_shelf",
+   "cat": "storage",
+   "name": "ladder shelf with plants",
+   "size": [
+    0.6,
+    0.298,
+    1.828
+   ],
+   "tris": 8956,
+   "materials": {
+    "wood_honey": "#DA9970",
+    "wood_walnut": "#A96E4E",
+    "ceramic_mint": "#A6C5C3",
+    "stone_soil": "#6B5141",
+    "plant_leaf_dark": "#5E9C62",
+    "plant_leaf_green": "#7DB873",
+    "ceramic_pink": "#F2B5C4"
+   },
+   "fbx": "Assets/Art/Catalogue/storage/ladder_shelf.fbx",
+   "thumb": "Art/catalogue/final/storage/ladder_shelf.png"
+  },
+  {
+   "id": "shoe_rack",
+   "cat": "storage",
+   "name": "shoe rack with sneakers",
+   "size": [
+    0.82,
+    0.343,
+    0.8
+   ],
+   "tris": 10000,
+   "materials": {
+    "wood_oak": "#D6A77A",
+    "wood_oak_dark": "#BE8D60",
+    "rubber_white": "#F7F2EA",
+    "shoe_canvas_rose": "#F08A9B",
+    "shoe_insole": "#E9D9C4",
+    "shoe_lace": "#FFFDF6",
+    "shoe_canvas_navy": "#4D5E94",
+    "shoe_canvas_mint": "#9FD3C2"
+   },
+   "fbx": "Assets/Art/Catalogue/storage/shoe_rack.fbx",
+   "thumb": "Art/catalogue/final/storage/shoe_rack.png"
+  },
+  {
+   "id": "sideboard",
+   "cat": "storage",
+   "name": "mid century sideboard cabinet",
+   "size": [
+    1.62,
+    0.446,
+    0.8
+   ],
+   "tris": 6288,
+   "materials": {
+    "wood_teak": "#C58A5B",
+    "wood_teak_dark": "#A8704A",
+    "paint_mint": "#BFE0D2",
+    "metal_brass": "#D9B36A"
+   },
+   "fbx": "Assets/Art/Catalogue/storage/sideboard.fbx",
+   "thumb": "Art/catalogue/final/storage/sideboard.png"
+  },
+  {
+   "id": "storage_basket",
+   "cat": "storage",
+   "name": "woven storage basket",
+   "size": [
+    0.424,
+    0.336,
+    0.414
+   ],
+   "tris": 5000,
+   "materials": {
+    "wood_straw": "#E6C48E",
+    "wood_straw_dark": "#C9A36B",
+    "fabric_stripe_rose": "#F2B5C4"
+   },
+   "fbx": "Assets/Art/Catalogue/storage/storage_basket.fbx",
+   "thumb": "Art/catalogue/final/storage/storage_basket.png"
+  },
+  {
+   "id": "toy_chest",
+   "cat": "storage",
+   "name": "painted wooden toy chest",
+   "size": [
+    0.836,
+    0.486,
+    0.617
+   ],
+   "tris": 4744,
+   "materials": {
+    "wood_caramel": "#CC9367",
+    "paint_pastel_pink": "#F2B5C4",
+    "paint_mint": "#BFE0D2",
+    "paint_pastel_pink_dark": "#E39AAE",
+    "metal_brass": "#D9B36A"
+   },
+   "fbx": "Assets/Art/Catalogue/storage/toy_chest.fbx",
+   "thumb": "Art/catalogue/final/storage/toy_chest.png"
+  },
+  {
+   "id": "trunk_vintage",
+   "cat": "storage",
+   "name": "vintage travel trunk",
+   "size": [
+    0.9,
+    0.462,
+    0.431
+   ],
+   "tris": 3848,
+   "materials": {
+    "fabric_leather_tan": "#B5795A",
+    "wood_plywood": "#D9B28A",
+    "fabric_leather_dark": "#8C5A40",
+    "metal_brass": "#D9B36A"
+   },
+   "fbx": "Assets/Art/Catalogue/storage/trunk_vintage.fbx",
+   "thumb": "Art/catalogue/final/storage/trunk_vintage.png"
+  },
+  {
+   "id": "tv_stand",
+   "cat": "storage",
+   "name": "low tv stand cabinet, wood",
+   "size": [
+    1.62,
+    0.469,
+    0.501
+   ],
+   "tris": 5984,
+   "materials": {
+    "wood_oak": "#D6A77A",
+    "wood_oak_dark": "#BE8D60",
+    "paint_cream": "#F6EFE2",
+    "metal_brass": "#D9B36A"
+   },
+   "fbx": "Assets/Art/Catalogue/storage/tv_stand.fbx",
+   "thumb": "Art/catalogue/final/storage/tv_stand.png"
+  },
+  {
+   "id": "wall_shelf",
+   "cat": "storage",
+   "name": "floating wall shelf with trinkets",
+   "size": [
+    0.9,
+    0.28,
+    0.27
+   ],
+   "tris": 6936,
+   "materials": {
+    "wood_oak": "#D6A77A",
+    "metal_brass": "#D9B36A",
+    "ceramic_cream": "#F6EFE2",
+    "ceramic_pink": "#F2B5C4",
+    "glass_clear": "#E6F4F7",
+    "paper_book_mint": "#A8D8C8",
+    "paper_book_rose": "#F2A7B8",
+    "paper_book_sky": "#A8CDE8",
+    "paint_candle_cream": "#FFF6E0",
+    "lamp_bulb": "#FFD58A"
+   },
+   "fbx": "Assets/Art/Catalogue/storage/wall_shelf.fbx",
+   "thumb": "Art/catalogue/final/storage/wall_shelf.png"
+  },
+  {
+   "id": "wardrobe_double",
+   "cat": "storage",
+   "name": "double wardrobe, pastel blue",
+   "size": [
+    1.24,
+    0.66,
+    2.036
+   ],
+   "tris": 7352,
+   "materials": {
+    "paint_pastel_blue_dark": "#8FB3D4",
+    "paint_pastel_blue": "#A9CBE6",
+    "metal_brass": "#D9B36A",
+    "wood_caramel": "#CC9367"
+   },
+   "fbx": "Assets/Art/Catalogue/storage/wardrobe_double.fbx",
+   "thumb": "Art/catalogue/final/storage/wardrobe_double.png"
+  },
+  {
+   "id": "coffee_table_glass",
+   "cat": "tables",
+   "name": "glass top coffee table, brass legs",
+   "size": [
+    1.12,
+    0.62,
+    0.411
+   ],
+   "tris": 6000,
+   "materials": {
+    "glass_clear": "#D8F0F5",
+    "metal_brass": "#D9B36A"
+   },
+   "fbx": "Assets/Art/Catalogue/tables/coffee_table_glass.fbx",
+   "thumb": "Art/catalogue/final/tables/coffee_table_glass.png"
+  },
+  {
+   "id": "coffee_table_round",
+   "cat": "tables",
+   "name": "round wooden coffee table",
+   "size": [
+    0.935,
+    0.935,
+    0.421
+   ],
+   "tris": 6000,
+   "materials": {
+    "wood_honey": "#D9A06B",
+    "wood_caramel": "#C48A5A"
+   },
+   "fbx": "Assets/Art/Catalogue/tables/coffee_table_round.fbx",
+   "thumb": "Art/catalogue/final/tables/coffee_table_round.png"
+  },
+  {
+   "id": "console_table",
+   "cat": "tables",
+   "name": "slim hallway console table",
+   "size": [
+    1.1,
+    0.327,
+    0.801
+   ],
+   "tris": 6000,
+   "materials": {
+    "paint_sage": "#B9D3B0",
+    "metal_brass": "#D9B36A"
+   },
+   "fbx": "Assets/Art/Catalogue/tables/console_table.fbx",
+   "thumb": "Art/catalogue/final/tables/console_table.png"
+  },
+  {
+   "id": "desk_gaming",
+   "cat": "tables",
+   "name": "gaming desk with led strip",
+   "size": [
+    1.4,
+    0.7,
+    0.745
+   ],
+   "tris": 952,
+   "materials": {
+    "paint_lilac": "#C9B6F0",
+    "metal_charcoal": "#3A3840",
+    "fairy_light": "#FFD0E8"
+   },
+   "fbx": "Assets/Art/Catalogue/tables/desk_gaming.fbx",
+   "thumb": "Art/catalogue/final/tables/desk_gaming.png"
+  },
+  {
+   "id": "desk_writing",
+   "cat": "tables",
+   "name": "writing desk with drawers, white",
+   "size": [
+    1.2,
+    0.609,
+    0.751
+   ],
+   "tris": 6300,
+   "materials": {
+    "paint_white": "#F7F3EE",
+    "metal_brass": "#D9B36A"
+   },
+   "fbx": "Assets/Art/Catalogue/tables/desk_writing.fbx",
+   "thumb": "Art/catalogue/final/tables/desk_writing.png"
+  },
+  {
+   "id": "dining_table_long",
+   "cat": "tables",
+   "name": "long farmhouse dining table",
+   "size": [
+    2.0,
+    0.884,
+    0.755
+   ],
+   "tris": 2444,
+   "materials": {
+    "wood_pine": "#D4A373",
+    "wood_walnut": "#8C5E3C"
+   },
+   "fbx": "Assets/Art/Catalogue/tables/dining_table_long.fbx",
+   "thumb": "Art/catalogue/final/tables/dining_table_long.png"
+  },
+  {
+   "id": "dining_table_square",
+   "cat": "tables",
+   "name": "square wooden dining table",
+   "size": [
+    1.2,
+    1.2,
+    0.761
+   ],
+   "tris": 6000,
+   "materials": {
+    "wood_oak": "#C99A6B",
+    "wood_caramel": "#B9804F"
+   },
+   "fbx": "Assets/Art/Catalogue/tables/dining_table_square.fbx",
+   "thumb": "Art/catalogue/final/tables/dining_table_square.png"
+  },
+  {
+   "id": "kotatsu",
+   "cat": "tables",
+   "name": "kotatsu table with quilt blanket",
+   "size": [
+    1.0,
+    1.0,
+    0.336
+   ],
+   "tris": 6188,
+   "materials": {
+    "wood_walnut": "#9C6B45",
+    "fabric_quilt_pink": "#F4B6C2",
+    "fabric_quilt_rose": "#E79AAE"
+   },
+   "fbx": "Assets/Art/Catalogue/tables/kotatsu.fbx",
+   "thumb": "Art/catalogue/final/tables/kotatsu.png"
+  },
+  {
+   "id": "nightstand_box",
+   "cat": "tables",
+   "name": "bedside table, two drawers, mint",
+   "size": [
+    0.54,
+    0.462,
+    0.531
+   ],
+   "tris": 6000,
+   "materials": {
+    "wood_honey": "#D9A06B",
+    "paint_mint": "#BFE8D6",
+    "metal_brass": "#D9B36A"
+   },
+   "fbx": "Assets/Art/Catalogue/tables/nightstand_box.fbx",
+   "thumb": "Art/catalogue/final/tables/nightstand_box.png"
+  },
+  {
+   "id": "nightstand_round",
+   "cat": "tables",
+   "name": "round nightstand with drawer",
+   "size": [
+    0.481,
+    0.488,
+    0.479
+   ],
+   "tris": 6000,
+   "materials": {
+    "paint_pink": "#F6B8C8",
+    "wood_honey": "#D9A06B",
+    "metal_brass": "#D9B36A"
+   },
+   "fbx": "Assets/Art/Catalogue/tables/nightstand_round.fbx",
+   "thumb": "Art/catalogue/final/tables/nightstand_round.png"
+  },
+  {
+   "id": "picnic_table",
+   "cat": "tables",
+   "name": "wooden picnic table with benches",
+   "size": [
+    1.8,
+    1.27,
+    0.749
+   ],
+   "tris": 1488,
+   "materials": {
+    "wood_pine": "#D8AD7E",
+    "wood_walnut": "#94643F"
+   },
+   "fbx": "Assets/Art/Catalogue/tables/picnic_table.fbx",
+   "thumb": "Art/catalogue/final/tables/picnic_table.png"
+  },
+  {
+   "id": "side_table_stack",
+   "cat": "tables",
+   "name": "small side table with drawer, pastel",
+   "size": [
+    0.46,
+    0.372,
+    0.581
+   ],
+   "tris": 6000,
+   "materials": {
+    "wood_honey": "#D9A06B",
+    "paint_mint": "#BFE8D6",
+    "metal_brass": "#D9B36A"
+   },
+   "fbx": "Assets/Art/Catalogue/tables/side_table_stack.fbx",
+   "thumb": "Art/catalogue/final/tables/side_table_stack.png"
+  },
+  {
+   "id": "side_table_tulip",
+   "cat": "tables",
+   "name": "tulip side table, white",
+   "size": [
+    0.544,
+    0.544,
+    0.555
+   ],
+   "tris": 5000,
+   "materials": {
+    "paint_white": "#F7F3EE"
+   },
+   "fbx": "Assets/Art/Catalogue/tables/side_table_tulip.fbx",
+   "thumb": "Art/catalogue/final/tables/side_table_tulip.png"
+  },
+  {
+   "id": "vanity_table",
+   "cat": "tables",
+   "name": "vanity table with round mirror",
+   "size": [
+    0.9,
+    0.636,
+    1.441
+   ],
+   "tris": 10000,
+   "materials": {
+    "wood_honey": "#D9A06B",
+    "paint_blush": "#F7C8D0",
+    "metal_brass": "#D9B36A",
+    "mirror": "#E6F0F2"
+   },
+   "fbx": "Assets/Art/Catalogue/tables/vanity_table.fbx",
+   "thumb": "Art/catalogue/final/tables/vanity_table.png"
+  },
+  {
+   "id": "board_game",
+   "cat": "toys",
+   "name": "board game box with pieces",
+   "size": [
+    0.458,
+    0.387,
+    0.108
+   ],
+   "tris": 1410,
+   "materials": {
+    "paper_boardgame_box": "#F8F1E4",
+    "paint_boardgame_mint": "#A9DCC6",
+    "paint_boardgame_rose": "#F2A7B8",
+    "paint_boardgame_gold": "#F2D27A",
+    "paint_boardgame_navy": "#4E5A86",
+    "plastic_boardgame_piece": "#FFFFFF"
+   },
+   "fbx": "Assets/Art/Catalogue/toys/board_game.fbx",
+   "thumb": "Art/catalogue/final/toys/board_game.png"
+  },
+  {
+   "id": "dollhouse",
+   "cat": "toys",
+   "name": "small wooden dollhouse",
+   "size": [
+    0.514,
+    0.388,
+    0.7
+   ],
+   "tris": 2384,
+   "materials": {
+    "wood_dollhouse_floor": "#D9AE7E",
+    "paint_dollhouse_wall": "#F7E3C9",
+    "paint_dollhouse_door": "#8FC9B0",
+    "metal_dollhouse_brass": "#D8A95B",
+    "paint_dollhouse_trim": "#C9A6DE",
+    "glass_dollhouse_window": "#CFEAF2",
+    "paint_dollhouse_roof": "#E58C86"
+   },
+   "fbx": "Assets/Art/Catalogue/toys/dollhouse.fbx",
+   "thumb": "Art/catalogue/final/toys/dollhouse.png"
+  },
+  {
+   "id": "easel_painting",
+   "cat": "toys",
+   "name": "art easel with painting",
+   "size": [
+    0.66,
+    0.515,
+    1.643
+   ],
+   "tris": 1058,
+   "materials": {
+    "wood_easel": "#C49A6C",
+    "wood_easel_dark": "#8C6446",
+    "fabric_easel_canvas": "#F7EEDC",
+    "paint_easel_sky": "#A9D4F2",
+    "paint_easel_sun": "#FFD873",
+    "paint_easel_hill": "#A8DBA0",
+    "paint_easel_tree": "#E8A6B9",
+    "paint_easel_trunk": "#8C6446",
+    "paint_easel_tube": "#F2B4C8"
+   },
+   "fbx": "Assets/Art/Catalogue/toys/easel_painting.fbx",
+   "thumb": "Art/catalogue/final/toys/easel_painting.png"
+  },
+  {
+   "id": "guitar_acoustic",
+   "cat": "toys",
+   "name": "acoustic guitar on stand",
+   "size": [
+    0.38,
+    0.234,
+    1.089
+   ],
+   "tris": 3060,
+   "materials": {
+    "wood_guitar_spruce": "#E8C48F",
+    "paint_guitar_soundhole": "#1F1A17",
+    "wood_guitar_rosewood": "#7A4A32",
+    "plastic_guitar_bridge": "#FBF6EC",
+    "wood_guitar_ebony": "#2E2520",
+    "metal_guitar_tuner": "#D8B46A",
+    "wood_guitar_stand": "#9C7150"
+   },
+   "fbx": "Assets/Art/Catalogue/toys/guitar_acoustic.fbx",
+   "thumb": "Art/catalogue/final/toys/guitar_acoustic.png"
+  },
+  {
+   "id": "plush_bear",
+   "cat": "toys",
+   "name": "teddy bear plush",
+   "size": [
+    0.361,
+    0.236,
+    0.44
+   ],
+   "tris": 5592,
+   "materials": {
+    "fabric_plush_bear": "#C79A6E",
+    "fabric_plush_bear_belly": "#F3DEC4",
+    "fabric_plush_bear_inner": "#E7B9A3",
+    "plastic_bear_nose": "#3A2D33",
+    "plastic_bear_eye": "#2B2230",
+    "fabric_bear_bow": "#F4A6BA"
+   },
+   "fbx": "Assets/Art/Catalogue/toys/plush_bear.fbx",
+   "thumb": "Art/catalogue/final/toys/plush_bear.png"
+  },
+  {
+   "id": "plush_big_shark",
+   "cat": "toys",
+   "name": "big shark plush",
+   "size": [
+    0.26,
+    1.09,
+    0.3
+   ],
+   "tris": 5996,
+   "materials": {
+    "fabric_plush_shark": "#9DB4C8",
+    "fabric_plush_shark_belly": "#F5F1EA",
+    "fabric_plush_shark_mouth": "#F48FA0",
+    "fabric_shark_tooth": "#FFFDF7",
+    "plastic_shark_eye": "#2B2230"
+   },
+   "fbx": "Assets/Art/Catalogue/toys/plush_big_shark.fbx",
+   "thumb": "Art/catalogue/final/toys/plush_big_shark.png"
+  },
+  {
+   "id": "plush_bunny",
+   "cat": "toys",
+   "name": "bunny plush toy",
+   "size": [
+    0.196,
+    0.2,
+    0.4
+   ],
+   "tris": 4352,
+   "materials": {
+    "fabric_plush_bunny": "#F7EEE6",
+    "fabric_plush_bunny_inner": "#F6B8C6",
+    "plastic_bunny_eye": "#2B2230",
+    "plastic_bunny_nose": "#F08FA6",
+    "fabric_bunny_ribbon": "#A9D8F0"
+   },
+   "fbx": "Assets/Art/Catalogue/toys/plush_bunny.fbx",
+   "thumb": "Art/catalogue/final/toys/plush_bunny.png"
+  },
+  {
+   "id": "plush_cat",
+   "cat": "toys",
+   "name": "cat plush toy",
+   "size": [
+    0.208,
+    0.175,
+    0.35
+   ],
+   "tris": 2812,
+   "materials": {
+    "fabric_plush_cat": "#F2C48F",
+    "fabric_plush_cat_belly": "#FBEBD3",
+    "fabric_plush_cat_stripe": "#D9A46C",
+    "fabric_plush_cat_inner": "#F3A7B5",
+    "plastic_cat_eye": "#3A8E7A",
+    "fabric_cat_whisker": "#4A3D42",
+    "plastic_cat_nose": "#EE8DA0"
+   },
+   "fbx": "Assets/Art/Catalogue/toys/plush_cat.fbx",
+   "thumb": "Art/catalogue/final/toys/plush_cat.png"
+  },
+  {
+   "id": "sewing_machine",
+   "cat": "toys",
+   "name": "retro sewing machine",
+   "size": [
+    0.421,
+    0.172,
+    0.3
+   ],
+   "tris": 2832,
+   "materials": {
+    "paint_sewing_pink": "#F2AFC0",
+    "paint_sewing_cream": "#F4E9D8",
+    "metal_sewing_chrome": "#D4D8E0",
+    "metal_sewing_gold": "#D8B46A",
+    "paint_sewing_stripe": "#8CC9E6",
+    "plastic_sewing_black": "#2E2A33"
+   },
+   "fbx": "Assets/Art/Catalogue/toys/sewing_machine.fbx",
+   "thumb": "Art/catalogue/final/toys/sewing_machine.png"
+  },
+  {
+   "id": "skateboard",
+   "cat": "toys",
+   "name": "skateboard with stickers",
+   "size": [
+    0.8,
+    0.2,
+    0.105
+   ],
+   "tris": 1634,
+   "materials": {
+    "wood_skate_deck": "#E9C896",
+    "rubber_skate_grip": "#3E3A44",
+    "paint_skate_star": "#FFE27A",
+    "paint_skate_mint": "#9FE3CF",
+    "paint_skate_blue": "#8EC7F2",
+    "metal_skate_truck": "#C8CCD6",
+    "rubber_skate_wheel": "#F7A3C0"
+   },
+   "fbx": "Assets/Art/Catalogue/toys/skateboard.fbx",
+   "thumb": "Art/catalogue/final/toys/skateboard.png"
+  },
+  {
+   "id": "ukulele",
+   "cat": "toys",
+   "name": "pastel ukulele",
+   "size": [
+    0.19,
+    0.053,
+    0.55
+   ],
+   "tris": 2168,
+   "materials": {
+    "paint_ukulele_pastel": "#B9E5DA",
+    "paint_ukulele_hole": "#24302C",
+    "paint_ukulele_decal": "#F4A7B9",
+    "wood_ukulele_bridge": "#C9A27A",
+    "wood_ukulele_neck": "#E6C79A",
+    "wood_ukulele_board": "#4A3A30",
+    "metal_ukulele_tuner": "#D8B46A"
+   },
+   "fbx": "Assets/Art/Catalogue/toys/ukulele.fbx",
+   "thumb": "Art/catalogue/final/toys/ukulele.png"
+  },
+  {
+   "id": "yoga_mat",
+   "cat": "toys",
+   "name": "rolled yoga mat",
+   "size": [
+    0.666,
+    0.22,
+    0.215
+   ],
+   "tris": 1496,
+   "materials": {
+    "fabric_yoga_mint": "#A8DCC8",
+    "fabric_yoga_end": "#7CC7AE",
+    "fabric_yoga_strap": "#F4A6BA",
+    "metal_yoga_buckle": "#D8D8E0"
+   },
+   "fbx": "Assets/Art/Catalogue/toys/yoga_mat.fbx",
+   "thumb": "Art/catalogue/final/toys/yoga_mat.png"
+  }
+ ]
+}

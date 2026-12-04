@@ -1,0 +1,134 @@
+{
+  "_about": "The house plan. Metres, Blender axes: x east, y north, z up. Each storey is a list of rectangular rooms; connections are openings between two rooms (or a room and OUT, the outside). Add a room or an opening here and rebuild. 'at' is the centre of the opening along the shared wall (x for north/south walls, y for east/west walls); zb/zt are heights above that storey's floor.",
+  "footprint": [26, 21],
+  "stair": { "rect": [11.75, 8, 14.25, 14], "foyer": 2.4, "tread": 0.28, "risers": 18 },
+  "roof": { "over": [0, 0, 16, 21], "pitch": 30, "knee": 0.9, "flat": 3.2, "eave": 0.6, "verge": 0.35 },
+  "spawn": [13, 1.6, 0, 0],
+  "storeys": [
+    {
+      "id": "B", "name": "Basement", "z": -3.3, "h": 3.0,
+      "rooms": [
+        { "id": "B_Cinema", "name": "Cinema and games room", "rect": [0, 0, 10, 21], "wall": "wall_cinema", "floor": "floor_carpet", "ceil": "ceiling_dark", "trim": true },
+        { "id": "B_HallS", "name": "Basement corridor", "rect": [10, 0, 16, 8], "wall": "wall_basement", "floor": "floor_basement", "ceil": "ceiling", "kind": "hall" },
+        { "id": "B_HallW", "name": "Basement corridor", "rect": [10, 8, 11.75, 14], "wall": "wall_basement", "floor": "floor_basement", "ceil": "ceiling", "kind": "hall" },
+        { "id": "B_HallE", "name": "Basement corridor", "rect": [14.25, 8, 16, 14], "wall": "wall_basement", "floor": "floor_basement", "ceil": "ceiling", "kind": "hall" },
+        { "id": "B_HallN", "name": "Basement corridor", "rect": [10, 14, 16, 21], "wall": "wall_basement", "floor": "floor_basement", "ceil": "ceiling", "kind": "hall" },
+        { "id": "B_Laundry", "name": "Laundry", "rect": [16, 0, 26, 8], "wall": "wall_laundry", "floor": "floor_bath", "ceil": "ceiling" },
+        { "id": "B_Locked", "name": "The locked room", "rect": [16, 8, 26, 21], "wall": "wall_locked", "floor": "floor_redwood", "ceil": "ceiling_dark", "kind": "locked" }
+      ],
+      "connections": [
+        { "a": "B_HallS", "b": "B_HallW", "at": 10.875, "w": 1.75, "kind": "open" },
+        { "a": "B_HallS", "b": "STAIR", "at": 13.0, "w": 2.5, "kind": "open" },
+        { "a": "B_HallS", "b": "B_HallE", "at": 15.125, "w": 1.75, "kind": "open" },
+        { "a": "B_HallW", "b": "B_HallN", "at": 10.875, "w": 1.75, "kind": "open" },
+        { "a": "B_HallE", "b": "B_HallN", "at": 15.125, "w": 1.75, "kind": "open" },
+        { "a": "B_Cinema", "b": "B_HallW", "at": 11.0, "w": 0.9, "zt": 2.1, "kind": "door", "name": "Door_Cinema", "leaf": "door_plum", "hinge": "a" },
+        { "a": "B_Laundry", "b": "B_HallS", "at": 5.5, "w": 0.9, "zt": 2.1, "kind": "door", "name": "Door_Laundry", "leaf": "door_cream", "hinge": "b" },
+        { "a": "B_Locked", "b": "B_HallE", "at": 10.93, "w": 0.9, "zt": 2.1, "kind": "existing", "name": "Door_Locked" }
+      ]
+    },
+    {
+      "id": "G", "name": "Downstairs", "z": 0, "h": 3.0,
+      "rooms": [
+        { "id": "G_KitchenDining", "name": "Kitchen and dining room", "rect": [0, 0, 10, 21], "wall": "wall_kitchen", "floor": "floor_honey", "ceil": "ceiling", "trim": true,
+          "floors": [[0, 0, 10, 10.5, "floor_kitchen"], [0, 10.5, 10, 21, "floor_honey"]] },
+        { "id": "G_HallS", "name": "Entrance hall", "rect": [10, 0, 16, 8], "wall": "wall_hall", "floor": "floor_honey", "ceil": "ceiling", "trim": true, "kind": "hall" },
+        { "id": "G_HallW", "name": "Hall", "rect": [10, 8, 11.75, 14], "wall": "wall_hall", "floor": "floor_honey", "ceil": "ceiling", "trim": true, "kind": "hall" },
+        { "id": "G_HallE", "name": "Hall", "rect": [14.25, 8, 16, 14], "wall": "wall_hall", "floor": "floor_honey", "ceil": "ceiling", "trim": true, "kind": "hall" },
+        { "id": "G_HallN", "name": "Back hall", "rect": [10, 14, 16, 21], "wall": "wall_hall", "floor": "floor_honey", "ceil": "ceiling", "trim": true, "kind": "hall" },
+        { "id": "G_Living", "name": "Living room", "rect": [16, 0, 26, 21], "wall": "wall_cream", "floor": "floor_honey", "ceil": "ceiling", "trim": true }
+      ],
+      "connections": [
+        { "a": "G_HallS", "b": "G_HallW", "at": 10.875, "w": 1.75, "kind": "open" },
+        { "a": "G_HallS", "b": "STAIR", "at": 13.0, "w": 2.5, "kind": "open" },
+        { "a": "G_HallS", "b": "G_HallE", "at": 15.125, "w": 1.75, "kind": "open" },
+        { "a": "G_HallW", "b": "G_HallN", "at": 10.875, "w": 1.75, "kind": "open" },
+        { "a": "G_HallE", "b": "G_HallN", "at": 15.125, "w": 1.75, "kind": "open" },
+        { "a": "G_KitchenDining", "b": "G_HallW", "at": 9.0, "w": 1.4, "zt": 2.4, "kind": "arch", "name": "Arch_Kitchen" },
+        { "a": "G_KitchenDining", "b": "G_HallN", "at": 17.0, "w": 2.0, "zt": 2.4, "kind": "arch", "name": "Arch_Dining" },
+        { "a": "G_Living", "b": "G_HallS", "at": 3.5, "w": 2.0, "zt": 2.4, "kind": "arch", "name": "Arch_Living_S" },
+        { "a": "G_Living", "b": "G_HallN", "at": 17.5, "w": 2.0, "zt": 2.4, "kind": "arch", "name": "Arch_Living_N" },
+        { "a": "G_HallS", "b": "OUT", "side": "S", "at": 13.0, "w": 1.0, "zt": 2.15, "kind": "existing", "name": "Door_Front" },
+        { "a": "G_Living", "b": "OUT", "side": "N", "at": 21.0, "w": 4.0, "zt": 2.4, "kind": "existing", "name": "Balcony_Door" }
+      ],
+      "windows": [
+        { "room": "G_KitchenDining", "side": "W", "at": 2.2, "w": 2.0, "zb": 1.05, "zt": 2.4 },
+        { "room": "G_KitchenDining", "side": "W", "at": 7.0, "w": 1.6, "zb": 0.9, "zt": 2.4 },
+        { "room": "G_KitchenDining", "side": "W", "at": 13.0, "w": 1.6, "zb": 0.9, "zt": 2.4 },
+        { "room": "G_KitchenDining", "side": "W", "at": 18.0, "w": 1.6, "zb": 0.9, "zt": 2.4 },
+        { "room": "G_KitchenDining", "side": "S", "at": 2.8, "w": 1.6, "zb": 1.05, "zt": 2.4 },
+        { "room": "G_KitchenDining", "side": "S", "at": 7.5, "w": 1.6, "zb": 0.9, "zt": 2.4 },
+        { "room": "G_KitchenDining", "side": "N", "at": 3.0, "w": 1.6, "zb": 0.9, "zt": 2.4 },
+        { "room": "G_KitchenDining", "side": "N", "at": 7.0, "w": 1.6, "zb": 0.9, "zt": 2.4 },
+        { "room": "G_HallS", "side": "S", "at": 11.2, "w": 0.9, "zb": 0.9, "zt": 2.3 },
+        { "room": "G_HallS", "side": "S", "at": 14.8, "w": 0.9, "zb": 0.9, "zt": 2.3 },
+        { "room": "G_HallN", "side": "N", "at": 13.0, "w": 1.6, "zb": 0.9, "zt": 2.4 },
+        { "room": "G_Living", "side": "S", "at": 19.0, "w": 1.6, "zb": 0.9, "zt": 2.4 },
+        { "room": "G_Living", "side": "S", "at": 23.0, "w": 1.6, "zb": 0.9, "zt": 2.4 },
+        { "room": "G_Living", "side": "E", "at": 2.2, "w": 1.6, "zb": 0.9, "zt": 2.4 },
+        { "room": "G_Living", "side": "E", "at": 9.0, "w": 1.6, "zb": 0.9, "zt": 2.4 },
+        { "room": "G_Living", "side": "E", "at": 12.0, "w": 1.6, "zb": 0.9, "zt": 2.4 },
+        { "room": "G_Living", "side": "E", "at": 18.0, "w": 1.6, "zb": 0.9, "zt": 2.4 },
+        { "room": "G_Living", "side": "N", "at": 17.5, "w": 1.4, "zb": 0.9, "zt": 2.4 }
+      ]
+    },
+    {
+      "id": "U", "name": "Upstairs", "z": 3.3, "h": 2.8,
+      "rooms": [
+        { "id": "U_Bed1", "name": "Bedroom 1", "rect": [0, 0, 10, 7], "wall": "wall_mint", "floor": "floor_honey", "ceil": "ceiling", "trim": true },
+        { "id": "U_Bed2", "name": "Bedroom 2", "rect": [0, 7, 10, 14], "wall": "wall_lilac", "floor": "floor_honey", "ceil": "ceiling", "trim": true },
+        { "id": "U_Bed3", "name": "Bedroom 3", "rect": [0, 14, 10, 21], "wall": "wall_butter", "floor": "floor_honey", "ceil": "ceiling", "trim": true },
+        { "id": "U_HallS", "name": "Landing", "rect": [10, 0, 16, 8], "wall": "wall_hall", "floor": "floor_honey", "ceil": "ceiling", "trim": true, "kind": "hall" },
+        { "id": "U_HallW", "name": "Landing", "rect": [10, 8, 11.75, 14], "wall": "wall_hall", "floor": "floor_honey", "ceil": "ceiling", "trim": true, "kind": "hall" },
+        { "id": "U_HallE", "name": "Landing", "rect": [14.25, 8, 16, 14], "wall": "wall_hall", "floor": "floor_honey", "ceil": "ceiling", "trim": true, "kind": "hall" },
+        { "id": "U_HallN", "name": "Landing", "rect": [10, 14, 16, 21], "wall": "wall_hall", "floor": "floor_honey", "ceil": "ceiling", "trim": true, "kind": "hall" },
+        { "id": "U_Bed4", "name": "Bedroom 4", "rect": [16, 0, 26, 7], "wall": "wall_sky", "floor": "floor_honey", "ceil": "ceiling", "trim": true },
+        { "id": "U_Bath", "name": "Bathroom", "rect": [16, 7, 26, 13], "wall": "wall_bath", "floor": "floor_bath", "ceil": "ceiling" },
+        { "id": "U_Her", "name": "Her bedroom", "rect": [16, 13, 26, 21], "wall": "wall_blush", "floor": "floor_redwood", "ceil": "ceiling_pink", "trim": true }
+      ],
+      "connections": [
+        { "a": "U_HallS", "b": "U_HallW", "at": 10.875, "w": 1.75, "kind": "open" },
+        { "a": "U_HallS", "b": "STAIR", "at": 13.0, "w": 2.5, "kind": "open" },
+        { "a": "U_HallS", "b": "U_HallE", "at": 15.125, "w": 1.75, "kind": "open" },
+        { "a": "U_HallW", "b": "U_HallN", "at": 10.875, "w": 1.75, "kind": "open" },
+        { "a": "U_HallE", "b": "U_HallN", "at": 15.125, "w": 1.75, "kind": "open" },
+        { "a": "U_Bed1", "b": "U_HallS", "at": 5.5, "w": 0.9, "zt": 2.1, "kind": "door", "name": "Door_Bed1", "leaf": "door_cream", "hinge": "b" },
+        { "a": "U_Bed2", "b": "U_HallW", "at": 11.0, "w": 0.9, "zt": 2.1, "kind": "door", "name": "Door_Bed2", "leaf": "door_cream", "hinge": "a" },
+        { "a": "U_Bed3", "b": "U_HallN", "at": 15.5, "w": 0.9, "zt": 2.1, "kind": "door", "name": "Door_Bed3", "leaf": "door_cream", "hinge": "a" },
+        { "a": "U_Bed4", "b": "U_HallS", "at": 5.5, "w": 0.9, "zt": 2.1, "kind": "door", "name": "Door_Bed4", "leaf": "door_cream", "hinge": "b" },
+        { "a": "U_Bath", "b": "U_HallE", "at": 10.05, "w": 0.9, "zt": 2.1, "kind": "existing", "name": "Door_Bathroom" },
+        { "a": "U_Her", "b": "U_HallN", "at": 16.0, "w": 1.0, "zt": 2.15, "kind": "existing", "name": "Door_Bedroom" }
+      ],
+      "windows": [
+        { "room": "U_Bed1", "side": "W", "at": 3.5, "w": 1.6, "zb": 0.9, "zt": 2.3 },
+        { "room": "U_Bed1", "side": "S", "at": 5.0, "w": 1.6, "zb": 0.9, "zt": 2.3 },
+        { "room": "U_Bed2", "side": "W", "at": 10.5, "w": 1.6, "zb": 0.9, "zt": 2.3 },
+        { "room": "U_Bed3", "side": "W", "at": 17.5, "w": 1.6, "zb": 0.9, "zt": 2.3 },
+        { "room": "U_Bed3", "side": "N", "at": 5.0, "w": 1.6, "zb": 0.9, "zt": 2.3 },
+        { "room": "U_Bed4", "side": "E", "at": 3.5, "w": 1.6, "zb": 0.9, "zt": 2.3 },
+        { "room": "U_Bed4", "side": "S", "at": 21.0, "w": 1.6, "zb": 0.9, "zt": 2.3 },
+        { "room": "U_Bath", "side": "E", "at": 9.5, "w": 1.0, "zb": 1.5, "zt": 2.2 },
+        { "room": "U_Her", "side": "N", "follow": "BaySill", "at": 18.5, "w": 2.6, "zb": 0.5, "zt": 2.5, "mullions": 2 },
+        { "room": "U_Her", "side": "E", "follow": "Desk", "at": 16.6, "w": 1.5, "zb": 0.85, "zt": 2.35 },
+        { "room": "U_HallS", "side": "S", "at": 13.0, "w": 1.4, "zb": 0.9, "zt": 2.3 },
+        { "room": "U_HallN", "side": "N", "at": 13.0, "w": 1.4, "zb": 0.9, "zt": 2.3 }
+      ]
+    },
+    {
+      "id": "A", "name": "Attic", "z": 6.4, "h": 3.2,
+      "rooms": [
+        { "id": "A_Nook", "name": "Attic storage nook", "rect": [0, 0, 5, 21], "kind": "attic" },
+        { "id": "A_Den", "name": "Attic den", "rect": [5, 0, 16, 21], "kind": "attic" },
+        { "id": "A_Terrace", "name": "Roof terrace", "rect": [16, 0, 26, 21], "kind": "outdoor" }
+      ],
+      "connections": [
+        { "a": "A_Nook", "b": "A_Den", "at": 10.5, "w": 0.9, "zt": 2.1, "kind": "door", "name": "Door_Nook", "leaf": "door_cream", "hinge": "a" },
+        { "a": "A_Den", "b": "A_Terrace", "at": 10.5, "w": 1.0, "zt": 2.15, "kind": "door", "name": "Door_RoofTerrace", "leaf": "door_front", "hinge": "a", "wall": 0.33, "offset": 0.085 }
+      ],
+      "windows": [
+        { "room": "A_Nook", "side": "W", "at": 10.5, "w": 1.4, "zb": 0.9, "zt": 2.6 }
+      ],
+      "roofWindows": [2.5, 8.5, 13.0]
+    }
+  ]
+}

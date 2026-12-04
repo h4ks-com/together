@@ -1,0 +1,22 @@
+{
+ "id": "radio_kitchen",
+ "cat": "electronics",
+ "size": [
+  0.3,
+  0.15,
+  0.276
+ ],
+ "tris": 1872,
+ "tris_modelled": 1872,
+ "materials": {
+  "plastic_mint": "#A6E0CF",
+  "rubber_black": "#2A2A2E",
+  "plastic_cream": "#FBF3E2",
+  "fabric_grille_cream": "#E9DCC0",
+  "plastic_dark": "#34303C",
+  "metal_chrome": "#DDE3E8",
+  "paint_dial_cream": "#F7EED8",
+  "paint_pointer_red": "#E8607A",
+  "plastic_black": "#2B2730"
+ }
+}

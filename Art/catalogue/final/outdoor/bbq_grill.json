@@ -1,0 +1,19 @@
+{
+ "id": "bbq_grill",
+ "cat": "outdoor",
+ "size": [
+  0.866,
+  0.764,
+  0.906
+ ],
+ "tris": 5000,
+ "tris_modelled": 7048,
+ "materials": {
+  "metal_enamel_coral": "#E8736B",
+  "metal_grate": "#9EA3AD",
+  "metal_ash_tin": "#3C3F47",
+  "metal_leg_dark": "#4A4D55",
+  "metal_enamel_lid": "#F08A80",
+  "wood_grill_handle": "#D9AE7E"
+ }
+}

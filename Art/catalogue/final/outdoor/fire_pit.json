@@ -1,0 +1,19 @@
+{
+ "id": "fire_pit",
+ "cat": "outdoor",
+ "size": [
+  0.968,
+  0.968,
+  0.674
+ ],
+ "tris": 4796,
+ "tris_modelled": 4796,
+ "materials": {
+  "stone_fire_pit": "#C6BDB0",
+  "stone_fire_pit_rim": "#B5ABA0",
+  "stone_fire_coal": "#3A3230",
+  "wood_fire_log": "#8C6446",
+  "lamp_fire_ember": "#FFD27A",
+  "lamp_fire_flame": "#FFB04D"
+ }
+}

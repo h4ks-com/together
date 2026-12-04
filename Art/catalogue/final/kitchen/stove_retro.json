@@ -1,0 +1,19 @@
+{
+ "id": "stove_retro",
+ "cat": "kitchen",
+ "size": [
+  0.9,
+  0.688,
+  0.89
+ ],
+ "tris": 3144,
+ "tris_modelled": 3144,
+ "materials": {
+  "paint_cream": "#F6E7CF",
+  "plastic_black": "#2B2730",
+  "metal_steel": "#C9CCD2",
+  "plastic_cream": "#FFF6EE",
+  "glass_smoked": "#4A4550",
+  "metal_chrome": "#DDE2E6"
+ }
+}

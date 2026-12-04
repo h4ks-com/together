@@ -1,0 +1,17 @@
+{
+ "id": "tv_flat",
+ "cat": "electronics",
+ "size": [
+  1.3,
+  0.44,
+  1.25
+ ],
+ "tris": 1132,
+ "tris_modelled": 1132,
+ "materials": {
+  "plastic_black": "#2B2730",
+  "plastic_charcoal": "#3A3642",
+  "tv_screen": "#2F3B55",
+  "metal_chrome": "#DDE3E8"
+ }
+}

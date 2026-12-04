@@ -1,0 +1,226 @@
+using System;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.IO;
+using System.Net.Http;
+using System.Text.RegularExpressions;
+using System.Threading;
+using Together.Player;
+using UnityEngine;
+using Debug = UnityEngine.Debug;
+
+namespace Together.Media
+{
+    /// <summary>
+    /// A radio in the house. Press Use on it to switch to the next station on the host's list (and, after the last one,
+    /// off). Everyone hears the same station from it, in 3D; each player's game fetches the station's stream itself.
+    /// </summary>
+    public class Radio : MonoBehaviour, IUsable
+    {
+        public static readonly List<Radio> All = new List<Radio>();
+
+        [Tooltip("What players call it (shown when it changes station).")]
+        public string label = "Radio";
+
+        public int Station { get; private set; } = -1;
+        public int Index => All.IndexOf(this);
+
+        AudioSource _audio;
+        RadioStream _stream;
+        TextMesh _sign;
+        float _signUntil;
+        Vector3 _signFrom;
+
+        void Awake()
+        {
+            All.Add(this);
+            All.Sort((a, b) => string.CompareOrdinal(a.name, b.name));
+            var holder = new GameObject("Radio sound");
+            holder.transform.SetParent(transform, false);
+            holder.transform.localPosition = new Vector3(0, 0.15f, 0);
+            _audio = holder.AddComponent<AudioSource>();
+            _audio.spatialBlend = 1f;
+            _audio.rolloffMode = AudioRolloffMode.Linear;
+            _audio.minDistance = 1.2f;
+            _audio.maxDistance = 11f;
+            _audio.dopplerLevel = 0;
+            _audio.loop = true;
+            _audio.clip = AudioClip.Create("radio", Ffmpeg.Rate * 10, 2, Ffmpeg.Rate, true, ReadSound);
+
+            var signGo = new GameObject("Station sign");
+            signGo.transform.SetParent(transform, false);
+            _sign = signGo.AddComponent<TextMesh>();
+            _sign.anchor = TextAnchor.MiddleCenter;
+            _sign.alignment = TextAlignment.Center;
+            _sign.fontSize = 64;
+            _sign.characterSize = 0.012f;
+            var font = Resources.Load<Font>("Fredoka") ?? Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            _sign.font = font;
+            signGo.GetComponent<MeshRenderer>().sharedMaterial = font.material;
+            signGo.SetActive(false);
+        }
+
+        void OnDestroy()
+        {
+            All.Remove(this);
+            _stream?.Dispose();
+        }
+
+        public void Use(FirstPersonController by) => Net.NetGame.Instance?.RequestNextStation(this);
+
+        /// <summary>Tunes to a station (-1 = off). Called for everyone when anyone changes it.</summary>
+        public void Tune(int station, string name, string url, bool announce)
+        {
+            if (station == Station && (_stream != null || station < 0)) return;
+            Station = station;
+            _stream?.Dispose();
+            _stream = null;
+            if (station >= 0 && !string.IsNullOrWhiteSpace(url) && Ffmpeg.Available)
+            {
+                _stream = new RadioStream(url);
+                _audio.Play();
+            }
+            else _audio.Stop();
+            if (announce) ShowSign(station >= 0 ? name : "Off");
+        }
+
+        void ShowSign(string text)
+        {
+            _sign.text = text;
+            _sign.color = new Color(1f, 0.86f, 0.95f, 1f);
+            var top = GetComponentInChildren<Renderer>() != null ? GetComponentInChildren<Renderer>().bounds.max.y : transform.position.y + 0.3f;
+            _signFrom = new Vector3(transform.position.x, top + 0.15f, transform.position.z);
+            _sign.transform.position = _signFrom;
+            _sign.gameObject.SetActive(true);
+            _signUntil = Time.time + 3f;
+        }
+
+        float _logAt;
+
+        void Update()
+        {
+            _audio.volume = UI.Settings.Volume;
+            if (_stream != null && Time.unscaledTime > _logAt)
+            {
+                _logAt = Time.unscaledTime + 5f;
+                Debug.Log($"[Radio] {label}: station {Station}, {_stream.Received / (double)Ffmpeg.Rate:0.0} s of sound received, {_stream.Buffered / 2.0 / Ffmpeg.Rate:0.0} s waiting");
+            }
+            if (!_sign.gameObject.activeSelf) return;
+            float left = _signUntil - Time.time;
+            if (left <= 0) { _sign.gameObject.SetActive(false); return; }
+            float t = 1f - left / 3f;
+            _sign.transform.position = _signFrom + Vector3.up * (t * 0.25f);
+            var c = _sign.color;
+            c.a = Mathf.Clamp01(left / 0.8f);
+            _sign.color = c;
+            var cam = Camera.main;
+            if (cam != null) _sign.transform.rotation = Quaternion.LookRotation(_sign.transform.position - cam.transform.position);
+        }
+
+        void ReadSound(float[] data)
+        {
+            var s = _stream;
+            if (s == null) { Array.Clear(data, 0, data.Length); return; }
+            s.Read(data);
+        }
+    }
+
+    /// <summary>Plays an internet radio stream (MP3, AAC, Ogg, HLS; .m3u and .pls links are followed) into a sound
+    /// buffer, reconnecting if the stream drops.</summary>
+    public class RadioStream : IDisposable
+    {
+        readonly float[] _ring = new float[Ffmpeg.Rate * 2 * 6];
+        int _write, _read, _count;
+        bool _primed;
+        readonly object _lock = new object();
+        Process _p;
+        volatile bool _stop;
+        static readonly HttpClient Http = new HttpClient { Timeout = TimeSpan.FromSeconds(8) };
+
+        public RadioStream(string url)
+        {
+            new Thread(() => Run(url)) { IsBackground = true, Name = "radio" }.Start();
+        }
+
+        static string Resolve(string url)
+        {
+            var path = url.Split('?')[0].ToLowerInvariant();
+            if (!(path.EndsWith(".pls") || path.EndsWith(".m3u"))) return url;
+            try
+            {
+                var text = Http.GetStringAsync(url).Result;
+                var m = Regex.Match(text, @"(https?://[^\s""]+)");
+                return m.Success ? m.Groups[1].Value : url;
+            }
+            catch (Exception) { return url; }
+        }
+
+        void Run(string url)
+        {
+            url = Resolve(url);
+            int failures = 0;
+            while (!_stop && failures < 20)
+            {
+                try
+                {
+                    _p = Process.Start(new ProcessStartInfo
+                    {
+                        FileName = Ffmpeg.Path,
+                        Arguments = $"-hide_banner -loglevel error -reconnect 1 -reconnect_streamed 1 -reconnect_delay_max 5 -i \"{url}\" -vn -f s16le -ar {Ffmpeg.Rate} -ac 2 pipe:1",
+                        RedirectStandardOutput = true, RedirectStandardError = true, UseShellExecute = false, CreateNoWindow = true,
+                    });
+                    _p.ErrorDataReceived += (s, e) => { if (!string.IsNullOrEmpty(e.Data)) Debug.Log("[Radio] ffmpeg: " + e.Data); };
+                    _p.BeginErrorReadLine();
+                    var s = _p.StandardOutput.BaseStream;
+                    var buf = new byte[8192];
+                    int n;
+                    while (!_stop && (n = s.Read(buf, 0, buf.Length)) > 0)
+                    {
+                        failures = 0;
+                        lock (_lock)
+                        {
+                            for (int i = 0; i + 1 < n; i += 2)
+                            {
+                                if (_count == _ring.Length) { _read = (_read + 1) % _ring.Length; _count--; }
+                                _ring[_write] = (short)(buf[i] | (buf[i + 1] << 8)) / 32768f;
+                                _write = (_write + 1) % _ring.Length;
+                                _count++;
+                            }
+                            Received += n / 4;
+                        }
+                    }
+                }
+                catch (Exception e) { Debug.Log("[Radio] stream problem: " + e.Message); }
+                Ffmpeg.Kill(_p);
+                if (_stop) return;
+                failures++;
+                Thread.Sleep(2000);      // the station dropped: try again shortly
+            }
+        }
+
+        public long Received;
+        public int Buffered { get { lock (_lock) return _count; } }
+
+        public void Read(float[] data)
+        {
+            lock (_lock)
+            {
+                if (!_primed && _count < Ffmpeg.Rate) { Array.Clear(data, 0, data.Length); return; }      // half a second buffered first
+                _primed = true;
+                for (int i = 0; i < data.Length; i++)
+                {
+                    if (_count == 0) { data[i] = 0; _primed = false; continue; }
+                    data[i] = _ring[_read];
+                    _read = (_read + 1) % _ring.Length;
+                    _count--;
+                }
+            }
+        }
+
+        public void Dispose()
+        {
+            _stop = true;
+            Ffmpeg.Kill(_p);
+        }
+    }
+}

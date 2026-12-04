@@ -1,0 +1,20 @@
+{
+ "id": "balloons",
+ "cat": "seasonal",
+ "size": [
+  0.732,
+  0.468,
+  1.462
+ ],
+ "tris": 3998,
+ "tris_modelled": 7454,
+ "materials": {
+  "paint_balloon_0": "#FF8FB1",
+  "fabric_balloon_string": "#FFFFFF",
+  "paint_balloon_1": "#FF6B81",
+  "paint_balloon_2": "#C9A6F2",
+  "paint_balloon_3": "#FFB3D1",
+  "paint_balloon_4": "#F78FA7",
+  "plastic_balloon_weight": "#F2F2F0"
+ }
+}

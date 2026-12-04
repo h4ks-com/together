@@ -1,0 +1,18 @@
+{
+ "id": "mailbox",
+ "cat": "outdoor",
+ "size": [
+  0.391,
+  0.266,
+  1.222
+ ],
+ "tris": 2712,
+ "tris_modelled": 2712,
+ "materials": {
+  "wood_mailbox_post": "#B98C5E",
+  "paint_mailbox_blue": "#8FB8E8",
+  "metal_mailbox_slot": "#3A3D46",
+  "metal_mailbox_brass": "#D9B36A",
+  "paint_mailbox_flag": "#F26B6B"
+ }
+}

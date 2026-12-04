@@ -1,0 +1,23 @@
+{
+ "id": "wall_shelf",
+ "cat": "storage",
+ "size": [
+  0.9,
+  0.28,
+  0.27
+ ],
+ "tris": 6936,
+ "tris_modelled": 6936,
+ "materials": {
+  "wood_oak": "#D6A77A",
+  "metal_brass": "#D9B36A",
+  "ceramic_cream": "#F6EFE2",
+  "ceramic_pink": "#F2B5C4",
+  "glass_clear": "#E6F4F7",
+  "paper_book_mint": "#A8D8C8",
+  "paper_book_rose": "#F2A7B8",
+  "paper_book_sky": "#A8CDE8",
+  "paint_candle_cream": "#FFF6E0",
+  "lamp_bulb": "#FFD58A"
+ }
+}

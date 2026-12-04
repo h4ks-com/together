@@ -1,0 +1,17 @@
+{
+ "id": "vanity_table",
+ "cat": "tables",
+ "size": [
+  0.9,
+  0.636,
+  1.441
+ ],
+ "tris": 10000,
+ "tris_modelled": 13456,
+ "materials": {
+  "wood_honey": "#D9A06B",
+  "paint_blush": "#F7C8D0",
+  "metal_brass": "#D9B36A",
+  "mirror": "#E6F0F2"
+ }
+}

@@ -1,0 +1,17 @@
+{
+ "id": "jewellery_box",
+ "cat": "decor",
+ "size": [
+  0.25,
+  0.193,
+  0.243
+ ],
+ "tris": 1116,
+ "tris_modelled": 1116,
+ "materials": {
+  "wood_jewel_box": "#C48A6A",
+  "fabric_jewel_velvet": "#8FB5D8",
+  "metal_jewel_gold": "#E0B86A",
+  "ceramic_jewel_pearl": "#FFF7EE"
+ }
+}

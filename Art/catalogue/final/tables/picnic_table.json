@@ -1,0 +1,15 @@
+{
+ "id": "picnic_table",
+ "cat": "tables",
+ "size": [
+  1.8,
+  1.27,
+  0.749
+ ],
+ "tris": 1488,
+ "tris_modelled": 1488,
+ "materials": {
+  "wood_pine": "#D8AD7E",
+  "wood_walnut": "#94643F"
+ }
+}

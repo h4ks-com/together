@@ -1,0 +1,15 @@
+{
+ "id": "dining_table_long",
+ "cat": "tables",
+ "size": [
+  2.0,
+  0.884,
+  0.755
+ ],
+ "tris": 2444,
+ "tris_modelled": 2444,
+ "materials": {
+  "wood_pine": "#D4A373",
+  "wood_walnut": "#8C5E3C"
+ }
+}

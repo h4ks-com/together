@@ -1,0 +1,16 @@
+{
+ "id": "throw_pillow_heart",
+ "cat": "decor",
+ "size": [
+  0.408,
+  0.126,
+  0.369
+ ],
+ "tris": 2084,
+ "tris_modelled": 2084,
+ "materials": {
+  "fabric_pillow_rose": "#F5B7C5",
+  "fabric_pillow_seam": "#E58FA5",
+  "fabric_pillow_cream": "#FBF4EA"
+ }
+}

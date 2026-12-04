@@ -1,0 +1,18 @@
+{
+ "id": "plush_bunny",
+ "cat": "toys",
+ "size": [
+  0.196,
+  0.2,
+  0.4
+ ],
+ "tris": 4352,
+ "tris_modelled": 4352,
+ "materials": {
+  "fabric_plush_bunny": "#F7EEE6",
+  "fabric_plush_bunny_inner": "#F6B8C6",
+  "plastic_bunny_eye": "#2B2230",
+  "plastic_bunny_nose": "#F08FA6",
+  "fabric_bunny_ribbon": "#A9D8F0"
+ }
+}

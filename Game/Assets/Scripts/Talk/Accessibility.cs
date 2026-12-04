@@ -1,0 +1,334 @@
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.IO;
+using System.Text;
+using UnityEngine;
+using UnityEngine.Networking;
+using Debug = UnityEngine.Debug;
+
+namespace Together.Talk
+{
+    /// <summary>
+    /// This player's own accessibility, run on this computer only:
+    ///  - Captions: other players' incoming voices are transcribed here (local Whisper) and shown as floating text.
+    ///  - Voice my typing: what this player types is spoken here (Chatterbox, or another speech service) and sent out as
+    ///    their voice, alongside the text.
+    /// Nothing is transcribed or voiced on anyone else's behalf.
+    /// </summary>
+    public class Accessibility : MonoBehaviour
+    {
+        public static Accessibility Instance { get; private set; }
+
+        public enum TtsKind { Chatterbox, OpenAI, Custom }
+
+        // settings (saved per player)
+        public bool captions;
+        public bool voiceMyTyping;
+        public string whisperUrl = "http://127.0.0.1:47920";
+        public string captionLanguage = "auto";
+        public TtsKind ttsKind = TtsKind.Chatterbox;
+        public string ttsUrl = "http://127.0.0.1:8004/v1/audio/speech";
+        public string ttsKey = "";
+        public string ttsModel = "chatterbox";
+        public string ttsVoice = "";
+
+        public string Status { get; private set; } = "";
+
+        Process _whisper;
+        public static string BundledFolder => Path.Combine(Together.Platform.GameFolder, "Accessibility");
+
+        void Awake()
+        {
+            Instance = this;
+            captions = PlayerPrefs.GetInt("tg.a11y.captions", 0) == 1;
+            voiceMyTyping = PlayerPrefs.GetInt("tg.a11y.voicetyping", 0) == 1;
+            whisperUrl = PlayerPrefs.GetString("tg.a11y.whisper", whisperUrl);
+            captionLanguage = PlayerPrefs.GetString("tg.a11y.lang", captionLanguage);
+            ttsKind = (TtsKind)PlayerPrefs.GetInt("tg.a11y.ttskind", 0);
+            ttsUrl = PlayerPrefs.GetString("tg.a11y.ttsurl", ttsUrl);
+            ttsKey = PlayerPrefs.GetString("tg.a11y.ttskey", "");
+            ttsModel = PlayerPrefs.GetString("tg.a11y.ttsmodel", ttsModel);
+            ttsVoice = PlayerPrefs.GetString("tg.a11y.ttsvoice", "");
+            var args = Environment.GetCommandLineArgs();
+            if (Array.IndexOf(args, "-tg-captions") >= 0) captions = true;
+            if (Array.IndexOf(args, "-tg-voicetyping") >= 0) voiceMyTyping = true;
+            int u = Array.IndexOf(args, "-tg-ttsurl");
+            if (u >= 0 && u + 1 < args.Length) { ttsKind = TtsKind.Custom; ttsUrl = args[u + 1]; }
+            int w = Array.IndexOf(args, "-tg-whisperport");
+            if (w >= 0 && w + 1 < args.Length) whisperUrl = "http://127.0.0.1:" + args[w + 1];
+        }
+
+        public void Save()
+        {
+            PlayerPrefs.SetInt("tg.a11y.captions", captions ? 1 : 0);
+            PlayerPrefs.SetInt("tg.a11y.voicetyping", voiceMyTyping ? 1 : 0);
+            PlayerPrefs.SetString("tg.a11y.whisper", whisperUrl);
+            PlayerPrefs.SetString("tg.a11y.lang", captionLanguage);
+            PlayerPrefs.SetInt("tg.a11y.ttskind", (int)ttsKind);
+            PlayerPrefs.SetString("tg.a11y.ttsurl", ttsUrl);
+            PlayerPrefs.SetString("tg.a11y.ttskey", ttsKey);
+            PlayerPrefs.SetString("tg.a11y.ttsmodel", ttsModel);
+            PlayerPrefs.SetString("tg.a11y.ttsvoice", ttsVoice);
+            PlayerPrefs.Save();
+        }
+
+        public void ChooseTts(TtsKind kind)
+        {
+            ttsKind = kind;
+            if (kind == TtsKind.Chatterbox) { ttsUrl = "http://127.0.0.1:8004/v1/audio/speech"; ttsModel = "chatterbox"; }
+            if (kind == TtsKind.OpenAI) { ttsUrl = "https://api.openai.com/v1/audio/speech"; ttsModel = "gpt-4o-mini-tts"; if (string.IsNullOrEmpty(ttsVoice)) ttsVoice = "alloy"; }
+        }
+
+        void OnApplicationQuit() => StopWhisper();
+        void OnDestroy() => StopWhisper();
+
+        // ------------------------------------------------------------------ captions (speech to text)
+
+        /// <summary>Starts the Whisper that ships with the game, if the address is local and it isn't running yet.</summary>
+        void EnsureWhisper()
+        {
+            if (_whisper != null && !_whisper.HasExited) return;
+            if (!whisperUrl.Contains("127.0.0.1") && !whisperUrl.Contains("localhost")) return;
+            string exe = Together.Platform.FindTool(Path.Combine("Accessibility", "whisper"), "whisper-server");      // on a Mac: Homebrew 'whisper-cpp' works too
+            string model = Path.Combine(BundledFolder, "whisper", "ggml-base.bin");
+            if (exe == null || !File.Exists(model)) { Status = Together.Platform.IsMac ? "Captions: install Whisper (brew install whisper-cpp) or put whisper-server in Accessibility/whisper/mac." : "Captions: Whisper isn't in the Accessibility folder."; return; }
+            var port = new Uri(whisperUrl).Port;
+            try
+            {
+                _whisper = Process.Start(new ProcessStartInfo
+                {
+                    FileName = exe,
+                    Arguments = $"-m \"{model}\" --host 127.0.0.1 --port {port} -t {Mathf.Clamp(SystemInfo.processorCount / 2, 2, 8)}",
+                    WorkingDirectory = Path.GetDirectoryName(exe),
+                    CreateNoWindow = true,
+                    UseShellExecute = false,
+                });
+                Status = "Captions: speech recognition starting…";
+            }
+            catch (Exception e)
+            {
+                Status = "Captions: couldn't start Whisper: " + e.Message;
+            }
+        }
+
+        void StopWhisper()
+        {
+            try { if (_whisper != null && !_whisper.HasExited) _whisper.Kill(); } catch (Exception) { }
+            _whisper = null;
+        }
+
+        /// <summary>Transcribes one stretch of someone's speech (16 kHz mono). Calls back with the text (maybe empty).</summary>
+        public void Transcribe(float[] samples, Action<string> done)
+        {
+            if (!captions) return;
+            EnsureWhisper();
+            StartCoroutine(TranscribeRoutine(Wav.Encode(samples, 16000), done, 0));
+        }
+
+        IEnumerator TranscribeRoutine(byte[] wav, Action<string> done, int attempt)
+        {
+            var form = new List<IMultipartFormSection>
+            {
+                new MultipartFormFileSection("file", wav, "speech.wav", "audio/wav"),
+                new MultipartFormDataSection("response_format", "json"),
+                new MultipartFormDataSection("temperature", "0.0"),
+                new MultipartFormDataSection("language", string.IsNullOrWhiteSpace(captionLanguage) ? "auto" : captionLanguage),
+            };
+            using (var req = UnityWebRequest.Post(whisperUrl.TrimEnd('/') + "/inference", form))
+            {
+                req.timeout = 30;
+                yield return req.SendWebRequest();
+                if (req.result != UnityWebRequest.Result.Success)
+                {
+                    if (attempt < 6)      // Whisper may still be loading its model
+                    {
+                        yield return new WaitForSecondsRealtime(1.5f);
+                        yield return TranscribeRoutine(wav, done, attempt + 1);
+                    }
+                    else Status = "Captions: speech recognition isn't answering (" + req.error + ").";
+                    yield break;
+                }
+                Status = "";
+                string text = JsonText(req.downloadHandler.text, "text");
+                done?.Invoke(Clean(text));
+            }
+        }
+
+        /// <summary>Whisper writes these for silence and noise; they are not speech.</summary>
+        static readonly string[] NotSpeech = { "[BLANK_AUDIO]", "(silence)", "[ Silence ]", "[MUSIC]", "(music)", "[Music]", "[NOISE]" };
+
+        static string Clean(string text)
+        {
+            text = (text ?? "").Trim();
+            foreach (var n in NotSpeech) text = text.Replace(n, "");
+            return text.Trim();
+        }
+
+        // ------------------------------------------------------------------ voicing my typing (text to speech)
+
+        /// <summary>Speaks this player's typed line. Calls back with 16 kHz mono samples, or null if it failed.</summary>
+        public void Speak(string text, Action<float[]> done)
+        {
+            StartCoroutine(SpeakRoutine(text, done));
+        }
+
+        IEnumerator SpeakRoutine(string text, Action<float[]> done)
+        {
+            var sb = new StringBuilder();
+            sb.Append("{\"model\":").Append(Json(ttsModel)).Append(",\"input\":").Append(Json(text)).Append(",\"response_format\":\"wav\"");
+            if (!string.IsNullOrWhiteSpace(ttsVoice)) sb.Append(",\"voice\":").Append(Json(ttsVoice));
+            sb.Append('}');
+            using (var req = new UnityWebRequest(ttsUrl, "POST"))
+            {
+                req.uploadHandler = new UploadHandlerRaw(Encoding.UTF8.GetBytes(sb.ToString()));
+                req.downloadHandler = new DownloadHandlerBuffer();
+                req.SetRequestHeader("Content-Type", "application/json");
+                if (!string.IsNullOrWhiteSpace(ttsKey)) req.SetRequestHeader("Authorization", "Bearer " + ttsKey.Trim());
+                req.timeout = 60;
+                yield return req.SendWebRequest();
+                if (req.result != UnityWebRequest.Result.Success)
+                {
+                    Status = ttsKind == TtsKind.Chatterbox
+                        ? "Voice: Chatterbox isn't answering at " + ttsUrl + ". Is it running?"
+                        : "Voice: the speech service said no (" + req.error + ").";
+                    done?.Invoke(null);
+                    yield break;
+                }
+                var samples = Wav.Decode(req.downloadHandler.data, 16000);
+                if (samples == null) Status = "Voice: the speech service didn't send back WAV audio.";
+                else Status = "";
+                done?.Invoke(samples);
+            }
+        }
+
+        // ------------------------------------------------------------------ tiny JSON helpers (no library needed)
+
+        static string Json(string s)
+        {
+            var sb = new StringBuilder("\"");
+            foreach (char c in s ?? "")
+            {
+                switch (c)
+                {
+                    case '"': sb.Append("\\\""); break;
+                    case '\\': sb.Append("\\\\"); break;
+                    case '\n': sb.Append("\\n"); break;
+                    case '\r': break;
+                    case '\t': sb.Append("\\t"); break;
+                    default:
+                        if (c < 0x20) sb.Append("\\u").Append(((int)c).ToString("x4"));
+                        else sb.Append(c);
+                        break;
+                }
+            }
+            return sb.Append('"').ToString();
+        }
+
+        static string JsonText(string json, string key)
+        {
+            int k = json.IndexOf("\"" + key + "\"", StringComparison.Ordinal);
+            if (k < 0) return "";
+            int q = json.IndexOf('"', json.IndexOf(':', k) + 1);
+            var sb = new StringBuilder();
+            for (int i = q + 1; i < json.Length; i++)
+            {
+                char c = json[i];
+                if (c == '"') break;
+                if (c == '\\' && i + 1 < json.Length)
+                {
+                    char n = json[++i];
+                    if (n == 'n') sb.Append(' ');
+                    else if (n == 't') sb.Append(' ');
+                    else if (n == 'u' && i + 4 < json.Length) { sb.Append((char)Convert.ToInt32(json.Substring(i + 1, 4), 16)); i += 4; }
+                    else sb.Append(n);
+                }
+                else sb.Append(c);
+            }
+            return sb.ToString();
+        }
+    }
+
+    /// <summary>WAV reading and writing, mono 16-bit, with simple resampling.</summary>
+    public static class Wav
+    {
+        public static byte[] Encode(float[] samples, int rate)
+        {
+            using (var ms = new MemoryStream())
+            using (var w = new BinaryWriter(ms))
+            {
+                w.Write(Encoding.ASCII.GetBytes("RIFF"));
+                w.Write(36 + samples.Length * 2);
+                w.Write(Encoding.ASCII.GetBytes("WAVEfmt "));
+                w.Write(16);
+                w.Write((short)1);
+                w.Write((short)1);
+                w.Write(rate);
+                w.Write(rate * 2);
+                w.Write((short)2);
+                w.Write((short)16);
+                w.Write(Encoding.ASCII.GetBytes("data"));
+                w.Write(samples.Length * 2);
+                foreach (var s in samples) w.Write((short)Mathf.Clamp(Mathf.RoundToInt(s * 32767f), -32768, 32767));
+                return ms.ToArray();
+            }
+        }
+
+        /// <summary>PCM 16-bit or float WAV, any rate and channel count, to mono at `rate`. Null if it isn't a WAV.</summary>
+        public static float[] Decode(byte[] data, int rate)
+        {
+            if (data == null || data.Length < 44 || Encoding.ASCII.GetString(data, 0, 4) != "RIFF") return null;
+            int pos = 12, channels = 1, srcRate = rate, bits = 16, format = 1;
+            int dataStart = -1, dataLen = 0;
+            while (pos + 8 <= data.Length)
+            {
+                string id = Encoding.ASCII.GetString(data, pos, 4);
+                int len = BitConverter.ToInt32(data, pos + 4);
+                if (id == "fmt ")
+                {
+                    format = BitConverter.ToInt16(data, pos + 8);
+                    channels = BitConverter.ToInt16(data, pos + 10);
+                    srcRate = BitConverter.ToInt32(data, pos + 12);
+                    bits = BitConverter.ToInt16(data, pos + 22);
+                }
+                else if (id == "data")
+                {
+                    dataStart = pos + 8;
+                    dataLen = (len <= 0 || dataStart + len > data.Length) ? data.Length - dataStart : len;     // streamed WAVs may leave the length unset
+                    break;
+                }
+                pos += 8 + len + (len & 1);
+            }
+            if (dataStart < 0 || channels < 1) return null;
+            int bytesPer = bits / 8;
+            int frames = dataLen / (bytesPer * channels);
+            var mono = new float[frames];
+            for (int f = 0; f < frames; f++)
+            {
+                float sum = 0;
+                for (int ch = 0; ch < channels; ch++)
+                {
+                    int at = dataStart + (f * channels + ch) * bytesPer;
+                    if (format == 3 && bits == 32) sum += BitConverter.ToSingle(data, at);
+                    else if (bits == 16) sum += BitConverter.ToInt16(data, at) / 32768f;
+                    else if (bits == 8) sum += (data[at] - 128) / 128f;
+                    else if (bits == 24) sum += ((data[at + 2] << 24 | data[at + 1] << 16 | data[at] << 8) >> 8) / 8388608f;
+                    else if (bits == 32) sum += BitConverter.ToInt32(data, at) / 2147483648f;
+                }
+                mono[f] = sum / channels;
+            }
+            if (srcRate == rate) return mono;
+            int outLen = (int)((long)frames * rate / srcRate);
+            var res = new float[outLen];
+            for (int i = 0; i < outLen; i++)
+            {
+                double src = (double)i * srcRate / rate;
+                int a = (int)src;
+                float t = (float)(src - a);
+                res[i] = a + 1 < frames ? Mathf.Lerp(mono[a], mono[a + 1], t) : mono[Math.Min(a, frames - 1)];
+            }
+            return res;
+        }
+    }
+}

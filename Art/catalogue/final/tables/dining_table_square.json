@@ -1,0 +1,15 @@
+{
+ "id": "dining_table_square",
+ "cat": "tables",
+ "size": [
+  1.2,
+  1.2,
+  0.761
+ ],
+ "tris": 6000,
+ "tris_modelled": 10380,
+ "materials": {
+  "wood_oak": "#C99A6B",
+  "wood_caramel": "#B9804F"
+ }
+}

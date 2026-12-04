@@ -1,0 +1,23 @@
+{
+ "id": "christmas_tree",
+ "cat": "seasonal",
+ "size": [
+  1.945,
+  1.9,
+  2.106
+ ],
+ "tris": 7312,
+ "tris_modelled": 7312,
+ "materials": {
+  "ceramic_tree_stand": "#E85D5D",
+  "wood_tree_trunk": "#8C6446",
+  "plant_christmas_deep": "#276B43",
+  "plant_christmas_green": "#2F7D4E",
+  "paint_bauble_0": "#FF9EC1",
+  "paint_bauble_1": "#FFD36E",
+  "paint_bauble_2": "#C9A6F2",
+  "paint_bauble_3": "#9ED8F0",
+  "fairy_light_warm": "#FFF1B0",
+  "metal_star_gold": "#F5C84C"
+ }
+}

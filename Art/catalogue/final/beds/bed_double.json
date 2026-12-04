@@ -1,0 +1,16 @@
+{
+ "id": "bed_double",
+ "cat": "beds",
+ "size": [
+  1.76,
+  2.18,
+  1.001
+ ],
+ "tris": 16000,
+ "tris_modelled": 16908,
+ "materials": {
+  "wood_walnut": "#9C6B45",
+  "fabric_duvet_cream": "#FBF0E4",
+  "fabric_duvet_blue": "#B9D8F0"
+ }
+}

@@ -1,0 +1,17 @@
+{
+ "id": "plant_hanging",
+ "cat": "plants",
+ "size": [
+  0.497,
+  0.514,
+  1.0
+ ],
+ "tris": 6578,
+ "tris_modelled": 6578,
+ "materials": {
+  "ceramic_peach": "#F7C3A8",
+  "plant_soil": "#5A4234",
+  "fabric_macrame": "#EDE0C8",
+  "plant_trailing_green": "#5DA66B"
+ }
+}

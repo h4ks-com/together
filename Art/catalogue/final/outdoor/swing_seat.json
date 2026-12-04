@@ -1,0 +1,17 @@
+{
+ "id": "swing_seat",
+ "cat": "outdoor",
+ "size": [
+  2.0,
+  0.58,
+  1.54
+ ],
+ "tris": 2248,
+ "tris_modelled": 2248,
+ "materials": {
+  "wood_porch_beam": "#B98C5E",
+  "wood_porch_swing": "#E3C29A",
+  "fabric_swing_cushion": "#BFE3F2",
+  "metal_chain_brass": "#C9B17A"
+ }
+}

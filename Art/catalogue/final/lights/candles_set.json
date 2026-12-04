@@ -1,0 +1,20 @@
+{
+ "id": "candles_set",
+ "cat": "lights",
+ "size": [
+  0.29,
+  0.29,
+  0.261
+ ],
+ "tris": 3000,
+ "tris_modelled": 3144,
+ "materials": {
+  "ceramic_cream": "#F6EFE2",
+  "ceramic_peach": "#F7C7A8",
+  "paper_candle_cream": "#FFF6E6",
+  "plastic_black": "#2B2730",
+  "lamp_flame": "#FFE49A",
+  "paper_candle_pink": "#F6BFD0",
+  "paper_candle_mint": "#BFE6D6"
+ }
+}

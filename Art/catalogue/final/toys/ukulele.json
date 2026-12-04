@@ -1,0 +1,20 @@
+{
+ "id": "ukulele",
+ "cat": "toys",
+ "size": [
+  0.19,
+  0.053,
+  0.55
+ ],
+ "tris": 2168,
+ "tris_modelled": 2168,
+ "materials": {
+  "paint_ukulele_pastel": "#B9E5DA",
+  "paint_ukulele_hole": "#24302C",
+  "paint_ukulele_decal": "#F4A7B9",
+  "wood_ukulele_bridge": "#C9A27A",
+  "wood_ukulele_neck": "#E6C79A",
+  "wood_ukulele_board": "#4A3A30",
+  "metal_ukulele_tuner": "#D8B46A"
+ }
+}

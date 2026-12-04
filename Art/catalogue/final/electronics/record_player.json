@@ -1,0 +1,22 @@
+{
+ "id": "record_player",
+ "cat": "electronics",
+ "size": [
+  0.44,
+  0.348,
+  0.152
+ ],
+ "tris": 2864,
+ "tris_modelled": 2864,
+ "materials": {
+  "wood_walnut": "#B98158",
+  "wood_maple": "#E2B98A",
+  "rubber_black": "#2A2A2E",
+  "plastic_charcoal": "#3A3642",
+  "metal_chrome": "#DDE3E8",
+  "plastic_black": "#2B2730",
+  "paper_label_pink": "#F08FAE",
+  "metal_brass": "#D9B36A",
+  "plastic_cream": "#FBF3E2"
+ }
+}

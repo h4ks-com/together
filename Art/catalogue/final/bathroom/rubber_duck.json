@@ -1,0 +1,16 @@
+{
+ "id": "rubber_duck",
+ "cat": "bathroom",
+ "size": [
+  0.082,
+  0.12,
+  0.097
+ ],
+ "tris": 1656,
+ "tris_modelled": 1656,
+ "materials": {
+  "rubber_yellow": "#FFE070",
+  "rubber_orange": "#FFA64D",
+  "rubber_black": "#2B2730"
+ }
+}

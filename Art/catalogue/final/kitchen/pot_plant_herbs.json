@@ -1,0 +1,20 @@
+{
+ "id": "pot_plant_herbs",
+ "cat": "kitchen",
+ "size": [
+  0.4,
+  0.2,
+  0.202
+ ],
+ "tris": 5000,
+ "tris_modelled": 9540,
+ "materials": {
+  "wood_pale": "#E8C9A8",
+  "ceramic_terracotta": "#F0B9A0",
+  "paper_soil": "#8C6B55",
+  "plant_basil": "#7FB77E",
+  "ceramic_sage": "#CFE3CB",
+  "plant_mint": "#9ED5B5",
+  "plant_sage": "#A8C9A0"
+ }
+}

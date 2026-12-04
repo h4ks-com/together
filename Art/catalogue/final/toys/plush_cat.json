@@ -1,0 +1,20 @@
+{
+ "id": "plush_cat",
+ "cat": "toys",
+ "size": [
+  0.208,
+  0.175,
+  0.35
+ ],
+ "tris": 2812,
+ "tris_modelled": 2812,
+ "materials": {
+  "fabric_plush_cat": "#F2C48F",
+  "fabric_plush_cat_belly": "#FBEBD3",
+  "fabric_plush_cat_stripe": "#D9A46C",
+  "fabric_plush_cat_inner": "#F3A7B5",
+  "plastic_cat_eye": "#3A8E7A",
+  "fabric_cat_whisker": "#4A3D42",
+  "plastic_cat_nose": "#EE8DA0"
+ }
+}

@@ -1,0 +1,16 @@
+{
+ "id": "bench_wooden",
+ "cat": "seating",
+ "size": [
+  1.4,
+  0.48,
+  0.561
+ ],
+ "tris": 5012,
+ "tris_modelled": 5012,
+ "materials": {
+  "wood_oak_light": "#D9A66B",
+  "wood_oak_dark": "#C08E55",
+  "fabric_pink_pad": "#F4B6C2"
+ }
+}

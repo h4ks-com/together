@@ -1,0 +1,16 @@
+{
+ "id": "frame_wall_round",
+ "cat": "frames",
+ "size": [
+  0.501,
+  0.058,
+  0.544
+ ],
+ "tris": 2000,
+ "tris_modelled": 2860,
+ "materials": {
+  "wood_walnut": "#A96E4E",
+  "wood_honey": "#DA9970",
+  "photo_slot": "#D9D9D9"
+ }
+}

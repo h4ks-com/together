@@ -1,0 +1,19 @@
+{
+ "id": "lamp_lava",
+ "cat": "lights",
+ "size": [
+  0.2,
+  0.2,
+  0.382
+ ],
+ "tris": 2998,
+ "tris_modelled": 5342,
+ "materials": {
+  "plastic_black": "#2B2730",
+  "metal_chrome": "#DDE3E8",
+  "glass_clear": "#EAF6FF",
+  "paint_lava_purple": "#9B6FD6",
+  "paint_lava_pink": "#F08FC8",
+  "lamp_bulb": "#FFF4DC"
+ }
+}

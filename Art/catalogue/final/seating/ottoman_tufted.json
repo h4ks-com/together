@@ -1,0 +1,17 @@
+{
+ "id": "ottoman_tufted",
+ "cat": "seating",
+ "size": [
+  0.78,
+  0.78,
+  0.481
+ ],
+ "tris": 4276,
+ "tris_modelled": 4276,
+ "materials": {
+  "fabric_rose_dusty": "#C98D9A",
+  "fabric_rose_shadow": "#B77B88",
+  "wood_walnut": "#9A6A4A",
+  "metal_brass": "#D9B36A"
+ }
+}

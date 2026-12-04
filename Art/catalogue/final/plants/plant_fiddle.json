@@ -1,0 +1,18 @@
+{
+ "id": "plant_fiddle",
+ "cat": "plants",
+ "size": [
+  0.98,
+  0.986,
+  1.629
+ ],
+ "tris": 5080,
+ "tris_modelled": 5080,
+ "materials": {
+  "ceramic_cream": "#F4E6D4",
+  "plant_soil": "#5A4234",
+  "wood_fig_trunk": "#8A6A4E",
+  "plant_fiddle_vein": "#6FAE6A",
+  "plant_fiddle_green": "#3F8A4E"
+ }
+}

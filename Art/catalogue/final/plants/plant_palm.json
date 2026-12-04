@@ -1,0 +1,18 @@
+{
+ "id": "plant_palm",
+ "cat": "plants",
+ "size": [
+  1.5,
+  1.434,
+  1.234
+ ],
+ "tris": 2816,
+ "tris_modelled": 2816,
+ "materials": {
+  "wood_wicker": "#D9B98A",
+  "plant_soil": "#5A4234",
+  "wood_palm_trunk": "#9C7A58",
+  "plant_palm_dark": "#3A7D4A",
+  "plant_palm_green": "#4E9A5A"
+ }
+}

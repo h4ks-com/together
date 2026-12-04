@@ -1,0 +1,18 @@
+{
+ "id": "filing_cabinet",
+ "cat": "storage",
+ "size": [
+  0.462,
+  0.553,
+  0.701
+ ],
+ "tris": 4652,
+ "tris_modelled": 4652,
+ "materials": {
+  "paint_pastel_peach": "#F8C9A8",
+  "paint_pastel_peach_dark": "#EDB48C",
+  "paper_label": "#FFFDF6",
+  "ink_8": "#EE5577",
+  "metal_brass": "#D9B36A"
+ }
+}

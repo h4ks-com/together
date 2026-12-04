@@ -1,0 +1,16 @@
+{
+ "id": "sofa_loveseat_round",
+ "cat": "seating",
+ "size": [
+  1.56,
+  0.88,
+  0.921
+ ],
+ "tris": 6692,
+ "tris_modelled": 6692,
+ "materials": {
+  "fabric_boucle_cream": "#F2E4CF",
+  "fabric_boucle_shadow": "#E4D2B8",
+  "wood_pale": "#E8C9A8"
+ }
+}

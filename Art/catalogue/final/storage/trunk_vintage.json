@@ -1,0 +1,17 @@
+{
+ "id": "trunk_vintage",
+ "cat": "storage",
+ "size": [
+  0.9,
+  0.462,
+  0.431
+ ],
+ "tris": 3848,
+ "tris_modelled": 3848,
+ "materials": {
+  "fabric_leather_tan": "#B5795A",
+  "wood_plywood": "#D9B28A",
+  "fabric_leather_dark": "#8C5A40",
+  "metal_brass": "#D9B36A"
+ }
+}

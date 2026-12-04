@@ -1,0 +1,17 @@
+{
+ "id": "yoga_mat",
+ "cat": "toys",
+ "size": [
+  0.666,
+  0.22,
+  0.215
+ ],
+ "tris": 1496,
+ "tris_modelled": 1496,
+ "materials": {
+  "fabric_yoga_mint": "#A8DCC8",
+  "fabric_yoga_end": "#7CC7AE",
+  "fabric_yoga_strap": "#F4A6BA",
+  "metal_yoga_buckle": "#D8D8E0"
+ }
+}

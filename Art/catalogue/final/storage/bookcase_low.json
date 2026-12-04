@@ -1,0 +1,25 @@
+{
+ "id": "bookcase_low",
+ "cat": "storage",
+ "size": [
+  1.24,
+  0.38,
+  0.9
+ ],
+ "tris": 11644,
+ "tris_modelled": 11644,
+ "materials": {
+  "wood_honey": "#DA9970",
+  "wood_walnut": "#A96E4E",
+  "wood_caramel": "#CC9367",
+  "paper_book_butter": "#F5E08E",
+  "paper_book_sky": "#A8CDE8",
+  "paper_book_cream": "#F3E9D2",
+  "paper_book_rose": "#F2A7B8",
+  "paper_book_mint": "#A8D8C8",
+  "paper_book_lilac": "#C7B5E0",
+  "ceramic_mint": "#A6C5C3",
+  "stone_soil": "#6B5141",
+  "plant_leaf_green": "#7DB873"
+ }
+}

@@ -1,0 +1,19 @@
+{
+ "id": "bush_round",
+ "cat": "plants",
+ "size": [
+  1.0,
+  0.937,
+  0.876
+ ],
+ "tris": 7912,
+ "tris_modelled": 7912,
+ "materials": {
+  "plant_grass_soil": "#7DAA6A",
+  "wood_bush_stem": "#6B5444",
+  "plant_bush_green": "#5FAE6C",
+  "plant_bush_deep": "#4A9460",
+  "plant_bush_light": "#8DCB80",
+  "paint_bush_pink": "#FFA8C5"
+ }
+}

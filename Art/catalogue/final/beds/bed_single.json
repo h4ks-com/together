@@ -1,0 +1,16 @@
+{
+ "id": "bed_single",
+ "cat": "beds",
+ "size": [
+  1.07,
+  2.04,
+  0.951
+ ],
+ "tris": 14000,
+ "tris_modelled": 14508,
+ "materials": {
+  "wood_honey": "#D9A06B",
+  "fabric_cream": "#F7EBDD",
+  "fabric_duvet_pink": "#F4C2CC"
+ }
+}

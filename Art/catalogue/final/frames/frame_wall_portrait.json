@@ -1,0 +1,16 @@
+{
+ "id": "frame_wall_portrait",
+ "cat": "frames",
+ "size": [
+  0.458,
+  0.054,
+  0.608
+ ],
+ "tris": 910,
+ "tris_modelled": 910,
+ "materials": {
+  "paint_white": "#FBF7F0",
+  "paint_white_dark": "#EDE5D6",
+  "photo_slot": "#D9D9D9"
+ }
+}

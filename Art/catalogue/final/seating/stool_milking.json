@@ -1,0 +1,15 @@
+{
+ "id": "stool_milking",
+ "cat": "seating",
+ "size": [
+  0.317,
+  0.317,
+  0.374
+ ],
+ "tris": 4000,
+ "tris_modelled": 6348,
+ "materials": {
+  "wood_honey": "#DA9970",
+  "wood_caramel": "#CC9367"
+ }
+}

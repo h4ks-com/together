@@ -1,0 +1,20 @@
+{
+ "id": "skateboard",
+ "cat": "toys",
+ "size": [
+  0.8,
+  0.2,
+  0.105
+ ],
+ "tris": 1634,
+ "tris_modelled": 1634,
+ "materials": {
+  "wood_skate_deck": "#E9C896",
+  "rubber_skate_grip": "#3E3A44",
+  "paint_skate_star": "#FFE27A",
+  "paint_skate_mint": "#9FE3CF",
+  "paint_skate_blue": "#8EC7F2",
+  "metal_skate_truck": "#C8CCD6",
+  "rubber_skate_wheel": "#F7A3C0"
+ }
+}

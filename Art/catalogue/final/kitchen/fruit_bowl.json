@@ -1,0 +1,20 @@
+{
+ "id": "fruit_bowl",
+ "cat": "kitchen",
+ "size": [
+  0.282,
+  0.282,
+  0.196
+ ],
+ "tris": 4000,
+ "tris_modelled": 7144,
+ "materials": {
+  "ceramic_cream": "#F6F0E8",
+  "ceramic_pink": "#FFD9DE",
+  "fruit_red": "#F2545B",
+  "fruit_orange": "#FFB84D",
+  "fruit_yellow": "#F7E26B",
+  "fruit_green": "#9BCB6B",
+  "wood_caramel": "#CC9367"
+ }
+}

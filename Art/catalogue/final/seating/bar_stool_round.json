@@ -1,0 +1,15 @@
+{
+ "id": "bar_stool_round",
+ "cat": "seating",
+ "size": [
+  0.436,
+  0.436,
+  0.755
+ ],
+ "tris": 4820,
+ "tris_modelled": 4820,
+ "materials": {
+  "wood_teak": "#B9804F",
+  "metal_brass": "#D9B36A"
+ }
+}

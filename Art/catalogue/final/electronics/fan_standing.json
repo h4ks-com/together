@@ -1,0 +1,18 @@
+{
+ "id": "fan_standing",
+ "cat": "electronics",
+ "size": [
+  0.434,
+  0.434,
+  1.311
+ ],
+ "tris": 5000,
+ "tris_modelled": 6070,
+ "materials": {
+  "paint_fan_mint": "#A6E0CF",
+  "plastic_cream": "#FBF3E2",
+  "metal_chrome": "#DDE3E8",
+  "plastic_pink": "#F08FAE",
+  "rubber_black": "#2A2A2E"
+ }
+}

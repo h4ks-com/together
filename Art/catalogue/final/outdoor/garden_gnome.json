@@ -1,0 +1,20 @@
+{
+ "id": "garden_gnome",
+ "cat": "outdoor",
+ "size": [
+  0.271,
+  0.181,
+  0.4
+ ],
+ "tris": 4000,
+ "tris_modelled": 5204,
+ "materials": {
+  "fabric_gnome_robe": "#7FA6D9",
+  "paint_gnome_hat": "#E85D5D",
+  "rubber_gnome_boot": "#6B4A2F",
+  "ceramic_gnome_skin": "#F5D3B3",
+  "fabric_gnome_beard": "#F4F1EC",
+  "plastic_gnome_eye": "#2B2730",
+  "paint_gnome_cheek": "#F7A8A8"
+ }
+}

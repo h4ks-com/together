@@ -1,0 +1,1026 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Runtime.InteropServices;
+using Together.Avatars;
+using Together.Net;
+using Together.Player;
+using Together.Talk;
+using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.UI;
+using UnityEngine.UI;
+
+namespace Together.UI
+{
+    /// <summary>
+    /// The menu: a column of rounded rows on a hearts-and-stars backdrop, with your avatar turning beside it. It opens
+    /// when the game starts, and on Esc during play (then the room carries on behind a tint). Values sit right-aligned
+    /// in their rows and are changed in place: click or Enter to edit or toggle, left and right to step through choices.
+    /// </summary>
+    public class MainMenu : MonoBehaviour
+    {
+        public static MainMenu Instance { get; private set; }
+        public bool IsOpen { get; private set; }
+
+        static readonly Color RowColour = new Color(0.42f, 0.17f, 0.40f, 0.78f);
+        static readonly Color RowHot = new Color(0.80f, 0.20f, 0.56f, 0.97f);
+        static readonly Color TextColour = new Color(1.00f, 0.84f, 0.96f);
+        static readonly Color ValueColour = new Color(1.00f, 0.92f, 0.98f);
+        static readonly Color ShadowColour = new Color(0.16f, 0.03f, 0.14f, 0.9f);
+
+        const float RowW = 600, RowH = 60, Gap = 9, ViewH = 750;
+
+        Font _font;
+        Canvas _canvas;
+        RectTransform _column, _viewport;
+        float _scroll, _contentH;
+        RawImage _backdrop, _tint, _preview;
+        Text _status, _title;
+        readonly List<Row> _rows = new List<Row>();
+        int _selected;
+        string _page = "main";
+        bool _inGame;
+        NetGame _net;
+        FirstPersonController _me;
+
+        // avatar preview
+        Camera _previewCam;
+        RenderTexture _previewTex;
+        AvatarBody _previewBody;
+        string _previewPath, _previewLoading;
+        Light _previewLight;
+        const int PreviewLayer = 31;
+        static readonly Vector3 PreviewSpot = new Vector3(500f, 0f, 500f);      // far off to the side, at floor level
+
+        class Row
+        {
+            public string label;
+            public Func<string> value;
+            public Action click, left, right;
+            public bool divider, editable, secret;
+            public Func<string> getText;
+            public Action<string> setText;
+            public RectTransform rt;
+            public Image plate;
+            public Text labelText, valueText;
+            public Shadow labelShadow, valueShadow;
+            public InputField input;
+            public string actionId;
+        }
+
+        // ------------------------------------------------------------------ setup
+
+        public static MainMenu Create()
+        {
+            var go = new GameObject("Menu");
+            return go.AddComponent<MainMenu>();
+        }
+
+        void Awake()
+        {
+            Instance = this;
+            _font = Resources.Load<Font>("Fredoka");
+            if (_font == null) _font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+
+            if (FindFirstObjectByType<EventSystem>() == null)
+            {
+                var es = new GameObject("EventSystem");
+                es.AddComponent<EventSystem>();
+                es.AddComponent<InputSystemUIInputModule>();
+            }
+
+            _canvas = new GameObject("Menu Canvas").AddComponent<Canvas>();
+            _canvas.transform.SetParent(transform, false);
+            _canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+            _canvas.sortingOrder = 100;
+            var scaler = _canvas.gameObject.AddComponent<CanvasScaler>();
+            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+            scaler.referenceResolution = new Vector2(1920, 1080);
+            scaler.matchWidthOrHeight = 0.6f;
+            _canvas.gameObject.AddComponent<GraphicRaycaster>();
+
+            _backdrop = Stretch(new GameObject("Backdrop").AddComponent<RawImage>());
+            _backdrop.texture = MenuArt.Pattern;
+            _backdrop.raycastTarget = false;
+            _tint = Stretch(new GameObject("Tint").AddComponent<RawImage>());
+            _tint.color = new Color(0.22f, 0.03f, 0.2f, 0.55f);
+            _tint.raycastTarget = false;
+
+            _preview = new GameObject("Avatar").AddComponent<RawImage>();
+            _preview.transform.SetParent(_canvas.transform, false);
+            var prt = _preview.rectTransform;
+            prt.anchorMin = prt.anchorMax = new Vector2(0.72f, 0.5f);
+            prt.sizeDelta = new Vector2(760, 1000);
+            _preview.raycastTarget = false;
+
+            _title = MakeText(_canvas.transform, "Together", 64, TextAnchor.MiddleLeft, TextColour);
+            var trt = _title.rectTransform;
+            trt.anchorMin = trt.anchorMax = new Vector2(0, 1);
+            trt.pivot = new Vector2(0, 1);
+            trt.anchoredPosition = new Vector2(96, -70);
+            trt.sizeDelta = new Vector2(900, 90);
+            _title.gameObject.AddComponent<Shadow>().effectColor = ShadowColour;
+
+            // the rows sit in a window that scrolls when a page is longer than the screen (the Controls page is)
+            _viewport = new GameObject("Rows").AddComponent<RectTransform>();
+            _viewport.SetParent(_canvas.transform, false);
+            _viewport.anchorMin = _viewport.anchorMax = new Vector2(0, 1);
+            _viewport.pivot = new Vector2(0, 1);
+            _viewport.anchoredPosition = new Vector2(70, -182);
+            _viewport.sizeDelta = new Vector2(RowW + 30, ViewH);
+            _viewport.gameObject.AddComponent<RectMask2D>();
+            _column = new GameObject("Column").AddComponent<RectTransform>();
+            _column.SetParent(_viewport, false);
+            _column.anchorMin = _column.anchorMax = new Vector2(0, 1);
+            _column.pivot = new Vector2(0, 1);
+            _column.anchoredPosition = new Vector2(14, -8);
+            _column.sizeDelta = new Vector2(RowW, 900);
+
+            _status = MakeText(_canvas.transform, "", 24, TextAnchor.UpperLeft, new Color(1f, 0.86f, 0.95f, 0.9f));
+            var srt = _status.rectTransform;
+            srt.anchorMin = srt.anchorMax = new Vector2(0, 0);
+            srt.pivot = new Vector2(0, 0);
+            srt.anchoredPosition = new Vector2(96, 50);
+            srt.sizeDelta = new Vector2(1100, 70);
+
+            _canvas.gameObject.SetActive(false);
+        }
+
+        void Start()
+        {
+            _net = NetGame.Instance;
+            _me = FindFirstObjectByType<FirstPersonController>();
+        }
+
+        RawImage Stretch(RawImage img)
+        {
+            img.transform.SetParent(_canvas.transform, false);
+            var rt = img.rectTransform;
+            rt.anchorMin = Vector2.zero;
+            rt.anchorMax = Vector2.one;
+            rt.offsetMin = rt.offsetMax = Vector2.zero;
+            return img;
+        }
+
+        Text MakeText(Transform parent, string s, int size, TextAnchor anchor, Color colour)
+        {
+            var t = new GameObject("Text").AddComponent<Text>();
+            t.transform.SetParent(parent, false);
+            t.font = _font;
+            t.fontSize = size;
+            t.fontStyle = FontStyle.Bold;
+            t.alignment = anchor;
+            t.color = colour;
+            t.text = s;
+            t.raycastTarget = false;
+            t.horizontalOverflow = HorizontalWrapMode.Overflow;
+            t.verticalOverflow = VerticalWrapMode.Overflow;
+            return t;
+        }
+
+        // ------------------------------------------------------------------ opening and closing
+
+        /// <summary>At the start: full menu over the backdrop. During play: over the room, which carries on.</summary>
+        public void Open(bool inGame)
+        {
+            _inGame = inGame;
+            if (_net == null) _net = NetGame.Instance;
+            IsOpen = true;
+            _canvas.gameObject.SetActive(true);
+            _backdrop.gameObject.SetActive(!inGame);
+            _tint.gameObject.SetActive(inGame);
+            _title.gameObject.SetActive(!inGame);
+            if (_me == null) _me = FindFirstObjectByType<FirstPersonController>();
+            if (_me != null) _me.inputCaptured = true;
+            Cursor.lockState = CursorLockMode.None;
+            Cursor.visible = true;
+            Show("main");
+            RefreshPreview();
+        }
+
+        public void Close()
+        {
+            IsOpen = false;
+            _canvas.gameObject.SetActive(false);
+            if (_previewCam != null) _previewCam.enabled = false;
+            if (_me != null) _me.inputCaptured = false;
+            Cursor.lockState = CursorLockMode.Locked;
+            Cursor.visible = false;
+            EventSystem.current?.SetSelectedGameObject(null);
+        }
+
+        // ------------------------------------------------------------------ pages
+
+        void Show(string page)
+        {
+            if (page != _page) _scroll = 0;
+            _page = page;
+            foreach (var r in _rows) Destroy(r.rt.gameObject);
+            _rows.Clear();
+            var n = _net;
+            var a = Accessibility.Instance;
+            switch (page)
+            {
+                case "main":
+                    if (_inGame)
+                    {
+                        Button("RESUME", Close);
+                        if (n.InRoom && n.IsHost) Button("INVITE CODE", () => { GUIUtility.systemCopyBuffer = n.InviteCode; Say("Invite code copied."); }, () => n.InviteCode);
+                        if (n.InRoom) Button("LEAVE ROOM", () => { n.Leave(); Show("main"); });
+                        else
+                        {
+                            Button("HOST A ROOM", HostNow);
+                            Button("JOIN A ROOM", () => Show("join"));
+                        }
+                    }
+                    else
+                    {
+                        Button("HOST A ROOM", HostNow);
+                        Button("JOIN A ROOM", () => Show("join"));
+                        Button("PLAY ALONE", Close);
+                    }
+                    Divider();
+                    Edit("NAME", () => n.playerName, v => { n.playerName = v.Trim().Length > 0 ? v.Trim() : "Player"; Remember(); });
+                    Choice("AVATAR", AvatarName, () => StepAvatar(-1), () => StepAvatar(1), PickAvatarFile);
+                    Button("RELAY", () => Show("relay"), () => RelaySummary());
+                    Button("ACCESSIBILITY", () => Show("access"));
+                    Button("CONTROLS", () => Show("controls"));
+                    Button("RADIO STATIONS", () => Show("stations"), () => n.Stations.Count.ToString());
+                    Button("SETTINGS", () => Show("settings"));
+                    Divider();
+                    Button(_inGame ? "QUIT GAME" : "EXIT", Quit);
+                    break;
+
+                case "join":
+                    Edit("INVITE CODE", () => n.joinCode, v => n.joinCode = v.Trim().ToUpperInvariant());
+                    Button("JOIN", JoinNow);
+                    Divider();
+                    Button("BACK", () => Show("main"));
+                    break;
+
+                case "relay":
+                    Edit("ADDRESS", () => n.relayAddress, v => { n.relayAddress = v.Trim(); Remember(); });
+                    Edit("PORT", () => n.relayPort.ToString(), v => { if (int.TryParse(v.Trim(), out var p) && p > 0 && p < 65536) n.relayPort = p; Remember(); });
+                    Edit("KEY", () => n.relayKey, v => { n.relayKey = v; Remember(); }, secret: true);
+                    Divider();
+                    Button("BACK", () => Show("main"));
+                    break;
+
+                case "access":
+                    Toggle("CAPTIONS", () => a.captions, v => { a.captions = v; a.Save(); });
+                    Toggle("SPEAK MY TYPING", () => a.voiceMyTyping, v => { a.voiceMyTyping = v; a.Save(); });
+                    if (a.voiceMyTyping)
+                    {
+                        Choice("VOICE SERVICE", () => a.ttsKind == Accessibility.TtsKind.Custom ? "Other" : a.ttsKind.ToString(),
+                            () => { StepTts(-1); }, () => { StepTts(1); }, () => StepTts(1));
+                        Edit("SPEECH ADDRESS", () => a.ttsUrl, v => { a.ttsUrl = v.Trim(); a.Save(); });
+                        Edit("VOICE", () => a.ttsVoice, v => { a.ttsVoice = v.Trim(); a.Save(); });
+                        if (a.ttsKind != Accessibility.TtsKind.Chatterbox) Edit("SERVICE KEY", () => a.ttsKey, v => { a.ttsKey = v.Trim(); a.Save(); }, secret: true);
+                        if (a.ttsKind == Accessibility.TtsKind.Custom) Edit("MODEL", () => a.ttsModel, v => { a.ttsModel = v.Trim(); a.Save(); });
+                    }
+                    Divider();
+                    Button("BACK", () => Show("main"));
+                    break;
+
+                case "settings":
+                    Choice("VOLUME", () => Percent(Settings.Volume), () => Settings.Volume = Step(Settings.Volume, -0.1f), () => Settings.Volume = Step(Settings.Volume, 0.1f), null);
+                    Choice("VOICES", () => Percent(Settings.VoiceVolume), () => Settings.VoiceVolume = Step(Settings.VoiceVolume, -0.1f), () => Settings.VoiceVolume = Step(Settings.VoiceVolume, 0.1f), null);
+                    Choice("MOUSE SPEED", () => Settings.MouseSpeed.ToString("0.0"), () => Settings.MouseSpeed = Mathf.Max(0.2f, Settings.MouseSpeed - 0.1f), () => Settings.MouseSpeed = Mathf.Min(3f, Settings.MouseSpeed + 0.1f), null);
+                    Choice("MICROPHONE", () => n.openMic ? "Open" : "Hold " + Controls.Describe(Controls.Get("talk")[0]), () => SetMic(!n.openMic), () => SetMic(!n.openMic), () => SetMic(!n.openMic));
+                    Choice("CAMERA VIEW", () => _me != null && _me.ThirdPerson ? "Behind the head" : "First person",
+                        ToggleCamera, ToggleCamera, ToggleCamera);
+                    Toggle("FULLSCREEN", () => Screen.fullScreen, v => Screen.fullScreen = v);
+                    Divider();
+                    Button("BACK", () => Show("main"));
+                    break;
+
+                case "controls":
+                    foreach (var act in Controls.All)
+                    {
+                        var id = act.id;
+                        Add(new Row
+                        {
+                            label = act.label, value = () => Controls.Describe(Controls.Get(id)), actionId = id,
+                            click = () => StartCapture(id, null, 0), left = () => StartCapture(id, null, 1), right = () => StartCapture(id, null, 1),
+                        });
+                    }
+                    Divider();
+                    Button("MOUSE", null, Controls.MouseLive);
+                    Button("MY OWN ACTIONS", () => Show("custom"), () => Controls.CustomActions.Count == 0 ? "None yet" : Controls.CustomActions.Count.ToString());
+                    Button("RESET TO DEFAULTS", () => { Controls.ResetAll(); Say("Every control is back to how it started."); });
+                    Divider();
+                    Button("BACK", () => Show("main"));
+                    break;
+
+                case "stations":
+                    StationsPage();
+                    break;
+
+                case "custom":
+                    for (int i = 0; i < Controls.CustomActions.Count; i++)
+                    {
+                        var c = Controls.CustomActions[i];
+                        int index = i;
+                        Button(c.name.ToUpperInvariant(), () => Show("custom:" + index), () => Controls.Describe(c.binds));
+                    }
+                    Button("MAKE A NEW ACTION", () =>
+                    {
+                        Controls.CustomActions.Add(new Controls.Custom { name = "My action " + (Controls.CustomActions.Count + 1) });
+                        Controls.Save();
+                        Show("custom:" + (Controls.CustomActions.Count - 1));
+                    });
+                    Divider();
+                    Button("BACK", () => Show("controls"));
+                    break;
+
+                default:
+                    if (page.StartsWith("station:") && int.TryParse(page.Substring(8), out int si) && si < n.Stations.Count)
+                        StationPage(si);
+                    else if (page.StartsWith("custom:") && int.TryParse(page.Substring(7), out int ci) && ci < Controls.CustomActions.Count)
+                        CustomPage(Controls.CustomActions[ci], ci);
+                    else Button("BACK", () => Show("main"));
+                    break;
+            }
+            Layout();
+            _selected = Mathf.Clamp(_selected, 0, _rows.Count - 1);
+            if (_rows[_selected].divider) _selected = 0;
+            Highlight();
+        }
+
+        // ------------------------------------------------------------------ controls and custom actions
+
+        string _captureId;
+        Controls.Custom _captureCustom;
+        int _captureSlot, _captureFrame;
+        bool Capturing => _captureId != null || _captureCustom != null;
+        Controls.Custom _confirmDelete;
+
+        void ToggleCamera()
+        {
+            if (_me == null) _me = FindFirstObjectByType<FirstPersonController>();
+            if (_me != null) _me.SetThirdPerson(!_me.ThirdPerson);
+        }
+
+        void StartCapture(string id, Controls.Custom custom, int slot)
+        {
+            _captureId = id;
+            _captureCustom = custom;
+            _captureSlot = slot;
+            _captureFrame = Time.frameCount;
+        }
+
+        void UpdateCapture()
+        {
+            string what = _captureId != null ? Controls.LabelOf(_captureId) : _captureCustom.name.ToUpperInvariant();
+            _status.text = $"Press a key or mouse button for {what} ({(_captureSlot == 0 ? "main" : "second")}).   Esc: keep it as it is.";
+            var kb = Keyboard.current;
+            if (kb != null && kb.escapeKey.wasPressedThisFrame) { _captureId = null; _captureCustom = null; return; }
+            if (Time.frameCount <= _captureFrame || !Controls.TryCapture(out var b)) return;
+            string clash = Controls.ClashWith(b, _captureId, _captureCustom);
+            if (_captureId != null) Controls.Set(_captureId, _captureSlot, b);
+            else { _captureCustom.binds[_captureSlot] = b; Controls.Save(); }
+            Say(clash != null ? $"{Controls.Describe(b)} also does {clash}." : $"Set to {Controls.Describe(b)}.");
+            _captureId = null;
+            _captureCustom = null;
+            Refresh();
+        }
+
+        void CustomPage(Controls.Custom c, int index)
+        {
+            Edit("NAME", () => c.name, v => { if (v.Trim().Length > 0) c.name = v.Trim(); Controls.Save(); });
+            Add(new Row
+            {
+                label = "BUTTON", value = () => Controls.Describe(c.binds),
+                click = () => StartCapture(null, c, 0), left = () => StartCapture(null, c, 1), right = () => StartCapture(null, c, 1),
+            });
+            Divider();
+            for (int j = 0; j < c.steps.Count; j++)
+            {
+                var s = c.steps[j];
+                string n = (j + 1) + ". ";
+                switch (s.kind)
+                {
+                    case "say":
+                        Edit(n + "SAY", () => s.text, v => { s.text = v; Controls.Save(); });
+                        break;
+                    case "emote":
+                        Choice(n + "EMOTE", () => s.text, () => { s.text = Cycle(Controls.Emotes, s.text, -1); Controls.Save(); },
+                            () => { s.text = Cycle(Controls.Emotes, s.text, 1); Controls.Save(); }, null);
+                        break;
+                    case "do":
+                        var ids = Controls.Pressable.Select(a => a.id).ToArray();
+                        Choice(n + "PRESS", () => Controls.LabelOf(s.text), () => { s.text = Cycle(ids, s.text, -1); Controls.Save(); },
+                            () => { s.text = Cycle(ids, s.text, 1); Controls.Save(); }, null);
+                        break;
+                    default:
+                        Choice(n + "WAIT", () => s.seconds.ToString("0.0") + " s", () => { s.seconds = Mathf.Max(0.5f, s.seconds - 0.5f); Controls.Save(); },
+                            () => { s.seconds = Mathf.Min(30f, s.seconds + 0.5f); Controls.Save(); }, null);
+                        break;
+                }
+            }
+            if (c.steps.Count == 0) Button("NO STEPS YET", null, () => "Add some below");
+            Divider();
+            Button("+ SAY A LINE", () => AddStep(c, index, new Controls.Step { kind = "say", text = "" }));
+            Button("+ DO AN EMOTE", () => AddStep(c, index, new Controls.Step { kind = "emote", text = Controls.Emotes[0] }));
+            Button("+ PRESS A CONTROL", () => AddStep(c, index, new Controls.Step { kind = "do", text = "use" }));
+            Button("+ WAIT", () => AddStep(c, index, new Controls.Step { kind = "wait", seconds = 1f }));
+            if (c.steps.Count > 0) Button("REMOVE THE LAST STEP", () => { c.steps.RemoveAt(c.steps.Count - 1); Controls.Save(); Show("custom:" + index); });
+            Button("TRY IT", () => { Close(); _net.Run(c); });
+            Button(_confirmDelete == c ? "CLICK AGAIN TO DELETE" : "DELETE THIS ACTION", () =>
+            {
+                if (_confirmDelete != c) { _confirmDelete = c; Show("custom:" + index); return; }
+                Controls.CustomActions.Remove(c);
+                Controls.Save();
+                _confirmDelete = null;
+                Show("custom");
+            });
+            Divider();
+            Button("BACK", () => { _confirmDelete = null; Show("custom"); });
+        }
+
+        void AddStep(Controls.Custom c, int index, Controls.Step s)
+        {
+            c.steps.Add(s);
+            Controls.Save();
+            Show("custom:" + index);
+            _selected = _rows.FindIndex(r => r.label != null && r.label.StartsWith(c.steps.Count + ". "));
+            if (_selected < 0) _selected = 0;
+            Highlight(true);
+        }
+
+        static string Cycle(string[] options, string current, int dir)
+        {
+            int i = Array.IndexOf(options, current);
+            if (i < 0) i = 0;
+            else i = (i + dir + options.Length) % options.Length;
+            return options[i];
+        }
+
+        // ------------------------------------------------------------------ radio stations
+
+        int _confirmStation = -1;
+
+        void StationsPage()
+        {
+            var n = _net;
+            for (int i = 0; i < n.Stations.Count; i++)
+            {
+                var st = n.Stations[i];
+                int index = i;
+                Button(string.IsNullOrWhiteSpace(st.name) ? "STATION " + (i + 1) : st.name.ToUpperInvariant(), n.CanEditStations ? () => Show("station:" + index) : (Action)null, () => Shorten(st.url));
+            }
+            if (n.CanEditStations)
+                Button("ADD A STATION", () =>
+                {
+                    n.Stations.Add(new NetGame.Station { name = "New station", url = "" });
+                    n.StationsChanged();
+                    Show("station:" + (n.Stations.Count - 1));
+                });
+            Divider();
+            Button("BACK", () => Show("main"));
+        }
+
+        void StationPage(int i)
+        {
+            var n = _net;
+            var st = n.Stations[i];
+            Edit("NAME", () => st.name, v => { st.name = v.Trim(); n.StationsChanged(); });
+            Edit("STREAM ADDRESS", () => st.url, v => { st.url = v.Trim(); n.StationsChanged(); });
+            Button(_confirmStation == i ? "CLICK AGAIN TO REMOVE" : "REMOVE THIS STATION", () =>
+            {
+                if (_confirmStation != i) { _confirmStation = i; Show("station:" + i); return; }
+                _confirmStation = -1;
+                n.Stations.RemoveAt(i);
+                n.StationsChanged();
+                Show("stations");
+            });
+            Divider();
+            Button("BACK", () => { _confirmStation = -1; Show("stations"); });
+        }
+
+        static string Shorten(string url)
+        {
+            if (string.IsNullOrWhiteSpace(url)) return "No address yet";
+            var u = url.Replace("https://", "").Replace("http://", "");
+            return u.Length > 26 ? u.Substring(0, 25) + "…" : u;
+        }
+
+        string PageHint()
+        {
+            if (_page == "stations") return _net.CanEditStations ? "Look at a radio and press " + Controls.Describe(Controls.Get("use")[0]) + " to change its station. Paste a stream address (MP3, AAC, .m3u, .pls)." : "These are the host's stations. Only the host can change the list.";
+            if (_page.StartsWith("station:")) return "The address of an internet radio stream, for example from the station's website or radio-browser.info.";
+            if (_page == "controls") return "Click a row to change its key  ·  right-click for its second key  ·  Delete clears the second key";
+            if (_page.StartsWith("custom:")) return "Steps run one after another when you press the button. Left and right change a step.";
+            if (_page == "custom") return "Your own buttons: say a line, do an emote, press other controls, or all of those in turn.";
+            return null;
+        }
+
+        static float Step(float v, float d) => Mathf.Clamp01(Mathf.Round((v + d) * 10f) / 10f);
+        static string Percent(float v) => Mathf.RoundToInt(v * 100) + "%";
+
+        void SetMic(bool open)
+        {
+            _net.openMic = open;
+            PlayerPrefs.SetInt("tg.openmic", open ? 1 : 0);
+        }
+
+        void StepTts(int dir)
+        {
+            var a = Accessibility.Instance;
+            int k = ((int)a.ttsKind + dir + 3) % 3;
+            if (k == 2) a.ttsKind = Accessibility.TtsKind.Custom;
+            else a.ChooseTts((Accessibility.TtsKind)k);
+            a.Save();
+            Show("access");
+        }
+
+        string RelaySummary()
+        {
+            var n = _net;
+            return string.IsNullOrWhiteSpace(n.relayAddress) ? "Not set" : (n.relayAddress == "127.0.0.1" ? "This PC" : n.relayAddress) + ":" + n.relayPort;
+        }
+
+        void Remember()
+        {
+            PlayerPrefs.SetString("tg.relay", _net.relayAddress);
+            PlayerPrefs.SetInt("tg.port", _net.relayPort);
+            PlayerPrefs.SetString("tg.key", _net.relayKey);
+            PlayerPrefs.SetString("tg.name", _net.playerName);
+            PlayerPrefs.Save();
+        }
+
+        void HostNow()
+        {
+            if (string.IsNullOrWhiteSpace(_net.relayKey) || string.IsNullOrWhiteSpace(_net.relayAddress)) { Show("relay"); Say("Set the relay address and key first."); return; }
+            _net.Host();
+            _waitingFor = "host";
+        }
+
+        void JoinNow()
+        {
+            if (string.IsNullOrWhiteSpace(_net.relayKey) || string.IsNullOrWhiteSpace(_net.relayAddress)) { Show("relay"); Say("Set the relay address and key first."); return; }
+            if (_net.joinCode.Trim().Length < 4) { Say("Type the invite code you were given."); return; }
+            _net.Join();
+            _waitingFor = "join";
+        }
+
+        string _waitingFor;
+        float _sayUntil;
+        string _said;
+
+        void Say(string s)
+        {
+            _said = s;
+            _sayUntil = Time.unscaledTime + 5f;
+        }
+
+        static void Quit()
+        {
+#if UNITY_EDITOR
+            UnityEditor.EditorApplication.isPlaying = false;
+#else
+            Application.Quit();
+#endif
+        }
+
+        // ------------------------------------------------------------------ avatar choice
+
+        string AvatarName() => string.IsNullOrWhiteSpace(_net.avatarPath) ? "None" : Path.GetFileNameWithoutExtension(_net.avatarPath);
+
+        void StepAvatar(int dir)
+        {
+            var list = _net.AvatarChoices();
+            if (!string.IsNullOrWhiteSpace(_net.avatarPath) && !list.Contains(_net.avatarPath)) list.Insert(0, _net.avatarPath);
+            if (list.Count == 0) { Say("Put .vrm files in " + NetGame.AvatarFolder + ", or click to pick a file."); return; }
+            int i = list.IndexOf(_net.avatarPath);
+            i = (i + dir + list.Count) % list.Count;
+            UseAvatar(list[i]);
+        }
+
+        void PickAvatarFile()
+        {
+            string path = Together.Platform.PickFile("Choose your avatar", "VRM avatar (*.vrm)\0*.vrm\0\0", "vrm", NetGame.AvatarFolder);
+            if (!string.IsNullOrEmpty(path)) UseAvatar(path);
+        }
+
+        void UseAvatar(string path)
+        {
+            _net.avatarPath = path;
+            _net.LoadMyAvatar();
+            Refresh();
+            RefreshPreview();
+        }
+
+        async void RefreshPreview()
+        {
+            EnsurePreviewStage();
+            _previewCam.enabled = IsOpen;
+            string path = _net.avatarPath;
+            if (path == _previewPath && _previewBody != null) return;
+            if (_previewLoading == path) return;
+            _previewPath = path;
+            _previewLoading = path;
+            if (_previewBody != null) { Destroy(_previewBody.gameObject); _previewBody = null; }
+            if (string.IsNullOrWhiteSpace(path) || !File.Exists(path)) { _preview.enabled = false; Debug.Log("[Menu] no avatar to preview: " + path); return; }
+            var body = await AvatarBody.LoadAsync(File.ReadAllBytes(path), "preview");
+            _previewLoading = null;
+            if (body == null || _previewPath != path) { if (body != null) Destroy(body.gameObject); return; }
+            _previewBody = body;
+            Debug.Log("[Menu] preview avatar loaded, eye height " + body.EyeHeight);
+            body.transform.position = PreviewSpot;
+            body.transform.rotation = Quaternion.Euler(0, 200f, 0);
+            foreach (var t in body.GetComponentsInChildren<Transform>(true)) t.gameObject.layer = PreviewLayer;
+            _preview.enabled = true;
+            float h = body.EyeHeight + 0.15f;
+            _previewCam.transform.position = PreviewSpot + new Vector3(0, h * 0.56f, -h * 2.35f);
+            _previewCam.transform.LookAt(PreviewSpot + new Vector3(0, h * 0.53f, 0));
+        }
+
+        void EnsurePreviewStage()
+        {
+            if (_previewCam != null) return;
+            _previewTex = new RenderTexture(760, 1000, 24, RenderTextureFormat.ARGB32);
+            var camGo = new GameObject("Avatar Preview Camera");
+            camGo.transform.SetParent(transform, false);
+            _previewCam = camGo.AddComponent<Camera>();
+            _previewCam.cullingMask = 1 << PreviewLayer;
+            _previewCam.clearFlags = CameraClearFlags.SolidColor;
+            _previewCam.backgroundColor = new Color(0, 0, 0, 0);
+            _previewCam.fieldOfView = 30;
+            _previewCam.targetTexture = _previewTex;
+            _previewCam.nearClipPlane = 0.05f;
+            _previewCam.useOcclusionCulling = false;      // the room's baked occlusion knows nothing of this corner
+            var data = camGo.AddComponent<UnityEngine.Rendering.Universal.UniversalAdditionalCameraData>();
+            data.renderPostProcessing = false;
+            _preview.texture = _previewTex;
+            var lightGo = new GameObject("Avatar Preview Light");
+            lightGo.transform.SetParent(transform, false);
+            lightGo.transform.rotation = Quaternion.Euler(30, 160, 0);
+            _previewLight = lightGo.AddComponent<Light>();
+            _previewLight.type = LightType.Directional;
+            _previewLight.color = new Color(1f, 0.93f, 0.95f);
+            _previewLight.intensity = 1.4f;
+            _previewLight.cullingMask = 1 << PreviewLayer;
+            foreach (var cam in Camera.allCameras)        // the room's cameras never see the preview corner
+                if (cam != _previewCam) cam.cullingMask &= ~(1 << PreviewLayer);
+        }
+
+        // ------------------------------------------------------------------ row building
+
+        Row Add(Row r)
+        {
+            _rows.Add(r);
+            var go = new GameObject(r.divider ? "Divider" : r.label);
+            r.rt = go.AddComponent<RectTransform>();
+            r.rt.SetParent(_column, false);
+            r.rt.anchorMin = r.rt.anchorMax = new Vector2(0, 1);
+            r.rt.pivot = new Vector2(0, 1);
+            if (r.divider)
+            {
+                r.rt.sizeDelta = new Vector2(RowW, 2);
+                var line = go.AddComponent<Image>();
+                line.color = new Color(1f, 0.8f, 0.95f, 0.35f);
+                line.raycastTarget = false;
+                return r;
+            }
+            r.rt.sizeDelta = new Vector2(RowW, RowH);
+            r.plate = go.AddComponent<Image>();
+            r.plate.sprite = MenuArt.Plate;
+            r.plate.type = Image.Type.Sliced;
+            r.plate.color = RowColour;
+
+            r.labelText = MakeText(go.transform, r.label, 34, TextAnchor.MiddleLeft, TextColour);
+            Fill(r.labelText.rectTransform, 22, 0);
+            Fatten(r.labelText);
+            r.labelShadow = r.labelText.gameObject.AddComponent<Shadow>();
+            r.labelShadow.effectColor = ShadowColour;
+            r.labelShadow.effectDistance = new Vector2(2.5f, -2.5f);
+            r.labelShadow.enabled = false;
+
+            if (r.value != null || r.editable)
+            {
+                r.valueText = MakeText(go.transform, "", 32, TextAnchor.MiddleRight, ValueColour);
+                Fill(r.valueText.rectTransform, 22, 22);
+                Fatten(r.valueText);
+                r.valueShadow = r.valueText.gameObject.AddComponent<Shadow>();
+                r.valueShadow.effectColor = ShadowColour;
+                r.valueShadow.effectDistance = new Vector2(2f, -2f);
+                r.valueShadow.enabled = false;
+            }
+            if (r.editable)
+            {
+                var input = go.AddComponent<InputField>();
+                input.textComponent = r.valueText;
+                input.targetGraphic = r.plate;
+                input.transition = Selectable.Transition.None;
+                input.lineType = InputField.LineType.SingleLine;
+                input.characterLimit = 120;
+                input.customCaretColor = true;
+                input.caretColor = Color.white;
+                input.selectionColor = new Color(1f, 0.6f, 0.85f, 0.5f);
+                if (r.secret) input.contentType = InputField.ContentType.Password;
+                input.text = r.getText() ?? "";
+                var row = r;
+                input.onEndEdit.AddListener(v => { row.setText(v); Refresh(); });
+                r.input = input;
+            }
+            else
+            {
+                var trig = go.AddComponent<EventTrigger>();
+                var row = r;
+                Hook(trig, EventTriggerType.PointerClick, e =>
+                {
+                    var pe = (PointerEventData)e;
+                    if (pe.button == PointerEventData.InputButton.Right && row.left != null) row.left();
+                    else Activate(row);
+                });
+            }
+            var enter = go.GetComponent<EventTrigger>() ?? go.AddComponent<EventTrigger>();
+            var me = r;
+            Hook(enter, EventTriggerType.PointerEnter, _ => { _selected = _rows.IndexOf(me); Highlight(); });
+            return r;
+        }
+
+        static void Fatten(Text t)
+        {
+            var o = t.gameObject.AddComponent<Outline>();
+            o.effectColor = new Color(t.color.r, t.color.g, t.color.b, 0.9f);
+            o.effectDistance = new Vector2(0.9f, -0.9f);
+            o.useGraphicAlpha = true;
+        }
+
+        static void Hook(EventTrigger trig, EventTriggerType type, Action<BaseEventData> act)
+        {
+            var entry = new EventTrigger.Entry { eventID = type };
+            entry.callback.AddListener(e => act(e));
+            trig.triggers.Add(entry);
+        }
+
+        static void Fill(RectTransform rt, float left, float right)
+        {
+            rt.anchorMin = Vector2.zero;
+            rt.anchorMax = Vector2.one;
+            rt.offsetMin = new Vector2(left, 0);
+            rt.offsetMax = new Vector2(-right, 0);
+        }
+
+        void Button(string label, Action click, Func<string> value = null) => Add(new Row { label = label, click = click, value = value });
+        void Divider() => Add(new Row { divider = true });
+        void Edit(string label, Func<string> get, Action<string> set, bool secret = false) =>
+            Add(new Row { label = label, editable = true, getText = get, setText = set, secret = secret });
+        void Toggle(string label, Func<bool> get, Action<bool> set) =>
+            Add(new Row { label = label, value = () => get() ? "On" : "Off", click = () => set(!get()), left = () => set(!get()), right = () => set(!get()) });
+        void Choice(string label, Func<string> value, Action left, Action right, Action click) =>
+            Add(new Row { label = label, value = value, left = left, right = right, click = click ?? right });
+
+        void Layout()
+        {
+            float y = 0;
+            foreach (var r in _rows)
+            {
+                if (r.divider) { y -= 8; r.rt.anchoredPosition = new Vector2(0, y); y -= 2 + 14; continue; }
+                r.rt.anchoredPosition = new Vector2(0, y);
+                y -= RowH + Gap;
+            }
+            _contentH = -y + 16;
+            _scroll = Mathf.Clamp(_scroll, 0, Mathf.Max(0, _contentH - ViewH));
+            _column.anchoredPosition = new Vector2(14, -8 + _scroll);
+            Refresh();
+        }
+
+        void Refresh()
+        {
+            foreach (var r in _rows)
+            {
+                if (r.divider) continue;
+                if (r.input != null)
+                {
+                    if (!r.input.isFocused)
+                    {
+                        string t = r.getText() ?? "";
+                        if (r.input.text != t) r.input.text = t;
+                    }
+                }
+                else if (r.valueText != null) r.valueText.text = r.value != null ? r.value() : "";
+            }
+        }
+
+        void Activate(Row r)
+        {
+            if (r == null || r.divider) return;
+            if (r.input != null) { r.input.Select(); r.input.ActivateInputField(); return; }
+            r.click?.Invoke();
+            if (_rows.Contains(r)) Refresh();
+        }
+
+        void Highlight(bool reveal = false)
+        {
+            if (reveal && _selected >= 0 && _selected < _rows.Count)
+            {
+                float top = -_rows[_selected].rt.anchoredPosition.y;
+                if (top < _scroll) _scroll = top;
+                if (top + RowH + 12 > _scroll + ViewH) _scroll = top + RowH + 12 - ViewH;
+                _scroll = Mathf.Clamp(_scroll, 0, Mathf.Max(0, _contentH - ViewH));
+                _column.anchoredPosition = new Vector2(14, -8 + _scroll);
+            }
+            for (int i = 0; i < _rows.Count; i++)
+            {
+                var r = _rows[i];
+                if (r.divider) continue;
+                bool hot = i == _selected;
+                r.plate.color = hot ? RowHot : RowColour;
+                r.labelText.color = hot ? Color.white : TextColour;
+                r.labelShadow.enabled = hot;
+                if (r.valueShadow != null) r.valueShadow.enabled = hot;
+                r.rt.localScale = hot ? new Vector3(1.012f, 1.03f, 1) : Vector3.one;
+            }
+        }
+
+        // ------------------------------------------------------------------ every frame
+
+        void Update()
+        {
+            var kb = Keyboard.current;
+            if (IsOpen && Capturing) { UpdateCapture(); return; }
+            bool menuKey = (kb != null && kb.escapeKey.wasPressedThisFrame) || Controls.DownAlways("menu");
+            if (menuKey && !(IsOpen && _rows.Any(r => r.input != null && r.input.isFocused)))
+            {
+                if (!IsOpen) { if (_inGameAllowed() && !Together.Build.BuildMode.Active) Open(true); }
+                else if (_page != "main") Show("main");
+                else if (_inGame) Close();
+            }
+            ShotForTest();
+            if (!IsOpen) return;
+
+            _backdrop.uvRect = new Rect(Time.unscaledTime * 0.012f, Time.unscaledTime * 0.008f, 1920f / 512f, 1080f / 512f);
+            if (_previewBody != null) _previewBody.transform.rotation = Quaternion.Euler(0, 200f + Mathf.Sin(Time.unscaledTime * 0.4f) * 28f, 0);
+
+            bool typing = false;
+            foreach (var r in _rows) if (r.input != null && r.input.isFocused) typing = true;
+            if (kb != null && !typing)
+            {
+                if (kb.downArrowKey.wasPressedThisFrame || kb.sKey.wasPressedThisFrame) Move(1);
+                if (kb.upArrowKey.wasPressedThisFrame || kb.wKey.wasPressedThisFrame) Move(-1);
+                var row = _selected < _rows.Count ? _rows[_selected] : null;
+                if (row != null)
+                {
+                    if ((kb.leftArrowKey.wasPressedThisFrame || kb.aKey.wasPressedThisFrame) && row.left != null) { row.left(); Refresh(); }
+                    if ((kb.rightArrowKey.wasPressedThisFrame || kb.dKey.wasPressedThisFrame) && row.right != null) { row.right(); Refresh(); }
+                    if (kb.enterKey.wasPressedThisFrame || kb.spaceKey.wasPressedThisFrame) Activate(row);
+                    if ((kb.deleteKey.wasPressedThisFrame || kb.backspaceKey.wasPressedThisFrame) && row.actionId != null)
+                    {
+                        var b = Controls.Get(row.actionId);
+                        Controls.Set(row.actionId, b[1].IsSet ? 1 : 0, Controls.Bind.None);
+                        Refresh();
+                    }
+                }
+            }
+
+            var wheel = Mouse.current != null ? Mouse.current.scroll.ReadValue().y : 0f;
+            if (Mathf.Abs(wheel) > 0.1f && _contentH > ViewH)
+            {
+                _scroll = Mathf.Clamp(_scroll - Mathf.Sign(wheel) * (RowH + Gap), 0, _contentH - ViewH);
+                _column.anchoredPosition = new Vector2(14, -8 + _scroll);
+            }
+
+            // finish hosting / joining
+            if (_waitingFor != null && _net.InRoom)
+            {
+                _waitingFor = null;
+                Close();
+            }
+            string status = Time.unscaledTime < _sayUntil ? _said : PageHint() ?? _net.Status;
+            var a = Accessibility.Instance;
+            if (a != null && !string.IsNullOrEmpty(a.Status) && _page == "access") status = a.Status;
+            _status.text = status ?? "";
+            if (Time.frameCount % 15 == 0 || _page == "controls") Refresh();
+        }
+
+        Func<bool> _inGameAllowed = () => true;
+
+        // test only: -tg-menushot <file> opens the menu, then the relay page, and takes pictures
+        int _shot = -1;
+        float _shotClock;
+        void ShotForTest()
+        {
+            var args = Environment.GetCommandLineArgs();
+            int i = Array.IndexOf(args, "-tg-menushot");
+            if (i < 0 || i + 1 >= args.Length || _shot >= 3) return;
+            _shotClock += Time.unscaledDeltaTime;
+            string path = args[i + 1];
+            if (_shot < 0) { _shot = 0; Open(false); return; }
+            if (_shot == 0 && _shotClock > 14f)
+            {
+                _selected = 4; Highlight(); ScreenCapture.CaptureScreenshot(path); _shot = 1;
+            }
+            else if (_shot == 1 && _shotClock > 15f) { Show("settings"); _shot = 2; }
+            else if (_shot == 2 && _shotClock > 16f) { ScreenCapture.CaptureScreenshot(path.Replace(".png", "_settings.png")); _shot = 3; }
+        }
+
+        void Move(int dir)
+        {
+            int n = _rows.Count;
+            for (int k = 0; k < n; k++)
+            {
+                _selected = (_selected + dir + n) % n;
+                if (!_rows[_selected].divider) break;
+            }
+            Highlight(true);
+        }
+    }
+
+    /// <summary>Player settings that live outside the network and accessibility code.</summary>
+    public static class Settings
+    {
+        public static float Volume
+        {
+            get => PlayerPrefs.GetFloat("tg.volume", 0.8f);
+            set { PlayerPrefs.SetFloat("tg.volume", value); AudioListener.volume = value; }
+        }
+
+        public static float VoiceVolume
+        {
+            get => PlayerPrefs.GetFloat("tg.voicevol", 1f);
+            set => PlayerPrefs.SetFloat("tg.voicevol", value);
+        }
+
+        public static float MouseSpeed
+        {
+            get => PlayerPrefs.GetFloat("tg.mouse", 1f);
+            set
+            {
+                PlayerPrefs.SetFloat("tg.mouse", value);
+                var me = UnityEngine.Object.FindFirstObjectByType<FirstPersonController>();
+                if (me != null) me.lookSensitivity = 0.09f * value;
+            }
+        }
+
+        public static void Apply()
+        {
+            AudioListener.volume = Volume;
+            MouseSpeed = MouseSpeed;
+        }
+    }
+
+    /// <summary>The Windows "open file" dialog.</summary>
+    public static class FilePicker
+    {
+        [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
+        class OpenFileName
+        {
+            public int structSize = Marshal.SizeOf(typeof(OpenFileName));
+            public IntPtr dlgOwner = IntPtr.Zero;
+            public IntPtr instance = IntPtr.Zero;
+            public string filter;
+            public string customFilter;
+            public int maxCustFilter;
+            public int filterIndex;
+            public string file;
+            public int maxFile;
+            public string fileTitle;
+            public int maxFileTitle;
+            public string initialDir;
+            public string title;
+            public int flags;
+            public short fileOffset;
+            public short fileExtension;
+            public string defExt;
+            public IntPtr custData = IntPtr.Zero;
+            public IntPtr hook = IntPtr.Zero;
+            public string templateName;
+            public IntPtr reservedPtr = IntPtr.Zero;
+            public int reservedInt;
+            public int flagsEx;
+        }
+
+        [DllImport("comdlg32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
+        static extern bool GetOpenFileName([In, Out] OpenFileName ofn);
+
+        public static string Open(string title, string filter, string startIn)
+        {
+            try
+            {
+                Directory.CreateDirectory(startIn);
+                var ofn = new OpenFileName
+                {
+                    filter = filter,
+                    file = new string('\0', 1024),
+                    maxFile = 1024,
+                    fileTitle = new string('\0', 256),
+                    maxFileTitle = 256,
+                    initialDir = startIn,
+                    title = title,
+                    flags = 0x00080000 | 0x00001000 | 0x00000800 | 0x00000008,   // explorer, file must exist, path must exist, keep folder
+                };
+                return GetOpenFileName(ofn) ? ofn.file.TrimEnd('\0') : null;
+            }
+            catch (Exception)
+            {
+                return null;
+            }
+        }
+    }
+}

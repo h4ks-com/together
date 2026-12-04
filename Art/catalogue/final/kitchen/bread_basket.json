@@ -1,0 +1,17 @@
+{
+ "id": "bread_basket",
+ "cat": "kitchen",
+ "size": [
+  0.332,
+  0.332,
+  0.162
+ ],
+ "tris": 4000,
+ "tris_modelled": 5456,
+ "materials": {
+  "wood_pale": "#E8C9A8",
+  "wood_honey": "#DA9970",
+  "paint_toast": "#E8B878",
+  "paint_cream": "#F6E7CF"
+ }
+}

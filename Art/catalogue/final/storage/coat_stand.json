@@ -1,0 +1,16 @@
+{
+ "id": "coat_stand",
+ "cat": "storage",
+ "size": [
+  0.441,
+  0.441,
+  1.77
+ ],
+ "tris": 6000,
+ "tris_modelled": 8920,
+ "materials": {
+  "wood_caramel": "#CC9367",
+  "wood_honey": "#DA9970",
+  "metal_brass": "#D9B36A"
+ }
+}

@@ -1,0 +1,22 @@
+{
+ "id": "radio_retro",
+ "cat": "electronics",
+ "size": [
+  0.4,
+  0.188,
+  0.372
+ ],
+ "tris": 2896,
+ "tris_modelled": 2896,
+ "materials": {
+  "wood_walnut": "#B98158",
+  "rubber_black": "#2A2A2E",
+  "fabric_grille_cream": "#E9DCC0",
+  "metal_brass": "#D9B36A",
+  "paint_dial_cream": "#F7EED8",
+  "glass_clear": "#EAF6FF",
+  "paint_pointer_red": "#E8607A",
+  "plastic_black": "#2B2730",
+  "metal_steel": "#C9CCD2"
+ }
+}

@@ -1,0 +1,15 @@
+{
+ "id": "pouf_knitted",
+ "cat": "seating",
+ "size": [
+  0.515,
+  0.507,
+  0.42
+ ],
+ "tris": 3024,
+ "tris_modelled": 3024,
+ "materials": {
+  "fabric_knit_peach": "#FFC4A3",
+  "fabric_knit_peach_deep": "#F5AE8A"
+ }
+}

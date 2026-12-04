@@ -1,0 +1,18 @@
+{
+ "id": "frame_polaroid_string",
+ "cat": "frames",
+ "size": [
+  1.087,
+  0.012,
+  0.228
+ ],
+ "tris": 1634,
+ "tris_modelled": 1634,
+ "materials": {
+  "fabric_cord_cream": "#EFE3CC",
+  "metal_brass": "#D9B36A",
+  "paper_polaroid": "#FBF8F1",
+  "photo_slot": "#D9D9D9",
+  "wood_peg": "#DDB58A"
+ }
+}

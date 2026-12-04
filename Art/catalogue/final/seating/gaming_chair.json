@@ -1,0 +1,17 @@
+{
+ "id": "gaming_chair",
+ "cat": "seating",
+ "size": [
+  0.86,
+  0.644,
+  1.304
+ ],
+ "tris": 11944,
+ "tris_modelled": 11944,
+ "materials": {
+  "fabric_black_soft": "#2B2730",
+  "metal_chrome": "#D8DCE4",
+  "fabric_purple_pastel": "#B9A3E3",
+  "fabric_purple_deep": "#9F86D2"
+ }
+}

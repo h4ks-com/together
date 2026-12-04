@@ -1,0 +1,17 @@
+{
+ "id": "hammock_stand",
+ "cat": "outdoor",
+ "size": [
+  2.7,
+  1.32,
+  1.005
+ ],
+ "tris": 8000,
+ "tris_modelled": 11656,
+ "materials": {
+  "wood_hammock_stand": "#C99A6E",
+  "fabric_hammock_cream": "#FFF3E0",
+  "fabric_hammock_stripe": "#F4B6C9",
+  "fabric_rope_natural": "#E9D9B8"
+ }
+}

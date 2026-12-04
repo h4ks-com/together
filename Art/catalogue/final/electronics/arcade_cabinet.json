@@ -1,0 +1,25 @@
+{
+ "id": "arcade_cabinet",
+ "cat": "electronics",
+ "size": [
+  0.62,
+  0.58,
+  1.66
+ ],
+ "tris": 3304,
+ "tris_modelled": 3304,
+ "materials": {
+  "wood_plywood_pink": "#E9A3B8",
+  "rubber_black": "#2A2A2E",
+  "paint_arcade_kick": "#F7D978",
+  "paint_arcade_dark": "#5B4C78",
+  "metal_chrome": "#DDE3E8",
+  "plastic_red": "#E8607A",
+  "plastic_black": "#2B2730",
+  "plastic_mint": "#A6E0CF",
+  "plastic_yellow": "#F7D978",
+  "plastic_blue": "#8EC9FF",
+  "tv_screen": "#2F3B55",
+  "paint_marquee": "#FF9EC4"
+ }
+}

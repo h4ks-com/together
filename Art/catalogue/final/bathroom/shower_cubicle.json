@@ -1,0 +1,16 @@
+{
+ "id": "shower_cubicle",
+ "cat": "bathroom",
+ "size": [
+  0.94,
+  0.96,
+  2.1
+ ],
+ "tris": 1588,
+ "tris_modelled": 1588,
+ "materials": {
+  "ceramic_white": "#F7F7F2",
+  "glass_clear": "#E9F4F5",
+  "metal_chrome": "#DDE2E6"
+ }
+}

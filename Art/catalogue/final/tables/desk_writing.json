@@ -1,0 +1,15 @@
+{
+ "id": "desk_writing",
+ "cat": "tables",
+ "size": [
+  1.2,
+  0.609,
+  0.751
+ ],
+ "tris": 6300,
+ "tris_modelled": 6300,
+ "materials": {
+  "paint_white": "#F7F3EE",
+  "metal_brass": "#D9B36A"
+ }
+}

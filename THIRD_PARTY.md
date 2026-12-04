@@ -1,0 +1,24 @@
+# Third-party parts
+
+## In this repository
+
+| What | Where | Licence |
+|---|---|---|
+| Universal Animation Library by Quaternius | `Game/Assets/Art/Animations/` | CC0 1.0 (see the licence file beside it) |
+| Fredoka font | `Game/Assets/Resources/Fredoka.ttf` | SIL Open Font License 1.1 |
+| Oswald font | `Game/Assets/Resources/Oswald.ttf` | SIL Open Font License 1.1 |
+| LiteNetLib | `Game/Assets/Plugins/LiteNetLib.dll` | MIT |
+
+## Fetched when building (not in this repository)
+
+| What | How it arrives | Licence |
+|---|---|---|
+| UnityWebBrowser (CEF) | Unity package manager, VoltUPR registry | MIT (Chromium Embedded Framework: BSD) |
+| ffmpeg 9.1 essentials build (gyan.dev) | `tools/fetch_helpers.sh` | GPL v3 (its licence ships beside `ffmpeg.exe`) |
+| Node.js | `tools/fetch_helpers.sh` | MIT |
+| yt-cast-receiver | `tools/fetch_helpers.sh` (npm) | MIT |
+| whisper.cpp and the `ggml-base` model | `tools/fetch_helpers.sh` | MIT |
+| Unity packages (URP, Input System, UniVRM and others) | Unity package manager | their own licences |
+
+The built game ships ffmpeg, Node, the YouTube receiver and whisper.cpp in `Build/Tools` and
+`Build/Accessibility`. ffmpeg's and Node's licence files are copied with them.

@@ -1,0 +1,19 @@
+{
+ "id": "speaker_bookshelf",
+ "cat": "electronics",
+ "size": [
+  0.36,
+  0.213,
+  0.32
+ ],
+ "tris": 3000,
+ "tris_modelled": 4316,
+ "materials": {
+  "wood_oak": "#C99A6B",
+  "fabric_grille_mint": "#A9D8C8",
+  "rubber_black": "#2A2A2E",
+  "plastic_black": "#2B2730",
+  "plastic_charcoal": "#3A3642",
+  "metal_brass": "#D9B36A"
+ }
+}

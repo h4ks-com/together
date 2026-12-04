@@ -1,0 +1,445 @@
+// Together: painted world shader. Flat hand-painted colour, soft diffuse light, baked lightmaps,
+// purple-tinted contact shadows and emission. Deliberately not physically based.
+Shader "Together/Painted"
+{
+    Properties
+    {
+        _BaseColor ("Colour", Color) = (1, 1, 1, 1)
+        _Paint ("Paint variation", Range(0, 0.3)) = 0.05
+        _PaintScale ("Paint scale", Float) = 3
+        [Enum(None,0,Floorboards,1,Tiles,2,Fabric,3,Wallpaper,4,WoodGrain,5)] _Pattern ("Pattern", Float) = 0
+        _PatternScale ("Pattern size (m)", Float) = 0.14
+        _PatternStrength ("Pattern strength", Range(0, 2)) = 1
+        _Checker ("Tile checker contrast", Range(0, 0.4)) = 0
+        [HDR] _EmissionColor ("Emission", Color) = (0, 0, 0, 0)
+        _AOTint ("Contact shadow tint", Color) = (0.74, 0.66, 0.84, 1)
+        _Wrap ("Light wrap", Range(0, 1)) = 0.45
+        _Bands ("Painted light bands", Range(0, 1)) = 0.15
+        _SelfLight ("Cloth light floor", Range(0, 1)) = 0
+        [Toggle] _Soft ("Soft: sinks under weight", Float) = 0
+        [Enum(UnityEngine.Rendering.CullMode)] _Cull ("Cull", Float) = 2
+    }
+
+    SubShader
+    {
+        Tags { "RenderType" = "Opaque" "RenderPipeline" = "UniversalPipeline" "Queue" = "Geometry" }
+
+        HLSLINCLUDE
+        #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+
+        CBUFFER_START(UnityPerMaterial)
+            half4 _BaseColor;
+            half4 _EmissionColor;
+            half4 _AOTint;
+            half _Paint;
+            half _PaintScale;
+            half _Pattern;
+            half _PatternScale;
+            half _PatternStrength;
+            half _Checker;
+            half _Wrap;
+            half _Bands;
+            half _SelfLight;
+            half _Soft;
+            half _Cull;
+        CBUFFER_END
+        half4 _TgClothLight;
+        half4 _TgAmbient;       // the mood's flat fill: reaches every surface, so shadows are soft, never black
+
+        // Soft furnishings: up to eight places where something is pressing into a cushion (set by SoftSeats).
+        float4 _TgImprints[8];      // xyz = where (world), w = radius
+        float4 _TgImprintDepth[8];  // x = how deep right now (metres)
+
+        float3 tg_soften(float3 positionWS, inout float3 normalWS)
+        {
+            if (_Soft < 0.5) return positionWS;
+            for (int i = 0; i < 8; i++)
+            {
+                float depth = _TgImprintDepth[i].x;
+                if (depth <= 0.0005) continue;
+                float3 c = _TgImprints[i].xyz;
+                float R = _TgImprints[i].w;
+                float2 d = positionWS.xz - c.xz;
+                float len = length(d);
+                float r = len / R;
+                if (r >= 1.0) continue;
+                // only the padding gives: the top of the cushion moves fully, deeper material less, the base not at all
+                float give = saturate((positionWS.y - (c.y - 0.22)) / 0.2) * saturate(normalWS.y * 2.0 + 0.6);
+                float bell = (1.0 - r * r);
+                bell *= bell;
+                positionWS.y -= depth * bell * give;
+                float slope = depth * (-4.0 * r * (1.0 - r * r)) / R * give;
+                float2 g = len > 1e-5 ? d / len * slope : float2(0, 0);
+                normalWS = normalize(normalWS + float3(g.x, 0, g.y) * saturate(normalWS.y));
+            }
+            return positionWS;
+        }
+
+        float tg_hash(float3 p)
+        {
+            p = frac(p * 0.3183099 + 0.1);
+            p *= 17.0;
+            return frac(p.x * p.y * p.z * (p.x + p.y + p.z));
+        }
+
+        float tg_noise(float3 x)
+        {
+            float3 i = floor(x);
+            float3 f = frac(x);
+            f = f * f * (3.0 - 2.0 * f);
+            return lerp(lerp(lerp(tg_hash(i + float3(0, 0, 0)), tg_hash(i + float3(1, 0, 0)), f.x),
+                             lerp(tg_hash(i + float3(0, 1, 0)), tg_hash(i + float3(1, 1, 0)), f.x), f.y),
+                        lerp(lerp(tg_hash(i + float3(0, 0, 1)), tg_hash(i + float3(1, 0, 1)), f.x),
+                             lerp(tg_hash(i + float3(0, 1, 1)), tg_hash(i + float3(1, 1, 1)), f.x), f.y), f.z);
+        }
+
+        float tg_hash2(float2 p) { return frac(sin(dot(p, float2(127.1, 311.7))) * 43758.5453); }
+
+        // flat projection chosen by which way the surface faces, so patterns need no UVs
+        float2 tg_planar(float3 p, float3 n)
+        {
+            float3 a = abs(n);
+            if (a.y > a.x && a.y > a.z) return p.xz;
+            return a.x > a.z ? float2(p.z, p.y) : float2(p.x, p.y);
+        }
+
+        // brushwork: three soft value steps, like flat paint laid down in passes
+        float tg_brush(float3 p)
+        {
+            float n = tg_noise(p * _PaintScale) * 0.6 + tg_noise(p * _PaintScale * 2.7 + 11.3) * 0.4;
+            float a = smoothstep(0.36, 0.42, n);
+            float b = smoothstep(0.58, 0.64, n);
+            return (a + b) * 0.5;
+        }
+
+        half3 tg_albedo(float3 positionWS, float3 normalWS)
+        {
+            half3 base = _BaseColor.rgb;
+            float value = lerp(1.0 - _Paint * 1.2, 1.0 + _Paint, tg_brush(positionWS));
+            float2 uv = tg_planar(positionWS, normalWS);
+            float s = _PatternStrength;
+
+            if (_Pattern > 0.5 && _Pattern < 1.5)          // 1: floorboards
+            {
+                float2 q = float2(uv.x / 1.7, uv.y / _PatternScale);
+                float row = floor(q.y);
+                q.x += tg_hash2(float2(row, 3.0)) * 7.0;                       // stagger the end joints
+                float board = tg_hash2(float2(row, floor(q.x)));
+                float seam = smoothstep(0.0, 0.035, frac(q.y)) * smoothstep(1.0, 0.965, frac(q.y));
+                float joint = smoothstep(0.0, 0.004, frac(q.x)) * smoothstep(1.0, 0.996, frac(q.x));
+                float grain = tg_noise(float3(uv.x * 2.2, uv.y * 46.0, row)) - 0.5;
+                value *= (1.0 + (board - 0.5) * 0.16 * s + grain * 0.07 * s) * lerp(1.0 - 0.28 * s, 1.0, seam * joint);
+            }
+            else if (_Pattern > 1.5 && _Pattern < 2.5)     // 2: tiles
+            {
+                float2 q = uv / _PatternScale;
+                float2 f = frac(q);
+                float grout = smoothstep(0.0, 0.04, f.x) * smoothstep(1.0, 0.96, f.x) * smoothstep(0.0, 0.04, f.y) * smoothstep(1.0, 0.96, f.y);
+                float tile = tg_hash2(floor(q));
+                float glaze = smoothstep(0.75, 0.2, f.y) * 0.05;                // lighter toward each tile's top edge
+                float checker = (fmod(abs(floor(q.x) + floor(q.y)), 2.0) - 0.5) * _Checker;
+                value *= (1.0 + (tile - 0.5) * 0.10 * s + glaze * s + checker) * lerp(1.0 - 0.22 * s, 1.0, grout);
+            }
+            else if (_Pattern > 2.5 && _Pattern < 3.5)     // 3: woven fabric
+            {
+                float w = sin(uv.x * 190.0 / _PatternScale) * sin(uv.y * 190.0 / _PatternScale);
+                float slub = tg_noise(float3(uv.x * 9.0, uv.y * 90.0, 0)) - 0.5;
+                value *= 1.0 + w * 0.035 * s + slub * 0.05 * s;
+            }
+            else if (_Pattern > 3.5 && _Pattern < 4.5)     // 4: striped wallpaper with a small dot motif
+            {
+                float q = uv.x / _PatternScale;
+                float stripe = smoothstep(0.46, 0.5, abs(frac(q) - 0.5) * 2.0 * 0.5 + 0.25);
+                float2 d = float2(frac(q + 0.5) - 0.5, frac(uv.y / _PatternScale * 0.5 + floor(q + 0.5) * 0.5) - 0.5);
+                float dot_ = smoothstep(0.09, 0.07, length(d * float2(1.0, 2.0)));
+                value *= 1.0 - stripe * 0.05 * s + dot_ * 0.07 * s;
+            }
+            else if (_Pattern > 4.5)                       // 5: furniture wood grain
+            {
+                float2 g = abs(normalWS.y) < 0.5 ? uv.yx : uv;   // on upright faces the grain runs up the piece
+                float grain = tg_noise(float3(g.x * 3.0, g.y * 60.0, 1.7)) * 0.6 + tg_noise(float3(g.x * 1.2, g.y * 14.0, 4.1)) * 0.4;
+                value *= 1.0 + (smoothstep(0.35, 0.65, grain) - 0.5) * 0.12 * s;
+            }
+            return base * value;
+        }
+        ENDHLSL
+
+        Pass
+        {
+            Name "ForwardLit"
+            Tags { "LightMode" = "UniversalForward" }
+            Cull [_Cull]
+
+            HLSLPROGRAM
+            #pragma vertex vert
+            #pragma fragment frag
+            #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE _MAIN_LIGHT_SHADOWS_SCREEN
+            #pragma multi_compile _ _ADDITIONAL_LIGHTS
+            #pragma multi_compile_fragment _ _ADDITIONAL_LIGHT_SHADOWS
+            #pragma multi_compile_fragment _ _SHADOWS_SOFT
+            #pragma multi_compile_fragment _ _SCREEN_SPACE_OCCLUSION
+            #pragma multi_compile _ _CLUSTER_LIGHT_LOOP
+            #pragma multi_compile _ LIGHTMAP_ON
+            #pragma multi_compile _ LIGHTMAP_SHADOW_MIXING
+            #pragma multi_compile _ SHADOWS_SHADOWMASK
+            #pragma multi_compile_instancing
+            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
+
+            struct Attributes
+            {
+                float4 positionOS : POSITION;
+                float3 normalOS : NORMAL;
+                float2 lightmapUV : TEXCOORD1;
+                half4 color : COLOR;            // painted-in fold shading from Blender (white where there is none)
+                UNITY_VERTEX_INPUT_INSTANCE_ID
+            };
+
+            struct Varyings
+            {
+                float4 positionCS : SV_POSITION;
+                float3 positionWS : TEXCOORD0;
+                half3 normalWS : TEXCOORD1;
+                float2 lightmapUV : TEXCOORD2;
+                half4 color : COLOR;
+                UNITY_VERTEX_INPUT_INSTANCE_ID
+                UNITY_VERTEX_OUTPUT_STEREO
+            };
+
+            Varyings vert(Attributes input)
+            {
+                Varyings o = (Varyings)0;
+                UNITY_SETUP_INSTANCE_ID(input);
+                UNITY_TRANSFER_INSTANCE_ID(input, o);
+                UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO(o);
+                float3 nws = TransformObjectToWorldNormal(input.normalOS);
+                o.positionWS = tg_soften(TransformObjectToWorld(input.positionOS.xyz), nws);
+                o.positionCS = TransformWorldToHClip(o.positionWS);
+                o.normalWS = nws;
+                o.lightmapUV = input.lightmapUV * unity_LightmapST.xy + unity_LightmapST.zw;
+                o.color = input.color;
+                return o;
+            }
+
+            half3 tg_diffuse(Light l, half3 n)
+            {
+                half nl = saturate((dot(n, l.direction) + _Wrap) / (1.0 + _Wrap));
+                return l.color * (l.distanceAttenuation * l.shadowAttenuation * nl);
+            }
+
+            half4 frag(Varyings input, half facing : VFACE) : SV_Target
+            {
+                UNITY_SETUP_INSTANCE_ID(input);
+                UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(input);
+                half3 n = normalize(input.normalWS) * (facing >= 0 ? 1 : -1);
+                half3 albedo = tg_albedo(input.positionWS, n);
+                albedo *= lerp(half3(0.60, 0.50, 0.72), half3(1, 1, 1), saturate(input.color.r));   // folds and creases, tinted violet
+                float2 screenUV = GetNormalizedScreenSpaceUV(input.positionCS);
+
+            #if defined(LIGHTMAP_ON)
+                half3 gi = SampleLightmap(input.lightmapUV, float2(0, 0), n);
+                half4 shadowMask = SAMPLE_SHADOWMASK(input.lightmapUV);
+            #else
+                half3 gi = SampleSH(n);
+                half4 shadowMask = unity_ProbesOcclusion;
+            #endif
+
+                float4 shadowCoord = TransformWorldToShadowCoord(input.positionWS);
+                Light mainLight = GetMainLight(shadowCoord, input.positionWS, shadowMask);
+                half3 direct = 0;
+            #if defined(LIGHTMAP_ON) && !defined(LIGHTMAP_SHADOW_MIXING) && !defined(SHADOWS_SHADOWMASK)
+                // fully baked lighting: the lightmap already holds every baked light
+            #else
+                direct += tg_diffuse(mainLight, n);
+            #endif
+
+            #if defined(_ADDITIONAL_LIGHTS)
+                uint count = GetAdditionalLightsCount();
+                InputData inputData = (InputData)0;
+                inputData.positionWS = input.positionWS;
+                inputData.normalizedScreenSpaceUV = screenUV;
+                inputData.positionCS = input.positionCS;
+                #if USE_CLUSTER_LIGHT_LOOP
+                for (uint lightIndex = 0; lightIndex < min(URP_FP_DIRECTIONAL_LIGHTS_COUNT, MAX_VISIBLE_LIGHTS); lightIndex++)
+                {
+                    Light l = GetAdditionalLight(lightIndex, input.positionWS, shadowMask);
+                    direct += tg_diffuse(l, n);
+                }
+                #endif
+                LIGHT_LOOP_BEGIN(count)
+                    Light l = GetAdditionalLight(lightIndex, input.positionWS, shadowMask);
+                    direct += tg_diffuse(l, n);
+                LIGHT_LOOP_END
+            #endif
+
+                half3 light = gi + direct + _TgAmbient.rgb;
+                // cloth hung at windows has no baked light of its own; the mood gives it a floor so it never goes black
+                light = max(light, _TgClothLight.rgb * _SelfLight);
+
+                // tint the darker light violet (the old stepped "painted bands" drew target rings round every light, so they're gone)
+                half lum = dot(light, half3(0.2126, 0.7152, 0.0722));
+                half shadeAmount = saturate(1.0 - lum * 1.6) * 0.35 * _Bands;
+                light = lerp(light, light * half3(0.86, 0.80, 1.06), shadeAmount);
+                // whites stay a warm cream instead of clipping
+                light = min(light, half3(1.55, 1.5, 1.42));
+
+                half3 color = albedo * light;
+
+            #if defined(_SCREEN_SPACE_OCCLUSION)
+                half ao = SampleAmbientOcclusion(screenUV);
+                ao = smoothstep(0.25, 0.8, ao);                 // tighter, crisper contact shadow, no wide halo
+                color *= lerp(_AOTint.rgb, half3(1, 1, 1), ao);
+            #endif
+
+                color += _EmissionColor.rgb;
+                return half4(color, 1);
+            }
+            ENDHLSL
+        }
+
+        Pass
+        {
+            Name "ShadowCaster"
+            Tags { "LightMode" = "ShadowCaster" }
+            ZWrite On
+            ZTest LEqual
+            ColorMask 0
+            Cull [_Cull]
+
+            HLSLPROGRAM
+            #pragma vertex vert
+            #pragma fragment frag
+            #pragma multi_compile_instancing
+            #pragma multi_compile_vertex _ _CASTING_PUNCTUAL_LIGHT_SHADOW
+            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Shadows.hlsl"
+
+            float3 _LightDirection;
+            float3 _LightPosition;
+
+            struct Attributes { float4 positionOS : POSITION; float3 normalOS : NORMAL; UNITY_VERTEX_INPUT_INSTANCE_ID };
+            struct Varyings { float4 positionCS : SV_POSITION; };
+
+            Varyings vert(Attributes input)
+            {
+                Varyings o;
+                UNITY_SETUP_INSTANCE_ID(input);
+                float3 normalWS = TransformObjectToWorldNormal(input.normalOS);
+                float3 positionWS = tg_soften(TransformObjectToWorld(input.positionOS.xyz), normalWS);
+            #if _CASTING_PUNCTUAL_LIGHT_SHADOW
+                float3 lightDirectionWS = normalize(_LightPosition - positionWS);
+            #else
+                float3 lightDirectionWS = _LightDirection;
+            #endif
+                float4 positionCS = TransformWorldToHClip(ApplyShadowBias(positionWS, normalWS, lightDirectionWS));
+            #if UNITY_REVERSED_Z
+                positionCS.z = min(positionCS.z, UNITY_NEAR_CLIP_VALUE);
+            #else
+                positionCS.z = max(positionCS.z, UNITY_NEAR_CLIP_VALUE);
+            #endif
+                o.positionCS = positionCS;
+                return o;
+            }
+
+            half4 frag(Varyings input) : SV_Target { return 0; }
+            ENDHLSL
+        }
+
+        Pass
+        {
+            Name "DepthOnly"
+            Tags { "LightMode" = "DepthOnly" }
+            ZWrite On
+            ColorMask R
+            Cull [_Cull]
+
+            HLSLPROGRAM
+            #pragma vertex vert
+            #pragma fragment frag
+            #pragma multi_compile_instancing
+
+            struct Attributes { float4 positionOS : POSITION; UNITY_VERTEX_INPUT_INSTANCE_ID };
+            struct Varyings { float4 positionCS : SV_POSITION; };
+
+            Varyings vert(Attributes input)
+            {
+                Varyings o;
+                UNITY_SETUP_INSTANCE_ID(input);
+                float3 nws = float3(0, 1, 0);
+                o.positionCS = TransformWorldToHClip(tg_soften(TransformObjectToWorld(input.positionOS.xyz), nws));
+                return o;
+            }
+
+            half4 frag(Varyings input) : SV_Target { return input.positionCS.z; }
+            ENDHLSL
+        }
+
+        Pass
+        {
+            Name "DepthNormals"
+            Tags { "LightMode" = "DepthNormals" }
+            ZWrite On
+            Cull [_Cull]
+
+            HLSLPROGRAM
+            #pragma vertex vert
+            #pragma fragment frag
+            #pragma multi_compile_instancing
+
+            struct Attributes { float4 positionOS : POSITION; float3 normalOS : NORMAL; UNITY_VERTEX_INPUT_INSTANCE_ID };
+            struct Varyings { float4 positionCS : SV_POSITION; half3 normalWS : TEXCOORD0; };
+
+            Varyings vert(Attributes input)
+            {
+                Varyings o;
+                UNITY_SETUP_INSTANCE_ID(input);
+                float3 nws = TransformObjectToWorldNormal(input.normalOS);
+                o.positionCS = TransformWorldToHClip(tg_soften(TransformObjectToWorld(input.positionOS.xyz), nws));
+                o.normalWS = nws;
+                return o;
+            }
+
+            half4 frag(Varyings input, half facing : VFACE) : SV_Target
+            {
+                return half4(normalize(input.normalWS) * (facing >= 0 ? 1 : -1), 0);
+            }
+            ENDHLSL
+        }
+
+        Pass
+        {
+            Name "Meta"
+            Tags { "LightMode" = "Meta" }
+            Cull Off
+
+            HLSLPROGRAM
+            #pragma vertex vert
+            #pragma fragment frag
+            #pragma shader_feature EDITOR_VISUALIZATION
+            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/MetaInput.hlsl"
+
+            struct Attributes
+            {
+                float4 positionOS : POSITION;
+                float2 uv0 : TEXCOORD0;
+                float2 uv1 : TEXCOORD1;
+                float2 uv2 : TEXCOORD2;
+            };
+            struct Varyings { float4 positionCS : SV_POSITION; };
+
+            Varyings vert(Attributes input)
+            {
+                Varyings o;
+                o.positionCS = UnityMetaVertexPosition(input.positionOS.xyz, input.uv1, input.uv2);
+                return o;
+            }
+
+            half4 frag(Varyings input) : SV_Target
+            {
+                MetaInput meta = (MetaInput)0;
+                meta.Albedo = _BaseColor.rgb;
+                meta.Emission = _EmissionColor.rgb;
+                return UnityMetaFragment(meta);
+            }
+            ENDHLSL
+        }
+    }
+}

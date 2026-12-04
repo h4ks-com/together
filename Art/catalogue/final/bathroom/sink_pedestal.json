@@ -1,0 +1,17 @@
+{
+ "id": "sink_pedestal",
+ "cat": "bathroom",
+ "size": [
+  0.6,
+  0.445,
+  1.581
+ ],
+ "tris": 5836,
+ "tris_modelled": 5836,
+ "materials": {
+  "ceramic_white": "#F7F7F2",
+  "metal_chrome": "#DDE2E6",
+  "wood_pale": "#E8C9A8",
+  "mirror": "#D8E4EA"
+ }
+}

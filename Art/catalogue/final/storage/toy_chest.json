@@ -1,0 +1,18 @@
+{
+ "id": "toy_chest",
+ "cat": "storage",
+ "size": [
+  0.836,
+  0.486,
+  0.617
+ ],
+ "tris": 4744,
+ "tris_modelled": 4744,
+ "materials": {
+  "wood_caramel": "#CC9367",
+  "paint_pastel_pink": "#F2B5C4",
+  "paint_mint": "#BFE0D2",
+  "paint_pastel_pink_dark": "#E39AAE",
+  "metal_brass": "#D9B36A"
+ }
+}

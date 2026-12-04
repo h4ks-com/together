@@ -1,0 +1,17 @@
+{
+ "id": "toaster",
+ "cat": "kitchen",
+ "size": [
+  0.3,
+  0.214,
+  0.176
+ ],
+ "tris": 1084,
+ "tris_modelled": 1084,
+ "materials": {
+  "paint_red": "#F4A09A",
+  "metal_chrome": "#DDE2E6",
+  "metal_dark": "#6E6A74",
+  "plastic_black": "#2B2730"
+ }
+}

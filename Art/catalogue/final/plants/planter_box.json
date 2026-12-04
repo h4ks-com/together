@@ -1,0 +1,21 @@
+{
+ "id": "planter_box",
+ "cat": "plants",
+ "size": [
+  1.003,
+  0.342,
+  0.49
+ ],
+ "tris": 3864,
+ "tris_modelled": 3864,
+ "materials": {
+  "wood_planter_pine": "#E3B98A",
+  "plant_soil": "#5A4234",
+  "plant_planter_deep": "#4A9460",
+  "plant_planter_green": "#5FAE6C",
+  "paint_planter_0": "#FF8FB1",
+  "paint_planter_1": "#FFD36E",
+  "paint_planter_2": "#FFFFFF",
+  "paint_planter_3": "#C9A6F2"
+ }
+}

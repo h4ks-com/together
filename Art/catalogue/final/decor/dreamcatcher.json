@@ -1,0 +1,18 @@
+{
+ "id": "dreamcatcher",
+ "cat": "decor",
+ "size": [
+  0.335,
+  0.019,
+  0.6
+ ],
+ "tris": 3338,
+ "tris_modelled": 3338,
+ "materials": {
+  "wood_dreamcatcher_hoop": "#C99A6A",
+  "fabric_dreamcatcher_cord": "#F4E7D2",
+  "ceramic_dreamcatcher_bead": "#F4B6C6",
+  "paint_dreamcatcher_feather": "#E9E2F5",
+  "paint_dreamcatcher_feather2": "#B8D9EA"
+ }
+}

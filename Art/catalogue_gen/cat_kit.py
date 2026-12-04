@@ -1,0 +1,140 @@
+"""Shared kit for modelling catalogue items in Blender, one script per item.
+
+A script for one item looks like this (run:  blender -b --factory-startup -P items/<cat>/<id>.py):
+
+    import os, sys
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'))
+    import cat_kit as K
+    tk = K.start('armchair_velvet')            # empty scene; tk = the house's modelling toolkit (Art/blender/tk.py)
+    M = tk.mat
+    velvet = M('fabric_velvet_pink', '#F2A7B8', paint=0.06, scale=5)
+    ... model it with tk.lathe / tk.loft / tk.tube_path / tk.soft / tk.box(bevel=...) / bmesh / modifiers ...
+    K.finish()                                  # joins, sizes, decimates, exports, thumbnail, report
+
+Units are metres; x right, y back, z up; model it standing on z = 0, front facing -y.
+finish() makes the model's longest side match the item's 'size' in items.json only if it is more than 15% off
+(so model at real size and it is left alone), puts the origin at the bottom centre, applies every modifier,
+decimates to the item's 'faces' budget if over it, and writes to Art/catalogue/final/<cat>/:
+    <id>.glb   the model (one object, its materials, base colours)
+    <id>.png   a 256 px picture for the catalogue panel
+    <id>.json  size, triangle count, materials
+Material names follow the house's convention, which decides how the game paints them: fabric_*, wood_*, metal_*,
+paint_*, ceramic_*, glass_*, plastic_*, plant_*, ... (see Art/blender/tk.py mat()).
+"""
+import bpy, bmesh, json, math, os, sys
+from mathutils import Vector
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+BLENDER_TK = os.path.normpath(os.path.join(HERE, '..', 'blender'))
+if BLENDER_TK not in sys.path:
+    sys.path.insert(0, BLENDER_TK)
+import tk  # noqa: E402
+
+ITEMS = {i['id']: i for i in json.load(open(os.path.join(HERE, 'items.json'), encoding='utf-8'))['items']}
+FINAL = os.path.normpath(os.path.join(HERE, '..', 'catalogue', 'final'))
+_ITEM = None
+
+
+def start(item_id):
+    """Empty scene for this item. Returns the toolkit module."""
+    global _ITEM
+    if item_id not in ITEMS:
+        raise SystemExit('No item %r in items.json' % item_id)
+    _ITEM = ITEMS[item_id]
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    sc = bpy.context.scene
+    sc.name = 'Together_Apartment'       # tk works in the current scene
+    return tk
+
+
+def item():
+    return _ITEM
+
+
+def _tris(ob):
+    return sum(len(p.vertices) - 2 for p in ob.data.polygons)
+
+
+def finish():
+    it = _ITEM
+    sc = bpy.context.scene
+    view = bpy.context.view_layer
+    obs = [o for o in sc.objects if o.type in ('MESH', 'CURVE', 'SURFACE', 'META', 'FONT')]
+    if not obs:
+        raise SystemExit('nothing was modelled')
+    # apply every modifier and turn curves/text into meshes
+    for o in sc.objects:
+        o.select_set(o in obs)
+    view.objects.active = obs[0]
+    bpy.ops.object.convert(target='MESH')
+    obs = [o for o in sc.objects if o.type == 'MESH']
+    for o in sc.objects:
+        o.select_set(o in obs)
+    view.objects.active = obs[0]
+    bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
+    if len(obs) > 1:
+        bpy.ops.object.join()
+    ob = view.objects.active
+    for o in list(sc.objects):
+        if o is not ob:
+            bpy.data.objects.remove(o, do_unlink=True)
+    ob.name = ob.data.name = it['id']
+
+    def bounds():
+        cs = [ob.matrix_world @ Vector(c) for c in ob.bound_box]
+        return Vector([min(c[i] for c in cs) for i in range(3)]), Vector([max(c[i] for c in cs) for i in range(3)])
+
+    lo, hi = bounds()
+    longest = max(hi - lo)
+    if longest > 0 and abs(longest / it['size'] - 1) > 0.15:
+        s = it['size'] / longest
+        ob.scale = (s, s, s)
+        bpy.ops.object.transform_apply(scale=True)
+        print('[kit] scaled by %.2f to the real size' % s)
+    lo, hi = bounds()
+    shift = Vector(((lo.x + hi.x) / 2, (lo.y + hi.y) / 2, lo.z))
+    for v in ob.data.vertices:
+        v.co -= shift
+    ob.data.update()
+    before = _tris(ob)
+    if before > it['faces']:
+        d = ob.modifiers.new('decimate', 'DECIMATE')
+        d.ratio = max(0.02, it['faces'] / before)
+        d.use_collapse_triangulate = True
+        bpy.ops.object.modifier_apply(modifier=d.name)
+    after = _tris(ob)
+    lo, hi = bounds()
+    dims = [round(x, 3) for x in (hi - lo)]
+
+    out = os.path.join(FINAL, it['cat'])
+    os.makedirs(out, exist_ok=True)
+    glb = os.path.join(out, it['id'] + '.glb')
+    bpy.ops.export_scene.gltf(filepath=glb, export_format='GLB', use_selection=False, export_apply=True)
+
+    # catalogue picture
+    try:
+        cam_data = bpy.data.cameras.new('thumb')
+        cam = bpy.data.objects.new('thumb', cam_data)
+        sc.collection.objects.link(cam)
+        sc.camera = cam
+        centre = Vector((0, 0, dims[2] / 2))
+        r = max(dims) * 1.6
+        cam.location = centre + Vector((r * 0.7, -r * 0.95, r * 0.55))
+        cam.rotation_euler = (centre - cam.location).to_track_quat('-Z', 'Y').to_euler()
+        sc.render.engine = 'BLENDER_WORKBENCH'
+        sc.display.shading.light = 'STUDIO'
+        sc.display.shading.color_type = 'MATERIAL'
+        sc.display.shading.show_cavity = True
+        sc.render.film_transparent = True
+        sc.render.resolution_x = sc.render.resolution_y = 256
+        sc.render.filepath = os.path.join(out, it['id'] + '.png')
+        bpy.ops.render.render(write_still=True)
+    except Exception as e:
+        print('[kit] thumbnail failed:', e)
+
+    meta = dict(id=it['id'], cat=it['cat'], size=dims, tris=after, tris_modelled=before,
+                materials={m.name: m.get('tg_hex', '') for m in ob.data.materials if m})
+    with open(os.path.join(out, it['id'] + '.json'), 'w', encoding='utf-8') as f:
+        json.dump(meta, f, indent=1)
+    print('[kit] DONE %s: %d triangles (modelled %d), size %s m, %d materials -> %s' % (
+        it['id'], after, before, dims, len(meta['materials']), glb))

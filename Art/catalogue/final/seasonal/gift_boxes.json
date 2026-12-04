@@ -1,0 +1,19 @@
+{
+ "id": "gift_boxes",
+ "cat": "seasonal",
+ "size": [
+  0.624,
+  0.254,
+  0.262
+ ],
+ "tris": 1056,
+ "tris_modelled": 1056,
+ "materials": {
+  "paper_gift_pink": "#F4A9C0",
+  "paper_ribbon_gold": "#F5C84C",
+  "paper_gift_blue": "#9CC8F0",
+  "paper_ribbon_white": "#FFFFFF",
+  "paper_gift_mint": "#A8E6CF",
+  "paper_gift_cream": "#FFF1DC"
+ }
+}

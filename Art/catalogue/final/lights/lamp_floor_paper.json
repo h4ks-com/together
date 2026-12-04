@@ -1,0 +1,18 @@
+{
+ "id": "lamp_floor_paper",
+ "cat": "lights",
+ "size": [
+  0.417,
+  0.417,
+  1.371
+ ],
+ "tris": 5530,
+ "tris_modelled": 5530,
+ "materials": {
+  "wood_bamboo": "#D9B07E",
+  "wood_bamboo_dark": "#B98158",
+  "paper_lantern_peach": "#FFD3B6",
+  "metal_brass": "#D9B36A",
+  "lamp_bulb": "#FFF4DC"
+ }
+}

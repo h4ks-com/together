@@ -1,0 +1,17 @@
+{
+ "id": "plant_snake",
+ "cat": "plants",
+ "size": [
+  0.276,
+  0.364,
+  0.738
+ ],
+ "tris": 4496,
+ "tris_modelled": 4496,
+ "materials": {
+  "ceramic_sage": "#B9D3B0",
+  "plant_soil": "#5A4234",
+  "plant_snake_banded": "#8DB26A",
+  "plant_snake_green": "#3E7F4B"
+ }
+}

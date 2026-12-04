@@ -1,0 +1,14 @@
+{
+  "name": "Together",
+  "rootNamespace": "Together",
+  "references": [
+    "VRM10",
+    "UniGLTF",
+    "UniGLTF.Utils",
+    "Unity.InputSystem",
+    "Unity.RenderPipelines.Universal.Runtime",
+    "Unity.RenderPipelines.Core.Runtime",
+    "VoltstroStudios.UnityWebBrowser"
+  ],
+  "autoReferenced": true
+}

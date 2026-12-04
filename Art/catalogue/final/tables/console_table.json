@@ -1,0 +1,15 @@
+{
+ "id": "console_table",
+ "cat": "tables",
+ "size": [
+  1.1,
+  0.327,
+  0.801
+ ],
+ "tris": 6000,
+ "tris_modelled": 10468,
+ "materials": {
+  "paint_sage": "#B9D3B0",
+  "metal_brass": "#D9B36A"
+ }
+}

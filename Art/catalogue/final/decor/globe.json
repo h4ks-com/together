@@ -1,0 +1,17 @@
+{
+ "id": "globe",
+ "cat": "decor",
+ "size": [
+  0.29,
+  0.294,
+  0.427
+ ],
+ "tris": 4000,
+ "tris_modelled": 4772,
+ "materials": {
+  "wood_walnut_globe": "#8A5A3C",
+  "metal_brass_globe": "#D8A95B",
+  "paint_globe_ocean": "#A9D6E5",
+  "paint_globe_land": "#B9DDA0"
+ }
+}

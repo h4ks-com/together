@@ -1,0 +1,16 @@
+{
+ "id": "nightstand_box",
+ "cat": "tables",
+ "size": [
+  0.54,
+  0.462,
+  0.531
+ ],
+ "tris": 6000,
+ "tris_modelled": 10368,
+ "materials": {
+  "wood_honey": "#D9A06B",
+  "paint_mint": "#BFE8D6",
+  "metal_brass": "#D9B36A"
+ }
+}

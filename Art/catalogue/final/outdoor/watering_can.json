@@ -1,0 +1,16 @@
+{
+ "id": "watering_can",
+ "cat": "outdoor",
+ "size": [
+  0.4,
+  0.176,
+  0.247
+ ],
+ "tris": 3000,
+ "tris_modelled": 3924,
+ "materials": {
+  "metal_can_mint": "#A9DCCB",
+  "metal_can_rim": "#7FC2AE",
+  "metal_can_rose": "#8FCFBD"
+ }
+}

@@ -1,0 +1,16 @@
+{
+ "id": "hot_tub",
+ "cat": "outdoor",
+ "size": [
+  2.098,
+  2.098,
+  0.942
+ ],
+ "tris": 6000,
+ "tris_modelled": 7056,
+ "materials": {
+  "wood_hot_tub": "#C98B5A",
+  "glass_hot_tub_water": "#9FD8E8",
+  "metal_hot_tub_hoop": "#8C8A86"
+ }
+}

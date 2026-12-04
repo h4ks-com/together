@@ -1,0 +1,18 @@
+{
+ "id": "lamp_pendant_rattan",
+ "cat": "lights",
+ "size": [
+  0.41,
+  0.41,
+  0.5
+ ],
+ "tris": 4184,
+ "tris_modelled": 4184,
+ "materials": {
+  "wood_rattan": "#D8B98A",
+  "wood_rattan_dark": "#B8955F",
+  "metal_brass": "#D9B36A",
+  "lamp_bulb": "#FFF4DC",
+  "fabric_cord_cream": "#F3EBDD"
+ }
+}

@@ -1,0 +1,19 @@
+{
+ "id": "computer_desk_setup",
+ "cat": "electronics",
+ "size": [
+  0.64,
+  0.25,
+  0.52
+ ],
+ "tris": 3964,
+ "tris_modelled": 3964,
+ "materials": {
+  "plastic_white": "#F7F5F0",
+  "pc_screen": "#2F3B55",
+  "plastic_grey": "#B9BCC4",
+  "plastic_lilac": "#C9B6F0",
+  "paint_led_mint": "#A6E0CF",
+  "plastic_black": "#2B2730"
+ }
+}

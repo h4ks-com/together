@@ -1,0 +1,21 @@
+{
+ "id": "spice_rack",
+ "cat": "kitchen",
+ "size": [
+  0.421,
+  0.085,
+  0.376
+ ],
+ "tris": 5000,
+ "tris_modelled": 23384,
+ "materials": {
+  "wood_honey": "#DA9970",
+  "wood_pale": "#E8C9A8",
+  "glass_clear": "#E9F4F5",
+  "paint_saffron": "#F2B233",
+  "metal_brass": "#D9B36A",
+  "paint_paprika": "#E0603A",
+  "paint_cinnamon": "#B5713E",
+  "plant_herb": "#7FB77E"
+ }
+}

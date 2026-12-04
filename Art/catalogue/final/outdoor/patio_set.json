@@ -1,0 +1,16 @@
+{
+ "id": "patio_set",
+ "cat": "outdoor",
+ "size": [
+  1.566,
+  0.741,
+  0.943
+ ],
+ "tris": 7856,
+ "tris_modelled": 7856,
+ "materials": {
+  "metal_iron_mint": "#BFE8D8",
+  "paint_bistro_top": "#FFFFFF",
+  "fabric_cushion_cream": "#FFF2DC"
+ }
+}

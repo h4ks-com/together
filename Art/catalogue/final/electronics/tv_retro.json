@@ -1,0 +1,20 @@
+{
+ "id": "tv_retro",
+ "cat": "electronics",
+ "size": [
+  0.586,
+  0.45,
+  0.558
+ ],
+ "tris": 4912,
+ "tris_modelled": 4912,
+ "materials": {
+  "paint_crt_cream": "#F3E7D0",
+  "paint_crt_cream_dark": "#E2CFB1",
+  "tv_screen": "#2F3B55",
+  "plastic_charcoal": "#3A3642",
+  "plastic_black": "#2B2730",
+  "metal_chrome": "#DDE3E8",
+  "rubber_black": "#2A2A2E"
+ }
+}

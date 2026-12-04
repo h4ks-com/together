@@ -1,0 +1,18 @@
+{
+ "id": "clock_alarm",
+ "cat": "decor",
+ "size": [
+  0.15,
+  0.072,
+  0.129
+ ],
+ "tris": 2840,
+ "tris_modelled": 2840,
+ "materials": {
+  "plastic_alarm_pink": "#F2B5C4",
+  "plastic_alarm_face": "#FFF8EC",
+  "paint_alarm_ink": "#4E4258",
+  "metal_alarm_brass": "#D8A95B",
+  "rubber_alarm_foot": "#5A4E60"
+ }
+}

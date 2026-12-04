@@ -1,0 +1,18 @@
+{
+ "id": "fairy_light_jar",
+ "cat": "lights",
+ "size": [
+  0.189,
+  0.189,
+  0.25
+ ],
+ "tris": 3000,
+ "tris_modelled": 3252,
+ "materials": {
+  "glass_clear": "#EAF6FF",
+  "fabric_fill_cream": "#FBF4E4",
+  "wood_cork": "#C9A27A",
+  "plastic_clear_wire": "#E9E4DC",
+  "fairy_light": "#FFF0C0"
+ }
+}

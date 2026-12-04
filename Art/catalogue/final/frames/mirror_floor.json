@@ -1,0 +1,16 @@
+{
+ "id": "mirror_floor",
+ "cat": "frames",
+ "size": [
+  0.68,
+  0.12,
+  1.781
+ ],
+ "tris": 2702,
+ "tris_modelled": 2702,
+ "materials": {
+  "metal_gold": "#E8C872",
+  "metal_gold_dark": "#C9A24E",
+  "mirror": "#E8EEF2"
+ }
+}

@@ -1,0 +1,19 @@
+{
+ "id": "washing_machine",
+ "cat": "bathroom",
+ "size": [
+  0.62,
+  0.63,
+  0.885
+ ],
+ "tris": 1716,
+ "tris_modelled": 1716,
+ "materials": {
+  "paint_white": "#F7F7F2",
+  "paint_lilac": "#D9C7F0",
+  "plastic_black": "#2B2730",
+  "metal_chrome": "#DDE2E6",
+  "glass_smoked": "#4A4E5A",
+  "plastic_cream": "#FFF6EE"
+ }
+}

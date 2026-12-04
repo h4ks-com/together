@@ -1,0 +1,19 @@
+{
+ "id": "coffee_machine",
+ "cat": "kitchen",
+ "size": [
+  0.31,
+  0.35,
+  0.27
+ ],
+ "tris": 1848,
+ "tris_modelled": 1848,
+ "materials": {
+  "paint_mint": "#BFE8D6",
+  "plastic_black": "#2B2730",
+  "metal_steel": "#C9CCD2",
+  "metal_chrome": "#DDE2E6",
+  "glass_smoked": "#3E3A44",
+  "plastic_cream": "#FFF6EE"
+ }
+}

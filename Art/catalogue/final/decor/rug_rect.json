@@ -1,0 +1,18 @@
+{
+ "id": "rug_rect",
+ "cat": "decor",
+ "size": [
+  2.502,
+  1.6,
+  0.032
+ ],
+ "tris": 1456,
+ "tris_modelled": 1456,
+ "materials": {
+  "fabric_rug_sage": "#B9D8C0",
+  "fabric_rug_cream": "#F7EBDD",
+  "fabric_rug_lilac": "#C9B6E8",
+  "fabric_rug_rose": "#E9A6B5",
+  "fabric_rug_fringe": "#FBF4EA"
+ }
+}

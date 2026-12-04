@@ -1,0 +1,16 @@
+{
+ "id": "armchair_velvet",
+ "cat": "seating",
+ "size": [
+  0.91,
+  0.77,
+  0.906
+ ],
+ "tris": 8784,
+ "tris_modelled": 8784,
+ "materials": {
+  "fabric_velvet_pink": "#F2A7B8",
+  "fabric_velvet_rose": "#E68FA5",
+  "wood_walnut": "#9A6A4A"
+ }
+}

@@ -1,0 +1,18 @@
+{
+ "id": "parasol",
+ "cat": "outdoor",
+ "size": [
+  2.587,
+  2.587,
+  2.301
+ ],
+ "tris": 5000,
+ "tris_modelled": 5866,
+ "materials": {
+  "stone_parasol_base": "#C9C3BA",
+  "wood_parasol_pole": "#B98A5E",
+  "metal_parasol_brass": "#D9B36A",
+  "fabric_parasol_pink": "#F6A6B8",
+  "fabric_parasol_cream": "#FFF1DC"
+ }
+}

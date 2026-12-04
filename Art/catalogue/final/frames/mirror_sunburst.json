@@ -1,0 +1,16 @@
+{
+ "id": "mirror_sunburst",
+ "cat": "frames",
+ "size": [
+  0.62,
+  0.061,
+  0.794
+ ],
+ "tris": 5000,
+ "tris_modelled": 7180,
+ "materials": {
+  "metal_gold": "#E8C872",
+  "mirror": "#E8EEF2",
+  "metal_gold_dark": "#C9A24E"
+ }
+}

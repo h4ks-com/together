@@ -1,0 +1,16 @@
+{
+ "id": "kotatsu",
+ "cat": "tables",
+ "size": [
+  1.0,
+  1.0,
+  0.336
+ ],
+ "tris": 6188,
+ "tris_modelled": 6188,
+ "materials": {
+  "wood_walnut": "#9C6B45",
+  "fabric_quilt_pink": "#F4B6C2",
+  "fabric_quilt_rose": "#E79AAE"
+ }
+}

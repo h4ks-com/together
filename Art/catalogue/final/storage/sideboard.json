@@ -1,0 +1,17 @@
+{
+ "id": "sideboard",
+ "cat": "storage",
+ "size": [
+  1.62,
+  0.446,
+  0.8
+ ],
+ "tris": 6288,
+ "tris_modelled": 6288,
+ "materials": {
+  "wood_teak": "#C58A5B",
+  "wood_teak_dark": "#A8704A",
+  "paint_mint": "#BFE0D2",
+  "metal_brass": "#D9B36A"
+ }
+}

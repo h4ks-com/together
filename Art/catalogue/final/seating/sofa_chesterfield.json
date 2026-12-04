@@ -1,0 +1,17 @@
+{
+ "id": "sofa_chesterfield",
+ "cat": "seating",
+ "size": [
+  2.12,
+  0.92,
+  0.961
+ ],
+ "tris": 15024,
+ "tris_modelled": 15024,
+ "materials": {
+  "wood_mahogany": "#7E4B33",
+  "fabric_leather_caramel": "#B9743F",
+  "metal_brass": "#D9B36A",
+  "fabric_leather_dark": "#9A5E33"
+ }
+}

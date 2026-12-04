@@ -1,0 +1,18 @@
+{
+ "id": "projector_screen",
+ "cat": "electronics",
+ "size": [
+  1.812,
+  0.798,
+  1.786
+ ],
+ "tris": 972,
+ "tris_modelled": 972,
+ "materials": {
+  "plastic_white": "#F7F5F0",
+  "plastic_black": "#2B2730",
+  "fabric_screen_white": "#F4F2EE",
+  "metal_chrome": "#DDE3E8",
+  "rubber_black": "#2A2A2E"
+ }
+}

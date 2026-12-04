@@ -1,0 +1,16 @@
+{
+ "id": "sofa_two_seat",
+ "cat": "seating",
+ "size": [
+  1.67,
+  0.795,
+  0.876
+ ],
+ "tris": 10824,
+ "tris_modelled": 10824,
+ "materials": {
+  "fabric_lilac": "#C7B3E5",
+  "fabric_lilac_deep": "#B49FD6",
+  "wood_walnut": "#9A6A4A"
+ }
+}

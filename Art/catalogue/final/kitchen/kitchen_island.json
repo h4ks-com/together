@@ -1,0 +1,18 @@
+{
+ "id": "kitchen_island",
+ "cat": "kitchen",
+ "size": [
+  1.84,
+  1.306,
+  0.941
+ ],
+ "tris": 10000,
+ "tris_modelled": 11320,
+ "materials": {
+  "paint_sage": "#C9DDC0",
+  "plastic_black": "#2B2730",
+  "metal_brass": "#D9B36A",
+  "wood_caramel": "#CC9367",
+  "wood_honey": "#DA9970"
+ }
+}

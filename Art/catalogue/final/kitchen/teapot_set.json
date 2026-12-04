@@ -1,0 +1,18 @@
+{
+ "id": "teapot_set",
+ "cat": "kitchen",
+ "size": [
+  0.328,
+  0.26,
+  0.182
+ ],
+ "tris": 4000,
+ "tris_modelled": 9972,
+ "materials": {
+  "wood_pale": "#E8C9A8",
+  "ceramic_pink": "#FFD9DE",
+  "metal_brass": "#D9B36A",
+  "ceramic_cream": "#F6F0E8",
+  "tea": "#C97B4A"
+ }
+}

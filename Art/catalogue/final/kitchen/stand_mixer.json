@@ -1,0 +1,19 @@
+{
+ "id": "stand_mixer",
+ "cat": "kitchen",
+ "size": [
+  0.387,
+  0.367,
+  0.4
+ ],
+ "tris": 4000,
+ "tris_modelled": 4532,
+ "materials": {
+  "paint_pink": "#FFC4D6",
+  "metal_chrome": "#DDE2E6",
+  "paint_pink_dark": "#F2A7BE",
+  "plastic_black": "#2B2730",
+  "metal_steel": "#C9CCD2",
+  "paint_cream": "#F6E7CF"
+ }
+}

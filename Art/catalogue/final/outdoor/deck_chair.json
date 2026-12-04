@@ -1,0 +1,16 @@
+{
+ "id": "deck_chair",
+ "cat": "outdoor",
+ "size": [
+  0.716,
+  1.05,
+  0.85
+ ],
+ "tris": 5000,
+ "tris_modelled": 14792,
+ "materials": {
+  "wood_deck_chair": "#D9B38C",
+  "fabric_stripe_cream": "#FFF4E6",
+  "fabric_stripe_pink": "#F5A3B5"
+ }
+}

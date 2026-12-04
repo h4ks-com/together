@@ -1,0 +1,18 @@
+{
+ "id": "plush_big_shark",
+ "cat": "toys",
+ "size": [
+  0.26,
+  1.09,
+  0.3
+ ],
+ "tris": 5996,
+ "tris_modelled": 5996,
+ "materials": {
+  "fabric_plush_shark": "#9DB4C8",
+  "fabric_plush_shark_belly": "#F5F1EA",
+  "fabric_plush_shark_mouth": "#F48FA0",
+  "fabric_shark_tooth": "#FFFDF7",
+  "plastic_shark_eye": "#2B2230"
+ }
+}

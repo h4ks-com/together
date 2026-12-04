@@ -1,0 +1,598 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using Newtonsoft.Json.Linq;
+using Together.Player;
+using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.InputSystem;
+using UnityEngine.UI;
+
+namespace Together.Build
+{
+    /// <summary>
+    /// Build mode, for the host (or anyone playing alone), in the spirit of The Sims: the camera lifts out of your
+    /// eyes to look down on the house, one floor at a time with everything above it out of the way; a catalogue runs
+    /// along the bottom; pick a thing to carry it on the mouse, turn it, and click to set it down. Click anything
+    /// already there to pick it up and move it; Delete removes it; C copies it. Ctrl+Z / Ctrl+Y undo and redo.
+    /// Every change is sent to everyone and saved on the host's computer.
+    /// </summary>
+    public class BuildMode : MonoBehaviour
+    {
+        public static BuildMode Instance { get; private set; }
+        public static bool Active => Instance != null && Instance._active;
+
+        bool _active;
+        FirstPersonController _me;
+        Camera _cam;
+        Transform _camParentBefore;
+        Vector3 _camLocalPos;
+        Quaternion _camLocalRot;
+
+        // camera
+        Vector3 _pivot;
+        float _yaw = 30f, _pitch = 55f, _dist = 14f;
+        int _storey;
+        List<(string name, float z, float h)> _storeys;
+        readonly List<Renderer> _hiddenRenderers = new List<Renderer>();
+        readonly List<Collider> _hiddenColliders = new List<Collider>();
+
+        // what is being carried
+        Placed _carrying;              // the thing on the mouse (a new one from the catalogue, or one picked up)
+        bool _carryingIsNew;
+        HouseLayout.State _before;      // how a picked-up thing was, for cancelling
+        string _catalogueId;            // keep placing more of this after setting one down
+        float _turn;
+        bool _grid = true;
+        bool _valid;
+        string _blocker;
+
+        static string Nice(Collider c)
+        {
+            var p = c.GetComponentInParent<Placed>();
+            string n = p != null ? p.label : c.name;
+            if (n.Contains("_wall_")) return "a wall";
+            if (n.EndsWith("_ceiling")) return "the ceiling";
+            return n.Replace('_', ' ');
+        }
+        Placed _hover;
+        LineRenderer _box;
+
+        // the panel
+        Canvas _canvas;
+        RectTransform _tiles;
+        Text _info;
+        Font _font;
+        string _category;
+        List<(string id, string cat, string name)> _catalogue;
+
+        public static void Ensure()
+        {
+            if (Instance != null) return;
+            Instance = new GameObject("Build mode").AddComponent<BuildMode>();
+        }
+
+        void Awake()
+        {
+            Instance = this;
+            _font = Resources.Load<Font>("Fredoka") ?? Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            LoadData();
+            _box = new GameObject("Build box").AddComponent<LineRenderer>();
+            _box.transform.SetParent(transform, false);
+            _box.useWorldSpace = true;
+            _box.widthMultiplier = 0.025f;
+            _box.material = new Material(Shader.Find("Universal Render Pipeline/Unlit"));
+            _box.positionCount = 0;
+        }
+
+        void LoadData()
+        {
+            _storeys = new List<(string, float, float)>();
+            var house = Resources.Load<TextAsset>("house");
+            if (house != null)
+                foreach (var s in (JArray)JObject.Parse(house.text)["storeys"])
+                    _storeys.Add(((string)s["name"], (float)s["z"], (float)s["h"]));
+            if (_storeys.Count == 0) _storeys.Add(("Downstairs", 0, 3));
+            _catalogue = new List<(string, string, string)>();
+            var cat = Resources.Load<TextAsset>("catalogue");
+            if (cat != null)
+                foreach (var it in (JArray)JObject.Parse(cat.text)["items"])
+                    _catalogue.Add(((string)it["id"], (string)it["cat"], (string)it["name"]));
+            _category = _catalogue.Select(c => c.cat).FirstOrDefault();
+        }
+
+        // ------------------------------------------------------------------ entering and leaving
+
+        public void Toggle()
+        {
+            if (_active) { Leave(); return; }
+            var net = Net.NetGame.Instance;
+            if (net != null && net.InRoom && !net.IsHost) { net.Notice("Only the host can change the house."); return; }
+            Enter();
+        }
+
+        void Enter()
+        {
+            _me = FindFirstObjectByType<FirstPersonController>();
+            _cam = _me != null && _me.head != null ? _me.head.GetComponent<Camera>() : Camera.main;
+            if (_cam == null) return;
+            _active = true;
+            if (_me != null) _me.inputCaptured = true;
+            _camParentBefore = _cam.transform.parent;
+            _camLocalPos = _cam.transform.localPosition;
+            _camLocalRot = _cam.transform.localRotation;
+            _cam.transform.SetParent(null, true);
+            var at = _me != null ? _me.transform.position : Vector3.zero;
+            _pivot = at;
+            _yaw = _me != null ? _me.transform.eulerAngles.y : 30f;
+            _storey = 0;
+            for (int i = 0; i < _storeys.Count; i++) if (at.y >= _storeys[i].z - 0.5f) _storey = i;
+            Cutaway();
+            BuildPanel();
+            Cursor.lockState = CursorLockMode.None;
+            Cursor.visible = true;
+            Debug.Log("[Build] build mode on");
+        }
+
+        void Leave()
+        {
+            CancelCarry();
+            _active = false;
+            RestoreCutaway();
+            if (_canvas != null) Destroy(_canvas.gameObject);
+            _box.positionCount = 0;
+            if (_cam != null)
+            {
+                _cam.transform.SetParent(_camParentBefore, false);
+                _cam.transform.localPosition = _camLocalPos;
+                _cam.transform.localRotation = _camLocalRot;
+            }
+            if (_me != null) _me.inputCaptured = false;
+            Cursor.lockState = CursorLockMode.Locked;
+            Cursor.visible = false;
+            HouseLayout.Save();
+            Debug.Log("[Build] build mode off");
+        }
+
+        // ------------------------------------------------------------------ one floor at a time
+
+        void Cutaway()
+        {
+            RestoreCutaway();
+            float cut = _storeys[_storey].z + _storeys[_storey].h - 0.05f;
+            foreach (var r in FindObjectsByType<Renderer>(FindObjectsSortMode.None))
+            {
+                if (!r.enabled || r is ParticleSystemRenderer || r.GetComponentInParent<Canvas>() != null) continue;
+                bool above = r.bounds.min.y > cut;
+                bool outside = r.name.StartsWith("Facade") || r.name.StartsWith("Roof") || r.name.StartsWith("Porch");
+                if (!above && !outside) continue;
+                r.enabled = false;
+                _hiddenRenderers.Add(r);
+                foreach (var c in r.GetComponents<Collider>()) if (c.enabled) { c.enabled = false; _hiddenColliders.Add(c); }
+            }
+        }
+
+        void RestoreCutaway()
+        {
+            foreach (var r in _hiddenRenderers) if (r != null) r.enabled = true;
+            foreach (var c in _hiddenColliders) if (c != null) c.enabled = true;
+            _hiddenRenderers.Clear();
+            _hiddenColliders.Clear();
+        }
+
+        // ------------------------------------------------------------------ every frame
+
+        void Update()
+        {
+            HouseLayout.Tick();
+            if (!_active)
+            {
+                bool menu = UI.MainMenu.Instance != null && UI.MainMenu.Instance.IsOpen;
+                if (!menu && Controls.Down("build")) Toggle();
+                return;
+            }
+            var kb = Keyboard.current;
+            var mouse = Mouse.current;
+            if (kb == null || mouse == null) return;
+            if (Controls.DownAlways("build")) { Leave(); return; }
+            if (kb.escapeKey.wasPressedThisFrame) { if (_carrying != null) CancelCarry(); else Leave(); return; }
+
+            MoveCamera(kb, mouse);
+            bool overPanel = EventSystem.current != null && EventSystem.current.IsPointerOverGameObject();
+            bool ctrl = kb.leftCtrlKey.isPressed || kb.rightCtrlKey.isPressed;
+            if (ctrl && kb.zKey.wasPressedThisFrame && !kb.leftShiftKey.isPressed) { CancelCarry(); Say(HouseLayout.Undo() ? "Undone." : "Nothing to undo."); }
+            if (ctrl && (kb.yKey.wasPressedThisFrame || (kb.zKey.wasPressedThisFrame && kb.leftShiftKey.isPressed))) { CancelCarry(); Say(HouseLayout.Redo() ? "Redone." : "Nothing to redo."); }
+            if (kb.gKey.wasPressedThisFrame) { _grid = !_grid; Say(_grid ? "Snapping to the grid." : "Free placing."); }
+            if (kb.pageUpKey.wasPressedThisFrame && _storey < _storeys.Count - 1) { _storey++; _pivot.y = _storeys[_storey].z; Cutaway(); }
+            if (kb.pageDownKey.wasPressedThisFrame && _storey > 0) { _storey--; _pivot.y = _storeys[_storey].z; Cutaway(); }
+            float step = kb.leftShiftKey.isPressed ? 15f : 45f;
+            if (kb.qKey.wasPressedThisFrame) _turn -= step;
+            if (kb.eKey.wasPressedThisFrame) _turn += step;
+
+            var ray = _cam.ScreenPointToRay(mouse.position.ReadValue());
+            if (_carrying != null)
+            {
+                Carry(ray);
+                if (!overPanel && mouse.leftButton.wasPressedThisFrame) SetDown();
+                if (mouse.rightButton.wasPressedThisFrame) CancelCarry();
+            }
+            else
+            {
+                _hover = overPanel ? null : Pick(ray);
+                DrawBox(_hover != null ? _hover.Bounds : (Bounds?)null, new Color(1f, 0.75f, 0.95f));
+                if (_hover != null && !overPanel)
+                {
+                    if (mouse.leftButton.wasPressedThisFrame) PickUp(_hover);
+                    else if (kb.deleteKey.wasPressedThisFrame || kb.backspaceKey.wasPressedThisFrame) Remove(_hover);
+                    else if (kb.cKey.wasPressedThisFrame) Copy(_hover);
+                }
+            }
+            if (_info != null)
+                _info.text = $"{_storeys[_storey].name}   (Page Up / Page Down: other floors)\n" +
+                             (_carrying != null
+                                 ? $"Carrying {_carrying.label}.  Click to set it down · Q / E turn (Shift: finer) · G grid {(_grid ? "on" : "off")} · right-click or Esc: put it back"
+                                 : "Pick something below to place it, or click anything in the house to move it · Delete removes · C copies · Ctrl+Z undo · Ctrl+Y redo") +
+                             $"\nRight-drag turns the view · middle-drag or W A S D moves it · wheel zooms · {Controls.Describe(Controls.Get("build")[0])} or Esc leaves build mode" +
+                             (Time.unscaledTime < _sayUntil ? "\n" + _said : "");
+        }
+
+        string _said;
+        float _sayUntil;
+        void Say(string s) { _said = s; _sayUntil = Time.unscaledTime + 4f; }
+
+        void MoveCamera(Keyboard kb, Mouse mouse)
+        {
+            var delta = mouse.delta.ReadValue();
+            if (mouse.rightButton.isPressed && _carrying == null)
+            {
+                _yaw += delta.x * 0.25f;
+                _pitch = Mathf.Clamp(_pitch - delta.y * 0.25f, 20f, 88f);
+            }
+            var flatRot = Quaternion.Euler(0, _yaw, 0);
+            if (mouse.middleButton.isPressed) _pivot += flatRot * new Vector3(-delta.x, 0, -delta.y) * (0.0018f * _dist);
+            float speed = (kb.leftShiftKey.isPressed ? 14f : 7f) * Time.unscaledDeltaTime;
+            Vector3 pan = Vector3.zero;
+            if (kb.wKey.isPressed) pan += Vector3.forward;
+            if (kb.sKey.isPressed) pan += Vector3.back;
+            if (kb.aKey.isPressed) pan += Vector3.left;
+            if (kb.dKey.isPressed) pan += Vector3.right;
+            _pivot += flatRot * pan * speed;
+            bool overPanel = EventSystem.current != null && EventSystem.current.IsPointerOverGameObject();
+            float wheel = mouse.scroll.ReadValue().y;
+            if (!overPanel && Mathf.Abs(wheel) > 0.1f) _dist = Mathf.Clamp(_dist * (wheel > 0 ? 0.88f : 1.13f), 2.5f, 45f);
+            var rot = Quaternion.Euler(_pitch, _yaw, 0);
+            _cam.transform.SetPositionAndRotation(_pivot + rot * new Vector3(0, 0, -_dist), rot);
+        }
+
+        // ------------------------------------------------------------------ picking things
+
+        Placed Pick(Ray ray)
+        {
+            foreach (var h in Physics.RaycastAll(ray, 200f, ~0, QueryTriggerInteraction.Ignore).OrderBy(h => h.distance))
+            {
+                var p = h.collider.GetComponentInParent<Placed>();
+                if (p != null && p != _carrying) return p;
+                if (h.collider.GetComponent<CharacterController>() != null) continue;
+                return null;        // a wall or floor is in front
+            }
+            return null;
+        }
+
+        readonly List<Placed> _riders = new List<Placed>();
+        readonly List<(Placed p, Transform parent)> _riderParents = new List<(Placed, Transform)>();
+
+        /// <summary>Things resting on top of this one (a radio on the bookcase, a lamp on a table): they go with it.</summary>
+        void TakeRiders(Placed p)
+        {
+            _riders.Clear();
+            _riderParents.Clear();
+            var b = p.Bounds;
+            foreach (var other in Placed.All.Values)
+            {
+                if (other == p || !other.gameObject.activeInHierarchy) continue;
+                var ob = other.Bounds;
+                var c = ob.center;
+                bool above = ob.min.y >= b.min.y + 0.05f && ob.min.y <= b.max.y + 0.06f;
+                bool over = c.x > b.min.x && c.x < b.max.x && c.z > b.min.z && c.z < b.max.z;
+                if (!above || !over || ob.size.y > b.size.y * 1.5f) continue;
+                _riders.Add(other);
+                _riderParents.Add((other, other.transform.parent));
+                other.transform.SetParent(p.transform, true);
+                SetCollidersOn(other, false);
+            }
+        }
+
+        /// <summary>Lets riders go where they now are, and records each as moved (so everyone sees it, and undo works).</summary>
+        void DropRiders(bool record)
+        {
+            foreach (var (r, parent) in _riderParents)
+            {
+                if (r == null) continue;
+                r.transform.SetParent(parent, true);
+                SetCollidersOn(r, true);
+                if (record) HouseLayout.Do(new HouseLayout.State { key = r.key, id = r.catalogueId, present = true, pos = r.transform.position, rot = r.transform.rotation });
+            }
+            _riders.Clear();
+            _riderParents.Clear();
+        }
+
+        void PickUp(Placed p)
+        {
+            TakeRiders(p);
+            _carrying = p;
+            _carryingIsNew = false;
+            _before = HouseLayout.Current(p.key);
+            _catalogueId = null;
+            _turn = p.transform.eulerAngles.y;
+            SetCollidersOn(p, false);
+        }
+
+        void StartPlacing(string id)
+        {
+            CancelCarry();
+            var p = HouseLayout.Spawn(id, HouseLayout.NewKey());
+            if (p == null) return;
+            _carrying = p;
+            _carryingIsNew = true;
+            _catalogueId = id;
+            SetCollidersOn(p, false);
+        }
+
+        void Copy(Placed p)
+        {
+            string id = p.IsHouseFurniture ? "clone:" + p.key : p.catalogueId;
+            if (string.IsNullOrEmpty(id)) return;
+            float turn = p.transform.eulerAngles.y;
+            StartPlacing(id);
+            _turn = turn;
+        }
+
+        void Remove(Placed p)
+        {
+            var s = HouseLayout.Current(p.key);
+            s.present = false;
+            HouseLayout.Do(s);
+            Say($"Removed {p.label}. Ctrl+Z brings it back.");
+            _hover = null;
+        }
+
+        static void SetCollidersOn(Placed p, bool on)
+        {
+            foreach (var c in p.GetComponentsInChildren<Collider>(true)) c.enabled = on;
+        }
+
+        void CancelCarry()
+        {
+            if (_carrying == null) return;
+            if (_carryingIsNew) Destroy(_carrying.gameObject);
+            else
+            {
+                _carrying.transform.SetPositionAndRotation(_before.pos, _before.rot);
+                SetCollidersOn(_carrying, true);
+                DropRiders(false);
+            }
+            _carrying = null;
+            _catalogueId = null;
+            _box.positionCount = 0;
+        }
+
+        static readonly string[] WallThings = { "frame_wall", "clock_wall", "mirror_sunburst", "wall_tapestry", "dreamcatcher", "corkboard", "wall_shelf", "lamp_neon", "frame_polaroid" };
+
+        bool HangsOnWalls(Placed p)
+        {
+            string id = p.catalogueId ?? "";
+            return WallThings.Any(id.StartsWith) || (p.label ?? "").StartsWith("Frame") || (p.label ?? "").StartsWith("Art");
+        }
+
+        void Carry(Ray ray)
+        {
+            RaycastHit hit = default;
+            bool got = false;
+            foreach (var h in Physics.RaycastAll(ray, 200f, ~0, QueryTriggerInteraction.Ignore).OrderBy(h => h.distance))
+            {
+                if (h.collider.transform.IsChildOf(_carrying.transform) || h.collider.GetComponent<CharacterController>() != null) continue;
+                hit = h;
+                got = true;
+                break;
+            }
+            if (!got) { _valid = false; return; }
+            var t = _carrying.transform;
+            bool onWall = HangsOnWalls(_carrying) && Mathf.Abs(hit.normal.y) < 0.3f;
+            if (onWall)
+            {
+                // flat against the wall, facing out of it, centred on the pointer
+                var n = new Vector3(hit.normal.x, 0, hit.normal.z).normalized;
+                t.rotation = Quaternion.LookRotation(-n, Vector3.up);
+                var b = _carrying.Bounds;
+                var offset = b.center - t.position;      // where its middle is, from its origin
+                float depth = Mathf.Abs(Vector3.Dot(b.extents, new Vector3(Mathf.Abs(n.x), 0, Mathf.Abs(n.z))));
+                t.position = hit.point + n * (depth + 0.005f) - offset;      // its middle at the pointer, its back on the wall
+            }
+            else
+            {
+                var p = hit.point;
+                if (_grid) { p.x = Mathf.Round(p.x * 4f) / 4f; p.z = Mathf.Round(p.z * 4f) / 4f; }
+                t.SetPositionAndRotation(p, Quaternion.Euler(0, _turn, 0));
+                // stand on whatever is under it at the snapped spot
+                if (Physics.Raycast(new Vector3(p.x, hit.point.y + 0.6f, p.z), Vector3.down, out var under, 2f, ~0, QueryTriggerInteraction.Ignore)
+                    && !under.collider.transform.IsChildOf(t))
+                    t.position = new Vector3(p.x, under.point.y, p.z);
+            }
+            // does it fit? (nothing else inside it, apart from what it stands on or hangs from)
+            var bounds = _carrying.Bounds;
+            var inner = bounds.extents * 0.9f;
+            var centre = bounds.center + Vector3.up * 0.02f;
+            var inTheWay = Physics.OverlapBox(centre, inner, Quaternion.identity, ~0, QueryTriggerInteraction.Ignore)
+                .Where(c => !c.transform.IsChildOf(t) && c.GetComponent<CharacterController>() == null)
+                .Where(c => c.bounds.max.y > bounds.min.y + 0.06f)                         // what it stands on (floor, rug, table top) is support
+                .Where(c => !(onWall && c == hit.collider))                                // and the wall it hangs on
+                .FirstOrDefault();
+            _valid = inTheWay == null;
+            _blocker = inTheWay != null ? Nice(inTheWay) : null;
+            DrawBox(bounds, _valid ? new Color(0.5f, 1f, 0.6f) : new Color(1f, 0.35f, 0.4f));
+        }
+
+        void SetDown()
+        {
+            if (!_valid) { Say($"It doesn't fit there: it would go into {_blocker}."); return; }
+            var t = _carrying.transform;
+            var s = new HouseLayout.State { key = _carrying.key, id = _carrying.catalogueId, present = true, pos = t.position, rot = t.rotation };
+            if (_carryingIsNew)
+            {
+                // the thing on the mouse becomes the real one where it is set down (and everyone is told)
+                var id = _catalogueId;
+                SetCollidersOn(_carrying, true);
+                _carrying = null;
+                HouseLayout.Do(s);
+                if (id != null) { var turn = _turn; StartPlacing(id); _turn = turn; }      // keep placing more, like The Sims
+            }
+            else
+            {
+                SetCollidersOn(_carrying, true);
+                _carrying = null;
+                HouseLayout.Do(s);
+                DropRiders(true);
+            }
+        }
+
+        void DrawBox(Bounds? b, Color c)
+        {
+            if (b == null) { _box.positionCount = 0; return; }
+            var lo = b.Value.min;
+            var hi = b.Value.max;
+            Vector3 P(int x, int y, int z) => new Vector3(x == 0 ? lo.x : hi.x, y == 0 ? lo.y : hi.y, z == 0 ? lo.z : hi.z);
+            var pts = new[] { P(0,0,0), P(1,0,0), P(1,0,1), P(0,0,1), P(0,0,0), P(0,1,0), P(1,1,0), P(1,0,0), P(1,1,0), P(1,1,1), P(1,0,1), P(1,1,1), P(0,1,1), P(0,0,1), P(0,1,1), P(0,1,0) };
+            _box.positionCount = pts.Length;
+            _box.SetPositions(pts);
+            _box.startColor = _box.endColor = c;
+            _box.material.color = c;
+        }
+
+        // ------------------------------------------------------------------ the catalogue panel
+
+        static readonly Color Plate = new Color(0.42f, 0.17f, 0.40f, 0.88f);
+        static readonly Color Hot = new Color(0.80f, 0.20f, 0.56f, 0.97f);
+        static readonly Color Ink = new Color(1.00f, 0.86f, 0.96f);
+
+        void BuildPanel()
+        {
+            _canvas = new GameObject("Build panel").AddComponent<Canvas>();
+            _canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+            _canvas.sortingOrder = 90;
+            var scaler = _canvas.gameObject.AddComponent<CanvasScaler>();
+            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+            scaler.referenceResolution = new Vector2(1920, 1080);
+            scaler.matchWidthOrHeight = 0.6f;
+            _canvas.gameObject.AddComponent<GraphicRaycaster>();
+            if (FindFirstObjectByType<EventSystem>() == null)
+            {
+                var es = new GameObject("EventSystem");
+                es.AddComponent<EventSystem>();
+                es.AddComponent<UnityEngine.InputSystem.UI.InputSystemUIInputModule>();
+            }
+
+            var panel = Box(_canvas.transform, "Panel", new Vector2(0, 0), new Vector2(1, 0), new Vector2(0, 0), new Vector2(0, 262), Plate);
+            // the categories
+            var tabs = new GameObject("Tabs").AddComponent<RectTransform>();
+            tabs.SetParent(panel, false);
+            tabs.anchorMin = new Vector2(0, 1); tabs.anchorMax = new Vector2(1, 1);
+            tabs.pivot = new Vector2(0, 1);
+            tabs.offsetMin = new Vector2(16, -52); tabs.offsetMax = new Vector2(-16, -8);
+            var hl = tabs.gameObject.AddComponent<HorizontalLayoutGroup>();
+            hl.spacing = 6; hl.childControlWidth = true; hl.childForceExpandWidth = true; hl.childControlHeight = true;
+            foreach (var c in _catalogue.Select(x => x.cat).Distinct())
+            {
+                var cat = c;
+                var b = Button(tabs, char.ToUpper(c[0]) + c.Substring(1), () => { _category = cat; FillTiles(); });
+                b.name = "Tab_" + c;
+            }
+            // the things in the chosen category
+            var scrollGo = new GameObject("Tiles");
+            var srt = scrollGo.AddComponent<RectTransform>();
+            srt.SetParent(panel, false);
+            srt.anchorMin = new Vector2(0, 0); srt.anchorMax = new Vector2(1, 1);
+            srt.offsetMin = new Vector2(16, 10); srt.offsetMax = new Vector2(-16, -60);
+            scrollGo.AddComponent<RectMask2D>();
+            var scroll = scrollGo.AddComponent<ScrollRect>();
+            scroll.vertical = false;
+            scroll.scrollSensitivity = 40;
+            _tiles = new GameObject("Content").AddComponent<RectTransform>();
+            _tiles.SetParent(srt, false);
+            _tiles.anchorMin = new Vector2(0, 0); _tiles.anchorMax = new Vector2(0, 1);
+            _tiles.pivot = new Vector2(0, 0.5f);
+            var row = _tiles.gameObject.AddComponent<HorizontalLayoutGroup>();
+            row.spacing = 10; row.childControlWidth = false; row.childControlHeight = false; row.childAlignment = TextAnchor.MiddleLeft;
+            _tiles.gameObject.AddComponent<ContentSizeFitter>().horizontalFit = ContentSizeFitter.FitMode.PreferredSize;
+            scroll.content = _tiles;
+            // what to do, top left
+            _info = new GameObject("Info").AddComponent<Text>();
+            _info.transform.SetParent(_canvas.transform, false);
+            _info.font = _font; _info.fontSize = 24; _info.color = Ink; _info.raycastTarget = false;
+            var irt = _info.rectTransform;
+            irt.anchorMin = irt.anchorMax = new Vector2(0, 1); irt.pivot = new Vector2(0, 1);
+            irt.anchoredPosition = new Vector2(30, -24); irt.sizeDelta = new Vector2(1500, 160);
+            _info.gameObject.AddComponent<Shadow>().effectColor = new Color(0.16f, 0.03f, 0.14f, 0.9f);
+            FillTiles();
+        }
+
+        void FillTiles()
+        {
+            foreach (Transform t in _tiles) Destroy(t.gameObject);
+            foreach (var it in _catalogue.Where(c => c.cat == _category))
+            {
+                var id = it.id;
+                var tile = new GameObject(id).AddComponent<Image>();
+                tile.transform.SetParent(_tiles, false);
+                tile.rectTransform.sizeDelta = new Vector2(150, 176);
+                tile.color = new Color(0.97f, 0.93f, 0.95f, 1f);
+                var pic = new GameObject("Picture").AddComponent<RawImage>();
+                pic.transform.SetParent(tile.transform, false);
+                pic.texture = Resources.Load<Texture2D>("CatalogueThumbs/" + id);
+                pic.raycastTarget = false;
+                var prt = pic.rectTransform;
+                prt.anchorMin = new Vector2(0, 1); prt.anchorMax = new Vector2(1, 1); prt.pivot = new Vector2(0.5f, 1);
+                prt.sizeDelta = new Vector2(-8, 142); prt.anchoredPosition = new Vector2(0, -4);
+                var label = new GameObject("Name").AddComponent<Text>();
+                label.transform.SetParent(tile.transform, false);
+                label.font = _font; label.fontSize = 15; label.color = new Color(0.35f, 0.12f, 0.3f); label.alignment = TextAnchor.MiddleCenter;
+                label.text = it.name.Length > 30 ? it.name.Substring(0, 29) + "…" : it.name;
+                label.raycastTarget = false;
+                var lrt = label.rectTransform;
+                lrt.anchorMin = new Vector2(0, 0); lrt.anchorMax = new Vector2(1, 0); lrt.pivot = new Vector2(0.5f, 0);
+                lrt.sizeDelta = new Vector2(-6, 30); lrt.anchoredPosition = new Vector2(0, 2);
+                var btn = tile.gameObject.AddComponent<UnityEngine.UI.Button>();
+                btn.onClick.AddListener(() => StartPlacing(id));
+            }
+            foreach (Transform t in _tiles.parent.parent.Find("Tabs"))
+            {
+                var img = t.GetComponent<Image>();
+                if (img != null) img.color = t.name == "Tab_" + _category ? Hot : new Color(0.3f, 0.1f, 0.28f, 0.9f);
+            }
+        }
+
+        RectTransform Box(Transform parent, string name, Vector2 aMin, Vector2 aMax, Vector2 oMin, Vector2 oMax, Color c)
+        {
+            var img = new GameObject(name).AddComponent<Image>();
+            img.transform.SetParent(parent, false);
+            img.color = c;
+            var rt = img.rectTransform;
+            rt.anchorMin = aMin; rt.anchorMax = aMax; rt.pivot = new Vector2(0.5f, 0);
+            rt.offsetMin = oMin; rt.offsetMax = oMax;
+            return rt;
+        }
+
+        GameObject Button(Transform parent, string text, Action click)
+        {
+            var img = new GameObject(text).AddComponent<Image>();
+            img.transform.SetParent(parent, false);
+            img.color = new Color(0.3f, 0.1f, 0.28f, 0.9f);
+            var t = new GameObject("Text").AddComponent<Text>();
+            t.transform.SetParent(img.transform, false);
+            t.font = _font; t.fontSize = 22; t.color = Ink; t.alignment = TextAnchor.MiddleCenter; t.text = text; t.raycastTarget = false;
+            var rt = t.rectTransform;
+            rt.anchorMin = Vector2.zero; rt.anchorMax = Vector2.one; rt.offsetMin = rt.offsetMax = Vector2.zero;
+            img.gameObject.AddComponent<UnityEngine.UI.Button>().onClick.AddListener(() => click());
+            return img.gameObject;
+        }
+    }
+}

@@ -1,0 +1,16 @@
+{
+ "id": "lamp_neon_heart",
+ "cat": "lights",
+ "size": [
+  0.5,
+  0.045,
+  0.478
+ ],
+ "tris": 1364,
+ "tris_modelled": 1364,
+ "materials": {
+  "wood_plate_dark": "#4A3A4E",
+  "metal_brass": "#D9B36A",
+  "paint_neon_pink": "#FF7FB8"
+ }
+}

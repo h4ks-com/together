@@ -1,0 +1,18 @@
+{
+ "id": "flowers_sunflowers",
+ "cat": "plants",
+ "size": [
+  0.523,
+  0.424,
+  0.665
+ ],
+ "tris": 7844,
+ "tris_modelled": 7844,
+ "materials": {
+  "ceramic_butter": "#FFF0B8",
+  "plant_sunflower_stem": "#5E9A58",
+  "plant_sunflower_centre": "#5B3A24",
+  "paint_sunflower_yellow": "#FFC93C",
+  "plant_sunflower_leaf": "#5EA86A"
+ }
+}

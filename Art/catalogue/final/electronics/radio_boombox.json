@@ -1,0 +1,25 @@
+{
+ "id": "radio_boombox",
+ "cat": "electronics",
+ "size": [
+  0.5,
+  0.216,
+  0.45
+ ],
+ "tris": 5000,
+ "tris_modelled": 7796,
+ "materials": {
+  "paint_boombox_pink": "#F3B6C8",
+  "paint_boombox_cream": "#FBF1E4",
+  "rubber_black": "#2A2A2E",
+  "plastic_black": "#2B2730",
+  "fabric_speaker_dark": "#3A3442",
+  "plastic_grey": "#B9BCC4",
+  "glass_smoke": "#6E7280",
+  "plastic_white": "#F7F5F0",
+  "paint_button_pink": "#F08FAE",
+  "paint_button_mint": "#8FD3C1",
+  "paint_button_yellow": "#F7D978",
+  "metal_steel": "#C9CCD2"
+ }
+}

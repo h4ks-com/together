@@ -1,0 +1,22 @@
+{
+ "id": "easel_painting",
+ "cat": "toys",
+ "size": [
+  0.66,
+  0.515,
+  1.643
+ ],
+ "tris": 1058,
+ "tris_modelled": 1058,
+ "materials": {
+  "wood_easel": "#C49A6C",
+  "wood_easel_dark": "#8C6446",
+  "fabric_easel_canvas": "#F7EEDC",
+  "paint_easel_sky": "#A9D4F2",
+  "paint_easel_sun": "#FFD873",
+  "paint_easel_hill": "#A8DBA0",
+  "paint_easel_tree": "#E8A6B9",
+  "paint_easel_trunk": "#8C6446",
+  "paint_easel_tube": "#F2B4C8"
+ }
+}

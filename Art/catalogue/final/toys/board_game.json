@@ -1,0 +1,19 @@
+{
+ "id": "board_game",
+ "cat": "toys",
+ "size": [
+  0.458,
+  0.387,
+  0.108
+ ],
+ "tris": 1410,
+ "tris_modelled": 1410,
+ "materials": {
+  "paper_boardgame_box": "#F8F1E4",
+  "paint_boardgame_mint": "#A9DCC6",
+  "paint_boardgame_rose": "#F2A7B8",
+  "paint_boardgame_gold": "#F2D27A",
+  "paint_boardgame_navy": "#4E5A86",
+  "plastic_boardgame_piece": "#FFFFFF"
+ }
+}

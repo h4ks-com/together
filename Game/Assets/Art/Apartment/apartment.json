@@ -1,0 +1,10805 @@
+{
+ "objects": {
+  "TV_Unit": {
+   "path": [
+    "Furniture",
+    "F_Living",
+    "TV_Unit"
+   ],
+   "pivot": [
+    0.0,
+    3.5,
+    -3.299999952316284
+   ],
+   "soft": false
+  },
+  "TV_Body": {
+   "path": [
+    "Furniture",
+    "F_Living",
+    "TV_Unit"
+   ],
+   "pivot": [
+    0.0,
+    3.5,
+    -3.299999952316284
+   ],
+   "soft": false
+  },
+  "TV_Screen": {
+   "path": [
+    "Furniture",
+    "F_Living",
+    "TV_Unit"
+   ],
+   "pivot": [
+    0.0,
+    3.5,
+    -3.299999952316284
+   ],
+   "soft": false
+  },
+  "TV_Shelf": {
+   "path": [
+    "Furniture",
+    "F_Living",
+    "TV_Unit"
+   ],
+   "pivot": [
+    0.0,
+    3.5,
+    -3.299999952316284
+   ],
+   "soft": false
+  },
+  "Rug_Living": {
+   "path": [
+    "Furniture",
+    "F_Living",
+    "Rug_Living"
+   ],
+   "pivot": [
+    16.854412078857422,
+    3.5397307872772217,
+    0.0
+   ],
+   "soft": false
+  },
+  "CoffeeTable": {
+   "path": [
+    "Furniture",
+    "F_Living",
+    "CoffeeTable"
+   ],
+   "pivot": [
+    16.854412078857422,
+    3.5397307872772217,
+    0.0
+   ],
+   "soft": false
+  },
+  "Armchair": {
+   "path": [
+    "Furniture",
+    "F_Living",
+    "Armchair"
+   ],
+   "pivot": [
+    18.0,
+    10.5,
+    0.0
+   ],
+   "soft": false
+  },
+  "FloorLamp": {
+   "path": [
+    "Furniture",
+    "F_Living",
+    "FloorLamp"
+   ],
+   "pivot": [
+    18.0,
+    10.5,
+    0.0
+   ],
+   "soft": false
+  },
+  "FloorLamp_Shade": {
+   "path": [
+    "Furniture",
+    "F_Living",
+    "FloorLamp"
+   ],
+   "pivot": [
+    18.0,
+    10.5,
+    0.0
+   ],
+   "soft": false
+  },
+  "FloorLamp_Bulb": {
+   "path": [
+    "Furniture",
+    "F_Living",
+    "FloorLamp"
+   ],
+   "pivot": [
+    18.0,
+    10.5,
+    0.0
+   ],
+   "soft": false
+  },
+  "Bookcase": {
+   "path": [
+    "Furniture",
+    "F_Living",
+    "Bookcase"
+   ],
+   "pivot": [
+    18.0,
+    6.125,
+    0.0
+   ],
+   "soft": false
+  },
+  "Bookcase_Books": {
+   "path": [
+    "Furniture",
+    "F_Living",
+    "Bookcase"
+   ],
+   "pivot": [
+    18.0,
+    6.125,
+    0.0
+   ],
+   "soft": false
+  },
+  "RecordCabinet": {
+   "path": [
+    "Furniture",
+    "F_Living",
+    "RecordCabinet"
+   ],
+   "pivot": [
+    17.450000762939453,
+    -4.5,
+    0.0
+   ],
+   "soft": false
+  },
+  "RecordPlayer": {
+   "path": [
+    "Furniture",
+    "F_Living",
+    "RecordCabinet"
+   ],
+   "pivot": [
+    17.450000762939453,
+    -4.5,
+    0.0
+   ],
+   "soft": false
+  },
+  "RecordPlayer_Disc": {
+   "path": [
+    "Furniture",
+    "F_Living",
+    "RecordCabinet"
+   ],
+   "pivot": [
+    17.450000762939453,
+    -4.5,
+    0.0
+   ],
+   "soft": false
+  },
+  "BarCounter": {
+   "path": [
+    "Furniture",
+    "F_Living",
+    "BarCounter"
+   ],
+   "pivot": [
+    2.7333333492279053,
+    6.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "BarStool_1": {
+   "path": [
+    "Furniture",
+    "F_Living",
+    "BarCounter"
+   ],
+   "pivot": [
+    2.7333333492279053,
+    6.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "BarStool_2": {
+   "path": [
+    "Furniture",
+    "F_Living",
+    "BarCounter"
+   ],
+   "pivot": [
+    2.7333333492279053,
+    6.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "BarStool_3": {
+   "path": [
+    "Furniture",
+    "F_Living",
+    "BarCounter"
+   ],
+   "pivot": [
+    2.7333333492279053,
+    6.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "Balcony_DoorFrame": {
+   "path": [
+    "Furniture",
+    "F_Living",
+    "Balcony_Door"
+   ],
+   "pivot": [
+    18.0,
+    10.5,
+    0.0
+   ],
+   "soft": false
+  },
+  "Balcony_DoorLeaf_1": {
+   "path": [
+    "Furniture",
+    "F_Living",
+    "Balcony_Door"
+   ],
+   "pivot": [
+    18.0,
+    10.5,
+    0.0
+   ],
+   "soft": false
+  },
+  "Balcony_DoorLeaf_2": {
+   "path": [
+    "Furniture",
+    "F_Living",
+    "Balcony_Door"
+   ],
+   "pivot": [
+    18.0,
+    10.5,
+    0.0
+   ],
+   "soft": false
+  },
+  "Curtain_Rod": {
+   "path": [
+    "Furniture",
+    "F_Living",
+    "Balcony_Door"
+   ],
+   "pivot": [
+    18.0,
+    10.5,
+    0.0
+   ],
+   "soft": false
+  },
+  "CeilingLamp_Living": {
+   "path": [
+    "Furniture",
+    "F_Living",
+    "CeilingLamp_Living"
+   ],
+   "pivot": [
+    17.0,
+    3.499999523162842,
+    0.0
+   ],
+   "soft": false
+  },
+  "CeilingLamp_Living_Shade": {
+   "path": [
+    "Furniture",
+    "F_Living",
+    "CeilingLamp_Living"
+   ],
+   "pivot": [
+    17.0,
+    3.499999523162842,
+    0.0
+   ],
+   "soft": false
+  },
+  "Frame_E1": {
+   "path": [
+    "Furniture",
+    "F_Living",
+    "Frames_Living"
+   ],
+   "pivot": [
+    18.0,
+    -1.9119000434875488,
+    0.0
+   ],
+   "soft": false
+  },
+  "Frame_E2": {
+   "path": [
+    "Furniture",
+    "F_Living",
+    "Frames_Living"
+   ],
+   "pivot": [
+    18.0,
+    -1.9119000434875488,
+    0.0
+   ],
+   "soft": false
+  },
+  "Frame_E3": {
+   "path": [
+    "Furniture",
+    "F_Living",
+    "Frames_Living"
+   ],
+   "pivot": [
+    18.0,
+    -1.9119000434875488,
+    0.0
+   ],
+   "soft": false
+  },
+  "Frame_E4": {
+   "path": [
+    "Furniture",
+    "F_Living",
+    "Frames_Living"
+   ],
+   "pivot": [
+    18.0,
+    -1.9119000434875488,
+    0.0
+   ],
+   "soft": false
+  },
+  "Frame_W1": {
+   "path": [
+    "Furniture",
+    "F_Living",
+    "Frames_Living"
+   ],
+   "pivot": [
+    16.0,
+    -4.5,
+    0.0
+   ],
+   "soft": false
+  },
+  "Frame_W2": {
+   "path": [
+    "Furniture",
+    "F_Living",
+    "Frames_Living"
+   ],
+   "pivot": [
+    16.0,
+    10.5,
+    0.0
+   ],
+   "soft": false
+  },
+  "Frame_N1": {
+   "path": [
+    "Furniture",
+    "F_Living",
+    "Frames_Living"
+   ],
+   "pivot": [
+    17.70949935913086,
+    10.5,
+    0.0
+   ],
+   "soft": false
+  },
+  "Plant_Big": {
+   "path": [
+    "Furniture",
+    "F_Living",
+    "Plant_Big"
+   ],
+   "pivot": [
+    16.0,
+    -4.5,
+    0.0
+   ],
+   "soft": false
+  },
+  "Sofa_U": {
+   "path": [
+    "Furniture",
+    "F_Living",
+    "Sofa_U"
+   ],
+   "pivot": [
+    16.854412078857422,
+    3.5397307872772217,
+    0.0
+   ],
+   "soft": false
+  },
+  "Counter_S_left": {
+   "path": [
+    "Furniture",
+    "F_Kitchen",
+    "Kitchen_Counters"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "Counter_S_right": {
+   "path": [
+    "Furniture",
+    "F_Kitchen",
+    "Kitchen_Counters"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "Counter_W": {
+   "path": [
+    "Furniture",
+    "F_Kitchen",
+    "Kitchen_Counters"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "Counter_Hatch": {
+   "path": [
+    "Furniture",
+    "F_Kitchen",
+    "Kitchen_Counters"
+   ],
+   "pivot": [
+    2.7333333492279053,
+    6.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "WallCab_L": {
+   "path": [
+    "Furniture",
+    "F_Kitchen",
+    "Kitchen_Counters"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "WallCab_R": {
+   "path": [
+    "Furniture",
+    "F_Kitchen",
+    "Kitchen_Counters"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "Splashback": {
+   "path": [
+    "Furniture",
+    "F_Kitchen",
+    "Kitchen_Counters"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "Sink": {
+   "path": [
+    "Furniture",
+    "F_Kitchen",
+    "Kitchen_Counters"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "Stove": {
+   "path": [
+    "Furniture",
+    "F_Kitchen",
+    "Kitchen_Counters"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "Hood": {
+   "path": [
+    "Furniture",
+    "F_Kitchen",
+    "Kitchen_Counters"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "Fridge": {
+   "path": [
+    "Furniture",
+    "F_Kitchen",
+    "Fridge"
+   ],
+   "pivot": [
+    4.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "Fridge_Door_Top": {
+   "path": [
+    "Furniture",
+    "F_Kitchen",
+    "Fridge"
+   ],
+   "pivot": [
+    4.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "Fridge_Door_Bottom": {
+   "path": [
+    "Furniture",
+    "F_Kitchen",
+    "Fridge"
+   ],
+   "pivot": [
+    4.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "Fridge_Trim": {
+   "path": [
+    "Furniture",
+    "F_Kitchen",
+    "Fridge"
+   ],
+   "pivot": [
+    4.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "Rug_Dining": {
+   "path": [
+    "Furniture",
+    "F_Kitchen",
+    "Dining"
+   ],
+   "pivot": [
+    2.450000047683716,
+    13.199999809265137,
+    0.0
+   ],
+   "soft": false
+  },
+  "DiningTable": {
+   "path": [
+    "Furniture",
+    "F_Kitchen",
+    "Dining"
+   ],
+   "pivot": [
+    2.450000047683716,
+    13.199999809265137,
+    0.0
+   ],
+   "soft": false
+  },
+  "DiningTable_Mat": {
+   "path": [
+    "Furniture",
+    "F_Kitchen",
+    "Dining"
+   ],
+   "pivot": [
+    2.450000047683716,
+    13.199999809265137,
+    0.0
+   ],
+   "soft": false
+  },
+  "DiningChair_1": {
+   "path": [
+    "Furniture",
+    "F_Kitchen",
+    "Dining"
+   ],
+   "pivot": [
+    2.450000047683716,
+    13.199999809265137,
+    0.0
+   ],
+   "soft": false
+  },
+  "DiningChair_2": {
+   "path": [
+    "Furniture",
+    "F_Kitchen",
+    "Dining"
+   ],
+   "pivot": [
+    2.450000047683716,
+    13.199999809265137,
+    0.0
+   ],
+   "soft": false
+  },
+  "DiningChair_3": {
+   "path": [
+    "Furniture",
+    "F_Kitchen",
+    "Dining"
+   ],
+   "pivot": [
+    2.450000047683716,
+    13.199999809265137,
+    0.0
+   ],
+   "soft": false
+  },
+  "DiningChair_4": {
+   "path": [
+    "Furniture",
+    "F_Kitchen",
+    "Dining"
+   ],
+   "pivot": [
+    2.450000047683716,
+    13.199999809265137,
+    0.0
+   ],
+   "soft": false
+  },
+  "DiningChair_5": {
+   "path": [
+    "Furniture",
+    "F_Kitchen",
+    "Dining"
+   ],
+   "pivot": [
+    2.450000047683716,
+    13.199999809265137,
+    0.0
+   ],
+   "soft": false
+  },
+  "Pantry": {
+   "path": [
+    "Furniture",
+    "F_Kitchen",
+    "Kitchen_Pantry"
+   ],
+   "pivot": [
+    4.0,
+    4.279999732971191,
+    0.0
+   ],
+   "soft": false
+  },
+  "WallClock": {
+   "path": [
+    "Furniture",
+    "F_Kitchen",
+    "Kitchen_Pantry"
+   ],
+   "pivot": [
+    4.0,
+    4.279999732971191,
+    0.0
+   ],
+   "soft": false
+  },
+  "WallClock_HourHand": {
+   "path": [
+    "Furniture",
+    "F_Kitchen",
+    "Kitchen_Pantry"
+   ],
+   "pivot": [
+    4.0,
+    4.279999732971191,
+    0.0
+   ],
+   "soft": false
+  },
+  "WallClock_MinuteHand": {
+   "path": [
+    "Furniture",
+    "F_Kitchen",
+    "Kitchen_Pantry"
+   ],
+   "pivot": [
+    4.0,
+    4.279999732971191,
+    0.0
+   ],
+   "soft": false
+  },
+  "Kitchen_Pendant_1": {
+   "path": [
+    "Furniture",
+    "F_Kitchen",
+    "Kitchen_Lamps"
+   ],
+   "pivot": [
+    2.450000047683716,
+    13.199999809265137,
+    0.0
+   ],
+   "soft": false
+  },
+  "Kitchen_Pendant_1_Shade": {
+   "path": [
+    "Furniture",
+    "F_Kitchen",
+    "Kitchen_Lamps"
+   ],
+   "pivot": [
+    2.450000047683716,
+    13.199999809265137,
+    0.0
+   ],
+   "soft": false
+  },
+  "Kitchen_Pendant_2": {
+   "path": [
+    "Furniture",
+    "F_Kitchen",
+    "Kitchen_Lamps"
+   ],
+   "pivot": [
+    2.7333333492279053,
+    6.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "Kitchen_Pendant_2_Shade": {
+   "path": [
+    "Furniture",
+    "F_Kitchen",
+    "Kitchen_Lamps"
+   ],
+   "pivot": [
+    2.7333333492279053,
+    6.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "BaySill": {
+   "path": [
+    "Furniture",
+    "F_Bedroom",
+    "BedNook"
+   ],
+   "pivot": [
+    8.0,
+    10.5,
+    3.299999952316284
+   ],
+   "soft": false
+  },
+  "Wardrobe": {
+   "path": [
+    "Furniture",
+    "F_Bedroom",
+    "BedNook"
+   ],
+   "pivot": [
+    8.0,
+    10.5,
+    3.299999952316284
+   ],
+   "soft": false
+  },
+  "Wardrobe_Door_1": {
+   "path": [
+    "Furniture",
+    "F_Bedroom",
+    "BedNook"
+   ],
+   "pivot": [
+    8.0,
+    10.5,
+    3.299999952316284
+   ],
+   "soft": false
+  },
+  "Wardrobe_Door_2": {
+   "path": [
+    "Furniture",
+    "F_Bedroom",
+    "BedNook"
+   ],
+   "pivot": [
+    8.0,
+    10.5,
+    3.299999952316284
+   ],
+   "soft": false
+  },
+  "ShelfTower": {
+   "path": [
+    "Furniture",
+    "F_Bedroom",
+    "BedNook"
+   ],
+   "pivot": [
+    8.0,
+    10.5,
+    3.299999952316284
+   ],
+   "soft": false
+  },
+  "ShelfTower_Books": {
+   "path": [
+    "Furniture",
+    "F_Bedroom",
+    "BedNook"
+   ],
+   "pivot": [
+    8.0,
+    10.5,
+    3.299999952316284
+   ],
+   "soft": false
+  },
+  "BedNook_Valance": {
+   "path": [
+    "Furniture",
+    "F_Bedroom",
+    "BedNook"
+   ],
+   "pivot": [
+    8.0,
+    10.5,
+    3.299999952316284
+   ],
+   "soft": false
+  },
+  "FairyLights_Nook_Bulbs": {
+   "path": [
+    "Furniture",
+    "F_Bedroom",
+    "BedNook"
+   ],
+   "pivot": [
+    8.0,
+    10.5,
+    3.299999952316284
+   ],
+   "soft": false
+  },
+  "FairyLights_Nook_Wire": {
+   "path": [
+    "Furniture",
+    "F_Bedroom",
+    "BedNook"
+   ],
+   "pivot": [
+    8.0,
+    10.5,
+    3.299999952316284
+   ],
+   "soft": false
+  },
+  "FairyLights_Wall_Bulbs": {
+   "path": [
+    "Furniture",
+    "F_Bedroom",
+    "BedNook"
+   ],
+   "pivot": [
+    8.0,
+    8.5,
+    3.299999952316284
+   ],
+   "soft": false
+  },
+  "FairyLights_Wall_Wire": {
+   "path": [
+    "Furniture",
+    "F_Bedroom",
+    "BedNook"
+   ],
+   "pivot": [
+    8.0,
+    8.5,
+    3.299999952316284
+   ],
+   "soft": false
+  },
+  "Desk": {
+   "path": [
+    "Furniture",
+    "F_Bedroom",
+    "Bedroom_Desk"
+   ],
+   "pivot": [
+    13.0,
+    9.399999618530273,
+    3.299999952316284
+   ],
+   "soft": false
+  },
+  "PC_Monitor": {
+   "path": [
+    "Furniture",
+    "F_Bedroom",
+    "Bedroom_Desk"
+   ],
+   "pivot": [
+    13.0,
+    9.399999618530273,
+    3.299999952316284
+   ],
+   "soft": false
+  },
+  "PC_Screen": {
+   "path": [
+    "Furniture",
+    "F_Bedroom",
+    "Bedroom_Desk"
+   ],
+   "pivot": [
+    13.0,
+    9.399999618530273,
+    3.299999952316284
+   ],
+   "soft": false
+  },
+  "PC_Tower_Keyboard": {
+   "path": [
+    "Furniture",
+    "F_Bedroom",
+    "Bedroom_Desk"
+   ],
+   "pivot": [
+    13.0,
+    9.399999618530273,
+    3.299999952316284
+   ],
+   "soft": false
+  },
+  "DeskLamp": {
+   "path": [
+    "Furniture",
+    "F_Bedroom",
+    "Bedroom_Desk"
+   ],
+   "pivot": [
+    13.0,
+    9.399999618530273,
+    3.299999952316284
+   ],
+   "soft": false
+  },
+  "DeskLamp_Shade": {
+   "path": [
+    "Furniture",
+    "F_Bedroom",
+    "Bedroom_Desk"
+   ],
+   "pivot": [
+    13.0,
+    9.399999618530273,
+    3.299999952316284
+   ],
+   "soft": false
+  },
+  "DeskChair": {
+   "path": [
+    "Furniture",
+    "F_Bedroom",
+    "Bedroom_Desk"
+   ],
+   "pivot": [
+    13.0,
+    9.399999618530273,
+    3.299999952316284
+   ],
+   "soft": false
+  },
+  "DressingTable": {
+   "path": [
+    "Furniture",
+    "F_Bedroom",
+    "Dresser"
+   ],
+   "pivot": [
+    13.0,
+    8.5,
+    3.299999952316284
+   ],
+   "soft": false
+  },
+  "DressingMirror_Frame": {
+   "path": [
+    "Furniture",
+    "F_Bedroom",
+    "Dresser"
+   ],
+   "pivot": [
+    13.0,
+    8.5,
+    3.299999952316284
+   ],
+   "soft": false
+  },
+  "DressingMirror_Glass": {
+   "path": [
+    "Furniture",
+    "F_Bedroom",
+    "Dresser"
+   ],
+   "pivot": [
+    13.0,
+    8.5,
+    3.299999952316284
+   ],
+   "soft": false
+  },
+  "DressingMirror_Stem": {
+   "path": [
+    "Furniture",
+    "F_Bedroom",
+    "Dresser"
+   ],
+   "pivot": [
+    13.0,
+    8.5,
+    3.299999952316284
+   ],
+   "soft": false
+  },
+  "DressingStool": {
+   "path": [
+    "Furniture",
+    "F_Bedroom",
+    "Dresser"
+   ],
+   "pivot": [
+    13.0,
+    8.5,
+    3.299999952316284
+   ],
+   "soft": false
+  },
+  "Rug_FloorNook": {
+   "path": [
+    "Furniture",
+    "F_Bedroom",
+    "FloorNook"
+   ],
+   "pivot": [
+    8.0,
+    8.5,
+    3.299999952316284
+   ],
+   "soft": false
+  },
+  "LowTable": {
+   "path": [
+    "Furniture",
+    "F_Bedroom",
+    "FloorNook"
+   ],
+   "pivot": [
+    8.0,
+    8.5,
+    3.299999952316284
+   ],
+   "soft": false
+  },
+  "FloorCushion_1": {
+   "path": [
+    "Furniture",
+    "F_Bedroom",
+    "FloorNook"
+   ],
+   "pivot": [
+    8.0,
+    8.5,
+    3.299999952316284
+   ],
+   "soft": false
+  },
+  "FloorCushion_2": {
+   "path": [
+    "Furniture",
+    "F_Bedroom",
+    "FloorNook"
+   ],
+   "pivot": [
+    8.0,
+    8.5,
+    3.299999952316284
+   ],
+   "soft": false
+  },
+  "FloorCushion_3": {
+   "path": [
+    "Furniture",
+    "F_Bedroom",
+    "FloorNook"
+   ],
+   "pivot": [
+    8.0,
+    8.5,
+    3.299999952316284
+   ],
+   "soft": false
+  },
+  "FloorCushion_4": {
+   "path": [
+    "Furniture",
+    "F_Bedroom",
+    "FloorNook"
+   ],
+   "pivot": [
+    8.0,
+    8.5,
+    3.299999952316284
+   ],
+   "soft": false
+  },
+  "ChestOfDrawers": {
+   "path": [
+    "Furniture",
+    "F_Bedroom",
+    "Bedroom_Storage"
+   ],
+   "pivot": [
+    8.0,
+    9.958333015441895,
+    3.299999952316284
+   ],
+   "soft": false
+  },
+  "Bedroom_Pendant_1": {
+   "path": [
+    "Furniture",
+    "F_Bedroom",
+    "Bedroom_Lamps"
+   ],
+   "pivot": [
+    10.774999618530273,
+    8.925000190734863,
+    2.5
+   ],
+   "soft": false
+  },
+  "Bedroom_Pendant_1_Shade": {
+   "path": [
+    "Furniture",
+    "F_Bedroom",
+    "Bedroom_Lamps"
+   ],
+   "pivot": [
+    10.774999618530273,
+    8.925000190734863,
+    2.5
+   ],
+   "soft": false
+  },
+  "Bedroom_Pendant_2": {
+   "path": [
+    "Furniture",
+    "F_Bedroom",
+    "Bedroom_Lamps"
+   ],
+   "pivot": [
+    10.774999618530273,
+    8.925000190734863,
+    2.5
+   ],
+   "soft": false
+  },
+  "Bedroom_Pendant_2_Shade": {
+   "path": [
+    "Furniture",
+    "F_Bedroom",
+    "Bedroom_Lamps"
+   ],
+   "pivot": [
+    10.774999618530273,
+    8.925000190734863,
+    2.5
+   ],
+   "soft": false
+  },
+  "Plush_Bear": {
+   "path": [
+    "Furniture",
+    "F_Bedroom",
+    "Bedroom_Plush"
+   ],
+   "pivot": [
+    8.0,
+    10.5,
+    3.299999952316284
+   ],
+   "soft": false
+  },
+  "Plush_Bunny": {
+   "path": [
+    "Furniture",
+    "F_Bedroom",
+    "Bedroom_Plush"
+   ],
+   "pivot": [
+    8.0,
+    10.5,
+    3.299999952316284
+   ],
+   "soft": false
+  },
+  "Plush_Bear_Small": {
+   "path": [
+    "Furniture",
+    "F_Bedroom",
+    "Bedroom_Plush"
+   ],
+   "pivot": [
+    8.0,
+    10.5,
+    3.299999952316284
+   ],
+   "soft": false
+  },
+  "Plush_Bunny_Shelf": {
+   "path": [
+    "Furniture",
+    "F_Bedroom",
+    "Bedroom_Plush"
+   ],
+   "pivot": [
+    8.0,
+    10.5,
+    3.299999952316284
+   ],
+   "soft": false
+  },
+  "StandingMirror": {
+   "path": [
+    "Furniture",
+    "F_Bedroom",
+    "Bedroom_Mirror"
+   ],
+   "pivot": [
+    13.0,
+    8.5,
+    3.299999952316284
+   ],
+   "soft": false
+  },
+  "StandingMirror_Glass": {
+   "path": [
+    "Furniture",
+    "F_Bedroom",
+    "Bedroom_Mirror"
+   ],
+   "pivot": [
+    13.0,
+    8.5,
+    3.299999952316284
+   ],
+   "soft": false
+  },
+  "Door_Bedroom_Frame": {
+   "path": [
+    "Furniture",
+    "Doors"
+   ],
+   "pivot": [
+    8.0,
+    8.5,
+    3.299999952316284
+   ],
+   "soft": false
+  },
+  "Door_Bedroom_Leaf": {
+   "path": [
+    "Furniture",
+    "Doors"
+   ],
+   "pivot": [
+    16.0,
+    15.517999649047852,
+    3.299999952316284
+   ],
+   "soft": false
+  },
+  "Door_Bathroom_Frame": {
+   "path": [
+    "Furniture",
+    "Doors"
+   ],
+   "pivot": [
+    8.0,
+    7.0,
+    3.299999952316284
+   ],
+   "soft": false
+  },
+  "Door_Bathroom_Leaf": {
+   "path": [
+    "Furniture",
+    "Doors"
+   ],
+   "pivot": [
+    16.0,
+    10.482000350952148,
+    3.299999952316284
+   ],
+   "soft": false
+  },
+  "Door_Locked_Frame": {
+   "path": [
+    "Furniture",
+    "Doors"
+   ],
+   "pivot": [
+    8.0,
+    10.180000305175781,
+    -3.299999952316284
+   ],
+   "soft": false
+  },
+  "Door_Locked_Leaf": {
+   "path": [
+    "Furniture",
+    "Doors"
+   ],
+   "pivot": [
+    16.0,
+    10.498000144958496,
+    -3.299999952316284
+   ],
+   "soft": false
+  },
+  "Door_Front_Frame": {
+   "path": [
+    "Furniture",
+    "Doors"
+   ],
+   "pivot": [
+    6.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "Door_Front_Leaf": {
+   "path": [
+    "Furniture",
+    "Doors"
+   ],
+   "pivot": [
+    12.517999649047852,
+    0.03999999910593033,
+    0.0
+   ],
+   "soft": false
+  },
+  "Door_Locked_Charm": {
+   "path": [
+    "Furniture",
+    "Doors"
+   ],
+   "pivot": [
+    8.0,
+    10.180000305175781,
+    -3.299999952316284
+   ],
+   "soft": false
+  },
+  "Hall_Runner": {
+   "path": [
+    "Furniture",
+    "F_Hall"
+   ],
+   "pivot": [
+    4.0,
+    3.5,
+    0.0
+   ],
+   "soft": false
+  },
+  "Hall_CeilingLamp": {
+   "path": [
+    "Furniture",
+    "F_Hall"
+   ],
+   "pivot": [
+    6.0,
+    1.7888888120651245,
+    0.20000000298023224
+   ],
+   "soft": false
+  },
+  "Hall_CeilingLamp_Shade": {
+   "path": [
+    "Furniture",
+    "F_Hall"
+   ],
+   "pivot": [
+    6.0,
+    1.7888888120651245,
+    0.20000000298023224
+   ],
+   "soft": false
+  },
+  "Bathtub": {
+   "path": [
+    "Furniture",
+    "F_Bathroom"
+   ],
+   "pivot": [
+    13.0,
+    8.5,
+    3.299999952316284
+   ],
+   "soft": false
+  },
+  "Bathtub_Water": {
+   "path": [
+    "Furniture",
+    "F_Bathroom"
+   ],
+   "pivot": [
+    13.0,
+    8.5,
+    3.299999952316284
+   ],
+   "soft": false
+  },
+  "Bathtub_Tap": {
+   "path": [
+    "Furniture",
+    "F_Bathroom"
+   ],
+   "pivot": [
+    13.0,
+    8.5,
+    3.299999952316284
+   ],
+   "soft": false
+  },
+  "RubberDuck": {
+   "path": [
+    "Furniture",
+    "F_Bathroom"
+   ],
+   "pivot": [
+    13.0,
+    8.5,
+    3.299999952316284
+   ],
+   "soft": false
+  },
+  "Bath_Mirror_Frame": {
+   "path": [
+    "Furniture",
+    "F_Bathroom"
+   ],
+   "pivot": [
+    9.75,
+    5.5,
+    3.299999952316284
+   ],
+   "soft": false
+  },
+  "Bath_Mirror_Glass": {
+   "path": [
+    "Furniture",
+    "F_Bathroom"
+   ],
+   "pivot": [
+    9.75,
+    5.5,
+    3.299999952316284
+   ],
+   "soft": false
+  },
+  "Bath_Shelf": {
+   "path": [
+    "Furniture",
+    "F_Bathroom"
+   ],
+   "pivot": [
+    10.75,
+    5.5,
+    3.299999952316284
+   ],
+   "soft": false
+  },
+  "Vanity_Bits": {
+   "path": [
+    "Furniture",
+    "F_Bathroom"
+   ],
+   "pivot": [
+    9.75,
+    5.5,
+    3.299999952316284
+   ],
+   "soft": false
+  },
+  "ToiletRoll": {
+   "path": [
+    "Furniture",
+    "F_Bathroom"
+   ],
+   "pivot": [
+    11.970000267028809,
+    5.5,
+    3.299999952316284
+   ],
+   "soft": false
+  },
+  "WashingMachine": {
+   "path": [
+    "Furniture",
+    "F_Bathroom"
+   ],
+   "pivot": [
+    13.130000114440918,
+    3.5199999809265137,
+    -3.299999952316284
+   ],
+   "soft": false
+  },
+  "Laundry_1": {
+   "path": [
+    "Furniture",
+    "F_Bathroom"
+   ],
+   "pivot": [
+    13.130000114440918,
+    3.5199999809265137,
+    -3.299999952316284
+   ],
+   "soft": false
+  },
+  "Laundry_2": {
+   "path": [
+    "Furniture",
+    "F_Bathroom"
+   ],
+   "pivot": [
+    13.130000114440918,
+    3.5199999809265137,
+    -3.299999952316284
+   ],
+   "soft": false
+  },
+  "TowelRail": {
+   "path": [
+    "Furniture",
+    "F_Bathroom"
+   ],
+   "pivot": [
+    9.875,
+    8.5,
+    3.299999952316284
+   ],
+   "soft": false
+  },
+  "BathMat": {
+   "path": [
+    "Furniture",
+    "F_Bathroom"
+   ],
+   "pivot": [
+    11.800000190734863,
+    7.125,
+    3.299999952316284
+   ],
+   "soft": false
+  },
+  "Bath_CeilingLamp_Shade": {
+   "path": [
+    "Furniture",
+    "F_Bathroom"
+   ],
+   "pivot": [
+    10.5,
+    7.0,
+    3.5
+   ],
+   "soft": false
+  },
+  "Balcony_Deck": {
+   "path": [
+    "Furniture",
+    "F_Balcony"
+   ],
+   "pivot": [
+    13.0,
+    10.5,
+    0.0
+   ],
+   "soft": false
+  },
+  "Balcony_Railing": {
+   "path": [
+    "Furniture",
+    "F_Balcony"
+   ],
+   "pivot": [
+    13.0,
+    10.5,
+    0.0
+   ],
+   "soft": false
+  },
+  "Planter_1": {
+   "path": [
+    "Furniture",
+    "F_Balcony"
+   ],
+   "pivot": [
+    13.0,
+    10.5,
+    0.0
+   ],
+   "soft": false
+  },
+  "Planter_2": {
+   "path": [
+    "Furniture",
+    "F_Balcony"
+   ],
+   "pivot": [
+    13.0,
+    10.5,
+    0.0
+   ],
+   "soft": false
+  },
+  "Planter_3": {
+   "path": [
+    "Furniture",
+    "F_Balcony"
+   ],
+   "pivot": [
+    13.0,
+    10.5,
+    0.0
+   ],
+   "soft": false
+  },
+  "Planter_4": {
+   "path": [
+    "Furniture",
+    "F_Balcony"
+   ],
+   "pivot": [
+    13.0,
+    10.5,
+    0.0
+   ],
+   "soft": false
+  },
+  "Balcony_Bench": {
+   "path": [
+    "Furniture",
+    "F_Balcony"
+   ],
+   "pivot": [
+    13.0,
+    10.5,
+    0.0
+   ],
+   "soft": false
+  },
+  "Balcony_BenchCushion": {
+   "path": [
+    "Furniture",
+    "F_Balcony"
+   ],
+   "pivot": [
+    13.0,
+    10.5,
+    0.0
+   ],
+   "soft": false
+  },
+  "Balcony_Pillow_1": {
+   "path": [
+    "Furniture",
+    "F_Balcony"
+   ],
+   "pivot": [
+    13.0,
+    10.5,
+    0.0
+   ],
+   "soft": false
+  },
+  "Balcony_Pillow_2": {
+   "path": [
+    "Furniture",
+    "F_Balcony"
+   ],
+   "pivot": [
+    13.0,
+    10.5,
+    0.0
+   ],
+   "soft": false
+  },
+  "Balcony_Table": {
+   "path": [
+    "Furniture",
+    "F_Balcony"
+   ],
+   "pivot": [
+    13.0,
+    10.5,
+    0.0
+   ],
+   "soft": false
+  },
+  "Balcony_Stool_1": {
+   "path": [
+    "Furniture",
+    "F_Balcony"
+   ],
+   "pivot": [
+    13.0,
+    10.5,
+    0.0
+   ],
+   "soft": false
+  },
+  "Balcony_Stool_2": {
+   "path": [
+    "Furniture",
+    "F_Balcony"
+   ],
+   "pivot": [
+    13.0,
+    10.5,
+    0.0
+   ],
+   "soft": false
+  },
+  "Balcony_Plant_1": {
+   "path": [
+    "Furniture",
+    "F_Balcony"
+   ],
+   "pivot": [
+    13.0,
+    10.5,
+    0.0
+   ],
+   "soft": false
+  },
+  "Balcony_Plant_2": {
+   "path": [
+    "Furniture",
+    "F_Balcony"
+   ],
+   "pivot": [
+    13.0,
+    10.5,
+    0.0
+   ],
+   "soft": false
+  },
+  "Balcony_Plant_3": {
+   "path": [
+    "Furniture",
+    "F_Balcony"
+   ],
+   "pivot": [
+    13.0,
+    10.5,
+    0.0
+   ],
+   "soft": false
+  },
+  "pole": {
+   "path": [
+    "Furniture",
+    "F_Balcony"
+   ],
+   "pivot": [
+    13.0,
+    10.5,
+    0.0
+   ],
+   "soft": false
+  },
+  "pole.001": {
+   "path": [
+    "Furniture",
+    "F_Balcony"
+   ],
+   "pivot": [
+    13.0,
+    10.5,
+    0.0
+   ],
+   "soft": false
+  },
+  "Balcony_Lights_Wire": {
+   "path": [
+    "Furniture",
+    "F_Balcony"
+   ],
+   "pivot": [
+    13.0,
+    10.5,
+    0.0
+   ],
+   "soft": false
+  },
+  "Balcony_Lights_Bulbs": {
+   "path": [
+    "Furniture",
+    "F_Balcony"
+   ],
+   "pivot": [
+    13.0,
+    10.5,
+    0.0
+   ],
+   "soft": false
+  },
+  "Gamepad_1": {
+   "path": [
+    "Furniture",
+    "Props"
+   ],
+   "pivot": [
+    16.854412078857422,
+    3.5397307872772217,
+    0.0
+   ],
+   "soft": false
+  },
+  "Gamepad_2": {
+   "path": [
+    "Furniture",
+    "Props"
+   ],
+   "pivot": [
+    16.854412078857422,
+    3.5397307872772217,
+    0.0
+   ],
+   "soft": false
+  },
+  "Mug_Coffee_1": {
+   "path": [
+    "Furniture",
+    "Props"
+   ],
+   "pivot": [
+    16.854412078857422,
+    3.5397307872772217,
+    0.0
+   ],
+   "soft": false
+  },
+  "Mug_Coffee_2": {
+   "path": [
+    "Furniture",
+    "Props"
+   ],
+   "pivot": [
+    16.854412078857422,
+    3.5397307872772217,
+    0.0
+   ],
+   "soft": false
+  },
+  "Books_CoffeeTable": {
+   "path": [
+    "Furniture",
+    "Props"
+   ],
+   "pivot": [
+    16.854412078857422,
+    3.5397307872772217,
+    0.0
+   ],
+   "soft": false
+  },
+  "TV_Remote": {
+   "path": [
+    "Furniture",
+    "Props"
+   ],
+   "pivot": [
+    20.61941146850586,
+    11.369730949401855,
+    0.41999998688697815
+   ],
+   "soft": false
+  },
+  "Vase_TVUnit": {
+   "path": [
+    "Furniture",
+    "Props"
+   ],
+   "pivot": [
+    0.0,
+    3.5,
+    -3.299999952316284
+   ],
+   "soft": false
+  },
+  "Plant_TVUnit": {
+   "path": [
+    "Furniture",
+    "Props"
+   ],
+   "pivot": [
+    0.0,
+    3.5,
+    -3.299999952316284
+   ],
+   "soft": false
+  },
+  "Plant_TVShelf": {
+   "path": [
+    "Furniture",
+    "Props"
+   ],
+   "pivot": [
+    0.0,
+    3.5,
+    -3.299999952316284
+   ],
+   "soft": false
+  },
+  "Frame_TVShelf": {
+   "path": [
+    "Furniture",
+    "Props"
+   ],
+   "pivot": [
+    0.0,
+    3.5,
+    -3.299999952316284
+   ],
+   "soft": false
+  },
+  "Books_TVShelf": {
+   "path": [
+    "Furniture",
+    "Props"
+   ],
+   "pivot": [
+    0.0,
+    3.5,
+    -3.299999952316284
+   ],
+   "soft": false
+  },
+  "Ornament_TVShelf": {
+   "path": [
+    "Furniture",
+    "Props"
+   ],
+   "pivot": [
+    0.0,
+    3.5,
+    -3.299999952316284
+   ],
+   "soft": false
+  },
+  "Mug_Bar_1": {
+   "path": [
+    "Furniture",
+    "Props"
+   ],
+   "pivot": [
+    2.7333333492279053,
+    6.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "Mug_Bar_2": {
+   "path": [
+    "Furniture",
+    "Props"
+   ],
+   "pivot": [
+    2.4227004051208496,
+    6.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "Plant_Bar": {
+   "path": [
+    "Furniture",
+    "Props"
+   ],
+   "pivot": [
+    2.7333333492279053,
+    6.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "Books_Armchair": {
+   "path": [
+    "Furniture",
+    "Props"
+   ],
+   "pivot": [
+    18.0,
+    10.5,
+    0.0
+   ],
+   "soft": false
+  },
+  "FruitBowl": {
+   "path": [
+    "Furniture",
+    "Props"
+   ],
+   "pivot": [
+    2.450000047683716,
+    13.199999809265137,
+    0.0
+   ],
+   "soft": false
+  },
+  "Teapot": {
+   "path": [
+    "Furniture",
+    "Props"
+   ],
+   "pivot": [
+    2.450000047683716,
+    13.199999809265137,
+    0.0
+   ],
+   "soft": false
+  },
+  "Cup_Dining_1": {
+   "path": [
+    "Furniture",
+    "Props"
+   ],
+   "pivot": [
+    2.450000047683716,
+    13.199999809265137,
+    0.0
+   ],
+   "soft": false
+  },
+  "Cup_Dining_2": {
+   "path": [
+    "Furniture",
+    "Props"
+   ],
+   "pivot": [
+    2.450000047683716,
+    13.199999809265137,
+    0.0
+   ],
+   "soft": false
+  },
+  "ChoppingBoard": {
+   "path": [
+    "Furniture",
+    "Props"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "Kettle": {
+   "path": [
+    "Furniture",
+    "Props"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "Jar_1": {
+   "path": [
+    "Furniture",
+    "Props"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "Jar_2": {
+   "path": [
+    "Furniture",
+    "Props"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "Jar_3": {
+   "path": [
+    "Furniture",
+    "Props"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "Plant_Kitchen_1": {
+   "path": [
+    "Furniture",
+    "Props"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "Plant_Kitchen_2": {
+   "path": [
+    "Furniture",
+    "Props"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "VegBasket": {
+   "path": [
+    "Furniture",
+    "Props"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "Plate_1": {
+   "path": [
+    "Furniture",
+    "Props"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "Plate_2": {
+   "path": [
+    "Furniture",
+    "Props"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "Plate_3": {
+   "path": [
+    "Furniture",
+    "Props"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "Plate_4": {
+   "path": [
+    "Furniture",
+    "Props"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "Cards_Hand": {
+   "path": [
+    "Furniture",
+    "Props"
+   ],
+   "pivot": [
+    8.0,
+    8.5,
+    3.299999952316284
+   ],
+   "soft": false
+  },
+  "Cards_Deck": {
+   "path": [
+    "Furniture",
+    "Props"
+   ],
+   "pivot": [
+    8.0,
+    8.5,
+    3.299999952316284
+   ],
+   "soft": false
+  },
+  "Mug_LowTable_1": {
+   "path": [
+    "Furniture",
+    "Props"
+   ],
+   "pivot": [
+    8.0,
+    8.5,
+    3.299999952316284
+   ],
+   "soft": false
+  },
+  "Mug_LowTable_2": {
+   "path": [
+    "Furniture",
+    "Props"
+   ],
+   "pivot": [
+    8.0,
+    8.5,
+    3.299999952316284
+   ],
+   "soft": false
+  },
+  "SnackBowl": {
+   "path": [
+    "Furniture",
+    "Props"
+   ],
+   "pivot": [
+    8.0,
+    8.5,
+    3.299999952316284
+   ],
+   "soft": false
+  },
+  "Mug_Desk": {
+   "path": [
+    "Furniture",
+    "Props"
+   ],
+   "pivot": [
+    13.0,
+    9.399999618530273,
+    3.299999952316284
+   ],
+   "soft": false
+  },
+  "PenCup": {
+   "path": [
+    "Furniture",
+    "Props"
+   ],
+   "pivot": [
+    13.0,
+    9.399999618530273,
+    3.299999952316284
+   ],
+   "soft": false
+  },
+  "StickyNotes_1": {
+   "path": [
+    "Furniture",
+    "Props"
+   ],
+   "pivot": [
+    13.0,
+    9.399999618530273,
+    3.299999952316284
+   ],
+   "soft": false
+  },
+  "StickyNotes_2": {
+   "path": [
+    "Furniture",
+    "Props"
+   ],
+   "pivot": [
+    13.0,
+    9.399999618530273,
+    3.299999952316284
+   ],
+   "soft": false
+  },
+  "Perfume_1": {
+   "path": [
+    "Furniture",
+    "Props"
+   ],
+   "pivot": [
+    13.0,
+    8.5,
+    3.299999952316284
+   ],
+   "soft": false
+  },
+  "Perfume_2": {
+   "path": [
+    "Furniture",
+    "Props"
+   ],
+   "pivot": [
+    13.0,
+    8.5,
+    3.299999952316284
+   ],
+   "soft": false
+  },
+  "Perfume_3": {
+   "path": [
+    "Furniture",
+    "Props"
+   ],
+   "pivot": [
+    13.0,
+    8.5,
+    3.299999952316284
+   ],
+   "soft": false
+  },
+  "JewelleryBox": {
+   "path": [
+    "Furniture",
+    "Props"
+   ],
+   "pivot": [
+    13.0,
+    8.5,
+    3.299999952316284
+   ],
+   "soft": false
+  },
+  "Vase_Roses": {
+   "path": [
+    "Furniture",
+    "Props"
+   ],
+   "pivot": [
+    8.0,
+    9.958333015441895,
+    3.299999952316284
+   ],
+   "soft": false
+  },
+  "Frame_Chest": {
+   "path": [
+    "Furniture",
+    "Props"
+   ],
+   "pivot": [
+    8.0,
+    9.958333015441895,
+    3.299999952316284
+   ],
+   "soft": false
+  },
+  "ChestLamp": {
+   "path": [
+    "Furniture",
+    "Props"
+   ],
+   "pivot": [
+    8.0,
+    9.958333015441895,
+    3.299999952316284
+   ],
+   "soft": false
+  },
+  "ChestLamp_Shade": {
+   "path": [
+    "Furniture",
+    "Props"
+   ],
+   "pivot": [
+    8.0,
+    9.958333015441895,
+    3.299999952316284
+   ],
+   "soft": false
+  },
+  "Art_E1": {
+   "path": [
+    "Furniture",
+    "Round2"
+   ],
+   "pivot": [
+    18.0,
+    -1.9119000434875488,
+    0.0
+   ],
+   "soft": false
+  },
+  "Art_E2": {
+   "path": [
+    "Furniture",
+    "Round2"
+   ],
+   "pivot": [
+    18.0,
+    -1.9119000434875488,
+    0.0
+   ],
+   "soft": false
+  },
+  "Art_E3": {
+   "path": [
+    "Furniture",
+    "Round2"
+   ],
+   "pivot": [
+    18.0,
+    -1.9119000434875488,
+    0.0
+   ],
+   "soft": false
+  },
+  "Art_E4": {
+   "path": [
+    "Furniture",
+    "Round2"
+   ],
+   "pivot": [
+    18.0,
+    -1.9119000434875488,
+    0.0
+   ],
+   "soft": false
+  },
+  "Art_W1": {
+   "path": [
+    "Furniture",
+    "Round2"
+   ],
+   "pivot": [
+    16.0,
+    -4.5,
+    0.0
+   ],
+   "soft": false
+  },
+  "Art_W2": {
+   "path": [
+    "Furniture",
+    "Round2"
+   ],
+   "pivot": [
+    16.0,
+    10.5,
+    0.0
+   ],
+   "soft": false
+  },
+  "Art_N1": {
+   "path": [
+    "Furniture",
+    "Round2"
+   ],
+   "pivot": [
+    17.70949935913086,
+    10.5,
+    0.0
+   ],
+   "soft": false
+  },
+  "TV_IdleScreen": {
+   "path": [
+    "Furniture",
+    "Round2"
+   ],
+   "pivot": [
+    0.0,
+    3.5,
+    -3.299999952316284
+   ],
+   "soft": false
+  },
+  "Toilet": {
+   "path": [
+    "Furniture",
+    "Round2"
+   ],
+   "pivot": [
+    11.550000190734863,
+    5.5,
+    3.299999952316284
+   ],
+   "soft": false
+  },
+  "Vanity": {
+   "path": [
+    "Furniture",
+    "Round2"
+   ],
+   "pivot": [
+    9.75,
+    5.5,
+    3.299999952316284
+   ],
+   "soft": false
+  },
+  "Vanity_Basin": {
+   "path": [
+    "Furniture",
+    "Round2"
+   ],
+   "pivot": [
+    9.75,
+    5.5,
+    3.299999952316284
+   ],
+   "soft": false
+  },
+  "Vanity_Tap": {
+   "path": [
+    "Furniture",
+    "Round2"
+   ],
+   "pivot": [
+    9.75,
+    5.5,
+    3.299999952316284
+   ],
+   "soft": false
+  },
+  "Bath_MirrorLamp_Base": {
+   "path": [
+    "Furniture",
+    "Round2"
+   ],
+   "pivot": [
+    9.75,
+    5.5,
+    3.299999952316284
+   ],
+   "soft": false
+  },
+  "Bath_MirrorLamp_Shade": {
+   "path": [
+    "Furniture",
+    "Round2"
+   ],
+   "pivot": [
+    9.75,
+    5.5,
+    3.299999952316284
+   ],
+   "soft": false
+  },
+  "ShowerRail": {
+   "path": [
+    "Furniture",
+    "Round2"
+   ],
+   "pivot": [
+    13.0,
+    8.5,
+    3.299999952316284
+   ],
+   "soft": false
+  },
+  "LaundryBasket_1": {
+   "path": [
+    "Furniture",
+    "Round2"
+   ],
+   "pivot": [
+    13.130000114440918,
+    3.5199999809265137,
+    -3.299999952316284
+   ],
+   "soft": false
+  },
+  "LaundryBasket_1_Trim": {
+   "path": [
+    "Furniture",
+    "Round2"
+   ],
+   "pivot": [
+    13.130000114440918,
+    3.5199999809265137,
+    -3.299999952316284
+   ],
+   "soft": false
+  },
+  "LaundryBasket_2": {
+   "path": [
+    "Furniture",
+    "Round2"
+   ],
+   "pivot": [
+    13.130000114440918,
+    3.5199999809265137,
+    -3.299999952316284
+   ],
+   "soft": false
+  },
+  "LaundryBasket_2_Trim": {
+   "path": [
+    "Furniture",
+    "Round2"
+   ],
+   "pivot": [
+    13.130000114440918,
+    3.5199999809265137,
+    -3.299999952316284
+   ],
+   "soft": false
+  },
+  "Bath_Stool": {
+   "path": [
+    "Furniture",
+    "Round2"
+   ],
+   "pivot": [
+    10.746891021728516,
+    7.558756351470947,
+    3.299999952316284
+   ],
+   "soft": false
+  },
+  "Bath_Plant": {
+   "path": [
+    "Furniture",
+    "Round2"
+   ],
+   "pivot": [
+    10.746891021728516,
+    7.558756351470947,
+    3.299999952316284
+   ],
+   "soft": false
+  },
+  "Bath_TowelShelf": {
+   "path": [
+    "Furniture",
+    "Round2"
+   ],
+   "pivot": [
+    9.875,
+    8.5,
+    3.299999952316284
+   ],
+   "soft": false
+  },
+  "Bath_FoldedTowel_1": {
+   "path": [
+    "Furniture",
+    "Round2"
+   ],
+   "pivot": [
+    9.875,
+    8.5,
+    3.299999952316284
+   ],
+   "soft": false
+  },
+  "Bath_FoldedTowel_2": {
+   "path": [
+    "Furniture",
+    "Round2"
+   ],
+   "pivot": [
+    9.875,
+    8.5,
+    3.299999952316284
+   ],
+   "soft": false
+  },
+  "Bath_FoldedTowel_3": {
+   "path": [
+    "Furniture",
+    "Round2"
+   ],
+   "pivot": [
+    9.875,
+    8.5,
+    3.299999952316284
+   ],
+   "soft": false
+  },
+  "Bath_RolledTowel_1": {
+   "path": [
+    "Furniture",
+    "Round2"
+   ],
+   "pivot": [
+    9.875,
+    8.5,
+    3.299999952316284
+   ],
+   "soft": false
+  },
+  "Bath_RolledTowel_2": {
+   "path": [
+    "Furniture",
+    "Round2"
+   ],
+   "pivot": [
+    9.875,
+    8.5,
+    3.299999952316284
+   ],
+   "soft": false
+  },
+  "BathMat_2": {
+   "path": [
+    "Furniture",
+    "Round2"
+   ],
+   "pivot": [
+    9.75,
+    6.449999809265137,
+    3.299999952316284
+   ],
+   "soft": false
+  },
+  "Toaster": {
+   "path": [
+    "Furniture",
+    "Round2"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "UtensilPot": {
+   "path": [
+    "Furniture",
+    "Round2"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "Kitchen_OpenShelf_Stub": {
+   "path": [
+    "Furniture",
+    "Round2"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "HangingMugs": {
+   "path": [
+    "Furniture",
+    "Round2"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "DishRack": {
+   "path": [
+    "Furniture",
+    "Round2"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "Magazine_1": {
+   "path": [
+    "Furniture",
+    "Round2"
+   ],
+   "pivot": [
+    16.854412078857422,
+    3.5397307872772217,
+    0.0
+   ],
+   "soft": false
+  },
+  "Magazine_2": {
+   "path": [
+    "Furniture",
+    "Round2"
+   ],
+   "pivot": [
+    16.854412078857422,
+    3.5397307872772217,
+    0.0
+   ],
+   "soft": false
+  },
+  "Magazine_3": {
+   "path": [
+    "Furniture",
+    "Round2"
+   ],
+   "pivot": [
+    16.854412078857422,
+    3.5397307872772217,
+    0.0
+   ],
+   "soft": false
+  },
+  "PopcornBowl": {
+   "path": [
+    "Furniture",
+    "Round2"
+   ],
+   "pivot": [
+    16.854412078857422,
+    3.5397307872772217,
+    0.0
+   ],
+   "soft": false
+  },
+  "Poster_1": {
+   "path": [
+    "Furniture",
+    "Round2"
+   ],
+   "pivot": [
+    13.0,
+    8.5,
+    3.299999952316284
+   ],
+   "soft": false
+  },
+  "Poster_2": {
+   "path": [
+    "Furniture",
+    "Round2"
+   ],
+   "pivot": [
+    9.199999809265137,
+    8.5,
+    3.299999952316284
+   ],
+   "soft": false
+  },
+  "Poster_3": {
+   "path": [
+    "Furniture",
+    "Round2"
+   ],
+   "pivot": [
+    8.0,
+    8.529999732971191,
+    3.299999952316284
+   ],
+   "soft": false
+  },
+  "Poster_4": {
+   "path": [
+    "Furniture",
+    "Round2"
+   ],
+   "pivot": [
+    13.0,
+    9.966666221618652,
+    3.299999952316284
+   ],
+   "soft": false
+  },
+  "Poster_5": {
+   "path": [
+    "Furniture",
+    "Round2"
+   ],
+   "pivot": [
+    13.0,
+    8.5,
+    3.299999952316284
+   ],
+   "soft": false
+  },
+  "Pinboard": {
+   "path": [
+    "Furniture",
+    "Round2"
+   ],
+   "pivot": [
+    8.0,
+    8.529999732971191,
+    3.299999952316284
+   ],
+   "soft": false
+  },
+  "Pinboard_Frame": {
+   "path": [
+    "Furniture",
+    "Round2"
+   ],
+   "pivot": [
+    8.0,
+    8.529999732971191,
+    3.299999952316284
+   ],
+   "soft": false
+  },
+  "Pinboard_Notes": {
+   "path": [
+    "Furniture",
+    "Round2"
+   ],
+   "pivot": [
+    8.0,
+    8.529999732971191,
+    3.299999952316284
+   ],
+   "soft": false
+  },
+  "Diary": {
+   "path": [
+    "Furniture",
+    "Round2"
+   ],
+   "pivot": [
+    13.0,
+    9.399999618530273,
+    3.299999952316284
+   ],
+   "soft": false
+  },
+  "Eerie_Bear_Sofa": {
+   "path": [
+    "Furniture",
+    "Round2"
+   ],
+   "pivot": [
+    16.854412078857422,
+    3.5397307872772217,
+    0.0
+   ],
+   "soft": false
+  },
+  "Eerie_Bunny_Hall": {
+   "path": [
+    "Furniture",
+    "Round2"
+   ],
+   "pivot": [
+    4.0,
+    3.5,
+    0.0
+   ],
+   "soft": false
+  },
+  "Eerie_Bear_Doorway": {
+   "path": [
+    "Furniture",
+    "Round2"
+   ],
+   "pivot": [
+    8.0,
+    9.5,
+    3.299999952316284
+   ],
+   "soft": false
+  },
+  "Eerie_Shoe_1": {
+   "path": [
+    "Furniture",
+    "Round2"
+   ],
+   "pivot": [
+    6.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "Eerie_Shoe_2": {
+   "path": [
+    "Furniture",
+    "Round2"
+   ],
+   "pivot": [
+    6.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "Eerie_Card_1": {
+   "path": [
+    "Furniture",
+    "Round2"
+   ],
+   "pivot": [
+    2.7333333492279053,
+    6.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "Eerie_Card_2": {
+   "path": [
+    "Furniture",
+    "Round2"
+   ],
+   "pivot": [
+    2.7333333492279053,
+    6.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "Eerie_Card_3": {
+   "path": [
+    "Furniture",
+    "Round2"
+   ],
+   "pivot": [
+    2.7333333492279053,
+    6.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "Bathtub_Rim": {
+   "path": [
+    "Furniture",
+    "Round3"
+   ],
+   "pivot": [
+    13.0,
+    8.5,
+    3.299999952316284
+   ],
+   "soft": false
+  },
+  "Bathtub_Feet": {
+   "path": [
+    "Furniture",
+    "Round3"
+   ],
+   "pivot": [
+    13.0,
+    8.5,
+    3.299999952316284
+   ],
+   "soft": false
+  },
+  "LaundryRack": {
+   "path": [
+    "Furniture",
+    "Round3"
+   ],
+   "pivot": [
+    13.130000114440918,
+    3.5199999809265137,
+    -3.299999952316284
+   ],
+   "soft": false
+  },
+  "Laundry_Hung_1": {
+   "path": [
+    "Furniture",
+    "Round3"
+   ],
+   "pivot": [
+    13.130000114440918,
+    3.5199999809265137,
+    -3.299999952316284
+   ],
+   "soft": false
+  },
+  "Laundry_Hung_2": {
+   "path": [
+    "Furniture",
+    "Round3"
+   ],
+   "pivot": [
+    13.130000114440918,
+    3.5199999809265137,
+    -3.299999952316284
+   ],
+   "soft": false
+  },
+  "Laundry_Hung_3": {
+   "path": [
+    "Furniture",
+    "Round3"
+   ],
+   "pivot": [
+    13.130000114440918,
+    3.5199999809265137,
+    -3.299999952316284
+   ],
+   "soft": false
+  },
+  "Laundry_Hung_4": {
+   "path": [
+    "Furniture",
+    "Round3"
+   ],
+   "pivot": [
+    13.130000114440918,
+    3.5199999809265137,
+    -3.299999952316284
+   ],
+   "soft": false
+  },
+  "Bed_Frame": {
+   "path": [
+    "Furniture",
+    "Round3"
+   ],
+   "pivot": [
+    8.0,
+    10.5,
+    3.299999952316284
+   ],
+   "soft": false
+  },
+  "Bed_Mattress": {
+   "path": [
+    "Furniture",
+    "Round3"
+   ],
+   "pivot": [
+    8.0,
+    10.5,
+    3.299999952316284
+   ],
+   "soft": false
+  },
+  "Rug_Bedside": {
+   "path": [
+    "Furniture",
+    "Round3"
+   ],
+   "pivot": [
+    8.0,
+    8.5,
+    3.299999952316284
+   ],
+   "soft": false
+  },
+  "Slipper_1": {
+   "path": [
+    "Furniture",
+    "Round3"
+   ],
+   "pivot": [
+    8.0,
+    8.5,
+    3.299999952316284
+   ],
+   "soft": false
+  },
+  "Slipper_2": {
+   "path": [
+    "Furniture",
+    "Round3"
+   ],
+   "pivot": [
+    8.0,
+    8.5,
+    3.299999952316284
+   ],
+   "soft": false
+  },
+  "PC_Wallpaper": {
+   "path": [
+    "Furniture",
+    "Round3"
+   ],
+   "pivot": [
+    13.0,
+    9.399999618530273,
+    3.299999952316284
+   ],
+   "soft": false
+  },
+  "Beanbag": {
+   "path": [
+    "Furniture",
+    "Round3"
+   ],
+   "pivot": [
+    8.0,
+    8.5,
+    3.299999952316284
+   ],
+   "soft": false
+  },
+  "Manga_1": {
+   "path": [
+    "Furniture",
+    "Round3"
+   ],
+   "pivot": [
+    8.0,
+    8.5,
+    3.299999952316284
+   ],
+   "soft": false
+  },
+  "Manga_2": {
+   "path": [
+    "Furniture",
+    "Round3"
+   ],
+   "pivot": [
+    8.0,
+    8.5,
+    3.299999952316284
+   ],
+   "soft": false
+  },
+  "Manga_3": {
+   "path": [
+    "Furniture",
+    "Round3"
+   ],
+   "pivot": [
+    11.700000762939453,
+    9.866666793823242,
+    3.299999952316284
+   ],
+   "soft": false
+  },
+  "Manga_Desk": {
+   "path": [
+    "Furniture",
+    "Round3"
+   ],
+   "pivot": [
+    13.0,
+    9.399999618530273,
+    3.299999952316284
+   ],
+   "soft": false
+  },
+  "Bedroom_FloorLamp": {
+   "path": [
+    "Furniture",
+    "Round3"
+   ],
+   "pivot": [
+    8.0,
+    8.5,
+    3.299999952316284
+   ],
+   "soft": false
+  },
+  "Bedroom_FloorLamp_Shade": {
+   "path": [
+    "Furniture",
+    "Round3"
+   ],
+   "pivot": [
+    8.0,
+    8.5,
+    3.299999952316284
+   ],
+   "soft": false
+  },
+  "Shelf_Box_1": {
+   "path": [
+    "Furniture",
+    "Round3"
+   ],
+   "pivot": [
+    8.0,
+    10.5,
+    3.299999952316284
+   ],
+   "soft": false
+  },
+  "Shelf_Box_1_Lid": {
+   "path": [
+    "Furniture",
+    "Round3"
+   ],
+   "pivot": [
+    8.0,
+    10.5,
+    3.299999952316284
+   ],
+   "soft": false
+  },
+  "Shelf_Box_2": {
+   "path": [
+    "Furniture",
+    "Round3"
+   ],
+   "pivot": [
+    8.0,
+    10.5,
+    3.299999952316284
+   ],
+   "soft": false
+  },
+  "Shelf_Box_2_Lid": {
+   "path": [
+    "Furniture",
+    "Round3"
+   ],
+   "pivot": [
+    8.0,
+    10.5,
+    3.299999952316284
+   ],
+   "soft": false
+  },
+  "Shelf_Box_3": {
+   "path": [
+    "Furniture",
+    "Round3"
+   ],
+   "pivot": [
+    8.0,
+    10.5,
+    3.299999952316284
+   ],
+   "soft": false
+  },
+  "Shelf_Box_3_Lid": {
+   "path": [
+    "Furniture",
+    "Round3"
+   ],
+   "pivot": [
+    8.0,
+    10.5,
+    3.299999952316284
+   ],
+   "soft": false
+  },
+  "Shelf_Box_4": {
+   "path": [
+    "Furniture",
+    "Round3"
+   ],
+   "pivot": [
+    8.0,
+    10.5,
+    3.299999952316284
+   ],
+   "soft": false
+  },
+  "Shelf_Box_4_Lid": {
+   "path": [
+    "Furniture",
+    "Round3"
+   ],
+   "pivot": [
+    8.0,
+    10.5,
+    3.299999952316284
+   ],
+   "soft": false
+  },
+  "Shelf_Globe": {
+   "path": [
+    "Furniture",
+    "Round3"
+   ],
+   "pivot": [
+    8.0,
+    10.5,
+    3.299999952316284
+   ],
+   "soft": false
+  },
+  "Shelf_Globe_Stand": {
+   "path": [
+    "Furniture",
+    "Round3"
+   ],
+   "pivot": [
+    8.0,
+    10.5,
+    3.299999952316284
+   ],
+   "soft": false
+  },
+  "Shelf_Globe_Land": {
+   "path": [
+    "Furniture",
+    "Round3"
+   ],
+   "pivot": [
+    8.0,
+    10.5,
+    3.299999952316284
+   ],
+   "soft": false
+  },
+  "SnackBag": {
+   "path": [
+    "Furniture",
+    "Round3"
+   ],
+   "pivot": [
+    8.0,
+    8.5,
+    3.299999952316284
+   ],
+   "soft": false
+  },
+  "SinkDishes": {
+   "path": [
+    "Furniture",
+    "Round3"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "FridgePhotos": {
+   "path": [
+    "Furniture",
+    "Round3"
+   ],
+   "pivot": [
+    4.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "ShoeCabinet": {
+   "path": [
+    "Furniture",
+    "Slice_Hall_Hard"
+   ],
+   "pivot": [
+    4.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "ShoeCabinet_Door_1": {
+   "path": [
+    "Furniture",
+    "Slice_Hall_Hard"
+   ],
+   "pivot": [
+    10.440000534057617,
+    0.5199999809265137,
+    0.1599999964237213
+   ],
+   "soft": false
+  },
+  "ShoeCabinet_Door_2": {
+   "path": [
+    "Furniture",
+    "Slice_Hall_Hard"
+   ],
+   "pivot": [
+    10.440000534057617,
+    1.6799999475479126,
+    0.1599999964237213
+   ],
+   "soft": false
+  },
+  "Hall_TableLamp": {
+   "path": [
+    "Furniture",
+    "Slice_Hall_Hard"
+   ],
+   "pivot": [
+    4.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "Hall_TableLamp_Shade": {
+   "path": [
+    "Furniture",
+    "Slice_Hall_Hard"
+   ],
+   "pivot": [
+    4.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "Hall_Mirror_Frame": {
+   "path": [
+    "Furniture",
+    "Slice_Hall_Hard"
+   ],
+   "pivot": [
+    4.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "Hall_Mirror_Glass": {
+   "path": [
+    "Furniture",
+    "Slice_Hall_Hard"
+   ],
+   "pivot": [
+    4.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "KeyDish": {
+   "path": [
+    "Furniture",
+    "Slice_Hall_Hard"
+   ],
+   "pivot": [
+    4.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "Keys": {
+   "path": [
+    "Furniture",
+    "Slice_Hall_Hard"
+   ],
+   "pivot": [
+    4.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "UmbrellaStand": {
+   "path": [
+    "Furniture",
+    "Slice_Hall_Hard"
+   ],
+   "pivot": [
+    4.0,
+    1.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "Umbrella": {
+   "path": [
+    "Furniture",
+    "Slice_Hall_Hard"
+   ],
+   "pivot": [
+    4.0,
+    1.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "Umbrella_2": {
+   "path": [
+    "Furniture",
+    "Slice_Hall_Hard"
+   ],
+   "pivot": [
+    4.0,
+    1.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "Doormat": {
+   "path": [
+    "Furniture",
+    "Slice_Hall_Hard"
+   ],
+   "pivot": [
+    6.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "Sneaker_L": {
+   "path": [
+    "Furniture",
+    "Slice_Hall_Hard"
+   ],
+   "pivot": [
+    6.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "Sneaker_R": {
+   "path": [
+    "Furniture",
+    "Slice_Hall_Hard"
+   ],
+   "pivot": [
+    6.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "Flat_L": {
+   "path": [
+    "Furniture",
+    "Slice_Hall_Hard"
+   ],
+   "pivot": [
+    6.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "Flat_R": {
+   "path": [
+    "Furniture",
+    "Slice_Hall_Hard"
+   ],
+   "pivot": [
+    6.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "Jacket_Fleece": {
+   "path": [
+    "Furniture",
+    "Slice_Hall_Cloth"
+   ],
+   "pivot": [
+    4.0,
+    1.0,
+    0.0
+   ],
+   "soft": true
+  },
+  "Jacket_Coat": {
+   "path": [
+    "Furniture",
+    "Slice_Hall_Cloth"
+   ],
+   "pivot": [
+    4.0,
+    1.0,
+    0.0
+   ],
+   "soft": true
+  },
+  "Jacket_Hoodie": {
+   "path": [
+    "Furniture",
+    "Slice_Hall_Cloth"
+   ],
+   "pivot": [
+    4.0,
+    1.0,
+    0.0
+   ],
+   "soft": true
+  },
+  "Jacket_Rain": {
+   "path": [
+    "Furniture",
+    "Slice_Hall_Cloth"
+   ],
+   "pivot": [
+    4.0,
+    1.0,
+    0.0
+   ],
+   "soft": true
+  },
+  "Jacket_Denim": {
+   "path": [
+    "Furniture",
+    "Slice_Hall_Cloth"
+   ],
+   "pivot": [
+    4.0,
+    1.0,
+    0.0
+   ],
+   "soft": true
+  },
+  "Scarf.001": {
+   "path": [
+    "Furniture",
+    "Slice_Hall_Cloth"
+   ],
+   "pivot": [
+    4.0,
+    1.0,
+    0.0
+   ],
+   "soft": true
+  },
+  "Bag.001": {
+   "path": [
+    "Furniture",
+    "Slice_Hall_Cloth"
+   ],
+   "pivot": [
+    4.0,
+    1.0,
+    0.0
+   ],
+   "soft": true
+  },
+  "CoatRail": {
+   "path": [
+    "Furniture",
+    "Slice_Hall_Cloth"
+   ],
+   "pivot": [
+    4.0,
+    1.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "Jacket_Coat_Buttons": {
+   "path": [
+    "Furniture",
+    "Slice_Hall_Cloth"
+   ],
+   "pivot": [
+    4.0,
+    1.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "Jacket_Denim_Buttons": {
+   "path": [
+    "Furniture",
+    "Slice_Hall_Cloth"
+   ],
+   "pivot": [
+    4.0,
+    1.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "Jacket_Fleece_Buttons": {
+   "path": [
+    "Furniture",
+    "Slice_Hall_Cloth"
+   ],
+   "pivot": [
+    4.0,
+    1.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "Jacket_Rain_Zip": {
+   "path": [
+    "Furniture",
+    "Slice_Hall_Cloth"
+   ],
+   "pivot": [
+    4.0,
+    1.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "Jacket_Hoodie_Strings": {
+   "path": [
+    "Furniture",
+    "Slice_Hall_Cloth"
+   ],
+   "pivot": [
+    4.0,
+    1.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "Bag_Straps": {
+   "path": [
+    "Furniture",
+    "Slice_Hall_Cloth"
+   ],
+   "pivot": [
+    4.0,
+    1.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "ThrowPillow_5_piping_0": {
+   "path": [
+    "Furniture",
+    "Slice_Living_Soft"
+   ],
+   "pivot": [
+    16.854412078857422,
+    3.5397307872772217,
+    0.0
+   ],
+   "soft": false
+  },
+  "ThrowPillow_5": {
+   "path": [
+    "Furniture",
+    "Slice_Living_Soft"
+   ],
+   "pivot": [
+    16.854412078857422,
+    3.5397307872772217,
+    0.0
+   ],
+   "soft": true
+  },
+  "ThrowPillow_4_piping_0": {
+   "path": [
+    "Furniture",
+    "Slice_Living_Soft"
+   ],
+   "pivot": [
+    16.854412078857422,
+    3.5397307872772217,
+    0.0
+   ],
+   "soft": false
+  },
+  "ThrowPillow_4": {
+   "path": [
+    "Furniture",
+    "Slice_Living_Soft"
+   ],
+   "pivot": [
+    16.854412078857422,
+    3.5397307872772217,
+    0.0
+   ],
+   "soft": true
+  },
+  "ThrowPillow_3_piping_0": {
+   "path": [
+    "Furniture",
+    "Slice_Living_Soft"
+   ],
+   "pivot": [
+    16.854412078857422,
+    3.5397307872772217,
+    0.0
+   ],
+   "soft": false
+  },
+  "ThrowPillow_3": {
+   "path": [
+    "Furniture",
+    "Slice_Living_Soft"
+   ],
+   "pivot": [
+    16.854412078857422,
+    3.5397307872772217,
+    0.0
+   ],
+   "soft": true
+  },
+  "ThrowPillow_2_piping_0": {
+   "path": [
+    "Furniture",
+    "Slice_Living_Soft"
+   ],
+   "pivot": [
+    16.854412078857422,
+    3.5397307872772217,
+    0.0
+   ],
+   "soft": false
+  },
+  "ThrowPillow_2": {
+   "path": [
+    "Furniture",
+    "Slice_Living_Soft"
+   ],
+   "pivot": [
+    16.854412078857422,
+    3.5397307872772217,
+    0.0
+   ],
+   "soft": true
+  },
+  "ThrowPillow_1_piping_0": {
+   "path": [
+    "Furniture",
+    "Slice_Living_Soft"
+   ],
+   "pivot": [
+    16.854412078857422,
+    3.5397307872772217,
+    0.0
+   ],
+   "soft": false
+  },
+  "ThrowPillow_1": {
+   "path": [
+    "Furniture",
+    "Slice_Living_Soft"
+   ],
+   "pivot": [
+    16.854412078857422,
+    3.5397307872772217,
+    0.0
+   ],
+   "soft": true
+  },
+  "Sofa_Seat_8_piping_1": {
+   "path": [
+    "Furniture",
+    "Slice_Living_Soft"
+   ],
+   "pivot": [
+    16.854412078857422,
+    3.5397307872772217,
+    0.0
+   ],
+   "soft": false
+  },
+  "Sofa_Seat_8_piping_0": {
+   "path": [
+    "Furniture",
+    "Slice_Living_Soft"
+   ],
+   "pivot": [
+    16.854412078857422,
+    3.5397307872772217,
+    0.0
+   ],
+   "soft": false
+  },
+  "Sofa_Seat_8": {
+   "path": [
+    "Furniture",
+    "Slice_Living_Soft"
+   ],
+   "pivot": [
+    16.854412078857422,
+    3.5397307872772217,
+    0.0
+   ],
+   "soft": true
+  },
+  "Sofa_Seat_7_piping_1": {
+   "path": [
+    "Furniture",
+    "Slice_Living_Soft"
+   ],
+   "pivot": [
+    16.854412078857422,
+    3.5397307872772217,
+    0.0
+   ],
+   "soft": false
+  },
+  "Sofa_Seat_7_piping_0": {
+   "path": [
+    "Furniture",
+    "Slice_Living_Soft"
+   ],
+   "pivot": [
+    16.854412078857422,
+    3.5397307872772217,
+    0.0
+   ],
+   "soft": false
+  },
+  "Sofa_Seat_7": {
+   "path": [
+    "Furniture",
+    "Slice_Living_Soft"
+   ],
+   "pivot": [
+    16.854412078857422,
+    3.5397307872772217,
+    0.0
+   ],
+   "soft": true
+  },
+  "Sofa_Seat_6_piping_1": {
+   "path": [
+    "Furniture",
+    "Slice_Living_Soft"
+   ],
+   "pivot": [
+    16.854412078857422,
+    3.5397307872772217,
+    0.0
+   ],
+   "soft": false
+  },
+  "Sofa_Seat_6_piping_0": {
+   "path": [
+    "Furniture",
+    "Slice_Living_Soft"
+   ],
+   "pivot": [
+    16.854412078857422,
+    3.5397307872772217,
+    0.0
+   ],
+   "soft": false
+  },
+  "Sofa_Seat_6": {
+   "path": [
+    "Furniture",
+    "Slice_Living_Soft"
+   ],
+   "pivot": [
+    16.854412078857422,
+    3.5397307872772217,
+    0.0
+   ],
+   "soft": true
+  },
+  "Sofa_Seat_5_piping_1": {
+   "path": [
+    "Furniture",
+    "Slice_Living_Soft"
+   ],
+   "pivot": [
+    16.854412078857422,
+    3.5397307872772217,
+    0.0
+   ],
+   "soft": false
+  },
+  "Sofa_Seat_5_piping_0": {
+   "path": [
+    "Furniture",
+    "Slice_Living_Soft"
+   ],
+   "pivot": [
+    16.854412078857422,
+    3.5397307872772217,
+    0.0
+   ],
+   "soft": false
+  },
+  "Sofa_Seat_5": {
+   "path": [
+    "Furniture",
+    "Slice_Living_Soft"
+   ],
+   "pivot": [
+    16.854412078857422,
+    3.5397307872772217,
+    0.0
+   ],
+   "soft": true
+  },
+  "Sofa_Seat_4_piping_1": {
+   "path": [
+    "Furniture",
+    "Slice_Living_Soft"
+   ],
+   "pivot": [
+    16.854412078857422,
+    3.5397307872772217,
+    0.0
+   ],
+   "soft": false
+  },
+  "Sofa_Seat_4_piping_0": {
+   "path": [
+    "Furniture",
+    "Slice_Living_Soft"
+   ],
+   "pivot": [
+    16.854412078857422,
+    3.5397307872772217,
+    0.0
+   ],
+   "soft": false
+  },
+  "Sofa_Seat_4": {
+   "path": [
+    "Furniture",
+    "Slice_Living_Soft"
+   ],
+   "pivot": [
+    16.854412078857422,
+    3.5397307872772217,
+    0.0
+   ],
+   "soft": true
+  },
+  "Sofa_Seat_3_piping_1": {
+   "path": [
+    "Furniture",
+    "Slice_Living_Soft"
+   ],
+   "pivot": [
+    16.854412078857422,
+    3.5397307872772217,
+    0.0
+   ],
+   "soft": false
+  },
+  "Sofa_Seat_3_piping_0": {
+   "path": [
+    "Furniture",
+    "Slice_Living_Soft"
+   ],
+   "pivot": [
+    16.854412078857422,
+    3.5397307872772217,
+    0.0
+   ],
+   "soft": false
+  },
+  "Sofa_Seat_3": {
+   "path": [
+    "Furniture",
+    "Slice_Living_Soft"
+   ],
+   "pivot": [
+    16.854412078857422,
+    3.5397307872772217,
+    0.0
+   ],
+   "soft": true
+  },
+  "Sofa_Seat_2_piping_1": {
+   "path": [
+    "Furniture",
+    "Slice_Living_Soft"
+   ],
+   "pivot": [
+    16.854412078857422,
+    3.5397307872772217,
+    0.0
+   ],
+   "soft": false
+  },
+  "Sofa_Seat_2_piping_0": {
+   "path": [
+    "Furniture",
+    "Slice_Living_Soft"
+   ],
+   "pivot": [
+    16.854412078857422,
+    3.5397307872772217,
+    0.0
+   ],
+   "soft": false
+  },
+  "Sofa_Seat_2": {
+   "path": [
+    "Furniture",
+    "Slice_Living_Soft"
+   ],
+   "pivot": [
+    16.854412078857422,
+    3.5397307872772217,
+    0.0
+   ],
+   "soft": true
+  },
+  "Sofa_Seat_1_piping_1": {
+   "path": [
+    "Furniture",
+    "Slice_Living_Soft"
+   ],
+   "pivot": [
+    16.854412078857422,
+    3.5397307872772217,
+    0.0
+   ],
+   "soft": false
+  },
+  "Sofa_Seat_1_piping_0": {
+   "path": [
+    "Furniture",
+    "Slice_Living_Soft"
+   ],
+   "pivot": [
+    16.854412078857422,
+    3.5397307872772217,
+    0.0
+   ],
+   "soft": false
+  },
+  "Sofa_Seat_1": {
+   "path": [
+    "Furniture",
+    "Slice_Living_Soft"
+   ],
+   "pivot": [
+    16.854412078857422,
+    3.5397307872772217,
+    0.0
+   ],
+   "soft": true
+  },
+  "Sofa_Back_8_piping_1": {
+   "path": [
+    "Furniture",
+    "Slice_Living_Soft"
+   ],
+   "pivot": [
+    16.854412078857422,
+    3.5397307872772217,
+    0.0
+   ],
+   "soft": false
+  },
+  "Sofa_Back_8_piping_0": {
+   "path": [
+    "Furniture",
+    "Slice_Living_Soft"
+   ],
+   "pivot": [
+    16.854412078857422,
+    3.5397307872772217,
+    0.0
+   ],
+   "soft": false
+  },
+  "Sofa_Back_8": {
+   "path": [
+    "Furniture",
+    "Slice_Living_Soft"
+   ],
+   "pivot": [
+    16.854412078857422,
+    3.5397307872772217,
+    0.0
+   ],
+   "soft": true
+  },
+  "Sofa_Back_7_piping_1": {
+   "path": [
+    "Furniture",
+    "Slice_Living_Soft"
+   ],
+   "pivot": [
+    16.854412078857422,
+    3.5397307872772217,
+    0.0
+   ],
+   "soft": false
+  },
+  "Sofa_Back_7_piping_0": {
+   "path": [
+    "Furniture",
+    "Slice_Living_Soft"
+   ],
+   "pivot": [
+    16.854412078857422,
+    3.5397307872772217,
+    0.0
+   ],
+   "soft": false
+  },
+  "Sofa_Back_7": {
+   "path": [
+    "Furniture",
+    "Slice_Living_Soft"
+   ],
+   "pivot": [
+    16.854412078857422,
+    3.5397307872772217,
+    0.0
+   ],
+   "soft": true
+  },
+  "Sofa_Back_6_piping_1": {
+   "path": [
+    "Furniture",
+    "Slice_Living_Soft"
+   ],
+   "pivot": [
+    16.854412078857422,
+    3.5397307872772217,
+    0.0
+   ],
+   "soft": false
+  },
+  "Sofa_Back_6_piping_0": {
+   "path": [
+    "Furniture",
+    "Slice_Living_Soft"
+   ],
+   "pivot": [
+    16.854412078857422,
+    3.5397307872772217,
+    0.0
+   ],
+   "soft": false
+  },
+  "Sofa_Back_6": {
+   "path": [
+    "Furniture",
+    "Slice_Living_Soft"
+   ],
+   "pivot": [
+    16.854412078857422,
+    3.5397307872772217,
+    0.0
+   ],
+   "soft": true
+  },
+  "Sofa_Back_5_piping_1": {
+   "path": [
+    "Furniture",
+    "Slice_Living_Soft"
+   ],
+   "pivot": [
+    16.854412078857422,
+    3.5397307872772217,
+    0.0
+   ],
+   "soft": false
+  },
+  "Sofa_Back_5_piping_0": {
+   "path": [
+    "Furniture",
+    "Slice_Living_Soft"
+   ],
+   "pivot": [
+    16.854412078857422,
+    3.5397307872772217,
+    0.0
+   ],
+   "soft": false
+  },
+  "Sofa_Back_5": {
+   "path": [
+    "Furniture",
+    "Slice_Living_Soft"
+   ],
+   "pivot": [
+    16.854412078857422,
+    3.5397307872772217,
+    0.0
+   ],
+   "soft": true
+  },
+  "Sofa_Back_4_piping_1": {
+   "path": [
+    "Furniture",
+    "Slice_Living_Soft"
+   ],
+   "pivot": [
+    16.854412078857422,
+    3.5397307872772217,
+    0.0
+   ],
+   "soft": false
+  },
+  "Sofa_Back_4_piping_0": {
+   "path": [
+    "Furniture",
+    "Slice_Living_Soft"
+   ],
+   "pivot": [
+    16.854412078857422,
+    3.5397307872772217,
+    0.0
+   ],
+   "soft": false
+  },
+  "Sofa_Back_4": {
+   "path": [
+    "Furniture",
+    "Slice_Living_Soft"
+   ],
+   "pivot": [
+    16.854412078857422,
+    3.5397307872772217,
+    0.0
+   ],
+   "soft": true
+  },
+  "Sofa_Back_3_piping_1": {
+   "path": [
+    "Furniture",
+    "Slice_Living_Soft"
+   ],
+   "pivot": [
+    16.854412078857422,
+    3.5397307872772217,
+    0.0
+   ],
+   "soft": false
+  },
+  "Sofa_Back_3_piping_0": {
+   "path": [
+    "Furniture",
+    "Slice_Living_Soft"
+   ],
+   "pivot": [
+    16.854412078857422,
+    3.5397307872772217,
+    0.0
+   ],
+   "soft": false
+  },
+  "Sofa_Back_3": {
+   "path": [
+    "Furniture",
+    "Slice_Living_Soft"
+   ],
+   "pivot": [
+    16.854412078857422,
+    3.5397307872772217,
+    0.0
+   ],
+   "soft": true
+  },
+  "Sofa_Back_2_piping_1": {
+   "path": [
+    "Furniture",
+    "Slice_Living_Soft"
+   ],
+   "pivot": [
+    16.854412078857422,
+    3.5397307872772217,
+    0.0
+   ],
+   "soft": false
+  },
+  "Sofa_Back_2_piping_0": {
+   "path": [
+    "Furniture",
+    "Slice_Living_Soft"
+   ],
+   "pivot": [
+    16.854412078857422,
+    3.5397307872772217,
+    0.0
+   ],
+   "soft": false
+  },
+  "Sofa_Back_2": {
+   "path": [
+    "Furniture",
+    "Slice_Living_Soft"
+   ],
+   "pivot": [
+    16.854412078857422,
+    3.5397307872772217,
+    0.0
+   ],
+   "soft": true
+  },
+  "Sofa_Back_1_piping_1": {
+   "path": [
+    "Furniture",
+    "Slice_Living_Soft"
+   ],
+   "pivot": [
+    16.854412078857422,
+    3.5397307872772217,
+    0.0
+   ],
+   "soft": false
+  },
+  "Sofa_Back_1_piping_0": {
+   "path": [
+    "Furniture",
+    "Slice_Living_Soft"
+   ],
+   "pivot": [
+    16.854412078857422,
+    3.5397307872772217,
+    0.0
+   ],
+   "soft": false
+  },
+  "Sofa_Back_1": {
+   "path": [
+    "Furniture",
+    "Slice_Living_Soft"
+   ],
+   "pivot": [
+    16.854412078857422,
+    3.5397307872772217,
+    0.0
+   ],
+   "soft": true
+  },
+  "Curtain_R": {
+   "path": [
+    "Furniture",
+    "Slice_Living_Soft"
+   ],
+   "pivot": [
+    18.0,
+    10.5,
+    0.0
+   ],
+   "soft": true
+  },
+  "Curtain_L": {
+   "path": [
+    "Furniture",
+    "Slice_Living_Soft"
+   ],
+   "pivot": [
+    18.0,
+    10.5,
+    0.0
+   ],
+   "soft": true
+  },
+  "Blanket": {
+   "path": [
+    "Furniture",
+    "Slice_Living_Soft"
+   ],
+   "pivot": [
+    16.854412078857422,
+    3.5397307872772217,
+    0.0
+   ],
+   "soft": true
+  },
+  "Curtain_Rings": {
+   "path": [
+    "Furniture",
+    "Slice_Living_Soft"
+   ],
+   "pivot": [
+    18.0,
+    10.5,
+    0.0
+   ],
+   "soft": false
+  },
+  "Towel_2": {
+   "path": [
+    "Furniture",
+    "Slice_Rest_Soft"
+   ],
+   "pivot": [
+    9.875,
+    8.5,
+    3.299999952316284
+   ],
+   "soft": true
+  },
+  "Towel_1": {
+   "path": [
+    "Furniture",
+    "Slice_Rest_Soft"
+   ],
+   "pivot": [
+    9.875,
+    8.5,
+    3.299999952316284
+   ],
+   "soft": true
+  },
+  "ShowerCurtain": {
+   "path": [
+    "Furniture",
+    "Slice_Rest_Soft"
+   ],
+   "pivot": [
+    13.0,
+    8.5,
+    3.299999952316284
+   ],
+   "soft": true
+  },
+  "BedNook_Sheer_R": {
+   "path": [
+    "Furniture",
+    "Slice_Rest_Soft"
+   ],
+   "pivot": [
+    8.0,
+    10.5,
+    3.299999952316284
+   ],
+   "soft": true
+  },
+  "BedNook_Sheer_L": {
+   "path": [
+    "Furniture",
+    "Slice_Rest_Soft"
+   ],
+   "pivot": [
+    8.0,
+    10.5,
+    3.299999952316284
+   ],
+   "soft": true
+  },
+  "Bed_Pillow_2_piping_0": {
+   "path": [
+    "Furniture",
+    "Slice_Rest_Soft"
+   ],
+   "pivot": [
+    8.0,
+    10.5,
+    3.299999952316284
+   ],
+   "soft": false
+  },
+  "Bed_Pillow_2": {
+   "path": [
+    "Furniture",
+    "Slice_Rest_Soft"
+   ],
+   "pivot": [
+    8.0,
+    10.5,
+    3.299999952316284
+   ],
+   "soft": true
+  },
+  "Bed_Pillow_1_piping_0": {
+   "path": [
+    "Furniture",
+    "Slice_Rest_Soft"
+   ],
+   "pivot": [
+    8.0,
+    10.5,
+    3.299999952316284
+   ],
+   "soft": false
+  },
+  "Bed_Pillow_1": {
+   "path": [
+    "Furniture",
+    "Slice_Rest_Soft"
+   ],
+   "pivot": [
+    8.0,
+    10.5,
+    3.299999952316284
+   ],
+   "soft": true
+  },
+  "Bed_Duvet": {
+   "path": [
+    "Furniture",
+    "Slice_Rest_Soft"
+   ],
+   "pivot": [
+    8.0,
+    10.5,
+    3.299999952316284
+   ],
+   "soft": true
+  },
+  "Bed_Cushion_2_piping_0": {
+   "path": [
+    "Furniture",
+    "Slice_Rest_Soft"
+   ],
+   "pivot": [
+    8.0,
+    10.5,
+    3.299999952316284
+   ],
+   "soft": false
+  },
+  "Bed_Cushion_2": {
+   "path": [
+    "Furniture",
+    "Slice_Rest_Soft"
+   ],
+   "pivot": [
+    8.0,
+    10.5,
+    3.299999952316284
+   ],
+   "soft": false
+  },
+  "Bed_Cushion_1_piping_0": {
+   "path": [
+    "Furniture",
+    "Slice_Rest_Soft"
+   ],
+   "pivot": [
+    8.0,
+    10.5,
+    3.299999952316284
+   ],
+   "soft": false
+  },
+  "Bed_Cushion_1": {
+   "path": [
+    "Furniture",
+    "Slice_Rest_Soft"
+   ],
+   "pivot": [
+    8.0,
+    10.5,
+    3.299999952316284
+   ],
+   "soft": true
+  },
+  "TeaTowel": {
+   "path": [
+    "Furniture",
+    "Slice_Rest_Soft"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": true
+  },
+  "Bathrobe": {
+   "path": [
+    "Furniture",
+    "Slice_Rest_Soft"
+   ],
+   "pivot": [
+    13.0,
+    5.5,
+    3.299999952316284
+   ],
+   "soft": true
+  },
+  "B_Cinema_floor": {
+   "path": [
+    "House",
+    "House_Basement",
+    "B_Cinema"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "B_Cinema_ceiling": {
+   "path": [
+    "House",
+    "House_Basement",
+    "B_Cinema"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "B_Cinema_wall_N": {
+   "path": [
+    "House",
+    "House_Basement",
+    "B_Cinema"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "B_Cinema_wall_S": {
+   "path": [
+    "House",
+    "House_Basement",
+    "B_Cinema"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "B_Cinema_wall_E": {
+   "path": [
+    "House",
+    "House_Basement",
+    "B_Cinema"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "B_Cinema_wall_W": {
+   "path": [
+    "House",
+    "House_Basement",
+    "B_Cinema"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "B_HallS_floor": {
+   "path": [
+    "House",
+    "House_Basement",
+    "B_HallS"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "B_HallS_ceiling": {
+   "path": [
+    "House",
+    "House_Basement",
+    "B_HallS"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "B_HallS_wall_S": {
+   "path": [
+    "House",
+    "House_Basement",
+    "B_HallS"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "B_HallS_wall_E": {
+   "path": [
+    "House",
+    "House_Basement",
+    "B_HallS"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "B_HallS_wall_W": {
+   "path": [
+    "House",
+    "House_Basement",
+    "B_HallS"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "B_HallW_floor": {
+   "path": [
+    "House",
+    "House_Basement",
+    "B_HallW"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "B_HallW_ceiling": {
+   "path": [
+    "House",
+    "House_Basement",
+    "B_HallW"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "B_HallW_wall_E": {
+   "path": [
+    "House",
+    "House_Basement",
+    "B_HallW"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "B_HallW_wall_W": {
+   "path": [
+    "House",
+    "House_Basement",
+    "B_HallW"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "B_HallE_floor": {
+   "path": [
+    "House",
+    "House_Basement",
+    "B_HallE"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "B_HallE_ceiling": {
+   "path": [
+    "House",
+    "House_Basement",
+    "B_HallE"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "B_HallE_wall_E": {
+   "path": [
+    "House",
+    "House_Basement",
+    "B_HallE"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "B_HallE_wall_W": {
+   "path": [
+    "House",
+    "House_Basement",
+    "B_HallE"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "B_HallN_floor": {
+   "path": [
+    "House",
+    "House_Basement",
+    "B_HallN"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "B_HallN_ceiling": {
+   "path": [
+    "House",
+    "House_Basement",
+    "B_HallN"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "B_HallN_wall_N": {
+   "path": [
+    "House",
+    "House_Basement",
+    "B_HallN"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "B_HallN_wall_S": {
+   "path": [
+    "House",
+    "House_Basement",
+    "B_HallN"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "B_HallN_wall_E": {
+   "path": [
+    "House",
+    "House_Basement",
+    "B_HallN"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "B_HallN_wall_W": {
+   "path": [
+    "House",
+    "House_Basement",
+    "B_HallN"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "B_Laundry_floor": {
+   "path": [
+    "House",
+    "House_Basement",
+    "B_Laundry"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "B_Laundry_ceiling": {
+   "path": [
+    "House",
+    "House_Basement",
+    "B_Laundry"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "B_Laundry_wall_N": {
+   "path": [
+    "House",
+    "House_Basement",
+    "B_Laundry"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "B_Laundry_wall_S": {
+   "path": [
+    "House",
+    "House_Basement",
+    "B_Laundry"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "B_Laundry_wall_E": {
+   "path": [
+    "House",
+    "House_Basement",
+    "B_Laundry"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "B_Laundry_wall_W": {
+   "path": [
+    "House",
+    "House_Basement",
+    "B_Laundry"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "B_Locked_floor": {
+   "path": [
+    "House",
+    "House_Basement",
+    "B_Locked"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "B_Locked_ceiling": {
+   "path": [
+    "House",
+    "House_Basement",
+    "B_Locked"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "B_Locked_wall_N": {
+   "path": [
+    "House",
+    "House_Basement",
+    "B_Locked"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "B_Locked_wall_S": {
+   "path": [
+    "House",
+    "House_Basement",
+    "B_Locked"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "B_Locked_wall_E": {
+   "path": [
+    "House",
+    "House_Basement",
+    "B_Locked"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "B_Locked_wall_W": {
+   "path": [
+    "House",
+    "House_Basement",
+    "B_Locked"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "G_KitchenDining_floor": {
+   "path": [
+    "House",
+    "House_Downstairs",
+    "G_KitchenDining"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "G_KitchenDining_floor.001": {
+   "path": [
+    "House",
+    "House_Downstairs",
+    "G_KitchenDining"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "G_KitchenDining_ceiling": {
+   "path": [
+    "House",
+    "House_Downstairs",
+    "G_KitchenDining"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "G_KitchenDining_wall_N": {
+   "path": [
+    "House",
+    "House_Downstairs",
+    "G_KitchenDining"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "G_KitchenDining_wall_S": {
+   "path": [
+    "House",
+    "House_Downstairs",
+    "G_KitchenDining"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "G_KitchenDining_wall_E": {
+   "path": [
+    "House",
+    "House_Downstairs",
+    "G_KitchenDining"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "G_KitchenDining_wall_W": {
+   "path": [
+    "House",
+    "House_Downstairs",
+    "G_KitchenDining"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "G_HallS_floor": {
+   "path": [
+    "House",
+    "House_Downstairs",
+    "G_HallS"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "G_HallS_ceiling": {
+   "path": [
+    "House",
+    "House_Downstairs",
+    "G_HallS"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "G_HallS_wall_S": {
+   "path": [
+    "House",
+    "House_Downstairs",
+    "G_HallS"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "G_HallS_wall_E": {
+   "path": [
+    "House",
+    "House_Downstairs",
+    "G_HallS"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "G_HallS_wall_W": {
+   "path": [
+    "House",
+    "House_Downstairs",
+    "G_HallS"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "G_HallW_floor": {
+   "path": [
+    "House",
+    "House_Downstairs",
+    "G_HallW"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "G_HallW_ceiling": {
+   "path": [
+    "House",
+    "House_Downstairs",
+    "G_HallW"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "G_HallW_wall_E": {
+   "path": [
+    "House",
+    "House_Downstairs",
+    "G_HallW"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "G_HallW_wall_W": {
+   "path": [
+    "House",
+    "House_Downstairs",
+    "G_HallW"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "G_HallE_floor": {
+   "path": [
+    "House",
+    "House_Downstairs",
+    "G_HallE"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "G_HallE_ceiling": {
+   "path": [
+    "House",
+    "House_Downstairs",
+    "G_HallE"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "G_HallE_wall_E": {
+   "path": [
+    "House",
+    "House_Downstairs",
+    "G_HallE"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "G_HallE_wall_W": {
+   "path": [
+    "House",
+    "House_Downstairs",
+    "G_HallE"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "G_HallN_floor": {
+   "path": [
+    "House",
+    "House_Downstairs",
+    "G_HallN"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "G_HallN_ceiling": {
+   "path": [
+    "House",
+    "House_Downstairs",
+    "G_HallN"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "G_HallN_wall_N": {
+   "path": [
+    "House",
+    "House_Downstairs",
+    "G_HallN"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "G_HallN_wall_S": {
+   "path": [
+    "House",
+    "House_Downstairs",
+    "G_HallN"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "G_HallN_wall_E": {
+   "path": [
+    "House",
+    "House_Downstairs",
+    "G_HallN"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "G_HallN_wall_W": {
+   "path": [
+    "House",
+    "House_Downstairs",
+    "G_HallN"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "G_Living_floor": {
+   "path": [
+    "House",
+    "House_Downstairs",
+    "G_Living"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "G_Living_ceiling": {
+   "path": [
+    "House",
+    "House_Downstairs",
+    "G_Living"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "G_Living_wall_N": {
+   "path": [
+    "House",
+    "House_Downstairs",
+    "G_Living"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "G_Living_wall_S": {
+   "path": [
+    "House",
+    "House_Downstairs",
+    "G_Living"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "G_Living_wall_E": {
+   "path": [
+    "House",
+    "House_Downstairs",
+    "G_Living"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "G_Living_wall_W": {
+   "path": [
+    "House",
+    "House_Downstairs",
+    "G_Living"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "U_Bed1_floor": {
+   "path": [
+    "House",
+    "House_Upstairs",
+    "U_Bed1"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "U_Bed1_ceiling": {
+   "path": [
+    "House",
+    "House_Upstairs",
+    "U_Bed1"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "U_Bed1_wall_N": {
+   "path": [
+    "House",
+    "House_Upstairs",
+    "U_Bed1"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "U_Bed1_wall_S": {
+   "path": [
+    "House",
+    "House_Upstairs",
+    "U_Bed1"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "U_Bed1_wall_E": {
+   "path": [
+    "House",
+    "House_Upstairs",
+    "U_Bed1"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "U_Bed1_wall_W": {
+   "path": [
+    "House",
+    "House_Upstairs",
+    "U_Bed1"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "U_Bed2_floor": {
+   "path": [
+    "House",
+    "House_Upstairs",
+    "U_Bed2"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "U_Bed2_ceiling": {
+   "path": [
+    "House",
+    "House_Upstairs",
+    "U_Bed2"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "U_Bed2_wall_N": {
+   "path": [
+    "House",
+    "House_Upstairs",
+    "U_Bed2"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "U_Bed2_wall_S": {
+   "path": [
+    "House",
+    "House_Upstairs",
+    "U_Bed2"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "U_Bed2_wall_E": {
+   "path": [
+    "House",
+    "House_Upstairs",
+    "U_Bed2"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "U_Bed2_wall_W": {
+   "path": [
+    "House",
+    "House_Upstairs",
+    "U_Bed2"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "U_Bed3_floor": {
+   "path": [
+    "House",
+    "House_Upstairs",
+    "U_Bed3"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "U_Bed3_ceiling": {
+   "path": [
+    "House",
+    "House_Upstairs",
+    "U_Bed3"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "U_Bed3_wall_N": {
+   "path": [
+    "House",
+    "House_Upstairs",
+    "U_Bed3"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "U_Bed3_wall_S": {
+   "path": [
+    "House",
+    "House_Upstairs",
+    "U_Bed3"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "U_Bed3_wall_E": {
+   "path": [
+    "House",
+    "House_Upstairs",
+    "U_Bed3"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "U_Bed3_wall_W": {
+   "path": [
+    "House",
+    "House_Upstairs",
+    "U_Bed3"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "U_HallS_floor": {
+   "path": [
+    "House",
+    "House_Upstairs",
+    "U_HallS"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "U_HallS_ceiling": {
+   "path": [
+    "House",
+    "House_Upstairs",
+    "U_HallS"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "U_HallS_wall_S": {
+   "path": [
+    "House",
+    "House_Upstairs",
+    "U_HallS"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "U_HallS_wall_E": {
+   "path": [
+    "House",
+    "House_Upstairs",
+    "U_HallS"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "U_HallS_wall_W": {
+   "path": [
+    "House",
+    "House_Upstairs",
+    "U_HallS"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "U_HallW_floor": {
+   "path": [
+    "House",
+    "House_Upstairs",
+    "U_HallW"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "U_HallW_ceiling": {
+   "path": [
+    "House",
+    "House_Upstairs",
+    "U_HallW"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "U_HallW_wall_E": {
+   "path": [
+    "House",
+    "House_Upstairs",
+    "U_HallW"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "U_HallW_wall_W": {
+   "path": [
+    "House",
+    "House_Upstairs",
+    "U_HallW"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "U_HallE_floor": {
+   "path": [
+    "House",
+    "House_Upstairs",
+    "U_HallE"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "U_HallE_ceiling": {
+   "path": [
+    "House",
+    "House_Upstairs",
+    "U_HallE"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "U_HallE_wall_E": {
+   "path": [
+    "House",
+    "House_Upstairs",
+    "U_HallE"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "U_HallE_wall_W": {
+   "path": [
+    "House",
+    "House_Upstairs",
+    "U_HallE"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "U_HallN_floor": {
+   "path": [
+    "House",
+    "House_Upstairs",
+    "U_HallN"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "U_HallN_ceiling": {
+   "path": [
+    "House",
+    "House_Upstairs",
+    "U_HallN"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "U_HallN_wall_N": {
+   "path": [
+    "House",
+    "House_Upstairs",
+    "U_HallN"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "U_HallN_wall_S": {
+   "path": [
+    "House",
+    "House_Upstairs",
+    "U_HallN"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "U_HallN_wall_E": {
+   "path": [
+    "House",
+    "House_Upstairs",
+    "U_HallN"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "U_HallN_wall_W": {
+   "path": [
+    "House",
+    "House_Upstairs",
+    "U_HallN"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "U_Bed4_floor": {
+   "path": [
+    "House",
+    "House_Upstairs",
+    "U_Bed4"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "U_Bed4_ceiling": {
+   "path": [
+    "House",
+    "House_Upstairs",
+    "U_Bed4"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "U_Bed4_wall_N": {
+   "path": [
+    "House",
+    "House_Upstairs",
+    "U_Bed4"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "U_Bed4_wall_S": {
+   "path": [
+    "House",
+    "House_Upstairs",
+    "U_Bed4"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "U_Bed4_wall_E": {
+   "path": [
+    "House",
+    "House_Upstairs",
+    "U_Bed4"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "U_Bed4_wall_W": {
+   "path": [
+    "House",
+    "House_Upstairs",
+    "U_Bed4"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "U_Bath_floor": {
+   "path": [
+    "House",
+    "House_Upstairs",
+    "U_Bath"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "U_Bath_ceiling": {
+   "path": [
+    "House",
+    "House_Upstairs",
+    "U_Bath"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "U_Bath_wall_N": {
+   "path": [
+    "House",
+    "House_Upstairs",
+    "U_Bath"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "U_Bath_wall_S": {
+   "path": [
+    "House",
+    "House_Upstairs",
+    "U_Bath"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "U_Bath_wall_E": {
+   "path": [
+    "House",
+    "House_Upstairs",
+    "U_Bath"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "U_Bath_wall_W": {
+   "path": [
+    "House",
+    "House_Upstairs",
+    "U_Bath"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "U_Her_floor": {
+   "path": [
+    "House",
+    "House_Upstairs",
+    "U_Her"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "U_Her_ceiling": {
+   "path": [
+    "House",
+    "House_Upstairs",
+    "U_Her"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "U_Her_wall_N": {
+   "path": [
+    "House",
+    "House_Upstairs",
+    "U_Her"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "U_Her_wall_S": {
+   "path": [
+    "House",
+    "House_Upstairs",
+    "U_Her"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "U_Her_wall_E": {
+   "path": [
+    "House",
+    "House_Upstairs",
+    "U_Her"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "U_Her_wall_W": {
+   "path": [
+    "House",
+    "House_Upstairs",
+    "U_Her"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "Door_Cinema_Frame": {
+   "path": [
+    "House",
+    "House_Doors"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    -3.299999952316284
+   ],
+   "soft": false
+  },
+  "Door_Cinema_Leaf": {
+   "path": [
+    "House",
+    "House_Doors"
+   ],
+   "pivot": [
+    10.0,
+    10.567999839782715,
+    -3.299999952316284
+   ],
+   "soft": false
+  },
+  "Door_Laundry_Frame": {
+   "path": [
+    "House",
+    "House_Doors"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    -3.299999952316284
+   ],
+   "soft": false
+  },
+  "Door_Laundry_Leaf": {
+   "path": [
+    "House",
+    "House_Doors"
+   ],
+   "pivot": [
+    16.0,
+    5.932000160217285,
+    -3.299999952316284
+   ],
+   "soft": false
+  },
+  "Arch_Kitchen": {
+   "path": [
+    "House",
+    "House_Doors"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "Arch_Dining": {
+   "path": [
+    "House",
+    "House_Doors"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "Arch_Living_S": {
+   "path": [
+    "House",
+    "House_Doors"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "Arch_Living_N": {
+   "path": [
+    "House",
+    "House_Doors"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "Door_Bed1_Frame": {
+   "path": [
+    "House",
+    "House_Doors"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    3.299999952316284
+   ],
+   "soft": false
+  },
+  "Door_Bed1_Leaf": {
+   "path": [
+    "House",
+    "House_Doors"
+   ],
+   "pivot": [
+    10.0,
+    5.932000160217285,
+    3.299999952316284
+   ],
+   "soft": false
+  },
+  "Door_Bed2_Frame": {
+   "path": [
+    "House",
+    "House_Doors"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    3.299999952316284
+   ],
+   "soft": false
+  },
+  "Door_Bed2_Leaf": {
+   "path": [
+    "House",
+    "House_Doors"
+   ],
+   "pivot": [
+    10.0,
+    10.567999839782715,
+    3.299999952316284
+   ],
+   "soft": false
+  },
+  "Door_Bed3_Frame": {
+   "path": [
+    "House",
+    "House_Doors"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    3.299999952316284
+   ],
+   "soft": false
+  },
+  "Door_Bed3_Leaf": {
+   "path": [
+    "House",
+    "House_Doors"
+   ],
+   "pivot": [
+    10.0,
+    15.067999839782715,
+    3.299999952316284
+   ],
+   "soft": false
+  },
+  "Door_Bed4_Frame": {
+   "path": [
+    "House",
+    "House_Doors"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    3.299999952316284
+   ],
+   "soft": false
+  },
+  "Door_Bed4_Leaf": {
+   "path": [
+    "House",
+    "House_Doors"
+   ],
+   "pivot": [
+    16.0,
+    5.932000160217285,
+    3.299999952316284
+   ],
+   "soft": false
+  },
+  "Door_Nook_Frame": {
+   "path": [
+    "House",
+    "House_Doors"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    6.400000095367432
+   ],
+   "soft": false
+  },
+  "Door_Nook_Leaf": {
+   "path": [
+    "House",
+    "House_Doors"
+   ],
+   "pivot": [
+    5.0,
+    10.067999839782715,
+    6.400000095367432
+   ],
+   "soft": false
+  },
+  "Door_RoofTerrace_Frame": {
+   "path": [
+    "House",
+    "House_Doors"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    6.400000095367432
+   ],
+   "soft": false
+  },
+  "Door_RoofTerrace_Leaf": {
+   "path": [
+    "House",
+    "House_Doors"
+   ],
+   "pivot": [
+    16.084999084472656,
+    10.017999649047852,
+    6.400000095367432
+   ],
+   "soft": false
+  },
+  "Win_G_KitchenDining_W0": {
+   "path": [
+    "House",
+    "House_Windows"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "Win_G_KitchenDining_W0_Glass": {
+   "path": [
+    "House",
+    "House_Windows"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "Win_G_KitchenDining_W1": {
+   "path": [
+    "House",
+    "House_Windows"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "Win_G_KitchenDining_W1_Glass": {
+   "path": [
+    "House",
+    "House_Windows"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "Win_G_KitchenDining_W2": {
+   "path": [
+    "House",
+    "House_Windows"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "Win_G_KitchenDining_W2_Glass": {
+   "path": [
+    "House",
+    "House_Windows"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "Win_G_KitchenDining_W3": {
+   "path": [
+    "House",
+    "House_Windows"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "Win_G_KitchenDining_W3_Glass": {
+   "path": [
+    "House",
+    "House_Windows"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "Win_G_KitchenDining_S4": {
+   "path": [
+    "House",
+    "House_Windows"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "Win_G_KitchenDining_S4_Glass": {
+   "path": [
+    "House",
+    "House_Windows"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "Win_G_KitchenDining_S5": {
+   "path": [
+    "House",
+    "House_Windows"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "Win_G_KitchenDining_S5_Glass": {
+   "path": [
+    "House",
+    "House_Windows"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "Win_G_KitchenDining_N6": {
+   "path": [
+    "House",
+    "House_Windows"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "Win_G_KitchenDining_N6_Glass": {
+   "path": [
+    "House",
+    "House_Windows"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "Win_G_KitchenDining_N7": {
+   "path": [
+    "House",
+    "House_Windows"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "Win_G_KitchenDining_N7_Glass": {
+   "path": [
+    "House",
+    "House_Windows"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "Win_G_HallS_S8": {
+   "path": [
+    "House",
+    "House_Windows"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "Win_G_HallS_S8_Glass": {
+   "path": [
+    "House",
+    "House_Windows"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "Win_G_HallS_S9": {
+   "path": [
+    "House",
+    "House_Windows"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "Win_G_HallS_S9_Glass": {
+   "path": [
+    "House",
+    "House_Windows"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "Win_G_HallN_N10": {
+   "path": [
+    "House",
+    "House_Windows"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "Win_G_HallN_N10_Glass": {
+   "path": [
+    "House",
+    "House_Windows"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "Win_G_Living_S11": {
+   "path": [
+    "House",
+    "House_Windows"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "Win_G_Living_S11_Glass": {
+   "path": [
+    "House",
+    "House_Windows"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "Win_G_Living_S12": {
+   "path": [
+    "House",
+    "House_Windows"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "Win_G_Living_S12_Glass": {
+   "path": [
+    "House",
+    "House_Windows"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "Win_G_Living_E13": {
+   "path": [
+    "House",
+    "House_Windows"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "Win_G_Living_E13_Glass": {
+   "path": [
+    "House",
+    "House_Windows"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "Win_G_Living_E14": {
+   "path": [
+    "House",
+    "House_Windows"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "Win_G_Living_E14_Glass": {
+   "path": [
+    "House",
+    "House_Windows"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "Win_G_Living_E15": {
+   "path": [
+    "House",
+    "House_Windows"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "Win_G_Living_E15_Glass": {
+   "path": [
+    "House",
+    "House_Windows"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "Win_G_Living_E16": {
+   "path": [
+    "House",
+    "House_Windows"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "Win_G_Living_E16_Glass": {
+   "path": [
+    "House",
+    "House_Windows"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "Win_G_Living_N17": {
+   "path": [
+    "House",
+    "House_Windows"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "Win_G_Living_N17_Glass": {
+   "path": [
+    "House",
+    "House_Windows"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "Win_U_Bed1_W18": {
+   "path": [
+    "House",
+    "House_Windows"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "Win_U_Bed1_W18_Glass": {
+   "path": [
+    "House",
+    "House_Windows"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "Win_U_Bed1_S19": {
+   "path": [
+    "House",
+    "House_Windows"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "Win_U_Bed1_S19_Glass": {
+   "path": [
+    "House",
+    "House_Windows"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "Win_U_Bed2_W20": {
+   "path": [
+    "House",
+    "House_Windows"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "Win_U_Bed2_W20_Glass": {
+   "path": [
+    "House",
+    "House_Windows"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "Win_U_Bed3_W21": {
+   "path": [
+    "House",
+    "House_Windows"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "Win_U_Bed3_W21_Glass": {
+   "path": [
+    "House",
+    "House_Windows"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "Win_U_Bed3_N22": {
+   "path": [
+    "House",
+    "House_Windows"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "Win_U_Bed3_N22_Glass": {
+   "path": [
+    "House",
+    "House_Windows"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "Win_U_Bed4_E23": {
+   "path": [
+    "House",
+    "House_Windows"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "Win_U_Bed4_E23_Glass": {
+   "path": [
+    "House",
+    "House_Windows"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "Win_U_Bed4_S24": {
+   "path": [
+    "House",
+    "House_Windows"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "Win_U_Bed4_S24_Glass": {
+   "path": [
+    "House",
+    "House_Windows"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "Win_U_Bath_E25": {
+   "path": [
+    "House",
+    "House_Windows"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "Win_U_Bath_E25_Glass": {
+   "path": [
+    "House",
+    "House_Windows"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "Win_U_Her_N26": {
+   "path": [
+    "House",
+    "House_Windows"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "Win_U_Her_N26_Glass": {
+   "path": [
+    "House",
+    "House_Windows"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "Win_U_Her_E27": {
+   "path": [
+    "House",
+    "House_Windows"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "Win_U_Her_E27_Glass": {
+   "path": [
+    "House",
+    "House_Windows"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "Win_U_HallS_S28": {
+   "path": [
+    "House",
+    "House_Windows"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "Win_U_HallS_S28_Glass": {
+   "path": [
+    "House",
+    "House_Windows"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "Win_U_HallN_N29": {
+   "path": [
+    "House",
+    "House_Windows"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "Win_U_HallN_N29_Glass": {
+   "path": [
+    "House",
+    "House_Windows"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "Stair_B_Flight1": {
+   "path": [
+    "House",
+    "House_Stairs"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "Stair_B_Tread1_1": {
+   "path": [
+    "House",
+    "House_Stairs"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "Stair_B_Tread1_2": {
+   "path": [
+    "House",
+    "House_Stairs"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "Stair_B_Tread1_3": {
+   "path": [
+    "House",
+    "House_Stairs"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "Stair_B_Tread1_4": {
+   "path": [
+    "House",
+    "House_Stairs"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "Stair_B_Tread1_5": {
+   "path": [
+    "House",
+    "House_Stairs"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "Stair_B_Tread1_6": {
+   "path": [
+    "House",
+    "House_Stairs"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "Stair_B_Tread1_7": {
+   "path": [
+    "House",
+    "House_Stairs"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "Stair_B_Tread1_8": {
+   "path": [
+    "House",
+    "House_Stairs"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "Stair_B_Landing": {
+   "path": [
+    "House",
+    "House_Stairs"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "Stair_B_LandingTop": {
+   "path": [
+    "House",
+    "House_Stairs"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "Stair_B_Flight2": {
+   "path": [
+    "House",
+    "House_Stairs"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "Stair_B_Tread2_1": {
+   "path": [
+    "House",
+    "House_Stairs"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "Stair_B_Tread2_2": {
+   "path": [
+    "House",
+    "House_Stairs"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "Stair_B_Tread2_3": {
+   "path": [
+    "House",
+    "House_Stairs"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "Stair_B_Tread2_4": {
+   "path": [
+    "House",
+    "House_Stairs"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "Stair_B_Tread2_5": {
+   "path": [
+    "House",
+    "House_Stairs"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "Stair_B_Tread2_6": {
+   "path": [
+    "House",
+    "House_Stairs"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "Stair_B_Tread2_7": {
+   "path": [
+    "House",
+    "House_Stairs"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "Stair_B_Tread2_8": {
+   "path": [
+    "House",
+    "House_Stairs"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "Ramp_B_1": {
+   "path": [
+    "House",
+    "House_Stairs"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "Ramp_B_2": {
+   "path": [
+    "House",
+    "House_Stairs"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "Stair_B_Rail1in": {
+   "path": [
+    "House",
+    "House_Stairs"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "Stair_B_Rail1out": {
+   "path": [
+    "House",
+    "House_Stairs"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "Stair_B_Rail2in": {
+   "path": [
+    "House",
+    "House_Stairs"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "Stair_B_Rail2out": {
+   "path": [
+    "House",
+    "House_Stairs"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "Stair_G_Foyer": {
+   "path": [
+    "House",
+    "House_Stairs"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "Ramp_B_Block": {
+   "path": [
+    "House",
+    "House_Stairs"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "Stair_G_FoyerTop": {
+   "path": [
+    "House",
+    "House_Stairs"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "Stair_G_Flight1": {
+   "path": [
+    "House",
+    "House_Stairs"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "Stair_G_Tread1_1": {
+   "path": [
+    "House",
+    "House_Stairs"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "Stair_G_Tread1_2": {
+   "path": [
+    "House",
+    "House_Stairs"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "Stair_G_Tread1_3": {
+   "path": [
+    "House",
+    "House_Stairs"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "Stair_G_Tread1_4": {
+   "path": [
+    "House",
+    "House_Stairs"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "Stair_G_Tread1_5": {
+   "path": [
+    "House",
+    "House_Stairs"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "Stair_G_Tread1_6": {
+   "path": [
+    "House",
+    "House_Stairs"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "Stair_G_Tread1_7": {
+   "path": [
+    "House",
+    "House_Stairs"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "Stair_G_Tread1_8": {
+   "path": [
+    "House",
+    "House_Stairs"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "Stair_G_Landing": {
+   "path": [
+    "House",
+    "House_Stairs"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "Stair_G_LandingTop": {
+   "path": [
+    "House",
+    "House_Stairs"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "Stair_G_Flight2": {
+   "path": [
+    "House",
+    "House_Stairs"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "Stair_G_Tread2_1": {
+   "path": [
+    "House",
+    "House_Stairs"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "Stair_G_Tread2_2": {
+   "path": [
+    "House",
+    "House_Stairs"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "Stair_G_Tread2_3": {
+   "path": [
+    "House",
+    "House_Stairs"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "Stair_G_Tread2_4": {
+   "path": [
+    "House",
+    "House_Stairs"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "Stair_G_Tread2_5": {
+   "path": [
+    "House",
+    "House_Stairs"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "Stair_G_Tread2_6": {
+   "path": [
+    "House",
+    "House_Stairs"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "Stair_G_Tread2_7": {
+   "path": [
+    "House",
+    "House_Stairs"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "Stair_G_Tread2_8": {
+   "path": [
+    "House",
+    "House_Stairs"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "Ramp_G_1": {
+   "path": [
+    "House",
+    "House_Stairs"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "Ramp_G_2": {
+   "path": [
+    "House",
+    "House_Stairs"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "Stair_G_Rail1in": {
+   "path": [
+    "House",
+    "House_Stairs"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "Stair_G_Rail1out": {
+   "path": [
+    "House",
+    "House_Stairs"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "Stair_G_Rail2in": {
+   "path": [
+    "House",
+    "House_Stairs"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "Stair_G_Rail2out": {
+   "path": [
+    "House",
+    "House_Stairs"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "Stair_U_Foyer": {
+   "path": [
+    "House",
+    "House_Stairs"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "Stair_U_FoyerTop": {
+   "path": [
+    "House",
+    "House_Stairs"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "Stair_U_Flight1": {
+   "path": [
+    "House",
+    "House_Stairs"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "Stair_U_Tread1_1": {
+   "path": [
+    "House",
+    "House_Stairs"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "Stair_U_Tread1_2": {
+   "path": [
+    "House",
+    "House_Stairs"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "Stair_U_Tread1_3": {
+   "path": [
+    "House",
+    "House_Stairs"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "Stair_U_Tread1_4": {
+   "path": [
+    "House",
+    "House_Stairs"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "Stair_U_Tread1_5": {
+   "path": [
+    "House",
+    "House_Stairs"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "Stair_U_Tread1_6": {
+   "path": [
+    "House",
+    "House_Stairs"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "Stair_U_Tread1_7": {
+   "path": [
+    "House",
+    "House_Stairs"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "Stair_U_Tread1_8": {
+   "path": [
+    "House",
+    "House_Stairs"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "Stair_U_Landing": {
+   "path": [
+    "House",
+    "House_Stairs"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "Stair_U_LandingTop": {
+   "path": [
+    "House",
+    "House_Stairs"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "Stair_U_Flight2": {
+   "path": [
+    "House",
+    "House_Stairs"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "Stair_U_Tread2_1": {
+   "path": [
+    "House",
+    "House_Stairs"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "Stair_U_Tread2_2": {
+   "path": [
+    "House",
+    "House_Stairs"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "Stair_U_Tread2_3": {
+   "path": [
+    "House",
+    "House_Stairs"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "Stair_U_Tread2_4": {
+   "path": [
+    "House",
+    "House_Stairs"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "Stair_U_Tread2_5": {
+   "path": [
+    "House",
+    "House_Stairs"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "Stair_U_Tread2_6": {
+   "path": [
+    "House",
+    "House_Stairs"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "Stair_U_Tread2_7": {
+   "path": [
+    "House",
+    "House_Stairs"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "Stair_U_Tread2_8": {
+   "path": [
+    "House",
+    "House_Stairs"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "Ramp_U_1": {
+   "path": [
+    "House",
+    "House_Stairs"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "Ramp_U_2": {
+   "path": [
+    "House",
+    "House_Stairs"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "Stair_U_Rail1in": {
+   "path": [
+    "House",
+    "House_Stairs"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "Stair_U_Rail1out": {
+   "path": [
+    "House",
+    "House_Stairs"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "Stair_U_Rail2in": {
+   "path": [
+    "House",
+    "House_Stairs"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "Stair_U_Rail2out": {
+   "path": [
+    "House",
+    "House_Stairs"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "Stair_A_Foyer": {
+   "path": [
+    "House",
+    "House_Stairs"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "Stair_A_FoyerTop": {
+   "path": [
+    "House",
+    "House_Stairs"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "Stair_B_Foyer": {
+   "path": [
+    "House",
+    "House_Stairs"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "Stair_Wall_W": {
+   "path": [
+    "House",
+    "House_Stairs"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "Stair_Wall_E": {
+   "path": [
+    "House",
+    "House_Stairs"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "Stair_Wall_N": {
+   "path": [
+    "House",
+    "House_Stairs"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "Stair_Wall_Spine": {
+   "path": [
+    "House",
+    "House_Stairs"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "Stair_Guard_Attic": {
+   "path": [
+    "House",
+    "House_Stairs"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "Stair_Cap_W": {
+   "path": [
+    "House",
+    "House_Stairs"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "Stair_Cap_E": {
+   "path": [
+    "House",
+    "House_Stairs"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "Stair_Cap_N": {
+   "path": [
+    "House",
+    "House_Stairs"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "Stair_Cap_Spine": {
+   "path": [
+    "House",
+    "House_Stairs"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "Stair_Cap_Guard": {
+   "path": [
+    "House",
+    "House_Stairs"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "Attic_floor": {
+   "path": [
+    "House",
+    "House_Attic"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "Attic_floor.001": {
+   "path": [
+    "House",
+    "House_Attic"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "Attic_floor.002": {
+   "path": [
+    "House",
+    "House_Attic"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "Attic_floor.003": {
+   "path": [
+    "House",
+    "House_Attic"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "RoofTerrace_Deck": {
+   "path": [
+    "House",
+    "House_Attic"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "Attic_Knee_S": {
+   "path": [
+    "House",
+    "House_Attic"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "Attic_Knee_N": {
+   "path": [
+    "House",
+    "House_Attic"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "Attic_Gable_W": {
+   "path": [
+    "House",
+    "House_Attic"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "Attic_Gable_E": {
+   "path": [
+    "House",
+    "House_Attic"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "Attic_Partition": {
+   "path": [
+    "House",
+    "House_Attic"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "Win_A_Nook_W": {
+   "path": [
+    "House",
+    "House_Attic"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "Win_A_Nook_W_Glass": {
+   "path": [
+    "House",
+    "House_Attic"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "Attic_FlatCeiling": {
+   "path": [
+    "House",
+    "House_Attic"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "Attic_Beam": {
+   "path": [
+    "House",
+    "House_Attic"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "Attic_Slope_S": {
+   "path": [
+    "House",
+    "House_Attic"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "Roof_S": {
+   "path": [
+    "House",
+    "House_Attic"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "Roof_Fascia_S": {
+   "path": [
+    "House",
+    "House_Attic"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "Roof_Barge_S_0": {
+   "path": [
+    "House",
+    "House_Attic"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "Roof_Barge_S_1": {
+   "path": [
+    "House",
+    "House_Attic"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "RoofWindow_S0": {
+   "path": [
+    "House",
+    "House_Attic"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "RoofWindow_S0_Glass": {
+   "path": [
+    "House",
+    "House_Attic"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "RoofWindow_S1": {
+   "path": [
+    "House",
+    "House_Attic"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "RoofWindow_S1_Glass": {
+   "path": [
+    "House",
+    "House_Attic"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "RoofWindow_S2": {
+   "path": [
+    "House",
+    "House_Attic"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "RoofWindow_S2_Glass": {
+   "path": [
+    "House",
+    "House_Attic"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "Attic_Slope_N": {
+   "path": [
+    "House",
+    "House_Attic"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "Roof_N": {
+   "path": [
+    "House",
+    "House_Attic"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "Roof_Fascia_N": {
+   "path": [
+    "House",
+    "House_Attic"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "Roof_Barge_N_0": {
+   "path": [
+    "House",
+    "House_Attic"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "Roof_Barge_N_1": {
+   "path": [
+    "House",
+    "House_Attic"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "RoofWindow_N0": {
+   "path": [
+    "House",
+    "House_Attic"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "RoofWindow_N0_Glass": {
+   "path": [
+    "House",
+    "House_Attic"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "RoofWindow_N1": {
+   "path": [
+    "House",
+    "House_Attic"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "RoofWindow_N1_Glass": {
+   "path": [
+    "House",
+    "House_Attic"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "RoofWindow_N2": {
+   "path": [
+    "House",
+    "House_Attic"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "RoofWindow_N2_Glass": {
+   "path": [
+    "House",
+    "House_Attic"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "Roof_Ridge": {
+   "path": [
+    "House",
+    "House_Attic"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "Facade_N": {
+   "path": [
+    "House",
+    "House_Outside"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "Facade_Plinth_N": {
+   "path": [
+    "House",
+    "House_Outside"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "Facade_Trim_N": {
+   "path": [
+    "House",
+    "House_Outside"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "Facade_S": {
+   "path": [
+    "House",
+    "House_Outside"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "Facade_Plinth_S": {
+   "path": [
+    "House",
+    "House_Outside"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "Facade_Trim_S": {
+   "path": [
+    "House",
+    "House_Outside"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "Facade_E": {
+   "path": [
+    "House",
+    "House_Outside"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "Facade_Plinth_E": {
+   "path": [
+    "House",
+    "House_Outside"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "Facade_Trim_E": {
+   "path": [
+    "House",
+    "House_Outside"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "Facade_W": {
+   "path": [
+    "House",
+    "House_Outside"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "Facade_Plinth_W": {
+   "path": [
+    "House",
+    "House_Outside"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "Facade_Trim_W": {
+   "path": [
+    "House",
+    "House_Outside"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "RoofTerrace_Coping": {
+   "path": [
+    "House",
+    "House_Outside"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "Facade_Gable_W": {
+   "path": [
+    "House",
+    "House_Outside"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "Facade_Gable_E": {
+   "path": [
+    "House",
+    "House_Outside"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "Garden_Lawn": {
+   "path": [
+    "House",
+    "House_Outside"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "Garden_Lawn.001": {
+   "path": [
+    "House",
+    "House_Outside"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "Garden_Lawn.002": {
+   "path": [
+    "House",
+    "House_Outside"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "Garden_Lawn.003": {
+   "path": [
+    "House",
+    "House_Outside"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "Garden_Path": {
+   "path": [
+    "House",
+    "House_Outside"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "Garden_Step": {
+   "path": [
+    "House",
+    "House_Outside"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "Porch_Roof": {
+   "path": [
+    "House",
+    "House_Outside"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "Porch_Bracket_0": {
+   "path": [
+    "House",
+    "House_Outside"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "Porch_Bracket_1": {
+   "path": [
+    "House",
+    "House_Outside"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  },
+  "Garden_Hedge": {
+   "path": [
+    "House",
+    "House_Outside"
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soft": false
+  }
+ },
+ "materials": {
+  "wood_tvunit": {
+   "hex": "#BE8862",
+   "paint": 0.05,
+   "emit": "",
+   "emitStrength": 0.0,
+   "rough": 0.9
+  },
+  "wood_caramel": {
+   "hex": "#CC9367",
+   "paint": 0.05,
+   "emit": "",
+   "emitStrength": 0.0,
+   "rough": 0.9
+  },
+  "paint_white": {
+   "hex": "#F6F0E8",
+   "paint": 0.03,
+   "emit": "",
+   "emitStrength": 0.0,
+   "rough": 0.9
+  },
+  "metal_brass": {
+   "hex": "#D9B36A",
+   "paint": 0.04,
+   "emit": "",
+   "emitStrength": 0.0,
+   "rough": 0.5
+  },
+  "plastic_black": {
+   "hex": "#2B2730",
+   "paint": 0.02,
+   "emit": "",
+   "emitStrength": 0.0,
+   "rough": 0.6
+  },
+  "fabric_rose": {
+   "hex": "#FF8899",
+   "paint": 0.07,
+   "emit": "",
+   "emitStrength": 0.0,
+   "rough": 0.9
+  },
+  "tv_screen": {
+   "hex": "#15131C",
+   "paint": 0,
+   "emit": "",
+   "emitStrength": 0.0,
+   "rough": 0.25
+  },
+  "fabric_cream": {
+   "hex": "#F2DCC4",
+   "paint": 0.06,
+   "emit": "",
+   "emitStrength": 0.0,
+   "rough": 0.9
+  },
+  "wood_honey": {
+   "hex": "#DA9970",
+   "paint": 0.05,
+   "emit": "",
+   "emitStrength": 0.0,
+   "rough": 0.9
+  },
+  "fabric_olive": {
+   "hex": "#B0B681",
+   "paint": 0.07,
+   "emit": "",
+   "emitStrength": 0.0,
+   "rough": 0.9
+  },
+  "lamp_shade": {
+   "hex": "#FFE9C7",
+   "paint": 0.03,
+   "emit": "#FFCA79",
+   "emitStrength": 2.5,
+   "rough": 0.9
+  },
+  "lamp_bulb": {
+   "hex": "#FFF3D6",
+   "paint": 0,
+   "emit": "#FFD9A0",
+   "emitStrength": 12,
+   "rough": 0.9
+  },
+  "book_8": {
+   "hex": "#E8C36A",
+   "paint": 0.04,
+   "emit": "",
+   "emitStrength": 0.0,
+   "rough": 0.9
+  },
+  "book_6": {
+   "hex": "#FFCCCC",
+   "paint": 0.04,
+   "emit": "",
+   "emitStrength": 0.0,
+   "rough": 0.9
+  },
+  "book_3": {
+   "hex": "#66BBAA",
+   "paint": 0.04,
+   "emit": "",
+   "emitStrength": 0.0,
+   "rough": 0.9
+  },
+  "book_0": {
+   "hex": "#EE5577",
+   "paint": 0.04,
+   "emit": "",
+   "emitStrength": 0.0,
+   "rough": 0.9
+  },
+  "book_2": {
+   "hex": "#99BB77",
+   "paint": 0.04,
+   "emit": "",
+   "emitStrength": 0.0,
+   "rough": 0.9
+  },
+  "book_1": {
+   "hex": "#F0B686",
+   "paint": 0.04,
+   "emit": "",
+   "emitStrength": 0.0,
+   "rough": 0.9
+  },
+  "book_5": {
+   "hex": "#C9A0DC",
+   "paint": 0.04,
+   "emit": "",
+   "emitStrength": 0.0,
+   "rough": 0.9
+  },
+  "book_4": {
+   "hex": "#F2DCC4",
+   "paint": 0.04,
+   "emit": "",
+   "emitStrength": 0.0,
+   "rough": 0.9
+  },
+  "book_9": {
+   "hex": "#B56B6B",
+   "paint": 0.04,
+   "emit": "",
+   "emitStrength": 0.0,
+   "rough": 0.9
+  },
+  "book_7": {
+   "hex": "#7FA6D9",
+   "paint": 0.04,
+   "emit": "",
+   "emitStrength": 0.0,
+   "rough": 0.9
+  },
+  "vinyl": {
+   "hex": "#1E1B22",
+   "paint": 0,
+   "emit": "",
+   "emitStrength": 0.0,
+   "rough": 0.35
+  },
+  "fabric_sage": {
+   "hex": "#99BB77",
+   "paint": 0.07,
+   "emit": "",
+   "emitStrength": 0.0,
+   "rough": 0.9
+  },
+  "glass_window": {
+   "hex": "#DDEFF5",
+   "paint": 0,
+   "emit": "#FFF1DC",
+   "emitStrength": 1.2,
+   "rough": 0.1
+  },
+  "art_0": {
+   "hex": "#F7C6B4",
+   "paint": 0.12,
+   "emit": "",
+   "emitStrength": 0.0,
+   "rough": 0.9
+  },
+  "art_1": {
+   "hex": "#BFE0D0",
+   "paint": 0.12,
+   "emit": "",
+   "emitStrength": 0.0,
+   "rough": 0.9
+  },
+  "art_2": {
+   "hex": "#FBE3A8",
+   "paint": 0.12,
+   "emit": "",
+   "emitStrength": 0.0,
+   "rough": 0.9
+  },
+  "art_3": {
+   "hex": "#E9C2E0",
+   "paint": 0.12,
+   "emit": "",
+   "emitStrength": 0.0,
+   "rough": 0.9
+  },
+  "art_4": {
+   "hex": "#C6DAF2",
+   "paint": 0.12,
+   "emit": "",
+   "emitStrength": 0.0,
+   "rough": 0.9
+  },
+  "pot_terracotta": {
+   "hex": "#D98A62",
+   "paint": 0.06,
+   "emit": "",
+   "emitStrength": 0.0,
+   "rough": 0.9
+  },
+  "soil": {
+   "hex": "#5A4038",
+   "paint": 0.05,
+   "emit": "",
+   "emitStrength": 0.0,
+   "rough": 0.9
+  },
+  "plant_leaf_dark": {
+   "hex": "#4F8A5F",
+   "paint": 0.1,
+   "emit": "",
+   "emitStrength": 0.0,
+   "rough": 0.9
+  },
+  "plant_leaf": {
+   "hex": "#6FA36B",
+   "paint": 0.1,
+   "emit": "",
+   "emitStrength": 0.0,
+   "rough": 0.9
+  },
+  "fabric_oatmeal": {
+   "hex": "#DDD2C6",
+   "paint": 0.06,
+   "emit": "",
+   "emitStrength": 0.0,
+   "rough": 0.9
+  },
+  "cab_caramel": {
+   "hex": "#D7BB9E",
+   "paint": 0.04,
+   "emit": "",
+   "emitStrength": 0.0,
+   "rough": 0.9
+  },
+  "cab_cream": {
+   "hex": "#F4E7D3",
+   "paint": 0.03,
+   "emit": "",
+   "emitStrength": 0.0,
+   "rough": 0.9
+  },
+  "tile_splash": {
+   "hex": "#FBF3E6",
+   "paint": 0.03,
+   "emit": "",
+   "emitStrength": 0.0,
+   "rough": 0.4
+  },
+  "metal_steel": {
+   "hex": "#C9CCD2",
+   "paint": 0.03,
+   "emit": "",
+   "emitStrength": 0.0,
+   "rough": 0.35
+  },
+  "paint_peach": {
+   "hex": "#FFAAAA",
+   "paint": 0.04,
+   "emit": "",
+   "emitStrength": 0.0,
+   "rough": 0.9
+  },
+  "enamel_mint": {
+   "hex": "#A6C5C3",
+   "paint": 0.03,
+   "emit": "",
+   "emitStrength": 0.0,
+   "rough": 0.45
+  },
+  "enamel_teal": {
+   "hex": "#66BBAA",
+   "paint": 0.03,
+   "emit": "",
+   "emitStrength": 0.0,
+   "rough": 0.45
+  },
+  "fabric_apricot": {
+   "hex": "#F0B686",
+   "paint": 0.06,
+   "emit": "",
+   "emitStrength": 0.0,
+   "rough": 0.9
+  },
+  "fabric_gingham": {
+   "hex": "#F7B7B0",
+   "paint": 0.05,
+   "emit": "",
+   "emitStrength": 0.0,
+   "rough": 0.9
+  },
+  "paint_pink": {
+   "hex": "#FFCCCC",
+   "paint": 0.04,
+   "emit": "",
+   "emitStrength": 0.0,
+   "rough": 0.9
+  },
+  "wood_pale": {
+   "hex": "#E8C9A8",
+   "paint": 0.05,
+   "emit": "",
+   "emitStrength": 0.0,
+   "rough": 0.9
+  },
+  "paint_offwhite": {
+   "hex": "#E9DBD2",
+   "paint": 0.03,
+   "emit": "",
+   "emitStrength": 0.0,
+   "rough": 0.9
+  },
+  "paint_whitepink": {
+   "hex": "#ECDEDC",
+   "paint": 0.03,
+   "emit": "",
+   "emitStrength": 0.0,
+   "rough": 0.9
+  },
+  "fairy_light": {
+   "hex": "#FFF2D0",
+   "paint": 0,
+   "emit": "#FFD27A",
+   "emitStrength": 14,
+   "rough": 0.9
+  },
+  "plastic_white": {
+   "hex": "#F4F1F4",
+   "paint": 0.02,
+   "emit": "",
+   "emitStrength": 0.0,
+   "rough": 0.5
+  },
+  "pc_screen": {
+   "hex": "#1B1830",
+   "paint": 0,
+   "emit": "#9FB8FF",
+   "emitStrength": 1.5,
+   "rough": 0.25
+  },
+  "fabric_lilac": {
+   "hex": "#D9C2EE",
+   "paint": 0.05,
+   "emit": "",
+   "emitStrength": 0.0,
+   "rough": 0.9
+  },
+  "lamp_shade_pink": {
+   "hex": "#FFE3DF",
+   "paint": 0.03,
+   "emit": "#FFC9A8",
+   "emitStrength": 2.5,
+   "rough": 0.9
+  },
+  "mirror": {
+   "hex": "#E8EEF2",
+   "paint": 0,
+   "emit": "",
+   "emitStrength": 0.0,
+   "rough": 0.04
+  },
+  "fabric_duvet_pink": {
+   "hex": "#FFC2CB",
+   "paint": 0.05,
+   "emit": "",
+   "emitStrength": 0.0,
+   "rough": 0.9
+  },
+  "plush_bear": {
+   "hex": "#AA7744",
+   "paint": 0.06,
+   "emit": "",
+   "emitStrength": 0.0,
+   "rough": 0.9
+  },
+  "plush_bear_light": {
+   "hex": "#E9CFA8",
+   "paint": 0.05,
+   "emit": "",
+   "emitStrength": 0.0,
+   "rough": 0.9
+  },
+  "plush_bunny": {
+   "hex": "#FBEFF2",
+   "paint": 0.04,
+   "emit": "",
+   "emitStrength": 0.0,
+   "rough": 0.9
+  },
+  "fabric_linen_white": {
+   "hex": "#FFF9F5",
+   "paint": 0.03,
+   "emit": "",
+   "emitStrength": 0.0,
+   "rough": 0.9
+  },
+  "door_blush": {
+   "hex": "#F6D6D4",
+   "paint": 0.03,
+   "emit": "",
+   "emitStrength": 0.0,
+   "rough": 0.9
+  },
+  "door_cream": {
+   "hex": "#F3E3CC",
+   "paint": 0.03,
+   "emit": "",
+   "emitStrength": 0.0,
+   "rough": 0.9
+  },
+  "door_locked": {
+   "hex": "#7A4A55",
+   "paint": 0.06,
+   "emit": "",
+   "emitStrength": 0.0,
+   "rough": 0.9
+  },
+  "door_front": {
+   "hex": "#B9795A",
+   "paint": 0.05,
+   "emit": "",
+   "emitStrength": 0.0,
+   "rough": 0.9
+  },
+  "enamel_white": {
+   "hex": "#FBFAF7",
+   "paint": 0.02,
+   "emit": "",
+   "emitStrength": 0.0,
+   "rough": 0.3
+  },
+  "water": {
+   "hex": "#BFE6EA",
+   "paint": 0.02,
+   "emit": "",
+   "emitStrength": 0.0,
+   "rough": 0.1
+  },
+  "rubber_duck": {
+   "hex": "#FFD34D",
+   "paint": 0.03,
+   "emit": "",
+   "emitStrength": 0.0,
+   "rough": 0.4
+  },
+  "duck_beak": {
+   "hex": "#FF8A3D",
+   "paint": 0,
+   "emit": "",
+   "emitStrength": 0.0,
+   "rough": 0.4
+  },
+  "bottle_0": {
+   "hex": "#FFB7C5",
+   "paint": 0.03,
+   "emit": "",
+   "emitStrength": 0.0,
+   "rough": 0.4
+  },
+  "bottle_1": {
+   "hex": "#B7E0D2",
+   "paint": 0.03,
+   "emit": "",
+   "emitStrength": 0.0,
+   "rough": 0.4
+  },
+  "bottle_2": {
+   "hex": "#FBE3A8",
+   "paint": 0.03,
+   "emit": "",
+   "emitStrength": 0.0,
+   "rough": 0.4
+  },
+  "bottle_3": {
+   "hex": "#C9B8F0",
+   "paint": 0.03,
+   "emit": "",
+   "emitStrength": 0.0,
+   "rough": 0.4
+  },
+  "bottle_4": {
+   "hex": "#F6F0E8",
+   "paint": 0.03,
+   "emit": "",
+   "emitStrength": 0.0,
+   "rough": 0.4
+  },
+  "flower_0": {
+   "hex": "#FF8899",
+   "paint": 0.05,
+   "emit": "",
+   "emitStrength": 0.0,
+   "rough": 0.9
+  },
+  "fabric_towel": {
+   "hex": "#FFD9DE",
+   "paint": 0.05,
+   "emit": "",
+   "emitStrength": 0.0,
+   "rough": 0.9
+  },
+  "wood_deck": {
+   "hex": "#C99A72",
+   "paint": 0.06,
+   "emit": "",
+   "emitStrength": 0.0,
+   "rough": 0.9
+  },
+  "rail_white": {
+   "hex": "#F3EEE8",
+   "paint": 0.03,
+   "emit": "",
+   "emitStrength": 0.0,
+   "rough": 0.9
+  },
+  "flower_2": {
+   "hex": "#F6F0E8",
+   "paint": 0.05,
+   "emit": "",
+   "emitStrength": 0.0,
+   "rough": 0.9
+  },
+  "flower_4": {
+   "hex": "#FF6F6F",
+   "paint": 0.05,
+   "emit": "",
+   "emitStrength": 0.0,
+   "rough": 0.9
+  },
+  "flower_1": {
+   "hex": "#FFD27A",
+   "paint": 0.05,
+   "emit": "",
+   "emitStrength": 0.0,
+   "rough": 0.9
+  },
+  "flower_3": {
+   "hex": "#C9A0DC",
+   "paint": 0.05,
+   "emit": "",
+   "emitStrength": 0.0,
+   "rough": 0.9
+  },
+  "ceramic_0": {
+   "hex": "#FFD9DE",
+   "paint": 0.03,
+   "emit": "",
+   "emitStrength": 0.0,
+   "rough": 0.4
+  },
+  "tea": {
+   "hex": "#C97B4A",
+   "paint": 0.02,
+   "emit": "",
+   "emitStrength": 0.0,
+   "rough": 0.3
+  },
+  "ceramic_2": {
+   "hex": "#BFE0D0",
+   "paint": 0.03,
+   "emit": "",
+   "emitStrength": 0.0,
+   "rough": 0.4
+  },
+  "plastic_grey": {
+   "hex": "#8E8A93",
+   "paint": 0.03,
+   "emit": "",
+   "emitStrength": 0.0,
+   "rough": 0.7
+  },
+  "ceramic_1": {
+   "hex": "#F6F0E8",
+   "paint": 0.03,
+   "emit": "",
+   "emitStrength": 0.0,
+   "rough": 0.4
+  },
+  "ceramic_4": {
+   "hex": "#D9C2EE",
+   "paint": 0.03,
+   "emit": "",
+   "emitStrength": 0.0,
+   "rough": 0.4
+  },
+  "ceramic_3": {
+   "hex": "#FBE3A8",
+   "paint": 0.03,
+   "emit": "",
+   "emitStrength": 0.0,
+   "rough": 0.4
+  },
+  "fruit_0": {
+   "hex": "#F2545B",
+   "paint": 0.05,
+   "emit": "",
+   "emitStrength": 0.0,
+   "rough": 0.9
+  },
+  "fruit_1": {
+   "hex": "#FFB84D",
+   "paint": 0.05,
+   "emit": "",
+   "emitStrength": 0.0,
+   "rough": 0.9
+  },
+  "fruit_2": {
+   "hex": "#F7E26B",
+   "paint": 0.05,
+   "emit": "",
+   "emitStrength": 0.0,
+   "rough": 0.9
+  },
+  "fruit_3": {
+   "hex": "#9BCB6B",
+   "paint": 0.05,
+   "emit": "",
+   "emitStrength": 0.0,
+   "rough": 0.9
+  },
+  "card_face": {
+   "hex": "#FFFDF8",
+   "paint": 0,
+   "emit": "",
+   "emitStrength": 0.0,
+   "rough": 0.9
+  },
+  "card_back": {
+   "hex": "#EE5577",
+   "paint": 0.02,
+   "emit": "",
+   "emitStrength": 0.0,
+   "rough": 0.9
+  },
+  "ink_9": {
+   "hex": "#9BD0F5",
+   "paint": 0.03,
+   "emit": "",
+   "emitStrength": 0.0,
+   "rough": 0.9
+  },
+  "ink_1": {
+   "hex": "#FFD27A",
+   "paint": 0.03,
+   "emit": "",
+   "emitStrength": 0.0,
+   "rough": 0.9
+  },
+  "ink_2": {
+   "hex": "#7FC8A9",
+   "paint": 0.03,
+   "emit": "",
+   "emitStrength": 0.0,
+   "rough": 0.9
+  },
+  "ink_3": {
+   "hex": "#7FA6D9",
+   "paint": 0.03,
+   "emit": "",
+   "emitStrength": 0.0,
+   "rough": 0.9
+  },
+  "ink_5": {
+   "hex": "#F6F0E8",
+   "paint": 0.03,
+   "emit": "",
+   "emitStrength": 0.0,
+   "rough": 0.9
+  },
+  "ink_4": {
+   "hex": "#C9A0DC",
+   "paint": 0.03,
+   "emit": "",
+   "emitStrength": 0.0,
+   "rough": 0.9
+  },
+  "ink_6": {
+   "hex": "#5B4A6B",
+   "paint": 0.03,
+   "emit": "",
+   "emitStrength": 0.0,
+   "rough": 0.9
+  },
+  "ink_0": {
+   "hex": "#FF8899",
+   "paint": 0.03,
+   "emit": "",
+   "emitStrength": 0.0,
+   "rough": 0.9
+  },
+  "ink_7": {
+   "hex": "#FFB38A",
+   "paint": 0.03,
+   "emit": "",
+   "emitStrength": 0.0,
+   "rough": 0.9
+  },
+  "tv_home": {
+   "hex": "#2A2440",
+   "paint": 0,
+   "emit": "#3A2F5E",
+   "emitStrength": 1.2,
+   "rough": 0.9
+  },
+  "tv_tile_4": {
+   "hex": "#C9A0DC",
+   "paint": 0,
+   "emit": "#C9A0DC",
+   "emitStrength": 1.6,
+   "rough": 0.9
+  },
+  "tv_tile_0": {
+   "hex": "#FF8899",
+   "paint": 0,
+   "emit": "#FF8899",
+   "emitStrength": 1.6,
+   "rough": 0.9
+  },
+  "tv_tile_1": {
+   "hex": "#FFD27A",
+   "paint": 0,
+   "emit": "#FFD27A",
+   "emitStrength": 1.6,
+   "rough": 0.9
+  },
+  "tv_tile_2": {
+   "hex": "#7FC8A9",
+   "paint": 0,
+   "emit": "#7FC8A9",
+   "emitStrength": 1.6,
+   "rough": 0.9
+  },
+  "tv_tile_3": {
+   "hex": "#7FA6D9",
+   "paint": 0,
+   "emit": "#7FA6D9",
+   "emitStrength": 1.6,
+   "rough": 0.9
+  },
+  "fabric_towel_mint": {
+   "hex": "#B7E0D2",
+   "paint": 0.05,
+   "emit": "",
+   "emitStrength": 0.0,
+   "rough": 0.9
+  },
+  "toast": {
+   "hex": "#E3B272",
+   "paint": 0.08,
+   "emit": "",
+   "emitStrength": 0.0,
+   "rough": 0.9
+  },
+  "paper": {
+   "hex": "#FFFDF6",
+   "paint": 0.01,
+   "emit": "",
+   "emitStrength": 0.0,
+   "rough": 0.9
+  },
+  "ink_8": {
+   "hex": "#EE5577",
+   "paint": 0.03,
+   "emit": "",
+   "emitStrength": 0.0,
+   "rough": 0.9
+  },
+  "cork": {
+   "hex": "#D2A679",
+   "paint": 0.08,
+   "emit": "",
+   "emitStrength": 0.0,
+   "rough": 0.9
+  },
+  "shoe_wrong": {
+   "hex": "#7A1626",
+   "paint": 0.05,
+   "emit": "",
+   "emitStrength": 0.0,
+   "rough": 0.9
+  },
+  "fabric_blush": {
+   "hex": "#E1C7CC",
+   "paint": 0.05,
+   "emit": "",
+   "emitStrength": 0.0,
+   "rough": 0.9
+  },
+  "pc_art_0": {
+   "hex": "#9BD0F5",
+   "paint": 0,
+   "emit": "#9BD0F5",
+   "emitStrength": 1.3,
+   "rough": 0.9
+  },
+  "pc_art_1": {
+   "hex": "#FFD27A",
+   "paint": 0,
+   "emit": "#FFD27A",
+   "emitStrength": 1.3,
+   "rough": 0.9
+  },
+  "pc_art_2": {
+   "hex": "#7FC8A9",
+   "paint": 0,
+   "emit": "#7FC8A9",
+   "emitStrength": 1.3,
+   "rough": 0.9
+  },
+  "pc_art_5": {
+   "hex": "#5B6FA3",
+   "paint": 0,
+   "emit": "#5B6FA3",
+   "emitStrength": 1.3,
+   "rough": 0.9
+  },
+  "pc_art_4": {
+   "hex": "#F6F0E8",
+   "paint": 0,
+   "emit": "#F6F0E8",
+   "emitStrength": 1.3,
+   "rough": 0.9
+  },
+  "pc_art_3": {
+   "hex": "#FF8899",
+   "paint": 0,
+   "emit": "#FF8899",
+   "emitStrength": 1.3,
+   "rough": 0.9
+  },
+  "fabric_beanbag": {
+   "hex": "#C9A0DC",
+   "paint": 0.06,
+   "emit": "",
+   "emitStrength": 0.0,
+   "rough": 0.9
+  },
+  "paint_cabinet": {
+   "hex": "#F4EADB",
+   "paint": 0.03,
+   "emit": "",
+   "emitStrength": 0.0,
+   "rough": 0.9
+  },
+  "ceramic_mint": {
+   "hex": "#A6C5C3",
+   "paint": 0.03,
+   "emit": "",
+   "emitStrength": 0.0,
+   "rough": 0.35
+  },
+  "ceramic_cream": {
+   "hex": "#F6EFE2",
+   "paint": 0.03,
+   "emit": "",
+   "emitStrength": 0.0,
+   "rough": 0.35
+  },
+  "umbrella_rose": {
+   "hex": "#F08A9B",
+   "paint": 0.04,
+   "emit": "",
+   "emitStrength": 0.0,
+   "rough": 0.9
+  },
+  "umbrella_teal": {
+   "hex": "#5FA8A0",
+   "paint": 0.04,
+   "emit": "",
+   "emitStrength": 0.0,
+   "rough": 0.9
+  },
+  "mat_coir": {
+   "hex": "#C9A26B",
+   "paint": 0.1,
+   "emit": "",
+   "emitStrength": 0.0,
+   "rough": 0.9
+  },
+  "mat_coir_dark": {
+   "hex": "#8E6B43",
+   "paint": 0.1,
+   "emit": "",
+   "emitStrength": 0.0,
+   "rough": 0.9
+  },
+  "rubber_white": {
+   "hex": "#F7F2EA",
+   "paint": 0.02,
+   "emit": "",
+   "emitStrength": 0.0,
+   "rough": 0.6
+  },
+  "shoe_canvas_rose": {
+   "hex": "#F08A9B",
+   "paint": 0.05,
+   "emit": "",
+   "emitStrength": 0.0,
+   "rough": 0.9
+  },
+  "shoe_insole": {
+   "hex": "#E9D9C4",
+   "paint": 0.03,
+   "emit": "",
+   "emitStrength": 0.0,
+   "rough": 0.9
+  },
+  "shoe_lace": {
+   "hex": "#FFFDF6",
+   "paint": 0.01,
+   "emit": "",
+   "emitStrength": 0.0,
+   "rough": 0.9
+  },
+  "shoe_leather": {
+   "hex": "#8A5A44",
+   "paint": 0.05,
+   "emit": "",
+   "emitStrength": 0.0,
+   "rough": 0.5
+  },
+  "shoe_canvas_navy": {
+   "hex": "#4D5E94",
+   "paint": 0.05,
+   "emit": "",
+   "emitStrength": 0.0,
+   "rough": 0.9
+  },
+  "jacket_fleece": {
+   "hex": "#E9D8BF",
+   "paint": 0.06,
+   "emit": "",
+   "emitStrength": 0.0,
+   "rough": 0.9
+  },
+  "jacket_fleece_trim": {
+   "hex": "#C9A77E",
+   "paint": 0.05,
+   "emit": "",
+   "emitStrength": 0.0,
+   "rough": 0.9
+  },
+  "jacket_fleece_pocket": {
+   "hex": "#DDC7A6",
+   "paint": 0.05,
+   "emit": "",
+   "emitStrength": 0.0,
+   "rough": 0.9
+  },
+  "jacket_fleece_lining": {
+   "hex": "#F6EFE2",
+   "paint": 0.04,
+   "emit": "",
+   "emitStrength": 0.0,
+   "rough": 0.9
+  },
+  "jacket_coat": {
+   "hex": "#C98B7A",
+   "paint": 0.06,
+   "emit": "",
+   "emitStrength": 0.0,
+   "rough": 0.9
+  },
+  "jacket_coat_trim": {
+   "hex": "#9E6253",
+   "paint": 0.05,
+   "emit": "",
+   "emitStrength": 0.0,
+   "rough": 0.9
+  },
+  "jacket_coat_pocket": {
+   "hex": "#B77A69",
+   "paint": 0.05,
+   "emit": "",
+   "emitStrength": 0.0,
+   "rough": 0.9
+  },
+  "jacket_coat_lining": {
+   "hex": "#F2DCC4",
+   "paint": 0.04,
+   "emit": "",
+   "emitStrength": 0.0,
+   "rough": 0.9
+  },
+  "jacket_hoodie": {
+   "hex": "#E8B64C",
+   "paint": 0.06,
+   "emit": "",
+   "emitStrength": 0.0,
+   "rough": 0.9
+  },
+  "jacket_hoodie_trim": {
+   "hex": "#C9963A",
+   "paint": 0.05,
+   "emit": "",
+   "emitStrength": 0.0,
+   "rough": 0.9
+  },
+  "jacket_hoodie_pocket": {
+   "hex": "#DBA640",
+   "paint": 0.05,
+   "emit": "",
+   "emitStrength": 0.0,
+   "rough": 0.9
+  },
+  "jacket_hoodie_lining": {
+   "hex": "#F6E7C0",
+   "paint": 0.04,
+   "emit": "",
+   "emitStrength": 0.0,
+   "rough": 0.9
+  },
+  "jacket_rain": {
+   "hex": "#5FA8A0",
+   "paint": 0.06,
+   "emit": "",
+   "emitStrength": 0.0,
+   "rough": 0.9
+  },
+  "jacket_rain_trim": {
+   "hex": "#3E7F7A",
+   "paint": 0.05,
+   "emit": "",
+   "emitStrength": 0.0,
+   "rough": 0.9
+  },
+  "jacket_rain_pocket": {
+   "hex": "#4F958E",
+   "paint": 0.05,
+   "emit": "",
+   "emitStrength": 0.0,
+   "rough": 0.9
+  },
+  "jacket_rain_lining": {
+   "hex": "#D9EEE9",
+   "paint": 0.04,
+   "emit": "",
+   "emitStrength": 0.0,
+   "rough": 0.9
+  },
+  "jacket_denim": {
+   "hex": "#5B6FA3",
+   "paint": 0.06,
+   "emit": "",
+   "emitStrength": 0.0,
+   "rough": 0.9
+  },
+  "jacket_denim_trim": {
+   "hex": "#F2DCC4",
+   "paint": 0.05,
+   "emit": "",
+   "emitStrength": 0.0,
+   "rough": 0.9
+  },
+  "jacket_denim_pocket": {
+   "hex": "#4D5E94",
+   "paint": 0.05,
+   "emit": "",
+   "emitStrength": 0.0,
+   "rough": 0.9
+  },
+  "jacket_denim_lining": {
+   "hex": "#8E9BC4",
+   "paint": 0.04,
+   "emit": "",
+   "emitStrength": 0.0,
+   "rough": 0.9
+  },
+  "fabric_canvas": {
+   "hex": "#EFE3CC",
+   "paint": 0.05,
+   "emit": "",
+   "emitStrength": 0.0,
+   "rough": 0.9
+  },
+  "button_horn": {
+   "hex": "#7A5646",
+   "paint": 0.03,
+   "emit": "",
+   "emitStrength": 0.0,
+   "rough": 0.4
+  },
+  "fabric_strap": {
+   "hex": "#D98A62",
+   "paint": 0.05,
+   "emit": "",
+   "emitStrength": 0.0,
+   "rough": 0.9
+  },
+  "fabric_oatmeal_piping": {
+   "hex": "#C9BBAA",
+   "paint": 0.04,
+   "emit": "",
+   "emitStrength": 0.0,
+   "rough": 0.9
+  },
+  "fabric_curtain": {
+   "hex": "#FBE9DC",
+   "paint": 0.04,
+   "emit": "",
+   "emitStrength": 0.0,
+   "rough": 0.9
+  },
+  "fabric_blanket": {
+   "hex": "#F2A0A8",
+   "paint": 0.06,
+   "emit": "",
+   "emitStrength": 0.0,
+   "rough": 0.9
+  },
+  "fabric_blanket_stripe": {
+   "hex": "#FFF3E6",
+   "paint": 0.04,
+   "emit": "",
+   "emitStrength": 0.0,
+   "rough": 0.9
+  },
+  "fabric_towel_stripe": {
+   "hex": "#FFFDF6",
+   "paint": 0.03,
+   "emit": "",
+   "emitStrength": 0.0,
+   "rough": 0.9
+  },
+  "fabric_shower": {
+   "hex": "#D9C2EE",
+   "paint": 0.05,
+   "emit": "",
+   "emitStrength": 0.0,
+   "rough": 0.9
+  },
+  "fabric_sheer": {
+   "hex": "#FFF4F2",
+   "paint": 0.02,
+   "emit": "",
+   "emitStrength": 0.0,
+   "rough": 0.9
+  },
+  "fabric_duvet_bed": {
+   "hex": "#FFC2CB",
+   "paint": 0.05,
+   "emit": "",
+   "emitStrength": 0.0,
+   "rough": 0.9
+  },
+  "fabric_duvet_bed_stripe": {
+   "hex": "#FFF3F1",
+   "paint": 0.03,
+   "emit": "",
+   "emitStrength": 0.0,
+   "rough": 0.9
+  },
+  "fabric_teatowel": {
+   "hex": "#FFF6E6",
+   "paint": 0.04,
+   "emit": "",
+   "emitStrength": 0.0,
+   "rough": 0.9
+  },
+  "fabric_teatowel_stripe": {
+   "hex": "#EE5577",
+   "paint": 0.04,
+   "emit": "",
+   "emitStrength": 0.0,
+   "rough": 0.9
+  },
+  "fabric_lilac_robe": {
+   "hex": "#D9C2EE",
+   "paint": 0.05,
+   "emit": "",
+   "emitStrength": 0.0,
+   "rough": 0.9
+  },
+  "floor_carpet": {
+   "hex": "#6E5C80",
+   "paint": 0.06,
+   "emit": "",
+   "emitStrength": 0.0,
+   "rough": 0.9
+  },
+  "ceiling_dark": {
+   "hex": "#3A3046",
+   "paint": 0.03,
+   "emit": "",
+   "emitStrength": 0.0,
+   "rough": 0.9
+  },
+  "wall_cinema": {
+   "hex": "#4A3B5E",
+   "paint": 0.018,
+   "emit": "",
+   "emitStrength": 0.0,
+   "rough": 0.9
+  },
+  "trim_wood": {
+   "hex": "#DEAC79",
+   "paint": 0.05,
+   "emit": "",
+   "emitStrength": 0.0,
+   "rough": 0.9
+  },
+  "trim_white": {
+   "hex": "#F6F0E8",
+   "paint": 0.05,
+   "emit": "",
+   "emitStrength": 0.0,
+   "rough": 0.9
+  },
+  "floor_basement": {
+   "hex": "#BDB2A7",
+   "paint": 0.05,
+   "emit": "",
+   "emitStrength": 0.0,
+   "rough": 0.9
+  },
+  "ceiling": {
+   "hex": "#F9F4ED",
+   "paint": 0.02,
+   "emit": "",
+   "emitStrength": 0.0,
+   "rough": 0.9
+  },
+  "wall_basement": {
+   "hex": "#DED5CB",
+   "paint": 0.018,
+   "emit": "",
+   "emitStrength": 0.0,
+   "rough": 0.9
+  },
+  "floor_bath": {
+   "hex": "#BFD8D2",
+   "paint": 0.05,
+   "emit": "",
+   "emitStrength": 0.0,
+   "rough": 0.9
+  },
+  "wall_laundry": {
+   "hex": "#E2EFF0",
+   "paint": 0.018,
+   "emit": "",
+   "emitStrength": 0.0,
+   "rough": 0.9
+  },
+  "floor_redwood": {
+   "hex": "#A47460",
+   "paint": 0.05,
+   "emit": "",
+   "emitStrength": 0.0,
+   "rough": 0.9
+  },
+  "wall_locked": {
+   "hex": "#8A7F86",
+   "paint": 0.018,
+   "emit": "",
+   "emitStrength": 0.0,
+   "rough": 0.9
+  },
+  "floor_kitchen": {
+   "hex": "#F1D5B2",
+   "paint": 0.05,
+   "emit": "",
+   "emitStrength": 0.0,
+   "rough": 0.9
+  },
+  "floor_honey": {
+   "hex": "#D9AA74",
+   "paint": 0.05,
+   "emit": "",
+   "emitStrength": 0.0,
+   "rough": 0.9
+  },
+  "wall_kitchen": {
+   "hex": "#F2EBDA",
+   "paint": 0.018,
+   "emit": "",
+   "emitStrength": 0.0,
+   "rough": 0.9
+  },
+  "wall_hall": {
+   "hex": "#F0DCC8",
+   "paint": 0.018,
+   "emit": "",
+   "emitStrength": 0.0,
+   "rough": 0.9
+  },
+  "wall_cream": {
+   "hex": "#EEE0C9",
+   "paint": 0.018,
+   "emit": "",
+   "emitStrength": 0.0,
+   "rough": 0.9
+  },
+  "wall_mint": {
+   "hex": "#DDECDD",
+   "paint": 0.018,
+   "emit": "",
+   "emitStrength": 0.0,
+   "rough": 0.9
+  },
+  "wall_lilac": {
+   "hex": "#E8DEF2",
+   "paint": 0.018,
+   "emit": "",
+   "emitStrength": 0.0,
+   "rough": 0.9
+  },
+  "wall_butter": {
+   "hex": "#F6EBC9",
+   "paint": 0.018,
+   "emit": "",
+   "emitStrength": 0.0,
+   "rough": 0.9
+  },
+  "wall_sky": {
+   "hex": "#DAE9F4",
+   "paint": 0.018,
+   "emit": "",
+   "emitStrength": 0.0,
+   "rough": 0.9
+  },
+  "wall_bath": {
+   "hex": "#DCEBE6",
+   "paint": 0.018,
+   "emit": "",
+   "emitStrength": 0.0,
+   "rough": 0.9
+  },
+  "ceiling_pink": {
+   "hex": "#F4EBE7",
+   "paint": 0.02,
+   "emit": "",
+   "emitStrength": 0.0,
+   "rough": 0.9
+  },
+  "wall_blush": {
+   "hex": "#FED8DA",
+   "paint": 0.018,
+   "emit": "",
+   "emitStrength": 0.0,
+   "rough": 0.9
+  },
+  "door_plum": {
+   "hex": "#6E4B6E",
+   "paint": 0.05,
+   "emit": "",
+   "emitStrength": 0.0,
+   "rough": 0.9
+  },
+  "paint_stair": {
+   "hex": "#F3E9DE",
+   "paint": 0.03,
+   "emit": "",
+   "emitStrength": 0.0,
+   "rough": 0.9
+  },
+  "wood_stair": {
+   "hex": "#D49A64",
+   "paint": 0.05,
+   "emit": "",
+   "emitStrength": 0.0,
+   "rough": 0.9
+  },
+  "collider_only": {
+   "hex": "#FF00FF",
+   "paint": 0,
+   "emit": "",
+   "emitStrength": 0.0,
+   "rough": 0.9
+  },
+  "floor_attic": {
+   "hex": "#C99B6E",
+   "paint": 0.05,
+   "emit": "",
+   "emitStrength": 0.0,
+   "rough": 0.9
+  },
+  "wall_attic": {
+   "hex": "#F3E7DA",
+   "paint": 0.018,
+   "emit": "",
+   "emitStrength": 0.0,
+   "rough": 0.9
+  },
+  "ceiling_attic": {
+   "hex": "#E9D2B4",
+   "paint": 0.04,
+   "emit": "",
+   "emitStrength": 0.0,
+   "rough": 0.9
+  },
+  "roof_tiles": {
+   "hex": "#9E5D63",
+   "paint": 0.06,
+   "emit": "",
+   "emitStrength": 0.0,
+   "rough": 0.9
+  },
+  "roof_fascia": {
+   "hex": "#F4EEE6",
+   "paint": 0.02,
+   "emit": "",
+   "emitStrength": 0.0,
+   "rough": 0.9
+  },
+  "facade_render": {
+   "hex": "#F1DCC6",
+   "paint": 0.04,
+   "emit": "",
+   "emitStrength": 0.0,
+   "rough": 0.9
+  },
+  "facade_plinth": {
+   "hex": "#B79F95",
+   "paint": 0.05,
+   "emit": "",
+   "emitStrength": 0.0,
+   "rough": 0.9
+  },
+  "facade_stone": {
+   "hex": "#E9E0D6",
+   "paint": 0.03,
+   "emit": "",
+   "emitStrength": 0.0,
+   "rough": 0.9
+  },
+  "ground_lawn": {
+   "hex": "#9FC17C",
+   "paint": 0.08,
+   "emit": "",
+   "emitStrength": 0.0,
+   "rough": 0.9
+  },
+  "ground_paving": {
+   "hex": "#D8C6AE",
+   "paint": 0.05,
+   "emit": "",
+   "emitStrength": 0.0,
+   "rough": 0.9
+  },
+  "plant_hedge": {
+   "hex": "#6E9A5A",
+   "paint": 0.1,
+   "emit": "",
+   "emitStrength": 0.0,
+   "rough": 0.9
+  }
+ }
+}

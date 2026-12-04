@@ -1,0 +1,189 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using UnityEngine;
+
+namespace Together.Build
+{
+    /// <summary>
+    /// How the house has been rearranged: every piece moved, placed or removed in build mode, as one state per thing
+    /// (its key, what it is, whether it is there, where, which way). Applying a state is the same for everyone, so the
+    /// host's changes are sent as states and every game shows the same house. The host's (or a solo player's) layout is
+    /// saved on their computer and comes back next time.
+    /// </summary>
+    public static class HouseLayout
+    {
+        [Serializable]
+        public class State
+        {
+            public string key;          // "F:<group>" for the house's furniture, "P:<number>" for placed things
+            public string id;           // catalogue id, for placed things
+            public bool present = true;
+            public Vector3 pos;
+            public Quaternion rot = Quaternion.identity;
+        }
+
+        [Serializable] class Saved { public List<State> states = new List<State>(); public int next = 1; }
+
+        static readonly Dictionary<string, State> _states = new Dictionary<string, State>();
+        static int _next = 1;
+        public static event Action<State> Changed;       // the host's game sends these to everyone
+
+        static string FilePath => Path.Combine(Application.persistentDataPath, "house_layout.json");
+
+        public static string NewKey() => "P:" + (_next++) + "_" + UnityEngine.Random.Range(1000, 9999);
+
+        /// <summary>What a key is right now (for undo), or a state saying "as the house was built" if untouched.</summary>
+        public static State Current(string key)
+        {
+            if (_states.TryGetValue(key, out var s)) return Copy(s);
+            if (Placed.All.TryGetValue(key, out var p)) return new State { key = key, id = p.catalogueId, present = true, pos = p.transform.position, rot = p.transform.rotation };
+            return new State { key = key, present = false };
+        }
+
+        static State Copy(State s) => new State { key = s.key, id = s.id, present = s.present, pos = s.pos, rot = s.rot };
+
+        /// <summary>Makes a thing be as described: placed, moved or removed. share: tell everyone (host) and save.</summary>
+        public static void Apply(State s, bool share)
+        {
+            _states[s.key] = Copy(s);
+            Placed.All.TryGetValue(s.key, out var p);
+            if (!s.present)
+            {
+                if (p != null)
+                {
+                    if (p.IsHouseFurniture) p.gameObject.SetActive(false);
+                    else UnityEngine.Object.Destroy(p.gameObject);
+                }
+            }
+            else
+            {
+                if (p == null && !string.IsNullOrEmpty(s.id)) p = Spawn(s.id, s.key);
+                if (p != null)
+                {
+                    p.gameObject.SetActive(true);
+                    p.transform.SetPositionAndRotation(s.pos, s.rot);
+                    if (p.IsHouseFurniture && (s.pos != p.homePosition || s.rot != p.homeRotation)) p.LightWhereItIs();
+                }
+            }
+            if (share) { Changed?.Invoke(Copy(s)); SaveSoon(); }
+        }
+
+        /// <summary>Makes a placed thing from the catalogue, ready to be used (radios play, TVs show casts).</summary>
+        public static Placed Spawn(string catalogueId, string key)
+        {
+            GameObject go;
+            if (catalogueId.StartsWith("clone:"))
+            {
+                // a copy of one of the house's own pieces of furniture
+                if (!Placed.All.TryGetValue(catalogueId.Substring(6), out var original)) { Debug.LogWarning("[Build] nothing to copy: " + catalogueId); return null; }
+                go = UnityEngine.Object.Instantiate(original.gameObject);
+                go.SetActive(true);
+                var copied = go.GetComponent<Placed>();
+                if (copied != null) UnityEngine.Object.DestroyImmediate(copied);
+            }
+            else
+            {
+                var prefab = Resources.Load<GameObject>("Catalogue/" + catalogueId);
+                if (prefab == null) { Debug.LogWarning("[Build] nothing in the catalogue called " + catalogueId); return null; }
+                go = UnityEngine.Object.Instantiate(prefab);
+            }
+            go.name = (catalogueId.StartsWith("radio_") ? "Radio_P_" : "Placed_") + key.Substring(2);
+            var p = go.GetComponent<Placed>() ?? go.AddComponent<Placed>();
+            p.catalogueId = catalogueId;
+            p.label = catalogueId.StartsWith("clone:") && Placed.All.TryGetValue(catalogueId.Substring(6), out var o) ? o.label : catalogueId.Replace('_', ' ');
+            p.Register(key);
+            if (catalogueId.StartsWith("radio_") && go.GetComponent<Media.Radio>() == null) go.AddComponent<Media.Radio>().label = "Radio";
+            return p;
+        }
+
+        /// <summary>Everything that differs from the house as built (to send to someone who has just arrived).</summary>
+        public static List<State> All() => _states.Values.Select(Copy).ToList();
+
+        /// <summary>Back to the house as it was built (before applying someone else's layout).</summary>
+        public static void ResetToBuilt()
+        {
+            foreach (var s in _states.Values.ToList())
+            {
+                Placed.All.TryGetValue(s.key, out var p);
+                if (p == null) continue;
+                if (p.IsHouseFurniture) { p.gameObject.SetActive(true); p.transform.SetPositionAndRotation(p.homePosition, p.homeRotation); }
+                else UnityEngine.Object.Destroy(p.gameObject);
+            }
+            _states.Clear();
+        }
+
+        // ------------------------------------------------------------------ saving (the host's, or a solo player's)
+
+        /// <summary>Off for runs started from the command line (tests), which must never change the player's saved house.</summary>
+        public static bool SaveEnabled = true;
+        static float _saveAt = -1;
+        public static void SaveSoon() => _saveAt = Time.unscaledTime + 1f;
+
+        public static void Tick()
+        {
+            if (_saveAt > 0 && Time.unscaledTime > _saveAt) { _saveAt = -1; Save(); }
+        }
+
+        public static void Save()
+        {
+            if (!SaveEnabled) return;
+            try
+            {
+                File.WriteAllText(FilePath, JsonUtility.ToJson(new Saved { states = _states.Values.ToList(), next = _next }, true));
+            }
+            catch (Exception e) { Debug.LogWarning("[Build] couldn't save the house: " + e.Message); }
+        }
+
+        /// <summary>Puts my saved layout back (at the start, and after leaving someone else's room).</summary>
+        public static void LoadMine()
+        {
+            ResetToBuilt();
+            if (!File.Exists(FilePath)) return;
+            try
+            {
+                var saved = JsonUtility.FromJson<Saved>(File.ReadAllText(FilePath));
+                _next = Math.Max(_next, saved.next);
+                foreach (var s in saved.states) Apply(s, false);
+                Debug.Log($"[Build] house layout loaded: {saved.states.Count} changes");
+            }
+            catch (Exception e) { Debug.LogWarning("[Build] couldn't read the saved house: " + e.Message); }
+        }
+
+        // ------------------------------------------------------------------ undo and redo (the host's own changes)
+
+        static readonly List<(State before, State after)> _undo = new List<(State, State)>();
+        static readonly List<(State before, State after)> _redo = new List<(State, State)>();
+
+        /// <summary>The host does something in build mode: remember how it was, then do it and share it.</summary>
+        public static void Do(State after)
+        {
+            var before = Current(after.key);
+            _undo.Add((before, Copy(after)));
+            if (_undo.Count > 200) _undo.RemoveAt(0);
+            _redo.Clear();
+            Apply(after, true);
+        }
+
+        public static bool Undo()
+        {
+            if (_undo.Count == 0) return false;
+            var (before, after) = _undo[_undo.Count - 1];
+            _undo.RemoveAt(_undo.Count - 1);
+            _redo.Add((before, after));
+            Apply(before, true);
+            return true;
+        }
+
+        public static bool Redo()
+        {
+            if (_redo.Count == 0) return false;
+            var (before, after) = _redo[_redo.Count - 1];
+            _redo.RemoveAt(_redo.Count - 1);
+            _undo.Add((before, after));
+            Apply(after, true);
+            return true;
+        }
+    }
+}

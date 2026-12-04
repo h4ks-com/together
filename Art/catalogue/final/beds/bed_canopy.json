@@ -1,0 +1,18 @@
+{
+ "id": "bed_canopy",
+ "cat": "beds",
+ "size": [
+  1.52,
+  2.06,
+  2.241
+ ],
+ "tris": 17999,
+ "tris_modelled": 26652,
+ "materials": {
+  "wood_honey": "#D9A06B",
+  "fabric_cream": "#F7EBDD",
+  "fabric_duvet_lilac": "#D9C7F2",
+  "metal_brass": "#D9B36A",
+  "fabric_sheer_pink": "#FBE3EA"
+ }
+}

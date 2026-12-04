@@ -1,0 +1,17 @@
+{
+ "id": "pumpkin_lantern",
+ "cat": "seasonal",
+ "size": [
+  0.385,
+  0.385,
+  0.325
+ ],
+ "tris": 3428,
+ "tris_modelled": 3428,
+ "materials": {
+  "paint_pumpkin_orange": "#FF9A3C",
+  "wood_pumpkin_stem": "#6E8A3E",
+  "plant_pumpkin_leaf": "#5E9A4A",
+  "lamp_pumpkin_glow": "#FFD27A"
+ }
+}

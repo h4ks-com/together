@@ -1,0 +1,18 @@
+{
+ "id": "dish_rack",
+ "cat": "kitchen",
+ "size": [
+  0.42,
+  0.28,
+  0.212
+ ],
+ "tris": 3744,
+ "tris_modelled": 3744,
+ "materials": {
+  "plastic_cream": "#FFF6EE",
+  "metal_steel": "#C9CCD2",
+  "ceramic_cream": "#F6F0E8",
+  "ceramic_pink": "#FFD9DE",
+  "ceramic_mint": "#BFE0D0"
+ }
+}

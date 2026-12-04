@@ -1,0 +1,149 @@
+using UnityEngine;
+
+namespace Together.Net
+{
+    /// <summary>
+    /// Another player in the apartment. Until they have a VRM avatar loaded they are shown as a simple stand-in figure
+    /// with their name above it. Movement is smoothed between the updates that arrive from the network.
+    /// </summary>
+    public class RemotePlayer : MonoBehaviour
+    {
+        public byte id;
+        public string playerName;
+        public bool Seated { get; private set; }
+
+        Transform _head, _label;
+        Vector3 _targetPos;
+        float _targetYaw, _targetPitch;
+        bool _hasTarget;
+
+        /// <summary>Their VRM, once it has arrived. Until then the stand-in figure is shown.</summary>
+        public Together.Avatars.AvatarBody body;
+
+        /// <summary>Where their head is: the avatar's head bone once it has loaded, the stand-in's head before.</summary>
+        public Transform HeadAnchor
+        {
+            get
+            {
+                if (body != null && body.Animator != null)
+                {
+                    var h = body.Animator.GetBoneTransform(HumanBodyBones.Head);
+                    if (h != null) return h;
+                }
+                return _head != null ? _head : transform;
+            }
+        }
+
+        public void SetAvatar(Together.Avatars.AvatarBody avatar)
+        {
+            if (body != null) Destroy(body.gameObject);
+            body = avatar;
+            Together.Avatars.AvatarProbe.Stage(avatar.gameObject, playerName, "3 about to attach to remote player (player yaw " + transform.eulerAngles.y.ToString("0") + ")");
+            avatar.transform.SetParent(transform, false);
+            avatar.transform.localPosition = Vector3.zero;
+            avatar.transform.localRotation = Quaternion.identity;
+            foreach (var r in GetComponentsInChildren<MeshRenderer>())      // put the stand-in away, keep the name
+                if (r.transform != _label && !r.transform.IsChildOf(avatar.transform)) r.enabled = false;
+            if (_label != null) _label.localPosition = new Vector3(0, avatar.EyeHeight + 0.28f, 0);
+            Together.Avatars.AvatarProbe.Stage(avatar.gameObject, playerName, "4 attached to remote player");
+        }
+
+        static readonly Color[] Tints =
+        {
+            new Color(1.0f, 0.55f, 0.62f), new Color(0.55f, 0.78f, 0.95f), new Color(0.62f, 0.86f, 0.62f), new Color(1.0f, 0.82f, 0.5f),
+        };
+
+        public static RemotePlayer Create(byte id, string name)
+        {
+            var go = new GameObject($"Player {id} ({name})");
+            var p = go.AddComponent<RemotePlayer>();
+            p.id = id;
+            p.playerName = name;
+
+            var tint = Tints[id % Tints.Length];
+            var body = GameObject.CreatePrimitive(PrimitiveType.Capsule);
+            Destroy(body.GetComponent<Collider>());
+            body.transform.SetParent(go.transform, false);
+            body.transform.localPosition = new Vector3(0, 0.62f, 0);
+            body.transform.localScale = new Vector3(0.42f, 0.62f, 0.3f);
+            Paint(body, tint);
+
+            var head = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+            Destroy(head.GetComponent<Collider>());
+            head.transform.SetParent(go.transform, false);
+            head.transform.localPosition = new Vector3(0, 1.42f, 0);
+            head.transform.localScale = Vector3.one * 0.3f;
+            Paint(head, Color.Lerp(tint, Color.white, 0.5f));
+            p._head = head.transform;
+
+            var nose = GameObject.CreatePrimitive(PrimitiveType.Sphere);     // so you can tell which way they are looking
+            Destroy(nose.GetComponent<Collider>());
+            nose.transform.SetParent(head.transform, false);
+            nose.transform.localPosition = new Vector3(0, -0.05f, 0.5f);
+            nose.transform.localScale = Vector3.one * 0.22f;
+            Paint(nose, tint);
+
+            var label = new GameObject("Name");
+            label.transform.SetParent(go.transform, false);
+            label.transform.localPosition = new Vector3(0, 1.78f, 0);
+            var text = label.AddComponent<TextMesh>();
+            text.text = name;
+            text.anchor = TextAnchor.MiddleCenter;
+            text.alignment = TextAlignment.Center;
+            text.fontSize = 64;
+            text.characterSize = 0.018f;
+            text.color = Color.white;
+            var font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            if (font != null)
+            {
+                text.font = font;
+                label.GetComponent<MeshRenderer>().sharedMaterial = font.material;
+            }
+            p._label = label.transform;
+            return p;
+        }
+
+        static void Paint(GameObject go, Color c)
+        {
+            var r = go.GetComponent<Renderer>();
+            var painted = Shader.Find("Together/Painted");      // the built game only ships shaders the scenes use
+            if (painted != null) r.sharedMaterial = new Material(painted);
+            var block = new MaterialPropertyBlock();
+            block.SetColor("_BaseColor", c);
+            block.SetColor("_Color", c);
+            r.SetPropertyBlock(block);
+        }
+
+        public void SetTarget(Vector3 pos, float yaw, float pitch, bool seated)
+        {
+            _targetPos = pos;
+            _targetYaw = yaw;
+            _targetPitch = pitch;
+            Seated = seated;
+            if (!_hasTarget)
+            {
+                transform.SetPositionAndRotation(pos, Quaternion.Euler(0, yaw, 0));
+                _hasTarget = true;
+            }
+        }
+
+        void Update()
+        {
+            if (!_hasTarget) return;
+            float k = 1f - Mathf.Exp(-14f * Time.deltaTime);
+            var before = transform.position;
+            transform.position = Vector3.Lerp(transform.position, _targetPos, k);
+            if (body != null)
+            {
+                float v = new Vector2(transform.position.x - before.x, transform.position.z - before.z).magnitude / Mathf.Max(Time.deltaTime, 1e-4f);
+                body.speed = Mathf.Lerp(body.speed, v, 1f - Mathf.Exp(-10f * Time.deltaTime));
+                body.pitch = Mathf.DeltaAngle(0, _targetPitch);
+                body.seated = Seated;
+            }
+            transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.Euler(0, _targetYaw, 0), k);
+            if (_head != null) _head.localRotation = Quaternion.Slerp(_head.localRotation, Quaternion.Euler(_targetPitch, 0, 0), k);
+            var cam = Camera.main;
+            if (cam != null && _label != null) _label.rotation = Quaternion.LookRotation(_label.position - cam.transform.position);
+        }
+    }
+}

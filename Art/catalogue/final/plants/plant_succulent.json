@@ -1,0 +1,17 @@
+{
+ "id": "plant_succulent",
+ "cat": "plants",
+ "size": [
+  0.15,
+  0.15,
+  0.087
+ ],
+ "tris": 3824,
+ "tris_modelled": 3824,
+ "materials": {
+  "ceramic_yellow": "#FBE3A0",
+  "plant_soil": "#6B5444",
+  "plant_succulent_green": "#8CC79A",
+  "plant_succulent_pink": "#E9A9B8"
+ }
+}

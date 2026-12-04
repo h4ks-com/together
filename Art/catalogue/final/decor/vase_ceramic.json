@@ -1,0 +1,15 @@
+{
+ "id": "vase_ceramic",
+ "cat": "decor",
+ "size": [
+  0.217,
+  0.209,
+  0.353
+ ],
+ "tris": 3000,
+ "tris_modelled": 4348,
+ "materials": {
+  "ceramic_vase_peach": "#F6C7A8",
+  "ceramic_vase_cream": "#FBF0E4"
+ }
+}

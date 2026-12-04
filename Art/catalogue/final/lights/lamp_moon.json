@@ -1,0 +1,16 @@
+{
+ "id": "lamp_moon",
+ "cat": "lights",
+ "size": [
+  0.166,
+  0.166,
+  0.25
+ ],
+ "tris": 3000,
+ "tris_modelled": 3762,
+ "materials": {
+  "lamp_shade_moon": "#FFF6E0",
+  "paint_moon_crater": "#EADBC0",
+  "wood_walnut": "#B98158"
+ }
+}

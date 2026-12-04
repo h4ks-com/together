@@ -1,0 +1,21 @@
+{
+ "id": "shoe_rack",
+ "cat": "storage",
+ "size": [
+  0.82,
+  0.343,
+  0.8
+ ],
+ "tris": 10000,
+ "tris_modelled": 11816,
+ "materials": {
+  "wood_oak": "#D6A77A",
+  "wood_oak_dark": "#BE8D60",
+  "rubber_white": "#F7F2EA",
+  "shoe_canvas_rose": "#F08A9B",
+  "shoe_insole": "#E9D9C4",
+  "shoe_lace": "#FFFDF6",
+  "shoe_canvas_navy": "#4D5E94",
+  "shoe_canvas_mint": "#9FD3C2"
+ }
+}

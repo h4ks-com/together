@@ -1,0 +1,17 @@
+{
+ "id": "office_chair",
+ "cat": "seating",
+ "size": [
+  0.66,
+  0.56,
+  1.07
+ ],
+ "tris": 7216,
+ "tris_modelled": 7216,
+ "materials": {
+  "metal_chrome": "#D8DCE4",
+  "plastic_black": "#2B2730",
+  "plastic_white": "#F7F5F2",
+  "fabric_pink_mesh": "#F5B5C8"
+ }
+}

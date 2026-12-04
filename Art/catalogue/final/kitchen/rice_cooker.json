@@ -1,0 +1,18 @@
+{
+ "id": "rice_cooker",
+ "cat": "kitchen",
+ "size": [
+  0.279,
+  0.3,
+  0.286
+ ],
+ "tris": 3000,
+ "tris_modelled": 5760,
+ "materials": {
+  "paint_pink": "#FFC4D6",
+  "paint_cream": "#F6E7CF",
+  "plastic_black": "#2B2730",
+  "glass_smoked": "#3E3A44",
+  "plastic_cream": "#FFF6EE"
+ }
+}

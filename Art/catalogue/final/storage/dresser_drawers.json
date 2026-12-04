@@ -1,0 +1,17 @@
+{
+ "id": "dresser_drawers",
+ "cat": "storage",
+ "size": [
+  1.14,
+  0.547,
+  0.951
+ ],
+ "tris": 8000,
+ "tris_modelled": 12236,
+ "materials": {
+  "wood_caramel": "#CC9367",
+  "paint_cream": "#F6EFE2",
+  "paint_cream_dark": "#E9DCC4",
+  "metal_brass": "#D9B36A"
+ }
+}

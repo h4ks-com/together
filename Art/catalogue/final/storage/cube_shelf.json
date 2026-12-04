@@ -1,0 +1,20 @@
+{
+ "id": "cube_shelf",
+ "cat": "storage",
+ "size": [
+  1.1,
+  0.36,
+  1.1
+ ],
+ "tris": 10000,
+ "tris_modelled": 12600,
+ "materials": {
+  "wood_honey": "#DA9970",
+  "wood_caramel": "#CC9367",
+  "paint_cream": "#F6EFE2",
+  "wood_straw": "#E6C48E",
+  "wood_straw_dark": "#C9A36B",
+  "ceramic_mint": "#A6C5C3",
+  "plant_leaf_green": "#7DB873"
+ }
+}

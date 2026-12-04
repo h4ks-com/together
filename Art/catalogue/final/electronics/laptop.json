@@ -1,0 +1,21 @@
+{
+ "id": "laptop",
+ "cat": "electronics",
+ "size": [
+  0.34,
+  0.313,
+  0.224
+ ],
+ "tris": 992,
+ "tris_modelled": 992,
+ "materials": {
+  "plastic_silver": "#C9CED6",
+  "plastic_white": "#F7F5F0",
+  "plastic_charcoal": "#3A3642",
+  "rubber_black": "#2A2A2E",
+  "pc_screen": "#2F3B55",
+  "paint_sticker_pink": "#F08FAE",
+  "paint_sticker_mint": "#A6E0CF",
+  "paint_sticker_yellow": "#F7D978"
+ }
+}

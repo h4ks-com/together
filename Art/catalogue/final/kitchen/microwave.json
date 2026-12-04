@@ -1,0 +1,19 @@
+{
+ "id": "microwave",
+ "cat": "kitchen",
+ "size": [
+  0.5,
+  0.458,
+  0.306
+ ],
+ "tris": 1924,
+ "tris_modelled": 1924,
+ "materials": {
+  "paint_pink": "#FFC4D6",
+  "plastic_black": "#2B2730",
+  "glass_smoked": "#3E3A44",
+  "metal_chrome": "#DDE2E6",
+  "paint_pink_dark": "#F2A7BE",
+  "plastic_cream": "#FFF6EE"
+ }
+}

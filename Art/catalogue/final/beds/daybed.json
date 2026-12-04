@@ -1,0 +1,18 @@
+{
+ "id": "daybed",
+ "cat": "beds",
+ "size": [
+  0.9,
+  2.0,
+  0.851
+ ],
+ "tris": 14000,
+ "tris_modelled": 15816,
+ "materials": {
+  "paint_white": "#F7F3EE",
+  "fabric_cream": "#F2DCC4",
+  "fabric_cushion_peach": "#FFC9A8",
+  "fabric_cushion_mint": "#BFE8D6",
+  "fabric_cushion_lilac": "#D9C7F2"
+ }
+}

@@ -1,0 +1,19 @@
+{
+ "id": "game_console",
+ "cat": "electronics",
+ "size": [
+  0.362,
+  0.262,
+  0.073
+ ],
+ "tris": 1988,
+ "tris_modelled": 1988,
+ "materials": {
+  "plastic_white": "#F7F5F0",
+  "plastic_black": "#2B2730",
+  "plastic_dark": "#24212A",
+  "paint_led_blue": "#8EC9FF",
+  "plastic_pink": "#F08FAE",
+  "plastic_lilac": "#C9B6F0"
+ }
+}

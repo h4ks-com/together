@@ -1,0 +1,19 @@
+{
+ "id": "cake_stand",
+ "cat": "kitchen",
+ "size": [
+  0.287,
+  0.287,
+  0.326
+ ],
+ "tris": 4000,
+ "tris_modelled": 11200,
+ "materials": {
+  "ceramic_cream": "#F6F0E8",
+  "metal_brass": "#D9B36A",
+  "paint_cream": "#F6E7CF",
+  "paint_pink": "#FFC4D6",
+  "fruit_red": "#F2545B",
+  "plant_leaf": "#8DBE8A"
+ }
+}

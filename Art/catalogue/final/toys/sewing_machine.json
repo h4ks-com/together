@@ -1,0 +1,19 @@
+{
+ "id": "sewing_machine",
+ "cat": "toys",
+ "size": [
+  0.421,
+  0.172,
+  0.3
+ ],
+ "tris": 2832,
+ "tris_modelled": 2832,
+ "materials": {
+  "paint_sewing_pink": "#F2AFC0",
+  "paint_sewing_cream": "#F4E9D8",
+  "metal_sewing_chrome": "#D4D8E0",
+  "metal_sewing_gold": "#D8B46A",
+  "paint_sewing_stripe": "#8CC9E6",
+  "plastic_sewing_black": "#2E2A33"
+ }
+}

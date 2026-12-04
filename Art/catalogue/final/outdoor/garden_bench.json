@@ -1,0 +1,14 @@
+{
+ "id": "garden_bench",
+ "cat": "outdoor",
+ "size": [
+  1.406,
+  0.597,
+  0.932
+ ],
+ "tris": 2088,
+ "tris_modelled": 2088,
+ "materials": {
+  "metal_iron_white": "#F2F2EE"
+ }
+}

@@ -1,0 +1,19 @@
+{
+ "id": "plush_bear",
+ "cat": "toys",
+ "size": [
+  0.361,
+  0.236,
+  0.44
+ ],
+ "tris": 5592,
+ "tris_modelled": 5592,
+ "materials": {
+  "fabric_plush_bear": "#C79A6E",
+  "fabric_plush_bear_belly": "#F3DEC4",
+  "fabric_plush_bear_inner": "#E7B9A3",
+  "plastic_bear_nose": "#3A2D33",
+  "plastic_bear_eye": "#2B2230",
+  "fabric_bear_bow": "#F4A6BA"
+ }
+}

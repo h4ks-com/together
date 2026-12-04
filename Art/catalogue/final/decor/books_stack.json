@@ -1,0 +1,19 @@
+{
+ "id": "books_stack",
+ "cat": "decor",
+ "size": [
+  0.25,
+  0.135,
+  0.159
+ ],
+ "tris": 1392,
+ "tris_modelled": 1392,
+ "materials": {
+  "paint_book_rose": "#E8A3B2",
+  "paper_book_pages": "#F5EDDC",
+  "metal_gilt": "#D9B75A",
+  "paint_book_mint": "#A8D8C0",
+  "paint_book_lilac": "#B9A6E0",
+  "paint_book_butter": "#F4DC8C"
+ }
+}

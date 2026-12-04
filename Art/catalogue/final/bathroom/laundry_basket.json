@@ -1,0 +1,18 @@
+{
+ "id": "laundry_basket",
+ "cat": "bathroom",
+ "size": [
+  0.44,
+  0.44,
+  0.476
+ ],
+ "tris": 5000,
+ "tris_modelled": 8480,
+ "materials": {
+  "wood_pale": "#E8C9A8",
+  "wood_honey": "#DA9970",
+  "fabric_pink": "#F5C6D6",
+  "fabric_mint": "#BFE8D6",
+  "fabric_lilac": "#D9C7F0"
+ }
+}

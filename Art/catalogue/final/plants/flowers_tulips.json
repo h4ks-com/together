@@ -1,0 +1,21 @@
+{
+ "id": "flowers_tulips",
+ "cat": "plants",
+ "size": [
+  0.189,
+  0.195,
+  0.46
+ ],
+ "tris": 6000,
+ "tris_modelled": 15750,
+ "materials": {
+  "glass_clear": "#E4F4F2",
+  "plant_tulip_stem": "#5A9A5F",
+  "paint_tulip_0": "#F78FA7",
+  "plant_tulip_leaf": "#6BB577",
+  "paint_tulip_1": "#FFD36E",
+  "paint_tulip_2": "#FF7B7B",
+  "paint_tulip_3": "#FFB3D1",
+  "paint_tulip_4": "#C9A6F2"
+ }
+}

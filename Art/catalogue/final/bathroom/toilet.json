@@ -1,0 +1,15 @@
+{
+ "id": "toilet",
+ "cat": "bathroom",
+ "size": [
+  0.48,
+  0.75,
+  0.76
+ ],
+ "tris": 4484,
+ "tris_modelled": 4484,
+ "materials": {
+  "ceramic_white": "#F7F7F2",
+  "metal_chrome": "#DDE2E6"
+ }
+}

@@ -1,0 +1,16 @@
+{
+ "id": "rocking_chair",
+ "cat": "seating",
+ "size": [
+  0.58,
+  0.918,
+  1.047
+ ],
+ "tris": 10000,
+ "tris_modelled": 10056,
+ "materials": {
+  "wood_maple_dark": "#B98756",
+  "wood_maple": "#D0A070",
+  "fabric_cream_pad": "#FBE7D0"
+ }
+}

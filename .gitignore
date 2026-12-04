@@ -1,0 +1,63 @@
+# ---- Unity (regenerated when the project opens)
+/Game/[Ll]ibrary/
+/Game/[Tt]emp/
+/Game/[Oo]bj/
+/Game/[Ll]ogs/
+/Game/[Uu]ser[Ss]ettings/
+/Game/[Bb]uild*/
+/Game/MemoryCaptures/
+/Game/*.csproj
+/Game/*.sln
+/Game/*.slnx
+/Game/.vs/
+/Game/.vscode/
+/Game/.idea/
+*.pidb.meta
+*.pdb.meta
+*.mdb.meta
+sysinfo.txt
+crashlytics-build.properties
+
+# ---- built games (made by run_unity.sh; hand them out as releases instead)
+/Build/
+/Build_Mac/
+/Build_Test/
+
+# ---- relay build output
+/Relay/bin/
+/Relay/obj/
+/Relay/publish-linux/
+
+# ---- third-party helper programs: fetched by tools/fetch_helpers.sh, not kept in git
+/Tools_src/ffmpeg/
+/Tools_src/node/
+/Tools_src/ytcast/node_modules/
+/Accessibility_src/
+
+# ---- downloads, test runs, scratch
+/Downloads_untrusted/
+/Staging/
+/nettest/
+/playtest/
+/Shots/
+*.log
+/bake_and_build.out
+/diag.txt
+__pycache__/
+*.pyc
+
+# ---- Blender autosaves and abandoned generator output
+*.blend1
+*.blend2
+/Art/catalogue/raw/
+
+# ---- this computer's own settings
+/local.env
+/Chatterbox/local-settings.bat
+
+# ---- local tooling (Prism's own notes and skills for this project stay on this computer)
+/.prism/
+/.claude/
+.DS_Store
+Thumbs.db
+desktop.ini

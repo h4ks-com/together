@@ -1,0 +1,17 @@
+{
+ "id": "lamp_floor_arc",
+ "cat": "lights",
+ "size": [
+  1.212,
+  0.414,
+  1.911
+ ],
+ "tris": 3698,
+ "tris_modelled": 3698,
+ "materials": {
+  "stone_marble_cream": "#EFE6D8",
+  "metal_brass": "#D9B36A",
+  "lamp_bulb": "#FFF4DC",
+  "lamp_shade": "#FFE9C7"
+ }
+}

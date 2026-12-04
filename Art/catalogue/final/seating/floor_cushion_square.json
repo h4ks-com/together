@@ -1,0 +1,15 @@
+{
+ "id": "floor_cushion_square",
+ "cat": "seating",
+ "size": [
+  0.6,
+  0.6,
+  0.208
+ ],
+ "tris": 2064,
+ "tris_modelled": 2064,
+ "materials": {
+  "fabric_butter": "#F7E3A1",
+  "fabric_butter_deep": "#EFD27E"
+ }
+}

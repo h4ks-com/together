@@ -1,0 +1,14 @@
+{
+ "id": "side_table_tulip",
+ "cat": "tables",
+ "size": [
+  0.544,
+  0.544,
+  0.555
+ ],
+ "tris": 5000,
+ "tris_modelled": 6686,
+ "materials": {
+  "paint_white": "#F7F3EE"
+ }
+}

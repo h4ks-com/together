@@ -1,0 +1,247 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using LiteNetLib;
+using LiteNetLib.Utils;
+using Together.Talk;
+using UnityEngine;
+
+namespace Together.Net
+{
+    /// <summary>
+    /// Talk as floating text, and this player's accessibility.
+    ///  - Typed lines travel as text and float beside the speaker. If I've turned on "voice my typing", my own game also
+    ///    speaks my line and sends it as my voice.
+    ///  - If I've turned on captions, my own game transcribes the other players' voices as they arrive and floats the
+    ///    words beside them. A line that someone typed and had voiced is already shown as text, so it isn't captioned again.
+    /// </summary>
+    public partial class NetGame
+    {
+        readonly Dictionary<byte, SpeechText> _speech = new Dictionary<byte, SpeechText>();
+        readonly Dictionary<byte, Captioner> _captioners = new Dictionary<byte, Captioner>();
+        readonly Dictionary<byte, float> _typedVoiceUntil = new Dictionary<byte, float>();
+        SpeechText _mySpeech;
+        readonly Queue<float> _ttsOut = new Queue<float>();
+        float _ttsClock;
+        AudioSource _ttsHear;
+        bool _a11yOpen;
+        float[] _testSpeech;
+
+        void TalkStart()
+        {
+            if (SpeechText.Font == null)
+            {
+                SpeechText.Font = Resources.Load<Font>("Oswald");
+                if (SpeechText.Font == null) SpeechText.Font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            }
+            if (SpeechText.Pop == null) SpeechText.Pop = MakePop();
+            if (Accessibility.Instance == null) gameObject.AddComponent<Accessibility>();
+
+            var args = Environment.GetCommandLineArgs();
+            int i = Array.IndexOf(args, "-tg-voicewav");      // test: speak a recorded file instead of a microphone
+            if (i >= 0 && i + 1 < args.Length && File.Exists(args[i + 1])) _testSpeech = Wav.Decode(File.ReadAllBytes(args[i + 1]), VoiceRate);
+        }
+
+        static AudioClip MakePop()
+        {
+            const int rate = 22050;
+            var data = new float[rate / 30];
+            for (int i = 0; i < data.Length; i++)
+            {
+                float t = i / (float)rate;
+                float env = Mathf.Exp(-t * 90f);
+                data[i] = Mathf.Sin(2 * Mathf.PI * (900f - 4000f * t) * t) * env * 0.6f;
+            }
+            var clip = AudioClip.Create("pop", data.Length, 1, rate, false);
+            clip.SetData(data, 0);
+            return clip;
+        }
+
+        SpeechText SpeechOf(byte id)
+        {
+            if (_speech.TryGetValue(id, out var s) && s != null) return s;
+            if (!_players.TryGetValue(id, out var p) || p == null) return null;
+            s = SpeechText.For(p.transform, p.playerName, SpeechText.PlayerStyles[id % SpeechText.PlayerStyles.Length], false);
+            _speech[id] = s;
+            return s;
+        }
+
+        /// <summary>Keeps each floating line at its speaker's head (the head moves when their avatar arrives).</summary>
+        void TalkUpdate()
+        {
+            foreach (var kv in _speech)
+                if (kv.Value != null && _players.TryGetValue(kv.Key, out var p) && p != null) kv.Value.SetAnchor(p.HeadAnchor);
+        }
+
+        SpeechText MySpeech()
+        {
+            if (_mySpeech != null) return _mySpeech;
+            var cam = Camera.main;
+            if (cam == null) return null;
+            _mySpeech = SpeechText.For(cam.transform, playerName, SpeechText.PlayerStyles[(InRoom ? MyId : 0) % SpeechText.PlayerStyles.Length], true);
+            return _mySpeech;
+        }
+
+        void TalkForget(byte id)
+        {
+            if (_speech.TryGetValue(id, out var s) && s != null) Destroy(s.gameObject);
+            _speech.Remove(id);
+            _captioners.Remove(id);
+            _typedVoiceUntil.Remove(id);
+        }
+
+        // ------------------------------------------------------------------ typing
+
+        /// <summary>This player pressed Enter on a line.</summary>
+        void SendTyped(string text)
+        {
+            text = text.Trim();
+            if (text.Length == 0) return;
+            Say($"{playerName}: {text}");
+            MySpeech()?.Say(text);
+            var a = Accessibility.Instance;
+            if (a != null && a.voiceMyTyping)
+            {
+                a.Speak(text, samples =>
+                {
+                    if (samples == null) { SendChat(text, 0f); Say(a.Status); return; }
+                    foreach (var s in samples) _ttsOut.Enqueue(s);
+                    HearMyself(samples);
+                    SendChat(text, samples.Length / (float)VoiceRate);
+                });
+            }
+            else SendChat(text, 0f);
+        }
+
+        void SendChat(string text, float voicedSeconds)
+        {
+            if (!InRoom) return;
+            _w.Reset();
+            _w.Put(MsgChat);
+            _w.Put(text, 300);
+            _w.Put(voicedSeconds);
+            _client.SendToOthers(_w, DeliveryMethod.ReliableOrdered);
+        }
+
+        void HearMyself(float[] samples)
+        {
+            if (_ttsHear == null)
+            {
+                _ttsHear = gameObject.AddComponent<AudioSource>();
+                _ttsHear.spatialBlend = 0f;
+                _ttsHear.volume = 0.6f;
+            }
+            var clip = AudioClip.Create("my voice", samples.Length, 1, VoiceRate, false);
+            clip.SetData(samples, 0);
+            _ttsHear.PlayOneShot(clip);
+        }
+
+        void ChatReceived(byte from, NetDataReader r)
+        {
+            string text = r.GetString(300);
+            float voiced = r.AvailableBytes >= 4 ? r.GetFloat() : 0f;
+            Say($"{(_names.TryGetValue(from, out var who) ? who : "Player")}: {text}");
+            SpeechOf(from)?.Say(text);
+            if (voiced > 0)      // their voice is about to say this line: don't caption it a second time
+                _typedVoiceUntil[from] = Time.unscaledTime + voiced + 1.5f;
+            Debug.Log($"[Talk] {from} typed \"{text}\"{(voiced > 0 ? $" (voiced, {voiced:0.0}s)" : "")}");
+        }
+
+        // ------------------------------------------------------------------ voice frames in and out
+
+        /// <summary>Called by the voice code for every frame of someone's voice that arrives.</summary>
+        void HeardFrame(byte from, float[] frame)
+        {
+            var a = Accessibility.Instance;
+            if (a == null || !a.captions) return;
+            if (_typedVoiceUntil.TryGetValue(from, out var until) && Time.unscaledTime < until) return;
+            if (!_captioners.TryGetValue(from, out var c))
+            {
+                c = new Captioner(VoiceRate);
+                _captioners[from] = c;
+            }
+            var said = c.Feed(frame);
+            if (said == null) return;
+            byte who = from;
+            a.Transcribe(said, text =>
+            {
+                if (string.IsNullOrWhiteSpace(text)) return;
+                Debug.Log($"[Talk] caption {who}: \"{text}\"");
+                SpeechOf(who)?.Say(text);
+            });
+        }
+
+        /// <summary>Called from the voice update: send any of my typed-and-voiced speech that is waiting, in real time.</summary>
+        bool SendTypedVoice()
+        {
+            if (_testSpeech != null && InRoom)      // test: say the recording every 12 seconds, as if into a microphone
+            {
+                _testClockSpeech += Time.unscaledDeltaTime;
+                if (_testClockSpeech > 12f && _ttsOut.Count == 0)
+                {
+                    _testClockSpeech = 0;
+                    foreach (var x in _testSpeech) _ttsOut.Enqueue(x);
+                }
+            }
+            if (_ttsOut.Count == 0) { _ttsClock = 0; return false; }
+            _ttsClock += Time.unscaledDeltaTime;
+            while (_ttsClock >= 0.02f && _ttsOut.Count > 0)
+            {
+                _ttsClock -= 0.02f;
+                for (int i = 0; i < FrameSamples; i++) _frame[i] = _ttsOut.Count > 0 ? _ttsOut.Dequeue() : 0f;
+                SendVoiceFrame();
+            }
+            return true;
+        }
+
+        float _testClockSpeech;
+
+    }
+
+    /// <summary>
+    /// Cuts one person's incoming voice into utterances for transcription: it waits for speech, gathers it, and hands
+    /// it over once they pause (or after a long run), with a little lead-in so first syllables aren't clipped.
+    /// </summary>
+    public class Captioner
+    {
+        readonly int _rate;
+        readonly List<float> _buf = new List<float>();
+        readonly Queue<float[]> _lead = new Queue<float[]>();
+        bool _speaking;
+        float _silence, _voiced;
+        const float Threshold = 0.012f;
+
+        public Captioner(int rate) { _rate = rate; }
+
+        public float[] Feed(float[] frame)
+        {
+            float sum = 0;
+            foreach (var s in frame) sum += s * s;
+            float rms = Mathf.Sqrt(sum / frame.Length);
+            float dur = frame.Length / (float)_rate;
+            if (!_speaking)
+            {
+                _lead.Enqueue((float[])frame.Clone());
+                if (_lead.Count > 10) _lead.Dequeue();
+                if (rms < Threshold) return null;
+                _speaking = true;
+                _silence = 0;
+                _voiced = 0;
+                _buf.Clear();
+                while (_lead.Count > 0) _buf.AddRange(_lead.Dequeue());
+                return null;
+            }
+            _buf.AddRange(frame);
+            if (rms < Threshold) _silence += dur; else { _silence = 0; _voiced += dur; }
+            bool pause = _silence > 0.6f;
+            bool tooLong = _buf.Count > _rate * 12;
+            if (!pause && !tooLong) return null;
+            _speaking = false;
+            _lead.Clear();
+            if (_voiced < 0.25f) return null;      // a cough or a click
+            var said = _buf.ToArray();
+            _buf.Clear();
+            return said;
+        }
+    }
+}

@@ -1,0 +1,55 @@
+{
+ "joints": {
+  "Hips": [
+   0,
+   0,
+   0.98
+  ],
+  "Spine": [
+   0,
+   0,
+   1.1
+  ],
+  "Chest": [
+   0,
+   0,
+   1.26
+  ],
+  "Neck": [
+   0,
+   0,
+   1.48
+  ],
+  "LeftUpperArm": [
+   0.17,
+   0,
+   1.335
+  ],
+  "LeftLowerArm": [
+   0.45,
+   0,
+   1.273
+  ],
+  "LeftHand": [
+   0.72,
+   0,
+   1.214
+  ],
+  "RightUpperArm": [
+   -0.17,
+   0,
+   1.335
+  ],
+  "RightLowerArm": [
+   -0.45,
+   0,
+   1.273
+  ],
+  "RightHand": [
+   -0.72,
+   0,
+   1.214
+  ]
+ },
+ "note": "Blender metres; body faces -y, its left is +x"
+}

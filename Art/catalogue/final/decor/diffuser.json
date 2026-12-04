@@ -1,0 +1,17 @@
+{
+ "id": "diffuser",
+ "cat": "decor",
+ "size": [
+  0.08,
+  0.08,
+  0.2
+ ],
+ "tris": 2948,
+ "tris_modelled": 2948,
+ "materials": {
+  "glass_diffuser_bottle": "#E9F4F7",
+  "glass_diffuser_liquid": "#F6D6E4",
+  "wood_diffuser_cap": "#B98A5E",
+  "plant_diffuser_reed": "#E2C58E"
+ }
+}

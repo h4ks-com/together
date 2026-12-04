@@ -1,0 +1,16 @@
+{
+ "id": "fridge_retro",
+ "cat": "kitchen",
+ "size": [
+  0.62,
+  0.683,
+  1.6
+ ],
+ "tris": 1140,
+ "tris_modelled": 1140,
+ "materials": {
+  "paint_mint": "#BFE8D6",
+  "metal_chrome": "#DDE2E6",
+  "plastic_black": "#2B2730"
+ }
+}

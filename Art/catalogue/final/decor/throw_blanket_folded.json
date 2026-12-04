@@ -1,0 +1,17 @@
+{
+ "id": "throw_blanket_folded",
+ "cat": "decor",
+ "size": [
+  0.508,
+  0.394,
+  0.189
+ ],
+ "tris": 3000,
+ "tris_modelled": 3824,
+ "materials": {
+  "fabric_knit_peach": "#F6C9B3",
+  "fabric_knit_cream": "#FBEFE2",
+  "fabric_knit_mint": "#A9DCC6",
+  "fabric_knit_fringe": "#FBEFE2"
+ }
+}

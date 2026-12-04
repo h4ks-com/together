@@ -1,0 +1,19 @@
+{
+ "id": "lamp_table_mushroom",
+ "cat": "lights",
+ "size": [
+  0.33,
+  0.33,
+  0.254
+ ],
+ "tris": 4000,
+ "tris_modelled": 6260,
+ "materials": {
+  "ceramic_cream": "#F6EFE2",
+  "ceramic_cream_dark": "#E8DCC8",
+  "metal_brass": "#D9B36A",
+  "lamp_shade_pink": "#F5A3C0",
+  "lamp_bulb": "#FFF4DC",
+  "paint_cap_spot": "#FFF4F8"
+ }
+}

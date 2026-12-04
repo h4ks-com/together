@@ -1,0 +1,17 @@
+{
+ "id": "egg_chair_hanging",
+ "cat": "seating",
+ "size": [
+  0.874,
+  0.874,
+  2.093
+ ],
+ "tris": 8758,
+ "tris_modelled": 8758,
+ "materials": {
+  "wood_rattan": "#D9B27C",
+  "wood_rattan_dark": "#B98E5C",
+  "fabric_cream": "#F2DCC4",
+  "metal_chrome": "#D8DCE4"
+ }
+}

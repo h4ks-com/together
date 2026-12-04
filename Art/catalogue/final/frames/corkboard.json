@@ -1,0 +1,20 @@
+{
+ "id": "corkboard",
+ "cat": "frames",
+ "size": [
+  0.8,
+  0.044,
+  0.6
+ ],
+ "tris": 1606,
+ "tris_modelled": 1606,
+ "materials": {
+  "wood_honey": "#DA9970",
+  "wood_cork": "#D4A373",
+  "photo_slot": "#D9D9D9",
+  "paper_note_butter": "#FFF1A8",
+  "plastic_pin_red": "#EE5577",
+  "paper_note_mint": "#D3F0E0",
+  "paper_note_rose": "#FFD1DC"
+ }
+}

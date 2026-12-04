@@ -1,0 +1,17 @@
+{
+ "id": "clock_wall",
+ "cat": "decor",
+ "size": [
+  0.356,
+  0.044,
+  0.391
+ ],
+ "tris": 1404,
+ "tris_modelled": 1404,
+ "materials": {
+  "paint_clock_mint": "#B9E4D3",
+  "paint_clock_cream": "#FFF8EC",
+  "paint_clock_ink": "#5B4B6B",
+  "metal_brass_clock": "#D8A95B"
+ }
+}

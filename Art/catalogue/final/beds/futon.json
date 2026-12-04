@@ -1,0 +1,17 @@
+{
+ "id": "futon",
+ "cat": "beds",
+ "size": [
+  1.28,
+  1.99,
+  0.315
+ ],
+ "tris": 4800,
+ "tris_modelled": 4800,
+ "materials": {
+  "fabric_futon_cream": "#F3E6D3",
+  "fabric_futon_mint": "#CDEBDD",
+  "fabric_blanket_rose": "#F2B8C4",
+  "fabric_cream_pillow": "#FBF3E8"
+ }
+}

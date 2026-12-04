@@ -1,0 +1,17 @@
+{
+ "id": "tv_stand",
+ "cat": "storage",
+ "size": [
+  1.62,
+  0.469,
+  0.501
+ ],
+ "tris": 5984,
+ "tris_modelled": 5984,
+ "materials": {
+  "wood_oak": "#D6A77A",
+  "wood_oak_dark": "#BE8D60",
+  "paint_cream": "#F6EFE2",
+  "metal_brass": "#D9B36A"
+ }
+}

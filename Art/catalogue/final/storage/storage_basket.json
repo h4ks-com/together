@@ -1,0 +1,16 @@
+{
+ "id": "storage_basket",
+ "cat": "storage",
+ "size": [
+  0.424,
+  0.336,
+  0.414
+ ],
+ "tris": 5000,
+ "tris_modelled": 5124,
+ "materials": {
+  "wood_straw": "#E6C48E",
+  "wood_straw_dark": "#C9A36B",
+  "fabric_stripe_rose": "#F2B5C4"
+ }
+}

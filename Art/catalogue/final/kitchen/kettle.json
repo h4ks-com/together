@@ -1,0 +1,16 @@
+{
+ "id": "kettle",
+ "cat": "kitchen",
+ "size": [
+  0.232,
+  0.185,
+  0.237
+ ],
+ "tris": 3000,
+ "tris_modelled": 5396,
+ "materials": {
+  "paint_lilac": "#D9C7F0",
+  "metal_chrome": "#DDE2E6",
+  "plastic_black": "#2B2730"
+ }
+}

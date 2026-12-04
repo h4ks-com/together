@@ -1,0 +1,19 @@
+{
+ "id": "wall_tapestry",
+ "cat": "decor",
+ "size": [
+  1.06,
+  0.052,
+  1.29
+ ],
+ "tris": 1350,
+ "tris_modelled": 1350,
+ "materials": {
+  "fabric_tapestry_sage": "#AFC9B8",
+  "fabric_tapestry_indigo": "#4A4E7A",
+  "fabric_tapestry_cream": "#FBF0DC",
+  "fabric_tapestry_gold": "#E8C77A",
+  "wood_tapestry_rod": "#9A6B45",
+  "fabric_tapestry_tassel": "#F7E7C9"
+ }
+}

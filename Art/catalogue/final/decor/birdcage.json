@@ -1,0 +1,17 @@
+{
+ "id": "birdcage",
+ "cat": "decor",
+ "size": [
+  0.276,
+  0.294,
+  0.534
+ ],
+ "tris": 4674,
+ "tris_modelled": 4674,
+ "materials": {
+  "metal_birdcage_ring": "#C8E9DA",
+  "metal_birdcage_mint": "#B9E0CF",
+  "metal_birdcage_brass": "#D8A95B",
+  "wood_birdcage_perch": "#C8956A"
+ }
+}

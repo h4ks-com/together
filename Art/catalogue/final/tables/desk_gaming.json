@@ -1,0 +1,16 @@
+{
+ "id": "desk_gaming",
+ "cat": "tables",
+ "size": [
+  1.4,
+  0.7,
+  0.745
+ ],
+ "tris": 952,
+ "tris_modelled": 952,
+ "materials": {
+  "paint_lilac": "#C9B6F0",
+  "metal_charcoal": "#3A3840",
+  "fairy_light": "#FFD0E8"
+ }
+}

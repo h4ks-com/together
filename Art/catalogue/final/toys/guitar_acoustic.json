@@ -1,0 +1,20 @@
+{
+ "id": "guitar_acoustic",
+ "cat": "toys",
+ "size": [
+  0.38,
+  0.234,
+  1.089
+ ],
+ "tris": 3060,
+ "tris_modelled": 3060,
+ "materials": {
+  "wood_guitar_spruce": "#E8C48F",
+  "paint_guitar_soundhole": "#1F1A17",
+  "wood_guitar_rosewood": "#7A4A32",
+  "plastic_guitar_bridge": "#FBF6EC",
+  "wood_guitar_ebony": "#2E2520",
+  "metal_guitar_tuner": "#D8B46A",
+  "wood_guitar_stand": "#9C7150"
+ }
+}

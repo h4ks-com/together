@@ -1,0 +1,17 @@
+{
+ "id": "lamp_pendant_glass",
+ "cat": "lights",
+ "size": [
+  0.2,
+  0.2,
+  0.34
+ ],
+ "tris": 3000,
+ "tris_modelled": 3544,
+ "materials": {
+  "glass_frosted_pink": "#F6C6D6",
+  "metal_brass": "#D9B36A",
+  "lamp_bulb": "#FFF4DC",
+  "fabric_cord_cream": "#F3EBDD"
+ }
+}

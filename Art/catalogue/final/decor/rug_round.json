@@ -1,0 +1,17 @@
+{
+ "id": "rug_round",
+ "cat": "decor",
+ "size": [
+  1.884,
+  1.885,
+  0.032
+ ],
+ "tris": 2000,
+ "tris_modelled": 5728,
+ "materials": {
+  "fabric_rug_pink": "#F4C6D3",
+  "fabric_rug_cream": "#F7EBDD",
+  "fabric_rug_lilac": "#C9B6E8",
+  "fabric_rug_fringe": "#FBF4EA"
+ }
+}

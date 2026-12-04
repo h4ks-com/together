@@ -1,0 +1,19 @@
+# /etc/systemd/system/together-relay.service
+# Put the published files in /opt/together-relay and the key in /etc/together-relay.env as:  TOGETHER_KEY=your-secret
+[Unit]
+Description=Together relay
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+EnvironmentFile=/etc/together-relay.env
+ExecStart=/opt/together-relay/together-relay --port 7777
+Restart=always
+RestartSec=3
+DynamicUser=yes
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+
+[Install]
+WantedBy=multi-user.target

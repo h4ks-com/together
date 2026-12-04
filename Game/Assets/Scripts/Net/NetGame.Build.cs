@@ -1,0 +1,99 @@
+using LiteNetLib;
+using LiteNetLib.Utils;
+using Together.Build;
+using UnityEngine;
+
+namespace Together.Net
+{
+    /// <summary>
+    /// The house's arrangement, shared. Only the host changes it (build mode); each change goes to everyone as the new
+    /// state of that one thing, and someone arriving gets the whole arrangement. A guest's own saved house comes back
+    /// when they leave.
+    /// </summary>
+    public partial class NetGame
+    {
+        const byte MsgBuildState = 25;
+
+        bool _showingHostsHouse;
+
+        void BuildStart()
+        {
+            BuildMode.Ensure();
+            HouseLayout.SaveEnabled = !_settingsFromArgs;
+            HouseLayout.LoadMine();
+            HouseLayout.Changed += s =>
+            {
+                if (InRoom && IsHost) SendBuild(s, RelayProtocol.Everyone);
+            };
+            // test: -tg-buildtest makes the host place a radio in the hall and move the sofa; everyone logs what they see
+            if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-tg-buildtest") >= 0) StartCoroutine(BuildTest());
+        }
+
+        System.Collections.IEnumerator BuildTest()
+        {
+            yield return new WaitForSeconds(20f);
+            if (!InRoom || IsHost)
+            {
+                HouseLayout.Do(new HouseLayout.State { key = HouseLayout.NewKey(), id = "radio_retro", present = true, pos = new Vector3(-12f, 0f, -3f), rot = Quaternion.identity });
+                foreach (var p in Placed.All.Values)
+                    if (p.label != null && p.label.StartsWith("Sofa")) { var st = HouseLayout.Current(p.key); st.pos += new Vector3(0.5f, 0, 0); HouseLayout.Do(st); break; }
+            }
+            yield return new WaitForSeconds(6f);
+            foreach (var p in Placed.All.Values)
+                if (!p.IsHouseFurniture || p.transform.position != p.homePosition)
+                    Debug.Log($"[Build] test sees {p.key} ({p.label}) at {p.transform.position}{(p.IsHouseFurniture ? " moved from " + p.homePosition : "")}, radios in house {Together.Media.Radio.All.Count}");
+        }
+
+        void SendBuild(HouseLayout.State s, byte to)
+        {
+            _w.Reset();
+            _w.Put(MsgBuildState);
+            _w.Put(s.key);
+            _w.Put(s.id ?? "");
+            _w.Put(s.present);
+            _w.Put(s.pos.x); _w.Put(s.pos.y); _w.Put(s.pos.z);
+            _w.Put(s.rot.x); _w.Put(s.rot.y); _w.Put(s.rot.z); _w.Put(s.rot.w);
+            _client.SendToPeer(to, _w, DeliveryMethod.ReliableOrdered);
+        }
+
+        /// <summary>The host tells someone who has just arrived how the house is arranged.</summary>
+        void SendHouse(byte to)
+        {
+            _w.Reset();
+            _w.Put(MsgBuildState);
+            _w.Put("RESET");
+            _client.SendToPeer(to, _w, DeliveryMethod.ReliableOrdered);
+            foreach (var s in HouseLayout.All()) SendBuild(s, to);
+        }
+
+        /// <summary>Leaving a room as a guest: back to my own house.</summary>
+        void BuildLeftRoom()
+        {
+            if (!_showingHostsHouse) return;
+            _showingHostsHouse = false;
+            HouseLayout.LoadMine();
+        }
+
+        bool BuildData(byte type, byte from, NetDataReader r)
+        {
+            if (type != MsgBuildState) return false;
+            if (from != RelayProtocol.HostId) return true;
+            string key = r.GetString();
+            if (key == "RESET")
+            {
+                if (BuildMode.Active) BuildMode.Instance.Toggle();
+                HouseLayout.ResetToBuilt();
+                _showingHostsHouse = true;
+                return true;
+            }
+            var s = new HouseLayout.State
+            {
+                key = key, id = r.GetString(), present = r.GetBool(),
+                pos = new Vector3(r.GetFloat(), r.GetFloat(), r.GetFloat()),
+                rot = new Quaternion(r.GetFloat(), r.GetFloat(), r.GetFloat(), r.GetFloat()),
+            };
+            HouseLayout.Apply(s, false);
+            return true;
+        }
+    }
+}

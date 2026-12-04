@@ -1,0 +1,18 @@
+{
+ "id": "fishbowl",
+ "cat": "decor",
+ "size": [
+  0.301,
+  0.301,
+  0.223
+ ],
+ "tris": 4000,
+ "tris_modelled": 4836,
+ "materials": {
+  "glass_fishbowl": "#DDF1F6",
+  "glass_fishbowl_water": "#9AD2E6",
+  "stone_fishbowl_gravel": "#E9D8C2",
+  "plant_fishbowl_weed": "#7FB88A",
+  "plastic_goldfish_orange": "#F5893A"
+ }
+}
