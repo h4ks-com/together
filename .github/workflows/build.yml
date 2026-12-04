@@ -1,11 +1,12 @@
 # Builds the game for Windows and Mac on every push to main (download them from the run's "Artifacts"), and
 # publishes them as a GitHub release when a version tag (v1.0, v1.2.3, ...) is pushed.
 #
-# Needs three repository secrets (Settings > Secrets and variables > Actions):
+# The Unity login lives in the "unity" environment (Settings > Environments > unity), not in plain repository secrets.
+# Each run waits there until a required reviewer presses "Review deployments" > Approve; only then does the build get:
 #   UNITY_EMAIL     the Unity account's email
 #   UNITY_PASSWORD  the Unity account's password
 #   UNITY_LICENSE   the whole text of a Unity licence file (.ulf); how to get one: https://game.ci/docs/github/activation
-# Until they are set, the build is skipped (the run shows a note) instead of failing.
+# The environment only serves main and v* tags, so a workflow on any other branch can't ask for them.
 name: Build game
 
 on:
@@ -20,25 +21,9 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  check:
-    name: Unity licence set?
-    runs-on: ubuntu-latest
-    outputs:
-      ok: ${{ steps.c.outputs.ok }}
-    steps:
-      - id: c
-        env:
-          L: ${{ secrets.UNITY_LICENSE }}
-          E: ${{ secrets.UNITY_EMAIL }}
-          P: ${{ secrets.UNITY_PASSWORD }}
-        run: |
-          if [ -n "$L" ] && [ -n "$E" ] && [ -n "$P" ]; then echo ok=true >> "$GITHUB_OUTPUT"
-          else echo "::notice::Skipping the build: add the UNITY_LICENSE, UNITY_EMAIL and UNITY_PASSWORD secrets to turn it on."; echo ok=false >> "$GITHUB_OUTPUT"; fi
-
   build:
     name: ${{ matrix.name }}
-    needs: check
-    if: needs.check.outputs.ok == 'true'
+    environment: unity          # waits for approval, then gets the Unity login
     runs-on: ubuntu-latest
     timeout-minutes: 120
     strategy:
@@ -56,6 +41,18 @@ jobs:
             output: Build_Mac
             artifact: Together-Mac
     steps:
+      - name: Check the Unity login is set
+        env:
+          L: ${{ secrets.UNITY_LICENSE }}
+          E: ${{ secrets.UNITY_EMAIL }}
+          P: ${{ secrets.UNITY_PASSWORD }}
+        run: |
+          missing=""
+          [ -n "$L" ] || missing="$missing UNITY_LICENSE"
+          [ -n "$E" ] || missing="$missing UNITY_EMAIL"
+          [ -n "$P" ] || missing="$missing UNITY_PASSWORD"
+          if [ -n "$missing" ]; then echo "::error::Add these secrets to the 'unity' environment:$missing"; exit 1; fi
+
       - name: Make room on the runner (the Unity image is large)
         uses: jlumbroso/free-disk-space@v1.3.1
         with:
