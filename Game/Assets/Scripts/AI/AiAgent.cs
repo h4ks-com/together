@@ -155,6 +155,16 @@ namespace Together.AI
                 foreach (var kv in _doorWalls)
                     if (kv.Key != null && kv.Value != null && kv.Value.enabled != kv.Key.Target.locked) kv.Value.enabled = kv.Key.Target.locked;
             }
+            if (_thinking && Time.time - _thinkStarted > 120f)
+            {
+                // something she was doing never came back: let it go, so she keeps listening
+                Debug.LogWarning("[AI] a turn of thinking took over two minutes: giving up on it");
+                _thinkGen++;
+                var w = _walk; _walk = null; w?.TrySetResult("you stopped");
+                _corners = null; _me.aiMove = Vector3.zero;
+                _thinking = false;
+                _lastThinkEnd = Time.time;
+            }
             Steer();
             Look();
             LifeUpdate();
@@ -170,9 +180,14 @@ namespace Together.AI
 
         // ------------------------------------------------------------------ thinking
 
+        int _thinkGen;
+        float _thinkStarted;
+
         async void Think()
         {
             _thinking = true;
+            int gen = ++_thinkGen;
+            _thinkStarted = Time.time;
             var happened = string.Join("\n", _events);
             _events.Clear();
             _selfTurn = !_speechWaiting;
@@ -191,7 +206,7 @@ namespace Together.AI
                     foreach (var m in _history) messages.Add(m);
                     float asked = Time.realtimeSinceStartup;
                     JObject msg;
-                    try { msg = await AskMind(messages, _tools, 0.8); }
+                    try { msg = await AskMind(messages, _tools, 0.8); if (gen != _thinkGen) return; }
                     catch (MindException e)
                     {
                         if (this == null) return;
@@ -242,7 +257,7 @@ namespace Together.AI
                         if (timesNow >= 2) { result = "enough of that for now"; stop = true; }
                         else if (again >= 2 && name != "say" && name != "use" && name != "gesture" && name != "face") result = "you have just done that twice already: do something different, or tell them what's wrong";
                         else
-                        try { result = await Do(name, a); }
+                        try { result = await Do(name, a); if (gen != _thinkGen) return; }
                         catch (Exception e) { result = "that didn't work (" + e.Message + ")"; }
                         if (this == null) return;
                         Debug.Log($"[AI] {name}: {result}");
@@ -280,11 +295,14 @@ namespace Together.AI
             }
             finally
             {
+                if (gen != _thinkGen) { }      // (given up on by the safety net: a newer turn owns her now)
+                else {
                 Trim();
                 _askedToDo = false;
                 _thinking = false;
                 _lastThinkEnd = Time.time;
                 _nextInitiative = Mathf.Max(_nextInitiative, Time.time + UnityEngine.Random.Range(25f, 45f));
+                }
             }
         }
 
@@ -508,7 +526,7 @@ RIGHT NOW (" + DateTime.Now.ToString("dddd HH:mm") + @")
                     if (walked.StartsWith("you are")) await StepIn(t, 0.55f, true);
                     if (!walked.StartsWith("you are") || !Close(t, 0.8f, true, true)) return walked.StartsWith("you are") ? "you couldn't get close enough to " + t.name : walked;
                     _lookAt = t.transform; _lookPoint = t.point;
-                    var done = new TaskCompletionSource<bool>();
+                    var done = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
                     StartCoroutine(hands.AiGrab(t.placed, ok => done.TrySetResult(ok)));
                     return await done.Task ? "you are holding " + t.name : "you couldn't get hold of " + t.name;
                 }
@@ -533,7 +551,7 @@ RIGHT NOW (" + DateTime.Now.ToString("dddd HH:mm") + @")
         /// in towards it (as far as her body lets her), for a moment at most.</summary>
         Task<bool> StepIn(Target t, float reach, bool flat = false)
         {
-            var done = new TaskCompletionSource<bool>();
+            var done = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
             StartCoroutine(StepInRoutine(t, reach, flat, done));
             return done.Task;
         }
@@ -902,7 +920,7 @@ RIGHT NOW (" + DateTime.Now.ToString("dddd HH:mm") + @")
             if (Vector3.Distance(Flat(dest), Flat(from)) < within + 0.3f && Mathf.Abs(dest.y - from.y) < 1.5f) return Task.FromResult("you are at " + t.name);
             var problem = Plan(t, within);
             if (problem != null) return Task.FromResult(problem);
-            _walk = new TaskCompletionSource<string>();
+            _walk = new TaskCompletionSource<string>(TaskCreationOptions.RunContinuationsAsynchronously);
             return _walk.Task;
         }
 
@@ -962,8 +980,11 @@ RIGHT NOW (" + DateTime.Now.ToString("dddd HH:mm") + @")
             _me.aiMove = Vector3.zero;
             var t = _walkTarget;
             if (t != null) { _lookAt = t.transform; _lookPoint = t.point; }
-            _walk?.TrySetResult(how);
+            // (let go of this walk before reporting it: whatever she does next may start a new walk straight away, and
+            // clearing it after would wipe that one out and leave her waiting on it for ever)
+            var w = _walk;
             _walk = null;
+            w?.TrySetResult(how);
         }
 
         void Steer()

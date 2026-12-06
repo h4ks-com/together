@@ -71,8 +71,8 @@ namespace Together.AI
                 }
                 case "stay":
                     _follow = null;
-                    _walk?.TrySetResult("you stopped");
-                    _walk = null; _corners = null;
+                    var stopping = _walk; _walk = null; _corners = null;
+                    stopping?.TrySetResult("you stopped");
                     return "you stay where you are";
 
                 case "watch":
@@ -193,7 +193,7 @@ namespace Together.AI
                     _lookAt = t.transform;
                     await Wait(0.5f);
                     var dir = Flat(t.transform.position - _me.transform.position).normalized;
-                    var done = new TaskCompletionSource<bool>();
+                    var done = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
                     _myPlacedAt = Time.time;
                     StartCoroutine(hands.AiPlace(_me.transform.position + dir * 0.5f + Vector3.up * 1.05f, () => done.TrySetResult(true)));
                     await done.Task;
@@ -224,7 +224,7 @@ namespace Together.AI
                     float across = Vector3.Distance(Flat(spot), Flat(me));
                     if (across > 1.1f || spot.y - me.y > 2.0f) return $"you can't reach the top of {t.name} from where you can stand (you are still holding the {what}); try another surface";
                     _lookAt = t.transform; _lookPoint = spot;
-                    var done = new TaskCompletionSource<bool>();
+                    var done = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
                     _myPlacedAt = Time.time;
                     StartCoroutine(hands.AiSetDown(spot, () => done.TrySetResult(true)));
                     await done.Task;
@@ -245,7 +245,7 @@ namespace Together.AI
                     int reps = 6;
                     int.TryParse(Arg("reps"), out reps);
                     reps = Mathf.Clamp(reps <= 0 ? 6 : reps, 3, 12);
-                    var done = new TaskCompletionSource<bool>();
+                    var done = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
                     _busy = true;
                     StartCoroutine(hands.AiReps(reps, () => done.TrySetResult(true)));
                     await done.Task;
@@ -303,7 +303,7 @@ namespace Together.AI
 
         Task Wait(float seconds, bool untilSomething = false)
         {
-            var done = new TaskCompletionSource<bool>();
+            var done = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
             StartCoroutine(WaitRoutine(seconds, untilSomething, done));
             return done.Task;
         }
@@ -318,7 +318,7 @@ namespace Together.AI
         /// <summary>Holds her arms in a pose that can move with time, then lets them fall.</summary>
         Task Pose(float seconds, Func<float, (Vector3? right, Vector3? left)> at)
         {
-            var done = new TaskCompletionSource<bool>();
+            var done = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
             StartCoroutine(PoseRoutine(seconds, at, done));
             return done.Task;
         }
