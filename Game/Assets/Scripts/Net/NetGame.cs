@@ -162,10 +162,40 @@ namespace Together.Net
                 Status = why;
                 Debug.Log("[Net] disconnected: " + why);
                 ClearRoom();
-                if (Headless) { Debug.Log("[AI] the room is gone: leaving"); Application.Quit(); }
+                if (Headless) AiLostRoom(why);
             };
+            _client.Joined += (_, __) => _rejoinTries = 0;
             Status = host ? "Opening a room on the relay…" : "Joining…";
             _client.Start(relayAddress, relayPort, relayKey, playerName, host, joinCode);
+        }
+
+        int _rejoinTries;
+        const int RejoinTries = 12;
+
+        /// <summary>An AI companion's connection dropped. She goes for good only when the room really is gone (the host
+        /// closed it, or the relay no longer knows the code); a dropped connection (a network blip, a timeout, the relay
+        /// forgetting her) is retried every few seconds, about a minute in all. Her own game quits anyway the moment the
+        /// game that brought her in closes (WatchParent).</summary>
+        void AiLostRoom(string why)
+        {
+            bool final = why == RelayProtocol.Describe(RelayProtocol.ReasonHostLeft)
+                      || why == RelayProtocol.Describe(RelayProtocol.ReasonNoSuchRoom)
+                      || why == RelayProtocol.Describe(RelayProtocol.ReasonBadKey)
+                      || why == RelayProtocol.Describe(RelayProtocol.ReasonBadVersion);
+            if (final || string.IsNullOrEmpty(joinCode) || ++_rejoinTries > RejoinTries)
+            {
+                Debug.Log("[AI] the room is gone: leaving (" + why + ")");
+                Application.Quit();
+                return;
+            }
+            Debug.Log($"[AI] lost the room ({why}); rejoining, try {_rejoinTries} of {RejoinTries}");
+            StartCoroutine(RejoinSoon());
+        }
+
+        System.Collections.IEnumerator RejoinSoon()
+        {
+            yield return new WaitForSecondsRealtime(_rejoinTries == 1 ? 1f : 5f);
+            if (!InRoom) Join();
         }
 
         public void Leave(bool say = true)
