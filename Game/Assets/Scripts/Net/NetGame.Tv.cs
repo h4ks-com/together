@@ -38,6 +38,33 @@ namespace Together.Net
         float _tvVolume = 0.6f;
 
         public string TvStatus { get; private set; } = "";
+        /// <summary>What the TV page of the menu last had typed or pasted into it.</summary>
+        public string tvAddress = "";
+        public bool TvPlaying => _iAmSource && _source != null && !_castPaused;
+
+        /// <summary>Plays a video file from this computer, or a link straight to a video or stream, on the TV for
+        /// everyone, exactly as if it had been cast.</summary>
+        public void PlayOnTv(string what)
+        {
+            what = (what ?? "").Trim().Replace("\"", "");      // no quotes: it goes on a command line
+            if (what.Length == 0) { TvStatus = "Give the TV a file or a link first."; return; }
+            if (!Ffmpeg.Available) { TvStatus = "The TV's player (ffmpeg) isn't with the game."; return; }
+            bool link = what.StartsWith("http://", StringComparison.OrdinalIgnoreCase) || what.StartsWith("https://", StringComparison.OrdinalIgnoreCase)
+                || what.StartsWith("rtmp", StringComparison.OrdinalIgnoreCase) || what.StartsWith("rtsp", StringComparison.OrdinalIgnoreCase);
+            if (!link && !System.IO.File.Exists(what)) { TvStatus = "There's no file at that path."; return; }
+            string title = link ? what : System.IO.Path.GetFileNameWithoutExtension(what);
+            if (title.Length > 60) title = title.Substring(0, 59) + "…";
+            Debug.Log("[TV] asked to play " + (link ? "a link" : "a file"));
+            TvCommand(new DlnaRenderer.Command { kind = "load", url = what, title = title, mime = link ? "link" : "file" });
+            TvCommand(new DlnaRenderer.Command { kind = "play" });
+            TvStatus = "Playing: " + title;
+        }
+
+        public void StopTv()
+        {
+            TvCommand(new DlnaRenderer.Command { kind = "stop" });
+            TvStatus = "";
+        }
 
         void TvStart()
         {
@@ -109,6 +136,7 @@ namespace Together.Net
             {
                 case "load":
                     StopSource();
+                    ChooseScreen();
                     _castUrl = c.url;
                     _castTitle = string.IsNullOrWhiteSpace(c.title) ? "Something cast to the TV" : c.title;
                     _castFrom = 0;
@@ -218,8 +246,38 @@ namespace Together.Net
             _iAmSource = false;
         }
 
+        const byte MsgTvScreen = 29;
+
+        /// <summary>Something is starting: it plays on the screen nearest me, for everyone.</summary>
+        void ChooseScreen()
+        {
+            var at = _me != null ? _me.transform.position : Vector3.zero;
+            ScreenMirror.Chosen = ScreenMirror.Nearest(at);
+            if (ScreenMirror.Chosen == null) { Debug.Log("[TV] there is no screen in the house to play on"); Notice("There's no screen in the house to play that on."); return; }
+            Debug.Log("[TV] playing on the nearest screen: " + ScreenMirror.Chosen.name);
+            SendTvScreen();
+        }
+
+        void SendTvScreen()
+        {
+            if (!InRoom || ScreenMirror.Chosen == null) return;
+            _w.Reset();
+            _w.Put(MsgTvScreen);
+            _w.Put(ScreenMirror.Chosen.Key);
+            _client.SendToOthers(_w, DeliveryMethod.ReliableOrdered);
+        }
+
+        bool TvScreenData(byte type, NetDataReader r)
+        {
+            if (type != MsgTvScreen) return false;
+            var found = ScreenMirror.Find(r.GetString());
+            if (found != null) ScreenMirror.Chosen = found;
+            return true;
+        }
+
         void SendBegin()
         {
+            SendTvScreen();
             _w.Reset();
             _w.Put(MsgTvBegin);
             _w.Put(_streamId);
@@ -271,7 +329,7 @@ namespace Together.Net
                     _streamId = id;
                     _tvVolume = vol;
                     YtYield();
-                    if (tv != null) tv.Begin();
+                    if (tv != null && !Headless) tv.Begin();      // (an AI's copy only needs to know what is on)
                     string who = _names.TryGetValue(from, out var n) ? n : "Someone";
                     TvStatus = $"On the TV: {title} (from {who})";
                     Say($"{who} is casting {title} to the TV.");

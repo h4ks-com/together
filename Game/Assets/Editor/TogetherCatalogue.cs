@@ -42,7 +42,7 @@ public static class TogetherCatalogue
         m.SetColor("_BaseColor", Hex(hex));
         m.SetFloat("_Paint", 0.04f);
         TogetherExtras.ApplyPattern(m, name);
-        bool glows = name.StartsWith("lamp_") || name.StartsWith("fairy_") || name == "tv_screen" || name == "pc_screen";
+        bool glows = name.StartsWith("lamp_") || name.StartsWith("fairy_") || name == "tv_screen" || name == "pc_screen" || name.StartsWith("rgb_");
         if (glows)
         {
             var e = Hex(hex).linear * 0.6f;
@@ -50,6 +50,34 @@ public static class TogetherCatalogue
             m.globalIlluminationFlags = MaterialGlobalIlluminationFlags.BakedEmissive;
         }
         AssetDatabase.CreateAsset(m, path);
+        return m;
+    }
+
+    /// <summary>A material painted with the model's own picture (downloaded models come with one), lit like everything
+    /// else in the house. The picture's average brightness is kept so the thing can be recoloured in build mode.</summary>
+    static Material Pictured(string name, string texPath, float lum)
+    {
+        const string dir = "Assets/Art/Catalogue/Materials";
+        Directory.CreateDirectory(dir);
+        var path = $"{dir}/{name}.mat";
+        var m = AssetDatabase.LoadAssetAtPath<Material>(path);
+        bool isNew = m == null;
+        if (isNew) m = new Material(Shader.Find("Together/Painted"));
+        AssetDatabase.ImportAsset(texPath);
+        var ti = AssetImporter.GetAtPath(texPath) as TextureImporter;
+        if (ti != null && (ti.maxTextureSize != 1024 || !ti.mipmapEnabled))
+        {
+            ti.maxTextureSize = 1024;
+            ti.mipmapEnabled = true;
+            ti.SaveAndReimport();
+        }
+        m.SetColor("_BaseColor", Color.white);
+        m.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>(texPath));
+        m.SetFloat("_TexLum", lum);
+        m.SetFloat("_Paint", 0f);
+        m.SetFloat("_Pattern", 0f);
+        m.SetFloat("_Recolour", 0f);
+        if (isNew) AssetDatabase.CreateAsset(m, path); else EditorUtility.SetDirty(m);
         return m;
     }
 
@@ -69,8 +97,13 @@ public static class TogetherCatalogue
         imp.isReadable = true;
         imp.materialImportMode = ModelImporterMaterialImportMode.ImportStandard;
         imp.materialLocation = ModelImporterMaterialLocation.InPrefab;
+        var pictures = it["textures"] as JObject;
         foreach (var kv in (JObject)it["materials"] ?? new JObject())
-            imp.AddRemap(new AssetImporter.SourceAssetIdentifier(typeof(Material), kv.Key), Paint(kv.Key, (string)kv.Value));
+        {
+            var pic = pictures != null ? pictures[kv.Key] : null;
+            var mat = pic != null ? Pictured(kv.Key, (string)pic["tex"], (float)pic["lum"]) : Paint(kv.Key, (string)kv.Value);
+            imp.AddRemap(new AssetImporter.SourceAssetIdentifier(typeof(Material), kv.Key), mat);
+        }
         imp.SaveAndReimport();
 
         var model = AssetDatabase.LoadAssetAtPath<GameObject>(fbx);
@@ -245,6 +278,52 @@ public static class TogetherCatalogue
 
 public static class TogetherCatalogueBatch
 {
+    /// <summary>Logs which way each screen-bearing catalogue prefab's screen faces in its own space (a measurement,
+    /// for checking that things hang on walls the right way round).</summary>
+    public static void FrontCheck()
+    {
+        foreach (var id in new[] { "cinema_screen_wall", "tv_flat", "tv_wall_55", "monitor_wall_arm", "monitor_ultrawide_wall", "computer_desk_setup", "frame_wall_landscape", "hanging_picture_frame_01" })
+        {
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Resources/Catalogue/" + id + ".prefab");
+            if (prefab == null) { Debug.Log("[Together] front " + id + ": no prefab"); continue; }
+            foreach (var mf in prefab.GetComponentsInChildren<MeshFilter>())
+            {
+                var mesh = mf.sharedMesh;
+                var mats = mf.GetComponent<Renderer>().sharedMaterials;
+                var v = mesh.vertices;
+                var nrm = mesh.normals;
+                var whole = prefab.transform.InverseTransformPoint(mf.transform.TransformPoint(mesh.bounds.center));
+                for (int sub = 0; sub < mesh.subMeshCount && sub < mats.Length; sub++)
+                {
+                    string n = mats[sub] != null ? mats[sub].name : "";
+                    if (!(n.Contains("screen") || n.Contains("photo") || n.Contains("mirror"))) continue;
+                    Vector3 c = Vector3.zero, facing = Vector3.zero;
+                    var tris = mesh.GetTriangles(sub);
+                    foreach (int i in tris) { c += prefab.transform.InverseTransformPoint(mf.transform.TransformPoint(v[i])); facing += prefab.transform.InverseTransformDirection(mf.transform.TransformDirection(nrm[i])); }
+                    c /= tris.Length;
+                    Debug.Log($"[Together] front {id}: {n} centre z {c.z:0.000} (whole {whole.z:0.000}), summed normal {facing.normalized}");
+                }
+            }
+        }
+    }
+
+    /// <summary>Only the catalogue items that have no prefab yet: quicker than importing the whole catalogue again.</summary>
+    public static void ImportDownloaded()
+    {
+        try
+        {
+            int n = 0;
+            var index = (JArray)JObject.Parse(File.ReadAllText("Assets/Art/Catalogue/catalogue.json"))["items"];
+            foreach (var it in index)
+                if (!File.Exists("Assets/Resources/Catalogue/" + (string)it["id"] + ".prefab") && TogetherCatalogue.Prefab((string)it["id"]) != null) n++;      // only what isn't in yet
+            AssetDatabase.SaveAssets();
+            AssetDatabase.Refresh();
+            Debug.Log($"[Together] catalogue: {n} new items ready to place");
+            Debug.Log("[Together] catalogue import finished OK");
+        }
+        catch (System.Exception e) { Debug.LogError("[Together] catalogue import FAILED: " + e); EditorApplication.Exit(1); }
+    }
+
     public static void ImportAll()
     {
         try { TogetherCatalogue.ImportAll(); Debug.Log("[Together] catalogue import finished OK"); }

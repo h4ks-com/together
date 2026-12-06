@@ -65,6 +65,9 @@ namespace Together.Build
         Font _font;
         string _category;
         List<(string id, string cat, string name)> _catalogue;
+        readonly HashSet<string> _recolourable = new HashSet<string>();
+        RectTransform _swatches;
+        static Sprite _dot;
 
         public static void Ensure()
         {
@@ -97,7 +100,10 @@ namespace Together.Build
             var cat = Resources.Load<TextAsset>("catalogue");
             if (cat != null)
                 foreach (var it in (JArray)JObject.Parse(cat.text)["items"])
+                {
                     _catalogue.Add(((string)it["id"], (string)it["cat"], (string)it["name"]));
+                    if ((bool?)it["recolour"] == true) _recolourable.Add((string)it["id"]);
+                }
             _category = _catalogue.Select(c => c.cat).FirstOrDefault();
         }
 
@@ -323,6 +329,7 @@ namespace Together.Build
             _carryingIsNew = false;
             _before = HouseLayout.Current(p.key);
             _catalogueId = null;
+            ShowSwatches(null);
             _turn = p.transform.eulerAngles.y;
             SetCollidersOn(p, false);
         }
@@ -336,6 +343,80 @@ namespace Together.Build
             _carryingIsNew = true;
             _catalogueId = id;
             SetCollidersOn(p, false);
+            ShowSwatches(id);
+        }
+
+        // ------------------------------------------------------------------ colours for the thing being placed
+
+        /// <summary>A soft-edged round dot, drawn once (the swatches are made of it).</summary>
+        static Sprite Dot()
+        {
+            if (_dot != null) return _dot;
+            const int n = 64;
+            var tex = new Texture2D(n, n, TextureFormat.RGBA32, false);
+            var px = new Color32[n * n];
+            for (int y = 0; y < n; y++)
+                for (int x = 0; x < n; x++)
+                {
+                    float d = Vector2.Distance(new Vector2(x + 0.5f, y + 0.5f), new Vector2(n / 2f, n / 2f));
+                    px[y * n + x] = new Color(1, 1, 1, Mathf.Clamp01(n / 2f - 0.5f - d));
+                }
+            tex.SetPixels32(px);
+            tex.Apply();
+            _dot = Sprite.Create(tex, new Rect(0, 0, n, n), new Vector2(0.5f, 0.5f));
+            return _dot;
+        }
+
+        /// <summary>The row of colours above the catalogue, for a thing that can be had in other colours.</summary>
+        void ShowSwatches(string id)
+        {
+            if (_swatches == null) return;
+            foreach (Transform t in _swatches) Destroy(t.gameObject);
+            int at = id == null ? -1 : id.IndexOf('@');
+            string model = id == null ? null : at < 0 ? id : id.Substring(0, at);
+            string chosen = at < 0 ? "" : id.Substring(at + 1);
+            bool show = model != null && _recolourable.Contains(model);
+            _swatches.gameObject.SetActive(show);
+            if (!show) return;
+            Swatch(model, "", "Its own colours", new Color(0.97f, 0.93f, 0.95f), chosen == "", true);
+            foreach (var c in Colours.All) Swatch(model, c.id, c.name, c.colour, chosen == c.id, false);
+        }
+
+        void Swatch(string model, string colourId, string colourName, Color colour, bool chosen, bool own)
+        {
+            var ring = new GameObject(colourName).AddComponent<Image>();
+            ring.transform.SetParent(_swatches, false);
+            ring.sprite = Dot();
+            ring.color = chosen ? Color.white : new Color(0.3f, 0.1f, 0.28f, 0.9f);
+            var size = ring.gameObject.AddComponent<LayoutElement>();
+            size.preferredWidth = size.preferredHeight = 52;
+            var fill = new GameObject("Colour").AddComponent<Image>();
+            fill.transform.SetParent(ring.transform, false);
+            fill.sprite = Dot();
+            fill.color = colour;
+            fill.raycastTarget = false;
+            var frt = fill.rectTransform;
+            frt.anchorMin = Vector2.zero; frt.anchorMax = Vector2.one;
+            frt.offsetMin = Vector2.one * (chosen ? 6 : 4); frt.offsetMax = -Vector2.one * (chosen ? 6 : 4);
+            if (own)
+            {
+                // "as it comes": the thing's own little picture inside the dot
+                var pic = new GameObject("Picture").AddComponent<RawImage>();
+                pic.transform.SetParent(fill.transform, false);
+                pic.texture = Resources.Load<Texture2D>("CatalogueThumbs/" + model);
+                pic.raycastTarget = false;
+                var prt = pic.rectTransform;
+                prt.anchorMin = Vector2.zero; prt.anchorMax = Vector2.one;
+                prt.offsetMin = Vector2.one * 5; prt.offsetMax = -Vector2.one * 5;
+            }
+            string id = colourId == "" ? model : model + "@" + colourId;
+            ring.gameObject.AddComponent<UnityEngine.UI.Button>().onClick.AddListener(() =>
+            {
+                float turn = _turn;
+                StartPlacing(id);
+                _turn = turn;
+                Say(colourId == "" ? "In its own colours." : colourName + ".");
+            });
         }
 
         void Copy(Placed p)
@@ -374,9 +455,61 @@ namespace Together.Build
             _carrying = null;
             _catalogueId = null;
             _box.positionCount = 0;
+            ShowSwatches(null);
         }
 
-        static readonly string[] WallThings = { "frame_wall", "clock_wall", "mirror_sunburst", "wall_tapestry", "dreamcatcher", "corkboard", "wall_shelf", "lamp_neon", "frame_polaroid" };
+        static readonly string[] WallThings = { "frame_wall", "clock_wall", "mirror_sunburst", "wall_tapestry", "dreamcatcher", "corkboard", "wall_shelf", "lamp_neon", "frame_polaroid",
+            "hanging_picture_frame", "fancy_picture_frame", "ornate_mirror", "dartboard", "wall_clock", "vintage_telephone_wall_clock", "lifebuoy", "garden_hose_wall", "industrial_wall",
+            "curtains", "monitor_ultrawide_wall", "monitor_wall_arm", "cinema_screen", "tv_wall" };
+
+        readonly Dictionary<string, Vector3> _fronts = new Dictionary<string, Vector3>();
+
+        /// <summary>Which way a thing's front faces, in its own space. Catalogue things are all made facing the same way (+z);
+        /// the house's own frames and mirrors face whichever way they were built, so that is worked out from the piece:
+        /// across its thin side, on the side its picture (or glass) is on, or away from the wall it hangs on now.</summary>
+        Vector3 FrontOf(Placed p)
+        {
+            string id = p.catalogueId ?? "";
+            if (id != "" && !id.StartsWith("clone:")) return Vector3.forward;      // measured: catalogue models come into the game with their front on +z
+            if (_fronts.TryGetValue(p.key, out var known)) return known;
+            var t = p.transform;
+            var rs = p.GetComponentsInChildren<Renderer>();
+            Vector3 lo = Vector3.one * float.MaxValue, hi = Vector3.one * float.MinValue;
+            Vector3 Centre(Renderer r) => t.InverseTransformPoint(r.bounds.center);
+            foreach (var r in rs)
+            {
+                var b = r.localBounds;
+                for (int i = 0; i < 8; i++)
+                {
+                    var corner = b.center + Vector3.Scale(b.extents, new Vector3((i & 1) == 0 ? -1 : 1, (i & 2) == 0 ? -1 : 1, (i & 4) == 0 ? -1 : 1));
+                    var q = t.InverseTransformPoint(r.transform.TransformPoint(corner));
+                    lo = Vector3.Min(lo, q); hi = Vector3.Max(hi, q);
+                }
+            }
+            var mid = (lo + hi) / 2;
+            var axis = (hi.x - lo.x) < (hi.z - lo.z) ? Vector3.right : Vector3.forward;
+            float sign = 0;
+            foreach (var r in rs)
+            {
+                string n = r.name;
+                if (!(n.StartsWith("Art") || n.Contains("Glass") || n.Contains("Photo") || n.Contains("Picture") || n.Contains("Screen"))) continue;
+                float d = Vector3.Dot(Centre(r) - mid, axis);
+                if (Mathf.Abs(d) > 0.0005f) { sign = Mathf.Sign(d); break; }
+            }
+            if (sign == 0)
+            {
+                // no picture to go by: the wall it hangs on now is behind it
+                var world = t.TransformDirection(axis);
+                var from = t.TransformPoint(mid);
+                bool wallAhead = Physics.Raycast(from, world, 0.4f, ~0, QueryTriggerInteraction.Ignore);
+                bool wallBehind = Physics.Raycast(from, -world, 0.4f, ~0, QueryTriggerInteraction.Ignore);
+                sign = wallAhead && !wallBehind ? -1 : 1;
+            }
+            var front = axis * sign;
+            _fronts[p.key] = front;
+            Debug.Log($"[Build] {p.label}: its front faces {front} in its own space");
+            return front;
+        }
 
         bool HangsOnWalls(Placed p)
         {
@@ -402,11 +535,28 @@ namespace Together.Build
             {
                 // flat against the wall, facing out of it, centred on the pointer
                 var n = new Vector3(hit.normal.x, 0, hit.normal.z).normalized;
-                t.rotation = Quaternion.LookRotation(-n, Vector3.up);
+                t.rotation = Quaternion.LookRotation(n, Vector3.up) * Quaternion.Inverse(Quaternion.LookRotation(FrontOf(_carrying), Vector3.up));
                 var b = _carrying.Bounds;
                 var offset = b.center - t.position;      // where its middle is, from its origin
                 float depth = Mathf.Abs(Vector3.Dot(b.extents, new Vector3(Mathf.Abs(n.x), 0, Mathf.Abs(n.z))));
-                t.position = hit.point + n * (depth + 0.005f) - offset;      // its middle at the pointer, its back on the wall
+                // Pointing into a window (or any recess) must not hang it inside the recess: feel for the wall all
+                // round where the thing will be, and rest it on whatever part of the wall stands furthest into the room.
+                var side = Vector3.Cross(Vector3.up, n);
+                float halfW = Mathf.Abs(Vector3.Dot(b.extents, new Vector3(Mathf.Abs(side.x), 0, Mathf.Abs(side.z)))), halfH = b.extents.y;
+                float proud = 0;
+                for (int ix = -1; ix <= 1; ix++)
+                    for (int iy = -1; iy <= 1; iy++)
+                    {
+                        var from = hit.point + side * (ix * halfW) + Vector3.up * (iy * halfH) + n * 1f;
+                        foreach (var h in Physics.RaycastAll(from, -n, 1.6f, ~0, QueryTriggerInteraction.Ignore))
+                        {
+                            if (h.collider.transform.IsChildOf(t) || h.collider.GetComponentInParent<Placed>() != null || h.collider.GetComponent<CharacterController>() != null) continue;
+                            if (Vector3.Dot(h.normal, n) < 0.7f) continue;      // only faces of the wall itself
+                            proud = Mathf.Max(proud, 1f - h.distance);
+                        }
+                    }
+                proud = Mathf.Clamp(proud, 0f, 0.6f);
+                t.position = hit.point + n * (proud + depth + 0.005f) - offset;      // its middle at the pointer, its back on the wall
             }
             else
             {
@@ -425,7 +575,7 @@ namespace Together.Build
             var inTheWay = Physics.OverlapBox(centre, inner, Quaternion.identity, ~0, QueryTriggerInteraction.Ignore)
                 .Where(c => !c.transform.IsChildOf(t) && c.GetComponent<CharacterController>() == null)
                 .Where(c => c.bounds.max.y > bounds.min.y + 0.06f)                         // what it stands on (floor, rug, table top) is support
-                .Where(c => !(onWall && c == hit.collider))                                // and the wall it hangs on
+                .Where(c => !(onWall && (c == hit.collider || c.GetComponentInParent<Placed>() == null)))   // and the wall it hangs on (with its window, sill and trim)
                 .FirstOrDefault();
             _valid = inTheWay == null;
             _blocker = inTheWay != null ? Nice(inTheWay) : null;
@@ -524,6 +674,19 @@ namespace Together.Build
             row.spacing = 10; row.childControlWidth = false; row.childControlHeight = false; row.childAlignment = TextAnchor.MiddleLeft;
             _tiles.gameObject.AddComponent<ContentSizeFitter>().horizontalFit = ContentSizeFitter.FitMode.PreferredSize;
             scroll.content = _tiles;
+            // colours for the thing being placed: a row of round swatches sitting just above the catalogue
+            var sw = new GameObject("Swatches").AddComponent<Image>();
+            sw.transform.SetParent(_canvas.transform, false);
+            sw.color = Plate;
+            _swatches = sw.rectTransform;
+            _swatches.anchorMin = _swatches.anchorMax = new Vector2(0.5f, 0); _swatches.pivot = new Vector2(0.5f, 0);
+            _swatches.anchoredPosition = new Vector2(0, 272);
+            var swRow = sw.gameObject.AddComponent<HorizontalLayoutGroup>();
+            swRow.spacing = 8; swRow.padding = new RectOffset(14, 14, 8, 8);
+            swRow.childControlWidth = true; swRow.childControlHeight = true; swRow.childForceExpandWidth = false; swRow.childForceExpandHeight = false;
+            var swFit = sw.gameObject.AddComponent<ContentSizeFitter>();
+            swFit.horizontalFit = swFit.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+            sw.gameObject.SetActive(false);
             // what to do, top left
             _info = new GameObject("Info").AddComponent<Text>();
             _info.transform.SetParent(_canvas.transform, false);

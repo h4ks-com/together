@@ -12,6 +12,7 @@ public static class TogetherNet
         foreach (var go in Object.FindObjectsByType<GameObject>(FindObjectsInactive.Include, FindObjectsSortMode.None))
             GameObjectUtility.RemoveMonoBehavioursWithMissingScript(go);
         TogetherWardrobe.Build();
+        TogetherAiNav.Bake();      // the AI companion's map of the house
         // closed doors are solid: before this you could walk straight through the front door and fall out of the flat
         foreach (var t in Object.FindObjectsByType<Transform>(FindObjectsInactive.Include, FindObjectsSortMode.None))
         {

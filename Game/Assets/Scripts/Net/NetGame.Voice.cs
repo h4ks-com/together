@@ -37,6 +37,7 @@ namespace Together.Net
         {
             _voiceTone = Array.IndexOf(Environment.GetCommandLineArgs(), "-tg-voicetone") >= 0;
             openMic = PlayerPrefs.GetInt("tg.openmic", 0) == 1;
+            if (Headless) return;      // an AI's copy never opens this computer's microphone
             if (_voiceTone || Microphone.devices.Length == 0) return;
             try
             {

@@ -29,6 +29,8 @@ namespace Together.Build
         static readonly Dictionary<string, State> _states = new Dictionary<string, State>();
         static int _next = 1;
         public static event Action<State> Changed;       // the host's game sends these to everyone
+        /// <summary>Every change as it is applied in this game (whoever made it): placed, moved or removed.</summary>
+        public static event Action<State> Applied;
 
         static string FilePath => Path.Combine(Application.persistentDataPath, "house_layout.json");
 
@@ -54,7 +56,7 @@ namespace Together.Build
                 if (p != null)
                 {
                     if (p.IsHouseFurniture) p.gameObject.SetActive(false);
-                    else UnityEngine.Object.Destroy(p.gameObject);
+                    else Remove(p);
                 }
             }
             else
@@ -68,6 +70,7 @@ namespace Together.Build
                 }
             }
             if (share) { Changed?.Invoke(Copy(s)); SaveSoon(); }
+            Applied?.Invoke(Copy(s));
         }
 
         /// <summary>Makes a placed thing from the catalogue, ready to be used (radios play, TVs show casts).</summary>
@@ -85,17 +88,33 @@ namespace Together.Build
             }
             else
             {
-                var prefab = Resources.Load<GameObject>("Catalogue/" + catalogueId);
+                // "sofa_02@mint": the sofa, recoloured mint
+                int at = catalogueId.IndexOf('@');
+                string model = at < 0 ? catalogueId : catalogueId.Substring(0, at);
+                var prefab = Resources.Load<GameObject>("Catalogue/" + model);
                 if (prefab == null) { Debug.LogWarning("[Build] nothing in the catalogue called " + catalogueId); return null; }
                 go = UnityEngine.Object.Instantiate(prefab);
+                if (at >= 0) Colours.Apply(go, catalogueId.Substring(at + 1));
             }
             go.name = (catalogueId.StartsWith("radio_") ? "Radio_P_" : "Placed_") + key.Substring(2);
             var p = go.GetComponent<Placed>() ?? go.AddComponent<Placed>();
             p.catalogueId = catalogueId;
-            p.label = catalogueId.StartsWith("clone:") && Placed.All.TryGetValue(catalogueId.Substring(6), out var o) ? o.label : catalogueId.Replace('_', ' ');
+            p.label = catalogueId.StartsWith("clone:") && Placed.All.TryGetValue(catalogueId.Substring(6), out var o) ? o.label : catalogueId.Replace('_', ' ').Replace("@", ", ");
             p.Register(key);
+            Media.ScreenMirror.AddIfScreen(go);
+            Media.RgbCycle.Watch(go);                // RGB lighting on keyboards, PCs and monitors drifts through the colours      // placed TVs, monitors and the cinema screen show what the main TV shows
             if (catalogueId.StartsWith("radio_") && go.GetComponent<Media.Radio>() == null) go.AddComponent<Media.Radio>().label = "Radio";
             return p;
+        }
+
+        /// <summary>Takes a placed thing away at once. (Unity only destroys at the end of the frame: until then the dying
+        /// thing still answered to its key, so a host's house arriving in the same frame moved the dying copy instead of
+        /// making a new one, and the guest ended up without it.)</summary>
+        static void Remove(Placed p)
+        {
+            if (p.key != null && Placed.All.TryGetValue(p.key, out var q) && q == p) Placed.All.Remove(p.key);
+            p.gameObject.SetActive(false);
+            UnityEngine.Object.Destroy(p.gameObject);
         }
 
         /// <summary>Everything that differs from the house as built (to send to someone who has just arrived).</summary>
@@ -109,7 +128,7 @@ namespace Together.Build
                 Placed.All.TryGetValue(s.key, out var p);
                 if (p == null) continue;
                 if (p.IsHouseFurniture) { p.gameObject.SetActive(true); p.transform.SetPositionAndRotation(p.homePosition, p.homeRotation); }
-                else UnityEngine.Object.Destroy(p.gameObject);
+                else Remove(p);
             }
             _states.Clear();
         }

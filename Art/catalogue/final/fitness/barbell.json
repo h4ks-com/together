@@ -1,0 +1,17 @@
+{
+ "id": "barbell",
+ "cat": "fitness",
+ "size": [
+  1.8,
+  0.45,
+  0.45
+ ],
+ "tris": 6528,
+ "tris_modelled": 6528,
+ "materials": {
+  "metal_chrome": "#DDE3E8",
+  "rubber_plate_rose": "#E0728C",
+  "rubber_plate_sky": "#7FB6E6",
+  "metal_iron_black": "#34323A"
+ }
+}

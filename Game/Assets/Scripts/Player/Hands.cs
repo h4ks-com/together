@@ -1,0 +1,623 @@
+using System.Collections.Generic;
+using Together.Build;
+using UnityEngine;
+using UnityEngine.InputSystem;
+
+namespace Together.Player
+{
+    /// <summary>
+    /// Your hands, moved with the mouse. Hold the hands control (right mouse button): the view stops turning and the
+    /// mouse moves the chosen hand up, down and side to side in front of you; the wheel reaches out or pulls in.
+    /// Q picks the left hand, E the right, one while holding the other picks both (the left mirrors the right, for
+    /// waving both arms). Hold the grab control (left mouse button) to close the hand: anything it closes on is held.
+    /// Small things are carried in the hand and fall or fly when you let go (thrown if your hand was moving); big,
+    /// heavy furniture is dragged along the floor, slowly, and stays where you leave it. Every move is saved and seen
+    /// by everyone, like build mode's. A fast hand that hits another player is a slap: a smack and a flinch.
+    /// </summary>
+    [RequireComponent(typeof(FirstPersonController))]
+    public class Hands : MonoBehaviour
+    {
+        public static Hands Instance { get; private set; }
+
+        public bool rightOn, leftOn;
+        public Vector3 rightLocal, leftLocal;      // from the middle of my shoulders, in my own space and standard-arm units (see AvatarBody.HandControl)
+        public float grip;
+
+        /// <summary>What a hand is holding (or what is still flying after a throw), for others to see.</summary>
+        public Placed Carried { get; private set; }
+
+        FirstPersonController _me;
+        bool _useRight = true, _useLeft;
+        Vector3 _offset = new Vector3(0.24f, -0.12f, 0.38f);      // the moved hand, from the shoulders (right-hand side)
+        Vector3 _lastHand;
+        Vector3 _handVelocity;
+        bool _hadHand;
+        float _slapCooldown;
+
+        // what is held
+        Placed _held;
+        bool _heavy, _heldRight;
+        Vector3 _grabPos;
+        Quaternion _grabRot;
+        Vector3 _holdOffset;            // light things: where the thing is, seen from the hand (in my space)
+        Quaternion _holdRot;
+        Vector3 _dragOffset;            // heavy things: from the hand to the thing, along the floor
+        readonly List<(Placed p, Transform parent)> _riders = new List<(Placed, Transform)>();
+        readonly List<Collider> _offColliders = new List<Collider>();
+
+        // a thrown thing in the air
+        Rigidbody _flying;
+        BoxCollider _flyingBox;
+        float _flyT, _stillT;
+
+        void Awake()
+        {
+            Instance = this;
+            _me = GetComponent<FirstPersonController>();
+        }
+
+        void Start()
+        {
+            if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-tg-handtest") >= 0) StartCoroutine(SelfTest());
+        }
+
+        /// <summary>Where a hand position (from the shoulders, standard-arm units) is in the world, for my body.</summary>
+        Vector3 Aim(Vector3 fromShoulders)
+        {
+            var body = Together.Net.NetGame.Instance != null ? Together.Net.NetGame.Instance.MyBody : null;
+            return body != null ? body.HandTargetWorld(fromShoulders) : transform.TransformPoint(new Vector3(0, Shoulders, 0) + fromShoulders);
+        }
+
+        float Shoulders => (_me.Seated ? _me.seatedEyeHeight : _me.eyeHeight) - 0.25f;
+
+        void Update()
+        {
+            bool using_ = _me.HandsHeld || _testUsing;
+            if (using_)
+            {
+                bool q = Controls.Down("hand_left"), e = Controls.Down("hand_right");
+                if (q) { _useLeft = true; _useRight = Controls.Held("hand_right"); }
+                if (e) { _useRight = true; _useLeft = Controls.Held("hand_left"); }
+                if (_held != null && _twoHands) { _useRight = _useLeft = true; }           // a barbell takes both
+                else if (_held != null) { _useRight = _heldRight; _useLeft = !_heldRight; }     // the holding hand stays chosen
+
+                var mouse = Mouse.current;
+                if (mouse != null && !_me.HandsTurning)      // (Shift held: the mouse is turning the view, the hands keep still)
+                {
+                    var d = mouse.delta.ReadValue() * 0.0016f;
+                    if (_held != null && _weight) d *= _twoHands ? 0.35f : 0.55f;      // a weight in the hand moves like a weight
+                    float side = _useRight || !_useLeft ? 1f : -1f;      // moving the left hand alone: mouse right still moves it right
+                    _offset.x += d.x * side;
+                    _offset.y += d.y;
+                    float wheel = mouse.scroll.ReadValue().y;
+                    if (Mathf.Abs(wheel) > 0.01f) _offset.z += Mathf.Sign(wheel) * 0.05f;
+                }
+                _offset.x = Mathf.Clamp(_offset.x, -0.45f, 0.8f);
+                _offset.y = Mathf.Clamp(_offset.y, -2.0f, 0.65f);      // low enough to reach the floor (the body bends forward for it)
+                _offset.z = Mathf.Clamp(_offset.z, 0.08f, 0.8f);
+            }
+            rightOn = using_ && _useRight;
+            leftOn = using_ && _useLeft;
+            rightLocal = _offset;
+            leftLocal = new Vector3(-_offset.x, _offset.y, _offset.z);
+            if (_aiPose && _held == null)      // the AI holds her arms in a pose (pointing, cheering, clapping)
+            {
+                rightOn = _aiRight.HasValue; leftOn = _aiLeft.HasValue;
+                if (_aiRight.HasValue) rightLocal = _aiRight.Value;
+                if (_aiLeft.HasValue) leftLocal = _aiLeft.Value;
+            }
+            bool closing = using_ && (Controls.Held("grab") || _testGrip);
+            grip = Mathf.MoveTowards(grip, closing ? 1f : 0f, Time.deltaTime * 8f);
+
+            var body = Together.Net.NetGame.Instance != null ? Together.Net.NetGame.Instance.MyBody : null;
+            if (body != null)
+            {
+                Set(body.rightHand, rightOn, rightLocal, grip);
+                Set(body.leftHand, leftOn, leftLocal, grip);
+            }
+
+            // where the working hand really is (the model's hand once it has moved there; the aim point without a model)
+            bool right = _useRight || !_useLeft;
+            Vector3 hand = Aim(right ? rightLocal : leftLocal);
+            if (body != null && (rightOn || leftOn)) { var real = body.HandPosition(right); if (real.HasValue) hand = real.Value; }
+            if (_hadHand) _handVelocity = Vector3.Lerp(_handVelocity, (hand - _lastHand) / Mathf.Max(Time.deltaTime, 1e-4f), 0.5f);
+            _lastHand = hand;
+            _hadHand = rightOn || leftOn;
+            if (!_hadHand) _handVelocity = Vector3.zero;
+
+            if (closing && _held == null && grip > 0.6f && _flying == null) TryGrab(hand, right);
+            if (_held != null)
+            {
+                if (!closing) Release();
+                else Carry(hand);
+            }
+            Fly();
+            _slapCooldown -= Time.deltaTime;
+            if (_hadHand && _slapCooldown <= 0f && _held == null && _handVelocity.magnitude > 2.2f) TrySlap(hand);
+        }
+
+        static void Set(Together.Avatars.AvatarBody.HandControl c, bool on, Vector3 local, float g)
+        {
+            c.on = on;
+            c.local = local;
+            c.grip = g;
+        }
+
+        // ------------------------------------------------------------------ holding things
+
+        // ------------------------------------------------------------------ the AI's hands
+
+        /// <summary>What is in the hand now (its label), or null.</summary>
+        public string HeldLabel => _held != null ? _held.label : null;
+        public Placed Held => _held;
+
+        /// <summary>The AI reaches for a thing and closes the hand on it. Calls back with whether it is now held.</summary>
+        Placed _aiWant;
+        bool _aiPose;
+        Vector3? _aiRight, _aiLeft;
+
+        /// <summary>The AI's arms held where she wants them (from the shoulders, standard-arm units). Both null: arms down.</summary>
+        public void AiPose(Vector3? right, Vector3? left)
+        {
+            _aiRight = right; _aiLeft = left;
+            _aiPose = right.HasValue || left.HasValue;
+        }
+
+        /// <summary>The AI sets what she holds down at a spot she can reach (on a table, a shelf, the floor).</summary>
+        public System.Collections.IEnumerator AiPlace(Vector3 world, System.Action done)
+        {
+            var body = Together.Net.NetGame.Instance != null ? Together.Net.NetGame.Instance.MyBody : null;
+            for (float t = 0; t < 1.3f && _held != null; t += Time.deltaTime)
+            {
+                _offset = Vector3.Lerp(_offset, body != null ? body.HandOffsetFor(world) : _offset, 1f - Mathf.Exp(-6f * Time.deltaTime));
+                yield return null;
+            }
+            _handVelocity = Vector3.zero;
+            _testGrip = false;
+            yield return new WaitForSeconds(0.4f);
+            _testUsing = false;
+            done?.Invoke();
+        }
+
+        /// <summary>The AI sets what she holds down exactly there (its underside at that point): reaching to the spot, then
+        /// leaving it standing, upright, without letting it drop and tumble.</summary>
+        public System.Collections.IEnumerator AiSetDown(Vector3 restOn, System.Action done)
+        {
+            var body = Together.Net.NetGame.Instance != null ? Together.Net.NetGame.Instance.MyBody : null;
+            var p = _held;
+            if (p == null) { done?.Invoke(); yield break; }
+            float half = p.Bounds.extents.y;
+            for (float t = 0; t < 1.3f && _held != null; t += Time.deltaTime)
+            {
+                _offset = Vector3.Lerp(_offset, body != null ? body.HandOffsetFor(restOn + Vector3.up * half) : _offset, 1f - Mathf.Exp(-6f * Time.deltaTime));
+                yield return null;
+            }
+            if (_held == p)
+            {
+                _held = null;
+                _weight = _twoHands = false;
+                foreach (var c in _offColliders) if (c != null) c.enabled = true;
+                // upright where it was put: its middle over the spot, its underside on it
+                p.transform.rotation = Quaternion.Euler(0, p.transform.eulerAngles.y, 0);
+                var b = p.Bounds;
+                p.transform.position += new Vector3(restOn.x - b.center.x, restOn.y - b.min.y, restOn.z - b.center.z);
+                Commit(p);
+            }
+            _testGrip = false;
+            yield return new WaitForSeconds(0.3f);
+            _testUsing = false;
+            done?.Invoke();
+        }
+
+        /// <summary>The AI lifts what she holds up and down a number of times (weights).</summary>
+        public System.Collections.IEnumerator AiReps(int reps, System.Action done)
+        {
+            for (int i = 0; i < reps && _held != null; i++)
+            {
+                for (float t = 0; t < 1.6f && _held != null; t += Time.deltaTime)
+                {
+                    float up = Mathf.Sin(t / 1.6f * Mathf.PI);      // up and back down
+                    _offset = new Vector3(0.24f, Mathf.Lerp(-0.42f, 0.12f, up), Mathf.Lerp(0.3f, 0.2f, up));
+                    yield return null;
+                }
+            }
+            _offset = new Vector3(0.22f, -0.38f, 0.32f);
+            done?.Invoke();
+        }
+
+        public System.Collections.IEnumerator AiGrab(Placed p, System.Action<bool> done)
+        {
+            _aiWant = p;
+            var body = Together.Net.NetGame.Instance != null ? Together.Net.NetGame.Instance.MyBody : null;
+            _useRight = true; _useLeft = false; _testUsing = true; _testGrip = false;
+            // reach until the hand is on it (a thing on the floor takes a moment: the back bends, the knees fold)
+            for (float t = 0; t < 3.2f && p != null; t += Time.deltaTime)
+            {
+                var at = p.Bounds.center;
+                _offset = body != null ? body.HandOffsetFor(at) : transform.InverseTransformPoint(at) - new Vector3(0, Shoulders, 0);
+                yield return null;
+                var hand = body != null ? body.HandPosition(true) : null;
+                if (t > 0.8f && hand.HasValue && Vector3.Distance(hand.Value, p.Bounds.ClosestPoint(hand.Value)) < 0.12f) break;
+            }
+            _testGrip = true;
+            yield return new WaitForSeconds(0.5f);
+            _aiWant = null;
+            if (_held == null)
+            {
+                var hand = body != null ? body.HandPosition(true) : null;
+                Debug.Log($"[Hands] AI grab missed {p?.label}: hand at {(hand.HasValue ? hand.Value.ToString() : "?")}, it at {(p != null ? p.Bounds.center.ToString() : "?")}, {(hand.HasValue && p != null ? Vector3.Distance(hand.Value, p.Bounds.ClosestPoint(hand.Value)) : -1f):0.00} m apart; body bent {(body != null ? body.BendNow : 0):0}, knees {(body != null ? body.CrouchNow : 0):0.00}");
+                _testGrip = false; _testUsing = false; done?.Invoke(false); yield break;
+            }
+            _offset = new Vector3(0.22f, -0.38f, 0.32f);      // carried in front, at the waist
+            done?.Invoke(true);
+        }
+
+        /// <summary>The AI lets go of what it holds (it drops where it is).</summary>
+        public System.Collections.IEnumerator AiDrop()
+        {
+            _testGrip = false;
+            yield return new WaitForSeconds(0.4f);
+            _testUsing = false;
+        }
+
+        bool _weight, _twoHands;
+        Vector3 _gripLocal;
+
+        void TryGrab(Vector3 hand, bool right)
+        {
+            var net = Together.Net.NetGame.Instance;
+            // of everything the hand touches, the smallest: a hand on a radio on a counter takes the radio, not the counter
+            Placed best = null;
+            float bestSize = float.MaxValue;
+            foreach (var col in Physics.OverlapSphere(hand, 0.16f, ~0, QueryTriggerInteraction.Ignore))
+            {
+                if (col.transform.IsChildOf(transform)) continue;
+                var p = col.GetComponentInParent<Placed>();
+                if (p == null || p == best || (net != null && net.HeldByOther(p.key))) continue;
+                var pb = p.Bounds;
+                float size = pb.size.x * pb.size.y * pb.size.z;
+                if (size < bestSize) { bestSize = size; best = p; }
+            }
+            if (_aiWant != null)
+            {
+                // the AI reaches for one particular thing: her hand closes on that or on nothing
+                best = _aiWant != null && Vector3.Distance(hand, _aiWant.Bounds.ClosestPoint(hand)) < 0.38f ? _aiWant : null;
+            }
+            if (best == null) return;
+            _held = best;
+            Carried = best;
+            _heldRight = right;
+            var b = best.Bounds;
+            _heavy = IsHeavy(b);
+            _grabPos = best.transform.position;
+            _grabRot = best.transform.rotation;
+            var me = transform;
+            _holdOffset = me.InverseTransformPoint(best.transform.position) - me.InverseTransformPoint(hand);
+            _holdRot = Quaternion.Inverse(me.rotation) * best.transform.rotation;
+            _dragOffset = best.transform.position - hand;
+            _dragOffset.y = 0;
+            // weights are held by the handle: the bar lies across the body, its middle in the palm (a kettlebell hangs
+            // from its loop; a barbell is taken in both hands)
+            string what = best.catalogueId ?? "";
+            _weight = what.StartsWith("dumbbell_neoprene") || what.StartsWith("dumbbell_iron") || what.StartsWith("kettlebell") || what.StartsWith("barbell") || what.StartsWith("weight_plate");
+            _twoHands = what.StartsWith("barbell");
+            if (_weight)
+            {
+                _heavy = false;
+                _gripLocal = Quaternion.Inverse(best.transform.rotation) * (b.center - best.transform.position);
+                if (what.StartsWith("kettlebell")) _gripLocal += Vector3.up * (b.extents.y * 0.82f);
+                _holdRot = Quaternion.identity;
+                if (_twoHands) { _useRight = _useLeft = true; _offset.x = Mathf.Max(_offset.x, 0.28f); }
+            }
+            _offColliders.Clear();
+            if (_heavy) TakeRiders(best, _riders);
+            else foreach (var c in best.GetComponentsInChildren<Collider>()) if (c.enabled) { c.enabled = false; _offColliders.Add(c); }
+            if (net != null) net.SendHandGrab(best.key, true);
+            Debug.Log($"[Hands] holding {best.key} ({best.label}){(_heavy ? ", dragging (heavy)" : "")}");
+        }
+
+        /// <summary>Big things (a sofa, a bed, a wardrobe, a table) are dragged, not lifted.</summary>
+        public static bool IsHeavy(Bounds b) => b.size.x * b.size.y * b.size.z > 0.25f || Mathf.Max(b.size.x, b.size.y, b.size.z) > 1.15f;
+
+        void Carry(Vector3 hand)
+        {
+            var t = _held.transform;
+            if (_weight)
+            {
+                var body = Together.Net.NetGame.Instance != null ? Together.Net.NetGame.Instance.MyBody : null;
+                Vector3 at = hand;
+                if (_twoHands && body != null)
+                {
+                    var r = body.HandPosition(true); var l = body.HandPosition(false);
+                    if (r.HasValue && l.HasValue) at = (r.Value + l.Value) / 2f;
+                }
+                var rot = transform.rotation * _holdRot;
+                t.SetPositionAndRotation(at - rot * _gripLocal, rot);
+                return;
+            }
+            if (_heavy)
+            {
+                // slid along the floor behind the hand, no faster than a heavy thing would go
+                var want = hand + _dragOffset;
+                want.y = t.position.y;
+                t.position = Vector3.MoveTowards(t.position, want, 1.0f * Time.deltaTime);
+            }
+            else
+            {
+                var me = transform;
+                t.SetPositionAndRotation(me.TransformPoint(me.InverseTransformPoint(hand) + _holdOffset), me.rotation * _holdRot);
+            }
+        }
+
+        void Release()
+        {
+            var p = _held;
+            _held = null;
+            if (_heavy)
+            {
+                DropRiders(_riders, true);
+                Commit(p);
+                return;
+            }
+            // light things drop and tumble, or fly if the hand was moving
+            foreach (var c in _offColliders) if (c != null) c.enabled = true;
+            StartFlight(p, Vector3.ClampMagnitude(_handVelocity, _weight ? 2.5f : 12f));      // nobody throws a dumbbell far
+            _weight = _twoHands = false;
+        }
+
+        void StartFlight(Placed p, Vector3 velocity)
+        {
+            var cols = new List<Collider>();
+            foreach (var c in p.GetComponentsInChildren<Collider>()) if (c.enabled) { c.enabled = false; cols.Add(c); }
+            _offColliders.Clear();
+            _offColliders.AddRange(cols);
+            var b = p.Bounds;
+            _flyingBox = p.gameObject.AddComponent<BoxCollider>();
+            _flyingBox.center = p.transform.InverseTransformPoint(b.center);
+            var s = p.transform.InverseTransformVector(b.size);
+            _flyingBox.size = new Vector3(Mathf.Abs(s.x), Mathf.Abs(s.y), Mathf.Abs(s.z));
+            var cc = GetComponent<CharacterController>();
+            if (cc != null) Physics.IgnoreCollision(_flyingBox, cc);
+            _flying = p.gameObject.AddComponent<Rigidbody>();
+            _flying.mass = Mathf.Clamp(b.size.x * b.size.y * b.size.z * 300f, 0.2f, 40f);
+            _flying.interpolation = RigidbodyInterpolation.Interpolate;
+            _flying.collisionDetectionMode = CollisionDetectionMode.ContinuousDynamic;
+            _flying.linearVelocity = velocity;
+            _flyT = 0; _stillT = 0;
+        }
+
+        void Fly()
+        {
+            if (_flying == null) return;
+            _flyT += Time.deltaTime;
+            var p = _flying.GetComponent<Placed>();
+            bool still = _flying.linearVelocity.magnitude < 0.06f && _flying.angularVelocity.magnitude < 0.15f;
+            _stillT = still ? _stillT + Time.deltaTime : 0f;
+            bool lost = _flying.position.y < -15f;
+            if (!lost && _stillT < 0.3f && _flyT < 6f) return;
+            Destroy(_flying);
+            Destroy(_flyingBox);
+            _flying = null;
+            _flyingBox = null;
+            foreach (var c in _offColliders) if (c != null) c.enabled = true;
+            _offColliders.Clear();
+            if (p == null) { Carried = null; return; }
+            if (lost) p.transform.SetPositionAndRotation(_grabPos, _grabRot);       // fell out of the world: back where it was
+            Commit(p);
+        }
+
+        /// <summary>Where it ended up becomes where it is, for everyone (and saved, like a build-mode move).</summary>
+        void Commit(Placed p)
+        {
+            Carried = null;
+            var net = Together.Net.NetGame.Instance;
+            var s = new HouseLayout.State { key = p.key, id = p.catalogueId, present = true, pos = p.transform.position, rot = p.transform.rotation };
+            if (net != null) net.SendHandPlace(s);
+            else HouseLayout.Apply(s, true);
+            Debug.Log($"[Hands] put {p.key} at {s.pos}");
+        }
+
+        /// <summary>Things resting on top of a big piece (a lamp on a table, books on a shelf) go with it.</summary>
+        public static void TakeRiders(Placed p, List<(Placed p, Transform parent)> riders)
+        {
+            riders.Clear();
+            var b = p.Bounds;
+            foreach (var other in Placed.All.Values)
+            {
+                if (other == p || !other.gameObject.activeInHierarchy) continue;
+                var ob = other.Bounds;
+                var c = ob.center;
+                bool above = ob.min.y >= b.min.y + 0.05f && ob.min.y <= b.max.y + 0.06f;
+                bool over = c.x > b.min.x && c.x < b.max.x && c.z > b.min.z && c.z < b.max.z;
+                if (!above || !over || ob.size.y > b.size.y * 1.5f) continue;
+                riders.Add((other, other.transform.parent));
+                other.transform.SetParent(p.transform, true);
+            }
+        }
+
+        /// <summary>Lets riders go where they now are; commit: tell everyone where each one is now.</summary>
+        public void DropRiders(List<(Placed p, Transform parent)> riders, bool commit)
+        {
+            foreach (var (r, parent) in riders)
+            {
+                if (r == null) continue;
+                r.transform.SetParent(parent, true);
+                if (commit) Commit(r);
+            }
+            riders.Clear();
+        }
+
+        // ------------------------------------------------------------------ slaps
+
+        void TrySlap(Vector3 hand)
+        {
+            var net = Together.Net.NetGame.Instance;
+            if (net == null) return;
+            foreach (var other in net.Others)
+            {
+                if (other == null) continue;
+                var head = other.HeadAnchor.position;
+                var feet = other.transform.position;
+                // the head, or anywhere on the body (a line from the hips to the neck)
+                var hips = feet + Vector3.up * 0.9f;
+                var neck = new Vector3(feet.x, head.y - 0.15f, feet.z);
+                var nearest = hips + Vector3.Project(hand - hips, neck - hips);
+                float t = Vector3.Dot(nearest - hips, neck - hips) / Mathf.Max((neck - hips).sqrMagnitude, 1e-4f);
+                if (t < 0 || t > 1) nearest = t < 0 ? hips : neck;
+                if ((hand - head).magnitude > 0.2f && (hand - nearest).magnitude > 0.24f) continue;
+                _slapCooldown = 0.45f;
+                net.Slap(other.id, _handVelocity);
+                return;
+            }
+        }
+
+        // ------------------------------------------------------------------ self-test (-tg-handtest), checked from the log
+
+        bool _testUsing, _testGrip;
+
+        System.Collections.IEnumerator SelfTest()
+        {
+            yield return new WaitForSeconds(10f);
+            Placed light = null, heavy = null;
+            foreach (var p in Placed.All.Values)
+            {
+                if (p == null || !p.gameObject.activeInHierarchy) continue;
+                if (light == null && p.key.StartsWith("F:Radio_1")) light = p;
+                if (p.label != null && IsHeavy(p.Bounds) && Mathf.Abs(p.Bounds.min.y) < 0.1f && p.Bounds.size.y > 0.4f && (heavy == null || Vol(p) < Vol(heavy))) heavy = p;      // the smallest big thing
+            }
+            Debug.Log($"[Hands] test: light {(light != null ? light.key : "none")}, heavy {(heavy != null ? heavy.key + " " + heavy.label : "none")}, avatar {(Together.Net.NetGame.Instance.MyBody != null ? "loaded, eyes at " + Together.Net.NetGame.Instance.MyBody.EyeHeight.ToString("0.00") + " m" : "none")}");
+            // reach: in open space, the hand goes where it's sent (a few places in front, to the side, high and low)
+            {
+                _useRight = true; _useLeft = false; _testUsing = true;
+                var body0 = Together.Net.NetGame.Instance.MyBody;
+                foreach (var o in new[] { new Vector3(0.2f, -0.1f, 0.35f), new Vector3(0.4f, 0.2f, 0.2f), new Vector3(0.05f, -0.35f, 0.3f), new Vector3(0.25f, 0.45f, 0.15f) })
+                {
+                    _offset = o;
+                    yield return new WaitForSeconds(0.8f);
+                    var real0 = body0 != null ? body0.HandPosition(true) : null;
+                    Debug.Log($"[Hands] test reach {o}: model hand {(real0.HasValue ? (real0.Value - Aim(rightLocal)).magnitude.ToString("0.000") + " m from the aim point" : "n/a")}");
+                    if (body0 != null) { var rh = body0.rightHand; Debug.Log($"[Hands]   arm {rh.armLength:0.000} m, target {rh.targetDistance:0.000} m from the shoulder, elbow off by {rh.missMid:0.000}, wrist off by {rh.miss:0.000} right after reaching, weight {rh.weight:0.00}"); }
+                }
+                if (body0 != null)
+                {
+                    // fingers: resting (the animation's own), open in hands mode, closed by the grab; then as high as it goes
+                    _testUsing = false;
+                    yield return new WaitForSeconds(0.6f);
+                    float resting = body0.FingerSpread(true);
+                    _testUsing = true; _offset = new Vector3(0.2f, -0.1f, 0.35f);
+                    yield return new WaitForSeconds(0.8f);
+                    float open = body0.FingerSpread(true);
+                    _testGrip = true;
+                    yield return new WaitForSeconds(0.8f);
+                    float closed = body0.FingerSpread(true);
+                    _testGrip = false;
+                    Debug.Log($"[Hands] test fingers (fingertip from wrist, in palm lengths): resting {resting:0.00}, hands mode open {open:0.00}, grab closed {closed:0.00}");
+                    _offset = new Vector3(0.3f, 0.65f, 0.8f);
+                    yield return new WaitForSeconds(1.0f);
+                    Debug.Log($"[Hands] test reaching as high and far as it goes: body bent {body0.BendNow:0.0} degrees");
+                    _offset = new Vector3(0.2f, -2.0f, 0.5f);
+                    yield return new WaitForSeconds(1.2f);
+                    yield return new WaitForSeconds(0.8f);
+                    var palmLow = body0.HandPosition(true);
+                    Debug.Log($"[Hands] test reaching to the floor: body bent {body0.BendNow:0.0} degrees, knees lowered the hips {body0.CrouchNow:0.00} m ({body0.LegsNow}), the hand is {(palmLow.HasValue ? palmLow.Value.y - transform.position.y : -1f):0.00} m above the floor");
+                    _offset = new Vector3(0.2f, -0.1f, 0.35f);
+                    yield return new WaitForSeconds(0.8f);
+                }
+                _useRight = false; _useLeft = true;
+                yield return new WaitForSeconds(0.8f);
+                var realL = body0 != null ? body0.HandPosition(false) : null;
+                Debug.Log($"[Hands] test reach left hand: {(realL.HasValue ? (realL.Value - Aim(leftLocal)).magnitude.ToString("0.000") + " m from the aim point" : "n/a")}");
+                _testUsing = false;
+                yield return new WaitForSeconds(0.5f);
+            }
+            if (light != null)
+            {
+                var start = light.transform.position;
+                yield return TestReach(light.Bounds.center, light.Bounds);
+                _testGrip = true;
+                yield return new WaitForSeconds(0.6f);
+                Debug.Log($"[Hands] test: after closing on the radio, holding {(_held != null ? _held.key : "nothing")}");
+                for (float t = 0; t < 0.5f; t += Time.deltaTime) { _offset.y += Time.deltaTime * 0.5f; yield return null; }
+                Debug.Log($"[Hands] test: lifted the radio from {start} to {light.transform.position}");
+                // a quick swing to the left, letting go halfway: a throw
+                for (float t = 0; t < 0.2f; t += Time.deltaTime) { _offset.x -= Time.deltaTime * 4f; if (t > 0.1f) _testGrip = false; yield return null; }
+                _testGrip = false;
+                yield return new WaitForSeconds(5f);
+                Debug.Log($"[Hands] test: thrown radio came to rest at {light.transform.position} ({(light.transform.position - start).magnitude:0.00} m from where it was), still flying {_flying != null}, rigidbody left on it {light.GetComponent<Rigidbody>() != null}");
+            }
+            if (heavy != null)
+            {
+                var start = heavy.transform.position;
+                var b = heavy.Bounds;
+                var eyes = Together.Net.NetGame.Instance.MyBody != null ? Together.Net.NetGame.Instance.MyBody.EyeHeight : 1.45f;
+                float graspY = Mathf.Clamp(transform.position.y + eyes * 0.62f, b.min.y + 0.05f, b.max.y - 0.03f);      // about hand height, standing
+                yield return TestReach(new Vector3(b.center.x, graspY, b.center.z), b);
+                _testGrip = true;
+                yield return new WaitForSeconds(0.6f);
+                Debug.Log($"[Hands] test: after closing on the big thing, holding {(_held != null ? _held.key + (_heavy ? " (dragging)" : " (lifted)") : "nothing")}");
+                for (float t = 0; t < 1.5f; t += Time.deltaTime) { _offset.z = Mathf.Max(0.08f, _offset.z - Time.deltaTime * 0.3f); yield return null; }
+                _testGrip = false;
+                yield return new WaitForSeconds(0.5f);
+                Debug.Log($"[Hands] test: dragged it from {start} to {heavy.transform.position} ({(heavy.transform.position - start).magnitude:0.00} m)");
+            }
+            _testUsing = false;
+            Debug.Log("[Hands] test finished");
+        }
+
+        static float Vol(Placed p) { var b = p.Bounds; return b.size.x * b.size.y * b.size.z; }
+
+        /// <summary>Test: stand on open floor near a thing, facing it, and put the right hand on its nearest point.</summary>
+        System.Collections.IEnumerator TestReach(Vector3 point, Bounds? around)
+        {
+            var cc = GetComponent<CharacterController>();
+            Vector3 stand = point;
+            string floorSeen = "not found";
+            var box = around ?? new Bounds(point, Vector3.one * 0.2f);
+            var dirs = new[] { Vector3.forward, Vector3.back, Vector3.left, Vector3.right, new Vector3(1, 0, 1).normalized, new Vector3(-1, 0, 1).normalized, new Vector3(1, 0, -1).normalized, new Vector3(-1, 0, -1).normalized };
+            bool found = false;
+            foreach (float extra in new[] { 0.15f, 0.25f, 0.35f, 0.5f, 0.7f })
+            {
+                foreach (var dir in dirs)
+                {
+                    var c = box.center + new Vector3(dir.x * (box.extents.x + extra), 0, dir.z * (box.extents.z + extra));
+                    if (!Physics.Raycast(new Vector3(c.x, box.max.y + 0.3f, c.z), Vector3.down, out var floor, 5f, ~0, QueryTriggerInteraction.Ignore)) continue;
+                    if (floor.point.y > Mathf.Min(box.min.y + 0.3f, point.y - 0.5f)) continue;      // landed on furniture, not the floor
+                    var feet = floor.point + Vector3.up * 0.05f;
+                    if (Physics.CheckCapsule(feet + Vector3.up * 0.4f, feet + Vector3.up * 1.5f, 0.25f, ~0, QueryTriggerInteraction.Ignore)) continue;
+                    stand = feet;
+                    floorSeen = floor.point.y.ToString("0.00");
+                    found = true;
+                    break;
+                }
+                if (found) break;
+            }
+            if (around.HasValue)       // aim at the nearest point of it, a little in from the edge
+            {
+                var near = around.Value.ClosestPoint(new Vector3(stand.x, point.y, stand.z));
+                point = Vector3.MoveTowards(near, new Vector3(around.Value.center.x, point.y, around.Value.center.z), 0.06f);
+            }
+            Debug.Log($"[Hands] test: standing at {stand} (floor {floorSeen}) to reach {point}");
+            if (cc != null) cc.enabled = false;
+            transform.position = stand;
+            var to = point - stand;
+            to.y = 0;
+            float yaw = Mathf.Atan2(to.x, to.z) * Mathf.Rad2Deg;
+            _me.SetLook(yaw, 20f);
+            transform.rotation = Quaternion.Euler(0, yaw, 0);      // (with no mouse, as in a headless test, the walker doesn't turn itself)
+            yield return null;
+            if (cc != null) cc.enabled = true;
+            _useRight = true; _useLeft = false;
+            _testUsing = true;
+            yield return null;
+            var myBody = Together.Net.NetGame.Instance.MyBody;
+            var asked = myBody != null ? myBody.HandOffsetFor(point) : transform.InverseTransformPoint(point) - new Vector3(0, Shoulders, 0);
+            _offset = asked;
+            yield return new WaitForSeconds(1.2f);
+            var body = Together.Net.NetGame.Instance.MyBody;
+            var real = body != null ? body.HandPosition(true) : null;
+            string where = real.HasValue ? (real.Value - Aim(rightLocal)).magnitude.ToString("0.000") + " m from the aim point" : "not there (no avatar)";
+            Debug.Log($"[Hands] test: aiming the hand at {point} (asked {asked}, kept {_offset} after limits); the model hand is {where}");
+            if (body != null) { var rh = body.rightHand; Debug.Log($"[Hands]   solver: arm {rh.armLength:0.000} m, target {rh.targetDistance:0.000} m from the shoulder, palm off by {rh.miss:0.000}; palm to the thing {(real.HasValue ? (real.Value - point).magnitude.ToString("0.000") : "?")} m"); }
+        }
+    }
+}

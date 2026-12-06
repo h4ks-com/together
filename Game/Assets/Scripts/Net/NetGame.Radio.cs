@@ -66,6 +66,12 @@ namespace Together.Net
         {
             int next = radio.Station + 1;
             if (next >= Stations.Count) next = -1;
+            RequestStation(radio, next);
+        }
+
+        /// <summary>Asks for this radio to play one particular station (-1: off).</summary>
+        public void RequestStation(Radio radio, int next)
+        {
             if (!InRoom || IsHost) { SetRadio(radio.Index, next, true); return; }
             _w.Reset();
             _w.Put(MsgRadioRequest);

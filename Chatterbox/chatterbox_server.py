@@ -32,6 +32,7 @@ ARGS = None
 MODEL = None
 LOCK = threading.Lock()
 CURRENT = None  # (reference, exaggeration) the model is conditioned on
+READY = {}      # (reference, exaggeration) -> the model's conditioning for that voice, kept once made
 
 
 def log(msg):
@@ -46,17 +47,24 @@ def resolve_voice(name):
             candidates += [os.path.join(ARGS.voices, name), os.path.join(ARGS.voices, name + ".wav")]
         for c in candidates:
             if os.path.isfile(c):
-                return os.path.abspath(c)
-        log(f"voice '{name}' not found; using the default")
-    return os.path.abspath(ARGS.voice)
+                return os.path.abspath(c), True
+        log(f"voice '{name}' not found (give a full path, or put the clip in {ARGS.voices}); using the default")
+        return os.path.abspath(ARGS.voice), False
+    return os.path.abspath(ARGS.voice), True
 
 
 def speak(text, voice, exaggeration):
     global CURRENT
-    ref = resolve_voice(voice)
+    ref, found = resolve_voice(voice)
     with LOCK:
         if CURRENT != (ref, exaggeration):
-            MODEL.prepare_conditionals(ref, exaggeration=exaggeration)
+            # two voices taking turns (a player's and the AI companion's): each is worked out once, then swapped in
+            key = (ref, exaggeration, os.path.getmtime(ref))
+            if key in READY:
+                MODEL.conds = READY[key]
+            else:
+                MODEL.prepare_conditionals(ref, exaggeration=exaggeration)
+                READY[key] = MODEL.conds
             CURRENT = (ref, exaggeration)
         with torch.inference_mode():
             wav = MODEL.generate(text, audio_prompt_path=None, exaggeration=exaggeration, cfg_weight=ARGS.cfg)
@@ -68,16 +76,18 @@ def speak(text, voice, exaggeration):
         w.setsampwidth(2)
         w.setframerate(MODEL.sr)
         w.writeframes(pcm)
-    return out.getvalue(), len(samples) / MODEL.sr, ref
+    return out.getvalue(), len(samples) / MODEL.sr, ref, found
 
 
 class Handler(BaseHTTPRequestHandler):
     def log_message(self, *a):
         pass
 
-    def _send(self, code, body, kind="application/json"):
+    def _send(self, code, body, kind="application/json", headers=None):
         self.send_response(code)
         self.send_header("Content-Type", kind)
+        for k, v in (headers or {}).items():
+            self.send_header(k, v)
         self.send_header("Content-Length", str(len(body)))
         self.end_headers()
         self.wfile.write(body)
@@ -96,9 +106,9 @@ class Handler(BaseHTTPRequestHandler):
                 self._send(400, b'{"error":"no input text"}')
                 return
             t0 = time.perf_counter()
-            data, seconds, ref = speak(text[:600], req.get("voice"), float(req.get("exaggeration", ARGS.exaggeration)))
+            data, seconds, ref, found = speak(text[:600], req.get("voice"), float(req.get("exaggeration", ARGS.exaggeration)))
             log(f"spoke {len(text)} chars as {seconds:.1f}s of audio in {time.perf_counter() - t0:.1f}s ({os.path.basename(ref)})")
-            self._send(200, data, "audio/wav")
+            self._send(200, data, "audio/wav", {"X-Voice-Used": os.path.basename(ref), "X-Voice-Found": "yes" if found else "no"})
         except Exception as e:  # report and keep serving
             log(f"failed: {type(e).__name__}: {e}")
             self._send(500, json.dumps({"error": f"{type(e).__name__}: {e}"}).encode())

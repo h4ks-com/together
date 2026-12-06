@@ -1,0 +1,19 @@
+{
+ "id": "tv_wall_75",
+ "cat": "electronics",
+ "size": [
+  1.67,
+  0.08,
+  1.09
+ ],
+ "tris": 1508,
+ "tris_modelled": 1508,
+ "materials": {
+  "plastic_black": "#2B2730",
+  "tv_screen": "#2F3B55",
+  "metal_chrome": "#DDE3E8",
+  "paint_led_mint": "#A8F0D0",
+  "plastic_charcoal": "#3A3642",
+  "rubber_black": "#2A2A2E"
+ }
+}

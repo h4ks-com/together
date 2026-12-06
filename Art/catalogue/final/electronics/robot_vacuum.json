@@ -1,0 +1,19 @@
+{
+ "id": "robot_vacuum",
+ "cat": "electronics",
+ "size": [
+  0.31,
+  0.34,
+  0.093
+ ],
+ "tris": 6000,
+ "tris_modelled": 8208,
+ "materials": {
+  "plastic_white": "#F3EFF2",
+  "plastic_charcoal": "#3A3642",
+  "plastic_black": "#2B2730",
+  "paint_led_mint": "#A8F0D0",
+  "metal_chrome": "#DDE3E8",
+  "rubber_black": "#2A2A2E"
+ }
+}

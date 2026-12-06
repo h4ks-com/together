@@ -27,6 +27,24 @@ namespace Together.Net
             };
             // test: -tg-buildtest makes the host place a radio in the hall and move the sofa; everyone logs what they see
             if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-tg-buildtest") >= 0) StartCoroutine(BuildTest());
+            // test: -tg-layoutcheck writes what this game shows (every placed or moved thing) to the log after 30 s
+            if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-tg-layoutcheck") >= 0) StartCoroutine(LayoutCheck());
+        }
+
+        System.Collections.IEnumerator LayoutCheck()
+        {
+            yield return new WaitForSeconds(30f);
+            var lines = new System.Collections.Generic.List<string>();
+            foreach (var p in Placed.All.Values)
+            {
+                if (p == null) continue;
+                bool shown = p.gameObject.activeInHierarchy;
+                if (!p.IsHouseFurniture || !shown || p.transform.position != p.homePosition)
+                    lines.Add($"{p.key} {(shown ? "shown" : "hidden")} {p.transform.position.x:0.00},{p.transform.position.y:0.00},{p.transform.position.z:0.00}");
+            }
+            lines.Sort(System.StringComparer.Ordinal);
+            Debug.Log($"[Build] check ({(InRoom ? (IsHost ? "host" : "guest") : "alone")}): {lines.Count} things placed, moved or removed");
+            foreach (var l in lines) Debug.Log("[Build] check: " + l);
         }
 
         System.Collections.IEnumerator BuildTest()

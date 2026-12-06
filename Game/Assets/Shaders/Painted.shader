@@ -5,6 +5,10 @@ Shader "Together/Painted"
     Properties
     {
         _BaseColor ("Colour", Color) = (1, 1, 1, 1)
+        _BaseMap ("Picture (optional)", 2D) = "white" {}
+        _RecolourTo ("Recolour to", Color) = (1, 1, 1, 1)
+        _Recolour ("Recolour amount", Range(0, 1)) = 0
+        _TexLum ("Picture's average brightness", Float) = 0.5
         _Paint ("Paint variation", Range(0, 0.3)) = 0.05
         _PaintScale ("Paint scale", Float) = 3
         [Enum(None,0,Floorboards,1,Tiles,2,Fabric,3,Wallpaper,4,WoodGrain,5)] _Pattern ("Pattern", Float) = 0
@@ -29,6 +33,10 @@ Shader "Together/Painted"
 
         CBUFFER_START(UnityPerMaterial)
             half4 _BaseColor;
+            float4 _BaseMap_ST;
+            half4 _RecolourTo;
+            half _Recolour;
+            half _TexLum;
             half4 _EmissionColor;
             half4 _AOTint;
             half _Paint;
@@ -43,6 +51,7 @@ Shader "Together/Painted"
             half _Soft;
             half _Cull;
         CBUFFER_END
+        TEXTURE2D(_BaseMap); SAMPLER(sampler_BaseMap);
         half4 _TgClothLight;
         half4 _TgAmbient;       // the mood's flat fill: reaches every surface, so shadows are soft, never black
 
@@ -112,9 +121,13 @@ Shader "Together/Painted"
             return (a + b) * 0.5;
         }
 
-        half3 tg_albedo(float3 positionWS, float3 normalWS)
+        half3 tg_albedo(float3 positionWS, float3 normalWS, float2 uv0)
         {
-            half3 base = _BaseColor.rgb;
+            // a painted picture, if the thing has one; it can be recoloured (same light and dark, a new colour)
+            half3 pic = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, uv0).rgb;
+            half ratio = dot(pic, half3(0.2126, 0.7152, 0.0722)) / max(_TexLum, 0.02);
+            half shade = ratio < 1.0 ? pow(max(ratio, 0.0001), 0.8) : 1.0 + (ratio - 1.0) * 0.3;
+            half3 base = _BaseColor.rgb * lerp(pic, _RecolourTo.rgb * shade, _Recolour);
             float value = lerp(1.0 - _Paint * 1.2, 1.0 + _Paint, tg_brush(positionWS));
             float2 uv = tg_planar(positionWS, normalWS);
             float s = _PatternStrength;
@@ -189,6 +202,7 @@ Shader "Together/Painted"
             {
                 float4 positionOS : POSITION;
                 float3 normalOS : NORMAL;
+                float2 uv0 : TEXCOORD0;
                 float2 lightmapUV : TEXCOORD1;
                 half4 color : COLOR;            // painted-in fold shading from Blender (white where there is none)
                 UNITY_VERTEX_INPUT_INSTANCE_ID
@@ -200,6 +214,7 @@ Shader "Together/Painted"
                 float3 positionWS : TEXCOORD0;
                 half3 normalWS : TEXCOORD1;
                 float2 lightmapUV : TEXCOORD2;
+                float2 uv0 : TEXCOORD3;
                 half4 color : COLOR;
                 UNITY_VERTEX_INPUT_INSTANCE_ID
                 UNITY_VERTEX_OUTPUT_STEREO
@@ -217,6 +232,7 @@ Shader "Together/Painted"
                 o.normalWS = nws;
                 o.lightmapUV = input.lightmapUV * unity_LightmapST.xy + unity_LightmapST.zw;
                 o.color = input.color;
+                o.uv0 = input.uv0 * _BaseMap_ST.xy + _BaseMap_ST.zw;
                 return o;
             }
 
@@ -231,7 +247,7 @@ Shader "Together/Painted"
                 UNITY_SETUP_INSTANCE_ID(input);
                 UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(input);
                 half3 n = normalize(input.normalWS) * (facing >= 0 ? 1 : -1);
-                half3 albedo = tg_albedo(input.positionWS, n);
+                half3 albedo = tg_albedo(input.positionWS, n, input.uv0);
                 albedo *= lerp(half3(0.60, 0.50, 0.72), half3(1, 1, 1), saturate(input.color.r));   // folds and creases, tinted violet
                 float2 screenUV = GetNormalizedScreenSpaceUV(input.positionCS);
 

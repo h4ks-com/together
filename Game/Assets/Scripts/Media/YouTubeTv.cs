@@ -77,14 +77,23 @@ namespace Together.Media
         {
             browserClient.RegisterJsMethod<string, double, double>("ytState", (state, pos, dur) =>
             {
+                if (state.StartsWith("error:")) { _embedRefused = state.Substring(6); return; }      // handled on the game's own thread
+                if (state.StartsWith("note:")) { Debug.Log("[YouTube] page: " + state.Substring(5)); return; }
                 PlayerState = state;
                 Position = (float)pos;
                 Duration = (float)dur;
             });
             browserClient.OnLoadFinish += url =>
             {
+                if (_watchPage)
+                {
+                    if (url == null || !url.Contains("youtube.com")) return;
+                    browserClient.ExecuteJs(WatchScript);      // (again on each page YouTube moves through; it only sets up once)
+                    if (!url.Contains("/watch")) return;        // the "before you continue" page: the script answers it, the video page follows
+                    _clickAt = Time.unscaledTime + 2.5f;
+                }
                 Ready = true;
-                Debug.Log("[YouTube] player page ready");
+                Debug.Log("[YouTube] player page ready" + (_watchPage ? " (YouTube's own page)" : ""));
                 if (_pendingJs != null) { browserClient.ExecuteJs(_pendingJs); _pendingJs = null; }
             };
         }
@@ -104,7 +113,8 @@ namespace Together.Media
 <body><div id='p'></div><script src='https://www.youtube.com/iframe_api'></script><script>
 var player, ready=false, queued=null;
 function onYouTubeIframeAPIReady(){ player = new YT.Player('p',{width:'100%',height:'100%',playerVars:{autoplay:1,controls:0,disablekb:1,fs:0,rel:0,modestbranding:1,playsinline:1,iv_load_policy:3},
-  events:{onReady:function(){ready=true; if(queued){queued();queued=null;} report();},onStateChange:function(){report();}}}); }
+  events:{onReady:function(){ready=true; if(queued){queued();queued=null;} report();},onStateChange:function(){report();},
+  onError:function(e){ try{ uwb.ExecuteJsMethod('ytState', 'error:'+e.data, 1e-6, 1e-6); }catch(x){} }}}); }
 function when(f){ if(ready) f(); else queued=f; }
 function report(){ try{ var s=player.getPlayerState(); var names={'-1':'unstarted',0:'ended',1:'playing',2:'paused',3:'buffering',5:'cued'};
   uwb.ExecuteJsMethod('ytState', names[s]||'idle', (player.getCurrentTime()||0)+1e-6, (player.getDuration()||0)+1e-6);}catch(e){} }
@@ -116,6 +126,47 @@ function tvSeek(t){ when(function(){ player.seekTo(t,true); }); }
 function tvStop(){ when(function(){ player.stopVideo(); }); }
 function tvVolume(v){ when(function(){ player.unMute(); player.setVolume(v); }); }
 </script></body></html>";
+
+        // Most videos (nearly all music) don't allow playing inside another site's page, which is what the embedded
+        // player is. For those the TV opens YouTube's own page for the video instead, makes the video fill the screen,
+        // and drives it with the same commands.
+        const string WatchScript = @"(function(){ if(window.tvSetUp) return; window.tvSetUp=true;
+var css=document.createElement('style'); css.textContent='video{position:fixed!important;left:0!important;top:0!important;width:100vw!important;height:100vh!important;z-index:2147483646!important;background:#000!important;object-fit:contain!important}#tvShield{position:fixed;left:0;top:0;width:100vw;height:100vh;z-index:2147483647}html,body{overflow:hidden!important;background:#000!important}';
+(document.head||document.documentElement).appendChild(css);
+function shield(){ if(document.body && !document.getElementById('tvShield')){ var d=document.createElement('div'); d.id='tvShield'; document.body.appendChild(d); } }
+function v(){ return document.querySelector('video'); }
+var want='play', told=0, said=0;
+window.tvPlay=function(){ want='play'; var x=v(); if(x) x.play(); };
+window.tvPause=function(){ want='pause'; var x=v(); if(x) x.pause(); };
+window.tvSeek=function(t){ var x=v(); if(x) x.currentTime=t; };
+window.tvStop=function(){ want='pause'; var x=v(); if(x) x.pause(); };
+window.tvVolume=function(n){ var x=v(); if(x){ x.muted=false; x.volume=Math.max(0,Math.min(1,n/100)); } };
+window.tvLoad=function(id,at){ location.href='https://www.youtube.com/watch?v='+id+'&t='+Math.floor(at)+'s'; };
+setInterval(function(){ try{
+  shield();
+  var b=document.querySelector('.ytp-skip-ad-button, .ytp-ad-skip-button, .ytp-ad-skip-button-modern'); if(b) b.click();
+  var c=document.querySelector('button[aria-label*=""Reject""], form[action*=""consent""] button'); if(c && location.host.indexOf('consent')>=0) c.click();
+  // a box YouTube has put over the video (cookies, are you still watching...): answer it, the cautious way where there is one
+  var boxes=document.querySelectorAll('ytd-consent-bump-v2-lightbox, tp-yt-paper-dialog, ytd-enforcement-message-view-model, .ytp-error');
+  for(var bi=0; bi<boxes.length; bi++){ var d=boxes[bi]; if(!d.offsetParent || d.getAttribute('aria-hidden')=='true') continue;
+    var bs=d.querySelectorAll('button, [role=button], a'), pick=null, label='';
+    var order=[/reject/i,/no,? thanks/i,/not now/i,/^yes/i,/continue/i,/accept/i,/got it/i,/dismiss/i,/^ok/i];
+    for(var oi=0; oi<order.length && !pick; oi++) for(var k=0; k<bs.length; k++){ var t=((bs[k].innerText||'')+' '+(bs[k].getAttribute('aria-label')||'')).trim(); if(t && order[oi].test(t)){ pick=bs[k]; label=t.slice(0,40); break; } }
+    if(said<5){ said++; uwb.ExecuteJsMethod('ytState', 'note:YouTube shows a box: '+(d.innerText||'').replace(/\s+/g,' ').slice(0,140)+(pick?' >> pressing: '+label:' >> no button I know'), 1e-6, 1e-6); }
+    if(pick) pick.click();
+    break; }
+  var x=v(); if(!x) return;
+  if(!x.tvWatched){ x.tvWatched=true; x.addEventListener('pause', function(){ if(want=='play' && told<6){ told++; var a=navigator.userActivation||{};
+    uwb.ExecuteJsMethod('ytState', 'note:paused by the page at '+x.currentTime.toFixed(1)+'s, muted '+x.muted+', clicked before '+a.hasBeenActive+', ended '+x.ended+', dialog '+!!document.querySelector('tp-yt-paper-dialog:not([aria-hidden=true]), .ytp-error'), 1e-6, 1e-6); } }); }
+  if(want=='play' && x.paused && !x.ended){ var pr=x.play(); if(pr && pr.catch) pr.catch(function(e){ if(told<6){ told++; uwb.ExecuteJsMethod('ytState', 'note:could not resume: '+e.name+' '+e.message, 1e-6, 1e-6); } }); }
+  var ad=!!document.querySelector('.ad-showing');
+  var s=x.ended?'ended':x.paused?'paused':(x.readyState<3?'buffering':'playing');
+  uwb.ExecuteJsMethod('ytState', ad?'buffering':s, (ad?0:x.currentTime||0)+1e-6, (ad?0:x.duration||0)+1e-6);
+}catch(e){} }, 500); })();";
+
+        string _embedRefused;
+        bool _watchPage;
+        float _loadedAt, _loadedFrom;
 
         /// <summary>Serves the player page from this computer (YouTube's embedded player needs a real web address).</summary>
         void StartPage()
@@ -210,8 +261,20 @@ function tvVolume(v){ when(function(){ player.unMute(); player.setVolume(v); });
         {
             VideoId = videoId;
             Showing = true;
+            _loadedAt = Time.unscaledTime;
+            _loadedFrom = at;
+            if (_watchPage) { OpenWatchPage(videoId, at); return; }
             Js($"tvLoad('{Escape(videoId)}',{at.ToString(System.Globalization.CultureInfo.InvariantCulture)})");
             _clickAt = Time.unscaledTime + 2.5f;      // one click on the page: the go-ahead browsers want before playing sound
+        }
+
+        void OpenWatchPage(string videoId, float at)
+        {
+            _watchPage = true;
+            Ready = false;
+            _pendingJs = null;
+            PlayerState = "buffering";
+            browserClient.LoadUrl($"https://www.youtube.com/watch?v={Escape(videoId)}&t={Mathf.FloorToInt(Mathf.Max(0, at))}s");
         }
 
         public void Play() => Js("tvPlay()");
@@ -230,6 +293,16 @@ function tvVolume(v){ when(function(){ player.unMute(); player.setVolume(v); });
         // (not Update: the browser package uses Update itself to copy each new picture onto the screen)
         protected override void OnFixedUpdate()
         {
+            if (_embedRefused != null)
+            {
+                string code = _embedRefused;
+                _embedRefused = null;
+                if (!_watchPage && VideoId != null)
+                {
+                    Debug.Log($"[YouTube] the embedded player refused {VideoId} (error {code}): opening YouTube's own page for it");
+                    OpenWatchPage(VideoId, _loadedFrom + (Time.unscaledTime - _loadedAt));
+                }
+            }
             if (_clickAt > 0 && Time.unscaledTime > _clickAt && Ready)
             {
                 _clickAt = -1;
@@ -244,8 +317,9 @@ function tvVolume(v){ when(function(){ player.unMute(); player.setVolume(v); });
                 _volumeAt = Time.unscaledTime + 0.3f;
                 var tv = TvScreen.Main;
                 var ear = FindFirstObjectByType<AudioListener>();
-                float d = tv != null && ear != null ? Vector3.Distance(tv.transform.position, ear.transform.position) : 3f;
+                float d = tv != null && ear != null ? Vector3.Distance(tv.SoundPosition, ear.transform.position) : 3f;
                 float fall = Mathf.Clamp01(1f - (d - 2f) / 14f);
+                if (tv != null) fall *= tv.MuffleGain;      // and walls and floors in the way dampen it, like the TV's own sound
                 int v = Mathf.RoundToInt(100f * BaseVolume * fall * UI.Settings.Volume);
                 Js($"tvVolume({v})");
             }

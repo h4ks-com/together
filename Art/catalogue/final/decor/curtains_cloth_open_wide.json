@@ -1,0 +1,15 @@
+{
+ "id": "curtains_cloth_open_wide",
+ "cat": "decor",
+ "size": [
+  3.438,
+  0.215,
+  2.464
+ ],
+ "tris": 18000,
+ "tris_modelled": 66488,
+ "materials": {
+  "fabric_curtain_lilac": "#D7C6F0",
+  "metal_curtain_brass": "#D8A95B"
+ }
+}

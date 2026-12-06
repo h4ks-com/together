@@ -11,7 +11,26 @@ namespace Together.Media
     public class TvScreen : MonoBehaviour
     {
         public static readonly List<TvScreen> All = new List<TvScreen>();
-        public static TvScreen Main => All.Count > 0 ? All[0] : null;
+        /// <summary>The house's one player: it decodes what is cast or played and makes its sound. It belongs to no
+        /// particular screen (so removing a TV can't break it); the screen that shows its picture is ScreenMirror.Chosen.</summary>
+        public static TvScreen Main
+        {
+            get
+            {
+                if (_engine == null && Application.isPlaying)
+                {
+                    _making = true;
+                    var go = new GameObject("TV player");
+                    go.AddComponent<MeshFilter>();
+                    go.AddComponent<MeshRenderer>().enabled = false;
+                    _engine = go.AddComponent<TvScreen>();
+                    _making = false;
+                }
+                return _engine;
+            }
+        }
+        static TvScreen _engine;
+        static bool _making;
 
         [Tooltip("Shown while nothing plays (the TV's home screen).")]
         public GameObject idle;
@@ -25,12 +44,24 @@ namespace Together.Media
         StreamDecoder _decoder;
         public float Volume = 1f;
         public bool Playing => _decoder != null;
+        /// <summary>The material carrying the picture, while this TV is showing one (null while it is idle).</summary>
+        public Material Live => _r != null && _mat != null && _r.sharedMaterial == _mat ? _mat : null;
         int _shown, _inLast, _framesLast;
         double _firstPicture = -1;
         float _report;
 
         void Awake()
         {
+            if (!_making)
+            {
+                // the house's own TV: a screen like any other (it can be moved or removed without breaking anything)
+                var host = GetComponentInParent<Together.Build.Placed>();
+                var show = (host != null ? host.gameObject : gameObject).AddComponent<ScreenMirror>();
+                show.idle = idle;
+                show.AddSlot(GetComponent<MeshRenderer>(), 0);
+                enabled = false;
+                return;
+            }
             All.Add(this);
             _r = GetComponent<MeshRenderer>();
             _original = _r.sharedMaterial;
@@ -50,6 +81,7 @@ namespace Together.Media
             _audio.maxDistance = 16f;
             _audio.dopplerLevel = 0;
             _audio.playOnAwake = false;
+            holder.AddComponent<Muffle>();      // walls and floors dampen it
             // the sound is the clip's own data (pulled as it plays), so it is placed and faded in 3D like any sound
             _audio.clip = AudioClip.Create("tv", Ffmpeg.Rate * 10, 2, Ffmpeg.Rate, true, ReadSound);
             _audio.loop = true;
@@ -57,6 +89,7 @@ namespace Together.Media
 
         void OnDestroy()
         {
+            if (this != _engine) return;
             All.Remove(this);
             Stop();
         }
@@ -100,7 +133,7 @@ namespace Together.Media
         }
 
         /// <summary>Flips the picture left to right (if it shows mirrored on this TV).</summary>
-        public void Mirror(bool on) => _mat.mainTextureScale = new Vector2(on ? -1 : 1, 1);
+        public void Mirror(bool on) => _mat.SetTextureScale("_BaseMap", new Vector2(on ? -1 : 1, _mat.GetTextureScale("_BaseMap").y));
 
         /// <summary>Starts showing a new stream; feed its bytes with Feed.</summary>
         public void Begin()
@@ -108,8 +141,8 @@ namespace Together.Media
             Stop();
             if (!Ffmpeg.Available) { Debug.LogWarning("[TV] ffmpeg isn't with the game (Tools/ffmpeg)"); return; }
             _mat.SetTexture("_BaseMap", _tex);
-            _mat.SetTextureScale("_BaseMap", Vector2.one);
-            _mat.SetTextureOffset("_BaseMap", Vector2.zero);
+            _mat.SetTextureScale("_BaseMap", new Vector2(1, -1));      // decoded pictures arrive top row first
+            _mat.SetTextureOffset("_BaseMap", new Vector2(0, 1));
             _decoder = new StreamDecoder();
             _firstPicture = -1;
             _r.sharedMaterial = _mat;
@@ -125,8 +158,8 @@ namespace Together.Media
             if (tex == null)
             {
                 _mat.SetTexture("_BaseMap", _tex);
-                _mat.SetTextureScale("_BaseMap", Vector2.one);
-                _mat.SetTextureOffset("_BaseMap", Vector2.zero);
+                _mat.SetTextureScale("_BaseMap", new Vector2(1, -1));      // decoded pictures arrive top row first
+                _mat.SetTextureOffset("_BaseMap", new Vector2(0, 1));
                 if (_decoder == null) { _r.sharedMaterial = _original; if (idle != null) idle.SetActive(true); }
                 return;
             }
@@ -143,14 +176,36 @@ namespace Together.Media
             _decoder?.Dispose();
             _decoder = null;
             if (_audio != null) _audio.Stop();
-            if (_r != null && _original != null) _r.sharedMaterial = _original;
+            if (_r != null) _r.sharedMaterial = _original;
             if (idle != null) idle.SetActive(true);
+        }
+
+        Muffle _muffle;
+        /// <summary>How much the walls between the listener and this TV let through (1 = nothing in the way).</summary>
+        public float MuffleGain
+        {
+            get
+            {
+                if (_muffle == null && _audio != null) _muffle = _audio.GetComponent<Muffle>();
+                return _muffle != null ? _muffle.Gain : 1f;
+            }
+        }
+
+        /// <summary>Where the sound is coming from: the screen that is showing the picture.</summary>
+        public Vector3 SoundPosition => _audio != null ? _audio.transform.position : transform.position;
+
+        void LateUpdate()
+        {
+            if (this != _engine || _audio == null) return;
+            var at = ScreenMirror.Chosen;
+            if (at != null) _audio.transform.position = at.Centre;
         }
 
         void Update()
         {
             if (_decoder == null) return;
-            _audio.volume = Volume * UI.Settings.Volume;
+            if (_muffle == null) _muffle = _audio.GetComponent<Muffle>();
+            _audio.volume = Volume * UI.Settings.Volume * (_muffle != null ? _muffle.Gain : 1f);
             // show the picture the sound has reached; with no sound (a photo, a silent clip), follow the wall clock
             if (_firstPicture < 0 && _decoder.FramesIn > 0) _firstPicture = _decoder.Now;
             double due = _decoder.SamplesPlayed > 0 ? _decoder.SoundClock : (_firstPicture >= 0 && _decoder.Now - _firstPicture > 0.5 ? _decoder.Now - _firstPicture - 0.5 : -1);
@@ -160,6 +215,9 @@ namespace Together.Media
                 _decoder.Frames.TryDequeue(out f);
                 show = f.frame;
             }
+            // If the sound's clock falls behind the pictures (it does when the sound is too quiet or far for the computer to
+            // bother playing), pictures used to pile up and be thrown away unseen: a frozen screen. Keep them moving.
+            while (_decoder.Frames.Count > 16 && _decoder.Frames.TryDequeue(out var late)) show = late.frame;
             if (show != null)
             {
                 _tex.LoadRawTextureData(show);

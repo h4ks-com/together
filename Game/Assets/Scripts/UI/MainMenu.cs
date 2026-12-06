@@ -248,6 +248,8 @@ namespace Together.UI
                     Button("RELAY", () => Show("relay"), () => RelaySummary());
                     Button("ACCESSIBILITY", () => Show("access"));
                     Button("CONTROLS", () => Show("controls"));
+                    Button("AI COMPANION", () => Show("ai"), () => Together.AI.AiSpawner.Running ? Together.AI.AiSpawner.Current.name + " is here" : "Invite her in");
+                    Button("TV", () => Show("tv"), () => string.IsNullOrEmpty(n.TvStatus) ? "Play a file or a link" : Shorten(n.TvStatus));
                     Button("RADIO STATIONS", () => Show("stations"), () => n.Stations.Count.ToString());
                     Button("SETTINGS", () => Show("settings"));
                     Divider();
@@ -277,7 +279,17 @@ namespace Together.UI
                         Choice("VOICE SERVICE", () => a.ttsKind == Accessibility.TtsKind.Custom ? "Other" : a.ttsKind.ToString(),
                             () => { StepTts(-1); }, () => { StepTts(1); }, () => StepTts(1));
                         Edit("SPEECH ADDRESS", () => a.ttsUrl, v => { a.ttsUrl = v.Trim(); a.Save(); });
-                        Edit("VOICE", () => a.ttsVoice, v => { a.ttsVoice = v.Trim(); a.Save(); });
+                        Edit("VOICE", () => a.ttsVoice, v => { a.ttsVoice = v.Trim().Trim('"'); a.Save(); });
+                        if (a.ttsKind == Accessibility.TtsKind.Chatterbox)
+                            Button("CHOOSE A RECORDING", () =>
+                            {
+                                // Chatterbox copies a voice from a recording; the full path always finds it (a bare name only
+                                // works for clips in Chatterbox's own voices folder)
+                                var start = !string.IsNullOrEmpty(a.ttsVoice) && File.Exists(a.ttsVoice) ? Path.GetDirectoryName(a.ttsVoice) : Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
+                                var f = Together.Platform.PickFile("A recording of your voice", "Sound (*.wav)\0*.wav\0\0", "wav", start);
+                                if (!string.IsNullOrEmpty(f)) { a.ttsVoice = f.Trim(); a.Save(); }
+                                Show("access");
+                            }, () => string.IsNullOrEmpty(a.ttsVoice) ? "Chatterbox's usual voice" : Path.GetFileName(a.ttsVoice));
                         if (a.ttsKind != Accessibility.TtsKind.Chatterbox) Edit("SERVICE KEY", () => a.ttsKey, v => { a.ttsKey = v.Trim(); a.Save(); }, secret: true);
                         if (a.ttsKind == Accessibility.TtsKind.Custom) Edit("MODEL", () => a.ttsModel, v => { a.ttsModel = v.Trim(); a.Save(); });
                     }
@@ -317,6 +329,60 @@ namespace Together.UI
 
                 case "stations":
                     StationsPage();
+                    break;
+
+                case "ai":
+                {
+                    // the AI companion runs in her own copy of the game (no window), which joins this room like a player
+                    var ai = Together.AI.AiSpawner.Current;
+                    Edit("HER NAME", () => ai.name, v => { if (v.Trim().Length > 0) ai.name = v.Trim(); Together.AI.AiSpawner.Save(); });
+                    Button("HER AVATAR", () =>
+                    {
+                        var start = !string.IsNullOrEmpty(ai.avatar) && File.Exists(ai.avatar) ? Path.GetDirectoryName(ai.avatar) : NetGame.AvatarFolder;
+                        var f = Together.Platform.PickFile("Her avatar", "VRM avatar (*.vrm)\0*.vrm\0\0", "vrm", start);
+                        if (!string.IsNullOrEmpty(f)) { ai.avatar = f.Trim(); Together.AI.AiSpawner.Save(); }
+                        Show("ai");
+                    }, () => string.IsNullOrEmpty(ai.avatar) ? "Choose one" : Path.GetFileName(ai.avatar));
+                    Button("HER PERSONALITY", Together.AI.AiSpawner.EditPersonality, () => "Edit the text file");
+                    Button("HER VOICE", () =>
+                    {
+                        // a recording of the voice she should speak in; yours stays as it is under Accessibility
+                        var start = !string.IsNullOrEmpty(ai.voice) && File.Exists(ai.voice) ? Path.GetDirectoryName(ai.voice) : Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
+                        var f = Together.Platform.PickFile("A recording of her voice", "Sound (*.wav;*.mp3;*.m4a;*.flac;*.ogg)\0*.wav;*.mp3;*.m4a;*.flac;*.ogg\0\0", "public.audio", start);
+                        if (!string.IsNullOrEmpty(f)) { ai.voice = f.Trim(); Together.AI.AiSpawner.Save(); }
+                        Show("ai");
+                    }, () => string.IsNullOrEmpty(ai.voice) ? "The usual voice" : Path.GetFileName(ai.voice));
+                    Choice("HER VOICE'S TONE", () => new[] { "As it comes", "A little warmer", "Warmer", "Warmest" }[Mathf.Clamp(ai.warmth, 0, 3)],
+                        () => { ai.warmth = Mathf.Max(0, ai.warmth - 1); Together.AI.AiSpawner.Save(); },
+                        () => { ai.warmth = Mathf.Min(3, ai.warmth + 1); Together.AI.AiSpawner.Save(); }, null);
+                    Choice("HER MIND", () => ai.mind == "claude" ? "Claude Code (your login)" : "Ollama",
+                        () => ToggleMind(ai), () => ToggleMind(ai), () => ToggleMind(ai));
+                    Edit("MODEL", () => ai.model, v => { ai.model = v.Trim(); Together.AI.AiSpawner.Save(); });
+                    if (ai.mind != "claude") Edit("OLLAMA ADDRESS", () => ai.ollama, v => { ai.ollama = v.Trim(); Together.AI.AiSpawner.Save(); });
+                    Divider();
+                    if (Together.AI.AiSpawner.Running) Button("SEND HER AWAY", () => { Together.AI.AiSpawner.Stop(); Show("ai"); });
+                    else Button("BRING HER IN", () => { n.InviteAi(); Show("ai"); }, () => Together.AI.AiSpawner.Status);
+                    Divider();
+                    Button("BACK", () => Show("main"));
+                    break;
+                }
+
+                case "tv":
+                    // put something on the TV without a casting app: a video file from this computer, or a link
+                    // straight to a video or a stream; everyone in the room sees it
+                    Button("CHOOSE A FILE", () =>
+                    {
+                        var f = Together.Platform.PickFile("Play on the TV", "Video and sound\0*.mp4;*.mkv;*.webm;*.mov;*.avi;*.m4v;*.ts;*.mp3;*.m4a;*.flac;*.ogg;*.wav;*.m3u8\0Everything\0*.*\0\0",
+                            "public.audiovisual-content", Environment.GetFolderPath(Environment.SpecialFolder.MyVideos));
+                        if (!string.IsNullOrEmpty(f)) { n.tvAddress = f.Trim(); n.PlayOnTv(n.tvAddress); }
+                        Show("tv");
+                    });
+                    Edit("FILE OR LINK", () => n.tvAddress, v => n.tvAddress = v.Trim());
+                    Button("PASTE WHAT I COPIED", () => { n.tvAddress = (GUIUtility.systemCopyBuffer ?? "").Trim(); Show("tv"); });
+                    Button("PLAY ON THE TV", () => { n.PlayOnTv(n.tvAddress); Show("tv"); }, () => string.IsNullOrEmpty(n.TvStatus) ? "" : Shorten(n.TvStatus));
+                    Button("STOP", () => { n.StopTv(); Show("tv"); });
+                    Divider();
+                    Button("BACK", () => Show("main"));
                     break;
 
                 case "custom":
@@ -499,6 +565,20 @@ namespace Together.UI
             });
             Divider();
             Button("BACK", () => { _confirmStation = -1; Show("stations"); });
+        }
+
+        /// <summary>Ollama or Claude Code, with a sensible model for each.</summary>
+        void ToggleMind(Together.AI.AiSpawner.Settings ai)
+        {
+            if (ai.mind == "claude") { ai.mind = "ollama"; if (!ai.model.Contains(':')) ai.model = "qwen3.5:4b"; }
+            else
+            {
+                if (Together.AI.AiAgent.ClaudeExe() == null) { Say("Claude Code isn't installed on this computer."); return; }
+                ai.mind = "claude";
+                if (ai.model.Contains(':')) ai.model = "sonnet";
+            }
+            Together.AI.AiSpawner.Save();
+            Show("ai");
         }
 
         static string Shorten(string url)

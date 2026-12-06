@@ -127,8 +127,29 @@ namespace Together.Net
             }
         }
 
+        /// <summary>The key of what they are carrying in their hand (null: nothing).</summary>
+        [System.NonSerialized] public string carrying;
+        public bool HandsOut => _rightOn || _leftOn;
+        public float LookPitch => _targetPitch;
+        bool _rightOn, _leftOn;
+        Vector3 _rightLocal, _leftLocal;
+        float _grip;
+
+        /// <summary>Their hands, as they last sent them (in their own space).</summary>
+        public void SetHands(bool rightOn, Vector3 right, bool leftOn, Vector3 left, float grip)
+        {
+            _rightOn = rightOn; _rightLocal = right;
+            _leftOn = leftOn; _leftLocal = left;
+            _grip = grip;
+        }
+
         void Update()
         {
+            if (body != null)
+            {
+                body.rightHand.on = _rightOn; body.rightHand.local = _rightLocal; body.rightHand.grip = _grip;
+                body.leftHand.on = _leftOn; body.leftHand.local = _leftLocal; body.leftHand.grip = _grip;
+            }
             if (!_hasTarget) return;
             float k = 1f - Mathf.Exp(-14f * Time.deltaTime);
             var before = transform.position;

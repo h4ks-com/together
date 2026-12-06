@@ -1,0 +1,19 @@
+{
+ "id": "monitor_desk_27",
+ "cat": "electronics",
+ "size": [
+  0.615,
+  0.19,
+  0.486
+ ],
+ "tris": 2056,
+ "tris_modelled": 2056,
+ "materials": {
+  "plastic_black": "#2B2730",
+  "pc_screen": "#3A4A6B",
+  "plastic_charcoal": "#3A3642",
+  "metal_chrome": "#DDE3E8",
+  "paint_led_mint": "#A8F0D0",
+  "rubber_black": "#2A2A2E"
+ }
+}

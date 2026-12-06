@@ -145,6 +145,7 @@ namespace Together.Net
             if (voiced > 0)      // their voice is about to say this line: don't caption it a second time
                 _typedVoiceUntil[from] = Time.unscaledTime + voiced + 1.5f;
             Debug.Log($"[Talk] {from} typed \"{text}\"{(voiced > 0 ? $" (voiced, {voiced:0.0}s)" : "")}");
+            AiHeard(from, text, true);
         }
 
         // ------------------------------------------------------------------ voice frames in and out
@@ -168,6 +169,7 @@ namespace Together.Net
                 if (string.IsNullOrWhiteSpace(text)) return;
                 Debug.Log($"[Talk] caption {who}: \"{text}\"");
                 SpeechOf(who)?.Say(text);
+                AiHeard(who, text, false);
             });
         }
 
@@ -183,7 +185,11 @@ namespace Together.Net
                     foreach (var x in _testSpeech) _ttsOut.Enqueue(x);
                 }
             }
-            if (_ttsOut.Count == 0) { _ttsClock = 0; return false; }
+            if (_ttsOut.Count == 0) { _ttsClock = 0; _ttsRunning = false; return false; }
+            // A line that is already whole (typed and voiced) needn't trickle out exactly as fast as it plays: it gets a
+            // head start of 0.4 s. A game running slowly or unevenly (an AI's windowless copy, a busy moment) then never
+            // leaves the listener's player with nothing to play, which sounded like talking through a fan.
+            if (!_ttsRunning) { _ttsRunning = true; _ttsClock = 0.4f; }
             _ttsClock += Time.unscaledDeltaTime;
             while (_ttsClock >= 0.02f && _ttsOut.Count > 0)
             {
@@ -195,6 +201,7 @@ namespace Together.Net
         }
 
         float _testClockSpeech;
+        bool _ttsRunning;
 
     }
 

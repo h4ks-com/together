@@ -5,7 +5,7 @@ namespace Together.Net
     {
         public const int Version = 1;
         public const int DefaultPort = 7777;
-        public const int MaxPlayers = 4;          // host included
+        public const int MaxPlayers = 7;          // host included: six people and an AI companion
         public const byte HostId = 0;
         public const byte Everyone = 255;
 

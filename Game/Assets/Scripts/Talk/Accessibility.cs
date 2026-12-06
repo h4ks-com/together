@@ -33,6 +33,9 @@ namespace Together.Talk
         public string ttsKey = "";
         public string ttsModel = "chatterbox";
         public string ttsVoice = "";
+        /// <summary>How much the spoken voice is warmed up after it is made (0 as it comes, 3 warmest): more low end,
+        /// less treble. For voices copied from thin-sounding recordings (a phone's or a camera's microphone).</summary>
+        [NonSerialized] public int ttsWarmth;
 
         public string Status { get; private set; } = "";
 
@@ -56,6 +59,10 @@ namespace Together.Talk
             if (Array.IndexOf(args, "-tg-voicetyping") >= 0) voiceMyTyping = true;
             int u = Array.IndexOf(args, "-tg-ttsurl");
             if (u >= 0 && u + 1 < args.Length) { ttsKind = TtsKind.Custom; ttsUrl = args[u + 1]; }
+            int tv = Array.IndexOf(args, "-tg-ttsvoice");      // this run's own voice (the AI companion's), not saved
+            if (tv >= 0 && tv + 1 < args.Length) ttsVoice = args[tv + 1];
+            int tw = Array.IndexOf(args, "-tg-ttswarmth");      // this run's voice made warmer (0 to 3), not saved
+            if (tw >= 0 && tw + 1 < args.Length) int.TryParse(args[tw + 1], out ttsWarmth);
             int w = Array.IndexOf(args, "-tg-whisperport");
             if (w >= 0 && w + 1 < args.Length) whisperUrl = "http://127.0.0.1:" + args[w + 1];
         }
@@ -196,7 +203,13 @@ namespace Together.Talk
                     done?.Invoke(null);
                     yield break;
                 }
+                if (!string.IsNullOrWhiteSpace(ttsVoice) && req.GetResponseHeader("X-Voice-Found") == "no")
+                {
+                    Status = "Voice: Chatterbox couldn't find \"" + ttsVoice + "\", so it used its usual voice. Choose the recording again (a full path always works).";
+                    Debug.LogWarning("[Voice] " + Status);
+                }
                 var samples = Wav.Decode(req.downloadHandler.data, 16000);
+                if (samples != null && ttsWarmth > 0) Wav.Warm(samples, 16000, ttsWarmth);
                 if (samples == null) Status = "Voice: the speech service didn't send back WAV audio.";
                 else Status = "";
                 done?.Invoke(samples);
@@ -275,6 +288,46 @@ namespace Together.Talk
             }
         }
 
+        /// <summary>Warms a voice up in place: lifts the low end, eases the treble (by more, the higher the amount, 1 to 3),
+        /// and keeps it from clipping.</summary>
+        public static void Warm(float[] s, int rate, int amount)
+        {
+            amount = Mathf.Clamp(amount, 1, 3);
+            Shelf(s, rate, 260f, new[] { 3f, 6f, 8.5f }[amount - 1], false);
+            Shelf(s, rate, 3200f, new[] { -3.5f, -7f, -10f }[amount - 1], true);
+            Shelf(s, rate, 900f, new[] { 1f, 2f, 3f }[amount - 1], false);      // a little body
+            float peak = 0f;
+            foreach (var v in s) peak = Mathf.Max(peak, Mathf.Abs(v));
+            if (peak > 0.98f) { float k = 0.98f / peak; for (int i = 0; i < s.Length; i++) s[i] *= k; }
+        }
+
+        /// <summary>A shelving tone control (the standard "cookbook" one): everything below (or, with high, above) the
+        /// corner is turned up or down by so many decibels.</summary>
+        static void Shelf(float[] s, int rate, float corner, float db, bool high)
+        {
+            float A = Mathf.Pow(10f, db / 40f), w0 = 2f * Mathf.PI * corner / rate, cos = Mathf.Cos(w0), sin = Mathf.Sin(w0);
+            float alpha = sin / 2f * Mathf.Sqrt(2f), sq = 2f * Mathf.Sqrt(A) * alpha;
+            float b0, b1, b2, a0, a1, a2;
+            if (!high)
+            {
+                b0 = A * ((A + 1) - (A - 1) * cos + sq); b1 = 2 * A * ((A - 1) - (A + 1) * cos); b2 = A * ((A + 1) - (A - 1) * cos - sq);
+                a0 = (A + 1) + (A - 1) * cos + sq; a1 = -2 * ((A - 1) + (A + 1) * cos); a2 = (A + 1) + (A - 1) * cos - sq;
+            }
+            else
+            {
+                b0 = A * ((A + 1) + (A - 1) * cos + sq); b1 = -2 * A * ((A - 1) + (A + 1) * cos); b2 = A * ((A + 1) + (A - 1) * cos - sq);
+                a0 = (A + 1) - (A - 1) * cos + sq; a1 = 2 * ((A - 1) - (A + 1) * cos); a2 = (A + 1) - (A - 1) * cos - sq;
+            }
+            float x1 = 0, x2 = 0, y1 = 0, y2 = 0;
+            for (int i = 0; i < s.Length; i++)
+            {
+                float x = s[i];
+                float y = (b0 * x + b1 * x1 + b2 * x2 - a1 * y1 - a2 * y2) / a0;
+                x2 = x1; x1 = x; y2 = y1; y1 = y;
+                s[i] = y;
+            }
+        }
+
         /// <summary>PCM 16-bit or float WAV, any rate and channel count, to mono at `rate`. Null if it isn't a WAV.</summary>
         public static float[] Decode(byte[] data, int rate)
         {
@@ -319,6 +372,19 @@ namespace Together.Talk
                 mono[f] = sum / channels;
             }
             if (srcRate == rate) return mono;
+            if (srcRate > rate)
+            {
+                // (two passes of a gentle low-pass just under half the new rate: without it, the top of the sound folds
+                // back down as a thin, metallic edge)
+                float k = 1f - Mathf.Exp(-2f * Mathf.PI * (rate * 0.45f) / srcRate);
+                for (int pass = 0; pass < 2; pass++)
+                {
+                    float y = 0f;
+                    for (int i = 0; i < frames; i++) { y += (mono[i] - y) * k; mono[i] = y; }
+                    y = 0f;
+                    for (int i = frames - 1; i >= 0; i--) { y += (mono[i] - y) * k; mono[i] = y; }      // and back, so nothing is shifted in time
+                }
+            }
             int outLen = (int)((long)frames * rate / srcRate);
             var res = new float[outLen];
             for (int i = 0; i < outLen; i++)

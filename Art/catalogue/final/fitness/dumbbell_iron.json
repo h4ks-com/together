@@ -1,0 +1,15 @@
+{
+ "id": "dumbbell_iron",
+ "cat": "fitness",
+ "size": [
+  0.334,
+  0.13,
+  0.113
+ ],
+ "tris": 2260,
+ "tris_modelled": 2260,
+ "materials": {
+  "metal_chrome": "#DDE3E8",
+  "rubber_black": "#2A2A2E"
+ }
+}

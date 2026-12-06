@@ -1,0 +1,18 @@
+{
+ "id": "monitor_ultrawide_wall",
+ "cat": "electronics",
+ "size": [
+  0.811,
+  0.206,
+  0.355
+ ],
+ "tris": 3520,
+ "tris_modelled": 3520,
+ "materials": {
+  "plastic_black": "#2B2730",
+  "plastic_charcoal": "#3A3642",
+  "pc_screen": "#3A4A6B",
+  "metal_chrome": "#DDE3E8",
+  "paint_led_mint": "#A8F0D0"
+ }
+}

@@ -37,7 +37,120 @@ namespace Together.World
             return list;
         }
 
-        static readonly string[] Spots = { "BarStool", "DeskChair", "DressingStool", "Balcony_Stool", "Bath_Stool", "Beanbag" };
+        static readonly string[] Spots = { "BarStool", "DeskChair", "DressingStool", "Balcony_Stool", "Bath_Stool", "Beanbag", "Toilet" };
+
+        // ------------------------------------------------------------------ things placed from the build catalogue
+
+        static Dictionary<string, string> _categories;
+        static readonly System.Text.RegularExpressions.Regex Sittable = new System.Text.RegularExpressions.Regex(
+            "toilet|bench|chair|sofa|stool|swing_seat|day_?bed|futon|hammock|ottoman|pouf|beanbag|cushion|^bed_|bed_frame|gothicbed|patio_set|picnic|street_seating|hot_tub");
+
+        /// <summary>Whether this catalogue thing is something to sit on: everything under Seating, and toilets, benches,
+        /// beds and the like from the other categories.</summary>
+        public static bool CanSitOn(string catalogueId)
+        {
+            if (string.IsNullOrEmpty(catalogueId) || catalogueId.StartsWith("clone:")) return false;
+            int at = catalogueId.IndexOf('@');
+            string id = at < 0 ? catalogueId : catalogueId.Substring(0, at);
+            if (_categories == null)
+            {
+                _categories = new Dictionary<string, string>();
+                var text = Resources.Load<TextAsset>("catalogue");
+                if (text != null)
+                    foreach (var it in (Newtonsoft.Json.Linq.JArray)Newtonsoft.Json.Linq.JObject.Parse(text.text)["items"])
+                        _categories[(string)it["id"]] = (string)it["cat"];
+            }
+            return (_categories.TryGetValue(id, out var cat) && cat == "seating") || Sittable.IsMatch(id);
+        }
+
+        static readonly Dictionary<Mesh, Vector3[]> _points = new Dictionary<Mesh, Vector3[]>();
+
+        /// <summary>
+        /// Where to sit on a placed thing, read from its shape. The back is whichever side stands tallest (a chair's back,
+        /// a toilet's cistern); the sitter faces away from it, hips a little in from the front edge, at the height of
+        /// whatever is really there. On something wide (a sofa, a bench) they sit where they looked. With no back (a
+        /// stool, an ottoman) they keep the way they were facing.
+        /// </summary>
+        static bool OnPlaced(Together.Build.Placed placed, Vector3 looked, float playerYaw, out Vector3 point, out float yaw)
+        {
+            var t = placed.transform;
+            var pts = new List<Vector3>();
+            foreach (var mf in placed.GetComponentsInChildren<MeshFilter>())
+            {
+                var mesh = mf.sharedMesh;
+                if (mesh == null || !mesh.isReadable) continue;
+                if (!_points.TryGetValue(mesh, out var vs)) _points[mesh] = vs = mesh.vertices;
+                var m = t.worldToLocalMatrix * mf.transform.localToWorldMatrix;
+                foreach (var v in vs) pts.Add(m.MultiplyPoint3x4(v));
+            }
+            point = looked;
+            yaw = playerYaw;
+            if (pts.Count == 0)
+            {
+                var wb = placed.Bounds;
+                point = new Vector3(wb.center.x, wb.min.y + Mathf.Min(wb.size.y * 0.45f, 0.45f), wb.center.z);
+                return true;
+            }
+            Vector3 lo = pts[0], hi = pts[0];
+            foreach (var q in pts) { lo = Vector3.Min(lo, q); hi = Vector3.Max(hi, q); }
+            Vector3 c = (lo + hi) / 2, ext = (hi - lo) / 2;
+
+            // how tall each of the four sides stands, in the middle half of that side (so arms don't count as a back)
+            var dirs = new[] { Vector3.forward, Vector3.back, Vector3.right, Vector3.left };
+            var tall = new float[4];
+            for (int i = 0; i < 4; i++) tall[i] = lo.y;
+            float middle = lo.y;
+            foreach (var q in pts)
+            {
+                float rx = ext.x > 0.001f ? (q.x - c.x) / ext.x : 0, rz = ext.z > 0.001f ? (q.z - c.z) / ext.z : 0;
+                if (Mathf.Abs(rx) < 0.5f && rz > 0.6f) tall[0] = Mathf.Max(tall[0], q.y);
+                if (Mathf.Abs(rx) < 0.5f && rz < -0.6f) tall[1] = Mathf.Max(tall[1], q.y);
+                if (Mathf.Abs(rz) < 0.5f && rx > 0.6f) tall[2] = Mathf.Max(tall[2], q.y);
+                if (Mathf.Abs(rz) < 0.5f && rx < -0.6f) tall[3] = Mathf.Max(tall[3], q.y);
+                if (Mathf.Abs(rx) < 0.3f && Mathf.Abs(rz) < 0.3f) middle = Mathf.Max(middle, q.y);
+            }
+            int back = 0;
+            for (int i = 1; i < 4; i++) if (tall[i] > tall[back]) back = i;
+            float second = lo.y;
+            for (int i = 0; i < 4; i++) if (i != back) second = Mathf.Max(second, tall[i]);
+            bool hasBack = tall[back] - second > 0.12f;
+
+            Vector3 spot = c;
+            if (hasBack)
+            {
+                Vector3 f = -dirs[back];
+                Vector3 s = new Vector3(Mathf.Abs(f.z), 0, Mathf.Abs(f.x));
+                float halfDepth = Mathf.Abs(Vector3.Dot(f, ext)), halfWidth = Mathf.Abs(Vector3.Dot(s, ext));
+                float along = halfWidth > 0.6f ? Mathf.Clamp(Vector3.Dot(t.InverseTransformPoint(looked) - c, s), -(halfWidth - 0.38f), halfWidth - 0.38f) : 0f;
+                spot = c + s * along + f * (halfDepth - Mathf.Min(halfDepth, 0.3f));
+                var wf = t.TransformDirection(f);
+                yaw = Mathf.Atan2(wf.x, wf.z) * Mathf.Rad2Deg;
+            }
+            else
+            {
+                // no back: on something long, sit where they looked along it
+                Vector3 s = ext.x >= ext.z ? Vector3.right : Vector3.forward;
+                float half = Mathf.Abs(Vector3.Dot(s, ext));
+                if (half > 0.6f) spot = c + s * Mathf.Clamp(Vector3.Dot(t.InverseTransformPoint(looked) - c, s), -(half - 0.3f), half - 0.3f);
+            }
+
+            // the height of what is under them there: the top of the shape in a hand's width round the spot (not a
+            // head-high back that leans over it)
+            float y = float.MinValue, cap = lo.y + 1.1f;
+            foreach (float radius in new[] { 0.12f, 0.25f })
+            {
+                foreach (var q in pts)
+                {
+                    float dx = q.x - spot.x, dz = q.z - spot.z;
+                    if (dx * dx + dz * dz < radius * radius && q.y <= cap) y = Mathf.Max(y, q.y);
+                }
+                if (y > float.MinValue) break;
+            }
+            if (y == float.MinValue) y = lo.y + Mathf.Min((hi.y - lo.y) * 0.45f, 0.45f);
+            point = t.TransformPoint(new Vector3(spot.x, y, spot.z));
+            Debug.Log($"[Seats] {placed.catalogueId}: seat {y - lo.y:0.00} m up, {(hasBack ? "back found" : "no back")}, facing {yaw:0}");
+            return true;
+        }
 
         /// <summary>True if what was looked at can be sat on. point = where the seat's surface is under the sitter;
         /// yaw = the way they face.</summary>
@@ -46,6 +159,8 @@ namespace Together.World
             point = hit.point;
             yaw = playerYaw;
             string n = hit.collider.name;
+            var placed = hit.collider.GetComponentInParent<Together.Build.Placed>();
+            if (placed != null && CanSitOn(placed.catalogueId)) return OnPlaced(placed, hit.point, playerYaw, out point, out yaw);
             if (n.StartsWith("Sofa_") || n.StartsWith("ThrowPillow")) return Sofa(hit.point, out point, out yaw);
             if (n.StartsWith("Bed_")) return Edge(Find("Bed_Mattress"), hit.point, playerPos, out point, out yaw);
             if (n.StartsWith("Balcony_Bench") || n.StartsWith("Balcony_Pillow")) return Edge(Find("Balcony_BenchCushion"), hit.point, playerPos, out point, out yaw);

@@ -1,0 +1,18 @@
+{
+ "id": "smart_speaker",
+ "cat": "electronics",
+ "size": [
+  0.13,
+  0.17,
+  0.133
+ ],
+ "tris": 3724,
+ "tris_modelled": 3724,
+ "materials": {
+  "fabric_speaker_blush": "#E9B8C6",
+  "plastic_white": "#F3EFF2",
+  "paint_led_mint": "#A8F0D0",
+  "plastic_charcoal": "#3A3642",
+  "rubber_black": "#2A2A2E"
+ }
+}

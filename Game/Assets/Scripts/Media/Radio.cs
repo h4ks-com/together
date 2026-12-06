@@ -45,6 +45,7 @@ namespace Together.Media
             _audio.maxDistance = 11f;
             _audio.dopplerLevel = 0;
             _audio.loop = true;
+            holder.AddComponent<Muffle>();      // walls and floors dampen it
             _audio.clip = AudioClip.Create("radio", Ffmpeg.Rate * 10, 2, Ffmpeg.Rate, true, ReadSound);
 
             var signGo = new GameObject("Station sign");
@@ -75,7 +76,7 @@ namespace Together.Media
             Station = station;
             _stream?.Dispose();
             _stream = null;
-            if (station >= 0 && !string.IsNullOrWhiteSpace(url) && Ffmpeg.Available)
+            if (station >= 0 && !string.IsNullOrWhiteSpace(url) && Ffmpeg.Available && !Net.NetGame.Headless)
             {
                 _stream = new RadioStream(url);
                 _audio.Play();
@@ -97,9 +98,12 @@ namespace Together.Media
 
         float _logAt;
 
+        Muffle _muffle;
+
         void Update()
         {
-            _audio.volume = UI.Settings.Volume;
+            if (_muffle == null) _muffle = _audio.GetComponent<Muffle>();
+            _audio.volume = UI.Settings.Volume * (_muffle != null ? _muffle.Gain : 1f);
             if (_stream != null && Time.unscaledTime > _logAt)
             {
                 _logAt = Time.unscaledTime + 5f;

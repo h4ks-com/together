@@ -88,10 +88,12 @@ namespace Together.Net
             if (_iAmSource) { StopSource(); if (_dlna != null) { _dlna.State = "STOPPED"; _dlna.Notify(); } }
             EndStream(true);
             _ytSource = true;
+            ChooseScreen();
         }
 
         void YtShare(float? pos = null)
         {
+            SendTvScreen();
             if (!InRoom || _yt == null || _yt.VideoId == null) return;
             _w.Reset();
             _w.Put(MsgYtState);
@@ -127,12 +129,14 @@ namespace Together.Net
 
         bool YtData(byte type, byte from, NetDataReader r)
         {
-            if (type == MsgYtStop) { if (!_ytSource) YtEnd(false); return true; }
+            if (type == MsgYtStop) { YtNow = null; if (!_ytSource) YtEnd(false); return true; }
             if (type != MsgYtState) return false;
             string id = r.GetString();
             float pos = r.GetFloat();
             bool playing = r.GetBool();
             float vol = r.GetFloat();
+            YtNow = playing ? id : null;
+            YtFrom = _names.TryGetValue(from, out var ytWho) ? ytWho : "Someone";
             if (_yt == null) return true;
             if (_ytSource && id != _yt.VideoId) _ytSource = false;      // someone else's phone took over
             if (_ytSource) return true;

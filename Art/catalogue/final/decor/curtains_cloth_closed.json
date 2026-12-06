@@ -1,0 +1,15 @@
+{
+ "id": "curtains_cloth_closed",
+ "cat": "decor",
+ "size": [
+  2.438,
+  0.14,
+  2.361
+ ],
+ "tris": 18000,
+ "tris_modelled": 59556,
+ "materials": {
+  "fabric_curtain_lilac": "#D7C6F0",
+  "metal_curtain_brass": "#D8A95B"
+ }
+}

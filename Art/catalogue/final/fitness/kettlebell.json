@@ -1,0 +1,16 @@
+{
+ "id": "kettlebell",
+ "cat": "fitness",
+ "size": [
+  0.202,
+  0.202,
+  0.286
+ ],
+ "tris": 2856,
+ "tris_modelled": 2856,
+ "materials": {
+  "paint_kettlebell_mint": "#8FD9C0",
+  "metal_iron_black": "#34323A",
+  "rubber_black": "#2A2A2E"
+ }
+}

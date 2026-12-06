@@ -1,0 +1,16 @@
+{
+ "id": "weight_bench",
+ "cat": "fitness",
+ "size": [
+  0.464,
+  1.22,
+  0.482
+ ],
+ "tris": 1920,
+ "tris_modelled": 1920,
+ "materials": {
+  "fabric_bench_charcoal": "#4A4652",
+  "metal_iron_black": "#34323A",
+  "rubber_black": "#2A2A2E"
+ }
+}

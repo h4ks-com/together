@@ -78,6 +78,7 @@ namespace Together.Net
             if (type != MsgEmote) return false;
             var id = r.GetString();
             if (_players.TryGetValue(from, out var p) && p != null && p.body != null) p.body.PlayEmote(id);
+            AiSaw(from, "did this: " + id.Replace('_', ' '), id == "wave" ? 2 : 1);
             return true;
         }
     }

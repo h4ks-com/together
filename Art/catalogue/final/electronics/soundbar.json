@@ -1,0 +1,19 @@
+{
+ "id": "soundbar",
+ "cat": "electronics",
+ "size": [
+  0.994,
+  0.103,
+  0.069
+ ],
+ "tris": 2976,
+ "tris_modelled": 2976,
+ "materials": {
+  "fabric_speaker_grey": "#4A4652",
+  "plastic_charcoal": "#3A3642",
+  "plastic_black": "#2B2730",
+  "metal_chrome": "#DDE3E8",
+  "paint_led_mint": "#A8F0D0",
+  "rubber_black": "#2A2A2E"
+ }
+}

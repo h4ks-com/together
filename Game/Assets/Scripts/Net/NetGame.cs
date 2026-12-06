@@ -50,6 +50,8 @@ namespace Together.Net
         void Awake()
         {
             Instance = this;
+            Headless = Array.IndexOf(Environment.GetCommandLineArgs(), "-tg-ai") >= 0;
+            if (Headless) Application.targetFrameRate = 60;      // no window: no need to run flat out (but steady, for her voice)
             relayAddress = PlayerPrefs.GetString("tg.relay", relayAddress);
             relayPort = PlayerPrefs.GetInt("tg.port", relayPort);
             relayKey = PlayerPrefs.GetString("tg.key", relayKey);
@@ -79,19 +81,26 @@ namespace Together.Net
             if (Arg("-tg-key") != null) relayKey = Arg("-tg-key");
             if (Arg("-tg-name") != null) playerName = Arg("-tg-name");
             if (Arg("-tg-avatar") != null) avatarPath = Arg("-tg-avatar") == "none" ? "" : Arg("-tg-avatar");
-            if (!string.IsNullOrWhiteSpace(avatarPath)) LoadMyAvatar();
             _autoTest = Array.IndexOf(args, "-tg-autotest") >= 0;
-            _settingsFromArgs = fromArgs || _autoTest;
-            TvStart();
-            YtStart();
+            // (decided before the avatar loads: a run started with settings on the command line, an AI's for one, must
+            // never save them as this computer's player's own)
+            _settingsFromArgs = fromArgs || _autoTest || Headless;
+            if (!string.IsNullOrWhiteSpace(avatarPath)) LoadMyAvatar();
+            // an AI's copy, or a test copy, is no screen to cast to (and the YouTube player's browser plays its sound outside the
+            // game's own volume, so a test copy must never start it)
+            if (!Headless && !_autoTest) { TvStart(); YtStart(); }
             RadioStart();
             BuildStart();
+            HandsStart();
             if (_autoTest) AudioListener.volume = 0f;      // automated runs must never make a sound on the computer
             if (Array.IndexOf(args, "-tg-host") >= 0) Host();
             else if (Arg("-tg-join") != null) { joinCode = Arg("-tg-join"); Join(); }
             if (Together.Avatars.AvatarLineup.Requested(out _, out _)) { gameObject.AddComponent<Together.Avatars.AvatarLineup>(); return; }
             if (Together.UI.MainMenu.Instance == null) Together.UI.MainMenu.Create();
             Together.UI.Settings.Apply();
+            // automated runs never make a sound on the computer (after the saved volume is applied, or it would win)
+            if (_autoTest) AudioListener.volume = 0f;
+            AiStart();
             if (!_autoTest && !InRoom && Array.IndexOf(args, "-tg-host") < 0 && Arg("-tg-join") == null) Together.UI.MainMenu.Instance.Open(false);
         }
 
@@ -103,7 +112,11 @@ namespace Together.Net
             _client?.Stop();
         }
 
-        void OnApplicationQuit() => _client?.Stop();
+        void OnApplicationQuit()
+        {
+            _client?.Stop();
+            Together.AI.AiSpawner.Stop();      // an AI I brought in goes when I do
+        }
 
         // ------------------------------------------------------------------ hosting and joining
 
@@ -149,6 +162,7 @@ namespace Together.Net
                 Status = why;
                 Debug.Log("[Net] disconnected: " + why);
                 ClearRoom();
+                if (Headless) { Debug.Log("[AI] the room is gone: leaving"); Application.Quit(); }
             };
             Status = host ? "Opening a room on the relay…" : "Joining…";
             _client.Start(relayAddress, relayPort, relayKey, playerName, host, joinCode);
@@ -186,6 +200,7 @@ namespace Together.Net
             _names[id] = name;
             if (!_players.ContainsKey(id)) _players[id] = RemotePlayer.Create(id, name);
             Say($"{name} is here.");
+            AiNotice($"{name} has come into the house.");
             Debug.Log($"[Net] peer joined {id} {name}");
             OfferAvatar();
             if (IsHost) { SendSnapshot(id); SendRadios(id); SendHouse(id); }
@@ -195,12 +210,13 @@ namespace Together.Net
         {
             if (_players.TryGetValue(id, out var p) && p != null) Destroy(p.gameObject);
             _players.Remove(id);
-            if (_names.TryGetValue(id, out var name)) Say($"{name} left.");
+            if (_names.TryGetValue(id, out var name)) { Say($"{name} left."); AiNotice($"{name} has left the house."); }
             _names.Remove(id);
             Debug.Log($"[Net] peer left {id}");
             AvatarForget(id);
             VoiceForget(id);
             TalkForget(id);
+            HandsForget(id);
             if (IsHost && Wardrobe.Instance != null)
             {
                 var j = Wardrobe.Instance.WornBy(id);
@@ -219,6 +235,7 @@ namespace Together.Net
             YtUpdate();
             if (_autoTest) { AutoTestWalk(); if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-tg-nojacket") < 0) AutoTestActions(); }
             AvatarUpdate();
+            HandsUpdate();
             VoiceUpdate();
             TalkUpdate();
             if (!InRoom) return;
@@ -234,6 +251,7 @@ namespace Together.Net
                 _w.Put(_me.transform.eulerAngles.y);
                 _w.Put(_me.head != null ? Mathf.DeltaAngle(0, _me.head.localEulerAngles.x) : 0f);      // signed: + is looking down
                 _w.Put(_me.Seated);
+                PutHands();
                 _client.SendToOthers(_w, DeliveryMethod.Sequenced);
             }
 
@@ -277,6 +295,13 @@ namespace Together.Net
             var cc = _me.GetComponent<CharacterController>();
             if (cc != null && cc.enabled) cc.enabled = false;
             {
+                if (_scriptPose.HasValue)      // test script: stand where the script last said
+                {
+                    var sp = _scriptPose.Value;
+                    _me.transform.position = new Vector3(sp.x, _scriptY, sp.y);
+                    _me.SetLook(sp.z, sp.w);
+                    return;
+                }
                 var pa = System.Environment.GetCommandLineArgs();
                 int pi = System.Array.IndexOf(pa, "-tg-pose");      // test: hold a fixed spot, facing and look angle
                 if (pi >= 0 && pi + 1 < pa.Length)
@@ -323,7 +348,7 @@ namespace Together.Net
         {
             if (r.AvailableBytes < 1) return;
             byte type = r.GetByte();
-            if (AvatarData(type, from, r) || VoiceData(type, from, r) || DoorData(type, from, r) || ActionData(type, from, r) || TvData(type, from, r) || YtData(type, from, r) || RadioData(type, from, r) || BuildData(type, from, r)) return;
+            if (AvatarData(type, from, r) || VoiceData(type, from, r) || DoorData(type, from, r) || ActionData(type, from, r) || TvData(type, from, r) || YtData(type, from, r) || RadioData(type, from, r) || BuildData(type, from, r) || HandsData(type, from, r) || TvScreenData(type, r) || AiData(type, from, r)) return;
             switch (type)
             {
                 case MsgState:
@@ -334,6 +359,7 @@ namespace Together.Net
                     }
                     var pos = new Vector3(r.GetFloat(), r.GetFloat(), r.GetFloat());
                     p.SetTarget(pos, r.GetFloat(), r.GetFloat(), r.GetBool());
+                    ReadHands(p, r);
                     break;
                 }
                 case MsgMood:
@@ -432,6 +458,7 @@ namespace Together.Net
             if (j == null || j.Wearer == wearer) return;
             if (!j.OnRail) j.HangUp();
             if (wearer >= 0) j.PutOn(wearer, wearer == Jacket.GirlId ? null : BodyOf((byte)wearer));
+            if (wearer >= 0 && wearer != MyId && wearer < 100) AiSaw((byte)wearer, "put on the " + jacketId.Replace('_', ' ').ToLowerInvariant(), 1);
         }
 
         Animator BodyOf(byte who)

@@ -1,0 +1,18 @@
+{
+ "id": "cinema_screen_wall",
+ "cat": "electronics",
+ "size": [
+  4.412,
+  0.096,
+  2.536
+ ],
+ "tris": 1588,
+ "tris_modelled": 1588,
+ "materials": {
+  "plastic_black": "#2B2730",
+  "fabric_cinema_black": "#1E1B22",
+  "tv_screen": "#2F3B55",
+  "paint_led_mint": "#A8F0D0",
+  "metal_chrome": "#DDE3E8"
+ }
+}

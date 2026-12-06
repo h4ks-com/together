@@ -1,0 +1,15 @@
+{
+ "id": "weight_plate",
+ "cat": "fitness",
+ "size": [
+  0.37,
+  0.37,
+  0.041
+ ],
+ "tris": 1280,
+ "tris_modelled": 1280,
+ "materials": {
+  "rubber_plate_mint": "#8FD9C0",
+  "metal_chrome": "#DDE3E8"
+ }
+}

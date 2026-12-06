@@ -1,0 +1,15 @@
+{
+ "id": "dumbbell_neoprene",
+ "cat": "fitness",
+ "size": [
+  0.213,
+  0.09,
+  0.078
+ ],
+ "tris": 292,
+ "tris_modelled": 292,
+ "materials": {
+  "rubber_neoprene_pink": "#F08FB0",
+  "paint_weight_white": "#FBF4F6"
+ }
+}

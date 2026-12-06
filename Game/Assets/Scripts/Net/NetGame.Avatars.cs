@@ -113,6 +113,7 @@ namespace Together.Net
                 _myBody.speed = Mathf.Lerp(_myBody.speed, v, 1f - Mathf.Exp(-10f * Time.deltaTime));
                 _myBody.pitch = _me.head != null ? Mathf.DeltaAngle(0, _me.head.localEulerAngles.x) : 0f;
                 _myBody.seated = _me.Seated;
+                _myBody.ownerCamera = !_me.ThirdPerson ? _me.head : null;
                 _myBody.hideHeadForOwner = !_me.ThirdPerson;      // behind the head you see your own face
             }
 

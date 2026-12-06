@@ -22,3 +22,9 @@
 
 The built game ships ffmpeg, Node, the YouTube receiver and whisper.cpp in `Build/Tools` and
 `Build/Accessibility`. ffmpeg's and Node's licence files are copied with them.
+
+## Catalogue models
+
+Some build-catalogue models come from [Poly Haven](https://polyhaven.com) and are CC0 (public domain). Which ones,
+and who made each, is listed in `Art/catalogue_gen/cc0_items.json` and in each item's `source` in
+`Game/Assets/Art/Catalogue/catalogue.json`. No credit is required; it is given with thanks.

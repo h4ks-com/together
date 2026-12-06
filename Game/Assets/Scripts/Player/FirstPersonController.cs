@@ -30,6 +30,18 @@ namespace Together.Player
         /// <summary>Set by things that take over the mouse and keyboard (the TV remote, chat box).</summary>
         public bool inputCaptured;
         public bool Seated { get; private set; }
+        /// <summary>The hands control is held: the mouse belongs to the hands (Hands reads it).</summary>
+        public bool HandsHeld { get; private set; }
+        /// <summary>Hands are in use but the mouse is turning the view for the moment (Run held): the hands stay where they are.</summary>
+        public bool HandsTurning { get; private set; }
+        /// <summary>The view's up/down angle, + looking down.</summary>
+        public float Pitch => _pitch;
+
+        /// <summary>Walked by the AI instead of the mouse and keyboard (the AI's own copy of the game).</summary>
+        [System.NonSerialized] public bool aiDriven;
+        /// <summary>The AI's wish to move, in the body's own space (x right, z forward), metres a second.</summary>
+        [System.NonSerialized] public Vector3 aiMove;
+        public float Yaw => _yaw;
 
         CharacterController _cc;
         float _pitch, _yaw, _fall, _eye, _seatYaw;
@@ -64,27 +76,36 @@ namespace Together.Player
         public void SetThirdPerson(bool on)
         {
             ThirdPerson = on;
-            PlayerPrefs.SetInt("tg.thirdperson", on ? 1 : 0);
+            if (!aiDriven && !Together.Net.NetGame.Headless) PlayerPrefs.SetInt("tg.thirdperson", on ? 1 : 0);
         }
 
-        void Start() => ThirdPerson = PlayerPrefs.GetInt("tg.thirdperson", 0) == 1;
+        void Start() => ThirdPerson = !aiDriven && !Together.Net.NetGame.Headless && PlayerPrefs.GetInt("tg.thirdperson", 0) == 1;      // an AI looks out of her own eyes
 
         void Update()
         {
             var mouse = Mouse.current;
-            if (mouse == null) return;
+            if (mouse == null && !aiDriven) return;
 
-            if (mouse.leftButton.wasPressedThisFrame && Cursor.lockState != CursorLockMode.Locked && !inputCaptured) SetCursor(true);
+            if (!aiDriven && mouse.leftButton.wasPressedThisFrame && Cursor.lockState != CursorLockMode.Locked && !inputCaptured) SetCursor(true);
 
-            bool active = Cursor.lockState == CursorLockMode.Locked && !inputCaptured;
-            Controls.Suspended = !active;
+            bool active = aiDriven || (Cursor.lockState == CursorLockMode.Locked && !inputCaptured);
+            if (!aiDriven) Controls.Suspended = !active;
+            if (!active || aiDriven) HandsHeld = HandsTurning = false;
             Vector3 wish = Vector3.zero;
-            if (active)
+            if (aiDriven) { if (!Seated) wish = Vector3.ClampMagnitude(aiMove, runSpeed); }
+            else if (active)
             {
-                Vector2 look = mouse.delta.ReadValue() * lookSensitivity;
+                // using your hands: the mouse moves the hand instead of the view, and E picks a hand instead of using things
+                bool hands = Controls.Held("hands") && !Together.Build.BuildMode.Active;
+                HandsHeld = hands;
+                // holding Run (Shift) or Alt as well gives the mouse back to the view, so you can turn round with something in your hands
+                var kb = Keyboard.current;
+                bool alt = kb != null && (kb.leftAltKey.isPressed || kb.rightAltKey.isPressed);
+                HandsTurning = hands && (Controls.Held("run") || alt);
+                Vector2 look = hands && !HandsTurning ? Vector2.zero : mouse.delta.ReadValue() * lookSensitivity;
                 _yaw += look.x;
                 _pitch = Mathf.Clamp(_pitch - look.y, -85f, 85f);
-                if (Controls.Down("use")) ToggleSeat();
+                if (!hands && Controls.Down("use")) ToggleSeat();
                 if (Controls.Down("lock")) ToggleLock();
                 if (Controls.Down("camera")) SetThirdPerson(!ThirdPerson);
                 if (Controls.Down("hang"))      // hang my jacket back up
@@ -183,41 +204,51 @@ namespace Together.Player
 
         void ToggleSeat()
         {
-            if (Seated)
-            {
-                Seated = false;
-                transform.position = _standAt;
-                _cc.enabled = true;
-                return;
-            }
+            if (Seated) { StandUp(); return; }
             if (!LookedAt(out var hit)) return;
+            UseHit(hit);
+        }
+
+        public void StandUp()
+        {
+            if (!Seated) return;
+            Seated = false;
+            transform.position = _standAt;
+            _cc.enabled = true;
+        }
+
+        /// <summary>What pressing Use on this spot does (sit, use a radio, open a door, put a jacket on). The AI uses it
+        /// directly, aimed at the thing it chose. True if something happened.</summary>
+        public bool UseHit(RaycastHit hit)
+        {
             var net = Together.Net.NetGame.Instance;
             var usable = hit.collider.GetComponentInParent<IUsable>();      // radios, the TV, and anything else with its own use
-            if (usable != null) { usable.Use(this); return; }
+            if (usable != null) { usable.Use(this); return true; }
             var jacket = hit.collider.GetComponentInParent<Jacket>();
             if (jacket != null)
             {
                 if (net != null) net.RequestWear(jacket);
                 else if (Wardrobe.Instance != null) Wardrobe.Instance.Wear(jacket, playerId, GetComponentInChildren<Animator>());
-                return;
+                return true;
             }
             var door = hit.collider.GetComponentInParent<Door>();
             if (door != null)
             {
                 door = door.Target;
-                if (door.locked) { if (net != null) net.Notice("It's locked."); return; }
+                if (door.locked) { if (net != null) net.Notice("It's locked."); return false; }
                 int want = door.StateWanted(transform.position);
                 if (net != null) net.RequestDoor(door, want);
                 else door.Set(want);
-                return;
+                return true;
             }
-            if (!Seats.TryFind(hit, transform.position, _yaw, out var seat, out float seatYaw)) return;
+            if (!Seats.TryFind(hit, transform.position, _yaw, out var seat, out float seatYaw)) return false;
             _standAt = transform.position;
             _seat = seat;
             _seatYaw = seatYaw;
             _yaw = seatYaw + Mathf.Clamp(Mathf.DeltaAngle(seatYaw, _yaw), -115f, 115f);
             _cc.enabled = false;
             Seated = true;
+            return true;
         }
     }
 }

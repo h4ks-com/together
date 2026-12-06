@@ -56,6 +56,8 @@ for cat in sorted(os.listdir(FINAL)):
         index[iid] = dict(id=iid, cat=cat, name=it.get('p', iid), size=meta.get('size'), tris=meta.get('tris'),
                           materials=mats, fbx='Assets/Art/Catalogue/%s/%s.fbx' % (cat, iid),
                           thumb='Art/catalogue/final/%s/%s.png' % (cat, iid))     # from the project folder
+        if iid.startswith('curtains_cloth'):
+            index[iid]['recolour'] = True      # plain cloth: takes the catalogue's colours
         done += 1
         print('[to_unity] %s -> %s' % (iid, cat))
 

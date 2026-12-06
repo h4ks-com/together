@@ -1,0 +1,18 @@
+{
+ "id": "dumbbell_rack",
+ "cat": "fitness",
+ "size": [
+  0.844,
+  0.444,
+  0.637
+ ],
+ "tris": 2188,
+ "tris_modelled": 2188,
+ "materials": {
+  "metal_iron_black": "#34323A",
+  "rubber_black": "#2A2A2E",
+  "rubber_neoprene_pink": "#F08FB0",
+  "rubber_neoprene_mint": "#8FD9C0",
+  "rubber_neoprene_lilac": "#C9B7EA"
+ }
+}

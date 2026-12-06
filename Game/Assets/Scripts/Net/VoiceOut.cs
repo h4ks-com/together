@@ -43,7 +43,9 @@ namespace Together.Net
             _source.minDistance = 1.2f;
             _source.maxDistance = 14f;
             _source.dopplerLevel = 0;
-            _source.volume = Together.UI.Settings.VoiceVolume;
+            if (_muffle == null) _muffle = _source.GetComponent<Together.Media.Muffle>();
+            _source.volume = Together.UI.Settings.VoiceVolume * (_muffle != null ? _muffle.Gain : 1f);
+            holder.AddComponent<Together.Media.Muffle>();      // walls and floors dampen voices too
             _source.Play();
         }
 
@@ -59,6 +61,8 @@ namespace Together.Net
                 sum += s * s;
             }
             _incoming.AddRange(frame);
+            _lastFrameAt = Time.unscaledTime;
+            _frames++;
             _level = Mathf.Sqrt(sum / 320f);
             _peak = Mathf.Max(_peak, _level);
             return frame;
@@ -77,10 +81,15 @@ namespace Together.Net
             _clip.SetData(b, 0);
         }
 
+        Together.Media.Muffle _muffle;
+        float _lastFrameAt;
+        int _frames, _gaps;
+
         void Update()
         {
             if (_source == null) return;
-            _source.volume = Together.UI.Settings.VoiceVolume;
+            if (_muffle == null) _muffle = _source.GetComponent<Together.Media.Muffle>();
+            _source.volume = Together.UI.Settings.VoiceVolume * (_muffle != null ? _muffle.Gain : 1f);
             int play = _source.timeSamples;
             int played = (play - _lastPlay + _size) % _size;
             if (played > 0)
@@ -88,7 +97,12 @@ namespace Together.Net
                 Write(_lastPlay, new float[played]);           // wipe what has just been played
                 _lastPlay = play;
                 _ahead -= played;
-                if (_ahead <= 0) { _ahead = 0; _active = false; }
+                if (_ahead <= 0)
+                {
+                    _ahead = 0;
+                    if (_active && Time.unscaledTime - _lastFrameAt < 0.25f) _gaps++;      // ran dry in the middle of speech
+                    _active = false;
+                }
             }
 
             if (_incoming.Count > 0)
@@ -113,6 +127,11 @@ namespace Together.Net
                 }
             }
             done:
+            if (_frames > 0 && Time.unscaledTime - _lastFrameAt > 1.5f)
+            {
+                Debug.Log($"[Voice] {(_player != null ? _player.playerName : "someone")} spoke for {_frames * 0.02f:0.0}s; the sound ran dry {_gaps} time{(_gaps == 1 ? "" : "s")} while they were speaking");
+                _frames = 0; _gaps = 0;
+            }
             Level = Mathf.Lerp(Level, _active ? _level : 0f, 1f - Mathf.Exp(-18f * Time.deltaTime));
             if (_player != null && _player.body != null && _player.body.Vrm != null && _player.body.Vrm.Runtime != null)
                 _player.body.Vrm.Runtime.Expression.SetWeight(ExpressionKey.Aa, Mathf.Clamp01(Level * 9f));

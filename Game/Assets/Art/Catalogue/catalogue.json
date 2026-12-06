@@ -74,6 +74,30 @@
    "thumb": "Art/catalogue/final/bathroom/rubber_duck.png"
   },
   {
+   "id": "rubber_duck_toy",
+   "cat": "bathroom",
+   "name": "Rubber Duck Toy",
+   "size": [
+    0.214,
+    0.3,
+    0.286
+   ],
+   "tris": 4288,
+   "materials": {
+    "cc0_rubber_duck_toy": "#FFFFFF"
+   },
+   "textures": {
+    "cc0_rubber_duck_toy": {
+     "tex": "Assets/Art/Catalogue/bathroom/tex/rubber_duck_toy.jpg",
+     "lum": 0.332
+    }
+   },
+   "fbx": "Assets/Art/Catalogue/bathroom/rubber_duck_toy.fbx",
+   "thumb": "Art/catalogue/final/bathroom/rubber_duck_toy.png",
+   "source": "Poly Haven: rubber_duck_toy (CC0), by Plat251",
+   "recolour": true
+  },
+  {
    "id": "shower_cubicle",
    "cat": "bathroom",
    "name": "glass shower cubicle",
@@ -167,6 +191,30 @@
    },
    "fbx": "Assets/Art/Catalogue/bathroom/washing_machine.fbx",
    "thumb": "Art/catalogue/final/bathroom/washing_machine.png"
+  },
+  {
+   "id": "wooden_bucket_01",
+   "cat": "bathroom",
+   "name": "Wooden Bucket 1",
+   "size": [
+    0.367,
+    0.342,
+    0.55
+   ],
+   "tris": 5116,
+   "materials": {
+    "cc0_wooden_bucket_01": "#FFFFFF"
+   },
+   "textures": {
+    "cc0_wooden_bucket_01": {
+     "tex": "Assets/Art/Catalogue/bathroom/tex/wooden_bucket_01.jpg",
+     "lum": 0.0626
+    }
+   },
+   "fbx": "Assets/Art/Catalogue/bathroom/wooden_bucket_01.fbx",
+   "thumb": "Art/catalogue/final/bathroom/wooden_bucket_01.png",
+   "source": "Poly Haven: wooden_bucket_01 (CC0), by James Ray Cock",
+   "recolour": true
   },
   {
    "id": "bed_bunk",
@@ -302,6 +350,131 @@
    "thumb": "Art/catalogue/final/beds/futon.png"
   },
   {
+   "id": "gothicbed_01",
+   "cat": "beds",
+   "name": "Gothic Bed 1",
+   "size": [
+    1.494,
+    2.04,
+    1.534
+   ],
+   "tris": 16000,
+   "materials": {
+    "cc0_gothicbed_01": "#FFFFFF"
+   },
+   "textures": {
+    "cc0_gothicbed_01": {
+     "tex": "Assets/Art/Catalogue/beds/tex/gothicbed_01.jpg",
+     "lum": 0.1508
+    }
+   },
+   "fbx": "Assets/Art/Catalogue/beds/gothicbed_01.fbx",
+   "thumb": "Art/catalogue/final/beds/gothicbed_01.png",
+   "source": "Poly Haven: GothicBed_01 (CC0), by Kirill Sannikov",
+   "recolour": true
+  },
+  {
+   "id": "old_bed_frame",
+   "cat": "beds",
+   "name": "Old Bed Frame",
+   "size": [
+    0.905,
+    2.002,
+    1.201
+   ],
+   "tris": 15999,
+   "materials": {
+    "cc0_old_bed_frame": "#FFFFFF"
+   },
+   "textures": {
+    "cc0_old_bed_frame": {
+     "tex": "Assets/Art/Catalogue/beds/tex/old_bed_frame.jpg",
+     "lum": 0.1519
+    }
+   },
+   "fbx": "Assets/Art/Catalogue/beds/old_bed_frame.fbx",
+   "thumb": "Art/catalogue/final/beds/old_bed_frame.png",
+   "source": "Poly Haven: old_bed_frame (CC0), by Luca B",
+   "recolour": true
+  },
+  {
+   "id": "vintage_day_bed",
+   "cat": "beds",
+   "name": "Vintage Day Bed",
+   "size": [
+    1.973,
+    0.855,
+    1.127
+   ],
+   "tris": 2715,
+   "materials": {
+    "cc0_vintage_day_bed": "#FFFFFF"
+   },
+   "textures": {
+    "cc0_vintage_day_bed": {
+     "tex": "Assets/Art/Catalogue/beds/tex/vintage_day_bed.jpg",
+     "lum": 0.2678
+    }
+   },
+   "fbx": "Assets/Art/Catalogue/beds/vintage_day_bed.fbx",
+   "thumb": "Art/catalogue/final/beds/vintage_day_bed.png",
+   "source": "Poly Haven: vintage_day_bed (CC0), by Aron \u0141yczek",
+   "recolour": true
+  },
+  {
+   "id": "alarm_clock_01",
+   "cat": "decor",
+   "name": "Alarm Clock 1",
+   "size": [
+    0.132,
+    0.067,
+    0.174
+   ],
+   "tris": 8985,
+   "materials": {
+    "cc0_alarm_clock_01_0": "#FFFFFF",
+    "cc0_alarm_clock_01_1": "#FFFFFF"
+   },
+   "textures": {
+    "cc0_alarm_clock_01_0": {
+     "tex": "Assets/Art/Catalogue/decor/tex/alarm_clock_01_0.jpg",
+     "lum": 0.2857
+    },
+    "cc0_alarm_clock_01_1": {
+     "tex": "Assets/Art/Catalogue/decor/tex/alarm_clock_01_1.jpg",
+     "lum": 0.2857
+    }
+   },
+   "fbx": "Assets/Art/Catalogue/decor/alarm_clock_01.fbx",
+   "thumb": "Art/catalogue/final/decor/alarm_clock_01.png",
+   "source": "Poly Haven: alarm_clock_01 (CC0), by Yann Kervran, James Ray Cock",
+   "recolour": true
+  },
+  {
+   "id": "antique_ceramic_vase_01",
+   "cat": "decor",
+   "name": "Antique Ceramic Vase 1",
+   "size": [
+    0.255,
+    0.255,
+    0.44
+   ],
+   "tris": 9408,
+   "materials": {
+    "cc0_antique_ceramic_vase_01": "#FFFFFF"
+   },
+   "textures": {
+    "cc0_antique_ceramic_vase_01": {
+     "tex": "Assets/Art/Catalogue/decor/tex/antique_ceramic_vase_01.jpg",
+     "lum": 0.3377
+    }
+   },
+   "fbx": "Assets/Art/Catalogue/decor/antique_ceramic_vase_01.fbx",
+   "thumb": "Art/catalogue/final/decor/antique_ceramic_vase_01.png",
+   "source": "Poly Haven: antique_ceramic_vase_01 (CC0), by James Ray Cock",
+   "recolour": true
+  },
+  {
    "id": "birdcage",
    "cat": "decor",
    "name": "decorative birdcage",
@@ -319,6 +492,35 @@
    },
    "fbx": "Assets/Art/Catalogue/decor/birdcage.fbx",
    "thumb": "Art/catalogue/final/decor/birdcage.png"
+  },
+  {
+   "id": "book_encyclopedia_set_01",
+   "cat": "decor",
+   "name": "Book Encyclopedia Set 1",
+   "size": [
+    0.551,
+    0.163,
+    0.237
+   ],
+   "tris": 16000,
+   "materials": {
+    "cc0_book_encyclopedia_set_01_0": "#FFFFFF",
+    "cc0_book_encyclopedia_set_01_1": "#FFFFFF"
+   },
+   "textures": {
+    "cc0_book_encyclopedia_set_01_0": {
+     "tex": "Assets/Art/Catalogue/decor/tex/book_encyclopedia_set_01_0.jpg",
+     "lum": 0.0322
+    },
+    "cc0_book_encyclopedia_set_01_1": {
+     "tex": "Assets/Art/Catalogue/decor/tex/book_encyclopedia_set_01_1.jpg",
+     "lum": 0.5485
+    }
+   },
+   "fbx": "Assets/Art/Catalogue/decor/book_encyclopedia_set_01.fbx",
+   "thumb": "Art/catalogue/final/decor/book_encyclopedia_set_01.png",
+   "source": "Poly Haven: book_encyclopedia_set_01 (CC0), by John Malcolm",
+   "recolour": true
   },
   {
    "id": "books_stack",
@@ -342,6 +544,174 @@
    "thumb": "Art/catalogue/final/decor/books_stack.png"
   },
   {
+   "id": "brass_vase_01",
+   "cat": "decor",
+   "name": "Brass Vase 1",
+   "size": [
+    0.227,
+    0.227,
+    0.692
+   ],
+   "tris": 15999,
+   "materials": {
+    "cc0_brass_vase_01": "#FFFFFF"
+   },
+   "textures": {
+    "cc0_brass_vase_01": {
+     "tex": "Assets/Art/Catalogue/decor/tex/brass_vase_01.jpg",
+     "lum": 0.4411
+    }
+   },
+   "fbx": "Assets/Art/Catalogue/decor/brass_vase_01.fbx",
+   "thumb": "Art/catalogue/final/decor/brass_vase_01.png",
+   "source": "Poly Haven: brass_vase_01 (CC0), by Rico Cilliers",
+   "recolour": true
+  },
+  {
+   "id": "brass_vase_02",
+   "cat": "decor",
+   "name": "Brass Vase 2",
+   "size": [
+    0.21,
+    0.21,
+    0.529
+   ],
+   "tris": 6890,
+   "materials": {
+    "cc0_brass_vase_02": "#FFFFFF"
+   },
+   "textures": {
+    "cc0_brass_vase_02": {
+     "tex": "Assets/Art/Catalogue/decor/tex/brass_vase_02.jpg",
+     "lum": 0.4451
+    }
+   },
+   "fbx": "Assets/Art/Catalogue/decor/brass_vase_02.fbx",
+   "thumb": "Art/catalogue/final/decor/brass_vase_02.png",
+   "source": "Poly Haven: brass_vase_02 (CC0), by Rico Cilliers",
+   "recolour": true
+  },
+  {
+   "id": "brass_vase_03",
+   "cat": "decor",
+   "name": "Brass Vase 3",
+   "size": [
+    0.083,
+    0.083,
+    0.2
+   ],
+   "tris": 2616,
+   "materials": {
+    "cc0_brass_vase_03": "#FFFFFF"
+   },
+   "textures": {
+    "cc0_brass_vase_03": {
+     "tex": "Assets/Art/Catalogue/decor/tex/brass_vase_03.jpg",
+     "lum": 0.3345
+    }
+   },
+   "fbx": "Assets/Art/Catalogue/decor/brass_vase_03.fbx",
+   "thumb": "Art/catalogue/final/decor/brass_vase_03.png",
+   "source": "Poly Haven: brass_vase_03 (CC0), by Rico Cilliers",
+   "recolour": true
+  },
+  {
+   "id": "brass_vase_04",
+   "cat": "decor",
+   "name": "Brass Vase 4",
+   "size": [
+    0.082,
+    0.061,
+    0.17
+   ],
+   "tris": 2760,
+   "materials": {
+    "cc0_brass_vase_04": "#FFFFFF"
+   },
+   "textures": {
+    "cc0_brass_vase_04": {
+     "tex": "Assets/Art/Catalogue/decor/tex/brass_vase_04.jpg",
+     "lum": 0.3688
+    }
+   },
+   "fbx": "Assets/Art/Catalogue/decor/brass_vase_04.fbx",
+   "thumb": "Art/catalogue/final/decor/brass_vase_04.png",
+   "source": "Poly Haven: brass_vase_04 (CC0), by Rico Cilliers",
+   "recolour": true
+  },
+  {
+   "id": "bronze_ray_statue",
+   "cat": "decor",
+   "name": "Bronze Ray Statue",
+   "size": [
+    0.707,
+    0.536,
+    0.59
+   ],
+   "tris": 1844,
+   "materials": {
+    "cc0_bronze_ray_statue": "#FFFFFF"
+   },
+   "textures": {
+    "cc0_bronze_ray_statue": {
+     "tex": "Assets/Art/Catalogue/decor/tex/bronze_ray_statue.jpg",
+     "lum": 0.0734
+    }
+   },
+   "fbx": "Assets/Art/Catalogue/decor/bronze_ray_statue.fbx",
+   "thumb": "Art/catalogue/final/decor/bronze_ray_statue.png",
+   "source": "Poly Haven: bronze_ray_statue (CC0), by Tina",
+   "recolour": true
+  },
+  {
+   "id": "bronze_shark_statue",
+   "cat": "decor",
+   "name": "Bronze Shark Statue",
+   "size": [
+    0.352,
+    0.76,
+    0.432
+   ],
+   "tris": 7334,
+   "materials": {
+    "cc0_bronze_shark_statue": "#FFFFFF"
+   },
+   "textures": {
+    "cc0_bronze_shark_statue": {
+     "tex": "Assets/Art/Catalogue/decor/tex/bronze_shark_statue.jpg",
+     "lum": 0.1047
+    }
+   },
+   "fbx": "Assets/Art/Catalogue/decor/bronze_shark_statue.fbx",
+   "thumb": "Art/catalogue/final/decor/bronze_shark_statue.png",
+   "source": "Poly Haven: bronze_shark_statue (CC0), by Tina",
+   "recolour": true
+  },
+  {
+   "id": "bronze_whale_statue",
+   "cat": "decor",
+   "name": "Bronze Whale Statue",
+   "size": [
+    0.932,
+    1.366,
+    1.073
+   ],
+   "tris": 3816,
+   "materials": {
+    "cc0_bronze_whale_statue": "#FFFFFF"
+   },
+   "textures": {
+    "cc0_bronze_whale_statue": {
+     "tex": "Assets/Art/Catalogue/decor/tex/bronze_whale_statue.jpg",
+     "lum": 0.0561
+    }
+   },
+   "fbx": "Assets/Art/Catalogue/decor/bronze_whale_statue.fbx",
+   "thumb": "Art/catalogue/final/decor/bronze_whale_statue.png",
+   "source": "Poly Haven: bronze_whale_statue (CC0), by Tina",
+   "recolour": true
+  },
+  {
    "id": "candle_holder",
    "cat": "decor",
    "name": "brass candle holder",
@@ -359,6 +729,150 @@
    },
    "fbx": "Assets/Art/Catalogue/decor/candle_holder.fbx",
    "thumb": "Art/catalogue/final/decor/candle_holder.png"
+  },
+  {
+   "id": "carved_wooden_elephant",
+   "cat": "decor",
+   "name": "Carved Wooden Elephant",
+   "size": [
+    0.109,
+    0.058,
+    0.096
+   ],
+   "tris": 2752,
+   "materials": {
+    "cc0_carved_wooden_elephant": "#FFFFFF"
+   },
+   "textures": {
+    "cc0_carved_wooden_elephant": {
+     "tex": "Assets/Art/Catalogue/decor/tex/carved_wooden_elephant.jpg",
+     "lum": 0.0951
+    }
+   },
+   "fbx": "Assets/Art/Catalogue/decor/carved_wooden_elephant.fbx",
+   "thumb": "Art/catalogue/final/decor/carved_wooden_elephant.png",
+   "source": "Poly Haven: carved_wooden_elephant (CC0), by Greg Zaal",
+   "recolour": true
+  },
+  {
+   "id": "ceramic_vase_01",
+   "cat": "decor",
+   "name": "Ceramic Vase 1",
+   "size": [
+    0.204,
+    0.204,
+    0.4
+   ],
+   "tris": 10296,
+   "materials": {
+    "cc0_ceramic_vase_01": "#FFFFFF"
+   },
+   "textures": {
+    "cc0_ceramic_vase_01": {
+     "tex": "Assets/Art/Catalogue/decor/tex/ceramic_vase_01.jpg",
+     "lum": 0.6541
+    }
+   },
+   "fbx": "Assets/Art/Catalogue/decor/ceramic_vase_01.fbx",
+   "thumb": "Art/catalogue/final/decor/ceramic_vase_01.png",
+   "source": "Poly Haven: ceramic_vase_01 (CC0), by James Ray Cock",
+   "recolour": true
+  },
+  {
+   "id": "ceramic_vase_02",
+   "cat": "decor",
+   "name": "Ceramic Vase 2",
+   "size": [
+    0.218,
+    0.218,
+    0.309
+   ],
+   "tris": 11128,
+   "materials": {
+    "cc0_ceramic_vase_02": "#FFFFFF"
+   },
+   "textures": {
+    "cc0_ceramic_vase_02": {
+     "tex": "Assets/Art/Catalogue/decor/tex/ceramic_vase_02.jpg",
+     "lum": 0.5637
+    }
+   },
+   "fbx": "Assets/Art/Catalogue/decor/ceramic_vase_02.fbx",
+   "thumb": "Art/catalogue/final/decor/ceramic_vase_02.png",
+   "source": "Poly Haven: ceramic_vase_02 (CC0), by James Ray Cock",
+   "recolour": true
+  },
+  {
+   "id": "ceramic_vase_03",
+   "cat": "decor",
+   "name": "Ceramic Vase 3",
+   "size": [
+    0.112,
+    0.112,
+    0.414
+   ],
+   "tris": 11136,
+   "materials": {
+    "cc0_ceramic_vase_03": "#FFFFFF"
+   },
+   "textures": {
+    "cc0_ceramic_vase_03": {
+     "tex": "Assets/Art/Catalogue/decor/tex/ceramic_vase_03.jpg",
+     "lum": 0.6047
+    }
+   },
+   "fbx": "Assets/Art/Catalogue/decor/ceramic_vase_03.fbx",
+   "thumb": "Art/catalogue/final/decor/ceramic_vase_03.png",
+   "source": "Poly Haven: ceramic_vase_03 (CC0), by James Ray Cock",
+   "recolour": true
+  },
+  {
+   "id": "ceramic_vase_04",
+   "cat": "decor",
+   "name": "Ceramic Vase 4",
+   "size": [
+    0.181,
+    0.181,
+    0.342
+   ],
+   "tris": 9000,
+   "materials": {
+    "cc0_ceramic_vase_04": "#FFFFFF"
+   },
+   "textures": {
+    "cc0_ceramic_vase_04": {
+     "tex": "Assets/Art/Catalogue/decor/tex/ceramic_vase_04.jpg",
+     "lum": 0.5772
+    }
+   },
+   "fbx": "Assets/Art/Catalogue/decor/ceramic_vase_04.fbx",
+   "thumb": "Art/catalogue/final/decor/ceramic_vase_04.png",
+   "source": "Poly Haven: ceramic_vase_04 (CC0), by James Ray Cock",
+   "recolour": true
+  },
+  {
+   "id": "chinese_screen_panels",
+   "cat": "decor",
+   "name": "Chinese Screen Panels",
+   "size": [
+    1.294,
+    0.377,
+    1.603
+   ],
+   "tris": 784,
+   "materials": {
+    "cc0_chinese_screen_panels": "#FFFFFF"
+   },
+   "textures": {
+    "cc0_chinese_screen_panels": {
+     "tex": "Assets/Art/Catalogue/decor/tex/chinese_screen_panels.jpg",
+     "lum": 0.0412
+    }
+   },
+   "fbx": "Assets/Art/Catalogue/decor/chinese_screen_panels.fbx",
+   "thumb": "Art/catalogue/final/decor/chinese_screen_panels.png",
+   "source": "Poly Haven: chinese_screen_panels (CC0), by Kirill Sannikov",
+   "recolour": true
   },
   {
    "id": "clock_alarm",
@@ -400,6 +914,138 @@
    "thumb": "Art/catalogue/final/decor/clock_wall.png"
   },
   {
+   "id": "concrete_cat_statue",
+   "cat": "decor",
+   "name": "Concrete Cat Statue",
+   "size": [
+    0.153,
+    0.25,
+    0.283
+   ],
+   "tris": 11950,
+   "materials": {
+    "cc0_concrete_cat_statue": "#FFFFFF"
+   },
+   "textures": {
+    "cc0_concrete_cat_statue": {
+     "tex": "Assets/Art/Catalogue/decor/tex/concrete_cat_statue.jpg",
+     "lum": 0.2567
+    }
+   },
+   "fbx": "Assets/Art/Catalogue/decor/concrete_cat_statue.fbx",
+   "thumb": "Art/catalogue/final/decor/concrete_cat_statue.png",
+   "source": "Poly Haven: concrete_cat_statue (CC0), by Rico Cilliers, Riley Queen",
+   "recolour": true
+  },
+  {
+   "id": "curtains_cloth_closed",
+   "cat": "decor",
+   "name": "Curtains, drawn, floor length (2.2 m)",
+   "size": [
+    2.438,
+    0.14,
+    2.361
+   ],
+   "tris": 18000,
+   "materials": {
+    "fabric_curtain_lilac": "#D7C6F0",
+    "metal_curtain_brass": "#D8A95B"
+   },
+   "fbx": "Assets/Art/Catalogue/decor/curtains_cloth_closed.fbx",
+   "thumb": "Art/catalogue/final/decor/curtains_cloth_closed.png",
+   "recolour": true
+  },
+  {
+   "id": "curtains_cloth_closed_small",
+   "cat": "decor",
+   "name": "Curtains, drawn, small window (1.5 m)",
+   "size": [
+    1.738,
+    0.124,
+    1.559
+   ],
+   "tris": 18000,
+   "materials": {
+    "fabric_curtain_lilac": "#D7C6F0",
+    "metal_curtain_brass": "#D8A95B"
+   },
+   "fbx": "Assets/Art/Catalogue/decor/curtains_cloth_closed_small.fbx",
+   "thumb": "Art/catalogue/final/decor/curtains_cloth_closed_small.png",
+   "recolour": true
+  },
+  {
+   "id": "curtains_cloth_closed_wide",
+   "cat": "decor",
+   "name": "Curtains, drawn, wide (3.2 m)",
+   "size": [
+    3.438,
+    0.18,
+    2.463
+   ],
+   "tris": 18000,
+   "materials": {
+    "fabric_curtain_lilac": "#D7C6F0",
+    "metal_curtain_brass": "#D8A95B"
+   },
+   "fbx": "Assets/Art/Catalogue/decor/curtains_cloth_closed_wide.fbx",
+   "thumb": "Art/catalogue/final/decor/curtains_cloth_closed_wide.png",
+   "recolour": true
+  },
+  {
+   "id": "curtains_cloth_open",
+   "cat": "decor",
+   "name": "Curtains, open, floor length (2.2 m)",
+   "size": [
+    2.438,
+    0.146,
+    2.362
+   ],
+   "tris": 18000,
+   "materials": {
+    "fabric_curtain_lilac": "#D7C6F0",
+    "metal_curtain_brass": "#D8A95B"
+   },
+   "fbx": "Assets/Art/Catalogue/decor/curtains_cloth_open.fbx",
+   "thumb": "Art/catalogue/final/decor/curtains_cloth_open.png",
+   "recolour": true
+  },
+  {
+   "id": "curtains_cloth_open_small",
+   "cat": "decor",
+   "name": "Curtains, open, small window (1.5 m)",
+   "size": [
+    1.738,
+    0.146,
+    1.559
+   ],
+   "tris": 18000,
+   "materials": {
+    "fabric_curtain_lilac": "#D7C6F0",
+    "metal_curtain_brass": "#D8A95B"
+   },
+   "fbx": "Assets/Art/Catalogue/decor/curtains_cloth_open_small.fbx",
+   "thumb": "Art/catalogue/final/decor/curtains_cloth_open_small.png",
+   "recolour": true
+  },
+  {
+   "id": "curtains_cloth_open_wide",
+   "cat": "decor",
+   "name": "Curtains, open, wide (3.2 m)",
+   "size": [
+    3.438,
+    0.215,
+    2.464
+   ],
+   "tris": 18000,
+   "materials": {
+    "fabric_curtain_lilac": "#D7C6F0",
+    "metal_curtain_brass": "#D8A95B"
+   },
+   "fbx": "Assets/Art/Catalogue/decor/curtains_cloth_open_wide.fbx",
+   "thumb": "Art/catalogue/final/decor/curtains_cloth_open_wide.png",
+   "recolour": true
+  },
+  {
    "id": "curtains_pair",
    "cat": "decor",
    "name": "pair of pastel curtains on rod",
@@ -416,6 +1062,30 @@
    },
    "fbx": "Assets/Art/Catalogue/decor/curtains_pair.fbx",
    "thumb": "Art/catalogue/final/decor/curtains_pair.png"
+  },
+  {
+   "id": "dartboard",
+   "cat": "decor",
+   "name": "Dartboard",
+   "size": [
+    0.451,
+    0.04,
+    0.451
+   ],
+   "tris": 6800,
+   "materials": {
+    "cc0_dartboard": "#FFFFFF"
+   },
+   "textures": {
+    "cc0_dartboard": {
+     "tex": "Assets/Art/Catalogue/decor/tex/dartboard.jpg",
+     "lum": 0.0998
+    }
+   },
+   "fbx": "Assets/Art/Catalogue/decor/dartboard.fbx",
+   "thumb": "Art/catalogue/final/decor/dartboard.png",
+   "source": "Poly Haven: dartboard (CC0), by Satyaki Mandal",
+   "recolour": true
   },
   {
    "id": "diffuser",
@@ -496,6 +1166,35 @@
    "thumb": "Art/catalogue/final/decor/globe.png"
   },
   {
+   "id": "horse_statue_01",
+   "cat": "decor",
+   "name": "Horse Statue 1",
+   "size": [
+    0.164,
+    0.108,
+    0.22
+   ],
+   "tris": 16000,
+   "materials": {
+    "cc0_horse_statue_01_0": "#FFFFFF",
+    "cc0_horse_statue_01_1": "#FFFFFF"
+   },
+   "textures": {
+    "cc0_horse_statue_01_0": {
+     "tex": "Assets/Art/Catalogue/decor/tex/horse_statue_01_0.jpg",
+     "lum": 0.5699
+    },
+    "cc0_horse_statue_01_1": {
+     "tex": "Assets/Art/Catalogue/decor/tex/horse_statue_01_1.jpg",
+     "lum": 0.5699
+    }
+   },
+   "fbx": "Assets/Art/Catalogue/decor/horse_statue_01.fbx",
+   "thumb": "Art/catalogue/final/decor/horse_statue_01.png",
+   "source": "Poly Haven: horse_statue_01 (CC0), by Rico Cilliers",
+   "recolour": true
+  },
+  {
    "id": "jewellery_box",
    "cat": "decor",
    "name": "jewellery box, open",
@@ -513,6 +1212,83 @@
    },
    "fbx": "Assets/Art/Catalogue/decor/jewellery_box.fbx",
    "thumb": "Art/catalogue/final/decor/jewellery_box.png"
+  },
+  {
+   "id": "mantel_clock_01",
+   "cat": "decor",
+   "name": "Mantel Clock 1",
+   "size": [
+    0.342,
+    0.126,
+    0.16
+   ],
+   "tris": 16000,
+   "materials": {
+    "cc0_mantel_clock_01_0": "#FFFFFF",
+    "cc0_mantel_clock_01_1": "#FFFFFF"
+   },
+   "textures": {
+    "cc0_mantel_clock_01_0": {
+     "tex": "Assets/Art/Catalogue/decor/tex/mantel_clock_01_0.jpg",
+     "lum": 0.0698
+    },
+    "cc0_mantel_clock_01_1": {
+     "tex": "Assets/Art/Catalogue/decor/tex/mantel_clock_01_1.jpg",
+     "lum": 0.0698
+    }
+   },
+   "fbx": "Assets/Art/Catalogue/decor/mantel_clock_01.fbx",
+   "thumb": "Art/catalogue/final/decor/mantel_clock_01.png",
+   "source": "Poly Haven: mantel_clock_01 (CC0), by Yann Kervran, Rico Cilliers",
+   "recolour": true
+  },
+  {
+   "id": "marble_bust_01",
+   "cat": "decor",
+   "name": "Marble Bust 1",
+   "size": [
+    0.272,
+    0.3,
+    0.515
+   ],
+   "tris": 15999,
+   "materials": {
+    "cc0_marble_bust_01": "#FFFFFF"
+   },
+   "textures": {
+    "cc0_marble_bust_01": {
+     "tex": "Assets/Art/Catalogue/decor/tex/marble_bust_01.jpg",
+     "lum": 0.3282
+    }
+   },
+   "fbx": "Assets/Art/Catalogue/decor/marble_bust_01.fbx",
+   "thumb": "Art/catalogue/final/decor/marble_bust_01.png",
+   "source": "Poly Haven: marble_bust_01 (CC0), by Rico Cilliers",
+   "recolour": true
+  },
+  {
+   "id": "metal_jug",
+   "cat": "decor",
+   "name": "Metal Jug",
+   "size": [
+    0.197,
+    0.195,
+    0.288
+   ],
+   "tris": 6040,
+   "materials": {
+    "cc0_metal_jug": "#FFFFFF"
+   },
+   "textures": {
+    "cc0_metal_jug": {
+     "tex": "Assets/Art/Catalogue/decor/tex/metal_jug.jpg",
+     "lum": 0.3497
+    }
+   },
+   "fbx": "Assets/Art/Catalogue/decor/metal_jug.fbx",
+   "thumb": "Art/catalogue/final/decor/metal_jug.png",
+   "source": "Poly Haven: metal_jug (CC0), by Anzor Lezhava",
+   "recolour": true
   },
   {
    "id": "perfume_set",
@@ -575,6 +1351,107 @@
    "thumb": "Art/catalogue/final/decor/rug_round.png"
   },
   {
+   "id": "scandinavian_masonry_heater",
+   "cat": "decor",
+   "name": "Scandinavian Masonry Heater",
+   "size": [
+    1.168,
+    1.335,
+    2.36
+   ],
+   "tris": 9350,
+   "materials": {
+    "cc0_scandinavian_masonry_heater": "#FFFFFF"
+   },
+   "textures": {
+    "cc0_scandinavian_masonry_heater": {
+     "tex": "Assets/Art/Catalogue/decor/tex/scandinavian_masonry_heater.jpg",
+     "lum": 0.2183
+    }
+   },
+   "fbx": "Assets/Art/Catalogue/decor/scandinavian_masonry_heater.fbx",
+   "thumb": "Art/catalogue/final/decor/scandinavian_masonry_heater.png",
+   "source": "Poly Haven: scandinavian_masonry_heater (CC0), by Kuutti Siitonen",
+   "recolour": true
+  },
+  {
+   "id": "seadogs_compass",
+   "cat": "decor",
+   "name": "Seadogs Compass",
+   "size": [
+    0.081,
+    0.144,
+    0.087
+   ],
+   "tris": 11645,
+   "materials": {
+    "cc0_seadogs_compass": "#FFFFFF"
+   },
+   "textures": {
+    "cc0_seadogs_compass": {
+     "tex": "Assets/Art/Catalogue/decor/tex/seadogs_compass.jpg",
+     "lum": 0.0287
+    }
+   },
+   "fbx": "Assets/Art/Catalogue/decor/seadogs_compass.fbx",
+   "thumb": "Art/catalogue/final/decor/seadogs_compass.png",
+   "source": "Poly Haven: seadogs_compass (CC0), by Benny Weimer",
+   "recolour": true
+  },
+  {
+   "id": "standing_chalkboard_01",
+   "cat": "decor",
+   "name": "Standing Chalkboard 1",
+   "size": [
+    0.92,
+    0.759,
+    1.509
+   ],
+   "tris": 2372,
+   "materials": {
+    "cc0_standing_chalkboard_01_0": "#FFFFFF",
+    "cc0_standing_chalkboard_01_1": "#FFFFFF"
+   },
+   "textures": {
+    "cc0_standing_chalkboard_01_0": {
+     "tex": "Assets/Art/Catalogue/decor/tex/standing_chalkboard_01_0.jpg",
+     "lum": 0.0853
+    },
+    "cc0_standing_chalkboard_01_1": {
+     "tex": "Assets/Art/Catalogue/decor/tex/standing_chalkboard_01_1.jpg",
+     "lum": 0.0374
+    }
+   },
+   "fbx": "Assets/Art/Catalogue/decor/standing_chalkboard_01.fbx",
+   "thumb": "Art/catalogue/final/decor/standing_chalkboard_01.png",
+   "source": "Poly Haven: standing_chalkboard_01 (CC0), by ParzivalCG",
+   "recolour": true
+  },
+  {
+   "id": "sungka_board",
+   "cat": "decor",
+   "name": "Sungka Board",
+   "size": [
+    0.14,
+    0.601,
+    0.035
+   ],
+   "tris": 7304,
+   "materials": {
+    "cc0_sungka_board": "#FFFFFF"
+   },
+   "textures": {
+    "cc0_sungka_board": {
+     "tex": "Assets/Art/Catalogue/decor/tex/sungka_board.jpg",
+     "lum": 0.02
+    }
+   },
+   "fbx": "Assets/Art/Catalogue/decor/sungka_board.fbx",
+   "thumb": "Art/catalogue/final/decor/sungka_board.png",
+   "source": "Poly Haven: sungka_board (CC0), by Ulan Cabanilla",
+   "recolour": true
+  },
+  {
    "id": "throw_blanket_folded",
    "cat": "decor",
    "name": "folded knitted blanket",
@@ -612,6 +1489,30 @@
    "thumb": "Art/catalogue/final/decor/throw_pillow_heart.png"
   },
   {
+   "id": "throw_pillows_01",
+   "cat": "decor",
+   "name": "Throw Pillows 1",
+   "size": [
+    0.94,
+    0.452,
+    0.45
+   ],
+   "tris": 6362,
+   "materials": {
+    "cc0_throw_pillows_01": "#FFFFFF"
+   },
+   "textures": {
+    "cc0_throw_pillows_01": {
+     "tex": "Assets/Art/Catalogue/decor/tex/throw_pillows_01.jpg",
+     "lum": 0.1086
+    }
+   },
+   "fbx": "Assets/Art/Catalogue/decor/throw_pillows_01.fbx",
+   "thumb": "Art/catalogue/final/decor/throw_pillows_01.png",
+   "source": "Poly Haven: throw_pillows_01 (CC0), by Serhii Khromov",
+   "recolour": true
+  },
+  {
    "id": "vase_ceramic",
    "cat": "decor",
    "name": "ceramic vase, wavy shape",
@@ -627,6 +1528,113 @@
    },
    "fbx": "Assets/Art/Catalogue/decor/vase_ceramic.fbx",
    "thumb": "Art/catalogue/final/decor/vase_ceramic.png"
+  },
+  {
+   "id": "vintage_binocular",
+   "cat": "decor",
+   "name": "Vintage Binoculars",
+   "size": [
+    0.194,
+    0.199,
+    0.068
+   ],
+   "tris": 16000,
+   "materials": {
+    "cc0_vintage_binocular": "#FFFFFF"
+   },
+   "textures": {
+    "cc0_vintage_binocular": {
+     "tex": "Assets/Art/Catalogue/decor/tex/vintage_binocular.jpg",
+     "lum": 0.0339
+    }
+   },
+   "fbx": "Assets/Art/Catalogue/decor/vintage_binocular.fbx",
+   "thumb": "Art/catalogue/final/decor/vintage_binocular.png",
+   "source": "Poly Haven: vintage_binocular (CC0), by Luke",
+   "recolour": true
+  },
+  {
+   "id": "vintage_grandfather_clock_01",
+   "cat": "decor",
+   "name": "Vintage Grandfather Clock 1",
+   "size": [
+    0.626,
+    0.427,
+    2.191
+   ],
+   "tris": 8582,
+   "materials": {
+    "cc0_vintage_grandfather_clock_01_0": "#FFFFFF",
+    "cc0_vintage_grandfather_clock_01_1": "#FFFFFF"
+   },
+   "textures": {
+    "cc0_vintage_grandfather_clock_01_0": {
+     "tex": "Assets/Art/Catalogue/decor/tex/vintage_grandfather_clock_01_0.jpg",
+     "lum": 0.0685
+    },
+    "cc0_vintage_grandfather_clock_01_1": {
+     "tex": "Assets/Art/Catalogue/decor/tex/vintage_grandfather_clock_01_1.jpg",
+     "lum": 0.0685
+    }
+   },
+   "fbx": "Assets/Art/Catalogue/decor/vintage_grandfather_clock_01.fbx",
+   "thumb": "Art/catalogue/final/decor/vintage_grandfather_clock_01.png",
+   "source": "Poly Haven: vintage_grandfather_clock_01 (CC0), by Yann Kervran, James Ray Cock",
+   "recolour": true
+  },
+  {
+   "id": "vintage_telephone_wall_clock",
+   "cat": "decor",
+   "name": "Vintage Telephone Wall Clock",
+   "size": [
+    0.343,
+    0.193,
+    0.501
+   ],
+   "tris": 15864,
+   "materials": {
+    "cc0_vintage_telephone_wall_clock_0": "#FFFFFF",
+    "cc0_vintage_telephone_wall_clock_1": "#FFFFFF"
+   },
+   "textures": {
+    "cc0_vintage_telephone_wall_clock_0": {
+     "tex": "Assets/Art/Catalogue/decor/tex/vintage_telephone_wall_clock_0.jpg",
+     "lum": 0.0794
+    },
+    "cc0_vintage_telephone_wall_clock_1": {
+     "tex": "Assets/Art/Catalogue/decor/tex/vintage_telephone_wall_clock_1.jpg",
+     "lum": 0.0794
+    }
+   },
+   "fbx": "Assets/Art/Catalogue/decor/vintage_telephone_wall_clock.fbx",
+   "thumb": "Art/catalogue/final/decor/vintage_telephone_wall_clock.png",
+   "source": "Poly Haven: vintage_telephone_wall_clock (CC0), by Adrian C",
+   "recolour": true
+  },
+  {
+   "id": "wall_clock",
+   "cat": "decor",
+   "name": "Wall Clock",
+   "size": [
+    0.32,
+    0.047,
+    0.32
+   ],
+   "tris": 3658,
+   "materials": {
+    "cc0_wall_clock_0": "#FFFFFF",
+    "cc0_wall_clock_1": "#E6E6E6"
+   },
+   "textures": {
+    "cc0_wall_clock_0": {
+     "tex": "Assets/Art/Catalogue/decor/tex/wall_clock_0.jpg",
+     "lum": 0.3465
+    }
+   },
+   "fbx": "Assets/Art/Catalogue/decor/wall_clock.fbx",
+   "thumb": "Art/catalogue/final/decor/wall_clock.png",
+   "source": "Poly Haven: wall_clock (CC0), by PierreB3D",
+   "recolour": true
   },
   {
    "id": "wall_tapestry",
@@ -675,6 +1683,193 @@
    },
    "fbx": "Assets/Art/Catalogue/electronics/arcade_cabinet.fbx",
    "thumb": "Art/catalogue/final/electronics/arcade_cabinet.png"
+  },
+  {
+   "id": "boombox",
+   "cat": "electronics",
+   "name": "Boombox",
+   "size": [
+    0.724,
+    0.186,
+    0.47
+   ],
+   "tris": 10168,
+   "materials": {
+    "cc0_boombox_0": "#FFFFFF",
+    "cc0_boombox_1": "#FFFFFF"
+   },
+   "textures": {
+    "cc0_boombox_0": {
+     "tex": "Assets/Art/Catalogue/electronics/tex/boombox_0.jpg",
+     "lum": 0.134
+    },
+    "cc0_boombox_1": {
+     "tex": "Assets/Art/Catalogue/electronics/tex/boombox_1.jpg",
+     "lum": 0.02
+    }
+   },
+   "fbx": "Assets/Art/Catalogue/electronics/boombox.fbx",
+   "thumb": "Art/catalogue/final/electronics/boombox.png",
+   "source": "Poly Haven: boombox (CC0), by Thomas Paul Mouilleron",
+   "recolour": true
+  },
+  {
+   "id": "camera_01",
+   "cat": "electronics",
+   "name": "Camera 1",
+   "size": [
+    0.214,
+    0.263,
+    0.078
+   ],
+   "tris": 16000,
+   "materials": {
+    "cc0_camera_01_0": "#FFFFFF",
+    "cc0_camera_01_1": "#FFFFFF",
+    "cc0_camera_01_2": "#E6E6E6",
+    "cc0_camera_01_3": "#FFFFFF"
+   },
+   "textures": {
+    "cc0_camera_01_0": {
+     "tex": "Assets/Art/Catalogue/electronics/tex/camera_01_0.jpg",
+     "lum": 0.0246
+    },
+    "cc0_camera_01_1": {
+     "tex": "Assets/Art/Catalogue/electronics/tex/camera_01_1.jpg",
+     "lum": 0.0873
+    },
+    "cc0_camera_01_3": {
+     "tex": "Assets/Art/Catalogue/electronics/tex/camera_01_3.jpg",
+     "lum": 0.082
+    }
+   },
+   "fbx": "Assets/Art/Catalogue/electronics/camera_01.fbx",
+   "thumb": "Art/catalogue/final/electronics/camera_01.png",
+   "source": "Poly Haven: Camera_01 (CC0), by Rajil Jose Macatangay",
+   "recolour": true
+  },
+  {
+   "id": "cassette_player",
+   "cat": "electronics",
+   "name": "Cassette Player",
+   "size": [
+    0.129,
+    0.049,
+    0.237
+   ],
+   "tris": 4830,
+   "materials": {
+    "cc0_cassette_player_0": "#FFFFFF",
+    "cc0_cassette_player_1": "#FFFFFF",
+    "cc0_cassette_player_2": "#FFFFFF"
+   },
+   "textures": {
+    "cc0_cassette_player_0": {
+     "tex": "Assets/Art/Catalogue/electronics/tex/cassette_player_0.jpg",
+     "lum": 0.0955
+    },
+    "cc0_cassette_player_1": {
+     "tex": "Assets/Art/Catalogue/electronics/tex/cassette_player_1.jpg",
+     "lum": 0.0955
+    },
+    "cc0_cassette_player_2": {
+     "tex": "Assets/Art/Catalogue/electronics/tex/cassette_player_2.jpg",
+     "lum": 0.0865
+    }
+   },
+   "fbx": "Assets/Art/Catalogue/electronics/cassette_player.fbx",
+   "thumb": "Art/catalogue/final/electronics/cassette_player.png",
+   "source": "Poly Haven: cassette_player (CC0), by Oday Abuzaeed",
+   "recolour": true
+  },
+  {
+   "id": "ceiling_fan",
+   "cat": "electronics",
+   "name": "Ceiling Fan",
+   "size": [
+    1.463,
+    1.463,
+    0.516
+   ],
+   "tris": 16000,
+   "materials": {
+    "cc0_ceiling_fan": "#FFFFFF"
+   },
+   "textures": {
+    "cc0_ceiling_fan": {
+     "tex": "Assets/Art/Catalogue/electronics/tex/ceiling_fan.jpg",
+     "lum": 0.0578
+    }
+   },
+   "fbx": "Assets/Art/Catalogue/electronics/ceiling_fan.fbx",
+   "thumb": "Art/catalogue/final/electronics/ceiling_fan.png",
+   "source": "Poly Haven: ceiling_fan (CC0), by Ulan Cabanilla",
+   "recolour": true
+  },
+  {
+   "id": "cinema_screen_wall",
+   "cat": "electronics",
+   "name": "Cinema screen, wall mounted (4.4 m)",
+   "size": [
+    4.412,
+    0.096,
+    2.536
+   ],
+   "tris": 1588,
+   "materials": {
+    "plastic_black": "#2B2730",
+    "fabric_cinema_black": "#1E1B22",
+    "tv_screen": "#2F3B55",
+    "paint_led_mint": "#A8F0D0",
+    "metal_chrome": "#DDE3E8"
+   },
+   "fbx": "Assets/Art/Catalogue/electronics/cinema_screen_wall.fbx",
+   "thumb": "Art/catalogue/final/electronics/cinema_screen_wall.png"
+  },
+  {
+   "id": "cinema_screen_wall_medium",
+   "cat": "electronics",
+   "name": "Cinema screen, wall mounted (3 m)",
+   "size": [
+    3.012,
+    0.096,
+    1.749
+   ],
+   "tris": 1372,
+   "materials": {
+    "plastic_black": "#2B2730",
+    "fabric_cinema_black": "#1E1B22",
+    "tv_screen": "#2F3B55",
+    "paint_led_mint": "#A8F0D0",
+    "metal_chrome": "#DDE3E8"
+   },
+   "fbx": "Assets/Art/Catalogue/electronics/cinema_screen_wall_medium.fbx",
+   "thumb": "Art/catalogue/final/electronics/cinema_screen_wall_medium.png"
+  },
+  {
+   "id": "classic_laptop",
+   "cat": "electronics",
+   "name": "Classic Laptop",
+   "size": [
+    0.652,
+    0.486,
+    0.543
+   ],
+   "tris": 14450,
+   "materials": {
+    "cc0_classic_laptop_0": "#FFFFFF",
+    "cc0_classic_laptop_1": "#292929"
+   },
+   "textures": {
+    "cc0_classic_laptop_0": {
+     "tex": "Assets/Art/Catalogue/electronics/tex/classic_laptop_0.jpg",
+     "lum": 0.3168
+    }
+   },
+   "fbx": "Assets/Art/Catalogue/electronics/classic_laptop.fbx",
+   "thumb": "Art/catalogue/final/electronics/classic_laptop.png",
+   "source": "Poly Haven: classic_laptop (CC0), by Arrangemonk",
+   "recolour": true
   },
   {
    "id": "computer_desk_setup",
@@ -740,6 +1935,35 @@
    "thumb": "Art/catalogue/final/electronics/fan_standing.png"
   },
   {
+   "id": "filmstrip_projector_8mm",
+   "cat": "electronics",
+   "name": "Filmstrip Projector 8mm",
+   "size": [
+    0.254,
+    0.603,
+    0.345
+   ],
+   "tris": 16000,
+   "materials": {
+    "cc0_filmstrip_projector_8mm_0": "#FFFFFF",
+    "cc0_filmstrip_projector_8mm_1": "#FFFFFF"
+   },
+   "textures": {
+    "cc0_filmstrip_projector_8mm_0": {
+     "tex": "Assets/Art/Catalogue/electronics/tex/filmstrip_projector_8mm_0.jpg",
+     "lum": 0.1528
+    },
+    "cc0_filmstrip_projector_8mm_1": {
+     "tex": "Assets/Art/Catalogue/electronics/tex/filmstrip_projector_8mm_1.jpg",
+     "lum": 0.1528
+    }
+   },
+   "fbx": "Assets/Art/Catalogue/electronics/filmstrip_projector_8mm.fbx",
+   "thumb": "Art/catalogue/final/electronics/filmstrip_projector_8mm.png",
+   "source": "Poly Haven: filmstrip_projector_8mm (CC0), by PeterM",
+   "recolour": true
+  },
+  {
    "id": "game_console",
    "cat": "electronics",
    "name": "game console with controller",
@@ -759,6 +1983,76 @@
    },
    "fbx": "Assets/Art/Catalogue/electronics/game_console.fbx",
    "thumb": "Art/catalogue/final/electronics/game_console.png"
+  },
+  {
+   "id": "gaming_console",
+   "cat": "electronics",
+   "name": "Gaming Console",
+   "size": [
+    0.325,
+    0.319,
+    0.1
+   ],
+   "tris": 16000,
+   "materials": {
+    "cc0_gaming_console": "#FFFFFF"
+   },
+   "textures": {
+    "cc0_gaming_console": {
+     "tex": "Assets/Art/Catalogue/electronics/tex/gaming_console.jpg",
+     "lum": 0.0216
+    }
+   },
+   "fbx": "Assets/Art/Catalogue/electronics/gaming_console.fbx",
+   "thumb": "Art/catalogue/final/electronics/gaming_console.png",
+   "source": "Poly Haven: gaming_console (CC0), by Sean Buckley",
+   "recolour": true
+  },
+  {
+   "id": "gaming_pc_glass",
+   "cat": "electronics",
+   "name": "Gaming PC, glass side",
+   "size": [
+    0.249,
+    0.616,
+    0.48
+   ],
+   "tris": 9208,
+   "materials": {
+    "rgb_glow": "#FF7AD9",
+    "own_pc_grate": "#444548",
+    "own_pc_metal": "#ABADB3",
+    "own_pc_fanframe": "#222224",
+    "glass_clear": "#DDEEFF",
+    "own_pc_shroud": "#2C2D31",
+    "own_pc_inner": "#232426",
+    "own_pc_pcb": "#1F2B24",
+    "own_pc_blade": "#444549"
+   },
+   "fbx": "Assets/Art/Catalogue/electronics/gaming_pc_glass.fbx",
+   "thumb": "Art/catalogue/final/electronics/gaming_pc_glass.png",
+   "made_by": "the project owner"
+  },
+  {
+   "id": "keyboard_rgb",
+   "cat": "electronics",
+   "name": "RGB keyboard",
+   "size": [
+    0.447,
+    0.145,
+    0.049
+   ],
+   "tris": 30000,
+   "materials": {
+    "own_kb_case": "#2C2C30",
+    "own_kb_keycap": "#28292C",
+    "rgb_glow": "#FF7AD9",
+    "own_kb_plate": "#1F2023",
+    "own_kb_foot": "#1C1C1F"
+   },
+   "fbx": "Assets/Art/Catalogue/electronics/keyboard_rgb.fbx",
+   "thumb": "Art/catalogue/final/electronics/keyboard_rgb.png",
+   "made_by": "the project owner"
   },
   {
    "id": "laptop",
@@ -782,6 +2076,117 @@
    },
    "fbx": "Assets/Art/Catalogue/electronics/laptop.fbx",
    "thumb": "Art/catalogue/final/electronics/laptop.png"
+  },
+  {
+   "id": "monitor_desk_27",
+   "cat": "electronics",
+   "name": "Monitor on a stand, 27 inch",
+   "size": [
+    0.615,
+    0.19,
+    0.486
+   ],
+   "tris": 2056,
+   "materials": {
+    "plastic_black": "#2B2730",
+    "pc_screen": "#3A4A6B",
+    "plastic_charcoal": "#3A3642",
+    "metal_chrome": "#DDE3E8",
+    "paint_led_mint": "#A8F0D0",
+    "rubber_black": "#2A2A2E"
+   },
+   "fbx": "Assets/Art/Catalogue/electronics/monitor_desk_27.fbx",
+   "thumb": "Art/catalogue/final/electronics/monitor_desk_27.png"
+  },
+  {
+   "id": "monitor_ultrawide_wall",
+   "cat": "electronics",
+   "name": "Ultrawide curved monitor, wall mounted",
+   "size": [
+    0.811,
+    0.206,
+    0.355
+   ],
+   "tris": 3520,
+   "materials": {
+    "plastic_black": "#2B2730",
+    "plastic_charcoal": "#3A3642",
+    "pc_screen": "#3A4A6B",
+    "metal_chrome": "#DDE3E8",
+    "paint_led_mint": "#A8F0D0"
+   },
+   "fbx": "Assets/Art/Catalogue/electronics/monitor_ultrawide_wall.fbx",
+   "thumb": "Art/catalogue/final/electronics/monitor_ultrawide_wall.png"
+  },
+  {
+   "id": "monitor_wall_arm",
+   "cat": "electronics",
+   "name": "Ultrawide monitor on a wall arm",
+   "size": [
+    1.154,
+    0.759,
+    0.345
+   ],
+   "tris": 10582,
+   "materials": {
+    "own_mon_chip": "#28292B",
+    "own_mon_metal": "#8E9195",
+    "own_mon_shell": "#2C2D31",
+    "pc_screen": "#3A4A6B",
+    "rgb_glow": "#FF7AD9"
+   },
+   "fbx": "Assets/Art/Catalogue/electronics/monitor_wall_arm.fbx",
+   "thumb": "Art/catalogue/final/electronics/monitor_wall_arm.png",
+   "made_by": "the project owner"
+  },
+  {
+   "id": "mouse_rgb",
+   "cat": "electronics",
+   "name": "RGB mouse",
+   "size": [
+    0.081,
+    0.131,
+    0.045
+   ],
+   "tris": 8000,
+   "materials": {
+    "own_ms_body": "#28292C",
+    "own_ms_grip": "#202023",
+    "rgb_glow": "#FF7AD9",
+    "own_ms_rubber": "#1C1C1F"
+   },
+   "fbx": "Assets/Art/Catalogue/electronics/mouse_rgb.fbx",
+   "thumb": "Art/catalogue/final/electronics/mouse_rgb.png",
+   "made_by": "the project owner"
+  },
+  {
+   "id": "portable_cassette_player",
+   "cat": "electronics",
+   "name": "Portable Cassette Player",
+   "size": [
+    0.172,
+    0.04,
+    0.13
+   ],
+   "tris": 13307,
+   "materials": {
+    "cc0_portable_cassette_player_0": "#FFFFFF",
+    "cc0_portable_cassette_player_1": "#FFFFFF"
+   },
+   "textures": {
+    "cc0_portable_cassette_player_0": {
+     "tex": "Assets/Art/Catalogue/electronics/tex/portable_cassette_player_0.jpg",
+     "lum": 0.129
+    },
+    "cc0_portable_cassette_player_1": {
+     "tex": "Assets/Art/Catalogue/electronics/tex/portable_cassette_player_1.jpg",
+     "lum": 0.129
+    }
+   },
+   "fbx": "Assets/Art/Catalogue/electronics/portable_cassette_player.fbx",
+   "thumb": "Art/catalogue/final/electronics/portable_cassette_player.png",
+   "source": "Poly Haven: portable_cassette_player (CC0), by Mateusz Sadek",
+   "recolour": true
   },
   {
    "id": "projector",
@@ -824,6 +2229,35 @@
    },
    "fbx": "Assets/Art/Catalogue/electronics/projector_screen.fbx",
    "thumb": "Art/catalogue/final/electronics/projector_screen.png"
+  },
+  {
+   "id": "projector_screen_2",
+   "cat": "electronics",
+   "name": "Projector Screen",
+   "size": [
+    1.094,
+    0.916,
+    1.799
+   ],
+   "tris": 8727,
+   "materials": {
+    "cc0_projector_screen_2_0": "#FFFFFF",
+    "cc0_projector_screen_2_1": "#FFFFFF"
+   },
+   "textures": {
+    "cc0_projector_screen_2_0": {
+     "tex": "Assets/Art/Catalogue/electronics/tex/projector_screen_2_0.jpg",
+     "lum": 0.338
+    },
+    "cc0_projector_screen_2_1": {
+     "tex": "Assets/Art/Catalogue/electronics/tex/projector_screen_2_1.jpg",
+     "lum": 0.3028
+    }
+   },
+   "fbx": "Assets/Art/Catalogue/electronics/projector_screen_2.fbx",
+   "thumb": "Art/catalogue/final/electronics/projector_screen_2.png",
+   "source": "Poly Haven: projector_screen (CC0), by PeterM",
+   "recolour": true
   },
   {
    "id": "radio_boombox",
@@ -925,6 +2359,27 @@
    "thumb": "Art/catalogue/final/electronics/record_player.png"
   },
   {
+   "id": "robot_vacuum",
+   "cat": "electronics",
+   "name": "Robot vacuum",
+   "size": [
+    0.31,
+    0.34,
+    0.093
+   ],
+   "tris": 6000,
+   "materials": {
+    "plastic_white": "#F3EFF2",
+    "plastic_charcoal": "#3A3642",
+    "plastic_black": "#2B2730",
+    "paint_led_mint": "#A8F0D0",
+    "metal_chrome": "#DDE3E8",
+    "rubber_black": "#2A2A2E"
+   },
+   "fbx": "Assets/Art/Catalogue/electronics/robot_vacuum.fbx",
+   "thumb": "Art/catalogue/final/electronics/robot_vacuum.png"
+  },
+  {
    "id": "router_plant",
    "cat": "electronics",
    "name": "wifi router",
@@ -946,6 +2401,47 @@
    "thumb": "Art/catalogue/final/electronics/router_plant.png"
   },
   {
+   "id": "smart_speaker",
+   "cat": "electronics",
+   "name": "Smart speaker",
+   "size": [
+    0.13,
+    0.17,
+    0.133
+   ],
+   "tris": 3724,
+   "materials": {
+    "fabric_speaker_blush": "#E9B8C6",
+    "plastic_white": "#F3EFF2",
+    "paint_led_mint": "#A8F0D0",
+    "plastic_charcoal": "#3A3642",
+    "rubber_black": "#2A2A2E"
+   },
+   "fbx": "Assets/Art/Catalogue/electronics/smart_speaker.fbx",
+   "thumb": "Art/catalogue/final/electronics/smart_speaker.png"
+  },
+  {
+   "id": "soundbar",
+   "cat": "electronics",
+   "name": "Soundbar",
+   "size": [
+    0.994,
+    0.103,
+    0.069
+   ],
+   "tris": 2976,
+   "materials": {
+    "fabric_speaker_grey": "#4A4652",
+    "plastic_charcoal": "#3A3642",
+    "plastic_black": "#2B2730",
+    "metal_chrome": "#DDE3E8",
+    "paint_led_mint": "#A8F0D0",
+    "rubber_black": "#2A2A2E"
+   },
+   "fbx": "Assets/Art/Catalogue/electronics/soundbar.fbx",
+   "thumb": "Art/catalogue/final/electronics/soundbar.png"
+  },
+  {
    "id": "speaker_bookshelf",
    "cat": "electronics",
    "name": "pair of bookshelf speakers",
@@ -965,6 +2461,54 @@
    },
    "fbx": "Assets/Art/Catalogue/electronics/speaker_bookshelf.fbx",
    "thumb": "Art/catalogue/final/electronics/speaker_bookshelf.png"
+  },
+  {
+   "id": "television_01",
+   "cat": "electronics",
+   "name": "Television 1",
+   "size": [
+    0.6,
+    0.471,
+    0.457
+   ],
+   "tris": 1918,
+   "materials": {
+    "cc0_television_01": "#FFFFFF"
+   },
+   "textures": {
+    "cc0_television_01": {
+     "tex": "Assets/Art/Catalogue/electronics/tex/television_01.jpg",
+     "lum": 0.0858
+    }
+   },
+   "fbx": "Assets/Art/Catalogue/electronics/television_01.fbx",
+   "thumb": "Art/catalogue/final/electronics/television_01.png",
+   "source": "Poly Haven: Television_01 (CC0), by Gabriel Radi\u0107",
+   "recolour": true
+  },
+  {
+   "id": "television_02",
+   "cat": "electronics",
+   "name": "Television 2",
+   "size": [
+    0.4,
+    0.35,
+    0.411
+   ],
+   "tris": 2310,
+   "materials": {
+    "cc0_television_02": "#FFFFFF"
+   },
+   "textures": {
+    "cc0_television_02": {
+     "tex": "Assets/Art/Catalogue/electronics/tex/television_02.jpg",
+     "lum": 0.1156
+    }
+   },
+   "fbx": "Assets/Art/Catalogue/electronics/television_02.fbx",
+   "thumb": "Art/catalogue/final/electronics/television_02.png",
+   "source": "Poly Haven: television_02 (CC0), by Benny Weimer",
+   "recolour": true
   },
   {
    "id": "tv_flat",
@@ -1008,6 +2552,232 @@
    "thumb": "Art/catalogue/final/electronics/tv_retro.png"
   },
   {
+   "id": "tv_wall_55",
+   "cat": "electronics",
+   "name": "Wall TV, 55 inch",
+   "size": [
+    1.23,
+    0.08,
+    0.842
+   ],
+   "tris": 1508,
+   "materials": {
+    "plastic_black": "#2B2730",
+    "tv_screen": "#2F3B55",
+    "metal_chrome": "#DDE3E8",
+    "paint_led_mint": "#A8F0D0",
+    "plastic_charcoal": "#3A3642",
+    "rubber_black": "#2A2A2E"
+   },
+   "fbx": "Assets/Art/Catalogue/electronics/tv_wall_55.fbx",
+   "thumb": "Art/catalogue/final/electronics/tv_wall_55.png"
+  },
+  {
+   "id": "tv_wall_75",
+   "cat": "electronics",
+   "name": "Wall TV, 75 inch",
+   "size": [
+    1.67,
+    0.08,
+    1.09
+   ],
+   "tris": 1508,
+   "materials": {
+    "plastic_black": "#2B2730",
+    "tv_screen": "#2F3B55",
+    "metal_chrome": "#DDE3E8",
+    "paint_led_mint": "#A8F0D0",
+    "plastic_charcoal": "#3A3642",
+    "rubber_black": "#2A2A2E"
+   },
+   "fbx": "Assets/Art/Catalogue/electronics/tv_wall_75.fbx",
+   "thumb": "Art/catalogue/final/electronics/tv_wall_75.png"
+  },
+  {
+   "id": "vintage_radio_transceiver",
+   "cat": "electronics",
+   "name": "Vintage Radio Transceiver",
+   "size": [
+    0.574,
+    0.413,
+    0.434
+   ],
+   "tris": 16000,
+   "materials": {
+    "cc0_vintage_radio_transceiver_0": "#FFFFFF",
+    "cc0_vintage_radio_transceiver_1": "#FFFFFF"
+   },
+   "textures": {
+    "cc0_vintage_radio_transceiver_0": {
+     "tex": "Assets/Art/Catalogue/electronics/tex/vintage_radio_transceiver_0.jpg",
+     "lum": 0.146
+    },
+    "cc0_vintage_radio_transceiver_1": {
+     "tex": "Assets/Art/Catalogue/electronics/tex/vintage_radio_transceiver_1.jpg",
+     "lum": 0.1509
+    }
+   },
+   "fbx": "Assets/Art/Catalogue/electronics/vintage_radio_transceiver.fbx",
+   "thumb": "Art/catalogue/final/electronics/vintage_radio_transceiver.png",
+   "source": "Poly Haven: vintage_radio_transceiver (CC0), by Mateusz Sadek",
+   "recolour": true
+  },
+  {
+   "id": "vintage_video_camera",
+   "cat": "electronics",
+   "name": "Vintage Video Camera",
+   "size": [
+    0.071,
+    0.133,
+    0.145
+   ],
+   "tris": 15999,
+   "materials": {
+    "cc0_vintage_video_camera_0": "#FFFFFF",
+    "cc0_vintage_video_camera_1": "#FFFFFF"
+   },
+   "textures": {
+    "cc0_vintage_video_camera_0": {
+     "tex": "Assets/Art/Catalogue/electronics/tex/vintage_video_camera_0.jpg",
+     "lum": 0.0719
+    },
+    "cc0_vintage_video_camera_1": {
+     "tex": "Assets/Art/Catalogue/electronics/tex/vintage_video_camera_1.jpg",
+     "lum": 0.0719
+    }
+   },
+   "fbx": "Assets/Art/Catalogue/electronics/vintage_video_camera.fbx",
+   "thumb": "Art/catalogue/final/electronics/vintage_video_camera.png",
+   "source": "Poly Haven: vintage_video_camera (CC0), by James Ray Cock, Jenelle van Heerden",
+   "recolour": true
+  },
+  {
+   "id": "barbell",
+   "cat": "fitness",
+   "name": "Barbell with plates",
+   "size": [
+    1.8,
+    0.45,
+    0.45
+   ],
+   "tris": 6528,
+   "materials": {
+    "metal_chrome": "#DDE3E8",
+    "rubber_plate_rose": "#E0728C",
+    "rubber_plate_sky": "#7FB6E6",
+    "metal_iron_black": "#34323A"
+   },
+   "fbx": "Assets/Art/Catalogue/fitness/barbell.fbx",
+   "thumb": "Art/catalogue/final/fitness/barbell.png"
+  },
+  {
+   "id": "dumbbell_iron",
+   "cat": "fitness",
+   "name": "Dumbbell, 10 kg",
+   "size": [
+    0.334,
+    0.13,
+    0.113
+   ],
+   "tris": 2260,
+   "materials": {
+    "metal_chrome": "#DDE3E8",
+    "rubber_black": "#2A2A2E"
+   },
+   "fbx": "Assets/Art/Catalogue/fitness/dumbbell_iron.fbx",
+   "thumb": "Art/catalogue/final/fitness/dumbbell_iron.png"
+  },
+  {
+   "id": "dumbbell_neoprene",
+   "cat": "fitness",
+   "name": "Dumbbell, 3 kg",
+   "size": [
+    0.213,
+    0.09,
+    0.078
+   ],
+   "tris": 292,
+   "materials": {
+    "rubber_neoprene_pink": "#F08FB0",
+    "paint_weight_white": "#FBF4F6"
+   },
+   "fbx": "Assets/Art/Catalogue/fitness/dumbbell_neoprene.fbx",
+   "thumb": "Art/catalogue/final/fitness/dumbbell_neoprene.png"
+  },
+  {
+   "id": "dumbbell_rack",
+   "cat": "fitness",
+   "name": "Dumbbell rack with three pairs",
+   "size": [
+    0.844,
+    0.444,
+    0.637
+   ],
+   "tris": 2188,
+   "materials": {
+    "metal_iron_black": "#34323A",
+    "rubber_black": "#2A2A2E",
+    "rubber_neoprene_pink": "#F08FB0",
+    "rubber_neoprene_mint": "#8FD9C0",
+    "rubber_neoprene_lilac": "#C9B7EA"
+   },
+   "fbx": "Assets/Art/Catalogue/fitness/dumbbell_rack.fbx",
+   "thumb": "Art/catalogue/final/fitness/dumbbell_rack.png"
+  },
+  {
+   "id": "kettlebell",
+   "cat": "fitness",
+   "name": "Kettlebell, 12 kg",
+   "size": [
+    0.202,
+    0.202,
+    0.286
+   ],
+   "tris": 2856,
+   "materials": {
+    "paint_kettlebell_mint": "#8FD9C0",
+    "metal_iron_black": "#34323A",
+    "rubber_black": "#2A2A2E"
+   },
+   "fbx": "Assets/Art/Catalogue/fitness/kettlebell.fbx",
+   "thumb": "Art/catalogue/final/fitness/kettlebell.png"
+  },
+  {
+   "id": "weight_bench",
+   "cat": "fitness",
+   "name": "Weight bench",
+   "size": [
+    0.464,
+    1.22,
+    0.482
+   ],
+   "tris": 1920,
+   "materials": {
+    "fabric_bench_charcoal": "#4A4652",
+    "metal_iron_black": "#34323A",
+    "rubber_black": "#2A2A2E"
+   },
+   "fbx": "Assets/Art/Catalogue/fitness/weight_bench.fbx",
+   "thumb": "Art/catalogue/final/fitness/weight_bench.png"
+  },
+  {
+   "id": "weight_plate",
+   "cat": "fitness",
+   "name": "Weight plate, 10 kg",
+   "size": [
+    0.37,
+    0.37,
+    0.041
+   ],
+   "tris": 1280,
+   "materials": {
+    "rubber_plate_mint": "#8FD9C0",
+    "metal_chrome": "#DDE3E8"
+   },
+   "fbx": "Assets/Art/Catalogue/fitness/weight_plate.fbx",
+   "thumb": "Art/catalogue/final/fitness/weight_plate.png"
+  },
+  {
    "id": "corkboard",
    "cat": "frames",
    "name": "cork board with notes",
@@ -1028,6 +2798,64 @@
    },
    "fbx": "Assets/Art/Catalogue/frames/corkboard.fbx",
    "thumb": "Art/catalogue/final/frames/corkboard.png"
+  },
+  {
+   "id": "fancy_picture_frame_01",
+   "cat": "frames",
+   "name": "Fancy Picture Frame 1",
+   "size": [
+    0.603,
+    0.02,
+    0.464
+   ],
+   "tris": 938,
+   "materials": {
+    "cc0_fancy_picture_frame_01_0": "#FFFFFF",
+    "cc0_fancy_picture_frame_01_1": "#FFFFFF"
+   },
+   "textures": {
+    "cc0_fancy_picture_frame_01_0": {
+     "tex": "Assets/Art/Catalogue/frames/tex/fancy_picture_frame_01_0.jpg",
+     "lum": 0.135
+    },
+    "cc0_fancy_picture_frame_01_1": {
+     "tex": "Assets/Art/Catalogue/frames/tex/fancy_picture_frame_01_1.jpg",
+     "lum": 0.3393
+    }
+   },
+   "fbx": "Assets/Art/Catalogue/frames/fancy_picture_frame_01.fbx",
+   "thumb": "Art/catalogue/final/frames/fancy_picture_frame_01.png",
+   "source": "Poly Haven: fancy_picture_frame_01 (CC0), by Rob Tuytel, Rico Cilliers",
+   "recolour": true
+  },
+  {
+   "id": "fancy_picture_frame_02",
+   "cat": "frames",
+   "name": "Fancy Picture Frame 2",
+   "size": [
+    0.661,
+    0.089,
+    0.771
+   ],
+   "tris": 16000,
+   "materials": {
+    "cc0_fancy_picture_frame_02_0": "#FFFFFF",
+    "cc0_fancy_picture_frame_02_1": "#FFFFFF"
+   },
+   "textures": {
+    "cc0_fancy_picture_frame_02_0": {
+     "tex": "Assets/Art/Catalogue/frames/tex/fancy_picture_frame_02_0.jpg",
+     "lum": 0.1523
+    },
+    "cc0_fancy_picture_frame_02_1": {
+     "tex": "Assets/Art/Catalogue/frames/tex/fancy_picture_frame_02_1.jpg",
+     "lum": 0.2377
+    }
+   },
+   "fbx": "Assets/Art/Catalogue/frames/fancy_picture_frame_02.fbx",
+   "thumb": "Art/catalogue/final/frames/fancy_picture_frame_02.png",
+   "source": "Poly Haven: fancy_picture_frame_02 (CC0), by Rob Tuytel, Rico Cilliers",
+   "recolour": true
   },
   {
    "id": "frame_desk_heart",
@@ -1158,6 +2986,104 @@
    "thumb": "Art/catalogue/final/frames/frame_wall_round.png"
   },
   {
+   "id": "hanging_picture_frame_01",
+   "cat": "frames",
+   "name": "Hanging Picture Frame 1",
+   "size": [
+    0.594,
+    0.016,
+    0.841
+   ],
+   "tris": 2586,
+   "materials": {
+    "cc0_hanging_picture_frame_01_0": "#FFFFFF",
+    "cc0_hanging_picture_frame_01_1": "#FFFFFF",
+    "cc0_hanging_picture_frame_01_2": "#FFFFFF"
+   },
+   "textures": {
+    "cc0_hanging_picture_frame_01_0": {
+     "tex": "Assets/Art/Catalogue/frames/tex/hanging_picture_frame_01_0.jpg",
+     "lum": 0.13
+    },
+    "cc0_hanging_picture_frame_01_1": {
+     "tex": "Assets/Art/Catalogue/frames/tex/hanging_picture_frame_01_1.jpg",
+     "lum": 0.253
+    },
+    "cc0_hanging_picture_frame_01_2": {
+     "tex": "Assets/Art/Catalogue/frames/tex/hanging_picture_frame_01_2.jpg",
+     "lum": 0.13
+    }
+   },
+   "fbx": "Assets/Art/Catalogue/frames/hanging_picture_frame_01.fbx",
+   "thumb": "Art/catalogue/final/frames/hanging_picture_frame_01.png",
+   "source": "Poly Haven: hanging_picture_frame_01 (CC0), by James Ray Cock",
+   "recolour": true
+  },
+  {
+   "id": "hanging_picture_frame_02",
+   "cat": "frames",
+   "name": "Hanging Picture Frame 2",
+   "size": [
+    0.752,
+    0.033,
+    0.5
+   ],
+   "tris": 3678,
+   "materials": {
+    "cc0_hanging_picture_frame_02_0": "#FFFFFF",
+    "cc0_hanging_picture_frame_02_1": "#FFFFFF",
+    "cc0_hanging_picture_frame_02_2": "#FFFFFF"
+   },
+   "textures": {
+    "cc0_hanging_picture_frame_02_0": {
+     "tex": "Assets/Art/Catalogue/frames/tex/hanging_picture_frame_02_0.jpg",
+     "lum": 0.3079
+    },
+    "cc0_hanging_picture_frame_02_1": {
+     "tex": "Assets/Art/Catalogue/frames/tex/hanging_picture_frame_02_1.jpg",
+     "lum": 0.3804
+    },
+    "cc0_hanging_picture_frame_02_2": {
+     "tex": "Assets/Art/Catalogue/frames/tex/hanging_picture_frame_02_2.jpg",
+     "lum": 0.3804
+    }
+   },
+   "fbx": "Assets/Art/Catalogue/frames/hanging_picture_frame_02.fbx",
+   "thumb": "Art/catalogue/final/frames/hanging_picture_frame_02.png",
+   "source": "Poly Haven: hanging_picture_frame_02 (CC0), by James Ray Cock",
+   "recolour": true
+  },
+  {
+   "id": "hanging_picture_frame_03",
+   "cat": "frames",
+   "name": "Hanging Picture Frame 3",
+   "size": [
+    0.385,
+    0.032,
+    0.502
+   ],
+   "tris": 15999,
+   "materials": {
+    "cc0_hanging_picture_frame_03_0": "#FFFFFF",
+    "cc0_hanging_picture_frame_03_1": "#FFFFFF",
+    "cc0_hanging_picture_frame_03_2": "#181818"
+   },
+   "textures": {
+    "cc0_hanging_picture_frame_03_0": {
+     "tex": "Assets/Art/Catalogue/frames/tex/hanging_picture_frame_03_0.jpg",
+     "lum": 0.0508
+    },
+    "cc0_hanging_picture_frame_03_1": {
+     "tex": "Assets/Art/Catalogue/frames/tex/hanging_picture_frame_03_1.jpg",
+     "lum": 0.4213
+    }
+   },
+   "fbx": "Assets/Art/Catalogue/frames/hanging_picture_frame_03.fbx",
+   "thumb": "Art/catalogue/final/frames/hanging_picture_frame_03.png",
+   "source": "Poly Haven: hanging_picture_frame_03 (CC0), by James Ray Cock",
+   "recolour": true
+  },
+  {
    "id": "mirror_floor",
    "cat": "frames",
    "name": "arched floor mirror, gold",
@@ -1192,6 +3118,204 @@
    },
    "fbx": "Assets/Art/Catalogue/frames/mirror_sunburst.fbx",
    "thumb": "Art/catalogue/final/frames/mirror_sunburst.png"
+  },
+  {
+   "id": "ornate_mirror_01",
+   "cat": "frames",
+   "name": "Ornate Mirror 1",
+   "size": [
+    0.486,
+    0.026,
+    0.744
+   ],
+   "tris": 14246,
+   "materials": {
+    "cc0_ornate_mirror_01": "#FFFFFF"
+   },
+   "textures": {
+    "cc0_ornate_mirror_01": {
+     "tex": "Assets/Art/Catalogue/frames/tex/ornate_mirror_01.jpg",
+     "lum": 0.3633
+    }
+   },
+   "fbx": "Assets/Art/Catalogue/frames/ornate_mirror_01.fbx",
+   "thumb": "Art/catalogue/final/frames/ornate_mirror_01.png",
+   "source": "Poly Haven: ornate_mirror_01 (CC0), by James Ray Cock",
+   "recolour": true
+  },
+  {
+   "id": "standing_picture_frame_01",
+   "cat": "frames",
+   "name": "Standing Picture Frame 1",
+   "size": [
+    0.1,
+    0.201,
+    0.25
+   ],
+   "tris": 1634,
+   "materials": {
+    "cc0_standing_picture_frame_01_0": "#FFFFFF",
+    "cc0_standing_picture_frame_01_1": "#FFFFFF",
+    "cc0_standing_picture_frame_01_2": "#FFFFFF"
+   },
+   "textures": {
+    "cc0_standing_picture_frame_01_0": {
+     "tex": "Assets/Art/Catalogue/frames/tex/standing_picture_frame_01_0.jpg",
+     "lum": 0.1054
+    },
+    "cc0_standing_picture_frame_01_1": {
+     "tex": "Assets/Art/Catalogue/frames/tex/standing_picture_frame_01_1.jpg",
+     "lum": 0.2279
+    },
+    "cc0_standing_picture_frame_01_2": {
+     "tex": "Assets/Art/Catalogue/frames/tex/standing_picture_frame_01_2.jpg",
+     "lum": 0.1054
+    }
+   },
+   "fbx": "Assets/Art/Catalogue/frames/standing_picture_frame_01.fbx",
+   "thumb": "Art/catalogue/final/frames/standing_picture_frame_01.png",
+   "source": "Poly Haven: standing_picture_frame_01 (CC0), by James Ray Cock",
+   "recolour": true
+  },
+  {
+   "id": "standing_picture_frame_02",
+   "cat": "frames",
+   "name": "Standing Picture Frame 2",
+   "size": [
+    0.102,
+    0.217,
+    0.266
+   ],
+   "tris": 2986,
+   "materials": {
+    "cc0_standing_picture_frame_02_0": "#FFFFFF",
+    "cc0_standing_picture_frame_02_1": "#FFFFFF",
+    "cc0_standing_picture_frame_02_2": "#FFFFFF"
+   },
+   "textures": {
+    "cc0_standing_picture_frame_02_0": {
+     "tex": "Assets/Art/Catalogue/frames/tex/standing_picture_frame_02_0.jpg",
+     "lum": 0.4147
+    },
+    "cc0_standing_picture_frame_02_1": {
+     "tex": "Assets/Art/Catalogue/frames/tex/standing_picture_frame_02_1.jpg",
+     "lum": 0.4475
+    },
+    "cc0_standing_picture_frame_02_2": {
+     "tex": "Assets/Art/Catalogue/frames/tex/standing_picture_frame_02_2.jpg",
+     "lum": 0.4475
+    }
+   },
+   "fbx": "Assets/Art/Catalogue/frames/standing_picture_frame_02.fbx",
+   "thumb": "Art/catalogue/final/frames/standing_picture_frame_02.png",
+   "source": "Poly Haven: standing_picture_frame_02 (CC0), by James Ray Cock",
+   "recolour": true
+  },
+  {
+   "id": "brass_goblets",
+   "cat": "kitchen",
+   "name": "Brass Goblets",
+   "size": [
+    0.453,
+    0.298,
+    0.273
+   ],
+   "tris": 9600,
+   "materials": {
+    "cc0_brass_goblets_0": "#FFFFFF",
+    "cc0_brass_goblets_1": "#FFFFFF",
+    "cc0_brass_goblets_2": "#FFFFFF"
+   },
+   "textures": {
+    "cc0_brass_goblets_0": {
+     "tex": "Assets/Art/Catalogue/kitchen/tex/brass_goblets_0.jpg",
+     "lum": 0.2767
+    },
+    "cc0_brass_goblets_1": {
+     "tex": "Assets/Art/Catalogue/kitchen/tex/brass_goblets_1.jpg",
+     "lum": 0.3242
+    },
+    "cc0_brass_goblets_2": {
+     "tex": "Assets/Art/Catalogue/kitchen/tex/brass_goblets_2.jpg",
+     "lum": 0.2451
+    }
+   },
+   "fbx": "Assets/Art/Catalogue/kitchen/brass_goblets.fbx",
+   "thumb": "Art/catalogue/final/kitchen/brass_goblets.png",
+   "source": "Poly Haven: brass_goblets (CC0), by Tina",
+   "recolour": true
+  },
+  {
+   "id": "brass_pan_01",
+   "cat": "kitchen",
+   "name": "Brass Pan 1",
+   "size": [
+    0.191,
+    0.45,
+    0.053
+   ],
+   "tris": 4340,
+   "materials": {
+    "cc0_brass_pan_01": "#FFFFFF"
+   },
+   "textures": {
+    "cc0_brass_pan_01": {
+     "tex": "Assets/Art/Catalogue/kitchen/tex/brass_pan_01.jpg",
+     "lum": 0.3046
+    }
+   },
+   "fbx": "Assets/Art/Catalogue/kitchen/brass_pan_01.fbx",
+   "thumb": "Art/catalogue/final/kitchen/brass_pan_01.png",
+   "source": "Poly Haven: brass_pan_01 (CC0), by Rico Cilliers",
+   "recolour": true
+  },
+  {
+   "id": "brass_pot_01",
+   "cat": "kitchen",
+   "name": "Brass Pot 1",
+   "size": [
+    0.302,
+    0.302,
+    0.291
+   ],
+   "tris": 3760,
+   "materials": {
+    "cc0_brass_pot_01": "#FFFFFF"
+   },
+   "textures": {
+    "cc0_brass_pot_01": {
+     "tex": "Assets/Art/Catalogue/kitchen/tex/brass_pot_01.jpg",
+     "lum": 0.332
+    }
+   },
+   "fbx": "Assets/Art/Catalogue/kitchen/brass_pot_01.fbx",
+   "thumb": "Art/catalogue/final/kitchen/brass_pot_01.png",
+   "source": "Poly Haven: brass_pot_01 (CC0), by Rico Cilliers",
+   "recolour": true
+  },
+  {
+   "id": "brass_pot_02",
+   "cat": "kitchen",
+   "name": "Brass Pot 2",
+   "size": [
+    0.367,
+    0.302,
+    0.109
+   ],
+   "tris": 3344,
+   "materials": {
+    "cc0_brass_pot_02": "#FFFFFF"
+   },
+   "textures": {
+    "cc0_brass_pot_02": {
+     "tex": "Assets/Art/Catalogue/kitchen/tex/brass_pot_02.jpg",
+     "lum": 0.3152
+    }
+   },
+   "fbx": "Assets/Art/Catalogue/kitchen/brass_pot_02.fbx",
+   "thumb": "Art/catalogue/final/kitchen/brass_pot_02.png",
+   "source": "Poly Haven: brass_pot_02 (CC0), by Rico Cilliers",
+   "recolour": true
   },
   {
    "id": "bread_basket",
@@ -1234,6 +3358,78 @@
    "thumb": "Art/catalogue/final/kitchen/cake_stand.png"
   },
   {
+   "id": "carrot_cake",
+   "cat": "kitchen",
+   "name": "Carrot Cake",
+   "size": [
+    0.225,
+    0.225,
+    0.098
+   ],
+   "tris": 13790,
+   "materials": {
+    "cc0_carrot_cake": "#FFFFFF"
+   },
+   "textures": {
+    "cc0_carrot_cake": {
+     "tex": "Assets/Art/Catalogue/kitchen/tex/carrot_cake.jpg",
+     "lum": 0.1561
+    }
+   },
+   "fbx": "Assets/Art/Catalogue/kitchen/carrot_cake.fbx",
+   "thumb": "Art/catalogue/final/kitchen/carrot_cake.png",
+   "source": "Poly Haven: carrot_cake (CC0), by Greg Zaal, James Ray Cock",
+   "recolour": true
+  },
+  {
+   "id": "carved_wooden_plate",
+   "cat": "kitchen",
+   "name": "Carved Wooden Plate",
+   "size": [
+    0.272,
+    0.269,
+    0.038
+   ],
+   "tris": 2112,
+   "materials": {
+    "cc0_carved_wooden_plate": "#FFFFFF"
+   },
+   "textures": {
+    "cc0_carved_wooden_plate": {
+     "tex": "Assets/Art/Catalogue/kitchen/tex/carved_wooden_plate.jpg",
+     "lum": 0.23
+    }
+   },
+   "fbx": "Assets/Art/Catalogue/kitchen/carved_wooden_plate.fbx",
+   "thumb": "Art/catalogue/final/kitchen/carved_wooden_plate.png",
+   "source": "Poly Haven: carved_wooden_plate (CC0), by Jan Martens",
+   "recolour": true
+  },
+  {
+   "id": "ceramic_pot",
+   "cat": "kitchen",
+   "name": "Ceramic Pot",
+   "size": [
+    0.656,
+    0.502,
+    0.372
+   ],
+   "tris": 3592,
+   "materials": {
+    "cc0_ceramic_pot": "#FFFFFF"
+   },
+   "textures": {
+    "cc0_ceramic_pot": {
+     "tex": "Assets/Art/Catalogue/kitchen/tex/ceramic_pot.jpg",
+     "lum": 0.1339
+    }
+   },
+   "fbx": "Assets/Art/Catalogue/kitchen/ceramic_pot.fbx",
+   "thumb": "Art/catalogue/final/kitchen/ceramic_pot.png",
+   "source": "Poly Haven: ceramic_pot (CC0), by Aron \u0141yczek",
+   "recolour": true
+  },
+  {
    "id": "coffee_machine",
    "cat": "kitchen",
    "name": "espresso coffee machine",
@@ -1255,6 +3451,60 @@
    "thumb": "Art/catalogue/final/kitchen/coffee_machine.png"
   },
   {
+   "id": "coffeecart_01",
+   "cat": "kitchen",
+   "name": "Coffee Cart 1",
+   "size": [
+    2.168,
+    1.073,
+    1.718
+   ],
+   "tris": 15999,
+   "materials": {
+    "cc0_coffeecart_01_0": "#FFFFFF",
+    "cc0_coffeecart_01_1": "#FFFFFF",
+    "cc0_coffeecart_01_2": "#E6E6E6"
+   },
+   "textures": {
+    "cc0_coffeecart_01_0": {
+     "tex": "Assets/Art/Catalogue/kitchen/tex/coffeecart_01_0.jpg",
+     "lum": 0.6621
+    },
+    "cc0_coffeecart_01_1": {
+     "tex": "Assets/Art/Catalogue/kitchen/tex/coffeecart_01_1.jpg",
+     "lum": 0.186
+    }
+   },
+   "fbx": "Assets/Art/Catalogue/kitchen/coffeecart_01.fbx",
+   "thumb": "Art/catalogue/final/kitchen/coffeecart_01.png",
+   "source": "Poly Haven: CoffeeCart_01 (CC0), by Joe Seabuhr",
+   "recolour": true
+  },
+  {
+   "id": "croissant",
+   "cat": "kitchen",
+   "name": "Croissant",
+   "size": [
+    0.2,
+    0.076,
+    0.062
+   ],
+   "tris": 1990,
+   "materials": {
+    "cc0_croissant": "#FFFFFF"
+   },
+   "textures": {
+    "cc0_croissant": {
+     "tex": "Assets/Art/Catalogue/kitchen/tex/croissant.jpg",
+     "lum": 0.2112
+    }
+   },
+   "fbx": "Assets/Art/Catalogue/kitchen/croissant.fbx",
+   "thumb": "Art/catalogue/final/kitchen/croissant.png",
+   "source": "Poly Haven: croissant (CC0), by Greg Zaal, Dario Barresi",
+   "recolour": true
+  },
+  {
    "id": "dish_rack",
    "cat": "kitchen",
    "name": "dish rack with plates",
@@ -1273,6 +3523,35 @@
    },
    "fbx": "Assets/Art/Catalogue/kitchen/dish_rack.fbx",
    "thumb": "Art/catalogue/final/kitchen/dish_rack.png"
+  },
+  {
+   "id": "electric_stove",
+   "cat": "kitchen",
+   "name": "Electric Stove",
+   "size": [
+    0.503,
+    0.648,
+    0.859
+   ],
+   "tris": 13914,
+   "materials": {
+    "cc0_electric_stove_0": "#FFFFFF",
+    "cc0_electric_stove_1": "#FFFFFF"
+   },
+   "textures": {
+    "cc0_electric_stove_0": {
+     "tex": "Assets/Art/Catalogue/kitchen/tex/electric_stove_0.jpg",
+     "lum": 0.2688
+    },
+    "cc0_electric_stove_1": {
+     "tex": "Assets/Art/Catalogue/kitchen/tex/electric_stove_1.jpg",
+     "lum": 0.2688
+    }
+   },
+   "fbx": "Assets/Art/Catalogue/kitchen/electric_stove.fbx",
+   "thumb": "Art/catalogue/final/kitchen/electric_stove.png",
+   "source": "Poly Haven: electric_stove (CC0), by Kuutti Siitonen",
+   "recolour": true
   },
   {
    "id": "fridge_retro",
@@ -1315,6 +3594,54 @@
    "thumb": "Art/catalogue/final/kitchen/fruit_bowl.png"
   },
   {
+   "id": "hamburger_buns",
+   "cat": "kitchen",
+   "name": "Hamburger Buns",
+   "size": [
+    0.397,
+    0.114,
+    0.063
+   ],
+   "tris": 11588,
+   "materials": {
+    "cc0_hamburger_buns": "#FFFFFF"
+   },
+   "textures": {
+    "cc0_hamburger_buns": {
+     "tex": "Assets/Art/Catalogue/kitchen/tex/hamburger_buns.jpg",
+     "lum": 0.3464
+    }
+   },
+   "fbx": "Assets/Art/Catalogue/kitchen/hamburger_buns.fbx",
+   "thumb": "Art/catalogue/final/kitchen/hamburger_buns.png",
+   "source": "Poly Haven: hamburger_buns (CC0), by Alexander Shulha",
+   "recolour": true
+  },
+  {
+   "id": "jug_01",
+   "cat": "kitchen",
+   "name": "Jug 1",
+   "size": [
+    0.275,
+    0.168,
+    0.211
+   ],
+   "tris": 5770,
+   "materials": {
+    "cc0_jug_01": "#FFFFFF"
+   },
+   "textures": {
+    "cc0_jug_01": {
+     "tex": "Assets/Art/Catalogue/kitchen/tex/jug_01.jpg",
+     "lum": 0.9007
+    }
+   },
+   "fbx": "Assets/Art/Catalogue/kitchen/jug_01.fbx",
+   "thumb": "Art/catalogue/final/kitchen/jug_01.png",
+   "source": "Poly Haven: jug_01 (CC0), by Kuutti Siitonen",
+   "recolour": true
+  },
+  {
    "id": "kettle",
    "cat": "kitchen",
    "name": "electric kettle, pastel",
@@ -1353,6 +3680,30 @@
    "thumb": "Art/catalogue/final/kitchen/kitchen_island.png"
   },
   {
+   "id": "lemon",
+   "cat": "kitchen",
+   "name": "Lemon",
+   "size": [
+    0.069,
+    0.068,
+    0.095
+   ],
+   "tris": 4012,
+   "materials": {
+    "cc0_lemon": "#FFFFFF"
+   },
+   "textures": {
+    "cc0_lemon": {
+     "tex": "Assets/Art/Catalogue/kitchen/tex/lemon.jpg",
+     "lum": 0.2761
+    }
+   },
+   "fbx": "Assets/Art/Catalogue/kitchen/lemon.fbx",
+   "thumb": "Art/catalogue/final/kitchen/lemon.png",
+   "source": "Poly Haven: lemon (CC0), by Kuutti Siitonen",
+   "recolour": true
+  },
+  {
    "id": "microwave",
    "cat": "kitchen",
    "name": "microwave oven, pink",
@@ -1372,6 +3723,78 @@
    },
    "fbx": "Assets/Art/Catalogue/kitchen/microwave.fbx",
    "thumb": "Art/catalogue/final/kitchen/microwave.png"
+  },
+  {
+   "id": "modified_thermos",
+   "cat": "kitchen",
+   "name": "Modified Thermos",
+   "size": [
+    0.143,
+    0.101,
+    0.306
+   ],
+   "tris": 11576,
+   "materials": {
+    "cc0_modified_thermos": "#FFFFFF"
+   },
+   "textures": {
+    "cc0_modified_thermos": {
+     "tex": "Assets/Art/Catalogue/kitchen/tex/modified_thermos.jpg",
+     "lum": 0.3094
+    }
+   },
+   "fbx": "Assets/Art/Catalogue/kitchen/modified_thermos.fbx",
+   "thumb": "Art/catalogue/final/kitchen/modified_thermos.png",
+   "source": "Poly Haven: modified_thermos (CC0), by Alex Weber",
+   "recolour": true
+  },
+  {
+   "id": "plastic_thermos",
+   "cat": "kitchen",
+   "name": "Plastic Thermos",
+   "size": [
+    0.141,
+    0.109,
+    0.32
+   ],
+   "tris": 5514,
+   "materials": {
+    "cc0_plastic_thermos": "#FFFFFF"
+   },
+   "textures": {
+    "cc0_plastic_thermos": {
+     "tex": "Assets/Art/Catalogue/kitchen/tex/plastic_thermos.jpg",
+     "lum": 0.2051
+    }
+   },
+   "fbx": "Assets/Art/Catalogue/kitchen/plastic_thermos.fbx",
+   "thumb": "Art/catalogue/final/kitchen/plastic_thermos.png",
+   "source": "Poly Haven: plastic_thermos (CC0), by PierreB3D",
+   "recolour": true
+  },
+  {
+   "id": "pot_enamel_01",
+   "cat": "kitchen",
+   "name": "Pot Enamel 1",
+   "size": [
+    0.263,
+    0.18,
+    0.178
+   ],
+   "tris": 11416,
+   "materials": {
+    "cc0_pot_enamel_01": "#FFFFFF"
+   },
+   "textures": {
+    "cc0_pot_enamel_01": {
+     "tex": "Assets/Art/Catalogue/kitchen/tex/pot_enamel_01.jpg",
+     "lum": 0.2083
+    }
+   },
+   "fbx": "Assets/Art/Catalogue/kitchen/pot_enamel_01.fbx",
+   "thumb": "Art/catalogue/final/kitchen/pot_enamel_01.png",
+   "source": "Poly Haven: pot_enamel_01 (CC0), by Kuutti Siitonen",
+   "recolour": true
   },
   {
    "id": "pot_plant_herbs",
@@ -1481,6 +3904,54 @@
    "thumb": "Art/catalogue/final/kitchen/stove_retro.png"
   },
   {
+   "id": "strawberry_chocolate_cake",
+   "cat": "kitchen",
+   "name": "Strawberry Chocolate Cake",
+   "size": [
+    0.244,
+    0.24,
+    0.079
+   ],
+   "tris": 16000,
+   "materials": {
+    "cc0_strawberry_chocolate_cake": "#FFFFFF"
+   },
+   "textures": {
+    "cc0_strawberry_chocolate_cake": {
+     "tex": "Assets/Art/Catalogue/kitchen/tex/strawberry_chocolate_cake.jpg",
+     "lum": 0.1039
+    }
+   },
+   "fbx": "Assets/Art/Catalogue/kitchen/strawberry_chocolate_cake.fbx",
+   "thumb": "Art/catalogue/final/kitchen/strawberry_chocolate_cake.png",
+   "source": "Poly Haven: strawberry_chocolate_cake (CC0), by Kuutti Siitonen",
+   "recolour": true
+  },
+  {
+   "id": "tea_set_01",
+   "cat": "kitchen",
+   "name": "Tea Set 1",
+   "size": [
+    0.918,
+    0.484,
+    0.165
+   ],
+   "tris": 16000,
+   "materials": {
+    "cc0_tea_set_01": "#FFFFFF"
+   },
+   "textures": {
+    "cc0_tea_set_01": {
+     "tex": "Assets/Art/Catalogue/kitchen/tex/tea_set_01.jpg",
+     "lum": 0.5733
+    }
+   },
+   "fbx": "Assets/Art/Catalogue/kitchen/tea_set_01.fbx",
+   "thumb": "Art/catalogue/final/kitchen/tea_set_01.png",
+   "source": "Poly Haven: tea_set_01 (CC0), by James Ray Cock, Rico Cilliers, Jurita Burger",
+   "recolour": true
+  },
+  {
    "id": "teapot_set",
    "cat": "kitchen",
    "name": "teapot with two cups",
@@ -1539,6 +4010,358 @@
    "thumb": "Art/catalogue/final/kitchen/trash_can.png"
   },
   {
+   "id": "vintage_electric_kettle",
+   "cat": "kitchen",
+   "name": "Vintage Electric Kettle",
+   "size": [
+    0.321,
+    0.249,
+    0.305
+   ],
+   "tris": 14838,
+   "materials": {
+    "cc0_vintage_electric_kettle_0": "#FFFFFF",
+    "cc0_vintage_electric_kettle_1": "#FFFFFF"
+   },
+   "textures": {
+    "cc0_vintage_electric_kettle_0": {
+     "tex": "Assets/Art/Catalogue/kitchen/tex/vintage_electric_kettle_0.jpg",
+     "lum": 0.1535
+    },
+    "cc0_vintage_electric_kettle_1": {
+     "tex": "Assets/Art/Catalogue/kitchen/tex/vintage_electric_kettle_1.jpg",
+     "lum": 0.1535
+    }
+   },
+   "fbx": "Assets/Art/Catalogue/kitchen/vintage_electric_kettle.fbx",
+   "thumb": "Art/catalogue/final/kitchen/vintage_electric_kettle.png",
+   "source": "Poly Haven: vintage_electric_kettle (CC0), by SV Garip",
+   "recolour": true
+  },
+  {
+   "id": "vintage_microwave",
+   "cat": "kitchen",
+   "name": "Vintage Microwave",
+   "size": [
+    0.537,
+    0.373,
+    0.263
+   ],
+   "tris": 8120,
+   "materials": {
+    "cc0_vintage_microwave_0": "#FFFFFF",
+    "cc0_vintage_microwave_1": "#FFFFFF"
+   },
+   "textures": {
+    "cc0_vintage_microwave_0": {
+     "tex": "Assets/Art/Catalogue/kitchen/tex/vintage_microwave_0.jpg",
+     "lum": 0.1115
+    },
+    "cc0_vintage_microwave_1": {
+     "tex": "Assets/Art/Catalogue/kitchen/tex/vintage_microwave_1.jpg",
+     "lum": 0.1115
+    }
+   },
+   "fbx": "Assets/Art/Catalogue/kitchen/vintage_microwave.fbx",
+   "thumb": "Art/catalogue/final/kitchen/vintage_microwave.png",
+   "source": "Poly Haven: vintage_microwave (CC0), by Adam Nekola",
+   "recolour": true
+  },
+  {
+   "id": "wine_bottles_01",
+   "cat": "kitchen",
+   "name": "Wine Bottles 1",
+   "size": [
+    0.676,
+    0.081,
+    0.331
+   ],
+   "tris": 16000,
+   "materials": {
+    "cc0_wine_bottles_01_0": "#FFFFFF",
+    "cc0_wine_bottles_01_1": "#FFFFFF",
+    "cc0_wine_bottles_01_2": "#BD402F",
+    "cc0_wine_bottles_01_3": "#FFFFFF",
+    "cc0_wine_bottles_01_4": "#FFFFFF",
+    "cc0_wine_bottles_01_5": "#FFF7E4",
+    "cc0_wine_bottles_01_6": "#FFFFFF",
+    "cc0_wine_bottles_01_7": "#FFFFFF",
+    "cc0_wine_bottles_01_8": "#FF543C",
+    "cc0_wine_bottles_01_9": "#FFFFFF",
+    "cc0_wine_bottles_01_10": "#FFFFFF",
+    "cc0_wine_bottles_01_11": "#FFFFFF"
+   },
+   "textures": {
+    "cc0_wine_bottles_01_0": {
+     "tex": "Assets/Art/Catalogue/kitchen/tex/wine_bottles_01_0.jpg",
+     "lum": 0.7626
+    },
+    "cc0_wine_bottles_01_1": {
+     "tex": "Assets/Art/Catalogue/kitchen/tex/wine_bottles_01_1.jpg",
+     "lum": 0.7626
+    },
+    "cc0_wine_bottles_01_3": {
+     "tex": "Assets/Art/Catalogue/kitchen/tex/wine_bottles_01_3.jpg",
+     "lum": 0.5075
+    },
+    "cc0_wine_bottles_01_4": {
+     "tex": "Assets/Art/Catalogue/kitchen/tex/wine_bottles_01_4.jpg",
+     "lum": 0.7626
+    },
+    "cc0_wine_bottles_01_6": {
+     "tex": "Assets/Art/Catalogue/kitchen/tex/wine_bottles_01_6.jpg",
+     "lum": 0.4145
+    },
+    "cc0_wine_bottles_01_7": {
+     "tex": "Assets/Art/Catalogue/kitchen/tex/wine_bottles_01_7.jpg",
+     "lum": 0.7626
+    },
+    "cc0_wine_bottles_01_9": {
+     "tex": "Assets/Art/Catalogue/kitchen/tex/wine_bottles_01_9.jpg",
+     "lum": 0.1003
+    },
+    "cc0_wine_bottles_01_10": {
+     "tex": "Assets/Art/Catalogue/kitchen/tex/wine_bottles_01_10.jpg",
+     "lum": 0.7626
+    },
+    "cc0_wine_bottles_01_11": {
+     "tex": "Assets/Art/Catalogue/kitchen/tex/wine_bottles_01_11.jpg",
+     "lum": 0.4488
+    }
+   },
+   "fbx": "Assets/Art/Catalogue/kitchen/wine_bottles_01.fbx",
+   "thumb": "Art/catalogue/final/kitchen/wine_bottles_01.png",
+   "source": "Poly Haven: wine_bottles_01 (CC0), by Rico Cilliers, Jurita Burger",
+   "recolour": true
+  },
+  {
+   "id": "wooden_bowl_01",
+   "cat": "kitchen",
+   "name": "Wooden Bowl 1",
+   "size": [
+    0.313,
+    0.309,
+    0.094
+   ],
+   "tris": 14122,
+   "materials": {
+    "cc0_wooden_bowl_01": "#FFFFFF"
+   },
+   "textures": {
+    "cc0_wooden_bowl_01": {
+     "tex": "Assets/Art/Catalogue/kitchen/tex/wooden_bowl_01.jpg",
+     "lum": 0.056
+    }
+   },
+   "fbx": "Assets/Art/Catalogue/kitchen/wooden_bowl_01.fbx",
+   "thumb": "Art/catalogue/final/kitchen/wooden_bowl_01.png",
+   "source": "Poly Haven: wooden_bowl_01 (CC0), by Oliver Harries",
+   "recolour": true
+  },
+  {
+   "id": "wooden_bowl_02",
+   "cat": "kitchen",
+   "name": "Wooden Bowl 2",
+   "size": [
+    0.131,
+    0.125,
+    0.073
+   ],
+   "tris": 4666,
+   "materials": {
+    "cc0_wooden_bowl_02": "#FFFFFF"
+   },
+   "textures": {
+    "cc0_wooden_bowl_02": {
+     "tex": "Assets/Art/Catalogue/kitchen/tex/wooden_bowl_02.jpg",
+     "lum": 0.1763
+    }
+   },
+   "fbx": "Assets/Art/Catalogue/kitchen/wooden_bowl_02.fbx",
+   "thumb": "Art/catalogue/final/kitchen/wooden_bowl_02.png",
+   "source": "Poly Haven: wooden_bowl_02 (CC0), by Kuutti Siitonen",
+   "recolour": true
+  },
+  {
+   "id": "wooden_cutting_board",
+   "cat": "kitchen",
+   "name": "Wooden Cutting Board",
+   "size": [
+    0.45,
+    0.247,
+    0.041
+   ],
+   "tris": 3520,
+   "materials": {
+    "cc0_wooden_cutting_board": "#FFFFFF"
+   },
+   "textures": {
+    "cc0_wooden_cutting_board": {
+     "tex": "Assets/Art/Catalogue/kitchen/tex/wooden_cutting_board.jpg",
+     "lum": 0.2087
+    }
+   },
+   "fbx": "Assets/Art/Catalogue/kitchen/wooden_cutting_board.fbx",
+   "thumb": "Art/catalogue/final/kitchen/wooden_cutting_board.png",
+   "source": "Poly Haven: wooden_cutting_board (CC0), by Kuutti Siitonen",
+   "recolour": true
+  },
+  {
+   "id": "wooden_spoon",
+   "cat": "kitchen",
+   "name": "Wooden Spoon",
+   "size": [
+    0.087,
+    0.278,
+    0.025
+   ],
+   "tris": 6576,
+   "materials": {
+    "cc0_wooden_spoon": "#FFFFFF"
+   },
+   "textures": {
+    "cc0_wooden_spoon": {
+     "tex": "Assets/Art/Catalogue/kitchen/tex/wooden_spoon.jpg",
+     "lum": 0.0981
+    }
+   },
+   "fbx": "Assets/Art/Catalogue/kitchen/wooden_spoon.fbx",
+   "thumb": "Art/catalogue/final/kitchen/wooden_spoon.png",
+   "source": "Poly Haven: wooden_spoon (CC0), by Ronnie Barter",
+   "recolour": true
+  },
+  {
+   "id": "yellow_onion",
+   "cat": "kitchen",
+   "name": "Yellow Onion",
+   "size": [
+    0.072,
+    0.069,
+    0.086
+   ],
+   "tris": 5444,
+   "materials": {
+    "cc0_yellow_onion": "#FFFFFF"
+   },
+   "textures": {
+    "cc0_yellow_onion": {
+     "tex": "Assets/Art/Catalogue/kitchen/tex/yellow_onion.jpg",
+     "lum": 0.0887
+    }
+   },
+   "fbx": "Assets/Art/Catalogue/kitchen/yellow_onion.fbx",
+   "thumb": "Art/catalogue/final/kitchen/yellow_onion.png",
+   "source": "Poly Haven: yellow_onion (CC0), by Kuutti Siitonen",
+   "recolour": true
+  },
+  {
+   "id": "brass_candleholders",
+   "cat": "lights",
+   "name": "Brass Candleholders",
+   "size": [
+    1.053,
+    0.365,
+    0.835
+   ],
+   "tris": 16000,
+   "materials": {
+    "cc0_brass_candleholders_0": "#FFFFFF",
+    "cc0_brass_candleholders_1": "#FFFFFF",
+    "cc0_brass_candleholders_2": "#FFFFFF",
+    "cc0_brass_candleholders_3": "#FFFFFF",
+    "cc0_brass_candleholders_4": "#FFFFFF"
+   },
+   "textures": {
+    "cc0_brass_candleholders_0": {
+     "tex": "Assets/Art/Catalogue/lights/tex/brass_candleholders_0.jpg",
+     "lum": 0.235
+    },
+    "cc0_brass_candleholders_1": {
+     "tex": "Assets/Art/Catalogue/lights/tex/brass_candleholders_1.jpg",
+     "lum": 0.0618
+    },
+    "cc0_brass_candleholders_2": {
+     "tex": "Assets/Art/Catalogue/lights/tex/brass_candleholders_2.jpg",
+     "lum": 0.2111
+    },
+    "cc0_brass_candleholders_3": {
+     "tex": "Assets/Art/Catalogue/lights/tex/brass_candleholders_3.jpg",
+     "lum": 0.5561
+    },
+    "cc0_brass_candleholders_4": {
+     "tex": "Assets/Art/Catalogue/lights/tex/brass_candleholders_4.jpg",
+     "lum": 0.2754
+    }
+   },
+   "fbx": "Assets/Art/Catalogue/lights/brass_candleholders.fbx",
+   "thumb": "Art/catalogue/final/lights/brass_candleholders.png",
+   "source": "Poly Haven: brass_candleholders (CC0), by Tina",
+   "recolour": true
+  },
+  {
+   "id": "brass_diya_lantern",
+   "cat": "lights",
+   "name": "Brass Diya Lantern",
+   "size": [
+    0.123,
+    0.123,
+    0.381
+   ],
+   "tris": 12742,
+   "materials": {
+    "cc0_brass_diya_lantern_0": "#FFFFFF",
+    "cc0_brass_diya_lantern_1": "#FFFFFF",
+    "cc0_brass_diya_lantern_2": "#FFFFFF",
+    "cc0_brass_diya_lantern_3": "#FFFFFF"
+   },
+   "textures": {
+    "cc0_brass_diya_lantern_0": {
+     "tex": "Assets/Art/Catalogue/lights/tex/brass_diya_lantern_0.jpg",
+     "lum": 0.2411
+    },
+    "cc0_brass_diya_lantern_1": {
+     "tex": "Assets/Art/Catalogue/lights/tex/brass_diya_lantern_1.jpg",
+     "lum": 0.2411
+    },
+    "cc0_brass_diya_lantern_2": {
+     "tex": "Assets/Art/Catalogue/lights/tex/brass_diya_lantern_2.jpg",
+     "lum": 0.2411
+    },
+    "cc0_brass_diya_lantern_3": {
+     "tex": "Assets/Art/Catalogue/lights/tex/brass_diya_lantern_3.jpg",
+     "lum": 0.2411
+    }
+   },
+   "fbx": "Assets/Art/Catalogue/lights/brass_diya_lantern.fbx",
+   "thumb": "Art/catalogue/final/lights/brass_diya_lantern.png",
+   "source": "Poly Haven: brass_diya_lantern (CC0), by Bhargav Kubal",
+   "recolour": true
+  },
+  {
+   "id": "caged_hanging_light",
+   "cat": "lights",
+   "name": "Caged Hanging Light",
+   "size": [
+    1.162,
+    0.315,
+    0.75
+   ],
+   "tris": 16000,
+   "materials": {
+    "cc0_caged_hanging_light": "#FFFFFF"
+   },
+   "textures": {
+    "cc0_caged_hanging_light": {
+     "tex": "Assets/Art/Catalogue/lights/tex/caged_hanging_light.jpg",
+     "lum": 0.0418
+    }
+   },
+   "fbx": "Assets/Art/Catalogue/lights/caged_hanging_light.fbx",
+   "thumb": "Art/catalogue/final/lights/caged_hanging_light.png",
+   "source": "Poly Haven: caged_hanging_light (CC0), by Ulan Cabanilla",
+   "recolour": true
+  },
+  {
    "id": "candles_set",
    "cat": "lights",
    "name": "set of three candles on a tray",
@@ -1561,6 +4384,138 @@
    "thumb": "Art/catalogue/final/lights/candles_set.png"
   },
   {
+   "id": "chandelier_01",
+   "cat": "lights",
+   "name": "Chandelier 1",
+   "size": [
+    0.746,
+    0.816,
+    0.798
+   ],
+   "tris": 16000,
+   "materials": {
+    "cc0_chandelier_01_0": "#FFFFFF",
+    "cc0_chandelier_01_1": "#E6E6E6"
+   },
+   "textures": {
+    "cc0_chandelier_01_0": {
+     "tex": "Assets/Art/Catalogue/lights/tex/chandelier_01_0.jpg",
+     "lum": 0.3608
+    }
+   },
+   "fbx": "Assets/Art/Catalogue/lights/chandelier_01.fbx",
+   "thumb": "Art/catalogue/final/lights/chandelier_01.png",
+   "source": "Poly Haven: Chandelier_01 (CC0), by Kirill Sannikov",
+   "recolour": true
+  },
+  {
+   "id": "chandelier_02",
+   "cat": "lights",
+   "name": "Chandelier 2",
+   "size": [
+    0.679,
+    0.619,
+    0.848
+   ],
+   "tris": 15999,
+   "materials": {
+    "cc0_chandelier_02_0": "#FFFFFF",
+    "cc0_chandelier_02_1": "#E6E6E6"
+   },
+   "textures": {
+    "cc0_chandelier_02_0": {
+     "tex": "Assets/Art/Catalogue/lights/tex/chandelier_02_0.jpg",
+     "lum": 0.4053
+    }
+   },
+   "fbx": "Assets/Art/Catalogue/lights/chandelier_02.fbx",
+   "thumb": "Art/catalogue/final/lights/chandelier_02.png",
+   "source": "Poly Haven: Chandelier_02 (CC0), by Kirill Sannikov",
+   "recolour": true
+  },
+  {
+   "id": "chandelier_03",
+   "cat": "lights",
+   "name": "Chandelier 3",
+   "size": [
+    0.78,
+    0.785,
+    1.041
+   ],
+   "tris": 16000,
+   "materials": {
+    "cc0_chandelier_03_0": "#FFFFFF",
+    "cc0_chandelier_03_1": "#FFFFFF"
+   },
+   "textures": {
+    "cc0_chandelier_03_0": {
+     "tex": "Assets/Art/Catalogue/lights/tex/chandelier_03_0.jpg",
+     "lum": 0.239
+    },
+    "cc0_chandelier_03_1": {
+     "tex": "Assets/Art/Catalogue/lights/tex/chandelier_03_1.jpg",
+     "lum": 0.9768
+    }
+   },
+   "fbx": "Assets/Art/Catalogue/lights/chandelier_03.fbx",
+   "thumb": "Art/catalogue/final/lights/chandelier_03.png",
+   "source": "Poly Haven: Chandelier_03 (CC0), by Kirill Sannikov",
+   "recolour": true
+  },
+  {
+   "id": "chinese_chandelier",
+   "cat": "lights",
+   "name": "Chinese Chandelier",
+   "size": [
+    0.878,
+    0.879,
+    0.748
+   ],
+   "tris": 7828,
+   "materials": {
+    "cc0_chinese_chandelier": "#FFFFFF"
+   },
+   "textures": {
+    "cc0_chinese_chandelier": {
+     "tex": "Assets/Art/Catalogue/lights/tex/chinese_chandelier.jpg",
+     "lum": 0.0313
+    }
+   },
+   "fbx": "Assets/Art/Catalogue/lights/chinese_chandelier.fbx",
+   "thumb": "Art/catalogue/final/lights/chinese_chandelier.png",
+   "source": "Poly Haven: chinese_chandelier (CC0), by Kirill Sannikov",
+   "recolour": true
+  },
+  {
+   "id": "desk_lamp_arm_01",
+   "cat": "lights",
+   "name": "Desk Lamp Arm 1",
+   "size": [
+    0.202,
+    0.614,
+    0.893
+   ],
+   "tris": 15999,
+   "materials": {
+    "cc0_desk_lamp_arm_01_0": "#FFFFFF",
+    "cc0_desk_lamp_arm_01_1": "#FFFFFF"
+   },
+   "textures": {
+    "cc0_desk_lamp_arm_01_0": {
+     "tex": "Assets/Art/Catalogue/lights/tex/desk_lamp_arm_01_0.jpg",
+     "lum": 0.3197
+    },
+    "cc0_desk_lamp_arm_01_1": {
+     "tex": "Assets/Art/Catalogue/lights/tex/desk_lamp_arm_01_1.jpg",
+     "lum": 0.3197
+    }
+   },
+   "fbx": "Assets/Art/Catalogue/lights/desk_lamp_arm_01.fbx",
+   "thumb": "Art/catalogue/final/lights/desk_lamp_arm_01.png",
+   "source": "Poly Haven: desk_lamp_arm_01 (CC0), by Yann Kervran, Kuutti Siitonen",
+   "recolour": true
+  },
+  {
    "id": "fairy_light_jar",
    "cat": "lights",
    "name": "glass jar with fairy lights",
@@ -1579,6 +4534,118 @@
    },
    "fbx": "Assets/Art/Catalogue/lights/fairy_light_jar.fbx",
    "thumb": "Art/catalogue/final/lights/fairy_light_jar.png"
+  },
+  {
+   "id": "hanging_industrial_lamp",
+   "cat": "lights",
+   "name": "Hanging Industrial Lamp",
+   "size": [
+    0.55,
+    0.55,
+    1.355
+   ],
+   "tris": 9530,
+   "materials": {
+    "cc0_hanging_industrial_lamp_0": "#FFFFFF",
+    "cc0_hanging_industrial_lamp_1": "#E6E6E6"
+   },
+   "textures": {
+    "cc0_hanging_industrial_lamp_0": {
+     "tex": "Assets/Art/Catalogue/lights/tex/hanging_industrial_lamp_0.jpg",
+     "lum": 0.1984
+    }
+   },
+   "fbx": "Assets/Art/Catalogue/lights/hanging_industrial_lamp.fbx",
+   "thumb": "Art/catalogue/final/lights/hanging_industrial_lamp.png",
+   "source": "Poly Haven: hanging_industrial_lamp (CC0), by Kuutti Siitonen",
+   "recolour": true
+  },
+  {
+   "id": "industrial_pipe_lamp",
+   "cat": "lights",
+   "name": "Industrial Pipe Lamp",
+   "size": [
+    0.183,
+    0.262,
+    0.364
+   ],
+   "tris": 8626,
+   "materials": {
+    "cc0_industrial_pipe_lamp_0": "#FFFFFF",
+    "cc0_industrial_pipe_lamp_1": "#FFFFFF"
+   },
+   "textures": {
+    "cc0_industrial_pipe_lamp_0": {
+     "tex": "Assets/Art/Catalogue/lights/tex/industrial_pipe_lamp_0.jpg",
+     "lum": 0.2251
+    },
+    "cc0_industrial_pipe_lamp_1": {
+     "tex": "Assets/Art/Catalogue/lights/tex/industrial_pipe_lamp_1.jpg",
+     "lum": 0.2251
+    }
+   },
+   "fbx": "Assets/Art/Catalogue/lights/industrial_pipe_lamp.fbx",
+   "thumb": "Art/catalogue/final/lights/industrial_pipe_lamp.png",
+   "source": "Poly Haven: industrial_pipe_lamp (CC0), by Mateusz Sadek",
+   "recolour": true
+  },
+  {
+   "id": "industrial_wall_lamp",
+   "cat": "lights",
+   "name": "Industrial Wall Lamp",
+   "size": [
+    0.273,
+    0.14,
+    0.43
+   ],
+   "tris": 4446,
+   "materials": {
+    "cc0_industrial_wall_lamp_0": "#FFFFFF",
+    "cc0_industrial_wall_lamp_1": "#FFFFFF"
+   },
+   "textures": {
+    "cc0_industrial_wall_lamp_0": {
+     "tex": "Assets/Art/Catalogue/lights/tex/industrial_wall_lamp_0.jpg",
+     "lum": 0.087
+    },
+    "cc0_industrial_wall_lamp_1": {
+     "tex": "Assets/Art/Catalogue/lights/tex/industrial_wall_lamp_1.jpg",
+     "lum": 0.3411
+    }
+   },
+   "fbx": "Assets/Art/Catalogue/lights/industrial_wall_lamp.fbx",
+   "thumb": "Art/catalogue/final/lights/industrial_wall_lamp.png",
+   "source": "Poly Haven: industrial_wall_lamp (CC0), by Kuutti Siitonen",
+   "recolour": true
+  },
+  {
+   "id": "industrial_wall_sconce",
+   "cat": "lights",
+   "name": "Industrial Wall Sconce",
+   "size": [
+    0.15,
+    0.252,
+    0.342
+   ],
+   "tris": 9826,
+   "materials": {
+    "cc0_industrial_wall_sconce_0": "#FFFFFF",
+    "cc0_industrial_wall_sconce_1": "#FFFFFF"
+   },
+   "textures": {
+    "cc0_industrial_wall_sconce_0": {
+     "tex": "Assets/Art/Catalogue/lights/tex/industrial_wall_sconce_0.jpg",
+     "lum": 0.1484
+    },
+    "cc0_industrial_wall_sconce_1": {
+     "tex": "Assets/Art/Catalogue/lights/tex/industrial_wall_sconce_1.jpg",
+     "lum": 0.4198
+    }
+   },
+   "fbx": "Assets/Art/Catalogue/lights/industrial_wall_sconce.fbx",
+   "thumb": "Art/catalogue/final/lights/industrial_wall_sconce.png",
+   "source": "Poly Haven: industrial_wall_sconce (CC0), by Ulan Cabanilla",
+   "recolour": true
   },
   {
    "id": "lamp_desk",
@@ -1780,6 +4847,65 @@
    "thumb": "Art/catalogue/final/lights/lamp_table_mushroom.png"
   },
   {
+   "id": "lantern_01",
+   "cat": "lights",
+   "name": "Lantern 1",
+   "size": [
+    0.122,
+    0.097,
+    0.294
+   ],
+   "tris": 16000,
+   "materials": {
+    "cc0_lantern_01_0": "#FFFFFF",
+    "cc0_lantern_01_1": "#FFFFFF"
+   },
+   "textures": {
+    "cc0_lantern_01_0": {
+     "tex": "Assets/Art/Catalogue/lights/tex/lantern_01_0.jpg",
+     "lum": 0.06
+    },
+    "cc0_lantern_01_1": {
+     "tex": "Assets/Art/Catalogue/lights/tex/lantern_01_1.jpg",
+     "lum": 0.06
+    }
+   },
+   "fbx": "Assets/Art/Catalogue/lights/lantern_01.fbx",
+   "thumb": "Art/catalogue/final/lights/lantern_01.png",
+   "source": "Poly Haven: Lantern_01 (CC0), by Rajil Jose Macatangay",
+   "recolour": true
+  },
+  {
+   "id": "lantern_chandelier_01",
+   "cat": "lights",
+   "name": "Lantern Chandelier 1",
+   "size": [
+    0.579,
+    0.575,
+    0.878
+   ],
+   "tris": 5971,
+   "materials": {
+    "cc0_lantern_chandelier_01_0": "#FFFFFF",
+    "cc0_lantern_chandelier_01_1": "#FFFFFF",
+    "cc0_lantern_chandelier_01_2": "#E6DDC2"
+   },
+   "textures": {
+    "cc0_lantern_chandelier_01_0": {
+     "tex": "Assets/Art/Catalogue/lights/tex/lantern_chandelier_01_0.jpg",
+     "lum": 0.0931
+    },
+    "cc0_lantern_chandelier_01_1": {
+     "tex": "Assets/Art/Catalogue/lights/tex/lantern_chandelier_01_1.jpg",
+     "lum": 0.0402
+    }
+   },
+   "fbx": "Assets/Art/Catalogue/lights/lantern_chandelier_01.fbx",
+   "thumb": "Art/catalogue/final/lights/lantern_chandelier_01.png",
+   "source": "Poly Haven: lantern_chandelier_01 (CC0), by Kirill Sannikov",
+   "recolour": true
+  },
+  {
    "id": "lantern_garden",
    "cat": "lights",
    "name": "garden lantern with candle",
@@ -1798,6 +4924,127 @@
    },
    "fbx": "Assets/Art/Catalogue/lights/lantern_garden.fbx",
    "thumb": "Art/catalogue/final/lights/lantern_garden.png"
+  },
+  {
+   "id": "modern_ceiling_lamp_01",
+   "cat": "lights",
+   "name": "Modern Ceiling Lamp 1",
+   "size": [
+    0.432,
+    0.432,
+    0.952
+   ],
+   "tris": 5602,
+   "materials": {
+    "cc0_modern_ceiling_lamp_01_0": "#FFFFFF",
+    "cc0_modern_ceiling_lamp_01_1": "#FFFFFF",
+    "cc0_modern_ceiling_lamp_01_2": "#FFFFFF"
+   },
+   "textures": {
+    "cc0_modern_ceiling_lamp_01_0": {
+     "tex": "Assets/Art/Catalogue/lights/tex/modern_ceiling_lamp_01_0.jpg",
+     "lum": 0.4321
+    },
+    "cc0_modern_ceiling_lamp_01_1": {
+     "tex": "Assets/Art/Catalogue/lights/tex/modern_ceiling_lamp_01_1.jpg",
+     "lum": 0.4321
+    },
+    "cc0_modern_ceiling_lamp_01_2": {
+     "tex": "Assets/Art/Catalogue/lights/tex/modern_ceiling_lamp_01_2.jpg",
+     "lum": 0.4321
+    }
+   },
+   "fbx": "Assets/Art/Catalogue/lights/modern_ceiling_lamp_01.fbx",
+   "thumb": "Art/catalogue/final/lights/modern_ceiling_lamp_01.png",
+   "source": "Poly Haven: modern_ceiling_lamp_01 (CC0), by James Ray Cock",
+   "recolour": true
+  },
+  {
+   "id": "vintage_oil_lamp",
+   "cat": "lights",
+   "name": "Vintage Oil Lamp",
+   "size": [
+    0.22,
+    0.22,
+    0.802
+   ],
+   "tris": 7208,
+   "materials": {
+    "cc0_vintage_oil_lamp_0": "#FFFFFF",
+    "cc0_vintage_oil_lamp_1": "#FFFFFF",
+    "cc0_vintage_oil_lamp_2": "#FFFFFF"
+   },
+   "textures": {
+    "cc0_vintage_oil_lamp_0": {
+     "tex": "Assets/Art/Catalogue/lights/tex/vintage_oil_lamp_0.jpg",
+     "lum": 0.02
+    },
+    "cc0_vintage_oil_lamp_1": {
+     "tex": "Assets/Art/Catalogue/lights/tex/vintage_oil_lamp_1.jpg",
+     "lum": 0.1396
+    },
+    "cc0_vintage_oil_lamp_2": {
+     "tex": "Assets/Art/Catalogue/lights/tex/vintage_oil_lamp_2.jpg",
+     "lum": 0.0605
+    }
+   },
+   "fbx": "Assets/Art/Catalogue/lights/vintage_oil_lamp.fbx",
+   "thumb": "Art/catalogue/final/lights/vintage_oil_lamp.png",
+   "source": "Poly Haven: vintage_oil_lamp (CC0), by Monsta3D",
+   "recolour": true
+  },
+  {
+   "id": "wooden_candlestick",
+   "cat": "lights",
+   "name": "Wooden Candlestick",
+   "size": [
+    0.097,
+    0.099,
+    0.22
+   ],
+   "tris": 16000,
+   "materials": {
+    "cc0_wooden_candlestick": "#FFFFFF"
+   },
+   "textures": {
+    "cc0_wooden_candlestick": {
+     "tex": "Assets/Art/Catalogue/lights/tex/wooden_candlestick.jpg",
+     "lum": 0.0825
+    }
+   },
+   "fbx": "Assets/Art/Catalogue/lights/wooden_candlestick.fbx",
+   "thumb": "Art/catalogue/final/lights/wooden_candlestick.png",
+   "source": "Poly Haven: wooden_candlestick (CC0), by Josh Dean",
+   "recolour": true
+  },
+  {
+   "id": "wooden_lantern_01",
+   "cat": "lights",
+   "name": "Wooden Lantern 1",
+   "size": [
+    0.221,
+    0.235,
+    0.53
+   ],
+   "tris": 8321,
+   "materials": {
+    "cc0_wooden_lantern_01_0": "#FFFFFF",
+    "cc0_wooden_lantern_01_1": "#FFFFFF"
+   },
+   "textures": {
+    "cc0_wooden_lantern_01_0": {
+     "tex": "Assets/Art/Catalogue/lights/tex/wooden_lantern_01_0.jpg",
+     "lum": 0.1041
+    },
+    "cc0_wooden_lantern_01_1": {
+     "tex": "Assets/Art/Catalogue/lights/tex/wooden_lantern_01_1.jpg",
+     "lum": 0.0247
+    }
+   },
+   "fbx": "Assets/Art/Catalogue/lights/wooden_lantern_01.fbx",
+   "thumb": "Art/catalogue/final/lights/wooden_lantern_01.png",
+   "source": "Poly Haven: wooden_lantern_01 (CC0), by James Ray Cock",
+   "recolour": true
   },
   {
    "id": "bbq_grill",
@@ -1937,6 +5184,78 @@
    "thumb": "Art/catalogue/final/outdoor/garden_gnome.png"
   },
   {
+   "id": "garden_gnome_2",
+   "cat": "outdoor",
+   "name": "Garden Gnome",
+   "size": [
+    0.258,
+    0.21,
+    0.599
+   ],
+   "tris": 15998,
+   "materials": {
+    "cc0_garden_gnome_2": "#FFFFFF"
+   },
+   "textures": {
+    "cc0_garden_gnome_2": {
+     "tex": "Assets/Art/Catalogue/outdoor/tex/garden_gnome_2.jpg",
+     "lum": 0.2334
+    }
+   },
+   "fbx": "Assets/Art/Catalogue/outdoor/garden_gnome_2.fbx",
+   "thumb": "Art/catalogue/final/outdoor/garden_gnome_2.png",
+   "source": "Poly Haven: garden_gnome (CC0), by Bhargav Kubal",
+   "recolour": true
+  },
+  {
+   "id": "garden_hose_wall_mounted_01",
+   "cat": "outdoor",
+   "name": "Garden Hose Wall Mounted 1",
+   "size": [
+    0.467,
+    0.25,
+    0.557
+   ],
+   "tris": 11684,
+   "materials": {
+    "cc0_garden_hose_wall_mounted_01": "#FFFFFF"
+   },
+   "textures": {
+    "cc0_garden_hose_wall_mounted_01": {
+     "tex": "Assets/Art/Catalogue/outdoor/tex/garden_hose_wall_mounted_01.jpg",
+     "lum": 0.0638
+    }
+   },
+   "fbx": "Assets/Art/Catalogue/outdoor/garden_hose_wall_mounted_01.fbx",
+   "thumb": "Art/catalogue/final/outdoor/garden_hose_wall_mounted_01.png",
+   "source": "Poly Haven: garden_hose_wall_mounted_01 (CC0), by Kuutti Siitonen",
+   "recolour": true
+  },
+  {
+   "id": "garden_sprinkler_01",
+   "cat": "outdoor",
+   "name": "Garden Sprinkler 1",
+   "size": [
+    0.351,
+    0.249,
+    0.203
+   ],
+   "tris": 8192,
+   "materials": {
+    "cc0_garden_sprinkler_01": "#FFFFFF"
+   },
+   "textures": {
+    "cc0_garden_sprinkler_01": {
+     "tex": "Assets/Art/Catalogue/outdoor/tex/garden_sprinkler_01.jpg",
+     "lum": 0.1697
+    }
+   },
+   "fbx": "Assets/Art/Catalogue/outdoor/garden_sprinkler_01.fbx",
+   "thumb": "Art/catalogue/final/outdoor/garden_sprinkler_01.png",
+   "source": "Poly Haven: garden_sprinkler_01 (CC0), by Amal Kumar",
+   "recolour": true
+  },
+  {
    "id": "hammock_stand",
    "cat": "outdoor",
    "name": "hammock on a wooden stand",
@@ -1974,6 +5293,30 @@
    "thumb": "Art/catalogue/final/outdoor/hot_tub.png"
   },
   {
+   "id": "lifebuoy",
+   "cat": "outdoor",
+   "name": "Lifebuoy",
+   "size": [
+    0.783,
+    0.155,
+    0.841
+   ],
+   "tris": 10728,
+   "materials": {
+    "cc0_lifebuoy": "#FFFFFF"
+   },
+   "textures": {
+    "cc0_lifebuoy": {
+     "tex": "Assets/Art/Catalogue/outdoor/tex/lifebuoy.jpg",
+     "lum": 0.1637
+    }
+   },
+   "fbx": "Assets/Art/Catalogue/outdoor/lifebuoy.fbx",
+   "thumb": "Art/catalogue/final/outdoor/lifebuoy.png",
+   "source": "Poly Haven: lifebuoy (CC0), by Hank Kaamura",
+   "recolour": true
+  },
+  {
    "id": "mailbox",
    "cat": "outdoor",
    "name": "mailbox on a post",
@@ -1992,6 +5335,79 @@
    },
    "fbx": "Assets/Art/Catalogue/outdoor/mailbox.fbx",
    "thumb": "Art/catalogue/final/outdoor/mailbox.png"
+  },
+  {
+   "id": "modular_street_seating",
+   "cat": "outdoor",
+   "name": "Modular Street Seating",
+   "size": [
+    4.34,
+    0.77,
+    0.95
+   ],
+   "tris": 15999,
+   "materials": {
+    "cc0_modular_street_seating_0": "#FFFFFF",
+    "cc0_modular_street_seating_1": "#FFFFFF",
+    "cc0_modular_street_seating_2": "#FFFFFF",
+    "cc0_modular_street_seating_3": "#FFFFFF",
+    "cc0_modular_street_seating_4": "#FFFFFF"
+   },
+   "textures": {
+    "cc0_modular_street_seating_0": {
+     "tex": "Assets/Art/Catalogue/outdoor/tex/modular_street_seating_0.jpg",
+     "lum": 0.0979
+    },
+    "cc0_modular_street_seating_1": {
+     "tex": "Assets/Art/Catalogue/outdoor/tex/modular_street_seating_1.jpg",
+     "lum": 0.0809
+    },
+    "cc0_modular_street_seating_2": {
+     "tex": "Assets/Art/Catalogue/outdoor/tex/modular_street_seating_2.jpg",
+     "lum": 0.0979
+    },
+    "cc0_modular_street_seating_3": {
+     "tex": "Assets/Art/Catalogue/outdoor/tex/modular_street_seating_3.jpg",
+     "lum": 0.063
+    },
+    "cc0_modular_street_seating_4": {
+     "tex": "Assets/Art/Catalogue/outdoor/tex/modular_street_seating_4.jpg",
+     "lum": 0.02
+    }
+   },
+   "fbx": "Assets/Art/Catalogue/outdoor/modular_street_seating.fbx",
+   "thumb": "Art/catalogue/final/outdoor/modular_street_seating.png",
+   "source": "Poly Haven: modular_street_seating (CC0), by Stuart Attenborrow",
+   "recolour": true
+  },
+  {
+   "id": "outdoor_table_chair_set_01",
+   "cat": "outdoor",
+   "name": "Outdoor Table Chair Set 1",
+   "size": [
+    0.742,
+    1.717,
+    0.859
+   ],
+   "tris": 9828,
+   "materials": {
+    "cc0_outdoor_table_chair_set_01_0": "#FFFFFF",
+    "cc0_outdoor_table_chair_set_01_1": "#FFFFFF"
+   },
+   "textures": {
+    "cc0_outdoor_table_chair_set_01_0": {
+     "tex": "Assets/Art/Catalogue/outdoor/tex/outdoor_table_chair_set_01_0.jpg",
+     "lum": 0.1561
+    },
+    "cc0_outdoor_table_chair_set_01_1": {
+     "tex": "Assets/Art/Catalogue/outdoor/tex/outdoor_table_chair_set_01_1.jpg",
+     "lum": 0.1677
+    }
+   },
+   "fbx": "Assets/Art/Catalogue/outdoor/outdoor_table_chair_set_01.fbx",
+   "thumb": "Art/catalogue/final/outdoor/outdoor_table_chair_set_01.png",
+   "source": "Poly Haven: outdoor_table_chair_set_01 (CC0), by James Ray Cock",
+   "recolour": true
   },
   {
    "id": "parasol",
@@ -2032,6 +5448,194 @@
    "thumb": "Art/catalogue/final/outdoor/patio_set.png"
   },
   {
+   "id": "planter_box_01",
+   "cat": "outdoor",
+   "name": "Planter Box 1",
+   "size": [
+    0.913,
+    0.414,
+    0.425
+   ],
+   "tris": 8094,
+   "materials": {
+    "cc0_planter_box_01": "#FFFFFF"
+   },
+   "textures": {
+    "cc0_planter_box_01": {
+     "tex": "Assets/Art/Catalogue/outdoor/tex/planter_box_01.jpg",
+     "lum": 0.0376
+    }
+   },
+   "fbx": "Assets/Art/Catalogue/outdoor/planter_box_01.fbx",
+   "thumb": "Art/catalogue/final/outdoor/planter_box_01.png",
+   "source": "Poly Haven: planter_box_01 (CC0), by James Ray Cock",
+   "recolour": true
+  },
+  {
+   "id": "planter_box_02",
+   "cat": "outdoor",
+   "name": "Planter Box 2",
+   "size": [
+    1.252,
+    0.467,
+    0.453
+   ],
+   "tris": 10944,
+   "materials": {
+    "cc0_planter_box_02": "#FFFFFF"
+   },
+   "textures": {
+    "cc0_planter_box_02": {
+     "tex": "Assets/Art/Catalogue/outdoor/tex/planter_box_02.jpg",
+     "lum": 0.0368
+    }
+   },
+   "fbx": "Assets/Art/Catalogue/outdoor/planter_box_02.fbx",
+   "thumb": "Art/catalogue/final/outdoor/planter_box_02.png",
+   "source": "Poly Haven: planter_box_02 (CC0), by James Ray Cock",
+   "recolour": true
+  },
+  {
+   "id": "planter_box_03",
+   "cat": "outdoor",
+   "name": "Planter Box 3",
+   "size": [
+    0.914,
+    0.656,
+    0.855
+   ],
+   "tris": 13112,
+   "materials": {
+    "cc0_planter_box_03": "#FFFFFF"
+   },
+   "textures": {
+    "cc0_planter_box_03": {
+     "tex": "Assets/Art/Catalogue/outdoor/tex/planter_box_03.jpg",
+     "lum": 0.0425
+    }
+   },
+   "fbx": "Assets/Art/Catalogue/outdoor/planter_box_03.fbx",
+   "thumb": "Art/catalogue/final/outdoor/planter_box_03.png",
+   "source": "Poly Haven: planter_box_03 (CC0), by James Ray Cock",
+   "recolour": true
+  },
+  {
+   "id": "planter_pot_clay",
+   "cat": "outdoor",
+   "name": "Planter Pot Clay",
+   "size": [
+    0.266,
+    0.263,
+    0.222
+   ],
+   "tris": 3080,
+   "materials": {
+    "cc0_planter_pot_clay": "#FFFFFF"
+   },
+   "textures": {
+    "cc0_planter_pot_clay": {
+     "tex": "Assets/Art/Catalogue/outdoor/tex/planter_pot_clay.jpg",
+     "lum": 0.1569
+    }
+   },
+   "fbx": "Assets/Art/Catalogue/outdoor/planter_pot_clay.fbx",
+   "thumb": "Art/catalogue/final/outdoor/planter_pot_clay.png",
+   "source": "Poly Haven: planter_pot_clay (CC0), by Amal Kumar",
+   "recolour": true
+  },
+  {
+   "id": "stone_fire_pit",
+   "cat": "outdoor",
+   "name": "Stone Fire Pit",
+   "size": [
+    1.448,
+    1.433,
+    0.388
+   ],
+   "tris": 3887,
+   "materials": {
+    "cc0_stone_fire_pit": "#FFFFFF"
+   },
+   "textures": {
+    "cc0_stone_fire_pit": {
+     "tex": "Assets/Art/Catalogue/outdoor/tex/stone_fire_pit.jpg",
+     "lum": 0.1058
+    }
+   },
+   "fbx": "Assets/Art/Catalogue/outdoor/stone_fire_pit.fbx",
+   "thumb": "Art/catalogue/final/outdoor/stone_fire_pit.png",
+   "source": "Poly Haven: stone_fire_pit (CC0), by Sebastian Platen",
+   "recolour": true
+  },
+  {
+   "id": "street_lamp_01",
+   "cat": "outdoor",
+   "name": "Street Lamp 1",
+   "size": [
+    0.704,
+    0.386,
+    3.871
+   ],
+   "tris": 15999,
+   "materials": {
+    "cc0_street_lamp_01_0": "#FFFFFF",
+    "cc0_street_lamp_01_1": "#FFFFFF",
+    "cc0_street_lamp_01_2": "#FFFFFF"
+   },
+   "textures": {
+    "cc0_street_lamp_01_0": {
+     "tex": "Assets/Art/Catalogue/outdoor/tex/street_lamp_01_0.jpg",
+     "lum": 0.0454
+    },
+    "cc0_street_lamp_01_1": {
+     "tex": "Assets/Art/Catalogue/outdoor/tex/street_lamp_01_1.jpg",
+     "lum": 0.0454
+    },
+    "cc0_street_lamp_01_2": {
+     "tex": "Assets/Art/Catalogue/outdoor/tex/street_lamp_01_2.jpg",
+     "lum": 0.0454
+    }
+   },
+   "fbx": "Assets/Art/Catalogue/outdoor/street_lamp_01.fbx",
+   "thumb": "Art/catalogue/final/outdoor/street_lamp_01.png",
+   "source": "Poly Haven: street_lamp_01 (CC0), by Josh Dean",
+   "recolour": true
+  },
+  {
+   "id": "street_lamp_02",
+   "cat": "outdoor",
+   "name": "Street Lamp 2",
+   "size": [
+    0.386,
+    0.807,
+    1.675
+   ],
+   "tris": 16000,
+   "materials": {
+    "cc0_street_lamp_02_0": "#FFFFFF",
+    "cc0_street_lamp_02_1": "#FFFFFF",
+    "cc0_street_lamp_02_2": "#FFFFFF"
+   },
+   "textures": {
+    "cc0_street_lamp_02_0": {
+     "tex": "Assets/Art/Catalogue/outdoor/tex/street_lamp_02_0.jpg",
+     "lum": 0.0525
+    },
+    "cc0_street_lamp_02_1": {
+     "tex": "Assets/Art/Catalogue/outdoor/tex/street_lamp_02_1.jpg",
+     "lum": 0.0525
+    },
+    "cc0_street_lamp_02_2": {
+     "tex": "Assets/Art/Catalogue/outdoor/tex/street_lamp_02_2.jpg",
+     "lum": 0.0525
+    }
+   },
+   "fbx": "Assets/Art/Catalogue/outdoor/street_lamp_02.fbx",
+   "thumb": "Art/catalogue/final/outdoor/street_lamp_02.png",
+   "source": "Poly Haven: street_lamp_02 (CC0), by Josh Dean",
+   "recolour": true
+  },
+  {
    "id": "swing_seat",
    "cat": "outdoor",
    "name": "porch swing seat",
@@ -2067,6 +5671,83 @@
    },
    "fbx": "Assets/Art/Catalogue/outdoor/watering_can.fbx",
    "thumb": "Art/catalogue/final/outdoor/watering_can.png"
+  },
+  {
+   "id": "watering_can_metal_01",
+   "cat": "outdoor",
+   "name": "Watering Can Metal 1",
+   "size": [
+    0.191,
+    0.452,
+    0.197
+   ],
+   "tris": 11837,
+   "materials": {
+    "cc0_watering_can_metal_01": "#FFFFFF"
+   },
+   "textures": {
+    "cc0_watering_can_metal_01": {
+     "tex": "Assets/Art/Catalogue/outdoor/tex/watering_can_metal_01.jpg",
+     "lum": 0.2489
+    }
+   },
+   "fbx": "Assets/Art/Catalogue/outdoor/watering_can_metal_01.fbx",
+   "thumb": "Art/catalogue/final/outdoor/watering_can_metal_01.png",
+   "source": "Poly Haven: watering_can_metal_01 (CC0), by Charles Nderitu",
+   "recolour": true
+  },
+  {
+   "id": "wooden_bucket_02",
+   "cat": "outdoor",
+   "name": "Wooden Bucket 2",
+   "size": [
+    0.615,
+    0.616,
+    0.35
+   ],
+   "tris": 7252,
+   "materials": {
+    "cc0_wooden_bucket_02": "#FFFFFF"
+   },
+   "textures": {
+    "cc0_wooden_bucket_02": {
+     "tex": "Assets/Art/Catalogue/outdoor/tex/wooden_bucket_02.jpg",
+     "lum": 0.0463
+    }
+   },
+   "fbx": "Assets/Art/Catalogue/outdoor/wooden_bucket_02.fbx",
+   "thumb": "Art/catalogue/final/outdoor/wooden_bucket_02.png",
+   "source": "Poly Haven: wooden_bucket_02 (CC0), by James Ray Cock",
+   "recolour": true
+  },
+  {
+   "id": "wooden_picnic_table",
+   "cat": "outdoor",
+   "name": "Wooden Picnic Table",
+   "size": [
+    2.241,
+    3.022,
+    0.746
+   ],
+   "tris": 10210,
+   "materials": {
+    "cc0_wooden_picnic_table_0": "#FFFFFF",
+    "cc0_wooden_picnic_table_1": "#FFFFFF"
+   },
+   "textures": {
+    "cc0_wooden_picnic_table_0": {
+     "tex": "Assets/Art/Catalogue/outdoor/tex/wooden_picnic_table_0.jpg",
+     "lum": 0.0787
+    },
+    "cc0_wooden_picnic_table_1": {
+     "tex": "Assets/Art/Catalogue/outdoor/tex/wooden_picnic_table_1.jpg",
+     "lum": 0.0634
+    }
+   },
+   "fbx": "Assets/Art/Catalogue/outdoor/wooden_picnic_table.fbx",
+   "thumb": "Art/catalogue/final/outdoor/wooden_picnic_table.png",
+   "source": "Poly Haven: wooden_picnic_table (CC0), by Ulan Cabanilla",
+   "recolour": true
   },
   {
    "id": "bush_round",
@@ -2462,6 +6143,30 @@
    "thumb": "Art/catalogue/final/seasonal/snowman.png"
   },
   {
+   "id": "armchair_01",
+   "cat": "seating",
+   "name": "Arm Chair 1",
+   "size": [
+    0.848,
+    0.766,
+    1.065
+   ],
+   "tris": 5626,
+   "materials": {
+    "cc0_armchair_01": "#FFFFFF"
+   },
+   "textures": {
+    "cc0_armchair_01": {
+     "tex": "Assets/Art/Catalogue/seating/tex/armchair_01.jpg",
+     "lum": 0.2013
+    }
+   },
+   "fbx": "Assets/Art/Catalogue/seating/armchair_01.fbx",
+   "thumb": "Art/catalogue/final/seating/armchair_01.png",
+   "source": "Poly Haven: ArmChair_01 (CC0), by Kirill Sannikov",
+   "recolour": true
+  },
+  {
    "id": "armchair_rattan",
    "cat": "seating",
    "name": "rattan armchair with cream cushion",
@@ -2517,6 +6222,30 @@
    "thumb": "Art/catalogue/final/seating/armchair_wingback.png"
   },
   {
+   "id": "bar_chair_round_01",
+   "cat": "seating",
+   "name": "Bar Chair Round 1",
+   "size": [
+    0.483,
+    0.486,
+    0.751
+   ],
+   "tris": 14373,
+   "materials": {
+    "cc0_bar_chair_round_01": "#FFFFFF"
+   },
+   "textures": {
+    "cc0_bar_chair_round_01": {
+     "tex": "Assets/Art/Catalogue/seating/tex/bar_chair_round_01.jpg",
+     "lum": 0.0475
+    }
+   },
+   "fbx": "Assets/Art/Catalogue/seating/bar_chair_round_01.fbx",
+   "thumb": "Art/catalogue/final/seating/bar_chair_round_01.png",
+   "source": "Poly Haven: bar_chair_round_01 (CC0), by Dairon Sanchez",
+   "recolour": true
+  },
+  {
    "id": "bar_stool_round",
    "cat": "seating",
    "name": "round bar stool, wood and brass",
@@ -2532,6 +6261,30 @@
    },
    "fbx": "Assets/Art/Catalogue/seating/bar_stool_round.fbx",
    "thumb": "Art/catalogue/final/seating/bar_stool_round.png"
+  },
+  {
+   "id": "barbershopchair_01",
+   "cat": "seating",
+   "name": "Barber Shop Chair 1",
+   "size": [
+    0.757,
+    1.328,
+    1.489
+   ],
+   "tris": 4280,
+   "materials": {
+    "cc0_barbershopchair_01": "#FFFFFF"
+   },
+   "textures": {
+    "cc0_barbershopchair_01": {
+     "tex": "Assets/Art/Catalogue/seating/tex/barbershopchair_01.jpg",
+     "lum": 0.1605
+    }
+   },
+   "fbx": "Assets/Art/Catalogue/seating/barbershopchair_01.fbx",
+   "thumb": "Art/catalogue/final/seating/barbershopchair_01.png",
+   "source": "Poly Haven: BarberShopChair_01 (CC0), by Fernando Quinn",
+   "recolour": true
   },
   {
    "id": "beanbag_round",
@@ -2567,6 +6320,102 @@
    },
    "fbx": "Assets/Art/Catalogue/seating/bench_wooden.fbx",
    "thumb": "Art/catalogue/final/seating/bench_wooden.png"
+  },
+  {
+   "id": "chinese_armchair",
+   "cat": "seating",
+   "name": "Chinese Armchair",
+   "size": [
+    0.848,
+    0.789,
+    1.587
+   ],
+   "tris": 2675,
+   "materials": {
+    "cc0_chinese_armchair": "#FFFFFF"
+   },
+   "textures": {
+    "cc0_chinese_armchair": {
+     "tex": "Assets/Art/Catalogue/seating/tex/chinese_armchair.jpg",
+     "lum": 0.0312
+    }
+   },
+   "fbx": "Assets/Art/Catalogue/seating/chinese_armchair.fbx",
+   "thumb": "Art/catalogue/final/seating/chinese_armchair.png",
+   "source": "Poly Haven: chinese_armchair (CC0), by Kirill Sannikov",
+   "recolour": true
+  },
+  {
+   "id": "chinese_sofa",
+   "cat": "seating",
+   "name": "Chinese Sofa",
+   "size": [
+    2.285,
+    0.969,
+    0.86
+   ],
+   "tris": 704,
+   "materials": {
+    "cc0_chinese_sofa": "#FFFFFF"
+   },
+   "textures": {
+    "cc0_chinese_sofa": {
+     "tex": "Assets/Art/Catalogue/seating/tex/chinese_sofa.jpg",
+     "lum": 0.0612
+    }
+   },
+   "fbx": "Assets/Art/Catalogue/seating/chinese_sofa.fbx",
+   "thumb": "Art/catalogue/final/seating/chinese_sofa.png",
+   "source": "Poly Haven: chinese_sofa (CC0), by Kirill Sannikov",
+   "recolour": true
+  },
+  {
+   "id": "chinese_stool",
+   "cat": "seating",
+   "name": "Chinese Stool",
+   "size": [
+    0.599,
+    0.506,
+    0.631
+   ],
+   "tris": 1090,
+   "materials": {
+    "cc0_chinese_stool": "#FFFFFF"
+   },
+   "textures": {
+    "cc0_chinese_stool": {
+     "tex": "Assets/Art/Catalogue/seating/tex/chinese_stool.jpg",
+     "lum": 0.0275
+    }
+   },
+   "fbx": "Assets/Art/Catalogue/seating/chinese_stool.fbx",
+   "thumb": "Art/catalogue/final/seating/chinese_stool.png",
+   "source": "Poly Haven: chinese_stool (CC0), by Kirill Sannikov",
+   "recolour": true
+  },
+  {
+   "id": "dining_chair_02",
+   "cat": "seating",
+   "name": "Dining Chair 2",
+   "size": [
+    0.434,
+    0.576,
+    0.973
+   ],
+   "tris": 16000,
+   "materials": {
+    "cc0_dining_chair_02": "#FFFFFF"
+   },
+   "textures": {
+    "cc0_dining_chair_02": {
+     "tex": "Assets/Art/Catalogue/seating/tex/dining_chair_02.jpg",
+     "lum": 0.02
+    }
+   },
+   "fbx": "Assets/Art/Catalogue/seating/dining_chair_02.fbx",
+   "thumb": "Art/catalogue/final/seating/dining_chair_02.png",
+   "source": "Poly Haven: dining_chair_02 (CC0), by James Ray Cock",
+   "recolour": true
   },
   {
    "id": "dining_chair_cafe",
@@ -2640,6 +6489,54 @@
    "thumb": "Art/catalogue/final/seating/floor_cushion_square.png"
   },
   {
+   "id": "folding_wooden_stool",
+   "cat": "seating",
+   "name": "Folding Wooden Stool",
+   "size": [
+    0.528,
+    0.547,
+    0.442
+   ],
+   "tris": 6324,
+   "materials": {
+    "cc0_folding_wooden_stool": "#FFFFFF"
+   },
+   "textures": {
+    "cc0_folding_wooden_stool": {
+     "tex": "Assets/Art/Catalogue/seating/tex/folding_wooden_stool.jpg",
+     "lum": 0.1183
+    }
+   },
+   "fbx": "Assets/Art/Catalogue/seating/folding_wooden_stool.fbx",
+   "thumb": "Art/catalogue/final/seating/folding_wooden_stool.png",
+   "source": "Poly Haven: folding_wooden_stool (CC0), by Ulan Cabanilla",
+   "recolour": true
+  },
+  {
+   "id": "gallinera_chair",
+   "cat": "seating",
+   "name": "Gallinera Chair",
+   "size": [
+    0.581,
+    0.604,
+    1.034
+   ],
+   "tris": 11560,
+   "materials": {
+    "cc0_gallinera_chair": "#FFFFFF"
+   },
+   "textures": {
+    "cc0_gallinera_chair": {
+     "tex": "Assets/Art/Catalogue/seating/tex/gallinera_chair.jpg",
+     "lum": 0.02
+    }
+   },
+   "fbx": "Assets/Art/Catalogue/seating/gallinera_chair.fbx",
+   "thumb": "Art/catalogue/final/seating/gallinera_chair.png",
+   "source": "Poly Haven: gallinera_chair (CC0), by Ulan Cabanilla",
+   "recolour": true
+  },
+  {
    "id": "gaming_chair",
    "cat": "seating",
    "name": "gaming chair, pastel purple and black",
@@ -2657,6 +6554,155 @@
    },
    "fbx": "Assets/Art/Catalogue/seating/gaming_chair.fbx",
    "thumb": "Art/catalogue/final/seating/gaming_chair.png"
+  },
+  {
+   "id": "greenchair_01",
+   "cat": "seating",
+   "name": "Green Chair 1",
+   "size": [
+    0.673,
+    0.664,
+    1.059
+   ],
+   "tris": 4213,
+   "materials": {
+    "cc0_greenchair_01": "#FFFFFF"
+   },
+   "textures": {
+    "cc0_greenchair_01": {
+     "tex": "Assets/Art/Catalogue/seating/tex/greenchair_01.jpg",
+     "lum": 0.024
+    }
+   },
+   "fbx": "Assets/Art/Catalogue/seating/greenchair_01.fbx",
+   "thumb": "Art/catalogue/final/seating/greenchair_01.png",
+   "source": "Poly Haven: GreenChair_01 (CC0), by Kirill Sannikov",
+   "recolour": true
+  },
+  {
+   "id": "metal_stool_01",
+   "cat": "seating",
+   "name": "Metal Stool 1",
+   "size": [
+    0.352,
+    0.355,
+    0.883
+   ],
+   "tris": 8334,
+   "materials": {
+    "cc0_metal_stool_01": "#FFFFFF"
+   },
+   "textures": {
+    "cc0_metal_stool_01": {
+     "tex": "Assets/Art/Catalogue/seating/tex/metal_stool_01.jpg",
+     "lum": 0.0496
+    }
+   },
+   "fbx": "Assets/Art/Catalogue/seating/metal_stool_01.fbx",
+   "thumb": "Art/catalogue/final/seating/metal_stool_01.png",
+   "source": "Poly Haven: metal_stool_01 (CC0), by Ulan Cabanilla",
+   "recolour": true
+  },
+  {
+   "id": "metal_stool_02",
+   "cat": "seating",
+   "name": "Metal Stool 2",
+   "size": [
+    0.448,
+    0.473,
+    0.458
+   ],
+   "tris": 6532,
+   "materials": {
+    "cc0_metal_stool_02": "#FFFFFF"
+   },
+   "textures": {
+    "cc0_metal_stool_02": {
+     "tex": "Assets/Art/Catalogue/seating/tex/metal_stool_02.jpg",
+     "lum": 0.0666
+    }
+   },
+   "fbx": "Assets/Art/Catalogue/seating/metal_stool_02.fbx",
+   "thumb": "Art/catalogue/final/seating/metal_stool_02.png",
+   "source": "Poly Haven: metal_stool_02 (CC0), by Ulan Cabanilla",
+   "recolour": true
+  },
+  {
+   "id": "metal_stool_03",
+   "cat": "seating",
+   "name": "Metal Stool 3",
+   "size": [
+    0.461,
+    0.471,
+    1.023
+   ],
+   "tris": 6576,
+   "materials": {
+    "cc0_metal_stool_03": "#FFFFFF"
+   },
+   "textures": {
+    "cc0_metal_stool_03": {
+     "tex": "Assets/Art/Catalogue/seating/tex/metal_stool_03.jpg",
+     "lum": 0.0402
+    }
+   },
+   "fbx": "Assets/Art/Catalogue/seating/metal_stool_03.fbx",
+   "thumb": "Art/catalogue/final/seating/metal_stool_03.png",
+   "source": "Poly Haven: metal_stool_03 (CC0), by Flo Tasser",
+   "recolour": true
+  },
+  {
+   "id": "mid_century_lounge_chair",
+   "cat": "seating",
+   "name": "Mid Century Lounge Chair",
+   "size": [
+    1.009,
+    1.19,
+    1.169
+   ],
+   "tris": 6148,
+   "materials": {
+    "cc0_mid_century_lounge_chair": "#FFFFFF"
+   },
+   "textures": {
+    "cc0_mid_century_lounge_chair": {
+     "tex": "Assets/Art/Catalogue/seating/tex/mid_century_lounge_chair.jpg",
+     "lum": 0.1138
+    }
+   },
+   "fbx": "Assets/Art/Catalogue/seating/mid_century_lounge_chair.fbx",
+   "thumb": "Art/catalogue/final/seating/mid_century_lounge_chair.png",
+   "source": "Poly Haven: mid_century_lounge_chair (CC0), by Kuutti Siitonen",
+   "recolour": true
+  },
+  {
+   "id": "modern_arm_chair_01",
+   "cat": "seating",
+   "name": "Modern Arm Chair 1",
+   "size": [
+    0.82,
+    0.987,
+    1.023
+   ],
+   "tris": 8916,
+   "materials": {
+    "cc0_modern_arm_chair_01_0": "#FFFFFF",
+    "cc0_modern_arm_chair_01_1": "#FFFFFF"
+   },
+   "textures": {
+    "cc0_modern_arm_chair_01_0": {
+     "tex": "Assets/Art/Catalogue/seating/tex/modern_arm_chair_01_0.jpg",
+     "lum": 0.1205
+    },
+    "cc0_modern_arm_chair_01_1": {
+     "tex": "Assets/Art/Catalogue/seating/tex/modern_arm_chair_01_1.jpg",
+     "lum": 0.02
+    }
+   },
+   "fbx": "Assets/Art/Catalogue/seating/modern_arm_chair_01.fbx",
+   "thumb": "Art/catalogue/final/seating/modern_arm_chair_01.png",
+   "source": "Poly Haven: modern_arm_chair_01 (CC0), by Vibrant Nordic",
+   "recolour": true
   },
   {
    "id": "office_chair",
@@ -2678,6 +6724,30 @@
    "thumb": "Art/catalogue/final/seating/office_chair.png"
   },
   {
+   "id": "ottoman_01",
+   "cat": "seating",
+   "name": "Ottoman 1",
+   "size": [
+    0.885,
+    0.621,
+    0.624
+   ],
+   "tris": 4240,
+   "materials": {
+    "cc0_ottoman_01": "#FFFFFF"
+   },
+   "textures": {
+    "cc0_ottoman_01": {
+     "tex": "Assets/Art/Catalogue/seating/tex/ottoman_01.jpg",
+     "lum": 0.0246
+    }
+   },
+   "fbx": "Assets/Art/Catalogue/seating/ottoman_01.fbx",
+   "thumb": "Art/catalogue/final/seating/ottoman_01.png",
+   "source": "Poly Haven: Ottoman_01 (CC0), by Caspian Fortune",
+   "recolour": true
+  },
+  {
    "id": "ottoman_tufted",
    "cat": "seating",
    "name": "tufted ottoman footstool, dusty rose",
@@ -2695,6 +6765,150 @@
    },
    "fbx": "Assets/Art/Catalogue/seating/ottoman_tufted.fbx",
    "thumb": "Art/catalogue/final/seating/ottoman_tufted.png"
+  },
+  {
+   "id": "painted_wooden_bench",
+   "cat": "seating",
+   "name": "Painted Wooden Bench",
+   "size": [
+    1.165,
+    0.497,
+    0.889
+   ],
+   "tris": 630,
+   "materials": {
+    "cc0_painted_wooden_bench": "#FFFFFF"
+   },
+   "textures": {
+    "cc0_painted_wooden_bench": {
+     "tex": "Assets/Art/Catalogue/seating/tex/painted_wooden_bench.jpg",
+     "lum": 0.0498
+    }
+   },
+   "fbx": "Assets/Art/Catalogue/seating/painted_wooden_bench.fbx",
+   "thumb": "Art/catalogue/final/seating/painted_wooden_bench.png",
+   "source": "Poly Haven: painted_wooden_bench (CC0), by Kirill Sannikov",
+   "recolour": true
+  },
+  {
+   "id": "painted_wooden_chair_01",
+   "cat": "seating",
+   "name": "Painted Wooden Chair 1",
+   "size": [
+    0.432,
+    0.54,
+    0.956
+   ],
+   "tris": 724,
+   "materials": {
+    "cc0_painted_wooden_chair_01": "#FFFFFF"
+   },
+   "textures": {
+    "cc0_painted_wooden_chair_01": {
+     "tex": "Assets/Art/Catalogue/seating/tex/painted_wooden_chair_01.jpg",
+     "lum": 0.473
+    }
+   },
+   "fbx": "Assets/Art/Catalogue/seating/painted_wooden_chair_01.fbx",
+   "thumb": "Art/catalogue/final/seating/painted_wooden_chair_01.png",
+   "source": "Poly Haven: painted_wooden_chair_01 (CC0), by Kuutti Siitonen",
+   "recolour": true
+  },
+  {
+   "id": "painted_wooden_chair_02",
+   "cat": "seating",
+   "name": "Painted Wooden Chair 2",
+   "size": [
+    0.639,
+    0.662,
+    1.264
+   ],
+   "tris": 1246,
+   "materials": {
+    "cc0_painted_wooden_chair_02": "#FFFFFF"
+   },
+   "textures": {
+    "cc0_painted_wooden_chair_02": {
+     "tex": "Assets/Art/Catalogue/seating/tex/painted_wooden_chair_02.jpg",
+     "lum": 0.168
+    }
+   },
+   "fbx": "Assets/Art/Catalogue/seating/painted_wooden_chair_02.fbx",
+   "thumb": "Art/catalogue/final/seating/painted_wooden_chair_02.png",
+   "source": "Poly Haven: painted_wooden_chair_02 (CC0), by Kirill Sannikov",
+   "recolour": true
+  },
+  {
+   "id": "painted_wooden_sofa",
+   "cat": "seating",
+   "name": "Painted Wooden Sofa",
+   "size": [
+    2.452,
+    0.787,
+    1.281
+   ],
+   "tris": 5826,
+   "materials": {
+    "cc0_painted_wooden_sofa": "#FFFFFF"
+   },
+   "textures": {
+    "cc0_painted_wooden_sofa": {
+     "tex": "Assets/Art/Catalogue/seating/tex/painted_wooden_sofa.jpg",
+     "lum": 0.118
+    }
+   },
+   "fbx": "Assets/Art/Catalogue/seating/painted_wooden_sofa.fbx",
+   "thumb": "Art/catalogue/final/seating/painted_wooden_sofa.png",
+   "source": "Poly Haven: painted_wooden_sofa (CC0), by Kirill Sannikov",
+   "recolour": true
+  },
+  {
+   "id": "painted_wooden_stool",
+   "cat": "seating",
+   "name": "Painted Wooden Stool",
+   "size": [
+    0.385,
+    0.406,
+    0.579
+   ],
+   "tris": 676,
+   "materials": {
+    "cc0_painted_wooden_stool": "#FFFFFF"
+   },
+   "textures": {
+    "cc0_painted_wooden_stool": {
+     "tex": "Assets/Art/Catalogue/seating/tex/painted_wooden_stool.jpg",
+     "lum": 0.2121
+    }
+   },
+   "fbx": "Assets/Art/Catalogue/seating/painted_wooden_stool.fbx",
+   "thumb": "Art/catalogue/final/seating/painted_wooden_stool.png",
+   "source": "Poly Haven: painted_wooden_stool (CC0), by Kirill Sannikov",
+   "recolour": true
+  },
+  {
+   "id": "plastic_monobloc_chair_01",
+   "cat": "seating",
+   "name": "Plastic Monobloc Chair 1",
+   "size": [
+    0.642,
+    0.628,
+    0.88
+   ],
+   "tris": 3356,
+   "materials": {
+    "cc0_plastic_monobloc_chair_01": "#FFFFFF"
+   },
+   "textures": {
+    "cc0_plastic_monobloc_chair_01": {
+     "tex": "Assets/Art/Catalogue/seating/tex/plastic_monobloc_chair_01.jpg",
+     "lum": 0.4517
+    }
+   },
+   "fbx": "Assets/Art/Catalogue/seating/plastic_monobloc_chair_01.fbx",
+   "thumb": "Art/catalogue/final/seating/plastic_monobloc_chair_01.png",
+   "source": "Poly Haven: plastic_monobloc_chair_01 (CC0), by Kuutti Siitonen",
+   "recolour": true
   },
   {
    "id": "pouf_knitted",
@@ -2730,6 +6944,131 @@
    },
    "fbx": "Assets/Art/Catalogue/seating/rocking_chair.fbx",
    "thumb": "Art/catalogue/final/seating/rocking_chair.png"
+  },
+  {
+   "id": "rockingchair_01",
+   "cat": "seating",
+   "name": "Rockingchair 1",
+   "size": [
+    0.708,
+    0.833,
+    0.995
+   ],
+   "tris": 11866,
+   "materials": {
+    "cc0_rockingchair_01": "#FFFFFF"
+   },
+   "textures": {
+    "cc0_rockingchair_01": {
+     "tex": "Assets/Art/Catalogue/seating/tex/rockingchair_01.jpg",
+     "lum": 0.0289
+    }
+   },
+   "fbx": "Assets/Art/Catalogue/seating/rockingchair_01.fbx",
+   "thumb": "Art/catalogue/final/seating/rockingchair_01.png",
+   "source": "Poly Haven: Rockingchair_01 (CC0), by Jorge Camacho",
+   "recolour": true
+  },
+  {
+   "id": "schoolchair_01",
+   "cat": "seating",
+   "name": "School Chair 1",
+   "size": [
+    0.566,
+    0.675,
+    1.006
+   ],
+   "tris": 5072,
+   "materials": {
+    "cc0_schoolchair_01": "#FFFFFF"
+   },
+   "textures": {
+    "cc0_schoolchair_01": {
+     "tex": "Assets/Art/Catalogue/seating/tex/schoolchair_01.jpg",
+     "lum": 0.0913
+    }
+   },
+   "fbx": "Assets/Art/Catalogue/seating/schoolchair_01.fbx",
+   "thumb": "Art/catalogue/final/seating/schoolchair_01.png",
+   "source": "Poly Haven: SchoolChair_01 (CC0), by Ethan Place",
+   "recolour": true
+  },
+  {
+   "id": "sofa_01",
+   "cat": "seating",
+   "name": "Sofa 1",
+   "size": [
+    1.571,
+    0.658,
+    0.797
+   ],
+   "tris": 4101,
+   "materials": {
+    "cc0_sofa_01": "#FFFFFF"
+   },
+   "textures": {
+    "cc0_sofa_01": {
+     "tex": "Assets/Art/Catalogue/seating/tex/sofa_01.jpg",
+     "lum": 0.1854
+    }
+   },
+   "fbx": "Assets/Art/Catalogue/seating/sofa_01.fbx",
+   "thumb": "Art/catalogue/final/seating/sofa_01.png",
+   "source": "Poly Haven: Sofa_01 (CC0), by Kirill Sannikov",
+   "recolour": true
+  },
+  {
+   "id": "sofa_02",
+   "cat": "seating",
+   "name": "Sofa 2",
+   "size": [
+    1.807,
+    0.818,
+    0.709
+   ],
+   "tris": 2728,
+   "materials": {
+    "cc0_sofa_02": "#FFFFFF"
+   },
+   "textures": {
+    "cc0_sofa_02": {
+     "tex": "Assets/Art/Catalogue/seating/tex/sofa_02.jpg",
+     "lum": 0.02
+    }
+   },
+   "fbx": "Assets/Art/Catalogue/seating/sofa_02.fbx",
+   "thumb": "Art/catalogue/final/seating/sofa_02.png",
+   "source": "Poly Haven: sofa_02 (CC0), by Kirill Sannikov",
+   "recolour": true
+  },
+  {
+   "id": "sofa_03",
+   "cat": "seating",
+   "name": "Sofa 3",
+   "size": [
+    2.731,
+    0.925,
+    1.118
+   ],
+   "tris": 8003,
+   "materials": {
+    "cc0_sofa_03_0": "#FFFFFF",
+    "cc0_sofa_03_1": "#FFFFFF"
+   },
+   "textures": {
+    "cc0_sofa_03_0": {
+     "tex": "Assets/Art/Catalogue/seating/tex/sofa_03_0.jpg",
+     "lum": 0.0538
+    },
+    "cc0_sofa_03_1": {
+     "tex": "Assets/Art/Catalogue/seating/tex/sofa_03_1.jpg",
+     "lum": 0.0538
+    }
+   },
+   "fbx": "Assets/Art/Catalogue/seating/sofa_03.fbx",
+   "thumb": "Art/catalogue/final/seating/sofa_03.png",
+   "source": "Poly Haven: sofa_03 (CC0), by Fran Calvente",
+   "recolour": true
   },
   {
    "id": "sofa_chesterfield",
@@ -2804,6 +7143,102 @@
    "thumb": "Art/catalogue/final/seating/stool_milking.png"
   },
   {
+   "id": "wooden_stool_01",
+   "cat": "seating",
+   "name": "Wooden Stool 1",
+   "size": [
+    0.425,
+    0.442,
+    0.437
+   ],
+   "tris": 10946,
+   "materials": {
+    "cc0_wooden_stool_01": "#FFFFFF"
+   },
+   "textures": {
+    "cc0_wooden_stool_01": {
+     "tex": "Assets/Art/Catalogue/seating/tex/wooden_stool_01.jpg",
+     "lum": 0.1163
+    }
+   },
+   "fbx": "Assets/Art/Catalogue/seating/wooden_stool_01.fbx",
+   "thumb": "Art/catalogue/final/seating/wooden_stool_01.png",
+   "source": "Poly Haven: wooden_stool_01 (CC0), by Kuutti Siitonen",
+   "recolour": true
+  },
+  {
+   "id": "wooden_stool_02",
+   "cat": "seating",
+   "name": "Wooden Stool 2",
+   "size": [
+    0.265,
+    0.183,
+    0.182
+   ],
+   "tris": 11146,
+   "materials": {
+    "cc0_wooden_stool_02": "#FFFFFF"
+   },
+   "textures": {
+    "cc0_wooden_stool_02": {
+     "tex": "Assets/Art/Catalogue/seating/tex/wooden_stool_02.jpg",
+     "lum": 0.0602
+    }
+   },
+   "fbx": "Assets/Art/Catalogue/seating/wooden_stool_02.fbx",
+   "thumb": "Art/catalogue/final/seating/wooden_stool_02.png",
+   "source": "Poly Haven: wooden_stool_02 (CC0), by Kuutti Siitonen",
+   "recolour": true
+  },
+  {
+   "id": "woodenchair_01",
+   "cat": "seating",
+   "name": "Wooden Chair 1",
+   "size": [
+    0.688,
+    0.658,
+    2.274
+   ],
+   "tris": 16000,
+   "materials": {
+    "cc0_woodenchair_01": "#FFFFFF"
+   },
+   "textures": {
+    "cc0_woodenchair_01": {
+     "tex": "Assets/Art/Catalogue/seating/tex/woodenchair_01.jpg",
+     "lum": 0.0692
+    }
+   },
+   "fbx": "Assets/Art/Catalogue/seating/woodenchair_01.fbx",
+   "thumb": "Art/catalogue/final/seating/woodenchair_01.png",
+   "source": "Poly Haven: WoodenChair_01 (CC0), by Jake Mobley",
+   "recolour": true
+  },
+  {
+   "id": "barrel_01",
+   "cat": "storage",
+   "name": "Barrel_01",
+   "size": [
+    0.563,
+    0.563,
+    0.88
+   ],
+   "tris": 2682,
+   "materials": {
+    "cc0_barrel_01": "#FFFFFF"
+   },
+   "textures": {
+    "cc0_barrel_01": {
+     "tex": "Assets/Art/Catalogue/storage/tex/barrel_01.jpg",
+     "lum": 0.0585
+    }
+   },
+   "fbx": "Assets/Art/Catalogue/storage/barrel_01.fbx",
+   "thumb": "Art/catalogue/final/storage/barrel_01.png",
+   "source": "Poly Haven: Barrel_01 (CC0), by Jorge Camacho",
+   "recolour": true
+  },
+  {
    "id": "bookcase_low",
    "cat": "storage",
    "name": "low bookshelf with books and plants",
@@ -2859,6 +7294,78 @@
    "thumb": "Art/catalogue/final/storage/bookcase_tall.png"
   },
   {
+   "id": "cardboard_box_01",
+   "cat": "storage",
+   "name": "Cardboard Box 1",
+   "size": [
+    0.387,
+    0.516,
+    0.342
+   ],
+   "tris": 16000,
+   "materials": {
+    "cc0_cardboard_box_01": "#FFFFFF"
+   },
+   "textures": {
+    "cc0_cardboard_box_01": {
+     "tex": "Assets/Art/Catalogue/storage/tex/cardboard_box_01.jpg",
+     "lum": 0.2768
+    }
+   },
+   "fbx": "Assets/Art/Catalogue/storage/cardboard_box_01.fbx",
+   "thumb": "Art/catalogue/final/storage/cardboard_box_01.png",
+   "source": "Poly Haven: cardboard_box_01 (CC0), by Rahul Chaudhary",
+   "recolour": true
+  },
+  {
+   "id": "chinese_cabinet",
+   "cat": "storage",
+   "name": "Chinese Cabinet",
+   "size": [
+    1.262,
+    0.545,
+    2.872
+   ],
+   "tris": 15668,
+   "materials": {
+    "cc0_chinese_cabinet": "#FFFFFF"
+   },
+   "textures": {
+    "cc0_chinese_cabinet": {
+     "tex": "Assets/Art/Catalogue/storage/tex/chinese_cabinet.jpg",
+     "lum": 0.0421
+    }
+   },
+   "fbx": "Assets/Art/Catalogue/storage/chinese_cabinet.fbx",
+   "thumb": "Art/catalogue/final/storage/chinese_cabinet.png",
+   "source": "Poly Haven: chinese_cabinet (CC0), by Kirill Sannikov",
+   "recolour": true
+  },
+  {
+   "id": "chinese_commode",
+   "cat": "storage",
+   "name": "Chinese Commode",
+   "size": [
+    2.021,
+    0.526,
+    0.909
+   ],
+   "tris": 6775,
+   "materials": {
+    "cc0_chinese_commode": "#FFFFFF"
+   },
+   "textures": {
+    "cc0_chinese_commode": {
+     "tex": "Assets/Art/Catalogue/storage/tex/chinese_commode.jpg",
+     "lum": 0.0422
+    }
+   },
+   "fbx": "Assets/Art/Catalogue/storage/chinese_commode.fbx",
+   "thumb": "Art/catalogue/final/storage/chinese_commode.png",
+   "source": "Poly Haven: chinese_commode (CC0), by Kirill Sannikov",
+   "recolour": true
+  },
+  {
    "id": "coat_stand",
    "cat": "storage",
    "name": "wooden coat stand",
@@ -2897,6 +7404,30 @@
    },
    "fbx": "Assets/Art/Catalogue/storage/cube_shelf.fbx",
    "thumb": "Art/catalogue/final/storage/cube_shelf.png"
+  },
+  {
+   "id": "drawer_cabinet",
+   "cat": "storage",
+   "name": "Drawer Cabinet",
+   "size": [
+    1.141,
+    0.488,
+    1.881
+   ],
+   "tris": 15999,
+   "materials": {
+    "cc0_drawer_cabinet": "#FFFFFF"
+   },
+   "textures": {
+    "cc0_drawer_cabinet": {
+     "tex": "Assets/Art/Catalogue/storage/tex/drawer_cabinet.jpg",
+     "lum": 0.1752
+    }
+   },
+   "fbx": "Assets/Art/Catalogue/storage/drawer_cabinet.fbx",
+   "thumb": "Art/catalogue/final/storage/drawer_cabinet.png",
+   "source": "Poly Haven: drawer_cabinet (CC0), by Ulan Cabanilla",
+   "recolour": true
   },
   {
    "id": "dresser_drawers",
@@ -2938,6 +7469,54 @@
    "thumb": "Art/catalogue/final/storage/filing_cabinet.png"
   },
   {
+   "id": "gothiccabinet_01",
+   "cat": "storage",
+   "name": "Gothic Cabinet 1",
+   "size": [
+    1.719,
+    1.117,
+    2.361
+   ],
+   "tris": 12170,
+   "materials": {
+    "cc0_gothiccabinet_01": "#FFFFFF"
+   },
+   "textures": {
+    "cc0_gothiccabinet_01": {
+     "tex": "Assets/Art/Catalogue/storage/tex/gothiccabinet_01.jpg",
+     "lum": 0.024
+    }
+   },
+   "fbx": "Assets/Art/Catalogue/storage/gothiccabinet_01.fbx",
+   "thumb": "Art/catalogue/final/storage/gothiccabinet_01.png",
+   "source": "Poly Haven: GothicCabinet_01 (CC0), by Kirill Sannikov",
+   "recolour": true
+  },
+  {
+   "id": "gothiccommode_01",
+   "cat": "storage",
+   "name": "Gothic Commode 1",
+   "size": [
+    1.201,
+    0.581,
+    1.212
+   ],
+   "tris": 3897,
+   "materials": {
+    "cc0_gothiccommode_01": "#FFFFFF"
+   },
+   "textures": {
+    "cc0_gothiccommode_01": {
+     "tex": "Assets/Art/Catalogue/storage/tex/gothiccommode_01.jpg",
+     "lum": 0.02
+    }
+   },
+   "fbx": "Assets/Art/Catalogue/storage/gothiccommode_01.fbx",
+   "thumb": "Art/catalogue/final/storage/gothiccommode_01.png",
+   "source": "Poly Haven: GothicCommode_01 (CC0), by Kirill Sannikov",
+   "recolour": true
+  },
+  {
    "id": "ladder_shelf",
    "cat": "storage",
    "name": "ladder shelf with plants",
@@ -2958,6 +7537,198 @@
    },
    "fbx": "Assets/Art/Catalogue/storage/ladder_shelf.fbx",
    "thumb": "Art/catalogue/final/storage/ladder_shelf.png"
+  },
+  {
+   "id": "metal_tool_chest",
+   "cat": "storage",
+   "name": "Metal Tool Chest",
+   "size": [
+    0.685,
+    0.407,
+    0.652
+   ],
+   "tris": 13360,
+   "materials": {
+    "cc0_metal_tool_chest": "#FFFFFF"
+   },
+   "textures": {
+    "cc0_metal_tool_chest": {
+     "tex": "Assets/Art/Catalogue/storage/tex/metal_tool_chest.jpg",
+     "lum": 0.083
+    }
+   },
+   "fbx": "Assets/Art/Catalogue/storage/metal_tool_chest.fbx",
+   "thumb": "Art/catalogue/final/storage/metal_tool_chest.png",
+   "source": "Poly Haven: metal_tool_chest (CC0), by Yann Kervran, John Hutcheson",
+   "recolour": true
+  },
+  {
+   "id": "modern_wooden_cabinet",
+   "cat": "storage",
+   "name": "Modern Wooden Cabinet",
+   "size": [
+    2.44,
+    0.52,
+    0.68
+   ],
+   "tris": 16000,
+   "materials": {
+    "cc0_modern_wooden_cabinet": "#FFFFFF"
+   },
+   "textures": {
+    "cc0_modern_wooden_cabinet": {
+     "tex": "Assets/Art/Catalogue/storage/tex/modern_wooden_cabinet.jpg",
+     "lum": 0.0335
+    }
+   },
+   "fbx": "Assets/Art/Catalogue/storage/modern_wooden_cabinet.fbx",
+   "thumb": "Art/catalogue/final/storage/modern_wooden_cabinet.png",
+   "source": "Poly Haven: modern_wooden_cabinet (CC0), by Patrik Pangerl",
+   "recolour": true
+  },
+  {
+   "id": "painted_wooden_cabinet",
+   "cat": "storage",
+   "name": "Painted Wooden Cabinet",
+   "size": [
+    1.195,
+    0.617,
+    1.182
+   ],
+   "tris": 2227,
+   "materials": {
+    "cc0_painted_wooden_cabinet": "#FFFFFF"
+   },
+   "textures": {
+    "cc0_painted_wooden_cabinet": {
+     "tex": "Assets/Art/Catalogue/storage/tex/painted_wooden_cabinet.jpg",
+     "lum": 0.1755
+    }
+   },
+   "fbx": "Assets/Art/Catalogue/storage/painted_wooden_cabinet.fbx",
+   "thumb": "Art/catalogue/final/storage/painted_wooden_cabinet.png",
+   "source": "Poly Haven: painted_wooden_cabinet (CC0), by Kirill Sannikov",
+   "recolour": true
+  },
+  {
+   "id": "painted_wooden_cabinet_02",
+   "cat": "storage",
+   "name": "Painted Wooden Cabinet 2",
+   "size": [
+    0.997,
+    0.722,
+    2.569
+   ],
+   "tris": 966,
+   "materials": {
+    "cc0_painted_wooden_cabinet_02": "#FFFFFF"
+   },
+   "textures": {
+    "cc0_painted_wooden_cabinet_02": {
+     "tex": "Assets/Art/Catalogue/storage/tex/painted_wooden_cabinet_02.jpg",
+     "lum": 0.0537
+    }
+   },
+   "fbx": "Assets/Art/Catalogue/storage/painted_wooden_cabinet_02.fbx",
+   "thumb": "Art/catalogue/final/storage/painted_wooden_cabinet_02.png",
+   "source": "Poly Haven: painted_wooden_cabinet_02 (CC0), by Kirill Sannikov",
+   "recolour": true
+  },
+  {
+   "id": "painted_wooden_shelves",
+   "cat": "storage",
+   "name": "Painted Wooden Shelves",
+   "size": [
+    0.511,
+    0.367,
+    1.125
+   ],
+   "tris": 524,
+   "materials": {
+    "cc0_painted_wooden_shelves": "#FFFFFF"
+   },
+   "textures": {
+    "cc0_painted_wooden_shelves": {
+     "tex": "Assets/Art/Catalogue/storage/tex/painted_wooden_shelves.jpg",
+     "lum": 0.0382
+    }
+   },
+   "fbx": "Assets/Art/Catalogue/storage/painted_wooden_shelves.fbx",
+   "thumb": "Art/catalogue/final/storage/painted_wooden_shelves.png",
+   "source": "Poly Haven: painted_wooden_shelves (CC0), by Kirill Sannikov",
+   "recolour": true
+  },
+  {
+   "id": "plastic_crate_01",
+   "cat": "storage",
+   "name": "Plastic Crate 1",
+   "size": [
+    0.298,
+    0.408,
+    0.264
+   ],
+   "tris": 16000,
+   "materials": {
+    "cc0_plastic_crate_01": "#FFFFFF"
+   },
+   "textures": {
+    "cc0_plastic_crate_01": {
+     "tex": "Assets/Art/Catalogue/storage/tex/plastic_crate_01.jpg",
+     "lum": 0.0432
+    }
+   },
+   "fbx": "Assets/Art/Catalogue/storage/plastic_crate_01.fbx",
+   "thumb": "Art/catalogue/final/storage/plastic_crate_01.png",
+   "source": "Poly Haven: plastic_crate_01 (CC0), by PierreB3D",
+   "recolour": true
+  },
+  {
+   "id": "plastic_crate_02",
+   "cat": "storage",
+   "name": "Plastic Crate 2",
+   "size": [
+    0.506,
+    0.406,
+    0.254
+   ],
+   "tris": 5840,
+   "materials": {
+    "cc0_plastic_crate_02": "#FFFFFF"
+   },
+   "textures": {
+    "cc0_plastic_crate_02": {
+     "tex": "Assets/Art/Catalogue/storage/tex/plastic_crate_02.jpg",
+     "lum": 0.2421
+    }
+   },
+   "fbx": "Assets/Art/Catalogue/storage/plastic_crate_02.fbx",
+   "thumb": "Art/catalogue/final/storage/plastic_crate_02.png",
+   "source": "Poly Haven: plastic_crate_02 (CC0), by Fabi_G",
+   "recolour": true
+  },
+  {
+   "id": "shelf_01",
+   "cat": "storage",
+   "name": "Shelf 1",
+   "size": [
+    1.003,
+    0.257,
+    2.08
+   ],
+   "tris": 182,
+   "materials": {
+    "cc0_shelf_01": "#FFFFFF"
+   },
+   "textures": {
+    "cc0_shelf_01": {
+     "tex": "Assets/Art/Catalogue/storage/tex/shelf_01.jpg",
+     "lum": 0.3193
+    }
+   },
+   "fbx": "Assets/Art/Catalogue/storage/shelf_01.fbx",
+   "thumb": "Art/catalogue/final/storage/shelf_01.png",
+   "source": "Poly Haven: Shelf_01 (CC0), by Gabriel Radi\u0107",
+   "recolour": true
   },
   {
    "id": "shoe_rack",
@@ -3002,6 +7773,83 @@
    "thumb": "Art/catalogue/final/storage/sideboard.png"
   },
   {
+   "id": "steel_frame_shelves_01",
+   "cat": "storage",
+   "name": "Steel Frame Shelves 1",
+   "size": [
+    1.097,
+    0.502,
+    2.141
+   ],
+   "tris": 4348,
+   "materials": {
+    "cc0_steel_frame_shelves_01": "#FFFFFF"
+   },
+   "textures": {
+    "cc0_steel_frame_shelves_01": {
+     "tex": "Assets/Art/Catalogue/storage/tex/steel_frame_shelves_01.jpg",
+     "lum": 0.1993
+    }
+   },
+   "fbx": "Assets/Art/Catalogue/storage/steel_frame_shelves_01.fbx",
+   "thumb": "Art/catalogue/final/storage/steel_frame_shelves_01.png",
+   "source": "Poly Haven: steel_frame_shelves_01 (CC0), by James Ray Cock",
+   "recolour": true
+  },
+  {
+   "id": "steel_frame_shelves_02",
+   "cat": "storage",
+   "name": "Steel Frame Shelves 2",
+   "size": [
+    0.593,
+    0.502,
+    2.142
+   ],
+   "tris": 4348,
+   "materials": {
+    "cc0_steel_frame_shelves_02": "#FFFFFF"
+   },
+   "textures": {
+    "cc0_steel_frame_shelves_02": {
+     "tex": "Assets/Art/Catalogue/storage/tex/steel_frame_shelves_02.jpg",
+     "lum": 0.1873
+    }
+   },
+   "fbx": "Assets/Art/Catalogue/storage/steel_frame_shelves_02.fbx",
+   "thumb": "Art/catalogue/final/storage/steel_frame_shelves_02.png",
+   "source": "Poly Haven: steel_frame_shelves_02 (CC0), by James Ray Cock",
+   "recolour": true
+  },
+  {
+   "id": "steel_frame_shelves_03",
+   "cat": "storage",
+   "name": "Steel Frame Shelves 3",
+   "size": [
+    2.351,
+    0.721,
+    2.312
+   ],
+   "tris": 8396,
+   "materials": {
+    "cc0_steel_frame_shelves_03_0": "#FFFFFF",
+    "cc0_steel_frame_shelves_03_1": "#FFFFFF"
+   },
+   "textures": {
+    "cc0_steel_frame_shelves_03_0": {
+     "tex": "Assets/Art/Catalogue/storage/tex/steel_frame_shelves_03_0.jpg",
+     "lum": 0.0379
+    },
+    "cc0_steel_frame_shelves_03_1": {
+     "tex": "Assets/Art/Catalogue/storage/tex/steel_frame_shelves_03_1.jpg",
+     "lum": 0.0916
+    }
+   },
+   "fbx": "Assets/Art/Catalogue/storage/steel_frame_shelves_03.fbx",
+   "thumb": "Art/catalogue/final/storage/steel_frame_shelves_03.png",
+   "source": "Poly Haven: steel_frame_shelves_03 (CC0), by Ulan Cabanilla",
+   "recolour": true
+  },
+  {
    "id": "storage_basket",
    "cat": "storage",
    "name": "woven storage basket",
@@ -3040,6 +7888,30 @@
    "thumb": "Art/catalogue/final/storage/toy_chest.png"
   },
   {
+   "id": "treasure_chest",
+   "cat": "storage",
+   "name": "Treasure Chest",
+   "size": [
+    0.959,
+    0.523,
+    0.619
+   ],
+   "tris": 16000,
+   "materials": {
+    "cc0_treasure_chest": "#FFFFFF"
+   },
+   "textures": {
+    "cc0_treasure_chest": {
+     "tex": "Assets/Art/Catalogue/storage/tex/treasure_chest.jpg",
+     "lum": 0.0783
+    }
+   },
+   "fbx": "Assets/Art/Catalogue/storage/treasure_chest.fbx",
+   "thumb": "Art/catalogue/final/storage/treasure_chest.png",
+   "source": "Poly Haven: treasure_chest (CC0), by Rico Cilliers",
+   "recolour": true
+  },
+  {
    "id": "trunk_vintage",
    "cat": "storage",
    "name": "vintage travel trunk",
@@ -3076,6 +7948,89 @@
    },
    "fbx": "Assets/Art/Catalogue/storage/tv_stand.fbx",
    "thumb": "Art/catalogue/final/storage/tv_stand.png"
+  },
+  {
+   "id": "vintage_cabinet_01",
+   "cat": "storage",
+   "name": "Vintage Cabinet 1",
+   "size": [
+    2.022,
+    0.67,
+    2.235
+   ],
+   "tris": 16000,
+   "materials": {
+    "cc0_vintage_cabinet_01_0": "#FFFFFF",
+    "cc0_vintage_cabinet_01_1": "#FFFFFF",
+    "cc0_vintage_cabinet_01_2": "#E6E6E6"
+   },
+   "textures": {
+    "cc0_vintage_cabinet_01_0": {
+     "tex": "Assets/Art/Catalogue/storage/tex/vintage_cabinet_01_0.jpg",
+     "lum": 0.02
+    },
+    "cc0_vintage_cabinet_01_1": {
+     "tex": "Assets/Art/Catalogue/storage/tex/vintage_cabinet_01_1.jpg",
+     "lum": 0.02
+    }
+   },
+   "fbx": "Assets/Art/Catalogue/storage/vintage_cabinet_01.fbx",
+   "thumb": "Art/catalogue/final/storage/vintage_cabinet_01.png",
+   "source": "Poly Haven: vintage_cabinet_01 (CC0), by Rico Cilliers",
+   "recolour": true
+  },
+  {
+   "id": "vintage_suitcase",
+   "cat": "storage",
+   "name": "Vintage Suitcase",
+   "size": [
+    1.608,
+    0.239,
+    0.568
+   ],
+   "tris": 16000,
+   "materials": {
+    "cc0_vintage_suitcase_0": "#FFFFFF",
+    "cc0_vintage_suitcase_1": "#FFFFFF"
+   },
+   "textures": {
+    "cc0_vintage_suitcase_0": {
+     "tex": "Assets/Art/Catalogue/storage/tex/vintage_suitcase_0.jpg",
+     "lum": 0.0704
+    },
+    "cc0_vintage_suitcase_1": {
+     "tex": "Assets/Art/Catalogue/storage/tex/vintage_suitcase_1.jpg",
+     "lum": 0.074
+    }
+   },
+   "fbx": "Assets/Art/Catalogue/storage/vintage_suitcase.fbx",
+   "thumb": "Art/catalogue/final/storage/vintage_suitcase.png",
+   "source": "Poly Haven: vintage_suitcase (CC0), by Maximilian Schuster",
+   "recolour": true
+  },
+  {
+   "id": "vintage_wooden_drawer_01",
+   "cat": "storage",
+   "name": "Vintage Wooden Drawer 1",
+   "size": [
+    1.715,
+    1.007,
+    1.091
+   ],
+   "tris": 5184,
+   "materials": {
+    "cc0_vintage_wooden_drawer_01": "#FFFFFF"
+   },
+   "textures": {
+    "cc0_vintage_wooden_drawer_01": {
+     "tex": "Assets/Art/Catalogue/storage/tex/vintage_wooden_drawer_01.jpg",
+     "lum": 0.1065
+    }
+   },
+   "fbx": "Assets/Art/Catalogue/storage/vintage_wooden_drawer_01.fbx",
+   "thumb": "Art/catalogue/final/storage/vintage_wooden_drawer_01.png",
+   "source": "Poly Haven: vintage_wooden_drawer_01 (CC0), by James Ray Cock",
+   "recolour": true
   },
   {
    "id": "wall_shelf",
@@ -3122,6 +8077,294 @@
    "thumb": "Art/catalogue/final/storage/wardrobe_double.png"
   },
   {
+   "id": "wicker_basket_01",
+   "cat": "storage",
+   "name": "Wicker Basket 1",
+   "size": [
+    0.383,
+    0.295,
+    0.117
+   ],
+   "tris": 15998,
+   "materials": {
+    "cc0_wicker_basket_01": "#FFFFFF"
+   },
+   "textures": {
+    "cc0_wicker_basket_01": {
+     "tex": "Assets/Art/Catalogue/storage/tex/wicker_basket_01.jpg",
+     "lum": 0.0484
+    }
+   },
+   "fbx": "Assets/Art/Catalogue/storage/wicker_basket_01.fbx",
+   "thumb": "Art/catalogue/final/storage/wicker_basket_01.png",
+   "source": "Poly Haven: wicker_basket_01 (CC0), by Kuutti Siitonen",
+   "recolour": true
+  },
+  {
+   "id": "wicker_basket_02",
+   "cat": "storage",
+   "name": "Wicker Basket 2",
+   "size": [
+    0.347,
+    0.254,
+    0.2
+   ],
+   "tris": 16000,
+   "materials": {
+    "cc0_wicker_basket_02": "#FFFFFF"
+   },
+   "textures": {
+    "cc0_wicker_basket_02": {
+     "tex": "Assets/Art/Catalogue/storage/tex/wicker_basket_02.jpg",
+     "lum": 0.2352
+    }
+   },
+   "fbx": "Assets/Art/Catalogue/storage/wicker_basket_02.fbx",
+   "thumb": "Art/catalogue/final/storage/wicker_basket_02.png",
+   "source": "Poly Haven: wicker_basket_02 (CC0), by Kuutti Siitonen",
+   "recolour": true
+  },
+  {
+   "id": "wine_barrel_01",
+   "cat": "storage",
+   "name": "Wine Barrel 1",
+   "size": [
+    0.742,
+    0.756,
+    0.871
+   ],
+   "tris": 10820,
+   "materials": {
+    "cc0_wine_barrel_01": "#FFFFFF"
+   },
+   "textures": {
+    "cc0_wine_barrel_01": {
+     "tex": "Assets/Art/Catalogue/storage/tex/wine_barrel_01.jpg",
+     "lum": 0.0612
+    }
+   },
+   "fbx": "Assets/Art/Catalogue/storage/wine_barrel_01.fbx",
+   "thumb": "Art/catalogue/final/storage/wine_barrel_01.png",
+   "source": "Poly Haven: wine_barrel_01 (CC0), by James Ray Cock",
+   "recolour": true
+  },
+  {
+   "id": "wooden_bookshelf_worn",
+   "cat": "storage",
+   "name": "Wooden Bookshelf Worn",
+   "size": [
+    1.374,
+    0.581,
+    2.063
+   ],
+   "tris": 10106,
+   "materials": {
+    "cc0_wooden_bookshelf_worn": "#FFFFFF"
+   },
+   "textures": {
+    "cc0_wooden_bookshelf_worn": {
+     "tex": "Assets/Art/Catalogue/storage/tex/wooden_bookshelf_worn.jpg",
+     "lum": 0.1758
+    }
+   },
+   "fbx": "Assets/Art/Catalogue/storage/wooden_bookshelf_worn.fbx",
+   "thumb": "Art/catalogue/final/storage/wooden_bookshelf_worn.png",
+   "source": "Poly Haven: wooden_bookshelf_worn (CC0), by Ulan Cabanilla",
+   "recolour": true
+  },
+  {
+   "id": "wooden_crate_01",
+   "cat": "storage",
+   "name": "Wooden Crate 1",
+   "size": [
+    0.825,
+    0.409,
+    0.35
+   ],
+   "tris": 6576,
+   "materials": {
+    "cc0_wooden_crate_01": "#FFFFFF"
+   },
+   "textures": {
+    "cc0_wooden_crate_01": {
+     "tex": "Assets/Art/Catalogue/storage/tex/wooden_crate_01.jpg",
+     "lum": 0.0832
+    }
+   },
+   "fbx": "Assets/Art/Catalogue/storage/wooden_crate_01.fbx",
+   "thumb": "Art/catalogue/final/storage/wooden_crate_01.png",
+   "source": "Poly Haven: wooden_crate_01 (CC0), by James Ray Cock",
+   "recolour": true
+  },
+  {
+   "id": "wooden_crate_02",
+   "cat": "storage",
+   "name": "Wooden Crate 2",
+   "size": [
+    0.529,
+    1.166,
+    0.464
+   ],
+   "tris": 5176,
+   "materials": {
+    "cc0_wooden_crate_02": "#FFFFFF"
+   },
+   "textures": {
+    "cc0_wooden_crate_02": {
+     "tex": "Assets/Art/Catalogue/storage/tex/wooden_crate_02.jpg",
+     "lum": 0.0727
+    }
+   },
+   "fbx": "Assets/Art/Catalogue/storage/wooden_crate_02.fbx",
+   "thumb": "Art/catalogue/final/storage/wooden_crate_02.png",
+   "source": "Poly Haven: wooden_crate_02 (CC0), by James Ray Cock, Jurita Burger",
+   "recolour": true
+  },
+  {
+   "id": "wooden_display_shelves_01",
+   "cat": "storage",
+   "name": "Wooden Display Shelves 1",
+   "size": [
+    0.372,
+    1.078,
+    1.556
+   ],
+   "tris": 3174,
+   "materials": {
+    "cc0_wooden_display_shelves_01": "#FFFFFF"
+   },
+   "textures": {
+    "cc0_wooden_display_shelves_01": {
+     "tex": "Assets/Art/Catalogue/storage/tex/wooden_display_shelves_01.jpg",
+     "lum": 0.3614
+    }
+   },
+   "fbx": "Assets/Art/Catalogue/storage/wooden_display_shelves_01.fbx",
+   "thumb": "Art/catalogue/final/storage/wooden_display_shelves_01.png",
+   "source": "Poly Haven: wooden_display_shelves_01 (CC0), by James Ray Cock",
+   "recolour": true
+  },
+  {
+   "id": "worn_metal_rack",
+   "cat": "storage",
+   "name": "Worn Metal Rack",
+   "size": [
+    0.915,
+    0.6,
+    1.9
+   ],
+   "tris": 6372,
+   "materials": {
+    "cc0_worn_metal_rack": "#FFFFFF"
+   },
+   "textures": {
+    "cc0_worn_metal_rack": {
+     "tex": "Assets/Art/Catalogue/storage/tex/worn_metal_rack.jpg",
+     "lum": 0.1386
+    }
+   },
+   "fbx": "Assets/Art/Catalogue/storage/worn_metal_rack.fbx",
+   "thumb": "Art/catalogue/final/storage/worn_metal_rack.png",
+   "source": "Poly Haven: worn_metal_rack (CC0), by Luca B",
+   "recolour": true
+  },
+  {
+   "id": "chinese_console_table",
+   "cat": "tables",
+   "name": "Chinese Console Table",
+   "size": [
+    1.72,
+    0.339,
+    0.661
+   ],
+   "tris": 13648,
+   "materials": {
+    "cc0_chinese_console_table": "#FFFFFF"
+   },
+   "textures": {
+    "cc0_chinese_console_table": {
+     "tex": "Assets/Art/Catalogue/tables/tex/chinese_console_table.jpg",
+     "lum": 0.0534
+    }
+   },
+   "fbx": "Assets/Art/Catalogue/tables/chinese_console_table.fbx",
+   "thumb": "Art/catalogue/final/tables/chinese_console_table.png",
+   "source": "Poly Haven: chinese_console_table (CC0), by Kirill Sannikov",
+   "recolour": true
+  },
+  {
+   "id": "chinese_tea_table",
+   "cat": "tables",
+   "name": "Chinese Tea Table",
+   "size": [
+    0.841,
+    0.836,
+    0.499
+   ],
+   "tris": 2508,
+   "materials": {
+    "cc0_chinese_tea_table": "#FFFFFF"
+   },
+   "textures": {
+    "cc0_chinese_tea_table": {
+     "tex": "Assets/Art/Catalogue/tables/tex/chinese_tea_table.jpg",
+     "lum": 0.0441
+    }
+   },
+   "fbx": "Assets/Art/Catalogue/tables/chinese_tea_table.fbx",
+   "thumb": "Art/catalogue/final/tables/chinese_tea_table.png",
+   "source": "Poly Haven: chinese_tea_table (CC0), by Kirill Sannikov",
+   "recolour": true
+  },
+  {
+   "id": "classicconsole_01",
+   "cat": "tables",
+   "name": "Classic Console 1",
+   "size": [
+    1.543,
+    0.589,
+    0.949
+   ],
+   "tris": 7566,
+   "materials": {
+    "cc0_classicconsole_01": "#FFFFFF"
+   },
+   "textures": {
+    "cc0_classicconsole_01": {
+     "tex": "Assets/Art/Catalogue/tables/tex/classicconsole_01.jpg",
+     "lum": 0.02
+    }
+   },
+   "fbx": "Assets/Art/Catalogue/tables/classicconsole_01.fbx",
+   "thumb": "Art/catalogue/final/tables/classicconsole_01.png",
+   "source": "Poly Haven: ClassicConsole_01 (CC0), by Kirill Sannikov",
+   "recolour": true
+  },
+  {
+   "id": "classicnightstand_01",
+   "cat": "tables",
+   "name": "Classic Nightstand 1",
+   "size": [
+    0.568,
+    0.424,
+    0.7
+   ],
+   "tris": 2002,
+   "materials": {
+    "cc0_classicnightstand_01": "#FFFFFF"
+   },
+   "textures": {
+    "cc0_classicnightstand_01": {
+     "tex": "Assets/Art/Catalogue/tables/tex/classicnightstand_01.jpg",
+     "lum": 0.02
+    }
+   },
+   "fbx": "Assets/Art/Catalogue/tables/classicnightstand_01.fbx",
+   "thumb": "Art/catalogue/final/tables/classicnightstand_01.png",
+   "source": "Poly Haven: ClassicNightstand_01 (CC0), by Kirill Sannikov",
+   "recolour": true
+  },
+  {
    "id": "coffee_table_glass",
    "cat": "tables",
    "name": "glass top coffee table, brass legs",
@@ -3154,6 +8397,54 @@
    },
    "fbx": "Assets/Art/Catalogue/tables/coffee_table_round.fbx",
    "thumb": "Art/catalogue/final/tables/coffee_table_round.png"
+  },
+  {
+   "id": "coffee_table_round_01",
+   "cat": "tables",
+   "name": "Coffee Table Round 1",
+   "size": [
+    1.301,
+    1.301,
+    0.491
+   ],
+   "tris": 4044,
+   "materials": {
+    "cc0_coffee_table_round_01": "#FFFFFF"
+   },
+   "textures": {
+    "cc0_coffee_table_round_01": {
+     "tex": "Assets/Art/Catalogue/tables/tex/coffee_table_round_01.jpg",
+     "lum": 0.2433
+    }
+   },
+   "fbx": "Assets/Art/Catalogue/tables/coffee_table_round_01.fbx",
+   "thumb": "Art/catalogue/final/tables/coffee_table_round_01.png",
+   "source": "Poly Haven: coffee_table_round_01 (CC0), by Ulan Cabanilla",
+   "recolour": true
+  },
+  {
+   "id": "coffeetable_01",
+   "cat": "tables",
+   "name": "Coffee Table 1",
+   "size": [
+    1.54,
+    0.973,
+    0.523
+   ],
+   "tris": 10404,
+   "materials": {
+    "cc0_coffeetable_01": "#FFFFFF"
+   },
+   "textures": {
+    "cc0_coffeetable_01": {
+     "tex": "Assets/Art/Catalogue/tables/tex/coffeetable_01.jpg",
+     "lum": 0.1961
+    }
+   },
+   "fbx": "Assets/Art/Catalogue/tables/coffeetable_01.fbx",
+   "thumb": "Art/catalogue/final/tables/coffeetable_01.png",
+   "source": "Poly Haven: CoffeeTable_01 (CC0), by Fernando Quinn",
+   "recolour": true
   },
   {
    "id": "console_table",
@@ -3208,6 +8499,30 @@
    "thumb": "Art/catalogue/final/tables/desk_writing.png"
   },
   {
+   "id": "dining_table",
+   "cat": "tables",
+   "name": "Dining Table",
+   "size": [
+    2.256,
+    1.39,
+    0.877
+   ],
+   "tris": 1048,
+   "materials": {
+    "cc0_dining_table": "#FFFFFF"
+   },
+   "textures": {
+    "cc0_dining_table": {
+     "tex": "Assets/Art/Catalogue/tables/tex/dining_table.jpg",
+     "lum": 0.2251
+    }
+   },
+   "fbx": "Assets/Art/Catalogue/tables/dining_table.fbx",
+   "thumb": "Art/catalogue/final/tables/dining_table.png",
+   "source": "Poly Haven: dining_table (CC0), by Aron \u0141yczek",
+   "recolour": true
+  },
+  {
    "id": "dining_table_long",
    "cat": "tables",
    "name": "long farmhouse dining table",
@@ -3242,6 +8557,78 @@
    "thumb": "Art/catalogue/final/tables/dining_table_square.png"
   },
   {
+   "id": "gallinera_table",
+   "cat": "tables",
+   "name": "Gallinera Table",
+   "size": [
+    0.83,
+    0.518,
+    0.488
+   ],
+   "tris": 5528,
+   "materials": {
+    "cc0_gallinera_table": "#FFFFFF"
+   },
+   "textures": {
+    "cc0_gallinera_table": {
+     "tex": "Assets/Art/Catalogue/tables/tex/gallinera_table.jpg",
+     "lum": 0.02
+    }
+   },
+   "fbx": "Assets/Art/Catalogue/tables/gallinera_table.fbx",
+   "thumb": "Art/catalogue/final/tables/gallinera_table.png",
+   "source": "Poly Haven: gallinera_table (CC0), by Ulan Cabanilla",
+   "recolour": true
+  },
+  {
+   "id": "gothic_coffee_table",
+   "cat": "tables",
+   "name": "Gothic Coffee Table",
+   "size": [
+    1.443,
+    1.443,
+    0.559
+   ],
+   "tris": 16000,
+   "materials": {
+    "cc0_gothic_coffee_table": "#FFFFFF"
+   },
+   "textures": {
+    "cc0_gothic_coffee_table": {
+     "tex": "Assets/Art/Catalogue/tables/tex/gothic_coffee_table.jpg",
+     "lum": 0.02
+    }
+   },
+   "fbx": "Assets/Art/Catalogue/tables/gothic_coffee_table.fbx",
+   "thumb": "Art/catalogue/final/tables/gothic_coffee_table.png",
+   "source": "Poly Haven: gothic_coffee_table (CC0), by Ulan Cabanilla",
+   "recolour": true
+  },
+  {
+   "id": "industrial_coffee_table",
+   "cat": "tables",
+   "name": "Industrial Coffee Table",
+   "size": [
+    0.778,
+    0.758,
+    0.638
+   ],
+   "tris": 16000,
+   "materials": {
+    "cc0_industrial_coffee_table": "#FFFFFF"
+   },
+   "textures": {
+    "cc0_industrial_coffee_table": {
+     "tex": "Assets/Art/Catalogue/tables/tex/industrial_coffee_table.jpg",
+     "lum": 0.0772
+    }
+   },
+   "fbx": "Assets/Art/Catalogue/tables/industrial_coffee_table.fbx",
+   "thumb": "Art/catalogue/final/tables/industrial_coffee_table.png",
+   "source": "Poly Haven: industrial_coffee_table (CC0), by Ulan Cabanilla",
+   "recolour": true
+  },
+  {
    "id": "kotatsu",
    "cat": "tables",
    "name": "kotatsu table with quilt blanket",
@@ -3258,6 +8645,83 @@
    },
    "fbx": "Assets/Art/Catalogue/tables/kotatsu.fbx",
    "thumb": "Art/catalogue/final/tables/kotatsu.png"
+  },
+  {
+   "id": "metal_office_desk",
+   "cat": "tables",
+   "name": "Metal Office Desk",
+   "size": [
+    2.0,
+    0.947,
+    0.788
+   ],
+   "tris": 6898,
+   "materials": {
+    "cc0_metal_office_desk": "#FFFFFF"
+   },
+   "textures": {
+    "cc0_metal_office_desk": {
+     "tex": "Assets/Art/Catalogue/tables/tex/metal_office_desk.jpg",
+     "lum": 0.1355
+    }
+   },
+   "fbx": "Assets/Art/Catalogue/tables/metal_office_desk.fbx",
+   "thumb": "Art/catalogue/final/tables/metal_office_desk.png",
+   "source": "Poly Haven: metal_office_desk (CC0), by Ulan Cabanilla",
+   "recolour": true
+  },
+  {
+   "id": "modern_coffee_table_01",
+   "cat": "tables",
+   "name": "Modern Coffee Table 1",
+   "size": [
+    0.6,
+    1.202,
+    0.39
+   ],
+   "tris": 4504,
+   "materials": {
+    "cc0_modern_coffee_table_01": "#FFFFFF"
+   },
+   "textures": {
+    "cc0_modern_coffee_table_01": {
+     "tex": "Assets/Art/Catalogue/tables/tex/modern_coffee_table_01.jpg",
+     "lum": 0.1656
+    }
+   },
+   "fbx": "Assets/Art/Catalogue/tables/modern_coffee_table_01.fbx",
+   "thumb": "Art/catalogue/final/tables/modern_coffee_table_01.png",
+   "source": "Poly Haven: modern_coffee_table_01 (CC0), by Amin",
+   "recolour": true
+  },
+  {
+   "id": "modern_coffee_table_02",
+   "cat": "tables",
+   "name": "Modern Coffee Table 2",
+   "size": [
+    1.199,
+    1.2,
+    0.369
+   ],
+   "tris": 13645,
+   "materials": {
+    "cc0_modern_coffee_table_02_0": "#FFFFFF",
+    "cc0_modern_coffee_table_02_1": "#FFFFFF"
+   },
+   "textures": {
+    "cc0_modern_coffee_table_02_0": {
+     "tex": "Assets/Art/Catalogue/tables/tex/modern_coffee_table_02_0.jpg",
+     "lum": 0.02
+    },
+    "cc0_modern_coffee_table_02_1": {
+     "tex": "Assets/Art/Catalogue/tables/tex/modern_coffee_table_02_1.jpg",
+     "lum": 0.0347
+    }
+   },
+   "fbx": "Assets/Art/Catalogue/tables/modern_coffee_table_02.fbx",
+   "thumb": "Art/catalogue/final/tables/modern_coffee_table_02.png",
+   "source": "Poly Haven: modern_coffee_table_02 (CC0), by Amin",
+   "recolour": true
   },
   {
    "id": "nightstand_box",
@@ -3296,6 +8760,54 @@
    "thumb": "Art/catalogue/final/tables/nightstand_round.png"
   },
   {
+   "id": "painted_wooden_nightstand",
+   "cat": "tables",
+   "name": "Painted Wooden Nightstand",
+   "size": [
+    0.505,
+    0.509,
+    0.616
+   ],
+   "tris": 470,
+   "materials": {
+    "cc0_painted_wooden_nightstand": "#FFFFFF"
+   },
+   "textures": {
+    "cc0_painted_wooden_nightstand": {
+     "tex": "Assets/Art/Catalogue/tables/tex/painted_wooden_nightstand.jpg",
+     "lum": 0.069
+    }
+   },
+   "fbx": "Assets/Art/Catalogue/tables/painted_wooden_nightstand.fbx",
+   "thumb": "Art/catalogue/final/tables/painted_wooden_nightstand.png",
+   "source": "Poly Haven: painted_wooden_nightstand (CC0), by Kirill Sannikov",
+   "recolour": true
+  },
+  {
+   "id": "painted_wooden_table",
+   "cat": "tables",
+   "name": "Painted Wooden Table",
+   "size": [
+    2.406,
+    1.137,
+    0.959
+   ],
+   "tris": 600,
+   "materials": {
+    "cc0_painted_wooden_table": "#FFFFFF"
+   },
+   "textures": {
+    "cc0_painted_wooden_table": {
+     "tex": "Assets/Art/Catalogue/tables/tex/painted_wooden_table.jpg",
+     "lum": 0.0734
+    }
+   },
+   "fbx": "Assets/Art/Catalogue/tables/painted_wooden_table.fbx",
+   "thumb": "Art/catalogue/final/tables/painted_wooden_table.png",
+   "source": "Poly Haven: painted_wooden_table (CC0), by Kirill Sannikov",
+   "recolour": true
+  },
+  {
    "id": "picnic_table",
    "cat": "tables",
    "name": "wooden picnic table with benches",
@@ -3311,6 +8823,102 @@
    },
    "fbx": "Assets/Art/Catalogue/tables/picnic_table.fbx",
    "thumb": "Art/catalogue/final/tables/picnic_table.png"
+  },
+  {
+   "id": "round_wooden_table_01",
+   "cat": "tables",
+   "name": "Round Wooden Table 1",
+   "size": [
+    1.399,
+    1.399,
+    1.005
+   ],
+   "tris": 8640,
+   "materials": {
+    "cc0_round_wooden_table_01": "#FFFFFF"
+   },
+   "textures": {
+    "cc0_round_wooden_table_01": {
+     "tex": "Assets/Art/Catalogue/tables/tex/round_wooden_table_01.jpg",
+     "lum": 0.0283
+    }
+   },
+   "fbx": "Assets/Art/Catalogue/tables/round_wooden_table_01.fbx",
+   "thumb": "Art/catalogue/final/tables/round_wooden_table_01.png",
+   "source": "Poly Haven: round_wooden_table_01 (CC0), by Ulan Cabanilla",
+   "recolour": true
+  },
+  {
+   "id": "round_wooden_table_02",
+   "cat": "tables",
+   "name": "Round Wooden Table 2",
+   "size": [
+    0.796,
+    0.796,
+    0.746
+   ],
+   "tris": 4254,
+   "materials": {
+    "cc0_round_wooden_table_02": "#FFFFFF"
+   },
+   "textures": {
+    "cc0_round_wooden_table_02": {
+     "tex": "Assets/Art/Catalogue/tables/tex/round_wooden_table_02.jpg",
+     "lum": 0.02
+    }
+   },
+   "fbx": "Assets/Art/Catalogue/tables/round_wooden_table_02.fbx",
+   "thumb": "Art/catalogue/final/tables/round_wooden_table_02.png",
+   "source": "Poly Haven: round_wooden_table_02 (CC0), by Ulan Cabanilla",
+   "recolour": true
+  },
+  {
+   "id": "schooldesk_01",
+   "cat": "tables",
+   "name": "School Desk 1",
+   "size": [
+    0.712,
+    0.546,
+    0.883
+   ],
+   "tris": 4162,
+   "materials": {
+    "cc0_schooldesk_01": "#FFFFFF"
+   },
+   "textures": {
+    "cc0_schooldesk_01": {
+     "tex": "Assets/Art/Catalogue/tables/tex/schooldesk_01.jpg",
+     "lum": 0.0881
+    }
+   },
+   "fbx": "Assets/Art/Catalogue/tables/schooldesk_01.fbx",
+   "thumb": "Art/catalogue/final/tables/schooldesk_01.png",
+   "source": "Poly Haven: SchoolDesk_01 (CC0), by Ethan Place",
+   "recolour": true
+  },
+  {
+   "id": "side_table_01",
+   "cat": "tables",
+   "name": "Side Table 1",
+   "size": [
+    0.55,
+    0.45,
+    0.551
+   ],
+   "tris": 2756,
+   "materials": {
+    "cc0_side_table_01": "#FFFFFF"
+   },
+   "textures": {
+    "cc0_side_table_01": {
+     "tex": "Assets/Art/Catalogue/tables/tex/side_table_01.jpg",
+     "lum": 0.1395
+    }
+   },
+   "fbx": "Assets/Art/Catalogue/tables/side_table_01.fbx",
+   "thumb": "Art/catalogue/final/tables/side_table_01.png",
+   "source": "Poly Haven: side_table_01 (CC0), by James Ray Cock",
+   "recolour": true
   },
   {
    "id": "side_table_stack",
@@ -3331,6 +8939,30 @@
    "thumb": "Art/catalogue/final/tables/side_table_stack.png"
   },
   {
+   "id": "side_table_tall_01",
+   "cat": "tables",
+   "name": "Side Table Tall 1",
+   "size": [
+    0.384,
+    0.384,
+    0.761
+   ],
+   "tris": 6408,
+   "materials": {
+    "cc0_side_table_tall_01": "#FFFFFF"
+   },
+   "textures": {
+    "cc0_side_table_tall_01": {
+     "tex": "Assets/Art/Catalogue/tables/tex/side_table_tall_01.jpg",
+     "lum": 0.02
+    }
+   },
+   "fbx": "Assets/Art/Catalogue/tables/side_table_tall_01.fbx",
+   "thumb": "Art/catalogue/final/tables/side_table_tall_01.png",
+   "source": "Poly Haven: side_table_tall_01 (CC0), by James Ray Cock",
+   "recolour": true
+  },
+  {
    "id": "side_table_tulip",
    "cat": "tables",
    "name": "tulip side table, white",
@@ -3345,6 +8977,30 @@
    },
    "fbx": "Assets/Art/Catalogue/tables/side_table_tulip.fbx",
    "thumb": "Art/catalogue/final/tables/side_table_tulip.png"
+  },
+  {
+   "id": "small_wooden_table_01",
+   "cat": "tables",
+   "name": "Small Wooden Table 1",
+   "size": [
+    0.916,
+    0.44,
+    0.533
+   ],
+   "tris": 3410,
+   "materials": {
+    "cc0_small_wooden_table_01": "#FFFFFF"
+   },
+   "textures": {
+    "cc0_small_wooden_table_01": {
+     "tex": "Assets/Art/Catalogue/tables/tex/small_wooden_table_01.jpg",
+     "lum": 0.0558
+    }
+   },
+   "fbx": "Assets/Art/Catalogue/tables/small_wooden_table_01.fbx",
+   "thumb": "Art/catalogue/final/tables/small_wooden_table_01.png",
+   "source": "Poly Haven: small_wooden_table_01 (CC0), by Ulan Cabanilla",
+   "recolour": true
   },
   {
    "id": "vanity_table",
@@ -3366,6 +9022,102 @@
    "thumb": "Art/catalogue/final/tables/vanity_table.png"
   },
   {
+   "id": "wooden_table_02",
+   "cat": "tables",
+   "name": "Wooden Table 2",
+   "size": [
+    1.134,
+    0.706,
+    0.8
+   ],
+   "tris": 196,
+   "materials": {
+    "cc0_wooden_table_02": "#FFFFFF"
+   },
+   "textures": {
+    "cc0_wooden_table_02": {
+     "tex": "Assets/Art/Catalogue/tables/tex/wooden_table_02.jpg",
+     "lum": 0.1114
+    }
+   },
+   "fbx": "Assets/Art/Catalogue/tables/wooden_table_02.fbx",
+   "thumb": "Art/catalogue/final/tables/wooden_table_02.png",
+   "source": "Poly Haven: wooden_table_02 (CC0), by Serhii Khromov",
+   "recolour": true
+  },
+  {
+   "id": "woodentable_01",
+   "cat": "tables",
+   "name": "Wooden Table 1",
+   "size": [
+    1.8,
+    0.657,
+    0.549
+   ],
+   "tris": 952,
+   "materials": {
+    "cc0_woodentable_01": "#FFFFFF"
+   },
+   "textures": {
+    "cc0_woodentable_01": {
+     "tex": "Assets/Art/Catalogue/tables/tex/woodentable_01.jpg",
+     "lum": 0.0679
+    }
+   },
+   "fbx": "Assets/Art/Catalogue/tables/woodentable_01.fbx",
+   "thumb": "Art/catalogue/final/tables/woodentable_01.png",
+   "source": "Poly Haven: WoodenTable_01 (CC0), by Ethan Place",
+   "recolour": true
+  },
+  {
+   "id": "woodentable_02",
+   "cat": "tables",
+   "name": "Wooden Table 2",
+   "size": [
+    0.301,
+    0.301,
+    0.418
+   ],
+   "tris": 1514,
+   "materials": {
+    "cc0_woodentable_02": "#FFFFFF"
+   },
+   "textures": {
+    "cc0_woodentable_02": {
+     "tex": "Assets/Art/Catalogue/tables/tex/woodentable_02.jpg",
+     "lum": 0.02
+    }
+   },
+   "fbx": "Assets/Art/Catalogue/tables/woodentable_02.fbx",
+   "thumb": "Art/catalogue/final/tables/woodentable_02.png",
+   "source": "Poly Haven: WoodenTable_02 (CC0), by Fran Calvente",
+   "recolour": true
+  },
+  {
+   "id": "woodentable_03",
+   "cat": "tables",
+   "name": "Wooden Table 3",
+   "size": [
+    1.327,
+    0.575,
+    0.83
+   ],
+   "tris": 2298,
+   "materials": {
+    "cc0_woodentable_03": "#FFFFFF"
+   },
+   "textures": {
+    "cc0_woodentable_03": {
+     "tex": "Assets/Art/Catalogue/tables/tex/woodentable_03.jpg",
+     "lum": 0.1716
+    }
+   },
+   "fbx": "Assets/Art/Catalogue/tables/woodentable_03.fbx",
+   "thumb": "Art/catalogue/final/tables/woodentable_03.png",
+   "source": "Poly Haven: WoodenTable_03 (CC0), by Gabriel Radi\u0107",
+   "recolour": true
+  },
+  {
    "id": "board_game",
    "cat": "toys",
    "name": "board game box with pieces",
@@ -3385,6 +9137,40 @@
    },
    "fbx": "Assets/Art/Catalogue/toys/board_game.fbx",
    "thumb": "Art/catalogue/final/toys/board_game.png"
+  },
+  {
+   "id": "chess_set",
+   "cat": "toys",
+   "name": "Chess Set",
+   "size": [
+    0.553,
+    0.553,
+    0.112
+   ],
+   "tris": 16000,
+   "materials": {
+    "cc0_chess_set_0": "#FFFFFF",
+    "cc0_chess_set_1": "#FFFFFF",
+    "cc0_chess_set_2": "#FFFFFF"
+   },
+   "textures": {
+    "cc0_chess_set_0": {
+     "tex": "Assets/Art/Catalogue/toys/tex/chess_set_0.jpg",
+     "lum": 0.5516
+    },
+    "cc0_chess_set_1": {
+     "tex": "Assets/Art/Catalogue/toys/tex/chess_set_1.jpg",
+     "lum": 0.1348
+    },
+    "cc0_chess_set_2": {
+     "tex": "Assets/Art/Catalogue/toys/tex/chess_set_2.jpg",
+     "lum": 0.0249
+    }
+   },
+   "fbx": "Assets/Art/Catalogue/toys/chess_set.fbx",
+   "thumb": "Art/catalogue/final/toys/chess_set.png",
+   "source": "Poly Haven: chess_set (CC0), by Riley Queen",
+   "recolour": true
   },
   {
    "id": "dollhouse",
@@ -3601,6 +9387,30 @@
    },
    "fbx": "Assets/Art/Catalogue/toys/ukulele.fbx",
    "thumb": "Art/catalogue/final/toys/ukulele.png"
+  },
+  {
+   "id": "ukulele_01",
+   "cat": "toys",
+   "name": "Ukulele 1",
+   "size": [
+    0.178,
+    0.051,
+    0.527
+   ],
+   "tris": 8912,
+   "materials": {
+    "cc0_ukulele_01": "#FFFFFF"
+   },
+   "textures": {
+    "cc0_ukulele_01": {
+     "tex": "Assets/Art/Catalogue/toys/tex/ukulele_01.jpg",
+     "lum": 0.1294
+    }
+   },
+   "fbx": "Assets/Art/Catalogue/toys/ukulele_01.fbx",
+   "thumb": "Art/catalogue/final/toys/ukulele_01.png",
+   "source": "Poly Haven: Ukulele_01 (CC0), by Joseph Burgan",
+   "recolour": true
   },
   {
    "id": "yoga_mat",
