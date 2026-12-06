@@ -1049,11 +1049,11 @@ RIGHT NOW (" + DateTime.Now.ToString("dddd HH:mm") + @")
         {
             if (_corners == null)
             {
-                Vector3? at = _lookAt != null ? (Vector3?)(_lookAt.GetComponent<RemotePlayer>() is RemotePlayer rp ? rp.HeadAnchor.position : _lookAt.position) : null;
+                Vector3? at = _lookAt != null ? (Vector3?)(_lookAt.GetComponent<RemotePlayer>() is RemotePlayer rp ? (rp.body != null ? rp.body.EyesWorld : rp.HeadAnchor.position) : _lookAt.position) : null;
                 if (at == null && _lookPoint != Vector3.zero) at = _lookPoint;
                 if (at.HasValue)
                 {
-                    var eye = _me.head != null ? _me.head.position : _me.transform.position + Vector3.up * 1.4f;
+                    var eye = _net.MyBody != null ? _net.MyBody.EyesWorld : _me.transform.position + Vector3.up * 1.45f;
                     var d = at.Value - eye;
                     if (Flat(d).sqrMagnitude > 0.04f) _yaw = Mathf.MoveTowardsAngle(_yaw, Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg, 200f * Time.deltaTime);
                     float p = -Mathf.Atan2(d.y, Flat(d).magnitude) * Mathf.Rad2Deg;

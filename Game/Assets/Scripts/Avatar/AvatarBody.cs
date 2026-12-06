@@ -128,6 +128,74 @@ namespace Together.Avatars
             _faceUntil = Time.time + Mathf.Max(0.5f, seconds);
         }
 
+        // ------------------------------------------------------------------ eye contact
+
+        public static readonly List<AvatarBody> All = new List<AvatarBody>();
+        void OnEnable() { if (!All.Contains(this)) All.Add(this); }
+        void OnDisable() => All.Remove(this);
+
+        Transform _gaze;
+        Vector3 _gazePos;
+        AvatarBody _meeting;           // whose eyes these are meeting (null: nobody)
+        float _turnYaw, _turnPitch;     // how far the head is turned towards them, on top of the body
+
+        /// <summary>Where this avatar's eyes are (a little above the head joint).</summary>
+        public Vector3 EyesWorld
+        {
+            get
+            {
+                var owner = transform.parent != null ? transform.parent : transform;
+                return _head != null ? _head.position + owner.up * (0.07f * Mathf.Clamp(EyeHeight / 1.45f, 0.5f, 1.8f)) : owner.position + Vector3.up * EyeHeight;
+            }
+        }
+
+        /// <summary>The eyes look where the person is looking. If someone else's face is near the middle of their view,
+        /// the eyes go to that face, and the head turns a little to meet it: two people facing each other look at each other.</summary>
+        void Gaze()
+        {
+            if (Vrm == null || _head == null) return;
+            if (_gaze == null)
+            {
+                _gaze = new GameObject("Gaze").transform;
+                _gaze.SetParent(transform, false);
+                Vrm.LookAtTargetType = VRM10ObjectLookAt.LookAtTargetTypes.SpecifiedTransform;
+                Vrm.LookAtTarget = _gaze;
+                _gazePos = EyesWorld + transform.forward * 2f;
+            }
+            var owner = transform.parent != null ? transform.parent : transform;
+            var eyes = EyesWorld;
+            var view = Quaternion.AngleAxis(Mathf.Clamp(pitch, -70f, 70f), owner.right) * owner.forward;
+            AvatarBody best = null;
+            float bestAngle = 30f;
+            foreach (var o in All)
+            {
+                if (o == null || o == this || o._head == null || !o.isActiveAndEnabled) continue;
+                var to = o.EyesWorld - eyes;
+                float d = to.magnitude;
+                if (d < 0.3f || d > 8f) continue;
+                float a = Vector3.Angle(view, to) - (o == _meeting ? 8f : 0f);      // (a little reluctant to look away again)
+                if (a < bestAngle) { bestAngle = a; best = o; }
+            }
+            _meeting = best;
+            var target = best != null ? best.EyesWorld : eyes + view * 2.5f;
+            _gazePos = Vector3.Lerp(_gazePos, target, 1f - Mathf.Exp(-12f * Time.deltaTime));
+            _gaze.position = _gazePos;
+
+            // the head turns some of the way towards them (not the owner's own: their view is the camera)
+            float wantYaw = 0f, wantPitch = 0f;
+            if (best != null && !hideHeadForOwner && !seated)
+            {
+                var to = best.EyesWorld - eyes;
+                var flatTo = Vector3.ProjectOnPlane(to, owner.up);
+                wantYaw = Mathf.Clamp(Vector3.SignedAngle(owner.forward, flatTo, owner.up), -40f, 40f) * 0.75f;
+                float upAngle = -Mathf.Atan2(Vector3.Dot(to, owner.up), flatTo.magnitude) * Mathf.Rad2Deg;      // + is down, like pitch
+                wantPitch = Mathf.Clamp(upAngle - Mathf.Clamp(pitch, -70f, 70f), -30f, 30f) * 0.8f;
+            }
+            float k = 1f - Mathf.Exp(-6f * Time.deltaTime);
+            _turnYaw = Mathf.Lerp(_turnYaw, wantYaw, k);
+            _turnPitch = Mathf.Lerp(_turnPitch, wantPitch, k);
+        }
+
         void Faces()
         {
             if (Vrm == null || Vrm.Runtime == null) return;
@@ -563,12 +631,14 @@ namespace Together.Avatars
 
             // look up and down: turn the neck and head about the body's own left-right axis, after the animation,
             // so it works the same on every skeleton
-            if (_head != null && Mathf.Abs(pitch) > 0.01f)
+            Gaze();
+            if (_head != null && (Mathf.Abs(pitch) > 0.01f || Mathf.Abs(_turnYaw) > 0.1f || Mathf.Abs(_turnPitch) > 0.1f))
             {
                 var axis = transform.right;      // turning about +right by a positive angle tips the face down, matching the camera
-                float p = Mathf.Clamp(pitch, -70f, 70f);
-                if (_neck != null) _neck.rotation = Quaternion.AngleAxis(p * 0.4f, axis) * _neck.rotation;
-                _head.rotation = Quaternion.AngleAxis(p * 0.6f, axis) * _head.rotation;
+                float p = Mathf.Clamp(pitch + _turnPitch, -70f, 70f);
+                var up = transform.up;
+                if (_neck != null) _neck.rotation = Quaternion.AngleAxis(_turnYaw * 0.4f, up) * Quaternion.AngleAxis(p * 0.4f, axis) * _neck.rotation;
+                _head.rotation = Quaternion.AngleAxis(_turnYaw * 0.6f, up) * Quaternion.AngleAxis(p * 0.6f, axis) * _head.rotation;
             }
             Gesture();
             ArmsAndHands();
