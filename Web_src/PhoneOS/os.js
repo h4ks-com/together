@@ -317,7 +317,7 @@ function drawCall() {
   if (callShown === 'idle' && screen !== 'call') go('call');      // a call has just begun, either way: show it
   el.classList.toggle('ringing', c.state !== 'talking');
   const what = c.state === 'ringing-in' ? (c.theirVideo ? 'Video call…' : 'Calling you…') : c.state === 'ringing-out' ? 'Ringing…' : secs(c.seconds);
-  const sig = c.state + c.video + c.theirVideo + c.muted;
+  const sig = c.state + c.video + c.theirVideo + c.muted + c.rear;
   if (callShown === sig) { const w = $('#call .what'); if (w) w.textContent = what; return; }
   callShown = sig;
   // the pictures come one at a time (callVideo), never as a stream that holds a connection open
@@ -326,11 +326,11 @@ function drawCall() {
   if (remote || self) callVideo();
   let controls;
   if (c.state === 'ringing-in') controls = `<div></div><div></div><div></div><div><button class="round red" id="cDecline">${I.hangup}</button><div class="round-label">Decline</div></div><div></div><div><button class="round green" id="cAnswer">${I.phone}</button><div class="round-label">Answer</div></div>`;
-  else controls = `<div><button class="round ${c.muted ? 'on' : ''}" id="cMute">${I.mute}</button><div class="round-label">Mute</div></div><div><button class="round ${c.video ? 'on' : ''}" id="cVid">${I.video}</button><div class="round-label">Video</div></div><div><button class="round" id="cMsg">${I.messages}</button><div class="round-label">Message</div></div><div></div><div><button class="round red" id="cEnd">${I.hangup}</button><div class="round-label">End</div></div><div></div>`;
+  else controls = `<div><button class="round ${c.muted ? 'on' : ''}" id="cMute">${I.mute}</button><div class="round-label">Mute</div></div><div><button class="round ${c.video ? 'on' : ''}" id="cVid">${I.video}</button><div class="round-label">Video</div></div><div><button class="round" id="cMsg">${I.messages}</button><div class="round-label">Message</div></div>${c.video ? `<div><button class="round ${c.rear ? 'on' : ''}" id="cFlip">${I.flip}</button><div class="round-label">Flip</div></div>` : '<div></div>'}<div><button class="round red" id="cEnd">${I.hangup}</button><div class="round-label">End</div></div><div></div>`;
   el.innerHTML = `${remote}${self}<div style="display:flex;flex-direction:column;align-items:center">${avatar(c.with)}<div class="name">${esc(c.with)}</div><div class="what">${what}</div></div><div class="controls">${controls}</div>`;
   const on = (id, f) => { const b = $('#' + id); if (b) b.onclick = f; };
   on('cAnswer', () => api('answer', {})); on('cDecline', () => api('decline', {})); on('cEnd', () => api('hangup', {}));
-  on('cMute', () => api('mute', { on: !c.muted })); on('cVid', () => api('callvideo', { on: !c.video }));
+  on('cMute', () => api('mute', { on: !c.muted })); on('cFlip', () => api('callflip', { rear: !c.rear })); on('cVid', () => api('callvideo', { on: !c.video }));
   on('cMsg', () => openChat(c.with));
 }
 

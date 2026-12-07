@@ -75,6 +75,7 @@ namespace Together.Phone
                 case "hangup": hub.HangUp(); return Ok();
                 case "callvideo": hub.SetCallVideo(B("on")); return Ok();
                 case "mute": hub.MuteCall(B("on")); return Ok();
+                case "callflip": hub.FlipCallCamera(B("rear")); return Ok();
 
                 // ---- cameras and recording
                 case "camera":
@@ -247,7 +248,7 @@ namespace Together.Phone
                 ["players"] = players, ["threads"] = threads, ["unread"] = d.Unread,
                 ["call"] = new JObject
                 {
-                    ["with"] = hub.Call.with, ["state"] = hub.Call.state, ["video"] = hub.Call.video, ["theirVideo"] = hub.Call.theirVideo, ["drawThem"] = hub.Call.drawThem,
+                    ["with"] = hub.Call.with, ["state"] = hub.Call.state, ["video"] = hub.Call.video, ["theirVideo"] = hub.Call.theirVideo, ["drawThem"] = hub.Call.drawThem, ["rear"] = hub.Call.rear, ["theirRear"] = hub.Call.theirRear,
                     ["muted"] = hub.Call.muted, ["seconds"] = hub.Call.state == "talking" ? Time.unscaledTime - hub.Call.since : 0,
                 },
                 ["notes"] = hub.TakeNotes(),

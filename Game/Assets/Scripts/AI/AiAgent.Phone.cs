@@ -28,6 +28,7 @@ namespace Together.AI
             Fn("phone_answer", "Pick up the call that's ringing."),
             Fn("phone_decline", "Don't take the call that's ringing."),
             Fn("phone_hang_up", "End the call you're on."),
+            Fn("phone_flip_camera", "On a video call: turn your phone round to show them what's in front of you (back), or back to your face (front).", ("to", "back or front")),
             Fn("phone_react", "React to the last thing someone sent you, with an emoji.", ("person", "their name"), ("emoji", "one emoji, e.g. ❤️ 😂 😮 😢 🔥 👍")),
             Fn("phone_read", "Read your recent texts with someone (or a group).", ("person", "their name, or a group chat's name")),
             Fn("web_sites", "See the websites in the house's own web (on your phone)."),
@@ -96,6 +97,13 @@ namespace Together.AI
                 case "phone_answer": if (hub.Call.state != "ringing-in") return "nothing's ringing"; hub.AnswerCall(); return $"you picked up; you're talking with {hub.Call.with} now (say things aloud and they hear you wherever they are{(hub.Call.video ? "; it's a video call, so they can see you holding your phone up" : "")})";
                 case "phone_decline": if (hub.Call.state != "ringing-in") return "nothing's ringing"; hub.DeclineCall(); return "you let it ring off";
                 case "phone_hang_up": if (hub.Call.state == "idle") return "you aren't on a call"; hub.HangUp(); return "you hung up";
+                case "phone_flip_camera":
+                {
+                    if (hub.Call.state != "talking" || !hub.Call.video) return "you aren't on a video call";
+                    bool back = !string.Equals((Arg("to") ?? "").Trim(), "front", StringComparison.OrdinalIgnoreCase);
+                    hub.FlipCallCamera(back);
+                    return back ? $"your phone's turned round: {hub.Call.with} sees what's in front of you (turn to face what you want to show)" : $"{hub.Call.with} sees your face again";
+                }
                 case "phone_react":
                 {
                     var t = ThreadByName(hub, Arg("person"));

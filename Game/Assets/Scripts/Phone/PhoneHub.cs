@@ -425,6 +425,7 @@ namespace Together.Phone
             public string state = "idle";  // idle, ringing-out, ringing-in, talking
             public bool video, muted, theirVideo;
             public bool drawThem;          // their game can't draw (an AI's): this game draws their side of the video
+            public bool rear, theirRear;   // the camera flipped round to show what's in front (mine, theirs)
             public float since;
         }
         public CallState Call { get; } = new CallState();
@@ -473,7 +474,7 @@ namespace Together.Phone
 
         void Reset()
         {
-            Call.with = null; Call.state = "idle"; Call.video = Call.theirVideo = Call.muted = Call.drawThem = false;
+            Call.with = null; Call.state = "idle"; Call.video = Call.theirVideo = Call.muted = Call.drawThem = Call.rear = Call.theirRear = false;
             _remoteFrame = null;
             StopDrawingThem();
             PhoneDevice.Tone(null);
@@ -490,6 +491,15 @@ namespace Together.Phone
         }
 
         public void MuteCall(bool on) { Call.muted = on; Changed(); }
+
+        /// <summary>Turns the camera round on a video call: the back camera shows what's in front of me, the front one my face.</summary>
+        public void FlipCallCamera(bool rear)
+        {
+            if (Call.state != "talking") return;
+            Call.rear = rear;
+            SendCall("flip", rear);
+            Changed();
+        }
 
         void SendCall(string what, bool video)
         {
@@ -525,6 +535,7 @@ namespace Together.Phone
                 case "decline": if (Call.with == who) { Note("call", who, "declined the call"); Notice?.Invoke($"{who} didn't take your call."); Reset(); } break;
                 case "busy": if (Call.with == who) { Note("call", who, "is on another call"); Reset(); } break;
                 case "end": if (Call.with == who) { if (Call.state == "ringing-in") { Note("call", "Missed call", who); LogCall("missed"); } else LogCall("ended"); Notice?.Invoke($"{who} hung up."); Reset(); } break;
+                case "flip": if (Call.with == who) { Call.theirRear = video; Changed(); } break;
                 case "video": if (Call.with == who) { Call.theirVideo = video; Call.drawThem = draw; _drawFrom = from; Changed(); } break;
             }
         }
@@ -546,7 +557,7 @@ namespace Together.Phone
             else StopDrawingThem();
             if (Call.state == "talking" && Call.video && !CantDraw)
             {
-                PhoneCamera.Use(PhoneCamera.Mode.Selfie, "call");
+                PhoneCamera.Use(Call.rear ? PhoneCamera.Mode.Rear : PhoneCamera.Mode.Selfie, "call");
                 _frameClock += Time.unscaledDeltaTime;
                 if (_frameClock >= 0.125f && _net.PhoneBacklog < 4)
                 {
@@ -597,8 +608,25 @@ namespace Together.Phone
             var body = _net.BodyOfPlayer(_drawFrom);
             if (_posed != body) StopDrawingThem();
             _posed = body;
-            SelfieAt(body, root, out var pos, out var rot);
-            PoseForPhone(body, pos);
+            Vector3 pos; Quaternion rot;
+            if (Call.theirRear)
+            {
+                // her phone turned round: held out at chest height, its back camera on what's in front of her
+                Vector3 eyes = body != null ? body.EyesWorld : root.position + Vector3.up * 1.45f;
+                var fwd = root.forward; fwd.y = 0; fwd = fwd.sqrMagnitude < 1e-4f ? Vector3.forward : fwd.normalized;
+                pos = eyes + fwd * 0.42f + Vector3.down * 0.22f + Vector3.Cross(Vector3.up, fwd) * 0.08f;
+                rot = Quaternion.LookRotation(fwd + Vector3.down * 0.12f, Vector3.up);
+                if (body != null)
+                {
+                    body.photoHand = pos + Vector3.down * 0.03f;
+                    body.photoFocus = pos + fwd * 2.5f + Vector3.down * 0.3f;      // looking past the phone at what it shows
+                }
+            }
+            else
+            {
+                SelfieAt(body, root, out pos, out rot);
+                PoseForPhone(body, pos);
+            }
             if (!_toldDrawing) { _toldDrawing = true; Debug.Log($"[Phone] filming {Call.with}'s side of the video call here (their game can't draw)"); }
             if (SystemInfo.graphicsDeviceType == UnityEngine.Rendering.GraphicsDeviceType.Null) return;     // (a test copy with no graphics)
             _drawClock += Time.unscaledDeltaTime;
