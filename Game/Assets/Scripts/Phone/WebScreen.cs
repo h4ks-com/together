@@ -139,7 +139,9 @@ namespace Together.Phone
         public void Scroll(Vector2 uv, float amount)
         {
             if (!Live || Mathf.Abs(amount) < 0.01f) return;
-            try { browserClient.SendMouseScroll(Px(uv), Mathf.RoundToInt(Mathf.Sign(amount) * 3)); } catch (Exception) { }
+            // about 100 pixels a notch, like a browser (the wheel reports 120 a notch on some systems, 1 on others)
+            int notches = Mathf.Max(1, Mathf.RoundToInt(Mathf.Abs(amount) >= 60f ? Mathf.Abs(amount) / 120f : Mathf.Abs(amount)));
+            try { browserClient.SendMouseScroll(Px(uv), (int)Mathf.Sign(amount) * notches * 100); } catch (Exception) { }
         }
 
         // keyboard: what was pressed and typed this frame goes to the page

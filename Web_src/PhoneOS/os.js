@@ -200,9 +200,22 @@ async function drawChat(scroll) {
   $('#msgs').innerHTML = html || `<div class="empty">Say hello 👋</div>`;
   $$('#msgs [data-react]').forEach(b => b.onclick = e => { const id = b.closest('.msg').dataset.id; api('react', { id, emoji: b.dataset.react }).then(() => drawChat()); });
   $$('#msgs [data-audio]').forEach(v => v.querySelector('button').onclick = () => playAudio(v));
-  if (scroll || atBottom) sc.scrollTop = sc.scrollHeight;
+  if (scroll || atBottom) stickToBottom = true;
   drawComposer();
+  if (stickToBottom) sc.scrollTop = sc.scrollHeight;
 }
+// the chat stays at its newest message while things around it change size (the typing box appearing, photos
+// loading, the screen sliding in), until you scroll up yourself; back at the bottom, it sticks again
+let stickToBottom = true;
+(() => {
+  const sc = $('#chatScroll');
+  const pin = () => { if (stickToBottom) sc.scrollTop = sc.scrollHeight; };
+  const ro = new ResizeObserver(pin);
+  ro.observe(sc); ro.observe($('#msgs'));
+  sc.addEventListener('load', pin, true);               // a photo finishing loading
+  sc.addEventListener('loadedmetadata', pin, true);     // a video learning its size
+  sc.addEventListener('scroll', () => { stickToBottom = sc.scrollHeight - sc.scrollTop - sc.clientHeight < 40; });
+})();
 let playing = null;
 function playAudio(el) {
   if (playing) { playing.a.pause(); playing.btn.innerHTML = I.play; if (playing.el === el) { playing = null; return; } }
