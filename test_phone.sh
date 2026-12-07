@@ -76,6 +76,9 @@ check "an AI answers a video call on video"        'grep -q "\"state\":\"talking
 check "the caller's game knows to draw her side"   'grep -q "\"theirVideo\":true" $OUT/hostvideo.json && grep -q "\"drawThem\":true" $OUT/hostvideo.json'
 check "and is filming it"                          'grep -q "filming Guest.s side of the video call" $OUT/host.log'
 check "the AI's game isn't drawing anyone"         '! grep -q "filming .* side of the video call" $OUT/guest.log'
+check "her picture comes one at a time, at once"   'c=$(curl -s -m 3 -o /dev/null -w "%{http_code}" "http://127.0.0.1:$HO/remote.jpg?t=$HK"); [ "$c" = "200" ] || [ "$c" = "204" ]'
+check "and not without the phone's key"            '[ "$(curl -s -m 3 -o /dev/null -w "%{http_code}" "http://127.0.0.1:$HO/remote.jpg")" = "403" ]'
+check "the call screen asks for single pictures"   'curl -s "http://127.0.0.1:$HO/os/os.js" | grep -q "/remote.jpg" && ! curl -s "http://127.0.0.1:$HO/os/os.js" | grep -q "remote.mjpg"'
 curl -s -H "X-Phone: $HK" -H "Content-Type: application/json" -d '{}' "http://127.0.0.1:$HO/bridge/hangup" > /dev/null
 sleep 2
 curl -s -H "X-Phone: $GK" "http://127.0.0.1:$GO/bridge/state" > $OUT/aiended.json

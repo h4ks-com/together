@@ -901,6 +901,10 @@ namespace Together.Phone
             if (req.Path == "/live.mjpg") return PhoneCamera.MjpegResponse("live", 12);
             if (req.Path == "/preview.mjpg") return PhoneCamera.MjpegResponse("preview", 15);
             if (req.Path == "/remote.mjpg") return RemoteMjpeg();
+            // one picture at a time, for a video call: a stream never let go of its connection when the call screen
+            // was redrawn, and enough of them left the phone's own requests (hang up, messages) waiting behind them
+            if (req.Path == "/remote.jpg") { var f = Call.state == "talking" ? _remoteFrame : null; return f != null ? HttpResponse.Bytes(f, "image/jpeg") : HttpResponse.Text("", 204); }
+            if (req.Path == "/preview.jpg") { var f = PhoneCamera.Snapshot("preview"); return f != null ? HttpResponse.Bytes(f, "image/jpeg") : HttpResponse.Text("", 204); }
             if (req.Path.StartsWith("/media/"))
             {
                 var p = Data.MediaPath(req.Path.Substring(7));

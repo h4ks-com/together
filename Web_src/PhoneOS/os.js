@@ -287,6 +287,29 @@ async function call(name, video) {
   if (S.call.state === 'idle') { callShown = 'idle'; if (screen === 'call') back(); }
 }
 let callShown = 'idle';
+// a video call's pictures: the newest one each, about eight a second, while the call screen has somewhere to put them
+let callVideoRunning = false;
+async function callVideo() {
+  if (callVideoRunning) return;
+  callVideoRunning = true;
+  try {
+    while (S && S.call.state === 'talking' && (S.call.theirVideo || S.call.video)) {
+      for (const [sel, url] of [['#call img.video', '/remote.jpg'], ['#call img.self', '/preview.jpg']]) {
+        const img = $(sel);
+        if (!img) continue;
+        try {
+          const r = await fetch(`${url}?t=${T}&n=${Date.now()}`, { cache: 'no-store' });
+          if (r.status !== 200) continue;
+          const u = URL.createObjectURL(await r.blob());
+          const old = img.dataset.u;
+          img.src = u; img.dataset.u = u;
+          if (old) setTimeout(() => URL.revokeObjectURL(old), 1000);
+        } catch (e) { /* the game is busy: the next one */ }
+      }
+      await new Promise(r => setTimeout(r, 110));
+    }
+  } finally { callVideoRunning = false; }
+}
 function drawCall() {
   const c = S.call, el = $('#call');
   // close the call screen only when a call that was showing has ended (not while the phone is still starting one)
@@ -297,8 +320,10 @@ function drawCall() {
   const sig = c.state + c.video + c.theirVideo + c.muted;
   if (callShown === sig) { const w = $('#call .what'); if (w) w.textContent = what; return; }
   callShown = sig;
-  const remote = c.state === 'talking' && c.theirVideo ? `<img class="video" src="/remote.mjpg?t=${T}">` : '';
-  const self = c.state === 'talking' && c.video ? `<img class="self" src="/preview.mjpg?t=${T}">` : '';
+  // the pictures come one at a time (callVideo), never as a stream that holds a connection open
+  const remote = c.state === 'talking' && c.theirVideo ? `<img class="video" alt="">` : '';
+  const self = c.state === 'talking' && c.video ? `<img class="self" alt="">` : '';
+  if (remote || self) callVideo();
   let controls;
   if (c.state === 'ringing-in') controls = `<div></div><div></div><div></div><div><button class="round red" id="cDecline">${I.hangup}</button><div class="round-label">Decline</div></div><div></div><div><button class="round green" id="cAnswer">${I.phone}</button><div class="round-label">Answer</div></div>`;
   else controls = `<div><button class="round ${c.muted ? 'on' : ''}" id="cMute">${I.mute}</button><div class="round-label">Mute</div></div><div><button class="round ${c.video ? 'on' : ''}" id="cVid">${I.video}</button><div class="round-label">Video</div></div><div><button class="round" id="cMsg">${I.messages}</button><div class="round-label">Message</div></div><div></div><div><button class="round red" id="cEnd">${I.hangup}</button><div class="round-label">End</div></div><div></div>`;

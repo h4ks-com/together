@@ -240,6 +240,13 @@ namespace Together.Phone
             lock (Latest) { Latest["live"] = jpg; Latest["preview"] = jpg; }
         }
 
+        /// <summary>The camera's latest picture (and it's being watched, so keep making them).</summary>
+        public static byte[] Snapshot(string kind)
+        {
+            lock (Watched) Watched[kind] = DateTime.UtcNow;
+            lock (Latest) return Latest.TryGetValue(kind, out var f) ? f : null;
+        }
+
         /// <summary>A never-ending stream of the camera's pictures (multipart JPEG), for the TV and the camera app.</summary>
         public static HttpResponse MjpegResponse(string kind, int fps)
         {
