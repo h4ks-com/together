@@ -303,6 +303,13 @@ namespace Together.Avatars
             public bool on;
             public Vector3 local;
             public float grip;
+            /// <summary>Holding a tool: the exact point in the world the palm goes to (instead of local). Kept apart from
+            /// local because a world point turned into shoulder space chases the body as it bends to reach: it shook.</summary>
+            public Vector3? worldTarget;
+            /// <summary>The way the held thing runs through the fist (towards the thumb): the hand turns to wrap round it.</summary>
+            public Vector3? along;
+            /// <summary>Don't bend over or crouch to reach (carrying something at your side while walking).</summary>
+            public bool noBend;
             internal float weight, gripNow;
             internal Vector3 world;
             internal bool started;
@@ -380,8 +387,8 @@ namespace Together.Avatars
             if (spineBone != null)
                 foreach (var (c, isRight) in new[] { (rightHand, true), (leftHand, false) })
                 {
-                    if (c.weight <= 0.001f || !c.on) continue;
-                    var up = Animator.GetBoneTransform(isRight ? HumanBodyBones.RightUpperArm : HumanBodyBones.LeftUpperArm);
+                    if (c.weight <= 0.001f || !c.on || c.noBend) continue;
+                    var up =Animator.GetBoneTransform(isRight ? HumanBodyBones.RightUpperArm : HumanBodyBones.LeftUpperArm);
                     var lo = Animator.GetBoneTransform(isRight ? HumanBodyBones.RightLowerArm : HumanBodyBones.LeftLowerArm);
                     var palm = HandPosition(isRight);
                     if (up == null || lo == null || !palm.HasValue) continue;
@@ -478,8 +485,8 @@ namespace Together.Avatars
             c.weight = Mathf.MoveTowards(c.weight, c.on ? 1f : 0f, Time.deltaTime * 5f);
             c.gripNow = Mathf.Lerp(c.gripNow, c.on ? c.grip : 0f, 1f - Mathf.Exp(-20f * Time.deltaTime));
             if (c.weight <= 0.001f) { c.started = false; return; }
-            var want = HandTargetWorld(c.local);
-            c.world = c.started ? Vector3.Lerp(c.world, want, 1f - Mathf.Exp(-12f * Time.deltaTime)) : want;
+            var want = c.worldTarget ?? HandTargetWorld(c.local);
+            c.world = c.started && !c.worldTarget.HasValue ? Vector3.Lerp(c.world, want, 1f - Mathf.Exp(-12f * Time.deltaTime)) : want;
             c.started = true;
         }
 
@@ -515,6 +522,23 @@ namespace Together.Avatars
             c.armLength = a + b;
             c.targetDistance = toT.magnitude;
             c.miss = ((HandPosition(right) ?? hand.position) - c.world).magnitude;
+
+            // holding something: roll the hand about its own length (as a forearm turns) so the thing runs through the
+            // fist the way it should: thumb towards `along`. Rolling about the line through the palm barely moves the palm.
+            if (c.along.HasValue)
+            {
+                var idx = Animator.GetBoneTransform(right ? HumanBodyBones.RightIndexProximal : HumanBodyBones.LeftIndexProximal);
+                var mid = Animator.GetBoneTransform(right ? HumanBodyBones.RightMiddleProximal : HumanBodyBones.LeftMiddleProximal);
+                var lit = Animator.GetBoneTransform(right ? HumanBodyBones.RightLittleProximal : HumanBodyBones.LeftLittleProximal);
+                if (idx != null && mid != null && lit != null)
+                {
+                    var length = (mid.position - hand.position).normalized;
+                    var thumbNow = Vector3.ProjectOnPlane(idx.position - lit.position, length);
+                    var thumbWant = Vector3.ProjectOnPlane(c.along.Value, length);
+                    if (thumbNow.sqrMagnitude > 1e-6f && thumbWant.sqrMagnitude > 1e-6f)
+                        hand.rotation = Quaternion.AngleAxis(Vector3.SignedAngle(thumbNow, thumbWant, length) * w, length) * hand.rotation;
+                }
+            }
 
             // the fingers: open (as the model was made, whatever the animation is doing with them), then closed by the grip
             foreach (var finger in right ? RightFingers : LeftFingers)

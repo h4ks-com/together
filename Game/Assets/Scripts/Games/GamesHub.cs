@@ -16,6 +16,7 @@ namespace Together.Games
     /// balls are on, how each pool table stands), saving that with the house, and the little line of text and the dot
     /// in the middle of the screen while you hold a gun.
     /// </summary>
+    [DefaultExecutionOrder(-100)]      // (its LateUpdate poses the tool in hand before the body's arms reach for it)
     public class GamesHub : MonoBehaviour
     {
         public static GamesHub Instance { get; private set; }

@@ -29,9 +29,6 @@ namespace Together.Games
             while (NetGame.Instance == null || Hands.Instance == null) yield return null;
             _net = NetGame.Instance;
             _me = Hands.Instance.GetComponent<FirstPersonController>();
-            for (float t = 0; t < 60 && !_net.InRoom; t += Time.deltaTime) yield return null;
-            if (!_net.InRoom) { Log("never got into a room"); yield break; }
-            NetGame.AutoWalkPaused = true;      // this script places the player itself
             _net.EnvelopeReceived += (from, kind, header, data) =>
             {
                 if (kind != "gametest" || from == _net.MyId) return;
@@ -39,6 +36,9 @@ namespace Together.Games
                 Log($"heard '{step}' from {from}");
                 _heard.Add(step);
             };
+            for (float t = 0; t < 60 && !_net.InRoom; t += Time.deltaTime) yield return null;
+            if (!_net.InRoom) { Log("never got into a room"); yield break; }
+            NetGame.AutoWalkPaused = true;      // this script places the player itself
             bool late = _net.playerName.StartsWith("Late");
             if (late) yield return LateOne();
             else if (_net.IsHost) yield return Host();
@@ -167,6 +167,15 @@ namespace Together.Games
             _net.SendEnvelope(NetGame.Everyone, "gametest", new Newtonsoft.Json.Linq.JObject { ["s"] = step }.ToString(Newtonsoft.Json.Formatting.None));
         }
 
+        /// <summary>The table this test plays on (the house the test copies load may have tables of its own: Valerie's).</summary>
+        string _tableKey;
+
+        PoolTable TestTable()
+        {
+            if (_tableKey == null) foreach (var s in _heard) if (s.StartsWith("table=")) _tableKey = s.Substring(6);
+            return _tableKey == null ? null : PoolTable.All.FirstOrDefault(x => x.Key == _tableKey);
+        }
+
         IEnumerator Await(string step, float max = 120f)
         {
             for (float s = 0; s < max && !_heard.Contains(step); s += Time.deltaTime) yield return null;
@@ -224,7 +233,7 @@ namespace Together.Games
 
         void Report()
         {
-            var t = PoolTable.All.FirstOrDefault();
+            var t = TestTable();
             Log($"state: pool {(t != null ? Hash(t.sim) : "none")}, paint {Mess.PaintMarks}, confetti {Mess.Flakes}, on me {Mess.OnPerson((byte)_net.MyId)}, disco {string.Join(",", DiscoBall.States.Select(kv => kv.Value ? "on" : "off"))}");
         }
 
@@ -276,6 +285,12 @@ namespace Together.Games
             var tableP = Build("pool_table", tSpot.Value);
             var table = tableP != null ? tableP.GetComponent<PoolTable>() : null;
             Check("pool: a built pool table is a table you can play on", table != null);
+            if (tableP != null)
+            {
+                _tableKey = tableP.key;
+                Say("table=" + _tableKey);
+                _net.PlayerJoined += (id, _) => _net.SendEnvelope(id, "gametest", new Newtonsoft.Json.Linq.JObject { ["s"] = "table=" + _tableKey }.ToString(Newtonsoft.Json.Formatting.None));
+            }
             var rSpot = FreeSpot(home, new Vector3(0.35f, 0.6f, 0.2f), 1.5f);
             var rackP = rSpot.HasValue ? Build("cue_rack", rSpot.Value) : null;
             yield return null;
@@ -441,7 +456,7 @@ namespace Together.Games
             if (disco != null) { disco.Use(_me); Check("disco: E switches the mirror ball on", disco.On); }
 
             Report();
-            var tbl = PoolTable.All.FirstOrDefault();
+            var tbl = TestTable();
             Log($"for the late one: pool {(tbl != null ? Hash(tbl.sim) : "none")}, paint {Mess.PaintMarks}");
             Log("ready for the late one");
             yield return Await("late-done", 240f);
@@ -457,7 +472,7 @@ namespace Together.Games
         IEnumerator Guest()
         {
             PoolTable t = null;
-            for (float s = 0; s < 120 && (t = PoolTable.All.FirstOrDefault()) == null; s += Time.deltaTime) yield return null;
+            for (float s = 0; s < 120 && (t = TestTable()) == null; s += Time.deltaTime) yield return null;
             Check("guest: the host's pool table appears here", t != null);
             if (t == null) yield break;
             // the host's break
@@ -509,7 +524,7 @@ namespace Together.Games
         {
             // the house arrives, then the games' state (asked for a second after coming in)
             PoolTable t = null;
-            for (float s = 0; s < 60 && (t = PoolTable.All.FirstOrDefault()) == null; s += Time.deltaTime) yield return null;
+            for (float s = 0; s < 60 && (t = TestTable()) == null; s += Time.deltaTime) yield return null;
             for (float s = 0; s < 20 && Mess.PaintMarks == 0; s += Time.deltaTime) yield return null;
             yield return new WaitForSeconds(1f);
             Report();

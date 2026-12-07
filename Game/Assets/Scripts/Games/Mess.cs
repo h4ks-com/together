@@ -54,7 +54,8 @@ namespace Together.Games
         static Material Mat(int colour)
         {
             if (_mats.TryGetValue(colour, out var m)) return m;
-            m = new Material(Shader.Find("Universal Render Pipeline/Lit")) { name = "mess " + colour };
+            m = new Material(Shader.Find("Together/Painted") ?? Shader.Find("Universal Render Pipeline/Lit")) { name = "mess " + colour };      // (the game's own shader: stock Lit isn't in the built game)
+            if (m.HasProperty("_Paint")) m.SetFloat("_Paint", 0f);
             var c = colour >= 100 ? PaintGuns.ConfettiColours[(colour - 100) % PaintGuns.ConfettiColours.Length]
                   : PaintGuns.Colours[Mathf.Clamp(colour, 0, PaintGuns.Colours.Length - 1)];
             m.SetColor("_BaseColor", c);

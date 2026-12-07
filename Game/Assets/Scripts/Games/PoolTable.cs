@@ -120,8 +120,10 @@ namespace Together.Games
             go.transform.localScale = Vector3.one * (float)(PoolSim.R * 2);
             go.AddComponent<MeshFilter>().sharedMesh = _sphere;
             var r = go.AddComponent<MeshRenderer>();
-            var m = new Material(Shader.Find("Universal Render Pipeline/Lit")) { name = "pool ball " + n };
-            m.SetFloat("_Smoothness", 0.9f);
+            // the game's own shader: the built game only carries shaders its scenes use, and stock Lit came out dark
+            var m = new Material(Shader.Find("Together/Painted") ?? Shader.Find("Universal Render Pipeline/Lit")) { name = "pool ball " + n };
+            m.SetFloat("_Paint", 0f);
+            m.SetFloat("_TexLum", 0.5f);
             if (!NetGame.Headless)
             {
                 var tex = BallTexture(n);
@@ -344,7 +346,9 @@ namespace Together.Games
             }
             _aiming = this;
             // aim: where I'm looking, flat on the table
-            var fwd = transform.InverseTransformDirection(me.head.forward);
+            // (from the way I face, not the view: leaning over the table tips the view nearly straight down, and the
+            // little that's left of its sideways direction swung about: the cue and her whole body shook)
+            var fwd = transform.InverseTransformDirection(Quaternion.Euler(0, me.Yaw, 0) * Vector3.forward);
             fwd.y = 0;
             if (fwd.sqrMagnitude > 1e-4f) _aimLocal = fwd.normalized;
             bool free = !me.aiDriven && Cursor.lockState == CursorLockMode.Locked && !me.inputCaptured && !FirstPersonController.PointerMode;

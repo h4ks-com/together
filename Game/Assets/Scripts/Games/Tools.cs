@@ -192,46 +192,69 @@ namespace Together.Games
             if (me == null || me.head == null) return;
             var net = NetGame.Instance;
             var body = net != null ? net.MyBody : null;
-            var eyes = body != null ? body.EyesWorld : me.transform.position + Vector3.up * me.eyeHeight;
-            var look = me.head.rotation;
+            // the eyes' height above the feet, eased slowly: the steps of the walk bob the head, and a tool posed from
+            // the bobbing head shook (and its hands, reaching for it, bent the body, which moved the head again...)
+            float eyeUp = body != null ? Vector3.Dot(body.EyesWorld - me.transform.position, Vector3.up) : me.eyeHeight;
+            if (!CueLine.HasValue) _eyeUp = _eyeUp <= 0 ? eyeUp : Mathf.Lerp(_eyeUp, eyeUp, 1f - Mathf.Exp(-2f * Time.deltaTime));
             var yawRot = Quaternion.Euler(0, me.Yaw, 0);
+            var eyes = me.transform.position + Vector3.up * (_eyeUp > 0 ? _eyeUp : me.eyeHeight);
+            var look = yawRot * Quaternion.Euler(me.head.eulerAngles.x, 0, 0);
             var t = Current;
+            Hands.ToolNoBend = false;
+            Hands.ToolLeftGrip = 0.85f;
             if (t.IsCue)
             {
+                var axis = t.TipLocal - t.ButtLocal;
                 if (CueLine.HasValue)
                 {
-                    // lined up on the cue ball: tip just behind it, the bridge hand near the tip, the other at the butt
+                    // lined up on the cue ball: tip just behind it; the bridge hand flat on the cloth under the cue near
+                    // the tip, palm down; the other hand round the butt, thumb towards the tip
                     var (tip, dir) = CueLine.Value;
-                    var axis = t.TipLocal - t.ButtLocal;
                     var rot = Quaternion.FromToRotation(axis.normalized, dir);
                     t.transform.SetPositionAndRotation(tip - rot * t.TipLocal, rot);
-                    Hands.ToolLeft = tip - dir * 0.22f - Vector3.up * 0.012f;
-                    Hands.ToolRight = tip - dir * (axis.magnitude - 0.28f);
+                    Hands.ToolLeft = tip - dir * 0.2f - Vector3.up * 0.03f;
+                    Hands.ToolLeftAlong = Vector3.Cross(Vector3.up, dir);
+                    Hands.ToolLeftGrip = 0.3f;
+                    Hands.ToolRight = tip - dir * (axis.magnitude - 0.2f);
+                    Hands.ToolRightAlong = dir;
                 }
                 else
                 {
-                    // carried at my side like a staff, leaning forward
-                    var hand = eyes - Vector3.up * 0.62f + yawRot * new Vector3(0.24f, 0, 0.18f);
-                    var dir = (Vector3.up * 0.94f + yawRot * Vector3.forward * 0.34f).normalized;
-                    var axis = t.TipLocal - t.ButtLocal;
+                    // carried at my side like a staff, tip up and a little forward, the hand about hip high: no bending
+                    var hand = eyes + Vector3.up * -0.58f + yawRot * new Vector3(0.22f, 0, 0.16f);
+                    var dir = (Vector3.up * 0.95f + yawRot * Vector3.forward * 0.3f).normalized;
                     var rot = Quaternion.FromToRotation(axis.normalized, dir);
                     var gripLocal = t.ButtLocal + axis.normalized * 0.42f;
                     t.transform.SetPositionAndRotation(hand - rot * gripLocal, rot);
                     Hands.ToolRight = hand;
+                    Hands.ToolRightAlong = dir;
                     Hands.ToolLeft = null;
+                    Hands.ToolNoBend = true;
                 }
             }
             else
             {
-                // held out in front, pointing where I look
+                // held out in front, pointing where I look; the fist round the grip, thumb up
                 var hand = eyes + look * new Vector3(0.17f, -0.19f, 0.36f);
                 var aim = PaintGuns.AimPoint(me) - hand;
                 var rot = Quaternion.LookRotation(aim.sqrMagnitude > 0.01f ? aim.normalized : look * Vector3.forward, Vector3.up);
                 t.transform.SetPositionAndRotation(hand - rot * t.GripLocal, rot);
                 Hands.ToolRight = hand;
+                Hands.ToolRightAlong = rot * Vector3.up;
                 Hands.ToolLeft = t.gun.twoHanded ? t.transform.TransformPoint(t.GripLocal + new Vector3(0, 0, t.Local.size.z * 0.38f)) : (Vector3?)null;
+                Hands.ToolLeftAlong = rot * Vector3.forward;
+                Hands.ToolNoBend = true;
+            }
+            // straight to the body this frame too (its arms reach after this runs), so the hands don't trail the tool
+            if (body != null)
+            {
+                body.rightHand.worldTarget = Hands.ToolRight; body.rightHand.along = Hands.ToolRightAlong;
+                body.leftHand.worldTarget = Hands.ToolLeft; body.leftHand.along = Hands.ToolLeftAlong;
+                body.rightHand.noBend = body.leftHand.noBend = Hands.ToolNoBend;
             }
         }
+
+        static float _eyeUp = -1;
     }
 
     /// <summary>

@@ -24,7 +24,11 @@ namespace Together.Player
         public static Vector3? PhonePose;
         /// <summary>While a tool is held (Together.Games.Holder): where each hand holds it, in the world (null: that hand is free).</summary>
         public static Vector3? ToolRight, ToolLeft;
-        public static float ToolGrip = 0.85f;
+        public static float ToolGrip = 0.85f, ToolLeftGrip = 0.85f;
+        /// <summary>Which way the tool runs through each fist (towards the thumb), and whether reaching for it may bend
+        /// the body (not while carrying it at the side: walking with it bent her over and shook).</summary>
+        public static Vector3? ToolRightAlong, ToolLeftAlong;
+        public static bool ToolNoBend;
         public Vector3 rightLocal, leftLocal;      // from the middle of my shoulders, in my own space and standard-arm units (see AvatarBody.HandControl)
         public float grip;
 
@@ -135,7 +139,13 @@ namespace Together.Player
             if (body != null)
             {
                 Set(body.rightHand, rightOn, rightLocal, grip);
-                Set(body.leftHand, leftOn, leftLocal, grip);
+                Set(body.leftHand, leftOn, leftLocal, toolInHand ? Mathf.Min(grip, ToolLeftGrip) : grip);
+                // a tool: the palms go to exact points on it (local above is still what the others are sent)
+                body.rightHand.worldTarget = toolInHand ? ToolRight : null;
+                body.leftHand.worldTarget = toolInHand ? ToolLeft : null;
+                body.rightHand.along = toolInHand ? ToolRightAlong : null;
+                body.leftHand.along = toolInHand ? ToolLeftAlong : null;
+                body.rightHand.noBend = body.leftHand.noBend = toolInHand && ToolNoBend;
             }
 
             // where the working hand really is (the model's hand once it has moved there; the aim point without a model)
