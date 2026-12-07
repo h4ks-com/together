@@ -110,6 +110,7 @@ namespace Together.Games
             PaintGuns.Fly(Time.deltaTime);
             Confetti.Fly(Time.deltaTime);
             Mess.Tick();
+            DiscoBall.TickRooms();
             if (_saveAt > 0 && Time.unscaledTime > _saveAt) { _saveAt = -1; Save(); }
             Hud();
         }
@@ -162,11 +163,10 @@ namespace Together.Games
                 case "wipe": if (from == RelayProtocol.HostId) Mess.WipeHouse(); break;
                 case "disco":
                 {
+                    if (from != RelayProtocol.HostId) break;      // only the host sets the mirror balls
                     var h = JObject.Parse(header);
                     string k = (string)h["k"] ?? "";
-                    bool on = (bool?)h["on"] ?? false;
-                    DiscoBall.States[k] = on;
-                    foreach (var d in DiscoBall.All) if (d.GetComponent<Placed>()?.key == k) d.Set(on, false);
+                    DiscoBall.Heard(k, h["s"] ?? h["on"]);
                     break;
                 }
                 case "gamesall":
@@ -202,7 +202,7 @@ namespace Together.Games
             var ammo = new JObject();
             foreach (var kv in PaintGuns.Ammo) ammo[kv.Key] = kv.Value;
             var disco = new JObject();
-            foreach (var kv in DiscoBall.States) disco[kv.Key] = kv.Value;
+            foreach (var kv in DiscoBall.States) disco[kv.Key] = kv.Value.ToJson();
             return new JObject { ["ammo"] = ammo, ["disco"] = disco };
         }
 
@@ -211,8 +211,8 @@ namespace Together.Games
             PaintGuns.Ammo.Clear();
             if (h["ammo"] is JObject a) foreach (var p in a.Properties()) PaintGuns.Ammo[p.Name] = Mathf.Clamp((int)p.Value, 0, 1000);
             DiscoBall.States.Clear();
-            if (h["disco"] is JObject d) foreach (var p in d.Properties()) DiscoBall.States[p.Name] = (bool)p.Value;
-            foreach (var b in DiscoBall.All) { var k = b.GetComponent<Placed>()?.key; b.Set(k != null && DiscoBall.States.TryGetValue(k, out var on) && on, false); }
+            if (h["disco"] is JObject d) foreach (var p in d.Properties()) DiscoBall.States[p.Name] = DiscoBall.Settings.From(p.Value);
+            DiscoBall.RefreshAll();
         }
 
         /// <summary>The host wipes every splash and bit of confetti off the house (the phone's Home app).</summary>

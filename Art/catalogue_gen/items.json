@@ -1628,7 +1628,7 @@
   },
   {
    "id": "disco_ball",
-   "cat": "games",
+   "cat": "lights",
    "p": "Disco ball on a motor, hangs from the ceiling",
    "size": 0.82,
    "faces": 24000

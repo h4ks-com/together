@@ -69,7 +69,7 @@ $('#sheet').addEventListener('click', e => { if (e.target.classList.contains('gr
 const APPS = [
   ['messages', 'Messages'], ['phoneapp', 'Phone', 'phone'], ['camera', 'Camera'], ['gallery', 'Photos'],
   ['voice', 'Voice notes'], ['browser', 'Browser'], ['profile', 'Profile'], ['music', 'Music'],
-  ['house', 'Home'], ['admin', 'Room'], ['settings', 'Settings'],
+  ['house', 'Smart home'], ['admin', 'Room'], ['settings', 'Settings'],
 ];
 const DOCK = ['phoneapp', 'messages', 'browser', 'camera'];
 function iconHtml(id, label, icon) {
@@ -514,14 +514,57 @@ function drawMusic() {
   $('#tvVol').onchange = () => api('tvvolume', { volume: +$('#tvVol').value });
   $('#tvOff').onclick = () => api('tvstop', {});
 }
+// the Smart home app: the whole house first (lighting, TV, mess), then room by room (mirror balls, doors)
+const DISCO_ICON = `<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M24 2v8"/><circle cx="24" cy="27" r="15"/><path d="M9 27h30M24 12v30M12 18c7 4 17 4 24 0M12 36c7-4 17-4 24 0M17 14c-3 8-3 18 0 26M31 14c3 8 3 18 0 26"/></svg>`;
+const DISCO_COLOURS = ['#FF6FD8', '#FF5D73', '#FFB347', '#FFE66D', '#7CFFB2', '#6FD3FF', '#7A8CFF', '#B68CFF'];
+let houseBusy = false;      // a slider is being dragged: don't redraw under the finger
+function discoCard(b) {
+  const off = S.host ? '' : 'disabled';
+  const modes = [['white', 'White'], ['pastel', 'Pastel'], ['rainbow', 'Rainbow'], ['colour', 'One colour']];
+  let h = `<div class="card disco" data-key="${esc(b.key)}">
+    <div class="row" style="padding:0 0 12px;cursor:default"><div style="width:52px;height:52px">${DISCO_ICON}</div><div class="meta"><b>Disco ball</b><span>${b.on ? 'On, turning' : 'Off'}</span></div><div class="toggle ${b.on ? 'on' : ''}" data-dset="on" data-val="${b.on ? 0 : 1}" ${S.host ? '' : 'style="opacity:.5;pointer-events:none"'}></div></div>
+    <div class="dlabel">Colours</div><div class="pills">${modes.map(m => `<button class="pill ${b.mode === m[0] ? 'accent' : ''}" data-dmode="${m[0]}" ${off}>${m[1]}</button>`).join('')}</div>`;
+  if (b.mode === 'colour')
+    h += `<div class="swatches" style="margin-top:14px">${DISCO_COLOURS.map(c => `<div class="swatch ${b.colour.toUpperCase() === c ? 'on' : ''}" style="background:${c}" data-dcolour="${c}"></div>`).join('')}<label class="swatch" style="background:conic-gradient(red,yellow,lime,cyan,blue,magenta,red);display:grid;place-items:center" title="Any colour"><input type="color" value="${esc(b.colour)}" data-dpick style="opacity:0;width:1px;height:1px" ${off}></label></div>`;
+  h += `<div class="dlabel">Spin <span>${b.spin <= 0.001 ? 'stopped' : Math.round(b.spin * 100) + '%'}</span></div><input type="range" class="slider" min="0" max="100" value="${Math.round(b.spin * 100)}" data-drange="spin" ${off}>
+    <div class="row" style="padding:10px 0;cursor:default"><div class="meta"><b>Beams in the air</b><span>Faint shafts of light to every dot</span></div><div class="toggle ${b.beams ? 'on' : ''}" data-dset="beams" data-val="${b.beams ? 0 : 1}" ${S.host ? '' : 'style="opacity:.5;pointer-events:none"'}></div></div>
+    <div class="dlabel">Dim the room <span>${b.dim <= 0.001 ? 'not at all' : Math.round(b.dim * 100) + '%'}</span></div><input type="range" class="slider" min="0" max="100" value="${Math.round(b.dim * 100)}" data-drange="dim" ${off}>
+  </div>`;
+  return h;
+}
 function drawHouse() {
-  let html = `<div class="section">Lighting${S.host ? '' : ' (the host sets it)'}</div><div class="card"><div class="pills">${[['day', 'Day', I.sun], ['dusk', 'Dusk', I.sun], ['night', 'Night', I.moon], ['eerie', 'Eerie', I.moon]].map(m => `<button class="pill ${S.mood === m[0] ? 'accent' : ''}" data-mood="${m[0]}" ${S.host ? '' : 'disabled'}>${m[2]} ${m[1]}</button>`).join('')}</div></div>`;
-  html += `<div class="section">Doors</div>` + (S.doors.map(d => `<div class="row"><div style="width:52px;height:52px">${I.door}</div><div class="meta"><b>${esc(d.name)}</b><span>${d.locked ? '🔒 Locked' : d.open ? 'Open' : 'Shut'}</span></div><button class="pill" data-door="${d.id}" data-open="${d.open ? 0 : 1}">${d.open ? 'Shut' : 'Open'}</button>${S.host ? `<button class="iconbtn" data-lock="${d.id}">${I.lockic}</button>` : ''}</div>`).join('') || `<div class="empty">No doors.</div>`);
-  html += `<div class="section">TV</div><div class="card pills"><button class="pill" id="hTvOff">${I.tv} TV off</button><button class="pill" id="hGo">${I.music} Radios and TV</button></div>`;
+  if (houseBusy) return;
+  let html = `<div class="section">Whole house${S.host ? '' : ' (the host sets it)'}</div><div class="card"><div class="dlabel" style="margin-top:0">Lighting</div><div class="pills">${[['day', 'Day', I.sun], ['dusk', 'Dusk', I.sun], ['night', 'Night', I.moon], ['eerie', 'Eerie', I.moon]].map(m => `<button class="pill ${S.mood === m[0] ? 'accent' : ''}" data-mood="${m[0]}" ${S.host ? '' : 'disabled'}>${m[2]} ${m[1]}</button>`).join('')}</div>`;
+  html += `<div class="dlabel">TV</div><div class="pills"><button class="pill" id="hTvOff">${I.tv} TV off</button><button class="pill" id="hGo">${I.music} Radios and TV</button></div>`;
   const mess = S.mess || { paint: 0, confetti: 0 };
   const messText = mess.paint || mess.confetti ? `${mess.paint} paint splash${mess.paint === 1 ? '' : 'es'} and ${mess.confetti} bit${mess.confetti === 1 ? '' : 's'} of confetti round the house` : 'The house is clean.';
-  html += `<div class="section">Paint and confetti${S.host ? '' : ' (the host cleans up)'}</div><div class="card"><div style="font-size:24px;margin-bottom:14px">${messText}</div><div class="pills"><button class="pill bad" id="hWipe" ${S.host && (mess.paint || mess.confetti) ? '' : 'disabled'}>Wipe the whole house clean</button></div><div style="font-size:20px;color:var(--muted);margin-top:12px">Paint on people stays until they have a bath or a shower.</div></div>`;
+  html += `<div class="dlabel">Paint and confetti</div><div style="font-size:24px;margin-bottom:14px">${messText}</div><div class="pills"><button class="pill bad" id="hWipe" ${S.host && (mess.paint || mess.confetti) ? '' : 'disabled'}>Wipe the whole house clean</button></div><div style="font-size:20px;color:var(--muted);margin-top:12px">Paint on people stays until they have a bath or a shower.</div></div>`;
+  // room by room: rooms with a mirror ball first, then the rest in order
+  const rooms = new Map();
+  const room = n => { if (!rooms.has(n)) rooms.set(n, { discos: [], doors: [] }); return rooms.get(n); };
+  for (const b of S.discos || []) room(b.room || 'Outside').discos.push(b);
+  for (const d of S.doors) room(d.room || 'Outside').doors.push(d);
+  const order = [...rooms.keys()].sort((a, b) => (rooms.get(b).discos.length - rooms.get(a).discos.length) || a.localeCompare(b));
+  for (const name of order) {
+    const r = rooms.get(name);
+    html += `<div class="section">${esc(name)}</div>` + r.discos.map(discoCard).join('');
+    html += r.doors.map(d => `<div class="row"><div style="width:52px;height:52px">${I.door}</div><div class="meta"><b>${esc(d.name)}</b><span>${d.locked ? '🔒 Locked' : d.open ? 'Open' : 'Shut'}</span></div><button class="pill" data-door="${d.id}" data-open="${d.open ? 0 : 1}">${d.open ? 'Shut' : 'Open'}</button>${S.host ? `<button class="iconbtn" data-lock="${d.id}">${I.lockic}</button>` : ''}</div>`).join('');
+  }
   $('#houseBody').innerHTML = html;
+  const keyOf = el => el.closest('.disco').dataset.key;
+  const set = (el, what) => S.host && api('disco', Object.assign({ key: keyOf(el) }, what)).then(said);
+  $$('#houseBody [data-dset]').forEach(t => t.onclick = () => set(t, { [t.dataset.dset]: t.dataset.val === '1' }));
+  $$('#houseBody [data-dmode]').forEach(b => b.onclick = () => set(b, { mode: b.dataset.dmode }));
+  $$('#houseBody [data-dcolour]').forEach(s => s.onclick = () => set(s, { colour: s.dataset.dcolour }));
+  $$('#houseBody [data-dpick]').forEach(p => p.onchange = () => set(p, { colour: p.value }));
+  $$('#houseBody [data-drange]').forEach(r => {
+    let last = 0;
+    const send = () => set(r, { [r.dataset.drange]: r.value / 100 });
+    r.onpointerdown = () => { houseBusy = true; };
+    r.oninput = () => { const lbl = r.previousElementSibling.querySelector('span'); if (lbl) lbl.textContent = +r.value === 0 ? (r.dataset.drange === 'spin' ? 'stopped' : 'not at all') : r.value + '%'; if (Date.now() - last > 120) { last = Date.now(); send(); } };
+    r.onchange = () => { houseBusy = false; send(); };
+    r.onpointerup = r.onpointercancel = () => { if (houseBusy) { houseBusy = false; setTimeout(() => { if (!houseBusy && screen === 'house') drawHouse(); }, 300); } };
+  });
   $('#hWipe').onclick = () => confirmSheet('Wipe the whole house clean?', 'Every paint splash and bit of confetti on the walls, floors and furniture goes, for everyone. This can\'t be undone.', 'Wipe it clean', async () => said(await api('wipe', {})));
   $$('#houseBody [data-mood]').forEach(b => b.onclick = () => api('mood', { mood: b.dataset.mood }));
   $$('#houseBody [data-door]').forEach(b => b.onclick = async () => said(await api('door', { id: +b.dataset.door, open: b.dataset.open === '1' })));

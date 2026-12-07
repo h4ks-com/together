@@ -234,7 +234,7 @@ namespace Together.Games
         void Report()
         {
             var t = TestTable();
-            Log($"state: pool {(t != null ? Hash(t.sim) : "none")}, paint {Mess.PaintMarks}, confetti {Mess.Flakes}, on me {Mess.OnPerson((byte)_net.MyId)}, disco {string.Join(",", DiscoBall.States.Select(kv => kv.Value ? "on" : "off"))}");
+            Log($"state: pool {(t != null ? Hash(t.sim) : "none")}, paint {Mess.PaintMarks}, confetti {Mess.Flakes}, on me {Mess.OnPerson((byte)_net.MyId)}, disco {string.Join(",", DiscoBall.States.Select(kv => kv.Value.on ? $"on/{kv.Value.mode}" : "off"))}");
         }
 
         IEnumerator WaitStill(PoolTable t, float max = 60f)
@@ -478,7 +478,22 @@ namespace Together.Games
                 }
             }
             var disco = discoP != null ? discoP.GetComponent<DiscoBall>() : null;
-            if (disco != null) { disco.Use(_me); Check("disco: E switches the mirror ball on", disco.On); }
+            Check("disco: the mirror ball is built", disco != null);
+            if (disco != null)
+            {
+                // built 1.6 m up (in the air): it hangs itself with its plate against the ceiling
+                var b = discoP.Bounds;
+                float gap = DiscoBall.CeilingAbove(new Vector3(b.center.x, b.min.y, b.center.z), disco.transform) - b.max.y;
+                Check($"disco: it hangs with its plate against the ceiling ({gap:0.000} m off)", Mathf.Abs(gap) < 0.03f);
+                var cat = Resources.Load<TextAsset>("catalogue");
+                Check("disco: the builder lists it with the lights", cat != null && System.Text.RegularExpressions.Regex.IsMatch(cat.text, "\"disco_ball\",\\s*\"cat\":\\s*\"lights\""));
+                disco.Use(_me);
+                Check("disco: E switches the mirror ball on (the host)", disco.On);
+                Check("disco: the host sets it up from the phone", DiscoBall.Change(disco.Key, new Newtonsoft.Json.Linq.JObject { ["mode"] = "rainbow", ["spin"] = 0.8f, ["beams"] = false, ["dim"] = 0.3f }));
+                var s = disco.S;
+                Check($"disco: rainbow, spinning fast, no beams, dimmed a little ({s.ToJson().ToString(Newtonsoft.Json.Formatting.None)})", s.on && s.mode == "rainbow" && Mathf.Abs(s.spin - 0.8f) < 1e-4f && !s.beams && Mathf.Abs(s.dim - 0.3f) < 1e-4f);
+                Say("disco=" + disco.Key);
+            }
 
             Report();
             var tbl = TestTable();
@@ -537,6 +552,20 @@ namespace Together.Games
             if (bath != null) bath.Use(_me); else Mess.Wash(me, true);
             Check("guest: a bath or shower washes the paint off", Mess.OnPerson(me) == 0);
             Say("washed-done");
+            // the host's mirror ball, as the host set it up; and E here does nothing (only the host switches it)
+            for (float w = 0; w < 300f && !_heard.Any(x => x.StartsWith("disco=")); w += Time.deltaTime) yield return null;
+            yield return new WaitForSeconds(1f);
+            var dk = _heard.FirstOrDefault(x => x.StartsWith("disco="))?.Substring(6);
+            var ball = dk != null && Placed.All.TryGetValue(dk, out var dp) && dp != null ? dp.GetComponent<DiscoBall>() : null;
+            Check("guest: the host's mirror ball is here", ball != null);
+            if (ball != null)
+            {
+                var s = ball.S;
+                Check($"guest: it's on as the host set it up ({s.ToJson().ToString(Newtonsoft.Json.Formatting.None)})", s.on && s.mode == "rainbow" && Mathf.Abs(s.spin - 0.8f) < 1e-4f && !s.beams && Mathf.Abs(s.dim - 0.3f) < 1e-4f);
+                ball.Use(_me);
+                Check("guest: E on it doesn't switch it off (only the host can)", ball.On);
+                Check("guest: nor can the phone here change it", !DiscoBall.Change(dk, new Newtonsoft.Json.Linq.JObject { ["on"] = false }) && ball.On);
+            }
             yield return Await("wiped", 300f);
             yield return new WaitForSeconds(0.5f);
             Check("guest: the host's wipe cleans the house here too", Mess.PaintMarks == 0 && Mess.Flakes == 0);
@@ -558,6 +587,8 @@ namespace Together.Games
             Check($"late: the house's paint was handed over on arrival ({Mess.PaintMarks})", Mess.PaintMarks > 0);
             var guest = _net.Others.FirstOrDefault(o => o != null && o.id != RelayProtocol.HostId);
             Check($"late: the guest arrives already washed ({(guest != null ? Mess.OnPerson(guest.id) : -1)} splashes)", guest != null && Mess.OnPerson(guest.id) == 0);
+            var lateBall = DiscoBall.All.FirstOrDefault(d => d != null && d.On);      // (the house may have balls of its own, left off)
+            Check($"late: the mirror ball was handed over as the host set it up ({(lateBall != null ? lateBall.S.ToJson().ToString(Newtonsoft.Json.Formatting.None) : "none")})", lateBall != null && lateBall.On && lateBall.S.mode == "rainbow");
             Say("late-done");
             yield return Await("wiped", 120f);
             yield return new WaitForSeconds(0.5f);

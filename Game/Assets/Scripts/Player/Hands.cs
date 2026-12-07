@@ -306,6 +306,7 @@ namespace Together.Player
                 if (col.transform.IsChildOf(transform)) continue;
                 var p = col.GetComponentInParent<Placed>();
                 if (p == null || p == best || (net != null && net.HeldByOther(p.key))) continue;
+                if (p.GetComponent<Together.Games.DiscoBall>() != null) continue;      // fixed to the ceiling (the builder moves it)
                 var pb = p.Bounds;
                 float size = pb.size.x * pb.size.y * pb.size.z;
                 if (size < bestSize) { bestSize = size; best = p; }
@@ -315,7 +316,7 @@ namespace Together.Player
                 // the AI reaches for one particular thing: her hand closes on that or on nothing
                 best = _aiWant != null && Vector3.Distance(hand, _aiWant.Bounds.ClosestPoint(hand)) < 0.38f ? _aiWant : null;
             }
-            if (best == null) return;
+            if (best == null || best.GetComponent<Together.Games.DiscoBall>() != null) return;
             _held = best;
             Carried = best;
             _heldRight = right;

@@ -175,6 +175,15 @@ namespace Together.Phone
                     if (!Together.Games.GamesHub.WipeHouse()) return Ok("only the host can wipe the house");
                     return Ok("the house is clean");
                 }
+                case "disco":
+                {
+                    // the Smart home app: a mirror ball switched or set up (only the host)
+                    var patch = new JObject();
+                    foreach (var f in new[] { "on", "mode", "colour", "spin", "beams", "dim" }) if (a[f] != null) patch[f] = a[f];
+                    if (!Together.Games.DiscoBall.Change(S("key"), patch)) return Ok("only the host can set the disco ball");
+                    hub.Changed();
+                    return Ok();
+                }
                 case "mood":
                 {
                     if (net != null && net.InRoom && !net.IsHost) return Ok("only the host sets the lights");
@@ -220,7 +229,14 @@ namespace Together.Phone
                 }));
             var radios = new JArray(Together.Media.Radio.All.Select((r, i) => new JObject { ["index"] = i, ["label"] = r.label, ["station"] = r.Station }));
             var stations = new JArray((net != null ? net.Stations : new System.Collections.Generic.List<NetGame.Station>()).Select(s => s.name));
-            var doors = new JArray(Door.All.Where(x => x != null).Select(x => new JObject { ["id"] = x.Id, ["name"] = Nice(x.name), ["open"] = x.State != 0, ["locked"] = x.locked }));
+            var doors = new JArray(Door.All.Where(x => x != null).Select(x => new JObject { ["id"] = x.Id, ["name"] = Nice(x.name), ["open"] = x.State != 0, ["locked"] = x.locked, ["room"] = Together.Build.HousePlan.NameAt(x.transform.position + Vector3.up * 0.5f) }));
+            var discos = new JArray(Together.Games.DiscoBall.All.Where(x => x != null && x.Key != null && x.gameObject.activeInHierarchy).Select(x =>
+            {
+                var o = x.S.ToJson();
+                o["key"] = x.Key;
+                o["room"] = Together.Build.HousePlan.NameAt(x.transform.position + Vector3.up * 0.3f);
+                return o;
+            }));
             var moods = UnityEngine.Object.FindFirstObjectByType<MoodController>();
             return new JObject
             {
@@ -235,7 +251,7 @@ namespace Together.Phone
                     ["muted"] = hub.Call.muted, ["seconds"] = hub.Call.state == "talking" ? Time.unscaledTime - hub.Call.since : 0,
                 },
                 ["notes"] = hub.TakeNotes(),
-                ["radios"] = radios, ["stations"] = stations, ["doors"] = doors, ["mood"] = moods != null ? moods.Current : null,
+                ["radios"] = radios, ["stations"] = stations, ["doors"] = doors, ["discos"] = discos, ["mood"] = moods != null ? moods.Current : null,
                 ["mess"] = new JObject { ["paint"] = Together.Games.Mess.PaintMarks, ["confetti"] = Together.Games.Mess.Flakes },
                 ["tv"] = new JObject { ["playing"] = net != null && net.TvPlaying, ["status"] = net?.TvStatus, ["web"] = net?.TvWebUrl },
                 ["sites"] = hub.SitesBase, ["token"] = hub.Token,

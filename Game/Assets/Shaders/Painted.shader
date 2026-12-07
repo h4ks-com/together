@@ -55,6 +55,24 @@ Shader "Together/Painted"
         half4 _TgClothLight;
         half4 _TgAmbient;       // the mood's flat fill: reaches every surface, so shadows are soft, never black
 
+        // Rooms dimmed for a mirror ball (DiscoBall.TickRooms): up to four boxes; min.w = how much the light goes down.
+        float4 _TgDimMin[4];
+        float4 _TgDimMax[4];
+
+        half tg_dim(float3 p)
+        {
+            half dim = 0;
+            for (int i = 0; i < 4; i++)
+            {
+                float amount = _TgDimMin[i].w;
+                if (amount <= 0.001) continue;
+                float3 o = max(_TgDimMin[i].xyz - p, p - _TgDimMax[i].xyz);
+                float outside = max(o.x, max(o.y, o.z));          // < 0 inside the room
+                dim = max(dim, amount * saturate(1.0 - (outside + 0.02) / 0.1));
+            }
+            return dim;
+        }
+
         // Soft furnishings: up to eight places where something is pressing into a cushion (set by SoftSeats).
         float4 _TgImprints[8];      // xyz = where (world), w = radius
         float4 _TgImprintDepth[8];  // x = how deep right now (metres)
@@ -262,6 +280,7 @@ Shader "Together/Painted"
                 float4 shadowCoord = TransformWorldToShadowCoord(input.positionWS);
                 Light mainLight = GetMainLight(shadowCoord, input.positionWS, shadowMask);
                 half3 direct = 0;
+                half3 extra = 0;        // the additional (real-time) lights alone
             #if defined(LIGHTMAP_ON) && !defined(LIGHTMAP_SHADOW_MIXING) && !defined(SHADOWS_SHADOWMASK)
                 // fully baked lighting: the lightmap already holds every baked light
             #else
@@ -278,12 +297,12 @@ Shader "Together/Painted"
                 for (uint lightIndex = 0; lightIndex < min(URP_FP_DIRECTIONAL_LIGHTS_COUNT, MAX_VISIBLE_LIGHTS); lightIndex++)
                 {
                     Light l = GetAdditionalLight(lightIndex, input.positionWS, shadowMask);
-                    direct += tg_diffuse(l, n);
+                    { half3 add = tg_diffuse(l, n); direct += add; extra += add; }
                 }
                 #endif
                 LIGHT_LOOP_BEGIN(count)
                     Light l = GetAdditionalLight(lightIndex, input.positionWS, shadowMask);
-                    direct += tg_diffuse(l, n);
+                    { half3 add = tg_diffuse(l, n); direct += add; extra += add; }
                 LIGHT_LOOP_END
             #endif
 
@@ -297,6 +316,9 @@ Shader "Together/Painted"
                 light = lerp(light, light * half3(0.86, 0.80, 1.06), shadeAmount);
                 // whites stay a warm cream instead of clipping
                 light = min(light, half3(1.55, 1.5, 1.42));
+                // a mirror ball's room, dimmed so its dots stand out (a cool, dark-violet night rather than plain grey)
+                half dim = tg_dim(input.positionWS);
+                light = lerp(light, light * half3(0.10, 0.08, 0.16), dim) + extra * dim * 0.9;      // (real lights in the room, like the ball's own wash, still shine)
 
                 half3 color = albedo * light;
 

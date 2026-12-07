@@ -567,16 +567,13 @@ namespace Together.Build
             {
                 // hung from the ceiling above wherever the pointer is (a mirror ball): its top against the ceiling
                 var p = hit.point;
+                if (hit.normal.y < -0.5f) p -= Vector3.up * 0.3f;      // pointing at the ceiling itself: this room's, not the one above
                 if (_grid) { p.x = Mathf.Round(p.x * 4f) / 4f; p.z = Mathf.Round(p.z * 4f) / 4f; }
                 t.SetPositionAndRotation(p, Quaternion.Euler(0, _turn, 0));
                 float tall = _carrying.Bounds.size.y;
                 onCeiling = true;
-                foreach (var up in Physics.RaycastAll(p + Vector3.up * 0.05f, Vector3.up, 8f, ~0, QueryTriggerInteraction.Ignore).OrderBy(h => h.distance))
-                {
-                    if (up.collider.transform.IsChildOf(t) || up.collider.GetComponent<CharacterController>() != null) continue;
-                    t.position = new Vector3(p.x, up.point.y - tall, p.z);
-                    break;
-                }
+                // (the house's own ceiling, seen from below, or the plan's if the ray finds nothing: never left where the pointer is)
+                t.position = new Vector3(p.x, Together.Games.DiscoBall.CeilingAbove(p, t) - tall, p.z);
             }
             else
             {

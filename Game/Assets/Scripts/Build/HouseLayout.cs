@@ -44,6 +44,9 @@ namespace Together.Build
             return new State { key = key, present = false };
         }
 
+        /// <summary>Has this key been placed, moved or removed (not just picked from the builder's list and still in hand)?</summary>
+        public static bool Has(string key) => key != null && _states.ContainsKey(key);
+
         static State Copy(State s) => new State { key = s.key, id = s.id, present = s.present, pos = s.pos, rot = s.rot };
 
         /// <summary>Makes a thing be as described: placed, moved or removed. share: tell everyone (host) and save.</summary>
