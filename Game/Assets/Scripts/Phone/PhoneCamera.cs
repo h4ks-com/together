@@ -18,7 +18,7 @@ namespace Together.Phone
     public class PhoneCamera : MonoBehaviour
     {
         public enum Mode { Off, Rear, Selfie }
-        public const int PhoneLayer = 31;      // the phone itself: never in its own pictures
+        public const int PhoneLayer = 30;      // the phone itself: never in its own pictures (31 is the menu's preview layer, hidden from every other camera)
 
         static PhoneCamera _i;
         Camera _cam;

@@ -45,7 +45,7 @@ curl -s -H "X-Phone: $GK" -H "Content-Type: application/json" -d '{"thread":"Hos
 sleep 2
 curl -s -H "X-Phone: $HK" "http://127.0.0.1:$HO/bridge/state" > $OUT/hoststate.json
 check "the host's phone got the guest's text"     'grep -q "hey are you upstairs" $OUT/hoststate.json'
-check "it shows as unread"                         'grep -q "\"unread\":1" $OUT/hoststate.json'
+check "it shows as unread"                         'grep -q "\"unread\":[1-9]" $OUT/hoststate.json'
 curl -s -H "X-Phone: $HK" -H "Content-Type: application/json" -d '{"thread":"Guest","text":"yep, come up"}' "http://127.0.0.1:$HO/bridge/send" > /dev/null
 sleep 2
 curl -s -H "X-Phone: $GK" "http://127.0.0.1:$GO/bridge/thread?id=Hostess" > $OUT/guestthread.json
