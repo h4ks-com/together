@@ -1,0 +1,37 @@
+{
+ "id": "paint_rifle",
+ "cat": "games",
+ "size": [
+  0.057,
+  1.034,
+  0.257
+ ],
+ "tris": 12724,
+ "tris_modelled": 12724,
+ "materials": {
+  "plastic_sky": "#A9CDEB",
+  "metal_gunmetal": "#6E7480",
+  "plastic_lilac": "#B9A6E8",
+  "rubber_charcoal": "#3A3A44",
+  "glass_lens": "#5E8FB8",
+  "paint_load": "#FF7FB3",
+  "glass_clear": "#DDEEF5"
+ },
+ "marks": {
+  "grip": [
+   0.458,
+   0.342,
+   0.393
+  ],
+  "fore": [
+   0.458,
+   0.537,
+   0.738
+  ],
+  "muzzle": [
+   0.458,
+   0.615,
+   0.999
+  ]
+ }
+}

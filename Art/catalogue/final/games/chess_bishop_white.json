@@ -1,0 +1,17 @@
+{
+ "id": "chess_bishop_white",
+ "cat": "games",
+ "size": [
+  0.43,
+  0.43,
+  0.9
+ ],
+ "tris": 10000,
+ "tris_modelled": 16276,
+ "materials": {
+  "fabric_felt_green": "#3F8F6B",
+  "wood_ivory": "#F0E4CC",
+  "wood_ivory_shade": "#D9C6A4"
+ },
+ "marks": {}
+}

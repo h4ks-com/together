@@ -1464,6 +1464,174 @@
    "p": "Paintball pistol, pastel, 12-shot magazine",
    "size": 0.3,
    "faces": 9000
+  },
+  {
+   "id": "chess_board",
+   "cat": "games",
+   "p": "Giant chess board, 8 x 8 inlaid maple and walnut squares of 1.1 m, lettered border",
+   "size": 9.3,
+   "faces": 40000
+  },
+  {
+   "id": "chess_pawn_white",
+   "cat": "games",
+   "p": "Giant chess pawn, cream",
+   "size": 0.6,
+   "faces": 8000
+  },
+  {
+   "id": "chess_rook_white",
+   "cat": "games",
+   "p": "Giant chess rook, cream",
+   "size": 0.75,
+   "faces": 10000
+  },
+  {
+   "id": "chess_knight_white",
+   "cat": "games",
+   "p": "Giant chess knight, cream",
+   "size": 0.85,
+   "faces": 16000
+  },
+  {
+   "id": "chess_bishop_white",
+   "cat": "games",
+   "p": "Giant chess bishop, cream",
+   "size": 0.9,
+   "faces": 10000
+  },
+  {
+   "id": "chess_queen_white",
+   "cat": "games",
+   "p": "Giant chess queen, cream",
+   "size": 1,
+   "faces": 12000
+  },
+  {
+   "id": "chess_king_white",
+   "cat": "games",
+   "p": "Giant chess king, cream",
+   "size": 1.1,
+   "faces": 12000
+  },
+  {
+   "id": "chess_pawn_black",
+   "cat": "games",
+   "p": "Giant chess pawn, ebony",
+   "size": 0.6,
+   "faces": 8000
+  },
+  {
+   "id": "chess_rook_black",
+   "cat": "games",
+   "p": "Giant chess rook, ebony",
+   "size": 0.75,
+   "faces": 10000
+  },
+  {
+   "id": "chess_knight_black",
+   "cat": "games",
+   "p": "Giant chess knight, ebony",
+   "size": 0.85,
+   "faces": 16000
+  },
+  {
+   "id": "chess_bishop_black",
+   "cat": "games",
+   "p": "Giant chess bishop, ebony",
+   "size": 0.9,
+   "faces": 10000
+  },
+  {
+   "id": "chess_queen_black",
+   "cat": "games",
+   "p": "Giant chess queen, ebony",
+   "size": 1,
+   "faces": 12000
+  },
+  {
+   "id": "chess_king_black",
+   "cat": "games",
+   "p": "Giant chess king, ebony",
+   "size": 1.1,
+   "faces": 12000
+  },
+  {
+   "id": "paint_revolver",
+   "cat": "games",
+   "p": "Paint revolver, 6 heavy shots",
+   "size": 0.34,
+   "faces": 10000
+  },
+  {
+   "id": "paint_rifle",
+   "cat": "games",
+   "p": "Paint rifle with scope, 20 shots, accurate",
+   "size": 0.98,
+   "faces": 16000
+  },
+  {
+   "id": "paint_smg",
+   "cat": "games",
+   "p": "Paint SMG with hopper, 50 shots, rapid",
+   "size": 0.58,
+   "faces": 14000
+  },
+  {
+   "id": "paint_shotgun",
+   "cat": "games",
+   "p": "Pump paint shotgun, 8 blasts",
+   "size": 0.88,
+   "faces": 14000
+  },
+  {
+   "id": "paint_hose",
+   "cat": "games",
+   "p": "Paint hose: tank and spray wand, 200 shots",
+   "size": 0.72,
+   "faces": 14000
+  },
+  {
+   "id": "paint_grenades",
+   "cat": "games",
+   "p": "Paint grenades, pack of 3",
+   "size": 0.2,
+   "faces": 17000
+  },
+  {
+   "id": "party_popper",
+   "cat": "games",
+   "p": "Party popper pistol, 10 shots of confetti",
+   "size": 0.32,
+   "faces": 10000
+  },
+  {
+   "id": "confetti_blaster",
+   "cat": "games",
+   "p": "Confetti blaster, 60 shots, rapid",
+   "size": 0.62,
+   "faces": 16000
+  },
+  {
+   "id": "confetti_cannon",
+   "cat": "games",
+   "p": "Confetti cannon, 3 huge bursts",
+   "size": 0.78,
+   "faces": 25000
+  },
+  {
+   "id": "gun_rack",
+   "cat": "games",
+   "p": "Standing gun rack for the paint and confetti guns (refills them)",
+   "size": 1.9,
+   "faces": 30000
+  },
+  {
+   "id": "disco_ball",
+   "cat": "games",
+   "p": "Disco ball on a motor, hangs from the ceiling",
+   "size": 0.82,
+   "faces": 24000
   }
  ]
 }

@@ -1,0 +1,38 @@
+{
+ "id": "paint_shotgun",
+ "cat": "games",
+ "size": [
+  0.062,
+  0.88,
+  0.151
+ ],
+ "tris": 7000,
+ "tris_modelled": 7000,
+ "materials": {
+  "plastic_butter": "#F6DE8D",
+  "rubber_charcoal": "#3A3A44",
+  "paint_load": "#FF7FB3",
+  "metal_brass": "#D9B36A",
+  "metal_gunmetal": "#6E7480",
+  "plastic_teal": "#6CC7C0",
+  "metal_steel": "#A9B0BA",
+  "wood_honey": "#C8894E"
+ },
+ "marks": {
+  "grip": [
+   0.647,
+   0.338,
+   0.265
+  ],
+  "fore": [
+   0.647,
+   0.62,
+   0.659
+  ],
+  "muzzle": [
+   0.647,
+   0.845,
+   0.998
+  ]
+ }
+}

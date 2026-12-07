@@ -378,7 +378,9 @@ namespace Together.Games
             else { Say("break-done"); Say("white-back"); Say("racked"); }
 
             // ---- paint: shoot the guest, the floor and a wall
-            var pistol = pistolP != null ? pistolP.GetComponent<Tool>() : null;
+            // the gun rack comes full (one of each), so play with its own pistol when there is one: hanging it back goes in its own peg
+            var pistol = gunRackP != null && Placed.All.TryGetValue(gunRackP.key + "/4", out var rackPistol) && rackPistol != null ? rackPistol.GetComponent<Tool>()
+                       : pistolP != null ? pistolP.GetComponent<Tool>() : null;
             byte guest = OtherId();
             var guestT = _net.TransformOfPlayer(guest);
             if (pistol != null && guestT != null)
@@ -410,7 +412,30 @@ namespace Together.Games
                 if (gunRack != null) { gunRack.Use(_me); Check("guns: hanging it on the gun rack fills it", PaintGuns.Left(pistol) == 12 && Holder.Current == null); }
                 else { PaintGuns.Refill(pistol.placed.key, true); Holder.PutDownAhead(_me, null); Check("guns: refilling fills it", PaintGuns.Left(pistol) == 12); }
                 Log($"pistol {pistol.placed.key} has {PaintGuns.Left(pistol)}");
+                Say("pistol=" + pistol.placed.key);
                 Log($"paint splashes: {Mess.PaintMarks} (was {before} before emptying it)");
+            }
+            // every gun on the rack: it comes with all ten; each one comes down, fires, and goes back up full
+            var allGuns = gunRackP != null ? gunRackP.GetComponent<Rack>() : null;
+            if (allGuns != null)
+            {
+                var hung = Placed.All.Values.Where(p => p != null && p.key.StartsWith(gunRackP.key + "/")).Select(p => p.GetComponent<Tool>()).Where(t => t != null).ToList();
+                Check($"racks: a new gun rack comes with every gun ({hung.Count}: {string.Join(", ", hung.Select(t => GunSpec.BaseId(t.placed.catalogueId)))})", hung.Count == GunSpec.All.Count);
+                Stand(allGuns.transform.TransformPoint(new Vector3(0, 0, 1.4f)), allGuns.transform.position + Vector3.up);
+                yield return null;
+                foreach (var g in hung)
+                {
+                    Holder.Take(g);
+                    yield return null;
+                    var gl = g.transform.InverseTransformPoint(g.MuzzleWorld);
+                    bool fired = PaintGuns.Fire(_me, _me.transform.position + _me.transform.forward * 2.5f + Vector3.down * 0.5f);
+                    yield return new WaitForSeconds(g.gun.grenade ? 2.5f : 1.8f);      // (the slowest gun fires every 1.7 s)
+                    Check($"guns: the {g.gun.name} fires ({PaintGuns.Left(g)} of {g.gun.shots} left), from its muzzle", fired && PaintGuns.Left(g) == g.gun.shots - 1 && g.Local.Contains(gl + (g.Local.center - gl) * 0.01f));
+                    allGuns.Use(_me);
+                    Check($"guns: the {g.gun.name} hangs back on its own pegs, full again", Holder.Current == null && PaintGuns.Left(g) == g.gun.shots && (g.transform.position - allGuns.PoseFor(g, allGuns.Slots.First(s => s.id == GunSpec.BaseId(g.placed.catalogueId))).pos).sqrMagnitude < 0.0025f);
+                }
+                yield return new WaitForSeconds(2f);
+                Log($"paint splashes: {Mess.PaintMarks} (after trying every gun)");
             }
             Say("paint-done");
             yield return Await("washed-done");
@@ -505,7 +530,7 @@ namespace Together.Games
             yield return Await("paint-done", 240f);
             Check($"guest: the host's paintball paints me ({Mess.OnPerson(me)})", Mess.OnPerson(me) > 0);
             Report();
-            var pistolKey = Placed.All.Values.FirstOrDefault(p => p != null && p.catalogueId == "paint_pistol")?.key;
+            var pistolKey = _heard.FirstOrDefault(s => s.StartsWith("pistol="))?.Substring(7);
             Log($"pistol {pistolKey} has {(pistolKey != null && PaintGuns.Ammo.TryGetValue(pistolKey, out var n) ? n : 12)}");
             Log($"paint splashes: {Mess.PaintMarks}");
             var bath = Find<Washer>("bathtub_clawfoot") ?? Find<Washer>("shower_cubicle");

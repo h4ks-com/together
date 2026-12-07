@@ -78,6 +78,10 @@ namespace Together.Games
         public Vector3 ButtLocal => new Vector3(TipSign > 0 ? Local.min.x : Local.max.x, Local.center.y, Local.center.z);
         /// <summary>A gun: where the hand closes on it (the grip, below and behind the middle) and where the paint leaves it (the front, up high).</summary>
         public Vector3 GripLocal => new Vector3(Local.center.x, Local.min.y + Local.size.y * (gun != null ? gun.gripUp : 0.3f), Local.min.z + Local.size.z * (gun != null ? gun.gripBack : 0.35f));
+        /// <summary>Where the other hand holds a two-handed gun (the fore-end, the front grip, the carry handle).</summary>
+        public Vector3 ForeLocal => gun != null && gun.foreBack >= 0
+            ? new Vector3(Local.center.x, Local.min.y + Local.size.y * gun.foreUp, Local.min.z + Local.size.z * gun.foreBack)
+            : GripLocal + new Vector3(0, 0, Local.size.z * 0.38f);
         public Vector3 MuzzleLocal => new Vector3(Local.center.x, Local.min.y + Local.size.y * (gun != null ? gun.muzzleUp : 0.8f), Local.max.z);
         public Vector3 MuzzleWorld => transform.TransformPoint(MuzzleLocal);
 
@@ -241,7 +245,7 @@ namespace Together.Games
                 t.transform.SetPositionAndRotation(hand - rot * t.GripLocal, rot);
                 Hands.ToolRight = hand;
                 Hands.ToolRightAlong = rot * Vector3.up;
-                Hands.ToolLeft = t.gun.twoHanded ? t.transform.TransformPoint(t.GripLocal + new Vector3(0, 0, t.Local.size.z * 0.38f)) : (Vector3?)null;
+                Hands.ToolLeft = t.gun.twoHanded ? t.transform.TransformPoint(t.ForeLocal) : (Vector3?)null;
                 Hands.ToolLeftAlong = rot * Vector3.forward;
                 Hands.ToolNoBend = true;
             }
@@ -299,15 +303,15 @@ namespace Together.Games
         /// the grenades and the cannon at the bottom. Each gun hangs with its muzzle to the right (+x), its side to the front.</summary>
         List<Slot> GunSlots()
         {
-            float z = _local.max.z - 0.07f;
+            float z = _local.min.z + 0.145f;      // 12 cm in front of the pegboard (its sign sticks out further)
             var side = Quaternion.Euler(0, 90, 0);
             Slot S(string id, float x, float y) => new Slot { id = id, pos = new Vector3(x, y, z), rot = side };
             return new List<Slot>
             {
-                S("paint_rifle", -0.35f, 1.42f), S("paint_smg", 0.45f, 1.42f),
-                S("paint_shotgun", -0.35f, 1.12f), S("confetti_blaster", 0.45f, 1.12f),
-                S("paint_pistol", -0.62f, 0.82f), S("paint_revolver", -0.25f, 0.82f), S("party_popper", 0.12f, 0.82f), S("paint_grenades", 0.55f, 0.80f),
-                S("paint_hose", -0.4f, 0.4f), S("confetti_cannon", 0.4f, 0.4f),
+                S("paint_rifle", -0.38f, 1.47f), S("paint_smg", 0.5f, 1.47f),
+                S("paint_shotgun", -0.4f, 1.1f), S("confetti_blaster", 0.5f, 1.1f),
+                S("paint_pistol", -0.7f, 0.76f), S("paint_revolver", -0.3f, 0.76f), S("party_popper", 0.1f, 0.76f), S("paint_grenades", 0.55f, 0.76f),
+                S("paint_hose", -0.42f, 0.38f), S("confetti_cannon", 0.45f, 0.38f),
             };
         }
 

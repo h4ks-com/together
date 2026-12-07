@@ -1,0 +1,38 @@
+{
+ "id": "paint_hose",
+ "cat": "games",
+ "size": [
+  0.144,
+  0.743,
+  0.331
+ ],
+ "tris": 12436,
+ "tris_modelled": 12436,
+ "materials": {
+  "glass_clear": "#DDEEF5",
+  "paint_load": "#FF7FB3",
+  "plastic_coral": "#F59A8C",
+  "plastic_sky": "#A9CDEB",
+  "metal_steel": "#A9B0BA",
+  "rubber_charcoal": "#3A3A44",
+  "plastic_ivory": "#F3EEE2",
+  "fabric_foam_lilac": "#B9A6E8"
+ },
+ "marks": {
+  "grip": [
+   0.473,
+   0.211,
+   0.287
+  ],
+  "fore": [
+   0.473,
+   0.513,
+   0.736
+  ],
+  "muzzle": [
+   0.473,
+   0.513,
+   0.999
+  ]
+ }
+}

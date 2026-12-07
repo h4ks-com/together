@@ -1,0 +1,38 @@
+{
+ "id": "party_popper",
+ "cat": "games",
+ "size": [
+  0.13,
+  0.32,
+  0.167
+ ],
+ "tris": 9904,
+ "tris_modelled": 9904,
+ "materials": {
+  "paper_card_sky": "#8EC9F0",
+  "paper_card_ivory": "#F7F1E3",
+  "metal_foil_gold": "#E8C46A",
+  "paper_streamer_0": "#FF6FAE",
+  "paper_streamer_1": "#FFD84A",
+  "paper_streamer_2": "#4CB7F5",
+  "paper_streamer_3": "#9BE15D",
+  "paper_streamer_4": "#9B6CF2",
+  "paper_streamer_5": "#FF9A3C",
+  "plastic_bubblegum": "#F7A8CF",
+  "plastic_butter": "#F6DE8D",
+  "fabric_string_white": "#F4F0E8",
+  "rubber_lilac": "#9F8BD6"
+ },
+ "marks": {
+  "grip": [
+   0.482,
+   0.312,
+   0.196
+  ],
+  "muzzle": [
+   0.482,
+   0.683,
+   0.92
+  ]
+ }
+}

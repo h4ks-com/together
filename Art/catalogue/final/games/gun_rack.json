@@ -1,0 +1,26 @@
+{
+ "id": "gun_rack",
+ "cat": "games",
+ "size": [
+  1.95,
+  0.252,
+  1.741
+ ],
+ "tris": 22960,
+ "tris_modelled": 22960,
+ "materials": {
+  "paint_pegboard_cream": "#F3E9D6",
+  "paint_hole_shadow": "#B8AC98",
+  "paint_lilac": "#B9A6E8",
+  "paint_mint": "#A7E3CF",
+  "wood_birch": "#D8B98C",
+  "rubber_charcoal": "#3A3A44",
+  "metal_brass": "#D9B36A",
+  "paint_splat_0": "#FF6FAE",
+  "paint_splat_1": "#FFD84A",
+  "paint_splat_2": "#4CB7F5",
+  "paint_splat_3": "#9BE15D",
+  "paint_splat_4": "#9B6CF2"
+ },
+ "marks": {}
+}

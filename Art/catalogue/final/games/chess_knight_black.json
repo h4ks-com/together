@@ -1,0 +1,17 @@
+{
+ "id": "chess_knight_black",
+ "cat": "games",
+ "size": [
+  0.43,
+  0.458,
+  0.816
+ ],
+ "tris": 16000,
+ "tris_modelled": 21488,
+ "materials": {
+  "fabric_felt_green": "#3F8F6B",
+  "wood_ebony": "#2E2830",
+  "wood_ebony_shade": "#463C46"
+ },
+ "marks": {}
+}

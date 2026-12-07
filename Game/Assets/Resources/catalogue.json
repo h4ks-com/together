@@ -3212,6 +3212,301 @@
    "recolour": true
   },
   {
+   "id": "chess_bishop_black",
+   "cat": "games",
+   "name": "Giant chess bishop, ebony",
+   "size": [
+    0.43,
+    0.43,
+    0.9
+   ],
+   "tris": 10000,
+   "materials": {
+    "fabric_felt_green": "#3F8F6B",
+    "wood_ebony": "#2E2830",
+    "wood_ebony_shade": "#463C46"
+   },
+   "fbx": "Assets/Art/Catalogue/games/chess_bishop_black.fbx",
+   "thumb": "Art/catalogue/final/games/chess_bishop_black.png"
+  },
+  {
+   "id": "chess_bishop_white",
+   "cat": "games",
+   "name": "Giant chess bishop, cream",
+   "size": [
+    0.43,
+    0.43,
+    0.9
+   ],
+   "tris": 10000,
+   "materials": {
+    "fabric_felt_green": "#3F8F6B",
+    "wood_ivory": "#F0E4CC",
+    "wood_ivory_shade": "#D9C6A4"
+   },
+   "fbx": "Assets/Art/Catalogue/games/chess_bishop_white.fbx",
+   "thumb": "Art/catalogue/final/games/chess_bishop_white.png"
+  },
+  {
+   "id": "chess_board",
+   "cat": "games",
+   "name": "Giant chess board, 8 x 8 inlaid maple and walnut squares of 1.1 m, lettered border",
+   "size": [
+    9.28,
+    9.28,
+    0.05
+   ],
+   "tris": 19612,
+   "materials": {
+    "wood_shadow": "#2E1C13",
+    "wood_walnut": "#6E4630",
+    "wood_maple": "#E9D9BA",
+    "wood_walnut_dark": "#4E2F1F",
+    "metal_brass": "#D9B36A"
+   },
+   "fbx": "Assets/Art/Catalogue/games/chess_board.fbx",
+   "thumb": "Art/catalogue/final/games/chess_board.png"
+  },
+  {
+   "id": "chess_king_black",
+   "cat": "games",
+   "name": "Giant chess king, ebony",
+   "size": [
+    0.43,
+    0.43,
+    1.1
+   ],
+   "tris": 12000,
+   "materials": {
+    "fabric_felt_green": "#3F8F6B",
+    "wood_ebony": "#2E2830",
+    "wood_ebony_shade": "#463C46"
+   },
+   "fbx": "Assets/Art/Catalogue/games/chess_king_black.fbx",
+   "thumb": "Art/catalogue/final/games/chess_king_black.png"
+  },
+  {
+   "id": "chess_king_white",
+   "cat": "games",
+   "name": "Giant chess king, cream",
+   "size": [
+    0.43,
+    0.43,
+    1.1
+   ],
+   "tris": 12000,
+   "materials": {
+    "fabric_felt_green": "#3F8F6B",
+    "wood_ivory": "#F0E4CC",
+    "wood_ivory_shade": "#D9C6A4"
+   },
+   "fbx": "Assets/Art/Catalogue/games/chess_king_white.fbx",
+   "thumb": "Art/catalogue/final/games/chess_king_white.png"
+  },
+  {
+   "id": "chess_knight_black",
+   "cat": "games",
+   "name": "Giant chess knight, ebony",
+   "size": [
+    0.43,
+    0.458,
+    0.816
+   ],
+   "tris": 16000,
+   "materials": {
+    "fabric_felt_green": "#3F8F6B",
+    "wood_ebony": "#2E2830",
+    "wood_ebony_shade": "#463C46"
+   },
+   "fbx": "Assets/Art/Catalogue/games/chess_knight_black.fbx",
+   "thumb": "Art/catalogue/final/games/chess_knight_black.png"
+  },
+  {
+   "id": "chess_knight_white",
+   "cat": "games",
+   "name": "Giant chess knight, cream",
+   "size": [
+    0.43,
+    0.458,
+    0.816
+   ],
+   "tris": 16000,
+   "materials": {
+    "fabric_felt_green": "#3F8F6B",
+    "wood_ivory": "#F0E4CC",
+    "wood_ivory_shade": "#D9C6A4"
+   },
+   "fbx": "Assets/Art/Catalogue/games/chess_knight_white.fbx",
+   "thumb": "Art/catalogue/final/games/chess_knight_white.png"
+  },
+  {
+   "id": "chess_pawn_black",
+   "cat": "games",
+   "name": "Giant chess pawn, ebony",
+   "size": [
+    0.43,
+    0.43,
+    0.595
+   ],
+   "tris": 8000,
+   "materials": {
+    "fabric_felt_green": "#3F8F6B",
+    "wood_ebony": "#2E2830",
+    "wood_ebony_shade": "#463C46"
+   },
+   "fbx": "Assets/Art/Catalogue/games/chess_pawn_black.fbx",
+   "thumb": "Art/catalogue/final/games/chess_pawn_black.png"
+  },
+  {
+   "id": "chess_pawn_white",
+   "cat": "games",
+   "name": "Giant chess pawn, cream",
+   "size": [
+    0.43,
+    0.43,
+    0.595
+   ],
+   "tris": 8000,
+   "materials": {
+    "fabric_felt_green": "#3F8F6B",
+    "wood_ivory": "#F0E4CC",
+    "wood_ivory_shade": "#D9C6A4"
+   },
+   "fbx": "Assets/Art/Catalogue/games/chess_pawn_white.fbx",
+   "thumb": "Art/catalogue/final/games/chess_pawn_white.png"
+  },
+  {
+   "id": "chess_queen_black",
+   "cat": "games",
+   "name": "Giant chess queen, ebony",
+   "size": [
+    0.43,
+    0.43,
+    1.001
+   ],
+   "tris": 12000,
+   "materials": {
+    "fabric_felt_green": "#3F8F6B",
+    "wood_ebony": "#2E2830",
+    "wood_ebony_shade": "#463C46"
+   },
+   "fbx": "Assets/Art/Catalogue/games/chess_queen_black.fbx",
+   "thumb": "Art/catalogue/final/games/chess_queen_black.png"
+  },
+  {
+   "id": "chess_queen_white",
+   "cat": "games",
+   "name": "Giant chess queen, cream",
+   "size": [
+    0.43,
+    0.43,
+    1.001
+   ],
+   "tris": 12000,
+   "materials": {
+    "fabric_felt_green": "#3F8F6B",
+    "wood_ivory": "#F0E4CC",
+    "wood_ivory_shade": "#D9C6A4"
+   },
+   "fbx": "Assets/Art/Catalogue/games/chess_queen_white.fbx",
+   "thumb": "Art/catalogue/final/games/chess_queen_white.png"
+  },
+  {
+   "id": "chess_rook_black",
+   "cat": "games",
+   "name": "Giant chess rook, ebony",
+   "size": [
+    0.43,
+    0.43,
+    0.75
+   ],
+   "tris": 9999,
+   "materials": {
+    "fabric_felt_green": "#3F8F6B",
+    "wood_ebony": "#2E2830",
+    "wood_ebony_shade": "#463C46"
+   },
+   "fbx": "Assets/Art/Catalogue/games/chess_rook_black.fbx",
+   "thumb": "Art/catalogue/final/games/chess_rook_black.png"
+  },
+  {
+   "id": "chess_rook_white",
+   "cat": "games",
+   "name": "Giant chess rook, cream",
+   "size": [
+    0.43,
+    0.43,
+    0.75
+   ],
+   "tris": 9999,
+   "materials": {
+    "fabric_felt_green": "#3F8F6B",
+    "wood_ivory": "#F0E4CC",
+    "wood_ivory_shade": "#D9C6A4"
+   },
+   "fbx": "Assets/Art/Catalogue/games/chess_rook_white.fbx",
+   "thumb": "Art/catalogue/final/games/chess_rook_white.png"
+  },
+  {
+   "id": "confetti_blaster",
+   "cat": "games",
+   "name": "Confetti blaster, 60 shots, rapid",
+   "size": [
+    0.169,
+    0.62,
+    0.381
+   ],
+   "tris": 15320,
+   "materials": {
+    "plastic_teal": "#6CC7C0",
+    "plastic_bubblegum": "#F7A8CF",
+    "metal_steel": "#A9B0BA",
+    "plastic_butter": "#F6DE8D",
+    "paper_confetti_0": "#FF6FAE",
+    "paper_confetti_1": "#FFD84A",
+    "paper_confetti_2": "#4CB7F5",
+    "paper_confetti_3": "#9BE15D",
+    "paper_confetti_4": "#9B6CF2",
+    "paper_confetti_5": "#FF9A3C",
+    "paper_confetti_6": "#F4F4F4",
+    "paper_confetti_7": "#2EC4B6",
+    "glass_clear": "#DDEEF5",
+    "rubber_charcoal": "#3A3A44"
+   },
+   "fbx": "Assets/Art/Catalogue/games/confetti_blaster.fbx",
+   "thumb": "Art/catalogue/final/games/confetti_blaster.png"
+  },
+  {
+   "id": "confetti_cannon",
+   "cat": "games",
+   "name": "Confetti cannon, 3 huge bursts",
+   "size": [
+    0.159,
+    0.772,
+    0.256
+   ],
+   "tris": 24048,
+   "materials": {
+    "paper_card_lilac": "#B9A6E8",
+    "paper_card_ivory": "#F7F1E3",
+    "metal_foil_gold": "#E8C46A",
+    "plastic_coral": "#F59A8C",
+    "paper_confetti_0": "#FF6FAE",
+    "paper_confetti_1": "#FFD84A",
+    "paper_confetti_2": "#4CB7F5",
+    "paper_confetti_3": "#9BE15D",
+    "paper_confetti_4": "#9B6CF2",
+    "paper_confetti_5": "#FF9A3C",
+    "paper_confetti_6": "#F4F4F4",
+    "paper_confetti_7": "#2EC4B6",
+    "fabric_foam_teal": "#6CC7C0",
+    "plastic_ivory": "#F3EEE2",
+    "rubber_charcoal": "#3A3A44"
+   },
+   "fbx": "Assets/Art/Catalogue/games/confetti_cannon.fbx",
+   "thumb": "Art/catalogue/final/games/confetti_cannon.png"
+  },
+  {
    "id": "cue_rack",
    "cat": "games",
    "name": "Wall cue rack for four cues, with chalk shelf",
@@ -3231,6 +3526,101 @@
    },
    "fbx": "Assets/Art/Catalogue/games/cue_rack.fbx",
    "thumb": "Art/catalogue/final/games/cue_rack.png"
+  },
+  {
+   "id": "disco_ball",
+   "cat": "games",
+   "name": "Disco ball on a motor, hangs from the ceiling",
+   "size": [
+    0.4,
+    0.4,
+    0.823
+   ],
+   "tris": 23212,
+   "materials": {
+    "paint_grout_dark": "#2B2D33",
+    "metal_mirror_0": "#E9EEF4",
+    "metal_mirror_1": "#C9D2DC",
+    "metal_mirror_2": "#F7F9FC",
+    "metal_mirror_3": "#B6C0CC",
+    "metal_steel": "#A9B0BA",
+    "plastic_lilac": "#B9A6E8",
+    "plastic_ivory": "#F3EEE2"
+   },
+   "fbx": "Assets/Art/Catalogue/games/disco_ball.fbx",
+   "thumb": "Art/catalogue/final/games/disco_ball.png"
+  },
+  {
+   "id": "gun_rack",
+   "cat": "games",
+   "name": "Standing gun rack for the paint and confetti guns (refills them)",
+   "size": [
+    1.95,
+    0.252,
+    1.741
+   ],
+   "tris": 22960,
+   "materials": {
+    "paint_pegboard_cream": "#F3E9D6",
+    "paint_hole_shadow": "#B8AC98",
+    "paint_lilac": "#B9A6E8",
+    "paint_mint": "#A7E3CF",
+    "wood_birch": "#D8B98C",
+    "rubber_charcoal": "#3A3A44",
+    "metal_brass": "#D9B36A",
+    "paint_splat_0": "#FF6FAE",
+    "paint_splat_1": "#FFD84A",
+    "paint_splat_2": "#4CB7F5",
+    "paint_splat_3": "#9BE15D",
+    "paint_splat_4": "#9B6CF2"
+   },
+   "fbx": "Assets/Art/Catalogue/games/gun_rack.fbx",
+   "thumb": "Art/catalogue/final/games/gun_rack.png"
+  },
+  {
+   "id": "paint_grenades",
+   "cat": "games",
+   "name": "Paint grenades, pack of 3",
+   "size": [
+    0.061,
+    0.2,
+    0.113
+   ],
+   "tris": 16480,
+   "materials": {
+    "plastic_lime": "#B8E07A",
+    "paint_load": "#FF7FB3",
+    "glass_clear": "#DDEEF5",
+    "plastic_lilac": "#B9A6E8",
+    "metal_steel": "#A9B0BA",
+    "fabric_webbing_charcoal": "#3E3E4A",
+    "fabric_thread_mint": "#A7E3CF"
+   },
+   "fbx": "Assets/Art/Catalogue/games/paint_grenades.fbx",
+   "thumb": "Art/catalogue/final/games/paint_grenades.png"
+  },
+  {
+   "id": "paint_hose",
+   "cat": "games",
+   "name": "Paint hose: tank and spray wand, 200 shots",
+   "size": [
+    0.144,
+    0.743,
+    0.331
+   ],
+   "tris": 12436,
+   "materials": {
+    "glass_clear": "#DDEEF5",
+    "paint_load": "#FF7FB3",
+    "plastic_coral": "#F59A8C",
+    "plastic_sky": "#A9CDEB",
+    "metal_steel": "#A9B0BA",
+    "rubber_charcoal": "#3A3A44",
+    "plastic_ivory": "#F3EEE2",
+    "fabric_foam_lilac": "#B9A6E8"
+   },
+   "fbx": "Assets/Art/Catalogue/games/paint_hose.fbx",
+   "thumb": "Art/catalogue/final/games/paint_hose.png"
   },
   {
    "id": "paint_pistol",
@@ -3253,6 +3643,123 @@
    },
    "fbx": "Assets/Art/Catalogue/games/paint_pistol.fbx",
    "thumb": "Art/catalogue/final/games/paint_pistol.png"
+  },
+  {
+   "id": "paint_revolver",
+   "cat": "games",
+   "name": "Paint revolver, 6 heavy shots",
+   "size": [
+    0.044,
+    0.34,
+    0.174
+   ],
+   "tris": 5907,
+   "materials": {
+    "plastic_peach": "#F4B9A0",
+    "metal_steel": "#A9B0BA",
+    "paint_load": "#FF7FB3",
+    "metal_gunmetal": "#6E7480",
+    "wood_rosewood_dark": "#6B372B",
+    "plastic_mint": "#A7E3CF",
+    "wood_rosewood": "#8A4B3C",
+    "metal_brass": "#D9B36A"
+   },
+   "fbx": "Assets/Art/Catalogue/games/paint_revolver.fbx",
+   "thumb": "Art/catalogue/final/games/paint_revolver.png"
+  },
+  {
+   "id": "paint_rifle",
+   "cat": "games",
+   "name": "Paint rifle with scope, 20 shots, accurate",
+   "size": [
+    0.057,
+    1.034,
+    0.257
+   ],
+   "tris": 12724,
+   "materials": {
+    "plastic_sky": "#A9CDEB",
+    "metal_gunmetal": "#6E7480",
+    "plastic_lilac": "#B9A6E8",
+    "rubber_charcoal": "#3A3A44",
+    "glass_lens": "#5E8FB8",
+    "paint_load": "#FF7FB3",
+    "glass_clear": "#DDEEF5"
+   },
+   "fbx": "Assets/Art/Catalogue/games/paint_rifle.fbx",
+   "thumb": "Art/catalogue/final/games/paint_rifle.png"
+  },
+  {
+   "id": "paint_shotgun",
+   "cat": "games",
+   "name": "Pump paint shotgun, 8 blasts",
+   "size": [
+    0.062,
+    0.88,
+    0.151
+   ],
+   "tris": 7000,
+   "materials": {
+    "plastic_butter": "#F6DE8D",
+    "rubber_charcoal": "#3A3A44",
+    "paint_load": "#FF7FB3",
+    "metal_brass": "#D9B36A",
+    "metal_gunmetal": "#6E7480",
+    "plastic_teal": "#6CC7C0",
+    "metal_steel": "#A9B0BA",
+    "wood_honey": "#C8894E"
+   },
+   "fbx": "Assets/Art/Catalogue/games/paint_shotgun.fbx",
+   "thumb": "Art/catalogue/final/games/paint_shotgun.png"
+  },
+  {
+   "id": "paint_smg",
+   "cat": "games",
+   "name": "Paint SMG with hopper, 50 shots, rapid",
+   "size": [
+    0.102,
+    0.569,
+    0.298
+   ],
+   "tris": 11340,
+   "materials": {
+    "plastic_mint": "#A7E3CF",
+    "plastic_coral": "#F59A8C",
+    "rubber_charcoal": "#3A3A44",
+    "metal_gunmetal": "#6E7480",
+    "glass_clear": "#DDEEF5",
+    "paint_load": "#FF7FB3"
+   },
+   "fbx": "Assets/Art/Catalogue/games/paint_smg.fbx",
+   "thumb": "Art/catalogue/final/games/paint_smg.png"
+  },
+  {
+   "id": "party_popper",
+   "cat": "games",
+   "name": "Party popper pistol, 10 shots of confetti",
+   "size": [
+    0.13,
+    0.32,
+    0.167
+   ],
+   "tris": 9904,
+   "materials": {
+    "paper_card_sky": "#8EC9F0",
+    "paper_card_ivory": "#F7F1E3",
+    "metal_foil_gold": "#E8C46A",
+    "paper_streamer_0": "#FF6FAE",
+    "paper_streamer_1": "#FFD84A",
+    "paper_streamer_2": "#4CB7F5",
+    "paper_streamer_3": "#9BE15D",
+    "paper_streamer_4": "#9B6CF2",
+    "paper_streamer_5": "#FF9A3C",
+    "plastic_bubblegum": "#F7A8CF",
+    "plastic_butter": "#F6DE8D",
+    "fabric_string_white": "#F4F0E8",
+    "rubber_lilac": "#9F8BD6"
+   },
+   "fbx": "Assets/Art/Catalogue/games/party_popper.fbx",
+   "thumb": "Art/catalogue/final/games/party_popper.png"
   },
   {
    "id": "pool_cue",

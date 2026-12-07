@@ -1,0 +1,19 @@
+{
+ "id": "chess_board",
+ "cat": "games",
+ "size": [
+  9.28,
+  9.28,
+  0.05
+ ],
+ "tris": 19612,
+ "tris_modelled": 19612,
+ "materials": {
+  "wood_shadow": "#2E1C13",
+  "wood_walnut": "#6E4630",
+  "wood_maple": "#E9D9BA",
+  "wood_walnut_dark": "#4E2F1F",
+  "metal_brass": "#D9B36A"
+ },
+ "marks": {}
+}

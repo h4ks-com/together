@@ -1,0 +1,32 @@
+{
+ "id": "paint_grenades",
+ "cat": "games",
+ "size": [
+  0.061,
+  0.2,
+  0.113
+ ],
+ "tris": 16480,
+ "tris_modelled": 16480,
+ "materials": {
+  "plastic_lime": "#B8E07A",
+  "paint_load": "#FF7FB3",
+  "glass_clear": "#DDEEF5",
+  "plastic_lilac": "#B9A6E8",
+  "metal_steel": "#A9B0BA",
+  "fabric_webbing_charcoal": "#3E3E4A",
+  "fabric_thread_mint": "#A7E3CF"
+ },
+ "marks": {
+  "grip": [
+   0.495,
+   0.902,
+   0.542
+  ],
+  "muzzle": [
+   0.495,
+   0.591,
+   1.0
+  ]
+ }
+}

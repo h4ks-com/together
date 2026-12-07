@@ -20,21 +20,23 @@ namespace Together.Games
         public int flakes;                // confetti per shot
         public bool twoHanded;
         public float gripUp = 0.3f, gripBack = 0.35f, muzzleUp = 0.8f;      // where it is held and where it fires from, as parts of its box
+        public float foreUp = -1, foreBack = -1;      // where the other hand goes on a two-handed gun (parts of its box; -1: in front of the grip)
 
         public static readonly Dictionary<string, GunSpec> All = new Dictionary<string, GunSpec>();
         static GunSpec()
         {
+            // the grip, front hand and muzzle of each are measured off its model (the "marks" in Art/catalogue/final/games/<id>.json)
             void Add(GunSpec g) => All[g.id] = g;
             Add(new GunSpec { id = "paint_pistol", name = "paintball pistol", shots = 12, rate = 4f, speed = 42, spread = 1.0f, splat = 0.11f });
-            Add(new GunSpec { id = "paint_revolver", name = "paint revolver", shots = 6, rate = 1.5f, speed = 48, spread = 0.6f, splat = 0.18f, muzzleUp = 0.78f });
-            Add(new GunSpec { id = "paint_rifle", name = "paint rifle", shots = 20, rate = 2.5f, speed = 70, spread = 0.12f, splat = 0.11f, twoHanded = true, gripUp = 0.25f, gripBack = 0.3f, muzzleUp = 0.75f });
-            Add(new GunSpec { id = "paint_smg", name = "paint SMG", shots = 50, auto = true, rate = 11f, speed = 40, spread = 2.8f, splat = 0.075f, twoHanded = true, gripBack = 0.32f });
-            Add(new GunSpec { id = "paint_shotgun", name = "paint shotgun", shots = 8, rate = 1.1f, pellets = 6, speed = 34, spread = 6.5f, splat = 0.07f, twoHanded = true, gripUp = 0.25f, gripBack = 0.25f, muzzleUp = 0.75f });
-            Add(new GunSpec { id = "paint_hose", name = "paint hose", shots = 200, auto = true, rate = 20f, speed = 13, spread = 2.2f, splat = 0.06f, twoHanded = true, gripUp = 0.4f, gripBack = 0.3f, muzzleUp = 0.6f });
-            Add(new GunSpec { id = "paint_grenades", name = "paint grenades", shots = 3, rate = 0.8f, grenade = true, speed = 9, spread = 0, splat = 0.2f, gripUp = 0.5f, gripBack = 0.5f, muzzleUp = 0.6f });
-            Add(new GunSpec { id = "party_popper", name = "party popper pistol", shots = 10, confetti = true, rate = 2f, speed = 7, spread = 22, flakes = 45 });
-            Add(new GunSpec { id = "confetti_blaster", name = "confetti blaster", shots = 60, confetti = true, auto = true, rate = 7f, speed = 11, spread = 12, flakes = 16, twoHanded = true, gripBack = 0.3f });
-            Add(new GunSpec { id = "confetti_cannon", name = "confetti cannon", shots = 3, confetti = true, rate = 0.6f, speed = 13, spread = 30, flakes = 260, twoHanded = true, gripUp = 0.3f, gripBack = 0.3f, muzzleUp = 0.65f });
+            Add(new GunSpec { id = "paint_revolver", name = "paint revolver", shots = 6, rate = 1.5f, speed = 48, spread = 0.6f, splat = 0.18f, gripUp = 0.35f, gripBack = 0.13f, muzzleUp = 0.74f });
+            Add(new GunSpec { id = "paint_rifle", name = "paint rifle", shots = 20, rate = 2.5f, speed = 70, spread = 0.12f, splat = 0.11f, twoHanded = true, gripUp = 0.34f, gripBack = 0.39f, foreUp = 0.54f, foreBack = 0.74f, muzzleUp = 0.62f });
+            Add(new GunSpec { id = "paint_smg", name = "paint SMG", shots = 50, auto = true, rate = 11f, speed = 40, spread = 2.8f, splat = 0.075f, twoHanded = true, gripUp = 0.24f, gripBack = 0.42f, foreUp = 0.27f, foreBack = 0.79f, muzzleUp = 0.5f });
+            Add(new GunSpec { id = "paint_shotgun", name = "paint shotgun", shots = 8, rate = 1.1f, pellets = 6, speed = 34, spread = 6.5f, splat = 0.07f, twoHanded = true, gripUp = 0.34f, gripBack = 0.27f, foreUp = 0.62f, foreBack = 0.66f, muzzleUp = 0.85f });
+            Add(new GunSpec { id = "paint_hose", name = "paint hose", shots = 200, auto = true, rate = 20f, speed = 13, spread = 2.2f, splat = 0.06f, twoHanded = true, gripUp = 0.21f, gripBack = 0.29f, foreUp = 0.51f, foreBack = 0.74f, muzzleUp = 0.51f });
+            Add(new GunSpec { id = "paint_grenades", name = "paint grenades", shots = 3, rate = 0.8f, grenade = true, speed = 9, spread = 0, splat = 0.2f, gripUp = 0.9f, gripBack = 0.54f, muzzleUp = 0.59f });
+            Add(new GunSpec { id = "party_popper", name = "party popper pistol", shots = 10, confetti = true, rate = 2f, speed = 7, spread = 22, flakes = 45, gripUp = 0.31f, gripBack = 0.2f, muzzleUp = 0.68f });
+            Add(new GunSpec { id = "confetti_blaster", name = "confetti blaster", shots = 60, confetti = true, auto = true, rate = 7f, speed = 11, spread = 12, flakes = 16, twoHanded = true, gripUp = 0.16f, gripBack = 0.11f, foreUp = 0.9f, foreBack = 0.46f, muzzleUp = 0.52f });
+            Add(new GunSpec { id = "confetti_cannon", name = "confetti cannon", shots = 3, confetti = true, rate = 0.6f, speed = 13, spread = 30, flakes = 260, twoHanded = true, gripUp = 0.18f, gripBack = 0.25f, foreUp = 0.24f, foreBack = 0.65f, muzzleUp = 0.69f });
         }
 
         /// <summary>"paint_pistol@mint" → "paint_pistol".</summary>

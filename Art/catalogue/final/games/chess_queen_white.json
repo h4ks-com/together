@@ -1,0 +1,17 @@
+{
+ "id": "chess_queen_white",
+ "cat": "games",
+ "size": [
+  0.43,
+  0.43,
+  1.001
+ ],
+ "tris": 12000,
+ "tris_modelled": 19782,
+ "materials": {
+  "fabric_felt_green": "#3F8F6B",
+  "wood_ivory": "#F0E4CC",
+  "wood_ivory_shade": "#D9C6A4"
+ },
+ "marks": {}
+}

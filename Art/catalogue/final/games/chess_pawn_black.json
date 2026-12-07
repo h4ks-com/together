@@ -1,0 +1,17 @@
+{
+ "id": "chess_pawn_black",
+ "cat": "games",
+ "size": [
+  0.43,
+  0.43,
+  0.595
+ ],
+ "tris": 8000,
+ "tris_modelled": 14704,
+ "materials": {
+  "fabric_felt_green": "#3F8F6B",
+  "wood_ebony": "#2E2830",
+  "wood_ebony_shade": "#463C46"
+ },
+ "marks": {}
+}

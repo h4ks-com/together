@@ -1,0 +1,22 @@
+{
+ "id": "disco_ball",
+ "cat": "games",
+ "size": [
+  0.4,
+  0.4,
+  0.823
+ ],
+ "tris": 23212,
+ "tris_modelled": 23212,
+ "materials": {
+  "paint_grout_dark": "#2B2D33",
+  "metal_mirror_0": "#E9EEF4",
+  "metal_mirror_1": "#C9D2DC",
+  "metal_mirror_2": "#F7F9FC",
+  "metal_mirror_3": "#B6C0CC",
+  "metal_steel": "#A9B0BA",
+  "plastic_lilac": "#B9A6E8",
+  "plastic_ivory": "#F3EEE2"
+ },
+ "marks": {}
+}

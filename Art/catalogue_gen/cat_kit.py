@@ -51,6 +51,59 @@ def item():
     return _ITEM
 
 
+def sweep(name, path, widths, depths, material=None, coll=None, n=28, p=2.4, resample=4, cap=True):
+    """A smooth body swept along a path in the y-z plane (a horse's neck and head, a curved spout): each ring is a
+    rounded rectangle at right angles to the path, `widths` across (x, half sizes) and `depths` in the path's plane.
+    The path and both size lists are smoothed together (Catmull-Rom)."""
+    pts = tk.densify([(a[0], a[1], a[2], w, d) for a, w, d in zip(path, widths, depths)], resample) if resample else \
+        [(a[0], a[1], a[2], w, d) for a, w, d in zip(path, widths, depths)]
+    me = bpy.data.meshes.new(name)
+    bm = bmesh.new()
+    rings = []
+    m = len(pts)
+    for i, (x, y, z, w, d) in enumerate(pts):
+        a = Vector(pts[max(i - 1, 0)][:3])
+        b = Vector(pts[min(i + 1, m - 1)][:3])
+        t = (b - a)
+        t = t.normalized() if t.length > 1e-9 else Vector((0, 0, 1))
+        side = Vector((1, 0, 0))
+        nrm = t.cross(side).normalized()
+        c = Vector((x, y, z))
+        ring = []
+        for k in range(n):
+            ang = 2 * math.pi * k / n
+            ca, sa = math.cos(ang), math.sin(ang)
+            u = math.copysign(abs(ca) ** (2 / p), ca) * max(w, 0.0005)
+            v = math.copysign(abs(sa) ** (2 / p), sa) * max(d, 0.0005)
+            ring.append(bm.verts.new(c + side * u + nrm * v))
+        rings.append(ring)
+    for r0, r1 in zip(rings[:-1], rings[1:]):
+        for k in range(n):
+            bm.faces.new((r0[k], r0[(k + 1) % n], r1[(k + 1) % n], r1[k]))
+    if cap:
+        bm.faces.new(list(reversed(rings[0])))
+        bm.faces.new(rings[-1])
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
+    bm.to_mesh(me)
+    bm.free()
+    ob = bpy.data.objects.new(name, me)
+    (coll or bpy.context.scene.collection).objects.link(ob)
+    if material:
+        me.materials.append(material)
+    tk.autosmooth(ob, 50)
+    return ob
+
+
+_MARKS = {}
+
+
+def mark(name, point):
+    """Remember a point of the model (a gun's grip, its muzzle). finish() writes where each is as parts of the model's
+    box into <id>.json "marks": {"grip": [x, y, z]} with x across, y up, z from the back (0) to the front (1), which is
+    how the game measures them (front = -y here)."""
+    _MARKS[name] = Vector(point)
+
+
 def _tris(ob):
     return sum(len(p.vertices) - 2 for p in ob.data.polygons)
 
@@ -85,6 +138,11 @@ def finish():
         return Vector([min(c[i] for c in cs) for i in range(3)]), Vector([max(c[i] for c in cs) for i in range(3)])
 
     lo, hi = bounds()
+    marks = {}
+    for k, p in _MARKS.items():
+        sz = hi - lo
+        marks[k] = [round((p.x - lo.x) / max(sz.x, 1e-6), 3), round((p.z - lo.z) / max(sz.z, 1e-6), 3), round((hi.y - p.y) / max(sz.y, 1e-6), 3)]
+        print('[kit] mark %s: across %.3f, up %.3f, back-to-front %.3f' % (k, *marks[k]))
     longest = max(hi - lo)
     if longest > 0 and abs(longest / it['size'] - 1) > 0.15:
         s = it['size'] / longest
@@ -149,7 +207,7 @@ def finish():
             print('[kit] close-ups failed:', e)
 
     meta = dict(id=it['id'], cat=it['cat'], size=dims, tris=after, tris_modelled=before,
-                materials={m.name: m.get('tg_hex', '') for m in ob.data.materials if m})
+                materials={m.name: m.get('tg_hex', '') for m in ob.data.materials if m}, marks=marks)
     with open(os.path.join(out, it['id'] + '.json'), 'w', encoding='utf-8') as f:
         json.dump(meta, f, indent=1)
     print('[kit] DONE %s: %d triangles (modelled %d), size %s m, %d materials -> %s' % (

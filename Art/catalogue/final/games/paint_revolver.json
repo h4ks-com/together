@@ -1,0 +1,33 @@
+{
+ "id": "paint_revolver",
+ "cat": "games",
+ "size": [
+  0.044,
+  0.34,
+  0.174
+ ],
+ "tris": 5907,
+ "tris_modelled": 5907,
+ "materials": {
+  "plastic_peach": "#F4B9A0",
+  "metal_steel": "#A9B0BA",
+  "paint_load": "#FF7FB3",
+  "metal_gunmetal": "#6E7480",
+  "wood_rosewood_dark": "#6B372B",
+  "plastic_mint": "#A7E3CF",
+  "wood_rosewood": "#8A4B3C",
+  "metal_brass": "#D9B36A"
+ },
+ "marks": {
+  "grip": [
+   0.5,
+   0.346,
+   0.13
+  ],
+  "muzzle": [
+   0.5,
+   0.741,
+   0.995
+  ]
+ }
+}

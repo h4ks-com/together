@@ -1,0 +1,44 @@
+{
+ "id": "confetti_blaster",
+ "cat": "games",
+ "size": [
+  0.169,
+  0.62,
+  0.381
+ ],
+ "tris": 15320,
+ "tris_modelled": 15320,
+ "materials": {
+  "plastic_teal": "#6CC7C0",
+  "plastic_bubblegum": "#F7A8CF",
+  "metal_steel": "#A9B0BA",
+  "plastic_butter": "#F6DE8D",
+  "paper_confetti_0": "#FF6FAE",
+  "paper_confetti_1": "#FFD84A",
+  "paper_confetti_2": "#4CB7F5",
+  "paper_confetti_3": "#9BE15D",
+  "paper_confetti_4": "#9B6CF2",
+  "paper_confetti_5": "#FF9A3C",
+  "paper_confetti_6": "#F4F4F4",
+  "paper_confetti_7": "#2EC4B6",
+  "glass_clear": "#DDEEF5",
+  "rubber_charcoal": "#3A3A44"
+ },
+ "marks": {
+  "grip": [
+   0.5,
+   0.157,
+   0.112
+  ],
+  "fore": [
+   0.5,
+   0.897,
+   0.455
+  ],
+  "muzzle": [
+   0.5,
+   0.523,
+   1.0
+  ]
+ }
+}

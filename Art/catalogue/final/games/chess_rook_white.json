@@ -1,0 +1,17 @@
+{
+ "id": "chess_rook_white",
+ "cat": "games",
+ "size": [
+  0.43,
+  0.43,
+  0.75
+ ],
+ "tris": 9999,
+ "tris_modelled": 14709,
+ "materials": {
+  "fabric_felt_green": "#3F8F6B",
+  "wood_ivory": "#F0E4CC",
+  "wood_ivory_shade": "#D9C6A4"
+ },
+ "marks": {}
+}

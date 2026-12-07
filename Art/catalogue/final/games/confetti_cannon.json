@@ -1,0 +1,45 @@
+{
+ "id": "confetti_cannon",
+ "cat": "games",
+ "size": [
+  0.159,
+  0.772,
+  0.256
+ ],
+ "tris": 24048,
+ "tris_modelled": 24048,
+ "materials": {
+  "paper_card_lilac": "#B9A6E8",
+  "paper_card_ivory": "#F7F1E3",
+  "metal_foil_gold": "#E8C46A",
+  "plastic_coral": "#F59A8C",
+  "paper_confetti_0": "#FF6FAE",
+  "paper_confetti_1": "#FFD84A",
+  "paper_confetti_2": "#4CB7F5",
+  "paper_confetti_3": "#9BE15D",
+  "paper_confetti_4": "#9B6CF2",
+  "paper_confetti_5": "#FF9A3C",
+  "paper_confetti_6": "#F4F4F4",
+  "paper_confetti_7": "#2EC4B6",
+  "fabric_foam_teal": "#6CC7C0",
+  "plastic_ivory": "#F3EEE2",
+  "rubber_charcoal": "#3A3A44"
+ },
+ "marks": {
+  "grip": [
+   0.5,
+   0.183,
+   0.251
+  ],
+  "fore": [
+   0.5,
+   0.242,
+   0.654
+  ],
+  "muzzle": [
+   0.5,
+   0.69,
+   0.953
+  ]
+ }
+}
