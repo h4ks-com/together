@@ -46,7 +46,7 @@ namespace Together.Net
             if ((mask & 1) != 0) PutLocal(h.rightLocal);
             if ((mask & 2) != 0) PutLocal(h.leftLocal);
             if (mask != 0) _w.Put((byte)Mathf.RoundToInt(Mathf.Clamp01(h.grip) * 255));
-            var c = h != null ? h.Carried : null;
+            var c = h != null ? (h.Carried != null ? h.Carried : Together.Games.Holder.CurrentPlaced) : null;      // (a cue or gun in the hand travels the same way)
             _w.Put(c != null ? c.key : "");
             if (c != null)
             {

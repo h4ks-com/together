@@ -3212,6 +3212,94 @@
    "recolour": true
   },
   {
+   "id": "cue_rack",
+   "cat": "games",
+   "name": "Wall cue rack for four cues, with chalk shelf",
+   "size": [
+    0.63,
+    0.132,
+    1.045
+   ],
+   "tris": 4782,
+   "materials": {
+    "wood_walnut_dark": "#5C3520",
+    "wood_walnut": "#7A4A2E",
+    "fabric_felt_green": "#3F8F6B",
+    "fabric_leather_brown": "#6B3E26",
+    "paint_chalk_blue": "#4F86C6",
+    "metal_brass": "#D9B36A"
+   },
+   "fbx": "Assets/Art/Catalogue/games/cue_rack.fbx",
+   "thumb": "Art/catalogue/final/games/cue_rack.png"
+  },
+  {
+   "id": "paint_pistol",
+   "cat": "games",
+   "name": "Paintball pistol, pastel, 12-shot magazine",
+   "size": [
+    0.036,
+    0.313,
+    0.193
+   ],
+   "tris": 7512,
+   "materials": {
+    "plastic_lilac": "#B9A6E8",
+    "plastic_mint": "#A7E3CF",
+    "glass_clear": "#DDEEF5",
+    "paint_load": "#FF7FB3",
+    "metal_gunmetal": "#6E7480",
+    "rubber_charcoal": "#3A3A44",
+    "plastic_ivory": "#F3EEE2"
+   },
+   "fbx": "Assets/Art/Catalogue/games/paint_pistol.fbx",
+   "thumb": "Art/catalogue/final/games/paint_pistol.png"
+  },
+  {
+   "id": "pool_cue",
+   "cat": "games",
+   "name": "Pool cue, two-piece maple with wrap and inlaid points",
+   "size": [
+    1.47,
+    0.032,
+    0.032
+   ],
+   "tris": 10240,
+   "materials": {
+    "fabric_leather_tip": "#3C6FB0",
+    "plastic_ivory": "#F3EEE2",
+    "wood_maple": "#E9CFA4",
+    "metal_brass": "#D9B36A",
+    "wood_ebony": "#3A2418",
+    "plastic_pearl": "#F4EFE6",
+    "fabric_linen_wrap": "#EDE6D6",
+    "rubber_black": "#25242A"
+   },
+   "fbx": "Assets/Art/Catalogue/games/pool_cue.fbx",
+   "thumb": "Art/catalogue/final/games/pool_cue.png"
+  },
+  {
+   "id": "pool_table",
+   "cat": "games",
+   "name": "Seven-foot pool table: green felt, wooden rails with sight diamonds, drop pockets in leather, turned legs",
+   "size": [
+    2.3,
+    1.31,
+    0.839
+   ],
+   "tris": 35452,
+   "materials": {
+    "fabric_felt_green": "#3F8F6B",
+    "wood_walnut": "#7A4A2E",
+    "fabric_leather_brown": "#6B3E26",
+    "fabric_pocket_dark": "#20150F",
+    "metal_brass": "#D9B36A",
+    "plastic_pearl": "#F4EFE6",
+    "wood_walnut_dark": "#5C3520"
+   },
+   "fbx": "Assets/Art/Catalogue/games/pool_table.fbx",
+   "thumb": "Art/catalogue/final/games/pool_table.png"
+  },
+  {
    "id": "brass_goblets",
    "cat": "kitchen",
    "name": "Brass Goblets",

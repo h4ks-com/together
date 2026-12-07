@@ -1,0 +1,79 @@
+using System.Collections.Generic;
+using Together.Net;
+using UnityEngine;
+
+namespace Together.Games
+{
+    /// <summary>The games' little sounds, made in code (no files): ball clicks, cushion thuds, a ball dropping into a
+    /// pocket, paintball shots and splats, confetti pops, an empty gun's click. Played where they happen, in 3D.
+    /// Nothing plays in a game with no window (tests and the AI's own copy).</summary>
+    public static class Sounds
+    {
+        static readonly Dictionary<string, AudioClip> _clips = new Dictionary<string, AudioClip>();
+        const int Rate = 44100;
+
+        public static void Play(string what, Vector3 at, float volume, float pitch = 1f)
+        {
+            if (NetGame.Headless || Application.isBatchMode) return;
+            if (!_clips.TryGetValue(what, out var clip)) _clips[what] = clip = Make(what);
+            if (clip == null) return;
+            var go = new GameObject("Sound " + what);
+            go.transform.position = at;
+            var s = go.AddComponent<AudioSource>();
+            s.clip = clip;
+            s.spatialBlend = 1f;
+            s.minDistance = 1.2f;
+            s.maxDistance = 20f;
+            s.rolloffMode = AudioRolloffMode.Linear;
+            s.dopplerLevel = 0;
+            s.pitch = pitch * Random.Range(0.94f, 1.06f);
+            s.volume = Mathf.Clamp01(volume) * UI.Settings.Volume;
+            s.Play();
+            Object.Destroy(go, clip.length / Mathf.Max(0.3f, s.pitch) + 0.1f);
+        }
+
+        static AudioClip Make(string what)
+        {
+            var rng = new System.Random(what.GetHashCode());
+            float Noise() => (float)(rng.NextDouble() * 2 - 1);
+            float len; System.Func<float, float> f;
+            float lp = 0;
+            switch (what)
+            {
+                case "click":       // ivory on ivory: a bright, very short tock
+                    len = 0.05f; f = t => (Mathf.Sin(2 * Mathf.PI * 2900 * t) * 0.6f + Mathf.Sin(2 * Mathf.PI * 4700 * t) * 0.3f + Noise() * 0.2f) * Mathf.Exp(-t * 160f); break;
+                case "cushion":     // a soft rubbery thud
+                    len = 0.09f; f = t => { lp += (Noise() - lp) * 0.08f; return (lp * 2.5f + Mathf.Sin(2 * Mathf.PI * 160 * t) * 0.5f) * Mathf.Exp(-t * 55f); }; break;
+                case "pocket":      // a drop into leather, then a little roll
+                    len = 0.35f; f = t => { lp += (Noise() - lp) * 0.12f; return (Mathf.Sin(2 * Mathf.PI * 210 * t) * Mathf.Exp(-t * 30f) * 0.7f + lp * 1.5f * Mathf.Exp(-t * 9f) * (0.6f + 0.4f * Mathf.Sin(t * 70f))); }; break;
+                case "strike":      // the cue's tip on the ball
+                    len = 0.06f; f = t => (Mathf.Sin(2 * Mathf.PI * 1300 * t) * 0.5f + Noise() * 0.35f) * Mathf.Exp(-t * 110f); break;
+                case "shot":        // a paintball marker's air pop
+                    len = 0.12f; f = t => { lp += (Noise() - lp) * 0.3f; return (lp * 1.6f + Noise() * 0.25f) * Mathf.Exp(-t * 45f) + Mathf.Sin(2 * Mathf.PI * 90 * t) * 0.4f * Mathf.Exp(-t * 60f); }; break;
+                case "squirt":      // the hose
+                    len = 0.08f; f = t => { lp += (Noise() - lp) * 0.5f; return lp * 0.6f * Mathf.Sin(Mathf.PI * t / 0.08f); }; break;
+                case "splat":       // wet
+                    len = 0.16f; f = t => { lp += (Noise() - lp) * 0.2f; return lp * 1.8f * Mathf.Exp(-t * 28f) * (1 + 0.5f * Mathf.Sin(t * 400f)); }; break;
+                case "pop":         // a party popper
+                    len = 0.25f; f = t => Noise() * Mathf.Exp(-t * 40f) * 0.9f + Mathf.Sin(2 * Mathf.PI * 600 * t) * 0.2f * Mathf.Exp(-t * 30f); break;
+                case "boom":        // the confetti cannon
+                    len = 0.6f; f = t => { lp += (Noise() - lp) * 0.06f; return lp * 3f * Mathf.Exp(-t * 7f) + Noise() * 0.3f * Mathf.Exp(-t * 25f); }; break;
+                case "burst":       // a paint grenade
+                    len = 0.4f; f = t => { lp += (Noise() - lp) * 0.1f; return lp * 2.4f * Mathf.Exp(-t * 10f); }; break;
+                case "toss":
+                    len = 0.15f; f = t => Noise() * 0.15f * Mathf.Sin(Mathf.PI * t / 0.15f); break;
+                case "rack":        // balls clattering into the triangle
+                    len = 0.7f; f = t => { float k = Mathf.Repeat(t * 23f, 1f); return (Mathf.Sin(2 * Mathf.PI * 2600 * t) * 0.4f + Noise() * 0.2f) * Mathf.Exp(-k * 9f) * Mathf.Exp(-t * 3f); }; break;
+                case "wash":
+                    len = 1.2f; f = t => { lp += (Noise() - lp) * 0.25f; return lp * 0.7f * Mathf.Sin(Mathf.PI * t / 1.2f); }; break;
+                default: return null;
+            }
+            int n = Mathf.CeilToInt(len * Rate);
+            var data = new float[n];
+            for (int i = 0; i < n; i++) data[i] = Mathf.Clamp(f(i / (float)Rate), -1f, 1f);
+            var clip = AudioClip.Create("games " + what, n, 1, Rate, false);
+            clip.SetData(data, 0);
+            return clip;
+        }
+    }
+}

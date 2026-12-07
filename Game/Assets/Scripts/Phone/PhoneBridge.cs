@@ -169,6 +169,12 @@ namespace Together.Phone
                     net.RequestDoor(door, B("open") ? 1 : 0);
                     return Ok(door.locked ? "it's locked" : null);
                 }
+                case "wipe":
+                {
+                    // the Home app: every splash of paint and bit of confetti off the house (people wash themselves)
+                    if (!Together.Games.GamesHub.WipeHouse()) return Ok("only the host can wipe the house");
+                    return Ok("the house is clean");
+                }
                 case "mood":
                 {
                     if (net != null && net.InRoom && !net.IsHost) return Ok("only the host sets the lights");
@@ -230,6 +236,7 @@ namespace Together.Phone
                 },
                 ["notes"] = hub.TakeNotes(),
                 ["radios"] = radios, ["stations"] = stations, ["doors"] = doors, ["mood"] = moods != null ? moods.Current : null,
+                ["mess"] = new JObject { ["paint"] = Together.Games.Mess.PaintMarks, ["confetti"] = Together.Games.Mess.Flakes },
                 ["tv"] = new JObject { ["playing"] = net != null && net.TvPlaying, ["status"] = net?.TvStatus, ["web"] = net?.TvWebUrl },
                 ["sites"] = hub.SitesBase, ["token"] = hub.Token,
                 ["webSafe"] = WebSafety.Safe, ["webState"] = WebSafety.Now.ToString(), ["webWhy"] = WebSafety.Why,

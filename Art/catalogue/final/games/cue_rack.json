@@ -1,0 +1,19 @@
+{
+ "id": "cue_rack",
+ "cat": "games",
+ "size": [
+  0.63,
+  0.132,
+  1.045
+ ],
+ "tris": 4782,
+ "tris_modelled": 4782,
+ "materials": {
+  "wood_walnut_dark": "#5C3520",
+  "wood_walnut": "#7A4A2E",
+  "fabric_felt_green": "#3F8F6B",
+  "fabric_leather_brown": "#6B3E26",
+  "paint_chalk_blue": "#4F86C6",
+  "metal_brass": "#D9B36A"
+ }
+}

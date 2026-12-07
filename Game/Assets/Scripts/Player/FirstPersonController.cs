@@ -71,6 +71,8 @@ namespace Together.Player
 
         /// <summary>The phone is up: the mouse points at its screen instead of turning the view (right button or Alt turns).</summary>
         public static bool PointerMode;
+        /// <summary>Set while a cue is being drawn back and pushed: the view stops pitching with the mouse.</summary>
+        public static bool LookLocked;
         public static bool PointerTurning { get; private set; }
         bool _wasPointer;
 
@@ -116,13 +118,14 @@ namespace Together.Player
             else if (active)
             {
                 // using your hands: the mouse moves the hand instead of the view, and E picks a hand instead of using things
-                bool hands = Controls.Held("hands") && !Together.Build.BuildMode.Active && !pointer;
+                bool hands = Controls.Held("hands") && !Together.Build.BuildMode.Active && !pointer && Together.Games.Holder.Current == null;     // (a cue or gun in hand keeps the hand busy)
                 HandsHeld = hands;
                 // holding Run (Shift) or Alt as well gives the mouse back to the view, so you can turn round with something in your hands
                 var kb = Keyboard.current;
                 bool alt = kb != null && (kb.leftAltKey.isPressed || kb.rightAltKey.isPressed);
                 HandsTurning = hands && (Controls.Held("run") || alt);
                 Vector2 look = (hands && !HandsTurning) || (pointer && !PointerTurning) ? Vector2.zero : mouse.delta.ReadValue() * lookSensitivity;
+                if (LookLocked) look = new Vector2(look.x * 0.12f, 0);      // drawing a cue: the mouse's up and down is the stroke; side to side fine-tunes the aim
                 _yaw += look.x;
                 _pitch = Mathf.Clamp(_pitch - look.y, -85f, 85f);
                 if (!hands && Controls.Down("use")) ToggleSeat();
@@ -225,9 +228,12 @@ namespace Together.Player
         void ToggleSeat()
         {
             if (Seated) { StandUp(); return; }
-            if (!LookedAt(out var hit)) return;
-            UseHit(hit);
+            if (!LookedAt(out var hit)) { Together.Games.Holder.PutDownAhead(this, null); return; }
+            if (!UseHit(hit)) Together.Games.Holder.PutDownAhead(this, hit);      // E on nothing in particular with a cue or gun: set it down there
         }
+
+        /// <summary>The first thing in my line of sight within reach (for tools that need to know what I'm looking at).</summary>
+        public bool LookingAt(out RaycastHit hit) => LookedAt(out hit);
 
         public void StandUp()
         {

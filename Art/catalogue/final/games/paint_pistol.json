@@ -1,0 +1,20 @@
+{
+ "id": "paint_pistol",
+ "cat": "games",
+ "size": [
+  0.036,
+  0.313,
+  0.193
+ ],
+ "tris": 7512,
+ "tris_modelled": 7512,
+ "materials": {
+  "plastic_lilac": "#B9A6E8",
+  "plastic_mint": "#A7E3CF",
+  "glass_clear": "#DDEEF5",
+  "paint_load": "#FF7FB3",
+  "metal_gunmetal": "#6E7480",
+  "rubber_charcoal": "#3A3A44",
+  "plastic_ivory": "#F3EEE2"
+ }
+}

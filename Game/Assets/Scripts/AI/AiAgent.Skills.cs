@@ -293,6 +293,7 @@ namespace Together.AI
                 }
             }
             if (name.StartsWith("phone_") || name.StartsWith("web_")) return await DoPhone(name, a);
+            if (GameToolNames.Contains(name)) return await DoGames(name, a);
             // a gesture or a feeling asked for by its own name
             string n = name.ToLowerInvariant().Replace(' ', '_');
             if (Emotes.Contains(n) || Poses.Contains(n)) return await DoMore("gesture", new JObject { ["kind"] = n });

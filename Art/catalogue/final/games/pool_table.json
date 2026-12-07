@@ -1,0 +1,20 @@
+{
+ "id": "pool_table",
+ "cat": "games",
+ "size": [
+  2.3,
+  1.31,
+  0.839
+ ],
+ "tris": 35452,
+ "tris_modelled": 35452,
+ "materials": {
+  "fabric_felt_green": "#3F8F6B",
+  "wood_walnut": "#7A4A2E",
+  "fabric_leather_brown": "#6B3E26",
+  "fabric_pocket_dark": "#20150F",
+  "metal_brass": "#D9B36A",
+  "plastic_pearl": "#F4EFE6",
+  "wood_walnut_dark": "#5C3520"
+ }
+}

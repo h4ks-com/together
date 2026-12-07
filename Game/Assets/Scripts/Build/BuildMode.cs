@@ -511,6 +511,10 @@ namespace Together.Build
             return front;
         }
 
+        static readonly string[] CeilingThings = { "disco_ball" };
+
+        bool HangsFromCeiling(Placed p) => CeilingThings.Any((p.catalogueId ?? "").StartsWith);
+
         bool HangsOnWalls(Placed p)
         {
             string id = p.catalogueId ?? "";
@@ -531,6 +535,7 @@ namespace Together.Build
             if (!got) { _valid = false; return; }
             var t = _carrying.transform;
             bool onWall = HangsOnWalls(_carrying) && Mathf.Abs(hit.normal.y) < 0.3f;
+            bool onCeiling = false;
             if (onWall)
             {
                 // flat against the wall, facing out of it, centred on the pointer
@@ -558,6 +563,21 @@ namespace Together.Build
                 proud = Mathf.Clamp(proud, 0f, 0.6f);
                 t.position = hit.point + n * (proud + depth + 0.005f) - offset;      // its middle at the pointer, its back on the wall
             }
+            else if (HangsFromCeiling(_carrying))
+            {
+                // hung from the ceiling above wherever the pointer is (a mirror ball): its top against the ceiling
+                var p = hit.point;
+                if (_grid) { p.x = Mathf.Round(p.x * 4f) / 4f; p.z = Mathf.Round(p.z * 4f) / 4f; }
+                t.SetPositionAndRotation(p, Quaternion.Euler(0, _turn, 0));
+                float tall = _carrying.Bounds.size.y;
+                onCeiling = true;
+                foreach (var up in Physics.RaycastAll(p + Vector3.up * 0.05f, Vector3.up, 8f, ~0, QueryTriggerInteraction.Ignore).OrderBy(h => h.distance))
+                {
+                    if (up.collider.transform.IsChildOf(t) || up.collider.GetComponent<CharacterController>() != null) continue;
+                    t.position = new Vector3(p.x, up.point.y - tall, p.z);
+                    break;
+                }
+            }
             else
             {
                 var p = hit.point;
@@ -576,6 +596,7 @@ namespace Together.Build
                 .Where(c => !c.transform.IsChildOf(t) && c.GetComponent<CharacterController>() == null)
                 .Where(c => c.bounds.max.y > bounds.min.y + 0.06f)                         // what it stands on (floor, rug, table top) is support
                 .Where(c => !(onWall && (c == hit.collider || c.GetComponentInParent<Placed>() == null)))   // and the wall it hangs on (with its window, sill and trim)
+                .Where(c => !(onCeiling && c.GetComponentInParent<Placed>() == null))                       // and the ceiling it hangs from
                 .FirstOrDefault();
             _valid = inTheWay == null;
             _blocker = inTheWay != null ? Nice(inTheWay) : null;

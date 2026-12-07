@@ -132,6 +132,22 @@ def finish():
     except Exception as e:
         print('[kit] thumbnail failed:', e)
 
+    # close-ups for the owner to judge (only when asked: KIT_CLOSEUPS=1), same light renderer, bigger, three angles
+    if os.environ.get('KIT_CLOSEUPS'):
+        try:
+            sc.render.resolution_x, sc.render.resolution_y = 1400, 1000
+            centre = Vector((0, 0, dims[2] / 2))
+            r = max(dims) * 1.25
+            for name, off in (('front', Vector((0.35, -1.0, 0.45))), ('side', Vector((-1.0, -0.25, 0.3))), ('close', Vector((0.55, -0.55, 0.35)) * 0.55)):
+                cam.location = centre + off.normalized() * r * (0.5 if name == 'close' else 1.0)
+                look = centre + (Vector((dims[0] * 0.3, 0, dims[2] * 0.25)) if name == 'close' else Vector((0, 0, 0)))
+                cam.rotation_euler = (look - cam.location).to_track_quat('-Z', 'Y').to_euler()
+                sc.render.filepath = os.path.join(out, 'closeups', it['id'] + '_' + name + '.png')
+                os.makedirs(os.path.dirname(sc.render.filepath), exist_ok=True)
+                bpy.ops.render.render(write_still=True)
+        except Exception as e:
+            print('[kit] close-ups failed:', e)
+
     meta = dict(id=it['id'], cat=it['cat'], size=dims, tris=after, tris_modelled=before,
                 materials={m.name: m.get('tg_hex', '') for m in ob.data.materials if m})
     with open(os.path.join(out, it['id'] + '.json'), 'w', encoding='utf-8') as f:

@@ -22,6 +22,9 @@ namespace Together.Player
         public bool rightOn, leftOn;
         /// <summary>While the phone is up: where the right hand holds it (from the shoulders, standard-arm units).</summary>
         public static Vector3? PhonePose;
+        /// <summary>While a tool is held (Together.Games.Holder): where each hand holds it, in the world (null: that hand is free).</summary>
+        public static Vector3? ToolRight, ToolLeft;
+        public static float ToolGrip = 0.85f;
         public Vector3 rightLocal, leftLocal;      // from the middle of my shoulders, in my own space and standard-arm units (see AvatarBody.HandControl)
         public float grip;
 
@@ -113,10 +116,20 @@ namespace Together.Player
                 rightOn = true;
                 rightLocal = PhonePose.Value;
             }
+            // holding a tool (a cue, a paint gun): the hands go where the tool says (world positions), closed round it
+            bool toolInHand = (ToolRight.HasValue || ToolLeft.HasValue) && !using_ && _held == null;
+            if (toolInHand)
+            {
+                var b = Together.Net.NetGame.Instance != null ? Together.Net.NetGame.Instance.MyBody : null;
+                Vector3 Off(Vector3 w) => b != null ? b.HandOffsetFor(w) : transform.InverseTransformPoint(w) - new Vector3(0, Shoulders, 0);
+                rightOn = ToolRight.HasValue; leftOn = ToolLeft.HasValue;
+                if (ToolRight.HasValue) rightLocal = Off(ToolRight.Value);
+                if (ToolLeft.HasValue) leftLocal = Off(ToolLeft.Value);
+            }
             bool closing = using_ && (Controls.Held("grab") || _testGrip);
-            bool phoneInHand = PhonePose.HasValue && !using_ && _held == null && !_aiPose;
+            bool phoneInHand = PhonePose.HasValue && !using_ && _held == null && !_aiPose && !toolInHand;
             // holding the phone: fingers wrapped round its sides, not a flat hand
-            grip = Mathf.MoveTowards(grip, closing ? 1f : phoneInHand ? 0.55f : 0f, Time.deltaTime * 8f);
+            grip = Mathf.MoveTowards(grip, closing ? 1f : toolInHand ? ToolGrip : phoneInHand ? 0.55f : 0f, Time.deltaTime * 8f);
 
             var body = Together.Net.NetGame.Instance != null ? Together.Net.NetGame.Instance.MyBody : null;
             if (body != null)
@@ -297,7 +310,7 @@ namespace Together.Player
             Carried = best;
             _heldRight = right;
             var b = best.Bounds;
-            _heavy = IsHeavy(b);
+            _heavy = IsHeavy(b) || (best.catalogueId ?? "").StartsWith("chess_");      // giant chess pieces are pushed and dragged, not lifted
             _grabPos = best.transform.position;
             _grabRot = best.transform.rotation;
             var me = transform;

@@ -327,9 +327,12 @@ namespace Together.Net
             if (!IsHost && MyId == 1 && _testStep == 2 && _testClock > 24f) { _testStep = 3; SendTyped("Has anyone seen the remote? It was on the table a minute ago."); }
         }
 
+        /// <summary>A test script moving the player itself (the games test) stops the walking round.</summary>
+        public static bool AutoWalkPaused;
+
         void AutoTestWalk()
         {
-            if (_me == null) return;
+            if (_me == null || AutoWalkPaused) return;
             var cc = _me.GetComponent<CharacterController>();
             if (cc != null && cc.enabled) cc.enabled = false;
             {

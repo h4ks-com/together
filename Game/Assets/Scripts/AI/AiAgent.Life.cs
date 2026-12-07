@@ -235,6 +235,8 @@ namespace Together.AI
             else parts.Add("standing");
             if (!string.IsNullOrEmpty(rp.carrying)) parts.Add((IsWeight(rp.carrying) ? "lifting " : "holding ") + LabelOf(rp.carrying));
             else if (rp.HandsOut) parts.Add("doing something with their hands");
+            var game = GamesActivity(rp);      // playing pool or chess, holding a paint gun, covered in paint
+            if (game != null) parts.Add(game);
             var eyes = rp.HeadAnchor.position;
             var gaze = Quaternion.Euler(rp.LookPitch, rp.transform.eulerAngles.y, 0) * Vector3.forward;
             var toMe = (_me.transform.position + Vector3.up * 1.3f) - eyes;

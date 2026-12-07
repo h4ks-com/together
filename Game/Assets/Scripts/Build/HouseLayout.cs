@@ -49,14 +49,17 @@ namespace Together.Build
         /// <summary>Makes a thing be as described: placed, moved or removed. share: tell everyone (host) and save.</summary>
         public static void Apply(State s, bool share)
         {
+            bool isNew = !_states.ContainsKey(s.key) && !s.key.StartsWith("F:");      // never placed before (just built)
             _states[s.key] = Copy(s);
             Placed.All.TryGetValue(s.key, out var p);
             if (!s.present)
             {
                 if (p != null)
                 {
+                    string was = p.catalogueId;
                     if (p.IsHouseFurniture) p.gameObject.SetActive(false);
                     else Remove(p);
+                    if (share) Together.Games.GamesHub.Removed(s.key, was);      // a chess board's pieces go with it
                 }
             }
             else
@@ -71,6 +74,7 @@ namespace Together.Build
             }
             if (share) { Changed?.Invoke(Copy(s)); SaveSoon(); }
             Applied?.Invoke(Copy(s));
+            if (share && isNew && s.present && p != null) Together.Games.GamesHub.Built(p);      // a new rack comes stocked, a chess board with its pieces
         }
 
         /// <summary>Makes a placed thing from the catalogue, ready to be used (radios play, TVs show casts).</summary>
@@ -108,6 +112,7 @@ namespace Together.Build
             Media.ScreenMirror.AddIfScreen(go);
             Media.RgbCycle.Watch(go);                // RGB lighting on keyboards, PCs and monitors drifts through the colours      // placed TVs, monitors and the cinema screen show what the main TV shows
             if (catalogueId.StartsWith("radio_") && go.GetComponent<Media.Radio>() == null) go.AddComponent<Media.Radio>().label = "Radio";
+            if (!catalogueId.StartsWith("clone:")) Together.Games.GamesHub.Attach(go, catalogueId);      // pool tables, cues, guns, racks, chess, mirror balls, baths
             return p;
         }
 

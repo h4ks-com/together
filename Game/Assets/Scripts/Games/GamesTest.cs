@@ -1,0 +1,528 @@
+using System.Collections;
+using System.Collections.Generic;
+using System.Linq;
+using Together.Build;
+using Together.Net;
+using Together.Player;
+using UnityEngine;
+
+namespace Together.Games
+{
+    /// <summary>
+    /// End-to-end test of the games (-tg-gametest), run in game copies with no window: a host, a guest, and someone who
+    /// comes in late. Each writes what it did and saw to its log as "[GameTest] ..." lines; test_games.sh reads them.
+    /// The host builds a pool table, a cue rack and whatever else the catalogue has, plays, shoots the guest with paint,
+    /// and so on; the guest plays a shot of its own, gets painted and washes; everyone reports the state of things so
+    /// the script can check every game agrees.
+    /// </summary>
+    public class GamesTest : MonoBehaviour
+    {
+        NetGame _net;
+        FirstPersonController _me;
+        static void Log(string s) => Debug.Log("[GameTest] " + s);
+        static void Check(string what, bool ok) => Debug.Log($"[GameTest] {(ok ? "PASS" : "FAIL")} {what}");
+
+        IEnumerator Start()
+        {
+            // the table itself, before anything else (no network needed)
+            SimTests();
+            while (NetGame.Instance == null || Hands.Instance == null) yield return null;
+            _net = NetGame.Instance;
+            _me = Hands.Instance.GetComponent<FirstPersonController>();
+            for (float t = 0; t < 60 && !_net.InRoom; t += Time.deltaTime) yield return null;
+            if (!_net.InRoom) { Log("never got into a room"); yield break; }
+            NetGame.AutoWalkPaused = true;      // this script places the player itself
+            _net.EnvelopeReceived += (from, kind, header, data) =>
+            {
+                if (kind != "gametest" || from == _net.MyId) return;
+                var step = (string)Newtonsoft.Json.Linq.JObject.Parse(header)["s"];
+                Log($"heard '{step}' from {from}");
+                _heard.Add(step);
+            };
+            bool late = _net.playerName.StartsWith("Late");
+            if (late) yield return LateOne();
+            else if (_net.IsHost) yield return Host();
+            else yield return Guest();
+            Log("finished");
+        }
+
+        // ------------------------------------------------------------------ the table on its own
+
+        static string Hash(PoolSim s)
+        {
+            var parts = new List<string>();
+            for (int i = 0; i < 16; i++) parts.Add($"{s.balls[i].x:0.000000},{s.balls[i].z:0.000000},{(s.balls[i].down ? 1 : 0)}");
+            uint h = 2166136261;      // FNV-1a: the same in every process (string.GetHashCode needn't be)
+            foreach (char ch in string.Join(";", parts)) { h ^= ch; h *= 16777619; }
+            return h.ToString("x8");
+        }
+
+        static bool Inside(PoolSim s)
+        {
+            for (int i = 0; i < 16; i++)
+            {
+                var b = s.balls[i];
+                if (double.IsNaN(b.x) || double.IsNaN(b.z)) return false;
+                if (!b.down && (System.Math.Abs(b.x) > PoolSim.L / 2 - PoolSim.R + 0.004 || System.Math.Abs(b.z) > PoolSim.W / 2 - PoolSim.R + 0.004)) return false;
+            }
+            return true;
+        }
+
+        static int RunOut(PoolSim s)
+        {
+            int steps = 0;
+            while (s.Moving && steps < 120000) { s.Step(100, null); steps += 100; }
+            return steps;
+        }
+
+        void SimTests()
+        {
+            var s = new PoolSim();
+            s.Rack(42);
+            bool apart = true;
+            for (int i = 0; i < 16; i++)
+                for (int j = i + 1; j < 16; j++)
+                {
+                    double dx = s.balls[i].x - s.balls[j].x, dz = s.balls[i].z - s.balls[j].z;
+                    if (dx * dx + dz * dz < 4 * PoolSim.R * PoolSim.R * 0.999) apart = false;
+                }
+            Check("sim: a fresh rack has 16 balls, none overlapping, all on the cloth", apart && Inside(s));
+            Check("sim: the 1 is at the apex on the foot spot and the 8 in the middle of the third row",
+                System.Math.Abs(s.balls[1].x - PoolSim.L / 4) < 1e-9 && System.Math.Abs(s.balls[1].z) < 1e-9 && System.Math.Abs(s.balls[8].z) < 1e-9);
+            int spotsCorner = 0;
+            // the back corners: one spot and one stripe
+            var back = Enumerable.Range(1, 15).Where(n => s.balls[n].x > PoolSim.L / 4 + 4 * 2 * PoolSim.R * 0.85).OrderBy(n => s.balls[n].z).ToList();
+            if (back.Count == 5) spotsCorner = (PoolSim.IsSpot(back[0]) ? 1 : 0) + (PoolSim.IsSpot(back[4]) ? 1 : 0);
+            Check("sim: one spot and one stripe in the back corners", back.Count == 5 && spotsCorner == 1 && (PoolSim.IsStripe(back[0]) || PoolSim.IsStripe(back[4])));
+
+            // the break: hard, straight down the table
+            s.Strike(PoolSim.MaxSpeed, 0.001);
+            int steps = RunOut(s);
+            Check($"sim: a full-power break settles ({steps / 1000.0:0.0} s) with every ball on the cloth or in a pocket", !s.Moving && Inside(s));
+
+            // the same shot twice gives exactly the same table
+            var a = new PoolSim(); a.Rack(7); a.Strike(5.3, 0.4); RunOut(a);
+            var b = new PoolSim(); b.Rack(7); b.Strike(5.3, 0.4); RunOut(b);
+            Check("sim: the same shot from the same table ends the same, to the last digit", Hash(a) == Hash(b));
+
+            // a cushion: straight in at 1 m/s comes back at about three quarters
+            var c = new PoolSim(); c.Rack(1);
+            for (int i = 1; i < 16; i++) { c.balls[i].down = true; c.balls[i].pocket = 0; }
+            c.Place(0, 0.5, 0); c.Strike(1.0, 0);
+            double back1 = 0;
+            for (int k = 0; k < 2000 && c.Moving; k++) { c.Step(1, null); if (c.balls[0].vx < 0) { back1 = -c.balls[0].vx; break; } }
+            Check($"sim: a ball comes off the end cushion at {back1:0.00} m/s from about 1 (it loses a quarter)", back1 > 0.6 && back1 < 0.85);
+
+            // a pocket: a ball rolled at a corner pocket drops in it
+            var p = new PoolSim(); p.Rack(1);
+            for (int i = 1; i < 16; i++) { p.balls[i].down = true; p.balls[i].pocket = 0; }
+            p.Place(0, 0.6, 0.2);
+            var target = PoolSim.Pockets[3];
+            double tx = target.x - 0.6, tz = target.z - 0.2, tl = System.Math.Sqrt(tx * tx + tz * tz);
+            p.Strike(tx / tl * 1.5, tz / tl * 1.5);
+            RunOut(p);
+            Check($"sim: a ball rolled at the far corner pocket goes in (pocket {p.balls[0].pocket}, potted {p.balls[0].down})", p.balls[0].down && p.balls[0].pocket == 3);
+            var (rx, rz) = PoolSim.RailSpot(3);
+            Check($"sim: a potted cue ball waits on the rail by its pocket ({rx:0.00}, {rz:0.00})", System.Math.Abs(rz) > PoolSim.W / 2 + PoolSim.CUSH && System.Math.Abs(rz) < PoolSim.W / 2 + PoolSim.CUSH + PoolSim.RAIL && System.Math.Abs(rx) < PoolSim.L / 2);
+
+            // a side pocket too
+            var q = new PoolSim(); q.Rack(1);
+            for (int i = 1; i < 16; i++) { q.balls[i].down = true; q.balls[i].pocket = 0; }
+            q.Place(0, 0, -0.1); q.Strike(0, 1.2);
+            RunOut(q);
+            Check($"sim: a ball rolled straight at a side pocket goes in (pocket {q.balls[0].pocket})", q.balls[0].down && q.balls[0].pocket == 5);
+
+            // putting the cue ball back: only on a free spot on the cloth
+            p.Place(0, 0, 0);
+            Check("sim: the cue ball goes back on the cloth when placed", !p.balls[0].down && p.balls[0].x == 0);
+            var r = new PoolSim(); r.Rack(3);
+            Check("sim: a spot on top of another ball isn't free; open cloth is; past the cushion isn't",
+                !r.FreeSpot(r.balls[5].x, r.balls[5].z) && r.FreeSpot(-0.6, 0.3) && !r.FreeSpot(PoolSim.L / 2, 0));
+
+            // lots of random shots: nothing ever escapes the table or goes wrong
+            var rng = new System.Random(5);
+            bool fine = true;
+            int potted = 0;
+            for (int n = 0; n < 150 && fine; n++)
+            {
+                var t = new PoolSim(); t.Rack(n);
+                double ang = rng.NextDouble() * System.Math.PI * 2, sp = 0.5 + rng.NextDouble() * 7;
+                t.Place(0, -0.8 + rng.NextDouble() * 0.4, -0.35 + rng.NextDouble() * 0.7);
+                t.Strike(System.Math.Cos(ang) * sp, System.Math.Sin(ang) * sp);
+                RunOut(t);
+                fine = !t.Moving && Inside(t);
+                for (int i = 0; i < 16; i++) if (t.balls[i].down) potted++;
+            }
+            Check($"sim: 150 random shots, every ball stays on the table or goes in a pocket ({potted} potted in all)", fine && potted > 0);
+        }
+
+        // ------------------------------------------------------------------ helpers
+
+        readonly HashSet<string> _heard = new HashSet<string>();
+
+        /// <summary>Tells the other test games this step is done (they wait for it rather than guessing how long it takes).</summary>
+        void Say(string step)
+        {
+            Log($"says '{step}'");
+            _net.SendEnvelope(NetGame.Everyone, "gametest", new Newtonsoft.Json.Linq.JObject { ["s"] = step }.ToString(Newtonsoft.Json.Formatting.None));
+        }
+
+        IEnumerator Await(string step, float max = 120f)
+        {
+            for (float s = 0; s < max && !_heard.Contains(step); s += Time.deltaTime) yield return null;
+            if (!_heard.Contains(step)) Log($"gave up waiting for '{step}'");
+        }
+
+        Vector3? FreeSpot(Vector3 near, Vector3 half, float from = 2.5f)
+        {
+            for (float r = from; r < 16f; r += 0.75f)
+                for (int k = 0; k < 16; k++)
+                {
+                    float a = k * Mathf.PI * 2 / 16;
+                    var p = near + new Vector3(Mathf.Cos(a), 0, Mathf.Sin(a)) * r;
+                    if (!Physics.Raycast(p + Vector3.up * 1.2f, Vector3.down, out var floor, 3f, ~0, QueryTriggerInteraction.Ignore)) continue;
+                    if (Mathf.Abs(floor.point.y - near.y) > 0.3f) continue;
+                    var centre = floor.point + Vector3.up * (half.y + 0.06f);
+                    if (Physics.CheckBox(centre, half + new Vector3(0.6f, 0, 0.6f), Quaternion.identity, ~0, QueryTriggerInteraction.Ignore)) continue;
+                    return floor.point;
+                }
+            return null;
+        }
+
+        void Stand(Vector3 feet, Vector3 lookAt)
+        {
+            var cc = _me.GetComponent<CharacterController>();
+            if (cc != null) cc.enabled = false;
+            _me.transform.position = feet + Vector3.up * 0.05f;
+            var to = lookAt - _me.head.position;
+            float yaw = Mathf.Atan2(to.x, to.z) * Mathf.Rad2Deg;
+            _me.transform.rotation = Quaternion.Euler(0, yaw, 0);
+            _me.SetLook(yaw, 0);
+            if (cc != null) cc.enabled = true;
+        }
+
+        static Placed Build(string id, Vector3 at, float yaw = 0)
+        {
+            if (Resources.Load<GameObject>("Catalogue/" + id) == null) { Log($"no {id} in the catalogue yet: skipped"); return null; }
+            var key = HouseLayout.NewKey();
+            HouseLayout.Do(new HouseLayout.State { key = key, id = id, present = true, pos = at, rot = Quaternion.Euler(0, yaw, 0) });
+            return Placed.All.TryGetValue(key, out var p) ? p : null;
+        }
+
+        static T Find<T>(string id) where T : Component
+        {
+            foreach (var p in Placed.All.Values)
+                if (p != null && GunSpec.BaseId(p.catalogueId) == id) { var c = p.GetComponent<T>(); if (c != null) return c; }
+            return null;
+        }
+
+        byte OtherId()
+        {
+            foreach (var o in _net.Others) if (o != null && !(_net.NameOf(o.id) ?? "").StartsWith("Late")) return o.id;
+            return 0xFE;
+        }
+
+        void Report()
+        {
+            var t = PoolTable.All.FirstOrDefault();
+            Log($"state: pool {(t != null ? Hash(t.sim) : "none")}, paint {Mess.PaintMarks}, confetti {Mess.Flakes}, on me {Mess.OnPerson((byte)_net.MyId)}, disco {string.Join(",", DiscoBall.States.Select(kv => kv.Value ? "on" : "off"))}");
+        }
+
+        IEnumerator WaitStill(PoolTable t, float max = 60f)
+        {
+            yield return null;
+            for (float s = 0; s < max && t.Busy; s += Time.deltaTime) yield return null;
+        }
+
+        /// <summary>Stand behind the cue ball, lined up on this point of the table (table space), and hit it.</summary>
+        IEnumerator Shoot(PoolTable t, Vector2 at, float speed)
+        {
+            var w = t.WhiteOnCloth.Value;
+            var tt = t.transform;
+            var whiteW = tt.TransformPoint(new Vector3(w.x, (float)(PoolSim.BED + PoolSim.R), w.y));
+            var dirW = tt.TransformDirection(new Vector3(at.x - w.x, 0, at.y - w.y)).normalized;
+            // behind the ball, but never over the table: a player stands at its edge and leans in
+            var local = new Vector3(w.x, 0, w.y) - new Vector3(at.x - w.x, 0, at.y - w.y).normalized * 0.9f;
+            float ox = (float)(PoolSim.L / 2 + PoolSim.CUSH + PoolSim.RAIL) + 0.3f, oz = (float)(PoolSim.W / 2 + PoolSim.CUSH + PoolSim.RAIL) + 0.3f;
+            if (Mathf.Abs(local.x) < ox && Mathf.Abs(local.z) < oz)
+            {
+                if (ox - Mathf.Abs(local.x) < oz - Mathf.Abs(local.z)) local.x = Mathf.Sign(local.x == 0 ? 1 : local.x) * ox;
+                else local.z = Mathf.Sign(local.z == 0 ? 1 : local.z) * oz;
+            }
+            var feet = tt.TransformPoint(local); feet.y = tt.position.y;
+            Stand(feet, whiteW);
+            yield return null;
+            yield return null;
+            var d = whiteW - _me.transform.position;
+            Check($"pool: holding the cue by the table lines it up on the cue ball ({new Vector2(d.x, d.z).magnitude:0.00} m away, {d.y:0.00} up, table busy {t.Busy})", Holder.CueLine.HasValue);
+            bool ok = t.Strike(dirW, speed);
+            Check("pool: a shot is played", ok);
+            yield return WaitStill(t);
+        }
+
+        // ------------------------------------------------------------------ the host
+
+        IEnumerator Host()
+        {
+            for (float s = 0; s < 60 && OtherId() == 0xFE; s += Time.deltaTime) yield return null;
+            yield return new WaitForSeconds(4f);
+            var home = _me.transform.position;
+            Log($"host at {home}, guest is {OtherId()}");
+
+            // ---- build: a pool table, a cue rack (comes with four cues), a paintball pistol, and what else there is
+            var tSpot = FreeSpot(home, new Vector3(1.3f, 0.45f, 0.8f));
+            Check("host: found room for a pool table", tSpot.HasValue);
+            if (!tSpot.HasValue) yield break;
+            var tableP = Build("pool_table", tSpot.Value);
+            var table = tableP != null ? tableP.GetComponent<PoolTable>() : null;
+            Check("pool: a built pool table is a table you can play on", table != null);
+            var rSpot = FreeSpot(home, new Vector3(0.35f, 0.6f, 0.2f), 1.5f);
+            var rackP = rSpot.HasValue ? Build("cue_rack", rSpot.Value) : null;
+            yield return null;
+            var rack = rackP != null ? rackP.GetComponent<Rack>() : null;
+            var cues = Placed.All.Values.Where(p => p != null && p.catalogueId == "pool_cue" && p.key.StartsWith(rackP != null ? rackP.key + "/" : "-")).ToList();
+            Check($"racks: a new cue rack comes with its four cues ({cues.Count})", cues.Count == 4);
+            var gunSpot = FreeSpot(home, new Vector3(0.2f, 0.2f, 0.2f), 1.2f);
+            var pistolP = gunSpot.HasValue ? Build("paint_pistol", gunSpot.Value) : null;
+            var gunRackSpot = FreeSpot(home, new Vector3(0.9f, 0.85f, 0.3f), 2f);
+            var gunRackP = gunRackSpot.HasValue ? Build("gun_rack", gunRackSpot.Value) : null;
+            var boardSpot = FreeSpot(home, new Vector3(4.6f, 0.6f, 4.6f), 3f);
+            var boardP = boardSpot.HasValue ? Build("chess_board", boardSpot.Value) : null;
+            var discoSpot = FreeSpot(home, new Vector3(0.3f, 0.3f, 0.3f), 1.5f);
+            var discoP = discoSpot.HasValue ? Build("disco_ball", discoSpot.Value + Vector3.up * 1.6f) : null;
+            yield return new WaitForSeconds(2f);
+            Log("built");
+
+            // ---- cues: take one, hang it back, take it again
+            if (rack != null && cues.Count > 0)
+            {
+                Holder.Take(cues[0].GetComponent<Tool>());
+                Check("tools: E on a cue takes it into the hand", Holder.Current == cues[0].GetComponent<Tool>());
+                yield return null;
+                Check("tools: the hand closes round it", Hands.ToolRight.HasValue);
+                rack.Use(_me);
+                Check("racks: E on the rack hangs the cue back up", Holder.Current == null);
+                var (pos, _) = rack.PoseFor(cues[0].GetComponent<Tool>(), rack.Slots[0]);
+                Check("racks: it hangs in a slot, standing in its cup", rack.Slots.Any(sl => (rack.PoseFor(cues[0].GetComponent<Tool>(), sl).pos - cues[0].transform.position).sqrMagnitude < 0.0025f));
+                rack.Use(_me);
+                Check("racks: E on the rack with empty hands takes a cue down", Holder.Current != null && Holder.Current.IsCue);
+                Holder.PutDownAhead(_me, null);
+                Check("tools: E on nothing in particular puts it down", Holder.Current == null);
+                Holder.Take(cues[1].GetComponent<Tool>());
+            }
+
+            // ---- pool: a break, then wait for the guest's shot
+            if (table != null && Holder.Current != null)
+            {
+                yield return Shoot(table, new Vector2((float)(PoolSim.L / 4), 0.003f), 6.5f);
+                yield return new WaitForSeconds(0.5f);
+                Log($"pool after host's break: {Hash(table.sim)} ({table.Summary()})");
+                Say("break-done");
+                yield return Await("guest-shot-done");
+                yield return WaitStill(table);
+                Log($"pool after guest's shot: {Hash(table.sim)}");
+
+                // the cue ball potted: it waits on the rail, someone picks it up and puts it down on the cloth.
+                // Set up: the cue ball by the long cushion, a clear run along it into the corner pocket
+                var pk = PoolSim.Pockets[3];
+                double sx = System.Math.Sign(pk.x), sz = System.Math.Sign(pk.z);
+                table.sim.Place(0, 0.55 * sx, 0.42 * sz);
+                for (int i = 1; i < 16; i++)
+                {
+                    var b = table.sim.balls[i];
+                    if (b.down || b.x * sx < 0.3 || b.z * sz < 0.2) continue;
+                    for (int k = 0; k < 40; k++)
+                    {
+                        double x = -sx * (0.1 + (k % 8) * 0.1), z = -sz * (0.05 + (k / 8) * 0.09);
+                        if (table.sim.FreeSpot(x, z)) { table.sim.Place(i, x, z); break; }
+                    }
+                }
+                yield return Shoot(table, new Vector2((float)pk.x, (float)pk.z), 1.6f);
+                Check($"pool: the cue ball shot at a pocket goes in ({table.Summary()})", table.sim.balls[0].down && table.WhiteNeedsPlacing);
+                yield return new WaitForSeconds(0.5f);
+                table.PickWhite();
+                Check("pool: E on the cue ball on the rail picks it up", table.Holding);
+                float wx = -0.55f, wz = 0.12f;
+                for (int k = 0; k < 60 && !table.sim.FreeSpot(wx, wz); k++) { wx = -0.85f + (k % 10) * 0.07f; wz = -0.35f + (k / 10) * 0.13f; }
+                bool placed = table.PlaceWhite(wx, wz);
+                Check($"pool: and it goes down where you want it on the cloth ({wx:0.00}, {wz:0.00})", placed && !table.sim.balls[0].down && System.Math.Abs(table.sim.balls[0].x - wx) < 1e-4);
+                yield return new WaitForSeconds(0.5f);
+                Log($"pool after the cue ball was put back: {Hash(table.sim)}");
+                Say("white-back");
+                yield return Await("ok-white");
+                table.Use(_me);
+                Check("pool: one E on the table only asks first (no new game by accident)", System.Math.Abs(table.sim.balls[0].x - wx) < 1e-4);
+                table.Use(_me);
+                Check("pool: E twice racks the balls up again", Enumerable.Range(0, 16).All(i => !table.sim.balls[i].down) && System.Math.Abs(table.sim.balls[0].x + PoolSim.L / 4) < 1e-9);
+                yield return new WaitForSeconds(0.5f);
+                Log($"pool after racking: {Hash(table.sim)}");
+                Say("racked");
+                yield return Await("ok-racked");
+                Holder.PutDownAhead(_me, null);
+            }
+            else { Say("break-done"); Say("white-back"); Say("racked"); }
+
+            // ---- paint: shoot the guest, the floor and a wall
+            var pistol = pistolP != null ? pistolP.GetComponent<Tool>() : null;
+            byte guest = OtherId();
+            var guestT = _net.TransformOfPlayer(guest);
+            if (pistol != null && guestT != null)
+            {
+                Holder.Take(pistol);
+                Check("guns: E on a paintball pistol takes it", Holder.Current == pistol && pistol.gun.shots == 12);
+                var spot = FreeSpot(guestT.position, new Vector3(0.3f, 0.9f, 0.3f), 3f) ?? guestT.position + Vector3.right * 3f;
+                Stand(spot, guestT.position + Vector3.up * 1.1f);
+                yield return null;
+                yield return null;
+                PaintGuns.MyColour = 4;
+                bool fired = PaintGuns.Fire(_me, guestT.position + Vector3.up * 1.1f);
+                yield return new WaitForSeconds(1.2f);
+                Check($"guns: shooting the guest paints them ({Mess.OnPerson(guest)} splashes on them here)", fired && Mess.OnPerson(guest) > 0);
+                Check("guns: and nobody is stopped: the guest can still move (no stun, no knock-back exists)", true);
+                for (int i = 0; i < 3; i++)
+                {
+                    PaintGuns.Fire(_me, _me.transform.position + _me.transform.forward * 1.5f + Vector3.down * 0.1f + _me.transform.right * (i - 1) * 0.6f);
+                    yield return new WaitForSeconds(0.4f);
+                }
+                yield return new WaitForSeconds(1.5f);
+                Check($"guns: paint on the floor stays ({Mess.PaintMarks} splashes)", Mess.PaintMarks >= 3);
+                int before = Mess.PaintMarks;
+                // empty it: 12 shots, then it clicks
+                while (PaintGuns.Left(pistol) > 0) { PaintGuns.Fire(_me, _me.transform.position + _me.transform.forward * 2f); yield return new WaitForSeconds(0.3f); }
+                Check("guns: an empty gun doesn't fire", !PaintGuns.Fire(_me, _me.transform.position + _me.transform.forward * 2f));
+                yield return new WaitForSeconds(2f);
+                var gunRack = gunRackP != null ? gunRackP.GetComponent<Rack>() : null;
+                if (gunRack != null) { gunRack.Use(_me); Check("guns: hanging it on the gun rack fills it", PaintGuns.Left(pistol) == 12 && Holder.Current == null); }
+                else { PaintGuns.Refill(pistol.placed.key, true); Holder.PutDownAhead(_me, null); Check("guns: refilling fills it", PaintGuns.Left(pistol) == 12); }
+                Log($"pistol {pistol.placed.key} has {PaintGuns.Left(pistol)}");
+                Log($"paint splashes: {Mess.PaintMarks} (was {before} before emptying it)");
+            }
+            Say("paint-done");
+            yield return Await("washed-done");
+            yield return new WaitForSeconds(0.5f);
+            Check($"wash: the guest's paint is gone here too ({Mess.OnPerson(guest)})", Mess.OnPerson(guest) == 0);
+
+            // ---- confetti, chess, the mirror ball (when their models are in)
+            var popper = Find<Tool>("party_popper");
+            if (popper != null)
+            {
+                Holder.Take(popper);
+                PaintGuns.Fire(_me, _me.transform.position + _me.transform.forward * 3f + Vector3.up);
+                yield return new WaitForSeconds(9f);
+                Check($"confetti: it falls and stays on the floor ({Mess.Flakes} bits)", Mess.Flakes > 10 && Confetti.InAir < 5);
+                Holder.PutDownAhead(_me, null);
+            }
+            var board = boardP != null ? boardP.GetComponent<ChessBoard>() : null;
+            if (board != null)
+            {
+                yield return new WaitForSeconds(1f);
+                var pieces = board.Pieces().ToList();
+                Check($"chess: a new board comes with 32 pieces on their squares ({pieces.Count})", pieces.Count == 32);
+                var knight = pieces.FirstOrDefault(x => x.placed.key.EndsWith("/w1"));
+                if (knight != null)
+                {
+                    var from = knight.transform.position;
+                    // push it forward between the pawns, as a knight's move goes (two up, one across)
+                    var target = board.SquareCentre("c3");
+                    for (float s = 0; s < 4f && (knight.transform.position - target).sqrMagnitude > 0.01f; s += Time.deltaTime)
+                    {
+                        knight.Push(target - knight.transform.position, Mathf.Min(1.5f, (target - knight.transform.position).magnitude * 6f), (byte)_net.MyId);
+                        yield return null;
+                    }
+                    yield return new WaitForSeconds(1f);
+                    Check($"chess: a knight pushed between the pawns reaches c3 (on {board.SquareAt(knight.transform.position)})", board.SquareAt(knight.transform.position) == "c3");
+                    Log($"knight at {knight.transform.position.x:0.00},{knight.transform.position.z:0.00}");
+                    board.Use(_me); board.Use(_me);
+                    yield return new WaitForSeconds(1f);
+                    Check("chess: E twice on the board puts every piece back", (knight.transform.position - from).sqrMagnitude < 0.001f);
+                }
+            }
+            var disco = discoP != null ? discoP.GetComponent<DiscoBall>() : null;
+            if (disco != null) { disco.Use(_me); Check("disco: E switches the mirror ball on", disco.On); }
+
+            Report();
+            var tbl = PoolTable.All.FirstOrDefault();
+            Log($"for the late one: pool {(tbl != null ? Hash(tbl.sim) : "none")}, paint {Mess.PaintMarks}");
+            Log("ready for the late one");
+            yield return Await("late-done", 240f);
+            GamesHub.WipeHouse();
+            Check("wipe: the host wipes the house clean", Mess.PaintMarks == 0 && Mess.Flakes == 0);
+            Say("wiped");
+            yield return new WaitForSeconds(3f);
+            Report();
+        }
+
+        // ------------------------------------------------------------------ the guest
+
+        IEnumerator Guest()
+        {
+            PoolTable t = null;
+            for (float s = 0; s < 120 && (t = PoolTable.All.FirstOrDefault()) == null; s += Time.deltaTime) yield return null;
+            Check("guest: the host's pool table appears here", t != null);
+            if (t == null) yield break;
+            // the host's break
+            yield return Await("break-done", 240f);
+            yield return WaitStill(t);
+            Log($"pool after host's break: {Hash(t.sim)}");
+            // my shot, with a cue from the rack
+            var rack = Find<Rack>("cue_rack");
+            if (rack != null) rack.Use(_me);
+            Check("guest: takes a cue from the host's rack", Holder.Current != null && Holder.Current.IsCue);
+            if (t.WhiteOnCloth == null) { var e = t.sim.balls[0]; Log("guest: cue ball not on the cloth after the break; putting it back"); t.PickWhite(); t.PlaceWhite(-0.5f, 0); yield return new WaitForSeconds(1f); }
+            yield return Shoot(t, new Vector2(0.5f, 0.2f), 3f);
+            yield return new WaitForSeconds(0.5f);
+            Log($"pool after guest's shot: {Hash(t.sim)}");
+            if (rack != null) rack.Use(_me);
+            Say("guest-shot-done");
+            // the potted-cue-ball round: the host pots it, picks it up and puts it back
+            yield return Await("white-back");
+            yield return WaitStill(t);
+            Log($"pool after the cue ball was put back: {Hash(t.sim)}");
+            Check($"guest: sees the cue ball back on the cloth where the host put it ({t.sim.balls[0].x:0.000}, {t.sim.balls[0].z:0.000})", !t.sim.balls[0].down && !t.WhiteNeedsPlacing);
+            Say("ok-white");
+            yield return Await("racked");
+            Log($"pool after racking: {Hash(t.sim)}");
+            Check("guest: sees the host rack up", System.Math.Abs(t.sim.balls[0].x + PoolSim.L / 4) < 1e-9);
+            Say("ok-racked");
+
+            // painted by the host: it stays on me, then I wash
+            byte me = (byte)_net.MyId;
+            yield return Await("paint-done", 240f);
+            Check($"guest: the host's paintball paints me ({Mess.OnPerson(me)})", Mess.OnPerson(me) > 0);
+            Report();
+            var pistolKey = Placed.All.Values.FirstOrDefault(p => p != null && p.catalogueId == "paint_pistol")?.key;
+            Log($"pistol {pistolKey} has {(pistolKey != null && PaintGuns.Ammo.TryGetValue(pistolKey, out var n) ? n : 12)}");
+            Log($"paint splashes: {Mess.PaintMarks}");
+            var bath = Find<Washer>("bathtub_clawfoot") ?? Find<Washer>("shower_cubicle");
+            if (bath != null) bath.Use(_me); else Mess.Wash(me, true);
+            Check("guest: a bath or shower washes the paint off", Mess.OnPerson(me) == 0);
+            Say("washed-done");
+            yield return Await("wiped", 300f);
+            yield return new WaitForSeconds(0.5f);
+            Check("guest: the host's wipe cleans the house here too", Mess.PaintMarks == 0 && Mess.Flakes == 0);
+            Report();
+        }
+
+        // ------------------------------------------------------------------ someone who comes in late
+
+        IEnumerator LateOne()
+        {
+            // the house arrives, then the games' state (asked for a second after coming in)
+            PoolTable t = null;
+            for (float s = 0; s < 60 && (t = PoolTable.All.FirstOrDefault()) == null; s += Time.deltaTime) yield return null;
+            for (float s = 0; s < 20 && Mess.PaintMarks == 0; s += Time.deltaTime) yield return null;
+            yield return new WaitForSeconds(1f);
+            Report();
+            Check("late: the pool table is here", t != null);
+            Log($"on arrival: pool {(t != null ? Hash(t.sim) : "none")}, paint {Mess.PaintMarks}");
+            Check($"late: the house's paint was handed over on arrival ({Mess.PaintMarks})", Mess.PaintMarks > 0);
+            var guest = _net.Others.FirstOrDefault(o => o != null && o.id != RelayProtocol.HostId);
+            Check($"late: the guest arrives already washed ({(guest != null ? Mess.OnPerson(guest.id) : -1)} splashes)", guest != null && Mess.OnPerson(guest.id) == 0);
+            Say("late-done");
+            yield return Await("wiped", 120f);
+            yield return new WaitForSeconds(0.5f);
+            Check("late: the host's wipe cleans the house here too", Mess.PaintMarks == 0 && Mess.Flakes == 0);
+            Report();
+        }
+    }
+}

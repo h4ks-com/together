@@ -49,6 +49,8 @@ namespace Together.Player
             A("hang", "HANG JACKET UP", "", Bind.K(Key.G)),
             A("hands", "USE YOUR HANDS (HOLD)", "The mouse moves your hand, the wheel reaches, the grab button closes it", Bind.M(1)),
             A("grab", "CLOSE HAND (HOLD)", "While using your hands: grab, carry, throw on release", Bind.M(0)),
+            A("fire", "SHOOT / CUE STROKE (HOLD)", "With a paint or confetti gun: shoot. With a cue at a pool table: hold, pull the mouse back, push it forward", Bind.M(0)),
+            A("paint_colour", "NEXT PAINT COLOUR", "With a paint gun in your hand", new Bind { kind = Kind.WheelUp }, new Bind { kind = Kind.WheelDown }),
             A("hand_left", "LEFT HAND", "While using your hands; with the right hand's key held, both", Bind.K(Key.Q)),
             A("hand_right", "RIGHT HAND", "While using your hands; with the left hand's key held, both", Bind.K(Key.E)),
             A("phone", "PHONE", "Raise or lower your phone; while it's up, the mouse uses its screen", Bind.K(Key.P)),

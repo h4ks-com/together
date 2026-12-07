@@ -1,0 +1,21 @@
+{
+ "id": "pool_cue",
+ "cat": "games",
+ "size": [
+  1.47,
+  0.032,
+  0.032
+ ],
+ "tris": 10240,
+ "tris_modelled": 10240,
+ "materials": {
+  "fabric_leather_tip": "#3C6FB0",
+  "plastic_ivory": "#F3EEE2",
+  "wood_maple": "#E9CFA4",
+  "metal_brass": "#D9B36A",
+  "wood_ebony": "#3A2418",
+  "plastic_pearl": "#F4EFE6",
+  "fabric_linen_wrap": "#EDE6D6",
+  "rubber_black": "#25242A"
+ }
+}
