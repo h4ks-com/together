@@ -54,6 +54,12 @@ public static class TogetherBuild
     {
         try
         {
+            // build mode's list of things: new catalogue items show up without rebuilding the house
+            if (System.IO.File.Exists("Assets/Art/Catalogue/catalogue.json"))
+            {
+                System.IO.File.Copy("Assets/Art/Catalogue/catalogue.json", "Assets/Resources/catalogue.json", true);
+                AssetDatabase.Refresh();
+            }
             TogetherExtras.BuildGame();
             Debug.Log("[Together] Quick build finished OK");
         }
