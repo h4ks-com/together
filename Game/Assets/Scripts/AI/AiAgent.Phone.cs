@@ -50,6 +50,7 @@ namespace Together.AI
             _phoneHooked = true;
             // a ringing phone can't wait (it rings off after 35 s); texts can
             hub.Notice += what => Observe(what, what.Contains("is calling you") ? 3 : 2);
+            hub.MessageArrived += SeeMessage;      // photos: she sees them
         }
 
         async Task<string> DoPhone(string name, JObject a)
@@ -200,6 +201,7 @@ namespace Together.AI
             if (ai == null) { sb.Append("(a site to use with people on the TV and phones; nothing here for you to read)"); return sb.ToString(); }
             if (ai["about"] != null) sb.Append((string)ai["about"]).Append('\n');
             var names = new List<string>();
+            var photos = new List<(string path, string label)>();
             if (ai["lists"] is JObject lists) names.AddRange(lists.Properties().Select(p => p.Name));
             if (ai["readOnly"] is JArray ro) names.AddRange(ro.Select(x => (string)x));
             foreach (var list in names.Distinct())
@@ -215,13 +217,22 @@ namespace Together.AI
                     var r = it["reactions"] as JObject;
                     string likes = r != null && r.Count > 0 ? " [" + string.Join(" ", r.Properties().Select(p => p.Name + "×" + ((JArray)p.Value).Count)) + "]" : "";
                     string pic = it["media"] != null || it["photo"] != null || it["url"] != null ? " (with a photo/video)" : "";
+                    var media = (it["media"] ?? it["photo"]) as JValue;
+                    if (media != null && media.Type == JTokenType.String && ((string)media).StartsWith("/") && (bool?)it["video"] != true)
+                        photos.Add(((string)media, $"the photo on {s["title"]}" + (it["caption"] != null ? $" captioned \"{Short((string)it["caption"], 80)}\"" : it["title"] != null ? $" with \"{Short((string)it["title"], 80)}\"" : "")));
                     sb.Append("  ").Append(string.Join(", ", fields)).Append(pic).Append(likes).Append('\n');
                 }
             }
             if (ai["lists"] is JObject canAdd)
                 sb.Append("\nYou can add with web_post: ").Append(string.Join("; ", canAdd.Properties().Select(p => $"{p.Name} ({string.Join(", ", ((JObject)p.Value["fields"]).Properties().Select(f => f.Name + ": " + (string)f.Value))})")));
             if (ai["photoPosts"] != null) sb.Append("\nYou can post a selfie here with web_post_selfie.");
-            return sb.ToString();
+            // the newest few photos: she sees them
+            foreach (var (path, label) in photos.Skip(Math.Max(0, photos.Count - 3)))
+            {
+                var (st, _, img, _) = await hub.Fetch("GET", path);
+                if (st == 200) SeePicture(label, img);
+            }
+            return sb.ToString() + PictureComing();
         }
 
         /// <summary>For her initiative: someone she likes has been elsewhere a while. A line to think about, or null.</summary>

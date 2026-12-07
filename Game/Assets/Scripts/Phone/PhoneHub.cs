@@ -249,6 +249,8 @@ namespace Together.Phone
                 case "vframe": if (Call.with == who && data != null) { _remoteFrame = data; _remoteFrameAt = Time.unscaledTime; } break;
                 case "print": PrintArrived(from, who, h, data); break;
                 case "snapreq": StartCoroutine(SnapRequested(from, who, h)); break;
+                case "lookreq": StartCoroutine(LookRequested(from, h)); break;
+                case "lookpic": _lookWait?.TrySetResult(data); break;
                 case "tvweb": if (_net.IsHost) _net.SetTvWeb(header); break;
                 case "kick": break;
             }
@@ -591,6 +593,62 @@ namespace Together.Phone
             rot = Quaternion.LookRotation(eyes - pos + Vector3.down * 0.03f, Vector3.up);
         }
 
+        // ------------------------------------------------------------------ what the AI sees, drawn for her
+
+        TaskCompletionSource<byte[]> _lookWait;
+
+        /// <summary>The AI's game (which draws nothing) asks the host's game for a picture of what's in front of her eyes
+        /// (turned toward a point, if given). Null if nobody can draw it in time.</summary>
+        public async Task<byte[]> LookThroughMyEyes(Vector3? at)
+        {
+            if (_net == null || !_net.InRoom || _net.IsHost) return null;
+            var tcs = new TaskCompletionSource<byte[]>();
+            _lookWait = tcs;
+            var h = new JObject();
+            if (at.HasValue) { h["x"] = at.Value.x; h["y"] = at.Value.y; h["z"] = at.Value.z; }
+            _net.SendEnvelope(RelayProtocol.HostId, "lookreq", h.ToString(Formatting.None));
+            var done = await Task.WhenAny(tcs.Task, Task.Delay(8000));
+            if (_lookWait == tcs) _lookWait = null;
+            return done == tcs.Task && tcs.Task.Result != null && tcs.Task.Result.Length > 0 ? tcs.Task.Result : null;
+        }
+
+        System.Collections.IEnumerator LookRequested(byte from, JObject h)
+        {
+            if (NetGame.Headless || h == null) yield break;
+            var root = _net.TransformOfPlayer(from);
+            var body = _net.BodyOfPlayer(from);
+            if (root == null) yield break;
+            yield return new WaitForEndOfFrame();
+            Vector3 eyes = body != null ? body.EyesWorld : root.position + Vector3.up * 1.5f;
+            var fwd = root.forward; fwd.y = 0; fwd = fwd.sqrMagnitude < 1e-4f ? Vector3.forward : fwd.normalized;
+            Vector3 dir = h["x"] != null ? new Vector3((float)h["x"], (float)h["y"], (float)h["z"]) - eyes : fwd + Vector3.down * 0.18f;
+            if (dir.sqrMagnitude < 0.01f) dir = fwd;
+            var rot = Quaternion.LookRotation(dir.normalized, Vector3.up);
+            var hidden = HideBody(root);
+            byte[] jpg = null;
+            try { jpg = PhoneCamera.FrameAt(eyes, rot, 1024, 768, 82); }
+            catch (Exception e) { Debug.LogWarning("[Phone] couldn't draw what they see: " + e.Message); }
+            finally { ShowBody(hidden); }
+            _net.SendEnvelope(from, "lookpic", "{}", jpg ?? new byte[0]);
+            Debug.Log($"[Phone] drew what {_net.NameOf(from)} sees ({(jpg != null ? jpg.Length / 1024 : 0)} KB)");
+        }
+
+        /// <summary>Hides everything drawn of a person (for a picture taken from their own eyes); ShowBody puts it back.</summary>
+        static List<Renderer> HideBody(Transform root)
+        {
+            var list = new List<Renderer>();
+            if (root == null) return list;
+            foreach (var r in root.GetComponentsInChildren<Renderer>())
+                if (r.enabled) { r.enabled = false; list.Add(r); }
+            return list;
+        }
+
+        static void ShowBody(List<Renderer> hidden)
+        {
+            if (hidden == null) return;
+            foreach (var r in hidden) if (r != null) r.enabled = true;
+        }
+
         /// <summary>She holds the phone up and looks into it.</summary>
         static void PoseForPhone(Together.Avatars.AvatarBody body, Vector3 pos)
         {
@@ -745,10 +803,13 @@ namespace Together.Phone
             }
             bool tagWas = tag != null && tag.enabled;
             if (tag != null) tag.enabled = false;
+            // a photo of what she sees is taken from her eyes: her own head, hair and arms mustn't be in the way
+            var hidden = selfie ? null : HideBody(root);
             byte[] jpg;
             try { jpg = PhoneCamera.PhotoAt(pos, rot, selfie); }
             finally
             {
+                ShowBody(hidden);
                 if (tag != null) tag.enabled = tagWas;
                 if (body != null) { body.photoFocus = null; body.photoHand = null; }
             }

@@ -357,8 +357,9 @@ namespace Together.UI
                         () => { ai.warmth = Mathf.Min(3, ai.warmth + 1); Together.AI.AiSpawner.Save(); }, null);
                     Choice("HER MIND", () => ai.mind == "claude" ? "Claude Code (your login)" : "Ollama",
                         () => ToggleMind(ai), () => ToggleMind(ai), () => ToggleMind(ai));
-                    Edit("MODEL", () => ai.model, v => { ai.model = v.Trim(); Together.AI.AiSpawner.Save(); });
-                    if (ai.mind != "claude") Edit("OLLAMA ADDRESS", () => ai.ollama, v => { ai.ollama = v.Trim(); Together.AI.AiSpawner.Save(); });
+                    if (ai.mind == "claude") Edit("MODEL", () => ai.model, v => { ai.model = v.Trim(); Together.AI.AiSpawner.Save(); });
+                    else OllamaRows(ai);
+                    if (ai.mind != "claude") Edit("OLLAMA ADDRESS", () => ai.ollama, v => { ai.ollama = v.Trim(); _ollamaFor = null; Together.AI.AiSpawner.Save(); Show("ai"); });
                     Divider();
                     if (Together.AI.AiSpawner.Running) Button("SEND HER AWAY", () => { Together.AI.AiSpawner.Stop(); Show("ai"); });
                     else Button("BRING HER IN", () => { n.InviteAi(); Show("ai"); }, () => Together.AI.AiSpawner.Status);
@@ -565,6 +566,68 @@ namespace Together.UI
             });
             Divider();
             Button("BACK", () => { _confirmStation = -1; Show("stations"); });
+        }
+
+        // ------------------------------------------------------------------ her Ollama model, and her eyes
+
+        static List<Together.AI.OllamaModels.Model> _ollama;
+        static string _ollamaFor;
+        static bool _ollamaLoading;
+        static float _ollamaTriedAt = -99f;
+
+        /// <summary>The models her Ollama has, each with what it can do; and, when the one she thinks with can't see, the
+        /// one that describes pictures to her.</summary>
+        void OllamaRows(Together.AI.AiSpawner.Settings ai)
+        {
+            if ((_ollamaFor != ai.ollama || (_ollama == null && Time.unscaledTime - _ollamaTriedAt > 10f)) && !_ollamaLoading)
+            {
+                _ollamaLoading = true;
+                _ollamaTriedAt = Time.unscaledTime;
+                string url = ai.ollama;
+                LoadOllama(url);
+            }
+            if (_ollama == null || _ollamaFor != ai.ollama)
+            {
+                // still asking, or Ollama isn't there: the name can be typed
+                Edit(_ollamaLoading ? "MODEL (asking Ollama…)" : "MODEL (Ollama not found)", () => ai.model, v => { ai.model = v.Trim(); Together.AI.AiSpawner.Save(); });
+                return;
+            }
+            var list = _ollama;
+            var mine = list.FirstOrDefault(m => m.name == ai.model);
+            void Step(int by)
+            {
+                if (list.Count == 0) return;
+                int i = list.FindIndex(m => m.name == ai.model);
+                ai.model = list[((i < 0 ? 0 : i + by) % list.Count + list.Count) % list.Count].name;
+                Together.AI.AiSpawner.Save();
+                Show("ai");
+            }
+            Choice("MODEL", () => list.Count == 0 ? "No models in Ollama" : mine != null ? $"{mine.name}  ({mine.Tags})" : ai.model + "  (not in Ollama)",
+                () => Step(-1), () => Step(1), () => Step(1));
+            if (mine != null && mine.Sees) return;      // she sees for herself
+            var eyes = list.Where(m => m.Sees).ToList();
+            void StepEyes(int by)
+            {
+                // "none", then each model that can see
+                var names = new List<string> { "" }; names.AddRange(eyes.Select(m => m.name));
+                int i = names.IndexOf(ai.eyes ?? "");
+                ai.eyes = names[((i < 0 ? 0 : i + by) % names.Count + names.Count) % names.Count];
+                Together.AI.AiSpawner.Save();
+                Show("ai");
+            }
+            Choice("HER EYES", () => eyes.Count == 0 ? "No model here can see pictures"
+                    : string.IsNullOrEmpty(ai.eyes) ? "None: she can't see pictures"
+                    : $"{ai.eyes}  (tells her what's in pictures)",
+                () => StepEyes(-1), () => StepEyes(1), () => StepEyes(1));
+        }
+
+        async void LoadOllama(string url)
+        {
+            var got = await Together.AI.OllamaModels.List(url);
+            _ollama = got;
+            _ollamaFor = url;
+            _ollamaLoading = false;
+            if (this != null && _page == "ai") Show("ai");
         }
 
         /// <summary>Ollama or Claude Code, with a sensible model for each.</summary>

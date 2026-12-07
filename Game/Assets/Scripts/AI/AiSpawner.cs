@@ -29,6 +29,8 @@ namespace Together.AI
             public string voice = "";
             /// <summary>How much her voice is warmed up (0 as it comes, to 3): for voices copied from thin recordings.</summary>
             public int warmth = 0;
+            /// <summary>Ollama only: a model that can see, to describe pictures to her when her own model can't (empty: none).</summary>
+            public string eyes = "";
         }
 
         public const string DefaultPersonality =
@@ -131,6 +133,7 @@ You speak casually, the way a young woman talks to friends at home, in short sen
                 "-tg-relay", Q(relay), "-tg-port", net.relayPort.ToString(), "-tg-key", Q(net.relayKey), "-tg-join", Q(net.InviteCode),
                 "-tg-name", Q(s.name), "-tg-avatar", Q(s.avatar),
                 "-tg-ai-mind", s.mind == "claude" ? "claude" : "ollama", "-tg-ai-model", Q(s.model), "-tg-ai-url", Q(s.ollama), "-tg-ai-prompt", Q(PersonalityPath),
+                string.IsNullOrWhiteSpace(s.eyes) ? "" : "-tg-ai-eyes " + Q(s.eyes),
                 "-tg-captions", "-tg-voicetyping",
                 "-logFile", Q(Path.Combine(Folder, "her-game.log")));
             try

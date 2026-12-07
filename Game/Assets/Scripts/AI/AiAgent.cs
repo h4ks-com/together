@@ -31,6 +31,8 @@ namespace Together.AI
     {
         public static AiAgent Instance { get; private set; }
 
+        /// <summary>Her own room (the one with her gothic bed); the Main bedroom is the host's.</summary>
+        const string OwnRoom = "Bedroom 1";
         string _model = "qwen3.5:4b", _url = "http://127.0.0.1:11434", _personality = "";
         FirstPersonController _me;
         NetGame _net;
@@ -57,6 +59,7 @@ namespace Together.AI
             var args = Environment.GetCommandLineArgs();
             string Arg(string f) { int i = Array.IndexOf(args, f); return i >= 0 && i + 1 < args.Length ? args[i + 1] : null; }
             _model = Arg("-tg-ai-model") ?? _model;
+            _eyes = Arg("-tg-ai-eyes") ?? "";
             if (Arg("-tg-ai-mind") == "claude")
             {
                 if (ClaudeExe() != null) _mind = "claude";
@@ -201,11 +204,14 @@ namespace Together.AI
             try
             {
                 if (!_selfTurn) happened += "\n(Someone spoke to you: answer them or do what they asked, before anything else.)";
-                _history.Add(new JObject { ["role"] = "user", ["content"] = happened });
+                SeeTheCall();      // on a video call: how the other side looks right now
+                _history.Add(WithPictures(new JObject { ["role"] = "user", ["content"] = happened }));
                 bool saidThisTurn = false, nudged = false, retried = false, stop = false, actedThisTurn = false, carriedOn = false;
                 var toolsThisTurn = new Dictionary<string, int>();
                 for (int round = 0; round < 6; round++)
                 {
+                    // what her last actions showed her (looking round, examining something): she sees it now
+                    if (_pics.Count > 0) _history.Add(WithPictures(new JObject { ["role"] = "user", ["content"] = "[What you see now.]" }));
                     var messages = new JArray { new JObject { ["role"] = "system", ["content"] = SystemPrompt() } };
                     foreach (var m in _history) messages.Add(m);
                     float asked = Time.realtimeSinceStartup;
@@ -301,6 +307,7 @@ namespace Together.AI
             {
                 if (gen != _thinkGen) { }      // (given up on by the safety net: a newer turn owns her now)
                 else {
+                ForgetPictures();
                 Trim();
                 _askedToDo = false;
                 _thinking = false;
@@ -334,10 +341,10 @@ namespace Together.AI
 
 WHO AND WHERE YOU ARE
 - You are " + Name + @", really here: a body in a house, living alongside the people who come to it. You act only through your tools.
-- This house is the whole world. There is no outside to go to or come back from: nobody goes out, shops, works or travels. People simply appear in the house when they arrive and vanish when they leave. You have always lived here; 'Her bedroom' upstairs is your own room.
+- This house is the whole world. There is no outside to go to or come back from: nobody goes out, shops, works or travels. People simply appear in the house when they arrive and vanish when they leave. You have always lived here; " + OwnRoom + @" upstairs, with your rose gothic bed, is your own room. The Main bedroom belongs to the host: only go in when invited.
 - The only people here are the ones listed under People. Never speak of 'the others', 'everyone' or anybody not listed.
 - Never invent things. Do not mention places, objects, events, plans or memories that are not in what you see below, in your memory below, or in this conversation. If you don't know something, say so, or ask, or go and look.
-- You cannot see pictures on screens, only the title of what is playing. You don't eat, drink, or use a phone.
+- You see with your own eyes when you look_around, examine or look_at something (a picture comes with what you're told), and you see photos people send you and the other side of a video call. Of screens you only know the title of what's playing. You don't eat or drink.
 
 HOW TO BE
 - You have your own life here. Do things because you feel like it: wander, look at what's new, put music on, dance, try the weights, rest, go to bed when sleepy. Take a real interest in what the others are doing: go and watch, ask about it, join in, tease them a little.
@@ -449,7 +456,8 @@ RIGHT NOW (" + DateTime.Now.ToString("dddd HH:mm") + @")
                     if (t == null) return $"there is nobody and nothing called \"{Arg("target")}\" near you";
                     _lookAt = t.transform;
                     _lookPoint = t.point;
-                    return "you are looking at " + t.name;
+                    if (t.kind != "room" || RoomOf(_me.transform.position) == t.name) await SeeThroughMyEyes($"{t.name}, as you look at {(t.kind == "person" ? "them" : "it")}", t.point);
+                    return "you are looking at " + t.name + PictureComing();
                 }
                 case "stand_up":
                     if (!_me.Seated) return "you are already standing";

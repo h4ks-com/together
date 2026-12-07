@@ -84,7 +84,7 @@
         { "id": "U_HallN", "name": "Landing", "rect": [10, 14, 16, 21], "wall": "wall_hall", "floor": "floor_honey", "ceil": "ceiling", "trim": true, "kind": "hall" },
         { "id": "U_Bed4", "name": "Bedroom 4", "rect": [16, 0, 26, 7], "wall": "wall_sky", "floor": "floor_honey", "ceil": "ceiling", "trim": true },
         { "id": "U_Bath", "name": "Bathroom", "rect": [16, 7, 26, 13], "wall": "wall_bath", "floor": "floor_bath", "ceil": "ceiling" },
-        { "id": "U_Her", "name": "Her bedroom", "rect": [16, 13, 26, 21], "wall": "wall_blush", "floor": "floor_redwood", "ceil": "ceiling_pink", "trim": true }
+        { "id": "U_Her", "name": "Main bedroom", "rect": [16, 13, 26, 21], "wall": "wall_blush", "floor": "floor_redwood", "ceil": "ceiling_pink", "trim": true }
       ],
       "connections": [
         { "a": "U_HallS", "b": "U_HallW", "at": 10.875, "w": 1.75, "kind": "open" },

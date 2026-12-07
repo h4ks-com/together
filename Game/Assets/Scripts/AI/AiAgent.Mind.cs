@@ -52,6 +52,7 @@ namespace Together.AI
         async Task<JObject> AskMind(JArray messages, JArray tools, double temperature)
         {
             if (_mind == "claude") return await AskClaude(messages, tools);
+            messages = await PicturesForOllama(messages);
             var body = new JObject
             {
                 ["model"] = _model, ["stream"] = false, ["think"] = false, ["keep_alive"] = "30m",
@@ -100,11 +101,21 @@ namespace Together.AI
 
             // the conversation so far, as a plain account
             var said = new StringBuilder();
+            var pictures = new List<string>();      // base64, in the order they come in the account
             for (int i = 1; i < messages.Count; i++)
             {
                 var m = messages[i];
                 string role = (string)m["role"], content = (string)m["content"] ?? "";
-                if (role == "user") said.Append(content).Append("\n\n");
+                if (role == "user")
+                {
+                    said.Append(content).Append('\n');
+                    if (m["images"] is JArray imgs && imgs.Count > 0)
+                    {
+                        said.Append($"(picture{(imgs.Count > 1 ? "s" : "")} {string.Join(", ", imgs.Select((_, k) => "#" + (pictures.Count + k + 1)))} of those attached, below)\n");
+                        pictures.AddRange(imgs.Select(x => x.ToString()));
+                    }
+                    said.Append('\n');
+                }
                 else if (role == "assistant")
                 {
                     if (content.Trim().Length > 0) said.Append("(You: ").Append(content.Trim()).Append(")\n");
@@ -117,7 +128,7 @@ namespace Together.AI
 
             var argv = new List<string>
             {
-                "-p", "--output-format", "json", "--no-session-persistence",
+                "-p", "--output-format", pictures.Count > 0 ? "stream-json" : "json", "--no-session-persistence",
                 "--tools", "", "--strict-mcp-config", "--setting-sources", "", "--disable-slash-commands",
                 "--system-prompt-file", sysPath,
                 "--model", string.IsNullOrWhiteSpace(_model) || _model.Contains(':') ? "sonnet" : _model,
@@ -147,7 +158,28 @@ namespace Together.AI
                 argv.Add(schema.ToString(Formatting.None));
             }
 
-            string output = await Task.Run(() => RunClaude(exe, work, argv, said.ToString()));
+            string input = said.ToString();
+            if (pictures.Count > 0)
+            {
+                // with pictures: the account and the pictures as one message (Claude Code's streamed input)
+                argv.InsertRange(1, new[] { "--input-format", "stream-json", "--verbose" });
+                var content = new JArray { new JObject { ["type"] = "text", ["text"] = input } };
+                for (int k = 0; k < pictures.Count; k++)
+                {
+                    var bytes = Convert.FromBase64String(pictures[k]);
+                    content.Add(new JObject { ["type"] = "text", ["text"] = "Picture #" + (k + 1) + ":" });
+                    content.Add(new JObject { ["type"] = "image", ["source"] = new JObject { ["type"] = "base64", ["media_type"] = MimeOf(bytes), ["data"] = pictures[k] } });
+                }
+                input = new JObject { ["type"] = "user", ["message"] = new JObject { ["role"] = "user", ["content"] = content }, ["parent_tool_use_id"] = null }.ToString(Formatting.None) + "\n";
+                Debug.Log($"[AI] thinking with {pictures.Count} picture(s)");
+            }
+            string output = await Task.Run(() => RunClaude(exe, work, argv, input));
+            if (pictures.Count > 0)
+            {
+                // a line for each thing that happened; the last, the result, has the same shape as the plain answer
+                var last = output.Split('\n').Select(l => l.Trim()).LastOrDefault(l => l.StartsWith("{") && l.Contains("\"type\":\"result\""));
+                if (last != null) output = last;
+            }
             JObject j;
             try { j = JObject.Parse(output); }
             catch (Exception) { throw new MindException("Claude Code answered with something that isn't JSON: " + Short(output, 200), true); }

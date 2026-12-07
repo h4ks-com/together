@@ -101,8 +101,12 @@ namespace Together.AI
                     return went.StartsWith("you are") ? went + ". " + LookAroundText() : went;
                 }
                 case "look_around":
+                {
                     if (Time.time - _lookedAt < 25f && _lookedIn == RoomOf(_me.transform.position)) return "you have only just looked round here: nothing has changed. Do something else.";
-                    return LookAroundText();
+                    var text = LookAroundText();
+                    await SeeThroughMyEyes($"the {RoomOf(_me.transform.position)}, as you look round it", null);
+                    return text + PictureComing();
+                }
 
                 case "examine":
                 {
@@ -111,7 +115,9 @@ namespace Together.AI
                     if (t.kind != "room" && t.dist > 5f) { var went = await WalkTo(t, t.kind == "person" ? 2f : 1.2f); if (!went.StartsWith("you are")) return went; }
                     _lookAt = t.transform; _lookPoint = t.point;
                     _curious.RemoveAll(c => c.Contains(t.name));
-                    return Describe(t);
+                    var text = Describe(t);
+                    await SeeThroughMyEyes($"{t.name}, close up", t.kind == "room" ? (Vector3?)null : t.point);
+                    return text + PictureComing();
                 }
                 case "emote":
                 case "gesture":
@@ -269,7 +275,7 @@ namespace Together.AI
                 }
                 case "sleep":
                 {
-                    string mine = RoomNameWithStorey("Her bedroom");
+                    string mine = RoomNameWithStorey(OwnRoom);
                     var beds = AllThings().Where(x => x.kind == "seat" && x.col != null && (x.name.Contains("bed") || x.name.Contains("futon"))).ToList();
                     var bed = beds.Where(x => RoomOf(x.point) == mine).OrderBy(x => x.dist).FirstOrDefault()
                            ?? beds.OrderBy(x => x.dist).FirstOrDefault()
