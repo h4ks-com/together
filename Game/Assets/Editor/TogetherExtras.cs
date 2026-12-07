@@ -131,7 +131,23 @@ public static class TogetherExtras
                 Directory.CreateDirectory(Path.GetDirectoryName(to));
                 if (!File.Exists(to) || new FileInfo(to).Length != new FileInfo(file).Length) File.Copy(file, to, true);
             }
+        CopyWeb(dir);
         Debug.Log($"[Together] game built: {Path.Combine(dir, "Together.exe")} ({report.summary.totalSize / (1024 * 1024)} MB)");
+    }
+
+    /// <summary>The phone's own screens and the in-game websites (Web_src: PhoneOS, Sites) ship in Web, always fresh.</summary>
+    public static void CopyWeb(string dir)
+    {
+        var webSrc = Path.GetFullPath(Path.Combine(Application.dataPath, "..", "..", "Web_src"));
+        if (!Directory.Exists(webSrc)) return;
+        var webTo = Path.Combine(dir, "Web");
+        foreach (var file in Directory.GetFiles(webSrc, "*", SearchOption.AllDirectories))
+        {
+            var to = Path.Combine(webTo, file.Substring(webSrc.Length + 1));
+            Directory.CreateDirectory(Path.GetDirectoryName(to));
+            if (!File.Exists(to) || File.GetLastWriteTimeUtc(to) < File.GetLastWriteTimeUtc(file) || new FileInfo(to).Length != new FileInfo(file).Length)
+                File.Copy(file, to, true);
+        }
     }
 
     public const string MacBuildDir = "../Build_Mac";
@@ -183,6 +199,7 @@ public static class TogetherExtras
                 Directory.CreateDirectory(Path.GetDirectoryName(to));
                 if (!File.Exists(to) || new FileInfo(to).Length != new FileInfo(file).Length) File.Copy(file, to, true);
             }
+        CopyWeb(dir);      // beside Together.app, where Platform.GameFolder points on a Mac
         var model = Path.GetFullPath(Path.Combine(Application.dataPath, "..", "..", "Accessibility_src", "whisper", "ggml-base.bin"));
         var modelTo = Path.Combine(dir, "Accessibility", "whisper", "ggml-base.bin");
         if (File.Exists(model) && !File.Exists(modelTo))

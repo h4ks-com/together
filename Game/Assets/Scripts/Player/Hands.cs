@@ -20,6 +20,8 @@ namespace Together.Player
         public static Hands Instance { get; private set; }
 
         public bool rightOn, leftOn;
+        /// <summary>While the phone is up: where the right hand holds it (from the shoulders, standard-arm units).</summary>
+        public static Vector3? PhonePose;
         public Vector3 rightLocal, leftLocal;      // from the middle of my shoulders, in my own space and standard-arm units (see AvatarBody.HandControl)
         public float grip;
 
@@ -105,6 +107,11 @@ namespace Together.Player
                 rightOn = _aiRight.HasValue; leftOn = _aiLeft.HasValue;
                 if (_aiRight.HasValue) rightLocal = _aiRight.Value;
                 if (_aiLeft.HasValue) leftLocal = _aiLeft.Value;
+            }
+            if (PhonePose.HasValue && !using_ && _held == null && !_aiPose)      // holding the phone up in the right hand
+            {
+                rightOn = true;
+                rightLocal = PhonePose.Value;
             }
             bool closing = using_ && (Controls.Held("grab") || _testGrip);
             grip = Mathf.MoveTowards(grip, closing ? 1f : 0f, Time.deltaTime * 8f);

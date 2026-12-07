@@ -1,0 +1,94 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Hearth — house forum</title>
+<style>
+  :root { --paper: #f6efe2; --card: #fffaf0; --ink: #3b2a1e; --soft: #8a7360; --ember: #c8562c; --line: #e4d6bf; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--paper); color: var(--ink); font: 17px/1.55 Georgia, "Iowan Old Style", "Times New Roman", serif; }
+  header { background: linear-gradient(180deg, #4a2c1c, #2f1b11); color: #fbe9d0; padding: 22px 24px 18px; border-bottom: 4px solid var(--ember); }
+  header h1 { margin: 0; font-size: 34px; letter-spacing: .5px; cursor: pointer; }
+  header h1 span { color: #ffb57d; }
+  header p { margin: 4px 0 0; opacity: .75; font-style: italic; }
+  main { max-width: 860px; margin: 0 auto; padding: 22px 16px 60px; }
+  .boards { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 18px; }
+  .board { padding: 8px 16px; border-radius: 999px; border: 1px solid var(--line); background: var(--card); cursor: pointer; font: 15px system-ui, sans-serif; }
+  .board.on { background: var(--ember); color: #fff; border-color: var(--ember); }
+  .thread { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 14px 18px; margin-bottom: 10px; cursor: pointer; display: flex; gap: 16px; align-items: center; transition: transform .1s; }
+  .thread:hover { transform: translateX(3px); border-color: #d6bf9b; }
+  .thread .title { font-size: 20px; font-weight: 700; }
+  .meta { color: var(--soft); font: 13.5px system-ui, sans-serif; }
+  .replies { margin-left: auto; text-align: center; font: 13px system-ui, sans-serif; color: var(--soft); min-width: 60px; }
+  .replies b { display: block; font-size: 22px; color: var(--ember); }
+  .post { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 18px 22px; margin-bottom: 12px; }
+  .post.op { border-left: 5px solid var(--ember); }
+  .post .who { font: 600 15px system-ui, sans-serif; color: var(--ember); }
+  .post .body { white-space: pre-wrap; margin-top: 8px; }
+  .acts { margin-top: 10px; display: flex; gap: 8px; font: 14px system-ui, sans-serif; }
+  .acts button { border: 1px solid var(--line); background: #fff; border-radius: 999px; padding: 4px 12px; cursor: pointer; }
+  form.write { background: var(--card); border: 1px dashed #cdb48e; border-radius: 10px; padding: 16px; margin: 18px 0; }
+  form.write input, form.write textarea, form.write select { width: 100%; border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; font: 16px Georgia, serif; background: #fff; color: var(--ink); margin-bottom: 10px; }
+  form.write textarea { min-height: 110px; resize: vertical; }
+  .btn { background: var(--ember); color: #fff; border: none; border-radius: 8px; padding: 10px 20px; font: 600 15px system-ui, sans-serif; cursor: pointer; }
+  .back { font: 15px system-ui, sans-serif; color: var(--ember); cursor: pointer; display: inline-block; margin-bottom: 14px; }
+  .empty { text-align: center; color: var(--soft); font-style: italic; padding: 40px; }
+</style>
+</head>
+<body>
+<header><h1 id="home">🔥 The <span>Hearth</span></h1><p>Pull up a chair. Everything said here stays in the house.</p></header>
+<main id="main"></main>
+<script src="/kit/kit.js"></script>
+<script>
+const BOARDS = ['General', 'House plans', 'Recipes', 'Games', 'Music & shows', 'Silly'];
+let board = 'All', threadId = null, threads = [], posts = [];
+const main = document.getElementById('main');
+document.getElementById('home').onclick = () => { threadId = null; draw(); };
+function boardsBar() {
+  return `<div class="boards">${['All', ...BOARDS].map(b => `<div class="board ${b === board ? 'on' : ''}" data-b="${Kit.esc(b)}">${Kit.esc(b)}</div>`).join('')}</div>`;
+}
+function lastAct(t) { return Math.max(t.time, ...posts.filter(p => p.thread === t.id).map(p => p.time)); }
+function drawList() {
+  const shown = threads.filter(t => board === 'All' || t.board === board).sort((a, b) => lastAct(b) - lastAct(a));
+  main.innerHTML = boardsBar() + `
+    <form class="write" id="newT"><b>Start a thread</b><input name="title" placeholder="What's it about?" required maxlength="120"><select name="board">${BOARDS.map(b => `<option ${b === board ? 'selected' : ''}>${b}</option>`).join('')}</select><textarea name="body" placeholder="Say your piece…" required></textarea><button class="btn">Post thread</button></form>
+    ${shown.map(t => { const n = posts.filter(p => p.thread === t.id).length; return `<div class="thread" data-t="${t.id}"><div><div class="title">${Kit.esc(t.title)}</div><div class="meta">${Kit.esc(t.board)} · started by ${Kit.esc(t.by)} · ${Kit.ago(t.time)}</div></div><div class="replies"><b>${n}</b>${n === 1 ? 'reply' : 'replies'}</div></div>`; }).join('') || '<div class="empty">Quiet in here. Start the first thread!</div>'}`;
+  main.querySelectorAll('[data-b]').forEach(el => el.onclick = () => { board = el.dataset.b; drawList(); });
+  main.querySelectorAll('[data-t]').forEach(el => el.onclick = () => { threadId = el.dataset.t; history.pushState(null, '', '?t=' + threadId); draw(); });
+  document.getElementById('newT').onsubmit = async e => {
+    e.preventDefault();
+    const f = new FormData(e.target);
+    const t = await Kit.add('threads', { title: f.get('title'), board: f.get('board'), body: f.get('body') });
+    threadId = t.id; history.pushState(null, '', '?t=' + threadId);
+  };
+}
+function drawThread() {
+  const t = threads.find(x => x.id === threadId);
+  if (!t) { main.innerHTML = '<div class="empty">That thread has gone.</div>'; return; }
+  const replies = posts.filter(p => p.thread === t.id).sort((a, b) => a.time - b.time);
+  const hearts = r => (r.reactions || {})['❤️'] || [];
+  main.innerHTML = `<span class="back" id="bk">← All threads</span>
+    <div class="post op"><div class="title" style="font-size:26px;font-weight:700">${Kit.esc(t.title)}</div><div class="who">${Kit.esc(t.by)} <span class="meta">in ${Kit.esc(t.board)} · ${Kit.ago(t.time)}</span></div><div class="body">${Kit.esc(t.body)}</div>
+    <div class="acts"><button data-like="threads:${t.id}">❤️ ${hearts(t).length || ''}</button></div></div>
+    ${replies.map(p => `<div class="post"><div class="who">${Kit.esc(p.by)} <span class="meta">· ${Kit.ago(p.time)}</span></div><div class="body">${Kit.esc(p.body)}</div><div class="acts"><button data-like="posts:${p.id}">❤️ ${hearts(p).length || ''}</button></div></div>`).join('')}
+    <form class="write" id="reply"><textarea name="body" placeholder="Write a reply…" required></textarea><button class="btn">Reply</button></form>`;
+  document.getElementById('bk').onclick = () => { threadId = null; history.pushState(null, '', '/forum/'); draw(); };
+  main.querySelectorAll('[data-like]').forEach(b => b.onclick = () => { const [l, id] = b.dataset.like.split(':'); Kit.react(l, id, '❤️'); });
+  document.getElementById('reply').onsubmit = async e => {
+    e.preventDefault();
+    await Kit.add('posts', { thread: t.id, body: new FormData(e.target).get('body') });
+  };
+}
+function draw() { threadId ? drawThread() : drawList(); }
+addEventListener('popstate', () => { threadId = new URLSearchParams(location.search).get('t'); draw(); });
+threadId = new URLSearchParams(location.search).get('t');
+Kit.live(async () => {
+  threads = (await Kit.list('threads')).items;
+  posts = (await Kit.list('posts')).items;
+  const typing = document.activeElement && /TEXTAREA|INPUT/.test(document.activeElement.tagName) && document.activeElement.value;
+  if (!typing) draw();
+});
+</script>
+</body>
+</html>

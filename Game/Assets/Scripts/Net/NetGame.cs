@@ -92,6 +92,11 @@ namespace Together.Net
             RadioStart();
             BuildStart();
             HandsStart();
+            // the phone: everyone's game has one (an AI's too, without a screen); the key only where someone plays
+            Together.Phone.PhoneHub.Ensure();
+            PhoneShown += Together.Phone.PhoneDevice.OnShown;
+            Together.Phone.PhoneDevice.StartWatching();
+            Together.Phone.WebDisplays.Begin(this);
             if (_autoTest) AudioListener.volume = 0f;      // automated runs must never make a sound on the computer
             if (Array.IndexOf(args, "-tg-host") >= 0) Host();
             else if (Arg("-tg-join") != null) { joinCode = Arg("-tg-join"); Join(); }
@@ -234,6 +239,7 @@ namespace Together.Net
             Debug.Log($"[Net] peer joined {id} {name}");
             OfferAvatar();
             if (IsHost) { SendSnapshot(id); SendRadios(id); SendHouse(id); }
+            PhoneOnJoined(id, name);
         }
 
         void OnPeerLeft(byte id)
@@ -247,6 +253,7 @@ namespace Together.Net
             VoiceForget(id);
             TalkForget(id);
             HandsForget(id);
+            PhoneOnLeft(id, name);
             if (IsHost && Wardrobe.Instance != null)
             {
                 var j = Wardrobe.Instance.WornBy(id);
@@ -268,6 +275,7 @@ namespace Together.Net
             HandsUpdate();
             VoiceUpdate();
             TalkUpdate();
+            PhoneNetUpdate();
             if (!InRoom) return;
 
             _sendTimer += Time.unscaledDeltaTime;
@@ -378,7 +386,7 @@ namespace Together.Net
         {
             if (r.AvailableBytes < 1) return;
             byte type = r.GetByte();
-            if (AvatarData(type, from, r) || VoiceData(type, from, r) || DoorData(type, from, r) || ActionData(type, from, r) || TvData(type, from, r) || YtData(type, from, r) || RadioData(type, from, r) || BuildData(type, from, r) || HandsData(type, from, r) || TvScreenData(type, r) || AiData(type, from, r)) return;
+            if (AvatarData(type, from, r) || VoiceData(type, from, r) || DoorData(type, from, r) || ActionData(type, from, r) || TvData(type, from, r) || YtData(type, from, r) || RadioData(type, from, r) || BuildData(type, from, r) || HandsData(type, from, r) || TvScreenData(type, r) || AiData(type, from, r) || PhoneNetData(type, from, r)) return;
             switch (type)
             {
                 case MsgState:
@@ -509,7 +517,7 @@ namespace Together.Net
         {
             var kb = Keyboard.current;
             if (kb == null) return;
-            if (Controls.DownAlways("chat") && !_menu)
+            if (Controls.DownAlways("chat") && !_menu && !Together.Phone.PhoneHub.KeyboardTaken)
             {
                 if (_typing)
                 {

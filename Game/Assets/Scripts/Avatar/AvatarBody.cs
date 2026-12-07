@@ -671,5 +671,11 @@ namespace Together.Avatars
             // the owner looks out from inside the head, so their own copy hides it
             if (_head != null) _head.localScale = hideHeadForOwner ? Vector3.one * 0.0001f : Vector3.one;
         }
+
+        /// <summary>Shows or hides the owner's own head for one camera's picture (a selfie shows your face).</summary>
+        public void HeadVisibleForNow(bool visible)
+        {
+            if (_head != null) _head.localScale = visible || !hideHeadForOwner ? Vector3.one : Vector3.one * 0.0001f;
+        }
     }
 }

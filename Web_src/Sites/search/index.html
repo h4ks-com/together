@@ -1,0 +1,92 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lantern</title>
+<style>
+  :root { --ink: #1d1b2e; --soft: #6b6880; --glow: #ffb23e; --glow2: #ff6a88; --bg: #fbf8f3; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Segoe UI", system-ui, sans-serif; background: var(--bg); color: var(--ink); min-height: 100vh; }
+  .hero { display: flex; flex-direction: column; align-items: center; padding: 14vh 20px 30px; transition: padding .3s; }
+  body.results .hero { padding: 24px 20px 12px; flex-direction: row; gap: 18px; justify-content: center; }
+  .logo { font-family: Georgia, "Times New Roman", serif; font-size: 68px; font-weight: 700; letter-spacing: -1px; display: flex; align-items: center; gap: 12px; cursor: pointer; }
+  body.results .logo { font-size: 34px; }
+  .flame { width: 1em; height: 1.15em; background: radial-gradient(circle at 50% 70%, #fff6d8 0 18%, var(--glow) 40%, var(--glow2) 75%, transparent 76%); border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%; filter: drop-shadow(0 0 14px rgba(255,170,60,.6)); animation: flick 2.4s ease-in-out infinite; }
+  @keyframes flick { 50% { transform: scale(.94) rotate(-3deg); filter: drop-shadow(0 0 22px rgba(255,130,80,.7)); } }
+  .tag { color: var(--soft); margin: 8px 0 26px; font-size: 18px; }
+  body.results .tag { display: none; }
+  form { width: min(680px, 92vw); position: relative; }
+  input { width: 100%; height: 62px; border-radius: 31px; border: 2px solid #ece6dc; background: #fff; padding: 0 64px 0 28px; font-size: 21px; outline: none; box-shadow: 0 8px 30px rgba(60,40,20,.08); color: var(--ink); }
+  input:focus { border-color: var(--glow); }
+  form button { position: absolute; right: 8px; top: 8px; height: 46px; width: 46px; border-radius: 50%; border: none; background: linear-gradient(135deg, var(--glow), var(--glow2)); color: #fff; font-size: 22px; cursor: pointer; }
+  main { width: min(760px, 94vw); margin: 0 auto; padding-bottom: 60px; }
+  .count { color: var(--soft); font-size: 15px; margin: 10px 4px 18px; }
+  .result { padding: 16px 4px; border-bottom: 1px solid #efe9df; }
+  .result a.t { font-size: 22px; color: #3b2fd9; text-decoration: none; font-weight: 600; }
+  .result a.t:hover { text-decoration: underline; }
+  .result .u { color: #2a8a4a; font-size: 14px; margin: 3px 0; }
+  .result p { margin: 6px 0 0; color: #45425a; line-height: 1.5; }
+  mark { background: #ffe8b3; border-radius: 3px; }
+  h2 { font-family: Georgia, serif; font-size: 28px; margin: 40px 4px 16px; }
+  .sites { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 16px; }
+  .site { background: #fff; border-radius: 20px; padding: 20px; text-decoration: none; color: var(--ink); box-shadow: 0 6px 22px rgba(60,40,20,.07); transition: transform .15s, box-shadow .15s; display: flex; flex-direction: column; gap: 8px; }
+  .site:hover { transform: translateY(-3px); box-shadow: 0 12px 30px rgba(60,40,20,.13); }
+  .site .em { font-size: 38px; }
+  .site b { font-size: 19px; }
+  .site span { color: var(--soft); font-size: 14px; line-height: 1.4; }
+  footer { text-align: center; color: var(--soft); font-size: 13px; padding: 30px; }
+</style>
+</head>
+<body>
+<div class="hero">
+  <div class="logo" id="logo"><span class="flame"></span>Lantern</div>
+  <div class="tag">Light up anything in the house's own web</div>
+  <form id="f"><input id="q" name="q" placeholder="Search the in-game web" autocomplete="off"><button>➜</button></form>
+</div>
+<main id="out"></main>
+<footer>Lantern only searches sites in this house. Nothing here reaches the outside world.</footer>
+<script src="/kit/kit.js"></script>
+<script>
+let sites = [];
+const out = document.getElementById('out');
+document.getElementById('logo').onclick = () => { location.href = '/search/'; };
+function words(q) { return q.toLowerCase().split(/\s+/).filter(Boolean); }
+function hit(text, ws) { const t = (text || '').toLowerCase(); return ws.reduce((n, w) => n + (t.split(w).length - 1), 0); }
+function mark(text, ws) { let h = Kit.esc(text); for (const w of ws) h = h.replace(new RegExp('(' + w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')', 'ig'), '<mark>$1</mark>'); return h; }
+function snippet(text, ws) {
+  const t = text || ''; const i = ws.map(w => t.toLowerCase().indexOf(w)).filter(i => i >= 0).sort((a, b) => a - b)[0] ?? 0;
+  const s = Math.max(0, i - 60); return (s > 0 ? '…' : '') + t.slice(s, s + 220) + (t.length > s + 220 ? '…' : '');
+}
+function directory() {
+  const visible = sites.filter(s => !s.hidden && s.site !== 'search');
+  out.innerHTML = `<h2>Sites in the house</h2><div class="sites">${visible.map(s => `<a class="site" href="/${s.site}/"><div class="em">${Kit.esc(s.icon || '🌐')}</div><b>${Kit.esc(s.title)}</b><span>${Kit.esc(s.description || '')}</span></a>`).join('') || '<p>No sites yet.</p>'}</div>`;
+}
+function search(q) {
+  const ws = words(q);
+  if (!ws.length) { document.body.classList.remove('results'); directory(); return; }
+  document.body.classList.add('results');
+  const results = [];
+  for (const s of sites) {
+    if (s.hidden) continue;
+    const siteScore = hit(s.title, ws) * 6 + hit(s.description, ws) * 3 + hit((s.keywords || []).join(' '), ws) * 4;
+    if (siteScore) results.push({ score: siteScore + 1, title: s.title, url: `/${s.site}/`, text: s.description || '' });
+    for (const p of s.pages || []) {
+      const sc = hit(p.title, ws) * 4 + hit(p.text, ws);
+      if (sc && p.path !== `/${s.site}/index.html`) results.push({ score: sc, title: p.title || p.path, url: p.path, text: p.text });
+    }
+  }
+  results.sort((a, b) => b.score - a.score);
+  out.innerHTML = `<div class="count">${results.length} result${results.length === 1 ? '' : 's'} for “${Kit.esc(q)}”</div>` +
+    (results.map(r => `<div class="result"><a class="t" href="${r.url}">${mark(r.title, ws)}</a><div class="u">${Kit.esc(r.url)}</div><p>${mark(snippet(r.text, ws), ws)}</p></div>`).join('') || `<p>Nothing found. Try another word, or <a href="/search/">see every site</a>.</p>`);
+}
+document.getElementById('f').onsubmit = e => { e.preventDefault(); const q = document.getElementById('q').value; history.pushState(null, '', '?q=' + encodeURIComponent(q)); search(q); };
+fetch('/api/sites').then(r => r.json()).then(s => {
+  sites = s;
+  const q = new URLSearchParams(location.search).get('q') || '';
+  document.getElementById('q').value = q;
+  search(q);
+});
+</script>
+</body>
+</html>

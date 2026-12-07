@@ -89,7 +89,12 @@ namespace Together.Net
         {
             if (_source == null) return;
             if (_muffle == null) _muffle = _source.GetComponent<Together.Media.Muffle>();
-            _source.volume = Together.UI.Settings.VoiceVolume * (_muffle != null ? _muffle.Gain : 1f);
+            // on a phone call with them: their voice is in my ear, wherever they are
+            var phone = Together.Phone.PhoneHub.Instance;
+            bool onCall = phone != null && _player != null && phone.InCallWith(_player.playerName);
+            _source.spatialBlend = onCall ? 0f : 1f;
+            if (_muffle != null) _muffle.Bypass = onCall;
+            _source.volume = Together.UI.Settings.VoiceVolume * (onCall ? 0.9f : (_muffle != null ? _muffle.Gain : 1f));
             int play = _source.timeSamples;
             int played = (play - _lastPlay + _size) % _size;
             if (played > 0)

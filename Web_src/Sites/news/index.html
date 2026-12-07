@@ -1,0 +1,96 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Daily Together</title>
+<style>
+  :root { --ink: #111; --paper: #fdfcf8; --rule: #1a1a1a; --soft: #666; --red: #a4161a; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--paper); color: var(--ink); font: 17px/1.6 "Iowan Old Style", Georgia, "Times New Roman", serif; }
+  .mast { text-align: center; padding: 26px 16px 8px; border-bottom: 3px double var(--rule); }
+  .mast .top { display: flex; justify-content: space-between; font: 12px/1 system-ui, sans-serif; text-transform: uppercase; letter-spacing: 1.5px; color: var(--soft); max-width: 1000px; margin: 0 auto 10px; }
+  .mast h1 { font-family: "Old English Text MT", "UnifrakturMaguntia", Georgia, serif; font-size: clamp(40px, 8vw, 74px); margin: 0; font-weight: 400; cursor: pointer; }
+  .mast .motto { font-style: italic; color: var(--soft); margin: 4px 0 10px; }
+  nav { display: flex; justify-content: center; gap: 22px; padding: 10px; border-bottom: 1px solid var(--rule); font: 600 13px system-ui, sans-serif; text-transform: uppercase; letter-spacing: 1.2px; flex-wrap: wrap; }
+  nav span { cursor: pointer; } nav span.on { color: var(--red); }
+  main { max-width: 1000px; margin: 0 auto; padding: 22px 18px 60px; }
+  .lead { display: grid; grid-template-columns: 2fr 1fr; gap: 28px; border-bottom: 1px solid var(--rule); padding-bottom: 22px; margin-bottom: 22px; }
+  .lead .story h2 { font-size: 40px; line-height: 1.1; margin: 0 0 10px; }
+  .cols { columns: 3 260px; column-gap: 28px; column-rule: 1px solid #ccc; }
+  .story { break-inside: avoid; margin-bottom: 22px; cursor: pointer; }
+  .story h3 { font-size: 23px; line-height: 1.2; margin: 6px 0; }
+  .story .stand { font-style: italic; color: #333; }
+  .story img { width: 100%; filter: grayscale(.15) contrast(1.05); margin: 6px 0; }
+  .kick { font: 700 11px system-ui, sans-serif; text-transform: uppercase; letter-spacing: 1.4px; color: var(--red); }
+  .by { font: 12px system-ui, sans-serif; color: var(--soft); text-transform: uppercase; letter-spacing: 1px; }
+  article { max-width: 680px; margin: 0 auto; }
+  article h2 { font-size: 46px; line-height: 1.08; margin: 8px 0 12px; }
+  article .body p:first-child::first-letter { float: left; font-size: 72px; line-height: .8; padding: 6px 8px 0 0; font-weight: 700; }
+  article img { width: 100%; margin: 12px 0; }
+  .desk { border: 2px solid var(--rule); padding: 18px; margin-top: 30px; }
+  .desk h4 { margin: 0 0 10px; font: 700 14px system-ui, sans-serif; text-transform: uppercase; letter-spacing: 1.5px; }
+  .desk input, .desk textarea, .desk select { width: 100%; font: 17px Georgia, serif; padding: 9px 11px; border: 1px solid #999; background: #fff; margin-bottom: 10px; }
+  .desk textarea { min-height: 160px; }
+  .btn { background: var(--ink); color: #fff; border: none; padding: 10px 20px; font: 600 14px system-ui, sans-serif; letter-spacing: 1px; text-transform: uppercase; cursor: pointer; }
+  .btn.light { background: #fff; color: var(--ink); border: 1px solid var(--ink); }
+  .back { cursor: pointer; font: 13px system-ui, sans-serif; text-transform: uppercase; letter-spacing: 1px; }
+  .empty { text-align: center; font-style: italic; color: var(--soft); padding: 40px; }
+  @media (max-width: 700px) { .lead { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div class="mast">
+  <div class="top"><span id="date"></span><span>Written by the people of the house</span><span>Free</span></div>
+  <h1 id="home">The Daily Together</h1>
+  <div class="motto">“All the news that fits in one house”</div>
+</div>
+<nav id="nav"></nav>
+<main id="main"></main>
+<script src="/kit/kit.js"></script>
+<script>
+const SECTIONS = ['House', 'Gossip', 'Food', 'Sport', 'Arts', 'Opinion'];
+let section = 'Front page', open = null, stories = [], photo = null;
+const main = document.getElementById('main');
+document.getElementById('date').textContent = new Date().toLocaleDateString([], { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+document.getElementById('home').onclick = () => { open = null; section = 'Front page'; history.pushState(null, '', '/news/'); draw(); };
+function navBar() {
+  document.getElementById('nav').innerHTML = ['Front page', ...SECTIONS].map(s => `<span class="${s === section ? 'on' : ''}" data-s="${s}">${s}</span>`).join('');
+  document.querySelectorAll('[data-s]').forEach(el => el.onclick = () => { section = el.dataset.s; open = null; draw(); });
+}
+const card = (s, big) => `<div class="story" data-id="${s.id}"><div class="kick">${Kit.esc(s.section)}</div>${big ? `<h2>${Kit.esc(s.title)}</h2>` : `<h3>${Kit.esc(s.title)}</h3>`}${s.photo ? `<img src="${Kit.esc(s.photo)}">` : ''}<div class="stand">${Kit.esc(s.standfirst || '')}</div><div class="by">By ${Kit.esc(s.by)} · ${Kit.ago(s.time)}</div></div>`;
+function drawFront() {
+  const shown = stories.filter(s => section === 'Front page' || s.section === section).sort((a, b) => b.time - a.time);
+  let html = '';
+  if (shown.length) {
+    const [lead, ...rest] = shown;
+    html += `<div class="lead">${card(lead, true)}<div>${rest.slice(0, 2).map(s => card(s)).join('')}</div></div><div class="cols">${rest.slice(2).map(s => card(s)).join('')}</div>`;
+  } else html += `<div class="empty">No stories ${section === 'Front page' ? 'yet' : 'in ' + section}. The presses await your scoop.</div>`;
+  html += `<form class="desk" id="desk"><h4>✒ The newsroom: file a story</h4><input name="title" placeholder="Headline" required maxlength="140"><input name="standfirst" placeholder="One line that makes people read it" maxlength="200"><select name="section">${SECTIONS.map(s => `<option ${s === section ? 'selected' : ''}>${s}</option>`).join('')}</select><textarea name="body" placeholder="The story…" required></textarea><button type="button" class="btn light" id="pic">${photo ? '✓ Photo added' : '📷 Add a photo from your phone'}</button> <button class="btn">Publish</button></form>`;
+  main.innerHTML = html;
+  main.querySelectorAll('[data-id]').forEach(el => el.onclick = () => { open = el.dataset.id; history.pushState(null, '', '?s=' + open); draw(); });
+  document.getElementById('pic').onclick = async () => { const p = await Kit.pick({ kinds: ['photo'], verb: 'Add to story' }); if (p.length) { photo = p[0].url; draw(); } };
+  document.getElementById('desk').onsubmit = async e => {
+    e.preventDefault();
+    const f = new FormData(e.target);
+    const s = await Kit.add('stories', { title: f.get('title'), standfirst: f.get('standfirst'), section: f.get('section'), body: f.get('body'), photo });
+    photo = null; open = s.id; history.pushState(null, '', '?s=' + open);
+  };
+}
+function drawStory() {
+  const s = stories.find(x => x.id === open);
+  if (!s) { main.innerHTML = '<div class="empty">That story has been spiked.</div>'; return; }
+  main.innerHTML = `<article><span class="back" id="bk">← Back to the paper</span><div class="kick" style="margin-top:18px">${Kit.esc(s.section)}</div><h2>${Kit.esc(s.title)}</h2><div class="stand" style="font-size:21px;font-style:italic">${Kit.esc(s.standfirst || '')}</div><div class="by" style="margin:12px 0">By ${Kit.esc(s.by)} · ${new Date(s.time * 1000).toLocaleString([], { day: 'numeric', month: 'long', hour: 'numeric', minute: '2-digit' })}</div>${s.photo ? `<img src="${Kit.esc(s.photo)}">` : ''}<div class="body">${(s.body || '').split(/\n\s*\n/).map(p => `<p>${Kit.esc(p)}</p>`).join('')}</div></article>`;
+  document.getElementById('bk').onclick = () => { open = null; history.pushState(null, '', '/news/'); draw(); };
+}
+function draw() { navBar(); open ? drawStory() : drawFront(); }
+addEventListener('popstate', () => { open = new URLSearchParams(location.search).get('s'); draw(); });
+open = new URLSearchParams(location.search).get('s');
+Kit.live(async () => {
+  stories = (await Kit.list('stories')).items;
+  const busy = document.activeElement && /TEXTAREA|INPUT/.test(document.activeElement.tagName) && document.activeElement.value;
+  if (!busy) draw();
+});
+</script>
+</body>
+</html>

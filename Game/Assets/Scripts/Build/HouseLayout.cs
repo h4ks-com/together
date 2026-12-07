@@ -88,18 +88,22 @@ namespace Together.Build
             }
             else
             {
-                // "sofa_02@mint": the sofa, recoloured mint
-                int at = catalogueId.IndexOf('@');
-                string model = at < 0 ? catalogueId : catalogueId.Substring(0, at);
+                // "sofa_02@mint": the sofa, recoloured mint; "fancy_picture_frame#photo=ab12": a frame with a printed photo
+                string withoutPhoto = Together.Phone.PhotoPrints.Split(catalogueId, out string photo);
+                int at = withoutPhoto.IndexOf('@');
+                string model = at < 0 ? withoutPhoto : withoutPhoto.Substring(0, at);
                 var prefab = Resources.Load<GameObject>("Catalogue/" + model);
                 if (prefab == null) { Debug.LogWarning("[Build] nothing in the catalogue called " + catalogueId); return null; }
                 go = UnityEngine.Object.Instantiate(prefab);
-                if (at >= 0) Colours.Apply(go, catalogueId.Substring(at + 1));
+                if (at >= 0) Colours.Apply(go, withoutPhoto.Substring(at + 1));
+                if (photo != null) Together.Phone.PhotoPrints.Apply(go, photo);
             }
             go.name = (catalogueId.StartsWith("radio_") ? "Radio_P_" : "Placed_") + key.Substring(2);
             var p = go.GetComponent<Placed>() ?? go.AddComponent<Placed>();
             p.catalogueId = catalogueId;
-            p.label = catalogueId.StartsWith("clone:") && Placed.All.TryGetValue(catalogueId.Substring(6), out var o) ? o.label : catalogueId.Replace('_', ' ').Replace("@", ", ");
+            p.label = catalogueId.StartsWith("clone:") && Placed.All.TryGetValue(catalogueId.Substring(6), out var o) ? o.label
+                : catalogueId.Contains("#photo=") ? "printed photo"
+                : catalogueId.Replace('_', ' ').Replace("@", ", ");
             p.Register(key);
             Media.ScreenMirror.AddIfScreen(go);
             Media.RgbCycle.Watch(go);                // RGB lighting on keyboards, PCs and monitors drifts through the colours      // placed TVs, monitors and the cinema screen show what the main TV shows

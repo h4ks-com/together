@@ -1,0 +1,829 @@
+using System;
+using System.Collections.Concurrent;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Text;
+using System.Threading;
+using System.Threading.Tasks;
+using Newtonsoft.Json;
+using Newtonsoft.Json.Linq;
+using Together.Net;
+using UnityEngine;
+
+namespace Together.Phone
+{
+    /// <summary>
+    /// The phone's brain, one per game. It keeps this player's phone (chats, photos, settings), runs the two little web
+    /// servers on this computer (the phone's own screens, with a secret key; and the in-game websites), and carries the
+    /// phone's traffic through the room: texts, photos, videos, voice notes, reactions, calls, video frames, website
+    /// requests, printed photos. The phone's screen (a web page) and the AI companion both use it through the same calls.
+    /// </summary>
+    public class PhoneHub : MonoBehaviour
+    {
+        public static PhoneHub Instance { get; private set; }
+        /// <summary>The phone's screen has the keyboard (typing in it): the game's keys stand aside.</summary>
+        public static bool KeyboardTaken;
+
+        public PhoneData Data { get; private set; }
+        public string Me => _net != null ? _net.playerName : "Player";
+        public int OsPort => _os != null ? _os.Port : 0;
+        public int SitesPort => _sites != null ? _sites.Port : 0;
+        public string Token { get; } = Guid.NewGuid().ToString("N");
+        public string SitesBase => $"http://127.0.0.1:{SitesPort}";
+        public string OsUrl => $"http://127.0.0.1:{OsPort}/os/index.html?t={Token}";
+
+        NetGame _net;
+        HttpServer _os, _sites;
+        readonly SiteStore _store = new SiteStore();
+        long _version;
+        TaskCompletionSource<bool> _changed = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+        readonly ConcurrentDictionary<string, TaskCompletionSource<(int status, string type, string headers, byte[] body)>> _webWaits =
+            new ConcurrentDictionary<string, TaskCompletionSource<(int, string, string, byte[])>>();
+        readonly List<JObject> _notes = new List<JObject>();       // notifications not yet seen by the screen
+
+        /// <summary>Things the AI companion should hear about (a text, a call...), as plain sentences.</summary>
+        public event Action<string> Notice;
+        /// <summary>A text/photo/voice note arrived: (thread, message).</summary>
+        public event Action<PhoneData.Thread, PhoneData.Message> MessageArrived;
+
+        public static PhoneHub Ensure()
+        {
+            if (Instance != null) return Instance;
+            var go = new GameObject("Phone");
+            DontDestroyOnLoad(go);
+            return go.AddComponent<PhoneHub>();
+        }
+
+        void Awake()
+        {
+            Instance = this;
+            MainThread.Init();
+        }
+
+        void Start()
+        {
+            _net = NetGame.Instance;
+            Data = new PhoneData(Me);
+            _sites = new HttpServer("in-game sites", SiteRequest);
+            _sites.Start();
+            _os = new HttpServer("phone screens", OsRequest);
+            _os.Start();
+            if (_net != null)
+            {
+                _net.EnvelopeReceived += OnEnvelope;
+                _net.PlayerJoined += (id, name) => { Changed(); OnJoined(id, name); };
+                _net.PlayerLeft += (id, name) => { if (Call.with == name) EndCall("they left", false); Changed(); };
+            }
+            Debug.Log($"[Phone] ready: screens on {OsPort}, sites on {SitesPort}");
+            // automated tests drive the phone's screens through their API, which needs its key (test copies only)
+            if (Array.IndexOf(Environment.GetCommandLineArgs(), "-tg-autotest") >= 0) Debug.Log($"[Phone] test key {Token}");
+        }
+
+        void OnDestroy()
+        {
+            _os?.Stop();
+            _sites?.Stop();
+            Data?.SaveIfDirty(true);
+            _store.SaveSoon(true);
+        }
+
+        void Update()
+        {
+            MainThread.Pump();
+            Data?.SaveIfDirty();
+            _store.SaveSoon();
+            CallUpdate();
+            // the owner's name can change (menu): the phone follows the player's name
+            if (Data != null && Data.Owner != Me && !string.IsNullOrWhiteSpace(Me)) { Data.SaveIfDirty(true); Data = new PhoneData(Me); Changed(); }
+        }
+
+        /// <summary>Something the screen should redraw changed.</summary>
+        public void Changed()
+        {
+            Interlocked.Increment(ref _version);
+            var old = Interlocked.Exchange(ref _changed, new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously));
+            old.TrySetResult(true);
+        }
+
+        void Note(string kind, string title, string body, string thread = null)
+        {
+            lock (_notes)
+            {
+                _notes.Add(new JObject { ["kind"] = kind, ["title"] = title, ["body"] = body, ["thread"] = thread, ["time"] = PhoneData.Now });
+                if (_notes.Count > 20) _notes.RemoveAt(0);
+            }
+            Changed();
+        }
+
+        // ================================================================== in-game websites (this computer's side)
+
+        static readonly string Csp =
+            "default-src 'self' data: blob:; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; " +
+            "media-src 'self' data: blob:; connect-src 'self'; font-src 'self' data:; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'";
+
+        async Task<HttpResponse> SiteRequest(HttpRequest req)
+        {
+            if (req.Path == "/" || req.Path == "") return HttpResponse.Redirect("/search/");
+            HttpResponse res;
+            bool host = _net == null || !_net.InRoom || _net.IsHost;
+            if (host) res = await _store.Handle(req, Me, true, () => RoomNames());
+            else res = await AskHost(req);
+            // these rules come from this computer, whatever the host sent: pages may only load from here
+            res.Headers["Content-Security-Policy"] = Csp + $"; frame-ancestors 'self' http://127.0.0.1:{OsPort}";
+            res.Headers["X-Content-Type-Options"] = "nosniff";
+            res.Headers["Referrer-Policy"] = "same-origin";
+            return res;
+        }
+
+        public List<string> RoomNames()
+        {
+            if (_net == null || !_net.InRoom) return new List<string> { Me };
+            return _net.Players.Select(p => p.Value).ToList();
+        }
+
+        /// <summary>A guest's site request goes to the host's game, which answers it.</summary>
+        async Task<HttpResponse> AskHost(HttpRequest req)
+        {
+            string rid = Guid.NewGuid().ToString("N");
+            var tcs = new TaskCompletionSource<(int, string, string, byte[])>(TaskCreationOptions.RunContinuationsAsynchronously);
+            _webWaits[rid] = tcs;
+            var header = new JObject
+            {
+                ["rid"] = rid, ["method"] = req.Method, ["path"] = req.Path, ["query"] = req.Query,
+                ["type"] = req.Header("Content-Type") ?? "", ["page"] = req.Header("Referer") ?? "",
+            }.ToString(Formatting.None);
+            await MainThread.Run(() => _net.SendEnvelope(RelayProtocol.HostId, "webreq", header, req.Body));
+            var done = await Task.WhenAny(tcs.Task, Task.Delay(40000));
+            _webWaits.TryRemove(rid, out _);
+            if (done != tcs.Task) return HttpResponse.Text("The host's game didn't answer.", 503);
+            var (status, type, headers, body) = tcs.Task.Result;
+            var res = new HttpResponse { Status = status, Type = type, Body = body };
+            try { foreach (var p in JObject.Parse(headers).Properties()) if (p.Name == "Location") res.Headers[p.Name] = (string)p.Value; } catch (Exception) { }
+            return res;
+        }
+
+        /// <summary>The host answers a guest's site request.</summary>
+        async void AnswerGuest(byte from, string header, byte[] body)
+        {
+            JObject h;
+            try { h = JObject.Parse(header); } catch (Exception) { return; }
+            var req = new HttpRequest { Method = (string)h["method"] ?? "GET", Path = (string)h["path"] ?? "/", Query = (string)h["query"] ?? "", Body = body ?? Array.Empty<byte>() };
+            if (!string.IsNullOrEmpty((string)h["type"])) req.Headers["Content-Type"] = (string)h["type"];
+            if (!string.IsNullOrEmpty((string)h["page"])) req.Headers["X-Page"] = (string)h["page"];
+            string who = _net.NameOf(from) ?? "someone";
+            HttpResponse res;
+            try { res = await Task.Run(() => _store.Handle(req, who, false, () => RoomNames())); }
+            catch (Exception e) { res = HttpResponse.Text("Something went wrong: " + e.Message, 500); }
+            var rh = new JObject();
+            foreach (var kv in res.Headers) rh[kv.Key] = kv.Value;
+            var reply = new JObject { ["rid"] = h["rid"], ["status"] = res.Status, ["type"] = res.Type, ["headers"] = rh.ToString(Formatting.None) }.ToString(Formatting.None);
+            await MainThread.Run(() => _net.SendEnvelope(from, "webres", reply, res.Body));
+        }
+
+        /// <summary>Fetches an in-game page or API answer as this player (for the AI, which has no screen).</summary>
+        public async Task<(int status, string type, byte[] body, string location)> Fetch(string method, string pathAndQuery, string contentType = null, byte[] body = null)
+        {
+            int q = pathAndQuery.IndexOf('?');
+            var req = new HttpRequest { Method = method, Path = Uri.UnescapeDataString(q < 0 ? pathAndQuery : pathAndQuery.Substring(0, q)), Query = q < 0 ? "" : pathAndQuery.Substring(q + 1), Body = body ?? Array.Empty<byte>() };
+            if (contentType != null) req.Headers["Content-Type"] = contentType;
+            var res = await SiteRequest(req);
+            res.Headers.TryGetValue("Location", out var loc);
+            return (res.Status, res.Type, res.Body, loc);
+        }
+
+        // ================================================================== envelopes from the room
+
+        void OnEnvelope(byte from, string kind, string header, byte[] data)
+        {
+            string who = _net.NameOf(from) ?? (from == _net.MyId ? Me : "someone");
+            JObject h = null;
+            try { h = string.IsNullOrEmpty(header) || header[0] != '{' ? null : JObject.Parse(header); } catch (Exception) { }
+            switch (kind)
+            {
+                case "webreq": if (_net.IsHost) AnswerGuest(from, header, data); break;
+                case "webres":
+                    if (h != null && _webWaits.TryRemove((string)h["rid"] ?? "", out var w))
+                        w.TrySetResult(((int?)h["status"] ?? 500, (string)h["type"] ?? "text/plain", (string)h["headers"] ?? "{}", data));
+                    break;
+                case "msg": ReceiveMessage(who, h, data); break;
+                case "react": ReceiveReaction(who, h); break;
+                case "read": ReceiveRead(who, h); break;
+                case "typing": _typing[who + "|" + (string)h?["thread"]] = Time.unscaledTime; Changed(); break;
+                case "call": ReceiveCall(from, who, h); break;
+                case "vframe": if (Call.with == who && data != null) { _remoteFrame = data; _remoteFrameAt = Time.unscaledTime; } break;
+                case "print": PrintArrived(from, who, h, data); break;
+                case "snapreq": SnapRequested(from, who, h); break;
+                case "tvweb": if (_net.IsHost) _net.SetTvWeb(header); break;
+                case "kick": break;
+            }
+        }
+
+        // ================================================================== messages
+
+        readonly Dictionary<string, float> _typing = new Dictionary<string, float>();
+
+        /// <summary>The thread id as seen by the other side ("group:..." stays; a person's thread is named after me).</summary>
+        string IdFor(PhoneData.Thread t) => t.IsGroup ? t.id : Me;
+
+        IEnumerable<string> Recipients(PhoneData.Thread t) => t.IsGroup ? t.members.Where(m => m != Me) : new[] { t.id };
+
+        public PhoneData.Message SendText(string threadId, string text)
+        {
+            text = (text ?? "").Trim();
+            if (text.Length == 0) return null;
+            if (text.Length > 4000) text = text.Substring(0, 4000);
+            var t = ThreadFor(threadId);
+            var m = new PhoneData.Message { from = Me, kind = "text", text = text, time = PhoneData.Now, read = true };
+            Data.Add(t, m);
+            Broadcast(t, m, null);
+            Changed();
+            return m;
+        }
+
+        /// <summary>Sends a photo, video or voice note from the gallery into a chat.</summary>
+        public PhoneData.Message SendMedia(string threadId, string file, string caption = "")
+        {
+            var path = Data.MediaPath(file);
+            if (path == null) return null;
+            var item = Data.S.gallery.FirstOrDefault(g => g.file == file);
+            string kind = item?.kind ?? KindOf(file);
+            var t = ThreadFor(threadId);
+            var m = new PhoneData.Message { from = Me, kind = kind, text = caption ?? "", media = file, seconds = item?.seconds ?? 0, time = PhoneData.Now, read = true };
+            Data.Add(t, m);
+            Broadcast(t, m, File.ReadAllBytes(path));
+            Changed();
+            return m;
+        }
+
+        static string KindOf(string file)
+        {
+            var e = Path.GetExtension(file).ToLowerInvariant();
+            return e == ".mp4" || e == ".webm" ? "video" : e == ".wav" || e == ".ogg" || e == ".mp3" ? "voice" : "photo";
+        }
+
+        PhoneData.Thread ThreadFor(string threadId)
+        {
+            var t = Data.Find(threadId);
+            if (t != null) return t;
+            return threadId.StartsWith("group:") ? Data.Group(threadId, "Group", new[] { Me }) : Data.ThreadWith(threadId);
+        }
+
+        void Broadcast(PhoneData.Thread t, PhoneData.Message m, byte[] media)
+        {
+            if (_net == null || !_net.InRoom) return;
+            foreach (var r in Recipients(t))
+            {
+                byte id = _net.IdOf(r);
+                if (id == 0xFE) continue;      // not in the room now (they'll see only what's sent while they're here)
+                var header = new JObject
+                {
+                    ["thread"] = IdFor(t), ["title"] = t.title, ["members"] = new JArray(t.members),
+                    ["id"] = m.id, ["kind"] = m.kind, ["text"] = m.text, ["time"] = m.time, ["seconds"] = m.seconds,
+                    ["ext"] = string.IsNullOrEmpty(m.media) ? "" : Path.GetExtension(m.media),
+                }.ToString(Formatting.None);
+                _net.SendEnvelope(id, "msg", header, media);
+            }
+        }
+
+        void ReceiveMessage(string who, JObject h, byte[] media)
+        {
+            if (h == null) return;
+            string threadId = (string)h["thread"] ?? who;
+            PhoneData.Thread t = threadId.StartsWith("group:")
+                ? Data.Group(threadId, (string)h["title"], ((JArray)h["members"])?.Select(x => (string)x))
+                : Data.ThreadWith(who);
+            var m = new PhoneData.Message
+            {
+                id = (string)h["id"] ?? Guid.NewGuid().ToString("N"), from = who, kind = (string)h["kind"] ?? "text",
+                text = (string)h["text"] ?? "", time = (double?)h["time"] ?? PhoneData.Now, seconds = (float?)h["seconds"] ?? 0,
+            };
+            if (media != null && media.Length > 0)
+            {
+                string ext = (string)h["ext"];
+                if (string.IsNullOrEmpty(ext) || ext.Length > 6) ext = m.kind == "voice" ? ".wav" : m.kind == "video" ? ".mp4" : ".jpg";
+                m.media = Data.StoreMedia(media, ext, m.kind, who, m.seconds);
+            }
+            if (Data.Add(t, m) == null) return;
+            _typing.Remove(who + "|" + threadId);
+            string preview = m.kind == "text" ? m.text : m.kind == "photo" ? "📷 Photo" + (m.text.Length > 0 ? ": " + m.text : "") : m.kind == "video" ? "🎬 Video" : "🎤 Voice note";
+            Note("message", t.IsGroup ? $"{who} in {t.title}" : who, preview, t.id);
+            PhoneDevice.Buzz();
+            Notice?.Invoke(t.IsGroup ? $"{who} texted the group \"{t.title}\": {Describe(m)}" : $"{who} texted you: {Describe(m)}");
+            MessageArrived?.Invoke(t, m);
+        }
+
+        static string Describe(PhoneData.Message m) => m.kind == "text" ? "\"" + m.text + "\"" : m.kind == "photo" ? "a photo" + (m.text.Length > 0 ? " (\"" + m.text + "\")" : "") : m.kind == "video" ? "a video" : "a voice note";
+
+        public void React(string messageId, string emoji)
+        {
+            var m = Data.FindMessage(messageId, out var t);
+            if (m == null) return;
+            if (m.reactions.TryGetValue(Me, out var had) && had == emoji) m.reactions.Remove(Me); else m.reactions[Me] = emoji;
+            Data.Dirty();
+            foreach (var r in Recipients(t))
+            {
+                byte id = _net?.IdOf(r) ?? 0xFE;
+                if (id != 0xFE) _net.SendEnvelope(id, "react", new JObject { ["id"] = messageId, ["emoji"] = m.reactions.TryGetValue(Me, out var e) ? e : "" }.ToString(Formatting.None));
+            }
+            Changed();
+        }
+
+        void ReceiveReaction(string who, JObject h)
+        {
+            var m = Data.FindMessage((string)h?["id"] ?? "", out _);
+            if (m == null) return;
+            string e = (string)h["emoji"] ?? "";
+            if (e.Length == 0) m.reactions.Remove(who); else m.reactions[who] = e;
+            Data.Dirty();
+            Changed();
+            if (e.Length > 0 && m.from == Me) Notice?.Invoke($"{who} reacted {e} to your message {Describe(m)}");
+        }
+
+        public void MarkRead(string threadId)
+        {
+            var t = Data.Find(threadId);
+            if (t == null) return;
+            bool any = false;
+            foreach (var m in t.messages) if (!m.read && m.from != Me) { m.read = true; any = true; }
+            if (!any) return;
+            Data.Dirty();
+            if (!t.IsGroup && _net != null && _net.InRoom)
+            {
+                byte id = _net.IdOf(t.id);
+                if (id != 0xFE) _net.SendEnvelope(id, "read", new JObject { ["thread"] = Me, ["time"] = PhoneData.Now }.ToString(Formatting.None));
+            }
+            Changed();
+        }
+
+        readonly Dictionary<string, double> _seenBy = new Dictionary<string, double>();
+        void ReceiveRead(string who, JObject h) { _seenBy[who] = (double?)h?["time"] ?? PhoneData.Now; Changed(); }
+
+        public void Typing(string threadId)
+        {
+            var t = Data.Find(threadId);
+            if (t == null || _net == null || !_net.InRoom) return;
+            foreach (var r in Recipients(t))
+            {
+                byte id = _net.IdOf(r);
+                if (id != 0xFE) _net.SendEnvelope(id, "typing", new JObject { ["thread"] = IdFor(t) }.ToString(Formatting.None));
+            }
+        }
+
+        public PhoneData.Thread NewGroup(string title, IEnumerable<string> members)
+        {
+            var all = new List<string> { Me };
+            all.AddRange(members.Where(x => !string.IsNullOrWhiteSpace(x) && x != Me));
+            var t = Data.Group("group:" + Guid.NewGuid().ToString("N").Substring(0, 10), string.IsNullOrWhiteSpace(title) ? string.Join(", ", all) : title.Trim(), all);
+            var m = new PhoneData.Message { from = Me, kind = "system", text = $"{Me} made the group", time = PhoneData.Now, read = true };
+            Data.Add(t, m);
+            Broadcast(t, m, null);
+            Changed();
+            return t;
+        }
+
+        // ================================================================== calls
+
+        public class CallState
+        {
+            public string with;            // the other person (null: no call)
+            public string state = "idle";  // idle, ringing-out, ringing-in, talking
+            public bool video, muted, theirVideo;
+            public float since;
+        }
+        public CallState Call { get; } = new CallState();
+        byte[] _remoteFrame;
+        float _remoteFrameAt, _frameClock;
+        public byte[] RemoteFrame => Time.unscaledTime - _remoteFrameAt < 2f ? _remoteFrame : null;
+
+        /// <summary>The voice of the person I'm talking to on the phone is heard in my ear, not from where they stand.</summary>
+        public bool InCallWith(string name) => Call.state == "talking" && Call.with == name;
+        public bool InCall => Call.state == "talking";
+
+        public string StartCall(string person, bool video)
+        {
+            if (Call.state != "idle") return "you're already on a call";
+            if (_net == null || !_net.InRoom || _net.IdOf(person) == 0xFE) return $"{person} isn't here to call";
+            Call.with = person; Call.state = "ringing-out"; Call.video = video; Call.since = Time.unscaledTime;
+            SendCall("ring", video);
+            PhoneDevice.Tone("dialling");
+            Changed();
+            return "ringing " + person;
+        }
+
+        public void AnswerCall()
+        {
+            if (Call.state != "ringing-in") return;
+            Call.state = "talking"; Call.since = Time.unscaledTime;
+            SendCall("accept", Call.video);
+            PhoneDevice.Tone(null);
+            LogCall("in");
+            Changed();
+        }
+
+        public void DeclineCall() { if (Call.state == "ringing-in") { SendCall("decline", false); LogCall("missed"); Reset(); } }
+
+        public void HangUp() => EndCall(null, true);
+
+        void EndCall(string why, bool tell)
+        {
+            if (Call.state == "idle") return;
+            if (tell) SendCall("end", false);
+            if (Call.state == "talking") LogCall("ended");
+            Reset();
+            if (why != null) Note("call", "Call ended", why);
+        }
+
+        void Reset()
+        {
+            Call.with = null; Call.state = "idle"; Call.video = Call.theirVideo = Call.muted = false;
+            _remoteFrame = null;
+            PhoneDevice.Tone(null);
+            PhoneCamera.Use(PhoneCamera.Mode.Off, "call");
+            Changed();
+        }
+
+        public void SetCallVideo(bool on)
+        {
+            if (Call.state != "talking") return;
+            Call.video = on;
+            SendCall("video", on);
+            Changed();
+        }
+
+        public void MuteCall(bool on) { Call.muted = on; Changed(); }
+
+        void SendCall(string what, bool video)
+        {
+            byte id = _net.IdOf(Call.with ?? "");
+            if (id != 0xFE) _net.SendEnvelope(id, "call", new JObject { ["what"] = what, ["video"] = video }.ToString(Formatting.None));
+        }
+
+        void ReceiveCall(byte from, string who, JObject h)
+        {
+            string what = (string)h?["what"] ?? "";
+            bool video = (bool?)h?["video"] ?? false;
+            switch (what)
+            {
+                case "ring":
+                    if (Call.state != "idle" || Data.S.settings.doNotDisturb)
+                    {
+                        _net.SendEnvelope(from, "call", new JObject { ["what"] = Call.state != "idle" ? "busy" : "decline" }.ToString(Formatting.None));
+                        Note("call", "Missed call", who);
+                        LogCallWith(who, "missed");
+                        return;
+                    }
+                    Call.with = who; Call.state = "ringing-in"; Call.video = false; Call.theirVideo = video; Call.since = Time.unscaledTime;
+                    PhoneDevice.Tone("ring");
+                    PhoneDevice.Buzz();
+                    Notice?.Invoke($"{who} is calling you{(video ? " (video)" : "")}. Answer with phone_answer, or decline.");
+                    Changed();
+                    break;
+                case "accept":
+                    if (Call.with == who && Call.state == "ringing-out") { Call.state = "talking"; Call.since = Time.unscaledTime; Call.theirVideo = video; PhoneDevice.Tone(null); LogCall("out"); Changed(); Notice?.Invoke($"{who} picked up your call. You're talking now (say things aloud)."); }
+                    break;
+                case "decline": if (Call.with == who) { Note("call", who, "declined the call"); Notice?.Invoke($"{who} didn't take your call."); Reset(); } break;
+                case "busy": if (Call.with == who) { Note("call", who, "is on another call"); Reset(); } break;
+                case "end": if (Call.with == who) { if (Call.state == "ringing-in") { Note("call", "Missed call", who); LogCall("missed"); } else LogCall("ended"); Notice?.Invoke($"{who} hung up."); Reset(); } break;
+                case "video": if (Call.with == who) { Call.theirVideo = video; Changed(); } break;
+            }
+        }
+
+        void LogCall(string how) => LogCallWith(Call.with, how);
+        void LogCallWith(string who, string how)
+        {
+            Data.S.callLog.Add($"{PhoneData.Now:0}|{who}|{how}|{(Call.state == "talking" ? Time.unscaledTime - Call.since : 0):0}");
+            if (Data.S.callLog.Count > 200) Data.S.callLog.RemoveAt(0);
+            Data.Dirty();
+        }
+
+        void CallUpdate()
+        {
+            if (Call.state == "ringing-out" && Time.unscaledTime - Call.since > 35f) { Note("call", Call.with, "didn't answer"); Notice?.Invoke($"{Call.with} didn't answer."); SendCall("end", false); Reset(); }
+            if (Call.state == "ringing-in" && Time.unscaledTime - Call.since > 35f) { Note("call", "Missed call", Call.with); LogCall("missed"); Reset(); }
+            // my side of a video call: small pictures from the front camera, about eight a second
+            if (Call.state == "talking" && Call.video)
+            {
+                PhoneCamera.Use(PhoneCamera.Mode.Selfie, "call");
+                _frameClock += Time.unscaledDeltaTime;
+                if (_frameClock >= 0.125f && _net.PhoneBacklog < 4)
+                {
+                    _frameClock = 0;
+                    var jpg = PhoneCamera.Frame(256, 192, 55);
+                    byte id = _net.IdOf(Call.with);
+                    if (jpg != null && id != 0xFE) _net.SendEnvelope(id, "vframe", "", jpg, true);
+                }
+            }
+            else if (Call.state != "talking") PhoneCamera.Use(PhoneCamera.Mode.Off, "call");
+        }
+
+        // ================================================================== photos, videos, voice notes
+
+        public string TakePhoto(bool selfie)
+        {
+            var jpg = PhoneCamera.Photo(selfie);
+            if (jpg == null) return null;
+            PhoneDevice.Tone("shutter");
+            var f = Data.StoreMedia(jpg, ".jpg", "photo", Me);
+            Changed();
+            return f;
+        }
+
+        public void StartVideo(bool selfie) => PhoneCamera.StartRecording(selfie);
+
+        public string StopVideo()
+        {
+            var (bytes, seconds) = PhoneCamera.StopRecording();
+            if (bytes == null) return null;
+            var f = Data.StoreMedia(bytes, ".mp4", "video", Me, seconds);
+            Changed();
+            return f;
+        }
+
+        public void StartVoiceNote() => VoiceNotes.Start();
+
+        public string StopVoiceNote()
+        {
+            var (wav, seconds) = VoiceNotes.Stop();
+            if (wav == null) return null;
+            var f = Data.StoreMedia(wav, ".wav", "voice", Me, seconds);
+            Changed();
+            return f;
+        }
+
+        /// <summary>Stores a voice note made elsewhere (the AI's spoken words) and returns its file.</summary>
+        public string StoreVoice(byte[] wav, float seconds)
+        {
+            var f = Data.StoreMedia(wav, ".wav", "voice", Me, seconds);
+            Changed();
+            return f;
+        }
+
+        // ================================================================== photos taken for someone who can't (an AI's game has no graphics)
+
+        /// <summary>The AI's photos: asks a game that can draw (the person it's for, or the host) to take the picture of
+        /// her (a selfie) or of what she sees, and deliver it as a message from her, or post it on a site as her.</summary>
+        public string SnapFor(string person, string kind, string caption, string site = null)
+        {
+            if (_net == null || !_net.InRoom) return "you aren't in a room";
+            byte to = site != null ? RelayProtocol.HostId : _net.IdOf(person ?? "");
+            if (to == 0xFE) return $"{person} isn't here";
+            var header = new JObject { ["kind"] = kind == "view" ? "view" : "selfie", ["caption"] = caption ?? "", ["site"] = site, ["thread"] = Me }.ToString(Formatting.None);
+            _net.SendEnvelope(to, "snapreq", header);
+            if (site == null)
+            {
+                var t = Data.ThreadWith(person);
+                Data.Add(t, new PhoneData.Message { from = Me, kind = "text", text = $"[{(kind == "view" ? "a photo of what you see" : "a selfie")}]" + (string.IsNullOrEmpty(caption) ? "" : " " + caption), time = PhoneData.Now, read = true });
+            }
+            return site != null ? "posted" : "sent";
+        }
+
+        void SnapRequested(byte from, string who, JObject h)
+        {
+            if (h == null || NetGame.Headless) return;
+            var body = _net.BodyOfPlayer(from);
+            var root = _net.TransformOfPlayer(from);
+            if (root == null) return;
+            Vector3 eyes = body != null ? body.EyesWorld : root.position + Vector3.up * 1.45f;
+            var fwd = root.forward; fwd.y = 0; fwd = fwd.sqrMagnitude < 1e-4f ? Vector3.forward : fwd.normalized;
+            Vector3 pos; Quaternion rot;
+            bool selfie = (string)h["kind"] != "view";
+            if (selfie)
+            {
+                // held at arm's length, a little above and to one side, looking back at her face
+                pos = eyes + fwd * 0.55f + Vector3.up * 0.08f + Vector3.Cross(Vector3.up, fwd) * 0.12f;
+                rot = Quaternion.LookRotation(eyes - pos + Vector3.down * 0.03f, Vector3.up);
+            }
+            else { pos = eyes + fwd * 0.08f; rot = Quaternion.LookRotation(fwd, Vector3.up); }
+            var jpg = PhoneCamera.PhotoAt(pos, rot, selfie);
+            string caption = (string)h["caption"] ?? "";
+            string site = (string)h["site"];
+            if (!string.IsNullOrEmpty(site))
+            {
+                if (_net.IsHost) PostPhotoAs(who, site, caption, jpg);
+                return;
+            }
+            // delivered here as a message from her
+            var t = Data.ThreadWith(who);
+            var m = new PhoneData.Message { from = who, kind = "photo", text = caption, time = PhoneData.Now, media = Data.StoreMedia(jpg, ".jpg", "photo", who) };
+            Data.Add(t, m);
+            Note("message", who, "📷 Photo" + (caption.Length > 0 ? ": " + caption : ""), t.id);
+            PhoneDevice.Buzz();
+            MessageArrived?.Invoke(t, m);
+            Changed();
+        }
+
+        /// <summary>The host posts a photo on a site in someone's name (the AI's posts on the photo feed).</summary>
+        async void PostPhotoAs(string who, string site, string caption, byte[] jpg)
+        {
+            var up = new HttpRequest { Method = "POST", Path = $"/{site}/api/upload", Body = jpg };
+            up.Headers["Content-Type"] = "image/jpeg";
+            var r = await _store.Handle(up, who, false, () => RoomNames());
+            string url;
+            try { url = (string)JObject.Parse(Encoding.UTF8.GetString(r.Body))["url"]; } catch (Exception) { return; }
+            var add = new HttpRequest { Method = "POST", Path = $"/{site}/api/list/posts", Body = Encoding.UTF8.GetBytes(new JObject { ["caption"] = caption, ["media"] = url, ["video"] = false }.ToString(Formatting.None)) };
+            add.Headers["Content-Type"] = "application/json";
+            await _store.Handle(add, who, false, () => RoomNames());
+        }
+
+        // ================================================================== the TV: casting, slideshows, live camera, web pages
+
+        public string Cast(string file)
+        {
+            var p = Data.MediaPath(file);
+            if (p == null || _net == null) return "that isn't on your phone";
+            if (KindOf(file) == "photo") return Slideshow(new[] { file }, 3600);
+            _net.PlayOnTv(p);
+            return "playing on the TV";
+        }
+
+        /// <summary>Photos (and video clips) shown on the TV one after another, round and round, for everyone.</summary>
+        public string Slideshow(IEnumerable<string> files, float secondsEach)
+        {
+            var paths = files.Select(f => Data.MediaPath(f)).Where(p => p != null && KindOf(p) == "photo").ToList();
+            if (paths.Count == 0) return "pick some photos first";
+            if (!Together.Media.Ffmpeg.Available) return "the TV's player (ffmpeg) isn't with the game";
+            secondsEach = Mathf.Clamp(secondsEach, 1.5f, 3600f);
+            string list = Path.Combine(Data.Folder, "slideshow.txt");
+            string outFile = Path.Combine(Data.Folder, "slideshow.mp4");
+            var sb = new StringBuilder();
+            // round several times so it carries on looping for a good while (the TV plays a file once)
+            int rounds = Mathf.Clamp(Mathf.CeilToInt(1800f / (secondsEach * paths.Count)), 1, 60);
+            for (int r = 0; r < rounds; r++)
+                foreach (var p in paths) sb.Append("file '").Append(p.Replace("\\", "/").Replace("'", "")).Append("'\nduration ").Append(secondsEach.ToString("0.###", System.Globalization.CultureInfo.InvariantCulture)).Append('\n');
+            sb.Append("file '").Append(paths[paths.Count - 1].Replace("\\", "/")).Append("'\n");
+            File.WriteAllText(list, sb.ToString());
+            var net = _net;
+            Task.Run(() =>
+            {
+                var psi = new System.Diagnostics.ProcessStartInfo
+                {
+                    FileName = Together.Media.Ffmpeg.Path,
+                    Arguments = $"-hide_banner -loglevel error -y -f concat -safe 0 -i \"{list}\" -vf \"scale=1280:720:force_original_aspect_ratio=decrease,pad=1280:720:(ow-iw)/2:(oh-ih)/2:color=black,format=yuv420p\" -r 15 -c:v libx264 -preset veryfast -tune stillimage \"{outFile}\"",
+                    UseShellExecute = false, CreateNoWindow = true,
+                };
+                using (var proc = System.Diagnostics.Process.Start(psi)) proc.WaitForExit(120000);
+                if (File.Exists(outFile)) MainThread.Run(() => net.PlayOnTv(outFile));
+            });
+            return $"making a slideshow of {paths.Count} photo{(paths.Count == 1 ? "" : "s")} for the TV";
+        }
+
+        public string LiveToTv(bool on)
+        {
+            if (_net == null) return "no TV";
+            if (!on) { _net.StopTv(); PhoneCamera.Use(PhoneCamera.Mode.Off, "live"); return "stopped"; }
+            PhoneCamera.Use(PhoneCamera.Mode.Rear, "live");
+            _net.PlayOnTv($"http://127.0.0.1:{OsPort}/live.mjpg?t={Token}");
+            return "your camera is live on the TV";
+        }
+
+        // ================================================================== printing a photo into a frame
+
+        /// <summary>Prints a photo into a picture frame: on the wall you're looking at (or standing in front of you).</summary>
+        public string Print(string file, string frame = "frame_wall_portrait")
+        {
+            var p = Data.MediaPath(file);
+            if (p == null || KindOf(file) != "photo") return "that isn't a photo on your phone";
+            var jpg = PhotoPrints.PrepareForPrint(File.ReadAllBytes(p));
+            string hash = PhotoPrints.Hash(jpg);
+            PhotoPrints.Store(hash, jpg);
+            if (!Where(out var pos, out var rot)) return "there's nowhere to put it here";
+            var header = new JObject { ["hash"] = hash, ["frame"] = frame, ["pos"] = new JArray(pos.x, pos.y, pos.z), ["rot"] = new JArray(rot.x, rot.y, rot.z, rot.w) }.ToString(Formatting.None);
+            if (_net == null || !_net.InRoom) { PlacePrint(hash, frame, pos, rot); return "printed"; }
+            _net.SendEnvelope(NetGame.Everyone, "print", header, jpg);       // everyone keeps the photo; the host places the frame
+            if (_net.IsHost) PlacePrint(hash, frame, pos, rot);
+            return "printed: it's on the wall";
+        }
+
+        bool Where(out Vector3 pos, out Quaternion rot)
+        {
+            pos = default; rot = Quaternion.identity;
+            var cam = Camera.main;
+            if (cam == null) return false;
+            var ray = new Ray(cam.transform.position, cam.transform.forward);
+            if (Physics.Raycast(ray, out var hit, 3.5f, ~0, QueryTriggerInteraction.Ignore) && Mathf.Abs(hit.normal.y) < 0.3f)
+            {
+                // flat against the wall, facing out of it (catalogue things face their own +z)
+                rot = Quaternion.LookRotation(hit.normal, Vector3.up);
+                // (frames stand on their bottom edge: lower it so its middle is where I'm looking)
+                pos = hit.point + hit.normal * 0.02f - Vector3.up * 0.22f;
+                return true;
+            }
+            // nothing to hang it on: stood upright on the floor in front of me
+            var f = cam.transform.forward; f.y = 0; f = f.sqrMagnitude < 1e-4f ? Vector3.forward : f.normalized;
+            var at = cam.transform.position + f * 1.2f;
+            if (Physics.Raycast(at + Vector3.up * 0.5f, Vector3.down, out var floor, 4f)) at = floor.point; else at.y = 0;
+            pos = at;
+            rot = Quaternion.LookRotation(-f, Vector3.up);
+            return true;
+        }
+
+        void PrintArrived(byte from, string who, JObject h, byte[] jpg)
+        {
+            if (h == null) return;
+            string hash = (string)h["hash"];
+            PhotoPrints.Store(hash, jpg);
+            if (!_net.IsHost) return;
+            var pa = (JArray)h["pos"]; var ra = (JArray)h["rot"];
+            if (pa == null || ra == null) return;
+            PlacePrint(hash, (string)h["frame"] ?? "frame_wall_portrait", new Vector3((float)pa[0], (float)pa[1], (float)pa[2]), new Quaternion((float)ra[0], (float)ra[1], (float)ra[2], (float)ra[3]));
+        }
+
+        static void PlacePrint(string hash, string frame, Vector3 pos, Quaternion rot)
+        {
+            if (string.IsNullOrEmpty(frame) || frame.Contains("#") || Resources.Load<GameObject>("Catalogue/" + frame.Split('@')[0]) == null) frame = "frame_wall_portrait";
+            Together.Build.HouseLayout.Do(new Together.Build.HouseLayout.State { key = Together.Build.HouseLayout.NewKey(), id = frame + "#photo=" + hash, present = true, pos = pos, rot = rot });
+        }
+
+        /// <summary>Someone has just come in: they need the printed photos that are hanging in the house.</summary>
+        void OnJoined(byte id, string name)
+        {
+            if (_net == null || !_net.IsHost) return;
+            foreach (var s in Together.Build.HouseLayout.All())
+            {
+                if (!s.present || s.id == null) continue;
+                PhotoPrints.Split(s.id, out var hash);
+                var bytes = hash != null ? PhotoPrints.Bytes(hash) : null;
+                if (bytes != null) _net.SendEnvelope(id, "print", new JObject { ["hash"] = hash }.ToString(Formatting.None), bytes);
+            }
+        }
+
+        // ================================================================== the phone's own screens (OS server)
+
+        async Task<HttpResponse> OsRequest(HttpRequest req)
+        {
+            if (req.Path.StartsWith("/os/"))
+            {
+                string root = Path.Combine(Together.Platform.GameFolder, "Web", "PhoneOS");
+                if (!Directory.Exists(root)) root = Path.GetFullPath(Path.Combine(Application.dataPath, "..", "..", "Web_src", "PhoneOS"));
+                string rel = req.Path.Substring(4);
+                if (rel.Length == 0) rel = "index.html";
+                var full = Path.GetFullPath(Path.Combine(root, rel));
+                if (!full.StartsWith(Path.GetFullPath(root) + Path.DirectorySeparatorChar) || !File.Exists(full)) return HttpResponse.NotFound();
+                var res = HttpResponse.Bytes(File.ReadAllBytes(full), HttpServer.MimeOf(full));
+                res.Headers["Content-Security-Policy"] = $"default-src 'self' data: blob:; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: http://127.0.0.1:{SitesPort}; media-src 'self' data: blob:; connect-src 'self'; frame-src http://127.0.0.1:{SitesPort}; object-src 'none'";
+                return res;
+            }
+            // everything else needs the phone's key (the in-game sites are on another address and never see it)
+            if (req.Param("t") != Token && req.Header("X-Phone") != Token) return HttpResponse.Forbidden();
+            if (req.Path == "/live.mjpg") return PhoneCamera.MjpegResponse("live", 12);
+            if (req.Path == "/preview.mjpg") return PhoneCamera.MjpegResponse("preview", 15);
+            if (req.Path == "/remote.mjpg") return RemoteMjpeg();
+            if (req.Path.StartsWith("/media/"))
+            {
+                var p = Data.MediaPath(req.Path.Substring(7));
+                return p == null ? HttpResponse.NotFound() : HttpResponse.Bytes(File.ReadAllBytes(p), HttpServer.MimeOf(p));
+            }
+            if (req.Path.StartsWith("/bridge/")) return await PhoneBridge.Handle(this, req.Path.Substring(8), req);
+            return HttpResponse.NotFound();
+        }
+
+        HttpResponse RemoteMjpeg()
+        {
+            return new HttpResponse
+            {
+                Type = "multipart/x-mixed-replace; boundary=frame",
+                Stream = s =>
+                {
+                    byte[] last = null;
+                    var end = DateTime.UtcNow.AddMinutes(30);
+                    while (DateTime.UtcNow < end && Call.state == "talking")
+                    {
+                        var f = _remoteFrame;
+                        if (f != null && f != last)
+                        {
+                            last = f;
+                            var head = Encoding.ASCII.GetBytes($"--frame\r\nContent-Type: image/jpeg\r\nContent-Length: {f.Length}\r\n\r\n");
+                            s.Write(head, 0, head.Length); s.Write(f, 0, f.Length);
+                            s.Write(new byte[] { 13, 10 }, 0, 2);
+                            s.Flush();
+                        }
+                        Thread.Sleep(60);
+                    }
+                },
+            };
+        }
+
+        public long Version => Interlocked.Read(ref _version);
+        public Task WaitChange() => _changed.Task;
+
+        public JArray TakeNotes()
+        {
+            lock (_notes) { var a = new JArray(_notes); _notes.Clear(); return a; }
+        }
+
+        public IEnumerable<string> TypingIn(string threadId)
+        {
+            var t = Data.Find(threadId);
+            if (t == null) yield break;
+            foreach (var kv in _typing.ToList())
+            {
+                if (Time.unscaledTime - kv.Value > 4f) continue;
+                var parts = kv.Key.Split('|');
+                if (parts.Length == 2 && (parts[1] == t.id || (!t.IsGroup && parts[0] == t.id && parts[1] == Me))) yield return parts[0];
+            }
+        }
+
+        public double SeenBy(string person) => _seenBy.TryGetValue(person, out var t) ? t : 0;
+    }
+}

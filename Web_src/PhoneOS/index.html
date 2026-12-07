@@ -1,0 +1,101 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Phone</title>
+<link rel="stylesheet" href="os.css">
+</head>
+<body>
+<div id="phone" data-theme="sleek">
+  <div id="wall"></div>
+  <div id="status"><span id="sbTime">9:41</span><span class="right" id="sbRight"></span></div>
+  <div id="island"></div>
+
+  <section class="screen show" id="lock">
+    <div class="date" id="lockDate"></div>
+    <div class="time" id="lockTime"></div>
+    <div class="notes" id="lockNotes"></div>
+    <div class="hint">Tap to open</div>
+  </section>
+
+  <section class="screen" id="home">
+    <div class="widgets" id="widgets"></div>
+    <div class="apps" id="apps"></div>
+    <div class="dock" id="dock"></div>
+  </section>
+
+  <section class="screen app" id="messages">
+    <div class="bar"><h1>Messages</h1><button class="iconbtn" id="newGroup" title="New group"></button><button class="iconbtn accent" id="newMsg" title="New message"></button></div>
+    <div class="scroll"><div class="list" id="threads"></div></div>
+  </section>
+
+  <section class="screen app" id="chat">
+    <div class="bar"><button class="iconbtn" data-back></button><div class="who" id="chatWho"></div><button class="iconbtn" id="chatCall"></button><button class="iconbtn" id="chatVideo"></button></div>
+    <div class="scroll" id="chatScroll"><div class="msgs" id="msgs"></div></div>
+    <div class="composer" id="composer"></div>
+  </section>
+
+  <section class="screen app" id="phoneapp">
+    <div class="bar"><h1>Phone</h1></div>
+    <div class="scroll"><div class="list" id="people"></div></div>
+  </section>
+
+  <section class="screen" id="call"></section>
+
+  <section class="screen" id="camera">
+    <div class="view" id="camView"><img id="camImg" alt=""><div class="flash" id="camFlash"></div></div>
+    <div class="modes" id="camModes"></div>
+    <div class="shoot" id="camShoot"></div>
+  </section>
+
+  <section class="screen app" id="gallery">
+    <div class="bar"><h1>Photos</h1><button class="pill" id="selBtn">Select</button></div>
+    <div class="scroll"><div class="grid" id="tiles"></div></div>
+    <div class="toolbar" id="galleryTools"></div>
+  </section>
+
+  <section class="screen app" id="voice">
+    <div class="bar"><h1>Voice notes</h1></div>
+    <div class="scroll"><div class="list" id="voiceList"></div></div>
+    <div style="display:flex;justify-content:center;padding:20px 0 70px"><button class="round red" id="voiceRec" style="width:160px;height:160px"></button></div>
+  </section>
+
+  <section class="screen app" id="browser">
+    <div class="chrome"><input class="addr" id="addr" spellcheck="false" placeholder="Search or type a site"><button class="iconbtn" id="tvBtn" title="Put this page on the TV"></button></div>
+    <iframe id="frame" sandbox="allow-scripts allow-forms allow-same-origin allow-modals" referrerpolicy="same-origin"></iframe>
+    <div class="navs"><button class="iconbtn" id="navBack"></button><button class="iconbtn" id="navFwd"></button><button class="iconbtn" id="navHome"></button><button class="iconbtn" id="navReload"></button></div>
+  </section>
+
+  <section class="screen app" id="profile">
+    <div class="bar"><button class="iconbtn" data-back></button><h2>Profile</h2><span style="width:62px"></span></div>
+    <div class="scroll"><div class="list" id="profileBody"></div></div>
+  </section>
+
+  <section class="screen app" id="music">
+    <div class="bar"><h1>Music</h1></div>
+    <div class="scroll"><div class="list" id="musicBody"></div></div>
+  </section>
+
+  <section class="screen app" id="house">
+    <div class="bar"><h1>Home</h1></div>
+    <div class="scroll"><div class="list" id="houseBody"></div></div>
+  </section>
+
+  <section class="screen app" id="admin">
+    <div class="bar"><h1>Room</h1></div>
+    <div class="scroll"><div class="list" id="adminBody"></div></div>
+  </section>
+
+  <section class="screen app" id="settings">
+    <div class="bar"><h1>Settings</h1></div>
+    <div class="scroll"><div class="list" id="settingsBody"></div></div>
+  </section>
+
+  <div class="sheet" id="sheet"><div class="grabber"></div><div id="sheetBody" class="scroll"></div></div>
+  <div id="toast"></div>
+  <div class="homebar" id="homebar" title="Home"></div>
+</div>
+<script src="icons.js"></script>
+<script src="os.js"></script>
+</body>
+</html>

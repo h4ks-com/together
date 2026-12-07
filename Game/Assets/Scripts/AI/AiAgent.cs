@@ -68,6 +68,7 @@ namespace Together.AI
             _personality = prompt != null && File.Exists(prompt) ? File.ReadAllText(prompt) : AiSpawner.DefaultPersonality;
             _personality = _personality.Replace("{name}", Name).Trim();
             _tools = Tools();
+            foreach (var t in PhoneTools()) _tools.Add(t);
             LoadRooms();
             _startedAt = Time.time;
             LoadCatalogueNames();
@@ -87,10 +88,11 @@ namespace Together.AI
             float up = from != null ? Mathf.Abs(from.position.y - _me.transform.position.y) : 99f;
             bool named = text.IndexOf(Name, StringComparison.OrdinalIgnoreCase) >= 0
                 || Regex.Split(text.ToLowerInvariant(), @"[^\p{L}]+").Any(w => w.Length >= 3 && Near(w, Name.ToLowerInvariant()));
-            bool near = dist <= 12f && up < 2.6f;
+            bool onPhone = Together.Phone.PhoneHub.Instance != null && Together.Phone.PhoneHub.Instance.InCallWith(who);
+            bool near = (dist <= 12f && up < 2.6f) || onPhone;
             if (!near && !named) { Debug.Log($"[AI] too far to hear {who} ({dist:0} m)"); return; }
-            string how = typed ? "says (typed)" : "says";
-            string where = near ? $"{dist:0.0} m away" : $"calling from the {(from != null ? RoomOf(from.position) : "house")}, too far to hear you answer from here";
+            string how = typed ? "says (typed)" : onPhone ? "says (on the phone)" : "says";
+            string where = onPhone ? "on a phone call with you; answer aloud and they hear you" : near ? $"{dist:0.0} m away" : $"calling from the {(from != null ? RoomOf(from.position) : "house")}, too far to hear you answer from here";
             if (_asleep)
             {
                 if (!named && dist > 6f) return;      // asleep: only a voice close by, or her name, wakes her

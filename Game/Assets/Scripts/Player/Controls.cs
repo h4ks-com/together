@@ -51,6 +51,7 @@ namespace Together.Player
             A("grab", "CLOSE HAND (HOLD)", "While using your hands: grab, carry, throw on release", Bind.M(0)),
             A("hand_left", "LEFT HAND", "While using your hands; with the right hand's key held, both", Bind.K(Key.Q)),
             A("hand_right", "RIGHT HAND", "While using your hands; with the left hand's key held, both", Bind.K(Key.E)),
+            A("phone", "PHONE", "Raise or lower your phone; while it's up, the mouse uses its screen", Bind.K(Key.P)),
             A("lock", "LOCK / UNLOCK DOOR", "Host only", Bind.K(Key.L)),
             A("camera", "CAMERA VIEW", "First person, or behind your head", Bind.K(Key.C)),
             A("build", "BUILD MODE", "Host only: rearrange the house, add furniture", Bind.K(Key.B)),

@@ -39,6 +39,7 @@ crashlytics-build.properties
 /Staging/
 /nettest/
 /playtest/
+/phonetest/
 /Shots/
 *.log
 /*.out

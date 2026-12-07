@@ -1,0 +1,243 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Party Night</title>
+<style>
+  :root { --bg: #1a0b2e; --card: #2a1450; --ink: #fff; --soft: #c9b6ff; --a: #ff4f9a; --b: #ffd23f; }
+  * { box-sizing: border-box; touch-action: manipulation; }
+  body { margin: 0; min-height: 100vh; background: radial-gradient(circle at 20% 0%, #5b1f9e 0%, transparent 50%), radial-gradient(circle at 100% 100%, #c2185b 0%, transparent 45%), var(--bg); color: var(--ink); font: 17px/1.4 "Segoe UI", system-ui, sans-serif; }
+  .wrap { max-width: 560px; margin: 0 auto; padding: 20px 16px 40px; }
+  h1 { font: 900 42px/1 "Segoe UI Black", "Arial Black", sans-serif; margin: 6px 0 4px; letter-spacing: -1px; background: linear-gradient(90deg, var(--b), var(--a)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .sub { color: var(--soft); margin-bottom: 18px; }
+  .btn { display: block; width: 100%; border: none; border-radius: 18px; padding: 18px; font: 800 20px "Segoe UI", sans-serif; color: #1a0b2e; background: linear-gradient(90deg, var(--b), #ffb03f); cursor: pointer; margin: 10px 0; box-shadow: 0 6px 0 #b8741a; }
+  .btn:active { transform: translateY(4px); box-shadow: 0 2px 0 #b8741a; }
+  .btn.alt { background: var(--card); color: #fff; box-shadow: 0 6px 0 #170830; }
+  .players { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 18px; }
+  .chip { background: var(--card); border-radius: 999px; padding: 8px 14px; font-weight: 700; }
+  .games { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .game { border-radius: 20px; padding: 18px; cursor: pointer; border: 3px solid transparent; }
+  .game.on { border-color: var(--b); }
+  .game b { font-size: 20px; display: block; margin: 8px 0 4px; }
+  .game span { font-size: 14px; opacity: .85; }
+  .answers { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 16px; }
+  .ans { border: none; border-radius: 20px; min-height: 140px; color: #fff; font: 800 20px "Segoe UI", sans-serif; cursor: pointer; padding: 12px; box-shadow: 0 6px 0 rgba(0,0,0,.35); }
+  .ans:active { transform: translateY(4px); }
+  .big { font: 900 34px/1.2 "Segoe UI", sans-serif; text-align: center; margin: 30px 0 10px; }
+  .msg { text-align: center; color: var(--soft); font-size: 19px; }
+  .pts { text-align: center; font: 900 56px "Segoe UI Black", sans-serif; color: var(--b); }
+  canvas { width: 100%; aspect-ratio: 4/3; background: #fff; border-radius: 18px; touch-action: none; display: block; }
+  .tools { display: flex; gap: 8px; margin: 10px 0; flex-wrap: wrap; align-items: center; }
+  .sw { width: 38px; height: 38px; border-radius: 50%; border: 3px solid transparent; cursor: pointer; }
+  .sw.on { border-color: #fff; }
+  .word { text-align: center; font: 900 30px "Segoe UI", sans-serif; letter-spacing: 2px; margin: 8px 0; color: var(--b); }
+  form.g { display: flex; gap: 8px; margin: 14px 0; }
+  form.g input { flex: 1; border-radius: 14px; border: none; padding: 14px; font-size: 18px; }
+  .feed { background: rgba(0,0,0,.25); border-radius: 14px; padding: 10px 14px; max-height: 220px; overflow-y: auto; }
+  .feed div { padding: 3px 0; }
+  .ok { color: #6cff9a; font-weight: 800; }
+  .timer { height: 10px; border-radius: 10px; background: rgba(255,255,255,.15); overflow: hidden; margin: 10px 0; }
+  .timer i { display: block; height: 100%; background: linear-gradient(90deg, var(--b), var(--a)); transition: width .4s linear; }
+  table { width: 100%; border-collapse: collapse; margin: 10px 0; }
+  td { padding: 10px 6px; border-bottom: 1px solid rgba(255,255,255,.1); font-size: 19px; }
+  td:last-child { text-align: right; font-weight: 800; color: var(--b); }
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<script src="/kit/kit.js"></script>
+<script src="party.js"></script>
+<script>
+const SHAPES = ['▲', '◆', '●', '■'];
+const ANSWER_COLOURS = ['#e21b3c', '#1368ce', '#d89e00', '#26890c'];
+let me = null, R = { phase: 'lobby', players: [] }, answers = [], guesses = [], strokes = [], pick = 'trivia', seqStrokes = -1;
+const app = document.getElementById('app');
+const key = r => `${r.id}:${r.round}`;
+const isMaster = () => me && R.master === me.name && R.phase !== 'lobby';
+
+// ------------------------------------------------------------------ joining and the lobby
+async function join() {
+  R = await Party.room();
+  if (!R.players.includes(me.name)) { R.players = [...R.players, me.name]; await Party.setRoom(R); }
+}
+function lobby() {
+  app.innerHTML = `<h1>Party Night</h1><div class="sub">Phones are the controllers, the TV is the stage.</div>
+    <button class="btn alt" id="tv">📺 Put Party Night on the TV</button>
+    <div class="sub" style="margin-top:14px">Playing tonight:</div><div class="players">${R.players.map(p => `<span class="chip">${Kit.esc(p)}</span>`).join('')}</div>
+    <div class="games">
+      <div class="game ${pick === 'trivia' ? 'on' : ''}" data-g="trivia" style="background:linear-gradient(135deg,#1368ce,#7b2ff7)">🧠<b>Brain Buzz</b><span>Ten quick questions. Fast and right scores most.</span></div>
+      <div class="game ${pick === 'doodle' ? 'on' : ''}" data-g="doodle" style="background:linear-gradient(135deg,#e21b3c,#ff8a00)">🎨<b>Doodle Dash</b><span>Take turns drawing a secret word; everyone guesses.</span></div>
+    </div>
+    <button class="btn" id="start">Start ${pick === 'trivia' ? 'Brain Buzz' : 'Doodle Dash'}</button>
+    ${R.players.length < 2 ? '<div class="msg">It\'s more fun with two or more, but you can play alone.</div>' : ''}`;
+  document.getElementById('tv').onclick = () => Kit.tv('/party/tv.html');
+  app.querySelectorAll('[data-g]').forEach(el => el.onclick = () => { pick = el.dataset.g; lobby(); });
+  document.getElementById('start').onclick = start;
+}
+async function start() {
+  R = await Party.room();
+  const players = R.players.length ? R.players : [me.name];
+  const base = { id: Math.random().toString(36).slice(2, 8), master: me.name, players, round: 0, scores: Object.fromEntries(players.map(p => [p, 0])) };
+  if (pick === 'trivia') {
+    const order = Party.shuffle(Party.TRIVIA.map((_, i) => i)).slice(0, 10);
+    R = { ...base, game: 'trivia', phase: 'question', order, total: order.length, deadline: Party.now() + 20000, dur: 20000 };
+  } else {
+    const order = Party.shuffle(players);
+    R = { ...base, game: 'doodle', phase: 'draw', order, total: order.length, drawer: order[0], word: Party.WORDS[Math.floor(Math.random() * Party.WORDS.length)], deadline: Party.now() + 75000, dur: 75000, guessed: [], revealed: [] };
+  }
+  await Party.setRoom(R);
+  Kit.tv('/party/tv.html');
+}
+
+// ------------------------------------------------------------------ playing
+function timer() { const left = Math.max(0, R.deadline - Party.now()); return `<div class="timer"><i style="width:${100 * left / (R.dur || 1)}%"></i></div>`; }
+function trivia() {
+  const q = Party.TRIVIA[R.order[R.round]];
+  const mine = answers.find(a => a.k === key(R) && a.by === me.name);
+  const sig = R.phase + ':' + R.round + ':' + (mine ? mine.choice : '-');
+  if (app.dataset.sig === sig) { const t = app.querySelector('.timer'); if (t) t.outerHTML = timer(); return; }
+  app.dataset.sig = sig;
+  if (R.phase === 'question') {
+    if (mine) { app.innerHTML = `<div class="big">Locked in!</div><div class="msg">${SHAPES[mine.choice]} ${Kit.esc(q[1][mine.choice])}</div><div class="msg">Waiting for the others…</div>${timer()}`; return; }
+    app.innerHTML = `<div class="msg">Question ${R.round + 1} of ${R.total}</div><div class="big" style="font-size:24px">${Kit.esc(q[0])}</div>${timer()}<div class="answers">${q[1].map((t, i) => `<button class="ans" data-a="${i}" style="background:${ANSWER_COLOURS[i]}">${SHAPES[i]}<br>${Kit.esc(t)}</button>`).join('')}</div>`;
+    app.querySelectorAll('[data-a]').forEach(b => b.onclick = () => Kit.add('answers', { k: key(R), choice: +b.dataset.a, at: Party.now() }));
+  } else if (R.phase === 'reveal') {
+    const right = mine && mine.choice === q[2];
+    app.innerHTML = `<div class="big">${right ? '✅ Correct!' : mine ? '❌ Not quite' : '⏰ Too slow'}</div><div class="msg">It was ${SHAPES[q[2]]} ${Kit.esc(q[1][q[2]])}</div><div class="pts">${R.scores[me.name] || 0}</div><div class="msg">your points</div>`;
+  }
+}
+function doodle() {
+  const drawing = R.drawer === me.name;
+  if (R.phase === 'reveal') { app.innerHTML = `<div class="big">The word was</div><div class="word">${Kit.esc(R.word)}</div><div class="pts">${R.scores[me.name] || 0}</div><div class="msg">your points</div>`; return; }
+  if (drawing) {
+    if (!document.getElementById('pad')) {
+      app.innerHTML = `<div class="msg">You're drawing:</div><div class="word">${Kit.esc(R.word)}</div>${timer()}<canvas id="pad" width="800" height="600"></canvas><div class="tools">${Party.COLOURS.concat('#111111', '#ffffff').map((c, i) => `<span class="sw ${i === 0 ? 'on' : ''}" data-c="${c}" style="background:${c}"></span>`).join('')}<button class="btn alt" style="width:auto;padding:10px 16px;margin:0" id="clr">Clear</button></div><div class="feed" id="feed"></div>`;
+      setupPad();
+    } else { app.querySelector('.timer').outerHTML = timer(); }
+    drawFeed();
+    return;
+  }
+  const got = (R.guessed || []).includes(me.name);
+  if (!document.getElementById('gform') || got !== app.dataset.got) {
+    app.dataset.got = got;
+    app.innerHTML = `<div class="msg">${Kit.esc(R.drawer)} is drawing</div><div class="word">${Party.hint(R.word, R.revealed || [])}</div>${timer()}${got ? '<div class="big">🎉 You got it!</div>' : `<form class="g" id="gform"><input placeholder="Your guess…" autocomplete="off" maxlength="40"><button class="btn" style="width:auto;margin:0;padding:12px 18px">Guess</button></form>`}<div class="feed" id="feed"></div>`;
+    const f = document.getElementById('gform');
+    if (f) f.onsubmit = e => { e.preventDefault(); const i = f.querySelector('input'); const t = i.value.trim(); i.value = ''; if (t) Kit.add('guesses', { k: key(R), text: t }); };
+  } else { app.querySelector('.timer').outerHTML = timer(); app.querySelector('.word').textContent = Party.hint(R.word, R.revealed || []); }
+  drawFeed();
+}
+function drawFeed() {
+  const f = document.getElementById('feed');
+  if (!f) return;
+  const norm = s => s.toLowerCase().replace(/[^a-z]/g, '');
+  f.innerHTML = guesses.filter(g => g.k === key(R)).slice(-12).map(g => (R.guessed || []).includes(g.by) && norm(g.text) === norm(R.word || '') ? `<div class="ok">${Kit.esc(g.by)} guessed it!</div>` : `<div><b>${Kit.esc(g.by)}:</b> ${Kit.esc(g.text)}</div>`).join('');
+  f.scrollTop = f.scrollHeight;
+}
+function setupPad() {
+  const c = document.getElementById('pad'), ctx = c.getContext('2d');
+  let colour = Party.COLOURS[0], drawing = false, buf = [], last = null;
+  ctx.lineCap = ctx.lineJoin = 'round';
+  app.querySelectorAll('[data-c]').forEach(s => s.onclick = () => { colour = s.dataset.c; app.querySelectorAll('.sw').forEach(x => x.classList.toggle('on', x === s)); });
+  document.getElementById('clr').onclick = () => { ctx.clearRect(0, 0, c.width, c.height); Kit.add('strokes', { k: key(R), clear: true }); };
+  const pos = e => { const r = c.getBoundingClientRect(); return [(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height]; };
+  const size = () => colour === '#ffffff' ? 0.045 : 0.012;
+  c.onpointerdown = e => { drawing = true; last = pos(e); buf = [...last]; flush.start = true; c.setPointerCapture(e.pointerId); };
+  c.onpointermove = e => {
+    if (!drawing) return;
+    const p = pos(e);
+    ctx.strokeStyle = colour; ctx.lineWidth = size() * c.width;
+    ctx.beginPath(); ctx.moveTo(last[0] * c.width, last[1] * c.height); ctx.lineTo(p[0] * c.width, p[1] * c.height); ctx.stroke();
+    last = p; buf.push(+p[0].toFixed(4), +p[1].toFixed(4));
+  };
+  c.onpointerup = () => { drawing = false; flush(); };
+  function flush() {
+    if (buf.length < 2) return;
+    Kit.add('strokes', { k: key(R), c: colour, s: size(), p: buf, n: !!flush.start });
+    buf = drawing ? [...last] : []; flush.start = false;
+  }
+  setInterval(() => { if (drawing) flush(); }, 150);
+}
+function over() {
+  const rows = Object.entries(R.scores).sort((a, b) => b[1] - a[1]);
+  app.innerHTML = `<h1>Final scores</h1><div class="big">🏆 ${Kit.esc(rows[0] ? rows[0][0] : '')}</div><table>${rows.map((r, i) => `<tr><td>${['🥇', '🥈', '🥉'][i] || ''} ${Kit.esc(r[0])}</td><td>${r[1]}</td></tr>`).join('')}</table>${R.master === me.name ? '<button class="btn" id="again">Back to the lobby</button>' : '<div class="msg">The game master can start another round.</div>'}`;
+  const a = document.getElementById('again');
+  if (a) a.onclick = () => Party.setRoom({ phase: 'lobby', players: R.players });
+}
+function draw() {
+  if (R.phase === 'lobby' || !R.game) return lobby();
+  if (R.phase === 'over') return over();
+  if (R.game === 'trivia') trivia(); else doodle();
+}
+
+// ------------------------------------------------------------------ the game master moves the game along
+let busy = false;
+async function master() {
+  if (!isMaster() || busy) return;
+  busy = true;
+  try {
+    const t = Party.now();
+    if (R.game === 'trivia' && R.phase === 'question') {
+      const mine = answers.filter(a => a.k === key(R));
+      const by = new Map(); for (const a of mine) if (!by.has(a.by)) by.set(a.by, a);
+      if (t > R.deadline || R.players.every(p => by.has(p))) {
+        const q = Party.TRIVIA[R.order[R.round]];
+        const start = R.deadline - R.dur;
+        for (const [p, a] of by) if (a.choice === q[2]) R.scores[p] = (R.scores[p] || 0) + 500 + Math.round(500 * Math.max(0, 1 - (a.at - start) / R.dur));
+        R.phase = 'reveal'; R.deadline = t + 5000; R.dur = 5000;
+        await Party.setRoom(R);
+      }
+    } else if (R.game === 'trivia' && R.phase === 'reveal' && t > R.deadline) {
+      if (R.round + 1 >= R.total) R.phase = 'over';
+      else { R.round++; R.phase = 'question'; R.deadline = t + 20000; R.dur = 20000; }
+      await Party.setRoom(R);
+    } else if (R.game === 'doodle' && R.phase === 'draw') {
+      let changed = false;
+      const norm = s => s.toLowerCase().replace(/[^a-z]/g, '');
+      for (const g of guesses.filter(g => g.k === key(R) && !g.checked)) {
+        g.checked = true;
+        if (g.by !== R.drawer && !R.guessed.includes(g.by) && norm(g.text) === norm(R.word)) {
+          R.guessed.push(g.by);
+          const left = Math.max(0, R.deadline - t) / R.dur;
+          R.scores[g.by] = (R.scores[g.by] || 0) + 200 + Math.round(600 * left);
+          R.scores[R.drawer] = (R.scores[R.drawer] || 0) + 100;
+          changed = true;
+        }
+      }
+      // letters revealed as time runs out
+      const frac = 1 - (R.deadline - t) / R.dur;
+      const want = frac > 0.75 ? 2 : frac > 0.5 ? 1 : 0;
+      if ((R.revealed || []).length < want) {
+        const free = R.word.split('').map((c, i) => i).filter(i => R.word[i] !== ' ' && !R.revealed.includes(i));
+        if (free.length > 1) { R.revealed.push(free[Math.floor(Math.random() * free.length)]); changed = true; }
+      }
+      const guessers = R.players.filter(p => p !== R.drawer);
+      if (t > R.deadline || (guessers.length && guessers.every(p => R.guessed.includes(p)))) { R.phase = 'reveal'; R.deadline = t + 6000; R.dur = 6000; changed = true; }
+      if (changed) await Party.setRoom(R);
+    } else if (R.game === 'doodle' && R.phase === 'reveal' && t > R.deadline) {
+      if (R.round + 1 >= R.total) R.phase = 'over';
+      else { R.round++; R.drawer = R.order[R.round]; R.word = Party.WORDS[Math.floor(Math.random() * Party.WORDS.length)]; R.phase = 'draw'; R.deadline = t + 75000; R.dur = 75000; R.guessed = []; R.revealed = []; }
+      await Party.setRoom(R);
+    }
+  } finally { busy = false; }
+}
+setInterval(() => { master(); if (R.phase !== 'lobby' && R.phase !== 'over') draw(); }, 500);
+
+(async () => {
+  me = await Kit.me();
+  await join();
+  Kit.live(async () => {
+    const before = R.phase + R.round + R.game + R.id;
+    R = await Party.room();
+    answers = (await Kit.list('answers')).items;
+    const g = (await Kit.list('guesses')).items;
+    const checked = new Set(guesses.filter(x => x.checked).map(x => x.id));
+    guesses = g.map(x => checked.has(x.id) ? { ...x, checked: true } : x);
+    if (R.phase + R.round + R.game + R.id !== before) { app.innerHTML = ''; delete app.dataset.sig; delete app.dataset.got; }
+    if (R.phase === 'lobby' && !R.players.includes(me.name)) await join();
+    if (!(document.activeElement && document.activeElement.tagName === 'INPUT' && R.phase === 'lobby')) draw();
+  });
+})();
+</script>
+</body>
+</html>

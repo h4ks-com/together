@@ -1,0 +1,14 @@
+{
+  "title": "Glimpse",
+  "description": "Share photos and videos with everyone in the house, like and comment",
+  "icon": "📸",
+  "keywords": ["photos", "social", "feed", "posts", "likes", "comments", "pictures", "videos"],
+  "ai": {
+    "about": "A photo feed. A post has a caption and (usually) a photo; people like posts with the ❤️ reaction and comment on them.",
+    "photoPosts": "posts",
+    "lists": {
+      "posts": { "about": "photo posts", "fields": { "caption": "what you say about the photo" } },
+      "comments": { "about": "comments on posts", "fields": { "post": "the id of the post", "text": "the comment" } }
+    }
+  }
+}

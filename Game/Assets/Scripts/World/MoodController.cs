@@ -47,7 +47,7 @@ namespace Together.World
             if (Together.Player.Controls.Down("mood_eerie")) Pick("eerie");
         }
 
-        void Pick(string mood)
+        public void Pick(string mood)
         {
             Set(mood);
             UserChanged?.Invoke(mood);

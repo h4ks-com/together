@@ -1,0 +1,78 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Computer</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; overflow: hidden; font-family: "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif; background: #0e1220; color: #eef1f8; }
+  #top { height: 62px; display: flex; align-items: center; gap: 10px; padding: 0 14px; background: linear-gradient(180deg, #1c2236, #151a2b); border-bottom: 1px solid #2a3150; }
+  button { height: 40px; min-width: 40px; border-radius: 10px; border: none; background: #262d47; color: #eef1f8; font: 600 15px inherit; cursor: pointer; padding: 0 12px; }
+  button:hover { background: #333c5f; }
+  #addr { flex: 1; height: 40px; border-radius: 20px; border: 1px solid #2f3758; background: #0e1220; color: #eef1f8; padding: 0 18px; font: 16px inherit; outline: none; }
+  #addr:focus { border-color: #7aa2ff; }
+  #tabs { display: flex; gap: 6px; padding: 8px 14px 0; background: #121729; }
+  .tab { padding: 8px 16px; border-radius: 10px 10px 0 0; background: #1b2136; font-size: 14px; cursor: pointer; max-width: 220px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tab.on { background: #262d47; }
+  iframe { width: 100%; height: calc(100% - 62px - 37px); border: none; background: #fff; display: block; }
+  .brand { font-weight: 800; letter-spacing: .5px; color: #7aa2ff; margin-right: 6px; }
+</style>
+</head>
+<body>
+<div id="tabs"></div>
+<div id="top">
+  <span class="brand">◐ Glimmer</span>
+  <button id="back" title="Back">◀</button><button id="fwd" title="Forward">▶</button><button id="reload" title="Reload">⟳</button><button id="home" title="Home">⌂</button>
+  <input id="addr" spellcheck="false" placeholder="Search or type a site">
+  <button id="newtab" title="New tab">＋</button><button id="tv" title="Put this page on the TV">⧉ TV</button>
+</div>
+<iframe id="frame" sandbox="allow-scripts allow-forms allow-same-origin allow-modals"></iframe>
+<script>
+const T = new URLSearchParams(location.search).get('t') || '';
+let SITES = '';
+const tabs = [{ url: '', title: 'Search' }];
+let cur = 0;
+const $ = s => document.querySelector(s);
+async function api(op, body) {
+  const r = await fetch('/bridge/' + op, { method: body ? 'POST' : 'GET', headers: { 'X-Phone': T, 'Content-Type': 'application/json' }, body: body ? JSON.stringify(body) : undefined });
+  return r.json();
+}
+function drawTabs() {
+  $('#tabs').innerHTML = tabs.map((t, i) => `<div class="tab ${i === cur ? 'on' : ''}" data-i="${i}">${(t.title || 'New tab').replace(/</g, '&lt;')} ${tabs.length > 1 ? '<span data-x="' + i + '"> ✕</span>' : ''}</div>`).join('');
+  document.querySelectorAll('.tab').forEach(el => el.onclick = e => {
+    if (e.target.dataset.x !== undefined) { tabs.splice(+e.target.dataset.x, 1); cur = Math.min(cur, tabs.length - 1); open(tabs[cur].url); return; }
+    cur = +el.dataset.i; open(tabs[cur].url);
+  });
+}
+function open(url) {
+  url = (url || '').trim();
+  if (!url) url = SITES + '/search/';
+  else if (!/^https?:/.test(url)) {
+    if (url.startsWith('/')) url = SITES + url;
+    else if (/^[a-z0-9_-]+(\/.*)?$/i.test(url) && !url.includes(' ')) url = SITES + '/' + url + (url.includes('/') ? '' : '/');
+    else url = SITES + '/search/?q=' + encodeURIComponent(url);
+  }
+  if (!url.startsWith(SITES)) return;
+  tabs[cur].url = url;
+  $('#frame').src = url;
+  $('#addr').value = url.replace(SITES + '/', '');
+  drawTabs();
+}
+$('#addr').onkeydown = e => { if (e.key === 'Enter') open($('#addr').value); };
+$('#back').onclick = () => $('#frame').contentWindow.postMessage({ kit: 'back' }, '*');
+$('#fwd').onclick = () => $('#frame').contentWindow.postMessage({ kit: 'forward' }, '*');
+$('#reload').onclick = () => open(tabs[cur].url);
+$('#home').onclick = () => open('');
+$('#newtab').onclick = () => { tabs.push({ url: '', title: 'New tab' }); cur = tabs.length - 1; open(''); };
+$('#tv').onclick = () => api('tvweb', { url: tabs[cur].url });
+window.addEventListener('message', async e => {
+  if (e.origin !== SITES) return;
+  const d = e.data || {};
+  if (d.kit === 'nav') { tabs[cur].url = d.url; tabs[cur].title = d.title || d.url; if (document.activeElement !== $('#addr')) $('#addr').value = d.url.replace(SITES + '/', ''); drawTabs(); }
+  if (d.kit === 'tv') api('tvweb', { url: SITES + d.path });
+  if (d.kit === 'castvideo') api('castsite', { path: d.path });
+});
+api('state').then(s => { SITES = s.sites; open(''); });
+</script>
+</body>
+</html>

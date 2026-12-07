@@ -22,6 +22,8 @@ namespace Together.Media
         /// sound's volume multiplies by this.</summary>
         public float Gain { get; private set; } = 1f;
         public int WallsBetween { get; private set; }
+        /// <summary>Heard without the walls (a voice on a phone call): no dulling.</summary>
+        public bool Bypass;
 
         void Awake()
         {
@@ -48,7 +50,7 @@ namespace Together.Media
             float gain = _walls <= 1f ? Mathf.Lerp(1f, 0.12f, _walls) : Mathf.Lerp(0.12f, 0.03f, Mathf.Clamp01(_walls - 1f));
             float cutoff = _walls <= 1f ? Mathf.Lerp(20000f, 450f, Mathf.Pow(_walls, 0.5f)) : Mathf.Lerp(450f, 220f, Mathf.Clamp01(_walls - 1f));
             Gain = gain;
-            _dull.enabled = _walls > 0.01f;
+            _dull.enabled = _walls > 0.01f && !Bypass;
             _dull.cutoffFrequency = cutoff;
         }
 

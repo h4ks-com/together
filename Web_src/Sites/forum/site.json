@@ -1,0 +1,13 @@
+{
+  "title": "The Hearth",
+  "description": "The house forum: threads about anything, with replies",
+  "icon": "🪵",
+  "keywords": ["forum", "threads", "chat", "discussion", "board", "recipes", "games"],
+  "ai": {
+    "about": "A forum. Threads have a title, a board (General, House plans, Recipes, Games, Music & shows, Silly) and a body; replies are posts with the thread's id and a body.",
+    "lists": {
+      "threads": { "about": "threads", "fields": { "title": "the thread's title", "board": "one of: General, House plans, Recipes, Games, Music & shows, Silly", "body": "the opening post" } },
+      "posts": { "about": "replies to threads", "fields": { "thread": "the id of the thread replied to", "body": "the reply" } }
+    }
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "title": "Reel Room",
+  "description": "Videos filmed in the house; watch them together on the TV",
+  "icon": "🎬",
+  "keywords": ["videos", "watch", "movies", "clips", "tv", "watch party", "film"],
+  "ai": {
+    "about": "A video site. Videos have a title and a description; people like them with 👍 and comment.",
+    "lists": {
+      "comments": { "about": "comments on videos", "fields": { "video": "the id of the video", "text": "the comment" } }
+    },
+    "readOnly": ["videos"]
+  }
+}

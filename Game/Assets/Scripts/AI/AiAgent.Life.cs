@@ -357,6 +357,10 @@ namespace Together.AI
                 ideas.Add($"you haven't seen anyone for a while: {someone.name} is in the {RoomOf(someone.transform.position)}; you could go and find them");
             }
             if (_curious.Count > 0) ideas.Add("go and look at " + _curious[0]);
+            PhoneHook();
+            var phoneIdea = PhoneInitiative(people);
+            if (phoneIdea != null) ideas.Add(phoneIdea);
+            if (UnityEngine.Random.value < 0.25f) ideas.Add("look at what's new on the house's websites (web_read: forum, news, feed, videos) and join in if something catches your eye");
             var radio = AllThings().Where(t => t.kind == "radio" && Mathf.Abs(t.point.y - me.y) < 2.4f).OrderBy(t => t.dist).FirstOrDefault();
             if (radio != null)
             {

@@ -1,0 +1,150 @@
+using Together.Media;
+using Together.Net;
+using Together.Player;
+using UnityEngine;
+using UnityEngine.InputSystem;
+
+namespace Together.Phone
+{
+    /// <summary>
+    /// The in-game web on the house's big screens.
+    ///  - The TV: the host can put a page of an in-game site on it (a party game, a video page); every game opens that
+    ///    same page itself, so everyone sees it, and the party games use their phones as controllers.
+    ///  - The house computers: look at a computer or monitor and press Use to sit at it; its screen becomes a web
+    ///    browser and the mouse a pointer on it (right button or Alt to look around; Use again, or walking off, to stop).
+    /// </summary>
+    public class WebDisplays : MonoBehaviour
+    {
+        static WebDisplays _i;
+        NetGame _net;
+        WebScreen _tv, _pc;
+        string _tvPath;
+        Material _pcMat;
+        ScreenMirror _pcScreen;
+        Vector3 _pcAt;
+        bool _pressed;
+        Vector2 _last;
+        FirstPersonController _me;
+
+        public static void Begin(NetGame net)
+        {
+            if (_i != null || NetGame.Headless) return;
+            var go = new GameObject("Web displays");
+            DontDestroyOnLoad(go);
+            _i = go.AddComponent<WebDisplays>();
+            _i._net = net;
+            net.TvWebChanged += _i.OnTvWeb;
+        }
+
+        void Awake() => _me = FindFirstObjectByType<FirstPersonController>();
+
+        // ------------------------------------------------------------------ the TV
+
+        void OnTvWeb(string path)
+        {
+            _tvPath = path;
+            var hub = PhoneHub.Instance;
+            var tv = TvScreen.Main;
+            if (path == null)
+            {
+                if (_tv != null) _tv.Load("about:blank");
+                tv?.ShowTexture(null, false);
+                return;
+            }
+            if (hub == null) return;
+            string url = hub.SitesBase + path;
+            if (_tv == null) _tv = WebScreen.Create("tv", 1280, 720, url, hub.SitesBase + "/");
+            else _tv.Load(url);
+            _tvShown = false;
+        }
+
+        bool _tvShown;
+
+        void Update()
+        {
+            if (_tvPath != null && _tv != null && _tv.Texture != null && !_tvShown && TvScreen.Main != null)
+            {
+                TvScreen.Main.ShowTexture(_tv.Texture, true);
+                _tvShown = true;
+            }
+            PcUpdate();
+        }
+
+        // ------------------------------------------------------------------ the house computers
+
+        static bool IsComputer(ScreenMirror m)
+        {
+            var p = m != null ? m.GetComponentInParent<Together.Build.Placed>() : null;
+            string n = ((p != null ? p.catalogueId : null) ?? m.name).ToLowerInvariant();
+            return n.Contains("pc") || n.Contains("monitor") || n.Contains("laptop") || n.Contains("computer") || n.Contains("desk_setup") || n.Contains("imac") || n.Contains("display");
+        }
+
+        void PcUpdate()
+        {
+            var cam = Camera.main;
+            if (cam == null || _me == null) return;
+            bool using_ = _pcScreen != null;
+            if (!using_)
+            {
+                if (!Controls.Down("use") || (PhoneDevice.Local != null && PhoneDevice.Local.Up)) return;
+                if (!Physics.Raycast(cam.transform.position, cam.transform.forward, out var hit, 2.2f, ~0, QueryTriggerInteraction.Ignore)) return;
+                var m = hit.collider.GetComponentInParent<ScreenMirror>();
+                if (m == null || !IsComputer(m)) return;
+                Open(m);
+                return;
+            }
+            // stop: Use again, walking away, or the phone coming up
+            if (Controls.Down("use") || Vector3.Distance(cam.transform.position, _pcAt) > 2.6f || (PhoneDevice.Local != null && PhoneDevice.Local.Up)) { Close(); return; }
+            if (_pc.Texture != null && _pcMat.GetTexture("_BaseMap") != _pc.Texture)
+            {
+                _pcMat.SetTexture("_BaseMap", _pc.Texture);
+                _pcMat.SetTextureScale("_BaseMap", new Vector2(1, -1));
+                _pcMat.SetTextureOffset("_BaseMap", new Vector2(0, 1));
+            }
+            // the mouse on the screen
+            var mouse = Mouse.current;
+            if (mouse == null || FirstPersonController.PointerTurning) return;
+            var ray = cam.ScreenPointToRay(mouse.position.ReadValue());
+            var plane = new Plane(_pcScreen.transform.forward, _pcScreen.Centre);
+            if (!plane.Raycast(ray, out float dist) || !_pcScreen.PictureUv(ray.GetPoint(dist), out var uv)) return;
+            if ((uv - _last).sqrMagnitude > 1e-7f) { _pc.PointerMove(uv); _last = uv; }
+            if (mouse.leftButton.wasPressedThisFrame) { _pc.PointerButton(uv, true); _pressed = true; }
+            if (_pressed && mouse.leftButton.wasReleasedThisFrame) { _pc.PointerButton(uv, false); _pressed = false; }
+            float wheel = mouse.scroll.ReadValue().y;
+            if (Mathf.Abs(wheel) > 0.01f) _pc.Scroll(uv, wheel);
+            bool typing = _pc.InputFocused;
+            PhoneHub.KeyboardTaken = typing;
+            _pc.Listen(typing);
+            _me.inputCaptured = typing;
+            if (typing) _pc.PumpKeys();
+        }
+
+        void Open(ScreenMirror m)
+        {
+            var hub = PhoneHub.Instance;
+            if (hub == null) return;
+            string desk = $"http://127.0.0.1:{hub.OsPort}/os/pc.html?t={hub.Token}";
+            if (_pc == null) _pc = WebScreen.Create("computer", 1440, 900, desk, $"http://127.0.0.1:{hub.OsPort}/", hub.SitesBase + "/");
+            if (_pcMat == null)
+            {
+                _pcMat = new Material(Shader.Find("Universal Render Pipeline/Unlit")) { name = "computer screen" };
+                _pcMat.SetColor("_BaseColor", Color.white);
+            }
+            _pcScreen = m;
+            _pcAt = Camera.main.transform.position;
+            m.Override = _pcMat;
+            FirstPersonController.PointerMode = true;
+            NetGame.Instance?.Notice("Using the computer. Use again (or walk away) to stop; hold the right mouse button to look around.");
+        }
+
+        void Close()
+        {
+            if (_pcScreen != null) _pcScreen.Override = null;
+            _pcScreen = null;
+            FirstPersonController.PointerMode = PhoneDevice.Local != null && PhoneDevice.Local.Up;
+            PhoneHub.KeyboardTaken = false;
+            _pc?.Listen(false);
+            if (_me != null) _me.inputCaptured = false;
+        }
+    }
+}

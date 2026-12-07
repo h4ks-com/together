@@ -1,0 +1,284 @@
+using System;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.IO;
+using System.Text;
+using System.Threading;
+using UnityEngine;
+using Debug = UnityEngine.Debug;
+
+namespace Together.Phone
+{
+    /// <summary>
+    /// The phone's cameras. The back one looks where the phone points; the front one (selfies, video calls) looks back
+    /// at whoever holds it, and shows their face (which their own first-person view otherwise hides). Photos are taken
+    /// at full size; live pictures (the camera app's viewfinder, a video call, the TV) are made a few times a second only
+    /// while something is watching; videos are recorded through the game's ffmpeg.
+    /// </summary>
+    public class PhoneCamera : MonoBehaviour
+    {
+        public enum Mode { Off, Rear, Selfie }
+        public const int PhoneLayer = 31;      // the phone itself: never in its own pictures
+
+        static PhoneCamera _i;
+        Camera _cam;
+        RenderTexture _rt;
+        readonly Dictionary<string, Mode> _users = new Dictionary<string, Mode>();
+        Mode _mode = Mode.Off;
+
+        // the latest picture for each live use (read by the streaming threads)
+        static readonly Dictionary<string, byte[]> Latest = new Dictionary<string, byte[]>();
+        static readonly Dictionary<string, DateTime> Watched = new Dictionary<string, DateTime>();
+        float _liveClock;
+
+        // recording
+        Process _rec;
+        string _recFile;
+        float _recStart, _recClock;
+        bool _recSelfie;
+
+        static PhoneCamera I
+        {
+            get
+            {
+                if (_i != null) return _i;
+                var go = new GameObject("Phone camera");
+                DontDestroyOnLoad(go);
+                return _i = go.AddComponent<PhoneCamera>();
+            }
+        }
+
+        void Awake()
+        {
+            _cam = gameObject.AddComponent<Camera>();
+            _cam.enabled = false;                 // drawn by hand, only when a picture is wanted
+            _cam.fieldOfView = 62f;
+            _cam.nearClipPlane = 0.02f;
+            _cam.farClipPlane = 120f;
+            _cam.cullingMask = ~(1 << PhoneLayer);
+            _cam.clearFlags = CameraClearFlags.Skybox;
+            _rt = new RenderTexture(960, 720, 24, RenderTextureFormat.ARGB32) { name = "phone camera" };
+            _cam.targetTexture = _rt;
+        }
+
+        // ------------------------------------------------------------------ who needs the camera
+
+        /// <summary>Asks for (or, with Off, lets go of) the camera for one use ("call", "live", "preview", "record").</summary>
+        public static void Use(Mode mode, string user)
+        {
+            if (mode == Mode.Off) { if (_i != null) _i._users.Remove(user); }
+            else I._users[user] = mode;
+        }
+
+        Mode Wanted()
+        {
+            Mode m = Mode.Off;
+            foreach (var kv in _users) if (kv.Value == Mode.Selfie) return Mode.Selfie; else if (kv.Value == Mode.Rear) m = Mode.Rear;
+            return m;
+        }
+
+        // ------------------------------------------------------------------ where it looks from
+
+        bool Aim(bool selfie)
+        {
+            var phone = PhoneDevice.Local != null ? PhoneDevice.Local.transform : null;
+            var main = Camera.main;
+            if (phone != null && PhoneDevice.Local.Up)
+            {
+                // the phone's screen faces the holder (its -forward); the back camera looks the other way
+                var t = phone;
+                if (selfie)
+                {
+                    transform.position = t.position + t.up * 0.06f - t.forward * 0.01f;
+                    var face = Net.NetGame.Instance != null && Net.NetGame.Instance.MyBody != null ? Net.NetGame.Instance.MyBody.EyesWorld : (main != null ? main.transform.position : t.position - t.forward);
+                    transform.rotation = Quaternion.LookRotation(face - transform.position + Vector3.up * 0.02f, Vector3.up);
+                }
+                else
+                {
+                    transform.position = t.position + t.up * 0.06f + t.forward * 0.01f;
+                    // the back camera looks where the holder looks (steadier than following the hand)
+                    transform.rotation = main != null ? main.transform.rotation : t.rotation;
+                }
+                return true;
+            }
+            if (main == null) return false;
+            // no phone in hand (an AI's game): from the eyes; a selfie from arm's length in front
+            var eye = Net.NetGame.Instance != null && Net.NetGame.Instance.MyBody != null ? Net.NetGame.Instance.MyBody.EyesWorld : main.transform.position;
+            var fwd = main.transform.forward; fwd.y = 0; fwd = fwd.sqrMagnitude < 1e-4f ? Vector3.forward : fwd.normalized;
+            if (selfie)
+            {
+                transform.position = eye + fwd * 0.55f + Vector3.up * 0.06f;
+                transform.rotation = Quaternion.LookRotation(eye - transform.position, Vector3.up);
+            }
+            else transform.SetPositionAndRotation(main.transform.position, main.transform.rotation);
+            return true;
+        }
+
+        void Draw(bool selfie)
+        {
+            if (!Aim(selfie)) return;
+            var body = Net.NetGame.Instance != null ? Net.NetGame.Instance.MyBody : null;
+            if (selfie && body != null) body.HeadVisibleForNow(true);
+            try { _cam.Render(); }
+            finally { if (selfie && body != null) body.HeadVisibleForNow(false); }
+        }
+
+        static byte[] Grab(RenderTexture src, int w, int h, int quality)
+        {
+            var rt = RenderTexture.GetTemporary(w, h, 0);
+            Graphics.Blit(src, rt);
+            var prev = RenderTexture.active;
+            RenderTexture.active = rt;
+            var tex = new Texture2D(w, h, TextureFormat.RGB24, false);
+            tex.ReadPixels(new Rect(0, 0, w, h), 0, 0);
+            tex.Apply();
+            RenderTexture.active = prev;
+            RenderTexture.ReleaseTemporary(rt);
+            var jpg = tex.EncodeToJPG(quality);
+            Destroy(tex);
+            return jpg;
+        }
+
+        // ------------------------------------------------------------------ photos and frames
+
+        /// <summary>Takes a photo now (back camera, or a selfie), full size, as JPEG.</summary>
+        public static byte[] Photo(bool selfie)
+        {
+            var c = I;
+            var big = RenderTexture.GetTemporary(selfie ? 1080 : 1440, selfie ? 1440 : 1080, 24);
+            c._cam.targetTexture = big;
+            c._cam.fieldOfView = selfie ? 70f : 62f;
+            c.Draw(selfie);
+            c._cam.targetTexture = c._rt;
+            var jpg = Grab(big, big.width, big.height, 92);
+            RenderTexture.ReleaseTemporary(big);
+            return jpg;
+        }
+
+        /// <summary>A photo from any point (someone else's selfie, taken by this game for them).</summary>
+        public static byte[] PhotoAt(Vector3 pos, Quaternion rot, bool portrait)
+        {
+            var c = I;
+            var big = RenderTexture.GetTemporary(portrait ? 1080 : 1440, portrait ? 1440 : 1080, 24);
+            c._cam.targetTexture = big;
+            c._cam.fieldOfView = portrait ? 70f : 62f;
+            c.transform.SetPositionAndRotation(pos, rot);
+            c._cam.cullingMask = ~0 & ~(1 << PhoneLayer);
+            c._cam.Render();
+            c._cam.targetTexture = c._rt;
+            var jpg = Grab(big, big.width, big.height, 90);
+            RenderTexture.ReleaseTemporary(big);
+            return jpg;
+        }
+
+        /// <summary>The current live picture, small (for a video call).</summary>
+        public static byte[] Frame(int w, int h, int quality)
+        {
+            var c = I;
+            c.Draw(c.Wanted() == Mode.Selfie);
+            return Grab(c._rt, w, h, quality);
+        }
+
+        void LateUpdate()
+        {
+            _mode = Wanted();
+            bool anyWatching = false;
+            lock (Watched)
+            {
+                foreach (var kv in Watched) if ((DateTime.UtcNow - kv.Value).TotalSeconds < 2) { anyWatching = true; break; }
+            }
+            if (_rec != null) RecordFrame();
+            if (!anyWatching || _mode == Mode.Off) return;
+            _liveClock += Time.unscaledDeltaTime;
+            if (_liveClock < 1f / 15f) return;
+            _liveClock = 0;
+            Draw(_mode == Mode.Selfie);
+            var jpg = Grab(_rt, 640, 480, 70);
+            lock (Latest) { Latest["live"] = jpg; Latest["preview"] = jpg; }
+        }
+
+        /// <summary>A never-ending stream of the camera's pictures (multipart JPEG), for the TV and the camera app.</summary>
+        public static HttpResponse MjpegResponse(string kind, int fps)
+        {
+            return new HttpResponse
+            {
+                Type = "multipart/x-mixed-replace; boundary=frame",
+                Stream = s =>
+                {
+                    byte[] last = null;
+                    int wait = Math.Max(20, 1000 / Math.Max(1, fps));
+                    var until = DateTime.UtcNow.AddHours(3);
+                    try
+                    {
+                        while (DateTime.UtcNow < until)
+                        {
+                            lock (Watched) Watched[kind] = DateTime.UtcNow;
+                            byte[] f;
+                            lock (Latest) Latest.TryGetValue(kind, out f);
+                            if (f != null && f != last)
+                            {
+                                last = f;
+                                var head = Encoding.ASCII.GetBytes($"--frame\r\nContent-Type: image/jpeg\r\nContent-Length: {f.Length}\r\n\r\n");
+                                s.Write(head, 0, head.Length); s.Write(f, 0, f.Length);
+                                s.Write(new byte[] { 13, 10 }, 0, 2);
+                                s.Flush();
+                            }
+                            Thread.Sleep(wait);
+                        }
+                    }
+                    catch (Exception) { }      // the watcher went away
+                },
+            };
+        }
+
+        // ------------------------------------------------------------------ recording a video
+
+        public static void StartRecording(bool selfie)
+        {
+            var c = I;
+            if (c._rec != null || !Together.Media.Ffmpeg.Available) return;
+            c._recFile = Path.Combine(Application.temporaryCachePath, "phone-video-" + Guid.NewGuid().ToString("N").Substring(0, 8) + ".mp4");
+            c._recSelfie = selfie;
+            Use(selfie ? Mode.Selfie : Mode.Rear, "record");
+            try
+            {
+                c._rec = Process.Start(new ProcessStartInfo
+                {
+                    FileName = Together.Media.Ffmpeg.Path,
+                    Arguments = $"-hide_banner -loglevel error -y -f image2pipe -framerate 15 -c:v mjpeg -i - -c:v libx264 -preset veryfast -pix_fmt yuv420p -movflags +faststart \"{c._recFile}\"",
+                    UseShellExecute = false, CreateNoWindow = true, RedirectStandardInput = true,
+                });
+                c._recStart = Time.unscaledTime;
+                c._recClock = 0;
+            }
+            catch (Exception e) { Debug.LogWarning("[Phone] couldn't start recording: " + e.Message); c._rec = null; }
+        }
+
+        void RecordFrame()
+        {
+            _recClock += Time.unscaledDeltaTime;
+            if (_recClock < 1f / 15f) return;
+            _recClock = 0;
+            Draw(_recSelfie);
+            var jpg = Grab(_rt, 960, 720, 85);
+            try { _rec.StandardInput.BaseStream.Write(jpg, 0, jpg.Length); }
+            catch (Exception) { }
+            if (Time.unscaledTime - _recStart > 180f) PhoneHub.Instance?.StopVideo();      // three minutes at most
+        }
+
+        public static (byte[] bytes, float seconds) StopRecording()
+        {
+            var c = _i;
+            if (c == null || c._rec == null) return (null, 0);
+            float seconds = Time.unscaledTime - c._recStart;
+            try { c._rec.StandardInput.Close(); c._rec.WaitForExit(20000); } catch (Exception) { }
+            c._rec = null;
+            Use(Mode.Off, "record");
+            byte[] bytes = null;
+            try { if (File.Exists(c._recFile)) { bytes = File.ReadAllBytes(c._recFile); File.Delete(c._recFile); } } catch (Exception) { }
+            return (bytes, seconds);
+        }
+
+        public static bool Recording => _i != null && _i._rec != null;
+    }
+}

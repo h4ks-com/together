@@ -1,0 +1,549 @@
+// The phone's software. It talks to the game through the phone's own address (with its secret key) and redraws
+// whenever the game says something changed.
+const T = new URLSearchParams(location.search).get('t') || '';
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+async function api(op, body) {
+  const r = await fetch('/bridge/' + op, { method: body ? 'POST' : 'GET', headers: { 'X-Phone': T, 'Content-Type': 'application/json' }, body: body ? JSON.stringify(body) : undefined });
+  if (!r.ok) throw new Error(op + ' ' + r.status);
+  return r.json();
+}
+const media = u => u ? u : '';
+let S = null;                 // the latest state from the game
+let screen = 'lock', stack = [], chatId = null;
+
+// ------------------------------------------------------------------ helpers
+const AV_COLOURS = ['#7aa2ff', '#ff7aa8', '#46d39a', '#ffb45c', '#b68cff', '#5fd0e6', '#ff8f6b', '#9fd36a'];
+function avColour(name) { let h = 0; for (const c of name || '') h = (h * 31 + c.charCodeAt(0)) >>> 0; return AV_COLOURS[h % AV_COLOURS.length]; }
+function avatar(name, cls = '', url = null) {
+  if (url) return `<div class="avatar ${cls}" style="background-image:url('${url}')"></div>`;
+  const initials = (name || '?').split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase();
+  return `<div class="avatar ${cls}" style="background:${avColour(name)}">${esc(initials)}</div>`;
+}
+function ago(t) {
+  const d = Date.now() / 1000 - t;
+  if (d < 60) return 'now';
+  if (d < 3600) return Math.floor(d / 60) + 'm';
+  const dt = new Date(t * 1000), today = new Date();
+  if (dt.toDateString() === today.toDateString()) return dt.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+  return dt.toLocaleDateString([], { day: 'numeric', month: 'short' });
+}
+function clock(t) { return new Date(t * 1000).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }); }
+function secs(s) { s = Math.max(0, Math.round(s)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }
+function sheet(html) { $('#sheetBody').innerHTML = html; $('#sheet').classList.add('show'); }
+function closeSheet() { $('#sheet').classList.remove('show'); }
+function toast(title, body, onClick) {
+  const n = document.createElement('div');
+  n.className = 'note';
+  n.innerHTML = `<div style="flex:1"><b>${esc(title)}</b><span>${esc(body)}</span></div>`;
+  n.onclick = () => { n.remove(); onClick && onClick(); };
+  $('#toast').appendChild(n);
+  setTimeout(() => n.remove(), 4500);
+}
+function said(r) { if (r && r.said) toast('Phone', r.said); return r; }
+
+// ------------------------------------------------------------------ screens
+function go(name, push = true) {
+  if (name === screen) return;
+  if (push && screen !== 'lock' && screen !== 'call') stack.push(screen);
+  $$('.screen').forEach(s => s.classList.toggle('show', s.id === name));
+  const leaving = screen;
+  screen = name;
+  if (leaving === 'camera') api('camera', { mode: 'off' }).catch(() => {});
+  if (name === 'camera') openCamera();
+  if (name === 'gallery') drawGallery();
+  if (name === 'voice') drawVoice();
+  if (name === 'browser' && !$('#frame').src) browse(S ? S.sites + '/search/' : '');
+  draw();
+}
+function back() { const p = stack.pop(); go(p || 'home', false); }
+function home() { stack = []; closeSheet(); go('home', false); }
+$('#homebar').onclick = home;
+document.addEventListener('click', e => { if (e.target.closest('[data-back]')) back(); });
+$('#lock').onclick = () => go('home', false);
+$('#sheet').addEventListener('click', e => { if (e.target.classList.contains('grabber')) closeSheet(); });
+
+// ------------------------------------------------------------------ apps on the home screen
+const APPS = [
+  ['messages', 'Messages'], ['phoneapp', 'Phone', 'phone'], ['camera', 'Camera'], ['gallery', 'Photos'],
+  ['voice', 'Voice notes'], ['browser', 'Browser'], ['profile', 'Profile'], ['music', 'Music'],
+  ['house', 'Home'], ['admin', 'Room'], ['settings', 'Settings'],
+];
+const DOCK = ['phoneapp', 'messages', 'browser', 'camera'];
+function iconHtml(id, label, icon) {
+  const key = icon || id;
+  const badge = id === 'messages' && S && S.unread ? `<div class="badge">${S.unread}</div>` : '';
+  return `<div class="appicon" data-app="${id}"><div class="ic" style="background:${APP_COLOURS[key]}">${I[key]}</div><div class="nm">${label}</div>${badge}</div>`;
+}
+function drawHome() {
+  const apps = APPS.filter(a => !DOCK.includes(a[0]) && (a[0] !== 'admin' || (S && S.host && S.inRoom)));
+  $('#apps').innerHTML = apps.map(a => iconHtml(...a)).join('');
+  $('#dock').innerHTML = DOCK.map(id => iconHtml(...APPS.find(a => a[0] === id))).join('');
+  $$('#home [data-app]').forEach(el => el.onclick = () => go(el.dataset.app));
+  drawWidgets();
+}
+const MOOD_INFO = { day: ['Sunny', I.sun], dusk: ['Golden hour', I.sun], night: ['Starry night', I.moon], eerie: ['Something\'s off', I.moon] };
+function drawWidgets() {
+  if (!S) return;
+  const w = S.settings.widgets || [];
+  const now = new Date();
+  let html = '';
+  if (w.includes('clock')) html += `<div class="widget"><div class="label">${now.toLocaleDateString([], { weekday: 'long' })}</div><div class="big">${now.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}</div><div class="sub">${now.toLocaleDateString([], { day: 'numeric', month: 'long' })}</div></div>`;
+  if (w.includes('weather')) { const m = MOOD_INFO[S.mood] || ['Indoors', I.house]; html += `<div class="widget"><div class="label">Outside</div><div style="width:64px;height:64px">${m[1]}</div><div class="sub">${m[0]}</div></div>`; }
+  if (w.includes('now')) {
+    const playing = S.radios.filter(r => r.station >= 0).map(r => `${r.label}: ${S.stations[r.station] || 'radio'}`);
+    const tv = S.tv.web ? 'TV: a web page' : S.tv.playing ? 'TV: ' + (S.tv.status || '').replace('Playing: ', '') : null;
+    const lines = [tv, ...playing].filter(Boolean);
+    html += `<div class="widget wide"><div style="width:70px;height:70px;flex:none">${I.music}</div><div><div class="label">Now playing</div><div class="sub">${esc(lines[0] || 'Nothing on')}</div>${lines[1] ? `<div style="color:var(--muted);font-size:22px">${esc(lines[1])}</div>` : ''}</div></div>`;
+  }
+  if (w.includes('people') && S.inRoom) html += `<div class="widget wide"><div style="display:flex;gap:-10px">${S.players.slice(0, 5).map(p => avatar(p.name, 'small')).join('')}</div><div><div class="label">In the house</div><div class="sub">${S.players.length} here</div></div></div>`;
+  $('#widgets').innerHTML = html;
+}
+
+// ------------------------------------------------------------------ status bar, island, lock screen
+function drawChrome() {
+  const now = new Date();
+  $('#sbTime').textContent = now.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+  $('#sbRight').innerHTML = `${S && S.settings.doNotDisturb ? `<span style="width:28px;height:28px;display:inline-block">${I.moon}</span>` : ''}<span>${S && S.inRoom ? '●●●' : '○○○'}</span><span style="width:46px;height:22px;border:2px solid currentColor;border-radius:7px;display:inline-block;position:relative"><i style="position:absolute;inset:2px;right:8px;background:currentColor;border-radius:3px"></i></span>`;
+  $('#lockTime').textContent = now.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }).replace(/\s?[AP]M/i, '');
+  $('#lockDate').textContent = now.toLocaleDateString([], { weekday: 'long', day: 'numeric', month: 'long' });
+  const island = $('#island');
+  const c = S && S.call;
+  if (c && c.state === 'talking' && screen !== 'call') { island.classList.add('wide'); island.innerHTML = `<span class="dot"></span><span>${esc(c.with)} · ${secs(c.seconds)}</span>`; island.onclick = () => go('call'); }
+  else if (S && S.recording.voice) { island.classList.add('wide'); island.innerHTML = `<span class="dot" style="background:var(--bad);box-shadow:0 0 12px var(--bad)"></span><span>Recording ${secs(S.recording.voiceSeconds)}</span>`; }
+  else { island.classList.remove('wide'); island.innerHTML = ''; island.onclick = null; }
+}
+let lockNotes = [];
+function noteArrived(n) {
+  if (S && S.settings.doNotDisturb && n.kind !== 'call') return;
+  lockNotes.unshift(n); lockNotes = lockNotes.slice(0, 4);
+  $('#lockNotes').innerHTML = lockNotes.map(x => `<div class="note">${avatar(x.title, 'small')}<div style="flex:1"><b>${esc(x.title)}</b><span>${esc(x.body)}</span></div></div>`).join('');
+  if (screen !== 'lock' && !(screen === 'chat' && n.thread === chatId)) toast(n.title, n.body, () => n.thread ? openChat(n.thread) : null);
+}
+
+// ------------------------------------------------------------------ theme and wallpaper
+function applyLook() {
+  const st = S.settings;
+  $('#phone').dataset.theme = st.theme || 'sleek';
+  const wp = st.wallpaper || 'aurora';
+  const wall = $('#wall');
+  if (WALLPAPERS[wp]) { wall.style.background = WALLPAPERS[wp]; wall.style.backgroundImage = ''; }
+  else { wall.style.background = ''; wall.style.backgroundImage = `url('/media/${encodeURIComponent(wp)}?t=${T}')`; wall.style.backgroundSize = 'cover'; wall.style.backgroundPosition = 'center'; }
+}
+
+// ------------------------------------------------------------------ messages
+function drawThreads() {
+  if (!S) return;
+  $('#newMsg').innerHTML = I.compose; $('#newGroup').innerHTML = I.group;
+  if (!S.threads.length) { $('#threads').innerHTML = `<div class="empty">No messages yet.<br>Tap ✎ to text someone in the house.</div>`; return; }
+  $('#threads').innerHTML = S.threads.map(t => {
+    const l = t.last;
+    const preview = t.typing.length ? '<i>typing…</i>' : !l ? '' : esc((t.group && l.from !== S.me ? l.from + ': ' : l.from === S.me ? 'You: ' : '') + (l.kind === 'text' || l.kind === 'system' ? l.text : l.kind === 'photo' ? '📷 Photo' : l.kind === 'video' ? '🎬 Video' : '🎤 Voice note'));
+    return `<div class="row" data-thread="${esc(t.id)}">${t.group ? `<div class="avatar" style="background:var(--accent-2)">${I.group}</div>` : avatar(t.title)}<div class="meta"><b>${esc(t.title)}</b><span>${preview}</span></div><div class="side">${l ? ago(l.time) : ''}${t.unread ? `<br><span class="unread">${t.unread}</span>` : ''}</div></div>`;
+  }).join('');
+  $$('#threads [data-thread]').forEach(el => el.onclick = () => openChat(el.dataset.thread));
+}
+$('#newMsg').onclick = () => {
+  const others = (S.players || []).filter(p => !p.me);
+  sheet(`<h3>New message</h3>${others.length ? others.map(p => `<div class="row" data-to="${esc(p.name)}">${avatar(p.name)}<div class="meta"><b>${esc(p.name)}</b><span>${p.host ? 'Host' : 'In the house'}</span></div></div>`).join('') : '<div class="empty">Nobody else is in the house right now.</div>'}`);
+  $$('#sheet [data-to]').forEach(el => el.onclick = () => { closeSheet(); openChat(el.dataset.to); });
+};
+$('#newGroup').onclick = () => {
+  const others = (S.players || []).filter(p => !p.me);
+  sheet(`<h3>New group</h3><input class="field" id="gTitle" placeholder="Group name"><div class="section">Who's in it</div>${others.map(p => `<label class="row"><input type="checkbox" value="${esc(p.name)}" style="width:34px;height:34px">${avatar(p.name, 'small')}<div class="meta"><b>${esc(p.name)}</b></div></label>`).join('') || '<div class="empty">Nobody else is here.</div>'}<div style="padding-top:16px"><button class="pill accent" id="gMake">Make the group</button></div>`);
+  $('#gMake').onclick = async () => {
+    const members = $$('#sheet input[type=checkbox]:checked').map(x => x.value);
+    if (!members.length) return toast('New group', 'Pick at least one person.');
+    const r = await api('group', { title: $('#gTitle').value, members });
+    closeSheet(); openChat(r.id);
+  };
+};
+
+let chatData = null, recordingVoice = false;
+async function openChat(id) {
+  chatId = id;
+  if (screen !== 'chat') go('chat');
+  await drawChat(true);
+  api('read', { thread: id }).catch(() => {});
+}
+async function drawChat(scroll) {
+  if (!chatId) return;
+  const sc = $('#chatScroll');
+  const atBottom = sc.scrollHeight - sc.scrollTop - sc.clientHeight < 80;
+  chatData = await api('thread?id=' + encodeURIComponent(chatId));
+  const t = chatData;
+  $('#chatWho').innerHTML = `${t.group ? `<div class="avatar small" style="background:var(--accent-2)">${I.group}</div>` : avatar(t.title, 'small')}<div><b>${esc(t.title)}</b><span>${t.typing.length ? 'typing…' : t.group ? t.members.length + ' people' : (S.players.some(p => p.name === t.id) ? 'in the house' : 'away')}</span></div>`;
+  $('#chatCall').innerHTML = I.phone; $('#chatVideo').innerHTML = I.video;
+  $('#chatCall').style.visibility = $('#chatVideo').style.visibility = t.group ? 'hidden' : 'visible';
+  $('#chatCall').onclick = () => call(t.id, false);
+  $('#chatVideo').onclick = () => call(t.id, true);
+  let html = '', lastDay = '', lastFrom = '';
+  for (const m of t.messages) {
+    const day = new Date(m.time * 1000).toDateString();
+    if (day !== lastDay) { html += `<div class="day">${new Date(m.time * 1000).toLocaleDateString([], { weekday: 'long', day: 'numeric', month: 'short' })} · ${clock(m.time)}</div>`; lastDay = day; lastFrom = ''; }
+    if (m.kind === 'system') { html += `<div class="day">${esc(m.text)}</div>`; continue; }
+    let body;
+    if (m.kind === 'photo') body = `<div class="bubble media"><img src="${media(m.url)}" loading="lazy">${m.text ? `<div class="cap bubble">${esc(m.text)}</div>` : ''}</div>`;
+    else if (m.kind === 'video') body = `<div class="bubble media"><video src="${media(m.url)}" controls preload="metadata"></video></div>`;
+    else if (m.kind === 'voice') body = `<div class="bubble"><div class="voice" data-audio="${media(m.url)}"><button class="iconbtn" style="width:54px;height:54px">${I.play}</button><div class="wave">${Array.from({ length: 22 }, (_, i) => `<i style="height:${18 + Math.abs(Math.sin(i * 1.7 + m.time)) * 80}%"></i>`).join('')}</div><span>${secs(m.seconds)}</span></div></div>`;
+    else body = `<div class="bubble">${esc(m.text).replace(/\n/g, '<br>')}</div>`;
+    const reacts = Object.entries(m.reactions || {});
+    html += `<div class="msg ${m.mine ? 'me' : ''}" data-id="${m.id}">${t.group && !m.mine && m.from !== lastFrom ? `<div class="from">${esc(m.from)}</div>` : ''}<div class="react-bar">${['❤️', '😂', '😮', '😢', '🔥', '👍'].map(e => `<button data-react="${e}">${e}</button>`).join('')}</div>${body}${reacts.length ? `<div class="reacts">${[...new Set(reacts.map(r => r[1]))].join('')}${reacts.length > 1 ? ' ' + reacts.length : ''}</div>` : ''}</div>`;
+    lastFrom = m.from;
+  }
+  const last = t.messages[t.messages.length - 1];
+  if (last && last.mine && t.seen && t.seen >= last.time) html += `<div class="seen">Seen</div>`;
+  if (t.typing.length) html += `<div class="typing"><i></i><i></i><i></i></div>`;
+  $('#msgs').innerHTML = html || `<div class="empty">Say hello 👋</div>`;
+  $$('#msgs [data-react]').forEach(b => b.onclick = e => { const id = b.closest('.msg').dataset.id; api('react', { id, emoji: b.dataset.react }).then(() => drawChat()); });
+  $$('#msgs [data-audio]').forEach(v => v.querySelector('button').onclick = () => playAudio(v));
+  if (scroll || atBottom) sc.scrollTop = sc.scrollHeight;
+  drawComposer();
+}
+let playing = null;
+function playAudio(el) {
+  if (playing) { playing.a.pause(); playing.btn.innerHTML = I.play; if (playing.el === el) { playing = null; return; } }
+  const a = new Audio(el.dataset.audio), btn = el.querySelector('button');
+  a.play(); btn.innerHTML = I.pause;
+  a.onended = () => { btn.innerHTML = I.play; playing = null; };
+  playing = { a, btn, el };
+}
+function drawComposer() {
+  const c = $('#composer');
+  if (recordingVoice) {
+    c.innerHTML = `<button class="iconbtn" id="vCancel">${I.trash}</button><div class="recording"><i></i><span id="vTime">${secs(S.recording.voiceSeconds)}</span> Recording</div><button class="iconbtn accent" id="vSend">${I.send}</button>`;
+    $('#vCancel').onclick = async () => { recordingVoice = false; await api('voicecancel', {}); drawComposer(); };
+    $('#vSend').onclick = async () => { recordingVoice = false; const r = await api('voicestop', {}); if (r.file) await api('sendmedia', { thread: chatId, file: r.file }); drawChat(true); };
+    return;
+  }
+  if (c.querySelector('textarea')) return;      // keep what's being typed
+  c.innerHTML = `<button class="iconbtn" id="cAttach">${I.attach}</button><textarea class="field" id="cText" placeholder="Message" rows="1"></textarea><button class="iconbtn" id="cMic">${I.mic}</button><button class="iconbtn accent" id="cSend">${I.send}</button>`;
+  const ta = $('#cText');
+  let lastTyping = 0;
+  ta.oninput = () => { ta.style.height = 'auto'; ta.style.height = Math.min(200, ta.scrollHeight) + 'px'; if (Date.now() - lastTyping > 2500) { lastTyping = Date.now(); api('typing', { thread: chatId }).catch(() => {}); } };
+  ta.onkeydown = e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); } };
+  $('#cSend').onclick = send;
+  $('#cMic').onclick = async () => { recordingVoice = true; await api('voicestart', {}); drawComposer(); };
+  $('#cAttach').onclick = () => pickMedia(async files => { for (const f of files) await api('sendmedia', { thread: chatId, file: f }); drawChat(true); }, 'Send');
+}
+async function send() {
+  const ta = $('#cText');
+  const text = ta.value.trim();
+  if (!text) return;
+  ta.value = ''; ta.style.height = '';
+  await api('send', { thread: chatId, text });
+  drawChat(true);
+}
+
+// a sheet to pick photos/videos/voice notes from the phone
+async function pickMedia(done, verb = 'Choose', kinds = null) {
+  const g = (await api('gallery')).filter(x => !kinds || kinds.includes(x.kind));
+  const chosen = new Set();
+  sheet(`<h3>${verb}</h3><div class="grid" style="padding:0">${g.map(x => tile(x)).join('') || '<div class="empty">Nothing on your phone yet.</div>'}</div><div style="padding-top:16px"><button class="pill accent" id="pmDone">${verb}</button></div>`);
+  $$('#sheet .tile').forEach(el => el.onclick = () => { el.classList.toggle('sel'); el.classList.contains('sel') ? chosen.add(el.dataset.file) : chosen.delete(el.dataset.file); });
+  $('#pmDone').onclick = () => { closeSheet(); if (chosen.size) done([...chosen]); };
+}
+function tile(x) {
+  const url = `/media/${encodeURIComponent(x.file)}?t=${T}`;
+  const bg = x.kind === 'photo' ? `background-image:url('${url}')` : x.kind === 'voice' ? 'background:linear-gradient(145deg,#ff6b81,#e2344f)' : 'background:#222';
+  const inner = x.kind === 'video' ? `<video src="${url}#t=0.5" muted preload="metadata" style="width:100%;height:100%;object-fit:cover"></video>` : x.kind === 'voice' ? `<div style="display:grid;place-items:center;height:100%;color:#fff"><div style="width:60px;height:60px">${I.mic}</div></div>` : '';
+  return `<div class="tile" data-file="${esc(x.file)}" style="${bg}">${inner}${x.favourite ? '<span class="fav">💛</span>' : ''}${x.kind !== 'photo' ? `<span class="kind">${x.kind === 'video' ? '▶ ' : ''}${secs(x.seconds)}</span>` : ''}</div>`;
+}
+
+// ------------------------------------------------------------------ phone and calls
+function drawPeople() {
+  if (!S) return;
+  const others = S.players.filter(p => !p.me);
+  let html = `<div class="section">In the house</div>`;
+  html += others.length ? others.map(p => `<div class="row">${avatar(p.name)}<div class="meta"><b>${esc(p.name)}</b><span>${p.host ? 'Host' : ''}${p.phone ? ' · has their phone out' : ''}</span></div><button class="iconbtn" data-call="${esc(p.name)}">${I.phone}</button><button class="iconbtn" data-vcall="${esc(p.name)}">${I.video}</button></div>`).join('') : `<div class="empty">Nobody else is here to call.</div>`;
+  if (S.callLog.length) {
+    html += `<div class="section">Recent</div>` + S.callLog.map(l => { const [t, who, how, s] = l.split('|'); return `<div class="row"><div style="width:44px;height:44px;color:${how === 'missed' ? 'var(--bad)' : 'var(--muted)'}">${I.phone}</div><div class="meta"><b style="color:${how === 'missed' ? 'var(--bad)' : ''}">${esc(who)}</b><span>${how === 'missed' ? 'Missed' : how === 'in' ? 'Incoming' : how === 'out' ? 'Outgoing' : 'Call'}${+s ? ' · ' + secs(+s) : ''}</span></div><div class="side">${ago(+t)}</div></div>`; }).join('');
+  }
+  $('#people').innerHTML = html;
+  $$('#people [data-call]').forEach(b => b.onclick = () => call(b.dataset.call, false));
+  $$('#people [data-vcall]').forEach(b => b.onclick = () => call(b.dataset.vcall, true));
+}
+async function call(name, video) { said(await api('call', { person: name, video })); go('call'); }
+let callShown = 'idle';
+function drawCall() {
+  const c = S.call, el = $('#call');
+  if (c.state === 'idle') { if (screen === 'call') back(); callShown = 'idle'; return; }
+  if (c.state === 'ringing-in' && screen !== 'call') go('call');
+  el.classList.toggle('ringing', c.state !== 'talking');
+  const what = c.state === 'ringing-in' ? (c.theirVideo ? 'Video call…' : 'Calling you…') : c.state === 'ringing-out' ? 'Ringing…' : secs(c.seconds);
+  const sig = c.state + c.video + c.theirVideo + c.muted;
+  if (callShown === sig) { const w = $('#call .what'); if (w) w.textContent = what; return; }
+  callShown = sig;
+  const remote = c.state === 'talking' && c.theirVideo ? `<img class="video" src="/remote.mjpg?t=${T}">` : '';
+  const self = c.state === 'talking' && c.video ? `<img class="self" src="/preview.mjpg?t=${T}">` : '';
+  let controls;
+  if (c.state === 'ringing-in') controls = `<div></div><div></div><div></div><div><button class="round red" id="cDecline">${I.hangup}</button><div class="round-label">Decline</div></div><div></div><div><button class="round green" id="cAnswer">${I.phone}</button><div class="round-label">Answer</div></div>`;
+  else controls = `<div><button class="round ${c.muted ? 'on' : ''}" id="cMute">${I.mute}</button><div class="round-label">Mute</div></div><div><button class="round ${c.video ? 'on' : ''}" id="cVid">${I.video}</button><div class="round-label">Video</div></div><div><button class="round" id="cMsg">${I.messages}</button><div class="round-label">Message</div></div><div></div><div><button class="round red" id="cEnd">${I.hangup}</button><div class="round-label">End</div></div><div></div>`;
+  el.innerHTML = `${remote}${self}<div style="display:flex;flex-direction:column;align-items:center">${avatar(c.with)}<div class="name">${esc(c.with)}</div><div class="what">${what}</div></div><div class="controls">${controls}</div>`;
+  const on = (id, f) => { const b = $('#' + id); if (b) b.onclick = f; };
+  on('cAnswer', () => api('answer', {})); on('cDecline', () => api('decline', {})); on('cEnd', () => api('hangup', {}));
+  on('cMute', () => api('mute', { on: !c.muted })); on('cVid', () => api('callvideo', { on: !c.video }));
+  on('cMsg', () => openChat(c.with));
+}
+
+// ------------------------------------------------------------------ camera
+let camMode = 'photo', camSelfie = false;
+function openCamera() {
+  api('camera', { mode: camSelfie ? 'selfie' : 'rear' });
+  $('#camImg').src = `/preview.mjpg?t=${T}&n=${Date.now()}`;
+  drawCameraControls();
+}
+async function drawCameraControls() {
+  $('#camModes').innerHTML = ['video', 'photo', 'live'].map(m => `<span data-mode="${m}" class="${m === camMode ? 'on' : ''}">${m.toUpperCase()}</span>`).join('');
+  $$('#camModes span').forEach(s => s.onclick = () => { camMode = s.dataset.mode; drawCameraControls(); });
+  const g = await api('gallery').catch(() => []);
+  const last = g.find(x => x.kind === 'photo');
+  const rec = S && S.recording.video;
+  const live = camMode === 'live';
+  $('#camShoot').innerHTML = `<div class="thumb" id="camThumb" style="${last ? `background-image:url('/media/${encodeURIComponent(last.file)}?t=${T}')` : ''}"></div><button class="shutter ${camMode !== 'photo' ? 'rec' : ''} ${rec || (live && S.tv.playing) ? 'on' : ''}" id="camShutter"></button><button class="iconbtn" id="camFlip" style="background:rgba(255,255,255,.15);color:#fff">${I.flip}</button>`;
+  $('#camThumb').onclick = () => go('gallery');
+  $('#camFlip').onclick = () => { camSelfie = !camSelfie; openCamera(); };
+  $('#camShutter').onclick = async () => {
+    if (camMode === 'photo') {
+      const f = $('#camFlash'); f.style.opacity = .8; setTimeout(() => f.style.opacity = 0, 120);
+      await api('photo', { selfie: camSelfie });
+      drawCameraControls();
+    } else if (camMode === 'video') {
+      if (S.recording.video) { await api('videostop', {}); toast('Camera', 'Video saved to Photos'); }
+      else await api('videostart', { selfie: camSelfie });
+      setTimeout(drawCameraControls, 200);
+    } else {
+      said(await api('live', { on: !S.tv.playing }));
+      setTimeout(drawCameraControls, 400);
+    }
+  };
+  $('#camView .timer')?.remove();
+  if (rec) $('#camView').insertAdjacentHTML('beforeend', `<div class="timer">● REC</div>`);
+}
+
+// ------------------------------------------------------------------ gallery
+let selecting = false;
+const picked = new Set();
+async function drawGallery() {
+  const g = await api('gallery');
+  $('#tiles').innerHTML = g.length ? g.map(tile).join('') : `<div class="empty" style="grid-column:span 3">No photos yet. Take some with the Camera.</div>`;
+  $$('#tiles .tile').forEach(el => {
+    if (picked.has(el.dataset.file)) el.classList.add('sel');
+    el.onclick = () => {
+      if (selecting) { el.classList.toggle('sel'); el.classList.contains('sel') ? picked.add(el.dataset.file) : picked.delete(el.dataset.file); drawGalleryTools(); }
+      else viewMedia(g.find(x => x.file === el.dataset.file), g);
+    };
+  });
+  $('#selBtn').textContent = selecting ? 'Done' : 'Select';
+  drawGalleryTools();
+}
+$('#selBtn').onclick = () => { selecting = !selecting; picked.clear(); drawGallery(); };
+function drawGalleryTools() {
+  const n = picked.size;
+  $('#galleryTools').innerHTML = selecting && n ? `<button class="pill accent" id="gShow">${I.tv} Slideshow on TV</button><button class="pill" id="gSend">${I.send2} Send</button><button class="pill bad" id="gDel">${I.trash} Delete ${n}</button>` : '';
+  if (!selecting || !n) return;
+  $('#gShow').onclick = () => {
+    sheet(`<h3>Slideshow on the TV</h3><div class="section">Each photo for</div><div class="pills">${[3, 5, 8, 15].map(s => `<button class="pill" data-s="${s}">${s} seconds</button>`).join('')}</div>`);
+    $$('#sheet [data-s]').forEach(b => b.onclick = async () => { closeSheet(); said(await api('slideshow', { files: [...picked], seconds: +b.dataset.s })); selecting = false; picked.clear(); drawGallery(); });
+  };
+  $('#gSend').onclick = () => chooseThread(async id => { for (const f of picked) await api('sendmedia', { thread: id, file: f }); selecting = false; picked.clear(); toast('Sent', `${n} sent`); drawGallery(); });
+  $('#gDel').onclick = () => {
+    sheet(`<h3>Delete ${n} item${n > 1 ? 's' : ''}?</h3><p style="font-size:24px;color:var(--muted)">They'll be gone from this phone for good. This can't be undone.</p><div class="pills"><button class="pill bad" id="dYes">Delete ${n}</button><button class="pill" id="dNo">Cancel</button></div>`);
+    $('#dNo').onclick = closeSheet;
+    $('#dYes').onclick = async () => { closeSheet(); for (const f of picked) await api('deletemedia', { file: f }); selecting = false; picked.clear(); drawGallery(); };
+  };
+}
+function chooseThread(done) {
+  const people = S.players.filter(p => !p.me).map(p => ({ id: p.name, title: p.name, group: false }));
+  const groups = S.threads.filter(t => t.group);
+  const all = [...people, ...groups];
+  sheet(`<h3>Send to</h3>${all.map(t => `<div class="row" data-t="${esc(t.id)}">${t.group ? `<div class="avatar small" style="background:var(--accent-2)">${I.group}</div>` : avatar(t.title, 'small')}<div class="meta"><b>${esc(t.title)}</b></div></div>`).join('') || '<div class="empty">Nobody to send to.</div>'}`);
+  $$('#sheet [data-t]').forEach(el => el.onclick = () => { closeSheet(); done(el.dataset.t); });
+}
+function viewMedia(x, all) {
+  const url = `/media/${encodeURIComponent(x.file)}?t=${T}`;
+  const v = document.createElement('div');
+  v.className = 'viewer';
+  const content = x.kind === 'photo' ? `<img src="${url}">` : x.kind === 'video' ? `<video src="${url}" controls autoplay></video>` : `<audio src="${url}" controls autoplay></audio>`;
+  v.innerHTML = `<div class="bar" style="color:#fff"><button class="iconbtn" id="vBack">${I.back}</button><h2 style="font-size:24px">${new Date(x.time * 1000).toLocaleString([], { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })}${x.from && x.from !== S.me ? ' · from ' + esc(x.from) : ''}</h2><button class="iconbtn" id="vFav">${I.heart}</button></div><div class="pic">${content}</div><div class="toolbar" style="position:static;padding:20px 20px 50px">
+    <button class="pill" id="vSend">${I.send2} Send</button>
+    <button class="pill" id="vCast">${I.tv} TV</button>
+    ${x.kind === 'photo' ? `<button class="pill" id="vPrint">${I.print} Print</button><button class="pill" id="vWall">${I.wallpaper} Wallpaper</button><button class="pill" id="vMe">${I.profile} My picture</button>` : ''}
+    <button class="pill bad" id="vDel">${I.trash}</button></div>`;
+  $('#gallery').appendChild(v);
+  const close = () => v.remove();
+  $('#vBack').onclick = close;
+  $('#vFav').onclick = async () => { await api('favourite', { file: x.file }); toast('Photos', x.favourite ? 'Removed from favourites' : 'Added to favourites'); };
+  $('#vSend').onclick = () => chooseThread(async id => { await api('sendmedia', { thread: id, file: x.file }); toast('Sent', 'On its way'); });
+  $('#vCast').onclick = async () => said(await api('cast', { file: x.file }));
+  if (x.kind === 'photo') {
+    $('#vPrint').onclick = () => {
+      sheet(`<h3>Print this photo</h3><p style="font-size:24px;color:var(--muted)">Look at a wall (or a free spot) and pick a frame. It goes where you're looking.</p><div class="pills">${[['frame_wall_portrait', 'Portrait frame'], ['frame_wall_landscape', 'Landscape frame'], ['frame_wall_ornate', 'Ornate frame'], ['frame_desk_small', 'Little desk frame'], ['frame_polaroid_string', 'Polaroid on a string']].map(f => `<button class="pill" data-f="${f[0]}">${f[1]}</button>`).join('')}</div>`);
+      $$('#sheet [data-f]').forEach(b => b.onclick = async () => { closeSheet(); said(await api('print', { file: x.file, frame: b.dataset.f })); });
+    };
+    $('#vWall').onclick = async () => { await api('settings', { wallpaper: x.file }); toast('Wallpaper', 'Set'); };
+    $('#vMe').onclick = async () => { await api('profile', { picture: x.file }); toast('Profile', 'Your picture is set'); };
+  }
+  $('#vDel').onclick = () => {
+    sheet(`<h3>Delete this ${x.kind}?</h3><p style="font-size:24px;color:var(--muted)">It'll be gone from this phone for good. This can't be undone.</p><div class="pills"><button class="pill bad" id="dYes">Delete</button><button class="pill" id="dNo">Cancel</button></div>`);
+    $('#dNo').onclick = closeSheet;
+    $('#dYes').onclick = async () => { closeSheet(); await api('deletemedia', { file: x.file }); close(); drawGallery(); };
+  };
+}
+
+// ------------------------------------------------------------------ voice notes
+async function drawVoice() {
+  const g = (await api('gallery')).filter(x => x.kind === 'voice');
+  $('#voiceList').innerHTML = g.length ? g.map(x => `<div class="row"><div class="voice" data-audio="/media/${encodeURIComponent(x.file)}?t=${T}" style="flex:1"><button class="iconbtn">${I.play}</button><div class="meta"><b>${x.from && x.from !== S.me ? 'From ' + esc(x.from) : 'Recording'}</b><span>${ago(x.time)} · ${secs(x.seconds)}</span></div></div><button class="iconbtn" data-send="${esc(x.file)}">${I.send2}</button></div>`).join('') : `<div class="empty">Tap the red button to record a voice note.</div>`;
+  $$('#voiceList [data-audio]').forEach(v => v.querySelector('button').onclick = () => playAudio(v));
+  $$('#voiceList [data-send]').forEach(b => b.onclick = () => chooseThread(async id => { await api('sendmedia', { thread: id, file: b.dataset.send }); toast('Sent', 'Voice note sent'); }));
+  const r = $('#voiceRec');
+  r.innerHTML = S.recording.voice ? I.stop : I.mic;
+  r.onclick = async () => { if (S.recording.voice) { await api('voicestop', {}); } else await api('voicestart', {}); setTimeout(drawVoice, 200); };
+}
+
+// ------------------------------------------------------------------ browser
+let browserUrl = '';
+function browse(url) {
+  if (!S) return;
+  url = (url || '').trim();
+  if (!url) url = S.sites + '/search/';
+  else if (!/^https?:/.test(url)) {
+    // a site name, a path, or words to search for
+    if (url.startsWith('/')) url = S.sites + url;
+    else if (/^[a-z0-9_-]+(\/.*)?$/i.test(url) && !url.includes(' ')) url = S.sites + '/' + url + (url.includes('/') ? '' : '/');
+    else url = S.sites + '/search/?q=' + encodeURIComponent(url);
+  }
+  if (!url.startsWith(S.sites)) { toast('Browser', 'Only in-game sites open here.'); return; }
+  browserUrl = url;
+  $('#frame').src = url;
+  $('#addr').value = url.replace(S.sites + '/', '');
+}
+$('#addr').onkeydown = e => { if (e.key === 'Enter') { browse($('#addr').value); $('#addr').blur(); } };
+$('#navBack').innerHTML = I.back; $('#navFwd').innerHTML = I.fwd; $('#navHome').innerHTML = I.home; $('#navReload').innerHTML = I.reload; $('#tvBtn').innerHTML = I.cast;
+$('#navBack').onclick = () => $('#frame').contentWindow.postMessage({ kit: 'back' }, '*');
+$('#navFwd').onclick = () => $('#frame').contentWindow.postMessage({ kit: 'forward' }, '*');
+$('#navHome').onclick = () => browse(S.sites + '/search/');
+$('#navReload').onclick = () => { $('#frame').src = browserUrl; };
+$('#tvBtn').onclick = async () => said(await api('tvweb', { url: browserUrl }));
+// in-game pages tell the phone where they are, and ask it for things (only these few)
+window.addEventListener('message', async e => {
+  if (!S || e.origin !== S.sites) return;
+  const d = e.data || {};
+  if (d.kit === 'nav') { browserUrl = d.url; if (document.activeElement !== $('#addr')) $('#addr').value = d.url.replace(S.sites + '/', ''); }
+  if (d.kit === 'tv') said(await api('tvweb', { url: S.sites + d.path }));
+  if (d.kit === 'castvideo') said(await api('castsite', { path: d.path }));
+  if (d.kit === 'pick') {
+    pickMedia(async files => {
+      for (const f of files) {
+        const r = await fetch(`/media/${encodeURIComponent(f)}?t=${T}`);
+        const blob = await r.blob();
+        e.source.postMessage({ kit: 'picked', id: d.id, name: f, type: blob.type, data: await blob.arrayBuffer() }, e.origin);
+      }
+    }, d.verb || 'Choose', d.kinds || null);
+  }
+});
+
+// ------------------------------------------------------------------ profile, music, home, room, settings
+function drawProfile() {
+  const p = S.profile;
+  $('#profileBody').innerHTML = `<div style="display:flex;flex-direction:column;align-items:center;padding:20px 0 30px">${avatar(S.me, '', S.profileUrl).replace('class="avatar ', 'style="width:220px;height:220px;font-size:90px" class="avatar ')}<div style="font-size:46px;font-weight:700;margin-top:20px">${esc(S.me)}</div><div style="color:var(--muted);font-size:26px;margin-top:6px">${esc(p.status || 'No status')}</div></div>
+  <div class="card"><div class="section" style="padding-top:0">Status</div><input class="field" id="pStatus" placeholder="What are you up to?" value="${esc(p.status)}"><div style="padding-top:14px" class="pills">${['Chilling', 'Working out 💪', 'Watching TV', 'Cooking', 'Sleepy 😴', 'Up for anything'].map(s => `<button class="pill" data-st="${esc(s)}">${s}</button>`).join('')}</div></div>
+  <div class="card"><div class="pills"><button class="pill" id="pPic">${I.gallery} Choose my picture</button></div></div>`;
+  $('#pStatus').onchange = () => api('profile', { status: $('#pStatus').value });
+  $$('#profileBody [data-st]').forEach(b => b.onclick = () => { $('#pStatus').value = b.dataset.st; api('profile', { status: b.dataset.st }); });
+  $('#pPic').onclick = () => pickMedia(f => api('profile', { picture: f[0] }), 'Use this picture', ['photo']);
+}
+function drawMusic() {
+  let html = `<div class="section">Radios in the house</div>`;
+  html += S.radios.length ? S.radios.map(r => `<div class="card"><div style="display:flex;align-items:center;gap:18px;margin-bottom:14px"><div style="width:56px;height:56px">${I.radio}</div><div class="meta"><b style="font-size:28px">${esc(r.label)}</b><span style="color:var(--muted);font-size:22px">${r.station >= 0 ? esc(S.stations[r.station]) : 'Off'}</span></div></div><div class="pills">${S.stations.map((s, i) => `<button class="pill ${r.station === i ? 'accent' : ''}" data-radio="${r.index}" data-st="${i}">${esc(s.replace(/ \(.*\)/, ''))}</button>`).join('')}<button class="pill" data-radio="${r.index}" data-st="-1">Off</button></div></div>`).join('') : `<div class="empty">There are no radios in the house.</div>`;
+  html += `<div class="section">TV</div><div class="card"><div style="font-size:24px;margin-bottom:14px">${esc(S.tv.web ? 'Showing a web page' : S.tv.playing ? S.tv.status : 'Off')}</div><input type="range" class="slider" id="tvVol" min="0" max="1" step="0.05" value="0.6"><div class="pills" style="margin-top:12px"><button class="pill bad" id="tvOff">Turn the TV off</button></div></div>`;
+  $('#musicBody').innerHTML = html;
+  $$('#musicBody [data-radio]').forEach(b => b.onclick = () => api('radio', { index: +b.dataset.radio, station: +b.dataset.st }));
+  $('#tvVol').onchange = () => api('tvvolume', { volume: +$('#tvVol').value });
+  $('#tvOff').onclick = () => api('tvstop', {});
+}
+function drawHouse() {
+  let html = `<div class="section">Lighting${S.host ? '' : ' (the host sets it)'}</div><div class="card"><div class="pills">${[['day', 'Day', I.sun], ['dusk', 'Dusk', I.sun], ['night', 'Night', I.moon], ['eerie', 'Eerie', I.moon]].map(m => `<button class="pill ${S.mood === m[0] ? 'accent' : ''}" data-mood="${m[0]}" ${S.host ? '' : 'disabled'}>${m[2]} ${m[1]}</button>`).join('')}</div></div>`;
+  html += `<div class="section">Doors</div>` + (S.doors.map(d => `<div class="row"><div style="width:52px;height:52px">${I.door}</div><div class="meta"><b>${esc(d.name)}</b><span>${d.locked ? '🔒 Locked' : d.open ? 'Open' : 'Shut'}</span></div><button class="pill" data-door="${d.id}" data-open="${d.open ? 0 : 1}">${d.open ? 'Shut' : 'Open'}</button>${S.host ? `<button class="iconbtn" data-lock="${d.id}">${I.lockic}</button>` : ''}</div>`).join('') || `<div class="empty">No doors.</div>`);
+  html += `<div class="section">TV</div><div class="card pills"><button class="pill" id="hTvOff">${I.tv} TV off</button><button class="pill" id="hGo">${I.music} Radios and TV</button></div>`;
+  $('#houseBody').innerHTML = html;
+  $$('#houseBody [data-mood]').forEach(b => b.onclick = () => api('mood', { mood: b.dataset.mood }));
+  $$('#houseBody [data-door]').forEach(b => b.onclick = async () => said(await api('door', { id: +b.dataset.door, open: b.dataset.open === '1' })));
+  $$('#houseBody [data-lock]').forEach(b => b.onclick = () => api('door', { id: +b.dataset.lock, lock: true }));
+  $('#hTvOff').onclick = () => api('tvstop', {});
+  $('#hGo').onclick = () => go('music');
+}
+function drawAdmin() {
+  if (!S.host || !S.inRoom) { $('#adminBody').innerHTML = `<div class="empty">Only the host can manage the room.</div>`; return; }
+  const others = S.players.filter(p => !p.me);
+  let html = `<div class="section">People in the room</div>` + (others.map(p => `<div class="row">${avatar(p.name)}<div class="meta"><b>${esc(p.name)}</b></div><button class="pill" data-kick="${esc(p.name)}">${I.kick} Send out</button><button class="pill bad" data-ban="${esc(p.name)}">${I.ban} Ban</button></div>`).join('') || `<div class="empty">Nobody else is here.</div>`);
+  if (S.banned.length) html += `<div class="section">Banned</div>` + S.banned.map(n => `<div class="row">${avatar(n)}<div class="meta"><b>${esc(n)}</b><span>Can't come back while this room is open</span></div><button class="pill" data-unban="${esc(n)}">Let back in</button></div>`).join('');
+  $('#adminBody').innerHTML = html;
+  $$('#adminBody [data-kick]').forEach(b => b.onclick = () => confirmSheet(`Send ${b.dataset.kick} out of the room?`, 'They can come back in with the invite code.', 'Send out', async () => said(await api('kick', { name: b.dataset.kick, ban: false }))));
+  $$('#adminBody [data-ban]').forEach(b => b.onclick = () => confirmSheet(`Ban ${b.dataset.ban}?`, 'They\'re sent out and can\'t come back in while this room is open.', 'Ban', async () => said(await api('kick', { name: b.dataset.ban, ban: true }))));
+  $$('#adminBody [data-unban]').forEach(b => b.onclick = () => api('unban', { name: b.dataset.unban }));
+}
+function confirmSheet(title, body, verb, yes) {
+  sheet(`<h3>${esc(title)}</h3><p style="font-size:24px;color:var(--muted)">${esc(body)}</p><div class="pills"><button class="pill bad" id="cfYes">${esc(verb)}</button><button class="pill" id="cfNo">Cancel</button></div>`);
+  $('#cfNo').onclick = closeSheet;
+  $('#cfYes').onclick = () => { closeSheet(); yes(); };
+}
+const CASES = ['#1d2333', '#f4f1ea', '#c9d6ff', '#ffc8dd', '#b8f2e6', '#ffd6a5', '#cdb4db', '#2e2e2e', '#8b0000', '#0b6e4f', '#d4af37', '#ff6b6b'];
+const THEMES = [['sleek', 'Sleek', 'linear-gradient(135deg,#1b2036,#3b2e66)', '#fff'], ['cute', 'Cute', 'linear-gradient(135deg,#ffd6e8,#e2d4ff)', '#4a2b3e'], ['dark', 'Dark', '#111', '#eee'], ['light', 'Light', '#f2f3f7', '#15171c']];
+async function drawSettings() {
+  const st = S.settings;
+  const photos = (await api('gallery')).filter(x => x.kind === 'photo').slice(0, 6);
+  let html = `<div class="section">Theme</div><div class="themes">${THEMES.map(t => `<div class="themepick ${st.theme === t[0] ? 'on' : ''}" data-theme-pick="${t[0]}" style="background:${t[2]};color:${t[3]}">${t[1]}</div>`).join('')}</div>`;
+  html += `<div class="section">Wallpaper</div><div class="walls">${Object.keys(WALLPAPERS).map(w => `<div class="wallpick ${st.wallpaper === w ? 'on' : ''}" data-wall="${w}" style="background:${WALLPAPERS[w]}"></div>`).join('')}${photos.map(p => `<div class="wallpick ${st.wallpaper === p.file ? 'on' : ''}" data-wall="${esc(p.file)}" style="background-image:url('/media/${encodeURIComponent(p.file)}?t=${T}')"></div>`).join('')}</div>`;
+  html += `<div class="section">Case colour</div><div class="swatches">${CASES.map(c => `<div class="swatch ${st.caseColour === c ? 'on' : ''}" data-case="${c}" style="background:${c}"></div>`).join('')}</div>`;
+  html += `<div class="section">Ringtone</div><div class="pills">${S.ringtones.map(r => `<button class="pill ${st.ringtone === r ? 'accent' : ''}" data-ring="${r}">${r[0].toUpperCase() + r.slice(1)}</button>`).join('')}</div>`;
+  html += `<div class="section">Home screen</div>${[['clock', 'Clock'], ['weather', 'Outside'], ['now', 'Now playing'], ['people', 'Who\'s here']].map(w => `<div class="row"><div class="meta"><b>${w[1]}</b></div><div class="toggle ${st.widgets.includes(w[0]) ? 'on' : ''}" data-widget="${w[0]}"></div></div>`).join('')}`;
+  html += `<div class="section">Notifications</div><div class="row"><div class="meta"><b>Do not disturb</b><span>No sounds or banners; calls go to missed</span></div><div class="toggle ${st.doNotDisturb ? 'on' : ''}" id="dnd"></div></div>`;
+  $('#settingsBody').innerHTML = html;
+  $$('[data-theme-pick]').forEach(e => e.onclick = () => api('settings', { theme: e.dataset.themePick }));
+  $$('[data-wall]').forEach(e => e.onclick = () => api('settings', { wallpaper: e.dataset.wall }));
+  $$('[data-case]').forEach(e => e.onclick = () => api('settings', { caseColour: e.dataset.case }));
+  $$('[data-ring]').forEach(e => e.onclick = async () => { await api('settings', { ringtone: e.dataset.ring }); await api('previewring', {}); setTimeout(() => api('stopring', {}), 2500); });
+  $$('[data-widget]').forEach(e => e.onclick = () => { const w = new Set(st.widgets); w.has(e.dataset.widget) ? w.delete(e.dataset.widget) : w.add(e.dataset.widget); api('settings', { widgets: [...w] }); });
+  $('#dnd').onclick = () => api('settings', { doNotDisturb: !st.doNotDisturb });
+}
+
+// ------------------------------------------------------------------ drawing and keeping up with the game
+function draw() {
+  if (!S) return;
+  applyLook();
+  drawChrome();
+  if (screen === 'home') drawHome();
+  if (screen === 'messages') drawThreads();
+  if (screen === 'phoneapp') drawPeople();
+  if (screen === 'profile') drawProfile();
+  if (screen === 'music') drawMusic();
+  if (screen === 'house') drawHouse();
+  if (screen === 'admin') drawAdmin();
+  if (screen === 'settings') drawSettings();
+  if (screen === 'camera') drawCameraControls();
+  drawCall();
+}
+async function refresh() {
+  try {
+    S = await api('state');
+    for (const n of S.notes) noteArrived(n);
+    draw();
+    if (screen === 'chat') drawChat();
+    if (recordingVoice) { const v = $('#vTime'); if (v) v.textContent = secs(S.recording.voiceSeconds); }
+  } catch (e) { /* the game is busy; try again shortly */ }
+}
+async function loop() {
+  let v = -1;
+  while (true) {
+    try { const r = await api('wait?since=' + v); v = r.version; await refresh(); }
+    catch (e) { await new Promise(r => setTimeout(r, 1500)); }
+  }
+}
+setInterval(() => { drawChrome(); if (S && S.call.state === 'talking') drawCall(); }, 1000);
+window.phoneRaised = () => { if (screen === 'lock') { } refresh(); };
+window.phoneLowered = () => { api('camera', { mode: 'off' }).catch(() => {}); if (screen === 'camera') home(); if (S && S.call.state === 'idle') { stack = []; $$('.screen').forEach(s => s.classList.toggle('show', s.id === 'lock')); screen = 'lock'; } };
+refresh().then(loop);

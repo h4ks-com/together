@@ -1,0 +1,261 @@
+using System;
+using System.Linq;
+using System.Threading.Tasks;
+using Newtonsoft.Json;
+using Newtonsoft.Json.Linq;
+using Together.Net;
+using Together.World;
+using UnityEngine;
+
+namespace Together.Phone
+{
+    /// <summary>
+    /// What the phone's screens (a web page) can ask of the game, on the phone's own address with its secret key:
+    /// the state to draw, chats, calls, the cameras, the gallery, the TV, printing, settings, the house remote, and (for
+    /// the host) sending people out. Everything runs on the game's main thread.
+    /// </summary>
+    public static class PhoneBridge
+    {
+        public static async Task<HttpResponse> Handle(PhoneHub hub, string op, HttpRequest req)
+        {
+            if (op == "wait")
+            {
+                long since = long.TryParse(req.Param("since"), out var s) ? s : -1;
+                if (hub.Version <= since) await Task.WhenAny(hub.WaitChange(), Task.Delay(25000));
+                return HttpResponse.Json($"{{\"version\":{hub.Version}}}");
+            }
+            JObject a;
+            try { a = req.Body.Length == 0 ? new JObject() : JObject.Parse(req.Text); } catch (Exception) { return HttpResponse.Text("Not JSON", 400); }
+            try
+            {
+                var result = await MainThread.Run(() => Do(hub, op, a, req));
+                return result == null ? HttpResponse.NotFound() : HttpResponse.Json(result.ToString(Formatting.None));
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning($"[Phone] {op}: {e.Message}");
+                return HttpResponse.Json(new JObject { ["error"] = e.Message }.ToString(Formatting.None), 500);
+            }
+        }
+
+        static JToken Ok(string said = null) => new JObject { ["ok"] = true, ["said"] = said };
+
+        static JToken Do(PhoneHub hub, string op, JObject a, HttpRequest req)
+        {
+            var net = NetGame.Instance;
+            var d = hub.Data;
+            string S(string k) => (string)a[k] ?? req.Param(k) ?? "";
+            bool B(string k) => (bool?)a[k] ?? (req.Param(k) == "1" || req.Param(k) == "true");
+            switch (op)
+            {
+                case "state": return State(hub);
+                case "thread": return Thread(hub, S("id"));
+
+                // ---- chats
+                case "send": { var m = hub.SendText(S("thread"), S("text")); PhoneDevice.Tone("sent"); return new JObject { ["id"] = m?.id }; }
+                case "sendmedia": { var m = hub.SendMedia(S("thread"), S("file"), S("caption")); return new JObject { ["id"] = m?.id }; }
+                case "react": hub.React(S("id"), S("emoji")); return Ok();
+                case "read": hub.MarkRead(S("thread")); return Ok();
+                case "typing": hub.Typing(S("thread")); return Ok();
+                case "group":
+                {
+                    var members = (a["members"] as JArray)?.Select(x => (string)x) ?? Enumerable.Empty<string>();
+                    var t = hub.NewGroup(S("title"), members);
+                    return new JObject { ["id"] = t.id };
+                }
+                case "deletethread":
+                    d.S.threads.RemoveAll(t => t.id == S("id")); d.Dirty(); hub.Changed(); return Ok();
+
+                // ---- calls
+                case "call": return Ok(hub.StartCall(S("person"), B("video")));
+                case "answer": hub.AnswerCall(); return Ok();
+                case "decline": hub.DeclineCall(); return Ok();
+                case "hangup": hub.HangUp(); return Ok();
+                case "callvideo": hub.SetCallVideo(B("on")); return Ok();
+                case "mute": hub.MuteCall(B("on")); return Ok();
+
+                // ---- cameras and recording
+                case "camera":
+                {
+                    string mode = S("mode");
+                    PhoneCamera.Use(mode == "selfie" ? PhoneCamera.Mode.Selfie : mode == "rear" ? PhoneCamera.Mode.Rear : PhoneCamera.Mode.Off, "preview");
+                    return Ok();
+                }
+                case "photo": return new JObject { ["file"] = hub.TakePhoto(B("selfie")) };
+                case "videostart": hub.StartVideo(B("selfie")); hub.Changed(); return Ok();
+                case "videostop": return new JObject { ["file"] = hub.StopVideo() };
+                case "voicestart": hub.StartVoiceNote(); return Ok();
+                case "voicestop": return new JObject { ["file"] = hub.StopVoiceNote(), ["seconds"] = VoiceNotes.Seconds };
+                case "voicecancel": VoiceNotes.Cancel(); return Ok();
+
+                // ---- gallery
+                case "gallery":
+                    return new JArray(d.S.gallery.OrderByDescending(g => g.time).Select(g => new JObject
+                    {
+                        ["file"] = g.file, ["kind"] = g.kind, ["time"] = g.time, ["from"] = g.from, ["seconds"] = g.seconds, ["favourite"] = g.favourite,
+                    }));
+                case "deletemedia": d.DeleteMedia(S("file")); hub.Changed(); return Ok();
+                case "favourite":
+                {
+                    var g = d.S.gallery.FirstOrDefault(x => x.file == S("file"));
+                    if (g != null) { g.favourite = !g.favourite; d.Dirty(); hub.Changed(); }
+                    return Ok();
+                }
+
+                // ---- the TV
+                case "cast": return Ok(hub.Cast(S("file")));
+                case "slideshow":
+                    return Ok(hub.Slideshow((a["files"] as JArray)?.Select(x => (string)x) ?? Enumerable.Empty<string>(), (float?)a["seconds"] ?? 5f));
+                case "live": return Ok(hub.LiveToTv(B("on")));
+                case "tvstop": net?.StopTv(); net?.SetTvWeb(null); return Ok("the TV is off");
+                case "tvweb":
+                {
+                    string url = S("url");
+                    // only pages of the in-game sites go on the TV (as a path: each game opens it on its own site address)
+                    int at = url.IndexOf("/", url.IndexOf("//", StringComparison.Ordinal) + 2, StringComparison.Ordinal);
+                    string path = url.StartsWith("/") ? url : at > 0 && url.StartsWith(hub.SitesBase) ? url.Substring(at) : null;
+                    if (path == null) return Ok("only in-game pages can go on the TV");
+                    net?.SetTvWeb(path);
+                    return Ok("on the TV");
+                }
+                case "castsite":
+                {
+                    // a video from an in-game site on the TV, as one stream for everyone (a watch party)
+                    string path = S("path");
+                    if (!path.StartsWith("/") || path.Contains("..") || net == null) return Ok("that isn't an in-game video");
+                    net.PlayOnTv(hub.SitesBase + path);
+                    return Ok("playing on the TV for everyone");
+                }
+                case "tvvolume": net?.SetTvVolume(Mathf.Clamp01((float?)a["volume"] ?? 0.6f), true); return Ok();
+
+                // ---- printing
+                case "print": return Ok(hub.Print(S("file"), string.IsNullOrEmpty(S("frame")) ? "frame_wall_portrait" : S("frame")));
+
+                // ---- me and my phone
+                case "profile":
+                    if (a["status"] != null) d.S.profile.status = S("status");
+                    if (a["picture"] != null) d.S.profile.picture = S("picture");
+                    d.Dirty(); hub.Changed(); return Ok();
+                case "settings":
+                {
+                    var st = d.S.settings;
+                    if (a["theme"] != null) st.theme = S("theme");
+                    if (a["wallpaper"] != null) st.wallpaper = S("wallpaper");
+                    if (a["ringtone"] != null) st.ringtone = S("ringtone");
+                    if (a["caseColour"] != null) { st.caseColour = S("caseColour"); PhoneDevice.Local?.SetColour(st.caseColour); net?.ShowPhone(PhoneDevice.Local != null && PhoneDevice.Local.Up, st.caseColour); }
+                    if (a["widgets"] is JArray w) st.widgets = w.Select(x => (string)x).ToList();
+                    if (a["doNotDisturb"] != null) st.doNotDisturb = B("doNotDisturb");
+                    d.Dirty(); hub.Changed(); return Ok();
+                }
+                case "previewring": PhoneDevice.Tone("ring"); return Ok();
+                case "stopring": if (hub.Call.state == "idle") PhoneDevice.Tone(null); return Ok();
+
+                // ---- the house remote
+                case "radio":
+                {
+                    int i = (int?)a["index"] ?? -1, station = (int?)a["station"] ?? -1;
+                    if (i < 0 || i >= Together.Media.Radio.All.Count || net == null) return Ok("no such radio");
+                    net.RequestStation(Together.Media.Radio.All[i], station);
+                    return Ok();
+                }
+                case "door":
+                {
+                    int id = (int?)a["id"] ?? -1;
+                    var door = Door.All.FirstOrDefault(x => x.Id == id);
+                    if (door == null || net == null) return Ok("no such door");
+                    if (B("lock")) { net.RequestLock(door); return Ok(); }
+                    net.RequestDoor(door, B("open") ? 1 : 0);
+                    return Ok(door.locked ? "it's locked" : null);
+                }
+                case "mood":
+                {
+                    if (net != null && net.InRoom && !net.IsHost) return Ok("only the host sets the lights");
+                    var moods = UnityEngine.Object.FindFirstObjectByType<MoodController>();
+                    moods?.Pick(S("mood"));
+                    return Ok();
+                }
+
+                // ---- the host's tools
+                case "kick":
+                {
+                    if (net == null || !net.IsHost) return Ok("only the host can do that");
+                    byte id = net.IdOf(S("name"));
+                    return Ok(id != 0xFE && net.Kick(id, B("ban")) ? null : "they aren't here");
+                }
+                case "unban": if (net != null && net.IsHost) net.Unban(S("name")); hub.Changed(); return Ok();
+            }
+            return null;
+        }
+
+        static string Url(PhoneHub hub, string file) => string.IsNullOrEmpty(file) ? null : $"/media/{file}?t={hub.Token}";
+
+        static JObject State(PhoneHub hub)
+        {
+            var net = NetGame.Instance;
+            var d = hub.Data;
+            var players = new JArray();
+            if (net != null)
+                foreach (var p in net.Players.OrderBy(x => x.Value))
+                    players.Add(new JObject { ["name"] = p.Value, ["me"] = p.Value == hub.Me, ["host"] = p.Key == RelayProtocol.HostId, ["phone"] = net.PhoneUpOf(p.Key, out _) });
+            var threads = new JArray(d.S.threads
+                .OrderByDescending(t => t.messages.Count > 0 ? t.messages[t.messages.Count - 1].time : 0)
+                .Select(t =>
+                {
+                    var last = t.messages.LastOrDefault();
+                    return new JObject
+                    {
+                        ["id"] = t.id, ["title"] = t.title, ["group"] = t.IsGroup, ["members"] = new JArray(t.members),
+                        ["unread"] = t.messages.Count(m => !m.read && m.from != hub.Me),
+                        ["last"] = last == null ? null : new JObject { ["from"] = last.from, ["kind"] = last.kind, ["text"] = last.text, ["time"] = last.time },
+                        ["typing"] = new JArray(hub.TypingIn(t.id)),
+                    };
+                }));
+            var radios = new JArray(Together.Media.Radio.All.Select((r, i) => new JObject { ["index"] = i, ["label"] = r.label, ["station"] = r.Station }));
+            var stations = new JArray((net != null ? net.Stations : new System.Collections.Generic.List<NetGame.Station>()).Select(s => s.name));
+            var doors = new JArray(Door.All.Where(x => x != null).Select(x => new JObject { ["id"] = x.Id, ["name"] = Nice(x.name), ["open"] = x.State != 0, ["locked"] = x.locked }));
+            var moods = UnityEngine.Object.FindFirstObjectByType<MoodController>();
+            return new JObject
+            {
+                ["version"] = hub.Version,
+                ["me"] = hub.Me, ["inRoom"] = net != null && net.InRoom, ["host"] = net == null || !net.InRoom || net.IsHost,
+                ["profile"] = JObject.FromObject(d.S.profile), ["settings"] = JObject.FromObject(d.S.settings),
+                ["profileUrl"] = Url(hub, d.S.profile.picture),
+                ["players"] = players, ["threads"] = threads, ["unread"] = d.Unread,
+                ["call"] = new JObject
+                {
+                    ["with"] = hub.Call.with, ["state"] = hub.Call.state, ["video"] = hub.Call.video, ["theirVideo"] = hub.Call.theirVideo,
+                    ["muted"] = hub.Call.muted, ["seconds"] = hub.Call.state == "talking" ? Time.unscaledTime - hub.Call.since : 0,
+                },
+                ["notes"] = hub.TakeNotes(),
+                ["radios"] = radios, ["stations"] = stations, ["doors"] = doors, ["mood"] = moods != null ? moods.Current : null,
+                ["tv"] = new JObject { ["playing"] = net != null && net.TvPlaying, ["status"] = net?.TvStatus, ["web"] = net?.TvWebUrl },
+                ["sites"] = hub.SitesBase, ["token"] = hub.Token,
+                ["recording"] = new JObject { ["video"] = PhoneCamera.Recording, ["voice"] = VoiceNotes.Recording, ["voiceSeconds"] = VoiceNotes.Seconds },
+                ["banned"] = new JArray(net != null ? net.Banned.ToArray() : new string[0]),
+                ["ringtones"] = new JArray(PhoneDevice.Ringtones),
+                ["callLog"] = new JArray(d.S.callLog.AsEnumerable().Reverse().Take(30)),
+                ["time"] = PhoneData.Now,
+            };
+        }
+
+        static string Nice(string n) => System.Text.RegularExpressions.Regex.Replace(n ?? "door", "[_\\d]+", " ").Trim();
+
+        static JObject Thread(PhoneHub hub, string id)
+        {
+            var t = hub.Data.Find(id);
+            if (t == null) return new JObject { ["id"] = id, ["title"] = id, ["group"] = id.StartsWith("group:"), ["members"] = new JArray(hub.Me, id), ["messages"] = new JArray() };
+            return new JObject
+            {
+                ["id"] = t.id, ["title"] = t.title, ["group"] = t.IsGroup, ["members"] = new JArray(t.members),
+                ["typing"] = new JArray(hub.TypingIn(t.id)),
+                ["seen"] = t.IsGroup ? 0 : hub.SeenBy(t.id),
+                ["messages"] = new JArray(t.messages.Skip(Math.Max(0, t.messages.Count - 300)).Select(m => new JObject
+                {
+                    ["id"] = m.id, ["from"] = m.from, ["kind"] = m.kind, ["text"] = m.text, ["time"] = m.time, ["seconds"] = m.seconds,
+                    ["media"] = m.media, ["url"] = Url(hub, m.media), ["mine"] = m.from == hub.Me,
+                    ["reactions"] = JObject.FromObject(m.reactions),
+                })),
+            };
+        }
+    }
+}

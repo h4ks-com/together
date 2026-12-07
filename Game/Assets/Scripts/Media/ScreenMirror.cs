@@ -110,6 +110,8 @@ namespace Together.Media
                     var p = toRoot.MultiplyPoint3x4(v[i]);
                     umin = Mathf.Min(umin, p.x); umax = Mathf.Max(umax, p.x); vmin = Mathf.Min(vmin, p.y); vmax = Mathf.Max(vmax, p.y);
                 }
+                _rect = new Rect(umin, vmin, umax - umin, vmax - vmin);
+                _hasRect = true;
                 foreach (int i in tris)
                 {
                     var p = toRoot.MultiplyPoint3x4(v[i]);
@@ -120,10 +122,26 @@ namespace Together.Media
             return mesh;
         }
 
+        Rect _rect;
+        bool _hasRect;
+        /// <summary>A picture shown on this screen instead of everything else (a house computer being used).</summary>
+        public Material Override;
+
+        /// <summary>Where on its picture (0..1 from the top left, as a viewer sees it) a point in the world is; false if not on it.</summary>
+        public bool PictureUv(Vector3 world, out Vector2 uv)
+        {
+            uv = default;
+            if (!_hasRect) return false;
+            var p = transform.InverseTransformPoint(world);
+            uv = new Vector2((_rect.xMax - p.x) / Mathf.Max(1e-4f, _rect.width), 1f - (p.y - _rect.yMin) / Mathf.Max(1e-4f, _rect.height));
+            return uv.x >= -0.02f && uv.x <= 1.02f && uv.y >= -0.02f && uv.y <= 1.02f;
+        }
+
         void Update()
         {
             var main = TvScreen.Main;
             var live = main != null ? main.Live : null;
+            if (Override != null) { if (_showing != Override) { _showing = Override; Show(Override); } return; }
             if (live != null && Chosen == null)
             {
                 // nobody said which screen (or it was taken away): the one nearest me
@@ -133,6 +151,11 @@ namespace Together.Media
             if (Chosen != this) live = null;
             if (live == _showing) return;
             _showing = live;
+            Show(live);
+        }
+
+        void Show(Material live)
+        {
             if (idle != null) idle.SetActive(live == null);
             foreach (var s in _slots)
             {

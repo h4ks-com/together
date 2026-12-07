@@ -1,0 +1,12 @@
+{
+  "title": "The Daily Together",
+  "description": "The house newspaper: stories, gossip, food and opinion written by everyone here",
+  "icon": "📰",
+  "keywords": ["news", "newspaper", "stories", "gossip", "articles", "write"],
+  "ai": {
+    "about": "A newspaper anyone can write for. A story has a title, a standfirst (one enticing line), a section (House, Gossip, Food, Sport, Arts, Opinion) and a body (paragraphs separated by blank lines).",
+    "lists": {
+      "stories": { "about": "news stories", "fields": { "title": "the headline", "standfirst": "one line that makes people read it", "section": "House, Gossip, Food, Sport, Arts or Opinion", "body": "the story" } }
+    }
+  }
+}
