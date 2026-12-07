@@ -1,0 +1,24 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>TV</title>
+<style>html,body{margin:0;height:100%;background:#000;overflow:hidden}iframe{border:0;width:100%;height:100%;display:block}</style>
+</head>
+<body>
+<!-- The TV's page: an in-game site, boxed in. The site can't navigate this page, open windows, or load anything that
+     isn't on the in-game sites (this page's rules allow frames from there only). -->
+<iframe id="frame" sandbox="allow-scripts allow-forms allow-same-origin" referrerpolicy="same-origin"></iframe>
+<script>
+(async () => {
+  const p = new URLSearchParams(location.search).get('p') || '/';
+  // only a plain path on the in-game sites
+  if (!/^\/(?!\/)[A-Za-z0-9\/_\-.~%?=&+#,]*$/.test(p) || p.includes('..') || p.includes('@')) return;
+  const r = await fetch('/sites-address');
+  const sites = (await r.text()).trim();
+  if (!/^http:\/\/127\.0\.0\.1:\d+$/.test(sites)) return;
+  document.getElementById('frame').src = sites + p;
+})();
+</script>
+</body>
+</html>

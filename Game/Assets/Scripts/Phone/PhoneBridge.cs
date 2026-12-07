@@ -50,6 +50,7 @@ namespace Together.Phone
             {
                 case "state": return State(hub);
                 case "thread": return Thread(hub, S("id"));
+                case "weblock": if (B("add")) WebSafety.Add(); else WebSafety.Check(); return Ok();
                 case "keyboard": WebScreen.PageSaysTyping(S("screen") == "computer" ? "computer" : "phone", B("on")); return Ok();
 
                 // ---- chats
@@ -231,6 +232,7 @@ namespace Together.Phone
                 ["radios"] = radios, ["stations"] = stations, ["doors"] = doors, ["mood"] = moods != null ? moods.Current : null,
                 ["tv"] = new JObject { ["playing"] = net != null && net.TvPlaying, ["status"] = net?.TvStatus, ["web"] = net?.TvWebUrl },
                 ["sites"] = hub.SitesBase, ["token"] = hub.Token,
+                ["webSafe"] = WebSafety.Safe, ["webState"] = WebSafety.Now.ToString(), ["webWhy"] = WebSafety.Why,
                 ["recording"] = new JObject { ["video"] = PhoneCamera.Recording, ["voice"] = VoiceNotes.Recording, ["voiceSeconds"] = VoiceNotes.Seconds },
                 ["banned"] = new JArray(net != null ? net.Banned.ToArray() : new string[0]),
                 ["ringtones"] = new JArray(PhoneDevice.Ringtones),

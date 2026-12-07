@@ -136,7 +136,8 @@ namespace Together.Phone
             NetGame.Instance?.ShowPhone(up, hub?.Data?.S.settings.caseColour);
             if (up && Screen == null && hub != null)
             {
-                Screen = WebScreen.Create("phone", ScreenW, ScreenH, hub.OsUrl, $"http://127.0.0.1:{hub.OsPort}/", $"http://127.0.0.1:{hub.SitesPort}/");
+                // the phone's own screens are the only page it shows; sites only ever open inside its boxed-in browser frame
+                Screen = WebScreen.Create("phone", ScreenW, ScreenH, hub.OsUrl, $"http://127.0.0.1:{hub.OsPort}/os/");
             }
             if (!up)
             {

@@ -63,6 +63,15 @@
   <section class="screen app" id="browser">
     <div class="chrome"><input class="addr" id="addr" spellcheck="false" placeholder="Search or type a site"><button class="iconbtn" id="tvBtn" title="Put this page on the TV"></button></div>
     <iframe id="frame" sandbox="allow-scripts allow-forms allow-same-origin allow-modals" referrerpolicy="same-origin"></iframe>
+    <div id="webLock" class="weblock" hidden>
+      <div class="weblock-icon">🔒</div>
+      <h3>The web safety lock</h3>
+      <p>In-game sites run code made by whoever hosts the game. To keep you safe, the game's browser has to be locked to this computer: a Windows Firewall rule stops it reaching your home network or the internet, whatever a site tries.</p>
+      <p>Your phone's messages, calls and photos work without it. Sites, the house computers, web pages on the TV and party games need it.</p>
+      <p id="webWhy" class="weblock-why"></p>
+      <button class="pill accent" id="webLockAdd">Add the lock</button>
+      <p class="weblock-small">Windows will ask you to allow the change. You can remove the rule any time in Windows Defender Firewall (it's named "Together game browser").</p>
+    </div>
     <div class="navs"><button class="iconbtn" id="navBack"></button><button class="iconbtn" id="navFwd"></button><button class="iconbtn" id="navHome"></button><button class="iconbtn" id="navReload"></button></div>
   </section>
 

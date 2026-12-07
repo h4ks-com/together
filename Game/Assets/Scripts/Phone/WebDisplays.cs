@@ -34,6 +34,7 @@ namespace Together.Phone
             _i = go.AddComponent<WebDisplays>();
             _i._net = net;
             net.TvWebChanged += _i.OnTvWeb;
+            WebSafety.Changed += () => { if (_i != null && _i._tvPath != null) _i.OnTvWeb(_i._tvPath); };      // the lock just went on
         }
 
         void Awake() => _me = FindFirstObjectByType<FirstPersonController>();
@@ -52,13 +53,28 @@ namespace Together.Phone
                 return;
             }
             if (hub == null) return;
-            string url = hub.SitesBase + path;
-            if (_tv == null) _tv = WebScreen.Create("tv", 1280, 720, url, hub.SitesBase + "/");
+            // the address comes from the host: only a plain path on the in-game sites ("/party/tv.html"), nothing that
+            // could turn it into another address ("@somewhere", "//somewhere", backslashes)
+            if (!SafeSitePath(path)) { Debug.LogWarning("[Web] the TV was sent an address that isn't an in-game page; ignored"); return; }
+            if (!WebSafety.Safe)
+            {
+                Debug.Log("[Web] a web page for the TV wasn't shown: the web safety lock is off");
+                NetGame.Instance?.Notice("The host put a web page on the TV, but it can't show here: " + WebSafety.Why + " The phone's Browser app can add it.");
+                return;
+            }
+            // the TV shows the game's own frame page, which holds the site in a boxed-in frame
+            string url = $"http://127.0.0.1:{hub.OsPort}/os/tvframe.html?p={System.Uri.EscapeDataString(path)}";
+            if (_tv == null) _tv = WebScreen.Create("tv", 1280, 720, url, $"http://127.0.0.1:{hub.OsPort}/os/");
             else _tv.Load(url);
             _tvShown = false;
         }
 
         bool _tvShown;
+
+        /// <summary>A path on the in-game sites and nothing else: starts with one slash, plain characters only.</summary>
+        public static bool SafeSitePath(string p) =>
+            !string.IsNullOrEmpty(p) && p.Length < 600 && p[0] == '/' && (p.Length == 1 || p[1] != '/') && !p.Contains("\\") && !p.Contains("@")
+            && !p.Contains("..") && System.Text.RegularExpressions.Regex.IsMatch(p, @"^[A-Za-z0-9/_\-.~%?=&+#,]*$");
 
         void Update()
         {
@@ -123,8 +139,11 @@ namespace Together.Phone
         {
             var hub = PhoneHub.Instance;
             if (hub == null) return;
+            if (!WebSafety.Safe) { NetGame.Instance?.Notice(WebSafety.Why + " The phone's Browser app can add it."); return; }
             string desk = $"http://127.0.0.1:{hub.OsPort}/os/pc.html?t={hub.Token}";
-            if (_pc == null) _pc = WebScreen.Create("computer", 1440, 900, desk, $"http://127.0.0.1:{hub.OsPort}/", hub.SitesBase + "/");
+            // the desktop is the game's own page; sites only ever open inside its boxed-in frame
+            if (_pc == null) _pc = WebScreen.Create("computer", 1440, 900, desk, $"http://127.0.0.1:{hub.OsPort}/os/");
+            if (_pc == null) return;
             if (_pcMat == null)
             {
                 _pcMat = new Material(Shader.Find("Universal Render Pipeline/Unlit")) { name = "computer screen" };

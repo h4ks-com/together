@@ -437,11 +437,28 @@ function browse(url) {
     else if (/^[a-z0-9_-]+(\/.*)?$/i.test(url) && !url.includes(' ')) url = S.sites + '/' + url + (url.includes('/') ? '' : '/');
     else url = S.sites + '/search/?q=' + encodeURIComponent(url);
   }
-  if (!url.startsWith(S.sites)) { toast('Browser', 'Only in-game sites open here.'); return; }
+  if (!url.startsWith(S.sites + '/')) { toast('Browser', 'Only in-game sites open here.'); return; }
+  if (!S.webSafe) { drawWebLock(); return; }
   browserUrl = url;
   $('#frame').src = url;
   $('#addr').value = url.replace(S.sites + '/', '');
 }
+// without the web safety lock, the browser shows the lock and a way to add it, and never opens a site
+let lockAsked = false;
+function drawWebLock() {
+  const locked = !S || !S.webSafe;
+  $('#webLock').hidden = !locked;
+  $('#frame').style.display = locked ? 'none' : '';
+  $('#webWhy').textContent = S ? S.webWhy : '';
+  const btn = $('#webLockAdd');
+  const canAdd = S && (S.webState === 'Missing' || S.webState === 'Failed');
+  btn.style.display = canAdd ? '' : 'none';
+  btn.disabled = lockAsked;
+  btn.textContent = lockAsked ? 'Waiting for Windows…' : 'Add the lock';
+  if (locked && $('#frame').getAttribute('src')) { $('#frame').src = 'about:blank'; $('#frame').removeAttribute('src'); }
+  if (!locked) { lockAsked = false; if (!$('#frame').getAttribute('src') && screen === 'browser') browse(S.sites + '/search/'); }
+}
+$('#webLockAdd').onclick = async () => { lockAsked = true; drawWebLock(); await api('weblock', { add: true }); setTimeout(() => { lockAsked = false; refresh(); }, 15000); };
 $('#addr').onkeydown = e => { if (e.key === 'Enter') { browse($('#addr').value); $('#addr').blur(); } };
 $('#navBack').innerHTML = I.back; $('#navFwd').innerHTML = I.fwd; $('#navHome').innerHTML = I.home; $('#navReload').innerHTML = I.reload; $('#tvBtn').innerHTML = I.cast;
 $('#navBack').onclick = () => $('#frame').contentWindow.postMessage({ kit: 'back' }, '*');
@@ -557,6 +574,7 @@ function draw() {
   if (screen === 'admin') drawAdmin();
   if (screen === 'settings') drawSettings();
   if (screen === 'camera') drawCameraControls();
+  if (screen === 'browser' || (S && !S.webSafe)) drawWebLock();
   drawCall();
 }
 async function refresh() {

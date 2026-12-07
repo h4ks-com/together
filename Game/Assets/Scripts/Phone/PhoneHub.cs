@@ -69,6 +69,7 @@ namespace Together.Phone
             _sites.Start();
             _os = new HttpServer("phone screens", OsRequest);
             _os.Start();
+            if (!WebSafety.NoBrowser) { WebSafety.Changed += Changed; WebSafety.Check(); }      // is the web safety lock on? (no prompt)
             if (_net != null)
             {
                 _net.EnvelopeReceived += OnEnvelope;
@@ -124,6 +125,14 @@ namespace Together.Phone
 
         async Task<HttpResponse> SiteRequest(HttpRequest req)
         {
+            // without the web safety lock, this computer's browser gets no site at all (a game with no screen, like the
+            // AI's, has no browser: its own tools read the sites)
+            if (!WebSafety.NoBrowser && !WebSafety.Safe)
+            {
+                var locked = HttpResponse.Text(WebSafety.Why, 403);
+                locked.Headers["Content-Security-Policy"] = "default-src 'none'; sandbox";
+                return locked;
+            }
             if (req.Path == "/" || req.Path == "") return HttpResponse.Redirect("/search/");
             HttpResponse res;
             bool host = _net == null || !_net.InRoom || _net.IsHost;
@@ -133,7 +142,33 @@ namespace Together.Phone
             res.Headers["Content-Security-Policy"] = Csp + $"; frame-ancestors 'self' http://127.0.0.1:{OsPort}";
             res.Headers["X-Content-Type-Options"] = "nosniff";
             res.Headers["Referrer-Policy"] = "same-origin";
+            res.Headers["X-DNS-Prefetch-Control"] = "off";
+            if (res.Headers.TryGetValue("Location", out var loc) && !WebDisplays.SafeSitePath(loc)) { res.Headers.Remove("Location"); res.Status = 400; }
+            if (res.Body != null && (res.Type ?? "").StartsWith("text/html", StringComparison.OrdinalIgnoreCase)) res.Body = WithGuard(res.Body);
             return res;
+        }
+
+        // A second layer under the firewall rule: pages lose the browser's peer-to-peer connections (WebRTC), the one way
+        // to reach other addresses that the page rules above don't cover. It runs before any of the page's own code, in
+        // the page and in any frame it makes. (A determined page might find a way round this; the firewall rule is the
+        // lock that can't be got round, which is why sites need it.)
+        const string Guard = "<script>(()=>{const N=['RTCPeerConnection','webkitRTCPeerConnection','RTCDataChannel','RTCIceCandidate','RTCSessionDescription','RTCRtpSender','RTCRtpReceiver','RTCRtpTransceiver','RTCCertificate'];" +
+            "const kill=w=>{if(!w)return w;for(const n of N){try{Object.defineProperty(w,n,{value:undefined,writable:false,configurable:false})}catch(e){}}return w};kill(window);" +
+            "const f=Object.getOwnPropertyDescriptor(HTMLIFrameElement.prototype,'contentWindow');Object.defineProperty(HTMLIFrameElement.prototype,'contentWindow',{get(){return kill(f.get.call(this))},configurable:false});" +
+            "const g=Object.getOwnPropertyDescriptor(HTMLIFrameElement.prototype,'contentDocument');Object.defineProperty(HTMLIFrameElement.prototype,'contentDocument',{get(){const d=g.get.call(this);if(d)kill(d.defaultView);return d},configurable:false});" +
+            "})();</script>";
+
+        static byte[] WithGuard(byte[] html)
+        {
+            string s = Encoding.UTF8.GetString(html);
+            int head = s.IndexOf("<head", StringComparison.OrdinalIgnoreCase);
+            int at = head >= 0 ? s.IndexOf('>', head) + 1 : 0;
+            if (at <= 0)
+            {
+                int doc = s.IndexOf("<!doctype", StringComparison.OrdinalIgnoreCase);
+                at = doc >= 0 ? s.IndexOf('>', doc) + 1 : 0;
+            }
+            return Encoding.UTF8.GetBytes(s.Substring(0, at) + Guard + s.Substring(at));
         }
 
         public List<string> RoomNames()
@@ -761,9 +796,13 @@ namespace Together.Phone
                 var full = Path.GetFullPath(Path.Combine(root, rel));
                 if (!full.StartsWith(Path.GetFullPath(root) + Path.DirectorySeparatorChar) || !File.Exists(full)) return HttpResponse.NotFound();
                 var res = HttpResponse.Bytes(File.ReadAllBytes(full), HttpServer.MimeOf(full));
-                res.Headers["Content-Security-Policy"] = $"default-src 'self' data: blob:; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: http://127.0.0.1:{SitesPort}; media-src 'self' data: blob:; connect-src 'self'; frame-src http://127.0.0.1:{SitesPort}; object-src 'none'";
+                res.Headers["Content-Security-Policy"] = $"default-src 'self' data: blob:; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: http://127.0.0.1:{SitesPort}; media-src 'self' data: blob:; connect-src 'self'; frame-src http://127.0.0.1:{SitesPort}; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'";
+                res.Headers["X-DNS-Prefetch-Control"] = "off";
+                res.Headers["X-Content-Type-Options"] = "nosniff";
                 return res;
             }
+            // where the in-game sites are on this computer (for the TV's frame page; the sites know it anyway)
+            if (req.Path == "/sites-address") return HttpResponse.Text(SitesBase);
             // everything else needs the phone's key (the in-game sites are on another address and never see it)
             if (req.Param("t") != Token && req.Header("X-Phone") != Token) return HttpResponse.Forbidden();
             if (req.Path == "/live.mjpg") return PhoneCamera.MjpegResponse("live", 12);

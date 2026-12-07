@@ -53,6 +53,7 @@ namespace Together.Phone
 
         public static WebScreen Create(string name, int width, int height, string home, params string[] allowed)
         {
+            if (WebSafety.NoBrowser) return null;      // a copy of the game that draws nothing never starts a browser
             var go = new GameObject("Web screen: " + name);
             DontDestroyOnLoad(go);
             go.SetActive(false);                       // configure before Awake/Start run
@@ -81,6 +82,10 @@ namespace Together.Phone
             browserClient.backgroundColor = new Color32(0, 0, 0, 255);
             browserClient.popupAction = PopupAction.Ignore;
             browserClient.remoteDebugging = false;
+            browserClient.webRtc = false;                         // no camera or microphone for pages
+            browserClient.noSandbox = false;                      // the browser's own process sandbox stays on
+            browserClient.ignoreSslErrors = false;
+            browserClient.jsMethodManager.jsMethodsEnable = false; // pages can't call into the game
             browserClient.localStorage = true;
             browserClient.engineStartupTimeout = 30000;
             browserClient.initialUrl = Home;

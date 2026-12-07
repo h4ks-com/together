@@ -33,6 +33,9 @@ curl -s -D $OUT/h1 -o $OUT/search.html "http://127.0.0.1:$GS/search/"
 check "the guest gets the search page (from the host)" 'grep -q "Lantern" $OUT/search.html'
 check "pages carry the sandbox rules"             'grep -qi "content-security-policy: default-src .self." $OUT/h1'
 curl -s "http://127.0.0.1:$GS/api/sites" > $OUT/sites.json
+check "pages lose WebRTC before their own code runs" 'grep -q "RTCPeerConnection" $OUT/search.html'
+check "no DNS prefetching"                        'grep -qi "x-dns-prefetch-control: off" $OUT/h1'
+check "the phone's own pages can't be framed by a site" 'curl -s -D - -o /dev/null "http://127.0.0.1:$GO/os/tvframe.html" | grep -qi "frame-ancestors .none."'
 check "the site list has the starter sites"       'grep -q "\"forum\"" $OUT/sites.json && grep -q "\"party\"" $OUT/sites.json && grep -q "\"feed\"" $OUT/sites.json'
 curl -s -X POST -H "Content-Type: application/json" -d '{"title":"Hello from the guest","board":"General","body":"First!"}' "http://127.0.0.1:$GS/forum/api/list/threads" > $OUT/post.json
 sleep 1
