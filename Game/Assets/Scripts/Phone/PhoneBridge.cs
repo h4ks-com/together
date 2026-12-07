@@ -231,7 +231,7 @@ namespace Together.Phone
                 ["players"] = players, ["threads"] = threads, ["unread"] = d.Unread,
                 ["call"] = new JObject
                 {
-                    ["with"] = hub.Call.with, ["state"] = hub.Call.state, ["video"] = hub.Call.video, ["theirVideo"] = hub.Call.theirVideo,
+                    ["with"] = hub.Call.with, ["state"] = hub.Call.state, ["video"] = hub.Call.video, ["theirVideo"] = hub.Call.theirVideo, ["drawThem"] = hub.Call.drawThem,
                     ["muted"] = hub.Call.muted, ["seconds"] = hub.Call.state == "talking" ? Time.unscaledTime - hub.Call.since : 0,
                 },
                 ["notes"] = hub.TakeNotes(),

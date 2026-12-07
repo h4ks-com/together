@@ -122,6 +122,11 @@ namespace Together.Avatars
 
         /// <summary>Shows a feeling on the face for a while: happy, angry, sad, relaxed, surprised; "sleep" shuts the eyes;
         /// "neutral" clears it.</summary>
+        /// <summary>Posing for a selfie someone's game is taking for this avatar: the head and eyes turn to this point (the
+        /// lens) and the right hand holds the phone up at photoHand. Null when not posing.</summary>
+        public Vector3? photoFocus, photoHand;
+        bool _hadPhotoHand;
+
         public void SetFace(string name, float seconds)
         {
             _face = string.IsNullOrEmpty(name) ? "neutral" : name.ToLowerInvariant();
@@ -178,6 +183,7 @@ namespace Together.Avatars
             }
             _meeting = best;
             var target = best != null ? best.EyesWorld : eyes + view * 2.5f;
+            if (photoFocus.HasValue) { best = null; target = photoFocus.Value; }
             _gazePos = Vector3.Lerp(_gazePos, target, 1f - Mathf.Exp(-12f * Time.deltaTime));
             _gaze.position = _gazePos;
 
@@ -191,7 +197,16 @@ namespace Together.Avatars
                 float upAngle = -Mathf.Atan2(Vector3.Dot(to, owner.up), flatTo.magnitude) * Mathf.Rad2Deg;      // + is down, like pitch
                 wantPitch = Mathf.Clamp(upAngle - Mathf.Clamp(pitch, -70f, 70f), -30f, 30f) * 0.8f;
             }
-            float k = 1f - Mathf.Exp(-6f * Time.deltaTime);
+            if (photoFocus.HasValue)
+            {
+                // posing for a selfie: the whole face turns to the lens, not just some of the way
+                var to = photoFocus.Value - eyes;
+                var flatTo = Vector3.ProjectOnPlane(to, owner.up);
+                wantYaw = Mathf.Clamp(Vector3.SignedAngle(owner.forward, flatTo, owner.up), -60f, 60f);
+                float upAngle = -Mathf.Atan2(Vector3.Dot(to, owner.up), flatTo.magnitude) * Mathf.Rad2Deg;
+                wantPitch = Mathf.Clamp(upAngle - Mathf.Clamp(pitch, -70f, 70f), -80f, 80f);
+            }
+            float k = 1f - Mathf.Exp((photoFocus.HasValue ? -14f : -6f) * Time.deltaTime);
             _turnYaw = Mathf.Lerp(_turnYaw, wantYaw, k);
             _turnPitch = Mathf.Lerp(_turnPitch, wantPitch, k);
         }
@@ -377,6 +392,10 @@ namespace Together.Avatars
         {
             if (Animator == null || !Animator.isHuman) return;
             var owner = transform.parent != null ? transform.parent : transform;
+            // posing for a selfie: the right hand holds the phone up where the picture is taken from
+            if (photoHand.HasValue) { rightHand.on = true; rightHand.worldTarget = photoHand; rightHand.grip = 0.55f; rightHand.noBend = true; }
+            else if (_hadPhotoHand) { rightHand.on = false; rightHand.worldTarget = null; rightHand.noBend = false; }
+            _hadPhotoHand = photoHand.HasValue;
             // where each hand is going, measured from the shoulders as they stand (before any bending)
             Target(rightHand);
             Target(leftHand);

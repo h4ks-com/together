@@ -17,7 +17,7 @@ HOST=$!
 CODE=""
 for i in $(seq 1 60); do CODE=$(grep -o "\[Net\] room code [A-Z0-9]*" $OUT/host.log 2>/dev/null | head -1 | awk '{print $4}'); [ -n "$CODE" ] && break; sleep 1; done
 [ -z "$CODE" ] && { echo "FAIL: no room"; kill $HOST $RELAY; exit 1; }
-"$GAME" $COMMON -tg-name Guest -tg-join $CODE -logFile "$OUT/guest.log" &
+"$GAME" $COMMON -tg-name Guest -tg-cantdraw -tg-join $CODE -logFile "$OUT/guest.log" &
 GUEST=$!
 for i in $(seq 1 60); do grep -q "joined as" $OUT/guest.log 2>/dev/null && grep -q "test key" $OUT/guest.log && break; sleep 1; done
 sleep 3
@@ -65,6 +65,21 @@ curl -s -H "X-Phone: $GK" -H "Content-Type: application/json" -d '{}' "http://12
 sleep 2
 curl -s -H "X-Phone: $HK" "http://127.0.0.1:$HO/bridge/state" > $OUT/ended.json
 check "hanging up ends it on both"                 'grep -q "\"state\":\"idle\"" $OUT/ended.json'
+# a video call to someone whose game can't draw (an AI's; the guest stands in for one with -tg-cantdraw)
+curl -s -H "X-Phone: $HK" -H "Content-Type: application/json" -d '{"person":"Guest","video":true}' "http://127.0.0.1:$HO/bridge/call" > /dev/null
+sleep 2
+curl -s -H "X-Phone: $GK" -H "Content-Type: application/json" -d '{}' "http://127.0.0.1:$GO/bridge/answer" > /dev/null
+sleep 2
+curl -s -H "X-Phone: $GK" "http://127.0.0.1:$GO/bridge/state" > $OUT/aivideo.json
+curl -s -H "X-Phone: $HK" "http://127.0.0.1:$HO/bridge/state" > $OUT/hostvideo.json
+check "an AI answers a video call on video"        'grep -q "\"state\":\"talking\"" $OUT/aivideo.json && grep -q "\"video\":true" $OUT/aivideo.json'
+check "the caller's game knows to draw her side"   'grep -q "\"theirVideo\":true" $OUT/hostvideo.json && grep -q "\"drawThem\":true" $OUT/hostvideo.json'
+check "and is filming it"                          'grep -q "filming Guest.s side of the video call" $OUT/host.log'
+check "the AI's game isn't drawing anyone"         '! grep -q "filming .* side of the video call" $OUT/guest.log'
+curl -s -H "X-Phone: $HK" -H "Content-Type: application/json" -d '{}' "http://127.0.0.1:$HO/bridge/hangup" > /dev/null
+sleep 2
+curl -s -H "X-Phone: $GK" "http://127.0.0.1:$GO/bridge/state" > $OUT/aiended.json
+check "that call ends on both too"                 'grep -q "\"state\":\"idle\"" $OUT/aiended.json'
 
 kill $GUEST $HOST 2>/dev/null; sleep 1; kill $RELAY 2>/dev/null
 check "no errors from the phone in the logs"       '! grep -E "\[Phone\].*(Exception|error)|NullReference.*Phone" $OUT/host.log $OUT/guest.log'

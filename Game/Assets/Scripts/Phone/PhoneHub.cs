@@ -248,7 +248,7 @@ namespace Together.Phone
                 case "call": ReceiveCall(from, who, h); break;
                 case "vframe": if (Call.with == who && data != null) { _remoteFrame = data; _remoteFrameAt = Time.unscaledTime; } break;
                 case "print": PrintArrived(from, who, h, data); break;
-                case "snapreq": SnapRequested(from, who, h); break;
+                case "snapreq": StartCoroutine(SnapRequested(from, who, h)); break;
                 case "tvweb": if (_net.IsHost) _net.SetTvWeb(header); break;
                 case "kick": break;
             }
@@ -424,6 +424,7 @@ namespace Together.Phone
             public string with;            // the other person (null: no call)
             public string state = "idle";  // idle, ringing-out, ringing-in, talking
             public bool video, muted, theirVideo;
+            public bool drawThem;          // their game can't draw (an AI's): this game draws their side of the video
             public float since;
         }
         public CallState Call { get; } = new CallState();
@@ -450,6 +451,7 @@ namespace Together.Phone
         {
             if (Call.state != "ringing-in") return;
             Call.state = "talking"; Call.since = Time.unscaledTime;
+            if (CantDraw) Call.video = Call.theirVideo;      // an AI answers a video call on video (drawn by the caller's game)
             SendCall("accept", Call.video);
             PhoneDevice.Tone(null);
             LogCall("in");
@@ -471,8 +473,9 @@ namespace Together.Phone
 
         void Reset()
         {
-            Call.with = null; Call.state = "idle"; Call.video = Call.theirVideo = Call.muted = false;
+            Call.with = null; Call.state = "idle"; Call.video = Call.theirVideo = Call.muted = Call.drawThem = false;
             _remoteFrame = null;
+            StopDrawingThem();
             PhoneDevice.Tone(null);
             PhoneCamera.Use(PhoneCamera.Mode.Off, "call");
             Changed();
@@ -491,13 +494,14 @@ namespace Together.Phone
         void SendCall(string what, bool video)
         {
             byte id = _net.IdOf(Call.with ?? "");
-            if (id != 0xFE) _net.SendEnvelope(id, "call", new JObject { ["what"] = what, ["video"] = video }.ToString(Formatting.None));
+            if (id != 0xFE) _net.SendEnvelope(id, "call", new JObject { ["what"] = what, ["video"] = video, ["draw"] = CantDraw }.ToString(Formatting.None));
         }
 
         void ReceiveCall(byte from, string who, JObject h)
         {
             string what = (string)h?["what"] ?? "";
             bool video = (bool?)h?["video"] ?? false;
+            bool draw = (bool?)h?["draw"] ?? false;
             switch (what)
             {
                 case "ring":
@@ -509,18 +513,19 @@ namespace Together.Phone
                         return;
                     }
                     Call.with = who; Call.state = "ringing-in"; Call.video = false; Call.theirVideo = video; Call.since = Time.unscaledTime;
+                    Call.drawThem = draw; _drawFrom = from;
                     PhoneDevice.Tone("ring");
                     PhoneDevice.Buzz();
                     Notice?.Invoke($"{who} is calling you{(video ? " (video)" : "")}. Answer with phone_answer, or decline.");
                     Changed();
                     break;
                 case "accept":
-                    if (Call.with == who && Call.state == "ringing-out") { Call.state = "talking"; Call.since = Time.unscaledTime; Call.theirVideo = video; PhoneDevice.Tone(null); LogCall("out"); Changed(); Notice?.Invoke($"{who} picked up your call. You're talking now (say things aloud)."); }
+                    if (Call.with == who && Call.state == "ringing-out") { Call.drawThem = draw; _drawFrom = from; Call.state = "talking"; Call.since = Time.unscaledTime; Call.theirVideo = video; PhoneDevice.Tone(null); LogCall("out"); Changed(); Notice?.Invoke($"{who} picked up your call. You're talking now (say things aloud)."); }
                     break;
                 case "decline": if (Call.with == who) { Note("call", who, "declined the call"); Notice?.Invoke($"{who} didn't take your call."); Reset(); } break;
                 case "busy": if (Call.with == who) { Note("call", who, "is on another call"); Reset(); } break;
                 case "end": if (Call.with == who) { if (Call.state == "ringing-in") { Note("call", "Missed call", who); LogCall("missed"); } else LogCall("ended"); Notice?.Invoke($"{who} hung up."); Reset(); } break;
-                case "video": if (Call.with == who) { Call.theirVideo = video; Changed(); } break;
+                case "video": if (Call.with == who) { Call.theirVideo = video; Call.drawThem = draw; _drawFrom = from; Changed(); } break;
             }
         }
 
@@ -537,7 +542,9 @@ namespace Together.Phone
             if (Call.state == "ringing-out" && Time.unscaledTime - Call.since > 35f) { Note("call", Call.with, "didn't answer"); Notice?.Invoke($"{Call.with} didn't answer."); SendCall("end", false); Reset(); }
             if (Call.state == "ringing-in" && Time.unscaledTime - Call.since > 35f) { Note("call", "Missed call", Call.with); LogCall("missed"); Reset(); }
             // my side of a video call: small pictures from the front camera, about eight a second
-            if (Call.state == "talking" && Call.video)
+            if (Call.state == "talking" && Call.theirVideo && Call.drawThem && !CantDraw) DrawThem();
+            else StopDrawingThem();
+            if (Call.state == "talking" && Call.video && !CantDraw)
             {
                 PhoneCamera.Use(PhoneCamera.Mode.Selfie, "call");
                 _frameClock += Time.unscaledDeltaTime;
@@ -550,6 +557,67 @@ namespace Together.Phone
                 }
             }
             else if (Call.state != "talking") PhoneCamera.Use(PhoneCamera.Mode.Off, "call");
+        }
+
+        // ------------------------------------------------------------------ the AI's side of a video call, drawn here
+
+        byte _drawFrom = 0xFE;
+        Together.Avatars.AvatarBody _posed;
+        float _drawClock;
+        bool _toldDrawing;
+
+        /// <summary>This game can't make pictures for a video call (an AI's game; -tg-cantdraw stands in for one in tests).</summary>
+        public static bool CantDraw => NetGame.Headless || _cantDrawArg;
+        static readonly bool _cantDrawArg = System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-tg-cantdraw") >= 0;
+
+        /// <summary>Where a phone held up for a selfie is, and how it faces: at arm's length, a little above and to one
+        /// side, looking back at the face.</summary>
+        static void SelfieAt(Together.Avatars.AvatarBody body, Transform root, out Vector3 pos, out Quaternion rot)
+        {
+            Vector3 eyes = body != null ? body.EyesWorld : root.position + Vector3.up * 1.45f;
+            var fwd = root.forward; fwd.y = 0; fwd = fwd.sqrMagnitude < 1e-4f ? Vector3.forward : fwd.normalized;
+            pos = eyes + fwd * 0.55f + Vector3.up * 0.08f + Vector3.Cross(Vector3.up, fwd) * 0.12f;
+            rot = Quaternion.LookRotation(eyes - pos + Vector3.down * 0.03f, Vector3.up);
+        }
+
+        /// <summary>She holds the phone up and looks into it.</summary>
+        static void PoseForPhone(Together.Avatars.AvatarBody body, Vector3 pos)
+        {
+            if (body == null) return;
+            body.photoFocus = pos;
+            body.photoHand = pos - (pos - body.EyesWorld).normalized * 0.04f + Vector3.down * 0.03f;
+        }
+
+        /// <summary>Their game draws nothing, so this one films them: she holds her phone up to her face for the whole
+        /// call, and about eight small pictures a second come in as if her phone had sent them.</summary>
+        void DrawThem()
+        {
+            var root = _net.TransformOfPlayer(_drawFrom);
+            if (root == null) return;
+            var body = _net.BodyOfPlayer(_drawFrom);
+            if (_posed != body) StopDrawingThem();
+            _posed = body;
+            SelfieAt(body, root, out var pos, out var rot);
+            PoseForPhone(body, pos);
+            if (!_toldDrawing) { _toldDrawing = true; Debug.Log($"[Phone] filming {Call.with}'s side of the video call here (their game can't draw)"); }
+            if (SystemInfo.graphicsDeviceType == UnityEngine.Rendering.GraphicsDeviceType.Null) return;     // (a test copy with no graphics)
+            _drawClock += Time.unscaledDeltaTime;
+            if (_drawClock < 0.125f) return;
+            _drawClock = 0;
+            var label = root.Find("Name");
+            var tag = label != null ? label.GetComponent<Renderer>() : null;
+            bool tagWas = tag != null && tag.enabled;
+            if (tag != null) tag.enabled = false;
+            try { _remoteFrame = PhoneCamera.FrameAt(pos, rot, 256, 192, 60); }
+            finally { if (tag != null) tag.enabled = tagWas; }
+            if (_remoteFrame != null) _remoteFrameAt = Time.unscaledTime;
+        }
+
+        void StopDrawingThem()
+        {
+            if (_posed != null) { _posed.photoFocus = null; _posed.photoHand = null; }
+            _posed = null;
+            _toldDrawing = false;
         }
 
         // ================================================================== photos, videos, voice notes
@@ -613,30 +681,55 @@ namespace Together.Phone
             return site != null ? "posted" : "sent";
         }
 
-        void SnapRequested(byte from, string who, JObject h)
+        System.Collections.IEnumerator SnapRequested(byte from, string who, JObject h)
         {
-            if (h == null || NetGame.Headless) return;
+            if (h == null || NetGame.Headless) yield break;
             var body = _net.BodyOfPlayer(from);
             var root = _net.TransformOfPlayer(from);
-            if (root == null) return;
-            Vector3 eyes = body != null ? body.EyesWorld : root.position + Vector3.up * 1.45f;
-            var fwd = root.forward; fwd.y = 0; fwd = fwd.sqrMagnitude < 1e-4f ? Vector3.forward : fwd.normalized;
-            Vector3 pos; Quaternion rot;
+            if (root == null) yield break;
             bool selfie = (string)h["kind"] != "view";
+            Vector3 pos = default; Quaternion rot = default;
+            void Frame()
+            {
+                if (selfie) { SelfieAt(body, root, out pos, out rot); return; }
+                Vector3 eyes = body != null ? body.EyesWorld : root.position + Vector3.up * 1.45f;
+                var fwd = root.forward; fwd.y = 0; fwd = fwd.sqrMagnitude < 1e-4f ? Vector3.forward : fwd.normalized;
+                pos = eyes + fwd * 0.08f; rot = Quaternion.LookRotation(fwd, Vector3.up);
+            }
+            Frame();
+            // a selfie: she poses first (looks into the lens, holds the phone up, smiles), and her name tag isn't in it
+            Renderer tag = null;
             if (selfie)
             {
-                // held at arm's length, a little above and to one side, looking back at her face
-                pos = eyes + fwd * 0.55f + Vector3.up * 0.08f + Vector3.Cross(Vector3.up, fwd) * 0.12f;
-                rot = Quaternion.LookRotation(eyes - pos + Vector3.down * 0.03f, Vector3.up);
+                var label = root.Find("Name");
+                tag = label != null ? label.GetComponent<Renderer>() : null;
+                PoseForPhone(body, pos);
+                if (body != null) body.SetFace("happy", 2f);
+                for (float waited = 0; waited < 0.8f && root != null; waited += Time.deltaTime)
+                {
+                    Frame();
+                    PoseForPhone(body, pos);
+                    yield return null;
+                }
+                if (root == null) yield break;
+                Frame();
+                yield return new WaitForEndOfFrame();      // the head and arm as they were just drawn (turned after the animation)
             }
-            else { pos = eyes + fwd * 0.08f; rot = Quaternion.LookRotation(fwd, Vector3.up); }
-            var jpg = PhoneCamera.PhotoAt(pos, rot, selfie);
+            bool tagWas = tag != null && tag.enabled;
+            if (tag != null) tag.enabled = false;
+            byte[] jpg;
+            try { jpg = PhoneCamera.PhotoAt(pos, rot, selfie); }
+            finally
+            {
+                if (tag != null) tag.enabled = tagWas;
+                if (body != null) { body.photoFocus = null; body.photoHand = null; }
+            }
             string caption = (string)h["caption"] ?? "";
             string site = (string)h["site"];
             if (!string.IsNullOrEmpty(site))
             {
                 if (_net.IsHost) PostPhotoAs(who, site, caption, jpg);
-                return;
+                yield break;
             }
             // delivered here as a message from her
             var t = Data.ThreadWith(who);

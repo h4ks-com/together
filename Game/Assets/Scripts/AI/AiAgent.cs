@@ -365,7 +365,9 @@ RIGHT NOW (" + DateTime.Now.ToString("dddd HH:mm") + @")
             text = Regex.Replace(text, @"\b(you're|you are|you've got|you have got|glad you're|good to have you) back( already| again| home)?[,!. ]*", "", RegexOptions.IgnoreCase).Trim();
             if (text.Length == 0) return "you said nothing";
             var me = _me.transform.position;
-            var listeners = People().Where(x => x.dist < 13f && Mathf.Abs(x.transform.position.y - me.y) < 2.6f).ToList();
+            // whoever she's on a call with hears her in their ear, wherever they are
+            var hub = Together.Phone.PhoneHub.Instance;
+            var listeners = People().Where(x => (x.dist < 13f && Mathf.Abs(x.transform.position.y - me.y) < 2.6f) || (hub != null && hub.InCallWith(x.name))).ToList();
             if (listeners.Count == 0) { Debug.Log($"[AI] (to herself, nobody near) \"{text}\""); return "nobody is near enough to hear, so you kept it to yourself. Don't talk to empty rooms: go and find someone if you want to talk."; }
             if (_selfTurn && Time.time - _lastUnpromptedSay < 50f) return "you spoke not long ago; no need to say more yet. Do something instead, or nothing.";
             if (_lastSaid.Any(x => Similar(x, text))) return "you have already said that";

@@ -171,6 +171,26 @@ namespace Together.Phone
             return jpg;
         }
 
+        /// <summary>A small live picture from any point (someone else's side of a video call, filmed by this game).</summary>
+        public static byte[] FrameAt(Vector3 pos, Quaternion rot, int w, int h, int quality)
+        {
+            var c = I;
+            var rt = RenderTexture.GetTemporary(w * 2, h * 2, 24);
+            var keepPos = c.transform.position; var keepRot = c.transform.rotation;
+            float keepFov = c._cam.fieldOfView; int keepMask = c._cam.cullingMask;
+            c._cam.targetTexture = rt;
+            c._cam.fieldOfView = 62f;
+            c.transform.SetPositionAndRotation(pos, rot);
+            c._cam.cullingMask = ~0 & ~(1 << PhoneLayer);
+            c._cam.Render();
+            c._cam.targetTexture = c._rt;
+            c.transform.SetPositionAndRotation(keepPos, keepRot);
+            c._cam.fieldOfView = keepFov; c._cam.cullingMask = keepMask;
+            var jpg = Grab(rt, w, h, quality);
+            RenderTexture.ReleaseTemporary(rt);
+            return jpg;
+        }
+
         /// <summary>The current live picture, small (for a video call).</summary>
         public static byte[] Frame(int w, int h, int quality)
         {

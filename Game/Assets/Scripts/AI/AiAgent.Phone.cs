@@ -93,7 +93,7 @@ namespace Together.AI
                     return $"you sent {Arg("person")} a voice note";
                 }
                 case "phone_call": return hub.StartCall(Person(hub, Arg("person")) ?? Arg("person"), false);
-                case "phone_answer": if (hub.Call.state != "ringing-in") return "nothing's ringing"; hub.AnswerCall(); return $"you picked up; you're talking with {hub.Call.with} now (say things aloud)";
+                case "phone_answer": if (hub.Call.state != "ringing-in") return "nothing's ringing"; hub.AnswerCall(); return $"you picked up; you're talking with {hub.Call.with} now (say things aloud and they hear you wherever they are{(hub.Call.video ? "; it's a video call, so they can see you holding your phone up" : "")})";
                 case "phone_decline": if (hub.Call.state != "ringing-in") return "nothing's ringing"; hub.DeclineCall(); return "you let it ring off";
                 case "phone_hang_up": if (hub.Call.state == "idle") return "you aren't on a call"; hub.HangUp(); return "you hung up";
                 case "phone_react":
