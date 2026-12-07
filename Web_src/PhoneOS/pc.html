@@ -65,9 +65,20 @@ $('#reload').onclick = () => open(tabs[cur].url);
 $('#home').onclick = () => open('');
 $('#newtab').onclick = () => { tabs.push({ url: '', title: 'New tab' }); cur = tabs.length - 1; open(''); };
 $('#tv').onclick = () => api('tvweb', { url: tabs[cur].url });
+// typing: when a text box has the cursor (here, or on the site in the frame), the game sends the keyboard to this computer
+let frameTyping = false, keyboardSaid = null;
+function isTextBox(el) { return !!el && (el.tagName === 'TEXTAREA' || el.isContentEditable || (el.tagName === 'INPUT' && !/^(checkbox|radio|button|submit|reset|range|file|color|image)$/i.test(el.type))); }
+function tellKeyboard() {
+  const el = document.activeElement;
+  const on = isTextBox(el) || (el === $('#frame') && frameTyping);
+  if (on !== keyboardSaid) { keyboardSaid = on; api('keyboard', { screen: 'computer', on }).catch(() => { keyboardSaid = null; }); }
+}
+document.addEventListener('focusin', tellKeyboard);
+document.addEventListener('focusout', () => setTimeout(tellKeyboard, 0));
 window.addEventListener('message', async e => {
   if (e.origin !== SITES) return;
   const d = e.data || {};
+  if (d.kit === 'typing') { frameTyping = !!d.on; tellKeyboard(); }
   if (d.kit === 'nav') { tabs[cur].url = d.url; tabs[cur].title = d.title || d.url; if (document.activeElement !== $('#addr')) $('#addr').value = d.url.replace(SITES + '/', ''); drawTabs(); }
   if (d.kit === 'tv') api('tvweb', { url: SITES + d.path });
   if (d.kit === 'castvideo') api('castsite', { path: d.path });

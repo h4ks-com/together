@@ -436,10 +436,21 @@ $('#navFwd').onclick = () => $('#frame').contentWindow.postMessage({ kit: 'forwa
 $('#navHome').onclick = () => browse(S.sites + '/search/');
 $('#navReload').onclick = () => { $('#frame').src = browserUrl; };
 $('#tvBtn').onclick = async () => said(await api('tvweb', { url: browserUrl }));
+// typing: when a text box has the cursor (here, or on a site in the browser), the game sends the keyboard to the phone
+let frameTyping = false, keyboardSaid = null;
+function isTextBox(el) { return !!el && (el.tagName === 'TEXTAREA' || el.isContentEditable || (el.tagName === 'INPUT' && !/^(checkbox|radio|button|submit|reset|range|file|color|image)$/i.test(el.type))); }
+function tellKeyboard() {
+  const el = document.activeElement;
+  const on = isTextBox(el) || (el === $('#frame') && frameTyping);
+  if (on !== keyboardSaid) { keyboardSaid = on; api('keyboard', { screen: 'phone', on }).catch(() => { keyboardSaid = null; }); }
+}
+document.addEventListener('focusin', tellKeyboard);
+document.addEventListener('focusout', () => setTimeout(tellKeyboard, 0));
 // in-game pages tell the phone where they are, and ask it for things (only these few)
 window.addEventListener('message', async e => {
   if (!S || e.origin !== S.sites) return;
   const d = e.data || {};
+  if (d.kit === 'typing') { frameTyping = !!d.on; tellKeyboard(); }
   if (d.kit === 'nav') { browserUrl = d.url; if (document.activeElement !== $('#addr')) $('#addr').value = d.url.replace(S.sites + '/', ''); }
   if (d.kit === 'tv') said(await api('tvweb', { url: S.sites + d.path }));
   if (d.kit === 'castvideo') said(await api('castsite', { path: d.path }));
@@ -553,5 +564,5 @@ async function loop() {
 }
 setInterval(() => { drawChrome(); if (S && S.call.state === 'talking') drawCall(); }, 1000);
 window.phoneRaised = () => { if (screen === 'lock') { } refresh(); };
-window.phoneLowered = () => { api('camera', { mode: 'off' }).catch(() => {}); if (screen === 'camera') home(); if (S && S.call.state === 'idle') { stack = []; $$('.screen').forEach(s => s.classList.toggle('show', s.id === 'lock')); screen = 'lock'; } };
+window.phoneLowered = () => { if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); keyboardSaid = false; api('camera', { mode: 'off' }).catch(() => {}); if (screen === 'camera') home(); if (S && S.call.state === 'idle') { stack = []; $$('.screen').forEach(s => s.classList.toggle('show', s.id === 'lock')); screen = 'lock'; } };
 refresh().then(loop);

@@ -30,7 +30,21 @@ namespace Together.Phone
     {
         public string Home { get; private set; }
         public bool Ready { get; private set; }
-        public bool InputFocused { get; private set; }
+        /// <summary>A text box on the page has the cursor: typing goes to the page (not to walking). Either the browser
+        /// says so, or the page itself does (the phone's and computer's own pages report it through their bridge).</summary>
+        public bool InputFocused => _browserFocus || _pageFocus;
+        bool _browserFocus, _pageFocus;
+        public string Kind { get; private set; }
+        static readonly System.Collections.Generic.Dictionary<string, WebScreen> ByKind = new System.Collections.Generic.Dictionary<string, WebScreen>();
+
+        public static void PageSaysTyping(string kind, bool on)
+        {
+            if (kind != null && ByKind.TryGetValue(kind, out var ws) && ws != null && ws._pageFocus != on)
+            {
+                ws._pageFocus = on;
+                Debug.Log($"[Web] {kind}: the page says a text box is {(on ? "in use" : "no longer in use")}");
+            }
+        }
         public Vector2Int Size { get; private set; }
         public Texture2D Texture => browserClient != null ? browserClient.BrowserTexture : null;
         /// <summary>Page addresses this screen may show (prefixes); anything else is sent back home.</summary>
@@ -44,6 +58,8 @@ namespace Together.Phone
             go.SetActive(false);                       // configure before Awake/Start run
             var ws = go.AddComponent<WebScreen>();
             ws.Home = home;
+            ws.Kind = name;
+            ByKind[name] = ws;
             ws.Allowed = allowed;
             ws.Size = new Vector2Int(width, height);
             ws.Configure();
@@ -81,7 +97,7 @@ namespace Together.Phone
                 if (_pending != null) { var p = _pending; _pending = null; Load(p); }
             };
             browserClient.OnUrlChanged += url => { if (!IsAllowed(url)) { Debug.LogWarning("[Web] a page tried to go outside the game (" + Short(url) + "); sent back"); Load(Home); } };
-            browserClient.OnInputFocus += focused => InputFocused = focused;
+            browserClient.OnInputFocus += focused => { _browserFocus = focused; Debug.Log($"[Web] {Kind}: the browser says a text box is {(focused ? "in use" : "no longer in use")}"); };
         }
 
         static string Short(string u) => u == null ? "" : u.Length > 80 ? u.Substring(0, 80) : u;

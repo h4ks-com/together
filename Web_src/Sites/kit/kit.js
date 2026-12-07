@@ -78,6 +78,11 @@
   const tell = () => parent !== window && parent.postMessage({ kit: 'nav', url: location.href, title: document.title }, '*');
   addEventListener('load', tell);
   addEventListener('popstate', tell);
+  // tell the phone (or computer) when a text box has the cursor, so the game sends the keyboard here
+  const typingNow = () => { const el = document.activeElement; return !!el && (el.tagName === 'TEXTAREA' || el.isContentEditable || (el.tagName === 'INPUT' && !/^(checkbox|radio|button|submit|reset|range|file|color|image)$/i.test(el.type))); };
+  const tellTyping = () => parent !== window && parent.postMessage({ kit: 'typing', on: typingNow() }, '*');
+  addEventListener('focusin', tellTyping);
+  addEventListener('focusout', () => setTimeout(tellTyping, 0));
   addEventListener('message', e => {
     if (e.source !== parent) return;
     if ((e.data || {}).kit === 'back') history.back();

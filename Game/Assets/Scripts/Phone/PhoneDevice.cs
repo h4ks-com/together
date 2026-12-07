@@ -141,6 +141,7 @@ namespace Together.Phone
             if (!up)
             {
                 PhoneHub.KeyboardTaken = false;
+                WebScreen.PageSaysTyping("phone", false);
                 if (_me != null && _typingCaptured) { _me.inputCaptured = false; _typingCaptured = false; }
                 Screen?.Listen(false);
                 Screen?.Js("window.phoneLowered&&phoneLowered()");

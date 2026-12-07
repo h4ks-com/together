@@ -50,6 +50,7 @@ namespace Together.Phone
             {
                 case "state": return State(hub);
                 case "thread": return Thread(hub, S("id"));
+                case "keyboard": WebScreen.PageSaysTyping(S("screen") == "computer" ? "computer" : "phone", B("on")); return Ok();
 
                 // ---- chats
                 case "send": { var m = hub.SendText(S("thread"), S("text")); PhoneDevice.Tone("sent"); return new JObject { ["id"] = m?.id }; }
