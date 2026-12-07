@@ -669,13 +669,18 @@ namespace Together.Avatars
             }
             else { _lean = 0f; _hasEye = false; }
             // the owner looks out from inside the head, so their own copy hides it
-            if (_head != null) _head.localScale = hideHeadForOwner ? Vector3.one * 0.0001f : Vector3.one;
+            if (_head != null) _head.localScale = hideHeadForOwner && !showHeadForSelfie ? Vector3.one * 0.0001f : Vector3.one;
         }
+
+        /// <summary>The phone's selfie camera is on: the head stays whole for whole frames (the body's shape is worked out
+        /// once a frame, so showing it for one camera's picture alone comes too late); the owner's own view keeps out of
+        /// it by starting a little further forward.</summary>
+        public bool showHeadForSelfie;
 
         /// <summary>Shows or hides the owner's own head for one camera's picture (a selfie shows your face).</summary>
         public void HeadVisibleForNow(bool visible)
         {
-            if (_head != null) _head.localScale = visible || !hideHeadForOwner ? Vector3.one : Vector3.one * 0.0001f;
+            if (_head != null) _head.localScale = visible || !hideHeadForOwner || showHeadForSelfie ? Vector3.one : Vector3.one * 0.0001f;
         }
     }
 }

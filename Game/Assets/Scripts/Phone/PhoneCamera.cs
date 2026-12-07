@@ -179,9 +179,32 @@ namespace Together.Phone
             return Grab(c._rt, w, h, quality);
         }
 
+        // while the selfie camera is on, my head is shown whole (so it's in the picture), and my own view starts just in
+        // front of my face instead of inside it
+        float _normalNear = -1f;
+        Camera _nearCam;
+        void SelfieHead(bool on)
+        {
+            var body = Net.NetGame.Instance != null ? Net.NetGame.Instance.MyBody : null;
+            if (body != null) body.showHeadForSelfie = on;
+            bool firstPerson = body != null && body.hideHeadForOwner;
+            var main = Camera.main;
+            if (on && firstPerson && main != null)
+            {
+                if (_nearCam != main) { if (_nearCam != null && _normalNear > 0) _nearCam.nearClipPlane = _normalNear; _nearCam = main; _normalNear = main.nearClipPlane; }
+                main.nearClipPlane = Mathf.Max(_normalNear, 0.24f);
+            }
+            else if (_nearCam != null)
+            {
+                if (_normalNear > 0) _nearCam.nearClipPlane = _normalNear;
+                _nearCam = null; _normalNear = -1f;
+            }
+        }
+
         void LateUpdate()
         {
             _mode = Wanted();
+            SelfieHead(_mode == Mode.Selfie || (_rec != null && _recSelfie));
             bool anyWatching = false;
             lock (Watched)
             {

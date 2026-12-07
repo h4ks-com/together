@@ -179,8 +179,11 @@ namespace Together.Phone
             _upT = Mathf.MoveTowards(_upT, 1f, Time.unscaledDeltaTime * 4f);
             float ease = 1f - Mathf.Pow(1f - _upT, 3f);
             var ct = cam.transform;
-            // close enough to read (about two thirds of the view), a touch below the middle
-            var held = ct.position + ct.forward * 0.205f - ct.up * Mathf.Lerp(0.26f, 0.03f, ease) + ct.right * 0.008f;
+            // where the hand holds it: in front of my own eyes (not the camera's, which sits behind me in the view from
+            // behind), at chest height and arm's length; its cameras take pictures from here
+            var body = NetGame.Instance != null ? NetGame.Instance.MyBody : null;
+            var eyes = body != null ? body.EyesWorld : ct.position;
+            var held = eyes + ct.forward * 0.4f - ct.up * 0.13f + ct.right * 0.02f;
             transform.position = held;
             transform.rotation = Quaternion.LookRotation(ct.forward, ct.up) * Quaternion.Euler(-4f, 0, 0);
 
