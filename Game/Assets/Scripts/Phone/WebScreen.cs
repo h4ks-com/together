@@ -167,12 +167,13 @@ namespace Together.Phone
             Down.Clear(); Up.Clear();
             foreach (KeyControl k in kb.allKeys)
             {
+                if (k == null) continue;      // the keyboard's list has empty slots
                 try
                 {
                     if (k.wasPressedThisFrame) Down.Add(k.keyCode.UnityKeyToWindowKey());
                     else if (k.wasReleasedThisFrame) Up.Add(k.keyCode.UnityKeyToWindowKey());
                 }
-                catch (ArgumentOutOfRangeException) { }
+                catch (Exception) { }      // a key the browser has no code for
             }
             string chars = _typed;
             _typed = "";

@@ -48,6 +48,22 @@ public static class TogetherBuild
         }
     }
 
+    /// <summary>Only writes the game, from the house and lighting already saved: for changes to code and web pages,
+    /// a few minutes instead of the 40 or so a full Batch takes (which rebuilds the house and redoes all the lighting).</summary>
+    public static void Quick()
+    {
+        try
+        {
+            TogetherExtras.BuildGame();
+            Debug.Log("[Together] Quick build finished OK");
+        }
+        catch (Exception e)
+        {
+            Debug.LogError("[Together] Quick build FAILED: " + e);
+            EditorApplication.Exit(1);
+        }
+    }
+
     /// <summary>Everything Batch does except writing the game (so a copy of the game that is running is left alone).</summary>
     public static void BatchScene()
     {
