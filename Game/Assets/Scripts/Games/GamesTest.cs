@@ -489,9 +489,9 @@ namespace Together.Games
                 Check("disco: the builder lists it with the lights", cat != null && System.Text.RegularExpressions.Regex.IsMatch(cat.text, "\"disco_ball\",\\s*\"cat\":\\s*\"lights\""));
                 disco.Use(_me);
                 Check("disco: E switches the mirror ball on (the host)", disco.On);
-                Check("disco: the host sets it up from the phone", DiscoBall.Change(disco.Key, new Newtonsoft.Json.Linq.JObject { ["mode"] = "rainbow", ["spin"] = 0.8f, ["beams"] = false, ["dim"] = 0.3f }));
+                Check("disco: the host sets it up from the phone", DiscoBall.Change(disco.Key, new Newtonsoft.Json.Linq.JObject { ["mode"] = "rainbow", ["spin"] = 0.8f, ["beams"] = false, ["dim"] = 0.3f, ["shape"] = "starsmoons" }));
                 var s = disco.S;
-                Check($"disco: rainbow, spinning fast, no beams, dimmed a little ({s.ToJson().ToString(Newtonsoft.Json.Formatting.None)})", s.on && s.mode == "rainbow" && Mathf.Abs(s.spin - 0.8f) < 1e-4f && !s.beams && Mathf.Abs(s.dim - 0.3f) < 1e-4f);
+                Check($"disco: rainbow stars and moons, spinning fast, no beams, dimmed a little ({s.ToJson().ToString(Newtonsoft.Json.Formatting.None)})", s.on && s.mode == "rainbow" && Mathf.Abs(s.spin - 0.8f) < 1e-4f && !s.beams && Mathf.Abs(s.dim - 0.3f) < 1e-4f && s.shape == "starsmoons");
                 Say("disco=" + disco.Key);
             }
 
@@ -561,7 +561,7 @@ namespace Together.Games
             if (ball != null)
             {
                 var s = ball.S;
-                Check($"guest: it's on as the host set it up ({s.ToJson().ToString(Newtonsoft.Json.Formatting.None)})", s.on && s.mode == "rainbow" && Mathf.Abs(s.spin - 0.8f) < 1e-4f && !s.beams && Mathf.Abs(s.dim - 0.3f) < 1e-4f);
+                Check($"guest: it's on as the host set it up ({s.ToJson().ToString(Newtonsoft.Json.Formatting.None)})", s.on && s.mode == "rainbow" && Mathf.Abs(s.spin - 0.8f) < 1e-4f && !s.beams && Mathf.Abs(s.dim - 0.3f) < 1e-4f && s.shape == "starsmoons");
                 ball.Use(_me);
                 Check("guest: E on it doesn't switch it off (only the host can)", ball.On);
                 Check("guest: nor can the phone here change it", !DiscoBall.Change(dk, new Newtonsoft.Json.Linq.JObject { ["on"] = false }) && ball.On);

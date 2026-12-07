@@ -526,6 +526,8 @@ function discoCard(b) {
     <div class="dlabel">Colours</div><div class="pills">${modes.map(m => `<button class="pill ${b.mode === m[0] ? 'accent' : ''}" data-dmode="${m[0]}" ${off}>${m[1]}</button>`).join('')}</div>`;
   if (b.mode === 'colour')
     h += `<div class="swatches" style="margin-top:14px">${DISCO_COLOURS.map(c => `<div class="swatch ${b.colour.toUpperCase() === c ? 'on' : ''}" style="background:${c}" data-dcolour="${c}"></div>`).join('')}<label class="swatch" style="background:conic-gradient(red,yellow,lime,cyan,blue,magenta,red);display:grid;place-items:center" title="Any colour"><input type="color" value="${esc(b.colour)}" data-dpick style="opacity:0;width:1px;height:1px" ${off}></label></div>`;
+  const shapes = [['rect', '▮', 'Rectangles'], ['circle', '●', 'Circles'], ['hearts', '♥', 'Hearts'], ['starsmoons', '★☾', 'Stars & moons'], ['diamonds', '◆', 'Diamonds'], ['snowflakes', '❄', 'Snowflakes'], ['butterflies', '🦋', 'Butterflies'], ['notes', '♪♫', 'Music notes'], ['flowers', '✿', 'Flowers']];
+  h += `<div class="dlabel">Shape of the lights</div><div class="pills">${shapes.map(m => `<button class="pill ${(b.shape || 'rect') === m[0] ? 'accent' : ''}" data-dshape="${m[0]}" ${off}><span style="font-size:26px">${m[1]}</span> ${m[2]}</button>`).join('')}</div>`;
   h += `<div class="dlabel">Spin <span>${b.spin <= 0.001 ? 'stopped' : Math.round(b.spin * 100) + '%'}</span></div><input type="range" class="slider" min="0" max="100" value="${Math.round(b.spin * 100)}" data-drange="spin" ${off}>
     <div class="row" style="padding:10px 0;cursor:default"><div class="meta"><b>Beams in the air</b><span>Faint shafts of light to every dot</span></div><div class="toggle ${b.beams ? 'on' : ''}" data-dset="beams" data-val="${b.beams ? 0 : 1}" ${S.host ? '' : 'style="opacity:.5;pointer-events:none"'}></div></div>
     <div class="dlabel">Dim the room <span>${b.dim <= 0.001 ? 'not at all' : Math.round(b.dim * 100) + '%'}</span></div><input type="range" class="slider" min="0" max="100" value="${Math.round(b.dim * 100)}" data-drange="dim" ${off}>
@@ -555,6 +557,7 @@ function drawHouse() {
   const set = (el, what) => S.host && api('disco', Object.assign({ key: keyOf(el) }, what)).then(said);
   $$('#houseBody [data-dset]').forEach(t => t.onclick = () => set(t, { [t.dataset.dset]: t.dataset.val === '1' }));
   $$('#houseBody [data-dmode]').forEach(b => b.onclick = () => set(b, { mode: b.dataset.dmode }));
+  $$('#houseBody [data-dshape]').forEach(b => b.onclick = () => set(b, { shape: b.dataset.dshape }));
   $$('#houseBody [data-dcolour]').forEach(s => s.onclick = () => set(s, { colour: s.dataset.dcolour }));
   $$('#houseBody [data-dpick]').forEach(p => p.onchange = () => set(p, { colour: p.value }));
   $$('#houseBody [data-drange]').forEach(r => {

@@ -179,7 +179,7 @@ namespace Together.Phone
                 {
                     // the Smart home app: a mirror ball switched or set up (only the host)
                     var patch = new JObject();
-                    foreach (var f in new[] { "on", "mode", "colour", "spin", "beams", "dim" }) if (a[f] != null) patch[f] = a[f];
+                    foreach (var f in new[] { "on", "mode", "colour", "spin", "beams", "dim", "shape" }) if (a[f] != null) patch[f] = a[f];
                     if (!Together.Games.DiscoBall.Change(S("key"), patch)) return Ok("only the host can set the disco ball");
                     hub.Changed();
                     return Ok();

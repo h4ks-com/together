@@ -24,8 +24,9 @@ namespace Together.Games
             public float spin = 0.35f;           // 0 stopped .. 1 fast
             public bool beams = true;
             public float dim = 0.6f;             // how far the room's light goes down: 0 not at all .. 1 nearly dark
+            public string shape = "rect";        // see Shapes
 
-            public JObject ToJson() => new JObject { ["on"] = on, ["mode"] = mode, ["colour"] = colour, ["spin"] = spin, ["beams"] = beams, ["dim"] = dim };
+            public JObject ToJson() => new JObject { ["on"] = on, ["mode"] = mode, ["colour"] = colour, ["spin"] = spin, ["beams"] = beams, ["dim"] = dim, ["shape"] = shape };
 
             public static Settings From(JToken t)
             {
@@ -47,9 +48,31 @@ namespace Together.Games
                 if (o["spin"] != null) spin = Mathf.Clamp01((float)o["spin"]);
                 if (o["beams"] != null) beams = (bool)o["beams"];
                 if (o["dim"] != null) dim = Mathf.Clamp01((float)o["dim"]);
+                var sh = (string)o["shape"];
+                if (sh != null && Array.IndexOf(Shapes, sh) >= 0) shape = sh;
             }
 
             public Settings Copy() => From(ToJson());
+        }
+
+        /// <summary>The shapes its dots can take (the Smart home app's names for them).</summary>
+        public static readonly string[] Shapes = { "rect", "circle", "hearts", "starsmoons", "diamonds", "snowflakes", "butterflies", "notes", "flowers" };
+
+        /// <summary>A dot's shape number for the shader: stars come with a few moons among them, notes single and double.</summary>
+        float ShapeOf(int i, string shape)
+        {
+            switch (shape)
+            {
+                case "circle": return 0;
+                case "hearts": return 2;
+                case "starsmoons": return _variant[i] < 0.3f ? 4 : 3;
+                case "diamonds": return 5;
+                case "snowflakes": return 6;
+                case "butterflies": return 7;
+                case "notes": return _variant[i] < 0.5f ? 8 : 9;
+                case "flowers": return 10;
+                default: return 1;
+            }
         }
 
         public static readonly List<DiscoBall> All = new List<DiscoBall>();
@@ -217,7 +240,7 @@ namespace Together.Games
 
         const int Rays = 320, Glints = 46;
         Vector3[] _dirs;                 // in the spinner's space
-        float[] _hue, _pastelPick;
+        float[] _hue, _pastelPick, _variant;
         Vector3[] _glintAt; float[] _glintPhase;
         Mesh _dots, _beams, _glints;
         static Material _dotMat, _beamMat, _glintMat;
@@ -244,7 +267,8 @@ namespace Together.Games
             _dirs = dirs.ToArray();
             _hue = new float[_dirs.Length];
             _pastelPick = new float[_dirs.Length];
-            for (int i = 0; i < _dirs.Length; i++) { _hue[i] = (float)rng.NextDouble(); _pastelPick[i] = (float)rng.NextDouble(); }
+            _variant = new float[_dirs.Length];
+            for (int i = 0; i < _dirs.Length; i++) { _hue[i] = (float)rng.NextDouble(); _pastelPick[i] = (float)rng.NextDouble(); _variant[i] = (float)rng.NextDouble(); }
             _glintAt = new Vector3[Glints];
             _glintPhase = new float[Glints];
             for (int i = 0; i < Glints; i++)
@@ -297,7 +321,7 @@ namespace Together.Games
 
         readonly List<Vector3> _v = new List<Vector3>(), _bv = new List<Vector3>(), _gv = new List<Vector3>();
         readonly List<Color> _c = new List<Color>(), _bc = new List<Color>(), _gc = new List<Color>();
-        readonly List<Vector2> _uv = new List<Vector2>(), _buv = new List<Vector2>(), _guv = new List<Vector2>();
+        readonly List<Vector2> _uv = new List<Vector2>(), _buv = new List<Vector2>(), _guv = new List<Vector2>(), _sv = new List<Vector2>();
         readonly List<int> _i = new List<int>(), _bi = new List<int>(), _gi = new List<int>();
 
         void Update()
@@ -331,7 +355,7 @@ namespace Together.Games
             // nothing to draw for someone far away on another floor
             if ((eye - centre).sqrMagnitude > 40f * 40f) return;
 
-            _v.Clear(); _c.Clear(); _uv.Clear(); _i.Clear();
+            _v.Clear(); _c.Clear(); _uv.Clear(); _i.Clear(); _sv.Clear();
             _bv.Clear(); _bc.Clear(); _buv.Clear(); _bi.Clear();
             _gv.Clear(); _gc.Clear(); _guv.Clear(); _gi.Clear();
 
@@ -343,22 +367,32 @@ namespace Together.Games
                 if (hit.collider.transform.IsChildOf(transform)) continue;
                 float d = hit.distance + _radius;
                 var n = hit.normal;
-                // a dot: round where the light meets the surface square on, drawn out into an oval where it glances
-                float size = (0.028f + d * 0.02f) * 0.5f;
+                // a dot in the chosen shape: upright on the walls; on the floor and ceiling lined up with the way it
+                // sweeps as the ball turns; drawn out where the light glances across the surface
+                float shapeNo = ShapeOf(i, s.shape);
+                float size = (0.028f + d * 0.02f) * 0.5f * (shapeNo < 0.5f ? 1f : shapeNo < 1.5f ? 1.35f : 1.45f);
                 float facing = Mathf.Max(0.28f, -Vector3.Dot(dir, n));
+                Vector3 upOn = Mathf.Abs(n.y) < 0.7f ? Vector3.ProjectOnPlane(Vector3.up, n) : Vector3.ProjectOnPlane(Vector3.Cross(Vector3.up, hit.point - centre), n);
+                if (upOn.sqrMagnitude < 1e-6f) upOn = Vector3.ProjectOnPlane(Vector3.forward, n);
+                upOn.Normalize();
+                var rightOn = Vector3.Cross(n, upOn);
                 var along = Vector3.ProjectOnPlane(dir, n);
-                if (along.sqrMagnitude < 1e-6f) along = Vector3.Cross(n, Vector3.right).sqrMagnitude > 1e-4f ? Vector3.Cross(n, Vector3.right) : Vector3.Cross(n, Vector3.forward);
-                along.Normalize();
-                var across = Vector3.Cross(n, along);
-                var a = along * size / facing;
-                var b = across * size;
+                along = along.sqrMagnitude > 1e-6f ? along.normalized : upOn;
+                float stretch = 1f / facing - 1f;
+                Vector3 Corner(float x, float y)
+                {
+                    var o = (rightOn * x + upOn * y) * size;
+                    return o + along * Vector3.Dot(o, along) * stretch;
+                }
                 var p = hit.point + n * 0.004f;
                 float bright = 2.4f / (1f + 0.035f * d * d) * _show;
                 var col = DotColour(i, s, t);
                 var cc = new Color(col.r, col.g, col.b, bright);
                 int k = _v.Count;
-                _v.Add(p - a - b); _v.Add(p + a - b); _v.Add(p + a + b); _v.Add(p - a + b);
+                _v.Add(p + Corner(-1, -1)); _v.Add(p + Corner(1, -1)); _v.Add(p + Corner(1, 1)); _v.Add(p + Corner(-1, 1));
                 _uv.Add(new Vector2(-1, -1)); _uv.Add(new Vector2(1, -1)); _uv.Add(new Vector2(1, 1)); _uv.Add(new Vector2(-1, 1));
+                var sv = new Vector2(shapeNo, 0);
+                _sv.Add(sv); _sv.Add(sv); _sv.Add(sv); _sv.Add(sv);
                 _c.Add(cc); _c.Add(cc); _c.Add(cc); _c.Add(cc);
                 _i.Add(k); _i.Add(k + 1); _i.Add(k + 2); _i.Add(k); _i.Add(k + 2); _i.Add(k + 3);
 
@@ -401,6 +435,7 @@ namespace Together.Games
             }
 
             Fill(_dots, _v, _c, _uv, _i);
+            if (_v.Count > 0) _dots.SetUVs(1, _sv);
             Fill(_beams, _bv, _bc, _buv, _bi);
             Fill(_glints, _gv, _gc, _guv, _gi);
             var big = new Bounds(centre, Vector3.one * 40f);

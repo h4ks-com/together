@@ -87,10 +87,17 @@ check "the Smart home app lists the mirror balls, by room" '[ -n "$DK" ] && grep
 check "and the doors by room"                      'grep -q "\"doors\":\[{[^]]*\"room\":" $OUT/home.json'
 curl -s -H "X-Phone: $GK" -H "Content-Type: application/json" -d "{\"key\":\"$DK\",\"on\":true}" "http://127.0.0.1:$GO/bridge/disco" > $OUT/guestdisco.json
 check "a guest's phone can't set it"               'grep -q "only the host" $OUT/guestdisco.json'
-curl -s -H "X-Phone: $HK" -H "Content-Type: application/json" -d "{\"key\":\"$DK\",\"on\":true,\"mode\":\"colour\",\"colour\":\"#7CFFB2\",\"spin\":0.5,\"beams\":true,\"dim\":0.9}" "http://127.0.0.1:$HO/bridge/disco" > /dev/null
+curl -s -H "X-Phone: $HK" -H "Content-Type: application/json" -d "{\"key\":\"$DK\",\"on\":true,\"mode\":\"colour\",\"colour\":\"#7CFFB2\",\"spin\":0.5,\"beams\":true,\"dim\":0.9,\"shape\":\"hearts\"}" "http://127.0.0.1:$HO/bridge/disco" > /dev/null
 sleep 2
 curl -s -H "X-Phone: $GK" "http://127.0.0.1:$GO/bridge/state" > $OUT/guesthome.json
-check "the host's phone sets it, and the guest's shows it" "grep -q '\"on\":true,\"mode\":\"colour\",\"colour\":\"#7CFFB2\",\"spin\":0.5,\"beams\":true,\"dim\":0.9,\"key\":\"$DK\"' $OUT/guesthome.json"
+check "the host's phone sets it, and the guest's shows it" "grep -q '\"on\":true,\"mode\":\"colour\",\"colour\":\"#7CFFB2\",\"spin\":0.5,\"beams\":true,\"dim\":0.9,\"shape\":\"hearts\",\"key\":\"$DK\"' $OUT/guesthome.json"
+for SH in rect circle starsmoons diamonds snowflakes butterflies notes flowers; do
+  curl -s -H "X-Phone: $HK" -H "Content-Type: application/json" -d "{\"key\":\"$DK\",\"shape\":\"$SH\"}" "http://127.0.0.1:$HO/bridge/disco" > /dev/null
+done
+curl -s -H "X-Phone: $HK" -H "Content-Type: application/json" -d "{\"key\":\"$DK\",\"shape\":\"squiggles\"}" "http://127.0.0.1:$HO/bridge/disco" > /dev/null
+sleep 1
+curl -s -H "X-Phone: $HK" "http://127.0.0.1:$HO/bridge/state" > $OUT/shapes.json
+check "every shape can be picked, and a made-up one is refused" "grep -q '\"shape\":\"flowers\",\"key\":\"$DK\"' $OUT/shapes.json"
 check "the phone's screens have the app"           'curl -s "http://127.0.0.1:$GO/os/index.html" | grep -q "Smart home"'
 
 kill $GUEST $HOST 2>/dev/null; sleep 1; kill $RELAY 2>/dev/null
