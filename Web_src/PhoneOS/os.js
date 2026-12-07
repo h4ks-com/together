@@ -174,6 +174,7 @@ async function drawChat(scroll) {
   const atBottom = sc.scrollHeight - sc.scrollTop - sc.clientHeight < 80;
   chatData = await api('thread?id=' + encodeURIComponent(chatId));
   const t = chatData;
+  t.typing = t.typing || []; t.messages = t.messages || []; t.members = t.members || [];
   $('#chatWho').innerHTML = `${t.group ? `<div class="avatar small" style="background:var(--accent-2)">${I.group}</div>` : avatar(t.title, 'small')}<div><b>${esc(t.title)}</b><span>${t.typing.length ? 'typing…' : t.group ? t.members.length + ' people' : (S.players.some(p => p.name === t.id) ? 'in the house' : 'away')}</span></div>`;
   $('#chatCall').innerHTML = I.phone; $('#chatVideo').innerHTML = I.video;
   $('#chatCall').style.visibility = $('#chatVideo').style.visibility = t.group ? 'hidden' : 'visible';
@@ -265,12 +266,19 @@ function drawPeople() {
   $$('#people [data-call]').forEach(b => b.onclick = () => call(b.dataset.call, false));
   $$('#people [data-vcall]').forEach(b => b.onclick = () => call(b.dataset.vcall, true));
 }
-async function call(name, video) { said(await api('call', { person: name, video })); go('call'); }
+async function call(name, video) {
+  callShown = 'starting';
+  said(await api('call', { person: name, video }));
+  go('call');
+  await refresh();
+  if (S.call.state === 'idle') { callShown = 'idle'; if (screen === 'call') back(); }
+}
 let callShown = 'idle';
 function drawCall() {
   const c = S.call, el = $('#call');
-  if (c.state === 'idle') { if (screen === 'call') back(); callShown = 'idle'; return; }
-  if (c.state === 'ringing-in' && screen !== 'call') go('call');
+  // close the call screen only when a call that was showing has ended (not while the phone is still starting one)
+  if (c.state === 'idle') { if (screen === 'call' && callShown !== 'idle' && callShown !== 'starting') back(); if (callShown !== 'starting') callShown = 'idle'; return; }
+  if (callShown === 'idle' && screen !== 'call') go('call');      // a call has just begun, either way: show it
   el.classList.toggle('ringing', c.state !== 'talking');
   const what = c.state === 'ringing-in' ? (c.theirVideo ? 'Video call…' : 'Calling you…') : c.state === 'ringing-out' ? 'Ringing…' : secs(c.seconds);
   const sig = c.state + c.video + c.theirVideo + c.muted;

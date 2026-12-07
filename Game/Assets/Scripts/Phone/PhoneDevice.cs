@@ -83,6 +83,9 @@ namespace Together.Phone
             Part("Volume", Slab(0.0012f, 0.026f, 0.0028f, 0.0005f, 0.0002f, 3), _case).transform.localPosition = new Vector3(-W / 2f - 0.0004f, 0.03f, 0);
 
             foreach (var t in GetComponentsInChildren<Transform>(true)) t.gameObject.layer = PhoneCamera.PhoneLayer;
+            // my own phone isn't drawn in the world for me: I read it from the big phone in the corner of the screen
+            // (everyone else sees it in my hand, from their own copy of it)
+            if (_owner == 255) foreach (var r in GetComponentsInChildren<MeshRenderer>(true)) r.enabled = false;
             _audio = gameObject.AddComponent<AudioSource>();
             _audio.playOnAwake = false;
             _audio.spatialBlend = _owner == 255 ? 0f : 1f;
@@ -128,7 +131,7 @@ namespace Together.Phone
             Up = up;
             gameObject.SetActive(up);
             FirstPersonController.PointerMode = up;
-            Hands.PhonePose = up ? new Vector3(0.1f, 0.2f, 0.32f) : (Vector3?)null;
+            Hands.PhonePose = up ? new Vector3(0.13f, -0.14f, 0.3f) : (Vector3?)null;
             var hub = PhoneHub.Instance;
             NetGame.Instance?.ShowPhone(up, hub?.Data?.S.settings.caseColour);
             if (up && Screen == null && hub != null)
@@ -168,7 +171,7 @@ namespace Together.Phone
         void LateUpdate()
         {
             if (_owner != 255) { FollowHand(); return; }
-            if (!Up) return;
+            if (!Up) { if (_ui != null && _ui.activeSelf) _ui.SetActive(false); return; }
             var cam = Camera.main;
             if (cam == null) return;
             // held in front, a little low and to the right, tipped back toward the eyes; it rises into place
@@ -180,28 +183,111 @@ namespace Together.Phone
             transform.position = held;
             transform.rotation = Quaternion.LookRotation(ct.forward, ct.up) * Quaternion.Euler(-4f, 0, 0);
 
-            if (Screen != null && Screen.Texture != null && _screen.GetTexture("_BaseMap") != Screen.Texture)
-            {
-                _screen.SetTexture("_BaseMap", Screen.Texture);
-                _screen.SetTextureScale("_BaseMap", new Vector2(1, -1));       // the browser's picture comes upside down
-                _screen.SetTextureOffset("_BaseMap", new Vector2(0, 1));
-            }
-            Pointer(cam);
+            Overlay(ease);
+            Pointer();
             Keys();
         }
 
-        void Pointer(Camera cam)
+        // ------------------------------------------------------------------ the big phone in the corner of my screen
+
+        GameObject _ui;
+        RectTransform _uiCase, _uiScreen;
+        UnityEngine.UI.Image _uiCaseImg;
+        UnityEngine.UI.RawImage _uiPicture;
+        static Sprite _round;
+
+        /// <summary>A white rounded square, 9-sliced so its corners stay round at any size.</summary>
+        static Sprite Round()
         {
-            if (Screen == null || FirstPersonController.PointerTurning) return;
+            if (_round != null) return _round;
+            const int n = 128, r = 56;
+            var tex = new Texture2D(n, n, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear };
+            var px = new Color32[n * n];
+            for (int y = 0; y < n; y++)
+                for (int x = 0; x < n; x++)
+                {
+                    float cx = Mathf.Clamp(x + 0.5f, r, n - r), cy = Mathf.Clamp(y + 0.5f, r, n - r);
+                    float d = Mathf.Sqrt((x + 0.5f - cx) * (x + 0.5f - cx) + (y + 0.5f - cy) * (y + 0.5f - cy));
+                    px[y * n + x] = new Color32(255, 255, 255, (byte)Mathf.RoundToInt(Mathf.Clamp01(r - d + 0.5f) * 255));
+                }
+            tex.SetPixels32(px); tex.Apply();
+            _round = Sprite.Create(tex, new Rect(0, 0, n, n), new Vector2(0.5f, 0.5f), 100f, 0, SpriteMeshType.FullRect, new Vector4(r, r, r, r));
+            return _round;
+        }
+
+        static UnityEngine.UI.Image Rounded(Transform parent, string name, Color c)
+        {
+            var go = new GameObject(name, typeof(RectTransform));
+            go.transform.SetParent(parent, false);
+            var img = go.AddComponent<UnityEngine.UI.Image>();
+            img.sprite = Round(); img.type = UnityEngine.UI.Image.Type.Sliced; img.color = c;
+            img.raycastTarget = false;
+            return img;
+        }
+
+        void MakeOverlay()
+        {
+            _ui = new GameObject("My phone on screen");
+            DontDestroyOnLoad(_ui);
+            var canvas = _ui.AddComponent<Canvas>();
+            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+            canvas.sortingOrder = 400;
+            var scaler = _ui.AddComponent<UnityEngine.UI.CanvasScaler>();
+            scaler.uiScaleMode = UnityEngine.UI.CanvasScaler.ScaleMode.ConstantPixelSize;
+            // the case (in the case colour), a thin dark bezel inside it, and the screen, its corners rounded by a mask
+            _uiCaseImg = Rounded(_ui.transform, "Case", _case.GetColor("_BaseColor"));
+            _uiCase = _uiCaseImg.rectTransform;
+            _uiCase.anchorMin = _uiCase.anchorMax = _uiCase.pivot = new Vector2(1, 0);
+            var shadow = _uiCaseImg.gameObject.AddComponent<UnityEngine.UI.Shadow>();
+            shadow.effectColor = new Color(0, 0, 0, 0.45f); shadow.effectDistance = new Vector2(-6, -6);
+            var bezel = Rounded(_uiCase, "Bezel", new Color(0.02f, 0.02f, 0.03f));
+            var mask = Rounded(bezel.rectTransform, "Screen", Color.white);
+            mask.gameObject.AddComponent<UnityEngine.UI.Mask>().showMaskGraphic = false;
+            _uiScreen = mask.rectTransform;
+            var pic = new GameObject("Picture", typeof(RectTransform));
+            pic.transform.SetParent(_uiScreen, false);
+            _uiPicture = pic.AddComponent<UnityEngine.UI.RawImage>();
+            _uiPicture.raycastTarget = false;
+            _uiPicture.uvRect = new Rect(0, 1, 1, -1);         // the browser's picture comes upside down
+            var prt = _uiPicture.rectTransform;
+            prt.anchorMin = Vector2.zero; prt.anchorMax = Vector2.one; prt.offsetMin = prt.offsetMax = Vector2.zero;
+        }
+
+        void Overlay(float ease)
+        {
+            if (_ui == null) MakeOverlay();
+            if (!_ui.activeSelf) _ui.SetActive(true);
+            // nearly the full height of the screen, in the bottom-right corner, sliding up into place
+            float sh = UnityEngine.Screen.height;
+            float margin = sh * 0.025f;
+            float caseH = sh - margin * 2f;
+            float rim = caseH * 0.006f, bezel = caseH * 0.012f;
+            float screenH = caseH - 2f * (rim + bezel), screenW = screenH * ScreenW / ScreenH;
+            float caseW = screenW + 2f * (rim + bezel);
+            float radius = caseH * 0.06f;
+            _uiCase.sizeDelta = new Vector2(caseW, caseH);
+            _uiCase.anchoredPosition = new Vector2(-margin * 1.6f, Mathf.Lerp(-caseH, margin, ease));
+            _uiCaseImg.pixelsPerUnitMultiplier = 56f / radius;
+            _uiCaseImg.color = _case.GetColor("_BaseColor");
+            var b = (RectTransform)_uiCase.GetChild(0);
+            b.anchorMin = Vector2.zero; b.anchorMax = Vector2.one; b.offsetMin = new Vector2(rim, rim); b.offsetMax = new Vector2(-rim, -rim);
+            b.GetComponent<UnityEngine.UI.Image>().pixelsPerUnitMultiplier = 56f / (radius - rim);
+            _uiScreen.anchorMin = Vector2.zero; _uiScreen.anchorMax = Vector2.one; _uiScreen.offsetMin = new Vector2(bezel, bezel); _uiScreen.offsetMax = new Vector2(-bezel, -bezel);
+            _uiScreen.GetComponent<UnityEngine.UI.Image>().pixelsPerUnitMultiplier = 56f / Mathf.Max(1f, radius - rim - bezel);
+            if (Screen != null && Screen.Texture != null && _uiPicture.texture != Screen.Texture) _uiPicture.texture = Screen.Texture;
+        }
+
+        void OnDisable() { if (_ui != null) _ui.SetActive(false); }
+
+        void Pointer()
+        {
+            if (Screen == null || _uiScreen == null || FirstPersonController.PointerTurning) return;
             var mouse = Mouse.current;
             if (mouse == null) return;
-            var ray = cam.ScreenPointToRay(mouse.position.ReadValue());
-            var plane = new Plane(-_screenT.forward, _screenT.position);
-            if (!plane.Raycast(ray, out float dist)) return;
-            var local = _screenT.InverseTransformPoint(ray.GetPoint(dist));
-            float sw = W - 0.0052f, sh = H - 0.0052f;
-            // seen by the holder, the screen's left is -x and its top is +y (the page counts from its top left)
-            var uv = new Vector2(0.5f + local.x / sw, 0.5f - local.y / sh);
+            if (!RectTransformUtility.ScreenPointToLocalPointInRectangle(_uiScreen, mouse.position.ReadValue(), null, out var lp)) return;
+            var rect = _uiScreen.rect;
+            // the page counts from its top left
+            var uv = new Vector2((lp.x - rect.xMin) / rect.width, 1f - (lp.y - rect.yMin) / rect.height);
             bool inside = uv.x >= 0 && uv.x <= 1 && uv.y >= 0 && uv.y <= 1;
             if (inside && (uv - _lastUv).sqrMagnitude > 1e-7f) { Screen.PointerMove(uv); _lastUv = uv; }
             if (inside && mouse.leftButton.wasPressedThisFrame) { Screen.PointerButton(uv, true); _pressed = true; }

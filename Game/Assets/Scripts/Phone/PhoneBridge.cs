@@ -243,7 +243,7 @@ namespace Together.Phone
         static JObject Thread(PhoneHub hub, string id)
         {
             var t = hub.Data.Find(id);
-            if (t == null) return new JObject { ["id"] = id, ["title"] = id, ["group"] = id.StartsWith("group:"), ["members"] = new JArray(hub.Me, id), ["messages"] = new JArray() };
+            if (t == null) return new JObject { ["id"] = id, ["title"] = id, ["group"] = id.StartsWith("group:"), ["members"] = new JArray(hub.Me, id), ["typing"] = new JArray(), ["seen"] = 0, ["messages"] = new JArray() };
             return new JObject
             {
                 ["id"] = t.id, ["title"] = t.title, ["group"] = t.IsGroup, ["members"] = new JArray(t.members),

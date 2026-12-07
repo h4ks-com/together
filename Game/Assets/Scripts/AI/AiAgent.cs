@@ -136,6 +136,7 @@ namespace Together.AI
 
         void Update()
         {
+            PhoneHook();      // her phone's news (texts, calls) reaches her from the start, not only once she's idle
             if (_navDirtyAt > 0 && Time.time > _navDirtyAt && Time.time - _startedAt > 6f)
             {
                 _navDirtyAt = -1;

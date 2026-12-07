@@ -114,7 +114,9 @@ namespace Together.Player
                 rightLocal = PhonePose.Value;
             }
             bool closing = using_ && (Controls.Held("grab") || _testGrip);
-            grip = Mathf.MoveTowards(grip, closing ? 1f : 0f, Time.deltaTime * 8f);
+            bool phoneInHand = PhonePose.HasValue && !using_ && _held == null && !_aiPose;
+            // holding the phone: fingers wrapped round its sides, not a flat hand
+            grip = Mathf.MoveTowards(grip, closing ? 1f : phoneInHand ? 0.55f : 0f, Time.deltaTime * 8f);
 
             var body = Together.Net.NetGame.Instance != null ? Together.Net.NetGame.Instance.MyBody : null;
             if (body != null)
