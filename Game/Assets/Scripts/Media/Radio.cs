@@ -40,9 +40,7 @@ namespace Together.Media
             holder.transform.localPosition = new Vector3(0, 0.15f, 0);
             _audio = holder.AddComponent<AudioSource>();
             _audio.spatialBlend = 1f;
-            _audio.rolloffMode = AudioRolloffMode.Linear;
-            _audio.minDistance = 1.2f;
-            _audio.maxDistance = 11f;
+            Falloff.Music(_audio);      // a fair level up close, carrying gently across the house
             _audio.dopplerLevel = 0;
             _audio.loop = true;
             holder.AddComponent<Muffle>();      // walls and floors dampen it
@@ -103,7 +101,7 @@ namespace Together.Media
         void Update()
         {
             if (_muffle == null) _muffle = _audio.GetComponent<Muffle>();
-            _audio.volume = UI.Settings.Volume * (_muffle != null ? _muffle.Gain : 1f);
+            _audio.volume = 0.6f * UI.Settings.Volume * (_muffle != null ? _muffle.Gain : 1f);      // (0.6: a fair level standing next to it, not a blare)
             if (_stream != null && Time.unscaledTime > _logAt)
             {
                 _logAt = Time.unscaledTime + 5f;

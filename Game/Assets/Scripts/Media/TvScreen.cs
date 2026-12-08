@@ -76,9 +76,7 @@ namespace Together.Media
             holder.transform.SetParent(transform, false);
             _audio = holder.AddComponent<AudioSource>();
             _audio.spatialBlend = 1f;
-            _audio.rolloffMode = AudioRolloffMode.Linear;
-            _audio.minDistance = 2f;
-            _audio.maxDistance = 16f;
+            Falloff.Music(_audio);
             _audio.dopplerLevel = 0;
             _audio.playOnAwake = false;
             holder.AddComponent<Muffle>();      // walls and floors dampen it

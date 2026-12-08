@@ -129,8 +129,9 @@ namespace Together.Net
             {
                 _ttsHear = gameObject.AddComponent<AudioSource>();
                 _ttsHear.spatialBlend = 0f;
-                _ttsHear.volume = 0.6f;
             }
+            _ttsHear.volume = Together.UI.Settings.VoiceVolume;
+            samples = Together.Media.Leveller.Whole(samples);      // as loud as everyone else hears it
             var clip = AudioClip.Create("my voice", samples.Length, 1, VoiceRate, false);
             clip.SetData(samples, 0);
             _ttsHear.PlayOneShot(clip);

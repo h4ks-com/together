@@ -18,6 +18,7 @@ namespace Together.Net
         float _peak;
 
         readonly List<float> _incoming = new List<float>();
+        readonly Together.Media.Leveller _leveller = new Together.Media.Leveller();
         AudioSource _source;
         AudioClip _clip;
         int _size, _lead, _writePos, _lastPlay, _ahead;      // _ahead = samples written and not yet played
@@ -39,9 +40,7 @@ namespace Together.Net
             _source.clip = _clip;
             _source.loop = true;
             _source.spatialBlend = 1f;                         // fully 3D: this is what makes it proximity voice
-            _source.rolloffMode = AudioRolloffMode.Linear;
-            _source.minDistance = 1.2f;
-            _source.maxDistance = 14f;
+            Together.Media.Falloff.Music(_source);             // fades gently with distance, like the music
             _source.dopplerLevel = 0;
             if (_muffle == null) _muffle = _source.GetComponent<Together.Media.Muffle>();
             _source.volume = Together.UI.Settings.VoiceVolume * (_muffle != null ? _muffle.Gain : 1f);
@@ -60,7 +59,9 @@ namespace Together.Net
                 frame[i] = s;
                 sum += s * s;
             }
-            _incoming.AddRange(frame);
+            var heard = (float[])frame.Clone();
+            _leveller.Process(heard);                          // up to a steady, full speaking level
+            _incoming.AddRange(heard);
             _lastFrameAt = Time.unscaledTime;
             _frames++;
             _level = Mathf.Sqrt(sum / 320f);
