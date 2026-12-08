@@ -69,6 +69,14 @@ namespace Together.Build
         RectTransform _swatches;
         static Sprite _dot;
 
+        // decorating: walls, floors and ceilings
+        string _mode = "things";               // "things": furniture from the catalogue; "paint": coverings
+        string _paintGroup = "Paints";
+        Coverings.Covering _cover;
+        Coverings.Way _way;
+        Coverings.Surface _surface;
+        RectTransform _tabs, _modes;
+
         public static void Ensure()
         {
             if (Instance != null) return;
@@ -206,6 +214,7 @@ namespace Together.Build
             MoveCamera(kb, mouse);
             bool overPanel = EventSystem.current != null && EventSystem.current.IsPointerOverGameObject();
             bool ctrl = kb.leftCtrlKey.isPressed || kb.rightCtrlKey.isPressed;
+            if (_mode == "paint") { PaintUpdate(kb, mouse, overPanel, ctrl); return; }
             if (ctrl && kb.zKey.wasPressedThisFrame && !kb.leftShiftKey.isPressed) { CancelCarry(); Say(HouseLayout.Undo() ? "Undone." : "Nothing to undo."); }
             if (ctrl && (kb.yKey.wasPressedThisFrame || (kb.zKey.wasPressedThisFrame && kb.leftShiftKey.isPressed))) { CancelCarry(); Say(HouseLayout.Redo() ? "Redone." : "Nothing to redo."); }
             if (kb.gKey.wasPressedThisFrame) { _grid = !_grid; Say(_grid ? "Snapping to the grid." : "Free placing."); }
@@ -240,6 +249,180 @@ namespace Together.Build
                                  : "Pick something below to place it, or click anything in the house to move it · Delete removes · C copies · Ctrl+Z undo · Ctrl+Y redo") +
                              $"\nRight-drag turns the view · middle-drag or W A S D moves it · wheel zooms · {Controls.Describe(Controls.Get("build")[0])} or Esc leaves build mode" +
                              (Time.unscaledTime < _sayUntil ? "\n" + _said : "");
+        }
+
+        // ------------------------------------------------------------------ decorating
+
+        void PaintUpdate(Keyboard kb, Mouse mouse, bool overPanel, bool ctrl)
+        {
+            if (ctrl && kb.zKey.wasPressedThisFrame && !kb.leftShiftKey.isPressed) Say(Coverings.Undo() ? "Undone." : "Nothing to undo.");
+            if (ctrl && (kb.yKey.wasPressedThisFrame || (kb.zKey.wasPressedThisFrame && kb.leftShiftKey.isPressed))) Say(Coverings.Redo() ? "Redone." : "Nothing to redo.");
+            if (kb.pageUpKey.wasPressedThisFrame && _storey < _storeys.Count - 1) { _storey++; _pivot.y = _storeys[_storey].z; Cutaway(); }
+            if (kb.pageDownKey.wasPressedThisFrame && _storey > 0) { _storey--; _pivot.y = _storeys[_storey].z; Cutaway(); }
+            var kind = _paintGroup == "Floors" ? Coverings.Kind.Floor : _paintGroup == "Ceilings" ? Coverings.Kind.Ceiling : Coverings.Kind.Wall;
+            _surface = overPanel ? null : PickSurface(_cam.ScreenPointToRay(mouse.position.ReadValue()), kind);
+            DrawBox(_surface != null ? _surface.Bounds : (Bounds?)null, new Color(1f, 0.75f, 0.95f));
+            bool shift = kb.leftShiftKey.isPressed || kb.rightShiftKey.isPressed;
+            if (_surface != null)
+            {
+                var all = shift ? Coverings.RoomOf(_surface) : new List<Coverings.Surface> { _surface };
+                if (mouse.leftButton.wasPressedThisFrame)
+                {
+                    if (_cover == null) Say("Pick a covering below first.");
+                    else if (Coverings.Paint(all, _cover.id + "@" + _way.id)) Say($"{_cover.name}, {_way.name.ToLowerInvariant()}{(all.Count > 1 ? ": the whole room" : "")}. Ctrl+Z undoes it.");
+                }
+                else if (kb.deleteKey.wasPressedThisFrame || kb.backspaceKey.wasPressedThisFrame)
+                {
+                    if (Coverings.Paint(all, "")) Say("Back to how it was built. Ctrl+Z undoes it.");
+                }
+            }
+            string what = kind == Coverings.Kind.Floor ? "a floor" : kind == Coverings.Kind.Ceiling ? "a room (its ceiling is painted)" : "a wall";
+            if (_info != null)
+                _info.text = $"{_storeys[_storey].name}   (Page Up / Page Down: other floors)\n" +
+                             (_cover != null ? $"{_cover.name}, {_way.name.ToLowerInvariant()}.  Click {what} to cover it" + (kind == Coverings.Kind.Wall ? " · Shift+click: every wall of the room" : "") + " · Delete: as it was built"
+                                             : "Pick a covering below, then its colours, then click " + what) +
+                             " · Ctrl+Z undo · Ctrl+Y redo" +
+                             $"\nRight-drag turns the view · middle-drag or W A S D moves it · wheel zooms · {Controls.Describe(Controls.Get("build")[0])} or Esc leaves build mode" +
+                             (Time.unscaledTime < _sayUntil ? "\n" + _said : "");
+        }
+
+        /// <summary>The wall, floor or ceiling under the pointer. Furniture is looked through, and so is the back of a
+        /// wall (you paint the side of a wall that faces into its room, so the near walls don't get in the way of the
+        /// room behind them). For ceilings, point at the room: its ceiling is hidden so you can see in.</summary>
+        Coverings.Surface PickSurface(Ray ray, Coverings.Kind kind)
+        {
+            foreach (var h in Physics.RaycastAll(ray, 200f, ~0, QueryTriggerInteraction.Ignore).OrderBy(h => h.distance))
+            {
+                if (h.collider.GetComponentInParent<Placed>() != null || h.collider.GetComponent<CharacterController>() != null) continue;
+                var s = Coverings.SurfaceOf(h.collider);
+                if (s == null) continue;
+                if (s.kind == Coverings.Kind.Wall)
+                {
+                    if (h.normal.y > 0.5f) continue;                                   // the top of a wall
+                    int at = s.name.IndexOf("_wall_", StringComparison.Ordinal);
+                    if (at > 0)
+                    {
+                        var into = HousePlan.At(h.point + h.normal * 0.3f + Vector3.up * 0.05f);
+                        if (into == null || into.id != s.name.Substring(0, at)) continue;      // its back, seen from the next room or outside
+                    }
+                    if (kind == Coverings.Kind.Wall) return s;
+                    continue;
+                }
+                if (s.kind == Coverings.Kind.Floor)
+                {
+                    if (kind == Coverings.Kind.Floor) return s;
+                    if (kind == Coverings.Kind.Ceiling) return Coverings.CeilingAbove(h.point);
+                    return null;      // pointing at the floor: no wall there
+                }
+            }
+            return null;
+        }
+
+        void SetMode(string mode)
+        {
+            if (_mode == mode) return;
+            CancelCarry();
+            _mode = mode;
+            _box.positionCount = 0;
+            ShowSwatches(null);
+            FillTabs();
+            FillTiles();
+        }
+
+        void FillTabs()
+        {
+            foreach (Transform t in _tabs) Destroy(t.gameObject);
+            if (_mode == "paint")
+                foreach (var g in Coverings.Groups)
+                {
+                    var group = g;
+                    Button(_tabs, g, () => { _paintGroup = group; _cover = null; ShowSwatches(null); FillTiles(); }).name = "Tab_" + g;
+                }
+            else
+                foreach (var c in _catalogue.Select(x => x.cat).Distinct())
+                {
+                    var cat = c;
+                    Button(_tabs, char.ToUpper(c[0]) + c.Substring(1), () => { _category = cat; FillTiles(); }).name = "Tab_" + c;
+                }
+            if (_modes != null)
+                foreach (Transform t in _modes)
+                {
+                    var img = t.GetComponent<Image>();
+                    if (img != null) img.color = t.name == "Mode_" + _mode ? Hot : new Color(0.3f, 0.1f, 0.28f, 0.9f);
+                }
+        }
+
+        /// <summary>The coverings of the chosen group, each shown in the colours last picked for it (or its first).</summary>
+        void FillCoverTiles()
+        {
+            foreach (var c in Coverings.All.Where(x => x.group == _paintGroup))
+            {
+                var cover = c;
+                var way = _cover == c && _way != null ? _way : c.ways[0];
+                var tile = new GameObject(c.id).AddComponent<Image>();
+                tile.transform.SetParent(_tiles, false);
+                tile.rectTransform.sizeDelta = new Vector2(150, 176);
+                var size = tile.gameObject.AddComponent<LayoutElement>();
+                size.preferredWidth = 150; size.preferredHeight = 176;
+                tile.color = _cover == c ? new Color(1f, 0.8f, 0.92f, 1f) : new Color(0.97f, 0.93f, 0.95f, 1f);
+                var pic = new GameObject("Picture").AddComponent<RawImage>();
+                pic.transform.SetParent(tile.transform, false);
+                pic.texture = Coverings.Thumb(c, way, 128);
+                pic.raycastTarget = false;
+                var prt = pic.rectTransform;
+                prt.anchorMin = new Vector2(0, 1); prt.anchorMax = new Vector2(1, 1); prt.pivot = new Vector2(0.5f, 1);
+                prt.sizeDelta = new Vector2(-8, 142); prt.anchoredPosition = new Vector2(0, -4);
+                var label = new GameObject("Name").AddComponent<Text>();
+                label.transform.SetParent(tile.transform, false);
+                label.font = _font; label.fontSize = 15; label.color = new Color(0.35f, 0.12f, 0.3f); label.alignment = TextAnchor.MiddleCenter;
+                label.text = c.name;
+                label.raycastTarget = false;
+                var lrt = label.rectTransform;
+                lrt.anchorMin = new Vector2(0, 0); lrt.anchorMax = new Vector2(1, 0); lrt.pivot = new Vector2(0.5f, 0);
+                lrt.sizeDelta = new Vector2(-6, 30); lrt.anchoredPosition = new Vector2(0, 2);
+                tile.gameObject.AddComponent<UnityEngine.UI.Button>().onClick.AddListener(() =>
+                {
+                    if (_cover != cover) { _cover = cover; _way = cover.ways[0]; }
+                    float keep = _tiles.anchoredPosition.x;
+                    FillTiles();
+                    _tiles.anchoredPosition = new Vector2(keep, _tiles.anchoredPosition.y);
+                    ShowWays();
+                });
+            }
+        }
+
+        /// <summary>The chosen covering's colourways, as a row of little pictures above the list.</summary>
+        void ShowWays()
+        {
+            if (_swatches == null) return;
+            foreach (Transform t in _swatches) Destroy(t.gameObject);
+            _swatches.gameObject.SetActive(_cover != null);
+            if (_cover == null) return;
+            foreach (var w in _cover.ways)
+            {
+                var way = w;
+                var ring = new GameObject(w.name).AddComponent<Image>();
+                ring.transform.SetParent(_swatches, false);
+                ring.color = w == _way ? Color.white : new Color(0.3f, 0.1f, 0.28f, 0.9f);
+                var size = ring.gameObject.AddComponent<LayoutElement>();
+                size.preferredWidth = size.preferredHeight = 64;
+                var pic = new GameObject("Picture").AddComponent<RawImage>();
+                pic.transform.SetParent(ring.transform, false);
+                pic.texture = Coverings.Thumb(_cover, w, 64);
+                pic.raycastTarget = false;
+                var prt = pic.rectTransform;
+                prt.anchorMin = Vector2.zero; prt.anchorMax = Vector2.one;
+                prt.offsetMin = Vector2.one * (w == _way ? 5 : 3); prt.offsetMax = -Vector2.one * (w == _way ? 5 : 3);
+                ring.gameObject.AddComponent<UnityEngine.UI.Button>().onClick.AddListener(() =>
+                {
+                    _way = way;
+                    float keep = _tiles.anchoredPosition.x;
+                    FillTiles();
+                    _tiles.anchoredPosition = new Vector2(keep, _tiles.anchoredPosition.y);
+                    ShowWays();
+                    Say(way.name + ".");
+                });
+            }
         }
 
         string _said;
@@ -668,12 +851,28 @@ namespace Together.Build
             tabs.offsetMin = new Vector2(16, -52); tabs.offsetMax = new Vector2(-16, -8);
             var hl = tabs.gameObject.AddComponent<HorizontalLayoutGroup>();
             hl.spacing = 6; hl.childControlWidth = true; hl.childForceExpandWidth = true; hl.childControlHeight = true;
-            foreach (var c in _catalogue.Select(x => x.cat).Distinct())
+            _tabs = tabs;
+            // what build mode is doing: furnishing, or decorating the walls, floors and ceilings
+            var modes = new GameObject("Modes").AddComponent<Image>();
+            modes.transform.SetParent(_canvas.transform, false);
+            modes.color = Plate;
+            _modes = modes.rectTransform;
+            _modes.anchorMin = _modes.anchorMax = new Vector2(0, 0); _modes.pivot = new Vector2(0, 0);
+            _modes.anchoredPosition = new Vector2(0, 262);
+            var mrow = modes.gameObject.AddComponent<HorizontalLayoutGroup>();
+            mrow.spacing = 6; mrow.padding = new RectOffset(16, 16, 8, 6);
+            mrow.childControlWidth = true; mrow.childControlHeight = true; mrow.childForceExpandWidth = false; mrow.childForceExpandHeight = false;
+            var mfit = modes.gameObject.AddComponent<ContentSizeFitter>();
+            mfit.horizontalFit = mfit.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+            foreach (var (id, label) in new[] { ("things", "Furnish"), ("paint", "Decorate") })
             {
-                var cat = c;
-                var b = Button(tabs, char.ToUpper(c[0]) + c.Substring(1), () => { _category = cat; FillTiles(); });
-                b.name = "Tab_" + c;
+                var mode = id;
+                var b = Button(_modes, label, () => SetMode(mode));
+                b.name = "Mode_" + id;
+                var le = b.AddComponent<LayoutElement>();
+                le.preferredWidth = 170; le.preferredHeight = 44;
             }
+            FillTabs();
             // the things in the chosen category
             var scrollGo = new GameObject("Tiles");
             var srt = scrollGo.AddComponent<RectTransform>();
@@ -720,7 +919,8 @@ namespace Together.Build
         {
             foreach (Transform t in _tiles) Destroy(t.gameObject);
             _tiles.anchoredPosition = new Vector2(0, _tiles.anchoredPosition.y);      // a new category starts at its beginning
-            foreach (var it in _catalogue.Where(c => c.cat == _category))
+            if (_mode == "paint") FillCoverTiles();
+            else foreach (var it in _catalogue.Where(c => c.cat == _category))
             {
                 var id = it.id;
                 var tile = new GameObject(id).AddComponent<Image>();
@@ -752,7 +952,7 @@ namespace Together.Build
             foreach (Transform t in _tiles.parent.parent.Find("Tabs"))
             {
                 var img = t.GetComponent<Image>();
-                if (img != null) img.color = t.name == "Tab_" + _category ? Hot : new Color(0.3f, 0.1f, 0.28f, 0.9f);
+                if (img != null) img.color = t.name == "Tab_" + (_mode == "paint" ? _paintGroup : _category) ? Hot : new Color(0.3f, 0.1f, 0.28f, 0.9f);
             }
         }
 

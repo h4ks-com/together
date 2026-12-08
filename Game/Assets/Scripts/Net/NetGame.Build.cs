@@ -27,8 +27,24 @@ namespace Together.Net
             };
             // test: -tg-buildtest makes the host place a radio in the hall and move the sofa; everyone logs what they see
             if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-tg-buildtest") >= 0) StartCoroutine(BuildTest());
+            // test: -tg-cover "G_HallS_wall_N=hearts@red_on_cream;G_HallS_floor=checker@pink_and_white" dresses surfaces (never saved: tests don't save)
+            {
+                var ca = System.Environment.GetCommandLineArgs();
+                int ci = System.Array.IndexOf(ca, "-tg-cover");
+                if (ci >= 0 && ci + 1 < ca.Length) StartCoroutine(CoverArg(ca[ci + 1]));
+            }
             // test: -tg-layoutcheck writes what this game shows (every placed or moved thing) to the log after 30 s
             if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-tg-layoutcheck") >= 0) StartCoroutine(LayoutCheck());
+        }
+
+        System.Collections.IEnumerator CoverArg(string arg)
+        {
+            yield return new WaitForSeconds(6f);
+            foreach (var part in arg.Split(';'))
+            {
+                var kv = part.Split('=');
+                if (kv.Length == 2) Coverings.Set(kv[0], kv[1]);
+            }
         }
 
         System.Collections.IEnumerator LayoutCheck()

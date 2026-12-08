@@ -186,6 +186,10 @@ namespace Together.Games
                     LaserMachine.Heard((string)h["k"] ?? "", h["s"]);
                     break;
                 }
+                case "covers":
+                    if (from != RelayProtocol.HostId) break;      // only the host paints the house
+                    Together.Build.Coverings.Heard(JObject.Parse(header));
+                    break;
                 case "gamesall":
                     if (from != RelayProtocol.HostId) break;
                     ReadExtras(JObject.Parse(header));
@@ -226,7 +230,7 @@ namespace Together.Games
             foreach (var kv in LaserMachine.States) laser[kv.Key] = kv.Value.ToJson();
             var radios = new JObject();
             foreach (var r in Together.Media.Radio.All) if (r != null) radios[r.SaveKey] = new JObject { ["url"] = r.Url, ["level"] = r.Level };
-            return new JObject { ["ammo"] = ammo, ["disco"] = disco, ["smoke"] = smoke, ["laser"] = laser, ["radios"] = radios };
+            return new JObject { ["ammo"] = ammo, ["disco"] = disco, ["smoke"] = smoke, ["laser"] = laser, ["radios"] = radios, ["covers"] = Together.Build.Coverings.ToJson() };
         }
 
         static void ReadExtras(JObject h)
@@ -247,6 +251,7 @@ namespace Together.Games
                 foreach (var p in ra.Properties()) Together.Media.Radio.Saved[p.Name] = ((string)p.Value["url"], Mathf.Clamp01((float?)p.Value["level"] ?? 0.6f));
                 foreach (var r in Together.Media.Radio.All) if (r != null) r.ApplySaved();
             }
+            Together.Build.Coverings.ReadAll(h["covers"] as JObject);
             LaserMachine.States.Clear();
             if (h["laser"] is JObject la) foreach (var p in la.Properties()) LaserMachine.States[p.Name] = LaserMachine.Settings.From(p.Value);
         }

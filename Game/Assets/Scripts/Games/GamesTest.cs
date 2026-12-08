@@ -529,6 +529,32 @@ namespace Together.Games
                 Check("lasers: letters it can't draw are left out", LaserMachine.CleanText("ab\u00e9{c}12345678901234") == "ABC12345678901");
                 Say("laser=" + laser.Key);
             }
+            {
+                // decorating: every wall of the living room in hearts, its floor chequered, the hall ceiling blush
+                var C = typeof(Together.Build.Coverings);
+                var wall = Together.Build.Coverings.SurfaceNamed("G_Living_wall_N");
+                var floor = Together.Build.Coverings.SurfaceNamed("G_Living_floor");
+                Check($"decorate: {Together.Build.Coverings.All.Count(c => c.kind == Together.Build.Coverings.Kind.Wall)} wall coverings, {Together.Build.Coverings.All.Count(c => c.kind == Together.Build.Coverings.Kind.Floor)} floors, every one with its drawing and colours",
+                    Together.Build.Coverings.All.Count(c => c.kind == Together.Build.Coverings.Kind.Wall) >= 40 && Together.Build.Coverings.All.All(c => c.ways.Count >= 4 && (c.pattern == null || Together.Build.CoverPatterns.Get(c.pattern) != null)));
+                Check("decorate: the living room has its walls and floor to paint", wall != null && floor != null);
+                if (wall != null && floor != null)
+                {
+                    var room = Together.Build.Coverings.RoomOf(wall);
+                    Together.Build.Coverings.Paint(room, "hearts@pink_on_white");
+                    Together.Build.Coverings.Paint(new[] { floor }, "checker@pink_and_white");
+                    Together.Build.Coverings.Paint(new[] { floor }, "paint@blush");      // a wall paint on a floor: kept off
+                    Check($"decorate: all {room.Count} walls of the room wear the hearts", room.Count == 4 && room.All(x => x.renderers[0].sharedMaterials.Any(m => m != null && m.name == "wall_hearts_pink_on_white")));
+                    Check("decorate: the skirting keeps its own wood", wall.renderers[0].sharedMaterials.Any(m => m != null && !m.name.StartsWith("wall_")) || wall.renderers[0].sharedMaterials.Length == 1);
+                    Check("decorate: a wall paint does nothing to a floor", floor.renderers[0].sharedMaterials.All(m => m == null || !m.name.StartsWith("wall_")));
+                    Together.Build.Coverings.Paint(new[] { floor }, "checker@pink_and_white");
+                    Check("decorate: the floor is chequered", floor.renderers[0].sharedMaterials.Any(m => m != null && m.name == "floor_checker_pink_and_white"));
+                    Together.Build.Coverings.Paint(new[] { wall }, "damask@rose");
+                    Together.Build.Coverings.Undo();
+                    Check("decorate: undo puts the hearts back on that wall", Together.Build.Coverings.WornBy("G_Living_wall_N") == "hearts@pink_on_white");
+                    var tex = Together.Build.CoverPatterns.Get("hearts").Texture;
+                    Check($"decorate: the hearts are drawn ({tex.width}x{tex.height})", tex.width >= 128 && tex.GetPixels32().Any(p => p.r > 200) && tex.GetPixels32().Any(p => p.r < 20));
+                }
+            }
             var radios = Together.Media.Radio.All;
             Log($"radios: {radios.Count}");
             if (radios.Count > 0)
@@ -633,6 +659,8 @@ namespace Together.Games
                 Check("guest: E on the laser machine doesn't switch it (only the host can)", lm.On && !LaserMachine.Change(lk, new Newtonsoft.Json.Linq.JObject { ["on"] = false }) && lm.On);
             }
             var gr = Together.Media.Radio.All;
+            Check($"guest: the living room is in hearts here too ({Together.Build.Coverings.WornBy("G_Living_wall_N")}, {Together.Build.Coverings.WornBy("G_Living_floor")})",
+                Together.Build.Coverings.WornBy("G_Living_wall_N") == "hearts@pink_on_white" && Together.Build.Coverings.WornBy("G_Living_wall_S") == "hearts@pink_on_white" && Together.Build.Coverings.WornBy("G_Living_floor") == "checker@pink_and_white");
             if (gr.Count > 0)
             {
                 Check($"guest: the host turned the radio down to 35% here too ({gr[0].Level:0.00})", Mathf.Abs(gr[0].Level - 0.35f) < 1e-3f);
@@ -670,6 +698,8 @@ namespace Together.Games
             Check($"late: the smoke machine was handed over as the host set it up ({(lateSmoke != null ? lateSmoke.S.ToJson().ToString(Newtonsoft.Json.Formatting.None) : "none")})", lateSmoke != null && lateSmoke.S.timer && Mathf.Abs(lateSmoke.S.haze - 0.9f) < 1e-4f);
             var lateLaser = LaserMachine.All.FirstOrDefault(m => m != null && m.On);
             Check($"late: the laser machine was handed over as the host set it up ({(lateLaser != null ? lateLaser.S.ToJson().ToString(Newtonsoft.Json.Formatting.None) : "none")})", lateLaser != null && lateLaser.S.text == "HI THERE!" && lateLaser.S.mode == "rainbow");
+            Check($"late: the painted walls and floor were handed over ({Together.Build.Coverings.Worn.Count} surfaces)", Together.Build.Coverings.WornBy("G_Living_wall_N") == "hearts@pink_on_white" && Together.Build.Coverings.WornBy("G_Living_floor") == "checker@pink_and_white"
+                && (Together.Build.Coverings.SurfaceNamed("G_Living_wall_N")?.renderers[0].sharedMaterials.Any(m => m != null && m.name == "wall_hearts_pink_on_white") ?? false));
             if (Together.Media.Radio.All.Count > 0) Check($"late: the radio's volume was handed over ({Together.Media.Radio.All[0].Level:0.00})", Mathf.Abs(Together.Media.Radio.All[0].Level - 0.35f) < 1e-3f);
             Say("late-done");
             yield return Await("wiped", 120f);

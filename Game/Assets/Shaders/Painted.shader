@@ -15,6 +15,11 @@ Shader "Together/Painted"
         _PatternScale ("Pattern size (m)", Float) = 0.14
         _PatternStrength ("Pattern strength", Range(0, 2)) = 1
         _Checker ("Tile checker contrast", Range(0, 0.4)) = 0
+        [Toggle] _Cover ("Wall or floor covering (Coverings.cs)", Float) = 0
+        _CoverMap ("Covering: R first ink, G second ink, B light and shade", 2D) = "black" {}
+        _CoverSize ("Covering: one repeat in metres (x, y), floor height (z)", Vector) = (1, 1, 0, 0)
+        _Ink ("Covering: first ink", Color) = (1, 1, 1, 1)
+        _Ink2 ("Covering: second ink", Color) = (1, 1, 1, 1)
         [HDR] _EmissionColor ("Emission", Color) = (0, 0, 0, 0)
         _AOTint ("Contact shadow tint", Color) = (0.74, 0.66, 0.84, 1)
         _Wrap ("Light wrap", Range(0, 1)) = 0.45
@@ -45,6 +50,10 @@ Shader "Together/Painted"
             half _PatternScale;
             half _PatternStrength;
             half _Checker;
+            half _Cover;
+            float4 _CoverSize;
+            half4 _Ink;
+            half4 _Ink2;
             half _Wrap;
             half _Bands;
             half _SelfLight;
@@ -52,6 +61,7 @@ Shader "Together/Painted"
             half _Cull;
         CBUFFER_END
         TEXTURE2D(_BaseMap); SAMPLER(sampler_BaseMap);
+        TEXTURE2D(_CoverMap); SAMPLER(sampler_CoverMap);
         half4 _TgClothLight;
         half4 _TgAmbient;       // the mood's flat fill: reaches every surface, so shadows are soft, never black
 
@@ -168,6 +178,15 @@ Shader "Together/Painted"
             float value = lerp(1.0 - _Paint * 1.2, 1.0 + _Paint, tg_brush(positionWS));
             float2 uv = tg_planar(positionWS, normalWS);
             float s = _PatternStrength;
+
+            if (_Cover > 0.5)      // a wallpaper, panelling or floor from the builder: a repeating tile of two inks and shading
+            {
+                float2 cuv = uv;
+                if (abs(normalWS.y) < 0.5) cuv.y -= _CoverSize.z;      // up a wall is measured from its floor (rails and panels sit at their heights)
+                half4 m = SAMPLE_TEXTURE2D(_CoverMap, sampler_CoverMap, cuv / _CoverSize.xy);
+                base = lerp(lerp(base, _Ink.rgb, m.r * _Ink.a), _Ink2.rgb, m.g * _Ink2.a);
+                value *= m.b * 2.0;
+            }
 
             if (_Pattern > 0.5 && _Pattern < 1.5)          // 1: floorboards
             {
