@@ -295,6 +295,18 @@ namespace Together.Player
         bool _weight, _twoHands;
         Vector3 _gripLocal;
 
+        // A light thing hangs from where the hand has it. Held near its middle it stays as it was taken; held by an
+        // end, its weight swings round under the hand (taken by the bottom, it tips over and hangs upside down), it
+        // sways as the hand moves, and let go it falls turning as it was.
+        Vector3 _gripAt;            // where the hand has it, in the thing's own turned space (from its position)
+        Vector3 _armRest;           // from that point to its middle, as it was when taken, in my space
+        float _armLen, _hang;       // how far its middle is from the hand; how freely it hangs (0 held firm, 1 dangling)
+        Vector3 _weightAt, _weightV;      // its middle, as a weight on that arm (world)
+        Vector3 _gap;               // from the hand to where it was touched, in my space (closes in a moment)
+        float _heldFor;
+        /// <summary>How far the held thing has turned from how it was taken, in degrees (tests read it).</summary>
+        public float HangTurn { get; private set; }
+
         void TryGrab(Vector3 hand, bool right)
         {
             var net = Together.Net.NetGame.Instance;
@@ -334,6 +346,19 @@ namespace Together.Player
             string what = best.catalogueId ?? "";
             _weight = what.StartsWith("dumbbell_neoprene") || what.StartsWith("dumbbell_iron") || what.StartsWith("kettlebell") || what.StartsWith("barbell") || what.StartsWith("weight_plate");
             _twoHands = what.StartsWith("barbell");
+            // where the hand has it, and how far that is from its middle
+            {
+                Vector3 touch = b.ClosestPoint(hand);
+                _gripAt = Quaternion.Inverse(best.transform.rotation) * (touch - best.transform.position);
+                Vector3 arm = b.center - touch;
+                _armLen = arm.magnitude;
+                _armRest = me.InverseTransformDirection(_armLen > 1e-4f ? arm / _armLen : Vector3.down);
+                float longest = Mathf.Max(b.size.x, b.size.y, b.size.z, 0.01f);
+                _hang = Mathf.SmoothStep(0f, 1f, (_armLen / longest - 0.12f) / 0.18f);
+                _weightAt = b.center; _weightV = Vector3.zero;
+                _gap = me.InverseTransformDirection(touch - hand);
+                _heldFor = 0; HangTurn = 0;
+            }
             if (_weight)
             {
                 _heavy = false;
@@ -386,7 +411,35 @@ namespace Together.Player
             else
             {
                 var me = transform;
-                t.SetPositionAndRotation(me.TransformPoint(me.InverseTransformPoint(hand) + _holdOffset), me.rotation * _holdRot);
+                float dt = Mathf.Min(Time.deltaTime, 0.04f);
+                _heldFor += dt;
+                // the point it is held by comes into the hand over a moment
+                Vector3 pivot = hand + me.TransformDirection(_gap) * Mathf.Clamp01(1f - _heldFor / 0.25f);
+                Quaternion firm = me.rotation * _holdRot;                  // as it was taken, turning with me
+                Vector3 firmArm = me.TransformDirection(_armRest);        // where its middle would be, held firm
+                Vector3 arm = firmArm;
+                if (_hang > 0.01f && _armLen > 0.01f)
+                {
+                    // its middle is a weight on an arm from the hand: gravity pulls it, the hand drags it, it settles underneath
+                    _weightV += Physics.gravity * dt;
+                    _weightAt += _weightV * dt;
+                    Vector3 d = _weightAt - pivot;
+                    if (d.sqrMagnitude < 1e-8f) d = Vector3.down;
+                    d.Normalize();
+                    // (balanced dead upright it would never start to fall: the smallest lean towards me decides it)
+                    if (Vector3.Dot(d, Vector3.up) > 0.999f) d = (d - me.forward * 0.02f).normalized;
+                    Vector3 on = pivot + d * _armLen;
+
+                    _weightAt = on;
+                    _weightV -= d * Vector3.Dot(_weightV, d);              // the arm doesn't stretch
+                    _weightV *= Mathf.Exp(-2.2f * dt);                     // the wrist and the air take the swing out
+                    arm = Vector3.Slerp(firmArm, d, _hang).normalized;
+                }
+                else { _weightAt = pivot + firmArm * _armLen; _weightV = Vector3.zero; }
+                Quaternion turn = Quaternion.FromToRotation(firmArm, arm);
+                HangTurn = Quaternion.Angle(Quaternion.identity, turn);
+                Quaternion rot = turn * firm;
+                t.SetPositionAndRotation(pivot - rot * _gripAt, rot);
             }
         }
 
@@ -403,6 +456,12 @@ namespace Together.Player
             // light things drop and tumble, or fly if the hand was moving
             foreach (var c in _offColliders) if (c != null) c.enabled = true;
             StartFlight(p, Vector3.ClampMagnitude(_handVelocity, _weight ? 2.5f : 12f));      // nobody throws a dumbbell far
+            // let go mid-swing, it goes on turning the way it was swinging
+            if (_flying != null && !_weight && _hang > 0.01f && _armLen > 0.01f)
+            {
+                Vector3 d = (_weightAt - (p.transform.position + p.transform.rotation * _gripAt)).normalized;
+                _flying.angularVelocity = Vector3.ClampMagnitude(Vector3.Cross(d, _weightV) / _armLen * _hang, 12f);
+            }
             _weight = _twoHands = false;
         }
 
@@ -425,10 +484,92 @@ namespace Together.Player
             _flying.collisionDetectionMode = CollisionDetectionMode.ContinuousDynamic;
             _flying.linearVelocity = velocity;
             _flyT = 0; _stillT = 0;
+            p.gameObject.AddComponent<Knocker>().hands = this;
+        }
+
+        // ------------------------------------------------------------------ what a thrown thing hits
+
+        /// <summary>On a thing in the air: tells the hands what it hits.</summary>
+        class Knocker : MonoBehaviour
+        {
+            public Hands hands;
+            void OnCollisionEnter(Collision c) { if (hands != null) hands.Hit(this, c); }
+        }
+
+        // Light things a thrown thing hits are knocked: they fall, slide and roll in their turn (and knock what they
+        // hit), and where each comes to rest is where it now is, for everyone. Big furniture stands firm.
+        class Knocked { public Placed p; public Rigidbody rb; public BoxCollider box; public Knocker knocker; public List<Collider> off = new List<Collider>(); public float t, still; public Vector3 from; public Quaternion fromRot; }
+        readonly List<Knocked> _knocked = new List<Knocked>();
+        float _thudAt;
+        /// <summary>How many things thrown things have knocked over since the game began (tests read it).</summary>
+        public int KnockedCount { get; private set; }
+
+        void Hit(Knocker by, Collision c)
+        {
+            float speed = c.relativeVelocity.magnitude;
+            if (speed > 0.8f && Time.time - _thudAt > 0.08f)
+            {
+                _thudAt = Time.time;
+                var rbBy = by.GetComponent<Rigidbody>();
+                float m = rbBy != null ? rbBy.mass : 1f;
+                Together.Games.Sounds.Play("cushion", c.contactCount > 0 ? c.GetContact(0).point : by.transform.position, Mathf.Clamp01(speed / 7f) * 0.7f, Mathf.Lerp(1.5f, 0.7f, Mathf.Clamp01(m / 8f)));
+            }
+            if (speed < 1.2f || _knocked.Count >= 12) return;
+            var other = c.collider.GetComponentInParent<Placed>();
+            var mine = by.GetComponent<Placed>();
+            if (other == null || other == mine || other == _held || other.GetComponent<Rigidbody>() != null) return;
+            var ob = other.Bounds;
+            if (IsHeavy(ob) || (other.catalogueId ?? "").StartsWith("chess_") || !CanTake(other)) return;
+            if (other.GetComponent<Together.Games.Tool>() != null && Together.Games.Holder.CurrentPlaced == other) return;
+            // fixed to a wall or a ceiling (a picture, a wall shelf, a lamp overhead): nothing under it within a hand's width, so it stays
+            if (!Physics.Raycast(ob.center, Vector3.down, ob.extents.y + 0.12f, ~0, QueryTriggerInteraction.Ignore)) return;
+            var flyer = by.GetComponent<Rigidbody>();
+            if (flyer == null) return;
+
+            var k = new Knocked { p = other, from = other.transform.position, fromRot = other.transform.rotation };
+            foreach (var col in other.GetComponentsInChildren<Collider>()) if (col.enabled) { col.enabled = false; k.off.Add(col); }
+            k.box = other.gameObject.AddComponent<BoxCollider>();
+            k.box.center = other.transform.InverseTransformPoint(ob.center);
+            var s = other.transform.InverseTransformVector(ob.size);
+            k.box.size = new Vector3(Mathf.Abs(s.x), Mathf.Abs(s.y), Mathf.Abs(s.z));
+            var cc = GetComponent<CharacterController>();
+            if (cc != null) Physics.IgnoreCollision(k.box, cc);
+            k.rb = other.gameObject.AddComponent<Rigidbody>();
+            k.rb.mass = Mathf.Clamp(ob.size.x * ob.size.y * ob.size.z * 300f, 0.2f, 40f);
+            k.rb.interpolation = RigidbodyInterpolation.Interpolate;
+            k.rb.collisionDetectionMode = CollisionDetectionMode.ContinuousDynamic;
+            // it takes its share of the blow
+            k.rb.linearVelocity = flyer.linearVelocity * (flyer.mass / (flyer.mass + k.rb.mass)) * 0.9f;
+            k.knocker = other.gameObject.AddComponent<Knocker>(); k.knocker.hands = this;
+            _knocked.Add(k);
+            KnockedCount++;
+            Debug.Log($"[Hands] {mine?.key} knocked {other.key} ({other.label}) at {speed:0.0} m/s");
+        }
+
+        void KnockedSettle()
+        {
+            for (int i = _knocked.Count - 1; i >= 0; i--)
+            {
+                var k = _knocked[i];
+                if (k.p == null || k.rb == null) { _knocked.RemoveAt(i); continue; }
+                k.t += Time.deltaTime;
+                bool still = k.rb.linearVelocity.magnitude < 0.06f && k.rb.angularVelocity.magnitude < 0.15f;
+                k.still = still ? k.still + Time.deltaTime : 0f;
+                bool lost = k.rb.position.y < -15f;
+                if (!lost && k.still < 0.3f && k.t < 6f) continue;
+                Destroy(k.rb); Destroy(k.box); if (k.knocker != null) Destroy(k.knocker);
+                foreach (var col in k.off) if (col != null) col.enabled = true;
+                if (lost) k.p.transform.SetPositionAndRotation(k.from, k.fromRot);
+                var carried = Carried;
+                Commit(k.p);
+                Carried = carried;      // (what is in the hand, or still in the air, is still that)
+                _knocked.RemoveAt(i);
+            }
         }
 
         void Fly()
         {
+            KnockedSettle();
             if (_flying == null) return;
             _flyT += Time.deltaTime;
             var p = _flying.GetComponent<Placed>();
@@ -438,6 +579,7 @@ namespace Together.Player
             if (!lost && _stillT < 0.3f && _flyT < 6f) return;
             Destroy(_flying);
             Destroy(_flyingBox);
+            { var kn = p != null ? p.GetComponent<Knocker>() : null; if (kn != null) Destroy(kn); }
             _flying = null;
             _flyingBox = null;
             foreach (var c in _offColliders) if (c != null) c.enabled = true;
@@ -600,6 +742,89 @@ namespace Together.Player
                 _testGrip = false;
                 yield return new WaitForSeconds(0.5f);
                 Debug.Log($"[Hands] test: dragged it from {start} to {heavy.transform.position} ({(heavy.transform.position - start).magnitude:0.00} m)");
+            }
+            if (light != null)
+            {
+                // taken by one end and lifted: it should swing round to hang under the hand
+                // (set in the air in front of me, where the hand can get to it: on its counter it is out of this test's reach)
+                _testUsing = false;
+                yield return new WaitForSeconds(0.4f);
+                light.transform.position += transform.position + transform.forward * 0.42f + transform.right * 0.2f + Vector3.up * 1.15f - light.Bounds.center;
+                Physics.SyncTransforms();
+                _useRight = true; _useLeft = false; _testUsing = true;
+                var b = light.Bounds;
+                Vector3 along = Mathf.Abs(Vector3.Dot(transform.right, Vector3.right)) > 0.7f ? Vector3.right : Vector3.forward;      // (the end to my side)
+                if (Vector3.Dot(along, transform.right) < 0) along = -along;
+                Vector3 end = b.center + along * (Mathf.Abs(Vector3.Dot(along, b.extents)) * 0.92f);
+                var body1 = Together.Net.NetGame.Instance.MyBody;
+                _offset = (body1 != null ? body1.HandOffsetFor(end) : transform.InverseTransformPoint(end) - new Vector3(0, Shoulders, 0));
+                yield return new WaitForSeconds(1.0f);
+                { var real = body1 != null ? body1.HandPosition(true) : null; Debug.Log($"[Hands] test hang: the radio is {b.size.x:0.00} x {b.size.y:0.00} x {b.size.z:0.00} m; hand {(real.HasValue ? (real.Value - end).magnitude.ToString("0.00") : "?")} m from its end"); }
+                _testGrip = true;
+                yield return new WaitForSeconds(0.6f);
+                // (the hand closes on that end whether or not the arm got all the way there: this checks the hanging, not the reach)
+                if (_held == null) TryGrab(end, true);
+                bool got = _held == light;
+                for (float t = 0; t < 0.6f; t += Time.deltaTime) { _offset.y += Time.deltaTime * 0.5f; yield return null; }
+                yield return new WaitForSeconds(2.5f);
+                Vector3 pivot = light.transform.position + light.transform.rotation * _gripAt;
+                float off = Vector3.Angle(light.Bounds.center - pivot, Vector3.down);
+                Debug.Log($"[Hands] test hang: taken by its end {(got ? "yes" : "NO (holding " + (_held != null ? _held.key : "nothing") + ")")}; its middle is {_armLen:0.00} m from the hand, hangs {_hang:0.00} freely; it has turned {HangTurn:0} degrees and its middle is {off:0} degrees off straight down");
+                _testGrip = false;
+                yield return new WaitForSeconds(4f);
+                Debug.Log($"[Hands] test hang: let go, it came to rest at {light.transform.position}, turned {Quaternion.Angle(light.transform.rotation, light.homeRotation):0} degrees from how it stood");
+
+                // thrown at another small thing: that one is knocked
+                _testUsing = false;
+                yield return new WaitForSeconds(0.5f);
+                Placed target = null; float best = float.MaxValue;
+                foreach (var p in Placed.All.Values)
+                {
+                    if (p == null || p == light || !p.gameObject.activeInHierarchy || IsHeavy(p.Bounds) || !CanTake(p) || (p.catalogueId ?? "").StartsWith("chess_")) continue;
+                    var pb = p.Bounds;
+                    if (!Physics.Raycast(pb.center, Vector3.down, pb.extents.y + 0.12f, ~0, QueryTriggerInteraction.Ignore)) continue;      // (hung on a wall)
+                    if (Physics.Raycast(pb.center, Vector3.right, pb.extents.x + 0.9f, ~0, QueryTriggerInteraction.Ignore)) continue;      // (room beside it to throw from)
+                    float d = (pb.center - transform.position).sqrMagnitude;
+                    if (d < best) { best = d; target = p; }
+                }
+                if (target == null) Debug.Log("[Hands] test knock: nothing small with room beside it to throw at");
+                else
+                {
+                    var tb = target.Bounds; var was = target.transform.position; int before = KnockedCount;
+                    _grabPos = light.transform.position; _grabRot = light.transform.rotation;
+                    light.transform.position += tb.center + Vector3.right * (tb.extents.x + 0.6f) + Vector3.up * 0.05f - light.Bounds.center;
+                    Physics.SyncTransforms();
+                    StartFlight(light, Vector3.left * 5f);
+                    Carried = light;
+                    yield return new WaitForSeconds(7f);
+                    Debug.Log($"[Hands] test knock: threw the radio at {target.key} ({target.label}): knocked {KnockedCount - before} thing(s); it moved {(target.transform.position - was).magnitude:0.00} m and turned {Quaternion.Angle(target.transform.rotation, target.homeRotation):0} degrees; still in the air {_knocked.Count}");
+                }
+            }
+            // open furniture: a cube shelf from the catalogue gets its real shape, and a line into a cubby goes in
+            {
+                var at = transform.position + transform.forward * 1.5f;
+                var shelf = HouseLayout.Spawn("cube_shelf", "P:test_shelf");
+                if (shelf == null) Debug.Log("[Hands] test shelf: no cube_shelf in the catalogue");
+                else
+                {
+                    shelf.transform.position = at + Vector3.up * 30f;      // (out of everything's way)
+                    Physics.SyncTransforms();
+                    yield return null;
+                    var sb = shelf.Bounds;
+                    int n = 0, through = 0, boxes = shelf.GetComponentsInChildren<BoxCollider>().Length, meshes = shelf.GetComponentsInChildren<MeshCollider>().Length;
+                    foreach (var axis in new[] { Vector3.forward, Vector3.back })
+                        for (int i = 0; i < 7; i++)
+                            for (int j = 0; j < 7; j++)
+                            {
+                                Vector3 from = sb.center + Vector3.right * sb.extents.x * ((i + 0.5f) / 7f * 2 - 1) * 0.9f + Vector3.up * sb.extents.y * ((j + 0.5f) / 7f * 2 - 1) * 0.9f - axis * (sb.extents.z + 0.3f);
+                                n++;
+                                float depth = sb.size.z;
+                                if (!Physics.Raycast(from, axis, out var hit, depth + 0.6f, ~0, QueryTriggerInteraction.Ignore) || hit.distance > 0.3f + depth * 0.4f) through++;
+                            }
+                    Debug.Log($"[Hands] test shelf: cube_shelf {sb.size.x:0.00} x {sb.size.y:0.00} x {sb.size.z:0.00} m has {meshes} shaped collider(s) and {boxes} box(es); {through} of {n} lines from front and back go well into it");
+                    Placed.All.Remove("P:test_shelf");
+                    Destroy(shelf.gameObject);
+                }
             }
             _testUsing = false;
             Debug.Log("[Hands] test finished");

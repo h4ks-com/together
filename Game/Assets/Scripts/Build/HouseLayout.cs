@@ -117,6 +117,7 @@ namespace Together.Build
             Media.RgbCycle.Watch(go);                // RGB lighting on keyboards, PCs and monitors drifts through the colours      // placed TVs, monitors and the cinema screen show what the main TV shows
             if (catalogueId.StartsWith("radio_") && go.GetComponent<Media.Radio>() == null) go.AddComponent<Media.Radio>().label = "Radio";
             if (!catalogueId.StartsWith("clone:")) Together.Games.GamesHub.Attach(go, catalogueId);      // pool tables, cues, guns, racks, chess, mirror balls, baths
+            if (!catalogueId.StartsWith("clone:")) OpenShapes.Fit(go, Together.Phone.PhotoPrints.Split(catalogueId, out _).Split('@')[0]);      // shelves, tables: things go in and under them
             return p;
         }
 
