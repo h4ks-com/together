@@ -154,7 +154,7 @@ namespace Together.Net
                 case MsgKick:
                     if (from != RelayProtocol.HostId) return true;
                     string why = r.GetString();
-                    Say(why);
+                    Together.UI.Toasts.Tell("door", "You're out of the room", why, "kicked", 14f);
                     Debug.Log("[Net] the host removed me: " + why);
                     Leave(false);
                     Status = why;
@@ -253,7 +253,7 @@ namespace Together.Net
             _w.Put(MsgKick);
             _w.Put(ban ? "The host has banned you from this room." : "The host has asked you to leave.");
             _client.SendToPeer(id, _w, DeliveryMethod.ReliableOrdered);
-            Say($"{name} was {(ban ? "banned" : "sent out")}.");
+            Together.UI.Toasts.Tell("person", name, ban ? "was banned from this room" : "was sent out", "join:" + name);
             return true;
         }
 

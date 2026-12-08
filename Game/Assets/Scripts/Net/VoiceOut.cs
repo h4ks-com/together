@@ -140,7 +140,7 @@ namespace Together.Net
             }
             Level = Mathf.Lerp(Level, _active ? _level : 0f, 1f - Mathf.Exp(-18f * Time.deltaTime));
             if (_player != null && _player.body != null && _player.body.Vrm != null && _player.body.Vrm.Runtime != null)
-                _player.body.Vrm.Runtime.Expression.SetWeight(ExpressionKey.Aa, Mathf.Clamp01(Level * 9f));
+                _player.body.Mouth(Level * 9f);
         }
     }
 }

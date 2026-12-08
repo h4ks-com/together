@@ -350,6 +350,14 @@ namespace Together.Player
         }
 
         /// <summary>Big things (a sofa, a bed, a wardrobe, a table) are dragged, not lifted.</summary>
+        /// <summary>A hand could close on this (the centre pointer says so).</summary>
+        public static bool CanTake(Placed p)
+        {
+            if (p == null || p.GetComponent<Together.Games.DiscoBall>() != null) return false;
+            var net = Together.Net.NetGame.Instance;
+            return net == null || !net.HeldByOther(p.key);
+        }
+
         public static bool IsHeavy(Bounds b) => b.size.x * b.size.y * b.size.z > 0.25f || Mathf.Max(b.size.x, b.size.y, b.size.z) > 1.15f;
 
         void Carry(Vector3 hand)

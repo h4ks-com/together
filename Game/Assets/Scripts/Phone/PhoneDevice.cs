@@ -157,7 +157,12 @@ namespace Together.Phone
         static void HandleKey()
         {
             if (Local == null) return;
-            if (Controls.Down("phone") && !PhoneHub.KeyboardTaken) Local.Raise(!Local.Up);
+            if (Controls.Down("phone") && !PhoneHub.KeyboardTaken)
+            {
+                // raised while a toast about the phone is up: the phone opens where that toast points
+                if (!Local.Up && Together.UI.Toasts.TakePhone(out var at) && at != null) PhoneHub.Instance?.OpenAt(at);
+                Local.Raise(!Local.Up);
+            }
         }
 
         // a separate always-on updater for the key (the phone itself is inactive while down)

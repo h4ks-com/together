@@ -143,7 +143,7 @@ namespace Together.Net
         {
             for (float t = 0; t < 20f && (!InRoom || string.IsNullOrEmpty(InviteCode)); t += Time.unscaledDeltaTime) yield return null;
             Together.AI.AiSpawner.Start(this);
-            if (!string.IsNullOrEmpty(Together.AI.AiSpawner.Status)) Say(Together.AI.AiSpawner.Status);
+            if (!string.IsNullOrEmpty(Together.AI.AiSpawner.Status)) Together.UI.Toasts.Say("heart", Together.AI.AiSpawner.Status, "ai");
         }
 
         /// <summary>The AI says a line: it floats beside her, and is voiced and sent as her voice.</summary>

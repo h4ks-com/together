@@ -107,8 +107,28 @@ namespace Together.Phone
             old.TrySetResult(true);
         }
 
-        void Note(string kind, string title, string body, string thread = null)
+        // where the phone should open next time its screen looks (a toast was clicked, or the phone key pressed on one)
+        JObject _openAt;
+        public void OpenAt(JObject at) { _openAt = at; Changed(); }
+        public JObject TakeOpenAt() { var a = _openAt; _openAt = null; return a; }
+
+        /// <summary>The same news as a toast on the game's own screen, unless the phone is already in your hand (its
+        /// screen shows it there) or it is set not to disturb (calls still come through).</summary>
+        void ToastFor(string kind, string title, string body, string thread, string icon)
         {
+            if (PhoneDevice.Local != null && PhoneDevice.Local.Up) return;
+            if (Data != null && Data.S.settings.doNotDisturb && kind != "call") return;
+            Together.UI.Toasts.Show(new Together.UI.Toasts.Toast
+            {
+                icon = icon ?? (kind == "call" ? "call" : "message"), title = title, body = body,
+                group = "phone:" + (thread ?? kind + ":" + title), phone = true, seconds = 8f,
+                phoneAt = thread != null ? new JObject { ["thread"] = thread } : kind == "call" ? new JObject { ["screen"] = "phoneapp" } : null,
+            });
+        }
+
+        void Note(string kind, string title, string body, string thread = null, string icon = null)
+        {
+            ToastFor(kind, title, body, thread, icon);
             lock (_notes)
             {
                 _notes.Add(new JObject { ["kind"] = kind, ["title"] = title, ["body"] = body, ["thread"] = thread, ["time"] = PhoneData.Now });
@@ -344,7 +364,8 @@ namespace Together.Phone
             if (Data.Add(t, m) == null) return;
             _typing.Remove(who + "|" + threadId);
             string preview = m.kind == "text" ? m.text : m.kind == "photo" ? "📷 Photo" + (m.text.Length > 0 ? ": " + m.text : "") : m.kind == "video" ? "🎬 Video" : "🎤 Voice note";
-            Note("message", t.IsGroup ? $"{who} in {t.title}" : who, preview, t.id);
+            Note("message", t.IsGroup ? $"{who} in {t.title}" : who, m.kind == "text" ? m.text : m.kind == "photo" ? "Sent a photo" + (m.text.Length > 0 ? ": " + m.text : "") : m.kind == "video" ? "Sent a video" : "Sent a voice note", t.id,
+                m.kind == "photo" ? "photo" : m.kind == "video" ? "video" : m.kind == "voice" ? "voice" : "message");
             PhoneDevice.Buzz();
             Notice?.Invoke(t.IsGroup ? $"{who} texted the group \"{t.title}\": {Describe(m)}" : $"{who} texted you: {Describe(m)}");
             MessageArrived?.Invoke(t, m);
@@ -374,6 +395,11 @@ namespace Together.Phone
             if (e.Length == 0) m.reactions.Remove(who); else m.reactions[who] = e;
             Data.Dirty();
             Changed();
+            if (e.Length > 0 && m.from == Me)
+            {
+                var rt = Data.S.threads.FirstOrDefault(x => x.messages.Contains(m));
+                ToastFor("message", who, "Reacted to " + Describe(m), rt?.id, "heart");
+            }
             if (e.Length > 0 && m.from == Me) Notice?.Invoke($"{who} reacted {e} to your message {Describe(m)}");
         }
 
@@ -528,6 +554,12 @@ namespace Together.Phone
                     Call.drawThem = draw; _drawFrom = from;
                     PhoneDevice.Tone("ring");
                     PhoneDevice.Buzz();
+                    if (PhoneDevice.Local == null || !PhoneDevice.Local.Up)
+                        Together.UI.Toasts.Show(new Together.UI.Toasts.Toast
+                        {
+                            icon = video ? "video" : "call", title = who, body = video ? "is video calling you" : "is calling you", group = "ringing", phone = true,
+                            stay = () => Call.state == "ringing-in" && Call.with == who && (PhoneDevice.Local == null || !PhoneDevice.Local.Up),
+                        });
                     Notice?.Invoke($"{who} is calling you{(video ? " (video)" : "")}. Answer with phone_answer, or decline.");
                     Changed();
                     break;
@@ -944,6 +976,7 @@ namespace Together.Phone
             var pa = (JArray)h["pos"]; var ra = (JArray)h["rot"];
             if (pa == null || ra == null) return;
             PlacePrint(hash, (string)h["frame"] ?? "frame_wall_portrait", new Vector3((float)pa[0], (float)pa[1], (float)pa[2]), new Quaternion((float)ra[0], (float)ra[1], (float)ra[2], (float)ra[3]));
+            if (from != _net.MyId) Together.UI.Toasts.Tell("photo", who, "printed a photo and hung it up", "print:" + who);
         }
 
         static void PlacePrint(string hash, string frame, Vector3 pos, Quaternion rot)

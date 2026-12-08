@@ -30,7 +30,7 @@ namespace Together.Net
             {
                 openMic = !openMic;
                 PlayerPrefs.SetInt("tg.openmic", openMic ? 1 : 0);
-                Say(openMic ? "Microphone open." : "Hold to talk.");
+                Together.UI.Toasts.Say("voice", openMic ? "Microphone open: everyone hears you." : "Microphone: hold " + Controls.Describe(Controls.Get("talk")[0]) + " to talk.", "mic");
             }
             if (!Controls.Suspended)
                 foreach (var c in Controls.CustomActions)

@@ -306,9 +306,11 @@ namespace Together.Games
                 {
                     if (n == 8) continue;
                     if (PoolSim.IsSpot(n)) _spots = _striker; else _stripes = _striker;
+                    Together.UI.Toasts.Tell("game", "Pool", _striker == MyId() ? (PoolSim.IsSpot(n) ? "You're on spots." : "You're on stripes.") : $"{GamesHub.NameOf(_striker)} is on {(PoolSim.IsSpot(n) ? "spots" : "stripes")}.", "pool:sides");
                     break;
                 }
             }
+            if (_pottedThisShot.Contains(8)) Together.UI.Toasts.Tell("game", "Pool", $"{(_striker == MyId() ? "You" : GamesHub.NameOf(_striker))} potted the black.", "pool:black", 8f);
             _pottedThisShot.Clear();
             Debug.Log($"[Pool] {Key}: shot over; down: {Down()}; spots {GamesHub.NameOf(_spots)}, stripes {GamesHub.NameOf(_stripes)}");
             if (_striker == MyId()) Share(NetGame.Everyone, "state");      // the striker has the last word

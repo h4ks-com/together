@@ -38,7 +38,7 @@ namespace Together.Net
                 switch (ev)
                 {
                     case "ready": Debug.Log("[YouTube] the YouTube app can now cast to this game"); break;
-                    case "sender": Say($"{(string)c["name"]} {((bool)c["connected"] ? "connected to" : "left")} the TV."); break;
+                    case "sender": Together.UI.Toasts.Tell("tv", (string)c["name"], (bool)c["connected"] ? "connected to the TV" : "left the TV", "tvsender"); break;
                     case "error": Debug.LogWarning("[YouTube] " + (string)c["message"]); break;
                     case "play":
                         YtTakeOver();
@@ -149,7 +149,7 @@ namespace Together.Net
                 _yt.Load(id, target);
                 Debug.Log($"[YouTube] following someone else's cast: {id} from {target:0.0}s");
                 string who = _names.TryGetValue(from, out var n) ? n : "Someone";
-                Say($"{who} is playing a YouTube video on the TV.");
+                Together.UI.Toasts.Tell("tv", who, "is playing a YouTube video on the TV", "tv");
             }
             else if (Mathf.Abs(_yt.Position - target) > 1.5f) _yt.Seek(target);
             if (playing && _yt.PlayerState != "playing") _yt.Play();

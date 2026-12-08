@@ -318,7 +318,7 @@ namespace Together.Games
 
         // ------------------------------------------------------------------ the line of text, and the aiming dot
 
-        static Text _hint, _dot;
+        static Text _hint;
         static float _hintUntil;
         static string _hintText;
 
@@ -358,8 +358,6 @@ namespace Together.Games
                     return t;
                 }
                 _hint = MakeText("Hint", new Vector2(0.5f, 0f), new Vector2(0, 150), 30);
-                _dot = MakeText("Aim", new Vector2(0.5f, 0.5f), Vector2.zero, 34);
-                _dot.text = "•";
             }
             bool show = Time.unscaledTime < _hintUntil;
             _hint.enabled = show;
@@ -368,10 +366,7 @@ namespace Together.Games
                 _hint.text = _hintText;
                 var c = _hint.color; c.a = Mathf.Clamp01((_hintUntil - Time.unscaledTime) / 0.5f); _hint.color = c;
             }
-            var g = Holder.Current;
-            bool aiming = g != null && g.gun != null && !FirstPersonController.PointerMode && Cursor.lockState == CursorLockMode.Locked;
-            _dot.enabled = aiming;
-            if (aiming) _dot.color = g.gun.confetti ? Color.white : PaintGuns.Colours[PaintGuns.MyColour];
+            // (the aiming dot is the centre pointer's: Together.UI.Reticle)
         }
     }
 }

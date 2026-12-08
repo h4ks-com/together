@@ -77,6 +77,9 @@ namespace Together.Avatars
                             }
                     if (head != null) body.EyeHeight = head.position.y - vrm.transform.position.y + 0.07f;
                     body.RememberRest();
+                    // the face: by the model's own expressions, by shapes it has under telling names, or made from its geometry
+                    body.Face = AvatarFace.Build(vrm, head, body._eyesMove);
+                    if (!body._eyesMove && body.Face.CanLook) { body._eyesMove = true; body._lookByFace = true; body._eyeNote += "; the pupils slide across the eyes (made from the model's geometry)"; }
                     if (hips != null) body.HipHeight = hips.position.y - vrm.transform.position.y;
                     if (_motion == null) _motion = Resources.Load<RuntimeAnimatorController>("AvatarMotion");
                     body.Animator.runtimeAnimatorController = _motion;
@@ -121,6 +124,7 @@ namespace Together.Avatars
 
         // ------------------------------------------------------------------ the face
 
+        float _lid;
         string _face = "neutral";
         float _faceUntil, _blinkAt, _blinkFor;
         readonly float[] _faceNow = new float[5];
@@ -274,7 +278,8 @@ namespace Together.Avatars
             for (int i = 0; i < 5; i++)
             {
                 _faceNow[i] = Mathf.MoveTowards(_faceNow[i], want == FaceNames[i] ? 1f : 0f, Time.deltaTime * 3f);
-                ex.SetWeight(keys[i], _faceNow[i]);
+                if (Face != null && Face.Moves(FaceNames[i])) Face.Set(FaceNames[i], _faceNow[i]);
+                else ex.SetWeight(keys[i], _faceNow[i]);
             }
             // eyes: shut while asleep, otherwise a blink every few seconds
             float blink = 0f;
@@ -284,7 +289,8 @@ namespace Together.Avatars
                 if (Time.time > _blinkAt) { _blinkAt = Time.time + UnityEngine.Random.Range(2.2f, 6f); _blinkFor = 0.13f; }
                 if (_blinkFor > 0) { _blinkFor -= Time.deltaTime; blink = 1f; }
             }
-            ex.SetWeight(UniVRM10.ExpressionKey.Blink, blink);
+            if (Face != null && Face.Moves("blink")) { _lid = Mathf.MoveTowards(_lid, blink, Time.deltaTime * 16f); Face.Set("blink", _lid); }      // (a made lid travels; it doesn't snap)
+            else ex.SetWeight(UniVRM10.ExpressionKey.Blink, blink);
         }
 
         void Update()
@@ -886,7 +892,17 @@ namespace Together.Avatars
         }
 
         float _eyeGain = 1f;
-        bool _eyesMove;
+        bool _eyesMove, _lookByFace;
+        /// <summary>How this model's face is moved (see AvatarFace).</summary>
+        public AvatarFace Face { get; private set; }
+
+        /// <summary>The mouth opens this far (0 shut, 1 wide) as the person speaks.</summary>
+        public void Mouth(float open)
+        {
+            open = Mathf.Clamp01(open);
+            if (Face != null && Face.Moves("aa")) Face.Set("aa", open);
+            else if (Vrm != null && Vrm.Runtime != null) Vrm.Runtime.Expression.SetWeight(ExpressionKey.Aa, open);
+        }
 
         /// <summary>Finds a model's eye bones when the model doesn't say which they are (many don't: then nothing ever
         /// turned their eyes, and they stared wherever the head pointed): the bones under the head named as eyes, one
@@ -961,6 +977,15 @@ namespace Together.Avatars
         /// mirrors take their picture.</summary>
         public void TurnEyes()
         {
+            if (_lookByFace && Face != null && _head != null && _gaze != null)
+            {
+                var to = Quaternion.Inverse(HeadFacing) * (_gazePos - EyesWorld);
+                if (to.sqrMagnitude < 1e-6f) return;
+                float y = Mathf.Atan2(to.x, to.z) * Mathf.Rad2Deg, u = Mathf.Atan2(to.y, new Vector2(to.x, to.z).magnitude) * Mathf.Rad2Deg;
+                Face.Set("lookright", Mathf.Clamp01(y / 35f)); Face.Set("lookleft", Mathf.Clamp01(-y / 35f));
+                Face.Set("lookup", Mathf.Clamp01(u / 20f)); Face.Set("lookdown", Mathf.Clamp01(-u / 25f));
+                return;
+            }
             if (!_eyesMove || _eyeL == null || _eyeR == null || _head == null || _gaze == null) return;
             var facing = HeadFacing;
             foreach (var eye in new[] { _eyeL, _eyeR })
@@ -995,9 +1020,15 @@ namespace Together.Avatars
             if (Time.time < _measureAt || Animator == null) return;
             _measureAt = Time.time + 3f;
             var sb = new System.Text.StringBuilder();
-            sb.Append($"[Measure] {name} mine={(transform.parent != null && transform.parent.GetComponent<Together.Player.FirstPersonController>() != null)} hideHead={hideHeadForOwner} walk={walk} speed={speed:0.00} seated={seated} pitch={pitch:0.0} meeting={(_meeting != null ? _meeting.name : _inMirror ? "own reflection" : "nobody")} split={Split} straightened by yaw {_biasYaw * _straight:0.0} nod {_biasNod * _straight:0.0}; {_eyeNote}\n");
+            sb.Append($"[Measure] {name} mine={(transform.parent != null && transform.parent.GetComponent<Together.Player.FirstPersonController>() != null)} hideHead={hideHeadForOwner} walk={walk} speed={speed:0.00} seated={seated} pitch={pitch:0.0} meeting={(_meeting != null ? _meeting.name : _inMirror ? "own reflection" : "nobody")} split={Split} face=[{(Face != null ? Face.Report : "none")}] straightened by yaw {_biasYaw * _straight:0.0} nod {_biasNod * _straight:0.0}; {_eyeNote}\n");
             foreach (var b in new[] { HumanBodyBones.Hips, HumanBodyBones.Spine, HumanBodyBones.Chest, HumanBodyBones.UpperChest, HumanBodyBones.Neck, HumanBodyBones.Head })
                 if (Animator.GetBoneTransform(b) != null) sb.Append($"   {b}: {Tip(FromRest(b))}\n");
+            if (Face != null && _head != null && Face.Iris(out var iris))
+            {
+                var off = iris - _head.position;
+
+                sb.Append($"   an iris is {Vector3.Dot(off, transform.forward) * 1000:0} mm in front of the head joint, {Vector3.Dot(off, transform.right) * 1000:0} mm to the body's right, {Vector3.Dot(off, transform.up) * 1000:0} mm above it\n");
+            }
             if (_head != null && _hips != null)
             {
                 var h = transform.InverseTransformPoint(_head.position); var p = transform.InverseTransformPoint(_hips.position);

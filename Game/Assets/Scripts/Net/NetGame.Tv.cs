@@ -345,7 +345,7 @@ namespace Together.Net
                     if (tv != null && !Headless) tv.Begin();      // (an AI's copy only needs to know what is on)
                     string who = _names.TryGetValue(from, out var n) ? n : "Someone";
                     TvStatus = $"On the TV: {title} (from {who})";
-                    Say($"{who} is casting {title} to the TV.");
+                    Together.UI.Toasts.Tell("tv", who, $"is casting {title} to the TV", "tv");
                     return true;
                 }
                 case MsgTvChunk:

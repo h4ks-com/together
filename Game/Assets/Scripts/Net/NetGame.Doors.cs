@@ -14,7 +14,11 @@ namespace Together.Net
         const byte MsgDoorRequest = 12, MsgDoorState = 13, MsgDoorLock = 14;
 
         /// <summary>A line shown to this player only (bottom left, with the chat).</summary>
-        public void Notice(string line) => Say(line);
+        public void Notice(string line)
+        {
+            string l = (line ?? "").ToLowerInvariant();
+            Together.UI.Toasts.Say(l.Contains("lock") ? "door" : l.Contains("rack") || l.Contains("someone else has") ? "game" : l.Contains("tv") || l.Contains("computer") || l.Contains("web") ? "tv" : "sparkle", line);
+        }
 
         /// <summary>The local player wants this door open (+1 or -1, the way it swings) or shut (0).</summary>
         public void RequestDoor(Door door, int state)
@@ -33,9 +37,9 @@ namespace Together.Net
         public void RequestLock(Door door)
         {
             if (door == null) return;
-            if (InRoom && !IsHost) { Say("Only the host can lock and unlock doors."); return; }
+            if (InRoom && !IsHost) { Together.UI.Toasts.Say("door", "Only the host can lock and unlock doors."); return; }
             door.SetLocked(!door.locked);
-            Say(door.locked ? "Locked." : "Unlocked.");
+            Together.UI.Toasts.Say("door", door.locked ? "Locked." : "Unlocked.", "lock");
             if (InRoom) BroadcastDoor(door, RelayProtocol.Everyone);
         }
 
@@ -70,7 +74,7 @@ namespace Together.Net
             {
                 int state = r.GetSByte();
                 bool locked = r.GetBool();
-                if (locked != door.locked) Say(locked ? "The host locked a door." : "The host unlocked a door.");
+                if (locked != door.locked) Together.UI.Toasts.Say("door", locked ? "The host locked a door." : "The host unlocked a door.", "lock");
                 door.SetLocked(locked);
                 door.Set(state);
             }

@@ -102,7 +102,7 @@ namespace Together.Net
 
             // my own mouth moves when I talk
             if (_myBody != null && _myBody.Vrm != null && _myBody.Vrm.Runtime != null)
-                _myBody.Vrm.Runtime.Expression.SetWeight(ExpressionKey.Aa, Mathf.Clamp01(_myLevel * 9f));
+                _myBody.Mouth(_myLevel * 9f);
         }
 
         void SendVoiceFrame()

@@ -234,7 +234,7 @@ namespace Together.Net
         {
             _names[id] = name;
             if (!_players.ContainsKey(id)) _players[id] = RemotePlayer.Create(id, name);
-            Say($"{name} is here.");
+            Together.UI.Toasts.Tell("person", name, "has come in", "join:" + name);
             AiNotice($"{name} has come into the house.");
             Debug.Log($"[Net] peer joined {id} {name}");
             OfferAvatar();
@@ -246,7 +246,7 @@ namespace Together.Net
         {
             if (_players.TryGetValue(id, out var p) && p != null) Destroy(p.gameObject);
             _players.Remove(id);
-            if (_names.TryGetValue(id, out var name)) { Say($"{name} left."); AiNotice($"{name} has left the house."); }
+            if (_names.TryGetValue(id, out var name)) { Together.UI.Toasts.Tell("person", name, "has left", "join:" + name); AiNotice($"{name} has left the house."); }
             _names.Remove(id);
             Debug.Log($"[Net] peer left {id}");
             AvatarForget(id);

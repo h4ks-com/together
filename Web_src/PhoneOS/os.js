@@ -709,6 +709,14 @@ async function refresh() {
   try {
     S = await api('state');
     for (const n of S.notes) noteArrived(n);
+    // a toast on the game's screen was clicked (or the phone key pressed on one): open where it points
+    if (S.openAt) {
+      const at = S.openAt;
+      if (S.call.state === 'idle' || !at.thread) {
+        if (at.thread) { stack = ['home', 'messages']; openChat(at.thread); }
+        else if (at.screen) { stack = ['home']; go(at.screen, false); }
+      }
+    }
     draw();
     if (screen === 'chat') drawChat();
     if (recordingVoice) { const v = $('#vTime'); if (v) v.textContent = secs(S.recording.voiceSeconds); }
