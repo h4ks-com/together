@@ -1,5 +1,6 @@
 using LiteNetLib;
 using LiteNetLib.Utils;
+using System.Linq;
 using Together.Build;
 using UnityEngine;
 
@@ -87,17 +88,40 @@ namespace Together.Net
             half.name = "Study";
             var study = PlanOps.Divide(doc, living, false, 15f, out _);      // the living room's north end becomes a library, with a door
             study.name = "Library";
-            foreach (var (kind, room, side, at) in new[] { ("door", half, 'S', 5f), ("door", study, 'S', 20f), ("bookcase", study, 'S', 23f), ("walkthrough", half, 'S', 8f) })
+            // (the library's only way in is its bookcase; -tg-hatchonly: the new storey's only way up is a hatch's ladder)
+            bool hatchOnly = System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-tg-hatchonly") >= 0;
+            foreach (var (kind, room, side, at) in new[] { ("door", half, 'S', 5f), ("bookcase", study, 'S', 23f), ("walkthrough", half, 'S', 8f) })
             {
                 var o = PlanOps.Make(doc, kind, room, side, at, false);
                 o.id = doc.NewId(kind + "_");
                 if (PlanOps.CantPlace(doc, o) == null) doc.openings.Add(o);
             }
             PlanOps.AddStorey(doc);
-            doc.stairs.Add(new PlanDoc.Stair { id = doc.NewId("stairs_"), storey = "A", x = 7f, y = 2f, dir = 0 });
-            Debug.Log($"[House] test: rebuilding ({PlanOps.Problem(doc) ?? "fine"})");
+            if (!hatchOnly) doc.stairs.Add(new PlanDoc.Stair { id = doc.NewId("stairs_"), storey = "A", x = 7f, y = 2f, dir = 0 });
+            {
+                // the two rooms of the new storey: only a bookcase joins them
+                var top = doc.RoomsOn(doc.storeys[doc.storeys.Count - 1].id).ToList();
+                if (top.Count == 2)
+                {
+                    char side = Mathf.Abs(top[0].x1 - top[1].x0) < 0.02f ? 'E' : Mathf.Abs(top[0].x0 - top[1].x1) < 0.02f ? 'W' : Mathf.Abs(top[0].y1 - top[1].y0) < 0.02f ? 'N' : 'S';
+                    var o = PlanOps.Make(doc, "bookcase", top[0], side, side == 'E' || side == 'W' ? (top[0].y0 + top[0].y1) / 2 : (top[0].x0 + top[0].x1) / 2, false);
+                    o.id = doc.NewId("bookcase_");
+                    string cp = PlanOps.CantPlace(doc, o);
+                    if (cp == null) doc.openings.Add(o); else Debug.Log("[House] test: no bookcase upstairs: " + cp);
+                }
+            }
+            var hatch = new PlanDoc.Hatch { id = doc.NewId("hatch_"), storey = doc.storeys[doc.storeys.Count - 1].id, x = 9.5f, y = 4f };
+            string hp = PlanOps.HatchProblem(doc, hatch);
+            if (hp == null) doc.hatches.Add(hatch);
+            Debug.Log($"[House] test: rebuilding ({PlanOps.Problem(doc) ?? "fine"}; hatch: {hp ?? "fine"})");
             YourHouse.Commit(doc, true);
-            yield return new WaitForSeconds(25f);
+            // the secret doors are opened where anyone watching can learn them, then shut again
+            yield return new WaitForSeconds(10f);
+            foreach (var d in Together.World.Door.All.ToArray()) if (d != null && d.secret) RequestDoor(d, d.kind == Together.World.Door.Kind.Slide ? 1 : d.StateWanted(d.transform.position));
+            yield return new WaitForSeconds(4f);
+            foreach (var d in Together.World.Door.All.ToArray()) if (d != null && d.secret) RequestDoor(d, 0);
+            Debug.Log("[House] test: opened and shut the secret doors");
+            yield return new WaitForSeconds(40f);
             Coverings.Paint(Coverings.RoomOf(Coverings.SurfaceNamed("G_Living_wall_S")), "hearts@pink_on_white");
             Coverings.Paint(new[] { Coverings.SurfaceNamed("G_Living_floor") }, "checker@pink_and_white");
             Debug.Log("[House] test: repainted the living room");

@@ -141,6 +141,7 @@ namespace Together.AI
         void Update()
         {
             HouseTick();
+            SecretsTick();
             PhoneHook();      // her phone's news (texts, calls) reaches her from the start, not only once she's idle
             if (_navDirtyAt > 0 && Time.time > _navDirtyAt && Time.time - _startedAt > 6f)
             {
@@ -163,8 +164,8 @@ namespace Together.AI
                 foreach (var kv in _doorWalls)
                     {
                         if (kv.Key == null || kv.Value == null) continue;
-                        // (and a secret door she doesn't know how to open is a wall until someone opens it)
-                        bool wall = kv.Key.Target.locked || (kv.Key.secret && kv.Key.State == 0);
+                        // (and a secret door she hasn't been shown is a wall until someone opens it)
+                        bool wall = kv.Key.Target.locked || (kv.Key.secret && kv.Key.State == 0 && !KnowsSecret(kv.Key));
                         if (kv.Value.enabled != wall) kv.Value.enabled = wall;
                     }
             }
@@ -784,6 +785,7 @@ RIGHT NOW (" + DateTime.Now.ToString("dddd HH:mm") + @")
                 }
             }
             sb.Append("Rooms: ").Append(string.Join(", ", _rooms.Where(r => r.storey != "*" && r.id != "B_Locked").Select(r => r.name).Distinct())).Append('\n');
+            sb.Append(SecretsLine());
             if (_net.Stations.Count > 0) sb.Append("Radio stations: ").Append(string.Join(", ", _net.Stations.Select(x => x.name))).Append('\n');
             if (!string.IsNullOrEmpty(_net.TvStatus)) sb.Append(_net.TvStatus).Append('\n');
             if (_net.YtNow != null) sb.Append($"On the screen: a YouTube video{(_ytTitle != null ? ", " + _ytTitle : "")} (put on by {_net.YtFrom})\n");
@@ -859,6 +861,7 @@ RIGHT NOW (" + DateTime.Now.ToString("dddd HH:mm") + @")
                 (found ? ok : no).Add(r.id);
             }
             Debug.Log($"[AI] rooms she can walk to: {string.Join(" ", ok)}; not: {string.Join(" ", no)}");
+            if (ok.Count == 0 && _rooms.Count > 0) Rescue();
         }
 
         /// <summary>The map of where feet can go: the house's floors, stairs and doorways (drawn when the game was built),
@@ -899,7 +902,7 @@ RIGHT NOW (" + DateTime.Now.ToString("dddd HH:mm") + @")
                     else { o.center = d.transform.InverseTransformPoint(c.bounds.center); o.size = c.bounds.size; }
                     o.carving = true;
                     o.carveOnlyStationary = false;
-                    o.enabled = false;
+                    o.enabled = d.Target.locked || (d.secret && d.State == 0 && !KnowsSecret(d));
                     _doorWalls[d] = o;
                 }
             }
@@ -999,7 +1002,8 @@ RIGHT NOW (" + DateTime.Now.ToString("dddd HH:mm") + @")
                 Finish("you are at " + (_walkTarget != null ? _walkTarget.name : "the place"));
                 return;
             }
-            while (_corner < _corners.Length - 1 && Vector3.Distance(Flat(_corners[_corner]), Flat(pos)) < 0.35f) _corner++;
+            if (ClimbLadder(pos)) return;
+            while (_corner < _corners.Length - 1 && Vector3.Distance(Flat(_corners[_corner]), Flat(pos)) < 0.35f && Mathf.Abs(_corners[_corner].y - pos.y) < 1.2f) _corner++;
             var to = Flat(_corners[Mathf.Min(_corner, _corners.Length - 1)] - pos);
             if (_corner >= _corners.Length - 1 && to.magnitude < 0.3f) { Finish("you are as near to " + (_walkTarget != null ? _walkTarget.name : "it") + " as you can get"); return; }
             float want = Mathf.Atan2(to.x, to.z) * Mathf.Rad2Deg;
@@ -1014,12 +1018,12 @@ RIGHT NOW (" + DateTime.Now.ToString("dddd HH:mm") + @")
             if (Time.time - _doorTried > 1.5f && Physics.Raycast(chest, fwd, out var hit, 1.3f, ~0, QueryTriggerInteraction.Ignore))
             {
                 var door = hit.collider.GetComponentInParent<Door>();
-                if (door != null && !door.secret)
+                if (door != null && KnowsSecret(door))
                 {
                     door = door.Target;
                     _doorTried = Time.time;
                     if (door.locked) { Finish("a locked door is in the way"); return; }
-                    if (door.State == 0) _net.RequestDoor(door, door.StateWanted(pos));
+                    if (door.State == 0) { _net.RequestDoor(door, door.StateWanted(pos)); if (door.secret) Debug.Log("[AI] opened a secret door she knows: " + door.name); }
                 }
             }
             // stuck: give it a moment, then give up
@@ -1032,9 +1036,9 @@ RIGHT NOW (" + DateTime.Now.ToString("dddd HH:mm") + @")
                 foreach (var c in Physics.OverlapSphere(chest, 1.3f, ~0, QueryTriggerInteraction.Ignore))
                 {
                     var d = c.GetComponentInParent<Door>();
-                    if (d == null || d.secret) continue;
+                    if (d == null || !KnowsSecret(d)) continue;
                     d = d.Target;
-                    if (!d.locked && d.State == 0) { _net.RequestDoor(d, d.StateWanted(pos)); break; }
+                    if (!d.locked && d.State == 0) { _net.RequestDoor(d, d.StateWanted(pos)); if (d.secret) Debug.Log("[AI] opened a secret door she knows: " + d.name); break; }
                 }
             }
             if (_stuckFor > 6f) Finish("you got stuck on the way to " + (_walkTarget != null ? _walkTarget.name : "it"));

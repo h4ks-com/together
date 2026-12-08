@@ -127,6 +127,31 @@ namespace Together.AI
             return $"{Host()} has just rebuilt part of the house (the walls really are different now, and you know your way round it as it is): " + string.Join("; ", parts) + ".";
         }
 
+        /// <summary>The floor she stood on is gone (its storey was taken off, or its room): she is set down in the
+        /// nearest room that can be walked out of.</summary>
+        void Rescue()
+        {
+            var me = _me.transform.position;
+            int hall = _rooms.FindIndex(r => r.id == "G_HallS");
+            var refRoom = _rooms[hall >= 0 ? hall : 0];
+            if (!NavMesh.SamplePosition(ToWorld((refRoom.x0 + refRoom.x1) / 2, (refRoom.y0 + refRoom.y1) / 2, refRoom.z + 0.1f), out var home, 4f, NavMesh.AllAreas)) return;
+            var path = new NavMeshPath();
+            Vector3 best = home.position; float bestD = float.MaxValue; string bestName = refRoom.name;
+            foreach (var r in _rooms)
+            {
+                if (r.storey == "*") continue;
+                var c = ToWorld((r.x0 + r.x1) / 2, (r.y0 + r.y1) / 2, r.z + 0.1f);
+                float d = Vector3.Distance(c, me);
+                if (d >= bestD || !NavMesh.SamplePosition(c, out var z, 1.5f, NavMesh.AllAreas) || Mathf.Abs(z.position.y - c.y) > 1f) continue;
+                if (!NavMesh.CalculatePath(z.position, home.position, NavMesh.AllAreas, path) || path.status != NavMeshPathStatus.PathComplete) continue;
+                best = z.position; bestD = d; bestName = r.name;
+            }
+            var w = _walk; _walk = null; _corners = null; _me.aiMove = Vector3.zero; w?.TrySetResult("the floor you were on is gone");
+            _me.Warp(best + Vector3.up * 0.05f);
+            Debug.Log($"[AI] the floor she stood on is gone: set down in {bestName}");
+            Observe($"The floor you were standing on is no longer there: you find yourself in the {RoomNameWithStorey(bestName)}.", 2);
+        }
+
         // ------------------------------------------------------------------ decorating
 
         Room? RoomStruct(Vector3 world)
@@ -318,6 +343,7 @@ namespace Together.AI
                 StartCoroutine(ReachableRooms());
             }
             _navStale = false;
+            SecretsRemap();
             foreach (var d in _doorWalls.Keys.Where(k => k == null).ToList()) _doorWalls.Remove(d);
             return true;
         }
