@@ -140,6 +140,7 @@ namespace Together.AI
 
         void Update()
         {
+            HouseTick();
             PhoneHook();      // her phone's news (texts, calls) reaches her from the start, not only once she's idle
             if (_navDirtyAt > 0 && Time.time > _navDirtyAt && Time.time - _startedAt > 6f)
             {
@@ -160,7 +161,12 @@ namespace Together.AI
                 // a locked door is a wall (on her map, it is only a doorway while it can be opened)
                 _doorsCheckedAt = Time.time + 2f;
                 foreach (var kv in _doorWalls)
-                    if (kv.Key != null && kv.Value != null && kv.Value.enabled != kv.Key.Target.locked) kv.Value.enabled = kv.Key.Target.locked;
+                    {
+                        if (kv.Key == null || kv.Value == null) continue;
+                        // (and a secret door she doesn't know how to open is a wall until someone opens it)
+                        bool wall = kv.Key.Target.locked || (kv.Key.secret && kv.Key.State == 0);
+                        if (kv.Value.enabled != wall) kv.Value.enabled = wall;
+                    }
             }
             if (_thinking && Time.time - _thinkStarted > 120f)
             {
@@ -645,23 +651,6 @@ RIGHT NOW (" + DateTime.Now.ToString("dddd HH:mm") + @")
         readonly Dictionary<string, string> _storeyNames = new Dictionary<string, string>();
         Dictionary<string, Target> _named = new Dictionary<string, Target>(StringComparer.OrdinalIgnoreCase);
 
-        void LoadRooms()
-        {
-            var house = Resources.Load<TextAsset>("house");
-            if (house == null) return;
-            var j = JObject.Parse(house.text);
-            foreach (var s in (JArray)j["storeys"]) _storeyNames[(string)s["id"]] = (string)s["name"];
-            foreach (var r in (JArray)j["rooms"])
-            {
-                var rect = (JArray)r["rect"];
-                _rooms.Add(new Room
-                {
-                    id = (string)r["id"], name = (string)r["name"], storey = (string)r["storey"], kind = (string)r["kind"],
-                    x0 = (float)rect[0], y0 = (float)rect[1], x1 = (float)rect[2], y1 = (float)rect[3], z = (float)r["z"], h = (float)r["h"],
-                });
-            }
-        }
-
         // the house plan's coordinates: x and y across, z up; the game's world is (-x, z, -y)
         static Vector3 ToHouse(Vector3 w) => new Vector3(-w.x, -w.z, w.y);
         static Vector3 ToWorld(float x, float y, float z) => new Vector3(-x, z, -y);
@@ -771,6 +760,7 @@ RIGHT NOW (" + DateTime.Now.ToString("dddd HH:mm") + @")
             sb.Append($"It is {time}. You are in the {RoomOf(me)}, {(_me.Seated ? "sitting" : _corners != null ? "walking" : "standing")}.");
             var hands = Hands.Instance;
             if (hands != null && hands.Held != null) sb.Append($" You are holding {hands.HeldLabel}.");
+            if (RoomStruct(me) is Room here) { string decor = DecorOf(here.id); if (decor.Length > 0) sb.Append($" This room has been decorated: {decor}."); }
             sb.Append('\n');
             if (people.Count == 0) sb.Append("Nobody else is in the house.\n");
             else
@@ -855,7 +845,7 @@ RIGHT NOW (" + DateTime.Now.ToString("dddd HH:mm") + @")
         /// <summary>Which rooms she can walk to from where she is (written to the log once, for checking the map).</summary>
         System.Collections.IEnumerator ReachableRooms()
         {
-            yield return null; yield return null;      // (furniture is cut out of the map over the next frames)
+            yield return new WaitForSeconds(2f);      // (furniture is cut out of the map over the next frames)
             if (!NavMesh.SamplePosition(_me.transform.position, out var a, 2f, NavMesh.AllAreas)) { Debug.Log("[AI] rooms: she isn't standing on the map"); yield break; }
             var path = new NavMeshPath();
             var ok = new List<string>(); var no = new List<string>();
@@ -877,15 +867,7 @@ RIGHT NOW (" + DateTime.Now.ToString("dddd HH:mm") + @")
         {
             try
             {
-                if (!_nav.valid)
-                {
-                    var data = Resources.Load<NavMeshData>("HouseNav");
-                    if (data == null) { Debug.LogWarning("[AI] the game came without a map of the house: walking straight at things"); return; }
-                    _nav = NavMesh.AddNavMeshData(data);
-                    _navBuilt = true;
-                    var tri = NavMesh.CalculateTriangulation();
-                    Debug.Log($"[AI] map of the house: {tri.vertices.Length} points");
-                }
+                if (!PlaceNavMap()) return;
                 int added = 0;
                 foreach (var p in Placed.All.Values)
                 {

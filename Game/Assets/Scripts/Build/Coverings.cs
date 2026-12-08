@@ -422,8 +422,11 @@ namespace Together.Build
         /// <summary>The host said some surfaces changed.</summary>
         public static void Heard(JObject told)
         {
-            foreach (var p in told.Properties()) Set(p.Name, (string)p.Value ?? "");
+            foreach (var p in told.Properties()) { Set(p.Name, (string)p.Value ?? ""); Painted?.Invoke(p.Name, (string)p.Value ?? ""); }
         }
+
+        /// <summary>The host has just painted a surface (heard by a guest; not raised when a whole house is handed over).</summary>
+        public static event Action<string, string> Painted;
 
         /// <summary>Everything painted, to save or to hand to someone arriving.</summary>
         public static JObject ToJson()

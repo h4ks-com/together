@@ -35,6 +35,8 @@ namespace Together.Net
             }
             // test: -tg-yourhouse shows the house built from its plan (unchanged), to compare with the built one
             if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-tg-yourhouse") >= 0) StartCoroutine(YourHouseArg());
+            // test: -tg-housetest: a minute in, the host rebuilds some of the house, repaints a room, then goes back to the built house
+            if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-tg-housetest") >= 0) StartCoroutine(HouseTest());
             // test: -tg-layoutcheck writes what this game shows (every placed or moved thing) to the log after 30 s
             if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-tg-layoutcheck") >= 0) StartCoroutine(LayoutCheck());
         }
@@ -72,6 +74,36 @@ namespace Together.Net
                 yield return new WaitForSeconds(3f);
                 BuildMode.Instance.TestPlan("move");
             }
+        }
+
+        System.Collections.IEnumerator HouseTest()
+        {
+            yield return new WaitForSeconds(60f);
+            if (InRoom && !IsHost) yield break;
+            var doc = PlanDoc.Built();
+            var bed1 = doc.rooms.Find(r => r.id == "U_Bed1"); var bed3 = doc.rooms.Find(r => r.id == "U_Bed3"); var living = doc.rooms.Find(r => r.id == "G_Living");
+            PlanOps.Move(doc, PlanOps.LineOf(doc, bed1, 'N'), 6f);
+            var half = PlanOps.Divide(doc, bed3, false, 17.5f, out _);
+            half.name = "Study";
+            var study = PlanOps.Divide(doc, living, false, 15f, out _);      // the living room's north end becomes a library, with a door
+            study.name = "Library";
+            foreach (var (kind, room, side, at) in new[] { ("door", half, 'S', 5f), ("door", study, 'S', 20f), ("bookcase", study, 'S', 23f), ("walkthrough", half, 'S', 8f) })
+            {
+                var o = PlanOps.Make(doc, kind, room, side, at, false);
+                o.id = doc.NewId(kind + "_");
+                if (PlanOps.CantPlace(doc, o) == null) doc.openings.Add(o);
+            }
+            PlanOps.AddStorey(doc);
+            doc.stairs.Add(new PlanDoc.Stair { id = doc.NewId("stairs_"), storey = "A", x = 7f, y = 2f, dir = 0 });
+            Debug.Log($"[House] test: rebuilding ({PlanOps.Problem(doc) ?? "fine"})");
+            YourHouse.Commit(doc, true);
+            yield return new WaitForSeconds(25f);
+            Coverings.Paint(Coverings.RoomOf(Coverings.SurfaceNamed("G_Living_wall_S")), "hearts@pink_on_white");
+            Coverings.Paint(new[] { Coverings.SurfaceNamed("G_Living_floor") }, "checker@pink_and_white");
+            Debug.Log("[House] test: repainted the living room");
+            yield return new WaitForSeconds(25f);
+            YourHouse.Commit(doc, false);
+            Debug.Log("[House] test: back to the house as built");
         }
 
         System.Collections.IEnumerator LayoutCheck()
