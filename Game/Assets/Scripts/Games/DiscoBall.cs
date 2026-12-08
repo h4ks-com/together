@@ -350,6 +350,7 @@ namespace Together.Games
             if (cam == null) return;
             float t = Time.time;
             Vector3 centre = transform.TransformPoint(_centreLocal);
+            float hazeBoost = 1f + 3.5f * SmokeMachine.HazeAt(centre);      // a smoke machine's haze makes the beams stand out
             var rot = _spinner.rotation;
             Vector3 eye = cam.transform.position;
             // nothing to draw for someone far away on another floor
@@ -404,7 +405,7 @@ namespace Together.Games
                     if (side.sqrMagnitude < 1e-8f) continue;
                     side.Normalize();
                     float w0 = 0.006f, w1 = size * 0.7f;
-                    float beam = 0.085f * _show * (0.75f + 0.25f * Mathf.Sin(t * 1.7f + i));
+                    float beam = 0.085f * hazeBoost * _show * (0.75f + 0.25f * Mathf.Sin(t * 1.7f + i));
                     var bc = new Color(col.r, col.g, col.b, beam);
                     int m = _bv.Count;
                     _bv.Add(from - side * w0); _bv.Add(from + side * w0); _bv.Add(p + side * w1); _bv.Add(p - side * w1);
@@ -455,6 +456,29 @@ namespace Together.Games
         // ------------------------------------------------------------------ its room goes dim
 
         static readonly Vector4[] _dimMin = new Vector4[4], _dimMax = new Vector4[4];
+
+        /// <summary>How far a mirror ball has dimmed the light here (0 not at all .. about 0.85).</summary>
+        public static float DimAt(Vector3 p)
+        {
+            float dim = 0;
+            for (int i = 0; i < 4; i++)
+            {
+                if (_dimMin[i].w <= 0.001f) continue;
+                if (p.x >= _dimMin[i].x && p.y >= _dimMin[i].y && p.z >= _dimMin[i].z && p.x <= _dimMax[i].x && p.y <= _dimMax[i].y && p.z <= _dimMax[i].z) dim = Mathf.Max(dim, _dimMin[i].w);
+            }
+            return dim;
+        }
+
+        /// <summary>The colour of the light mirror balls that are on throw round this point's room (for fog to catch).</summary>
+        public static Color GlowAt(Vector3 p)
+        {
+            var room = HousePlan.At(p);
+            var c = Color.black;
+            if (room == null) return c;
+            foreach (var d in All)
+                if (d != null && d._wash != null && d._wash.enabled && HousePlan.At(d.transform.position) == room) c += d._wash.color * (0.5f * d._show);
+            return c;
+        }
         float _dimNow;
 
         /// <summary>Every frame (GamesHub): the rooms with a ball on are dimmed by the Painted shader, fading in and out.</summary>

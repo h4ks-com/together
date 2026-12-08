@@ -185,6 +185,23 @@ namespace Together.Phone
                     hub.Changed();
                     return Ok();
                 }
+                case "smoke":
+                {
+                    // the Smart home app: a smoke machine switched, set up, or puffed once (only the host)
+                    var patch = new JObject();
+                    foreach (var f in new[] { "on", "output", "haze", "timer", "every", "burst", "puff" }) if (a[f] != null) patch[f] = a[f];
+                    if (!Together.Games.SmokeMachine.Change(S("key"), patch)) return Ok("only the host can set the smoke machine");
+                    hub.Changed();
+                    return Ok();
+                }
+                case "laser":
+                {
+                    var patch = new JObject();
+                    foreach (var f in new[] { "on", "pattern", "shape", "text", "mode", "colour", "speed" }) if (a[f] != null) patch[f] = a[f];
+                    if (!Together.Games.LaserMachine.Change(S("key"), patch)) return Ok("only the host can set the laser machine");
+                    hub.Changed();
+                    return Ok();
+                }
                 case "mood":
                 {
                     if (net != null && net.InRoom && !net.IsHost) return Ok("only the host sets the lights");
@@ -238,6 +255,23 @@ namespace Together.Phone
                 o["room"] = Together.Build.HousePlan.NameAt(x.transform.position + Vector3.up * 0.3f);
                 return o;
             }));
+            var smokes = new JArray(Together.Games.SmokeMachine.All.Where(x => x != null && x.Key != null && x.gameObject.activeInHierarchy).Select(x =>
+            {
+                var o = x.S.ToJson();
+                o["key"] = x.Key;
+                o["room"] = Together.Build.HousePlan.NameAt(x.transform.position + Vector3.up * 0.2f);
+                o["fogging"] = x.Fogging;
+                o["haze"] = x.S.haze;
+                o["hazeNow"] = Mathf.Round(Together.Games.SmokeMachine.HazeAt(x.transform.position + Vector3.up * 0.2f) * 100f) / 100f;
+                return o;
+            }));
+            var lasers = new JArray(Together.Games.LaserMachine.All.Where(x => x != null && x.Key != null && x.gameObject.activeInHierarchy).Select(x =>
+            {
+                var o = x.S.ToJson();
+                o["key"] = x.Key;
+                o["room"] = Together.Build.HousePlan.NameAt(x.transform.position + Vector3.up * 0.2f);
+                return o;
+            }));
             var moods = UnityEngine.Object.FindFirstObjectByType<MoodController>();
             return new JObject
             {
@@ -252,7 +286,7 @@ namespace Together.Phone
                     ["muted"] = hub.Call.muted, ["seconds"] = hub.Call.state == "talking" ? Time.unscaledTime - hub.Call.since : 0,
                 },
                 ["notes"] = hub.TakeNotes(),
-                ["radios"] = radios, ["stations"] = stations, ["doors"] = doors, ["discos"] = discos, ["mood"] = moods != null ? moods.Current : null,
+                ["radios"] = radios, ["stations"] = stations, ["doors"] = doors, ["discos"] = discos, ["smokes"] = smokes, ["lasers"] = lasers, ["mood"] = moods != null ? moods.Current : null,
                 ["mess"] = new JObject { ["paint"] = Together.Games.Mess.PaintMarks, ["confetti"] = Together.Games.Mess.Flakes },
                 ["tv"] = new JObject { ["playing"] = net != null && net.TvPlaying, ["status"] = net?.TvStatus, ["web"] = net?.TvWebUrl },
                 ["sites"] = hub.SitesBase, ["token"] = hub.Token,

@@ -1,11 +1,12 @@
 // Together: a mirror ball's light. Added on top of whatever it lands on (vertex colour = colour, alpha = brightness).
 // _Kind 0: a sharp dot on a surface (uv -1..1). 1: a faint beam through the air (uv.x across -1..1, uv.y metres from
-// the ball). 2: a star-shaped glint on the ball's tiles (uv -1..1).
+// the ball). 2: a star-shaped glint on the ball's tiles (uv -1..1). 3: a laser line, through the air or on a surface
+// (uv.x across -1..1, uv.y metres along).
 Shader "Together/DiscoLight"
 {
     Properties
     {
-        [Enum(Dot,0,Beam,1,Glint,2)] _Kind ("Kind", Float) = 0
+        [Enum(Dot,0,Beam,1,Glint,2,Laser,3)] _Kind ("Kind", Float) = 0
     }
     SubShader
     {
@@ -166,6 +167,17 @@ Shader "Together/DiscoLight"
                     float along = smoothstep(0.0, 0.25, d) * (1.0 / (1.0 + d * 0.22));
                     float dust = 0.7 + 0.3 * sin(d * 9.0 - _Time.y * 0.9 + i.positionWS.x * 3.0 + i.positionWS.z * 2.0);
                     return half4(c * k * across * along * dust, 1);
+                }
+                if (_Kind > 2.5)
+                {
+                    // a laser line (through the air, or drawn on a surface): a hot, thin core in a faint glow, with the
+                    // air's dust sparkling along it
+                    float x = i.uv.x;
+                    float core = exp(-x * x * 14.0);
+                    float glow = exp(-x * x * 2.2) * 0.28;
+                    float d = i.uv.y;
+                    float dust = 0.78 + 0.22 * sin(d * 23.0 - _Time.y * 2.1 + i.positionWS.y * 5.0);
+                    return half4(c * k * (core + glow) * dust + k * core * 0.35, 1);
                 }
                 // a four-pointed star
                 float2 a = abs(i.uv);

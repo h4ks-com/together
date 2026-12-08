@@ -546,7 +546,7 @@ let houseBusy = false;      // a slider is being dragged: don't redraw under the
 function discoCard(b) {
   const off = S.host ? '' : 'disabled';
   const modes = [['white', 'White'], ['pastel', 'Pastel'], ['rainbow', 'Rainbow'], ['colour', 'One colour']];
-  let h = `<div class="card disco" data-key="${esc(b.key)}">
+  let h = `<div class="card disco" data-kind="disco" data-key="${esc(b.key)}">
     <div class="row" style="padding:0 0 12px;cursor:default"><div style="width:52px;height:52px">${DISCO_ICON}</div><div class="meta"><b>Disco ball</b><span>${b.on ? 'On, turning' : 'Off'}</span></div><div class="toggle ${b.on ? 'on' : ''}" data-dset="on" data-val="${b.on ? 0 : 1}" ${S.host ? '' : 'style="opacity:.5;pointer-events:none"'}></div></div>
     <div class="dlabel">Colours</div><div class="pills">${modes.map(m => `<button class="pill ${b.mode === m[0] ? 'accent' : ''}" data-dmode="${m[0]}" ${off}>${m[1]}</button>`).join('')}</div>`;
   if (b.mode === 'colour')
@@ -559,6 +559,43 @@ function discoCard(b) {
   </div>`;
   return h;
 }
+const SMOKE_ICON = `<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="4" y="22" width="26" height="18" rx="4"/><path d="M30 31h5"/><path d="M12 22v-5h10v5"/><path d="M37 27c3-3 7-1 7 2s-3 5-6 4M38 22c2-4 7-3 8 0"/></svg>`;
+const LASER_ICON = `<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="6" y="26" width="18" height="12" rx="3"/><path d="M15 38v4M9 44h12"/><path d="M24 30L44 8M24 31l20-12M24 32l20 0"/></svg>`;
+const pct = v => Math.round(v * 100) + "%";
+function smokeCard(m) {
+  const off = S.host ? "" : "disabled";
+  const tog = (set, on) => `<div class="toggle ${on ? "on" : ""}" data-dset="${set}" data-val="${on ? 0 : 1}" ${S.host ? "" : 'style="opacity:.5;pointer-events:none"'}></div>`;
+  const state = !m.on ? "Off" : m.timer ? `On, a ${Math.round(m.burst)} s burst every ${Math.round(m.every)} s` : "On, fogging";
+  return `<div class="card disco" data-kind="smoke" data-key="${esc(m.key)}">
+    <div class="row" style="padding:0 0 12px;cursor:default"><div style="width:52px;height:52px">${SMOKE_ICON}</div><div class="meta"><b>Smoke machine</b><span>${state}${m.hazeNow > 0.02 ? " · haze " + pct(m.hazeNow) : ""}</span></div>${tog("on", m.on)}</div>
+    <div class="pills"><button class="pill" data-dpuff ${off}>Puff now</button></div>
+    <div class="dlabel">Fog <span>${pct(m.output)}</span></div><input type="range" class="slider" min="10" max="100" value="${Math.round(m.output * 100)}" data-drange="output" ${off}>
+    <div class="dlabel">Haze in the room <span>${m.haze <= 0.001 ? "none" : pct(m.haze)}</span></div><input type="range" class="slider" min="0" max="100" value="${Math.round(m.haze * 100)}" data-drange="haze" ${off}>
+    <div style="font-size:20px;color:var(--muted);margin-top:6px">Haze makes the disco and laser beams show in the air. It clears slowly after the fog stops.</div>
+    <div class="row" style="padding:10px 0;cursor:default"><div class="meta"><b>Timer</b><span>Fog in bursts instead of all the time</span></div>${tog("timer", m.timer)}</div>
+    ${m.timer ? `<div class="dlabel">Every <span>${Math.round(m.every)} s</span></div><input type="range" class="slider" min="10" max="120" value="${Math.round(m.every)}" data-drange="every" data-raw ${off}>
+    <div class="dlabel">Each burst <span>${Math.round(m.burst)} s</span></div><input type="range" class="slider" min="2" max="15" value="${Math.round(m.burst)}" data-drange="burst" data-raw ${off}>` : ""}
+  </div>`;
+}
+function laserCard(l) {
+  const off = S.host ? "" : "disabled";
+  const patterns = [["show", "✨", "Show (all of them)"], ["fan", "◢◣", "Fans"], ["tunnel", "◎", "Tunnel"], ["wave", "〰", "Wave"], ["scan", "⟋⟍", "Scanning"], ["dots", "⁘", "Dots and lines"], ["stars", "✦", "Star field"], ["shape", "♡", "Shapes and words"]];
+  const shapes = [["heart", "♥", "Heart"], ["star", "★", "Star"], ["circle", "◯", "Circle"], ["smiley", "☺", "Smiley"], ["butterfly", "🦋", "Butterfly"], ["flower", "✿", "Flower"], ["note", "♪", "Music note"], ["text", "Aa", "A word"]];
+  const modes = [["rgb", "Laser RGB"], ["white", "White"], ["pastel", "Pastel"], ["rainbow", "Rainbow"], ["colour", "One colour"]];
+  let h = `<div class="card disco" data-kind="laser" data-key="${esc(l.key)}">
+    <div class="row" style="padding:0 0 12px;cursor:default"><div style="width:52px;height:52px">${LASER_ICON}</div><div class="meta"><b>Laser machine</b><span>${l.on ? "On" : "Off"}</span></div><div class="toggle ${l.on ? "on" : ""}" data-dset="on" data-val="${l.on ? 0 : 1}" ${S.host ? "" : 'style="opacity:.5;pointer-events:none"'}></div></div>
+    <div class="dlabel">Pattern</div><div class="pills">${patterns.map(m => `<button class="pill ${l.pattern === m[0] ? "accent" : ""}" data-dpattern="${m[0]}" ${off}><span style="font-size:24px">${m[1]}</span> ${m[2]}</button>`).join("")}</div>`;
+  if (l.pattern === "shape") {
+    h += `<div class="dlabel">Draw</div><div class="pills">${shapes.map(m => `<button class="pill ${l.shape === m[0] ? "accent" : ""}" data-dshape="${m[0]}" ${off}><span style="font-size:24px">${m[1]}</span> ${m[2]}</button>`).join("")}</div>`;
+    if (l.shape === "text") h += `<input class="field" style="margin-top:12px" maxlength="14" placeholder="A word to write" value="${esc(l.text)}" data-dtext ${off}>`;
+  }
+  h += `<div class="dlabel">Colours</div><div class="pills">${modes.map(m => `<button class="pill ${l.mode === m[0] ? "accent" : ""}" data-dmode="${m[0]}" ${off}>${m[1]}</button>`).join("")}</div>`;
+  if (l.mode === "colour")
+    h += `<div class="swatches" style="margin-top:14px">${DISCO_COLOURS.map(c => `<div class="swatch ${l.colour.toUpperCase() === c ? "on" : ""}" style="background:${c}" data-dcolour="${c}"></div>`).join("")}<label class="swatch" style="background:conic-gradient(red,yellow,lime,cyan,blue,magenta,red);display:grid;place-items:center" title="Any colour"><input type="color" value="${esc(l.colour)}" data-dpick style="opacity:0;width:1px;height:1px" ${off}></label></div>`;
+  h += `<div class="dlabel">Speed <span>${pct(l.speed)}</span></div><input type="range" class="slider" min="0" max="100" value="${Math.round(l.speed * 100)}" data-drange="speed" ${off}>
+    <div style="font-size:20px;color:var(--muted);margin-top:6px">The beams are faint in clear air. A smoke machine's haze makes them blaze.</div></div>`;
+  return h;
+}
 function drawHouse() {
   if (houseBusy) return;
   let html = `<div class="section">Whole house${S.host ? '' : ' (the host sets it)'}</div><div class="card"><div class="dlabel" style="margin-top:0">Lighting</div><div class="pills">${[['day', 'Day', I.sun], ['dusk', 'Dusk', I.sun], ['night', 'Night', I.moon], ['eerie', 'Eerie', I.moon]].map(m => `<button class="pill ${S.mood === m[0] ? 'accent' : ''}" data-mood="${m[0]}" ${S.host ? '' : 'disabled'}>${m[2]} ${m[1]}</button>`).join('')}</div>`;
@@ -569,17 +606,23 @@ function drawHouse() {
   // room by room: rooms with a mirror ball first, then the rest in order
   const rooms = new Map();
   const room = n => { if (!rooms.has(n)) rooms.set(n, { discos: [], doors: [] }); return rooms.get(n); };
-  for (const b of S.discos || []) room(b.room || 'Outside').discos.push(b);
+  for (const b of S.discos || []) room(b.room || 'Outside').discos.push(discoCard(b));
+  for (const m of S.smokes || []) room(m.room || 'Outside').discos.push(smokeCard(m));
+  for (const l of S.lasers || []) room(l.room || 'Outside').discos.push(laserCard(l));
   for (const d of S.doors) room(d.room || 'Outside').doors.push(d);
   const order = [...rooms.keys()].sort((a, b) => (rooms.get(b).discos.length - rooms.get(a).discos.length) || a.localeCompare(b));
   for (const name of order) {
     const r = rooms.get(name);
-    html += `<div class="section">${esc(name)}</div>` + r.discos.map(discoCard).join('');
+    html += `<div class="section">${esc(name)}</div>` + r.discos.join('');
     html += r.doors.map(d => `<div class="row"><div style="width:52px;height:52px">${I.door}</div><div class="meta"><b>${esc(d.name)}</b><span>${d.locked ? '🔒 Locked' : d.open ? 'Open' : 'Shut'}</span></div><button class="pill" data-door="${d.id}" data-open="${d.open ? 0 : 1}">${d.open ? 'Shut' : 'Open'}</button>${S.host ? `<button class="iconbtn" data-lock="${d.id}">${I.lockic}</button>` : ''}</div>`).join('');
   }
   $('#houseBody').innerHTML = html;
   const keyOf = el => el.closest('.disco').dataset.key;
-  const set = (el, what) => S.host && api('disco', Object.assign({ key: keyOf(el) }, what)).then(said);
+  const kindOf = el => el.closest('.disco').dataset.kind || 'disco';
+  const set = (el, what) => S.host && api(kindOf(el), Object.assign({ key: keyOf(el) }, what)).then(said);
+  $$('#houseBody [data-dpattern]').forEach(b => b.onclick = () => set(b, { pattern: b.dataset.dpattern }));
+  $$('#houseBody [data-dpuff]').forEach(b => b.onclick = () => set(b, { puff: true }));
+  $$('#houseBody [data-dtext]').forEach(t => { t.onfocus = () => { houseBusy = true; }; t.onblur = () => { houseBusy = false; }; t.onchange = () => { houseBusy = false; set(t, { text: t.value }); }; });
   $$('#houseBody [data-dset]').forEach(t => t.onclick = () => set(t, { [t.dataset.dset]: t.dataset.val === '1' }));
   $$('#houseBody [data-dmode]').forEach(b => b.onclick = () => set(b, { mode: b.dataset.dmode }));
   $$('#houseBody [data-dshape]').forEach(b => b.onclick = () => set(b, { shape: b.dataset.dshape }));
@@ -587,9 +630,10 @@ function drawHouse() {
   $$('#houseBody [data-dpick]').forEach(p => p.onchange = () => set(p, { colour: p.value }));
   $$('#houseBody [data-drange]').forEach(r => {
     let last = 0;
-    const send = () => set(r, { [r.dataset.drange]: r.value / 100 });
+    const raw = 'raw' in r.dataset;
+    const send = () => set(r, { [r.dataset.drange]: raw ? +r.value : r.value / 100 });
     r.onpointerdown = () => { houseBusy = true; };
-    r.oninput = () => { const lbl = r.previousElementSibling.querySelector('span'); if (lbl) lbl.textContent = +r.value === 0 ? (r.dataset.drange === 'spin' ? 'stopped' : 'not at all') : r.value + '%'; if (Date.now() - last > 120) { last = Date.now(); send(); } };
+    r.oninput = () => { const lbl = r.previousElementSibling.querySelector('span'); if (lbl) lbl.textContent = raw ? r.value + ' s' : +r.value === 0 ? (r.dataset.drange === 'spin' ? 'stopped' : r.dataset.drange === 'haze' ? 'none' : 'not at all') : r.value + '%'; if (Date.now() - last > 120) { last = Date.now(); send(); } };
     r.onchange = () => { houseBusy = false; send(); };
     r.onpointerup = r.onpointercancel = () => { if (houseBusy) { houseBusy = false; setTimeout(() => { if (!houseBusy && screen === 'house') drawHouse(); }, 300); } };
   });

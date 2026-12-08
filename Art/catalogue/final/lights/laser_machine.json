@@ -1,0 +1,32 @@
+{
+ "id": "laser_machine",
+ "cat": "lights",
+ "size": [
+  0.286,
+  0.21,
+  0.208
+ ],
+ "tris": 7860,
+ "tris_modelled": 7860,
+ "materials": {
+  "metal_steel": "#A9B0BA",
+  "plastic_rubber": "#3A3940",
+  "paint_vent_dark": "#2A2B31",
+  "plastic_lilac": "#B9A6E8",
+  "plastic_ivory": "#F3EEE2",
+  "metal_fin_dark": "#4A4C57",
+  "paint_led_red": "#FF7A8A",
+  "paint_led_mint": "#A8F0D0",
+  "paint_led_blue": "#8FB8FF",
+  "metal_prism_gold": "#E8C76A",
+  "paint_stripe_yellow": "#F7D86A",
+  "tv_screen": "#2F3B55"
+ },
+ "marks": {
+  "aperture": [
+   0.5,
+   0.781,
+   0.972
+  ]
+ }
+}

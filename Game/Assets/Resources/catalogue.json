@@ -3528,29 +3528,6 @@
    "thumb": "Art/catalogue/final/games/cue_rack.png"
   },
   {
-   "id": "disco_ball",
-   "cat": "lights",
-   "name": "Disco ball on a motor, hangs from the ceiling",
-   "size": [
-    0.4,
-    0.4,
-    0.823
-   ],
-   "tris": 23212,
-   "materials": {
-    "paint_grout_dark": "#2B2D33",
-    "metal_mirror_0": "#E9EEF4",
-    "metal_mirror_1": "#C9D2DC",
-    "metal_mirror_2": "#F7F9FC",
-    "metal_mirror_3": "#B6C0CC",
-    "metal_steel": "#A9B0BA",
-    "plastic_lilac": "#B9A6E8",
-    "plastic_ivory": "#F3EEE2"
-   },
-   "fbx": "Assets/Art/Catalogue/games/disco_ball.fbx",
-   "thumb": "Art/catalogue/final/games/disco_ball.png"
-  },
-  {
    "id": "gun_rack",
    "cat": "games",
    "name": "Standing gun rack for the paint and confetti guns (refills them)",
@@ -5111,6 +5088,29 @@
    "recolour": true
   },
   {
+   "id": "disco_ball",
+   "cat": "lights",
+   "name": "Disco ball on a motor, hangs from the ceiling",
+   "size": [
+    0.4,
+    0.4,
+    0.823
+   ],
+   "tris": 23212,
+   "materials": {
+    "paint_grout_dark": "#2B2D33",
+    "metal_mirror_0": "#E9EEF4",
+    "metal_mirror_1": "#C9D2DC",
+    "metal_mirror_2": "#F7F9FC",
+    "metal_mirror_3": "#B6C0CC",
+    "metal_steel": "#A9B0BA",
+    "plastic_lilac": "#B9A6E8",
+    "plastic_ivory": "#F3EEE2"
+   },
+   "fbx": "Assets/Art/Catalogue/games/disco_ball.fbx",
+   "thumb": "Art/catalogue/final/games/disco_ball.png"
+  },
+  {
    "id": "fairy_light_jar",
    "cat": "lights",
    "name": "glass jar with fairy lights",
@@ -5521,6 +5521,33 @@
    "thumb": "Art/catalogue/final/lights/lantern_garden.png"
   },
   {
+   "id": "laser_machine",
+   "cat": "lights",
+   "name": "Laser light machine on a tilting yoke, for the floor or a shelf",
+   "size": [
+    0.286,
+    0.21,
+    0.208
+   ],
+   "tris": 7860,
+   "materials": {
+    "metal_steel": "#A9B0BA",
+    "plastic_rubber": "#3A3940",
+    "paint_vent_dark": "#2A2B31",
+    "plastic_lilac": "#B9A6E8",
+    "plastic_ivory": "#F3EEE2",
+    "metal_fin_dark": "#4A4C57",
+    "paint_led_red": "#FF7A8A",
+    "paint_led_mint": "#A8F0D0",
+    "paint_led_blue": "#8FB8FF",
+    "metal_prism_gold": "#E8C76A",
+    "paint_stripe_yellow": "#F7D86A",
+    "tv_screen": "#2F3B55"
+   },
+   "fbx": "Assets/Art/Catalogue/lights/laser_machine.fbx",
+   "thumb": "Art/catalogue/final/lights/laser_machine.png"
+  },
+  {
    "id": "modern_ceiling_lamp_01",
    "cat": "lights",
    "name": "Modern Ceiling Lamp 1",
@@ -5553,6 +5580,31 @@
    "thumb": "Art/catalogue/final/lights/modern_ceiling_lamp_01.png",
    "source": "Poly Haven: modern_ceiling_lamp_01 (CC0), by James Ray Cock",
    "recolour": true
+  },
+  {
+   "id": "smoke_machine",
+   "cat": "lights",
+   "name": "Smoke machine (party fogger) with fluid tank and timer remote, for the floor or a shelf",
+   "size": [
+    0.37,
+    0.408,
+    0.309
+   ],
+   "tris": 13704,
+   "materials": {
+    "plastic_mint": "#A9E5CF",
+    "plastic_ivory": "#F3EEE2",
+    "paint_vent_dark": "#2A2B31",
+    "plastic_rubber": "#3A3940",
+    "metal_steel": "#A9B0BA",
+    "plastic_lilac": "#B9A6E8",
+    "paint_led_mint": "#A8F0D0",
+    "paint_led_red": "#FF7A8A",
+    "glass_tank": "#EAF3F4",
+    "plastic_fog_juice": "#F6A8C8"
+   },
+   "fbx": "Assets/Art/Catalogue/lights/smoke_machine.fbx",
+   "thumb": "Art/catalogue/final/lights/smoke_machine.png"
   },
   {
    "id": "vintage_oil_lamp",

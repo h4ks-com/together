@@ -1632,6 +1632,20 @@
    "p": "Disco ball on a motor, hangs from the ceiling",
    "size": 0.82,
    "faces": 24000
+  },
+  {
+   "id": "smoke_machine",
+   "cat": "lights",
+   "p": "Smoke machine (party fogger) with fluid tank and timer remote, for the floor or a shelf",
+   "size": 0.46,
+   "faces": 30000
+  },
+  {
+   "id": "laser_machine",
+   "cat": "lights",
+   "p": "Laser light machine on a tilting yoke, for the floor or a shelf",
+   "size": 0.27,
+   "faces": 30000
   }
  ]
 }

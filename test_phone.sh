@@ -97,6 +97,7 @@ check "that call ends on both too"                 'grep -q "\"state\":\"idle\""
 curl -s -H "X-Phone: $HK" "http://127.0.0.1:$HO/bridge/state" > $OUT/home.json
 DK=$(grep -o '"discos":\[{[^]]*' $OUT/home.json | grep -o '"key":"[^"]*"' | head -1 | cut -d'"' -f4)
 check "the Smart home app lists the mirror balls, by room" '[ -n "$DK" ] && grep -q "\"discos\":\[{[^]]*\"room\":\"[A-Z]" $OUT/home.json'
+check "the Smart home app has room for smoke and laser machines" 'grep -q "\"smokes\":\[" $OUT/home.json && grep -q "\"lasers\":\[" $OUT/home.json'
 check "and the doors by room"                      'grep -q "\"doors\":\[{[^]]*\"room\":" $OUT/home.json'
 curl -s -H "X-Phone: $GK" -H "Content-Type: application/json" -d "{\"key\":\"$DK\",\"on\":true}" "http://127.0.0.1:$GO/bridge/disco" > $OUT/guestdisco.json
 check "a guest's phone can't set it"               'grep -q "only the host" $OUT/guestdisco.json'

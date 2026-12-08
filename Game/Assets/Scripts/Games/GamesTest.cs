@@ -305,6 +305,10 @@ namespace Together.Games
             var boardP = boardSpot.HasValue ? Build("chess_board", boardSpot.Value) : null;
             var discoSpot = FreeSpot(home, new Vector3(0.3f, 0.3f, 0.3f), 1.5f);
             var discoP = discoSpot.HasValue ? Build("disco_ball", discoSpot.Value + Vector3.up * 1.6f) : null;
+            var smokeSpot = FreeSpot(home, new Vector3(0.4f, 0.35f, 0.45f), 1.5f);
+            var smokeP = smokeSpot.HasValue ? Build("smoke_machine", smokeSpot.Value) : null;
+            var laserSpot = FreeSpot(home, new Vector3(0.3f, 0.25f, 0.3f), 1.5f);
+            var laserP = laserSpot.HasValue ? Build("laser_machine", laserSpot.Value) : null;
             yield return new WaitForSeconds(2f);
             Log("built");
 
@@ -494,6 +498,37 @@ namespace Together.Games
                 Check($"disco: rainbow stars and moons, spinning fast, no beams, dimmed a little ({s.ToJson().ToString(Newtonsoft.Json.Formatting.None)})", s.on && s.mode == "rainbow" && Mathf.Abs(s.spin - 0.8f) < 1e-4f && !s.beams && Mathf.Abs(s.dim - 0.3f) < 1e-4f && s.shape == "starsmoons");
                 Say("disco=" + disco.Key);
             }
+            var smoke = smokeP != null ? smokeP.GetComponent<SmokeMachine>() : null;
+            var laser = laserP != null ? laserP.GetComponent<LaserMachine>() : null;
+            Check("smoke: the smoke machine is built", smoke != null);
+            Check("lasers: the laser machine is built", laser != null);
+            {
+                var cat = Resources.Load<TextAsset>("catalogue");
+                Check("smoke and lasers: the builder lists both with the lights", cat != null && System.Text.RegularExpressions.Regex.IsMatch(cat.text, "\"smoke_machine\",\\s*\"cat\":\\s*\"lights\"") && System.Text.RegularExpressions.Regex.IsMatch(cat.text, "\"laser_machine\",\\s*\"cat\":\\s*\"lights\""));
+            }
+            if (smoke != null)
+            {
+                smoke.Use(_me);
+                Check("smoke: E switches it on (the host)", smoke.On && smoke.Fogging);
+                Check("smoke: the host sets it up from the phone", SmokeMachine.Change(smoke.Key, new Newtonsoft.Json.Linq.JObject { ["output"] = 0.4f, ["haze"] = 0.9f, ["timer"] = true, ["every"] = 45, ["burst"] = 4, ["puff"] = true }));
+                var s = smoke.S;
+                Check($"smoke: less fog, thick haze, a 4 s burst every 45 s ({s.ToJson().ToString(Newtonsoft.Json.Formatting.None)})", s.on && Mathf.Abs(s.output - 0.4f) < 1e-4f && Mathf.Abs(s.haze - 0.9f) < 1e-4f && s.timer && Mathf.Abs(s.every - 45) < 1e-3f && Mathf.Abs(s.burst - 4) < 1e-3f);
+                Check("smoke: Puff now fogs at once", smoke.Fogging);
+                Check("smoke: nonsense is kept in bounds", SmokeMachine.Change(smoke.Key, new Newtonsoft.Json.Linq.JObject { ["every"] = 9999, ["output"] = -3 }) && smoke.S.every <= 120f && smoke.S.output >= 0.1f);
+                SmokeMachine.Change(smoke.Key, new Newtonsoft.Json.Linq.JObject { ["every"] = 45, ["output"] = 0.4f });
+                Say("smoke=" + smoke.Key);
+            }
+            if (laser != null)
+            {
+                laser.Use(_me);
+                Check("lasers: E switches it on (the host)", laser.On);
+                Check("lasers: the host sets it up from the phone", LaserMachine.Change(laser.Key, new Newtonsoft.Json.Linq.JObject { ["pattern"] = "shape", ["shape"] = "text", ["text"] = "hi there!", ["mode"] = "rainbow", ["speed"] = 0.7f }));
+                var s = laser.S;
+                Check($"lasers: the words HI THERE! in rainbow, faster ({s.ToJson().ToString(Newtonsoft.Json.Formatting.None)})", s.on && s.pattern == "shape" && s.shape == "text" && s.text == "HI THERE!" && s.mode == "rainbow" && Mathf.Abs(s.speed - 0.7f) < 1e-4f);
+                Check("lasers: a made-up pattern is refused", LaserMachine.Change(laser.Key, new Newtonsoft.Json.Linq.JObject { ["pattern"] = "fireworks" }) && laser.S.pattern == "shape");
+                Check("lasers: letters it can't draw are left out", LaserMachine.CleanText("ab\u00e9{c}12345678901234") == "ABC12345678901");
+                Say("laser=" + laser.Key);
+            }
 
             Report();
             var tbl = TestTable();
@@ -566,6 +601,29 @@ namespace Together.Games
                 Check("guest: E on it doesn't switch it off (only the host can)", ball.On);
                 Check("guest: nor can the phone here change it", !DiscoBall.Change(dk, new Newtonsoft.Json.Linq.JObject { ["on"] = false }) && ball.On);
             }
+            // the host's smoke and laser machines, as the host set them up; only the host changes them
+            for (float w = 0; w < 60f && !_heard.Any(x => x.StartsWith("laser=")); w += Time.deltaTime) yield return null;
+            yield return new WaitForSeconds(1f);
+            var sk = _heard.FirstOrDefault(x => x.StartsWith("smoke="))?.Substring(6);
+            var lk = _heard.FirstOrDefault(x => x.StartsWith("laser="))?.Substring(6);
+            var sm = sk != null && Placed.All.TryGetValue(sk, out var sp) && sp != null ? sp.GetComponent<SmokeMachine>() : null;
+            var lm = lk != null && Placed.All.TryGetValue(lk, out var lp) && lp != null ? lp.GetComponent<LaserMachine>() : null;
+            Check("guest: the host's smoke machine is here", sm != null);
+            Check("guest: the host's laser machine is here", lm != null);
+            if (sm != null)
+            {
+                var s = sm.S;
+                Check($"guest: the smoke machine is set as the host set it ({s.ToJson().ToString(Newtonsoft.Json.Formatting.None)})", s.on && s.timer && Mathf.Abs(s.haze - 0.9f) < 1e-4f && Mathf.Abs(s.every - 45) < 1e-3f);
+                sm.Use(_me);
+                Check("guest: E on the smoke machine doesn't switch it (only the host can)", sm.On && !SmokeMachine.Change(sk, new Newtonsoft.Json.Linq.JObject { ["on"] = false }) && sm.On);
+            }
+            if (lm != null)
+            {
+                var s = lm.S;
+                Check($"guest: the lasers write what the host typed ({s.ToJson().ToString(Newtonsoft.Json.Formatting.None)})", s.on && s.pattern == "shape" && s.text == "HI THERE!" && s.mode == "rainbow");
+                lm.Use(_me);
+                Check("guest: E on the laser machine doesn't switch it (only the host can)", lm.On && !LaserMachine.Change(lk, new Newtonsoft.Json.Linq.JObject { ["on"] = false }) && lm.On);
+            }
             yield return Await("wiped", 300f);
             yield return new WaitForSeconds(0.5f);
             Check("guest: the host's wipe cleans the house here too", Mess.PaintMarks == 0 && Mess.Flakes == 0);
@@ -589,6 +647,10 @@ namespace Together.Games
             Check($"late: the guest arrives already washed ({(guest != null ? Mess.OnPerson(guest.id) : -1)} splashes)", guest != null && Mess.OnPerson(guest.id) == 0);
             var lateBall = DiscoBall.All.FirstOrDefault(d => d != null && d.On);      // (the house may have balls of its own, left off)
             Check($"late: the mirror ball was handed over as the host set it up ({(lateBall != null ? lateBall.S.ToJson().ToString(Newtonsoft.Json.Formatting.None) : "none")})", lateBall != null && lateBall.On && lateBall.S.mode == "rainbow");
+            var lateSmoke = SmokeMachine.All.FirstOrDefault(m => m != null && m.On);
+            Check($"late: the smoke machine was handed over as the host set it up ({(lateSmoke != null ? lateSmoke.S.ToJson().ToString(Newtonsoft.Json.Formatting.None) : "none")})", lateSmoke != null && lateSmoke.S.timer && Mathf.Abs(lateSmoke.S.haze - 0.9f) < 1e-4f);
+            var lateLaser = LaserMachine.All.FirstOrDefault(m => m != null && m.On);
+            Check($"late: the laser machine was handed over as the host set it up ({(lateLaser != null ? lateLaser.S.ToJson().ToString(Newtonsoft.Json.Formatting.None) : "none")})", lateLaser != null && lateLaser.S.text == "HI THERE!" && lateLaser.S.mode == "rainbow");
             Say("late-done");
             yield return Await("wiped", 120f);
             yield return new WaitForSeconds(0.5f);

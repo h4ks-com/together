@@ -53,6 +53,8 @@ namespace Together.Games
             if (id == "chess_board") { if (go.GetComponent<ChessBoard>() == null) go.AddComponent<ChessBoard>(); return; }
             if (id.StartsWith("chess_")) { if (go.GetComponent<ChessPiece>() == null) go.AddComponent<ChessPiece>(); return; }
             if (id == "disco_ball") { if (go.GetComponent<DiscoBall>() == null) go.AddComponent<DiscoBall>(); return; }
+            if (id == "smoke_machine") { if (go.GetComponent<SmokeMachine>() == null) go.AddComponent<SmokeMachine>(); return; }
+            if (id == "laser_machine") { if (go.GetComponent<LaserMachine>() == null) go.AddComponent<LaserMachine>(); return; }
             if (id == "bathtub_clawfoot" || id == "shower_cubicle" || id == "hot_tub") { if (go.GetComponent<Washer>() == null) go.AddComponent<Washer>(); return; }
         }
 
@@ -94,7 +96,7 @@ namespace Together.Games
             bool guest = _net != null && _net.InRoom && !_net.IsHost;
             if (guest && !_wasGuest)
             {
-                Mess.Unpack(null, false); PaintGuns.Ammo.Clear(); DiscoBall.States.Clear();
+                Mess.Unpack(null, false); PaintGuns.Ammo.Clear(); DiscoBall.States.Clear(); SmokeMachine.States.Clear(); LaserMachine.States.Clear();
                 _helloAt = Time.unscaledTime + 1f;      // then ask the host how everything stands
             }
             if (_helloAt > 0 && Time.unscaledTime > _helloAt && guest)
@@ -111,6 +113,7 @@ namespace Together.Games
             Confetti.Fly(Time.deltaTime);
             Mess.Tick();
             DiscoBall.TickRooms();
+            SmokeMachine.TickRooms();
             if (_saveAt > 0 && Time.unscaledTime > _saveAt) { _saveAt = -1; Save(); }
             Hud();
         }
@@ -169,6 +172,20 @@ namespace Together.Games
                     DiscoBall.Heard(k, h["s"] ?? h["on"]);
                     break;
                 }
+                case "smoke":
+                {
+                    if (from != RelayProtocol.HostId) break;      // only the host sets the smoke machines
+                    var h = JObject.Parse(header);
+                    SmokeMachine.Heard((string)h["k"] ?? "", h["s"], h["puff"] != null && (bool)h["puff"]);
+                    break;
+                }
+                case "laser":
+                {
+                    if (from != RelayProtocol.HostId) break;      // and the laser machines
+                    var h = JObject.Parse(header);
+                    LaserMachine.Heard((string)h["k"] ?? "", h["s"]);
+                    break;
+                }
                 case "gamesall":
                     if (from != RelayProtocol.HostId) break;
                     ReadExtras(JObject.Parse(header));
@@ -203,7 +220,11 @@ namespace Together.Games
             foreach (var kv in PaintGuns.Ammo) ammo[kv.Key] = kv.Value;
             var disco = new JObject();
             foreach (var kv in DiscoBall.States) disco[kv.Key] = kv.Value.ToJson();
-            return new JObject { ["ammo"] = ammo, ["disco"] = disco };
+            var smoke = new JObject();
+            foreach (var kv in SmokeMachine.States) smoke[kv.Key] = kv.Value.ToJson();
+            var laser = new JObject();
+            foreach (var kv in LaserMachine.States) laser[kv.Key] = kv.Value.ToJson();
+            return new JObject { ["ammo"] = ammo, ["disco"] = disco, ["smoke"] = smoke, ["laser"] = laser };
         }
 
         static void ReadExtras(JObject h)
@@ -213,6 +234,11 @@ namespace Together.Games
             DiscoBall.States.Clear();
             if (h["disco"] is JObject d) foreach (var p in d.Properties()) DiscoBall.States[p.Name] = DiscoBall.Settings.From(p.Value);
             DiscoBall.RefreshAll();
+            SmokeMachine.States.Clear();
+            if (h["smoke"] is JObject sm) foreach (var p in sm.Properties()) SmokeMachine.States[p.Name] = SmokeMachine.Settings.From(p.Value);
+            SmokeMachine.RefreshAll();
+            LaserMachine.States.Clear();
+            if (h["laser"] is JObject la) foreach (var p in la.Properties()) LaserMachine.States[p.Name] = LaserMachine.Settings.From(p.Value);
         }
 
         /// <summary>The host wipes every splash and bit of confetti off the house (the phone's Home app).</summary>

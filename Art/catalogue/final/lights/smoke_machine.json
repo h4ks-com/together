@@ -1,0 +1,30 @@
+{
+ "id": "smoke_machine",
+ "cat": "lights",
+ "size": [
+  0.37,
+  0.408,
+  0.309
+ ],
+ "tris": 13704,
+ "tris_modelled": 13704,
+ "materials": {
+  "plastic_mint": "#A9E5CF",
+  "plastic_ivory": "#F3EEE2",
+  "paint_vent_dark": "#2A2B31",
+  "plastic_rubber": "#3A3940",
+  "metal_steel": "#A9B0BA",
+  "plastic_lilac": "#B9A6E8",
+  "paint_led_mint": "#A8F0D0",
+  "paint_led_red": "#FF7A8A",
+  "glass_tank": "#EAF3F4",
+  "plastic_fog_juice": "#F6A8C8"
+ },
+ "marks": {
+  "nozzle": [
+   0.266,
+   0.373,
+   1.0
+  ]
+ }
+}

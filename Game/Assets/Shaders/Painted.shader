@@ -73,6 +73,25 @@ Shader "Together/Painted"
             return dim;
         }
 
+        // Rooms filled with a smoke machine's haze (SmokeMachine.TickRooms): up to four boxes; min.w = how thick.
+        float4 _TgHazeMin[4];
+        float4 _TgHazeMax[4];
+        half4 _TgHazeColour;
+
+        half tg_haze(float3 p)
+        {
+            half haze = 0;
+            for (int i = 0; i < 4; i++)
+            {
+                float amount = _TgHazeMin[i].w;
+                if (amount <= 0.001) continue;
+                float3 o = max(_TgHazeMin[i].xyz - p, p - _TgHazeMax[i].xyz);
+                float outside = max(o.x, max(o.y, o.z));
+                haze = max(haze, amount * saturate(1.0 - (outside + 0.02) / 0.3));
+            }
+            return haze;
+        }
+
         // Soft furnishings: up to eight places where something is pressing into a cushion (set by SoftSeats).
         float4 _TgImprints[8];      // xyz = where (world), w = radius
         float4 _TgImprintDepth[8];  // x = how deep right now (metres)
@@ -329,6 +348,15 @@ Shader "Together/Painted"
             #endif
 
                 color += _EmissionColor.rgb;
+                // a smoke machine's haze: the further away, the more it's lost in a soft glow (darker where the room's dimmed)
+                half haze = tg_haze(input.positionWS);
+                if (haze > 0.001)
+                {
+                    float far = distance(_WorldSpaceCameraPos, input.positionWS);
+                    half veil = haze * (1.0 - exp(-far * 0.42)) * 0.78;
+                    half3 hazeLit = _TgHazeColour.rgb * lerp(1.0, 0.22, dim);
+                    color = lerp(color, hazeLit, veil);
+                }
                 return half4(color, 1);
             }
             ENDHLSL
