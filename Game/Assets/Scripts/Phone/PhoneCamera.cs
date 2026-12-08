@@ -201,6 +201,15 @@ namespace Together.Phone
 
         // while the selfie camera is on, my head is shown whole (so it's in the picture), and my own view starts just in
         // front of my face instead of inside it
+        static bool _keepHead;
+        /// <summary>A mirror has me in it: my head stays whole, as for a selfie.</summary>
+        public static void KeepHead(bool on)
+        {
+            if (on == _keepHead) return;
+            _keepHead = on;
+            if (on) { var touch = I; }      // (the camera object does the showing and hiding, so it has to exist)
+        }
+
         float _normalNear = -1f;
         Camera _nearCam;
         void SelfieHead(bool on)
@@ -224,7 +233,7 @@ namespace Together.Phone
         void LateUpdate()
         {
             _mode = Wanted();
-            SelfieHead(_mode == Mode.Selfie || (_rec != null && _recSelfie));
+            SelfieHead(_mode == Mode.Selfie || (_rec != null && _recSelfie) || _keepHead);
             bool anyWatching = false;
             lock (Watched)
             {

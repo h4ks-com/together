@@ -113,6 +113,7 @@ namespace Together.Build
                 : catalogueId.Replace('_', ' ').Replace("@", ", ");
             p.Register(key);
             Media.ScreenMirror.AddIfScreen(go);
+            World.Mirrors.Look(go);                  // any mirror glass on it reflects
             Media.RgbCycle.Watch(go);                // RGB lighting on keyboards, PCs and monitors drifts through the colours      // placed TVs, monitors and the cinema screen show what the main TV shows
             if (catalogueId.StartsWith("radio_") && go.GetComponent<Media.Radio>() == null) go.AddComponent<Media.Radio>().label = "Radio";
             if (!catalogueId.StartsWith("clone:")) Together.Games.GamesHub.Attach(go, catalogueId);      // pool tables, cues, guns, racks, chess, mirror balls, baths
