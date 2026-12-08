@@ -14,7 +14,7 @@ namespace Together.Net
     /// </summary>
     public partial class NetGame
     {
-        const byte MsgRadioStations = 22, MsgRadioState = 23, MsgRadioRequest = 24;
+        const byte MsgRadioStations = 22, MsgRadioState = 23, MsgRadioRequest = 24, MsgRadioLevel = 35;
 
         [Serializable] public class Station { public string name, url; }
         [Serializable] class StationList { public List<Station> stations = new List<Station>(); }
@@ -80,6 +80,37 @@ namespace Together.Net
             _client.SendToHost(_w, DeliveryMethod.ReliableOrdered);
         }
 
+        /// <summary>Turns a radio up or down for everyone (anyone may; the host's game passes it on).</summary>
+        public void RequestRadioLevel(Radio radio, float level)
+        {
+            level = Mathf.Clamp01(Mathf.Round(level * 20f) / 20f);
+            if (!InRoom || IsHost) { SetRadioLevel(radio.Index, level, true); return; }
+            _w.Reset();
+            _w.Put(MsgRadioLevel);
+            _w.Put((byte)radio.Index);
+            _w.Put(level);
+            _w.Put(true);
+            _client.SendToHost(_w, DeliveryMethod.ReliableOrdered);
+        }
+
+        void SetRadioLevel(int index, float level, bool show)
+        {
+            if (index < 0 || index >= Radio.All.Count) return;
+            Radio.All[index].SetLevel(level, show);
+            Debug.Log($"[Radio] {Radio.All[index].label}: volume {Mathf.RoundToInt(level * 100)}%");
+            if (InRoom && IsHost) SendRadioLevel(RelayProtocol.Everyone, index, show);
+        }
+
+        void SendRadioLevel(byte to, int index, bool show)
+        {
+            _w.Reset();
+            _w.Put(MsgRadioLevel);
+            _w.Put((byte)index);
+            _w.Put(Radio.All[index].Level);
+            _w.Put(show);
+            _client.SendToPeer(to, _w, DeliveryMethod.ReliableOrdered);
+        }
+
         void SetRadio(int index, int station, bool announce)
         {
             if (index < 0 || index >= Radio.All.Count) return;
@@ -117,6 +148,7 @@ namespace Together.Net
                 _w.Put((short)r.Station);
                 _w.Put(false);
                 _client.SendToPeer(to, _w, DeliveryMethod.ReliableOrdered);
+                SendRadioLevel(to, r.Index, false);
             }
         }
 
@@ -150,6 +182,16 @@ namespace Together.Net
                         var s = station >= 0 && station < Stations.Count ? Stations[station] : null;
                         Radio.All[index].Tune(s != null ? station : -1, s?.name, s?.url, announce);
                     }
+                    return true;
+                }
+                case MsgRadioLevel:
+                {
+                    if (from == MyId) return true;      // my own, passed back round
+                    int index = r.GetByte();
+                    float level = Mathf.Clamp01(r.GetFloat());
+                    bool show = r.GetBool();
+                    if (from == RelayProtocol.HostId && !IsHost) { if (index < Radio.All.Count) Radio.All[index].SetLevel(level, show); }
+                    else if (IsHost) SetRadioLevel(index, level, show);      // someone asking to turn it
                     return true;
                 }
                 case MsgRadioRequest:

@@ -529,6 +529,14 @@ namespace Together.Games
                 Check("lasers: letters it can't draw are left out", LaserMachine.CleanText("ab\u00e9{c}12345678901234") == "ABC12345678901");
                 Say("laser=" + laser.Key);
             }
+            var radios = Together.Media.Radio.All;
+            Log($"radios: {radios.Count}");
+            if (radios.Count > 0)
+            {
+                _net.RequestRadioLevel(radios[0], 0.35f);
+                Check($"radio: turned down to 35% ({radios[0].Level:0.00})", Mathf.Abs(radios[0].Level - 0.35f) < 1e-3f);
+                Check("radio: the phone can turn a radio only from near it", !radios[0].Near(radios[0].transform.position + Vector3.right * 60f) && radios[0].Near(radios[0].transform.position + Vector3.right * 1f));
+            }
 
             Report();
             var tbl = TestTable();
@@ -624,6 +632,17 @@ namespace Together.Games
                 lm.Use(_me);
                 Check("guest: E on the laser machine doesn't switch it (only the host can)", lm.On && !LaserMachine.Change(lk, new Newtonsoft.Json.Linq.JObject { ["on"] = false }) && lm.On);
             }
+            var gr = Together.Media.Radio.All;
+            if (gr.Count > 0)
+            {
+                Check($"guest: the host turned the radio down to 35% here too ({gr[0].Level:0.00})", Mathf.Abs(gr[0].Level - 0.35f) < 1e-3f);
+                if (gr.Count > 1)
+                {
+                    _net.RequestRadioLevel(gr[gr.Count - 1], 0.8f);
+                    for (float w = 0; w < 5f && Mathf.Abs(gr[gr.Count - 1].Level - 0.8f) > 1e-3f; w += Time.deltaTime) yield return null;
+                    Check($"guest: anyone can turn a radio up, through the host ({gr[gr.Count - 1].Level:0.00})", Mathf.Abs(gr[gr.Count - 1].Level - 0.8f) < 1e-3f);
+                }
+            }
             yield return Await("wiped", 300f);
             yield return new WaitForSeconds(0.5f);
             Check("guest: the host's wipe cleans the house here too", Mess.PaintMarks == 0 && Mess.Flakes == 0);
@@ -651,6 +670,7 @@ namespace Together.Games
             Check($"late: the smoke machine was handed over as the host set it up ({(lateSmoke != null ? lateSmoke.S.ToJson().ToString(Newtonsoft.Json.Formatting.None) : "none")})", lateSmoke != null && lateSmoke.S.timer && Mathf.Abs(lateSmoke.S.haze - 0.9f) < 1e-4f);
             var lateLaser = LaserMachine.All.FirstOrDefault(m => m != null && m.On);
             Check($"late: the laser machine was handed over as the host set it up ({(lateLaser != null ? lateLaser.S.ToJson().ToString(Newtonsoft.Json.Formatting.None) : "none")})", lateLaser != null && lateLaser.S.text == "HI THERE!" && lateLaser.S.mode == "rainbow");
+            if (Together.Media.Radio.All.Count > 0) Check($"late: the radio's volume was handed over ({Together.Media.Radio.All[0].Level:0.00})", Mathf.Abs(Together.Media.Radio.All[0].Level - 0.35f) < 1e-3f);
             Say("late-done");
             yield return Await("wiped", 120f);
             yield return new WaitForSeconds(0.5f);

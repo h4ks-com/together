@@ -154,6 +154,18 @@ namespace Together.Phone
                 case "stopring": if (hub.Call.state == "idle") PhoneDevice.Tone(null); return Ok();
 
                 // ---- the house remote
+                case "radiovolume":
+                {
+                    // the Music app: anyone standing near a radio can turn it up or down, for everyone
+                    int i = (int?)a["index"] ?? -1;
+                    if (i < 0 || i >= Together.Media.Radio.All.Count || net == null) return Ok("no such radio");
+                    var radio = Together.Media.Radio.All[i];
+                    var me = Together.Media.Radio.LocalPlayer();
+                    if (me == null || !radio.Near(me.transform.position)) return Ok("go over to that radio to turn it up or down");
+                    net.RequestRadioLevel(radio, Mathf.Clamp01((float?)a["volume"] ?? radio.Level));
+                    hub.Changed();
+                    return Ok();
+                }
                 case "radio":
                 {
                     int i = (int?)a["index"] ?? -1, station = (int?)a["station"] ?? -1;
@@ -245,7 +257,8 @@ namespace Together.Phone
                         ["typing"] = new JArray(hub.TypingIn(t.id)),
                     };
                 }));
-            var radios = new JArray(Together.Media.Radio.All.Select((r, i) => new JObject { ["index"] = i, ["label"] = r.label, ["station"] = r.Station }));
+            var mePos = Together.Media.Radio.LocalPlayer() is var lp && lp != null ? lp.transform.position : Vector3.positiveInfinity;
+            var radios = new JArray(Together.Media.Radio.All.Select((r, i) => new JObject { ["index"] = i, ["label"] = r.label, ["station"] = r.Station, ["volume"] = Mathf.Round(r.Level * 100f) / 100f, ["near"] = r.Near(mePos) }));
             var stations = new JArray((net != null ? net.Stations : new System.Collections.Generic.List<NetGame.Station>()).Select(s => s.name));
             var doors = new JArray(Door.All.Where(x => x != null).Select(x => new JObject { ["id"] = x.Id, ["name"] = Nice(x.name), ["open"] = x.State != 0, ["locked"] = x.locked, ["room"] = Together.Build.HousePlan.NameAt(x.transform.position + Vector3.up * 0.5f) }));
             var discos = new JArray(Together.Games.DiscoBall.All.Where(x => x != null && x.Key != null && x.gameObject.activeInHierarchy).Select(x =>

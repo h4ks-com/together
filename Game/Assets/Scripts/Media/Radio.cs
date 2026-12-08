@@ -13,7 +13,7 @@ namespace Together.Media
 {
     /// <summary>
     /// A radio in the house. Press Use on it to switch to the next station on the host's list (and, after the last one,
-    /// off). Everyone hears the same station from it, in 3D; each player's game fetches the station's stream itself.
+    /// off). Looking at it, the mouse wheel or + and - turn it up or down (or the phone's Music app, standing near it). Everyone hears the same station from it, in 3D; each player's game fetches the station's stream itself.
     /// </summary>
     public class Radio : MonoBehaviour, IUsable
     {
@@ -24,6 +24,8 @@ namespace Together.Media
 
         public int Station { get; private set; } = -1;
         public int Index => All.IndexOf(this);
+        /// <summary>How loud it's turned up (0..1), the same for everyone; anyone next to it can change it.</summary>
+        public float Level { get; private set; } = 0.6f;
 
         AudioSource _audio;
         RadioStream _stream;
@@ -67,6 +69,81 @@ namespace Together.Media
 
         public void Use(FirstPersonController by) => Net.NetGame.Instance?.RequestNextStation(this);
 
+        /// <summary>Its volume, as the host's game says (shown on its sign when someone turns it).</summary>
+        public void SetLevel(float level, bool show)
+        {
+            Level = Mathf.Clamp01(level);
+            if (show) ShowSign($"Volume {Mathf.RoundToInt(Level * 100)}%");
+            Together.Phone.PhoneHub.Instance?.Changed();
+        }
+
+        /// <summary>Close enough to turn it up or down: within a few metres, or in the same room.</summary>
+        public bool Near(Vector3 p)
+        {
+            var at = transform.position + Vector3.up * 0.2f;
+            if ((at - p).sqrMagnitude < 4.5f * 4.5f) return true;
+            var room = Together.Build.HousePlan.At(at);
+            return room != null && room == Together.Build.HousePlan.At(p + Vector3.up * 0.5f);
+        }
+
+        /// <summary>The player this game belongs to (the AI's own body, in her game).</summary>
+        public static FirstPersonController LocalPlayer()
+        {
+            if (_me != null) return _me;
+            FirstPersonController any = null;
+            foreach (var f in FindObjectsByType<FirstPersonController>(FindObjectsSortMode.None)) { any = f; if (!f.aiDriven) { _me = f; return f; } }
+            return any;
+        }
+        static FirstPersonController _me;
+        static float _heldSince, _repeatAt;
+
+        static float _nearAt;
+        static string _nearWas = "";
+
+        /// <summary>The phone's Music app lets me turn only the radios I'm near: tell it when that changes as I walk about.</summary>
+        static void NearWatch()
+        {
+            if (Time.unscaledTime < _nearAt) return;
+            _nearAt = Time.unscaledTime + 0.5f;
+            var me = LocalPlayer();
+            if (me == null) return;
+            var sb = new System.Text.StringBuilder();
+            foreach (var r in All) sb.Append(r.Near(me.transform.position) ? '1' : '0');
+            var now = sb.ToString();
+            if (now == _nearWas) return;
+            _nearWas = now;
+            Together.Phone.PhoneHub.Instance?.Changed();
+        }
+
+        /// <summary>Looking at a radio: the mouse wheel or + and - turn it up and down (E still changes the station).</summary>
+        static void LookControls()
+        {
+            if (Net.NetGame.Headless) return;
+            var me = LocalPlayer();
+            if (me == null || me.aiDriven || me.inputCaptured || Together.Build.BuildMode.Active || Together.Phone.PhoneHub.KeyboardTaken) return;
+            if (Cursor.lockState != CursorLockMode.Locked) return;
+            if (Together.Games.Holder.Current != null) return;      // (the wheel picks a gun's paint colour)
+            if (!me.LookingAt(out var hit)) return;
+            var radio = hit.collider.GetComponentInParent<Radio>();
+            if (radio == null) return;
+            float step = 0;
+            var mouse = UnityEngine.InputSystem.Mouse.current;
+            if (mouse != null)
+            {
+                float w = mouse.scroll.ReadValue().y;
+                if (w > 0.1f) step = 0.05f; else if (w < -0.1f) step = -0.05f;
+            }
+            var kb = UnityEngine.InputSystem.Keyboard.current;
+            if (kb != null)
+            {
+                bool up = kb.equalsKey.isPressed || kb.numpadPlusKey.isPressed, down = kb.minusKey.isPressed || kb.numpadMinusKey.isPressed;
+                bool pressed = kb.equalsKey.wasPressedThisFrame || kb.numpadPlusKey.wasPressedThisFrame || kb.minusKey.wasPressedThisFrame || kb.numpadMinusKey.wasPressedThisFrame;
+                if (pressed) { _heldSince = Time.unscaledTime; _repeatAt = Time.unscaledTime + 0.4f; step = up ? 0.05f : -0.05f; }
+                else if ((up || down) && Time.unscaledTime >= _repeatAt) { _repeatAt = Time.unscaledTime + 0.12f; step = up ? 0.05f : -0.05f; }
+            }
+            if (step != 0) Net.NetGame.Instance?.RequestRadioLevel(radio, radio.Level + step);
+        }
+
         /// <summary>Tunes to a station (-1 = off). Called for everyone when anyone changes it.</summary>
         public void Tune(int station, string name, string url, bool announce)
         {
@@ -100,8 +177,9 @@ namespace Together.Media
 
         void Update()
         {
+            if (All.Count > 0 && All[0] == this) { LookControls(); NearWatch(); }
             if (_muffle == null) _muffle = _audio.GetComponent<Muffle>();
-            _audio.volume = 0.6f * UI.Settings.Volume * (_muffle != null ? _muffle.Gain : 1f);      // (0.6: a fair level standing next to it, not a blare)
+            _audio.volume = Level * UI.Settings.Volume * (_muffle != null ? _muffle.Gain : 1f);      // (60% to start: a fair level standing next to it)
             if (_stream != null && Time.unscaledTime > _logAt)
             {
                 _logAt = Time.unscaledTime + 5f;
