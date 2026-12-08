@@ -91,6 +91,30 @@ public static class TogetherExtras
         fp.head = head.transform;
     }
 
+    /// <summary>The phone's and TV's browser is a program of its own, copied in beside the game by its package. That copy
+    /// has come out with files missing (its language data, its resources), and then the browser dies as it starts and
+    /// every screen stays dead. After each build: whatever is missing or the wrong size is put in from the package, and
+    /// the build fails if the browser still isn't whole.</summary>
+    static void BrowserWhole(string dir)
+    {
+        var cache = Path.GetFullPath(Path.Combine(Application.dataPath, "..", "Library", "PackageCache"));
+        var src = Directory.GetDirectories(cache, "dev.voltstro.unitywebbrowser.engine.cef.win.x64*").Select(d => Path.Combine(d, "Engine~")).FirstOrDefault(Directory.Exists);
+        if (src == null) throw new System.Exception("the browser's package isn't in Library/PackageCache");
+        var to = Path.Combine(dir, "Together_Data", "UWB");
+        int put = 0;
+        foreach (var file in Directory.GetFiles(src, "*", SearchOption.AllDirectories))
+        {
+            var dest = Path.Combine(to, file.Substring(src.Length + 1));
+            if (File.Exists(dest) && new FileInfo(dest).Length == new FileInfo(file).Length) continue;
+            Directory.CreateDirectory(Path.GetDirectoryName(dest));
+            File.Copy(file, dest, true);
+            put++;
+        }
+        foreach (var need in new[] { "icudtl.dat", "resources.pak", "libcef.dll", "UnityWebBrowser.Engine.Cef.exe", "locales/en-US.pak" })
+            if (!File.Exists(Path.Combine(to, need))) throw new System.Exception("the browser beside the game is missing " + need);
+        Debug.Log(put > 0 ? $"[Together] the browser beside the game was missing {put} file(s): put in" : "[Together] the browser beside the game is whole");
+    }
+
     [MenuItem("Together/5. Build the game (Windows)")]
     public static void BuildGame()
     {
@@ -132,6 +156,7 @@ public static class TogetherExtras
                 if (!File.Exists(to) || new FileInfo(to).Length != new FileInfo(file).Length) File.Copy(file, to, true);
             }
         CopyWeb(dir);
+        BrowserWhole(dir);
         Debug.Log($"[Together] game built: {Path.Combine(dir, "Together.exe")} ({report.summary.totalSize / (1024 * 1024)} MB)");
     }
 
