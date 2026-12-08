@@ -104,7 +104,7 @@ public static class TogetherAtmosphere
             if (r.Outdoor || r.kind == "stair") continue;
             var ps = System(root, "Dust_" + r.id, r.Centre(Mathf.Min(r.h, 3f) / 2f), Quaternion.identity);
             var main = ps.main;
-            float rate = Mathf.Clamp(100f * r.W * r.D / 60f, 20f, 300f);
+            float rate = Mathf.Clamp(50f * r.W * r.D / 60f, 10f, 150f);      // (half what it was: Valerie found it too much; Air.cs sets the same at run time)
             main.startLifetime = 6f;
             main.startSpeed = 0f;
             main.startSize = 0.025f;

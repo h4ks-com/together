@@ -238,7 +238,7 @@ namespace Together.Net
             AiNotice($"{name} has come into the house.");
             Debug.Log($"[Net] peer joined {id} {name}");
             OfferAvatar();
-            if (IsHost) { SendSnapshot(id); SendRadios(id); SendHouse(id); }
+            if (IsHost) { SendSnapshot(id); SendRadios(id); SendTvVolumeTo(id); SendHouse(id); }
             PhoneOnJoined(id, name);
         }
 

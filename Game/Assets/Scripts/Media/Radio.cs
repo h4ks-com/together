@@ -70,9 +70,39 @@ namespace Together.Media
         public void Use(FirstPersonController by) => Net.NetGame.Instance?.RequestNextStation(this);
 
         /// <summary>Its volume, as the host's game says (shown on its sign when someone turns it).</summary>
+        /// <summary>The address of the station it's on (null when off): what the house remembers it by.</summary>
+        public string Url { get; private set; }
+        /// <summary>What the house remembers a radio by: where it is built, or its name for the house's own radios.</summary>
+        public string SaveKey { get { var p = GetComponentInParent<Together.Build.Placed>(); return p != null && !string.IsNullOrEmpty(p.key) ? p.key : name; } }
+
+        /// <summary>What each radio was left on when the house was last saved (the host's, or mine alone).</summary>
+        public static readonly Dictionary<string, (string url, float level)> Saved = new Dictionary<string, (string, float)>();
+
+        System.Collections.IEnumerator Start()
+        {
+            // once the game is up: back to the station and volume it was left on
+            for (float t = 0; t < 10f && Net.NetGame.Instance == null; t += Time.deltaTime) yield return null;
+            yield return new WaitForSeconds(1.5f);
+            ApplySaved();
+        }
+
+        public void ApplySaved()
+        {
+            var net = Net.NetGame.Instance;
+            if (net == null || (net.InRoom && !net.IsHost)) return;      // a guest hears what the host's radios are doing
+            if (!Saved.TryGetValue(SaveKey, out var was)) return;
+            if (Mathf.Abs(was.level - Level) > 0.001f) net.RequestRadioLevel(this, was.level);
+            if (Station < 0 && !string.IsNullOrEmpty(was.url))
+            {
+                int i = net.Stations.FindIndex(s => s.url == was.url);
+                if (i >= 0) net.RequestStation(this, i);
+            }
+        }
+
         public void SetLevel(float level, bool show)
         {
             Level = Mathf.Clamp01(level);
+            Together.Games.GamesHub.SaveSoon();
             if (show) ShowSign($"Volume {Mathf.RoundToInt(Level * 100)}%");
             Together.Phone.PhoneHub.Instance?.Changed();
         }
@@ -84,6 +114,19 @@ namespace Together.Media
             if ((at - p).sqrMagnitude < 4.5f * 4.5f) return true;
             var room = Together.Build.HousePlan.At(at);
             return room != null && room == Together.Build.HousePlan.At(p + Vector3.up * 0.5f);
+        }
+
+        /// <summary>Whether this spot is near enough to a TV to turn it up or down (within a few metres or in its room).</summary>
+        public static bool NearATv(Vector3 p)
+        {
+            var room = Together.Build.HousePlan.At(p + Vector3.up * 0.5f);
+            foreach (var tv in TvScreen.All)
+            {
+                if (tv == null) continue;
+                if ((tv.transform.position - p).sqrMagnitude < 4.5f * 4.5f) return true;
+                if (room != null && room == Together.Build.HousePlan.At(tv.transform.position)) return true;
+            }
+            return false;
         }
 
         /// <summary>The player this game belongs to (the AI's own body, in her game).</summary>
@@ -109,6 +152,7 @@ namespace Together.Media
             if (me == null) return;
             var sb = new System.Text.StringBuilder();
             foreach (var r in All) sb.Append(r.Near(me.transform.position) ? '1' : '0');
+            sb.Append(NearATv(me.transform.position) ? 'T' : 't');
             var now = sb.ToString();
             if (now == _nearWas) return;
             _nearWas = now;
@@ -125,7 +169,8 @@ namespace Together.Media
             if (Together.Games.Holder.Current != null) return;      // (the wheel picks a gun's paint colour)
             if (!me.LookingAt(out var hit)) return;
             var radio = hit.collider.GetComponentInParent<Radio>();
-            if (radio == null) return;
+            var tv = radio != null ? null : hit.collider.GetComponentInParent<TvScreen>() ?? hit.collider.GetComponentInParent<Together.Build.Placed>()?.GetComponentInChildren<TvScreen>();
+            if (radio == null && tv == null) return;
             float step = 0;
             var mouse = UnityEngine.InputSystem.Mouse.current;
             if (mouse != null)
@@ -141,7 +186,14 @@ namespace Together.Media
                 if (pressed) { _heldSince = Time.unscaledTime; _repeatAt = Time.unscaledTime + 0.4f; step = up ? 0.05f : -0.05f; }
                 else if ((up || down) && Time.unscaledTime >= _repeatAt) { _repeatAt = Time.unscaledTime + 0.12f; step = up ? 0.05f : -0.05f; }
             }
-            if (step != 0) Net.NetGame.Instance?.RequestRadioLevel(radio, radio.Level + step);
+            var net = Net.NetGame.Instance;
+            if (step == 0 || net == null) return;
+            if (radio != null) net.RequestRadioLevel(radio, radio.Level + step);
+            else
+            {
+                net.SetTvVolume(Mathf.Round((net.TvVolume + step) * 20f) / 20f, true);
+                Together.Games.GamesHub.Hint($"TV volume {Mathf.RoundToInt(net.TvVolume * 100)}%", 1.5f);
+            }
         }
 
         /// <summary>Tunes to a station (-1 = off). Called for everyone when anyone changes it.</summary>
@@ -149,6 +201,8 @@ namespace Together.Media
         {
             if (station == Station && (_stream != null || station < 0)) return;
             Station = station;
+            Url = station >= 0 ? url : null;
+            Together.Games.GamesHub.SaveSoon();
             _stream?.Dispose();
             _stream = null;
             if (station >= 0 && !string.IsNullOrWhiteSpace(url) && Ffmpeg.Available && !Net.NetGame.Headless)

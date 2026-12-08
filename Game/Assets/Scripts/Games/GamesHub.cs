@@ -224,7 +224,9 @@ namespace Together.Games
             foreach (var kv in SmokeMachine.States) smoke[kv.Key] = kv.Value.ToJson();
             var laser = new JObject();
             foreach (var kv in LaserMachine.States) laser[kv.Key] = kv.Value.ToJson();
-            return new JObject { ["ammo"] = ammo, ["disco"] = disco, ["smoke"] = smoke, ["laser"] = laser };
+            var radios = new JObject();
+            foreach (var r in Together.Media.Radio.All) if (r != null) radios[r.SaveKey] = new JObject { ["url"] = r.Url, ["level"] = r.Level };
+            return new JObject { ["ammo"] = ammo, ["disco"] = disco, ["smoke"] = smoke, ["laser"] = laser, ["radios"] = radios };
         }
 
         static void ReadExtras(JObject h)
@@ -237,6 +239,14 @@ namespace Together.Games
             SmokeMachine.States.Clear();
             if (h["smoke"] is JObject sm) foreach (var p in sm.Properties()) SmokeMachine.States[p.Name] = SmokeMachine.Settings.From(p.Value);
             SmokeMachine.RefreshAll();
+            // (radios: only my own house's are remembered; in someone else's room the host's game says what they play)
+            var net = NetGame.Instance;
+            if ((net == null || !net.InRoom || net.IsHost) && h["radios"] is JObject ra)
+            {
+                Together.Media.Radio.Saved.Clear();
+                foreach (var p in ra.Properties()) Together.Media.Radio.Saved[p.Name] = ((string)p.Value["url"], Mathf.Clamp01((float?)p.Value["level"] ?? 0.6f));
+                foreach (var r in Together.Media.Radio.All) if (r != null) r.ApplySaved();
+            }
             LaserMachine.States.Clear();
             if (h["laser"] is JObject la) foreach (var p in la.Properties()) LaserMachine.States[p.Name] = LaserMachine.Settings.From(p.Value);
         }

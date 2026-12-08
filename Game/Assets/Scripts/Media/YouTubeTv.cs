@@ -318,9 +318,10 @@ setInterval(function(){ try{
                 var tv = TvScreen.Main;
                 var ear = FindFirstObjectByType<AudioListener>();
                 float d = tv != null && ear != null ? Vector3.Distance(tv.SoundPosition, ear.transform.position) : 3f;
-                float fall = Mathf.Clamp01(1f - (d - 2f) / 14f);
+                float fall = Falloff.GainAt(d);      // the same gentle fade over distance as the radios
                 if (tv != null) fall *= tv.MuffleGain;      // and walls and floors in the way dampen it, like the TV's own sound
-                int v = Mathf.RoundToInt(100f * BaseVolume * fall * UI.Settings.Volume);
+                float turned = (Net.NetGame.Instance != null ? Net.NetGame.Instance.TvVolume : 0.6f) / 0.6f;      // the TV's own volume (60% is as the video came)
+                int v = Mathf.RoundToInt(100f * Mathf.Clamp01(BaseVolume * turned) * fall * UI.Settings.Volume);
                 Js($"tvVolume({v})");
             }
         }

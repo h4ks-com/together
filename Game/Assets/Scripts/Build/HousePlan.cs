@@ -51,6 +51,67 @@ namespace Together.Build
             }
         }
 
+        /// <summary>A window in an outside wall or the roof: where its middle is, which way is into the room, and its size.</summary>
+        public class Window
+        {
+            public string name;
+            public Room room;
+            public Vector3 centre, inward, right, up;      // (right and up run across and up the glass)
+            public float w, h;
+            public int panes = 1;
+        }
+
+        static List<Window> _windows;
+
+        public static List<Window> Windows
+        {
+            get
+            {
+                if (_windows != null) return _windows;
+                _windows = new List<Window>();
+                var house = Resources.Load<TextAsset>("house");
+                if (house == null) return _windows;
+                var j = JObject.Parse(house.text);
+                var rects = new Dictionary<string, JArray>();
+                foreach (var r in (JArray)j["rooms"]) rects[(string)r["id"]] = (JArray)r["rect"];
+                foreach (var w in j["windows"] as JArray ?? new JArray())
+                {
+                    string id = (string)w["room"], side = (string)w["side"];
+                    if (!rects.TryGetValue(id ?? "", out var rect)) continue;
+                    float x0 = (float)rect[0], y0 = (float)rect[1], x1 = (float)rect[2], y1 = (float)rect[3];
+                    float at = (float)w["at"], zb = (float)w["zb"], zt = (float)w["zt"], z = (zb + zt) / 2f;
+                    Vector3 c, inward, right;
+                    switch (side)
+                    {
+                        case "N": c = new Vector3(-at, z, -y1); inward = new Vector3(0, 0, 1); right = Vector3.right; break;
+                        case "S": c = new Vector3(-at, z, -y0); inward = new Vector3(0, 0, -1); right = Vector3.right; break;
+                        case "E": c = new Vector3(-x1, z, -at); inward = new Vector3(1, 0, 0); right = Vector3.forward; break;
+                        default: c = new Vector3(-x0, z, -at); inward = new Vector3(-1, 0, 0); right = Vector3.forward; break;
+                    }
+                    _windows.Add(new Window
+                    {
+                        name = (string)w["name"], room = Rooms.Find(r => r.id == id), centre = c, inward = inward, right = right, up = Vector3.up,
+                        w = (float)w["w"], h = zt - zb, panes = ((int?)w["mullions"] ?? 0) + 1,
+                    });
+                }
+                foreach (var w in j["roofWindows"] as JArray ?? new JArray())
+                {
+                    var cc = (JArray)w["centre"]; var nn = (JArray)w["normal"];
+                    var c = new Vector3(-(float)cc[0], (float)cc[2], -(float)cc[1]);
+                    var outward = new Vector3(-(float)nn[0], (float)nn[2], -(float)nn[1]).normalized;
+                    var right = Vector3.Cross(Vector3.up, outward);
+                    if (right.sqrMagnitude < 1e-6f) right = Vector3.right;
+                    right.Normalize();
+                    _windows.Add(new Window
+                    {
+                        name = (string)w["name"], room = At(c - outward * 0.5f), centre = c, inward = -outward, right = right, up = Vector3.Cross(outward, right).normalized,
+                        w = (float)w["w"], h = (float)w["l"], panes = 1,
+                    });
+                }
+                return _windows;
+            }
+        }
+
         /// <summary>The room a point is in (rooms of a single storey first), or null outside.</summary>
         public static Room At(Vector3 world)
         {

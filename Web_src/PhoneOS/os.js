@@ -534,7 +534,7 @@ function drawMusic() {
   if (houseBusy) return;      // a slider is being dragged
   let html = `<div class="section">Radios in the house</div>`;
   html += S.radios.length ? S.radios.map(r => `<div class="card"><div style="display:flex;align-items:center;gap:18px;margin-bottom:14px"><div style="width:56px;height:56px">${I.radio}</div><div class="meta"><b style="font-size:28px">${esc(r.label)}</b><span style="color:var(--muted);font-size:22px">${r.station >= 0 ? esc(S.stations[r.station]) : 'Off'}</span></div></div><div class="pills">${S.stations.map((s, i) => `<button class="pill ${r.station === i ? 'accent' : ''}" data-radio="${r.index}" data-st="${i}">${esc(s.replace(/ \(.*\)/, ''))}</button>`).join('')}<button class="pill" data-radio="${r.index}" data-st="-1">Off</button></div><div class="dlabel">Volume <span>${Math.round((r.volume ?? 0.6) * 100)}%</span></div><input type="range" class="slider" min="0" max="100" step="5" value="${Math.round((r.volume ?? 0.6) * 100)}" data-rvol="${r.index}" ${r.near ? '' : 'disabled'}>${r.near ? '' : '<div style="font-size:20px;color:var(--muted);margin-top:6px">Go over to this radio to turn it up or down.</div>'}</div>`).join('') : `<div class="empty">There are no radios in the house.</div>`;
-  html += `<div class="section">TV</div><div class="card"><div style="font-size:24px;margin-bottom:14px">${esc(S.tv.web ? 'Showing a web page' : S.tv.playing ? S.tv.status : 'Off')}</div><input type="range" class="slider" id="tvVol" min="0" max="1" step="0.05" value="0.6"><div class="pills" style="margin-top:12px"><button class="pill bad" id="tvOff">Turn the TV off</button></div></div>`;
+  html += `<div class="section">TV</div><div class="card"><div style="font-size:24px;margin-bottom:14px">${esc(S.tv.web ? 'Showing a web page' : S.tv.playing ? S.tv.status : 'Off')}</div><div class="dlabel" style="margin-top:0">Volume <span>${Math.round((S.tv.volume ?? 0.6) * 100)}%</span></div><input type="range" class="slider" id="tvVol" min="0" max="1" step="0.05" value="${S.tv.volume ?? 0.6}" ${S.tv.near ? "" : "disabled"}>${S.tv.near ? "" : '<div style="font-size:20px;color:var(--muted);margin-top:6px">Go over to a TV to turn it up or down.</div>'}<div class="pills" style="margin-top:12px"><button class="pill bad" id="tvOff">Turn the TV off</button></div></div>`;
   $('#musicBody').innerHTML = html;
   $$('#musicBody [data-radio]').forEach(b => b.onclick = () => api('radio', { index: +b.dataset.radio, station: +b.dataset.st }));
   $$('#musicBody [data-rvol]').forEach(r => {
@@ -545,7 +545,7 @@ function drawMusic() {
     r.onchange = () => { houseBusy = false; send(); };
     r.onpointerup = r.onpointercancel = () => { if (houseBusy) { houseBusy = false; setTimeout(() => { if (!houseBusy && screen === 'music') drawMusic(); }, 300); } };
   });
-  $('#tvVol').onchange = () => api('tvvolume', { volume: +$('#tvVol').value });
+  { const tv = $('#tvVol'); tv.onpointerdown = () => { houseBusy = true; }; tv.oninput = () => { tv.previousElementSibling.querySelector('span').textContent = Math.round(tv.value * 100) + '%'; }; tv.onchange = () => { houseBusy = false; api('tvvolume', { volume: +tv.value }).then(said); }; tv.onpointerup = tv.onpointercancel = () => { houseBusy = false; }; }
   $('#tvOff').onclick = () => api('tvstop', {});
 }
 // the Smart home app: the whole house first (lighting, TV, mess), then room by room (mirror balls, doors)

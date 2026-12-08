@@ -129,7 +129,13 @@ namespace Together.Phone
                     net.PlayOnTv(hub.SitesBase + path);
                     return Ok("playing on the TV for everyone");
                 }
-                case "tvvolume": net?.SetTvVolume(Mathf.Clamp01((float?)a["volume"] ?? 0.6f), true); return Ok();
+                case "tvvolume":
+                {
+                    var me = Together.Media.Radio.LocalPlayer();
+                    if (me == null || !Together.Media.Radio.NearATv(me.transform.position)) return Ok("go over to a TV to turn it up or down");
+                    net?.SetTvVolume(Mathf.Clamp01((float?)a["volume"] ?? 0.6f), true);
+                    return Ok();
+                }
 
                 // ---- printing
                 case "print": return Ok(hub.Print(S("file"), string.IsNullOrEmpty(S("frame")) ? "frame_wall_portrait" : S("frame")));
@@ -301,7 +307,7 @@ namespace Together.Phone
                 ["notes"] = hub.TakeNotes(),
                 ["radios"] = radios, ["stations"] = stations, ["doors"] = doors, ["discos"] = discos, ["smokes"] = smokes, ["lasers"] = lasers, ["mood"] = moods != null ? moods.Current : null,
                 ["mess"] = new JObject { ["paint"] = Together.Games.Mess.PaintMarks, ["confetti"] = Together.Games.Mess.Flakes },
-                ["tv"] = new JObject { ["playing"] = net != null && net.TvPlaying, ["status"] = net?.TvStatus, ["web"] = net?.TvWebUrl },
+                ["tv"] = new JObject { ["playing"] = net != null && net.TvPlaying, ["status"] = net?.TvStatus, ["web"] = net?.TvWebUrl, ["volume"] = net != null ? Mathf.Round(net.TvVolume * 100f) / 100f : 0.6f, ["near"] = Together.Media.Radio.NearATv(mePos) },
                 ["sites"] = hub.SitesBase, ["token"] = hub.Token,
                 ["webSafe"] = WebSafety.Safe, ["webState"] = WebSafety.Now.ToString(), ["webWhy"] = WebSafety.Why,
                 ["recording"] = new JObject { ["video"] = PhoneCamera.Recording, ["voice"] = VoiceNotes.Recording, ["voiceSeconds"] = VoiceNotes.Seconds },

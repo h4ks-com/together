@@ -307,6 +307,28 @@ public static class TogetherCatalogueBatch
         }
     }
 
+    /// <summary>Measures how every sittable catalogue thing would be sat on (seat height, whether a back was found, which
+    /// way the sitter faces in the thing's own space), for checking the seat-reading against the whole catalogue.</summary>
+    public static void SeatCheck()
+    {
+        var index = (JArray)JObject.Parse(File.ReadAllText("Assets/Art/Catalogue/catalogue.json"))["items"];
+        var sb = new System.Text.StringBuilder();
+        foreach (var it in index)
+        {
+            string id = (string)it["id"];
+            if (!Together.World.Seats.CanSitOn(id)) continue;
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Resources/Catalogue/" + id + ".prefab");
+            if (prefab == null) continue;
+            var go = Object.Instantiate(prefab);
+            var sh = Together.World.Seats.Read(go.transform);
+            var size = sh.hi - sh.lo;
+            sb.AppendLine($"SEAT {id,-34} size {size.x:0.00} x {size.y:0.00} x {size.z:0.00}  seat {sh.seat.y - sh.lo.y:0.00} up at ({sh.seat.x:0.00}, {sh.seat.z:0.00})  {(sh.hasBack ? "back, faces " + (sh.front.z > 0 ? "+z" : sh.front.z < 0 ? "-z" : sh.front.x > 0 ? "+x" : "-x") : "NO BACK")}  half width {sh.halfWidth:0.00}{(sh.ok ? "" : "  UNREADABLE")}");
+            Object.DestroyImmediate(go);
+        }
+        File.WriteAllText("../seat_check.txt", sb.ToString());
+        Debug.Log("[Together] seat check written to seat_check.txt");
+    }
+
     /// <summary>Only the catalogue items that have no prefab yet: quicker than importing the whole catalogue again.</summary>
     public static void ImportDownloaded()
     {

@@ -302,9 +302,22 @@ namespace Together.Net
             TvStatus = "";
         }
 
+        /// <summary>How loud the TV is turned up (0..1), the same for everyone.</summary>
+        public float TvVolume => _tvVolume;
+
+        /// <summary>Someone has just arrived: the host tells them how loud the TV is.</summary>
+        void SendTvVolumeTo(byte to)
+        {
+            _w.Reset();
+            _w.Put(MsgTvVolume);
+            _w.Put(_tvVolume);
+            _client.SendToPeer(to, _w, DeliveryMethod.ReliableOrdered);
+        }
+
         public void SetTvVolume(float v, bool share)
         {
             _tvVolume = Mathf.Clamp01(v);
+            Together.Phone.PhoneHub.Instance?.Changed();
             if (share && InRoom)
             {
                 _w.Reset();
@@ -350,6 +363,7 @@ namespace Together.Net
                 }
                 case MsgTvVolume:
                     _tvVolume = r.GetFloat();
+                    Together.Phone.PhoneHub.Instance?.Changed();
                     return true;
             }
             return false;
