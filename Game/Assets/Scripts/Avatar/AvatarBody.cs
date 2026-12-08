@@ -76,6 +76,7 @@ namespace Together.Avatars
                                 if (t != null) body._openFingers[t] = t.localRotation;
                             }
                     if (head != null) body.EyeHeight = head.position.y - vrm.transform.position.y + 0.07f;
+                    body.RememberRest();
                     if (hips != null) body.HipHeight = hips.position.y - vrm.transform.position.y;
                     if (_motion == null) _motion = Resources.Load<RuntimeAnimatorController>("AvatarMotion");
                     body.Animator.runtimeAnimatorController = _motion;
@@ -146,6 +147,43 @@ namespace Together.Avatars
 
         Transform _gaze;
         Vector3 _gazePos;
+        bool _inMirror;
+        float _biasYaw, _biasNod, _straight;
+        bool _hasBias;
+
+        /// <summary>The standing and sitting animations hold the head a little turned and bowed (the library's idle looks
+        /// about 12 degrees to its left and 10 down). Whatever steady turn the animation holds is taken out, so the face
+        /// points where the person is looking; quick movement (a nod, the bob of a walk) is left alone.</summary>
+        void Straighten()
+        {
+            if (_head == null || Animator == null || Animator.runtimeAnimatorController == null || !_rest.ContainsKey(_head)) return;
+            var st = Animator.GetCurrentAnimatorStateInfo(0);
+            bool plain = (st.IsName("Move") || st.IsName("Seated")) && !Animator.IsInTransition(0) && _gesture == null;
+            _straight = Mathf.MoveTowards(_straight, plain ? 1f : 0f, Time.deltaTime * 3f);
+            var f = FromRest(_head) * Vector3.forward;      // in the model's own space
+            float yaw = Mathf.Atan2(f.x, f.z) * Mathf.Rad2Deg;
+            float nod = -Mathf.Asin(Mathf.Clamp(f.y, -1f, 1f)) * Mathf.Rad2Deg;      // + is down
+            if (!_hasBias) { _biasYaw = yaw; _biasNod = nod; _hasBias = true; }
+            float k = 1f - Mathf.Exp(-Time.deltaTime / 0.4f);
+            _biasYaw = Mathf.Lerp(_biasYaw, yaw, k);
+            _biasNod = Mathf.Lerp(_biasNod, nod, k);
+            if (_straight < 0.001f) return;
+            float y = Mathf.Clamp(_biasYaw, -30f, 30f) * _straight, n = Mathf.Clamp(_biasNod, -30f, 30f) * _straight;
+            var across = transform.rotation * (Quaternion.Euler(0, yaw, 0) * Vector3.right);
+            _head.rotation = Quaternion.AngleAxis(-y, transform.up) * Quaternion.AngleAxis(-n, across) * _head.rotation;
+        }
+
+        /// <summary>Aims the eyes at what they are looking at, from where the eyes really are and the way the head faces now
+        /// (after it has been turned). The model then turns its eyes, or slides its pupils, by its own rules.</summary>
+        void Eyes()
+        {
+            if (Vrm == null || Vrm.Runtime == null || _head == null || _gaze == null) return;
+            var local = Quaternion.Inverse(HeadFacing) * (_gazePos - EyesWorld);
+            if (local.sqrMagnitude < 1e-6f) return;
+            float yaw = Mathf.Atan2(local.x, local.z) * Mathf.Rad2Deg;
+            float up = Mathf.Atan2(local.y, new Vector2(local.x, local.z).magnitude) * Mathf.Rad2Deg;
+            Vrm.Runtime.LookAt.SetYawPitchManually(Mathf.Clamp(yaw, -60f, 60f), Mathf.Clamp(up, -45f, 45f));
+        }
         AvatarBody _meeting;           // whose eyes these are meeting (null: nobody)
         float _turnYaw, _turnPitch;     // how far the head is turned towards them, on top of the body
 
@@ -155,9 +193,15 @@ namespace Together.Avatars
             get
             {
                 var owner = transform.parent != null ? transform.parent : transform;
-                return _head != null ? _head.position + owner.up * (0.07f * Mathf.Clamp(EyeHeight / 1.45f, 0.5f, 1.8f)) : owner.position + Vector3.up * EyeHeight;
+                if (_head == null) return owner.position + Vector3.up * EyeHeight;
+                // between the model's own two eyes (kept as a place on the head, so it holds while the head is shrunk away)
+                if (_hasEyes) return _head.position + _head.rotation * (_eyesOnHead * transform.lossyScale.x);
+                return _head.position + owner.up * (0.07f * Mathf.Clamp(EyeHeight / 1.45f, 0.5f, 1.8f));
             }
         }
+
+        /// <summary>Which way the head faces and which way is up for it, whatever way this model's head bone is built.</summary>
+        Quaternion HeadFacing => transform.rotation * FromRest(_head);
 
         /// <summary>The eyes look where the person is looking. If someone else's face is near the middle of their view,
         /// the eyes go to that face, and the head turns a little to meet it: two people facing each other look at each other.</summary>
@@ -168,8 +212,9 @@ namespace Together.Avatars
             {
                 _gaze = new GameObject("Gaze").transform;
                 _gaze.SetParent(transform, false);
-                Vrm.LookAtTargetType = VRM10ObjectLookAt.LookAtTargetTypes.SpecifiedTransform;
-                Vrm.LookAtTarget = _gaze;
+                // the eyes are aimed from here (Eyes, below): the model's own aiming starts from the head's joint, not the
+                // eyes, and is worked out before the head has been turned
+                Vrm.LookAtTargetType = VRM10ObjectLookAt.LookAtTargetTypes.YawPitchValue;
                 _gazePos = EyesWorld + transform.forward * 2f;
             }
             var owner = transform.parent != null ? transform.parent : transform;
@@ -188,6 +233,9 @@ namespace Together.Avatars
             }
             _meeting = best;
             var target = best != null ? best.EyesWorld : eyes + view * 2.5f;
+            // looking into a mirror: the eyes go to their own reflection (unless someone's face is nearer the middle)
+            _inMirror = false;
+            if (World.Mirrors.Reflection(eyes, view, out var image, out float off) && off < bestAngle) { best = null; _meeting = null; target = image; _inMirror = true; }
             if (photoFocus.HasValue) { best = null; target = photoFocus.Value; }
             _gazePos = Vector3.Lerp(_gazePos, target, 1f - Mathf.Exp(-12f * Time.deltaTime));
             _gaze.position = _gazePos;
@@ -198,9 +246,10 @@ namespace Together.Avatars
             {
                 var to = best.EyesWorld - eyes;
                 var flatTo = Vector3.ProjectOnPlane(to, owner.up);
-                wantYaw = Mathf.Clamp(Vector3.SignedAngle(owner.forward, flatTo, owner.up), -40f, 40f) * 0.75f;
+                // (eyes that can turn do the last of it; eyes that are part of the face can't, so the head goes all the way)
+                wantYaw = Mathf.Clamp(Vector3.SignedAngle(owner.forward, flatTo, owner.up), -40f, 40f) * (_eyesMove ? 0.75f : 1f);
                 float upAngle = -Mathf.Atan2(Vector3.Dot(to, owner.up), flatTo.magnitude) * Mathf.Rad2Deg;      // + is down, like pitch
-                wantPitch = Mathf.Clamp(upAngle - Mathf.Clamp(pitch, -70f, 70f), -30f, 30f) * 0.8f;
+                wantPitch = Mathf.Clamp(upAngle - Mathf.Clamp(pitch, -70f, 70f), -30f, 30f) * (_eyesMove ? 0.8f : 1f);
             }
             if (photoFocus.HasValue)
             {
@@ -680,6 +729,7 @@ namespace Together.Avatars
 
             // look up and down: turn the neck and head about the body's own left-right axis, after the animation,
             // so it works the same on every skeleton
+            Straighten();
             Gaze();
             if (_head != null && (Mathf.Abs(pitch) > 0.01f || Mathf.Abs(_turnYaw) > 0.1f || Mathf.Abs(_turnPitch) > 0.1f))
             {
@@ -692,6 +742,7 @@ namespace Together.Avatars
             Gesture();
             ArmsAndHands();
             Flinching();
+            Eyes();
             // First person: the view sits where the face is and turns as a head does, about the joint at the base of the
             // skull. Looking down swings the eyes forward and down over the chest (no headless body underneath), and
             // when the back bends to reach low the view goes with the head and leans too.
@@ -717,8 +768,258 @@ namespace Together.Avatars
                 ownerCamera.position = owner.TransformPoint(_eyeLocal);
             }
             else { _lean = 0f; _hasEye = false; }
-            // the owner looks out from inside the head, so their own copy hides it
-            if (_head != null) _head.localScale = hideHeadForOwner && !showHeadForSelfie ? Vector3.one * 0.0001f : Vector3.one;
+            // The owner looks out from inside the head, so their own view must never draw it. The body is in two copies
+            // (SplitForOwner): one without the head for the owner's own view, the whole one for mirrors, photos and
+            // looking from behind; which the main view gets is set here, in the same breath as everything else.
+            if (mine)
+            {
+                var cam = Camera.main;
+                if (cam != null) cam.cullingMask = Mask(cam.cullingMask, Split && hideHeadForOwner);
+            }
+            // (a model that couldn't be split has its head shrunk away instead, as before)
+            HeadShrunk = !Split && hideHeadForOwner && !showHeadForSelfie;
+            if (_head != null) _head.localScale = HeadShrunk ? Vector3.one * 0.0001f : Vector3.one;
+        }
+
+        // ------------------------------------------------------------------ the owner's own view never has the head in it
+
+        /// <summary>Drawn only for the owner's own eyes (their body without the head) / only for every other view (the whole body).</summary>
+        public const int OwnEyesLayer = 9, OtherViewsLayer = 10;
+        /// <summary>This is my own body (set by whoever owns it).</summary>
+        public bool mine;
+        /// <summary>The body is in two copies, one headless for the owner's own eyes.</summary>
+        public bool Split { get; private set; }
+        public bool HeadShrunk { get; private set; }
+
+        /// <summary>What a camera draws: from inside my own head, the headless copy; from anywhere else, the whole one.</summary>
+        public static int Mask(int mask, bool fromInsideMyHead) =>
+            fromInsideMyHead ? (mask | 1 << OwnEyesLayer) & ~(1 << OtherViewsLayer) : (mask | 1 << OtherViewsLayer) & ~(1 << OwnEyesLayer);
+
+        /// <summary>The layer for something fixed to one of a body's bones: on my own head it belongs to the other views only.</summary>
+        public static int LayerOn(Transform bone)
+        {
+            var body = bone != null ? bone.GetComponentInParent<AvatarBody>() : null;
+            if (body != null && body.Split && body._head != null && bone.IsChildOf(body._head)) return OtherViewsLayer;
+            return bone != null ? bone.gameObject.layer : 0;
+        }
+
+        /// <summary>Makes the owner's copy of the body: every part that hangs on the head (face, hair, hats) is drawn for
+        /// other views only, and a copy with the head's part cut away is drawn for the owner's own. Nothing is shown or
+        /// hidden from frame to frame after this, so the head cannot flash into the owner's view.</summary>
+        public async Task SplitForOwner()
+        {
+            if (Split || Vrm == null || Vrm.Vrm == null) return;
+            try
+            {
+                var fp = Vrm.Vrm.FirstPerson;
+                // every part the model doesn't speak for is worked out from which bones it hangs on
+                var listed = new HashSet<string>();
+                foreach (var f in fp.Renderers) listed.Add(f.Renderer);
+                foreach (var r in GetComponentsInChildren<Renderer>(true))
+                {
+                    if (!(r is SkinnedMeshRenderer) && !(r is MeshRenderer)) continue;
+                    string path = UniGLTF.UnityExtensions.RelativePathFrom(r.transform, transform);
+                    if (listed.Add(path)) fp.Renderers.Add(new RendererFirstPersonFlags { Renderer = path, FirstPersonFlag = UniGLTF.Extensions.VRMC_vrm.FirstPersonType.auto });
+                }
+                await fp.SetupAsync(gameObject, new UniGLTF.RuntimeOnlyAwaitCaller(), true, OwnEyesLayer, OtherViewsLayer);
+                if (this == null) return;
+                int made = 0, whole = 0;
+                foreach (var r in GetComponentsInChildren<SkinnedMeshRenderer>(true))
+                {
+                    if (r.gameObject.layer == OtherViewsLayer) whole++;
+                    if (r.gameObject.layer != OwnEyesLayer || !r.name.StartsWith("_headless_")) continue;
+                    var from = r.transform.parent != null ? r.transform.parent.GetComponent<SkinnedMeshRenderer>() : null;
+                    r.enabled = from == null || from.enabled;
+                    r.updateWhenOffscreen = true;
+                    r.lightProbeUsage = UnityEngine.Rendering.LightProbeUsage.BlendProbes;
+                    if (from != null)
+                    {
+                        r.shadowCastingMode = from.shadowCastingMode; r.receiveShadows = from.receiveShadows; r.localBounds = from.localBounds;
+                        for (int i = 0; i < Mathf.Min(r.sharedMesh.blendShapeCount, from.sharedMesh.blendShapeCount); i++) r.SetBlendShapeWeight(i, from.GetBlendShapeWeight(i));
+                    }
+                    made++;
+                }
+                Split = whole > 0;
+                Debug.Log($"[Avatar] my body is in two copies: {whole} part(s) for other views only, {made} headless for my own eyes");
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning("[Avatar] couldn't make a headless copy for my own view (the head is shrunk away instead): " + e.Message);
+            }
+        }
+
+        // ------------------------------------------------------------------ measuring (test: -tg-gazetest)
+
+        public static readonly bool Measuring = Array.IndexOf(Environment.GetCommandLineArgs(), "-tg-gazetest") >= 0;
+        readonly Dictionary<Transform, Quaternion> _rest = new Dictionary<Transform, Quaternion>();
+        Transform _eyeL, _eyeR;
+        Vector3 _eyesOnHead;
+        bool _hasEyes;
+        float _measureAt;
+        string _eyeNote = "";
+
+        /// <summary>The model has just loaded and stands in its rest pose: remember how each bone is turned, measured from
+        /// the model's own root, so later "how far is the head tipped" has something to be measured against.</summary>
+        void RememberRest()
+        {
+            // (the animation system's skeleton often leaves the eyes out; the model's own list has them)
+            var human = Vrm != null ? Vrm.GetComponent<UniHumanoid.Humanoid>() : null;
+            _eyeL = human != null && human.LeftEye != null ? human.LeftEye : Animator.GetBoneTransform(HumanBodyBones.LeftEye);
+            _eyeR = human != null && human.RightEye != null ? human.RightEye : Animator.GetBoneTransform(HumanBodyBones.RightEye);
+            var inv = Quaternion.Inverse(transform.rotation);
+            foreach (var b in new[] { HumanBodyBones.Hips, HumanBodyBones.Spine, HumanBodyBones.Chest, HumanBodyBones.UpperChest, HumanBodyBones.Neck, HumanBodyBones.Head })
+            {
+                var t = Animator.GetBoneTransform(b);
+                if (t != null) _rest[t] = inv * t.rotation;
+            }
+            FindEyes();
+            foreach (var t in new[] { _eyeL, _eyeR }) if (t != null) _rest[t] = inv * t.rotation;
+            if (_head != null && _eyeL != null && _eyeR != null)
+            {
+                float size = Mathf.Max(1e-4f, transform.lossyScale.x);
+                _eyesOnHead = Quaternion.Inverse(_head.rotation) * ((_eyeL.position + _eyeR.position) * 0.5f - _head.position) / size;
+                _hasEyes = true;
+            }
+            EyeReach();
+            gameObject.AddComponent<AvatarEyes>().body = this;
+            if (Measuring) gameObject.AddComponent<AvatarMeasure>().body = this;
+        }
+
+        float _eyeGain = 1f;
+        bool _eyesMove;
+
+        /// <summary>Finds a model's eye bones when the model doesn't say which they are (many don't: then nothing ever
+        /// turned their eyes, and they stared wherever the head pointed): the bones under the head named as eyes, one
+        /// each side of the face, that some part of the mesh hangs on.</summary>
+        void FindEyes()
+        {
+            if (_head == null || (_eyeL != null && _eyeR != null)) return;
+            var skinned = new HashSet<Transform>();
+            foreach (var smr in GetComponentsInChildren<SkinnedMeshRenderer>(true)) foreach (var bone in smr.bones) if (bone != null) skinned.Add(bone);
+            Transform l = null, r = null; int dl = int.MaxValue, dr = int.MaxValue;
+            foreach (var t in _head.GetComponentsInChildren<Transform>(true))
+            {
+                string n = t.name.ToLowerInvariant();
+                if (!n.Contains("eye") || n.Contains("brow") || n.Contains("lid") || n.Contains("lash") || n.Contains("tear") || n.Contains("occl") || n.Contains("socket")) continue;
+                if (!skinned.Contains(t)) continue;
+                int depth = 0; for (var p = t; p != null && p != _head; p = p.parent) depth++;
+                float x = transform.InverseTransformPoint(t.position).x - transform.InverseTransformPoint(_head.position).x;
+                if (x < -0.008f && depth < dl) { l = t; dl = depth; }
+                if (x > 0.008f && depth < dr) { r = t; dr = depth; }
+            }
+            if (l != null && r != null) { _eyeL = l; _eyeR = r; _eyeNote = $"eye bones found by name ({l.name}, {r.name}); "; }
+        }
+
+        /// <summary>How far the eye bones turn for what is asked. A real eyeball turns exactly as far as it looks. A drawn
+        /// pupil on a nearly flat eye has to slide as far across the eye as a real one would (about its own width for
+        /// every 60 degrees), and how many degrees of the bone that takes depends on how far the pupil sits from the
+        /// bone: measured here, on each model, from the mesh that hangs on its eye bones.</summary>
+        void EyeReach()
+        {
+            if (_eyeL == null || _eyeR == null) { _eyeNote += "no eye bones: the eyes are moved by the face's own shapes, if it has them"; return; }
+            float depth = 0, width = 0; int n = 0;
+            try
+            {
+                foreach (var eye in new[] { _eyeL, _eyeR })
+                {
+                    Vector3 fwd = Quaternion.Inverse(eye.rotation) * transform.forward, right = Quaternion.Inverse(eye.rotation) * transform.right;
+                    foreach (var smr in GetComponentsInChildren<SkinnedMeshRenderer>(true))
+                    {
+                        int k = Array.IndexOf(smr.bones, eye);
+                        var mesh = smr.sharedMesh;
+                        if (k < 0 || mesh == null || !mesh.isReadable) continue;
+                        var bw = mesh.boneWeights; var vs = mesh.vertices; var bind = mesh.bindposes[k];
+                        float lo = float.MaxValue, hi = float.MinValue, sum = 0; int c = 0;
+                        for (int i = 0; i < bw.Length; i++)
+                        {
+                            var q = bw[i];
+                            float held = (q.boneIndex0 == k ? q.weight0 : 0) + (q.boneIndex1 == k ? q.weight1 : 0) + (q.boneIndex2 == k ? q.weight2 : 0) + (q.boneIndex3 == k ? q.weight3 : 0);
+                            if (held < 0.5f) continue;
+                            var p = bind.MultiplyPoint3x4(vs[i]);
+                            float x = Vector3.Dot(p, right); lo = Mathf.Min(lo, x); hi = Mathf.Max(hi, x);
+                            sum += Vector3.Dot(p, fwd); c++;
+                        }
+                        if (c < 3) continue;
+                        float size = eye.lossyScale.x / Mathf.Max(1e-4f, transform.lossyScale.x);
+                        depth += sum / c * size; width += (hi - lo) * size; n++;
+                    }
+                }
+            }
+            catch (Exception e) { _eyeNote += "couldn't measure the eyes: " + e.Message + "; "; n = 0; }
+            // a ball around the bone (its middle at the bone): turns as far as it looks. Flat, out in front: by its width over its distance.
+            _eyeGain = 1f;
+            if (n > 0 && depth / n > 0.25f * width / n) _eyeGain = Mathf.Clamp(width / n / (depth / n), 0.35f, 1.3f);
+            // Nothing hangs on them (the eyes are part of the face itself, as on Cappie's model): turning them moves
+            // nothing, so the eyes look wherever the face points, and the head does all of the looking.
+            _eyesMove = n > 0;
+            _eyeNote += n > 0 ? $"what hangs on the eye bones is {width / n * 1000:0.0} mm wide, its middle {depth / n * 1000:0.0} mm out in front of them: the bones turn {_eyeGain:0.00} of the way asked" : "nothing hangs on the eye bones (the eyes are part of the face): the head does all the looking";
+            if (Measuring) Debug.Log($"[Measure] {name} eyes: {_eyeNote}");
+        }
+
+        /// <summary>Turns the eye bones to look at what they are looking at, each from where it is (so close things are
+        /// looked at with both eyes turned in). Run after the model's own eye movement, which it replaces, and before
+        /// mirrors take their picture.</summary>
+        public void TurnEyes()
+        {
+            if (!_eyesMove || _eyeL == null || _eyeR == null || _head == null || _gaze == null) return;
+            var facing = HeadFacing;
+            foreach (var eye in new[] { _eyeL, _eyeR })
+            {
+                if (!_rest.TryGetValue(eye, out var rest)) continue;
+                var local = Quaternion.Inverse(facing) * (_gazePos - eye.position);
+                if (local.sqrMagnitude < 1e-6f) continue;
+                float yaw = Mathf.Clamp(Mathf.Atan2(local.x, local.z) * Mathf.Rad2Deg, -35f, 35f);
+                float up = Mathf.Clamp(Mathf.Atan2(local.y, new Vector2(local.x, local.z).magnitude) * Mathf.Rad2Deg, -25f, 20f);
+                eye.rotation = facing * Quaternion.Euler(-up * _eyeGain, yaw * _eyeGain, 0f) * rest;
+            }
+        }
+
+        /// <summary>How a bone is turned from its rest, seen in the model's own space (what was straight ahead and
+        /// upright at rest, now).</summary>
+        Quaternion FromRest(Transform t)
+        {
+            if (t == null || !_rest.TryGetValue(t, out var rest)) return Quaternion.identity;
+            return Quaternion.Inverse(transform.rotation) * t.rotation * Quaternion.Inverse(rest);
+        }
+        Quaternion FromRest(HumanBodyBones b) => FromRest(Animator.GetBoneTransform(b));
+
+        static string Tip(Quaternion q)
+        {
+            Vector3 up = q * Vector3.up, f = q * Vector3.forward;
+            // side: + leans to its right; nod: + tips forward (down); turn: + turned to its right
+            return $"side {Mathf.Atan2(up.x, up.y) * Mathf.Rad2Deg:0.0} nod {Mathf.Atan2(up.z, up.y) * Mathf.Rad2Deg:0.0} turn {Mathf.Atan2(f.x, f.z) * Mathf.Rad2Deg:0.0}";
+        }
+
+        public void Measure()
+        {
+            if (Time.time < _measureAt || Animator == null) return;
+            _measureAt = Time.time + 3f;
+            var sb = new System.Text.StringBuilder();
+            sb.Append($"[Measure] {name} mine={(transform.parent != null && transform.parent.GetComponent<Together.Player.FirstPersonController>() != null)} hideHead={hideHeadForOwner} walk={walk} speed={speed:0.00} seated={seated} pitch={pitch:0.0} meeting={(_meeting != null ? _meeting.name : _inMirror ? "own reflection" : "nobody")} split={Split} straightened by yaw {_biasYaw * _straight:0.0} nod {_biasNod * _straight:0.0}; {_eyeNote}\n");
+            foreach (var b in new[] { HumanBodyBones.Hips, HumanBodyBones.Spine, HumanBodyBones.Chest, HumanBodyBones.UpperChest, HumanBodyBones.Neck, HumanBodyBones.Head })
+                if (Animator.GetBoneTransform(b) != null) sb.Append($"   {b}: {Tip(FromRest(b))}\n");
+            if (_head != null && _hips != null)
+            {
+                var h = transform.InverseTransformPoint(_head.position); var p = transform.InverseTransformPoint(_hips.position);
+                sb.Append($"   head stands at x {h.x:0.000} z {h.z:0.000}; hips at x {p.x:0.000} z {p.z:0.000} (0 is over the feet's middle)\n");
+            }
+            if (Vrm != null && Vrm.Runtime != null && _gaze != null)
+            {
+                sb.Append($"   asked of the eyes: right {Vrm.Runtime.LookAt.Yaw:0.0} up {Vrm.Runtime.LookAt.Pitch:0.0}\n");
+                foreach (var (eye, b) in new[] { (_eyeL, HumanBodyBones.LeftEye), (_eyeR, HumanBodyBones.RightEye) })
+                {
+                    if (eye == null) { sb.Append($"   {b}: no bone\n"); continue; }
+                    var looks = transform.rotation * FromRest(eye) * Vector3.forward;
+                    var want = (_gaze.position - eye.position).normalized;
+                    var inv = Quaternion.Inverse(transform.rotation);
+                    Vector3 l = inv * looks, w = inv * want;
+                    float yawL = Mathf.Atan2(l.x, l.z) * Mathf.Rad2Deg, yawW = Mathf.Atan2(w.x, w.z) * Mathf.Rad2Deg;
+                    float upL = Mathf.Asin(Mathf.Clamp(l.y, -1, 1)) * Mathf.Rad2Deg, upW = Mathf.Asin(Mathf.Clamp(w.y, -1, 1)) * Mathf.Rad2Deg;
+                    sb.Append($"   {b}: looks right {yawL:0.0} up {upL:0.0}; its target is right {yawW:0.0} up {upW:0.0}; MISSES by right {Mathf.DeltaAngle(yawW, yawL):0.0} up {upL - upW:0.0} (total {Vector3.Angle(looks, want):0.0}), target {(_gaze.position - eye.position).magnitude:0.00} m away, eye at {transform.InverseTransformPoint(eye.position)}\n");
+                }
+                sb.Append($"   EyesWorld (in model space) {transform.InverseTransformPoint(EyesWorld)} head joint {transform.InverseTransformPoint(_head.position)}\n");
+            }
+            Debug.Log(sb.ToString());
         }
 
         /// <summary>The phone's selfie camera is on: the head stays whole for whole frames (the body's shape is worked out
@@ -729,7 +1030,24 @@ namespace Together.Avatars
         /// <summary>Shows or hides the owner's own head for one camera's picture (a selfie shows your face).</summary>
         public void HeadVisibleForNow(bool visible)
         {
-            if (_head != null) _head.localScale = visible || !hideHeadForOwner || showHeadForSelfie ? Vector3.one : Vector3.one * 0.0001f;
+            if (_head != null) _head.localScale = Split || visible || !hideHeadForOwner || showHeadForSelfie ? Vector3.one : Vector3.one * 0.0001f;
         }
+    }
+
+    /// <summary>Turns the body's eyes after the model has done its own moving (which runs at 11000) and before the mirrors
+    /// take their pictures (11500).</summary>
+    [DefaultExecutionOrder(11200)]
+    public class AvatarEyes : MonoBehaviour
+    {
+        public AvatarBody body;
+        void LateUpdate() { if (body != null) body.TurnEyes(); }
+    }
+
+    /// <summary>Test only (-tg-gazetest): writes the body's measurements after everything else has moved it this frame.</summary>
+    [DefaultExecutionOrder(12000)]
+    public class AvatarMeasure : MonoBehaviour
+    {
+        public AvatarBody body;
+        void LateUpdate() { if (body != null) body.Measure(); }
     }
 }

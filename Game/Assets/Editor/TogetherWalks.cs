@@ -417,8 +417,66 @@ public static class TogetherWalks
                 if (hand != null) foreach (var kv in hand) c.Get(kv.Key)[i] = kv.Value;
             }
         }
+        Level(c, name, set == "soft" ? 5f : set == "strut" ? 8f : 0f);
         var clip = Save(c, name);
         Ground(c, clip, name);
+    }
+
+    /// <summary>A hip thrown out must not take the rest of the body over with it: the spine bends back until the
+    /// shoulders are as level as they were in the plain standing pose, and the neck until the head is as upright. (The
+    /// degrees asked of the spine above are only roughly what the skeleton gives, and left the whole top half leaning.)
+    /// Measured on the pose's first frame and applied to all of it, so any rocking the pose has is kept.</summary>
+    static void Level(Clip c, string name, float pop)
+    {
+        var hips = _anim.GetBoneTransform(HumanBodyBones.Hips);
+        var head = _anim.GetBoneTransform(HumanBodyBones.Head);
+        Still(); c.source.SampleAnimation(_model, 0f);
+        float Shoulders() { Vector3 l = At(HumanBodyBones.LeftUpperArm), r = At(HumanBodyBones.RightUpperArm); return Mathf.Atan2(r.y - l.y, r.x - l.x) * Mathf.Rad2Deg; }
+        float shouldersWere = Shoulders();
+        var headWas = head.rotation; var hipsWere = hips.rotation;
+        // (+ tips to the body's right, as Lean counts it)
+        float HipsTip() { var up = hips.rotation * Quaternion.Inverse(hipsWere) * Vector3.up; return Mathf.Atan2(up.x, up.y) * Mathf.Rad2Deg; }
+        float HeadTilt() { var up = head.rotation * Quaternion.Inverse(headWas) * Vector3.up; return Mathf.Atan2(up.x, up.y) * Mathf.Rad2Deg; }
+        float Now(System.Func<float> measure) { var clip = Save(c, name); Still(); clip.SampleAnimation(_model, 0f); return measure(); }
+        void Solve(string what, System.Action<float> turn, System.Func<float> measure, float want)
+        {
+            float first = Now(measure) - want, off = first;
+            for (int round = 0; round < 8 && Mathf.Abs(off) > 0.2f; round++)
+            {
+                turn(1f);
+                float slope = Now(measure) - want - off;      // what one more degree does
+                if (Mathf.Abs(slope) < 0.02f) throw new System.Exception("levelling " + name + ": " + what + " doesn't answer");
+                turn(Mathf.Clamp(-off / slope, -25f, 25f) - 1f);
+                off = Now(measure) - want;
+            }
+            Report.AppendLine($"clip {name}: {what} off by {first:0.0} degrees, now {off:0.0}");
+        }
+        System.Action<float> Muscles(params string[] muscles) => d => { foreach (var m in muscles) for (int i = 0; i <= c.frames; i++) c.Turn(m, i, d); };
+        // the whole body leans, and the legs open and close against it so they stay where they stood
+        System.Action<float> lean = d => { for (int i = 0; i <= c.frames; i++) { c.Lean(i, d); c.Turn("Left Upper Leg In-Out", i, d); c.Turn("Right Upper Leg In-Out", i, -d); } };
+        // The body's lean is counted about its middle of mass, so bending the spine back tips the hips further: the
+        // hips are brought to the tip the pose is meant to have (the hip out by 'pop' degrees) and the shoulders
+        // levelled, in turns, until both hold.
+        Dictionary<string, float[]> Keep() => c.v.ToDictionary(kv => kv.Key, kv => (float[])kv.Value.Clone());
+        void Back(Dictionary<string, float[]> kept) { c.v.Clear(); foreach (var kv in kept) c.v[kv.Key] = (float[])kv.Value.Clone(); }
+        var spine = Muscles("Spine Left-Right", "Chest Left-Right", "UpperChest Left-Right");
+        float h0 = Now(HipsTip) + pop, s0 = Now(Shoulders) - shouldersWere, h = h0, sh = s0;
+        for (int round = 0; round < 12 && (Mathf.Abs(h) > 0.15f || Mathf.Abs(sh) > 0.15f); round++)
+        {
+            var kept = Keep();
+            // (each is tried the way it will probably have to go: a muscle's reach differs either side of its middle)
+            float tl = h > 0 ? -1f : 1f, ts = sh > 0 ? 1f : -1f;
+            lean(tl); float hl = (Now(HipsTip) + pop - h) / tl, sl = (Now(Shoulders) - shouldersWere - sh) / tl; Back(kept);
+            spine(ts); float hs = (Now(HipsTip) + pop - h) / ts, ss = (Now(Shoulders) - shouldersWere - sh) / ts; Back(kept);
+            float det = hl * ss - hs * sl;
+            if (Mathf.Abs(det) < 1e-4f) throw new System.Exception("levelling " + name + ": the hips and shoulders don't answer separately");
+            float dl = Mathf.Clamp((-h * ss + sh * hs) / det, -12f, 12f), ds = Mathf.Clamp((-sh * hl + h * sl) / det, -12f, 12f);
+            lean(dl); spine(ds);
+            h = Now(HipsTip) + pop; sh = Now(Shoulders) - shouldersWere;
+        }
+        Report.AppendLine($"clip {name}: the hips' tip (wanted {-pop}) was off by {h0:0.0} degrees, now {h:0.0}; the shoulders were {s0:0.0} off level, now {sh:0.0}");
+        if (Mathf.Abs(h) > 0.5f || Mathf.Abs(sh) > 0.5f) throw new System.Exception($"levelling {name} did not settle: hips off {h:0.0}, shoulders off {sh:0.0}");
+        Solve("the head, from upright,", Muscles("Neck Tilt Left-Right", "Head Tilt Left-Right"), HeadTilt, 0f);
     }
 
     /// <summary>The right hip out and up by so many degrees: the hips tip (leaning left), the spine leans back right,

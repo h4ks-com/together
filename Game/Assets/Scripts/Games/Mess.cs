@@ -294,7 +294,7 @@ namespace Together.Games
                 var r = go.AddComponent<MeshRenderer>();
                 r.sharedMaterial = Mat(m.colour);
                 r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-                go.layer = t.gameObject.layer;
+                go.layer = Together.Avatars.AvatarBody.LayerOn(t);      // (paint on my own head isn't drawn for my own eyes: I'm inside it)
                 views.Add(go);
             }
             _peopleViews[who] = views;

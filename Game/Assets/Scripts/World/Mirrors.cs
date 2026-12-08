@@ -13,7 +13,7 @@ namespace Together.World
     /// in it). The rest keep their soft stand-in shine until I get closer. Other cameras (phone photos, Cappie's eyes,
     /// the reflections themselves) see the stand-in.
     /// </summary>
-    [DefaultExecutionOrder(10000)]      // after bodies have put the eyes where they are this frame
+    [DefaultExecutionOrder(11500)]      // after bodies have put the eyes where they are this frame, and after the models have turned their eyes and settled their hair
     public class Mirrors : MonoBehaviour
     {
         public const int Live = 2;
@@ -213,6 +213,30 @@ namespace Together.World
             Phone.PhoneCamera.KeepHead(me);
         }
 
+        /// <summary>Someone whose eyes are here, looking that way, is looking into a mirror: where their own eyes'
+        /// reflection is (straight through the glass from them, as far behind it as they are in front), and how far off
+        /// the middle of their view it is, in degrees. False when no mirror shows them their own face.</summary>
+        public static bool Reflection(Vector3 eyes, Vector3 view, out Vector3 image, out float off)
+        {
+            image = default; off = 180f;
+            bool any = false;
+            foreach (var g in All)
+            {
+                if (g.r == null || !g.r.enabled || !g.r.gameObject.activeInHierarchy) continue;
+                var t = g.r.transform;
+                Vector3 p = t.TransformPoint(g.centre), n = t.TransformDirection(g.normal).normalized;
+                float front = Vector3.Dot(eyes - p, n);
+                if (front < 0.15f || front > 5f) continue;
+                var foot = eyes - n * front;      // their face appears here on the glass
+                var b = g.r.bounds; b.Expand(0.12f);
+                if (!b.Contains(foot)) continue;
+                float a = Vector3.Angle(view, -n);
+                if (a > 35f || a >= off) continue;
+                off = a; image = eyes - n * (2f * front); any = true;
+            }
+            return any;
+        }
+
         static bool InSight(Vector3 eye, Vector3 p, Bounds b, Vector3 n)
         {
             // the middle, or failing that a point toward each end of it
@@ -257,7 +281,7 @@ namespace Together.World
             _cam.transform.SetPositionAndRotation(eye, Quaternion.LookRotation(fwd, up));
             _cam.clearFlags = main.clearFlags;
             _cam.backgroundColor = main.backgroundColor;
-            _cam.cullingMask = main.cullingMask & ~(1 << 31);
+            _cam.cullingMask = Together.Avatars.AvatarBody.Mask(main.cullingMask, false) & ~(1 << 31);      // (a mirror shows my whole body, head and all)
             _cam.nearClipPlane = 0.03f;
             _cam.farClipPlane = main.farClipPlane;
             _cam.fieldOfView = main.fieldOfView;

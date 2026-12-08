@@ -83,6 +83,8 @@ namespace Together.Net
                 body.transform.localPosition = Vector3.zero;
                 body.transform.localRotation = Quaternion.identity;
                 body.hideHeadForOwner = true;
+                body.mine = true;
+                _ = body.SplitForOwner();
                 _me.eyeHeight = body.EyeHeight;
                 _me.seatedEyeHeight = Mathf.Max(0.45f, body.EyeHeight - (body.HipHeight - 0.1f));
             }

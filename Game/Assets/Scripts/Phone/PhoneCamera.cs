@@ -55,7 +55,7 @@ namespace Together.Phone
             _cam.fieldOfView = 62f;
             _cam.nearClipPlane = 0.02f;
             _cam.farClipPlane = 120f;
-            _cam.cullingMask = ~(1 << PhoneLayer);
+            _cam.cullingMask = Together.Avatars.AvatarBody.Mask(~(1 << PhoneLayer), false);      // (my whole body, head and all)
             _cam.clearFlags = CameraClearFlags.Skybox;
             _rt = new RenderTexture(960, 720, 24, RenderTextureFormat.ARGB32) { name = "phone camera" };
             _cam.targetTexture = _rt;
@@ -163,7 +163,7 @@ namespace Together.Phone
             c._cam.targetTexture = big;
             c._cam.fieldOfView = portrait ? 70f : 62f;
             c.transform.SetPositionAndRotation(pos, rot);
-            c._cam.cullingMask = ~0 & ~(1 << PhoneLayer);
+            c._cam.cullingMask = Together.Avatars.AvatarBody.Mask(~0 & ~(1 << PhoneLayer), false);
             c._cam.Render();
             c._cam.targetTexture = c._rt;
             var jpg = Grab(big, big.width, big.height, 90);
@@ -181,7 +181,7 @@ namespace Together.Phone
             c._cam.targetTexture = rt;
             c._cam.fieldOfView = 62f;
             c.transform.SetPositionAndRotation(pos, rot);
-            c._cam.cullingMask = ~0 & ~(1 << PhoneLayer);
+            c._cam.cullingMask = Together.Avatars.AvatarBody.Mask(~0 & ~(1 << PhoneLayer), false);
             c._cam.Render();
             c._cam.targetTexture = c._rt;
             c.transform.SetPositionAndRotation(keepPos, keepRot);
@@ -216,8 +216,12 @@ namespace Together.Phone
         {
             var body = Net.NetGame.Instance != null ? Net.NetGame.Instance.MyBody : null;
             if (body != null) body.showHeadForSelfie = on;
-            bool firstPerson = body != null && body.hideHeadForOwner;
+            // (a body in two copies needs none of this: its head is never in my own view)
+            bool firstPerson = body != null && body.hideHeadForOwner && !body.Split;
             var main = Camera.main;
+            // a body that couldn't be split: the view is only let back to its usual nearness once the head has really
+            // been shrunk away again (a frame later), or the whole head shows for that frame
+            if (!on && firstPerson && _nearCam != null && !body.HeadShrunk) return;
             if (on && firstPerson && main != null)
             {
                 if (_nearCam != main) { if (_nearCam != null && _normalNear > 0) _nearCam.nearClipPlane = _normalNear; _nearCam = main; _normalNear = main.nearClipPlane; }
