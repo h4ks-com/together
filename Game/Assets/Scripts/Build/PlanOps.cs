@@ -1,0 +1,236 @@
+using System.Collections.Generic;
+using System.Linq;
+using UnityEngine;
+
+namespace Together.Build
+{
+    /// <summary>
+    /// The changes the floor-plan editor makes to a plan: moving a wall (every room edge along it goes together, with
+    /// the doors and windows in it), taking a wall out, dividing a room, adding doors, windows, stairs, hatches and
+    /// storeys. Each says why it can't be done, when it can't.
+    /// </summary>
+    public static class PlanOps
+    {
+        /// <summary>A wall as the editor sees it: every room edge on one line that joins up end to end.</summary>
+        public class Line
+        {
+            public string storey;
+            public char axis;           // 'x': the line x = pos (east and west sides); 'y': the line y = pos
+            public float pos, a, b;
+            public List<(PlanDoc.Room room, char side)> sides = new List<(PlanDoc.Room, char)>();
+        }
+
+        public static Line LineOf(PlanDoc d, PlanDoc.Room room, char side)
+        {
+            var line = new Line { storey = room.storey, axis = side == 'E' || side == 'W' ? 'x' : 'y', pos = room.Side(side) };
+            (line.a, line.b) = room.Span(side);
+            line.sides.Add((room, side));
+            string both = line.axis == 'x' ? "EW" : "NS";
+            bool grew = true;
+            while (grew)
+            {
+                grew = false;
+                foreach (var r in d.RoomsOn(room.storey))
+                    foreach (char s in both)
+                    {
+                        if (Mathf.Abs(r.Side(s) - line.pos) > 0.02f || line.sides.Contains((r, s))) continue;
+                        var (a, b) = r.Span(s);
+                        if (a > line.b + 0.01f || b < line.a - 0.01f) continue;
+                        line.sides.Add((r, s));
+                        line.a = Mathf.Min(line.a, a); line.b = Mathf.Max(line.b, b);
+                        grew = true;
+                    }
+            }
+            return line;
+        }
+
+        /// <summary>The same wall on the other storeys (a wall standing on the same line, over or under this one).</summary>
+        public static List<Line> OnOtherStoreys(PlanDoc d, Line l)
+        {
+            var found = new List<Line>();
+            foreach (var st in d.storeys)
+            {
+                if (st.id == l.storey) continue;
+                foreach (var r in d.RoomsOn(st.id))
+                {
+                    bool got = false;
+                    foreach (char s in l.axis == 'x' ? "EW" : "NS")
+                    {
+                        if (Mathf.Abs(r.Side(s) - l.pos) > 0.02f) continue;
+                        var (a, b) = r.Span(s);
+                        if (a >= l.b - 0.01f || b <= l.a + 0.01f) continue;
+                        found.Add(LineOf(d, r, s)); got = true; break;
+                    }
+                    if (got) break;
+                }
+            }
+            return found;
+        }
+
+        /// <summary>Walls against the built stairwell stay where they are.</summary>
+        public static string BuiltIn(PlanDoc d, Line l)
+        {
+            if (!d.ShaftOn(l.storey)) return null;
+            var sh = d.shaft;
+            bool on = l.axis == 'x'
+                ? (Mathf.Abs(l.pos - sh[0]) < 0.02f || Mathf.Abs(l.pos - sh[2]) < 0.02f) && l.a < sh[3] - 0.01f && l.b > sh[1] + 0.01f
+                : (Mathf.Abs(l.pos - sh[1]) < 0.02f || Mathf.Abs(l.pos - sh[3]) < 0.02f) && l.a < sh[2] - 0.01f && l.b > sh[0] + 0.01f;
+            return on ? "The stairs are built in: the walls against them stay where they are." : null;
+        }
+
+        public static void Move(PlanDoc d, Line l, float to)
+        {
+            foreach (var o in d.openings)
+                if (o.storey == l.storey && o.axis == l.axis && Mathf.Abs(o.pos - l.pos) < 0.02f && o.at >= l.a - 0.01f && o.at <= l.b + 0.01f) o.pos = to;
+            foreach (var (room, side) in l.sides) room.SetSide(side, to);
+        }
+
+        /// <summary>Takes a wall out: the two rooms it stood between become one.</summary>
+        public static string Merge(PlanDoc d, Line l)
+        {
+            if (l.sides.Count != 2 || l.sides[0].room == l.sides[1].room) return "Only a wall between exactly two rooms can be taken out.";
+            var (r1, s1) = l.sides[0]; var (r2, s2) = l.sides[1];
+            var (a1, b1) = r1.Span(s1); var (a2, b2) = r2.Span(s2);
+            if (Mathf.Abs(a1 - a2) > 0.02f || Mathf.Abs(b1 - b2) > 0.02f) return "The two rooms need to be the same width along that wall to become one.";
+            if (r1.Outdoor != r2.Outdoor) return "An indoor room and an outdoor one can't become one.";
+            r1.x0 = Mathf.Min(r1.x0, r2.x0); r1.y0 = Mathf.Min(r1.y0, r2.y0); r1.x1 = Mathf.Max(r1.x1, r2.x1); r1.y1 = Mathf.Max(r1.y1, r2.y1);
+            d.rooms.Remove(r2);
+            return null;
+        }
+
+        /// <summary>A new wall across a room, at x = c (alongY) or y = c: it becomes two rooms.</summary>
+        public static PlanDoc.Room Divide(PlanDoc d, PlanDoc.Room r, bool wallAtX, float c, out string problem)
+        {
+            problem = null;
+            float lo = wallAtX ? r.x0 : r.y0, hi = wallAtX ? r.x1 : r.y1;
+            if (c < lo + 0.99f || c > hi - 0.99f) { problem = "Each side needs to be at least a metre across."; return null; }
+            var other = new PlanDoc.Room
+            {
+                id = d.NewId("R"), name = r.name, storey = r.storey, kind = r.kind, x0 = r.x0, y0 = r.y0, x1 = r.x1, y1 = r.y1,
+                wall = r.wall, floor = r.floor, ceil = r.ceil, trim = r.trim,
+            };
+            if (wallAtX) { r.x1 = c; other.x0 = c; } else { r.y1 = c; other.y0 = c; }
+            d.rooms.Add(other);
+            return other;
+        }
+
+        public static PlanDoc.Room NewRoom(PlanDoc d, string storey, float x0, float y0, float x1, float y1)
+        {
+            var r = new PlanDoc.Room { id = d.NewId("R"), name = "Room", storey = storey, x0 = Mathf.Min(x0, x1), y0 = Mathf.Min(y0, y1), x1 = Mathf.Max(x0, x1), y1 = Mathf.Max(y0, y1) };
+            d.rooms.Add(r);
+            return r;
+        }
+
+        public static readonly (string kind, string name, float w, float zb, float zt)[] Kinds =
+        {
+            ("door", "Door", 0.9f, 0, 2.1f), ("arch", "Archway", 1.4f, 0, 2.3f), ("window", "Window", 1.4f, 0.95f, 2.25f),
+            ("bookcase", "Bookcase door", 1.0f, 0, 2.1f), ("panel", "Hidden panel", 0.9f, 0, 2.1f), ("mirror", "Mirror door", 0.8f, 0, 2.0f),
+            ("walkthrough", "Walk-through wall", 1.0f, 0, 2.1f),
+        };
+
+        public static string NameOf(string kind)
+        {
+            foreach (var k in Kinds) if (k.kind == kind) return k.name;
+            return kind == "open" ? "Opening" : kind;
+        }
+
+        /// <summary>A door, window or secret door of this kind in this side of a room (not yet added to the plan).</summary>
+        public static PlanDoc.Opening Make(PlanDoc d, string kind, PlanDoc.Room r, char side, float at, bool flip)
+        {
+            var k = Kinds.First(x => x.kind == kind);
+            var st = d.StoreyOf(r.storey);
+            float h = st != null ? st.h : 2.8f;
+            return new PlanDoc.Opening
+            {
+                id = kind + "_" + d.next, storey = r.storey, kind = kind, axis = side == 'E' || side == 'W' ? 'x' : 'y', pos = r.Side(side), at = at,
+                w = k.w, zb = k.zb, zt = Mathf.Min(k.zt, h - 0.2f), flip = flip, mullions = kind == "window" ? 1 : 0, leaf = "door_cream",
+            };
+        }
+
+        public static string CantPlace(PlanDoc d, PlanDoc.Opening o)
+        {
+            if (!d.OnAWall(o)) return "It needs a stretch of wall wide enough for it.";
+            if (d.Collides(o)) return "There is already a door or window there.";
+            return null;
+        }
+
+        static PlanDoc.Room OneRoom(PlanDoc d, string storey, PlanDoc.Rect4 f, bool indoorOnly)
+        {
+            foreach (var r in d.RoomsOn(storey))
+                if ((!indoorOnly || !r.Outdoor) && f.x0 >= r.x0 + 0.08f && f.x1 <= r.x1 - 0.08f && f.y0 >= r.y0 + 0.08f && f.y1 <= r.y1 - 0.08f) return r;
+            return null;
+        }
+
+        public static string StairProblem(PlanDoc d, PlanDoc.Stair s)
+        {
+            int at = d.IndexOf(s.storey);
+            if (at < 0 || at + 1 >= d.storeys.Count) return "There is no storey above for stairs to reach. Add one first.";
+            var f = d.Footprint(s);
+            if (OneRoom(d, s.storey, f, true) == null) return "Stairs need to stand wholly inside one room.";
+            string up = d.storeys[at + 1].id;
+            if ((d.ShaftOn(s.storey) || d.ShaftOn(up)) && f.Overlaps(d.Shaft)) return "That is where the built stairs are.";
+            // at the top there must be floor to step out onto, in the same room the flight comes up in
+            var top = f;
+            switch (s.dir) { case 0: top.y1 += 0.9f; break; case 1: top.x1 += 0.9f; break; case 2: top.y0 -= 0.9f; break; default: top.x0 -= 0.9f; break; }
+            if (OneRoom(d, up, top, false) == null) return "At the top they would come up through a wall, or where there is no floor to step onto.";
+            foreach (var o in d.stairs) if (o != s && (o.storey == s.storey || d.IndexOf(o.storey) == at - 1 || d.IndexOf(o.storey) == at + 1) && d.Footprint(o).Overlaps(f)) return "They would run into the other stairs.";
+            foreach (var h in d.hatches) if ((h.storey == s.storey || h.storey == up) && PlanDoc.Footprint(h).Overlaps(f)) return "They would run into a hatch.";
+            return null;
+        }
+
+        public static string HatchProblem(PlanDoc d, PlanDoc.Hatch h)
+        {
+            int at = d.IndexOf(h.storey);
+            if (at <= 0) return "There is nothing under the bottom storey for a hatch to lead to.";
+            var f = PlanDoc.Footprint(h);
+            var wide = new PlanDoc.Rect4(f.x0 - 0.1f, f.y0 - 0.6f, f.x1 + 0.1f, f.y1 + 0.1f);      // room to climb out, on its south side
+            if (OneRoom(d, h.storey, wide, true) == null) return "A hatch needs floor round it, inside one room.";
+            string below = d.storeys[at - 1].id;
+            if (OneRoom(d, below, f, true) == null) return "Its ladder needs a room underneath to stand in.";
+            if ((d.ShaftOn(h.storey)) && f.Overlaps(d.Shaft)) return "That is where the built stairs are.";
+            foreach (var s in d.stairs) if ((s.storey == below || s.storey == h.storey) && d.Footprint(s).Overlaps(wide)) return "It would be in the way of the stairs.";
+            foreach (var o in d.hatches) if (o != h && o.storey == h.storey && PlanDoc.Footprint(o).Overlaps(wide)) return "There is a hatch there already.";
+            return null;
+        }
+
+        /// <summary>Why the whole plan can't be built, or null.</summary>
+        public static string Problem(PlanDoc d)
+        {
+            string p = d.Problem();
+            if (p != null) return p;
+            foreach (var s in d.stairs) { p = StairProblem(d, s); if (p != null) return "The stairs: " + char.ToLowerInvariant(p[0]) + p.Substring(1); }
+            foreach (var h in d.hatches) { p = HatchProblem(d, h); if (p != null) return "The hatch: " + char.ToLowerInvariant(p[0]) + p.Substring(1); }
+            return null;
+        }
+
+        static readonly string[] Ordinals = { "Ground", "First", "Second", "Third", "Fourth", "Fifth", "Sixth", "Seventh", "Eighth" };
+
+        /// <summary>A new storey on top, with the same rooms as the one under it (bare, no doors yet).</summary>
+        public static string AddStorey(PlanDoc d)
+        {
+            if (d.storeys.Count >= 8) return "Eight storeys is as tall as the house goes.";
+            var top = d.storeys[d.storeys.Count - 1];
+            int floorNo = d.storeys.Count - d.storeys.FindIndex(s => Mathf.Abs(s.z) < 0.01f);
+            var st = new PlanDoc.Storey { id = d.NewId("S"), name = (floorNo >= 0 && floorNo < Ordinals.Length ? Ordinals[floorNo] : "Top") + " floor", z = top.z + top.h + 0.3f, h = 2.8f };
+            var under = d.RoomsOn(top.id).Where(r => !r.Outdoor).ToList();
+            if (under.Count == 0) under = d.RoomsOn(top.id).ToList();
+            d.storeys.Add(st);
+            foreach (var r in under)
+                d.rooms.Add(new PlanDoc.Room { id = d.NewId("R"), name = "Room", storey = st.id, x0 = r.x0, y0 = r.y0, x1 = r.x1, y1 = r.y1 });
+            return null;
+        }
+
+        public static string RemoveTopStorey(PlanDoc d)
+        {
+            if (d.storeys.Count <= d.shaftStoreys) return "The storeys the house was built with stay; only ones you added can be taken off.";
+            var top = d.storeys[d.storeys.Count - 1];
+            string below = d.storeys[d.storeys.Count - 2].id;
+            d.rooms.RemoveAll(r => r.storey == top.id);
+            d.openings.RemoveAll(o => o.storey == top.id);
+            d.hatches.RemoveAll(h => h.storey == top.id);
+            d.stairs.RemoveAll(s => s.storey == top.id || s.storey == below);
+            d.storeys.Remove(top);
+            return null;
+        }
+    }
+}

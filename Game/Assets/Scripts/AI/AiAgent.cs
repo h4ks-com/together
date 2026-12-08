@@ -1032,7 +1032,7 @@ RIGHT NOW (" + DateTime.Now.ToString("dddd HH:mm") + @")
             if (Time.time - _doorTried > 1.5f && Physics.Raycast(chest, fwd, out var hit, 1.3f, ~0, QueryTriggerInteraction.Ignore))
             {
                 var door = hit.collider.GetComponentInParent<Door>();
-                if (door != null)
+                if (door != null && !door.secret)
                 {
                     door = door.Target;
                     _doorTried = Time.time;
@@ -1050,7 +1050,7 @@ RIGHT NOW (" + DateTime.Now.ToString("dddd HH:mm") + @")
                 foreach (var c in Physics.OverlapSphere(chest, 1.3f, ~0, QueryTriggerInteraction.Ignore))
                 {
                     var d = c.GetComponentInParent<Door>();
-                    if (d == null) continue;
+                    if (d == null || d.secret) continue;
                     d = d.Target;
                     if (!d.locked && d.State == 0) { _net.RequestDoor(d, d.StateWanted(pos)); break; }
                 }

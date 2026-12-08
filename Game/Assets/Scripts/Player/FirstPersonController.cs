@@ -218,7 +218,7 @@ namespace Together.Player
         {
             if (Seated || !LookedAt(out var hit)) return;
             var door = hit.collider.GetComponentInParent<Door>();
-            if (door == null) return;
+            if (door == null || door.secret) return;
             door = door.Target;
             var net = Together.Net.NetGame.Instance;
             if (net != null) net.RequestLock(door);
@@ -234,6 +234,17 @@ namespace Together.Player
 
         /// <summary>The first thing in my line of sight within reach (for tools that need to know what I'm looking at).</summary>
         public bool LookingAt(out RaycastHit hit) => LookedAt(out hit);
+
+        /// <summary>Puts me somewhere else at once (up a ladder).</summary>
+        public void Warp(Vector3 to)
+        {
+            if (Seated) return;
+            _cc.enabled = false;
+            transform.position = to;
+            _cc.enabled = true;
+            _fall = 0;
+            _velocity = Vector3.zero;
+        }
 
         public void StandUp()
         {
@@ -261,6 +272,14 @@ namespace Together.Player
             if (door != null)
             {
                 door = door.Target;
+                if (door.secret)
+                {
+                    // a secret door is only a wall, a bookcase, a mirror: unless you press its one hidden spot
+                    var spot = door.GetComponentInChildren<Together.Build.SecretSpot>();
+                    if (spot == null || !spot.Near(hit.point)) return false;
+                    spot.Use(this);
+                    return true;
+                }
                 if (door.locked) { if (net != null) net.Notice("It's locked."); return false; }
                 int want = door.StateWanted(transform.position);
                 if (net != null) net.RequestDoor(door, want);

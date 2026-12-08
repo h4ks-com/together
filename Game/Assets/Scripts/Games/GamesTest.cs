@@ -564,6 +564,78 @@ namespace Together.Games
                 Check("radio: the phone can turn a radio only from near it", !radios[0].Near(radios[0].transform.position + Vector3.right * 60f) && radios[0].Near(radios[0].transform.position + Vector3.right * 1f));
             }
 
+            {
+                // the house's own shape: "your house", changed from its floor plan
+                var doc = Together.Build.YourHouse.Editable();
+                var bed1 = doc.rooms.First(r => r.id == "U_Bed1"); var bed2 = doc.rooms.First(r => r.id == "U_Bed2"); var bed3 = doc.rooms.First(r => r.id == "U_Bed3");
+                var line = Together.Build.PlanOps.LineOf(doc, bed1, 'N');
+                Check($"house: the wall between bedrooms 1 and 2 is one wall with a side in each ({line.sides.Count} sides at {line.pos})", line.sides.Count == 2 && Mathf.Abs(line.pos - 7f) < 0.01f);
+                Together.Build.PlanOps.Move(doc, line, 6.5f);
+                Check("house: dragging it changes both rooms together", Mathf.Abs(bed1.y1 - 6.5f) < 1e-4f && Mathf.Abs(bed2.y0 - 6.5f) < 1e-4f);
+                var half = Together.Build.PlanOps.Divide(doc, bed3, false, 17.5f, out var no);
+                Check("house: a wall across bedroom 3 makes two rooms of it", half != null && no == null && Mathf.Abs(bed3.y1 - 17.5f) < 1e-4f && Mathf.Abs(half.y0 - 17.5f) < 1e-4f);
+                Together.Build.PlanDoc.Opening Put(string kind, Together.Build.PlanDoc.Room r, char side, float at)
+                {
+                    var o = Together.Build.PlanOps.Make(doc, kind, r, side, at, false);
+                    if (Together.Build.PlanOps.CantPlace(doc, o) != null) return null;
+                    o.id = doc.NewId(kind + "_"); doc.openings.Add(o);
+                    return o;
+                }
+                var door = Put("door", half, 'S', 5f);
+                var clash = Together.Build.PlanOps.Make(doc, "window", half, 'S', 5.2f, false);
+                var bookcase = Put("bookcase", bed1, 'N', 3f);
+                var panel = Put("panel", bed1, 'E', 2f);
+                var mirror = Put("mirror", bed2, 'E', 9.5f);
+                var through = Put("walkthrough", half, 'S', 8f);
+                Together.Build.PlanDoc.Opening window = null;      // (wherever the north wall has room between the windows it was built with)
+                for (float at = 1f; at < 9.5f && window == null; at += 0.5f) window = Put("window", half, 'N', at);
+                Check($"house: a door, a window and the four secret doors go into walls ({(door != null ? 1 : 0)}{(window != null ? 1 : 0)}{(bookcase != null ? 1 : 0)}{(panel != null ? 1 : 0)}{(mirror != null ? 1 : 0)}{(through != null ? 1 : 0)})", door != null && bookcase != null && panel != null && mirror != null && through != null && window != null);
+                Check("house: nothing goes where a door already is", Together.Build.PlanOps.CantPlace(doc, clash) != null);
+                Check("house: a wall against the built stairs can't be moved", Together.Build.PlanOps.BuiltIn(doc, Together.Build.PlanOps.LineOf(doc, doc.rooms.First(r => r.id == "U_HallW"), 'E')) != null);
+                Check("house: the built storeys can't be taken off", Together.Build.PlanOps.RemoveTopStorey(doc) != null && doc.storeys.Count == 4);
+                Check("house: a storey is added on top", Together.Build.PlanOps.AddStorey(doc) == null && doc.storeys.Count == 5);
+                var stairs = new Together.Build.PlanDoc.Stair { id = doc.NewId("stairs_"), storey = "A", x = 7f, y = 2f, dir = 0 };
+                doc.stairs.Add(stairs);
+                var hatch = new Together.Build.PlanDoc.Hatch { id = doc.NewId("hatch_"), storey = "U", x = 5f, y = 3f };
+                doc.hatches.Add(hatch);
+                var badStairs = new Together.Build.PlanDoc.Stair { id = "x", storey = "U", x = 12f, y = 9f, dir = 0 };
+                Check($"house: stairs up to it and a hatch in a floor fit ({Together.Build.PlanOps.Problem(doc) ?? "fine"})", Together.Build.PlanOps.Problem(doc) == null);
+                Check("house: stairs can't be built over the built stairs", Together.Build.PlanOps.StairProblem(doc, badStairs) != null);
+                Together.Build.YourHouse.Commit(doc, true);
+                yield return new WaitForSeconds(0.5f);
+                var newWall = GameObject.Find("U_Bed1_wall_N");
+                Check("house: it is built: your walls stand and the built ones are put away", Together.Build.HouseBuilder.Yours && newWall != null && newWall.transform.root.name == "Your house");
+                Check($"house: five storeys now ({Together.Build.HousePlan.Storeys.Count}), and the new half of bedroom 3 is a room", Together.Build.HousePlan.Storeys.Count == 5 && Together.Build.HousePlan.At(new Vector3(-5f, 3.3f + 1f, -19f))?.id == half.id);
+                Check("house: the stairs, the hatch and its ladder are there", GameObject.Find("Stairs_" + stairs.id + "_Steps") != null && GameObject.Find("Secret_" + hatch.id + "_Lid") != null && GameObject.Find("Hatch_" + hatch.id + "_Ladder") != null);
+                Check("house: the living room keeps its hearts on the new walls", Together.Build.Coverings.SurfaceNamed("G_Living_wall_N")?.renderers.Any(r => r != null && r.transform.root.name == "Your house" && r.sharedMaterials.Any(m => m != null && m.name == "wall_hearts_pink_on_white")) ?? false);
+                var leaf = GameObject.Find("Secret_" + bookcase.id + "_Leaf");
+                var secret = leaf != null ? leaf.GetComponent<Together.World.Door>() : null;
+                var spot = leaf != null ? leaf.GetComponentInChildren<Together.Build.SecretSpot>() : null;
+                Check("house: the bookcase is a secret door with one hidden spot", secret != null && secret.secret && spot != null);
+                if (secret != null && spot != null)
+                {
+                    var shut = leaf.GetComponent<Renderer>().bounds;
+                    // (looked at low down on one side, away from the book)
+                    if (Physics.Raycast(new Vector3(shut.center.x + 0.38f, shut.min.y + 0.3f, shut.center.z + 1f), Vector3.back, out var hit, 2f, ~0, QueryTriggerInteraction.Ignore))
+                        Check($"house: pressing Use on the bookcase itself does nothing (looked at {hit.collider.name})", !_me.UseHit(hit) && secret.State == 0);
+                    else Log("house: couldn't look at the bookcase from here");
+                    spot.Use(_me);
+                    yield return new WaitForSeconds(1.2f);
+                    float swung = leaf.GetComponent<Renderer>().bounds.center.z - shut.center.z;
+                    Check($"house: pulling its one book swings it open, out into the room it faces ({swung:0.00} m)", secret.State != 0 && swung > 0.2f);
+                }
+                var mdoor = GameObject.Find("Secret_" + mirror.id + "_Leaf");
+                Check("house: the mirror door has mirror glass", mdoor != null && mdoor.GetComponent<Renderer>().sharedMaterials.Any(m => m != null && m.name.Contains("mirror")));
+                var pdoor = GameObject.Find("Secret_" + panel.id + "_Leaf");
+                Check("house: the hidden panel wears its rooms' walls", pdoor != null && pdoor.GetComponentsInChildren<Renderer>().Any(r => r.name == "U_Bed1_wall_E") && Together.Build.Coverings.SurfaceNamed("U_Bed1_wall_E").renderers.Count >= 2);
+                bool solid = Physics.Raycast(Together.Build.PlanDoc.World(8f, 17.5f - 1f, 3.3f + 1f), Vector3.back, out var th, 2f, ~0, QueryTriggerInteraction.Ignore);
+                bool solidBeside = Physics.Raycast(Together.Build.PlanDoc.World(9.2f, 17.5f - 1f, 3.3f + 1f), Vector3.back, out var th2, 2f, ~0, QueryTriggerInteraction.Ignore);
+                Check($"house: the walk-through wall is drawn but isn't there to touch (beside it: {(solidBeside ? th2.collider.name : "nothing")}; through it: {(solid ? th.collider.name : "nothing")})",
+                    solidBeside && !solid && GameObject.FindObjectsByType<MeshRenderer>(FindObjectsSortMode.None).Count(r => r.name == half.id + "_wall_S") >= 2);
+                Log($"house: {Together.Build.YourHouse.Fingerprint()}");
+                Say("house=" + bookcase.id);
+            }
+
             Report();
             var tbl = TestTable();
             Log($"for the late one: pool {(tbl != null ? Hash(tbl.sim) : "none")}, paint {Mess.PaintMarks}");
@@ -671,6 +743,17 @@ namespace Together.Games
                     Check($"guest: anyone can turn a radio up, through the host ({gr[gr.Count - 1].Level:0.00})", Mathf.Abs(gr[gr.Count - 1].Level - 0.8f) < 1e-3f);
                 }
             }
+
+            for (float w = 0; w < 120f && !_heard.Any(x => x.StartsWith("house=")); w += Time.deltaTime) yield return null;
+            yield return new WaitForSeconds(1.5f);
+            {
+                var bk = _heard.FirstOrDefault(x => x.StartsWith("house="))?.Substring(6);
+                var leaf = GameObject.Find("Secret_" + bk + "_Leaf");
+                Log($"house: {Together.Build.YourHouse.Fingerprint()}");
+                Check($"guest: the host's house is built here ({Together.Build.HousePlan.Storeys.Count} storeys)", Together.Build.HouseBuilder.Yours && Together.Build.HousePlan.Storeys.Count == 5);
+                Check("guest: the host's secret bookcase stands open here too", leaf != null && leaf.GetComponent<Together.World.Door>().State != 0);
+                Check("guest: the hearts are on the host's new walls", Together.Build.Coverings.SurfaceNamed("G_Living_wall_N")?.renderers.Any(r => r != null && r.transform.root.name == "Your house" && r.sharedMaterials.Any(m => m != null && m.name == "wall_hearts_pink_on_white")) ?? false);
+            }
             yield return Await("wiped", 300f);
             yield return new WaitForSeconds(0.5f);
             Check("guest: the host's wipe cleans the house here too", Mess.PaintMarks == 0 && Mess.Flakes == 0);
@@ -700,6 +783,13 @@ namespace Together.Games
             Check($"late: the laser machine was handed over as the host set it up ({(lateLaser != null ? lateLaser.S.ToJson().ToString(Newtonsoft.Json.Formatting.None) : "none")})", lateLaser != null && lateLaser.S.text == "HI THERE!" && lateLaser.S.mode == "rainbow");
             Check($"late: the painted walls and floor were handed over ({Together.Build.Coverings.Worn.Count} surfaces)", Together.Build.Coverings.WornBy("G_Living_wall_N") == "hearts@pink_on_white" && Together.Build.Coverings.WornBy("G_Living_floor") == "checker@pink_and_white"
                 && (Together.Build.Coverings.SurfaceNamed("G_Living_wall_N")?.renderers[0].sharedMaterials.Any(m => m != null && m.name == "wall_hearts_pink_on_white") ?? false));
+
+            {
+                for (float w = 0; w < 20f && !Together.Build.HouseBuilder.Yours; w += Time.deltaTime) yield return null;
+                Log($"house: {Together.Build.YourHouse.Fingerprint()}");
+                Check($"late: the host's house was handed over ({Together.Build.HousePlan.Storeys.Count} storeys)", Together.Build.HouseBuilder.Yours && Together.Build.HousePlan.Storeys.Count == 5);
+                Check("late: with its secret bookcase standing open", Together.World.Door.All.Any(d => d != null && d.secret && d.name.Contains("bookcase") && d.State != 0));
+            }
             if (Together.Media.Radio.All.Count > 0) Check($"late: the radio's volume was handed over ({Together.Media.Radio.All[0].Level:0.00})", Mathf.Abs(Together.Media.Radio.All[0].Level - 0.35f) < 1e-3f);
             Say("late-done");
             yield return Await("wiped", 120f);

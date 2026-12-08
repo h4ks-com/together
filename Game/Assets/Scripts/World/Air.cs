@@ -34,6 +34,7 @@ namespace Together.World
         {
             if (_moods == null) { _moods = FindFirstObjectByType<MoodController>(); if (_moods == null) return; }
             if (!_tidied) Tidy();
+            if (!_hooked) { _hooked = true; Together.Build.HouseBuilder.Changed += () => { if (this != null && _sheets != null) Build(); }; }
             if (_sheetMat == null && !Materials()) return;
             string now = _moods.Current;
             if (now != _mood)
@@ -95,6 +96,8 @@ namespace Together.World
         }
 
         // ------------------------------------------------------------------ building the shafts for a mood
+
+        bool _hooked;
 
         void Build()
         {

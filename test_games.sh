@@ -46,6 +46,8 @@ H=$(val host "pistol P:[^ ]* has " ); G=$(val guest "pistol P:[^ ]* has ")
 check "both know how full the pistol is ($H / $G)" '[ -n "$H" ] && [ "$H" = "$G" ]'
 H=$(val host "for the late one: " ); L=$(val late "on arrival: ")
 check "the late one gets the pool table and the paint as they stand ($H / $L)" '[ -n "$H" ] && [ "$H" = "$L" ]'
+H=$(val host "house: "); G=$(val guest "house: "); L=$(val late "house: ")
+check "the same house stands in all three games ($H / $G / $L)" '[ -n "$H" ] && [ "$H" != "built" ] && [ "$H" = "$G" ] && [ "$H" = "$L" ]'
 check "every game finished its script" 'grep -q "\[GameTest\] finished" $OUT/host.log && grep -q "\[GameTest\] finished" $OUT/guest.log && grep -q "\[GameTest\] finished" $OUT/late.log'
-check "no errors from the games in the logs" '! grep -E "NullReferenceException|IndexOutOfRange|\[Games\] bad|\[Pool\].*Exception" $OUT/host.log $OUT/guest.log $OUT/late.log'
+check "no errors from the games in the logs" '! grep -E "NullReferenceException|IndexOutOfRange|\[Games\] bad|\[Pool\].*Exception|\[House\] couldn" $OUT/host.log $OUT/guest.log $OUT/late.log'
 exit $fail

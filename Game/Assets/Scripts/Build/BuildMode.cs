@@ -17,7 +17,7 @@ namespace Together.Build
     /// already there to pick it up and move it; Delete removes it; C copies it. Ctrl+Z / Ctrl+Y undo and redo.
     /// Every change is sent to everyone and saved on the host's computer.
     /// </summary>
-    public class BuildMode : MonoBehaviour
+    public partial class BuildMode : MonoBehaviour
     {
         public static BuildMode Instance { get; private set; }
         public static bool Active => Instance != null && Instance._active;
@@ -98,12 +98,15 @@ namespace Together.Build
 
         void LoadData()
         {
-            _storeys = new List<(string, float, float)>();
-            var house = Resources.Load<TextAsset>("house");
-            if (house != null)
-                foreach (var s in (JArray)JObject.Parse(house.text)["storeys"])
-                    _storeys.Add(((string)s["name"], (float)s["z"], (float)s["h"]));
-            if (_storeys.Count == 0) _storeys.Add(("Downstairs", 0, 3));
+            _storeys = HousePlan.Storeys;
+            // the house was rebuilt (or the built one came back): its storeys may have changed, and the view is cut again
+            HouseBuilder.Changed += () =>
+            {
+                if (this == null) return;
+                _storeys = HousePlan.Storeys;
+                _storey = Mathf.Clamp(_storey, 0, _storeys.Count - 1);
+                if (_active) Cutaway();
+            };
             _catalogue = new List<(string, string, string)>();
             var cat = Resources.Load<TextAsset>("catalogue");
             if (cat != null)
@@ -143,6 +146,7 @@ namespace Together.Build
             for (int i = 0; i < _storeys.Count; i++) if (at.y >= _storeys[i].z - 0.5f) _storey = i;
             Cutaway();
             BuildPanel();
+            if (_mode == "plan") PlanEnter();
             Cursor.lockState = CursorLockMode.None;
             Cursor.visible = true;
             Debug.Log("[Build] build mode on");
@@ -151,6 +155,8 @@ namespace Together.Build
         void Leave()
         {
             CancelCarry();
+            PlanLeave();
+            _plan = null;
             _active = false;
             RestoreCutaway();
             if (_canvas != null) Destroy(_canvas.gameObject);
@@ -209,11 +215,12 @@ namespace Together.Build
             var mouse = Mouse.current;
             if (kb == null || mouse == null) return;
             if (Controls.DownAlways("build")) { Leave(); return; }
+            bool overPanel = EventSystem.current != null && EventSystem.current.IsPointerOverGameObject();
+            bool ctrl = kb.leftCtrlKey.isPressed || kb.rightCtrlKey.isPressed;
+            if (_mode == "plan" && (_drag != null || !kb.escapeKey.wasPressedThisFrame)) { PlanUpdate(kb, mouse, overPanel, ctrl); return; }
             if (kb.escapeKey.wasPressedThisFrame) { if (_carrying != null) CancelCarry(); else Leave(); return; }
 
             MoveCamera(kb, mouse);
-            bool overPanel = EventSystem.current != null && EventSystem.current.IsPointerOverGameObject();
-            bool ctrl = kb.leftCtrlKey.isPressed || kb.rightCtrlKey.isPressed;
             if (_mode == "paint") { PaintUpdate(kb, mouse, overPanel, ctrl); return; }
             if (ctrl && kb.zKey.wasPressedThisFrame && !kb.leftShiftKey.isPressed) { CancelCarry(); Say(HouseLayout.Undo() ? "Undone." : "Nothing to undo."); }
             if (ctrl && (kb.yKey.wasPressedThisFrame || (kb.zKey.wasPressedThisFrame && kb.leftShiftKey.isPressed))) { CancelCarry(); Say(HouseLayout.Redo() ? "Redone." : "Nothing to redo."); }
@@ -322,7 +329,9 @@ namespace Together.Build
         {
             if (_mode == mode) return;
             CancelCarry();
+            if (_mode == "plan") { PlanLeave(); _plan = null; }
             _mode = mode;
+            if (_mode == "plan") PlanEnter();
             _box.positionCount = 0;
             ShowSwatches(null);
             FillTabs();
@@ -332,7 +341,8 @@ namespace Together.Build
         void FillTabs()
         {
             foreach (Transform t in _tabs) Destroy(t.gameObject);
-            if (_mode == "paint")
+            if (_mode == "plan") FillPlanTabs();
+            else if (_mode == "paint")
                 foreach (var g in Coverings.Groups)
                 {
                     var group = g;
@@ -864,7 +874,7 @@ namespace Together.Build
             mrow.childControlWidth = true; mrow.childControlHeight = true; mrow.childForceExpandWidth = false; mrow.childForceExpandHeight = false;
             var mfit = modes.gameObject.AddComponent<ContentSizeFitter>();
             mfit.horizontalFit = mfit.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
-            foreach (var (id, label) in new[] { ("things", "Furnish"), ("paint", "Decorate") })
+            foreach (var (id, label) in new[] { ("things", "Furnish"), ("paint", "Decorate"), ("plan", "Floor plan") })
             {
                 var mode = id;
                 var b = Button(_modes, label, () => SetMode(mode));
@@ -919,7 +929,8 @@ namespace Together.Build
         {
             foreach (Transform t in _tiles) Destroy(t.gameObject);
             _tiles.anchoredPosition = new Vector2(0, _tiles.anchoredPosition.y);      // a new category starts at its beginning
-            if (_mode == "paint") FillCoverTiles();
+            if (_mode == "plan") FillPlanTiles();
+            else if (_mode == "paint") FillCoverTiles();
             else foreach (var it in _catalogue.Where(c => c.cat == _category))
             {
                 var id = it.id;

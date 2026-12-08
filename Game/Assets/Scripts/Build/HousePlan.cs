@@ -21,6 +21,81 @@ namespace Together.Build
         }
 
         static List<Room> _rooms;
+        static List<(string name, float z, float h)> _storeys;
+
+        /// <summary>The storeys, bottom to top.</summary>
+        public static List<(string name, float z, float h)> Storeys
+        {
+            get
+            {
+                if (_storeys != null) return _storeys;
+                _storeys = new List<(string, float, float)>();
+                var house = Resources.Load<TextAsset>("house");
+                if (house != null)
+                    foreach (var s in (JArray)JObject.Parse(house.text)["storeys"]) _storeys.Add(((string)s["name"], (float)s["z"], (float)s["h"]));
+                if (_storeys.Count == 0) _storeys.Add(("Downstairs", 0, 3));
+                return _storeys;
+            }
+        }
+
+        /// <summary>The house is now this plan (your house, built from its floor plan); null: the house as it was built.</summary>
+        public static void Use(PlanDoc d)
+        {
+            _rooms = null; _windows = null; _storeys = null;
+            if (d == null) return;
+            _storeys = new List<(string, float, float)>();
+            _rooms = new List<Room>();
+            _windows = new List<Window>();
+            foreach (var s in d.storeys)
+            {
+                _storeys.Add((s.name, s.z, s.h));
+                foreach (var r in d.RoomsOn(s.id))
+                {
+                    var min = new Vector3(-r.x1, s.z, -r.y1);
+                    var max = new Vector3(-r.x0, s.z + (r.Outdoor ? 2.6f : s.h), -r.y0);
+                    _rooms.Add(new Room { id = r.id, name = r.name, storey = s.id, storeyName = s.name, kind = r.kind, box = new Bounds((min + max) * 0.5f, max - min) });
+                }
+            }
+            if (d.shaftStoreys > 0 && d.storeys.Count > 0)
+            {
+                int top = Mathf.Min(d.shaftStoreys, d.storeys.Count) - 1;
+                var min = new Vector3(-d.shaft[2], d.storeys[0].z, -d.shaft[3]);
+                var max = new Vector3(-d.shaft[0], d.storeys[top].z + 1.2f, -d.shaft[1]);
+                _rooms.Add(new Room { id = "Stair", name = "Stairs", storey = "*", storeyName = "*", kind = "stair", box = new Bounds((min + max) * 0.5f, max - min) });
+            }
+            foreach (var o in d.openings)
+            {
+                if (!o.IsWindow) continue;
+                var st = d.StoreyOf(o.storey);
+                if (st == null) continue;
+                foreach (var r in d.RoomsOn(o.storey))
+                {
+                    if (r.Outdoor) continue;
+                    bool done = false;
+                    foreach (char side in o.axis == 'x' ? "EW" : "NS")
+                    {
+                        if (Mathf.Abs(r.Side(side) - o.pos) > 0.02f) continue;
+                        var (a, b) = r.Span(side);
+                        if (o.at < a || o.at > b) continue;
+                        bool outside = false;
+                        foreach (var (ea, eb) in d.OutsideStretches(r, side)) if (o.at > ea && o.at < eb) outside = true;
+                        if (!outside) continue;
+                        float z = st.z + (o.zb + o.zt) / 2f;
+                        Vector3 c, inward, right;
+                        switch (side)
+                        {
+                            case 'N': c = new Vector3(-o.at, z, -o.pos); inward = new Vector3(0, 0, 1); right = Vector3.right; break;
+                            case 'S': c = new Vector3(-o.at, z, -o.pos); inward = new Vector3(0, 0, -1); right = Vector3.right; break;
+                            case 'E': c = new Vector3(-o.pos, z, -o.at); inward = new Vector3(1, 0, 0); right = Vector3.forward; break;
+                            default: c = new Vector3(-o.pos, z, -o.at); inward = new Vector3(-1, 0, 0); right = Vector3.forward; break;
+                        }
+                        _windows.Add(new Window { name = "Win_" + o.id, room = _rooms.Find(x => x.id == r.id), centre = c, inward = inward, right = right, up = Vector3.up, w = o.w, h = o.zt - o.zb, panes = o.mullions + 1 });
+                        done = true; break;
+                    }
+                    if (done) break;
+                }
+            }
+        }
 
         public static List<Room> Rooms
         {

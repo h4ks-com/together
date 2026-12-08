@@ -156,7 +156,19 @@ namespace Together.Build
             public Kind kind;
             public List<Renderer> renderers = new List<Renderer>();
             public List<Material[]> built = new List<Material[]>();      // each renderer's materials as the house was built
-            public Bounds Bounds { get { var b = renderers[0].bounds; foreach (var r in renderers) b.Encapsulate(r.bounds); return b; } }
+            public Bounds Bounds
+            {
+                get
+                {
+                    Bounds b = default; bool any = false;
+                    foreach (var r in renderers)
+                    {
+                        if (r == null) continue;
+                        if (!any) { b = r.bounds; any = true; } else b.Encapsulate(r.bounds);
+                    }
+                    return b;
+                }
+            }
         }
 
         static readonly Dictionary<string, Surface> Surfaces = new Dictionary<string, Surface>();
@@ -182,7 +194,7 @@ namespace Together.Build
             _found = true;
             Surfaces.Clear(); ByRenderer.Clear();
             foreach (var r in UnityEngine.Object.FindObjectsByType<MeshRenderer>(FindObjectsInactive.Include, FindObjectsSortMode.None))
-                Register(r);
+                if (r.gameObject.activeInHierarchy) Register(r);      // (the built house's shell, put away while your own is shown, isn't a surface)
         }
 
         /// <summary>A newly made piece of shell (the house editor's walls and floors) joins the surfaces.</summary>

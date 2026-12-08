@@ -33,6 +33,8 @@ namespace Together.Net
                 int ci = System.Array.IndexOf(ca, "-tg-cover");
                 if (ci >= 0 && ci + 1 < ca.Length) StartCoroutine(CoverArg(ca[ci + 1]));
             }
+            // test: -tg-yourhouse shows the house built from its plan (unchanged), to compare with the built one
+            if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-tg-yourhouse") >= 0) StartCoroutine(YourHouseArg());
             // test: -tg-layoutcheck writes what this game shows (every placed or moved thing) to the log after 30 s
             if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-tg-layoutcheck") >= 0) StartCoroutine(LayoutCheck());
         }
@@ -44,6 +46,31 @@ namespace Together.Net
             {
                 var kv = part.Split('=');
                 if (kv.Length == 2) Coverings.Set(kv[0], kv[1]);
+            }
+        }
+
+        System.Collections.IEnumerator YourHouseArg()
+        {
+            yield return new WaitForSeconds(5f);
+            if (InRoom && !IsHost) yield break;
+            var args = System.Environment.GetCommandLineArgs();
+            var doc = PlanDoc.Built();
+            if (System.Array.IndexOf(args, "-tg-secrets") >= 0)
+            {
+                // a bookcase door and a mirror door in the entrance hall's west wall, facing the hall; a hatch upstairs
+                var hall = doc.rooms.Find(r => r.id == "G_HallS");
+                foreach (var (kind, at) in new[] { ("bookcase", 6.9f), ("mirror", 5.6f), ("panel", 1.2f) })
+                {
+                    var o = PlanOps.Make(doc, kind, hall, 'W', at, true);
+                    o.id = doc.NewId(kind + "_");
+                    if (PlanOps.CantPlace(doc, o) == null) doc.openings.Add(o);
+                }
+            }
+            YourHouse.Commit(doc, true);
+            if (System.Array.IndexOf(args, "-tg-plantest") >= 0)
+            {
+                yield return new WaitForSeconds(3f);
+                BuildMode.Instance.TestPlan("move");
             }
         }
 

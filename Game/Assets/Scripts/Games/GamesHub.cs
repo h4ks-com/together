@@ -190,6 +190,10 @@ namespace Together.Games
                     if (from != RelayProtocol.HostId) break;      // only the host paints the house
                     Together.Build.Coverings.Heard(JObject.Parse(header));
                     break;
+                case "plan":
+                    if (from != RelayProtocol.HostId) break;      // only the host changes the house
+                    Together.Build.YourHouse.Heard(header, data);
+                    break;
                 case "gamesall":
                     if (from != RelayProtocol.HostId) break;
                     ReadExtras(JObject.Parse(header));
@@ -214,6 +218,7 @@ namespace Together.Games
         void SendAll(byte id)
         {
             Debug.Log($"[Games] telling {id} how the games stand ({Mess.PaintMarks} splashes, {PoolTable.All.Count} pool tables)");
+            Together.Build.YourHouse.SendTo(id);
             _net.SendEnvelope(id, "gamesall", Extras().ToString(Newtonsoft.Json.Formatting.None), Mess.Pack(true));
             foreach (var t in PoolTable.All) t.SendStateTo(id);
         }
@@ -299,6 +304,7 @@ namespace Together.Games
 
         static void LoadMine()
         {
+            Together.Build.YourHouse.LoadMine();
             if (!HouseLayout.SaveEnabled) { Mess.Unpack(null, false); return; }
             try
             {
