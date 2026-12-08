@@ -91,7 +91,7 @@ namespace Together.World
             foreach (var mf in t.GetComponentsInChildren<MeshFilter>())
             {
                 var mesh = mf.sharedMesh;
-                if (mesh == null || !mesh.isReadable) continue;
+                if (mesh == null || !mesh.isReadable || mf.name == "HotTub_Bench") continue;
                 if (!_points.TryGetValue(mesh, out var vs)) { _points[mesh] = vs = mesh.vertices; _tris[mesh] = mesh.triangles; }
                 var tr = _tris[mesh];
                 var m = t.worldToLocalMatrix * mf.transform.localToWorldMatrix;
@@ -222,11 +222,69 @@ namespace Together.World
         /// wide (a sofa, a bench, a bed) they sit where they looked along it. With no back (a stool, an ottoman) they
         /// keep the way they were facing.
         /// </summary>
+        const float TubSeat = 0.34f;       // a hot tub's bench: this far above its floor, so the water comes to the chest
+
+        /// <summary>The round bench inside a hot tub, under the water (made once, of the tub's own wood).</summary>
+        public static void TubBench(GameObject tub)
+        {
+            if (tub == null || tub.transform.Find("HotTub_Bench") != null) return;
+            var sh = Read(tub.transform);
+            if (!sh.ok) return;
+            Vector3 c = (sh.lo + sh.hi) / 2;
+            float R = Mathf.Min(sh.hi.x - sh.lo.x, sh.hi.z - sh.lo.z) / 2;
+            float r0 = R - 0.52f, r1 = R - 0.06f, top = sh.lo.y + TubSeat, under = top - 0.05f;
+            if (r0 < 0.15f) return;
+            const int N = 40;
+            var v = new List<Vector3>(); var tr = new List<int>();
+            for (int i = 0; i <= N; i++)
+            {
+                float a = i * Mathf.PI * 2 / N, s = Mathf.Sin(a), k = Mathf.Cos(a);
+                v.Add(new Vector3(c.x + s * r0, top, c.z + k * r0)); v.Add(new Vector3(c.x + s * r1, top, c.z + k * r1));
+                v.Add(new Vector3(c.x + s * r0, under, c.z + k * r0)); v.Add(new Vector3(c.x + s * r1, under, c.z + k * r1));
+            }
+            for (int i = 0; i < N; i++)
+            {
+                int a = i * 4, b = a + 4;
+                tr.AddRange(new[] { a, a + 1, b + 1, a, b + 1, b });              // the seat
+                tr.AddRange(new[] { a + 2, b + 3, a + 3, a + 2, b + 2, b + 3 });  // its underside
+                tr.AddRange(new[] { a, b, b + 2, a, b + 2, a + 2 });              // its front edge
+            }
+            var mesh = new Mesh { name = "HotTub_Bench" };
+            mesh.SetVertices(v); mesh.SetTriangles(tr, 0); mesh.RecalculateNormals(); mesh.RecalculateBounds();
+            var go = new GameObject("HotTub_Bench");
+            go.transform.SetParent(tub.transform, false);
+            go.AddComponent<MeshFilter>().sharedMesh = mesh;
+            Material wood = null;
+            foreach (var r in tub.GetComponentsInChildren<Renderer>())
+                foreach (var m in r.sharedMaterials) if (m != null && wood == null && m.name.ToLowerInvariant().Contains("wood")) wood = m;
+            var mr = go.AddComponent<MeshRenderer>();
+            mr.sharedMaterial = wood != null ? wood : tub.GetComponentInChildren<Renderer>()?.sharedMaterial;
+        }
+
+        /// <summary>Into the hot tub: on its bench against the wall, nearest where they looked, facing the middle.</summary>
+        static bool InTub(Transform t, Vector3 looked, out Vector3 point, out float yaw)
+        {
+            point = looked; yaw = 0;
+            var sh = Read(t);      // (the bench is never counted in a shape)
+            if (!sh.ok) return false;
+            Vector3 c = (sh.lo + sh.hi) / 2;
+            float R = Mathf.Min(sh.hi.x - sh.lo.x, sh.hi.z - sh.lo.z) / 2;
+            var d = t.InverseTransformPoint(looked) - c; d.y = 0;
+            if (d.sqrMagnitude < 0.01f) d = Vector3.forward;
+            d.Normalize();
+            point = t.TransformPoint(new Vector3(c.x, sh.lo.y + TubSeat, c.z) + d * (R - 0.34f));
+            var f = t.TransformDirection(-d);
+            yaw = Mathf.Atan2(f.x, f.z) * Mathf.Rad2Deg;
+            Debug.Log($"[Seats] hot tub: on the bench {TubSeat:0.00} m up, {R - 0.34f:0.00} m from the middle, facing it");
+            return true;
+        }
+
         static bool OnPlaced(Together.Build.Placed placed, Vector3 looked, float playerYaw, out Vector3 point, out float yaw)
         {
             var t = placed.transform;
             point = looked;
             yaw = playerYaw;
+            if (!string.IsNullOrEmpty(placed.catalogueId) && placed.catalogueId.StartsWith("hot_tub") && InTub(t, looked, out point, out yaw)) return true;
             var sh = Read(t);
             if (!sh.ok)
             {

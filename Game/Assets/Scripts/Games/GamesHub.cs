@@ -55,6 +55,7 @@ namespace Together.Games
             if (id == "disco_ball") { if (go.GetComponent<DiscoBall>() == null) go.AddComponent<DiscoBall>(); return; }
             if (id == "smoke_machine") { if (go.GetComponent<SmokeMachine>() == null) go.AddComponent<SmokeMachine>(); return; }
             if (id == "laser_machine") { if (go.GetComponent<LaserMachine>() == null) go.AddComponent<LaserMachine>(); return; }
+            if (id == "hot_tub") Together.World.Seats.TubBench(go);      // somewhere to sit, under the water
             if (id == "bathtub_clawfoot" || id == "shower_cubicle" || id == "hot_tub") { if (go.GetComponent<Washer>() == null) go.AddComponent<Washer>(); return; }
         }
 

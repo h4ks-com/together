@@ -38,6 +38,8 @@ namespace Together.Net
             if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-tg-yourhouse") >= 0) StartCoroutine(YourHouseArg());
             // test: -tg-housetest: a minute in, the host rebuilds some of the house, repaints a room, then goes back to the built house
             if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-tg-housetest") >= 0) StartCoroutine(HouseTest());
+            // test: -tg-tubtest puts a hot tub in the hall and says where someone looking at its rim would sit
+            if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-tg-tubtest") >= 0) StartCoroutine(TubTest());
             // test: -tg-layoutcheck writes what this game shows (every placed or moved thing) to the log after 30 s
             if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-tg-layoutcheck") >= 0) StartCoroutine(LayoutCheck());
         }
@@ -132,6 +134,28 @@ namespace Together.Net
             yield return new WaitForSeconds(25f);
             YourHouse.Commit(doc, false);
             Debug.Log("[House] test: back to the house as built");
+        }
+
+        System.Collections.IEnumerator TubTest()
+        {
+            yield return new WaitForSeconds(8f);
+            var key = HouseLayout.NewKey();
+            var at = new Vector3(-13f, 0f, -6f);
+            HouseLayout.Apply(new HouseLayout.State { key = key, id = "hot_tub", present = true, pos = at, rot = Quaternion.Euler(0, 30, 0) }, false);
+            Together.Games.GamesHub.Attach(Placed.All[key].gameObject, "hot_tub");
+            yield return new WaitForSeconds(1f);
+            var tub = Placed.All[key];
+            var bench = tub.transform.Find("HotTub_Bench");
+            var tb = tub.Bounds;
+            Debug.Log($"[Seats] tub test: tub {tb.size.x:0.00} x {tb.size.y:0.00} x {tb.size.z:0.00} at {tb.center}; bench {(bench != null ? "there, top at " + (bench.GetComponent<Renderer>().bounds.max.y - tb.min.y).ToString("0.00") + " m, " + bench.GetComponent<Renderer>().bounds.size.x.ToString("0.00") + " m across, of " + bench.GetComponent<Renderer>().sharedMaterial?.name : "MISSING")}");
+            foreach (var off in new[] { new Vector3(0.98f, 0, 0), new Vector3(0, 0, -0.98f), new Vector3(-0.7f, 0, 0.7f) })
+            {
+                if (!Physics.Raycast(tb.center + off + Vector3.up * 2f, Vector3.down, out var hit, 4f, ~0, QueryTriggerInteraction.Ignore)) { Debug.Log("[Seats] tub test: nothing under " + off); continue; }
+                bool ok = Together.World.Seats.TryFind(hit, at + off * 2f, 0f, out var p, out float yaw);
+                var flat = new Vector3(p.x - tb.center.x, 0, p.z - tb.center.z);
+                var face = Quaternion.Euler(0, yaw, 0) * Vector3.forward;
+                Debug.Log($"[Seats] tub test: looked at {hit.collider.name} {off}: sits {ok}, {p.y - tb.min.y:0.00} m above the tub's floor, {flat.magnitude:0.00} m from its middle, on the side looked at {Vector3.Dot(flat.normalized, off.normalized) > 0.9f}, facing the middle {Vector3.Dot(face, -flat.normalized) > 0.95f}");
+            }
         }
 
         System.Collections.IEnumerator LayoutCheck()

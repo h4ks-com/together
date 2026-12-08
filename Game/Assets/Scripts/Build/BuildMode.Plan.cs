@@ -624,7 +624,15 @@ namespace Together.Build
             card.transform.SetParent(root, false);
             card.color = new Color(0.33f, 0.11f, 0.31f, 0.98f);
             var crt = card.rectTransform;
-            crt.anchorMin = crt.anchorMax = new Vector2(0.5f, 0.58f); crt.pivot = new Vector2(0.5f, 0.5f); crt.sizeDelta = new Vector2(860, 100);
+            // (beside what it asks about, not on top of it: the red outline stays in view)
+            float cardX = 0.5f;
+            if (a.red.Count > 0 && a.storey == _storey && _cam != null)
+            {
+                float x0 = a.red.Min(r => r.x0), x1 = a.red.Max(r => r.x1), y0 = a.red.Min(r => r.y0), y1 = a.red.Max(r => r.y1);
+                float f = PScreen((x0 + x1) / 2, (y0 + y1) / 2).x / Mathf.Max(1, Screen.width);
+                if (f > 0.24f && f < 0.76f) cardX = f < 0.5f ? 0.75f : 0.25f;
+            }
+            crt.anchorMin = crt.anchorMax = new Vector2(cardX, 0.58f); crt.pivot = new Vector2(0.5f, 0.5f); crt.sizeDelta = new Vector2(860, 100);
             var col = card.gameObject.AddComponent<VerticalLayoutGroup>();
             col.padding = new RectOffset(44, 44, 40, 36); col.spacing = 14;
             col.childControlWidth = true; col.childControlHeight = true; col.childForceExpandWidth = true; col.childForceExpandHeight = false;
@@ -754,7 +762,7 @@ namespace Together.Build
             if (strays > 0) with.Add(Plural(strays, "door or window", "doors and windows"));
             if (stairs > 0) with.Add(stairs == 1 ? "the stairs that need it" : $"{stairs} flights of stairs that need it");
             if (hatches > 0) with.Add(hatches == 1 ? "a hatch that needs it" : $"{hatches} hatches that need it");
-            string low = room.name.ToLowerInvariant();
+            string low = room.name;
             AskTakeOut($"Take the {low} out of the house?", $"Its walls, floor and ceiling go" + (with.Count > 0 ? ", and with them " + string.Join(", ", with) : "") + ".", "in it",
                 "Ctrl+Z brings the room and all of it back.", $"Keep the {low}", "Take it out", new List<PlanDoc.Rect4> { PlanDoc.RectOf(room) }, after, "Room taken out. Ctrl+Z brings it back, with everything that was in it.");
         }
@@ -767,7 +775,7 @@ namespace Together.Build
             string no = top ? PlanOps.RemoveTopStorey(after) : PlanOps.RemoveBottomStorey(after);
             if (no != null) { Say(no); return; }
             int rooms = _plan.RoomsOn(st.id).Count();
-            string low = st.name.ToLowerInvariant();
+            string low = st.name;
             _storey = top ? _plan.storeys.Count - 1 : 0; _pivot.y = PStorey.z; Cutaway();
             AskTakeOut(top ? $"Take the {low} off the house?" : $"Fill the {low} in?",
                 (rooms > 0 ? $"Its {Plural(rooms, "room", "rooms")} go" : "It has no rooms yet; the level itself goes") + (top ? ", with the stairs up to it and any hatch in its floor." : ", with the stairs up out of it and any hatch down into it."),
