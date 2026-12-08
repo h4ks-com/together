@@ -102,6 +102,16 @@ namespace Together.Net
             _client.SendToOthers(_w, DeliveryMethod.ReliableOrdered);
         }
 
+        /// <summary>The way I walk (Settings: WALK). Cappie walks the soft, feminine way.</summary>
+        public static int MyWalk => Headless ? 1 : _walkArg >= 0 ? _walkArg : Together.UI.Settings.Walk;
+        static readonly int _walkArg = WalkArg();
+        static int WalkArg()      // test: -tg-walk N walks that way without touching the saved setting
+        {
+            var a = System.Environment.GetCommandLineArgs();
+            int i = System.Array.IndexOf(a, "-tg-walk");
+            return i >= 0 && i + 1 < a.Length && int.TryParse(a[i + 1], out int n) ? n : -1;
+        }
+
         void AvatarUpdate()
         {
             // my own body follows how I move
@@ -113,6 +123,7 @@ namespace Together.Net
                 _myBody.speed = Mathf.Lerp(_myBody.speed, v, 1f - Mathf.Exp(-10f * Time.deltaTime));
                 _myBody.pitch = _me.head != null ? Mathf.DeltaAngle(0, _me.head.localEulerAngles.x) : 0f;
                 _myBody.seated = _me.Seated;
+                _myBody.walk = MyWalk;
                 _myBody.ownerCamera = !_me.ThirdPerson ? _me.head : null;
                 _myBody.hideHeadForOwner = !_me.ThirdPerson;      // behind the head you see your own face
             }

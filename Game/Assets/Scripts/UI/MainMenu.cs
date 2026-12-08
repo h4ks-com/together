@@ -304,6 +304,7 @@ namespace Together.UI
                     Choice("MICROPHONE", () => n.openMic ? "Open" : "Hold " + Controls.Describe(Controls.Get("talk")[0]), () => SetMic(!n.openMic), () => SetMic(!n.openMic), () => SetMic(!n.openMic));
                     Choice("CAMERA VIEW", () => _me != null && _me.ThirdPerson ? "Behind the head" : "First person",
                         ToggleCamera, ToggleCamera, ToggleCamera);
+                    Choice("WALK", () => Together.Avatars.AvatarBody.Walks[Settings.Walk], () => Settings.Walk = Settings.Walk - 1, () => Settings.Walk = Settings.Walk + 1, () => Settings.Walk = Settings.Walk + 1);
                     Toggle("FULLSCREEN", () => Screen.fullScreen, v => Screen.fullScreen = v);
                     Divider();
                     Button("BACK", () => Show("main"));
@@ -1078,6 +1079,13 @@ namespace Together.UI
     /// <summary>Player settings that live outside the network and accessibility code.</summary>
     public static class Settings
     {
+        /// <summary>The way I walk: 0 the usual, then the girly sets (AvatarBody.Walks).</summary>
+        public static int Walk
+        {
+            get => Mathf.Clamp(PlayerPrefs.GetInt("tg.walk", 0), 0, Together.Avatars.AvatarBody.Walks.Length - 1);
+            set => PlayerPrefs.SetInt("tg.walk", (value + Together.Avatars.AvatarBody.Walks.Length) % Together.Avatars.AvatarBody.Walks.Length);
+        }
+
         public static float Volume
         {
             get => PlayerPrefs.GetFloat("tg.volume", 0.8f);

@@ -288,7 +288,7 @@ namespace Together.Net
                 _w.Put(p.x); _w.Put(p.y); _w.Put(p.z);
                 _w.Put(_me.transform.eulerAngles.y);
                 _w.Put(_me.head != null ? Mathf.DeltaAngle(0, _me.head.localEulerAngles.x) : 0f);      // signed: + is looking down
-                _w.Put(_me.Seated);
+                _w.Put((byte)((_me.Seated ? 1 : 0) | (MyWalk << 1)));      // sitting, and the way I walk
                 PutHands();
                 _client.SendToOthers(_w, DeliveryMethod.Sequenced);
             }
@@ -399,7 +399,10 @@ namespace Together.Net
                         _players[from] = p = RemotePlayer.Create(from, _names.TryGetValue(from, out var n) ? n : "Player");
                     }
                     var pos = new Vector3(r.GetFloat(), r.GetFloat(), r.GetFloat());
-                    p.SetTarget(pos, r.GetFloat(), r.GetFloat(), r.GetBool());
+                    float syaw = r.GetFloat(), spitch = r.GetFloat();
+                    byte sbits = r.GetByte();
+                    p.SetTarget(pos, syaw, spitch, (sbits & 1) != 0);
+                    p.Walk = sbits >> 1;
                     ReadHands(p, r);
                     break;
                 }

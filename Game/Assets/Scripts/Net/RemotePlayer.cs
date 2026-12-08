@@ -11,6 +11,8 @@ namespace Together.Net
         public byte id;
         public string playerName;
         public bool Seated { get; private set; }
+        /// <summary>The way they walk (AvatarBody.walk), as they last said.</summary>
+        [System.NonSerialized] public int Walk;
 
         Transform _head, _label;
         Vector3 _targetPos;
@@ -160,6 +162,7 @@ namespace Together.Net
                 body.speed = Mathf.Lerp(body.speed, v, 1f - Mathf.Exp(-10f * Time.deltaTime));
                 body.pitch = Mathf.DeltaAngle(0, _targetPitch);
                 body.seated = Seated;
+                body.walk = Walk;
             }
             transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.Euler(0, _targetYaw, 0), k);
             if (_head != null) _head.localRotation = Quaternion.Slerp(_head.localRotation, Quaternion.Euler(_targetPitch, 0, 0), k);

@@ -125,13 +125,33 @@ public static class TogetherAnims
         var sitIdle = Clip("Sitting_Idle_Loop", "Sitting_Loop", "Sitting", "Sit");
         var sitUp = Clip("Sitting_Exit", "Sit_Exit", "StandUp");
 
-        var tree = new BlendTree { name = "Move", blendParameter = "Speed", blendType = BlendTreeType.Simple1D, useAutomaticThresholds = false };
-        AssetDatabase.AddObjectToAsset(tree, ctl);
-        if (idle) tree.AddChild(idle, 0f);
         // walking speed (2.0 m/s) plays the walk exactly and running (Shift, 4.2 m/s) the jog: before, walking sat halfway
         // into the jog and looked like running in slow motion
-        if (walk) tree.AddChild(walk, 2.0f);
-        if (jog) tree.AddChild(jog, 4.2f);
+        BlendTree Gait(string name, AnimationClip standing, AnimationClip walking, AnimationClip running, float pace)
+        {
+            var t = new BlendTree { name = name, blendParameter = "Speed", blendType = BlendTreeType.Simple1D, useAutomaticThresholds = false };
+            AssetDatabase.AddObjectToAsset(t, ctl);
+            if (standing) t.AddChild(standing, 0f);
+            if (walking) t.AddChild(walking, 2.0f);
+            if (running) t.AddChild(running, 4.2f);
+            var ch = t.children;
+            for (int i = 0; i < ch.Length; i++) if (ch[i].threshold > 0f) ch[i].timeScale = pace;      // shorter steps come quicker
+            t.children = ch;
+            return t;
+        }
+        // Style picks the way of walking: 0 the plain one, then the girly sets (TogetherWalks), each with its own
+        // standing pose, walk and run
+        ctl.AddParameter("Style", AnimatorControllerParameterType.Float);
+        var tree = new BlendTree { name = "Move", blendParameter = "Style", blendType = BlendTreeType.Simple1D, useAutomaticThresholds = false };
+        AssetDatabase.AddObjectToAsset(tree, ctl);
+        tree.AddChild(Gait("Plain", idle, walk, jog, 1f), 0f);
+        for (int k = 0; k < TogetherWalks.Sets.Length; k++)
+        {
+            string set = TogetherWalks.Sets[k];
+            AnimationClip G(string part) => AssetDatabase.LoadAssetAtPath<AnimationClip>($"{TogetherWalks.Dir}/{set}_{part}.anim");
+            if (G("walk") == null) { Debug.LogWarning("[Together] no girly walk " + set + " (run TogetherWalks.Build first)"); continue; }
+            tree.AddChild(Gait(set, G("idle"), G("walk"), G("run"), TogetherWalks.TimeScale(set)), k + 1f);
+        }
         var move = sm.AddState("Move");
         move.motion = tree;
         sm.defaultState = move;
@@ -194,6 +214,14 @@ public static class TogetherAnims
         EditorUtility.SetDirty(ctl);
         AssetDatabase.SaveAssets();
         Debug.Log($"[Together] avatar controller: idle={idle?.name} walk={walk?.name} jog={jog?.name} sit={sitIdle?.name} down={sitDown?.name} up={sitUp?.name}");
+    }
+
+    /// <summary>The girly walks, then the controller with them in (the library itself is left as imported).</summary>
+    public static void Walks()
+    {
+        TogetherWalks.Build();
+        try { BuildController(); }
+        catch (System.Exception e) { Debug.LogError("[Together] anims FAILED: " + e); EditorApplication.Exit(1); }
     }
 
     public static void ImportAndBuild()

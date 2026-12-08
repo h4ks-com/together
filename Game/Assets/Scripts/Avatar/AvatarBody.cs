@@ -23,6 +23,9 @@ namespace Together.Avatars
         public float speed;         // metres per second along the ground
         public float pitch;         // degrees, + looks down
         public bool seated;
+        /// <summary>The way they walk: 0 the plain walk, 1 soft and feminine, 2 cute and bouncy, 3 catwalk strut (each
+        /// with its own standing pose and run).</summary>
+        public int walk;
         public bool hideHeadForOwner;
         /// <summary>The owner's first-person camera. When the body leans over (reaching down), the camera goes with the
         /// head and leans too, instead of staying upright above a headless bending body.</summary>
@@ -35,6 +38,8 @@ namespace Together.Avatars
         static RuntimeAnimatorController _motion;
         static readonly int SpeedId = Animator.StringToHash("Speed");
         static readonly int SeatedId = Animator.StringToHash("Seated");
+        static readonly int StyleId = Animator.StringToHash("Style");
+        public static readonly string[] Walks = { "The usual", "Soft and feminine", "Cute and bouncy", "Catwalk strut" };
 
         /// <summary>Loads a VRM (0.x or 1.0) from its bytes. Returns null and reports why if it isn't a usable model.</summary>
         public static async Task<AvatarBody> LoadAsync(byte[] bytes, string label)
@@ -244,6 +249,7 @@ namespace Together.Avatars
             }
             Animator.SetFloat(SpeedId, seated ? 0f : speed, 0.12f, Time.deltaTime);
             Animator.SetBool(SeatedId, seated);
+            Animator.SetFloat(StyleId, Mathf.Clamp(walk, 0, Walks.Length - 1));
         }
 
         HumanPoseHandler _pose;
