@@ -68,14 +68,59 @@ namespace Together.Games
         // ------------------------------------------------------------------ adding
 
         /// <summary>A paintball hit something in the house.</summary>
-        public static void SplatWorld(RaycastHit hit, int colour, float size, int seed)
+        /// (In a room only the shooter's game decides where the paint lands, and tells everyone: each game flies its
+        /// own copy of a paintball, frame by frame, and two copies don't always end in the same place.)
+        public static void SplatWorld(RaycastHit hit, int colour, float size, int seed, bool mine = true)
         {
             if (colour < 0) return;
+            var net = NetGame.Instance;
+            bool shared = net != null && net.InRoom;
+            if (shared && !mine) return;
             if (hit.collider.GetComponentInParent<CharacterController>() != null) return;
             var placed = hit.collider.GetComponentInParent<Placed>();
             var tool = hit.collider.GetComponentInParent<Tool>();
             if (tool != null && tool == Holder.Current) return;
-            Add(placed, hit.point, hit.normal, size, colour, seed);
+            var m = Add(placed, hit.point, hit.normal, size, colour, seed);
+            if (shared) _outbox.Add(m);
+        }
+
+        static readonly List<Mark> _outbox = new List<Mark>();
+
+        /// <summary>Each frame: the splashes my own paintballs made go to everyone, together.</summary>
+        public static void SendSplats()
+        {
+            if (_outbox.Count == 0) return;
+            var net = NetGame.Instance;
+            if (net != null && net.InRoom)
+            {
+                using var ms = new MemoryStream();
+                using var w = new BinaryWriter(ms);
+                w.Write(_outbox.Count);
+                foreach (var m in _outbox) WriteMark(w, m);
+                net.SendEnvelope(NetGame.Everyone, "splats", "{}", ms.ToArray());
+            }
+            _outbox.Clear();
+        }
+
+        /// <summary>Someone else's paintballs landed: here is where.</summary>
+        public static void OnSplats(byte[] data)
+        {
+            if (data == null || data.Length < 4) return;
+            try
+            {
+                using var ms = new MemoryStream(data);
+                using var r = new BinaryReader(ms);
+                int n = r.ReadInt32();
+                for (int i = 0; i < n && i < 400; i++)
+                {
+                    var m = ReadMark(r);
+                    if (m.colour < 0 || m.colour >= PaintGuns.Colours.Length) continue;      // (paint only)
+                    m.size = Mathf.Clamp(m.size, 0.02f, 0.4f);
+                    AddMark(m);
+                }
+                GamesHub.SaveSoon();
+            }
+            catch (System.Exception e) { Debug.LogWarning("[Games] couldn't read the splashes: " + e.Message); }
         }
 
         /// <summary>A piece of confetti came to rest here.</summary>
@@ -85,7 +130,7 @@ namespace Together.Games
             Add(hit.collider.GetComponentInParent<Placed>(), hit.point, hit.normal, 0.013f, 100 + confettiColour, seed);
         }
 
-        static void Add(Placed placed, Vector3 point, Vector3 normal, float size, int colour, int seed)
+        static Mark Add(Placed placed, Vector3 point, Vector3 normal, float size, int colour, int seed)
         {
             string key = placed != null && placed.key != null ? placed.key : "";
             var m = new Mark { parent = key, size = size, colour = colour, seed = seed };
@@ -93,6 +138,7 @@ namespace Together.Games
             else { m.pos = point; m.normal = normal; }
             AddMark(m);
             GamesHub.SaveSoon();
+            return m;
         }
 
         static void AddMark(Mark m)

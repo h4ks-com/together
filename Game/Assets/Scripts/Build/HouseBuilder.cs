@@ -209,6 +209,8 @@ namespace Together.Build
                 catch (Exception e) { Debug.LogError("[House] couldn't build the plan: " + e); }
                 HousePlan.Use(doc);
             }
+            // (how far down is "fell out of the world": well under the lowest floor there is)
+            Together.Player.FirstPersonController.FallBelow = Yours && doc.storeys.Count > 0 ? Mathf.Min(-12f, doc.storeys.Min(s => s.z) - 6f) : -12f;
             Coverings.FindSurfaces(true);
             Changed?.Invoke();
         }
@@ -228,14 +230,16 @@ namespace Together.Build
                 var st = d.storeys[si];
                 var stT = new GameObject("Storey " + st.name).transform;
                 stT.SetParent(rootT, false);
-                float z = st.z, h = st.h;
-                float pitchUp = si < topIndex ? d.storeys[si + 1].z - z : h + 0.3f;
+                float z = st.z, sh = st.h;
+                float pitchUp = si < topIndex ? d.storeys[si + 1].z - z : sh + 0.3f;
+                bool under = d.Underground(st);      // (a basement: earth outside it, no roof over it, nothing to see from the garden)
                 var floorHoles = d.HolesInFloor(st.id);
                 var ceilHoles = si < topIndex ? d.HolesInFloor(d.storeys[si + 1].id) : new List<PlanDoc.Rect4>();
 
                 foreach (var r in d.RoomsOn(st.id))
                 {
                     var rect = PlanDoc.RectOf(r);
+                    float h = d.HeightOf(r);
                     // the floor (an outdoor room on the ground keeps what was built there: the terrace and garden)
                     if (!(r.Outdoor && Mathf.Abs(z) < 0.01f))
                     {
@@ -265,7 +269,7 @@ namespace Together.Build
                     foreach (var p in PlanDoc.Cut(rect, ceilHoles)) cb.Add(p.x0, p.y0, z + h, p.x1, p.y1, z + h + 0.1f);
                     cb.Make(r.id + "_ceiling", stT, true, Mat(r.ceil, "F9F4ED"));
                     bool roofed = si == topIndex || !d.RoomsOn(d.storeys[si + 1].id).Any(o => PlanDoc.RectOf(o).Overlaps(rect));
-                    if (roofed)
+                    if (roofed && !under)
                     {
                         var rb = new Boxes();
                         if (si == topIndex) rb.Add(r.x0 - FT, r.y0 - FT, z + h + 0.1f, r.x1 + FT, r.y1 + FT, z + h + 0.34f);

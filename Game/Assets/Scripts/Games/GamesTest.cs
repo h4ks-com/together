@@ -594,6 +594,17 @@ namespace Together.Games
                 Check("house: a wall against the built stairs can't be moved", Together.Build.PlanOps.BuiltIn(doc, Together.Build.PlanOps.LineOf(doc, doc.rooms.First(r => r.id == "U_HallW"), 'E')) != null);
                 Check("house: the built storeys can't be taken off", Together.Build.PlanOps.RemoveTopStorey(doc) != null && doc.storeys.Count == 4);
                 Check("house: a storey is added on top", Together.Build.PlanOps.AddStorey(doc) == null && doc.storeys.Count == 5);
+                Check("house: only a level that was dug can be filled in", Together.Build.PlanOps.RemoveBottomStorey(doc) != null && doc.storeys.Count == 5);
+                Check($"house: a level is dug underneath, below the built stairwell ({doc.storeys.Count} storeys)", Together.Build.PlanOps.AddStoreyBelow(doc) == null && doc.storeys.Count == 6 && doc.storeys[0].z < -6f && doc.ShaftOn("B") && doc.ShaftOn("A") && !doc.ShaftOn(doc.storeys[0].id) && !doc.RoomsOn(doc.storeys[0].id).Any());
+                var cellar = Together.Build.PlanOps.NewRoom(doc, doc.storeys[0].id, 20f, 1f, 34f, 8f);      // half under the house, half under the garden
+                cellar.name = "Storage";
+                doc.stairs.Add(new Together.Build.PlanDoc.Stair { id = doc.NewId("stairs_"), storey = doc.storeys[0].id, x = 22f, y = 1.5f, dir = 0 });
+                Check("house: no windows underground", Together.Build.PlanOps.CantPlace(doc, Together.Build.PlanOps.Make(doc, "window", cellar, 'S', 30f, false)) != null);
+                {
+                    var past = Together.Build.PlanDoc.FromJson(doc.ToJson());
+                    Together.Build.PlanOps.NewRoom(past, past.storeys[0].id, 36f, 10f, 42f, 14f);
+                    Check("house: a room can reach under the garden, but not past the hedge", Together.Build.PlanOps.Problem(doc) == null && Together.Build.PlanOps.Problem(past) != null);
+                }
                 var stairs = new Together.Build.PlanDoc.Stair { id = doc.NewId("stairs_"), storey = "A", x = 7f, y = 2f, dir = 0 };
                 doc.stairs.Add(stairs);
                 var hatch = new Together.Build.PlanDoc.Hatch { id = doc.NewId("hatch_"), storey = "U", x = 5f, y = 3f };
@@ -605,7 +616,8 @@ namespace Together.Games
                 yield return new WaitForSeconds(0.5f);
                 var newWall = GameObject.Find("U_Bed1_wall_N");
                 Check("house: it is built: your walls stand and the built ones are put away", Together.Build.HouseBuilder.Yours && newWall != null && newWall.transform.root.name == "Your house");
-                Check($"house: five storeys now ({Together.Build.HousePlan.Storeys.Count}), and the new half of bedroom 3 is a room", Together.Build.HousePlan.Storeys.Count == 5 && Together.Build.HousePlan.At(new Vector3(-5f, 3.3f + 1f, -19f))?.id == half.id);
+                Check($"house: the dug level's room is built, with no roof poking through the lawn", GameObject.Find(cellar.id + "_floor") != null && GameObject.Find("Rooftop_" + cellar.id) == null);
+                Check($"house: six storeys now ({Together.Build.HousePlan.Storeys.Count}), and the new half of bedroom 3 is a room", Together.Build.HousePlan.Storeys.Count == 6 && Together.Build.HousePlan.At(new Vector3(-5f, 3.3f + 1f, -19f))?.id == half.id);
                 Check("house: the stairs, the hatch and its ladder are there", GameObject.Find("Stairs_" + stairs.id + "_Steps") != null && GameObject.Find("Secret_" + hatch.id + "_Lid") != null && GameObject.Find("Hatch_" + hatch.id + "_Ladder") != null);
                 Check("house: the living room keeps its hearts on the new walls", Together.Build.Coverings.SurfaceNamed("G_Living_wall_N")?.renderers.Any(r => r != null && r.transform.root.name == "Your house" && r.sharedMaterials.Any(m => m != null && m.name == "wall_hearts_pink_on_white")) ?? false);
                 var leaf = GameObject.Find("Secret_" + bookcase.id + "_Leaf");
@@ -750,7 +762,7 @@ namespace Together.Games
                 var bk = _heard.FirstOrDefault(x => x.StartsWith("house="))?.Substring(6);
                 var leaf = GameObject.Find("Secret_" + bk + "_Leaf");
                 Log($"house: {Together.Build.YourHouse.Fingerprint()}");
-                Check($"guest: the host's house is built here ({Together.Build.HousePlan.Storeys.Count} storeys)", Together.Build.HouseBuilder.Yours && Together.Build.HousePlan.Storeys.Count == 5);
+                Check($"guest: the host's house is built here ({Together.Build.HousePlan.Storeys.Count} storeys)", Together.Build.HouseBuilder.Yours && Together.Build.HousePlan.Storeys.Count == 6);
                 Check("guest: the host's secret bookcase stands open here too", leaf != null && leaf.GetComponent<Together.World.Door>().State != 0);
                 Check("guest: the hearts are on the host's new walls", Together.Build.Coverings.SurfaceNamed("G_Living_wall_N")?.renderers.Any(r => r != null && r.transform.root.name == "Your house" && r.sharedMaterials.Any(m => m != null && m.name == "wall_hearts_pink_on_white")) ?? false);
             }
@@ -787,7 +799,7 @@ namespace Together.Games
             {
                 for (float w = 0; w < 20f && !Together.Build.HouseBuilder.Yours; w += Time.deltaTime) yield return null;
                 Log($"house: {Together.Build.YourHouse.Fingerprint()}");
-                Check($"late: the host's house was handed over ({Together.Build.HousePlan.Storeys.Count} storeys)", Together.Build.HouseBuilder.Yours && Together.Build.HousePlan.Storeys.Count == 5);
+                Check($"late: the host's house was handed over ({Together.Build.HousePlan.Storeys.Count} storeys)", Together.Build.HouseBuilder.Yours && Together.Build.HousePlan.Storeys.Count == 6);
                 Check("late: with its secret bookcase standing open", Together.World.Door.All.Any(d => d != null && d.secret && d.name.Contains("bookcase") && d.State != 0));
             }
             if (Together.Media.Radio.All.Count > 0) Check($"late: the radio's volume was handed over ({Together.Media.Radio.All[0].Level:0.00})", Mathf.Abs(Together.Media.Radio.All[0].Level - 0.35f) < 1e-3f);

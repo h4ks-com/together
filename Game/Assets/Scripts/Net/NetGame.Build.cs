@@ -97,6 +97,10 @@ namespace Together.Net
                 if (PlanOps.CantPlace(doc, o) == null) doc.openings.Add(o);
             }
             PlanOps.AddStorey(doc);
+            // a level dug underneath, with a storeroom that reaches out under the garden and stairs up into the laundry
+            PlanOps.AddStoreyBelow(doc);
+            PlanOps.NewRoom(doc, doc.storeys[0].id, 20f, 1f, 34f, 8f).name = "Storage";
+            doc.stairs.Add(new PlanDoc.Stair { id = doc.NewId("stairs_"), storey = doc.storeys[0].id, x = 22f, y = 1.5f, dir = 0 });
             if (!hatchOnly) doc.stairs.Add(new PlanDoc.Stair { id = doc.NewId("stairs_"), storey = "A", x = 7f, y = 2f, dir = 0 });
             {
                 // the two rooms of the new storey: only a bookcase joins them

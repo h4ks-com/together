@@ -155,6 +155,7 @@ namespace Together.Games
                 }
                 case "shot": PaintGuns.OnShot(from, JObject.Parse(header)); break;
                 case "painted": Mess.OnPainted(JObject.Parse(header)); break;
+                case "splats": Mess.OnSplats(data); break;
                 case "washed":
                 {
                     var h = JObject.Parse(header);

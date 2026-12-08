@@ -150,6 +150,7 @@ namespace Together.Build
         public static string CantPlace(PlanDoc d, PlanDoc.Opening o)
         {
             if (!d.OnAWall(o)) return "It needs a stretch of wall wide enough for it.";
+            if (o.IsWindow && d.Underground(d.StoreyOf(o.storey))) return "This storey is underground: there is nothing for a window to look out on.";
             if (d.Collides(o)) return "There is already a door or window there.";
             return null;
         }
@@ -172,7 +173,9 @@ namespace Together.Build
             // at the top there must be floor to step out onto, in the same room the flight comes up in
             var top = f;
             switch (s.dir) { case 0: top.y1 += 0.9f; break; case 1: top.x1 += 0.9f; break; case 2: top.y0 -= 0.9f; break; default: top.x0 -= 0.9f; break; }
-            if (OneRoom(d, up, top, false) == null) return "At the top they would come up through a wall, or where there is no floor to step onto.";
+            var landing = OneRoom(d, up, top, false);
+            if (landing == null) return "At the top they would come up through a wall, or where there is no floor to step onto.";
+            if (landing.Outdoor && Mathf.Abs(d.storeys[at + 1].z) < 0.01f) return "They would come up under the garden terrace, which is built in. Bring them up inside a room.";
             foreach (var o in d.stairs) if (o != s && (o.storey == s.storey || d.IndexOf(o.storey) == at - 1 || d.IndexOf(o.storey) == at + 1) && d.Footprint(o).Overlaps(f)) return "They would run into the other stairs.";
             foreach (var h in d.hatches) if ((h.storey == s.storey || h.storey == up) && PlanDoc.Footprint(h).Overlaps(f)) return "They would run into a hatch.";
             return null;
@@ -220,9 +223,52 @@ namespace Together.Build
             return null;
         }
 
+        static readonly string[] Depths = { "Lower basement", "Basement level 3", "Basement level 4", "Basement level 5" };
+
+        /// <summary>A new storey dug underneath the lowest one: empty, for rooms to be drawn in (under the house or
+        /// out under the garden).</summary>
+        public static string AddStoreyBelow(PlanDoc d)
+        {
+            if (d.storeys.Count >= 8) return "Eight storeys is as many as the house can have.";
+            var low = d.storeys[0];
+            float h = 2.8f;
+            string name = d.shaftFrom < Depths.Length ? Depths[d.shaftFrom] : "Deep basement";
+            d.storeys.Insert(0, new PlanDoc.Storey { id = d.NewId("S"), name = name, z = low.z - h - 0.3f, h = h });
+            d.shaftFrom++;
+            return null;
+        }
+
+        public static string RemoveBottomStorey(PlanDoc d)
+        {
+            if (d.shaftFrom <= 0) return "The basement the house was built with stays; only levels you dug can be filled in.";
+            var low = d.storeys[0];
+            string above = d.storeys[1].id;
+            d.rooms.RemoveAll(r => r.storey == low.id);
+            d.openings.RemoveAll(o => o.storey == low.id);
+            d.stairs.RemoveAll(s => s.storey == low.id);
+            d.hatches.RemoveAll(h => h.storey == low.id || h.storey == above);      // (a hatch above led down into it)
+            d.storeys.RemoveAt(0);
+            d.shaftFrom--;
+            return null;
+        }
+
+        /// <summary>Where a door or window is, in words: "between the Kitchen and the Hall", "in the Kitchen".</summary>
+        public static string Where(PlanDoc d, PlanDoc.Opening o)
+        {
+            var names = new List<string>();
+            foreach (var r in d.RoomsOn(o.storey))
+                foreach (char side in o.axis == 'x' ? "EW" : "NS")
+                {
+                    if (Mathf.Abs(r.Side(side) - o.pos) > 0.02f) continue;
+                    var (a, b) = r.Span(side);
+                    if (o.at > a && o.at < b && !names.Contains(r.name)) names.Add(r.name);
+                }
+            return names.Count >= 2 && names[0] != names[1] ? $"between the {names[0]} and the {names[1]}" : names.Count >= 1 ? $"in the {names[0]}" : "in the wall";
+        }
+
         public static string RemoveTopStorey(PlanDoc d)
         {
-            if (d.storeys.Count <= d.shaftStoreys) return "The storeys the house was built with stay; only ones you added can be taken off.";
+            if (d.storeys.Count <= d.shaftFrom + d.shaftStoreys) return "The storeys the house was built with stay; only ones you added can be taken off.";
             var top = d.storeys[d.storeys.Count - 1];
             string below = d.storeys[d.storeys.Count - 2].id;
             d.rooms.RemoveAll(r => r.storey == top.id);

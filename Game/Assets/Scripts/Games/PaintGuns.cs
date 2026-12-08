@@ -283,7 +283,7 @@ namespace Together.Games
                     }
                     else
                     {
-                        Mess.SplatWorld(hit, b.colour, b.splat, b.seed);
+                        Mess.SplatWorld(hit, b.colour, b.splat, b.seed, b.mine);
                         Sounds.Play("splat", hit.point, 0.45f);
                         done = true;
                     }
@@ -298,6 +298,7 @@ namespace Together.Games
                     _balls.RemoveAt(i);
                 }
             }
+            Mess.SendSplats();
         }
 
         /// <summary>A paint grenade bursts: paint flies out all round, and anyone close is splashed (the thrower too).</summary>
@@ -310,7 +311,7 @@ namespace Together.Games
                 var d = Random3(rng);
                 if (d.y < -0.2f) d.y = -d.y * 0.5f;
                 if (Physics.Raycast(g.pos, d.normalized, out var hit, 2.6f, ~0, QueryTriggerInteraction.Ignore))
-                    Mess.SplatWorld(hit, g.colour, 0.08f + (float)rng.NextDouble() * 0.12f, rng.Next());
+                    Mess.SplatWorld(hit, g.colour, 0.08f + (float)rng.NextDouble() * 0.12f, rng.Next(), g.mine);
             }
             if (!g.mine) return;
             foreach (var (id, t) in Players())

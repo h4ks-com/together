@@ -41,6 +41,8 @@ namespace Together.Player
         [System.NonSerialized] public bool aiDriven;
         /// <summary>The AI's wish to move, in the body's own space (x right, z forward), metres a second.</summary>
         [System.NonSerialized] public Vector3 aiMove;
+        /// <summary>Lower than this is out of the world (the house's builder moves it down when basements are dug).</summary>
+        public static float FallBelow = -12f;
         public float Yaw => _yaw;
 
         CharacterController _cc;
@@ -184,7 +186,7 @@ namespace Together.Player
             _velocity = Vector3.Lerp(_velocity, transform.TransformDirection(wish), 1f - Mathf.Exp(-12f * Time.deltaTime));
             _fall = _cc.isGrounded ? -1f : _fall - 9.81f * Time.deltaTime;
             if (_cc.isGrounded) _lastSafe = transform.position;
-            if (transform.position.y < -12f)     // fell out of the world somehow (well below the basement floor): put them back where they last stood
+            if (transform.position.y < FallBelow)     // fell out of the world somehow (well below the basement floor): put them back where they last stood
             {
                 _cc.enabled = false;
                 transform.position = _lastSafe + Vector3.up * 0.1f;

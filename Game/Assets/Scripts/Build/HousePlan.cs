@@ -58,8 +58,9 @@ namespace Together.Build
             }
             if (d.shaftStoreys > 0 && d.storeys.Count > 0)
             {
-                int top = Mathf.Min(d.shaftStoreys, d.storeys.Count) - 1;
-                var min = new Vector3(-d.shaft[2], d.storeys[0].z, -d.shaft[3]);
+                int low = Mathf.Clamp(d.shaftFrom, 0, d.storeys.Count - 1);
+                int top = Mathf.Min(d.shaftFrom + d.shaftStoreys, d.storeys.Count) - 1;
+                var min = new Vector3(-d.shaft[2], d.storeys[low].z, -d.shaft[3]);
                 var max = new Vector3(-d.shaft[0], d.storeys[top].z + 1.2f, -d.shaft[1]);
                 _rooms.Add(new Room { id = "Stair", name = "Stairs", storey = "*", storeyName = "*", kind = "stair", box = new Bounds((min + max) * 0.5f, max - min) });
             }

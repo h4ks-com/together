@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text;
@@ -22,6 +23,51 @@ namespace Together.Build
         /// <summary>Is your house showing (rather than the house as built)?</summary>
         public static bool On { get; private set; }
 
+        /// <summary>Things put away while the house as built is showing, because they stand in rooms only your house
+        /// has. They come back, where they were, when your house does.</summary>
+        static readonly List<HouseLayout.State> _away = new List<HouseLayout.State>();
+        public static int Away => _away.Count;
+
+        /// <summary>The room of this plan that something stands in (by its middle), or null.</summary>
+        public static PlanDoc.Room RoomHolding(PlanDoc d, Bounds b)
+        {
+            var c = b.center;
+            foreach (var s in d.storeys)
+            {
+                if (c.y < s.z - 0.1f || c.y >= s.z + s.h + 0.2f) continue;
+                var r = d.RoomAt(s.id, -c.x, -c.z);
+                if (r != null) return r;
+            }
+            return null;
+        }
+
+        /// <summary>The things that stand in a room of one plan and would be in no room of the other (their room, or
+        /// their whole storey, is gone).</summary>
+        public static List<Placed> ThingsLost(PlanDoc before, PlanDoc after)
+        {
+            var lost = new List<Placed>();
+            foreach (var p in Placed.All.Values)
+            {
+                if (p == null || !p.gameObject.activeInHierarchy) continue;
+                var b = p.Bounds;
+                if (RoomHolding(before, b) != null && RoomHolding(after, b) == null) lost.Add(p);
+            }
+            return lost;
+        }
+
+        static HouseLayout.State Gone(HouseLayout.State s) => new HouseLayout.State { key = s.key, id = s.id, present = false, pos = s.pos, rot = s.rot };
+
+        /// <summary>Takes things out of the house, and says how each was (to bring it back just as it stood).</summary>
+        public static List<(HouseLayout.State was, HouseLayout.State now)> TakeOut(List<Placed> things)
+        {
+            var steps = new List<(HouseLayout.State, HouseLayout.State)>();
+            if (things == null) return steps;
+            // (all noted first: taking a chess board out takes its pieces with it)
+            foreach (var p in things) if (p != null && p.key != null) { var was = HouseLayout.Current(p.key); steps.Add((was, Gone(was))); }
+            foreach (var (_, now) in steps) HouseLayout.Apply(now, true);
+            return steps;
+        }
+
         static string FilePath => Path.Combine(Application.persistentDataPath, "your_house.json");
 
         /// <summary>The plan to edit: yours, or a fresh copy of the built house.</summary>
@@ -32,9 +78,23 @@ namespace Together.Build
         {
             var net = NetGame.Instance;
             if (net != null && net.InRoom && !net.IsHost) return;
+            bool wasOn = On; var wasDoc = Doc;
             Doc = doc;
             On = on && doc != null;
+            // going back to the house as built: what stands in rooms it doesn't have is put away until your house returns
+            if (wasOn && !On && wasDoc != null)
+            {
+                var steps = TakeOut(ThingsLost(wasDoc, PlanDoc.Built()));
+                foreach (var (was, _) in steps) _away.Add(was);
+                if (steps.Count > 0) Debug.Log($"[House] {steps.Count} things in rooms the built house doesn't have are put away");
+            }
             HouseBuilder.Show(Doc, On);
+            if (!wasOn && On && _away.Count > 0)
+            {
+                foreach (var s in _away) HouseLayout.Apply(s, true);
+                Debug.Log($"[House] {_away.Count} things put away are back in your house");
+                _away.Clear();
+            }
             if (net != null && net.InRoom) SendTo(NetGame.Everyone);
             Save();
         }
@@ -45,7 +105,8 @@ namespace Together.Build
             try
             {
                 if (Doc == null) return;
-                File.WriteAllText(FilePath, new JObject { ["on"] = On, ["plan"] = JObject.Parse(Doc.ToJson()) }.ToString(Newtonsoft.Json.Formatting.None));
+                var away = new JArray(_away.Select(s => new JObject { ["key"] = s.key, ["id"] = s.id, ["pos"] = new JArray(s.pos.x, s.pos.y, s.pos.z), ["rot"] = new JArray(s.rot.x, s.rot.y, s.rot.z, s.rot.w) }).ToArray());
+                File.WriteAllText(FilePath, new JObject { ["on"] = On, ["plan"] = JObject.Parse(Doc.ToJson()), ["away"] = away }.ToString(Newtonsoft.Json.Formatting.None));
             }
             catch (Exception e) { Debug.LogWarning("[House] couldn't save your house: " + e.Message); }
         }
@@ -54,6 +115,7 @@ namespace Together.Build
         public static void LoadMine()
         {
             PlanDoc doc = null; bool on = false;
+            _away.Clear();
             if (HouseLayout.SaveEnabled)
                 try
                 {
@@ -62,6 +124,11 @@ namespace Together.Build
                         var j = JObject.Parse(File.ReadAllText(FilePath));
                         doc = PlanDoc.FromJson(j["plan"].ToString());
                         on = (bool?)j["on"] ?? false;
+                        foreach (var a in j["away"] as JArray ?? new JArray())
+                        {
+                            var p = (JArray)a["pos"]; var r = (JArray)a["rot"];
+                            _away.Add(new HouseLayout.State { key = (string)a["key"], id = (string)a["id"], present = true, pos = new Vector3((float)p[0], (float)p[1], (float)p[2]), rot = new Quaternion((float)r[0], (float)r[1], (float)r[2], (float)r[3]) });
+                        }
                     }
                 }
                 catch (Exception e) { Debug.LogWarning("[House] couldn't read your house: " + e.Message); doc = null; on = false; }

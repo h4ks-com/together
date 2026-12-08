@@ -72,13 +72,34 @@ namespace Together.Build
         /// <summary>The built stairwell, which runs through the storeys it was built for and can't be built over.</summary>
         public float[] shaft = { 11.75f, 8f, 14.25f, 14f };
         public int shaftStoreys = 4;
+        /// <summary>How many storeys have been dug underneath the ones the house was built with (the stairwell starts above them).</summary>
+        public int shaftFrom = 0;
         public int next = 1;
+
+        /// <summary>The house as built stands on this much ground; the garden runs out to the hedge.</summary>
+        public static Rect4 Foot = new Rect4(0, 0, 26, 21);
+        public static readonly Rect4 Plot = new Rect4(-13.2f, -13.2f, 39.2f, 35.2f);
+        /// <summary>The underside of the lawn (the garden is a step below the ground floor).</summary>
+        public const float LawnUnder = -0.45f;
+
+        public bool Underground(Storey s) => s != null && s.z < -0.5f;
+        public static bool UnderGarden(Room r) => r.x0 < Foot.x0 - 0.01f || r.y0 < Foot.y0 - 0.01f || r.x1 > Foot.x1 + 0.01f || r.y1 > Foot.y1 + 0.01f;
+
+        /// <summary>How high a room's ceiling is: its storey's height, except that a basement room reaching out under
+        /// the garden stays under the lawn.</summary>
+        public float HeightOf(Room r)
+        {
+            var s = StoreyOf(r.storey);
+            if (s == null) return 2.8f;
+            if (Underground(s) && UnderGarden(r) && s.z + s.h + 0.1f > LawnUnder - 0.02f) return LawnUnder - 0.14f - s.z;
+            return s.h;
+        }
 
         public Storey StoreyOf(string id) => storeys.FirstOrDefault(s => s.id == id);
         public int IndexOf(string storey) => storeys.FindIndex(s => s.id == storey);
         public IEnumerable<Room> RoomsOn(string storey) => rooms.Where(r => r.storey == storey);
         public Room RoomAt(string storey, float x, float y) => rooms.FirstOrDefault(r => r.storey == storey && r.Contains(x, y));
-        public bool ShaftOn(string storey) => IndexOf(storey) >= 0 && IndexOf(storey) < shaftStoreys;
+        public bool ShaftOn(string storey) => IndexOf(storey) >= shaftFrom && IndexOf(storey) < shaftFrom + shaftStoreys;
         public string NewId(string prefix) => prefix + (next++);
 
         public static float Snap(float v) => Mathf.Round(v / Grid) * Grid;
@@ -126,6 +147,7 @@ namespace Together.Build
                 }
             }
             d.shaftStoreys = d.storeys.Count;
+            if (j["footprint"] is JArray fp && fp.Count == 2) Foot = new Rect4(0, 0, (float)fp[0], (float)fp[1]);
             foreach (var st in (JArray)j["storeys"])
             {
                 string sid = (string)st["id"];
@@ -174,6 +196,7 @@ namespace Together.Build
         public string ToJson()
         {
             var j = new JObject { ["shaft"] = new JArray(shaft.Cast<object>().ToArray()), ["shaftStoreys"] = shaftStoreys, ["next"] = next };
+            if (shaftFrom != 0) j["shaftFrom"] = shaftFrom;      // (left out when nothing is dug, so a house without basements reads as it always did)
             j["storeys"] = new JArray(storeys.Select(s => new JObject { ["id"] = s.id, ["name"] = s.name, ["z"] = s.z, ["h"] = s.h }).ToArray());
             j["rooms"] = new JArray(rooms.Select(r => new JObject
             {
@@ -196,6 +219,7 @@ namespace Together.Build
             var d = new PlanDoc();
             if (j["shaft"] is JArray sh && sh.Count == 4) d.shaft = sh.Select(v => (float)v).ToArray();
             d.shaftStoreys = (int?)j["shaftStoreys"] ?? 4;
+            d.shaftFrom = (int?)j["shaftFrom"] ?? 0;
             d.next = (int?)j["next"] ?? 100;
             foreach (var s in j["storeys"] as JArray ?? new JArray()) d.storeys.Add(new Storey { id = (string)s["id"], name = (string)s["name"], z = (float)s["z"], h = (float)s["h"] });
             foreach (var r in j["rooms"] as JArray ?? new JArray())
@@ -258,7 +282,7 @@ namespace Together.Build
             var holes = new List<Rect4>();
             int at = IndexOf(storey);
             if (at <= 0) return holes;
-            if (at < shaftStoreys) holes.Add(Shaft);
+            if (at > shaftFrom && at < shaftFrom + shaftStoreys) holes.Add(Shaft);
             string below = storeys[at - 1].id;
             foreach (var s in stairs) if (s.storey == below) holes.Add(Footprint(s));
             foreach (var h in hatches) if (h.storey == storey) holes.Add(Footprint(h));
@@ -349,6 +373,8 @@ namespace Together.Build
                 for (int i = 0; i < rs.Count; i++)
                 {
                     if (rs[i].W < 0.99f || rs[i].D < 0.99f) return $"{rs[i].name} would be under a metre across.";
+                    if (rs[i].x0 < Plot.x0 - 0.01f || rs[i].y0 < Plot.y0 - 0.01f || rs[i].x1 > Plot.x1 + 0.01f || rs[i].y1 > Plot.y1 + 0.01f) return $"{rs[i].name} would go past the garden hedge.";
+                    if (rs[i].Outdoor && Underground(s)) return $"{rs[i].name} is underground: it can't be outdoors.";
                     if (ShaftOn(s.id) && RectOf(rs[i]).Overlaps(Shaft) && rs[i].kind != "attic") return $"{rs[i].name} would be built over the stairs.";
                     for (int k = i + 1; k < rs.Count; k++)
                         if (RectOf(rs[i]).Overlaps(RectOf(rs[k]))) return $"{rs[i].name} and {rs[k].name} would overlap.";

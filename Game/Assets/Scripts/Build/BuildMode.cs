@@ -217,7 +217,7 @@ namespace Together.Build
             if (Controls.DownAlways("build")) { Leave(); return; }
             bool overPanel = EventSystem.current != null && EventSystem.current.IsPointerOverGameObject();
             bool ctrl = kb.leftCtrlKey.isPressed || kb.rightCtrlKey.isPressed;
-            if (_mode == "plan" && (_drag != null || !kb.escapeKey.wasPressedThisFrame)) { PlanUpdate(kb, mouse, overPanel, ctrl); return; }
+            if (_mode == "plan" && (_drag != null || _ask != null || !kb.escapeKey.wasPressedThisFrame)) { PlanUpdate(kb, mouse, overPanel, ctrl); return; }
             if (kb.escapeKey.wasPressedThisFrame) { if (_carrying != null) CancelCarry(); else Leave(); return; }
 
             MoveCamera(kb, mouse);

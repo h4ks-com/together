@@ -73,8 +73,12 @@ namespace Together.AI
         string HouseDiff(PlanDoc was, PlanDoc now)
         {
             var parts = new List<string>();
-            if (now.storeys.Count > was.storeys.Count) parts.Add($"there is a new storey on top, the {now.storeys[now.storeys.Count - 1].name.ToLowerInvariant()} (the house has {now.storeys.Count} storeys now)");
-            else if (now.storeys.Count < was.storeys.Count) parts.Add($"the {was.storeys[was.storeys.Count - 1].name.ToLowerInvariant()} has been taken off (the house has {now.storeys.Count} storeys now)");
+            float wasLow = was.storeys.Count > 0 ? was.storeys.Min(s => s.z) : 0, nowLow = now.storeys.Count > 0 ? now.storeys.Min(s => s.z) : 0;
+            foreach (var s in now.storeys.Where(s => was.storeys.All(x => x.id != s.id)))
+                parts.Add(s.z < wasLow ? $"a new level has been dug underneath the house, the {s.name.ToLowerInvariant()} (underground: no windows)" : $"there is a new storey on top, the {s.name.ToLowerInvariant()}");
+            foreach (var s in was.storeys.Where(s => now.storeys.All(x => x.id != s.id)))
+                parts.Add(s.z < nowLow ? $"the {s.name.ToLowerInvariant()} has been filled in" : $"the {s.name.ToLowerInvariant()} has been taken off");
+            if (now.storeys.Count != was.storeys.Count) parts.Add($"the house has {now.storeys.Count} storeys now");
             var before = was.rooms.ToDictionary(r => r.id, r => r);
             var after = now.rooms.ToDictionary(r => r.id, r => r);
             var added = now.rooms.Where(r => !before.ContainsKey(r.id)).ToList();
