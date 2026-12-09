@@ -44,6 +44,9 @@ namespace Together.World
                     foreach (var t in fresh.GetComponentsInChildren<Transform>(true)) rest[t.name] = t;
                     var now = new Dictionary<string, Transform>();
                     foreach (var t in worn.GetComponentsInChildren<Transform>(true)) now[t.name] = t;
+                    // (a jacket hung on the wearer's own bones has no bones of its own to be wrong)
+                    var hung = worn.GetComponent<WornGarment>();
+                    if (hung != null && hung.Dressed) now.Clear();
                     Vector3 Front(Vector3 lua, Vector3 rua, Vector3 hips, Vector3 neck) => Vector3.Cross(rua - lua, neck - hips).normalized;
                     string said = "";
                     bool ok = true;
@@ -99,7 +102,7 @@ namespace Together.World
                         Destroy(m);
                     }
                     var fitted = worn.GetComponent<WornGarment>();
-                    if (fitted != null) { said += " | sizing: " + fitted.Sizing; if (fitted.Sizing.StartsWith("not measured")) ok = false; }
+                    if (fitted != null) { said += " | sizing: " + fitted.Sizing; if (!fitted.Dressed || fitted.Sizing.StartsWith("not measured") || fitted.Short > fitted.Points * 0.01f) ok = false; }
                     Check(ok, $"{j.id} on a body turned {yaw:0}:{said}");
                     Wardrobe.Instance.TakeOff(0);
                 }
