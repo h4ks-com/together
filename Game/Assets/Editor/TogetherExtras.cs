@@ -329,6 +329,7 @@ public static class TogetherWardrobe
             if (importer != null)
             {
                 importer.animationType = ModelImporterAnimationType.Generic;
+                importer.isReadable = true;
                 importer.importAnimation = false;
                 importer.importCameras = false;
                 importer.importLights = false;

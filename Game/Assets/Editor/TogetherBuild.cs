@@ -63,6 +63,12 @@ public static class TogetherBuild
             // the house's own furniture must be readable in the game (Flush.Layers lifts paints that lie layered in one plane)
             var house = AssetImporter.GetAtPath(ArtDir + "/Apartment.fbx") as ModelImporter;
             if (house != null && !house.isReadable) { house.isReadable = true; house.SaveAndReimport(); Debug.Log("[Together] the house model is now readable in the game"); }
+            // the worn jackets must be readable too (a jacket is measured against whoever puts it on: WornGarment)
+            foreach (var guid in AssetDatabase.FindAssets("_Worn t:Model", new[] { "Assets/Art/Jackets" }))
+            {
+                var worn = AssetImporter.GetAtPath(AssetDatabase.GUIDToAssetPath(guid)) as ModelImporter;
+                if (worn != null && !worn.isReadable) { worn.isReadable = true; worn.SaveAndReimport(); }
+            }
             TogetherExtras.BuildGame();
             Debug.Log("[Together] Quick build finished OK");
         }

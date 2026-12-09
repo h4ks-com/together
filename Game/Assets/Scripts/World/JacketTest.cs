@@ -88,14 +88,18 @@ namespace Together.World
                                 mid /= vs.Length;
                                 float neck = B(HumanBodyBones.Neck).position.y, hips = B(HumanBodyBones.Hips).position.y;
                                 var chest = (B(HumanBodyBones.Neck).position + B(HumanBodyBones.Hips).position) * 0.5f;
-                                float aside = Vector3.Distance(new Vector3(mid.x, 0, mid.z), new Vector3(chest.x, 0, chest.z));
-                                said += $" cloth: top {(top - neck) * 100f:0} cm from the neck, hem {(bottom - hips) * 100f:0} cm from the hips, its middle {aside * 100f:0} cm aside of the body's";
-                                if (Mathf.Abs(top - neck) > 0.16f || bottom - hips > 0.12f || bottom - hips < -0.5f || aside > 0.1f) ok = false;
+                                var across = (B(HumanBodyBones.RightUpperArm).position - B(HumanBodyBones.LeftUpperArm).position).normalized;
+                                float aside = Mathf.Abs(Vector3.Dot(mid - chest, across));
+                                float ahead = Vector3.Dot(mid - chest, Vector3.Cross(across, Vector3.up));
+                                said += $" cloth: top {(top - neck) * 100f:0} cm from the neck, hem {(bottom - hips) * 100f:0} cm from the hips, its middle {aside * 100f:0} cm aside of the body's and {ahead * 100f:0} cm in front of its spine";
+                                if (Mathf.Abs(top - neck) > 0.16f || bottom - hips > 0.12f || bottom - hips < -0.5f || aside > 0.05f || Mathf.Abs(ahead) > 0.2f) ok = false;
                             }
                         }
                         catch (System.Exception e) { said += " (cloth not measurable here: " + e.Message + ")"; }
                         Destroy(m);
                     }
+                    var fitted = worn.GetComponent<WornGarment>();
+                    if (fitted != null) { said += " | sizing: " + fitted.Sizing; if (fitted.Sizing.StartsWith("not measured")) ok = false; }
                     Check(ok, $"{j.id} on a body turned {yaw:0}:{said}");
                     Wardrobe.Instance.TakeOff(0);
                 }
