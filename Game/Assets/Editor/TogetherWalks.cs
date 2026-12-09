@@ -417,7 +417,7 @@ public static class TogetherWalks
                 if (hand != null) foreach (var kv in hand) c.Get(kv.Key)[i] = kv.Value;
             }
         }
-        Level(c, name, set == "soft" ? 5f : set == "strut" ? 8f : 0f);
+        Level(c, name, set == "strut" ? 8f : 0f);      // (soft stood with its hips tipped 5 degrees: on Cappie, who always walks this way, it read as leaning)
         var clip = Save(c, name);
         Ground(c, clip, name);
     }
