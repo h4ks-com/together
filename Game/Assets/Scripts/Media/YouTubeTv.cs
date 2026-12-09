@@ -55,6 +55,7 @@ namespace Together.Media
         void Awake()
         {
             Instance = this;
+            Together.Phone.MacBrowser.Prepare();
             browserClient.engine = Resources.Load<Engine>("Cef Engine Configuration");
             // its own pair of ports, so two copies of the game on one computer don't collide
             var tcp = ScriptableObject.CreateInstance<TCPCommunicationLayer>();

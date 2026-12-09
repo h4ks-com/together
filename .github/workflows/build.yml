@@ -113,6 +113,21 @@ jobs:
           sudo chown -R "$(id -u):$(id -g)" "${{ matrix.output }}"
           du -sh "${{ matrix.output }}"
 
+      # a Mac only runs programs marked as runnable, and the browser inside the app (the phone's screen) has five of its own
+      - name: Check the Mac app's programs can be run
+        if: matrix.name == 'Mac'
+        run: |
+          bad=0
+          for app in "${{ matrix.output }}"/*/Together.app; do
+            e="$app/Contents/Frameworks/UnityWebBrowser.Engine.Cef.app"
+            test -d "$e" || { echo "::error::no browser inside $app"; bad=1; continue; }
+            find "$app" -type f \( -path '*/Contents/MacOS/*' -o -name 'Chromium Embedded Framework' -o -name '*.dylib' \) -exec chmod 755 {} +
+            n=$(find "$e" -type f -path '*/Contents/MacOS/*' -perm -u+x | wc -l)
+            echo "$app: $n runnable programs in the browser, $(find "$e" -name Info.plist | wc -l) Info.plist"
+            [ "$n" -ge 5 ] || { echo "::error::the browser inside $app has $n runnable programs, expected 5"; bad=1; }
+          done
+          exit $bad
+
       - name: Upload
         uses: actions/upload-artifact@v4
         with:

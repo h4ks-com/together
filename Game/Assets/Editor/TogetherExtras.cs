@@ -6,7 +6,7 @@ using UnityEditor.Build.Reporting;
 using UnityEngine;
 using UnityEngine.Rendering.Universal;
 
-public static class TogetherExtras
+public static partial class TogetherExtras
 {
     public const string BuildDir = "../Build";
 
@@ -215,6 +215,7 @@ public static class TogetherExtras
         if (report.summary.result != BuildResult.Succeeded)
             throw new System.Exception("Mac build failed: " + report.summary.result + ", errors: " + report.summary.totalErrors);
         Directory.CreateDirectory(Path.Combine(dir, "Avatars"));
+        MacBrowserWhole(Path.Combine(dir, "Together.app"), arch);
         // the YouTube helper is plain JavaScript and runs on a Mac as it is; ffmpeg and Node come from Homebrew there
         var ytSrc = Path.GetFullPath(Path.Combine(Application.dataPath, "..", "..", "Tools_src", "ytcast"));
         if (Directory.Exists(ytSrc))
@@ -238,16 +239,63 @@ public static class TogetherExtras
             "   with Apple chips only run signed programs; this signs it for your own Mac):\n" +
             "      xattr -cr Together.app\n" +
             "      codesign --force --deep -s - Together.app\n" +
-            "   Then right-click Together.app and choose Open.\n" +
+            "   Then right-click Together.app and choose Open. (Keep Together.app in this folder, beside Avatars, Web\n" +
+            "   and Tools: it looks for them next to itself.)\n" +
+            "   The first start takes a few seconds longer: the game signs the browser that draws the phone, the\n" +
+            "   computers and the TV pages for your Mac.\n" +
             "2. Put your .vrm avatars in the Avatars folder next to the app.\n" +
             "3. For captions (speech to text), install Whisper once:  brew install whisper-cpp\n" +
             "   For the TV, the radios and YouTube casting, install once:  brew install ffmpeg node\n" +
-            "4. Allow the microphone when asked, for voice chat.\n");
+            "4. Allow the microphone when asked, for voice chat.\n" +
+            "\n" +
+            "If the phone's screen stays black: the game tries other ways of starting its browser by itself (give it\n" +
+            "two minutes the first time) and remembers the one that works. If it still stays black, please send this\n" +
+            "file, which says exactly what happened (lines starting with [Web]):\n" +
+            "      ~/Library/Logs/Together/Together/Player.log\n");
         Debug.Log($"[Together] Mac game built: {Path.Combine(dir, "Together.app")} ({report.summary.totalSize / (1024 * 1024)} MB)");
     }
 }
 
 public static partial class TogetherPatterns { }
+
+public static partial class TogetherExtras
+{
+    /// <summary>The browser inside the Mac app (it draws the phone, the computers and the TV pages) must be all there:
+    /// every file of its package, and each of its bundles with its Info.plist under that exact name (the package ships
+    /// them as "info.plist", which a Mac disk that tells capitals apart would not find). The build fails if it isn't.</summary>
+    static void MacBrowserWhole(string app, string arch)
+    {
+        var engine = Path.Combine(app, "Contents", "Frameworks", "UnityWebBrowser.Engine.Cef.app");
+        var pkgName = "dev.voltstro.unitywebbrowser.engine.cef.macos." + (arch == "ARM64" ? "arm64" : "x64");
+        var pkg = UnityEditor.PackageManager.PackageInfo.FindForAssetPath("Packages/" + pkgName);
+        if (pkg == null) throw new System.Exception("Mac build: the browser's package " + pkgName + " isn't installed");
+        var src = Path.Combine(pkg.resolvedPath, "Engine~", "UnityWebBrowser.Engine.Cef.app");
+        int put = 0, all = 0;
+        foreach (var file in Directory.GetFiles(src, "*", SearchOption.AllDirectories))
+        {
+            all++;
+            var rel = file.Substring(src.Length + 1);
+            var to = Path.Combine(engine, rel);
+            if (File.Exists(to) && new FileInfo(to).Length == new FileInfo(file).Length) continue;
+            Directory.CreateDirectory(Path.GetDirectoryName(to));
+            File.Copy(file, to, true);
+            put++;
+        }
+        int renamed = 0;
+        foreach (var plist in Directory.GetFiles(engine, "info.plist", SearchOption.AllDirectories))
+        {
+            if (Path.GetFileName(plist) == "Info.plist") continue;      // a disk that doesn't tell capitals apart finds both spellings
+            var dirOf = Path.GetDirectoryName(plist);
+            var tmp = Path.Combine(dirOf, "Info.plist.tmp");
+            File.Move(plist, tmp);
+            File.Move(tmp, Path.Combine(dirOf, "Info.plist"));
+            renamed++;
+        }
+        var main = Path.Combine(engine, "Contents", "MacOS", "UnityWebBrowser.Engine.Cef");
+        if (!File.Exists(main)) throw new System.Exception("Mac build: the browser's program is missing from " + engine);
+        Debug.Log($"[Together] Mac ({arch}): the browser inside the app is whole ({all} files, {put} put in, {renamed} Info.plist names set right)");
+    }
+}
 
 public static class TogetherWardrobe
 {

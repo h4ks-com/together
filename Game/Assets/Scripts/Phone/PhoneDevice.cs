@@ -166,7 +166,18 @@ namespace Together.Phone
         }
 
         // a separate always-on updater for the key (the phone itself is inactive while down)
-        class KeyWatcher : MonoBehaviour { void Update() { if (Local == null) EnsureLocal(); HandleKey(); } }
+        class KeyWatcher : MonoBehaviour
+        {
+            // test: -tg-phoneup takes the phone out by itself after ten seconds (to see its browser come up)
+            static readonly bool TestUp = System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-tg-phoneup") >= 0;
+            bool _tested;
+            void Update()
+            {
+                if (Local == null) EnsureLocal();
+                HandleKey();
+                if (TestUp && !_tested && Local != null && Time.realtimeSinceStartup > 10f) { _tested = true; Local.Raise(true); }
+            }
+        }
         public static void StartWatching()
         {
             if (NetGame.Headless || FindFirstObjectByType<KeyWatcher>() != null) return;

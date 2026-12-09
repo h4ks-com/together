@@ -54,6 +54,7 @@ namespace Together.Phone
         public static WebScreen Create(string name, int width, int height, string home, params string[] allowed)
         {
             if (WebSafety.NoBrowser) return null;      // a copy of the game that draws nothing never starts a browser
+            MacBrowser.Prepare();                      // on a Mac the browser's helpers must be signed before it can start (once)
             var go = new GameObject("Web screen: " + name);
             DontDestroyOnLoad(go);
             go.SetActive(false);                       // configure before Awake/Start run
@@ -63,6 +64,7 @@ namespace Together.Phone
             ByKind[name] = ws;
             ws.Allowed = allowed;
             ws.Size = new Vector2Int(width, height);
+            ws._mode = MacBrowser.Mode;
             ws.Configure();
             go.SetActive(true);
             return ws;
@@ -70,31 +72,120 @@ namespace Together.Phone
 
         void Configure()
         {
-            browserClient.engine = Resources.Load<Engine>("Cef Engine Configuration");
+            browserClient.engine = MacBrowser.EngineFor(Resources.Load<Engine>("Cef Engine Configuration"), _mode);
             var tcp = ScriptableObject.CreateInstance<TCPCommunicationLayer>();
             tcp.inPort = FreePort();
             tcp.outPort = FreePort();
             browserClient.communicationLayer = tcp;
             browserClient.cache = false;
-            var cache = Path.Combine(Application.temporaryCachePath, "browser-" + Process.GetCurrentProcess().Id + "-" + gameObject.name.GetHashCode().ToString("x"));
+            var cache = Path.Combine(Application.temporaryCachePath, "browser-" + Process.GetCurrentProcess().Id + "-" + gameObject.name.GetHashCode().ToString("x") + (_mode > 0 ? "-" + _mode : ""));
             Directory.CreateDirectory(cache);
             browserClient.CachePath = new FileInfo(cache);
             browserClient.backgroundColor = new Color32(0, 0, 0, 255);
             browserClient.popupAction = PopupAction.Ignore;
             browserClient.remoteDebugging = false;
             browserClient.webRtc = false;                         // no camera or microphone for pages
-            browserClient.noSandbox = false;                      // the browser's own process sandbox stays on
+            // the browser's own process sandbox stays on, except on a Mac where the browser has been found not to come up
+            // with it (see MacBrowser): these screens show nothing but the game's own pages
+            browserClient.noSandbox = !MacBrowser.Sandboxed(_mode);
             browserClient.ignoreSslErrors = false;
             browserClient.jsMethodManager.jsMethodsEnable = false; // pages can't call into the game
             browserClient.localStorage = true;
-            browserClient.engineStartupTimeout = 30000;
+            browserClient.engineStartupTimeout = Platform.IsMac ? 20000 : 30000;
             browserClient.initialUrl = Home;
             // the size is set before the browser starts (changing it later can upset the browser)
             var f = typeof(WebBrowserClient).GetField("resolution", BindingFlags.NonPublic | BindingFlags.Instance);
             f?.SetValue(browserClient, new VoltstroStudios.UnityWebBrowser.Shared.Resolution((uint)Size.x, (uint)Size.y));
         }
 
+        /// <summary>The browser never came up (its program is missing, was stopped by the system, or never answered).</summary>
+        public bool Failed { get; private set; }
+        int _mode;
+        static bool _told;
+
+        bool EngineStopped(out int code)
+        {
+            code = 0;
+            try
+            {
+                var f = typeof(WebBrowserClient).GetField("engineProcess", BindingFlags.NonPublic | BindingFlags.Instance);
+                var ep = f?.GetValue(browserClient);
+                if (ep == null) return false;
+                bool exited = (bool)ep.GetType().GetProperty("HasExited").GetValue(ep);
+                if (exited) code = (int)ep.GetType().GetProperty("ExitCode").GetValue(ep);
+                return exited;
+            }
+            catch (Exception) { return false; }
+        }
+
+        /// <summary>Watches the browser come up. Up means: it answered, its first page loaded, and its program was still
+        /// there a few seconds later (on a Mac it has been seen to answer and then die as it starts its helpers). If it
+        /// doesn't, a Mac tries the next way of starting it, with a new browser in this same screen.</summary>
+        System.Collections.IEnumerator WatchStart()
+        {
+            while (true)
+            {
+                float until = Time.realtimeSinceStartup + browserClient.engineStartupTimeout / 1000f + 3f;
+                bool stopped = false; int code = 0;
+                float loadedAt = -1f;
+                bool up = false;
+                while (Time.realtimeSinceStartup < until)
+                {
+                    if (browserClient.HasDisposed) break;
+                    if (EngineStopped(out code)) { stopped = true; break; }
+                    if (Ready && loadedAt < 0f) loadedAt = Time.realtimeSinceStartup;
+                    if (loadedAt >= 0f && Time.realtimeSinceStartup - loadedAt > 5f) { up = !(MacBrowser.LadderTest && _mode == 0); break; }
+                    yield return null;
+                }
+                if (up)
+                {
+                    Debug.Log($"[Web] {Kind}: the browser is up" + (Platform.IsMac ? " (" + MacBrowser.ModeNames[_mode] + ")" : ""));
+                    MacBrowser.Worked(_mode);
+                    yield break;
+                }
+                if (!stopped) stopped = EngineStopped(out code);
+                Debug.LogError($"[Web] {Kind}: the browser did not come up ({(stopped ? "its program stopped, exit code " + code : browserClient.ReadySignalReceived ? "it answered but no page loaded" : "no answer from its program")})"
+                    + (Platform.IsMac ? ", started " + MacBrowser.ModeNames[_mode] : ""));
+                MacBrowser.Diagnose(Kind + ", started " + MacBrowser.ModeNames[_mode], stopped, code);
+                int next = MacBrowser.Next(_mode);
+                if (next < 0) break;
+                // a new browser in this screen, started the next way
+                Debug.LogWarning($"[Web] {Kind}: trying again, {MacBrowser.ModeNames[next]}");
+                try { browserClient.Dispose(); } catch (Exception e) { Debug.LogWarning("[Web] " + e.Message); }
+                yield return new WaitForSecondsRealtime(1f);
+                Ready = false;
+                _mode = next;
+                browserClient = new WebBrowserClient();
+                bool started = false;
+                try
+                {
+                    Configure();
+                    browserClient.Init();
+                    Hook();
+                    started = true;
+                }
+                catch (Exception e) { Debug.LogError($"[Web] {Kind}: the browser could not be started again: {e.Message}"); }
+                if (!started) break;
+            }
+            Failed = true;
+            if (!_told)
+            {
+                _told = true;
+                string why = Platform.IsMac
+                    ? (MacBrowser.Translocated ? "macOS is running a locked copy of the game. Move Together's folder out of Downloads and run the two lines in READ ME FIRST."
+                                               : "Their browser doesn't start on this Mac. The reason is written in Player.log; READ ME FIRST says where that is.")
+                    : "Their browser didn't start. The reason is written in Player.log.";
+                UI.Toasts.Tell("home", "Phone and screens can't start", why, "web-failed", 20f);
+            }
+        }
+
         protected override void OnStart()
+        {
+            Hook();
+            StartCoroutine(WatchStart());
+        }
+
+        void Hook()
         {
             browserClient.OnLoadFinish += url =>
             {
