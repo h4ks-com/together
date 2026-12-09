@@ -325,6 +325,7 @@ namespace Together.Player
                 var p = col.GetComponentInParent<Placed>();
                 if (p == null || p == best || (net != null && net.HeldByOther(p.key))) continue;
                 if (p.GetComponent<Together.Games.DiscoBall>() != null) continue;      // fixed to the ceiling (the builder moves it)
+                if (Fixed(p)) continue;      // a bed, a kitchen island: not for hands
                 var pb = p.Bounds;
                 float size = pb.size.x * pb.size.y * pb.size.z;
                 if (size < bestSize) { bestSize = size; best = p; }

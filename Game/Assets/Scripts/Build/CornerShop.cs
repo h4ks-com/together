@@ -192,7 +192,7 @@ namespace Together.Build
         public string Word(FirstPersonController me)
         {
             var item = Food.Get(id);
-            return item == null ? null : $"{char.ToUpperInvariant(item.name[0]) + item.name.Substring(1)} · {Food.Money(item.price)} · {Controls.Describe(Controls.Get("use")[0])}: put one in your basket";
+            return item == null ? null : $"{item.name} · {Food.Money(item.price)}";
         }
         public void Use(FirstPersonController by)
         {
@@ -204,7 +204,7 @@ namespace Together.Build
     /// <summary>The baskets by the door: Use puts everything in yours back on the shelves.</summary>
     public class ShopBaskets : MonoBehaviour, IUsable, IWorded
     {
-        public string Word(FirstPersonController me) => ShopBasket.Things.Count == 0 ? "Baskets · take things off the shelves; they go in yours" : $"{ShopBasket.Said} · {Controls.Describe(Controls.Get("use")[0])}: put it all back";
+        public string Word(FirstPersonController me) => ShopBasket.Things.Count == 0 ? null : "return";
         public void Use(FirstPersonController by) => ShopBasket.Empty("Everything is back on the shelves.");
     }
 
@@ -215,9 +215,8 @@ namespace Together.Build
         public Vector3 bag;
         public string Word(FirstPersonController me)
         {
-            string name = self ? "Self-checkout" : "The till";
-            if (ShopBasket.Things.Count == 0) return name + " · your basket is empty";
-            return $"{name} · {ShopBasket.Said} · {Controls.Describe(Controls.Get("use")[0])}: pay (you have {Food.Money(Wallet.Mine)})";
+            if (ShopBasket.Things.Count == 0) return null;
+            return $"pay · {Food.Money(ShopBasket.Total)}";
         }
         public void Use(FirstPersonController by)
         {

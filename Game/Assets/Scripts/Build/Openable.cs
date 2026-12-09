@@ -380,13 +380,7 @@ namespace Together.Build
                 bool fridge = owner != null && owner.Model != null && owner.Model.Contains("fridge");
                 switch (part.kind)
                 {
-                    case "drawer": return part.open ? "push the drawer in" : "pull the drawer out";
-                    case "lid": return part.open ? "shut the lid" : "lift the lid";
-                    default:
-                        if (part.name.Contains("freezer")) return part.open ? "shut the freezer" : "open the freezer";
-                        if (part.name.Contains("oven")) return part.open ? "shut the oven" : "open the oven";
-                        if (fridge) return part.open ? "shut the fridge" : "open the fridge";
-                        return part.open ? "shut it" : "open it";
+                    default: return part.open ? "shut" : "open";
                 }
             }
         }

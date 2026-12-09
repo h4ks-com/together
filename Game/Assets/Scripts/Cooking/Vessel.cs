@@ -148,13 +148,13 @@ namespace Together.Cooking
             var s = S;
             if (s.bits.Count == 0)
             {
-                if (s.dirty && AtSink(out _)) return "scrub the " + Name;
+                if (s.dirty && AtSink(out _)) return "scrub";
                 return null;
             }
-            if (!Cooks) return "eat a bite of the " + (s.dish ?? Food.DishName(s));
+            if (!Cooks) return "eat";
             if (Hot && kind != Kind.Dish) return "stir";
             if (Hot) return null;
-            return "serve the " + Food.DishName(s);
+            return "serve";
         }
 
         string Name => Kitchen.Label(_placed != null ? _placed.catalogueId : null) ?? "pan";

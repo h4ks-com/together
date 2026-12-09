@@ -56,21 +56,19 @@ namespace Together.Cooking
         {
             string into = Kitchen.Label(v.GetComponent<Placed>().catalogueId) ?? "pan";
             string prep = v.kind == Vessel.Kind.Plate ? " on the " : " in the ";
-            if (Chopped) return "put the chopped " + ing.name + prep + into;
-            if (ing.id == "egg") return "crack the egg" + (v.kind == Vessel.Kind.Plate ? " onto the " : " into the ") + into;
-            if (ing.form == "liquid" || ing.form == "powder" || ing.form == "strand" || ing.form == "grain") return "pour some " + ing.name + (v.kind == Vessel.Kind.Plate ? " onto the " : " into the ") + into;
-            if (ing.uses > 1) return "put some " + ing.name + prep + into;
-            return "put the " + ing.name + prep + into;
+            if (ing.id == "egg" && !Chopped) return "crack";
+            if (ing.form == "liquid" || ing.form == "powder" || ing.form == "strand" || ing.form == "grain") return "pour";
+            return "add";
         }
 
         public string Word(FirstPersonController me)
         {
             var ing = Ing;
             if (ing == null) return null;
-            if (!Chopped && ing.chops && BoardUnder() != null) return "chop the " + ing.name;
+            if (!Chopped && ing.chops && BoardUnder() != null) return "chop";
             var v = VesselNear();
             if (v != null) return AddWords(ing, v);
-            if (ing.rawOk) return "eat some " + ing.name;
+            if (ing.rawOk) return "eat";
             return null;
         }
 
@@ -142,7 +140,7 @@ namespace Together.Cooking
         public string Word(FirstPersonController me)
         {
             var f = FoodOn();
-            return f != null ? "chop the " + Food.Get(f.catalogueId).name : null;
+            return f != null ? "chop" : null;
         }
 
         public void Use(FirstPersonController by)
@@ -256,7 +254,7 @@ namespace Together.Cooking
         {
             int i = RingLookedAt(me);
             if (i < 0) return null;
-            return Lit(i) ? (_rings.Count == 1 ? "put the fire out" : "turn the ring off") : (_rings.Count == 1 ? "light it" : "light the ring");
+            return Lit(i) ? "off" : "light";
         }
 
         public void Use(FirstPersonController by)
@@ -418,7 +416,7 @@ namespace Together.Cooking
             return Mathf.Abs(d.x) < b.extents.x + 0.3f && Mathf.Abs(d.z) < b.extents.z + 0.3f && world.y > b.min.y - 0.25f && world.y < b.max.y + 0.3f;
         }
 
-        public string Word(FirstPersonController me) => Running ? "turn the tap off" : "run the tap";
+        public string Word(FirstPersonController me) => Running ? "off" : "run";
 
         public void Use(FirstPersonController by)
         {

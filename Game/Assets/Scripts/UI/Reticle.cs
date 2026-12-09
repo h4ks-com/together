@@ -12,16 +12,16 @@ namespace Together.UI
     /// <summary>
     /// The centre pointer: a small dot in a thin ring at the exact middle of the screen, which is where Use (E) and
     /// every tool aims. Over something Use would work on, the ring opens out pink and a small label under it says the
-    /// key and what it will do ("E  sit down", "E  pick up the cue"); over something that can be picked up or dragged
-    /// a second line shows a hand, the pick-up key and the thing's name, and while carrying, where it would be put
-    /// down and the key that throws. With a paint gun out the dot takes the paint's colour. It is not shown while the
+    /// key and what it will do, in one word ("E  chop", "E  open"); over something that can be picked up or dragged
+    /// a line shows a hand, the pick-up key and "take" or "drag", and while carrying, "place" or "drop". The plain
+    /// things (a door, a seat) get no label: the ring opening is their sign. With a paint gun out the dot takes the paint's colour. It is not shown while the
     /// mouse is a pointer (phone up, menu, build mode, a screen in use).
     /// </summary>
     public class Reticle : MonoBehaviour
     {
         Image _ring, _ringShade, _dot, _dotShade;
         float _next, _open;
-        string _word, _take; bool _throw;
+        string _word, _take;
 
         /// <summary>One line under the pointer: a key cap, perhaps a hand, and a few words.</summary>
         class Row
@@ -30,8 +30,8 @@ namespace Together.UI
             string _shown;
             public void Set(string key, string text, bool withHand, float y)
             {
-                root.gameObject.SetActive(text != null);
-                if (text == null) return;
+                root.gameObject.SetActive(!string.IsNullOrEmpty(text));
+                if (string.IsNullOrEmpty(text)) return;
                 root.anchoredPosition = new Vector2(0, y);
                 string all = key + "|" + text + "|" + withHand;
                 if (all == _shown) return;
@@ -128,7 +128,6 @@ namespace Together.UI
                 _word = me.HandsHeld ? null : WordFor(me, out _);
                 var hands = Hands.Instance;
                 _take = hands != null && (!me.HandsHeld || hands.QuickHolding) ? hands.TakeWord : null;
-                _throw = hands != null && hands.TakeCanThrow && !me.HandsHeld;
                 Word = _word;
                 Relabel();
             }
@@ -153,9 +152,9 @@ namespace Together.UI
         {
             string K(string id) => Controls.Describe(Controls.Get(id)[0]);
             float y = -34;
-            _rows[0].Set(K("use"), _word, false, y); if (_word != null) y -= 44;
-            _rows[1].Set(K("take"), _take, true, y); if (_take != null) y -= 44;
-            _rows[2].Set(K("grab"), _throw ? "throw it" : null, false, y);
+            _rows[0].Set(K("use"), _word, false, y); if (!string.IsNullOrEmpty(_word)) y -= 44;
+            _rows[1].Set(K("take"), _take, true, y);
+            _rows[2].Set("", null, false, y);
         }
 
         static void Put(RectTransform rt, float left, float width, float height)
@@ -164,31 +163,32 @@ namespace Together.UI
             rt.anchoredPosition = new Vector2(left, 0); rt.sizeDelta = new Vector2(width, height);
         }
 
-        /// <summary>What Use would do with what this player is looking at, in a few words (null: nothing). Follows
+        /// <summary>What Use would do with what this player is looking at, in one word (null: nothing; empty: something
+        /// too plain to need a label, a door or a seat). Follows
         /// FirstPersonController.UseHit, in the same order. hands: nothing for Use, but it is something the hands can
         /// take hold of.</summary>
         public static string WordFor(FirstPersonController me, out bool hands)
         {
             hands = false;
-            if (me.Seated) return "stand up";
+            if (me.Seated) return "";
             var held = Holder.Current;
-            if (!me.LookingAt(out var hit)) return held != null ? "put it down" : null;
+            if (!me.LookingAt(out var hit)) return held != null ? "place" : null;
             var col = hit.collider;
             var tool = col.GetComponentInParent<Tool>();
-            if (tool != null) return tool.IsCue ? "pick up the cue" : tool.gun != null && tool.gun.confetti ? "take the confetti gun" : "take the paint gun";
+            if (tool != null) return "take";
             var rack = col.GetComponentInParent<Rack>();
-            if (rack != null) return held != null ? "hang it on the rack" : "take one from the rack";
-            if (col.GetComponentInParent<CueBall>() != null) return "pick up the cue ball";
-            if (col.GetComponentInParent<PoolTable>() != null) return held != null && held.IsCue ? null : "rack the balls";
-            if (col.GetComponentInParent<ChessBoard>() != null) return "set the pieces back";
-            if (col.GetComponentInParent<Together.Media.Radio>() != null) return "next station";
+            if (rack != null) return held != null ? "hang" : "take";
+            if (col.GetComponentInParent<CueBall>() != null) return "take";
+            if (col.GetComponentInParent<PoolTable>() != null) return held != null && held.IsCue ? null : "rack";
+            if (col.GetComponentInParent<ChessBoard>() != null) return "reset";
+            if (col.GetComponentInParent<Together.Media.Radio>() != null) return "station";
             var disco = col.GetComponentInParent<DiscoBall>();
-            if (disco != null) return disco.On ? "switch the disco ball off" : "switch the disco ball on";
+            if (disco != null) return disco.On ? "off" : "on";
             var laser = col.GetComponentInParent<LaserMachine>();
-            if (laser != null) return laser.On ? "switch the lasers off" : "switch the lasers on";
+            if (laser != null) return laser.On ? "off" : "on";
             var smoke = col.GetComponentInParent<SmokeMachine>();
-            if (smoke != null) return smoke.On ? "switch the smoke off" : "switch the smoke on";
-            if (col.GetComponentInParent<Washer>() != null) return Mess.OnPerson((byte)(NetGame.Instance != null ? NetGame.Instance.MyId : 0)) > 0 ? "wash the paint off" : null;
+            if (smoke != null) return smoke.On ? "off" : "on";
+            if (col.GetComponentInParent<Washer>() != null) return Mess.OnPerson((byte)(NetGame.Instance != null ? NetGame.Instance.MyId : 0)) > 0 ? "wash" : null;
             // (a secret door's spot and a ladder say their own piece, and a secret stays one)
             if (col.GetComponentInParent<SecretSpot>() != null || col.GetComponentInParent<Ladder>() != null) return null;
             var openPart = col.GetComponentInParent<Together.Build.OpenPart>();
@@ -203,17 +203,17 @@ namespace Together.UI
                 return null;
             }
             if (col.GetComponentInParent<IUsable>() != null) return "use";
-            if (col.GetComponentInParent<Jacket>() != null) return "put the jacket on";
+            if (col.GetComponentInParent<Jacket>() != null) return "wear";
             var door = col.GetComponentInParent<Door>();
             if (door != null)
             {
                 door = door.Target;
                 if (door.secret) return null;
                 if (door.locked) return "locked";
-                return door.State != 0 && door.Propped ? "let the door shut" : "prop the door open";
+                return "";
             }
-            if (Seats.TryFind(hit, me.transform.position, me.Yaw, out _, out _)) return "sit down";
-            if (held != null) return "put it down here";
+            if (Seats.TryFind(hit, me.transform.position, me.Yaw, out _, out _)) return "";
+            if (held != null) return "place";
             var placed = col.GetComponentInParent<Placed>();
             hands = placed != null && Hands.CanTake(placed);
             return null;

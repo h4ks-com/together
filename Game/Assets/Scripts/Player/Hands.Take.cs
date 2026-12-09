@@ -57,10 +57,9 @@ namespace Together.Player
             get
             {
                 if (_quick && _quickClosed && _held != null)
-                    return _setting ? null : _heavy ? "let go" : _spotOk ? "put it down here" : "let go of it";
-                if (_quick || _aimed == null) return null;
-                string name = string.IsNullOrEmpty(_aimed.label) ? "" : "  ·  " + _aimed.label;
-                return _aimFar ? "too far to drag: step closer" : (_aimHeavy ? "drag" : "pick up") + name;
+                    return _setting ? null : !_heavy && _spotOk ? "place" : "drop";
+                if (_quick || _aimed == null || _aimFar) return null;
+                return _aimHeavy ? "drag" : "take";
             }
         }
 
@@ -109,13 +108,56 @@ namespace Together.Player
             return new Vector3(Mathf.Clamp(o.x, -0.6f, 0.9f), Mathf.Clamp(o.y, -2.0f, 0.8f), Mathf.Clamp(o.z, 0.05f, 1.1f));
         }
 
+        static readonly Dictionary<int, bool> _fixed = new Dictionary<int, bool>();
+        static readonly HashSet<string> FixedWords = new HashSet<string>
+        {
+            "bed", "sofa", "couch", "kitchen", "counter", "island", "worktop", "hatch", "wallcab", "fridge", "freezer", "cooker", "stove", "oven",
+            "wardrobe", "sink", "bath", "bathtub", "toilet", "vanity", "shower", "piano", "fitted", "washer", "bookcase", "cabinet", "cupboard",
+            "chest", "dresser", "pool", "sill", "fireplace", "stairs", "tv",
+        };
+
+        /// <summary>Too big or too built-in for a hand to move at all (a bed, a sofa, a kitchen island, a wardrobe, the
+        /// fridge): build mode moves those. Chairs, stools, tables and desks are dragged.</summary>
+        public static bool Fixed(Placed p)
+        {
+            if (p == null) return false;
+            int id = p.GetInstanceID();
+            if (_fixed.TryGetValue(id, out bool known)) return known;
+            var b = p.Bounds;
+            bool big = b.size.x * b.size.y * b.size.z > 1.3f || Mathf.Max(b.size.x, b.size.y, b.size.z) > 1.95f;
+            bool isFixed = false;
+            if (IsHeavy(b))
+            {
+                var words = ((p.catalogueId ?? "") + " " + (p.key ?? "") + " " + (p.label ?? "") + " " + p.name).ToLowerInvariant().Split(' ', '_', ':', '-', '.', '~', '@');
+                // a table, a desk, a chair, a stool is dragged whatever else it is called (a kitchen table, a bedside table)
+                bool seatOrTable = false;
+                bool pool = false;
+                foreach (var word in words)
+                {
+                    if (word.EndsWith("table") || word.EndsWith("desk") || word.EndsWith("chair") || word.EndsWith("stool") || word == "bench" || word == "kotatsu") seatOrTable = true;
+                    if (word == "pool") pool = true;
+                }
+                if (seatOrTable && !pool) isFixed = b.size.x * b.size.y * b.size.z > 4.5f || Mathf.Max(b.size.x, b.size.y, b.size.z) > 3.2f;
+                else
+                {
+                    isFixed = big || p.GetComponentInChildren<Openable>() != null;
+                    foreach (var word in words) if (FixedWords.Contains(word)) { isFixed = true; break; }
+                }
+                // hung on a wall or from the ceiling (a towel rail, a big picture, a hanging plant): nothing under it to slide on
+                if (!isFixed && !Physics.Raycast(new Vector3(b.center.x, b.min.y + 0.05f, b.center.z), Vector3.down, 0.25f, ~0, QueryTriggerInteraction.Ignore)) isFixed = true;
+                if ((p.catalogueId ?? "").StartsWith("chess_") || (p.catalogueId ?? "").StartsWith("delivery_crate")) isFixed = false;
+            }
+            _fixed[id] = isFixed;
+            return isFixed;
+        }
+
         static bool Tooled(Placed p) => p.GetComponentInParent<Together.Games.Tool>() != null || p.GetComponentInChildren<Together.Games.CueBall>() != null;
 
         Placed Takeable(Collider col)
         {
             if (col == null || col.transform.IsChildOf(transform)) return null;
             var p = col.GetComponentInParent<Placed>();
-            if (p == null || !CanTake(p) || Tooled(p)) return null;      // (a cue, a gun, the cue ball: Use takes those)
+            if (p == null || !CanTake(p) || Tooled(p) || Fixed(p)) return null;      // (a cue, a gun, the cue ball: Use takes those)
             return p;
         }
 
@@ -637,7 +679,7 @@ namespace Together.Player
             {
                 if (p == null || !p.gameObject.activeInHierarchy) continue;
                 if (light == null && p.key.StartsWith("F:Radio_1")) light = p;
-                if (p.label != null && IsHeavy(p.Bounds) && Mathf.Abs(p.Bounds.min.y) < 0.1f && p.Bounds.size.y > 0.4f && (heavy == null || Vol(p) < Vol(heavy))) heavy = p;
+                if (p.label != null && IsHeavy(p.Bounds) && !Fixed(p) && Mathf.Abs(p.Bounds.min.y) < 0.1f && p.Bounds.size.y > 0.4f && (heavy == null || Vol(p) < Vol(heavy))) heavy = p;
             }
             var body = Body;
             var cc = GetComponent<CharacterController>();
@@ -658,6 +700,10 @@ namespace Together.Player
                 _testDir = (b0.center - _me.EyePoint).normalized;
                 yield return null; yield return null;
                 Check(_aimed == light && !_aimHeavy, $"looking at the radio from {(b0.center - _me.EyePoint).magnitude:0.00} m: the pointer says \"{TakeWord}\"");
+                { int nFixed = 0, nDrag = 0; var fixedNames = new List<string>(); var dragNames = new List<string>();
+                  foreach (var q in Placed.All.Values) { if (q == null || !q.gameObject.activeInHierarchy || !IsHeavy(q.Bounds)) continue; if (Fixed(q)) { nFixed++; if (fixedNames.Count < 400) fixedNames.Add(q.label ?? q.key); } else { nDrag++; dragNames.Add(q.label ?? q.key); } }
+                  Debug.Log($"[Take] test: big things a hand cannot move ({nFixed}): {string.Join(", ", new HashSet<string>(fixedNames))}");
+                  Debug.Log($"[Take] test: big things that can be dragged ({nDrag}): {string.Join(", ", new HashSet<string>(dragNames))}"); }
 
                 // the control: the hand goes to it and closes
                 _testPress = true;
@@ -777,7 +823,7 @@ namespace Together.Player
                 yield return null;
                 _testDir = (heavy.Bounds.ClosestPoint(_me.EyePoint) - _me.EyePoint).normalized;
                 yield return null; yield return null;
-                Check(_aimed != heavy || _aimFar, $"from {(heavy.Bounds.ClosestPoint(_me.EyePoint) - _me.EyePoint).magnitude:0.00} m: {(_aimed == heavy ? "the pointer says \"" + TakeWord + "\"" : "looking at " + (_aimed != null ? _aimed.key : "nothing"))}");
+                Check((_aimed != heavy || _aimFar) && TakeWord == null, $"from {(heavy.Bounds.ClosestPoint(_me.EyePoint) - _me.EyePoint).magnitude:0.00} m: the pointer says nothing ({TakeWord ?? "nothing"})");
                 _testPress = true;
                 yield return new WaitForSeconds(0.5f);
                 Check(_held == null && !_quick, "and the control does not take hold of it from there");
