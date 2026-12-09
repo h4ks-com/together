@@ -160,6 +160,7 @@ namespace Together.Build
                 if (h.go != null)
                     foreach (var d in h.go.GetComponentsInChildren<Door>())
                         if (d.State != 0 || d.locked) doors[d.name] = new JArray(d.State, d.locked);
+            Debug.Log($"[Street] handed to {(to == NetGame.Everyone ? "everyone" : "player " + to)}: {Fingerprint()}");
             net.SendEnvelope(to, "street", new JObject { ["doors"] = doors }.ToString(Newtonsoft.Json.Formatting.None), Encoding.UTF8.GetBytes(Doc.ToJson()));
         }
 
