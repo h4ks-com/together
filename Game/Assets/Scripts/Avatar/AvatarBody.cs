@@ -866,6 +866,14 @@ namespace Together.Avatars
 
         /// <summary>The model has just loaded and stands in its rest pose: remember how each bone is turned, measured from
         /// the model's own root, so later "how far is the head tipped" has something to be measured against.</summary>
+        /// <summary>How a bone was turned when the model stood in its rest pose (arms out), measured from the model's own root.
+        /// Clothes are fitted from this, whatever the body happens to be doing when they are put on.</summary>
+        public bool RestOf(Transform bone, out Quaternion rest)
+        {
+            rest = Quaternion.identity;
+            return bone != null && _rest.TryGetValue(bone, out rest);
+        }
+
         void RememberRest()
         {
             // (the animation system's skeleton often leaves the eyes out; the model's own list has them)
@@ -873,7 +881,9 @@ namespace Together.Avatars
             _eyeL = human != null && human.LeftEye != null ? human.LeftEye : Animator.GetBoneTransform(HumanBodyBones.LeftEye);
             _eyeR = human != null && human.RightEye != null ? human.RightEye : Animator.GetBoneTransform(HumanBodyBones.RightEye);
             var inv = Quaternion.Inverse(transform.rotation);
-            foreach (var b in new[] { HumanBodyBones.Hips, HumanBodyBones.Spine, HumanBodyBones.Chest, HumanBodyBones.UpperChest, HumanBodyBones.Neck, HumanBodyBones.Head })
+            foreach (var b in new[] { HumanBodyBones.Hips, HumanBodyBones.Spine, HumanBodyBones.Chest, HumanBodyBones.UpperChest, HumanBodyBones.Neck, HumanBodyBones.Head,
+                HumanBodyBones.LeftShoulder, HumanBodyBones.RightShoulder, HumanBodyBones.LeftUpperArm, HumanBodyBones.RightUpperArm, HumanBodyBones.LeftLowerArm, HumanBodyBones.RightLowerArm,
+                HumanBodyBones.LeftHand, HumanBodyBones.RightHand })
             {
                 var t = Animator.GetBoneTransform(b);
                 if (t != null) _rest[t] = inv * t.rotation;

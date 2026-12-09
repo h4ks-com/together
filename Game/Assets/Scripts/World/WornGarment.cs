@@ -33,9 +33,12 @@ namespace Together.World
 
         readonly List<Link> _links = new List<Link>();
 
-        /// <summary>Call once, while the avatar is standing in its rest pose (arms out).</summary>
+        /// <summary>Fits it to this body, whatever the body is doing just now (walking, sitting, turned any way): the fit is
+        /// worked out against how the body stood at rest when it was loaded, which the body remembers.</summary>
         public void Fit(Animator body)
         {
+            var remembered = body.GetComponentInParent<Together.Avatars.AvatarBody>();
+            var mine = Quaternion.Inverse(transform.rotation);
             var bones = new Dictionary<string, Transform>();
             foreach (var t in GetComponentsInChildren<Transform>(true)) bones[t.name] = t;
 
@@ -56,16 +59,35 @@ namespace Together.World
                 // turn the jacket bone so it points the way the avatar's bone points (the fitting body's arms sit lower)
                 var gc = child != null && bones.TryGetValue(child, out var gct) ? gct : null;
                 var bc = body.GetBoneTransform(bodyChild);
-                var world = g.rotation;
-                if (gc != null && bc != null)
-                    world = Quaternion.FromToRotation(gc.position - g.position, bc.position - b.position) * world;
+                Quaternion offset;
+                if (remembered != null && remembered.RestOf(b, out var rest))
+                {
+                    // both seen standing at rest, each in its own space (jacket and body face the same way there): turn the
+                    // jacket bone the little way from where the fitting body's limb pointed to where this body's does
+                    var turn = Quaternion.identity;
+                    if (gc != null && bc != null)
+                    {
+                        Vector3 bodyWay = rest * (Quaternion.Inverse(b.rotation) * (bc.position - b.position));
+                        Vector3 jacketWay = mine * (gc.position - g.position);
+                        turn = Quaternion.FromToRotation(jacketWay, bodyWay);
+                    }
+                    offset = Quaternion.Inverse(rest) * turn * (mine * g.rotation);
+                }
+                else
+                {
+                    // (a body that remembers no rest pose: as it stands now, which is only right if it stands at rest)
+                    var world = g.rotation;
+                    if (gc != null && bc != null)
+                        world = Quaternion.FromToRotation(gc.position - g.position, bc.position - b.position) * world;
+                    offset = Quaternion.Inverse(b.rotation) * world;
+                }
 
                 Vector3 scale;
                 if (name.Contains("UpperArm")) scale = Vector3.one * (upper > 0 ? upper / FitUpperArm : 1f);
                 else if (name.Contains("LowerArm")) scale = Vector3.one * (lower > 0 ? lower / FitLowerArm : 1f);
                 else scale = new Vector3(torso, tall, torso);
 
-                _links.Add(new Link { garment = g, body = b, offset = Quaternion.Inverse(b.rotation) * world, scale = scale });
+                _links.Add(new Link { garment = g, body = b, offset = offset, scale = scale });
             }
             LateUpdate();
         }
