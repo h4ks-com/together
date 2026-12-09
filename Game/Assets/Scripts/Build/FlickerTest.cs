@@ -34,6 +34,15 @@ namespace Together.Build
             catch (System.Exception e) { Debug.Log("[Flicker] couldn't show her house: " + e.Message); }
             yield return new WaitForSeconds(6f);
             Flush.All();
+            // (where is the sliding door?)
+            foreach (var t in Resources.FindObjectsOfTypeAll<Transform>())
+            {
+                if (!t.name.Contains("Balcony_Door") && !t.name.Contains("Curtain_Rod")) continue;
+                if (!t.gameObject.scene.IsValid()) continue;
+                var rr = t.GetComponent<Renderer>(); var mf2 = t.GetComponent<MeshFilter>();
+                var pl = t.GetComponentInParent<Placed>(true);
+                Debug.Log($"[Flicker] door: {PathOf(t)} active {t.gameObject.activeSelf}/{t.gameObject.activeInHierarchy} at {t.position} scale {t.lossyScale} renderer {(rr != null ? rr.enabled + " bounds " + rr.bounds.min + ".." + rr.bounds.max : "none")} mesh {(mf2 != null && mf2.sharedMesh != null ? mf2.sharedMesh.name + " v" + mf2.sharedMesh.vertexCount + " readable " + mf2.sharedMesh.isReadable : "none")} placed {(pl != null ? pl.key + " active " + pl.gameObject.activeInHierarchy : "none")} door {t.GetComponent<Together.World.Door>() != null}");
+            }
             Debug.Log($"[Flicker] flat parts brought out at the start: {Flush.Fixed} ({string.Join("; ", Flush.Said)})");
             // the house's own big furniture that is not where it was built (dragged by hand before hands were stopped from moving it?)
             foreach (var p in Placed.All.Values)

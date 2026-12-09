@@ -236,6 +236,13 @@ namespace Together.Build
             {
                 _ = Mat(null);          // (find the built house's materials before it is put away)
                 HideBuilt();
+                // the sliding glass door to the terrace is kept (frame, both leaves, still sliding) for as long as its
+                // opening in the plan is where and as wide as it was built; moved, resized or taken out, it is put away
+                var gs = doc.storeys.FirstOrDefault(s => s.id == "G");
+                _keepSliding = gs != null && Mathf.Abs(gs.z) < 0.01f && doc.openings.Any(o => o.id == "Balcony_Door" && o.storey == "G" && o.kind == "arch"
+                    && Mathf.Abs(o.pos - 21f) < 0.03f && Mathf.Abs(o.at - 21f) < 0.03f && Mathf.Abs(o.w - 4f) < 0.06f && o.zb <= 0.001f);
+                foreach (var go in _hidden)
+                    if (go != null && (go.name == "Balcony_DoorFrame" || go.name.StartsWith("Balcony_DoorLeaf"))) go.SetActive(_keepSliding);
                 try { Build(doc); }
                 catch (Exception e) { Debug.LogError("[House] couldn't build the plan: " + e); }
                 HousePlan.Use(doc);
@@ -328,7 +335,8 @@ namespace Together.Build
                     {
                         var (a0, a1) = r.Span(side);
                         var ops = d.OpeningsIn(r, side);
-                        var holes = ops.Select(o => (o.at - o.w / 2, o.at + o.w / 2, z + o.zb, z + o.zt)).ToList();
+                        // (the sliding door's hole is a hair bigger than its frame's inside, so the wall's edge is behind the frame, not level with it)
+                        var holes = ops.Select(o => { float g = _keepSliding && o.id == "Balcony_Door" ? 0.012f : 0f; return (o.at - o.w / 2 - g, o.at + o.w / 2 + g, z + o.zb, z + o.zt + g); }).ToList();
                         var wb = new Boxes();
                         foreach (var s in Solid(a0, a1, z, z + h, holes))
                         {
@@ -476,6 +484,8 @@ namespace Together.Build
 
         /// <summary>Is the ground just past this end of a side, and just outside it, clear of every room (so the
         /// outside wall can turn the corner there)?</summary>
+        static bool _keepSliding;
+
         static bool Threshold(string kind) => kind == "door" || kind == "arch" || kind == "open";
 
         /// <summary>How far a stretch of outside wall (or the roof's edge over it) runs: round the corner at an end of
@@ -533,6 +543,7 @@ namespace Together.Build
                 case "arch":
                 case "door":
                 {
+                    if (o.kind == "arch" && o.id == "Balcony_Door" && _keepSliding) return;      // (the sliding door's own frame stands here)
                     var fb = new Boxes();
                     float j = 0.045f;
                     Box(fb, a - j, a + 0.012f, lo - 0.012f, hi + 0.012f, 0, o.zt + j);
