@@ -11,12 +11,29 @@ namespace Together.Build
     /// can't be read in the built game are taken as their box when that box is thin (a panel, a rug).</summary>
     public class FlickerTest : MonoBehaviour
     {
-        struct Tri { public Vector3 a, b, c, n; public float d; public Renderer r; public bool box; }
+        struct Tri { public Vector3 a, b, c, n; public float d; public Renderer r; public Material m; public bool box; public Vector3 lo, hi; }
 
         IEnumerator Start()
         {
             HouseLayout.SaveEnabled = false;
-            yield return new WaitForSeconds(9f);
+            yield return new WaitForSeconds(3f);
+            // the house she really plays in: her own floor plan, if that is what is showing in her game (read, never written)
+            try
+            {
+                string f = System.IO.Path.Combine(Application.persistentDataPath, "your_house.json");
+                if (System.IO.File.Exists(f))
+                {
+                    var j = Newtonsoft.Json.Linq.JObject.Parse(System.IO.File.ReadAllText(f));
+                    if (((bool?)j["on"] ?? false) && !HouseBuilder.Yours)
+                    {
+                        HouseBuilder.Show(PlanDoc.FromJson(j["plan"].ToString()), true);
+                        Debug.Log("[Flicker] her own house (from her floor plan) is showing");
+                    }
+                }
+            }
+            catch (System.Exception e) { Debug.Log("[Flicker] couldn't show her house: " + e.Message); }
+            yield return new WaitForSeconds(6f);
+            Flush.All();
             Debug.Log($"[Flicker] flat parts brought out at the start: {Flush.Fixed} ({string.Join("; ", Flush.Said)})");
             // the house's own big furniture that is not where it was built (dragged by hand before hands were stopped from moving it?)
             foreach (var p in Placed.All.Values)
@@ -42,6 +59,37 @@ namespace Together.Build
         public static float Find(bool log)
         {
             var tris = new List<Tri>();
+            // shapes of the models that can't be read in the built game, written out by the editor (TogetherDump.Meshes)
+            var dump = new Dictionary<string, (Vector3[] v, int[][] t)>();
+            var wears = new Dictionary<string, string>();
+            try
+            {
+                string f = System.IO.Path.GetFullPath(System.IO.Path.Combine(Application.dataPath, "..", "..", "nettest", "meshes.bin"));
+                if (System.IO.File.Exists(f))
+                    using (var rd = new System.IO.BinaryReader(System.IO.File.OpenRead(f)))
+                        while (true)
+                        {
+                            string key = rd.ReadString();
+                            if (key == "") break;
+                            var vv = new Vector3[rd.ReadInt32()];
+                            for (int i = 0; i < vv.Length; i++) vv[i] = new Vector3(rd.ReadSingle(), rd.ReadSingle(), rd.ReadSingle());
+                            var tt = new int[rd.ReadInt32()][];
+                            for (int s = 0; s < tt.Length; s++) { tt[s] = new int[rd.ReadInt32()]; for (int i = 0; i < tt[s].Length; i++) tt[s][i] = rd.ReadInt32(); }
+                            dump[key] = (vv, tt);
+                        }
+                if (System.IO.File.Exists(f))
+                    using (var rd = new System.IO.BinaryReader(System.IO.File.OpenRead(f)))
+                    {
+                        // (skip the shapes again, to the list of which thing wears which)
+                        while (true) { string key = rd.ReadString(); if (key == "") break; int nv = rd.ReadInt32(); rd.BaseStream.Seek(nv * 12L, System.IO.SeekOrigin.Current); int ns = rd.ReadInt32(); for (int s = 0; s < ns; s++) { int ni = rd.ReadInt32(); rd.BaseStream.Seek(ni * 4L, System.IO.SeekOrigin.Current); } }
+                        int np = rd.ReadInt32();
+                        for (int i = 0; i < np; i++) { string a = rd.ReadString(), b = rd.ReadString(); wears[a] = b; }
+                    }
+            }
+            catch (System.Exception e) { Debug.Log("[Flicker] couldn't read the written-out shapes: " + e.Message); }
+            int fromDump = 0;
+            string Full(Transform t) { string s = t.name; for (t = t.parent; t != null; t = t.parent) s = t.name + "/" + s; return s; }
+            var unreadNames = new List<string>();
             int unread = 0, boxes = 0, renderers = 0;
             foreach (var r in FindObjectsByType<MeshRenderer>(FindObjectsSortMode.None))
             {
@@ -49,31 +97,40 @@ namespace Together.Build
                 var mf = r.GetComponent<MeshFilter>();
                 if (mf == null || mf.sharedMesh == null) continue;
                 var mat = r.sharedMaterial;
-                if (mat != null && mat.renderQueue >= 2450 + 501) continue;      // (see-through things are drawn over, they don't fight)
-                if (r.transform.root.name.StartsWith("House plot") || r.transform.root.name.StartsWith("Street")) continue;      // (the street has its own test)
+                var mats = r.sharedMaterials;
+                if (r.transform.root.name.StartsWith("House plot")) continue;      // (the other houses of the street: built by the same builder)
                 renderers++;
                 var mesh = mf.sharedMesh;
                 var m = r.transform.localToWorldMatrix;
-                if (mesh.isReadable)
+                (Vector3[] v, int[][] t) known = default;
+                bool written = !mesh.isReadable && dump.TryGetValue(mesh.name + "#" + mesh.vertexCount, out known);
+                if (!mesh.isReadable && !written && wears.TryGetValue(Full(r.transform), out var worn) && dump.TryGetValue(worn, out known)) written = true;
+                if (written) fromDump++;
+                if (mesh.isReadable || written)
                 {
-                    var v = mesh.vertices;
-                    for (int s = 0; s < mesh.subMeshCount; s++)
+                    var v = written ? known.v : mesh.vertices;
+                    int subs = written ? Mathf.Min(known.t.Length, Mathf.Max(1, mats.Length)) : mesh.subMeshCount;
+                    for (int s = 0; s < subs; s++)
                     {
-                        if (mesh.GetTopology(s) != MeshTopology.Triangles) continue;
-                        var t = mesh.GetTriangles(s);
+                        if (!written && mesh.GetTopology(s) != MeshTopology.Triangles) continue;
+                        var sm = mats.Length > 0 ? mats[Mathf.Min(s, mats.Length - 1)] : null;
+                        if (sm != null && sm.renderQueue >= 2450 + 501 && (sm.name.ToLowerInvariant().Contains("glass") || r.bounds.size.sqrMagnitude < 0.05f)) continue;      // (glass and small see-through things: left out)
+                        var t = written ? known.t[s] : mesh.GetTriangles(s);
                         for (int i = 0; i + 2 < t.Length; i += 3)
                         {
                             Vector3 a = m.MultiplyPoint3x4(v[t[i]]), b = m.MultiplyPoint3x4(v[t[i + 1]]), c = m.MultiplyPoint3x4(v[t[i + 2]]);
                             var n = Vector3.Cross(b - a, c - a);
                             float area = n.magnitude * 0.5f;
-                            if (area < 0.02f) continue;
+                            if (area < 0.004f) continue;
                             n.Normalize();
-                            tris.Add(new Tri { a = a, b = b, c = c, n = n, d = Vector3.Dot(n, a), r = r });
+                            tris.Add(new Tri { a = a, b = b, c = c, n = n, d = Vector3.Dot(n, a), r = r, m = sm });
                         }
                     }
                     continue;
                 }
                 unread++;
+                if (log && unreadNames.Count < 120) unreadNames.Add(PathOf(r.transform) + " <" + mesh.name + ">");
+                if (mat != null && mat.renderQueue >= 2450 + 501) continue;
                 // its box, if that is a thin slab standing square to the world: both big faces
                 var lb = mesh.bounds;
                 var size = Vector3.Scale(lb.size, r.transform.lossyScale);
@@ -93,12 +150,13 @@ namespace Together.Build
                     Vector3 p0 = P(-1, -1), p1 = P(1, -1), p2 = P(1, 1), p3 = P(-1, 1);
                     var axis = Vector3.zero; axis[thin] = side;
                     var n = m.MultiplyVector(axis).normalized;
-                    tris.Add(new Tri { a = p0, b = p1, c = p2, n = n, d = Vector3.Dot(n, p0), r = r, box = true });
-                    tris.Add(new Tri { a = p0, b = p2, c = p3, n = n, d = Vector3.Dot(n, p0), r = r, box = true });
+                    tris.Add(new Tri { a = p0, b = p1, c = p2, n = n, d = Vector3.Dot(n, p0), r = r, m = mat, box = true });
+                    tris.Add(new Tri { a = p0, b = p2, c = p3, n = n, d = Vector3.Dot(n, p0), r = r, m = mat, box = true });
                 }
             }
 
             // same plane: the same facing (to a hundredth) and the same distance (to under a millimetre)
+            for (int i = 0; i < tris.Count; i++) { var T = tris[i]; T.lo = Vector3.Min(T.a, Vector3.Min(T.b, T.c)); T.hi = Vector3.Max(T.a, Vector3.Max(T.b, T.c)); tris[i] = T; }
             var buckets = new Dictionary<(int, int, int, int), List<int>>();
             (int, int, int) NKey(Vector3 n) => (Mathf.RoundToInt(n.x * 200), Mathf.RoundToInt(n.y * 200), Mathf.RoundToInt(n.z * 200));
             for (int i = 0; i < tris.Count; i++)
@@ -108,7 +166,32 @@ namespace Together.Build
                 if (!buckets.TryGetValue(key, out var list)) buckets[key] = list = new List<int>();
                 list.Add(i);
             }
-            var pairs = new Dictionary<(int, int), (float area, Vector3 at, float gap, int n)>();
+            var pairs = new Dictionary<string, (float area, Vector3 at, float gap, int n)>();
+            var seenPair = new Dictionary<(int, int, int, int), int>();
+            bool In(Tri T, Vector3 p)
+            {
+                Vector3 v0 = T.b - T.a, v1 = T.c - T.a, v2 = p - T.a;
+                float d00 = Vector3.Dot(v0, v0), d01 = Vector3.Dot(v0, v1), d11 = Vector3.Dot(v1, v1), d20 = Vector3.Dot(v2, v0), d21 = Vector3.Dot(v2, v1);
+                float den = d00 * d11 - d01 * d01;
+                if (Mathf.Abs(den) < 1e-12f) return false;
+                float bv = (d11 * d20 - d01 * d21) / den, bw = (d00 * d21 - d01 * d20) / den;
+                return bv >= -0.001f && bw >= -0.001f && bv + bw <= 1.001f;
+            }
+            // can it be seen at all? "pressed": another solid's face lies against it; "inside": it is within something
+            // solid; "gap": something stands under 25 cm in front of it; "open": nothing of the kind
+            string Class(Vector3 at, Vector3 n)
+            {
+                var nk = NKey(-n); int dk = Mathf.RoundToInt(Vector3.Dot(-n, at) * 1000f);
+                for (int o = -1; o <= 1; o++)
+                    if (buckets.TryGetValue((nk.Item1, nk.Item2, nk.Item3, dk + o), out var l))
+                        foreach (int i in l) if (In(tris[i], at)) return "pressed";
+                var p = at + n * 0.004f; const float L = 0.6f;
+                var fwd = Physics.RaycastAll(p, n, L, ~0, QueryTriggerInteraction.Ignore);
+                var back = Physics.RaycastAll(p + n * L, -n, L, ~0, QueryTriggerInteraction.Ignore);
+                foreach (var h in back) { bool also = false; foreach (var f in fwd) if (f.collider == h.collider) also = true; if (!also) return "inside"; }
+                foreach (var f in fwd) if (f.distance < 0.25f) return "gap";
+                return "open";
+            }
             foreach (var kv in buckets)
             {
                 for (int dd = 0; dd <= 1; dd++)
@@ -121,17 +204,21 @@ namespace Together.Build
                         {
                             if (dd == 0 && j <= i) continue;
                             var A = tris[i]; var B = tris[j];
-                            if (A.r == B.r || Vector3.Dot(A.n, B.n) < 0.9995f) continue;
-                            if (A.r.sharedMaterial == B.r.sharedMaterial) continue;      // (the same paint in the same plane: nothing to see)
+                            if ((A.r == B.r && A.m == B.m) || Vector3.Dot(A.n, B.n) < 0.9995f) continue;      // (one piece in one paint, doubled on itself: nothing to see)
+                            if (A.lo.x > B.hi.x || B.lo.x > A.hi.x || A.lo.y > B.hi.y || B.lo.y > A.hi.y || A.lo.z > B.hi.z || B.lo.z > A.hi.z) continue;
                             float gap = Mathf.Abs(Vector3.Dot(A.n, B.a) - A.d);
                             if (gap > 0.0008f) continue;
+                            // (enough seen of one pair of things: finely divided ground against finely divided ground would take hours)
+                            var sk = (A.r.GetInstanceID(), B.r.GetInstanceID(), A.m != null ? A.m.GetInstanceID() : 0, B.m != null ? B.m.GetInstanceID() : 0);
+                            seenPair.TryGetValue(sk, out int times);
+                            if (times >= 24) continue;
                             float over = Overlap(A, B, out var at);
                             if (over <= 0.002f) continue;
-                            int ia = A.r.GetInstanceID(), ib = B.r.GetInstanceID();
-                            var pk = ia < ib ? (ia, ib) : (ib, ia);
+                            seenPair[sk] = times + 1;
+                            string na = PathOf(A.r.transform) + " [" + (A.m != null ? A.m.name : "-") + "]", nb = PathOf(B.r.transform) + " [" + (B.m != null ? B.m.name : "-") + "]";
+                            var pk = Class(at, A.n) + " " + (A.m == B.m ? "(same paint) " : "") + (string.CompareOrdinal(na, nb) < 0 ? na + "  AND  " + nb : nb + "  AND  " + na);
                             pairs.TryGetValue(pk, out var p);
                             pairs[pk] = (p.area + over, p.n == 0 ? at : p.at, Mathf.Max(p.gap, gap), p.n + 1);
-                            _names[ia] = A.r; _names[ib] = B.r;
                         }
                 }
             }
@@ -160,19 +247,26 @@ namespace Together.Build
             foreach (var p in pairs.Values) total += p.area;
             if (log)
             {
-                Debug.Log($"[Flicker] {renderers} things drawn, {tris.Count} big flat faces looked at ({unread} models can't be read here; {boxes} of them thin enough to take as a slab); {pairs.Count} pairs lie in the same plane, about {total:0.0} m2 doubled");
+                Debug.Log($"[Flicker] {renderers} things drawn, {tris.Count} big flat faces looked at ({unread} models can't be read here, {fromDump} read from the written-out shapes; {boxes} of them thin enough to take as a slab); {pairs.Count} pairs lie in the same plane, about {total:0.0} m2 doubled");
+                Debug.Log("[Flicker] can't be read: " + string.Join(" | ", unreadNames));
                 int plots = 0;
-                foreach (var kv in pairs.OrderByDescending(p => p.Value.area))
+                Debug.Log($"[Flicker] in the open (can be seen): {pairs.Count(k => k.Key.StartsWith("open"))} pairs, {pairs.Where(k => k.Key.StartsWith("open")).Sum(k => k.Value.area):0.00} m2; of those in different paint: {pairs.Count(k => k.Key.StartsWith("open") && !k.Key.Contains("(same paint)"))}");
+                foreach (var kv in pairs.OrderBy(k => k.Key.StartsWith("open") ? 0 : 1).ThenByDescending(k => k.Value.area))
                 {
-                    var a = _names[kv.Key.Item1]; var b = _names[kv.Key.Item2];
-                    if (PathOf(a.transform).StartsWith("House plot") && ++plots > 12) continue;
-                    Debug.Log($"[Flicker] {kv.Value.area:0.00} m2 x{kv.Value.n} at {kv.Value.at} (apart {kv.Value.gap * 1000f:0.00} mm): {PathOf(a.transform)} [{(a.sharedMaterial != null ? a.sharedMaterial.name : "-")}]  AND  {PathOf(b.transform)} [{(b.sharedMaterial != null ? b.sharedMaterial.name : "-")}]");
+                    if (++plots > 700) break;
+                    Debug.Log($"[Flicker] {kv.Value.area:0.000} m2 x{kv.Value.n} at {kv.Value.at} (apart {kv.Value.gap * 1000f:0.00} mm): {kv.Key}");
                 }
             }
             return total;
         }
 
         static readonly Dictionary<int, Renderer> _names = new Dictionary<int, Renderer>();
+
+        /// <summary>How much of two triangles lying in one plane (facing n) lies one over the other.</summary>
+        public static float Over(Vector3 a0, Vector3 a1, Vector3 a2, Vector3 b0, Vector3 b1, Vector3 b2, Vector3 n)
+        {
+            return Overlap(new Tri { a = a0, b = a1, c = a2, n = n, d = Vector3.Dot(n, a0) }, new Tri { a = b0, b = b1, c = b2, n = n, d = Vector3.Dot(n, b0) }, out _);
+        }
 
         /// <summary>How much of two triangles in one plane lies over each other (roughly: 0 when they only touch), and a point there.</summary>
         static float Overlap(Tri A, Tri B, out Vector3 at)

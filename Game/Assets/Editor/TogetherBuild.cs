@@ -60,6 +60,9 @@ public static class TogetherBuild
                 System.IO.File.Copy("Assets/Art/Catalogue/catalogue.json", "Assets/Resources/catalogue.json", true);
                 AssetDatabase.Refresh();
             }
+            // the house's own furniture must be readable in the game (Flush.Layers lifts paints that lie layered in one plane)
+            var house = AssetImporter.GetAtPath(ArtDir + "/Apartment.fbx") as ModelImporter;
+            if (house != null && !house.isReadable) { house.isReadable = true; house.SaveAndReimport(); Debug.Log("[Together] the house model is now readable in the game"); }
             TogetherExtras.BuildGame();
             Debug.Log("[Together] Quick build finished OK");
         }
@@ -317,7 +320,7 @@ public static class TogetherBuild
         importer.animationType = ModelImporterAnimationType.None;
         importer.materialImportMode = ModelImporterMaterialImportMode.ImportStandard;
         importer.materialLocation = ModelImporterMaterialLocation.InPrefab;
-        importer.isReadable = false;
+        importer.isReadable = true;          // (the game straightens out paints layered in one plane when it starts: Flush.Layers)
         importer.SaveAndReimport();
 
         // draped cloth comes as its own model: far too dense to unwrap for lightmaps, and it does not need them

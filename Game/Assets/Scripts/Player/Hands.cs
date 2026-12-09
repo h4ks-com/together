@@ -621,6 +621,7 @@ namespace Together.Player
                 Destroy(k.rb); Destroy(k.box); if (k.knocker != null) Destroy(k.knocker);
                 foreach (var col in k.off) if (col != null) col.enabled = true;
                 if (lost) k.p.transform.SetPositionAndRotation(k.from, k.fromRot);
+                else if (Together.Build.Flush.Unbury(k.p)) Debug.Log($"[Hands] {k.p.key} had gone into the floor: brought back up");
                 var carried = Carried;
                 Commit(k.p);
                 Carried = carried;      // (what is in the hand, or still in the air, is still that)
@@ -634,6 +635,12 @@ namespace Together.Player
             if (_flying == null) return;
             _flyT += Time.deltaTime;
             var p = _flying.GetComponent<Placed>();
+            // (gone into a floor on the way: straight back up onto it)
+            if (p != null && Time.frameCount % 10 == 0 && Together.Build.Flush.Unbury(p))
+            {
+                var fv = _flying.linearVelocity; if (fv.y < 0) fv.y = 0; _flying.linearVelocity = fv;
+                Debug.Log($"[Hands] {p.key} went into the floor in the air: brought back up");
+            }
             bool still = _flying.linearVelocity.magnitude < 0.06f && _flying.angularVelocity.magnitude < 0.15f;
             _stillT = still ? _stillT + Time.deltaTime : 0f;
             bool lost = _flying.position.y < -15f;
@@ -647,6 +654,7 @@ namespace Together.Player
             _offColliders.Clear();
             if (p == null) { Carried = null; return; }
             if (lost) p.transform.SetPositionAndRotation(_grabPos, _grabRot);       // fell out of the world: back where it was
+            else if (Together.Build.Flush.Unbury(p)) Debug.Log($"[Hands] {p.key} had gone into the floor: brought back up");
             Commit(p);
         }
 

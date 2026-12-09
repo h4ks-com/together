@@ -190,6 +190,8 @@ namespace Together.Build
 
         static bool IsBuiltShell(string n)
         {
+            // (a piece the modelling program numbered, "G_KitchenDining_floor.001", is still that room's floor)
+            if (n.Length > 4 && n[n.Length - 4] == '.' && char.IsDigit(n[n.Length - 1]) && char.IsDigit(n[n.Length - 2]) && char.IsDigit(n[n.Length - 3])) n = n.Substring(0, n.Length - 4);
             if (n.StartsWith("Stair_") || n.StartsWith("Ramp_")) return false;
             if (n.EndsWith("_wall_N") || n.EndsWith("_wall_S") || n.EndsWith("_wall_E") || n.EndsWith("_wall_W") || n.EndsWith("_floor") || n.EndsWith("_ceiling")) return true;
             if (n.StartsWith("Attic_") || n.StartsWith("Facade_") || n.StartsWith("Roof") || n.StartsWith("Porch_") || n.StartsWith("Win_") || n.StartsWith("Arch_")) return true;
@@ -304,7 +306,20 @@ namespace Together.Build
                     {
                         var rb = new Boxes();
                         if (si == topIndex && _pitched) { eaves.Add(new PlanDoc.Rect4(r.x0 - FT, r.y0 - FT, r.x1 + FT, r.y1 + FT)); eavesZ = Mathf.Max(eavesZ, z + h + 0.1f); }
-                        else if (si == topIndex) rb.Add(r.x0 - FT, r.y0 - FT, z + h + 0.1f, r.x1 + FT, r.y1 + FT, z + h + 0.34f);
+                        else if (si == topIndex)
+                        {
+                            // over the room, and out over the outside walls: never over a neighbour's roof (two roofs in one plane flicker)
+                            rb.Add(r.x0, r.y0, z + h + 0.1f, r.x1, r.y1, z + h + 0.34f);
+                            foreach (char side in "NSEW")
+                            {
+                                var (ra0, ra1) = r.Span(side);
+                                foreach (var (ea, eb2) in d.OutsideStretches(r, side))
+                                {
+                                    var (xa, xb) = RoundCorner(d, r, side, ea, eb2, ra0, ra1);
+                                    SideBox(rb, r, side, xa, xb, z + h + 0.1f, z + h + 0.34f, -FT, 0, 0);
+                                }
+                            }
+                        }
                         else foreach (var p in PlanDoc.Cut(rect, d.RoomsOn(d.storeys[si + 1].id).Select(PlanDoc.RectOf))) rb.Add(p.x0, p.y0, z + h + 0.1f, p.x1, p.y1, z + pitchUp - 0.2f + 0.05f);
                         rb.Make("Rooftop_" + r.id, stT, true, roofMat);
                     }
@@ -337,11 +352,17 @@ namespace Together.Build
                         float top = z + (roofed ? h + 0.1f : pitchUp - 0.2f), bottom = z - (si == 0 ? 0.2f : 0.2f);
                         foreach (var (ea, eb2) in d.OutsideStretches(r, side))
                         {
-                            float xa = ea, xb = eb2;
-                            // round the corner, where there is nothing in the way
-                            if (Mathf.Abs(ea - a0) < 0.001f && Free(d, r, side, a0 - FT / 2)) xa -= FT;
-                            if (Mathf.Abs(eb2 - a1) < 0.001f && Free(d, r, side, a1 + FT / 2)) xb += FT;
-                            var outer = holes.Where(o => ops[holes.IndexOf(o)].kind != "walkthrough").ToList();
+                            var (xa, xb) = RoundCorner(d, r, side, ea, eb2, a0, a1);
+                            var outer = new List<(float, float, float, float)>();
+                            for (int oi = 0; oi < ops.Count; oi++)
+                            {
+                                if (ops[oi].kind == "walkthrough") continue;
+                                var hl = holes[oi];
+                                // (a doorway down to the floor: no strip of outside wall is left under it, level with the floor
+                                // or the deck outside and flickering against it; a threshold lies there instead, see Fit)
+                                if (ops[oi].zb <= 0.001f && Threshold(ops[oi].kind)) hl.Item3 = bottom - 1f;
+                                outer.Add(hl);
+                            }
                             foreach (var s in Solid(xa, xb, bottom, top, outer)) SideBox(eb, r, side, s.a, s.b, s.z0, s.z1, -FT, 0, 0);
                             foreach (var o in ops.Where(o => o.kind == "walkthrough" && o.at > ea && o.at < eb2))
                             {
@@ -455,9 +476,23 @@ namespace Together.Build
 
         /// <summary>Is the ground just past this end of a side, and just outside it, clear of every room (so the
         /// outside wall can turn the corner there)?</summary>
-        static bool Free(PlanDoc d, PlanDoc.Room r, char side, float along)
+        static bool Threshold(string kind) => kind == "door" || kind == "arch" || kind == "open";
+
+        /// <summary>How far a stretch of outside wall (or the roof's edge over it) runs: round the corner at an end of
+        /// the room's side where the house really turns a corner. Only the north and south sides go round, so a corner
+        /// is covered once; and never past a neighbour whose wall carries straight on.</summary>
+        static (float, float) RoundCorner(PlanDoc d, PlanDoc.Room r, char side, float ea, float eb, float a0, float a1)
+        {
+            if (side == 'E' || side == 'W') return (ea, eb);
+            if (Mathf.Abs(ea - a0) < 0.001f && Free(d, r, side, a0 - FT / 2) && Free(d, r, side, a0 - FT / 2, true)) ea -= FT;
+            if (Mathf.Abs(eb - a1) < 0.001f && Free(d, r, side, a1 + FT / 2) && Free(d, r, side, a1 + FT / 2, true)) eb += FT;
+            return (ea, eb);
+        }
+
+        static bool Free(PlanDoc d, PlanDoc.Room r, char side, float along, bool inner = false)
         {
             float pos = r.Side(side), o = side == 'N' || side == 'E' ? FT / 2 : -FT / 2;
+            if (inner) o = -o;
             float x = side == 'N' || side == 'S' ? along : pos + o, y = side == 'N' || side == 'S' ? pos + o : along;
             foreach (var other in d.RoomsOn(r.storey)) if (!other.Outdoor && other.Contains(x, y)) return false;
             return true;
@@ -485,6 +520,13 @@ namespace Together.Build
             }
             Vector3 At(float u, float dd, float zz) => alongX ? PlanDoc.World(u, o.pos + dd, z + zz) : PlanDoc.World(o.pos + dd, u, z + zz);
 
+            // a doorway in an outside wall: a wooden threshold across the outer part of the wall, a little proud of the floor
+            if (o.zb <= 0.001f && Threshold(o.kind) && roomLow != roomHigh && !shaftSide)
+            {
+                var tb = new Boxes();
+                Box(tb, a, b, roomLow ? 0 : lo, roomLow ? hi : 0, -0.2f, 0.006f);
+                tb.Make("Threshold_" + o.id, parent, true, Mat("trim_wood", "DEAC79"));
+            }
             switch (o.kind)
             {
                 case "open": return;
@@ -529,8 +571,10 @@ namespace Together.Build
                     }
                     Box(fb, a + j, b - j, mid - 0.03f, mid + 0.03f, o.zb + (o.zt - o.zb) * 0.62f - 0.018f, o.zb + (o.zt - o.zb) * 0.62f + 0.018f);      // a transom bar
                     // a sill on the inside: whichever side has a room
-                    float sillFrom = roomLow ? lo - 0.05f : lo, sillTo = roomHigh ? hi + 0.05f : hi;
-                    Box(fb, a - 0.04f, b + 0.04f, sillFrom, sillTo, o.zb - 0.035f, o.zb, 1);
+                    // (it stands a little proud of the wall on both sides and its top lies over the bottom of the hole,
+                    // never level with it: two faces in one plane flicker)
+                    float sillFrom = roomLow ? lo - 0.05f : lo - 0.025f, sillTo = roomHigh ? hi + 0.05f : hi + 0.025f;
+                    Box(fb, a - 0.04f, b + 0.04f, sillFrom, sillTo, o.zb - 0.035f, o.zb + 0.008f, 1);
                     fb.Make("Win_" + o.id, parent, true, white, Mat("wood_honey", "D9AA74"));
                     var gb = new Boxes();
                     Box(gb, a + j, b - j, mid - 0.004f, mid + 0.004f, o.zb + j, o.zt - j);
@@ -722,7 +766,8 @@ namespace Together.Build
             for (int i = 0; i < steps; i++)
             {
                 float y = i * PlanDoc.Stair.Tread, top = z0 + (i + 1) * riser;
-                B(-hw, y, top - 0.045f, hw, y + PlanDoc.Stair.Tread + 0.02f, top);                       // tread
+                // (the top tread stands a hair proud of the floor it meets: level with it, its nose would flicker against the floor)
+                B(-hw, y, top - 0.045f, hw, y + PlanDoc.Stair.Tread + 0.02f, top + (i == steps - 1 ? 0.004f : 0f));                       // tread
                 B(-hw + 0.02f, y, top - riser, hw - 0.02f, y + 0.02f, top - 0.045f, 1);                  // riser
             }
             float run = steps * PlanDoc.Stair.Tread;

@@ -26,6 +26,17 @@ namespace Together.Build
             HouseLayout.Applied += s => { if (s.present && s.key != null) _again.Add(s.key); };
             yield return new WaitForSeconds(4f);
             All();
+            // anything that had already sunk into a floor (thrown or dropped through it before this was caught) comes back up
+            foreach (var p in new List<Placed>(Placed.All.Values))
+            {
+                if (p == null || !p.gameObject.activeInHierarchy || p.GetComponent<Rigidbody>() != null) continue;
+                var was = p.transform.position;
+                if (!Unbury(p)) continue;
+                var s = new HouseLayout.State { key = p.key, id = p.catalogueId, present = true, pos = p.transform.position, rot = p.transform.rotation };
+                var net = Together.Net.NetGame.Instance;
+                if (net != null) net.SendHandPlace(s); else HouseLayout.Apply(s, true);
+                Debug.Log($"[Flush] {p.label ?? p.key} ({p.key}) had sunk into the floor at {was}: brought up to {s.pos}");
+            }
         }
 
         void LateUpdate()
@@ -47,8 +58,159 @@ namespace Together.Build
         {
             Fixed = 0; Said.Clear();
             Physics.SyncTransforms();
+            // the street's own things and the shop's (not "placed" things, but models all the same)
+            foreach (var mf in FindObjectsByType<MeshFilter>(FindObjectsSortMode.None))
+            {
+                string root = mf.transform.root.name;
+                if (mf.sharedMesh != null && (root.StartsWith("Street") || root.StartsWith("Corner shop")) && mf.GetComponentInParent<Placed>() == null) Layers(mf.sharedMesh, mf.transform.lossyScale);
+            }
             foreach (var p in new List<Placed>(Placed.All.Values)) if (p != null && p.gameObject.activeInHierarchy) Fixed += Check(p);
             if (Fixed > 0) Debug.Log($"[Flush] {Fixed} flat part(s) lay level with what they are against and were brought out: {string.Join("; ", Said)}");
+        }
+
+        /// <summary>A thing that has ended up inside one of the house's own floors (it went through the top of the slab and
+        /// came to rest on the ceiling under it, where nobody can see it) is brought up to stand on that floor. True if it was.</summary>
+        public static bool Unbury(Placed p)
+        {
+            if (p == null) return false;
+            var b = p.Bounds; var c = b.center; const float L = 0.6f;
+            var down = Physics.RaycastAll(c + Vector3.up * L, Vector3.down, L, ~0, QueryTriggerInteraction.Ignore);
+            if (down.Length == 0) return false;
+            var up = Physics.RaycastAll(c, Vector3.up, L, ~0, QueryTriggerInteraction.Ignore);
+            float top = float.MinValue;
+            foreach (var h in down)
+            {
+                if (h.normal.y < 0.7f || h.collider.transform.IsChildOf(p.transform)) continue;
+                if (h.collider.GetComponentInParent<Placed>() != null || h.collider.GetComponentInParent<Together.Player.FirstPersonController>() != null) continue;
+                // (a floor: a flat slab of the house with the thing's middle inside it, whose underside isn't over the thing)
+                var cb = h.collider.bounds;
+                if (cb.size.y > 0.5f || !cb.Contains(c) || !h.collider.name.EndsWith("_floor")) continue;
+                // (not something fixed to the ceiling underneath, like a hanging lamp's rose)
+                if (p.transform.position.y < cb.min.y - 0.02f) continue;
+                // (wholly under the floor's top; or, for a loose thing, its middle and at least 3 cm of it)
+                if (!(b.max.y <= h.point.y + 0.01f || (!p.IsHouseFurniture && h.point.y - b.min.y > 0.03f))) continue;
+                bool also = false;
+                foreach (var u in up) if (u.collider == h.collider) also = true;
+                if (also) continue;
+                top = Mathf.Max(top, h.point.y);
+            }
+            if (top == float.MinValue) return false;
+            p.transform.position += Vector3.up * (top + 0.002f - b.min.y);
+            Physics.SyncTransforms();
+            return true;
+        }
+
+        static readonly HashSet<int> _meshDone = new HashSet<int>();
+
+        /// <summary>A model whose paints lie layered in the very same plane (a rug's stripes over its ground, the inlay
+        /// of a board, a picture's hills over its sky) flickers by itself. Once for each model, the layer covering less
+        /// is raised a millimetre over the one it lies on (a third, two). True if anything was moved.</summary>
+        public static bool Layers(Mesh mesh, Vector3 scale)
+        {
+            if (mesh == null || !_meshDone.Add(mesh.GetInstanceID()) || !mesh.isReadable || mesh.subMeshCount < 2 || mesh.vertexCount > 40000) return false;
+            float k = Mathf.Max(1e-4f, (Mathf.Abs(scale.x) + Mathf.Abs(scale.y) + Mathf.Abs(scale.z)) / 3f);
+            var v = mesh.vertices;
+            var tris = new List<(int s, int a, int b, int c, Vector3 n, float d, float area)>();
+            for (int s = 0; s < mesh.subMeshCount; s++)
+            {
+                if (mesh.GetTopology(s) != MeshTopology.Triangles) continue;
+                var t = mesh.GetTriangles(s);
+                for (int i = 0; i + 2 < t.Length; i += 3)
+                {
+                    var n = Vector3.Cross(v[t[i + 1]] - v[t[i]], v[t[i + 2]] - v[t[i]]);
+                    float area = n.magnitude * 0.5f * k * k;
+                    if (area < 0.0002f) continue;
+                    n.Normalize();
+                    tris.Add((s, t[i], t[i + 1], t[i + 2], n, Vector3.Dot(n, v[t[i]]) * k, area));
+                }
+            }
+            var lift = new Dictionary<(int, int), (float by, Vector3 n)>();      // (which paint, which corner point): how far, which way
+            // (twice, with the planes sorted half a millimetre apart, so two faces a hair apart always meet in one sorting)
+            for (int pass = 0; pass < 2; pass++)
+            {
+                var buckets = new Dictionary<(int, int, int, int), List<int>>();
+                for (int i = 0; i < tris.Count; i++)
+                {
+                    var n = tris[i].n;
+                    var key = (Mathf.RoundToInt(n.x * 200), Mathf.RoundToInt(n.y * 200), Mathf.RoundToInt(n.z * 200), Mathf.RoundToInt(tris[i].d * 500f + pass * 0.5f));
+                    if (!buckets.TryGetValue(key, out var l)) buckets[key] = l = new List<int>();
+                    l.Add(i);
+                }
+                foreach (var l in buckets.Values)
+                {
+                    if (l.Count < 2 || l.Count > 700) continue;
+                    var area = new Dictionary<int, float>(); var depth = new Dictionary<int, float>();
+                    foreach (int i in l) { area.TryGetValue(tris[i].s, out float a); area[tris[i].s] = a + tris[i].area; depth.TryGetValue(tris[i].s, out float dd); depth[tris[i].s] = dd + tris[i].d * tris[i].area; }
+                    if (area.Count < 2) continue;
+                    var over = new HashSet<(int, int)>();
+                    foreach (int i in l)
+                        foreach (int j in l)
+                        {
+                            var A = tris[i]; var B = tris[j];
+                            if (A.s >= B.s || over.Contains((A.s, B.s))) continue;
+                            if (Vector3.Dot(A.n, B.n) < 0.9995f || Mathf.Abs(A.d - B.d) > 0.0009f) continue;
+                            if (FlickerTest.Over(v[A.a], v[A.b], v[A.c], v[B.a], v[B.b], v[B.c], A.n) * k * k < 0.00005f) continue;
+                            over.Add((A.s, B.s)); over.Add((B.s, A.s));
+                        }
+                    if (over.Count == 0) continue;
+                    foreach (int i in l)
+                    {
+                        var T = tris[i];
+                        int rank = 0;
+                        foreach (var q in area.Keys)
+                        {
+                            if (q == T.s || !over.Contains((T.s, q))) continue;
+                            float aq = area[q], am = area[T.s];
+                            // (one already a hair in front stays in front; level with each other, the one covering less goes on top)
+                            int lq = Mathf.RoundToInt(depth[q] / aq / 0.00015f), lm = Mathf.RoundToInt(depth[T.s] / am / 0.00015f);
+                            if (lq < lm || (lq == lm && (aq > am * 1.001f || (aq >= am * 0.999f && q < T.s)))) rank++;
+                        }
+                        if (rank == 0) continue;
+                        float by = rank * 0.001f / k;
+                        foreach (int idx in new[] { T.a, T.b, T.c })
+                            if (!lift.TryGetValue((T.s, idx), out var had) || had.by < by) lift[(T.s, idx)] = (by, T.n);
+                    }
+                }
+            }
+            if (lift.Count == 0 || mesh.blendShapeCount > 0) return false;
+            // the raised paint gets corner points of its own (layers often share the very same points, and would rise together)
+            int n0 = v.Length;
+            var verts = new List<Vector3>(v);
+            var normals = new List<Vector3>(); mesh.GetNormals(normals);
+            var tangents = new List<Vector4>(); mesh.GetTangents(tangents);
+            var colours = new List<Color32>(); mesh.GetColors(colours);
+            var uvs = new List<Vector4>[4];
+            for (int c = 0; c < 4; c++) { uvs[c] = new List<Vector4>(); mesh.GetUVs(c, uvs[c]); }
+            bool hasN = normals.Count == n0, hasT = tangents.Count == n0, hasC = colours.Count == n0;
+            var hasUv = new bool[4]; for (int c = 0; c < 4; c++) hasUv[c] = uvs[c].Count == n0;
+            var tri = new int[mesh.subMeshCount][];
+            for (int s = 0; s < tri.Length; s++) tri[s] = mesh.GetTopology(s) == MeshTopology.Triangles ? mesh.GetTriangles(s) : null;
+            var map = new Dictionary<(int, int), int>();
+            foreach (var kv in lift)
+            {
+                int idx = kv.Key.Item2;
+                map[kv.Key] = verts.Count;
+                verts.Add(v[idx] + kv.Value.n * kv.Value.by);
+                if (hasN) normals.Add(normals[idx]);
+                if (hasT) tangents.Add(tangents[idx]);
+                if (hasC) colours.Add(colours[idx]);
+                for (int c = 0; c < 4; c++) if (hasUv[c]) uvs[c].Add(uvs[c][idx]);
+            }
+            if (verts.Count > 65000) mesh.indexFormat = UnityEngine.Rendering.IndexFormat.UInt32;
+            mesh.SetVertices(verts);
+            if (hasN) mesh.SetNormals(normals);
+            if (hasT) mesh.SetTangents(tangents);
+            if (hasC) mesh.SetColors(colours);
+            for (int c = 0; c < 4; c++) if (hasUv[c]) mesh.SetUVs(c, uvs[c]);
+            for (int s = 0; s < tri.Length; s++)
+            {
+                if (tri[s] == null) continue;
+                bool changed = false;
+                for (int i = 0; i < tri[s].Length; i++) if (map.TryGetValue((s, tri[s][i]), out int to)) { tri[s][i] = to; changed = true; }
+                if (changed) mesh.SetTriangles(tri[s], s, false);
+            }
+            mesh.RecalculateBounds();
+            return true;
         }
 
         /// <summary>Checks one thing's flat parts. Gives how many were brought out.</summary>
@@ -64,6 +226,7 @@ namespace Together.Build
                 var mf = r.GetComponent<MeshFilter>();
                 if (mf == null || mf.sharedMesh == null) continue;
                 var t = r.transform;
+                if (Layers(mf.sharedMesh, t.lossyScale)) { n++; if (Said.Count < 40) Said.Add($"{p.label ?? p.key}/{r.name}: its paints lay layered in one plane, the upper ones raised"); }
                 // (a cupboard's door, a drawer front, a door leaf: those move by themselves and stand where they are hung)
                 if (t.GetComponentInParent<OpenPart>() != null || t.GetComponentInParent<Together.World.Door>() != null) continue;
                 var owner = t.GetComponentInParent<Placed>();
