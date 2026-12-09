@@ -188,7 +188,7 @@ namespace Together.Phone
                     var door = Door.All.FirstOrDefault(x => x.Id == id);
                     if (door == null || net == null) return Ok("no such door");
                     if (B("lock")) { net.RequestLock(door); return Ok(); }
-                    net.RequestDoor(door, B("open") ? 1 : 0);
+                    net.RequestDoor(door, B("open") ? 1 : 0, true);      // opened from the phone, it stays open
                     return Ok(door.locked ? "it's locked" : null);
                 }
                 case "wipe":
@@ -269,7 +269,7 @@ namespace Together.Phone
             var mePos = Together.Media.Radio.LocalPlayer() is var lp && lp != null ? lp.transform.position : Vector3.positiveInfinity;
             var radios = new JArray(Together.Media.Radio.All.Select((r, i) => new JObject { ["index"] = i, ["label"] = r.label, ["station"] = r.Station, ["volume"] = Mathf.Round(r.Level * 100f) / 100f, ["near"] = r.Near(mePos), ["room"] = RoomOf(r.transform.position, 0.3f) }));
             var stations = new JArray((net != null ? net.Stations : new System.Collections.Generic.List<NetGame.Station>()).Select(s => s.name));
-            var doors = new JArray(Door.All.Where(x => x != null && !x.secret && x.gameObject.activeInHierarchy).Select(x => new JObject { ["id"] = x.Id, ["name"] = Nice(x.name), ["open"] = x.State != 0, ["locked"] = x.locked, ["room"] = RoomOf(x.transform.position, 0.5f) }));
+            var doors = new JArray(Door.All.Where(x => x != null && !x.secret && x.gameObject.activeInHierarchy).Select(x => new JObject { ["id"] = x.Id, ["name"] = Nice(x.name), ["open"] = x.State != 0, ["propped"] = x.Propped, ["locked"] = x.locked, ["room"] = RoomOf(x.transform.position, 0.5f) }));
             var discos = new JArray(Together.Games.DiscoBall.All.Where(x => x != null && x.Key != null && x.gameObject.activeInHierarchy).Select(x =>
             {
                 var o = x.S.ToJson();

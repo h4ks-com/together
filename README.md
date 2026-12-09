@@ -136,14 +136,14 @@ Up to four people per room, the host included.
 |---|---|
 | W A S D, mouse | Move and look. Shift moves faster. |
 | Esc | Menu (resume, invite code, leave, name, avatar, relay, accessibility, settings). |
-| E | Use what you are looking at: open or shut a door, sit (sofa, bed, bench, chairs, stools; E again to stand), wear a jacket. |
+| E | Use what you are looking at: prop a door open (or let it shut again), sit (sofa, bed, bench, chairs, stools; E again to stand), wear a jacket. |
 | L | Host only: lock or unlock the door you are looking at (locking shuts it). |
 | G | Hang your jacket back up. |
 | V (hold) | Talk. Or set the microphone to "Open" in Settings. |
 | Enter | Type a line; Enter again to send it. |
 | F1 to F4 | Time of day: day, dusk, night, eerie (host only when in a room). |
 
-Doors: room doors swing away from you, the terrace door slides, and everyone in the room sees them the same way.
+Doors: walk into an unlocked door and it swings away from you (the terrace door slides) and shuts behind you once nobody is at it; E props one open so it stays, E again lets it shut. Locked doors stay shut, and secret doors only answer to their hidden spot. Everyone in the room sees them the same way.
 The front door and the basement's locked door start locked; the host can unlock them with L.
 
 The house has four storeys (basement, downstairs, upstairs, attic) joined by one staircase. Its layout is

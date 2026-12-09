@@ -641,7 +641,7 @@ function drawHouse() {
     html += `<div class="acc ${isOpen ? 'open' : ''}" data-room="${esc(name)}"><div class="acchead"><div class="chev"></div><div class="meta"><b>${esc(name)}</b><span>${esc(bits.join(' · '))}</span></div>${r.things ? `<div class="toggle ${r.on ? 'on' : ''}" data-roomsw="${r.on ? 0 : 1}" title="Everything in this room"></div>` : ''}</div>`;
     if (isOpen) {
       html += `<div class="accbody">` + r.cards.join('') + r.rows.join('');
-      html += r.doors.map(d => `<div class="row"><div style="width:52px;height:52px">${I.door}</div><div class="meta"><b>${esc(d.name)}</b><span>${d.locked ? '🔒 Locked' : d.open ? 'Open' : 'Shut'}</span></div><button class="pill" data-door="${d.id}" data-open="${d.open ? 0 : 1}">${d.open ? 'Close' : 'Open'}</button><button class="pill" data-lock="${d.id}">${d.locked ? 'Unlock' : 'Lock'}</button></div>`).join('');
+      html += r.doors.map(d => `<div class="row"><div style="width:52px;height:52px">${I.door}</div><div class="meta"><b>${esc(d.name)}</b><span>${d.locked ? '🔒 Locked' : d.open ? (d.propped ? 'Propped open' : 'Open, someone is going through') : 'Shut'}</span></div><button class="pill" data-door="${d.id}" data-open="${d.open ? 0 : 1}">${d.open ? 'Close' : 'Open'}</button><button class="pill" data-lock="${d.id}">${d.locked ? 'Unlock' : 'Lock'}</button></div>`).join('');
       html += `</div>`;
     }
     html += `</div>`;

@@ -180,7 +180,7 @@ namespace Together.UI
                 door = door.Target;
                 if (door.secret) return null;
                 if (door.locked) return "locked";
-                return door.StateWanted(me.transform.position) == 0 ? "shut the door" : "open the door";
+                return door.State != 0 && door.Propped ? "let the door shut" : "prop the door open";
             }
             if (Seats.TryFind(hit, me.transform.position, me.Yaw, out _, out _)) return "sit down";
             if (held != null) return "put it down here";

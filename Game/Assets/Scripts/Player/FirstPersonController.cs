@@ -283,9 +283,9 @@ namespace Together.Player
                     return true;
                 }
                 if (door.locked) { if (net != null) net.Notice("It's locked."); return false; }
-                int want = door.StateWanted(transform.position);
-                if (net != null) net.RequestDoor(door, want);
-                else door.Set(want);
+                // doors open by walking into them; Use props one open so it stays, and lets a propped one shut
+                if (net != null) net.UseDoor(door, transform.position);
+                else door.Set(door.State != 0 && door.Propped ? 0 : door.State != 0 ? door.State : door.StateWanted(transform.position), !(door.State != 0 && door.Propped));
                 return true;
             }
             if (!Seats.TryFind(hit, transform.position, _yaw, out var seat, out float seatYaw)) return false;

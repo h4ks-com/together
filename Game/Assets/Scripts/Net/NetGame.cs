@@ -276,6 +276,7 @@ namespace Together.Net
             VoiceUpdate();
             TalkUpdate();
             PhoneNetUpdate();
+            DoorsUpdate();
             if (!InRoom) return;
 
             _sendTimer += Time.unscaledDeltaTime;
