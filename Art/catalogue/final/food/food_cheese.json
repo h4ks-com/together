@@ -1,0 +1,16 @@
+{
+ "id": "food_cheese",
+ "cat": "food",
+ "size": [
+  0.096,
+  0.119,
+  0.052
+ ],
+ "tris": 1652,
+ "tris_modelled": 1652,
+ "materials": {
+  "food_cheese_yellow": "#F7C948",
+  "food_cheese_rind": "#E59A33"
+ },
+ "marks": {}
+}

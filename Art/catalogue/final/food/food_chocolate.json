@@ -1,0 +1,17 @@
+{
+ "id": "food_chocolate",
+ "cat": "food",
+ "size": [
+  0.169,
+  0.081,
+  0.02
+ ],
+ "tris": 2796,
+ "tris_modelled": 2796,
+ "materials": {
+  "food_chocolate_brown": "#6B4226",
+  "metal_choc_foil": "#EAD9A6",
+  "paper_choc_sleeve": "#F4A7B9"
+ },
+ "marks": {}
+}

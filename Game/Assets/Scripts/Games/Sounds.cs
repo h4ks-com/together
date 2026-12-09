@@ -64,6 +64,26 @@ namespace Together.Games
                     len = 0.15f; f = t => Noise() * 0.15f * Mathf.Sin(Mathf.PI * t / 0.15f); break;
                 case "rack":        // balls clattering into the triangle
                     len = 0.7f; f = t => { float k = Mathf.Repeat(t * 23f, 1f); return (Mathf.Sin(2 * Mathf.PI * 2600 * t) * 0.4f + Noise() * 0.2f) * Mathf.Exp(-k * 9f) * Mathf.Exp(-t * 3f); }; break;
+                case "chop":        // a knife through something and onto the board
+                    len = 0.09f; f = t => { lp += (Noise() - lp) * 0.35f; return lp * 1.2f * Mathf.Exp(-t * 70f) + Mathf.Sin(2 * Mathf.PI * 240 * t) * 0.6f * Mathf.Exp(-t * 90f); }; break;
+                case "stir":        // a wooden spoon round a pan
+                    len = 0.5f; f = t => { lp += (Noise() - lp) * 0.2f; return lp * 0.9f * Mathf.Sin(Mathf.PI * t / 0.5f) * (0.6f + 0.4f * Mathf.Sin(t * 38f)); }; break;
+                case "sizzle":      // fat spitting
+                    len = 0.9f; f = t => { float n = Noise(); lp += (n - lp) * 0.6f; return (n - lp) * 0.5f * Mathf.Sin(Mathf.PI * t / 0.9f) * (0.55f + 0.45f * Mathf.Abs(Mathf.Sin(t * 53f) * Mathf.Sin(t * 17f))); }; break;
+                case "bubble":      // a pot on the boil
+                    len = 0.9f; f = t => { lp += (Noise() - lp) * 0.05f; float k = Mathf.Repeat(t * 9f, 1f); return (lp * 2.2f + Mathf.Sin(2 * Mathf.PI * (180 + 240 * k) * t) * 0.18f * Mathf.Exp(-k * 6f)) * Mathf.Sin(Mathf.PI * t / 0.9f); }; break;
+                case "plop":        // something dropped into a cold pan
+                    len = 0.12f; f = t => { lp += (Noise() - lp) * 0.1f; return (lp * 2f + Mathf.Sin(2 * Mathf.PI * 190 * t) * 0.5f) * Mathf.Exp(-t * 40f); }; break;
+                case "plate":       // china set down
+                    len = 0.18f; f = t => (Mathf.Sin(2 * Mathf.PI * 1850 * t) * 0.4f + Mathf.Sin(2 * Mathf.PI * 3120 * t) * 0.25f + Noise() * 0.1f) * Mathf.Exp(-t * 38f); break;
+                case "bite":        // a crunch
+                    len = 0.16f; f = t => { float k = Mathf.Repeat(t * 34f, 1f); return Noise() * 0.7f * Mathf.Exp(-k * 7f) * Mathf.Exp(-t * 14f); }; break;
+                case "ring":        // gas catching
+                    len = 0.4f; f = t => { lp += (Noise() - lp) * 0.18f; return lp * 1.6f * Mathf.Exp(-t * 9f) + (t < 0.03f ? Noise() * 0.5f : 0f); }; break;
+                case "ding":        // the oven's bell, the doorbell
+                    len = 1.1f; f = t => (Mathf.Sin(2 * Mathf.PI * 1568 * t) * 0.5f + Mathf.Sin(2 * Mathf.PI * 3136 * t) * 0.2f + Mathf.Sin(2 * Mathf.PI * 4704 * t) * 0.08f) * Mathf.Exp(-t * 4.5f); break;
+                case "tap":         // water running into a sink
+                    len = 0.5f; f = t => { float n = Noise(); lp += (n - lp) * 0.45f; return lp * 0.5f * Mathf.Sin(Mathf.PI * t / 0.5f); }; break;
                 case "wash":
                     len = 1.2f; f = t => { lp += (Noise() - lp) * 0.25f; return lp * 0.7f * Mathf.Sin(Mathf.PI * t / 1.2f); }; break;
                 default: return null;

@@ -37,6 +37,7 @@ namespace Together.Games
         {
             LoadMine();
             if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-tg-gametest") >= 0) gameObject.AddComponent<GamesTest>();
+            if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-tg-opentest") >= 0) gameObject.AddComponent<Together.Build.OpenTest>();
         }
 
         // ------------------------------------------------------------------ catalogue things come to life
@@ -188,6 +189,7 @@ namespace Together.Games
                     LaserMachine.Heard((string)h["k"] ?? "", h["s"]);
                     break;
                 }
+                case "open": Together.Build.Openable.Heard(JObject.Parse(header)); break;      // a cupboard door, a drawer, the fridge
                 case "covers":
                     if (from != RelayProtocol.HostId) break;      // only the host paints the house
                     Together.Build.Coverings.Heard(JObject.Parse(header));
@@ -237,7 +239,7 @@ namespace Together.Games
             foreach (var kv in LaserMachine.States) laser[kv.Key] = kv.Value.ToJson();
             var radios = new JObject();
             foreach (var r in Together.Media.Radio.All) if (r != null) radios[r.SaveKey] = new JObject { ["url"] = r.Url, ["level"] = r.Level };
-            return new JObject { ["ammo"] = ammo, ["disco"] = disco, ["smoke"] = smoke, ["laser"] = laser, ["radios"] = radios, ["covers"] = Together.Build.Coverings.ToJson() };
+            return new JObject { ["ammo"] = ammo, ["disco"] = disco, ["smoke"] = smoke, ["laser"] = laser, ["radios"] = radios, ["covers"] = Together.Build.Coverings.ToJson(), ["open"] = Together.Build.Openable.AllStates() };
         }
 
         static void ReadExtras(JObject h)
@@ -259,6 +261,7 @@ namespace Together.Games
                 foreach (var r in Together.Media.Radio.All) if (r != null) r.ApplySaved();
             }
             Together.Build.Coverings.ReadAll(h["covers"] as JObject);
+            if (net != null && net.InRoom && !net.IsHost) Together.Build.Openable.ReadAll(h["open"] as JObject);      // (my own house starts with everything shut)
             LaserMachine.States.Clear();
             if (h["laser"] is JObject la) foreach (var p in la.Properties()) LaserMachine.States[p.Name] = LaserMachine.Settings.From(p.Value);
         }

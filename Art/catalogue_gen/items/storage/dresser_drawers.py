@@ -1,6 +1,7 @@
 import os, sys, math, random
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'))
 import cat_kit as K
+import casework as C
 tk = K.start('dresser_drawers')
 M = tk.mat
 c = tk.col('item')
@@ -19,6 +20,10 @@ tk.box('carcass_L', -W / 2 + 0.02, -D / 2 + 0.02, B, -W / 2 + 0.04, D / 2 - 0.02
 tk.box('carcass_R', W / 2 - 0.04, -D / 2 + 0.02, B, W / 2 - 0.02, D / 2 - 0.02, H - 0.035, cream, c, bevel=0.01, segs=3)
 tk.box('back', -W / 2 + 0.04, D / 2 - 0.035, B, W / 2 - 0.04, D / 2 - 0.02, H - 0.035, cream_d, c, bevel=0.004, segs=2)
 tk.box('bottom', -W / 2 + 0.02, -D / 2 + 0.02, B, W / 2 - 0.02, D / 2 - 0.02, B + 0.02, cream, c, bevel=0.008, segs=2)
+# the rails the drawers shut against
+for k in range(1, 4):
+    rz = B + 0.02 + ((H - 0.035) - (B + 0.02)) / 4 * k
+    tk.box('rail', -W / 2 + 0.04, -D / 2 + 0.022, rz - 0.005, W / 2 - 0.04, -D / 2 + 0.05, rz + 0.005, cream, c)
 
 # four drawers, each its own front panel with a bevelled edge and a centre cup pull
 zs = [B + 0.02]
@@ -29,13 +34,11 @@ for k in range(n):
     z0 = B + 0.02 + step * k + 0.006
     z1 = B + 0.02 + step * (k + 1) - 0.006
     fy = -D / 2 - 0.012
-    tk.box('drawer_front', -W / 2 + 0.06, fy, z0, W / 2 - 0.06, -D / 2 + 0.02, z1, cream, c, bevel=0.01, segs=3)
-    # a tiny inner box so the drawer reads as a box when pulled
-    tk.box('drawer_box', -W / 2 + 0.07, -D / 2 + 0.03, z0 + 0.01, W / 2 - 0.07, D / 2 - 0.05, z1 - 0.01, cream_d, c, bevel=0.004, segs=2)
     cz = (z0 + z1) / 2
-    tk.lathe('pull', [(0.0, 0.0), (0.012, 0.0), (0.008, 0.01), (0.012, 0.02), (0.018, 0.026), (0.016, 0.034), (0.0, 0.036)],
-             (0.0, -D / 2 - 0.012 - 0.024, cz + 0.02), brass, c, segs=20, axis='y')
-    tk.rod('pull_stem', (-0.02, -D / 2 - 0.02, cz + 0.02), (-0.02, -D / 2 - 0.035, cz + 0.02), 0.005, brass, c, segs=6)
+    pulls = []
+    for px in (-0.26, 0.26):
+        pulls += C.knob('pull', px, fy, cz, brass, c, r=0.016)
+    C.drawer('drawer_%d' % (k + 1), -W / 2 + 0.045, W / 2 - 0.045, z0, z1, -D / 2 + 0.02, D - 0.08, cream, wood_c, c, t=0.032, extra=pulls, bev=0.01)
 
 # turned legs with a ring at the top and a bun foot
 for x in (-W / 2 + 0.06, W / 2 - 0.06):

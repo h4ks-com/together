@@ -1,0 +1,85 @@
+{
+ "id": "pantry_tall",
+ "cat": "kitchen",
+ "size": [
+  1.26,
+  0.494,
+  2.25
+ ],
+ "tris": 2232,
+ "tris_modelled": 2232,
+ "materials": {
+  "cab_caramel": "#D7BB9E",
+  "plastic_black": "#2B2730",
+  "wood_caramel": "#CC9367",
+  "cab_cream": "#F4E7D3",
+  "metal_brass": "#D9B36A"
+ },
+ "marks": {},
+ "parts": [
+  {
+   "name": "door_left",
+   "kind": "door"
+  },
+  {
+   "name": "door_right",
+   "kind": "door"
+  }
+ ],
+ "insides": [
+  {
+   "name": "shelf_1",
+   "part": null,
+   "size": [
+    1.14,
+    0.39,
+    0.33
+   ]
+  },
+  {
+   "name": "shelf_2",
+   "part": null,
+   "size": [
+    1.14,
+    0.39,
+    0.33
+   ]
+  },
+  {
+   "name": "shelf_3",
+   "part": null,
+   "size": [
+    1.14,
+    0.39,
+    0.33
+   ]
+  },
+  {
+   "name": "shelf_4",
+   "part": null,
+   "size": [
+    1.14,
+    0.39,
+    0.33
+   ]
+  },
+  {
+   "name": "shelf_5",
+   "part": null,
+   "size": [
+    1.14,
+    0.39,
+    0.33
+   ]
+  },
+  {
+   "name": "shelf_6",
+   "part": null,
+   "size": [
+    1.14,
+    0.39,
+    0.325
+   ]
+  }
+ ]
+}

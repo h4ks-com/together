@@ -1,0 +1,17 @@
+{
+ "id": "food_carrot",
+ "cat": "food",
+ "size": [
+  0.253,
+  0.105,
+  0.038
+ ],
+ "tris": 5548,
+ "tris_modelled": 5548,
+ "materials": {
+  "food_carrot_orange": "#F28A2E",
+  "food_carrot_line": "#D9741F",
+  "food_leaf_green": "#5E9A47"
+ },
+ "marks": {}
+}

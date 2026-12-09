@@ -13,6 +13,8 @@ const I = (() => {
     house: s('<path d="M4 11 12 4l8 7"/><path d="M6 9.5V20h12V9.5"/><path d="M10 20v-5.5h4V20"/>'),
     admin: s('<path d="M12 3 5 6v5.5c0 4.3 2.9 7.7 7 9.5 4.1-1.8 7-5.2 7-9.5V6z"/><path d="m9 12 2.2 2.2L15.5 10"/>'),
     settings: s('<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 0 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 0 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 0 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 0 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>'),
+    wallet: s('<path d="M4 7.5A2.5 2.5 0 0 1 6.5 5H17a2 2 0 0 1 2 2v1.5"/><rect x="4" y="8.5" width="16.5" height="11" rx="2.5"/><path d="M20.5 12.5H17a1.75 1.75 0 0 0 0 3.5h3.5"/>'),
+    shop: s('<path d="M5 9.5h14l-1.3 9a2 2 0 0 1-2 1.7H8.3a2 2 0 0 1-2-1.7z"/><path d="M8.5 9.5 11 4M15.5 9.5 13 4M9.5 13v4M12 13v4M14.5 13v4"/>'),
     back: s('<path d="M15 5l-7 7 7 7"/>'),
     fwd: s('<path d="M9 5l7 7-7 7"/>'),
     plus: s('<path d="M12 5v14M5 12h14"/>'),
@@ -58,6 +60,7 @@ const APP_COLOURS = {
   profile: 'linear-gradient(145deg,#a98bff,#6d4dff)', music: 'linear-gradient(145deg,#ff7aa8,#ff3d6e)',
   house: 'linear-gradient(145deg,#ffb45c,#ff7f2a)', admin: 'linear-gradient(145deg,#5b6577,#2b3240)',
   settings: 'linear-gradient(145deg,#9aa3b5,#5d6678)',
+  wallet: 'linear-gradient(145deg,#ffd76a,#f2a21c)', shop: 'linear-gradient(145deg,#8fe0a6,#2fae6a)',
 };
 
 // Built-in wallpapers: soft painted gradients made in CSS.

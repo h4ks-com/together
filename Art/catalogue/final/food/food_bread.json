@@ -1,0 +1,17 @@
+{
+ "id": "food_bread",
+ "cat": "food",
+ "size": [
+  0.241,
+  0.119,
+  0.123
+ ],
+ "tris": 4360,
+ "tris_modelled": 4360,
+ "materials": {
+  "food_bread_side": "#E2B373",
+  "food_bread_crust": "#C98F4A",
+  "food_bread_slash": "#F1DCB0"
+ },
+ "marks": {}
+}

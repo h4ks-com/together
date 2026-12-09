@@ -1,0 +1,17 @@
+{
+ "id": "food_apple",
+ "cat": "food",
+ "size": [
+  0.081,
+  0.08,
+  0.089
+ ],
+ "tris": 4700,
+ "tris_modelled": 4700,
+ "materials": {
+  "food_apple_red": "#D94F45",
+  "food_apple_stalk": "#7A5A3A",
+  "food_leaf_green": "#5E9A47"
+ },
+ "marks": {}
+}

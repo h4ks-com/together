@@ -1,0 +1,16 @@
+{
+ "id": "food_chicken",
+ "cat": "food",
+ "size": [
+  0.155,
+  0.109,
+  0.031
+ ],
+ "tris": 1480,
+ "tris_modelled": 1480,
+ "materials": {
+  "food_chicken_raw": "#F0BEAC",
+  "food_chicken_fat": "#F8E4D4"
+ },
+ "marks": {}
+}

@@ -1,0 +1,17 @@
+{
+ "id": "food_pasta",
+ "cat": "food",
+ "size": [
+  0.256,
+  0.029,
+  0.029
+ ],
+ "tris": 1228,
+ "tris_modelled": 1228,
+ "materials": {
+  "food_pasta_dry": "#EFD58A",
+  "paper_pasta_band": "#F7A9A0",
+  "fabric_twine": "#C9A77C"
+ },
+ "marks": {}
+}

@@ -1,0 +1,16 @@
+{
+ "id": "food_broccoli",
+ "cat": "food",
+ "size": [
+  0.122,
+  0.124,
+  0.132
+ ],
+ "tris": 7350,
+ "tris_modelled": 7350,
+ "materials": {
+  "food_broccoli_stalk": "#9CC27A",
+  "food_broccoli_bud": "#4E8F45"
+ },
+ "marks": {}
+}

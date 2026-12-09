@@ -194,7 +194,9 @@ namespace Together.Phone
                 case "wipe":
                 {
                     // the Home app: every splash of paint and bit of confetti off the house (people wash themselves)
+                    int mess = Together.Games.Mess.PaintMarks + Together.Games.Mess.Flakes;
                     if (!Together.Games.GamesHub.WipeHouse()) return Ok("only the host can wipe the house");
+                    if (mess > 0) Together.Cooking.Wallet.Earn(hub.Me, Mathf.Min(3f, 0.5f * Mathf.Ceil(mess / 40f)), "tidying up the house");
                     return Ok("the house is clean");
                 }
                 case "disco":
@@ -239,6 +241,15 @@ namespace Together.Phone
                     return Ok(id != 0xFE && net.Kick(id, B("ban")) ? null : "they aren't here");
                 }
                 case "unban": if (net != null && net.IsHost) net.Unban(S("name")); hub.Changed(); return Ok();
+
+                // ---- groceries
+                case "order":
+                {
+                    var ids = a["ids"] is JArray arr ? arr.Select(x => (string)x).ToList() : new System.Collections.Generic.List<string>();
+                    string answer = Together.Cooking.Shop.OrderMine(ids);
+                    hub.Changed();
+                    return new JObject { ["ok"] = answer != null && (answer.StartsWith("Paid") || answer.StartsWith("Ordered")), ["said"] = answer };
+                }
             }
             return null;
         }
@@ -318,6 +329,12 @@ namespace Together.Phone
                 ["ringtones"] = new JArray(PhoneDevice.Ringtones),
                 ["callLog"] = new JArray(d.S.callLog.AsEnumerable().Reverse().Take(30)),
                 ["time"] = PhoneData.Now,
+                ["wallet"] = new JObject
+                {
+                    ["balance"] = Together.Cooking.Wallet.Mine, ["pocket"] = Together.Cooking.Wallet.PocketMoney, ["delivery"] = Together.Cooking.Shop.Delivery,
+                    ["log"] = new JArray(Together.Cooking.Wallet.MyLog.Select(e => new JObject { ["why"] = e.why, ["amount"] = e.amount, ["when"] = e.when })),
+                },
+                ["shop"] = new JArray(Together.Cooking.Food.All.Select(i => new JObject { ["id"] = i.id, ["name"] = i.name, ["kind"] = i.kind, ["price"] = i.price, ["uses"] = i.uses, ["colour"] = "#" + ColorUtility.ToHtmlStringRGB(i.raw) })),
             };
         }
 

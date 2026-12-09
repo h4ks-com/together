@@ -7,12 +7,83 @@
   0.941
  ],
  "tris": 10000,
- "tris_modelled": 11320,
+ "tris_modelled": 12148,
  "materials": {
   "paint_sage": "#C9DDC0",
   "plastic_black": "#2B2730",
-  "metal_brass": "#D9B36A",
   "wood_caramel": "#CC9367",
-  "wood_honey": "#DA9970"
- }
+  "wood_honey": "#DA9970",
+  "metal_brass": "#D9B36A"
+ },
+ "marks": {},
+ "parts": [
+  {
+   "name": "door_1",
+   "kind": "door"
+  },
+  {
+   "name": "door_2",
+   "kind": "door"
+  },
+  {
+   "name": "door_3",
+   "kind": "door"
+  }
+ ],
+ "insides": [
+  {
+   "name": "cupboard_1_floor",
+   "part": null,
+   "size": [
+    0.52,
+    0.64,
+    0.39
+   ]
+  },
+  {
+   "name": "cupboard_1_shelf",
+   "part": null,
+   "size": [
+    0.52,
+    0.61,
+    0.37
+   ]
+  },
+  {
+   "name": "cupboard_2_floor",
+   "part": null,
+   "size": [
+    0.5,
+    0.64,
+    0.39
+   ]
+  },
+  {
+   "name": "cupboard_2_shelf",
+   "part": null,
+   "size": [
+    0.5,
+    0.61,
+    0.37
+   ]
+  },
+  {
+   "name": "cupboard_3_floor",
+   "part": null,
+   "size": [
+    0.52,
+    0.64,
+    0.39
+   ]
+  },
+  {
+   "name": "cupboard_3_shelf",
+   "part": null,
+   "size": [
+    0.52,
+    0.61,
+    0.37
+   ]
+  }
+ ]
 }

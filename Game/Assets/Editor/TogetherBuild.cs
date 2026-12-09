@@ -17,7 +17,7 @@ public static class TogetherBuild
     const string ArtDir = "Assets/Art/Apartment";
     const string MatDir = "Assets/Art/Materials";
     const string SettingsDir = "Assets/Settings";
-    const string ScenePath = "Assets/Scenes/Apartment.unity";
+    public const string ScenePath = "Assets/Scenes/Apartment.unity";
 
     // Blender (x east, y north, z up) -> Unity
     public static Vector3 B(float x, float y, float z) => new Vector3(-x, z, -y);

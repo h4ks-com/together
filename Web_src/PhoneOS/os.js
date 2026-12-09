@@ -69,7 +69,7 @@ $('#sheet').addEventListener('click', e => { if (e.target.classList.contains('gr
 const APPS = [
   ['messages', 'Messages'], ['phoneapp', 'Phone', 'phone'], ['camera', 'Camera'], ['gallery', 'Photos'],
   ['voice', 'Voice notes'], ['browser', 'Browser'], ['profile', 'Profile'], ['music', 'Music'],
-  ['house', 'Smart home'], ['admin', 'Room'], ['settings', 'Settings'],
+  ['house', 'Smart home'], ['shop', 'Groceries'], ['wallet', 'Wallet'], ['admin', 'Room'], ['settings', 'Settings'],
 ];
 const DOCK = ['phoneapp', 'messages', 'browser', 'camera'];
 function iconHtml(id, label, icon) {
@@ -693,6 +693,55 @@ function drawAdmin() {
   $$('#adminBody [data-ban]').forEach(b => b.onclick = () => confirmSheet(`Ban ${b.dataset.ban}?`, 'They\'re sent out and can\'t come back in while this room is open.', 'Ban', async () => said(await api('kick', { name: b.dataset.ban, ban: true }))));
   $$('#adminBody [data-unban]').forEach(b => b.onclick = () => api('unban', { name: b.dataset.unban }));
 }
+// ------------------------------------------------------------------ wallet and groceries
+const money = p => '£' + Number(p || 0).toFixed(2);
+function drawWallet() {
+  const w = S.wallet;
+  let html = `<div class="card walletTop"><div class="label">You have</div><div class="balance">${money(w.balance)}</div><div class="sub">Pocket money: ${money(w.pocket)} every day you're in the house</div></div>`;
+  html += `<div class="pills" style="padding:4px 8px 6px"><button class="pill accent" id="wShop">${I.shop} Order groceries</button></div>`;
+  html += `<div class="section">Ways to earn</div><div class="card earn"><div><b>Washing up</b><span>each plate or pan scrubbed clean</span></div><div><b>Cooking for someone</b><span>when they eat what you made</span></div><div><b>Winning at pool</b><span>pot the black with all your own balls down</span></div><div><b>Tidying up</b><span>wiping paint and confetti off the house (Smart home)</span></div></div>`;
+  html += `<div class="section">Lately</div>` + (w.log.length ? w.log.map(e => `<div class="row"><div class="meta"><b>${esc(e.why[0].toUpperCase() + e.why.slice(1))}</b><span>${esc(e.when)}</span></div><div class="amount ${e.amount < 0 ? 'out' : 'in'}">${e.amount < 0 ? '−' : '+'}${money(Math.abs(e.amount))}</div></div>`).join('') : `<div class="empty">Nothing yet.</div>`);
+  $('#walletBody').innerHTML = html;
+  $('#wShop').onclick = () => go('shop');
+}
+const basket = {};      // ingredient id -> how many
+const KIND_NAMES = { veg: 'Vegetables', fruit: 'Fruit', meat: 'Meat and fish', egg: 'Eggs', dairy: 'Dairy', carb: 'Bread, pasta and baking', sweet: 'Sweet things' };
+let shopSig = '';
+function basketCost() { return S.shop.reduce((t, i) => t + (basket[i.id] || 0) * i.price, 0); }
+function drawBasket() {
+  const n = Object.values(basket).reduce((a, b) => a + b, 0);
+  const total = basketCost() + (n ? S.wallet.delivery : 0);
+  const short = total > S.wallet.balance + 0.001;
+  $('#basketBar').className = n ? 'show' : '';
+  $('#basketBar').innerHTML = n ? `<div class="meta"><b>${n} thing${n === 1 ? '' : 's'} · ${money(total)}</b><span>${short ? 'You have ' + money(S.wallet.balance) + ': not enough' : 'with ' + money(S.wallet.delivery) + ' delivery · you have ' + money(S.wallet.balance)}</span></div><button class="pill" id="bClear">Empty</button><button class="pill accent" id="bOrder" ${short ? 'disabled' : ''}>Order</button>` : '';
+  if (!n) return;
+  $('#bClear').onclick = () => { for (const k in basket) delete basket[k]; shopSig = ''; drawShop(); };
+  $('#bOrder').onclick = async () => {
+    const ids = [];
+    for (const k in basket) for (let i = 0; i < basket[k]; i++) ids.push(k);
+    const r = await api('order', { ids });
+    toast('Groceries', r.said || 'Ordered.');
+    if (r.ok) { for (const k in basket) delete basket[k]; shopSig = ''; drawShop(); }
+  };
+}
+function drawShop() {
+  // (the list is only rebuilt when what is sold changes, so a tap isn't lost to a redraw)
+  const sig = S.shop.map(i => i.id + i.price).join();
+  if (sig !== shopSig) {
+    shopSig = sig;
+    const kinds = [...new Set(S.shop.map(i => i.kind))];
+    $('#shopBody').innerHTML = `<div class="card" style="font-size:24px;color:var(--muted)">Brought to the front door in a crate a few moments after you order.</div>` + kinds.map(k => `<div class="section">${esc(KIND_NAMES[k] || k)}</div>` + S.shop.filter(i => i.kind === k).map(i => `<div class="row grocery" data-g="${i.id}"><div class="dot" style="background:${i.colour}"></div><div class="meta"><b>${esc(i.name[0].toUpperCase() + i.name.slice(1))}</b><span>${money(i.price)}${i.uses > 1 ? ' · enough for ' + i.uses + ' meals' : ''}</span></div><div class="stepper"><button data-d="-1" aria-label="One fewer ${esc(i.name)}">−</button><b>0</b><button data-d="1" aria-label="One more ${esc(i.name)}">+</button></div></div>`).join('')).join('') + '<div style="height:150px"></div>';
+    $$('#shopBody .grocery button').forEach(b => b.onclick = e => {
+      e.stopPropagation();
+      const id = b.closest('.grocery').dataset.g;
+      basket[id] = Math.max(0, Math.min(9, (basket[id] || 0) + +b.dataset.d));
+      if (!basket[id]) delete basket[id];
+      drawShop();
+    });
+  }
+  $$('#shopBody .grocery').forEach(r => { const n = basket[r.dataset.g] || 0; r.querySelector('.stepper b').textContent = n; r.classList.toggle('in', n > 0); });
+  drawBasket();
+}
 function confirmSheet(title, body, verb, yes) {
   sheet(`<h3>${esc(title)}</h3><p style="font-size:24px;color:var(--muted)">${esc(body)}</p><div class="pills"><button class="pill bad" id="cfYes">${esc(verb)}</button><button class="pill" id="cfNo">Cancel</button></div>`);
   $('#cfNo').onclick = closeSheet;
@@ -729,6 +778,8 @@ function draw() {
   if (screen === 'profile') drawProfile();
   if (screen === 'music') drawMusic();
   if (screen === 'house') drawHouse();
+  if (screen === 'wallet') drawWallet();
+  if (screen === 'shop') drawShop();
   if (screen === 'admin') drawAdmin();
   if (screen === 'settings') drawSettings();
   if (screen === 'camera') drawCameraControls();

@@ -1,0 +1,16 @@
+{
+ "id": "food_tomato",
+ "cat": "food",
+ "size": [
+  0.075,
+  0.076,
+  0.072
+ ],
+ "tris": 4184,
+ "tris_modelled": 4184,
+ "materials": {
+  "food_tomato_red": "#E8493F",
+  "food_leaf_green": "#5E9A47"
+ },
+ "marks": {}
+}

@@ -14,11 +14,11 @@ brass = M('metal_brass', '#D9B36A', rough=0.4, paint=0.04)
 
 # wooden top over a mint painted body with two drawers
 F.slab('top', -0.27, -0.22, 0.5, 0.27, 0.22, 0.53, honey, c, bev=0.015)
-F.slab('body', -0.25, -0.2, 0.06, 0.25, 0.2, 0.5, mint, c, bev=0.01)
-F.drawer('drawer_top', -0.23, 0.3, 0.23, 0.46, -0.2, mint, c, depth=0.02)
-F.drawer('drawer_low', -0.23, 0.1, 0.23, 0.27, -0.2, mint, c, depth=0.02)
-F.knob('knob_top', 0.0, -0.22, 0.38, brass, c, r=0.014)
-F.knob('knob_low', 0.0, -0.22, 0.185, brass, c, r=0.014)
+import casework as C
+C.case('body', -0.25, 0.25, -0.2, 0.2, 0.06, 0.5, mint, c, t=0.018, bev=0.006)
+tk.box('rail', -0.232, -0.198, 0.28, 0.232, -0.16, 0.292, mint, c)
+C.drawer('drawer_top', -0.245, 0.245, 0.295, 0.492, -0.2, 0.37, mint, honey, c, t=0.02, pull=brass, pull_kind='knob', gap=0.03)
+C.drawer('drawer_low', -0.245, 0.245, 0.068, 0.285, -0.2, 0.37, mint, honey, c, t=0.02, pull=brass, pull_kind='knob', gap=0.03, sides=0.15)
 # four short turned feet under the corners
 for x in (-0.21, 0.21):
     for y in (-0.16, 0.16):

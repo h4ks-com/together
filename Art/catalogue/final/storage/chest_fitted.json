@@ -1,0 +1,61 @@
+{
+ "id": "chest_fitted",
+ "cat": "storage",
+ "size": [
+  1.21,
+  0.548,
+  0.985
+ ],
+ "tris": 2188,
+ "tris_modelled": 2188,
+ "materials": {
+  "paint_whitepink": "#ECDEDC",
+  "wood_pale": "#E8C9A8",
+  "paint_offwhite": "#E9DBD2",
+  "metal_brass": "#D9B36A"
+ },
+ "marks": {},
+ "parts": [
+  {
+   "name": "drawer_3",
+   "kind": "drawer"
+  },
+  {
+   "name": "drawer_2",
+   "kind": "drawer"
+  },
+  {
+   "name": "drawer_1",
+   "kind": "drawer"
+  }
+ ],
+ "insides": [
+  {
+   "name": "drawer_3",
+   "part": "drawer_3",
+   "size": [
+    1.026,
+    0.435,
+    0.228
+   ]
+  },
+  {
+   "name": "drawer_2",
+   "part": "drawer_2",
+   "size": [
+    1.026,
+    0.435,
+    0.228
+   ]
+  },
+  {
+   "name": "drawer_1",
+   "part": "drawer_1",
+   "size": [
+    1.026,
+    0.435,
+    0.228
+   ]
+  }
+ ]
+}

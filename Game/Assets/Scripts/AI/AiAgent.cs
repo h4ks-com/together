@@ -72,7 +72,9 @@ namespace Together.AI
             _personality = _personality.Replace("{name}", Name).Trim();
             _tools = Tools();
             foreach (var t in PhoneTools()) _tools.Add(t);
-            foreach (var t in GameTools()) _tools.Add(t);       // pool, chess, paint and confetti, washing
+            foreach (var t in GameTools()) _tools.Add(t);
+            foreach (var t in FoodTools()) _tools.Add(t);       // eating, and seeing what's cooking
+            FoodStart();       // pool, chess, paint and confetti, washing
             LoadRooms();
             _startedAt = Time.time;
             LoadCatalogueNames();
@@ -80,7 +82,7 @@ namespace Together.AI
             Debug.Log(_mind == "claude" ? $"[AI] {Name} is awake: thinking with Claude Code ({ClaudeExe()}), model {(_model.Contains(':') ? "sonnet" : _model)}" : $"[AI] {Name} is awake: model {_model} at {_url}");
         }
 
-        void OnDestroy() { if (Instance == this) Instance = null; }
+        void OnDestroy() { FoodEnd(); if (Instance == this) Instance = null; }
 
         // ------------------------------------------------------------------ what she hears and notices
 

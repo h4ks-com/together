@@ -1,0 +1,65 @@
+{
+ "id": "kitchen_wall_double",
+ "cat": "kitchen",
+ "size": [
+  1.2,
+  0.388,
+  0.75
+ ],
+ "tris": 1728,
+ "tris_modelled": 1728,
+ "materials": {
+  "cab_caramel": "#D7BB9E",
+  "cab_cream": "#F4E7D3",
+  "metal_brass": "#D9B36A"
+ },
+ "marks": {},
+ "parts": [
+  {
+   "name": "door_1",
+   "kind": "door"
+  },
+  {
+   "name": "door_2",
+   "kind": "door"
+  }
+ ],
+ "insides": [
+  {
+   "name": "cupboard_1_floor",
+   "part": null,
+   "size": [
+    0.565,
+    0.315,
+    0.337
+   ]
+  },
+  {
+   "name": "cupboard_1_shelf",
+   "part": null,
+   "size": [
+    0.565,
+    0.27,
+    0.352
+   ]
+  },
+  {
+   "name": "cupboard_2_floor",
+   "part": null,
+   "size": [
+    0.565,
+    0.315,
+    0.337
+   ]
+  },
+  {
+   "name": "cupboard_2_shelf",
+   "part": null,
+   "size": [
+    0.565,
+    0.27,
+    0.352
+   ]
+  }
+ ]
+}

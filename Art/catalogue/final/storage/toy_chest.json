@@ -6,13 +6,32 @@
   0.486,
   0.617
  ],
- "tris": 4744,
- "tris_modelled": 4744,
+ "tris": 4696,
+ "tris_modelled": 4696,
  "materials": {
   "wood_caramel": "#CC9367",
   "paint_pastel_pink": "#F2B5C4",
   "paint_mint": "#BFE0D2",
   "paint_pastel_pink_dark": "#E39AAE",
+  "paint_cream": "#F6EFE2",
   "metal_brass": "#D9B36A"
- }
+ },
+ "marks": {},
+ "parts": [
+  {
+   "name": "lid",
+   "kind": "lid"
+  }
+ ],
+ "insides": [
+  {
+   "name": "box",
+   "part": null,
+   "size": [
+    0.74,
+    0.39,
+    0.42
+   ]
+  }
+ ]
 }

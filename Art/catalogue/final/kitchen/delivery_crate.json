@@ -1,0 +1,18 @@
+{
+ "id": "delivery_crate",
+ "cat": "kitchen",
+ "size": [
+  0.56,
+  0.383,
+  0.252
+ ],
+ "tris": 3132,
+ "tris_modelled": 3132,
+ "materials": {
+  "wood_crate_end": "#D4AE7C",
+  "wood_crate_pine": "#E2C192",
+  "paint_crate_mint": "#B9E0D2",
+  "metal_steel": "#C9CCD2"
+ },
+ "marks": {}
+}

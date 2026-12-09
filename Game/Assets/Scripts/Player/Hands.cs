@@ -333,7 +333,7 @@ namespace Together.Player
             Carried = best;
             _heldRight = right;
             var b = best.Bounds;
-            _heavy = IsHeavy(b) || (best.catalogueId ?? "").StartsWith("chess_");      // giant chess pieces are pushed and dragged, not lifted
+            _heavy = IsHeavy(b) || (best.catalogueId ?? "").StartsWith("chess_") || (best.catalogueId ?? "").StartsWith("delivery_crate");      // (a crate of shopping is dragged, and what is in it goes with it)      // giant chess pieces are pushed and dragged, not lifted
             _grabPos = best.transform.position;
             _grabRot = best.transform.rotation;
             var me = transform;

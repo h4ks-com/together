@@ -1,6 +1,7 @@
 import os, sys, math, random
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'))
 import cat_kit as K
+import casework as C
 tk = K.start('tv_stand')
 M = tk.mat
 c = tk.col('item')
@@ -26,12 +27,9 @@ tk.box('cubby_div', -0.03, -D / 2 + 0.01, B, -0.01, D / 2 - 0.01, H - 0.03, oak,
 fy = -D / 2 - 0.005
 dl0, dl1 = -W / 2 + 0.035, -0.04
 for k, (z0, z1) in enumerate(((B + 0.03, B + 0.2 - 0.01), (B + 0.225 + 0.01, H - 0.04))):
-    tk.box('drawer_front_%d' % (k + 1), dl0, fy - 0.01, z0, dl1, fy + 0.012, z1, pale, c, bevel=0.01, segs=3)
-    # rectangular wooden pulls, a bar sitting in a small recess
-    hz = (z0 + z1) / 2
-    tk.rod('handle_%d' % (k + 1), ((dl0 + dl1) / 2 - 0.06, fy - 0.028, hz), ((dl0 + dl1) / 2 + 0.06, fy - 0.028, hz), 0.006, metal, c, segs=8)
-    tk.rod('handle_post_L_%d' % (k + 1), ((dl0 + dl1) / 2 - 0.06, fy - 0.01, hz), ((dl0 + dl1) / 2 - 0.06, fy - 0.028, hz), 0.004, metal, c, segs=6)
-    tk.rod('handle_post_R_%d' % (k + 1), ((dl0 + dl1) / 2 + 0.06, fy - 0.01, hz), ((dl0 + dl1) / 2 + 0.06, fy - 0.028, hz), 0.004, metal, c, segs=6)
+    C.drawer('drawer_%d' % (k + 1), dl0, dl1, z0, z1, fy + 0.012, D - 0.07, pale, oak_d, c, t=0.022, pull=metal, pull_kind='bar', bev=0.01)
+K.inside('cubby_low', (0.0, -D / 2 + 0.02, B + 0.025), (W / 2 - 0.04, D / 2 - 0.035, B + 0.195))
+K.inside('cubby_high', (0.0, -D / 2 + 0.02, B + 0.225), (W / 2 - 0.04, D / 2 - 0.035, H - 0.035))
 
 # cubbies: a pale tray at the front of each opening
 tk.box('cubby_back', -0.01, D / 2 - 0.03, B + 0.02, W / 2 - 0.03, D / 2 - 0.01, H - 0.05, oak_d, c, bevel=0.003, segs=2)

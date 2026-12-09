@@ -1,6 +1,7 @@
 import os, sys, math, random
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'))
 import cat_kit as K
+import casework as C
 tk = K.start('wardrobe_double')
 M = tk.mat
 c = tk.col('item')
@@ -20,8 +21,16 @@ tk.box('side_R', W / 2 - 0.024, -D / 2, 0.09, W / 2, D / 2, H - 0.03, paint, c, 
 tk.box('back', -W / 2 + 0.024, D / 2 - 0.012, 0.09, W / 2 - 0.024, D / 2, H - 0.03, paint_d, c, bevel=0.004, segs=2)
 tk.box('top', -W / 2 - 0.01, -D / 2 - 0.02, H - 0.03, W / 2 + 0.01, D / 2 + 0.01, H, paint, c, bevel=0.012, segs=4)
 tk.box('cornice', -W / 2 - 0.02, -D / 2 - 0.03, H, W / 2 + 0.02, D / 2 + 0.02, H + 0.035, paint_d, c, bevel=0.012, segs=4)
-tk.box('shelf', -W / 2 + 0.024, -D / 2, H - 0.3, W / 2 - 0.024, D / 2 - 0.012, H - 0.3 + 0.024, paint, c, bevel=0.005, segs=2)
-tk.box('rail_bar', -W / 2 + 0.024, -D / 2 + 0.02, H - 0.36, W / 2 - 0.024, -D / 2 + 0.035, H - 0.345, brass, c, segs=2)
+tk.box('shelf', -W / 2 + 0.024, -D / 2 + 0.024, H - 0.3, W / 2 - 0.024, D / 2 - 0.012, H - 0.3 + 0.024, paint, c, bevel=0.005, segs=2)
+tk.rod('rail_bar', (-W / 2 + 0.024, 0.02, H - 0.37), (W / 2 - 0.024, 0.02, H - 0.37), 0.012, brass, c, segs=12)
+tk.box('floor', -W / 2 + 0.024, -D / 2 + 0.024, 0.09, W / 2 - 0.024, D / 2 - 0.012, 0.115, paint, c, bevel=0.004, segs=2)
+# a few hangers on the rail, and a low shoe board
+for hx in (-0.36, -0.2, 0.12, 0.31):
+    tk.arc('hanger', (hx, 0.02, H - 0.44), 0.19, 20, 160, 0.006, wood_c, c, plane='yz', steps=14, segs=6)
+    tk.rod('hanger_bar', (hx, 0.02 - 0.178, H - 0.375), (hx, 0.02 + 0.178, H - 0.375), 0.005, wood_c, c, segs=6)
+    tk.arc('hanger_hook', (hx, 0.02, H - 0.345), 0.022, -40, 200, 0.003, brass, c, plane='yz', steps=10, segs=6)
+C.bay('floor', -W / 2 + 0.03, W / 2 - 0.03, -D / 2 + 0.03, D / 2 - 0.02, 0.115, 1.0)
+C.bay('top_shelf', -W / 2 + 0.03, W / 2 - 0.03, -D / 2 + 0.03, D / 2 - 0.02, H - 0.3 + 0.024, H - 0.035)
 
 # two doors, each a framed panel with a centre raised panel and a mirror-free finish
 half = W / 2
@@ -43,7 +52,7 @@ for side, (x0, x1) in (('L', (-half + 0.024 + G, -G)), ('R', (G, half - 0.024 - 
     kx = x1 - st / 2 if side == 'L' else x0 + st / 2
     q.append(tk.blob('knob', (kx, fy0 - 0.02, 1.0), (0.018, 0.02, 0.018), brass, c, segs=14, rings=8))
     q.append(tk.rod('stem', (kx, fy0, 1.0), (kx, fy0 - 0.012, 1.0), 0.005, brass, c, segs=8))
-    tk.join(q, 'Door_' + side)
+    K.part('door_' + ('left' if side == 'L' else 'right'), q, kind='door', hinge=(x0 if side == 'L' else x1, fy0 + 0.02, z0), angle=110)
 
 # plinth feet at each corner
 for x in (-W / 2 + 0.07, W / 2 - 0.07):

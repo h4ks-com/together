@@ -3,13 +3,40 @@
  "cat": "tables",
  "size": [
   1.1,
-  0.327,
+  0.328,
   0.801
  ],
  "tris": 6000,
- "tris_modelled": 10468,
+ "tris_modelled": 11044,
  "materials": {
   "paint_sage": "#B9D3B0",
   "metal_brass": "#D9B36A"
- }
+ },
+ "marks": {},
+ "parts": [
+  {
+   "name": "drawer",
+   "kind": "drawer"
+  }
+ ],
+ "insides": [
+  {
+   "name": "drawer",
+   "part": "drawer",
+   "size": [
+    0.552,
+    0.215,
+    0.08
+   ]
+  },
+  {
+   "name": "shelf",
+   "part": null,
+   "size": [
+    0.92,
+    0.2,
+    0.38
+   ]
+  }
+ ]
 }

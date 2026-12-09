@@ -1,0 +1,18 @@
+{
+ "id": "food_milk",
+ "cat": "food",
+ "size": [
+  0.082,
+  0.082,
+  0.232
+ ],
+ "tris": 6108,
+ "tris_modelled": 6108,
+ "materials": {
+  "ceramic_milk_bottle": "#FBF8F0",
+  "ceramic_milk_glass": "#E4EEF0",
+  "metal_milk_cap": "#8EC5E8",
+  "paper_milk_label": "#FFD1DC"
+ },
+ "marks": {}
+}

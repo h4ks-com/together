@@ -1,0 +1,15 @@
+{
+ "id": "food_egg",
+ "cat": "food",
+ "size": [
+  0.057,
+  0.044,
+  0.044
+ ],
+ "tris": 2184,
+ "tris_modelled": 2184,
+ "materials": {
+  "food_egg_shell": "#E9C6A2"
+ },
+ "marks": {}
+}

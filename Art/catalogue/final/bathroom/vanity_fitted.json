@@ -1,0 +1,48 @@
+{
+ "id": "vanity_fitted",
+ "cat": "bathroom",
+ "size": [
+  1.16,
+  0.51,
+  0.84
+ ],
+ "tris": 1764,
+ "tris_modelled": 1764,
+ "materials": {
+  "enamel_mint": "#A6C5C3",
+  "enamel_white": "#FBFAF7",
+  "wood_pale": "#E8C9A8",
+  "metal_brass": "#D9B36A"
+ },
+ "marks": {},
+ "parts": [
+  {
+   "name": "door_left",
+   "kind": "door"
+  },
+  {
+   "name": "door_right",
+   "kind": "door"
+  }
+ ],
+ "insides": [
+  {
+   "name": "floor",
+   "part": null,
+   "size": [
+    1.04,
+    0.445,
+    0.27
+   ]
+  },
+  {
+   "name": "shelf",
+   "part": null,
+   "size": [
+    1.04,
+    0.4,
+    0.25
+   ]
+  }
+ ]
+}

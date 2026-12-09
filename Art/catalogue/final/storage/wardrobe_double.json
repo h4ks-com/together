@@ -6,12 +6,43 @@
   0.66,
   2.036
  ],
- "tris": 7352,
- "tris_modelled": 7352,
+ "tris": 8000,
+ "tris_modelled": 8788,
  "materials": {
   "paint_pastel_blue_dark": "#8FB3D4",
   "paint_pastel_blue": "#A9CBE6",
   "metal_brass": "#D9B36A",
   "wood_caramel": "#CC9367"
- }
+ },
+ "marks": {},
+ "parts": [
+  {
+   "name": "door_left",
+   "kind": "door"
+  },
+  {
+   "name": "door_right",
+   "kind": "door"
+  }
+ ],
+ "insides": [
+  {
+   "name": "floor",
+   "part": null,
+   "size": [
+    1.14,
+    0.53,
+    0.885
+   ]
+  },
+  {
+   "name": "top_shelf",
+   "part": null,
+   "size": [
+    1.14,
+    0.53,
+    0.241
+   ]
+  }
+ ]
 }

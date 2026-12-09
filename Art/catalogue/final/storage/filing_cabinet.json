@@ -6,13 +6,70 @@
   0.553,
   0.701
  ],
- "tris": 4652,
- "tris_modelled": 4652,
+ "tris": 4908,
+ "tris_modelled": 4908,
  "materials": {
   "paint_pastel_peach": "#F8C9A8",
   "paint_pastel_peach_dark": "#EDB48C",
   "paper_label": "#FFFDF6",
   "ink_8": "#EE5577",
   "metal_brass": "#D9B36A"
- }
+ },
+ "marks": {},
+ "parts": [
+  {
+   "name": "drawer_1",
+   "kind": "drawer"
+  },
+  {
+   "name": "drawer_2",
+   "kind": "drawer"
+  },
+  {
+   "name": "drawer_3",
+   "kind": "drawer"
+  },
+  {
+   "name": "drawer_4",
+   "kind": "drawer"
+  }
+ ],
+ "insides": [
+  {
+   "name": "drawer_1",
+   "part": "drawer_1",
+   "size": [
+    0.346,
+    0.445,
+    0.115
+   ]
+  },
+  {
+   "name": "drawer_2",
+   "part": "drawer_2",
+   "size": [
+    0.346,
+    0.445,
+    0.114
+   ]
+  },
+  {
+   "name": "drawer_3",
+   "part": "drawer_3",
+   "size": [
+    0.346,
+    0.445,
+    0.115
+   ]
+  },
+  {
+   "name": "drawer_4",
+   "part": "drawer_4",
+   "size": [
+    0.346,
+    0.445,
+    0.114
+   ]
+  }
+ ]
 }

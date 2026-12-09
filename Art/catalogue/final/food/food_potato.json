@@ -1,0 +1,16 @@
+{
+ "id": "food_potato",
+ "cat": "food",
+ "size": [
+  0.103,
+  0.073,
+  0.058
+ ],
+ "tris": 1816,
+ "tris_modelled": 1816,
+ "materials": {
+  "food_potato_skin": "#C9A468",
+  "food_potato_eye": "#8E6B3F"
+ },
+ "marks": {}
+}

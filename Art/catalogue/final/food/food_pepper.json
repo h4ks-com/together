@@ -1,0 +1,16 @@
+{
+ "id": "food_pepper",
+ "cat": "food",
+ "size": [
+  0.1,
+  0.095,
+  0.117
+ ],
+ "tris": 5258,
+ "tris_modelled": 5258,
+ "materials": {
+  "food_pepper_yellow": "#F2C230",
+  "food_stem_green": "#6FA04A"
+ },
+ "marks": {}
+}

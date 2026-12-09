@@ -3,15 +3,64 @@
  "cat": "storage",
  "size": [
   1.62,
-  0.469,
+  0.479,
   0.501
  ],
- "tris": 5984,
- "tris_modelled": 5984,
+ "tris": 6112,
+ "tris_modelled": 6112,
  "materials": {
   "wood_oak": "#D6A77A",
   "wood_oak_dark": "#BE8D60",
   "paint_cream": "#F6EFE2",
   "metal_brass": "#D9B36A"
- }
+ },
+ "marks": {},
+ "parts": [
+  {
+   "name": "drawer_1",
+   "kind": "drawer"
+  },
+  {
+   "name": "drawer_2",
+   "kind": "drawer"
+  }
+ ],
+ "insides": [
+  {
+   "name": "drawer_1",
+   "part": "drawer_1",
+   "size": [
+    0.681,
+    0.335,
+    0.138
+   ]
+  },
+  {
+   "name": "drawer_2",
+   "part": "drawer_2",
+   "size": [
+    0.681,
+    0.335,
+    0.123
+   ]
+  },
+  {
+   "name": "cubby_low",
+   "part": null,
+   "size": [
+    0.76,
+    0.365,
+    0.17
+   ]
+  },
+  {
+   "name": "cubby_high",
+   "part": null,
+   "size": [
+    0.76,
+    0.365,
+    0.16
+   ]
+  }
+ ]
 }

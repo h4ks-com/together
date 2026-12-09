@@ -1,0 +1,17 @@
+{
+ "id": "food_strawberry",
+ "cat": "food",
+ "size": [
+  0.135,
+  0.097,
+  0.065
+ ],
+ "tris": 13612,
+ "tris_modelled": 13612,
+ "materials": {
+  "paper_punnet": "#A9D3A0",
+  "food_strawberry_red": "#E63950",
+  "food_leaf_green": "#5E9A47"
+ },
+ "marks": {}
+}

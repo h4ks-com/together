@@ -1,0 +1,68 @@
+{
+ "id": "tv_unit_fitted",
+ "cat": "storage",
+ "size": [
+  2.68,
+  0.53,
+  0.56
+ ],
+ "tris": 1892,
+ "tris_modelled": 1892,
+ "materials": {
+  "wood_tvunit": "#BE8862",
+  "wood_caramel": "#CC9367",
+  "plastic_black": "#2B2730",
+  "paint_white": "#F6F0E8",
+  "fabric_rose": "#FF8899",
+  "metal_brass": "#D9B36A"
+ },
+ "marks": {},
+ "parts": [
+  {
+   "name": "door_left",
+   "kind": "door"
+  },
+  {
+   "name": "door_right",
+   "kind": "door"
+  }
+ ],
+ "insides": [
+  {
+   "name": "cubby_left",
+   "part": null,
+   "size": [
+    0.22,
+    0.25,
+    0.32
+   ]
+  },
+  {
+   "name": "cubby_right",
+   "part": null,
+   "size": [
+    0.22,
+    0.25,
+    0.32
+   ]
+  },
+  {
+   "name": "cupboard_left",
+   "part": null,
+   "size": [
+    0.805,
+    0.445,
+    0.348
+   ]
+  },
+  {
+   "name": "cupboard_right",
+   "part": null,
+   "size": [
+    0.805,
+    0.445,
+    0.348
+   ]
+  }
+ ]
+}

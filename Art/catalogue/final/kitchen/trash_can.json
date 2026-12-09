@@ -6,12 +6,30 @@
   0.301,
   0.496
  ],
- "tris": 3000,
- "tris_modelled": 7148,
+ "tris": 5976,
+ "tris_modelled": 8588,
  "materials": {
   "paint_yellow": "#FFE9A3",
   "metal_chrome": "#DDE2E6",
   "paint_yellow_dark": "#F7D977",
   "plastic_black": "#2B2730"
- }
+ },
+ "marks": {},
+ "parts": [
+  {
+   "name": "lid",
+   "kind": "lid"
+  }
+ ],
+ "insides": [
+  {
+   "name": "bin",
+   "part": null,
+   "size": [
+    0.16,
+    0.16,
+    0.39
+   ]
+  }
+ ]
 }

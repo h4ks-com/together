@@ -1,0 +1,57 @@
+{
+ "id": "shoe_cabinet_fitted",
+ "cat": "storage",
+ "size": [
+  1.26,
+  0.422,
+  0.935
+ ],
+ "tris": 13772,
+ "tris_modelled": 13772,
+ "materials": {
+  "wood_honey": "#DA9970",
+  "wood_caramel": "#CC9367",
+  "paint_cabinet": "#F4EADB",
+  "metal_brass": "#D9B36A"
+ },
+ "marks": {},
+ "parts": [
+  {
+   "name": "door_left",
+   "kind": "door"
+  },
+  {
+   "name": "door_right",
+   "kind": "door"
+  }
+ ],
+ "insides": [
+  {
+   "name": "shelf_low",
+   "part": null,
+   "size": [
+    1.14,
+    0.325,
+    0.22
+   ]
+  },
+  {
+   "name": "shelf_mid",
+   "part": null,
+   "size": [
+    1.14,
+    0.31,
+    0.22
+   ]
+  },
+  {
+   "name": "shelf_high",
+   "part": null,
+   "size": [
+    1.14,
+    0.31,
+    0.215
+   ]
+  }
+ ]
+}

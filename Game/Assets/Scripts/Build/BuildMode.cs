@@ -112,6 +112,8 @@ namespace Together.Build
             if (cat != null)
                 foreach (var it in (JArray)JObject.Parse(cat.text)["items"])
                 {
+                    string cid = (string)it["id"];
+                    if (cid == "cook_kit" || cid == "food_bits") continue;      // the shapes cooked food is drawn with, and a pile of chopped nothing: not things to place
                     _catalogue.Add(((string)it["id"], (string)it["cat"], (string)it["name"]));
                     if ((bool?)it["recolour"] == true) _recolourable.Add((string)it["id"]);
                 }

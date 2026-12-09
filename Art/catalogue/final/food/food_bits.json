@@ -1,0 +1,15 @@
+{
+ "id": "food_bits",
+ "cat": "food",
+ "size": [
+  0.094,
+  0.051,
+  0.033
+ ],
+ "tris": 2484,
+ "tris_modelled": 2484,
+ "materials": {
+  "food_plain": "#FFFFFF"
+ },
+ "marks": {}
+}

@@ -1,0 +1,43 @@
+{
+ "id": "kitchen_wall_single",
+ "cat": "kitchen",
+ "size": [
+  0.48,
+  0.388,
+  0.75
+ ],
+ "tris": 1048,
+ "tris_modelled": 1048,
+ "materials": {
+  "cab_caramel": "#D7BB9E",
+  "cab_cream": "#F4E7D3",
+  "metal_brass": "#D9B36A"
+ },
+ "marks": {},
+ "parts": [
+  {
+   "name": "door_1",
+   "kind": "door"
+  }
+ ],
+ "insides": [
+  {
+   "name": "cupboard_1_floor",
+   "part": null,
+   "size": [
+    0.436,
+    0.315,
+    0.337
+   ]
+  },
+  {
+   "name": "cupboard_1_shelf",
+   "part": null,
+   "size": [
+    0.436,
+    0.27,
+    0.352
+   ]
+  }
+ ]
+}

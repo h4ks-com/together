@@ -97,6 +97,8 @@ namespace Together.Build
             {
                 // "sofa_02@mint": the sofa, recoloured mint; "fancy_picture_frame#photo=ab12": a frame with a printed photo
                 string withoutPhoto = Together.Phone.PhotoPrints.Split(catalogueId, out string photo);
+                int sort = withoutPhoto.IndexOf('~');      // "food_bits~tomato": the pile of chopped food, of tomato
+                if (sort >= 0) withoutPhoto = withoutPhoto.Substring(0, sort);
                 int at = withoutPhoto.IndexOf('@');
                 string model = at < 0 ? withoutPhoto : withoutPhoto.Substring(0, at);
                 var prefab = Resources.Load<GameObject>("Catalogue/" + model);
@@ -117,6 +119,8 @@ namespace Together.Build
             Media.RgbCycle.Watch(go);                // RGB lighting on keyboards, PCs and monitors drifts through the colours      // placed TVs, monitors and the cinema screen show what the main TV shows
             if (catalogueId.StartsWith("radio_") && go.GetComponent<Media.Radio>() == null) go.AddComponent<Media.Radio>().label = "Radio";
             if (!catalogueId.StartsWith("clone:")) Together.Games.GamesHub.Attach(go, catalogueId);      // pool tables, cues, guns, racks, chess, mirror balls, baths
+            if (!catalogueId.StartsWith("clone:")) Together.Cooking.Kitchen.Attach(go, Together.Phone.PhotoPrints.Split(catalogueId, out _).Split('@')[0]);      // food, pans, plates, cookers
+            if (!catalogueId.StartsWith("clone:")) Openable.Attach(go, Together.Phone.PhotoPrints.Split(catalogueId, out _).Split('@')[0]);      // doors, drawers and lids that open
             if (!catalogueId.StartsWith("clone:")) OpenShapes.Fit(go, Together.Phone.PhotoPrints.Split(catalogueId, out _).Split('@')[0]);      // shelves, tables: things go in and under them
             return p;
         }

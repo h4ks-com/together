@@ -1,0 +1,29 @@
+{
+ "id": "cook_pot",
+ "cat": "kitchen",
+ "size": [
+  0.218,
+  0.381,
+  0.112
+ ],
+ "tris": 8976,
+ "tris_modelled": 8976,
+ "materials": {
+  "enamel_pot_mint": "#A8D8C8",
+  "enamel_pot_cream": "#F7F1E6",
+  "metal_steel": "#C9CCD2",
+  "wood_handle_honey": "#D9A066"
+ },
+ "marks": {
+  "floor": [
+   0.524,
+   0.045,
+   0.272
+  ],
+  "rim": [
+   0.956,
+   0.897,
+   0.272
+  ]
+ }
+}

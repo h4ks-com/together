@@ -1,0 +1,17 @@
+{
+ "id": "food_flour",
+ "cat": "food",
+ "size": [
+  0.099,
+  0.071,
+  0.159
+ ],
+ "tris": 1788,
+ "tris_modelled": 1788,
+ "materials": {
+  "paper_flour_bag": "#F6EFE2",
+  "paper_flour_band": "#FFCFA8",
+  "paper_flour_mark": "#E9A46B"
+ },
+ "marks": {}
+}

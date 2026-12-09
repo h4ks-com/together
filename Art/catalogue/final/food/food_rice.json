@@ -1,0 +1,18 @@
+{
+ "id": "food_rice",
+ "cat": "food",
+ "size": [
+  0.146,
+  0.125,
+  0.145
+ ],
+ "tris": 7776,
+ "tris_modelled": 7776,
+ "materials": {
+  "fabric_burlap": "#C9A77C",
+  "fabric_sack_stripe": "#9DBAD5",
+  "food_rice_white": "#F3EEDF",
+  "fabric_twine": "#C9A77C"
+ },
+ "marks": {}
+}

@@ -1,0 +1,16 @@
+{
+ "id": "food_bacon",
+ "cat": "food",
+ "size": [
+  0.214,
+  0.105,
+  0.013
+ ],
+ "tris": 4416,
+ "tris_modelled": 4416,
+ "materials": {
+  "food_bacon_lean": "#D96A66",
+  "food_bacon_fat": "#F7E0D6"
+ },
+ "marks": {}
+}

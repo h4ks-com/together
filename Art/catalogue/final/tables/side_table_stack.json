@@ -3,14 +3,41 @@
  "cat": "tables",
  "size": [
   0.46,
-  0.372,
+  0.385,
   0.581
  ],
  "tris": 6000,
- "tris_modelled": 10092,
+ "tris_modelled": 10688,
  "materials": {
   "wood_honey": "#D9A06B",
   "paint_mint": "#BFE8D6",
   "metal_brass": "#D9B36A"
- }
+ },
+ "marks": {},
+ "parts": [
+  {
+   "name": "drawer",
+   "kind": "drawer"
+  }
+ ],
+ "insides": [
+  {
+   "name": "drawer",
+   "part": "drawer",
+   "size": [
+    0.322,
+    0.255,
+    0.193
+   ]
+  },
+  {
+   "name": "cubby",
+   "part": null,
+   "size": [
+    0.36,
+    0.27,
+    0.204
+   ]
+  }
+ ]
 }

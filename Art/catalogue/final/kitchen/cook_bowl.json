@@ -1,0 +1,27 @@
+{
+ "id": "cook_bowl",
+ "cat": "kitchen",
+ "size": [
+  0.154,
+  0.154,
+  0.063
+ ],
+ "tris": 7696,
+ "tris_modelled": 7696,
+ "materials": {
+  "ceramic_bowl_mint": "#B9E0D2",
+  "ceramic_plate_cream": "#FBF6EC"
+ },
+ "marks": {
+  "floor": [
+   0.5,
+   0.117,
+   0.5
+  ],
+  "rim": [
+   0.903,
+   0.719,
+   0.5
+  ]
+ }
+}

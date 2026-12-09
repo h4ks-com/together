@@ -1,0 +1,17 @@
+{
+ "id": "food_fish",
+ "cat": "food",
+ "size": [
+  0.205,
+  0.08,
+  0.028
+ ],
+ "tris": 2316,
+ "tris_modelled": 2316,
+ "materials": {
+  "food_fish_skin": "#8E9AA6",
+  "food_salmon": "#F4A27C",
+  "food_salmon_line": "#FBD9C4"
+ },
+ "marks": {}
+}

@@ -172,25 +172,91 @@
    "thumb": "Art/catalogue/final/bathroom/towel_rack.png"
   },
   {
+   "id": "vanity_fitted",
+   "cat": "bathroom",
+   "name": "bathroom vanity cupboard, two doors (the basin stands on it)",
+   "size": [
+    1.16,
+    0.51,
+    0.84
+   ],
+   "tris": 1764,
+   "materials": {
+    "enamel_mint": "#A6C5C3",
+    "enamel_white": "#FBFAF7",
+    "wood_pale": "#E8C9A8",
+    "metal_brass": "#D9B36A"
+   },
+   "fbx": "Assets/Art/Catalogue/bathroom/vanity_fitted.fbx",
+   "thumb": "Art/catalogue/final/bathroom/vanity_fitted.png",
+   "parts": [
+    {
+     "name": "door_left",
+     "kind": "door"
+    },
+    {
+     "name": "door_right",
+     "kind": "door"
+    }
+   ],
+   "insides": [
+    {
+     "name": "floor",
+     "part": null,
+     "size": [
+      1.04,
+      0.445,
+      0.27
+     ]
+    },
+    {
+     "name": "shelf",
+     "part": null,
+     "size": [
+      1.04,
+      0.4,
+      0.25
+     ]
+    }
+   ]
+  },
+  {
    "id": "washing_machine",
    "cat": "bathroom",
    "name": "front loading washing machine",
    "size": [
     0.62,
-    0.63,
+    0.635,
     0.885
    ],
-   "tris": 1716,
+   "tris": 2632,
    "materials": {
     "paint_white": "#F7F7F2",
+    "metal_chrome": "#DDE2E6",
     "paint_lilac": "#D9C7F0",
     "plastic_black": "#2B2730",
-    "metal_chrome": "#DDE2E6",
     "glass_smoked": "#4A4E5A",
     "plastic_cream": "#FFF6EE"
    },
    "fbx": "Assets/Art/Catalogue/bathroom/washing_machine.fbx",
-   "thumb": "Art/catalogue/final/bathroom/washing_machine.png"
+   "thumb": "Art/catalogue/final/bathroom/washing_machine.png",
+   "parts": [
+    {
+     "name": "door",
+     "kind": "door"
+    }
+   ],
+   "insides": [
+    {
+     "name": "drum",
+     "part": null,
+     "size": [
+      0.24,
+      0.4,
+      0.275
+     ]
+    }
+   ]
   },
   {
    "id": "wooden_bucket_01",
@@ -1200,10 +1266,10 @@
    "name": "jewellery box, open",
    "size": [
     0.25,
-    0.193,
-    0.243
+    0.183,
+    0.111
    ],
-   "tris": 1116,
+   "tris": 940,
    "materials": {
     "wood_jewel_box": "#C48A6A",
     "fabric_jewel_velvet": "#8FB5D8",
@@ -1211,7 +1277,24 @@
     "ceramic_jewel_pearl": "#FFF7EE"
    },
    "fbx": "Assets/Art/Catalogue/decor/jewellery_box.fbx",
-   "thumb": "Art/catalogue/final/decor/jewellery_box.png"
+   "thumb": "Art/catalogue/final/decor/jewellery_box.png",
+   "parts": [
+    {
+     "name": "lid",
+     "kind": "lid"
+    }
+   ],
+   "insides": [
+    {
+     "name": "tray",
+     "part": null,
+     "size": [
+      0.213,
+      0.125,
+      0.062
+     ]
+    }
+   ]
   },
   {
    "id": "mantel_clock_01",
@@ -2778,6 +2861,462 @@
    "thumb": "Art/catalogue/final/fitness/weight_plate.png"
   },
   {
+   "id": "food_apple",
+   "cat": "food",
+   "name": "an apple",
+   "size": [
+    0.081,
+    0.08,
+    0.089
+   ],
+   "tris": 4700,
+   "materials": {
+    "food_apple_red": "#D94F45",
+    "food_apple_stalk": "#7A5A3A",
+    "food_leaf_green": "#5E9A47"
+   },
+   "fbx": "Assets/Art/Catalogue/food/food_apple.fbx",
+   "thumb": "Art/catalogue/final/food/food_apple.png"
+  },
+  {
+   "id": "food_bacon",
+   "cat": "food",
+   "name": "rashers of streaky bacon",
+   "size": [
+    0.214,
+    0.105,
+    0.013
+   ],
+   "tris": 4416,
+   "materials": {
+    "food_bacon_lean": "#D96A66",
+    "food_bacon_fat": "#F7E0D6"
+   },
+   "fbx": "Assets/Art/Catalogue/food/food_bacon.fbx",
+   "thumb": "Art/catalogue/final/food/food_bacon.png"
+  },
+  {
+   "id": "food_banana",
+   "cat": "food",
+   "name": "a banana",
+   "size": [
+    0.2,
+    0.074,
+    0.035
+   ],
+   "tris": 1772,
+   "materials": {
+    "food_banana_yellow": "#F6E27A",
+    "food_banana_brown": "#6B5335"
+   },
+   "fbx": "Assets/Art/Catalogue/food/food_banana.fbx",
+   "thumb": "Art/catalogue/final/food/food_banana.png"
+  },
+  {
+   "id": "food_bits",
+   "cat": "food",
+   "name": "chopped food (takes the colour of what was chopped)",
+   "size": [
+    0.094,
+    0.051,
+    0.033
+   ],
+   "tris": 2484,
+   "materials": {
+    "food_plain": "#FFFFFF"
+   },
+   "fbx": "Assets/Art/Catalogue/food/food_bits.fbx",
+   "thumb": "Art/catalogue/final/food/food_bits.png"
+  },
+  {
+   "id": "food_bread",
+   "cat": "food",
+   "name": "a loaf of bread",
+   "size": [
+    0.241,
+    0.119,
+    0.123
+   ],
+   "tris": 4360,
+   "materials": {
+    "food_bread_side": "#E2B373",
+    "food_bread_crust": "#C98F4A",
+    "food_bread_slash": "#F1DCB0"
+   },
+   "fbx": "Assets/Art/Catalogue/food/food_bread.fbx",
+   "thumb": "Art/catalogue/final/food/food_bread.png"
+  },
+  {
+   "id": "food_broccoli",
+   "cat": "food",
+   "name": "a head of broccoli",
+   "size": [
+    0.122,
+    0.124,
+    0.132
+   ],
+   "tris": 7350,
+   "materials": {
+    "food_broccoli_stalk": "#9CC27A",
+    "food_broccoli_bud": "#4E8F45"
+   },
+   "fbx": "Assets/Art/Catalogue/food/food_broccoli.fbx",
+   "thumb": "Art/catalogue/final/food/food_broccoli.png"
+  },
+  {
+   "id": "food_butter",
+   "cat": "food",
+   "name": "a block of butter in its wrapper",
+   "size": [
+    0.169,
+    0.121,
+    0.041
+   ],
+   "tris": 2828,
+   "materials": {
+    "food_butter_yellow": "#F8E08A",
+    "paper_butter_wrap": "#F6F0E2",
+    "metal_butter_foil": "#E9CF8A"
+   },
+   "fbx": "Assets/Art/Catalogue/food/food_butter.fbx",
+   "thumb": "Art/catalogue/final/food/food_butter.png"
+  },
+  {
+   "id": "food_carrot",
+   "cat": "food",
+   "name": "a carrot with its tops",
+   "size": [
+    0.253,
+    0.105,
+    0.038
+   ],
+   "tris": 5548,
+   "materials": {
+    "food_carrot_orange": "#F28A2E",
+    "food_carrot_line": "#D9741F",
+    "food_leaf_green": "#5E9A47"
+   },
+   "fbx": "Assets/Art/Catalogue/food/food_carrot.fbx",
+   "thumb": "Art/catalogue/final/food/food_carrot.png"
+  },
+  {
+   "id": "food_cheese",
+   "cat": "food",
+   "name": "a wedge of cheese",
+   "size": [
+    0.096,
+    0.119,
+    0.052
+   ],
+   "tris": 1652,
+   "materials": {
+    "food_cheese_yellow": "#F7C948",
+    "food_cheese_rind": "#E59A33"
+   },
+   "fbx": "Assets/Art/Catalogue/food/food_cheese.fbx",
+   "thumb": "Art/catalogue/final/food/food_cheese.png"
+  },
+  {
+   "id": "food_chicken",
+   "cat": "food",
+   "name": "a chicken breast",
+   "size": [
+    0.155,
+    0.109,
+    0.031
+   ],
+   "tris": 1480,
+   "materials": {
+    "food_chicken_raw": "#F0BEAC",
+    "food_chicken_fat": "#F8E4D4"
+   },
+   "fbx": "Assets/Art/Catalogue/food/food_chicken.fbx",
+   "thumb": "Art/catalogue/final/food/food_chicken.png"
+  },
+  {
+   "id": "food_chocolate",
+   "cat": "food",
+   "name": "a bar of chocolate",
+   "size": [
+    0.169,
+    0.081,
+    0.02
+   ],
+   "tris": 2796,
+   "materials": {
+    "food_chocolate_brown": "#6B4226",
+    "metal_choc_foil": "#EAD9A6",
+    "paper_choc_sleeve": "#F4A7B9"
+   },
+   "fbx": "Assets/Art/Catalogue/food/food_chocolate.fbx",
+   "thumb": "Art/catalogue/final/food/food_chocolate.png"
+  },
+  {
+   "id": "food_egg",
+   "cat": "food",
+   "name": "an egg",
+   "size": [
+    0.057,
+    0.044,
+    0.044
+   ],
+   "tris": 2184,
+   "materials": {
+    "food_egg_shell": "#E9C6A2"
+   },
+   "fbx": "Assets/Art/Catalogue/food/food_egg.fbx",
+   "thumb": "Art/catalogue/final/food/food_egg.png"
+  },
+  {
+   "id": "food_fish",
+   "cat": "food",
+   "name": "a fillet of salmon",
+   "size": [
+    0.205,
+    0.08,
+    0.028
+   ],
+   "tris": 2316,
+   "materials": {
+    "food_fish_skin": "#8E9AA6",
+    "food_salmon": "#F4A27C",
+    "food_salmon_line": "#FBD9C4"
+   },
+   "fbx": "Assets/Art/Catalogue/food/food_fish.fbx",
+   "thumb": "Art/catalogue/final/food/food_fish.png"
+  },
+  {
+   "id": "food_flour",
+   "cat": "food",
+   "name": "a bag of flour",
+   "size": [
+    0.099,
+    0.071,
+    0.159
+   ],
+   "tris": 1788,
+   "materials": {
+    "paper_flour_bag": "#F6EFE2",
+    "paper_flour_band": "#FFCFA8",
+    "paper_flour_mark": "#E9A46B"
+   },
+   "fbx": "Assets/Art/Catalogue/food/food_flour.fbx",
+   "thumb": "Art/catalogue/final/food/food_flour.png"
+  },
+  {
+   "id": "food_milk",
+   "cat": "food",
+   "name": "a bottle of milk",
+   "size": [
+    0.082,
+    0.082,
+    0.232
+   ],
+   "tris": 6108,
+   "materials": {
+    "ceramic_milk_bottle": "#FBF8F0",
+    "ceramic_milk_glass": "#E4EEF0",
+    "metal_milk_cap": "#8EC5E8",
+    "paper_milk_label": "#FFD1DC"
+   },
+   "fbx": "Assets/Art/Catalogue/food/food_milk.fbx",
+   "thumb": "Art/catalogue/final/food/food_milk.png"
+  },
+  {
+   "id": "food_mushroom",
+   "cat": "food",
+   "name": "chestnut mushrooms",
+   "size": [
+    0.102,
+    0.096,
+    0.057
+   ],
+   "tris": 8220,
+   "materials": {
+    "food_mushroom_stem": "#F1E7D6",
+    "food_mushroom_gill": "#A98B70",
+    "food_mushroom_cap": "#C8A27C"
+   },
+   "fbx": "Assets/Art/Catalogue/food/food_mushroom.fbx",
+   "thumb": "Art/catalogue/final/food/food_mushroom.png"
+  },
+  {
+   "id": "food_onion",
+   "cat": "food",
+   "name": "a brown onion",
+   "size": [
+    0.082,
+    0.082,
+    0.11
+   ],
+   "tris": 4104,
+   "materials": {
+    "food_onion_skin": "#D9A25A",
+    "food_onion_dry": "#B98A52"
+   },
+   "fbx": "Assets/Art/Catalogue/food/food_onion.fbx",
+   "thumb": "Art/catalogue/final/food/food_onion.png"
+  },
+  {
+   "id": "food_pasta",
+   "cat": "food",
+   "name": "a bundle of spaghetti",
+   "size": [
+    0.256,
+    0.029,
+    0.029
+   ],
+   "tris": 1228,
+   "materials": {
+    "food_pasta_dry": "#EFD58A",
+    "paper_pasta_band": "#F7A9A0",
+    "fabric_twine": "#C9A77C"
+   },
+   "fbx": "Assets/Art/Catalogue/food/food_pasta.fbx",
+   "thumb": "Art/catalogue/final/food/food_pasta.png"
+  },
+  {
+   "id": "food_pepper",
+   "cat": "food",
+   "name": "a yellow pepper",
+   "size": [
+    0.1,
+    0.095,
+    0.117
+   ],
+   "tris": 5258,
+   "materials": {
+    "food_pepper_yellow": "#F2C230",
+    "food_stem_green": "#6FA04A"
+   },
+   "fbx": "Assets/Art/Catalogue/food/food_pepper.fbx",
+   "thumb": "Art/catalogue/final/food/food_pepper.png"
+  },
+  {
+   "id": "food_potato",
+   "cat": "food",
+   "name": "a potato",
+   "size": [
+    0.103,
+    0.073,
+    0.058
+   ],
+   "tris": 1816,
+   "materials": {
+    "food_potato_skin": "#C9A468",
+    "food_potato_eye": "#8E6B3F"
+   },
+   "fbx": "Assets/Art/Catalogue/food/food_potato.fbx",
+   "thumb": "Art/catalogue/final/food/food_potato.png"
+  },
+  {
+   "id": "food_rice",
+   "cat": "food",
+   "name": "a sack of rice",
+   "size": [
+    0.146,
+    0.125,
+    0.145
+   ],
+   "tris": 7776,
+   "materials": {
+    "fabric_burlap": "#C9A77C",
+    "fabric_sack_stripe": "#9DBAD5",
+    "food_rice_white": "#F3EEDF",
+    "fabric_twine": "#C9A77C"
+   },
+   "fbx": "Assets/Art/Catalogue/food/food_rice.fbx",
+   "thumb": "Art/catalogue/final/food/food_rice.png"
+  },
+  {
+   "id": "food_sausage",
+   "cat": "food",
+   "name": "three sausages",
+   "size": [
+    0.148,
+    0.094,
+    0.029
+   ],
+   "tris": 2752,
+   "materials": {
+    "food_sausage_raw": "#DC8E7F",
+    "food_sausage_tie": "#F1D9C9"
+   },
+   "fbx": "Assets/Art/Catalogue/food/food_sausage.fbx",
+   "thumb": "Art/catalogue/final/food/food_sausage.png"
+  },
+  {
+   "id": "food_steak",
+   "cat": "food",
+   "name": "a steak",
+   "size": [
+    0.18,
+    0.113,
+    0.024
+   ],
+   "tris": 1692,
+   "materials": {
+    "food_steak_red": "#B63A3C",
+    "food_steak_fat": "#F4E4D2"
+   },
+   "fbx": "Assets/Art/Catalogue/food/food_steak.fbx",
+   "thumb": "Art/catalogue/final/food/food_steak.png"
+  },
+  {
+   "id": "food_strawberry",
+   "cat": "food",
+   "name": "a punnet of strawberries",
+   "size": [
+    0.135,
+    0.097,
+    0.065
+   ],
+   "tris": 13612,
+   "materials": {
+    "paper_punnet": "#A9D3A0",
+    "food_strawberry_red": "#E63950",
+    "food_leaf_green": "#5E9A47"
+   },
+   "fbx": "Assets/Art/Catalogue/food/food_strawberry.fbx",
+   "thumb": "Art/catalogue/final/food/food_strawberry.png"
+  },
+  {
+   "id": "food_sugar",
+   "cat": "food",
+   "name": "a jar of sugar",
+   "size": [
+    0.127,
+    0.095,
+    0.134
+   ],
+   "tris": 7590,
+   "materials": {
+    "ceramic_sugar_blue": "#BFDDF0",
+    "ceramic_sugar_white": "#FBF8F2",
+    "wood_sugar_lid": "#D9B38C",
+    "food_sugar_white": "#FDFBF5"
+   },
+   "fbx": "Assets/Art/Catalogue/food/food_sugar.fbx",
+   "thumb": "Art/catalogue/final/food/food_sugar.png"
+  },
+  {
+   "id": "food_tomato",
+   "cat": "food",
+   "name": "a ripe tomato",
+   "size": [
+    0.075,
+    0.076,
+    0.072
+   ],
+   "tris": 4184,
+   "materials": {
+    "food_tomato_red": "#E8493F",
+    "food_leaf_green": "#5E9A47"
+   },
+   "fbx": "Assets/Art/Catalogue/food/food_tomato.fbx",
+   "thumb": "Art/catalogue/final/food/food_tomato.png"
+  },
+  {
    "id": "corkboard",
    "cat": "frames",
    "name": "cork board with notes",
@@ -4053,6 +4592,177 @@
    "recolour": true
   },
   {
+   "id": "cook_board",
+   "cat": "kitchen",
+   "name": "beech chopping board with a cook's knife",
+   "size": [
+    0.418,
+    0.252,
+    0.018
+   ],
+   "tris": 2242,
+   "materials": {
+    "wood_board_beech": "#E3BE8C",
+    "wood_board_groove": "#C79B66",
+    "metal_knife_blade": "#D5D9DE",
+    "wood_knife_handle": "#7A4F36",
+    "metal_brass": "#D9B36A"
+   },
+   "fbx": "Assets/Art/Catalogue/kitchen/cook_board.fbx",
+   "thumb": "Art/catalogue/final/kitchen/cook_board.png"
+  },
+  {
+   "id": "cook_bowl",
+   "cat": "kitchen",
+   "name": "bowl, mint and cream",
+   "size": [
+    0.154,
+    0.154,
+    0.063
+   ],
+   "tris": 7696,
+   "materials": {
+    "ceramic_bowl_mint": "#B9E0D2",
+    "ceramic_plate_cream": "#FBF6EC"
+   },
+   "fbx": "Assets/Art/Catalogue/kitchen/cook_bowl.fbx",
+   "thumb": "Art/catalogue/final/kitchen/cook_bowl.png"
+  },
+  {
+   "id": "cook_dish",
+   "cat": "kitchen",
+   "name": "round oven dish, fluted, pink",
+   "size": [
+    0.316,
+    0.276,
+    0.063
+   ],
+   "tris": 11760,
+   "materials": {
+    "ceramic_dish_pink": "#F6B8C2",
+    "ceramic_dish_cream": "#FBF3E8"
+   },
+   "fbx": "Assets/Art/Catalogue/kitchen/cook_dish.fbx",
+   "thumb": "Art/catalogue/final/kitchen/cook_dish.png"
+  },
+  {
+   "id": "cook_kit",
+   "cat": "kitchen",
+   "name": "the shapes cooked food is shown with (not a thing to place)",
+   "size": [
+    2.12,
+    0.24,
+    0.504
+   ],
+   "tris": 14474,
+   "materials": {
+    "paper_kit_tray": "#EDE6DA",
+    "food_plain": "#FFFFFF"
+   },
+   "fbx": "Assets/Art/Catalogue/kitchen/cook_kit.fbx",
+   "thumb": "Art/catalogue/final/kitchen/cook_kit.png"
+  },
+  {
+   "id": "cook_pan",
+   "cat": "kitchen",
+   "name": "frying pan, peach enamel, wooden handle",
+   "size": [
+    0.267,
+    0.462,
+    0.072
+   ],
+   "tris": 7856,
+   "materials": {
+    "enamel_pan_peach": "#F4A990",
+    "metal_pan_inside": "#3B3638",
+    "metal_steel": "#C9CCD2",
+    "wood_handle_honey": "#D9A066"
+   },
+   "fbx": "Assets/Art/Catalogue/kitchen/cook_pan.fbx",
+   "thumb": "Art/catalogue/final/kitchen/cook_pan.png"
+  },
+  {
+   "id": "cook_plate",
+   "cat": "kitchen",
+   "name": "dinner plate, cream with a pink band",
+   "size": [
+    0.255,
+    0.255,
+    0.02
+   ],
+   "tris": 9216,
+   "materials": {
+    "ceramic_plate_cream": "#FBF6EC",
+    "ceramic_plate_pink": "#F6B8C2"
+   },
+   "fbx": "Assets/Art/Catalogue/kitchen/cook_plate.fbx",
+   "thumb": "Art/catalogue/final/kitchen/cook_plate.png"
+  },
+  {
+   "id": "cook_pot",
+   "cat": "kitchen",
+   "name": "saucepan, mint enamel, wooden handle",
+   "size": [
+    0.218,
+    0.381,
+    0.112
+   ],
+   "tris": 8976,
+   "materials": {
+    "enamel_pot_mint": "#A8D8C8",
+    "enamel_pot_cream": "#F7F1E6",
+    "metal_steel": "#C9CCD2",
+    "wood_handle_honey": "#D9A066"
+   },
+   "fbx": "Assets/Art/Catalogue/kitchen/cook_pot.fbx",
+   "thumb": "Art/catalogue/final/kitchen/cook_pot.png"
+  },
+  {
+   "id": "cooker_house",
+   "cat": "kitchen",
+   "name": "white cooker: four rings, peach dials, an oven with a drop-down door",
+   "size": [
+    0.6,
+    0.678,
+    0.962
+   ],
+   "tris": 2192,
+   "materials": {
+    "paint_white": "#F6F0E8",
+    "plastic_black": "#2B2730",
+    "metal_steel": "#C9CCD2",
+    "paint_peach": "#FFAAAA"
+   },
+   "fbx": "Assets/Art/Catalogue/kitchen/cooker_house.fbx",
+   "thumb": "Art/catalogue/final/kitchen/cooker_house.png",
+   "parts": [
+    {
+     "name": "flap_oven",
+     "kind": "flap"
+    }
+   ],
+   "insides": [
+    {
+     "name": "oven_low",
+     "part": null,
+     "size": [
+      0.44,
+      0.49,
+      0.15
+     ]
+    },
+    {
+     "name": "oven_high",
+     "part": null,
+     "size": [
+      0.44,
+      0.49,
+      0.175
+     ]
+    }
+   ]
+  },
+  {
    "id": "croissant",
    "cat": "kitchen",
    "name": "Croissant",
@@ -4075,6 +4785,25 @@
    "thumb": "Art/catalogue/final/kitchen/croissant.png",
    "source": "Poly Haven: croissant (CC0), by Greg Zaal, Dario Barresi",
    "recolour": true
+  },
+  {
+   "id": "delivery_crate",
+   "cat": "kitchen",
+   "name": "wooden crate that shopping is delivered in",
+   "size": [
+    0.56,
+    0.383,
+    0.252
+   ],
+   "tris": 3132,
+   "materials": {
+    "wood_crate_end": "#D4AE7C",
+    "wood_crate_pine": "#E2C192",
+    "paint_crate_mint": "#B9E0D2",
+    "metal_steel": "#C9CCD2"
+   },
+   "fbx": "Assets/Art/Catalogue/kitchen/delivery_crate.fbx",
+   "thumb": "Art/catalogue/final/kitchen/delivery_crate.png"
   },
   {
    "id": "dish_rack",
@@ -4128,20 +4857,148 @@
   {
    "id": "fridge_retro",
    "cat": "kitchen",
-   "name": "retro fridge, pastel mint",
+   "name": "retro fridge-freezer, pastel mint: both doors open, with shelves, door racks and crisper drawers",
    "size": [
-    0.62,
-    0.683,
-    1.6
+    0.629,
+    0.755,
+    1.597
    ],
-   "tris": 1140,
+   "tris": 19924,
    "materials": {
     "paint_mint": "#BFE8D6",
+    "plastic_white": "#F6F4EE",
     "metal_chrome": "#DDE2E6",
-    "plastic_black": "#2B2730"
+    "plastic_black": "#2B2730",
+    "plastic_cream": "#EFE6D6",
+    "lamp_bulb": "#FFF3D0",
+    "glass_clear": "#DDEFF0",
+    "paint_pink": "#F5B8C8",
+    "glass_crisper": "#CFE9DF",
+    "rubber_grey": "#B9B6B2",
+    "paint_peach": "#F7C5A8",
+    "paper_note": "#FFF8E8"
    },
    "fbx": "Assets/Art/Catalogue/kitchen/fridge_retro.fbx",
-   "thumb": "Art/catalogue/final/kitchen/fridge_retro.png"
+   "thumb": "Art/catalogue/final/kitchen/fridge_retro.png",
+   "parts": [
+    {
+     "name": "crisper_left",
+     "kind": "drawer"
+    },
+    {
+     "name": "crisper_right",
+     "kind": "drawer"
+    },
+    {
+     "name": "door_fridge",
+     "kind": "door"
+    },
+    {
+     "name": "door_freezer",
+     "kind": "door"
+    }
+   ],
+   "insides": [
+    {
+     "name": "shelf_1",
+     "part": null,
+     "size": [
+      0.5,
+      0.386,
+      0.21
+     ]
+    },
+    {
+     "name": "shelf_2",
+     "part": null,
+     "size": [
+      0.5,
+      0.386,
+      0.22
+     ]
+    },
+    {
+     "name": "shelf_3",
+     "part": null,
+     "size": [
+      0.5,
+      0.386,
+      0.19
+     ]
+    },
+    {
+     "name": "crisper_left",
+     "part": "crisper_left",
+     "size": [
+      0.234,
+      0.472,
+      0.233
+     ]
+    },
+    {
+     "name": "crisper_right",
+     "part": "crisper_right",
+     "size": [
+      0.234,
+      0.472,
+      0.233
+     ]
+    },
+    {
+     "name": "freezer_floor",
+     "part": null,
+     "size": [
+      0.5,
+      0.508,
+      0.146
+     ]
+    },
+    {
+     "name": "freezer_shelf",
+     "part": null,
+     "size": [
+      0.5,
+      0.508,
+      0.171
+     ]
+    },
+    {
+     "name": "door_fridge_rack_1",
+     "part": "door_fridge",
+     "size": [
+      0.44,
+      0.073,
+      0.19
+     ]
+    },
+    {
+     "name": "door_fridge_rack_2",
+     "part": "door_fridge",
+     "size": [
+      0.44,
+      0.073,
+      0.19
+     ]
+    },
+    {
+     "name": "door_fridge_rack_3",
+     "part": "door_fridge",
+     "size": [
+      0.44,
+      0.073,
+      0.19
+     ]
+    },
+    {
+     "name": "door_freezer_rack_1",
+     "part": "door_freezer",
+     "size": [
+      0.44,
+      0.073,
+      0.19
+     ]
+    }
+   ]
   },
   {
    "id": "fruit_bowl",
@@ -4232,6 +5089,52 @@
    "thumb": "Art/catalogue/final/kitchen/kettle.png"
   },
   {
+   "id": "kitchen_base_single",
+   "cat": "kitchen",
+   "name": "fitted kitchen cupboard, one door, wooden worktop",
+   "size": [
+    0.56,
+    0.648,
+    0.94
+   ],
+   "tris": 1248,
+   "materials": {
+    "cab_caramel": "#D7BB9E",
+    "plastic_black": "#2B2730",
+    "wood_honey": "#DA9970",
+    "cab_cream": "#F4E7D3",
+    "metal_brass": "#D9B36A"
+   },
+   "fbx": "Assets/Art/Catalogue/kitchen/kitchen_base_single.fbx",
+   "thumb": "Art/catalogue/final/kitchen/kitchen_base_single.png",
+   "parts": [
+    {
+     "name": "door_1",
+     "kind": "door"
+    }
+   ],
+   "insides": [
+    {
+     "name": "cupboard_1_floor",
+     "part": null,
+     "size": [
+      0.516,
+      0.575,
+      0.362
+     ]
+    },
+    {
+     "name": "cupboard_1_shelf",
+     "part": null,
+     "size": [
+      0.516,
+      0.53,
+      0.377
+     ]
+    }
+   ]
+  },
+  {
    "id": "kitchen_island",
    "cat": "kitchen",
    "name": "kitchen island with stools",
@@ -4244,12 +5147,588 @@
    "materials": {
     "paint_sage": "#C9DDC0",
     "plastic_black": "#2B2730",
-    "metal_brass": "#D9B36A",
     "wood_caramel": "#CC9367",
-    "wood_honey": "#DA9970"
+    "wood_honey": "#DA9970",
+    "metal_brass": "#D9B36A"
    },
    "fbx": "Assets/Art/Catalogue/kitchen/kitchen_island.fbx",
-   "thumb": "Art/catalogue/final/kitchen/kitchen_island.png"
+   "thumb": "Art/catalogue/final/kitchen/kitchen_island.png",
+   "parts": [
+    {
+     "name": "door_1",
+     "kind": "door"
+    },
+    {
+     "name": "door_2",
+     "kind": "door"
+    },
+    {
+     "name": "door_3",
+     "kind": "door"
+    }
+   ],
+   "insides": [
+    {
+     "name": "cupboard_1_floor",
+     "part": null,
+     "size": [
+      0.52,
+      0.64,
+      0.39
+     ]
+    },
+    {
+     "name": "cupboard_1_shelf",
+     "part": null,
+     "size": [
+      0.52,
+      0.61,
+      0.37
+     ]
+    },
+    {
+     "name": "cupboard_2_floor",
+     "part": null,
+     "size": [
+      0.5,
+      0.64,
+      0.39
+     ]
+    },
+    {
+     "name": "cupboard_2_shelf",
+     "part": null,
+     "size": [
+      0.5,
+      0.61,
+      0.37
+     ]
+    },
+    {
+     "name": "cupboard_3_floor",
+     "part": null,
+     "size": [
+      0.52,
+      0.64,
+      0.39
+     ]
+    },
+    {
+     "name": "cupboard_3_shelf",
+     "part": null,
+     "size": [
+      0.52,
+      0.61,
+      0.37
+     ]
+    }
+   ]
+  },
+  {
+   "id": "kitchen_run_bar",
+   "cat": "kitchen",
+   "name": "fitted cupboards for under a bar, four doors, no top",
+   "size": [
+    2.56,
+    0.468,
+    1.01
+   ],
+   "tris": 3100,
+   "materials": {
+    "cab_caramel": "#D7BB9E",
+    "plastic_black": "#2B2730",
+    "cab_cream": "#F4E7D3",
+    "metal_brass": "#D9B36A"
+   },
+   "fbx": "Assets/Art/Catalogue/kitchen/kitchen_run_bar.fbx",
+   "thumb": "Art/catalogue/final/kitchen/kitchen_run_bar.png",
+   "parts": [
+    {
+     "name": "door_1",
+     "kind": "door"
+    },
+    {
+     "name": "door_2",
+     "kind": "door"
+    },
+    {
+     "name": "door_3",
+     "kind": "door"
+    },
+    {
+     "name": "door_4",
+     "kind": "door"
+    }
+   ],
+   "insides": [
+    {
+     "name": "cupboard_1_floor",
+     "part": null,
+     "size": [
+      0.605,
+      0.395,
+      0.417
+     ]
+    },
+    {
+     "name": "cupboard_1_shelf",
+     "part": null,
+     "size": [
+      0.605,
+      0.35,
+      0.432
+     ]
+    },
+    {
+     "name": "cupboard_2_floor",
+     "part": null,
+     "size": [
+      0.614,
+      0.395,
+      0.417
+     ]
+    },
+    {
+     "name": "cupboard_2_shelf",
+     "part": null,
+     "size": [
+      0.614,
+      0.35,
+      0.432
+     ]
+    },
+    {
+     "name": "cupboard_3_floor",
+     "part": null,
+     "size": [
+      0.614,
+      0.395,
+      0.417
+     ]
+    },
+    {
+     "name": "cupboard_3_shelf",
+     "part": null,
+     "size": [
+      0.614,
+      0.35,
+      0.432
+     ]
+    },
+    {
+     "name": "cupboard_4_floor",
+     "part": null,
+     "size": [
+      0.605,
+      0.395,
+      0.417
+     ]
+    },
+    {
+     "name": "cupboard_4_shelf",
+     "part": null,
+     "size": [
+      0.605,
+      0.35,
+      0.432
+     ]
+    }
+   ]
+  },
+  {
+   "id": "kitchen_run_long",
+   "cat": "kitchen",
+   "name": "fitted kitchen cupboards, long run: three drawers and five cupboards under a wooden worktop",
+   "size": [
+    3.3,
+    0.648,
+    0.94
+   ],
+   "tris": 5156,
+   "materials": {
+    "cab_caramel": "#D7BB9E",
+    "plastic_black": "#2B2730",
+    "wood_honey": "#DA9970",
+    "cab_cream": "#F4E7D3",
+    "metal_brass": "#D9B36A"
+   },
+   "fbx": "Assets/Art/Catalogue/kitchen/kitchen_run_long.fbx",
+   "thumb": "Art/catalogue/final/kitchen/kitchen_run_long.png",
+   "parts": [
+    {
+     "name": "drawer_1_3",
+     "kind": "drawer"
+    },
+    {
+     "name": "drawer_1_2",
+     "kind": "drawer"
+    },
+    {
+     "name": "drawer_1_1",
+     "kind": "drawer"
+    },
+    {
+     "name": "door_2",
+     "kind": "door"
+    },
+    {
+     "name": "door_3",
+     "kind": "door"
+    },
+    {
+     "name": "door_4",
+     "kind": "door"
+    },
+    {
+     "name": "door_5",
+     "kind": "door"
+    },
+    {
+     "name": "door_6",
+     "kind": "door"
+    }
+   ],
+   "insides": [
+    {
+     "name": "drawer_1_3",
+     "part": "drawer_1_3",
+     "size": [
+      0.412,
+      0.535,
+      0.224
+     ]
+    },
+    {
+     "name": "drawer_1_2",
+     "part": "drawer_1_2",
+     "size": [
+      0.412,
+      0.535,
+      0.22
+     ]
+    },
+    {
+     "name": "drawer_1_1",
+     "part": "drawer_1_1",
+     "size": [
+      0.412,
+      0.535,
+      0.224
+     ]
+    },
+    {
+     "name": "cupboard_2_floor",
+     "part": null,
+     "size": [
+      0.49,
+      0.575,
+      0.362
+     ]
+    },
+    {
+     "name": "cupboard_2_shelf",
+     "part": null,
+     "size": [
+      0.49,
+      0.53,
+      0.377
+     ]
+    },
+    {
+     "name": "cupboard_3_floor",
+     "part": null,
+     "size": [
+      0.593,
+      0.575,
+      0.362
+     ]
+    },
+    {
+     "name": "cupboard_3_shelf",
+     "part": null,
+     "size": [
+      0.593,
+      0.53,
+      0.377
+     ]
+    },
+    {
+     "name": "cupboard_4_floor",
+     "part": null,
+     "size": [
+      0.593,
+      0.575,
+      0.362
+     ]
+    },
+    {
+     "name": "cupboard_4_shelf",
+     "part": null,
+     "size": [
+      0.593,
+      0.53,
+      0.377
+     ]
+    },
+    {
+     "name": "cupboard_5_floor",
+     "part": null,
+     "size": [
+      0.49,
+      0.575,
+      0.362
+     ]
+    },
+    {
+     "name": "cupboard_5_shelf",
+     "part": null,
+     "size": [
+      0.49,
+      0.53,
+      0.377
+     ]
+    },
+    {
+     "name": "cupboard_6_floor",
+     "part": null,
+     "size": [
+      0.481,
+      0.575,
+      0.362
+     ]
+    },
+    {
+     "name": "cupboard_6_shelf",
+     "part": null,
+     "size": [
+      0.481,
+      0.53,
+      0.377
+     ]
+    }
+   ]
+  },
+  {
+   "id": "kitchen_run_low",
+   "cat": "kitchen",
+   "name": "fitted kitchen cupboards, low run of four under a wooden worktop",
+   "size": [
+    2.5,
+    0.568,
+    0.86
+   ],
+   "tris": 3288,
+   "materials": {
+    "cab_caramel": "#D7BB9E",
+    "plastic_black": "#2B2730",
+    "wood_honey": "#DA9970",
+    "cab_cream": "#F4E7D3",
+    "metal_brass": "#D9B36A"
+   },
+   "fbx": "Assets/Art/Catalogue/kitchen/kitchen_run_low.fbx",
+   "thumb": "Art/catalogue/final/kitchen/kitchen_run_low.png",
+   "parts": [
+    {
+     "name": "door_1",
+     "kind": "door"
+    },
+    {
+     "name": "door_2",
+     "kind": "door"
+    },
+    {
+     "name": "door_3",
+     "kind": "door"
+    },
+    {
+     "name": "door_4",
+     "kind": "door"
+    }
+   ],
+   "insides": [
+    {
+     "name": "cupboard_1_floor",
+     "part": null,
+     "size": [
+      0.59,
+      0.495,
+      0.322
+     ]
+    },
+    {
+     "name": "cupboard_1_shelf",
+     "part": null,
+     "size": [
+      0.59,
+      0.45,
+      0.337
+     ]
+    },
+    {
+     "name": "cupboard_2_floor",
+     "part": null,
+     "size": [
+      0.599,
+      0.495,
+      0.322
+     ]
+    },
+    {
+     "name": "cupboard_2_shelf",
+     "part": null,
+     "size": [
+      0.599,
+      0.45,
+      0.337
+     ]
+    },
+    {
+     "name": "cupboard_3_floor",
+     "part": null,
+     "size": [
+      0.599,
+      0.495,
+      0.322
+     ]
+    },
+    {
+     "name": "cupboard_3_shelf",
+     "part": null,
+     "size": [
+      0.599,
+      0.45,
+      0.337
+     ]
+    },
+    {
+     "name": "cupboard_4_floor",
+     "part": null,
+     "size": [
+      0.59,
+      0.495,
+      0.322
+     ]
+    },
+    {
+     "name": "cupboard_4_shelf",
+     "part": null,
+     "size": [
+      0.59,
+      0.45,
+      0.337
+     ]
+    }
+   ]
+  },
+  {
+   "id": "kitchen_wall_double",
+   "cat": "kitchen",
+   "name": "kitchen wall cupboard, two doors",
+   "size": [
+    1.2,
+    0.388,
+    0.75
+   ],
+   "tris": 1728,
+   "materials": {
+    "cab_caramel": "#D7BB9E",
+    "cab_cream": "#F4E7D3",
+    "metal_brass": "#D9B36A"
+   },
+   "fbx": "Assets/Art/Catalogue/kitchen/kitchen_wall_double.fbx",
+   "thumb": "Art/catalogue/final/kitchen/kitchen_wall_double.png",
+   "parts": [
+    {
+     "name": "door_1",
+     "kind": "door"
+    },
+    {
+     "name": "door_2",
+     "kind": "door"
+    }
+   ],
+   "insides": [
+    {
+     "name": "cupboard_1_floor",
+     "part": null,
+     "size": [
+      0.565,
+      0.315,
+      0.337
+     ]
+    },
+    {
+     "name": "cupboard_1_shelf",
+     "part": null,
+     "size": [
+      0.565,
+      0.27,
+      0.352
+     ]
+    },
+    {
+     "name": "cupboard_2_floor",
+     "part": null,
+     "size": [
+      0.565,
+      0.315,
+      0.337
+     ]
+    },
+    {
+     "name": "cupboard_2_shelf",
+     "part": null,
+     "size": [
+      0.565,
+      0.27,
+      0.352
+     ]
+    }
+   ]
+  },
+  {
+   "id": "kitchen_wall_single",
+   "cat": "kitchen",
+   "name": "kitchen wall cupboard, one door",
+   "size": [
+    0.48,
+    0.388,
+    0.75
+   ],
+   "tris": 1048,
+   "materials": {
+    "cab_caramel": "#D7BB9E",
+    "cab_cream": "#F4E7D3",
+    "metal_brass": "#D9B36A"
+   },
+   "fbx": "Assets/Art/Catalogue/kitchen/kitchen_wall_single.fbx",
+   "thumb": "Art/catalogue/final/kitchen/kitchen_wall_single.png",
+   "parts": [
+    {
+     "name": "door_1",
+     "kind": "door"
+    }
+   ],
+   "insides": [
+    {
+     "name": "cupboard_1_floor",
+     "part": null,
+     "size": [
+      0.436,
+      0.315,
+      0.337
+     ]
+    },
+    {
+     "name": "cupboard_1_shelf",
+     "part": null,
+     "size": [
+      0.436,
+      0.27,
+      0.352
+     ]
+    }
+   ]
   },
   {
    "id": "lemon",
@@ -4284,17 +5763,34 @@
     0.458,
     0.306
    ],
-   "tris": 1924,
+   "tris": 2360,
    "materials": {
     "paint_pink": "#FFC4D6",
-    "plastic_black": "#2B2730",
+    "plastic_cream": "#FFF6EE",
     "glass_smoked": "#3E3A44",
-    "metal_chrome": "#DDE2E6",
+    "plastic_black": "#2B2730",
     "paint_pink_dark": "#F2A7BE",
-    "plastic_cream": "#FFF6EE"
+    "metal_chrome": "#DDE2E6"
    },
    "fbx": "Assets/Art/Catalogue/kitchen/microwave.fbx",
-   "thumb": "Art/catalogue/final/kitchen/microwave.png"
+   "thumb": "Art/catalogue/final/kitchen/microwave.png",
+   "parts": [
+    {
+     "name": "door",
+     "kind": "door"
+    }
+   ],
+   "insides": [
+    {
+     "name": "plate",
+     "part": null,
+     "size": [
+      0.23,
+      0.24,
+      0.2
+     ]
+    }
+   ]
   },
   {
    "id": "modified_thermos",
@@ -4319,6 +5815,92 @@
    "thumb": "Art/catalogue/final/kitchen/modified_thermos.png",
    "source": "Poly Haven: modified_thermos (CC0), by Alex Weber",
    "recolour": true
+  },
+  {
+   "id": "pantry_tall",
+   "cat": "kitchen",
+   "name": "tall pantry cupboard, two doors, six shelves",
+   "size": [
+    1.26,
+    0.494,
+    2.25
+   ],
+   "tris": 2232,
+   "materials": {
+    "cab_caramel": "#D7BB9E",
+    "plastic_black": "#2B2730",
+    "wood_caramel": "#CC9367",
+    "cab_cream": "#F4E7D3",
+    "metal_brass": "#D9B36A"
+   },
+   "fbx": "Assets/Art/Catalogue/kitchen/pantry_tall.fbx",
+   "thumb": "Art/catalogue/final/kitchen/pantry_tall.png",
+   "parts": [
+    {
+     "name": "door_left",
+     "kind": "door"
+    },
+    {
+     "name": "door_right",
+     "kind": "door"
+    }
+   ],
+   "insides": [
+    {
+     "name": "shelf_1",
+     "part": null,
+     "size": [
+      1.14,
+      0.39,
+      0.33
+     ]
+    },
+    {
+     "name": "shelf_2",
+     "part": null,
+     "size": [
+      1.14,
+      0.39,
+      0.33
+     ]
+    },
+    {
+     "name": "shelf_3",
+     "part": null,
+     "size": [
+      1.14,
+      0.39,
+      0.33
+     ]
+    },
+    {
+     "name": "shelf_4",
+     "part": null,
+     "size": [
+      1.14,
+      0.39,
+      0.33
+     ]
+    },
+    {
+     "name": "shelf_5",
+     "part": null,
+     "size": [
+      1.14,
+      0.39,
+      0.33
+     ]
+    },
+    {
+     "name": "shelf_6",
+     "part": null,
+     "size": [
+      1.14,
+      0.39,
+      0.325
+     ]
+    }
+   ]
   },
   {
    "id": "plastic_thermos",
@@ -4463,17 +6045,43 @@
     0.688,
     0.89
    ],
-   "tris": 3144,
+   "tris": 3572,
    "materials": {
     "paint_cream": "#F6E7CF",
     "plastic_black": "#2B2730",
+    "metal_chrome": "#DDE2E6",
     "metal_steel": "#C9CCD2",
     "plastic_cream": "#FFF6EE",
-    "glass_smoked": "#4A4550",
-    "metal_chrome": "#DDE2E6"
+    "glass_smoked": "#4A4550"
    },
    "fbx": "Assets/Art/Catalogue/kitchen/stove_retro.fbx",
-   "thumb": "Art/catalogue/final/kitchen/stove_retro.png"
+   "thumb": "Art/catalogue/final/kitchen/stove_retro.png",
+   "parts": [
+    {
+     "name": "flap_oven",
+     "kind": "flap"
+    }
+   ],
+   "insides": [
+    {
+     "name": "oven_low",
+     "part": null,
+     "size": [
+      0.66,
+      0.47,
+      0.155
+     ]
+    },
+    {
+     "name": "oven_high",
+     "part": null,
+     "size": [
+      0.66,
+      0.47,
+      0.185
+     ]
+    }
+   ]
   },
   {
    "id": "strawberry_chocolate_cake",
@@ -4571,7 +6179,7 @@
     0.301,
     0.496
    ],
-   "tris": 3000,
+   "tris": 5976,
    "materials": {
     "paint_yellow": "#FFE9A3",
     "metal_chrome": "#DDE2E6",
@@ -4579,7 +6187,24 @@
     "plastic_black": "#2B2730"
    },
    "fbx": "Assets/Art/Catalogue/kitchen/trash_can.fbx",
-   "thumb": "Art/catalogue/final/kitchen/trash_can.png"
+   "thumb": "Art/catalogue/final/kitchen/trash_can.png",
+   "parts": [
+    {
+     "name": "lid",
+     "kind": "lid"
+    }
+   ],
+   "insides": [
+    {
+     "name": "bin",
+     "part": null,
+     "size": [
+      0.16,
+      0.16,
+      0.39
+     ]
+    }
+   ]
   },
   {
    "id": "vintage_electric_kettle",
@@ -5698,8 +7323,8 @@
    "cat": "outdoor",
    "name": "kettle barbecue grill",
    "size": [
-    0.866,
-    0.764,
+    0.87,
+    0.771,
     0.906
    ],
    "tris": 5000,
@@ -5708,11 +7333,28 @@
     "metal_grate": "#9EA3AD",
     "metal_ash_tin": "#3C3F47",
     "metal_leg_dark": "#4A4D55",
-    "metal_enamel_lid": "#F08A80",
-    "wood_grill_handle": "#D9AE7E"
+    "wood_grill_handle": "#D9AE7E",
+    "metal_enamel_lid": "#F08A80"
    },
    "fbx": "Assets/Art/Catalogue/outdoor/bbq_grill.fbx",
-   "thumb": "Art/catalogue/final/outdoor/bbq_grill.png"
+   "thumb": "Art/catalogue/final/outdoor/bbq_grill.png",
+   "parts": [
+    {
+     "name": "lid",
+     "kind": "lid"
+    }
+   ],
+   "insides": [
+    {
+     "name": "grate",
+     "part": null,
+     "size": [
+      0.44,
+      0.44,
+      0.193
+     ]
+    }
+   ]
   },
   {
    "id": "bicycle",
@@ -7965,6 +9607,68 @@
    "recolour": true
   },
   {
+   "id": "chest_fitted",
+   "cat": "storage",
+   "name": "white chest of three drawers on turned legs",
+   "size": [
+    1.21,
+    0.548,
+    0.985
+   ],
+   "tris": 2188,
+   "materials": {
+    "paint_whitepink": "#ECDEDC",
+    "wood_pale": "#E8C9A8",
+    "paint_offwhite": "#E9DBD2",
+    "metal_brass": "#D9B36A"
+   },
+   "fbx": "Assets/Art/Catalogue/storage/chest_fitted.fbx",
+   "thumb": "Art/catalogue/final/storage/chest_fitted.png",
+   "parts": [
+    {
+     "name": "drawer_3",
+     "kind": "drawer"
+    },
+    {
+     "name": "drawer_2",
+     "kind": "drawer"
+    },
+    {
+     "name": "drawer_1",
+     "kind": "drawer"
+    }
+   ],
+   "insides": [
+    {
+     "name": "drawer_3",
+     "part": "drawer_3",
+     "size": [
+      1.026,
+      0.435,
+      0.228
+     ]
+    },
+    {
+     "name": "drawer_2",
+     "part": "drawer_2",
+     "size": [
+      1.026,
+      0.435,
+      0.228
+     ]
+    },
+    {
+     "name": "drawer_1",
+     "part": "drawer_1",
+     "size": [
+      1.026,
+      0.435,
+      0.228
+     ]
+    }
+   ]
+  },
+  {
    "id": "chinese_cabinet",
    "cat": "storage",
    "name": "Chinese Cabinet",
@@ -8082,7 +9786,7 @@
    "name": "chest of drawers, cream, brass knobs",
    "size": [
     1.14,
-    0.547,
+    0.562,
     0.951
    ],
    "tris": 8000,
@@ -8093,7 +9797,63 @@
     "metal_brass": "#D9B36A"
    },
    "fbx": "Assets/Art/Catalogue/storage/dresser_drawers.fbx",
-   "thumb": "Art/catalogue/final/storage/dresser_drawers.png"
+   "thumb": "Art/catalogue/final/storage/dresser_drawers.png",
+   "parts": [
+    {
+     "name": "drawer_1",
+     "kind": "drawer"
+    },
+    {
+     "name": "drawer_2",
+     "kind": "drawer"
+    },
+    {
+     "name": "drawer_3",
+     "kind": "drawer"
+    },
+    {
+     "name": "drawer_4",
+     "kind": "drawer"
+    }
+   ],
+   "insides": [
+    {
+     "name": "drawer_1",
+     "part": "drawer_1",
+     "size": [
+      0.966,
+      0.405,
+      0.165
+     ]
+    },
+    {
+     "name": "drawer_2",
+     "part": "drawer_2",
+     "size": [
+      0.966,
+      0.405,
+      0.165
+     ]
+    },
+    {
+     "name": "drawer_3",
+     "part": "drawer_3",
+     "size": [
+      0.966,
+      0.405,
+      0.165
+     ]
+    },
+    {
+     "name": "drawer_4",
+     "part": "drawer_4",
+     "size": [
+      0.966,
+      0.405,
+      0.165
+     ]
+    }
+   ]
   },
   {
    "id": "filing_cabinet",
@@ -8104,7 +9864,7 @@
     0.553,
     0.701
    ],
-   "tris": 4652,
+   "tris": 4908,
    "materials": {
     "paint_pastel_peach": "#F8C9A8",
     "paint_pastel_peach_dark": "#EDB48C",
@@ -8113,7 +9873,63 @@
     "metal_brass": "#D9B36A"
    },
    "fbx": "Assets/Art/Catalogue/storage/filing_cabinet.fbx",
-   "thumb": "Art/catalogue/final/storage/filing_cabinet.png"
+   "thumb": "Art/catalogue/final/storage/filing_cabinet.png",
+   "parts": [
+    {
+     "name": "drawer_1",
+     "kind": "drawer"
+    },
+    {
+     "name": "drawer_2",
+     "kind": "drawer"
+    },
+    {
+     "name": "drawer_3",
+     "kind": "drawer"
+    },
+    {
+     "name": "drawer_4",
+     "kind": "drawer"
+    }
+   ],
+   "insides": [
+    {
+     "name": "drawer_1",
+     "part": "drawer_1",
+     "size": [
+      0.346,
+      0.445,
+      0.115
+     ]
+    },
+    {
+     "name": "drawer_2",
+     "part": "drawer_2",
+     "size": [
+      0.346,
+      0.445,
+      0.114
+     ]
+    },
+    {
+     "name": "drawer_3",
+     "part": "drawer_3",
+     "size": [
+      0.346,
+      0.445,
+      0.115
+     ]
+    },
+    {
+     "name": "drawer_4",
+     "part": "drawer_4",
+     "size": [
+      0.346,
+      0.445,
+      0.114
+     ]
+    }
+   ]
   },
   {
    "id": "gothiccabinet_01",
@@ -8354,6 +10170,62 @@
    "recolour": true
   },
   {
+   "id": "record_cabinet_fitted",
+   "cat": "storage",
+   "name": "record cabinet: a shelf of records and a drawer",
+   "size": [
+    0.68,
+    0.457,
+    0.72
+   ],
+   "tris": 1496,
+   "materials": {
+    "wood_honey": "#DA9970",
+    "wood_caramel": "#CC9367",
+    "wood_tvunit": "#BE8862",
+    "book_3": "#66BBAA",
+    "book_9": "#B56B6B",
+    "book_8": "#E8C36A",
+    "book_2": "#99BB77",
+    "book_5": "#C9A0DC",
+    "book_7": "#7FA6D9",
+    "book_1": "#F0B686",
+    "book_0": "#EE5577",
+    "book_4": "#F2DCC4",
+    "book_6": "#FFCCCC",
+    "paint_white": "#F6F0E8",
+    "metal_brass": "#D9B36A"
+   },
+   "fbx": "Assets/Art/Catalogue/storage/record_cabinet_fitted.fbx",
+   "thumb": "Art/catalogue/final/storage/record_cabinet_fitted.png",
+   "parts": [
+    {
+     "name": "drawer",
+     "kind": "drawer"
+    }
+   ],
+   "insides": [
+    {
+     "name": "shelf",
+     "part": null,
+     "size": [
+      0.215,
+      0.27,
+      0.315
+     ]
+    },
+    {
+     "name": "drawer",
+     "part": "drawer",
+     "size": [
+      0.556,
+      0.345,
+      0.108
+     ]
+    }
+   ]
+  },
+  {
    "id": "shelf_01",
    "cat": "storage",
    "name": "Shelf 1",
@@ -8376,6 +10248,64 @@
    "thumb": "Art/catalogue/final/storage/shelf_01.png",
    "source": "Poly Haven: Shelf_01 (CC0), by Gabriel Radi\u0107",
    "recolour": true
+  },
+  {
+   "id": "shoe_cabinet_fitted",
+   "cat": "storage",
+   "name": "shoe cabinet with two louvred doors",
+   "size": [
+    1.26,
+    0.422,
+    0.935
+   ],
+   "tris": 13772,
+   "materials": {
+    "wood_honey": "#DA9970",
+    "wood_caramel": "#CC9367",
+    "paint_cabinet": "#F4EADB",
+    "metal_brass": "#D9B36A"
+   },
+   "fbx": "Assets/Art/Catalogue/storage/shoe_cabinet_fitted.fbx",
+   "thumb": "Art/catalogue/final/storage/shoe_cabinet_fitted.png",
+   "parts": [
+    {
+     "name": "door_left",
+     "kind": "door"
+    },
+    {
+     "name": "door_right",
+     "kind": "door"
+    }
+   ],
+   "insides": [
+    {
+     "name": "shelf_low",
+     "part": null,
+     "size": [
+      1.14,
+      0.325,
+      0.22
+     ]
+    },
+    {
+     "name": "shelf_mid",
+     "part": null,
+     "size": [
+      1.14,
+      0.31,
+      0.22
+     ]
+    },
+    {
+     "name": "shelf_high",
+     "part": null,
+     "size": [
+      1.14,
+      0.31,
+      0.215
+     ]
+    }
+   ]
   },
   {
    "id": "shoe_rack",
@@ -8406,10 +10336,10 @@
    "name": "mid century sideboard cabinet",
    "size": [
     1.62,
-    0.446,
+    0.48,
     0.8
    ],
-   "tris": 6288,
+   "tris": 3928,
    "materials": {
     "wood_teak": "#C58A5B",
     "wood_teak_dark": "#A8704A",
@@ -8417,7 +10347,76 @@
     "metal_brass": "#D9B36A"
    },
    "fbx": "Assets/Art/Catalogue/storage/sideboard.fbx",
-   "thumb": "Art/catalogue/final/storage/sideboard.png"
+   "thumb": "Art/catalogue/final/storage/sideboard.png",
+   "parts": [
+    {
+     "name": "door_left",
+     "kind": "door"
+    },
+    {
+     "name": "door_right",
+     "kind": "door"
+    },
+    {
+     "name": "drawer_1",
+     "kind": "drawer"
+    },
+    {
+     "name": "drawer_2",
+     "kind": "drawer"
+    },
+    {
+     "name": "drawer_3",
+     "kind": "drawer"
+    }
+   ],
+   "insides": [
+    {
+     "name": "cupboard_floor",
+     "part": null,
+     "size": [
+      0.745,
+      0.355,
+      0.289
+     ]
+    },
+    {
+     "name": "cupboard_shelf",
+     "part": null,
+     "size": [
+      0.745,
+      0.355,
+      0.281
+     ]
+    },
+    {
+     "name": "drawer_1",
+     "part": "drawer_1",
+     "size": [
+      0.696,
+      0.335,
+      0.163
+     ]
+    },
+    {
+     "name": "drawer_2",
+     "part": "drawer_2",
+     "size": [
+      0.696,
+      0.335,
+      0.163
+     ]
+    },
+    {
+     "name": "drawer_3",
+     "part": "drawer_3",
+     "size": [
+      0.696,
+      0.335,
+      0.163
+     ]
+    }
+   ]
   },
   {
    "id": "steel_frame_shelves_01",
@@ -8523,16 +10522,34 @@
     0.486,
     0.617
    ],
-   "tris": 4744,
+   "tris": 4696,
    "materials": {
     "wood_caramel": "#CC9367",
     "paint_pastel_pink": "#F2B5C4",
     "paint_mint": "#BFE0D2",
     "paint_pastel_pink_dark": "#E39AAE",
+    "paint_cream": "#F6EFE2",
     "metal_brass": "#D9B36A"
    },
    "fbx": "Assets/Art/Catalogue/storage/toy_chest.fbx",
-   "thumb": "Art/catalogue/final/storage/toy_chest.png"
+   "thumb": "Art/catalogue/final/storage/toy_chest.png",
+   "parts": [
+    {
+     "name": "lid",
+     "kind": "lid"
+    }
+   ],
+   "insides": [
+    {
+     "name": "box",
+     "part": null,
+     "size": [
+      0.74,
+      0.39,
+      0.42
+     ]
+    }
+   ]
   },
   {
    "id": "treasure_chest",
@@ -8567,15 +10584,33 @@
     0.462,
     0.431
    ],
-   "tris": 3848,
+   "tris": 4104,
    "materials": {
     "fabric_leather_tan": "#B5795A",
+    "fabric_lining_rose": "#F2B5C4",
     "wood_plywood": "#D9B28A",
-    "fabric_leather_dark": "#8C5A40",
-    "metal_brass": "#D9B36A"
+    "metal_brass": "#D9B36A",
+    "fabric_leather_dark": "#8C5A40"
    },
    "fbx": "Assets/Art/Catalogue/storage/trunk_vintage.fbx",
-   "thumb": "Art/catalogue/final/storage/trunk_vintage.png"
+   "thumb": "Art/catalogue/final/storage/trunk_vintage.png",
+   "parts": [
+    {
+     "name": "lid",
+     "kind": "lid"
+    }
+   ],
+   "insides": [
+    {
+     "name": "box",
+     "part": null,
+     "size": [
+      0.687,
+      0.356,
+      0.25
+     ]
+    }
+   ]
   },
   {
    "id": "tv_stand",
@@ -8583,10 +10618,10 @@
    "name": "low tv stand cabinet, wood",
    "size": [
     1.62,
-    0.469,
+    0.479,
     0.501
    ],
-   "tris": 5984,
+   "tris": 6112,
    "materials": {
     "wood_oak": "#D6A77A",
     "wood_oak_dark": "#BE8D60",
@@ -8594,7 +10629,124 @@
     "metal_brass": "#D9B36A"
    },
    "fbx": "Assets/Art/Catalogue/storage/tv_stand.fbx",
-   "thumb": "Art/catalogue/final/storage/tv_stand.png"
+   "thumb": "Art/catalogue/final/storage/tv_stand.png",
+   "parts": [
+    {
+     "name": "drawer_1",
+     "kind": "drawer"
+    },
+    {
+     "name": "drawer_2",
+     "kind": "drawer"
+    }
+   ],
+   "insides": [
+    {
+     "name": "drawer_1",
+     "part": "drawer_1",
+     "size": [
+      0.681,
+      0.335,
+      0.138
+     ]
+    },
+    {
+     "name": "drawer_2",
+     "part": "drawer_2",
+     "size": [
+      0.681,
+      0.335,
+      0.123
+     ]
+    },
+    {
+     "name": "cubby_low",
+     "part": null,
+     "size": [
+      0.76,
+      0.365,
+      0.17
+     ]
+    },
+    {
+     "name": "cubby_high",
+     "part": null,
+     "size": [
+      0.76,
+      0.365,
+      0.16
+     ]
+    }
+   ]
+  },
+  {
+   "id": "tv_unit_fitted",
+   "cat": "storage",
+   "name": "long TV unit: two cupboards and an open middle with a games console",
+   "size": [
+    2.68,
+    0.53,
+    0.56
+   ],
+   "tris": 1892,
+   "materials": {
+    "wood_tvunit": "#BE8862",
+    "wood_caramel": "#CC9367",
+    "plastic_black": "#2B2730",
+    "paint_white": "#F6F0E8",
+    "fabric_rose": "#FF8899",
+    "metal_brass": "#D9B36A"
+   },
+   "fbx": "Assets/Art/Catalogue/storage/tv_unit_fitted.fbx",
+   "thumb": "Art/catalogue/final/storage/tv_unit_fitted.png",
+   "parts": [
+    {
+     "name": "door_left",
+     "kind": "door"
+    },
+    {
+     "name": "door_right",
+     "kind": "door"
+    }
+   ],
+   "insides": [
+    {
+     "name": "cubby_left",
+     "part": null,
+     "size": [
+      0.22,
+      0.25,
+      0.32
+     ]
+    },
+    {
+     "name": "cubby_right",
+     "part": null,
+     "size": [
+      0.22,
+      0.25,
+      0.32
+     ]
+    },
+    {
+     "name": "cupboard_left",
+     "part": null,
+     "size": [
+      0.805,
+      0.445,
+      0.348
+     ]
+    },
+    {
+     "name": "cupboard_right",
+     "part": null,
+     "size": [
+      0.805,
+      0.445,
+      0.348
+     ]
+    }
+   ]
   },
   {
    "id": "vintage_cabinet_01",
@@ -8713,7 +10865,7 @@
     0.66,
     2.036
    ],
-   "tris": 7352,
+   "tris": 8000,
    "materials": {
     "paint_pastel_blue_dark": "#8FB3D4",
     "paint_pastel_blue": "#A9CBE6",
@@ -8721,7 +10873,96 @@
     "wood_caramel": "#CC9367"
    },
    "fbx": "Assets/Art/Catalogue/storage/wardrobe_double.fbx",
-   "thumb": "Art/catalogue/final/storage/wardrobe_double.png"
+   "thumb": "Art/catalogue/final/storage/wardrobe_double.png",
+   "parts": [
+    {
+     "name": "door_left",
+     "kind": "door"
+    },
+    {
+     "name": "door_right",
+     "kind": "door"
+    }
+   ],
+   "insides": [
+    {
+     "name": "floor",
+     "part": null,
+     "size": [
+      1.14,
+      0.53,
+      0.885
+     ]
+    },
+    {
+     "name": "top_shelf",
+     "part": null,
+     "size": [
+      1.14,
+      0.53,
+      0.241
+     ]
+    }
+   ]
+  },
+  {
+   "id": "wardrobe_fitted",
+   "cat": "storage",
+   "name": "tall white wardrobe: two doors, hanging rail, shelves",
+   "size": [
+    1.17,
+    0.76,
+    2.66
+   ],
+   "tris": 3348,
+   "materials": {
+    "paint_offwhite": "#E9DBD2",
+    "wood_caramel": "#CC9367",
+    "wood_pale": "#E8C9A8",
+    "metal_brass": "#D9B36A",
+    "paint_whitepink": "#ECDEDC"
+   },
+   "fbx": "Assets/Art/Catalogue/storage/wardrobe_fitted.fbx",
+   "thumb": "Art/catalogue/final/storage/wardrobe_fitted.png",
+   "parts": [
+    {
+     "name": "door_left",
+     "kind": "door"
+    },
+    {
+     "name": "door_right",
+     "kind": "door"
+    }
+   ],
+   "insides": [
+    {
+     "name": "floor",
+     "part": null,
+     "size": [
+      1.08,
+      0.665,
+      0.248
+     ]
+    },
+    {
+     "name": "low_shelf",
+     "part": null,
+     "size": [
+      1.08,
+      0.63,
+      0.74
+     ]
+    },
+    {
+     "name": "top_shelf",
+     "part": null,
+     "size": [
+      1.08,
+      0.65,
+      0.47
+     ]
+    }
+   ]
   },
   {
    "id": "wicker_basket_01",
@@ -9099,7 +11340,7 @@
    "name": "slim hallway console table",
    "size": [
     1.1,
-    0.327,
+    0.328,
     0.801
    ],
    "tris": 6000,
@@ -9108,7 +11349,95 @@
     "metal_brass": "#D9B36A"
    },
    "fbx": "Assets/Art/Catalogue/tables/console_table.fbx",
-   "thumb": "Art/catalogue/final/tables/console_table.png"
+   "thumb": "Art/catalogue/final/tables/console_table.png",
+   "parts": [
+    {
+     "name": "drawer",
+     "kind": "drawer"
+    }
+   ],
+   "insides": [
+    {
+     "name": "drawer",
+     "part": "drawer",
+     "size": [
+      0.552,
+      0.215,
+      0.08
+     ]
+    },
+    {
+     "name": "shelf",
+     "part": null,
+     "size": [
+      0.92,
+      0.2,
+      0.38
+     ]
+    }
+   ]
+  },
+  {
+   "id": "desk_fitted",
+   "cat": "tables",
+   "name": "long white desk with three drawers",
+   "size": [
+    1.8,
+    0.67,
+    0.76
+   ],
+   "tris": 2308,
+   "materials": {
+    "paint_whitepink": "#ECDEDC",
+    "wood_pale": "#E8C9A8",
+    "paint_offwhite": "#E9DBD2",
+    "metal_brass": "#D9B36A"
+   },
+   "fbx": "Assets/Art/Catalogue/tables/desk_fitted.fbx",
+   "thumb": "Art/catalogue/final/tables/desk_fitted.png",
+   "parts": [
+    {
+     "name": "drawer_3",
+     "kind": "drawer"
+    },
+    {
+     "name": "drawer_2",
+     "kind": "drawer"
+    },
+    {
+     "name": "drawer_1",
+     "kind": "drawer"
+    }
+   ],
+   "insides": [
+    {
+     "name": "drawer_3",
+     "part": "drawer_3",
+     "size": [
+      0.416,
+      0.535,
+      0.148
+     ]
+    },
+    {
+     "name": "drawer_2",
+     "part": "drawer_2",
+     "size": [
+      0.416,
+      0.535,
+      0.148
+     ]
+    },
+    {
+     "name": "drawer_1",
+     "part": "drawer_1",
+     "size": [
+      0.416,
+      0.535,
+      0.148
+     ]
+    }
+   ]
   },
   {
    "id": "desk_gaming",
@@ -9134,16 +11463,60 @@
    "name": "writing desk with drawers, white",
    "size": [
     1.2,
-    0.609,
+    0.625,
     0.751
    ],
-   "tris": 6300,
+   "tris": 7212,
    "materials": {
     "paint_white": "#F7F3EE",
+    "wood_pale": "#E8C9A8",
     "metal_brass": "#D9B36A"
    },
    "fbx": "Assets/Art/Catalogue/tables/desk_writing.fbx",
-   "thumb": "Art/catalogue/final/tables/desk_writing.png"
+   "thumb": "Art/catalogue/final/tables/desk_writing.png",
+   "parts": [
+    {
+     "name": "drawer_1",
+     "kind": "drawer"
+    },
+    {
+     "name": "drawer_2",
+     "kind": "drawer"
+    },
+    {
+     "name": "drawer_3",
+     "kind": "drawer"
+    }
+   ],
+   "insides": [
+    {
+     "name": "drawer_1",
+     "part": "drawer_1",
+     "size": [
+      0.292,
+      0.485,
+      0.148
+     ]
+    },
+    {
+     "name": "drawer_2",
+     "part": "drawer_2",
+     "size": [
+      0.292,
+      0.485,
+      0.178
+     ]
+    },
+    {
+     "name": "drawer_3",
+     "part": "drawer_3",
+     "size": [
+      0.292,
+      0.485,
+      0.208
+     ]
+    }
+   ]
   },
   {
    "id": "dining_table",
@@ -9202,6 +11575,55 @@
    },
    "fbx": "Assets/Art/Catalogue/tables/dining_table_square.fbx",
    "thumb": "Art/catalogue/final/tables/dining_table_square.png"
+  },
+  {
+   "id": "dressing_fitted",
+   "cat": "tables",
+   "name": "white dressing table with two drawers",
+   "size": [
+    1.3,
+    0.508,
+    0.74
+   ],
+   "tris": 1620,
+   "materials": {
+    "paint_whitepink": "#ECDEDC",
+    "paint_offwhite": "#E9DBD2",
+    "wood_pale": "#E8C9A8",
+    "metal_brass": "#D9B36A"
+   },
+   "fbx": "Assets/Art/Catalogue/tables/dressing_fitted.fbx",
+   "thumb": "Art/catalogue/final/tables/dressing_fitted.png",
+   "parts": [
+    {
+     "name": "drawer_left",
+     "kind": "drawer"
+    },
+    {
+     "name": "drawer_right",
+     "kind": "drawer"
+    }
+   ],
+   "insides": [
+    {
+     "name": "drawer_left",
+     "part": "drawer_left",
+     "size": [
+      0.519,
+      0.385,
+      0.112
+     ]
+    },
+    {
+     "name": "drawer_right",
+     "part": "drawer_right",
+     "size": [
+      0.519,
+      0.385,
+      0.112
+     ]
+    }
+   ]
   },
   {
    "id": "gallinera_table",
@@ -9376,7 +11798,7 @@
    "name": "bedside table, two drawers, mint",
    "size": [
     0.54,
-    0.462,
+    0.475,
     0.531
    ],
    "tris": 6000,
@@ -9386,7 +11808,37 @@
     "metal_brass": "#D9B36A"
    },
    "fbx": "Assets/Art/Catalogue/tables/nightstand_box.fbx",
-   "thumb": "Art/catalogue/final/tables/nightstand_box.png"
+   "thumb": "Art/catalogue/final/tables/nightstand_box.png",
+   "parts": [
+    {
+     "name": "drawer_top",
+     "kind": "drawer"
+    },
+    {
+     "name": "drawer_low",
+     "kind": "drawer"
+    }
+   ],
+   "insides": [
+    {
+     "name": "drawer_top",
+     "part": "drawer_top",
+     "size": [
+      0.41,
+      0.355,
+      0.175
+     ]
+    },
+    {
+     "name": "drawer_low",
+     "part": "drawer_low",
+     "size": [
+      0.41,
+      0.355,
+      0.195
+     ]
+    }
+   ]
   },
   {
    "id": "nightstand_round",
@@ -9394,7 +11846,7 @@
    "name": "round nightstand with drawer",
    "size": [
     0.481,
-    0.488,
+    0.5,
     0.479
    ],
    "tris": 6000,
@@ -9404,7 +11856,24 @@
     "metal_brass": "#D9B36A"
    },
    "fbx": "Assets/Art/Catalogue/tables/nightstand_round.fbx",
-   "thumb": "Art/catalogue/final/tables/nightstand_round.png"
+   "thumb": "Art/catalogue/final/tables/nightstand_round.png",
+   "parts": [
+    {
+     "name": "drawer",
+     "kind": "drawer"
+    }
+   ],
+   "insides": [
+    {
+     "name": "drawer",
+     "part": "drawer",
+     "size": [
+      0.196,
+      0.295,
+      0.088
+     ]
+    }
+   ]
   },
   {
    "id": "painted_wooden_nightstand",
@@ -9573,7 +12042,7 @@
    "name": "small side table with drawer, pastel",
    "size": [
     0.46,
-    0.372,
+    0.385,
     0.581
    ],
    "tris": 6000,
@@ -9583,7 +12052,33 @@
     "metal_brass": "#D9B36A"
    },
    "fbx": "Assets/Art/Catalogue/tables/side_table_stack.fbx",
-   "thumb": "Art/catalogue/final/tables/side_table_stack.png"
+   "thumb": "Art/catalogue/final/tables/side_table_stack.png",
+   "parts": [
+    {
+     "name": "drawer",
+     "kind": "drawer"
+    }
+   ],
+   "insides": [
+    {
+     "name": "drawer",
+     "part": "drawer",
+     "size": [
+      0.322,
+      0.255,
+      0.193
+     ]
+    },
+    {
+     "name": "cubby",
+     "part": null,
+     "size": [
+      0.36,
+      0.27,
+      0.204
+     ]
+    }
+   ]
   },
   {
    "id": "side_table_tall_01",
@@ -9655,18 +12150,74 @@
    "name": "vanity table with round mirror",
    "size": [
     0.9,
-    0.636,
+    0.651,
     1.441
    ],
    "tris": 10000,
    "materials": {
     "wood_honey": "#D9A06B",
     "paint_blush": "#F7C8D0",
-    "metal_brass": "#D9B36A",
-    "mirror": "#E6F0F2"
+    "mirror": "#E6F0F2",
+    "metal_brass": "#D9B36A"
    },
    "fbx": "Assets/Art/Catalogue/tables/vanity_table.fbx",
-   "thumb": "Art/catalogue/final/tables/vanity_table.png"
+   "thumb": "Art/catalogue/final/tables/vanity_table.png",
+   "parts": [
+    {
+     "name": "drawer_left_top",
+     "kind": "drawer"
+    },
+    {
+     "name": "drawer_left_low",
+     "kind": "drawer"
+    },
+    {
+     "name": "drawer_right_top",
+     "kind": "drawer"
+    },
+    {
+     "name": "drawer_right_low",
+     "kind": "drawer"
+    }
+   ],
+   "insides": [
+    {
+     "name": "drawer_left_top",
+     "part": "drawer_left_top",
+     "size": [
+      0.338,
+      0.385,
+      0.276
+     ]
+    },
+    {
+     "name": "drawer_left_low",
+     "part": "drawer_left_low",
+     "size": [
+      0.338,
+      0.385,
+      0.276
+     ]
+    },
+    {
+     "name": "drawer_right_top",
+     "part": "drawer_right_top",
+     "size": [
+      0.338,
+      0.385,
+      0.276
+     ]
+    },
+    {
+     "name": "drawer_right_low",
+     "part": "drawer_right_low",
+     "size": [
+      0.338,
+      0.385,
+      0.276
+     ]
+    }
+   ]
   },
   {
    "id": "wooden_table_02",

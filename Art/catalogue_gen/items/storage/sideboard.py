@@ -1,6 +1,7 @@
 import os, sys, math, random
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'))
 import cat_kit as K
+import casework as C
 tk = K.start('sideboard')
 M = tk.mat
 c = tk.col('item')
@@ -32,12 +33,16 @@ def front_pane(name, x0, x1, z0, z1):
 gl, gr = -W / 2 + 0.035, -0.015
 for i, (x0, x1) in enumerate(((gl, (gl + gr) / 2 - 0.004), ((gl + gr) / 2 + 0.004, gr))):
     z0, z1 = B + 0.03 + 0.008, H - 0.035 - 0.008
-    front_pane('door_%d' % (i + 1), x0, x1, z0, z1)
-    # a recessed frame line along the inside of each door
-    tk.box('door_inset_%d' % (i + 1), x0 + 0.03, fy + 0.012, z0 + 0.03, x1 - 0.03, fy + 0.016, z1 - 0.03, pale, c, bevel=0.004, segs=2)
+    q = [front_pane('door_%d' % (i + 1), x0, x1, z0, z1)]
+    # a raised frame line on the face of each door
+    q.append(tk.box('door_inset_%d' % (i + 1), x0 + 0.03, fy - 0.014, z0 + 0.03, x1 - 0.03, fy - 0.008, z1 - 0.03, pale, c, bevel=0.004, segs=2))
     kx = x1 - 0.05 if i == 0 else x0 + 0.05
-    tk.lathe('pull', [(0.0, 0.0), (0.01, 0.0), (0.006, 0.01), (0.01, 0.02), (0.012, 0.024), (0.0, 0.026)],
-             (kx, fy - 0.01, H * 0.5), brass, c, segs=18, axis='y')
+    q += C.knob('pull', kx, fy - 0.014, H * 0.5, brass, c, r=0.012)
+    K.part('door_%s' % ('left', 'right')[i], q, kind='door', hinge=(x0 if i == 0 else x1, fy, z0), angle=105)
+# behind the doors: the floor of the cupboard and one shelf
+C.board('cupboard_shelf', gl - 0.005, gr, -D / 2 + 0.03, D / 2 - 0.03, B + 0.03 + ht * 0.52, teak, c)
+C.bay('cupboard_floor', gl, gr - 0.005, -D / 2 + 0.03, D / 2 - 0.035, B + 0.03, B + 0.03 + ht * 0.52 - 0.02)
+C.bay('cupboard_shelf', gl, gr - 0.005, -D / 2 + 0.03, D / 2 - 0.035, B + 0.03 + ht * 0.52, H - 0.04)
 
 # right: three drawers
 dx0, dx1 = 0.015 + 0.01, W / 2 - 0.035
@@ -46,9 +51,7 @@ dh = (H - 0.035 - B - 0.03 - 0.016) / n
 for k in range(n):
     z0 = B + 0.03 + 0.008 + dh * k + 0.004
     z1 = B + 0.03 + 0.008 + dh * (k + 1) - 0.004
-    front_pane('drawer_%d' % (k + 1), dx0, dx1, z0, z1)
-    tk.lathe('drawer_pull', [(0.0, 0.0), (0.009, 0.0), (0.006, 0.008), (0.01, 0.016), (0.0, 0.018)],
-             ((dx0 + dx1) / 2, fy - 0.01, (z0 + z1) / 2), brass, c, segs=18, axis='y')
+    C.drawer('drawer_%d' % (k + 1), dx0, dx1, z0, z1, fy + 0.012, D - 0.07, pale, teak_d, c, t=0.022, pull=brass, pull_kind='knob', bev=0.01)
 
 # four splayed tapered legs, turned at the top
 for x, y, sx in ((-W / 2 + 0.07, -D / 2 + 0.06, -1), (W / 2 - 0.07, -D / 2 + 0.06, 1), (-W / 2 + 0.07, D / 2 - 0.06, -1), (W / 2 - 0.07, D / 2 - 0.06, 1)):

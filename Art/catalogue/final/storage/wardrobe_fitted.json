@@ -1,0 +1,58 @@
+{
+ "id": "wardrobe_fitted",
+ "cat": "storage",
+ "size": [
+  1.17,
+  0.76,
+  2.66
+ ],
+ "tris": 3348,
+ "tris_modelled": 3348,
+ "materials": {
+  "paint_offwhite": "#E9DBD2",
+  "wood_caramel": "#CC9367",
+  "wood_pale": "#E8C9A8",
+  "metal_brass": "#D9B36A",
+  "paint_whitepink": "#ECDEDC"
+ },
+ "marks": {},
+ "parts": [
+  {
+   "name": "door_left",
+   "kind": "door"
+  },
+  {
+   "name": "door_right",
+   "kind": "door"
+  }
+ ],
+ "insides": [
+  {
+   "name": "floor",
+   "part": null,
+   "size": [
+    1.08,
+    0.665,
+    0.248
+   ]
+  },
+  {
+   "name": "low_shelf",
+   "part": null,
+   "size": [
+    1.08,
+    0.63,
+    0.74
+   ]
+  },
+  {
+   "name": "top_shelf",
+   "part": null,
+   "size": [
+    1.08,
+    0.65,
+    0.47
+   ]
+  }
+ ]
+}

@@ -1,0 +1,18 @@
+{
+ "id": "food_sugar",
+ "cat": "food",
+ "size": [
+  0.127,
+  0.095,
+  0.134
+ ],
+ "tris": 7590,
+ "tris_modelled": 7590,
+ "materials": {
+  "ceramic_sugar_blue": "#BFDDF0",
+  "ceramic_sugar_white": "#FBF8F2",
+  "wood_sugar_lid": "#D9B38C",
+  "food_sugar_white": "#FDFBF5"
+ },
+ "marks": {}
+}

@@ -1,0 +1,17 @@
+{
+ "id": "food_butter",
+ "cat": "food",
+ "size": [
+  0.169,
+  0.121,
+  0.041
+ ],
+ "tris": 2828,
+ "tris_modelled": 2828,
+ "materials": {
+  "food_butter_yellow": "#F8E08A",
+  "paper_butter_wrap": "#F6F0E2",
+  "metal_butter_foil": "#E9CF8A"
+ },
+ "marks": {}
+}

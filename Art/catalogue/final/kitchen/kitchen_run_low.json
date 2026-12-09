@@ -1,0 +1,111 @@
+{
+ "id": "kitchen_run_low",
+ "cat": "kitchen",
+ "size": [
+  2.5,
+  0.568,
+  0.86
+ ],
+ "tris": 3288,
+ "tris_modelled": 3288,
+ "materials": {
+  "cab_caramel": "#D7BB9E",
+  "plastic_black": "#2B2730",
+  "wood_honey": "#DA9970",
+  "cab_cream": "#F4E7D3",
+  "metal_brass": "#D9B36A"
+ },
+ "marks": {},
+ "parts": [
+  {
+   "name": "door_1",
+   "kind": "door"
+  },
+  {
+   "name": "door_2",
+   "kind": "door"
+  },
+  {
+   "name": "door_3",
+   "kind": "door"
+  },
+  {
+   "name": "door_4",
+   "kind": "door"
+  }
+ ],
+ "insides": [
+  {
+   "name": "cupboard_1_floor",
+   "part": null,
+   "size": [
+    0.59,
+    0.495,
+    0.322
+   ]
+  },
+  {
+   "name": "cupboard_1_shelf",
+   "part": null,
+   "size": [
+    0.59,
+    0.45,
+    0.337
+   ]
+  },
+  {
+   "name": "cupboard_2_floor",
+   "part": null,
+   "size": [
+    0.599,
+    0.495,
+    0.322
+   ]
+  },
+  {
+   "name": "cupboard_2_shelf",
+   "part": null,
+   "size": [
+    0.599,
+    0.45,
+    0.337
+   ]
+  },
+  {
+   "name": "cupboard_3_floor",
+   "part": null,
+   "size": [
+    0.599,
+    0.495,
+    0.322
+   ]
+  },
+  {
+   "name": "cupboard_3_shelf",
+   "part": null,
+   "size": [
+    0.599,
+    0.45,
+    0.337
+   ]
+  },
+  {
+   "name": "cupboard_4_floor",
+   "part": null,
+   "size": [
+    0.59,
+    0.495,
+    0.322
+   ]
+  },
+  {
+   "name": "cupboard_4_shelf",
+   "part": null,
+   "size": [
+    0.59,
+    0.45,
+    0.337
+   ]
+  }
+ ]
+}

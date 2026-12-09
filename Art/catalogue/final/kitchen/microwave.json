@@ -6,14 +6,32 @@
   0.458,
   0.306
  ],
- "tris": 1924,
- "tris_modelled": 1924,
+ "tris": 2360,
+ "tris_modelled": 2360,
  "materials": {
   "paint_pink": "#FFC4D6",
-  "plastic_black": "#2B2730",
+  "plastic_cream": "#FFF6EE",
   "glass_smoked": "#3E3A44",
-  "metal_chrome": "#DDE2E6",
+  "plastic_black": "#2B2730",
   "paint_pink_dark": "#F2A7BE",
-  "plastic_cream": "#FFF6EE"
- }
+  "metal_chrome": "#DDE2E6"
+ },
+ "marks": {},
+ "parts": [
+  {
+   "name": "door",
+   "kind": "door"
+  }
+ ],
+ "insides": [
+  {
+   "name": "plate",
+   "part": null,
+   "size": [
+    0.23,
+    0.24,
+    0.2
+   ]
+  }
+ ]
 }

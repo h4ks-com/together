@@ -1,0 +1,19 @@
+{
+ "id": "cook_board",
+ "cat": "kitchen",
+ "size": [
+  0.418,
+  0.252,
+  0.018
+ ],
+ "tris": 2242,
+ "tris_modelled": 2242,
+ "materials": {
+  "wood_board_beech": "#E3BE8C",
+  "wood_board_groove": "#C79B66",
+  "metal_knife_blade": "#D5D9DE",
+  "wood_knife_handle": "#7A4F36",
+  "metal_brass": "#D9B36A"
+ },
+ "marks": {}
+}

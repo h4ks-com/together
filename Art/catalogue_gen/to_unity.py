@@ -35,20 +35,27 @@ for cat in sorted(os.listdir(FINAL)):
         if not obs:
             print('[to_unity] nothing in', f)
             continue
+        # moving parts ('<id>__door') stay objects of their own, with the empties that say where they open to
+        body = [o for o in obs if '__' not in o.name]
+        if not body:
+            body = obs[:1]
         for o in bpy.context.scene.objects:
-            o.select_set(o in obs)
-        bpy.context.view_layer.objects.active = obs[0]
-        if len(obs) > 1:
+            o.select_set(o in body)
+        bpy.context.view_layer.objects.active = body[0]
+        if len(body) > 1:
             bpy.ops.object.join()
         ob = bpy.context.view_layer.objects.active
         ob.name = ob.data.name = iid
+        extra = [o for o in bpy.context.scene.objects if o is not ob and '__' in o.name and o.type in ('MESH', 'EMPTY')]
+        for o in bpy.context.scene.objects:
+            o.select_set(o is ob or o in extra)
         os.makedirs(os.path.join(OUT, cat), exist_ok=True)
-        bpy.ops.export_scene.fbx(filepath=os.path.join(OUT, cat, iid + '.fbx'), use_selection=True, object_types={'MESH'},
+        bpy.ops.export_scene.fbx(filepath=os.path.join(OUT, cat, iid + '.fbx'), use_selection=True, object_types={'MESH', 'EMPTY'},
                                  apply_scale_options='FBX_SCALE_UNITS', axis_forward='-Z', axis_up='Y', bake_space_transform=True,
                                  mesh_smooth_type='FACE', add_leaf_bones=False, bake_anim=False, path_mode='STRIP')
         mats = meta.get('materials') or {}
         # glTF import names materials as they were; keep the colour the kit recorded (base colour as a fallback)
-        for m in ob.data.materials:
+        for m in [m for o in [ob] + [e for e in extra if e.type == 'MESH'] for m in o.data.materials]:
             if m and m.name not in mats:
                 c = m.diffuse_color
                 mats[m.name] = '#%02X%02X%02X' % tuple(int(max(0, min(1, x)) ** (1 / 2.2) * 255) for x in c[:3])
@@ -56,6 +63,9 @@ for cat in sorted(os.listdir(FINAL)):
         index[iid] = dict(id=iid, cat=cat, name=it.get('p', iid), size=meta.get('size'), tris=meta.get('tris'),
                           materials=mats, fbx='Assets/Art/Catalogue/%s/%s.fbx' % (cat, iid),
                           thumb='Art/catalogue/final/%s/%s.png' % (cat, iid))     # from the project folder
+        if meta.get('parts'):
+            index[iid]['parts'] = meta['parts']
+            index[iid]['insides'] = meta.get('insides', [])
         if iid.startswith('curtains_cloth'):
             index[iid]['recolour'] = True      # plain cloth: takes the catalogue's colours
         done += 1

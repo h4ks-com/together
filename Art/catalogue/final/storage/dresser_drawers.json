@@ -3,15 +3,72 @@
  "cat": "storage",
  "size": [
   1.14,
-  0.547,
+  0.562,
   0.951
  ],
  "tris": 8000,
- "tris_modelled": 12236,
+ "tris_modelled": 9168,
  "materials": {
   "wood_caramel": "#CC9367",
   "paint_cream": "#F6EFE2",
   "paint_cream_dark": "#E9DCC4",
   "metal_brass": "#D9B36A"
- }
+ },
+ "marks": {},
+ "parts": [
+  {
+   "name": "drawer_1",
+   "kind": "drawer"
+  },
+  {
+   "name": "drawer_2",
+   "kind": "drawer"
+  },
+  {
+   "name": "drawer_3",
+   "kind": "drawer"
+  },
+  {
+   "name": "drawer_4",
+   "kind": "drawer"
+  }
+ ],
+ "insides": [
+  {
+   "name": "drawer_1",
+   "part": "drawer_1",
+   "size": [
+    0.966,
+    0.405,
+    0.165
+   ]
+  },
+  {
+   "name": "drawer_2",
+   "part": "drawer_2",
+   "size": [
+    0.966,
+    0.405,
+    0.165
+   ]
+  },
+  {
+   "name": "drawer_3",
+   "part": "drawer_3",
+   "size": [
+    0.966,
+    0.405,
+    0.165
+   ]
+  },
+  {
+   "name": "drawer_4",
+   "part": "drawer_4",
+   "size": [
+    0.966,
+    0.405,
+    0.165
+   ]
+  }
+ ]
 }

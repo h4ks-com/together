@@ -1,0 +1,65 @@
+{
+ "id": "cooker_house",
+ "cat": "kitchen",
+ "size": [
+  0.6,
+  0.678,
+  0.962
+ ],
+ "tris": 2192,
+ "tris_modelled": 2192,
+ "materials": {
+  "paint_white": "#F6F0E8",
+  "plastic_black": "#2B2730",
+  "metal_steel": "#C9CCD2",
+  "paint_peach": "#FFAAAA"
+ },
+ "marks": {
+  "burner_1": [
+   0.25,
+   1.0,
+   0.649
+  ],
+  "burner_2": [
+   0.25,
+   1.0,
+   0.251
+  ],
+  "burner_3": [
+   0.75,
+   1.0,
+   0.649
+  ],
+  "burner_4": [
+   0.75,
+   1.0,
+   0.251
+  ]
+ },
+ "parts": [
+  {
+   "name": "flap_oven",
+   "kind": "flap"
+  }
+ ],
+ "insides": [
+  {
+   "name": "oven_low",
+   "part": null,
+   "size": [
+    0.44,
+    0.49,
+    0.15
+   ]
+  },
+  {
+   "name": "oven_high",
+   "part": null,
+   "size": [
+    0.44,
+    0.49,
+    0.175
+   ]
+  }
+ ]
+}

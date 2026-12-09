@@ -1,6 +1,7 @@
 import os, sys, math, random
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'))
 import cat_kit as K
+import casework as C
 tk = K.start('filing_cabinet')
 M = tk.mat
 c = tk.col('item')
@@ -33,14 +34,15 @@ fy = -D / 2 - 0.006
 for k in range(n):
     z0 = B + 0.02 + dh * k + 0.006
     z1 = B + 0.02 + dh * (k + 1) - 0.006
-    tk.box('drawer_%d' % k, -W / 2 + 0.03, fy - 0.01, z0, W / 2 - 0.03, fy + 0.012, z1, pastel, c, bevel=0.01, segs=3)
+    q = []
     # a paper label holder in the top of the drawer
-    tk.box('label_%d' % k, -0.1, fy - 0.014, z1 - 0.07, 0.1, fy - 0.008, z1 - 0.025, paper, c, bevel=0.002, segs=2)
-    tk.box('label_ink_%d' % k, -0.07, fy - 0.016, z1 - 0.055, 0.07, fy - 0.014, z1 - 0.045, ink, c, bevel=0.001, segs=1)
+    q.append(tk.box('label_%d' % k, -0.1, fy - 0.014, z1 - 0.07, 0.1, fy - 0.008, z1 - 0.025, paper, c, bevel=0.002, segs=2))
+    q.append(tk.box('label_ink_%d' % k, -0.07, fy - 0.016, z1 - 0.055, 0.07, fy - 0.014, z1 - 0.045, ink, c, bevel=0.001, segs=1))
     # brass pull, a bar on posts
     pz = (z0 + z1) / 2 - 0.02
-    tk.rod('pull_%d' % k, (-0.07, fy - 0.035, pz), (0.07, fy - 0.035, pz), 0.006, metal, c, segs=8)
-    tk.rod('post_L_%d' % k, (-0.07, fy - 0.012, pz), (-0.07, fy - 0.035, pz), 0.004, metal, c, segs=6)
-    tk.rod('post_R_%d' % k, (0.07, fy - 0.012, pz), (0.07, fy - 0.035, pz), 0.004, metal, c, segs=6)
+    q.append(tk.rod('pull_%d' % k, (-0.07, fy - 0.035, pz), (0.07, fy - 0.035, pz), 0.006, metal, c, segs=8))
+    q.append(tk.rod('post_L_%d' % k, (-0.07, fy - 0.012, pz), (-0.07, fy - 0.035, pz), 0.004, metal, c, segs=6))
+    q.append(tk.rod('post_R_%d' % k, (0.07, fy - 0.012, pz), (0.07, fy - 0.035, pz), 0.004, metal, c, segs=6))
+    C.drawer('drawer_%d' % (k + 1), -W / 2 + 0.03, W / 2 - 0.03, z0, z1, fy + 0.012, D - 0.04, pastel, pastel_d, c, t=0.022, extra=q, bev=0.01, out=0.8)
 
 K.finish()

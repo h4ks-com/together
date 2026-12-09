@@ -1,0 +1,17 @@
+{
+ "id": "food_mushroom",
+ "cat": "food",
+ "size": [
+  0.102,
+  0.096,
+  0.057
+ ],
+ "tris": 8220,
+ "tris_modelled": 8220,
+ "materials": {
+  "food_mushroom_stem": "#F1E7D6",
+  "food_mushroom_gill": "#A98B70",
+  "food_mushroom_cap": "#C8A27C"
+ },
+ "marks": {}
+}

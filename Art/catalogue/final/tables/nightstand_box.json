@@ -3,14 +3,45 @@
  "cat": "tables",
  "size": [
   0.54,
-  0.462,
+  0.475,
   0.531
  ],
  "tris": 6000,
- "tris_modelled": 10368,
+ "tris_modelled": 11068,
  "materials": {
   "wood_honey": "#D9A06B",
   "paint_mint": "#BFE8D6",
   "metal_brass": "#D9B36A"
- }
+ },
+ "marks": {},
+ "parts": [
+  {
+   "name": "drawer_top",
+   "kind": "drawer"
+  },
+  {
+   "name": "drawer_low",
+   "kind": "drawer"
+  }
+ ],
+ "insides": [
+  {
+   "name": "drawer_top",
+   "part": "drawer_top",
+   "size": [
+    0.41,
+    0.355,
+    0.175
+   ]
+  },
+  {
+   "name": "drawer_low",
+   "part": "drawer_low",
+   "size": [
+    0.41,
+    0.355,
+    0.195
+   ]
+  }
+ ]
 }

@@ -157,6 +157,9 @@ namespace Together.Games
         static readonly System.Random Rng = new System.Random(5);
         static float R() => (float)Rng.NextDouble();
 
+        /// <summary>The soft-puff material, for anything else that smokes or steams (a hot pan).</summary>
+        public static Material SmokeMaterial() => Mat();
+
         static Material Mat()
         {
             if (_mat != null) return _mat;

@@ -6,12 +6,31 @@
   0.462,
   0.431
  ],
- "tris": 3848,
- "tris_modelled": 3848,
+ "tris": 4104,
+ "tris_modelled": 4104,
  "materials": {
   "fabric_leather_tan": "#B5795A",
+  "fabric_lining_rose": "#F2B5C4",
   "wood_plywood": "#D9B28A",
-  "fabric_leather_dark": "#8C5A40",
-  "metal_brass": "#D9B36A"
- }
+  "metal_brass": "#D9B36A",
+  "fabric_leather_dark": "#8C5A40"
+ },
+ "marks": {},
+ "parts": [
+  {
+   "name": "lid",
+   "kind": "lid"
+  }
+ ],
+ "insides": [
+  {
+   "name": "box",
+   "part": null,
+   "size": [
+    0.687,
+    0.356,
+    0.25
+   ]
+  }
+ ]
 }

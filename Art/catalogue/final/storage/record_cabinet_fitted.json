@@ -1,0 +1,55 @@
+{
+ "id": "record_cabinet_fitted",
+ "cat": "storage",
+ "size": [
+  0.68,
+  0.457,
+  0.72
+ ],
+ "tris": 1496,
+ "tris_modelled": 1496,
+ "materials": {
+  "wood_honey": "#DA9970",
+  "wood_caramel": "#CC9367",
+  "wood_tvunit": "#BE8862",
+  "book_3": "#66BBAA",
+  "book_9": "#B56B6B",
+  "book_8": "#E8C36A",
+  "book_2": "#99BB77",
+  "book_5": "#C9A0DC",
+  "book_7": "#7FA6D9",
+  "book_1": "#F0B686",
+  "book_0": "#EE5577",
+  "book_4": "#F2DCC4",
+  "book_6": "#FFCCCC",
+  "paint_white": "#F6F0E8",
+  "metal_brass": "#D9B36A"
+ },
+ "marks": {},
+ "parts": [
+  {
+   "name": "drawer",
+   "kind": "drawer"
+  }
+ ],
+ "insides": [
+  {
+   "name": "shelf",
+   "part": null,
+   "size": [
+    0.215,
+    0.27,
+    0.315
+   ]
+  },
+  {
+   "name": "drawer",
+   "part": "drawer",
+   "size": [
+    0.556,
+    0.345,
+    0.108
+   ]
+  }
+ ]
+}

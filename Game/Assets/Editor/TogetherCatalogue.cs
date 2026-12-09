@@ -346,6 +346,28 @@ public static class TogetherCatalogueBatch
         catch (System.Exception e) { Debug.LogError("[Together] catalogue import FAILED: " + e); EditorApplication.Exit(1); }
     }
 
+    /// <summary>The catalogue items whose model is newer than their prefab (remodelled since), and any with no prefab yet.</summary>
+    public static void ImportNewer()
+    {
+        try
+        {
+            int n = 0;
+            var index = (JArray)JObject.Parse(File.ReadAllText("Assets/Art/Catalogue/catalogue.json"))["items"];
+            foreach (var it in index)
+            {
+                string prefab = "Assets/Resources/Catalogue/" + (string)it["id"] + ".prefab", fbx = (string)it["fbx"];
+                if (File.Exists(prefab) && (!File.Exists(fbx) || File.GetLastWriteTimeUtc(fbx) <= File.GetLastWriteTimeUtc(prefab))) continue;
+                if (TogetherCatalogue.Prefab((string)it["id"]) != null) { n++; Debug.Log("[Together] catalogue: " + (string)it["id"] + " made again from its model"); }
+            }
+            File.Copy("Assets/Art/Catalogue/catalogue.json", "Assets/Resources/catalogue.json", true);
+            AssetDatabase.SaveAssets();
+            AssetDatabase.Refresh();
+            Debug.Log($"[Together] catalogue: {n} items made again");
+            Debug.Log("[Together] catalogue import finished OK");
+        }
+        catch (System.Exception e) { Debug.LogError("[Together] catalogue import FAILED: " + e); EditorApplication.Exit(1); }
+    }
+
     public static void ImportAll()
     {
         try { TogetherCatalogue.ImportAll(); Debug.Log("[Together] catalogue import finished OK"); }

@@ -14,6 +14,11 @@ ModelImporter:
       assembly: UnityEngine.CoreModule
       name: paint_white
     second: {fileID: 2100000, guid: 7e0340a644f36d64b81fce65c2bd62cc, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: wood_pale
+    second: {fileID: 2100000, guid: 3284991e2d24cce42b227b00160e3795, type: 2}
   materials:
     materialImportMode: 1
     materialName: 0

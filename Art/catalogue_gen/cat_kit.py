@@ -94,6 +94,81 @@ def sweep(name, path, widths, depths, material=None, coll=None, n=28, p=2.4, res
     return ob
 
 
+_PARTS = []
+_INSIDES = []
+
+
+def part(name, obs, kind='door', hinge=None, axis='z', angle=105, slide=None, sign=None):
+    """A piece of the model that moves in the game: a door, a drawer, a lid, a drop-down flap. `obs` (one object or a
+    list, all modelled shut, in place) become one object that stays separate from the body.
+      kind 'door'   swings about an upright line through `hinge` (a point on its hinge edge)
+      kind 'flap'   drops forward about a level line through `hinge` (an oven door, a bureau front): axis 'x'
+      kind 'lid'    lifts about a level line through `hinge` along its back edge: axis 'x'
+      kind 'drawer' slides out by `slide` (a vector, usually (0, -depth, 0): the front faces -y)
+    `angle` is how far it opens in degrees; which way round is worked out (a door and a flap open towards the front,
+    a lid upwards) unless `sign` (+1 or -1) says. finish() exports each part with its origin on the hinge, and an empty
+    named '<id>__<name>__open' holding where it is when open, which is all the game needs to move it."""
+    obs = [obs] if not isinstance(obs, (list, tuple)) else [o for o in obs if o]
+    ob = tk.join(list(obs), 'part_' + name) if len(obs) > 1 else obs[0]
+    ob.name = 'part_' + name
+    if kind == 'drawer':
+        if slide is None:
+            raise SystemExit('drawer %s needs slide=' % name)
+        axis = None
+    elif kind in ('flap', 'lid') and axis == 'z':
+        axis = 'x'
+    _PARTS.append(dict(name=name, ob=ob, kind=kind, hinge=Vector(hinge) if hinge is not None else None, axis=axis,
+                       angle=float(angle), slide=Vector(slide) if slide is not None else None, sign=sign))
+    return ob
+
+
+_PIECES = []
+_CENTRE = [None]
+
+
+def piece(name, obs, origin=None, rest=None, rest_rot=None):
+    """A piece of the model that stays an object of its own, '<id>__<name>', without being a moving part (the knife on a
+    chopping board, each shape in the kit of food shapes). Its pivot goes to `origin` (default: the middle of its
+    underside). With `rest` (a point) and `rest_rot` (degrees about x, y, z) it is modelled in one pose and exported
+    lying in another: pivot moved to `rest` and turned, which the game reads as where it lies when nobody is using it
+    (and turns it back to use it). Such a piece is left out when the model is measured."""
+    obs = [obs] if not isinstance(obs, (list, tuple)) else [o for o in obs if o]
+    ob = tk.join(list(obs), 'piece_' + name) if len(obs) > 1 else obs[0]
+    ob.name = 'piece_' + name
+    _PIECES.append(dict(name=name, ob=ob, origin=Vector(origin) if origin is not None else None,
+                        rest=Vector(rest) if rest is not None else None, rest_rot=rest_rot))
+    return ob
+
+
+def centre(x, y):
+    """Where the model's own middle is, if not the middle of its box (a frying pan's is the middle of the pan, not
+    half way along pan and handle): the game puts this point where the thing is set down."""
+    _CENTRE[0] = Vector((x, y, 0))
+
+
+def inside(name, lo, hi, part=None):
+    """A space things can be put in (a shelf bay, a drawer's tray): the box from `lo` to `hi`. part = the name of the
+    moving part it belongs to (what is in a drawer rides with the drawer)."""
+    lo, hi = Vector(lo), Vector(hi)
+    _INSIDES.append(dict(name=name, lo=Vector([min(lo[i], hi[i]) for i in range(3)]), hi=Vector([max(lo[i], hi[i]) for i in range(3)]), part=part))
+
+
+def _open_matrix(p):
+    """Rotation (3x3) a hinged part turns through when open, about its hinge."""
+    from mathutils import Matrix
+    ax = {'x': Vector((1, 0, 0)), 'y': Vector((0, 1, 0)), 'z': Vector((0, 0, 1))}[p['axis']]
+    ob = p['ob']
+    c = sum((ob.matrix_world @ v.co for v in ob.data.vertices), Vector()) / max(1, len(ob.data.vertices))
+    best = None
+    for sgn in ((p['sign'],) if p['sign'] else (1, -1)):
+        m = Matrix.Rotation(math.radians(p['angle'] * sgn), 3, ax)
+        q = p['hinge'] + m @ (c - p['hinge'])
+        score = q.z if p['kind'] == 'lid' else -q.y
+        if best is None or score > best[0]:
+            best = (score, m)
+    return best[1]
+
+
 _MARKS = {}
 
 
@@ -125,17 +200,31 @@ def finish():
         o.select_set(o in obs)
     view.objects.active = obs[0]
     bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
-    if len(obs) > 1:
+    part_obs = [p['ob'] for p in _PARTS] + [q['ob'] for q in _PIECES]
+    posed = [q['ob'] for q in _PIECES if q['rest'] is not None]
+    body = [o for o in obs if o not in part_obs]
+    for o in sc.objects:
+        o.select_set(o in body)
+    view.objects.active = body[0]
+    if len(body) > 1:
         bpy.ops.object.join()
     ob = view.objects.active
     for o in list(sc.objects):
-        if o is not ob:
+        if o is not ob and o not in part_obs:
             bpy.data.objects.remove(o, do_unlink=True)
     ob.name = ob.data.name = it['id']
+    everything = [ob] + part_obs
 
     def bounds():
-        cs = [ob.matrix_world @ Vector(c) for c in ob.bound_box]
-        return Vector([min(c[i] for c in cs) for i in range(3)]), Vector([max(c[i] for c in cs) for i in range(3)])
+        lo = Vector((1e9, 1e9, 1e9)); hi = Vector((-1e9, -1e9, -1e9))
+        for o in everything:
+            if o in posed:
+                continue
+            for c in o.bound_box:
+                w = o.matrix_world @ Vector(c)
+                for i in range(3):
+                    lo[i] = min(lo[i], w[i]); hi[i] = max(hi[i], w[i])
+        return lo, hi
 
     lo, hi = bounds()
     marks = {}
@@ -143,26 +232,99 @@ def finish():
         sz = hi - lo
         marks[k] = [round((p.x - lo.x) / max(sz.x, 1e-6), 3), round((p.z - lo.z) / max(sz.z, 1e-6), 3), round((hi.y - p.y) / max(sz.y, 1e-6), 3)]
         print('[kit] mark %s: across %.3f, up %.3f, back-to-front %.3f' % (k, *marks[k]))
+    mark_points = {k: Vector(p) for k, p in _MARKS.items()}      # (these go into the model too, as empties '<id>__at_<name>')
     longest = max(hi - lo)
-    if longest > 0 and abs(longest / it['size'] - 1) > 0.15:
+    if longest > 0 and abs(longest / it['size'] - 1) > 0.15 and not os.environ.get('KIT_NOSCALE'):
         s = it['size'] / longest
-        ob.scale = (s, s, s)
-        bpy.ops.object.transform_apply(scale=True)
+        for o in everything:
+            for v in o.data.vertices:
+                v.co *= s
+            o.data.update()
+        for p in _PARTS:
+            if p['hinge'] is not None: p['hinge'] *= s
+            if p['slide'] is not None: p['slide'] *= s
+        for q in _INSIDES:
+            q['lo'] *= s; q['hi'] *= s
+        for k in mark_points:
+            mark_points[k] *= s
+        for q in _PIECES:
+            if q['origin'] is not None: q['origin'] *= s
+            if q['rest'] is not None: q['rest'] *= s
+        if _CENTRE[0] is not None: _CENTRE[0] *= s
         print('[kit] scaled by %.2f to the real size' % s)
+    view.update()
     lo, hi = bounds()
     shift = Vector(((lo.x + hi.x) / 2, (lo.y + hi.y) / 2, lo.z))
-    for v in ob.data.vertices:
-        v.co -= shift
-    ob.data.update()
-    before = _tris(ob)
-    if before > it['faces']:
+    if _CENTRE[0] is not None:
+        shift.x, shift.y = _CENTRE[0].x, _CENTRE[0].y
+    for o in everything:
+        for v in o.data.vertices:
+            v.co -= shift
+        o.data.update()
+    for p in _PARTS:
+        if p['hinge'] is not None: p['hinge'] -= shift
+    for q in _INSIDES:
+        q['lo'] -= shift; q['hi'] -= shift
+    for k in mark_points:
+        mark_points[k] -= shift
+    for q in _PIECES:
+        if q['origin'] is not None: q['origin'] -= shift
+        if q['rest'] is not None: q['rest'] -= shift
+    view.update()
+    parts_tris = sum(_tris(o) for o in part_obs)
+    before = _tris(ob) + parts_tris
+    if before > it['faces'] and _tris(ob) > 0:
         d = ob.modifiers.new('decimate', 'DECIMATE')
-        d.ratio = max(0.02, it['faces'] / before)
+        d.ratio = max(0.02, min(1.0, (it['faces'] - parts_tris) / _tris(ob))) if it['faces'] > parts_tris else 0.5
         d.use_collapse_triangulate = True
         bpy.ops.object.modifier_apply(modifier=d.name)
-    after = _tris(ob)
+    after = _tris(ob) + parts_tris
+    view.update()
     lo, hi = bounds()
     dims = [round(x, 3) for x in (hi - lo)]
+
+    def empty(name, loc, rot=None):
+        e = bpy.data.objects.new(name, None)
+        e.empty_display_size = 0.03
+        sc.collection.objects.link(e)
+        e.location = loc
+        if rot is not None:
+            e.rotation_euler = rot.to_euler()
+        return e
+
+    parts_meta = []
+    for p in _PARTS:
+        o = p['ob']
+        o.name = o.data.name = '%s__%s' % (it['id'], p['name'])
+        if p['kind'] == 'drawer':
+            cs = [Vector(c) for c in o.bound_box]
+            tk.set_origin(o, sum(cs, Vector()) / 8)
+            empty(o.name + '__open', o.location + p['slide'])
+        else:
+            turn = _open_matrix(p)          # (worked out before the origin moves onto the hinge)
+            tk.set_origin(o, p['hinge'])
+            empty(o.name + '__open', o.location, turn)
+        parts_meta.append(dict(name=p['name'], kind=p['kind']))
+    for q in _PIECES:
+        o = q['ob']
+        o.name = o.data.name = '%s__%s' % (it['id'], q['name'])
+        if q['origin'] is None:
+            ws = [o.matrix_world @ Vector(c) for c in o.bound_box]
+            q['origin'] = Vector((sum(w.x for w in ws) / 8, sum(w.y for w in ws) / 8, min(w.z for w in ws)))
+        tk.set_origin(o, q['origin'])
+        if q['rest'] is not None:
+            o.location = q['rest']
+            if q['rest_rot']:
+                o.rotation_euler = tuple(math.radians(a) for a in q['rest_rot'])
+    for k, pt in mark_points.items():
+        empty('%s__at_%s' % (it['id'], k), pt)
+    insides_meta = []
+    for q in _INSIDES:
+        base = '%s__in_%s' % (it['id'], q['name']) + ('__of_%s' % q['part'] if q['part'] else '')
+        empty(base + '__lo', q['lo'])
+        empty(base + '__hi', q['hi'])
+        insides_meta.append(dict(name=q['name'], part=q['part'], size=[round(x, 3) for x in (q['hi'] - q['lo'])]))
+    view.update()
 
     out = os.path.join(FINAL, it['cat'])
     os.makedirs(out, exist_ok=True)
@@ -207,7 +369,10 @@ def finish():
             print('[kit] close-ups failed:', e)
 
     meta = dict(id=it['id'], cat=it['cat'], size=dims, tris=after, tris_modelled=before,
-                materials={m.name: m.get('tg_hex', '') for m in ob.data.materials if m}, marks=marks)
+                materials={m.name: m.get('tg_hex', '') for o in everything for m in o.data.materials if m}, marks=marks)
+    if parts_meta:
+        meta['parts'] = parts_meta
+        meta['insides'] = insides_meta
     with open(os.path.join(out, it['id'] + '.json'), 'w', encoding='utf-8') as f:
         json.dump(meta, f, indent=1)
     print('[kit] DONE %s: %d triangles (modelled %d), size %s m, %d materials -> %s' % (

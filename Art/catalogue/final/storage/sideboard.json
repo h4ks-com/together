@@ -3,15 +3,85 @@
  "cat": "storage",
  "size": [
   1.62,
-  0.446,
+  0.48,
   0.8
  ],
- "tris": 6288,
- "tris_modelled": 6288,
+ "tris": 3928,
+ "tris_modelled": 3928,
  "materials": {
   "wood_teak": "#C58A5B",
   "wood_teak_dark": "#A8704A",
   "paint_mint": "#BFE0D2",
   "metal_brass": "#D9B36A"
- }
+ },
+ "marks": {},
+ "parts": [
+  {
+   "name": "door_left",
+   "kind": "door"
+  },
+  {
+   "name": "door_right",
+   "kind": "door"
+  },
+  {
+   "name": "drawer_1",
+   "kind": "drawer"
+  },
+  {
+   "name": "drawer_2",
+   "kind": "drawer"
+  },
+  {
+   "name": "drawer_3",
+   "kind": "drawer"
+  }
+ ],
+ "insides": [
+  {
+   "name": "cupboard_floor",
+   "part": null,
+   "size": [
+    0.745,
+    0.355,
+    0.289
+   ]
+  },
+  {
+   "name": "cupboard_shelf",
+   "part": null,
+   "size": [
+    0.745,
+    0.355,
+    0.281
+   ]
+  },
+  {
+   "name": "drawer_1",
+   "part": "drawer_1",
+   "size": [
+    0.696,
+    0.335,
+    0.163
+   ]
+  },
+  {
+   "name": "drawer_2",
+   "part": "drawer_2",
+   "size": [
+    0.696,
+    0.335,
+    0.163
+   ]
+  },
+  {
+   "name": "drawer_3",
+   "part": "drawer_3",
+   "size": [
+    0.696,
+    0.335,
+    0.163
+   ]
+  }
+ ]
 }

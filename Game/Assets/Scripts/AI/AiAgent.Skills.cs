@@ -299,6 +299,8 @@ namespace Together.AI
                 }
             }
             if (name.StartsWith("phone_") || name.StartsWith("web_")) return await DoPhone(name, a);
+            if (name == "eat") return await Eat(Arg("food"));
+            if (name == "kitchen_look") return KitchenLook();
             if (GameToolNames.Contains(name)) return await DoGames(name, a);
             // a gesture or a feeling asked for by its own name
             string n = name.ToLowerInvariant().Replace(' ', '_');
@@ -417,6 +419,7 @@ namespace Together.AI
                 sb.Append("Someone put it here (it didn't come with the house). ");
             }
             else if (t.placed != null) sb.Append("part of the house's own furniture. ");
+            sb.Append(FoodWords(t.placed));
             sb.Append($"About {Mathf.Max(b.size.x, b.size.z):0.0} m wide and {b.size.y:0.0} m tall, in the {RoomOf(t.point)}. ");
             if (t.kind == "seat") sb.Append("You can sit on it. ");
             if (t.kind == "radio")

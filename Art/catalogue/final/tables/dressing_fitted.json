@@ -1,0 +1,48 @@
+{
+ "id": "dressing_fitted",
+ "cat": "tables",
+ "size": [
+  1.3,
+  0.508,
+  0.74
+ ],
+ "tris": 1620,
+ "tris_modelled": 1620,
+ "materials": {
+  "paint_whitepink": "#ECDEDC",
+  "paint_offwhite": "#E9DBD2",
+  "wood_pale": "#E8C9A8",
+  "metal_brass": "#D9B36A"
+ },
+ "marks": {},
+ "parts": [
+  {
+   "name": "drawer_left",
+   "kind": "drawer"
+  },
+  {
+   "name": "drawer_right",
+   "kind": "drawer"
+  }
+ ],
+ "insides": [
+  {
+   "name": "drawer_left",
+   "part": "drawer_left",
+   "size": [
+    0.519,
+    0.385,
+    0.112
+   ]
+  },
+  {
+   "name": "drawer_right",
+   "part": "drawer_right",
+   "size": [
+    0.519,
+    0.385,
+    0.112
+   ]
+  }
+ ]
+}

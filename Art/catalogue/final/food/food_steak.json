@@ -1,0 +1,16 @@
+{
+ "id": "food_steak",
+ "cat": "food",
+ "size": [
+  0.18,
+  0.113,
+  0.024
+ ],
+ "tris": 1692,
+ "tris_modelled": 1692,
+ "materials": {
+  "food_steak_red": "#B63A3C",
+  "food_steak_fat": "#F4E4D2"
+ },
+ "marks": {}
+}

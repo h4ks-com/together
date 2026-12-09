@@ -1,0 +1,27 @@
+{
+ "id": "cook_plate",
+ "cat": "kitchen",
+ "size": [
+  0.255,
+  0.255,
+  0.02
+ ],
+ "tris": 9216,
+ "tris_modelled": 9216,
+ "materials": {
+  "ceramic_plate_cream": "#FBF6EC",
+  "ceramic_plate_pink": "#F6B8C2"
+ },
+ "marks": {
+  "floor": [
+   0.5,
+   0.31,
+   0.5
+  ],
+  "rim": [
+   0.833,
+   0.606,
+   0.5
+  ]
+ }
+}

@@ -34,6 +34,7 @@ public static class TogetherNet
         if (System.IO.File.Exists("Assets/Art/Catalogue/catalogue.json")) System.IO.File.Copy("Assets/Art/Catalogue/catalogue.json", "Assets/Resources/catalogue.json", true);
         AssetDatabase.Refresh();
         TogetherCatalogue.PlaceRadios();
+        TogetherFitted.Swap();          // the solid cupboards give way to ones that open
         TogetherAtmosphere.Build();
         // the TV's screen plays what is cast to it
         foreach (var r in Object.FindObjectsByType<MeshRenderer>(FindObjectsInactive.Include, FindObjectsSortMode.None))

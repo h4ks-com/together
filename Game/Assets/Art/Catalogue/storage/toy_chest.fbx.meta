@@ -12,6 +12,11 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: paint_cream
+    second: {fileID: 2100000, guid: adf4a96f94539ec42a2073be07b99495, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: paint_mint
     second: {fileID: 2100000, guid: 88c299730ee7dda41b595dcd48a5fd0b, type: 2}
   - first:

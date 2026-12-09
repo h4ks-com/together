@@ -2,15 +2,144 @@
  "id": "fridge_retro",
  "cat": "kitchen",
  "size": [
-  0.62,
-  0.683,
-  1.6
+  0.629,
+  0.755,
+  1.597
  ],
- "tris": 1140,
- "tris_modelled": 1140,
+ "tris": 19924,
+ "tris_modelled": 19924,
  "materials": {
   "paint_mint": "#BFE8D6",
+  "plastic_white": "#F6F4EE",
   "metal_chrome": "#DDE2E6",
-  "plastic_black": "#2B2730"
- }
+  "plastic_black": "#2B2730",
+  "plastic_cream": "#EFE6D6",
+  "lamp_bulb": "#FFF3D0",
+  "glass_clear": "#DDEFF0",
+  "paint_pink": "#F5B8C8",
+  "glass_crisper": "#CFE9DF",
+  "rubber_grey": "#B9B6B2",
+  "paint_peach": "#F7C5A8",
+  "paper_note": "#FFF8E8"
+ },
+ "marks": {},
+ "parts": [
+  {
+   "name": "crisper_left",
+   "kind": "drawer"
+  },
+  {
+   "name": "crisper_right",
+   "kind": "drawer"
+  },
+  {
+   "name": "door_fridge",
+   "kind": "door"
+  },
+  {
+   "name": "door_freezer",
+   "kind": "door"
+  }
+ ],
+ "insides": [
+  {
+   "name": "shelf_1",
+   "part": null,
+   "size": [
+    0.5,
+    0.386,
+    0.21
+   ]
+  },
+  {
+   "name": "shelf_2",
+   "part": null,
+   "size": [
+    0.5,
+    0.386,
+    0.22
+   ]
+  },
+  {
+   "name": "shelf_3",
+   "part": null,
+   "size": [
+    0.5,
+    0.386,
+    0.19
+   ]
+  },
+  {
+   "name": "crisper_left",
+   "part": "crisper_left",
+   "size": [
+    0.234,
+    0.472,
+    0.233
+   ]
+  },
+  {
+   "name": "crisper_right",
+   "part": "crisper_right",
+   "size": [
+    0.234,
+    0.472,
+    0.233
+   ]
+  },
+  {
+   "name": "freezer_floor",
+   "part": null,
+   "size": [
+    0.5,
+    0.508,
+    0.146
+   ]
+  },
+  {
+   "name": "freezer_shelf",
+   "part": null,
+   "size": [
+    0.5,
+    0.508,
+    0.171
+   ]
+  },
+  {
+   "name": "door_fridge_rack_1",
+   "part": "door_fridge",
+   "size": [
+    0.44,
+    0.073,
+    0.19
+   ]
+  },
+  {
+   "name": "door_fridge_rack_2",
+   "part": "door_fridge",
+   "size": [
+    0.44,
+    0.073,
+    0.19
+   ]
+  },
+  {
+   "name": "door_fridge_rack_3",
+   "part": "door_fridge",
+   "size": [
+    0.44,
+    0.073,
+    0.19
+   ]
+  },
+  {
+   "name": "door_freezer_rack_1",
+   "part": "door_freezer",
+   "size": [
+    0.44,
+    0.073,
+    0.19
+   ]
+  }
+ ]
 }

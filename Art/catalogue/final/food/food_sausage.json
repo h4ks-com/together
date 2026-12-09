@@ -1,0 +1,16 @@
+{
+ "id": "food_sausage",
+ "cat": "food",
+ "size": [
+  0.148,
+  0.094,
+  0.029
+ ],
+ "tris": 2752,
+ "tris_modelled": 2752,
+ "materials": {
+  "food_sausage_raw": "#DC8E7F",
+  "food_sausage_tie": "#F1D9C9"
+ },
+ "marks": {}
+}

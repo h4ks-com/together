@@ -1,6 +1,7 @@
 import os, sys, math, random
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'))
 import cat_kit as K
+import casework as C
 tk = K.start('toy_chest')
 M = tk.mat
 c = tk.col('item')
@@ -22,18 +23,24 @@ tk.box('side_R', W / 2 - 0.02, -D / 2, B, W / 2, D / 2, H, pink, c, bevel=0.008,
 tk.box('front', -W / 2 + 0.02, -D / 2, B, W / 2 - 0.02, -D / 2 + 0.02, H, mint, c, bevel=0.006, segs=3)
 tk.box('back', -W / 2 + 0.02, D / 2 - 0.02, B, W / 2 - 0.02, D / 2, H, mint, c, bevel=0.006, segs=3)
 # a painted lip inside the top edge
-tk.box('lip', -W / 2 + 0.02, -D / 2 + 0.02, H - 0.03, W / 2 - 0.02, D / 2 - 0.02, H - 0.012, pink_d, c, bevel=0.004, segs=2)
+for k, (a, b, c0, d) in enumerate(((-W / 2 + 0.02, W / 2 - 0.02, -D / 2 + 0.02, -D / 2 + 0.03), (-W / 2 + 0.02, W / 2 - 0.02, D / 2 - 0.03, D / 2 - 0.02),
+                                   (-W / 2 + 0.02, -W / 2 + 0.03, -D / 2 + 0.03, D / 2 - 0.03), (W / 2 - 0.03, W / 2 - 0.02, -D / 2 + 0.03, D / 2 - 0.03))):
+    tk.box('lip_%d' % k, a, c0, H - 0.03, b, d, H - 0.012, pink_d, c)
+tk.box('lining', -W / 2 + 0.02, -D / 2 + 0.02, B - 0.002, W / 2 - 0.02, D / 2 - 0.02, B + 0.006, cream, c)
 # lid: rounded, with a moulding around the edge
-tk.soft('lid', -W / 2 - 0.01, -D / 2 - 0.01, H, W / 2 + 0.01, D / 2 + 0.01, H + 0.05, pink, c, r=0.03, puff=0.012, cuts=6)
-tk.box('lid_rim', -W / 2 - 0.012, -D / 2 - 0.012, H - 0.005, W / 2 + 0.012, D / 2 + 0.012, H + 0.006, pink_d, c, bevel=0.005, segs=2)
+L = []
+L.append(tk.soft('lid', -W / 2 - 0.01, -D / 2 - 0.01, H, W / 2 + 0.01, D / 2 + 0.01, H + 0.05, pink, c, r=0.03, puff=0.012, cuts=6))
+L.append(tk.box('lid_rim', -W / 2 - 0.012, -D / 2 - 0.012, H + 0.0, W / 2 + 0.012, D / 2 + 0.012, H + 0.008, pink_d, c, bevel=0.003, segs=2))
 # two brass hinges at the back, a handle on the lid
 for x in (-0.22, 0.22):
     tk.rod('hinge', (x, D / 2 + 0.004, H + 0.004), (x, D / 2 + 0.014, H + 0.004), 0.006, brass, c, segs=8)
 tk.box('hinge_plate', -0.26, D / 2 + 0.002, H - 0.01, 0.26, D / 2 + 0.008, H + 0.01, brass, c, bevel=0.002, segs=2)
 # lid handle: a turned knob pair with a bar
-tk.arc('lid_handle', (0.0, 0.0, H + 0.02), 0.09, 180, 0, 0.007, brass, c, plane='xz', steps=20, segs=8)
+L.append(tk.arc('lid_handle', (0.0, 0.0, H + 0.02), 0.09, 180, 0, 0.007, brass, c, plane='xz', steps=20, segs=8))
 for x in (-0.07, 0.07):
-    tk.cyl('handle_post', x, 0, H + 0.04, H + 0.06, 0.008, 0.008, brass, c, segs=10)
+    L.append(tk.cyl('handle_post', x, 0, H + 0.04, H + 0.06, 0.008, 0.008, brass, c, segs=10))
+C.lid('lid', L, D / 2 + 0.006, H + 0.004, angle=100)
+C.bay('box', -W / 2 + 0.03, W / 2 - 0.03, -D / 2 + 0.03, D / 2 - 0.03, B, H - 0.02)
 # feet: small painted cubes on the base
 for x in (-W / 2 + 0.06, W / 2 - 0.06):
     for y in (-D / 2 + 0.06, D / 2 - 0.06):

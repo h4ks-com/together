@@ -172,6 +172,17 @@ namespace Together.UI
             if (col.GetComponentInParent<Washer>() != null) return Mess.OnPerson((byte)(NetGame.Instance != null ? NetGame.Instance.MyId : 0)) > 0 ? "wash the paint off" : null;
             // (a secret door's spot and a ladder say their own piece, and a secret stays one)
             if (col.GetComponentInParent<SecretSpot>() != null || col.GetComponentInParent<Ladder>() != null) return null;
+            var openPart = col.GetComponentInParent<Together.Build.OpenPart>();
+            if (openPart != null) return openPart.Word;
+            var worded = col.GetComponentInParent<Together.Cooking.IWorded>();      // food, pans, plates, the cooker, the sink say their own piece
+            if (worded != null)
+            {
+                string say = worded.Word(me);
+                if (say != null) return say;
+                var thing = col.GetComponentInParent<Placed>();
+                hands = thing != null && Hands.CanTake(thing);
+                return null;
+            }
             if (col.GetComponentInParent<IUsable>() != null) return "use";
             if (col.GetComponentInParent<Jacket>() != null) return "put the jacket on";
             var door = col.GetComponentInParent<Door>();

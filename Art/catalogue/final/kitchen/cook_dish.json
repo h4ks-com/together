@@ -1,0 +1,27 @@
+{
+ "id": "cook_dish",
+ "cat": "kitchen",
+ "size": [
+  0.316,
+  0.276,
+  0.063
+ ],
+ "tris": 11760,
+ "tris_modelled": 11760,
+ "materials": {
+  "ceramic_dish_pink": "#F6B8C2",
+  "ceramic_dish_cream": "#FBF3E8"
+ },
+ "marks": {
+  "floor": [
+   0.5,
+   0.111,
+   0.5
+  ],
+  "rim": [
+   0.864,
+   0.921,
+   0.5
+  ]
+ }
+}

@@ -15,11 +15,14 @@ mirror = M('mirror', '#E6F0F2', rough=0.05, paint=0.0)
 
 # top, body with four drawers, short feet
 F.slab('top', -0.45, -0.25, 0.72, 0.45, 0.25, 0.75, honey, c, bev=0.015)
-F.slab('body', -0.42, -0.22, 0.08, 0.42, 0.22, 0.72, blush, c, bev=0.01)
-for (x0, x1) in ((-0.4, -0.02), (0.02, 0.4)):
-    for (z0, z1) in ((0.42, 0.68), (0.1, 0.38)):
-        F.drawer('drawer', x0, z0, x1, z1, -0.22, blush, c, depth=0.02)
-        F.knob('knob', (x0 + x1) / 2, -0.24, (z0 + z1) / 2, brass, c, r=0.013)
+import casework as C
+C.case('body', -0.42, 0.42, -0.22, 0.22, 0.08, 0.72, blush, c, t=0.018, bev=0.006)
+C.upright('body_mid', 0.0, -0.22, 0.21, 0.098, 0.702, blush, c, t=0.03)
+n = 0
+for side, (x0, x1) in (('left', (-0.41, -0.008)), ('right', (0.008, 0.41))):
+    tk.box('rail', x0 + 0.01, -0.218, 0.394, x1 - 0.01, -0.18, 0.406, blush, c)
+    for row, (z0, z1) in (('top', (0.412, 0.71)), ('low', (0.09, 0.388))):
+        C.drawer('drawer_%s_%s' % (side, row), x0, x1, z0, z1, -0.22, 0.4, blush, honey, c, t=0.02, pull=brass, pull_kind='knob', gap=0.022, sides=0.2)
 for x in (-0.4, 0.4):
     for y in (-0.2, 0.2):
         F.leg('foot', x, y, 0.08, honey, c, r=0.025)

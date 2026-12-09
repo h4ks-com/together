@@ -310,7 +310,21 @@ namespace Together.Games
                     break;
                 }
             }
-            if (_pottedThisShot.Contains(8)) Together.UI.Toasts.Tell("game", "Pool", $"{(_striker == MyId() ? "You" : GamesHub.NameOf(_striker))} potted the black.", "pool:black", 8f);
+            if (_pottedThisShot.Contains(8))
+            {
+                // the frame is over. Whoever potted the black with all their own balls down (and kept the white up) has
+                // won it; potted too soon, or with the white, the other player has.
+                bool spots = _spots == _striker, stripes = _stripes == _striker;
+                bool cleared = (spots || stripes) && !sim.balls[0].down;
+                if (cleared) for (int i = 1; i < 16; i++) if (i != 8 && PoolSim.IsSpot(i) == spots && !sim.balls[i].down) { cleared = false; break; }
+                byte other = spots ? _stripes : stripes ? _spots : (byte)0xFE;
+                byte winner = cleared ? _striker : other;
+                string who = _striker == MyId() ? "You" : GamesHub.NameOf(_striker);
+                Together.UI.Toasts.Tell("game", "Pool", winner == 0xFE || winner == 0xFF ? $"{who} potted the black."
+                    : winner == _striker ? $"{who} potted the black and won the frame!" : $"{who} potted the black too soon: {(winner == MyId() ? "you win" : GamesHub.NameOf(winner) + " wins")} the frame.", "pool:black", 8f);
+                if (winner != 0xFE && winner != 0xFF && Together.Cooking.Kitchen.Decides)
+                    Together.Cooking.Wallet.Earn(GamesHub.NameOf(winner), other != 0xFE && other != 0xFF && other != _striker || winner != _striker ? 3f : 1f, "winning a frame of pool");
+            }
             _pottedThisShot.Clear();
             Debug.Log($"[Pool] {Key}: shot over; down: {Down()}; spots {GamesHub.NameOf(_spots)}, stripes {GamesHub.NameOf(_stripes)}");
             if (_striker == MyId()) Share(NetGame.Everyone, "state");      // the striker has the last word

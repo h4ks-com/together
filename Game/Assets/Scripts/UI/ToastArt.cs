@@ -157,6 +157,7 @@ namespace Together.UI
                     d = Or(d, Line(x, y, -0.2f, 0.56f, 0.64f, 0.76f, 0.14f));
                     return d;
                 }
+                case "coin": return Or(Ring(x, y, 0, 0, 0.82f, 0.12f), Box(x, y, 0, 0, 0.1f, 0.4f, 0.05f));      // a coin, edge and stamp
                 case "game":
                 {
                     // a die, showing five

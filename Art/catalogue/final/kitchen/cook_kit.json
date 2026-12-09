@@ -1,0 +1,16 @@
+{
+ "id": "cook_kit",
+ "cat": "kitchen",
+ "size": [
+  2.12,
+  0.24,
+  0.504
+ ],
+ "tris": 14474,
+ "tris_modelled": 14474,
+ "materials": {
+  "paper_kit_tray": "#EDE6DA",
+  "food_plain": "#FFFFFF"
+ },
+ "marks": {}
+}

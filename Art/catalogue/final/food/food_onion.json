@@ -1,0 +1,16 @@
+{
+ "id": "food_onion",
+ "cat": "food",
+ "size": [
+  0.082,
+  0.082,
+  0.11
+ ],
+ "tris": 4104,
+ "tris_modelled": 4104,
+ "materials": {
+  "food_onion_skin": "#D9A25A",
+  "food_onion_dry": "#B98A52"
+ },
+ "marks": {}
+}
