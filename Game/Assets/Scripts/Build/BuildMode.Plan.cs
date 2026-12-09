@@ -165,13 +165,9 @@ namespace Together.Build
             _plan = YourHouse.Editable();
             _drag = null;
             if (_cam != null) { _wasOrtho = _cam.orthographic; }
-            if (_planCanvas == null)
-            {
-                _planCanvas = new GameObject("Plan overlay").AddComponent<Canvas>();
-                _planCanvas.renderMode = RenderMode.ScreenSpaceOverlay;
-                _planCanvas.sortingOrder = 85;      // under the panel
-            }
+            EnsureOverlay();      // (under the panel)
             _planCanvas.gameObject.SetActive(true);
+            if (YourHouse.Site != null) SiteStoreys();
             _storey = Mathf.Clamp(_storey, 0, _plan.storeys.Count - 1);
         }
 
@@ -188,7 +184,7 @@ namespace Together.Build
 
         // ------------------------------------------------------------------ drawing over the view
 
-        Vector2 PScreen(float x, float y) => _cam.WorldToScreenPoint(PlanDoc.World(x, y, PStorey.z));
+        Vector2 PScreen(float x, float y) => _cam.WorldToScreenPoint(PlanDoc.World(x, y, _plan != null ? PStorey.z : 0));
 
         Vector2 PMouse(Mouse mouse)
         {
@@ -216,6 +212,7 @@ namespace Together.Build
             img.gameObject.SetActive(true);
             img.transform.SetSiblingIndex(_pUsed + _tUsed - 1);
             img.color = c;
+            img.rectTransform.pivot = Vector2.zero; img.rectTransform.localRotation = Quaternion.identity;
             img.rectTransform.anchoredPosition = new Vector2(a.x - growPx, a.y - growPx);
             img.rectTransform.sizeDelta = new Vector2(b.x - a.x + growPx * 2, b.y - a.y + growPx * 2);
             return img;
@@ -336,9 +333,10 @@ namespace Together.Build
             var things = gone != null && gone.Count > 0 ? YourHouse.TakeOut(gone) : null;
             _planUndo.Add(new PlanStep { json = before, hung = hung, things = things }); if (_planUndo.Count > 100) _planUndo.RemoveAt(0);
             _planRedo.Clear();
-            bool first = !YourHouse.On;
+            bool first = !YourHouse.On && YourHouse.Site == null;
             if (hung != null) foreach (var (key, by) in hung) MoveThing(key, by);
             YourHouse.Commit(PlanDoc.FromJson(_plan.ToJson()), true);
+            if (YourHouse.Site != null) { SiteStoreys(); _storey = Mathf.Clamp(_storey, 0, _plan.storeys.Count - 1); Cutaway(); }
             Say(said + (lost > 0 ? $" {lost} door{(lost == 1 ? "" : "s")} or window{(lost == 1 ? "" : "s")} lost {(lost == 1 ? "its" : "their")} wall and went with it." : "")
                      + (first ? " This is now your house (lit live); \"As built\" brings the original back." : ""));
             _storey = Mathf.Clamp(_storey, 0, _plan.storeys.Count - 1);
@@ -365,6 +363,7 @@ namespace Together.Build
             _plan = PlanDoc.FromJson(step.json);
             if (hungBack != null) foreach (var (key, by) in hungBack) MoveThing(key, by);
             YourHouse.Commit(PlanDoc.FromJson(step.json), true);
+            if (YourHouse.Site != null) { SiteStoreys(); _storey = Mathf.Clamp(_storey, 0, _plan.storeys.Count - 1); Cutaway(); }
             if (!redo && step.things != null) foreach (var (was, _) in step.things) HouseLayout.Apply(was, true);
             _storey = Mathf.Clamp(_storey, 0, _plan.storeys.Count - 1);
             return true;
@@ -526,7 +525,7 @@ namespace Together.Build
             PEnd();
 
             if (_info != null)
-                _info.text = $"{st.name}   (Page Up / Page Down: other floors)   ·   {(YourHouse.On ? "Your house" : "The house as built")}\n{tip}" +
+                _info.text = $"{st.name}   (Page Up / Page Down: other floors)   ·   {(YourHouse.Site != null ? Street.Plot(YourHouse.Site)?.name + ", on the street" : YourHouse.On ? "Your house" : "The house as built")}\n{tip}" +
                              "\nMiddle-drag, right-drag or W A S D moves the view · wheel zooms · Ctrl+Z undo · Ctrl+Y redo" +
                              $" · {Controls.Describe(Controls.Get("build")[0])} or Esc leaves build mode" +
                              (Time.unscaledTime < _sayUntil ? "\n" + _said : "");
@@ -1176,6 +1175,28 @@ namespace Together.Build
 
         void FillPlanTabs()
         {
+            if (YourHouse.Site != null)
+            {
+                // a house on the street: no "as built" to go back to, and nothing dug under it
+                Button(_tabs, "Back to the street map", () => SetMode("street")).name = "Tab_street";
+                Button(_tabs, "Add a storey on top", () =>
+                {
+                    string before = _plan.ToJson();
+                    string no = PlanOps.AddStorey(_plan);
+                    if (no != null) { Say(no); return; }
+                    PlanCommit(before, "A new storey, with the same rooms as the one below and no doors yet. It needs stairs: go down a floor and build some up to it.");
+                    _storey = _plan.storeys.Count - 1; _pivot.y = PStorey.z; Cutaway();
+                }).name = "Tab_add";
+                if (_plan != null && _plan.storeys.Count > 1) Button(_tabs, "Take the top storey off", () => AskStoreyOff(true)).name = "Tab_remove";
+                foreach (Transform t in _tabs)
+                {
+                    var label = t.GetComponentInChildren<Text>();
+                    if (label == null) continue;
+                    label.resizeTextForBestFit = true; label.resizeTextMinSize = 13; label.resizeTextMaxSize = 22;
+                    label.rectTransform.offsetMin = new Vector2(8, 0); label.rectTransform.offsetMax = new Vector2(-8, 0);
+                }
+                return;
+            }
             Button(_tabs, YourHouse.On ? "Showing: your house (switch)" : "Showing: as built (switch)", () =>
             {
                 if (!YourHouse.On && YourHouse.Doc == null) { Say("You haven't changed the house yet: change anything here and it becomes your house."); return; }

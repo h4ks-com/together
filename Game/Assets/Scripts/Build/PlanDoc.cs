@@ -75,10 +75,16 @@ namespace Together.Build
         /// <summary>How many storeys have been dug underneath the ones the house was built with (the stairwell starts above them).</summary>
         public int shaftFrom = 0;
         public int next = 1;
+        /// <summary>Put before every name this plan gives out, so two houses never share one (a house on the street has its plot's).</summary>
+        public string tag = "";
 
         /// <summary>The house as built stands on this much ground; the garden runs out to the hedge.</summary>
-        public static Rect4 Foot = new Rect4(0, 0, 26, 21);
-        public static readonly Rect4 Plot = new Rect4(-13.2f, -13.2f, 39.2f, 35.2f);
+        static Rect4 _foot = new Rect4(0, 0, 26, 21);
+        static readonly Rect4 HomePlot = new Rect4(-13.2f, -13.2f, 39.2f, 35.2f);
+        /// <summary>Set while the house on a plot of the street is being planned: the land its rooms may stand on.</summary>
+        public static Rect4? SiteLand;
+        public static Rect4 Foot { get => SiteLand ?? _foot; set => _foot = value; }
+        public static Rect4 Plot => SiteLand ?? HomePlot;
         /// <summary>The underside of the lawn (the garden is a step below the ground floor).</summary>
         public const float LawnUnder = -0.45f;
 
@@ -100,7 +106,16 @@ namespace Together.Build
         public IEnumerable<Room> RoomsOn(string storey) => rooms.Where(r => r.storey == storey);
         public Room RoomAt(string storey, float x, float y) => rooms.FirstOrDefault(r => r.storey == storey && r.Contains(x, y));
         public bool ShaftOn(string storey) => IndexOf(storey) >= shaftFrom && IndexOf(storey) < shaftFrom + shaftStoreys;
-        public string NewId(string prefix) => prefix + (next++);
+        public string NewId(string prefix) => tag + prefix + (next++);
+
+        /// <summary>Moves the whole plan across the ground (a house going with its plot).</summary>
+        public void Shift(float dx, float dy)
+        {
+            foreach (var r in rooms) { r.x0 += dx; r.x1 += dx; r.y0 += dy; r.y1 += dy; }
+            foreach (var o in openings) { if (o.axis == 'y') { o.pos += dy; o.at += dx; } else { o.pos += dx; o.at += dy; } }
+            foreach (var s in stairs) { s.x += dx; s.y += dy; }
+            foreach (var h in hatches) { h.x += dx; h.y += dy; }
+        }
 
         public static float Snap(float v) => Mathf.Round(v / Grid) * Grid;
         public static Vector3 World(float x, float y, float z) => new Vector3(-x, z, -y);
@@ -196,6 +211,7 @@ namespace Together.Build
         public string ToJson()
         {
             var j = new JObject { ["shaft"] = new JArray(shaft.Cast<object>().ToArray()), ["shaftStoreys"] = shaftStoreys, ["next"] = next };
+            if (!string.IsNullOrEmpty(tag)) j["tag"] = tag;
             if (shaftFrom != 0) j["shaftFrom"] = shaftFrom;      // (left out when nothing is dug, so a house without basements reads as it always did)
             j["storeys"] = new JArray(storeys.Select(s => new JObject { ["id"] = s.id, ["name"] = s.name, ["z"] = s.z, ["h"] = s.h }).ToArray());
             j["rooms"] = new JArray(rooms.Select(r => new JObject
@@ -221,6 +237,7 @@ namespace Together.Build
             d.shaftStoreys = (int?)j["shaftStoreys"] ?? 4;
             d.shaftFrom = (int?)j["shaftFrom"] ?? 0;
             d.next = (int?)j["next"] ?? 100;
+            d.tag = (string)j["tag"] ?? "";
             foreach (var s in j["storeys"] as JArray ?? new JArray()) d.storeys.Add(new Storey { id = (string)s["id"], name = (string)s["name"], z = (float)s["z"], h = (float)s["h"] });
             foreach (var r in j["rooms"] as JArray ?? new JArray())
             {

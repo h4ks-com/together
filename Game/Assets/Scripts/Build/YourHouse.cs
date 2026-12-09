@@ -19,9 +19,31 @@ namespace Together.Build
     public static class YourHouse
     {
         /// <summary>The plan (null until the house is first changed).</summary>
-        public static PlanDoc Doc { get; private set; }
+        public static PlanDoc Doc => Site != null ? Street.PlotDoc(Site) : _doc;
+        static PlanDoc _doc;
+        static bool _on;
         /// <summary>Is your house showing (rather than the house as built)?</summary>
-        public static bool On { get; private set; }
+        public static bool On => Site != null ? Street.PlotDoc(Site) != null : _on;
+
+        /// <summary>The plot of the street whose house the floor plan tools are working on (null: the first house).
+        /// While it is set, "the plan" and "your house" here mean that plot's house.</summary>
+        public static string Site { get; private set; }
+
+        /// <summary>Turns the floor plan tools to the house on a plot (null: back to the first house).</summary>
+        public static void Work(string plotId)
+        {
+            var p = plotId != null ? Street.Plot(plotId) : null;
+            Site = p?.id;
+            PlanDoc.SiteLand = p != null ? new PlanDoc.Rect4(p.x0 + 0.75f, p.y0 + 0.75f, p.x1 - 0.75f, p.y1 - 0.75f) : (PlanDoc.Rect4?)null;
+        }
+
+        /// <summary>A plan with one empty floor, for a plot with no house yet.</summary>
+        static PlanDoc Empty(string plotId)
+        {
+            var d = new PlanDoc { shaftStoreys = 0, shaft = new float[] { 0, 0, 0, 0 }, tag = plotId + "_", next = 1 };
+            d.storeys.Add(new PlanDoc.Storey { id = plotId + "_G", name = "Downstairs", z = 0, h = 2.6f });
+            return d;
+        }
 
         /// <summary>Things put away while the house as built is showing, because they stand in rooms only your house
         /// has. They come back, where they were, when your house does.</summary>
@@ -71,25 +93,26 @@ namespace Together.Build
         static string FilePath => Path.Combine(Application.persistentDataPath, "your_house.json");
 
         /// <summary>The plan to edit: yours, or a fresh copy of the built house.</summary>
-        public static PlanDoc Editable() => Doc != null ? PlanDoc.FromJson(Doc.ToJson()) : PlanDoc.Built();
+        public static PlanDoc Editable() => Site != null ? (Doc != null ? PlanDoc.FromJson(Doc.ToJson()) : Empty(Site)) : _doc != null ? PlanDoc.FromJson(_doc.ToJson()) : PlanDoc.Built();
 
         /// <summary>The host (or someone alone) sets the house: this plan, showing or not. Everyone is told; it is saved.</summary>
         public static void Commit(PlanDoc doc, bool on)
         {
+            if (Site != null) { Street.SetHouse(Site, doc); return; }
             var net = NetGame.Instance;
             if (net != null && net.InRoom && !net.IsHost) return;
-            bool wasOn = On; var wasDoc = Doc;
-            Doc = doc;
-            On = on && doc != null;
+            bool wasOn = _on; var wasDoc = _doc;
+            _doc = doc;
+            _on = on && doc != null;
             // going back to the house as built: what stands in rooms it doesn't have is put away until your house returns
-            if (wasOn && !On && wasDoc != null)
+            if (wasOn && !_on && wasDoc != null)
             {
                 var steps = TakeOut(ThingsLost(wasDoc, PlanDoc.Built()));
                 foreach (var (was, _) in steps) _away.Add(was);
                 if (steps.Count > 0) Debug.Log($"[House] {steps.Count} things in rooms the built house doesn't have are put away");
             }
-            HouseBuilder.Show(Doc, On);
-            if (!wasOn && On && _away.Count > 0)
+            HouseBuilder.Show(_doc, _on);
+            if (!wasOn && _on && _away.Count > 0)
             {
                 foreach (var s in _away) HouseLayout.Apply(s, true);
                 Debug.Log($"[House] {_away.Count} things put away are back in your house");
@@ -104,9 +127,9 @@ namespace Together.Build
             if (!HouseLayout.SaveEnabled) return;
             try
             {
-                if (Doc == null) return;
+                if (_doc == null) return;
                 var away = new JArray(_away.Select(s => new JObject { ["key"] = s.key, ["id"] = s.id, ["pos"] = new JArray(s.pos.x, s.pos.y, s.pos.z), ["rot"] = new JArray(s.rot.x, s.rot.y, s.rot.z, s.rot.w) }).ToArray());
-                File.WriteAllText(FilePath, new JObject { ["on"] = On, ["plan"] = JObject.Parse(Doc.ToJson()), ["away"] = away }.ToString(Newtonsoft.Json.Formatting.None));
+                File.WriteAllText(FilePath, new JObject { ["on"] = _on, ["plan"] = JObject.Parse(_doc.ToJson()), ["away"] = away }.ToString(Newtonsoft.Json.Formatting.None));
             }
             catch (Exception e) { Debug.LogWarning("[House] couldn't save your house: " + e.Message); }
         }
@@ -132,8 +155,8 @@ namespace Together.Build
                     }
                 }
                 catch (Exception e) { Debug.LogWarning("[House] couldn't read your house: " + e.Message); doc = null; on = false; }
-            Doc = doc; On = on && doc != null;
-            if (On || HouseBuilder.Yours) HouseBuilder.Show(Doc, On);
+            _doc = doc; _on = on && doc != null;
+            if (_on || HouseBuilder.Yours) HouseBuilder.Show(_doc, _on);
         }
 
         /// <summary>The host hands the house to someone (or everyone): the plan, and how its doors stand.</summary>
@@ -142,9 +165,9 @@ namespace Together.Build
             var net = NetGame.Instance;
             if (net == null || !net.InRoom || !net.IsHost) return;
             var doors = new JObject();
-            if (On) foreach (var d in Door.All) if (d != null && d.gameObject.activeInHierarchy && (d.State != 0 || d.locked)) doors[d.name] = new JArray(d.State, d.locked);
-            var header = new JObject { ["on"] = On, ["doors"] = doors };
-            net.SendEnvelope(to, "plan", header.ToString(Newtonsoft.Json.Formatting.None), On ? Encoding.UTF8.GetBytes(Doc.ToJson()) : null);
+            if (_on) foreach (var d in Door.All) if (d != null && d.gameObject.activeInHierarchy && (d.State != 0 || d.locked)) doors[d.name] = new JArray(d.State, d.locked);
+            var header = new JObject { ["on"] = _on, ["doors"] = doors };
+            net.SendEnvelope(to, "plan", header.ToString(Newtonsoft.Json.Formatting.None), _on ? Encoding.UTF8.GetBytes(_doc.ToJson()) : null);
         }
 
         /// <summary>A guest hears what the host's house is.</summary>

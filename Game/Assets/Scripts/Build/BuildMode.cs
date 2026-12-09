@@ -149,6 +149,7 @@ namespace Together.Build
             Cutaway();
             BuildPanel();
             if (_mode == "plan") PlanEnter();
+            if (_mode == "street") StreetEnter();
             Cursor.lockState = CursorLockMode.None;
             Cursor.visible = true;
             Debug.Log("[Build] build mode on");
@@ -158,6 +159,8 @@ namespace Together.Build
         {
             CancelCarry();
             PlanLeave();
+            StreetLeave();
+            if (YourHouse.Site != null) { YourHouse.Work(null); _plan = null; _storeys = HousePlan.Storeys; _storey = Mathf.Clamp(_storey, 0, _storeys.Count - 1); }
             _plan = null;
             _active = false;
             RestoreCutaway();
@@ -220,6 +223,7 @@ namespace Together.Build
             bool overPanel = EventSystem.current != null && EventSystem.current.IsPointerOverGameObject();
             bool ctrl = kb.leftCtrlKey.isPressed || kb.rightCtrlKey.isPressed;
             if (_mode == "plan" && (_drag != null || _ask != null || !kb.escapeKey.wasPressedThisFrame)) { PlanUpdate(kb, mouse, overPanel, ctrl); return; }
+            if (_mode == "street" && (_sDrag != null || _sDraw != null || _ask != null || !kb.escapeKey.wasPressedThisFrame)) { StreetUpdate(kb, mouse, overPanel, ctrl); return; }
             if (kb.escapeKey.wasPressedThisFrame) { if (_carrying != null) CancelCarry(); else Leave(); return; }
 
             MoveCamera(kb, mouse);
@@ -331,9 +335,15 @@ namespace Together.Build
         {
             if (_mode == mode) return;
             CancelCarry();
-            if (_mode == "plan") { PlanLeave(); _plan = null; }
+            if (_mode == "plan")
+            {
+                PlanLeave(); _plan = null;
+                if (YourHouse.Site != null) { YourHouse.Work(null); _storeys = HousePlan.Storeys; _storey = Mathf.Clamp(_storey, 0, _storeys.Count - 1); Cutaway(); }
+            }
+            if (_mode == "street") StreetLeave();
             _mode = mode;
             if (_mode == "plan") PlanEnter();
+            if (_mode == "street") StreetEnter();
             _box.positionCount = 0;
             ShowSwatches(null);
             FillTabs();
@@ -344,6 +354,7 @@ namespace Together.Build
         {
             foreach (Transform t in _tabs) Destroy(t.gameObject);
             if (_mode == "plan") FillPlanTabs();
+            else if (_mode == "street") FillStreetTabs();
             else if (_mode == "paint")
                 foreach (var g in Coverings.Groups)
                 {
@@ -876,7 +887,7 @@ namespace Together.Build
             mrow.childControlWidth = true; mrow.childControlHeight = true; mrow.childForceExpandWidth = false; mrow.childForceExpandHeight = false;
             var mfit = modes.gameObject.AddComponent<ContentSizeFitter>();
             mfit.horizontalFit = mfit.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
-            foreach (var (id, label) in new[] { ("things", "Furnish"), ("paint", "Decorate"), ("plan", "Floor plan") })
+            foreach (var (id, label) in new[] { ("things", "Furnish"), ("paint", "Decorate"), ("plan", "Floor plan"), ("street", "Street") })
             {
                 var mode = id;
                 var b = Button(_modes, label, () => SetMode(mode));
@@ -932,6 +943,7 @@ namespace Together.Build
             foreach (Transform t in _tiles) Destroy(t.gameObject);
             _tiles.anchoredPosition = new Vector2(0, _tiles.anchoredPosition.y);      // a new category starts at its beginning
             if (_mode == "plan") FillPlanTiles();
+            else if (_mode == "street") FillStreetTiles();
             else if (_mode == "paint") FillCoverTiles();
             else foreach (var it in _catalogue.Where(c => c.cat == _category))
             {

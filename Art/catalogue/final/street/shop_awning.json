@@ -1,0 +1,23 @@
+{
+ "id": "shop_awning",
+ "cat": "street",
+ "size": [
+  3.624,
+  1.07,
+  0.875
+ ],
+ "tris": 506,
+ "tris_modelled": 506,
+ "materials": {
+  "cloth_shop_awning_pink": "#F6A6BE",
+  "cloth_shop_awning_cream": "#FBF3E4",
+  "metal_street_iron": "#34403C"
+ },
+ "marks": {
+  "front": [
+   0.5,
+   0.982,
+   0.566
+  ]
+ }
+}

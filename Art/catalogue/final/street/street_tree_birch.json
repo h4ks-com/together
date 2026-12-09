@@ -1,0 +1,19 @@
+{
+ "id": "street_tree_birch",
+ "cat": "street",
+ "size": [
+  3.866,
+  3.625,
+  8.871
+ ],
+ "tris": 33514,
+ "tris_modelled": 33514,
+ "materials": {
+  "wood_street_bark_birch": "#EEEAE2",
+  "wood_street_birch_mark": "#3D3833",
+  "plant_street_birch_0": "#A9CF7A",
+  "plant_street_birch_1": "#8FBE68",
+  "plant_street_birch_2": "#C3DD8A"
+ },
+ "marks": {}
+}

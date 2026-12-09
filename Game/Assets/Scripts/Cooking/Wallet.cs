@@ -142,6 +142,11 @@ namespace Together.Cooking
                 if (net != null && net.IsHost) Shop.Order(net.NameOf(from) ?? "Someone", order.Select(x => (string)x).ToList(), from);
                 return;
             }
+            if (h["buy"] is JArray buy && h["at"] is JArray ba && ba.Count == 3)
+            {
+                if (net != null && net.IsHost) Shop.Buy(net.NameOf(from) ?? "Someone", buy.Select(x => (string)x).ToList(), from, new Vector3((float)ba[0], (float)ba[1], (float)ba[2]), Quaternion.Euler(0, (float?)h["yaw"] ?? 0, 0));
+                return;
+            }
             if (h["said"] != null) { Together.UI.Toasts.Say("coin", (string)h["said"], "wallet"); return; }
             if (from != RelayProtocol.HostId || (string)h["n"] != Me) return;
             _mine = (float?)h["bal"] ?? 0f;
@@ -171,6 +176,35 @@ namespace Together.Cooking
             return "Ordered.";
         }
 
+        /// <summary>I pay for these at the corner shop (no delivery to pay): they are set down in a crate at the till.</summary>
+        public static void BuyMine(List<string> ids, Vector3 at, Quaternion rot)
+        {
+            ids = ids.Where(i => Food.Get(i) != null).Take(24).ToList();
+            if (ids.Count == 0) return;
+            var net = NetGame.Instance;
+            if (Kitchen.Decides) { Buy(net != null ? net.playerName : "Player", ids, 255, at, rot); return; }
+            net.SendEnvelope(RelayProtocol.HostId, "wallet", new JObject { ["buy"] = new JArray(ids.ToArray()), ["at"] = new JArray(at.x, at.y, at.z), ["yaw"] = rot.eulerAngles.y }.ToString(Formatting.None));
+        }
+
+        public static string Buy(string name, List<string> ids, byte from, Vector3 at, Quaternion rot)
+        {
+            ids = ids.Where(i => Food.Get(i) != null).Take(24).ToList();
+            float cost = ids.Select(Food.Get).Sum(i => i.price);
+            string said;
+            if (ids.Count == 0) said = "Nothing in the basket.";
+            else if (!Wallet.Spend(name, cost, "the corner shop (" + ids.Count + " things)")) said = "Not enough money: that comes to " + Food.Money(cost) + ".";
+            else
+            {
+                said = "Paid " + Food.Money(cost) + ". Your shopping is in the crate at the till.";
+                if (Kitchen.Instance != null) Kitchen.Instance.StartCoroutine(Deliver(ids, at, rot));
+            }
+            var net = NetGame.Instance;
+            if (from != 255 && net != null && net.InRoom) net.SendEnvelope(from, "wallet", new JObject { ["said"] = said }.ToString(Formatting.None));
+            else if (from == 255) Together.UI.Toasts.Say("coin", said, "wallet");
+            Debug.Log($"[Shop] {name} at the corner shop: {said}");
+            return said;
+        }
+
         public static string Order(string name, List<string> ids, byte from)
         {
             ids = ids.Where(i => Food.Get(i) != null).Take(24).ToList();
@@ -188,11 +222,12 @@ namespace Together.Cooking
             return said;
         }
 
-        static System.Collections.IEnumerator Deliver(List<string> ids)
+        static System.Collections.IEnumerator Deliver(List<string> ids, Vector3? spot = null, Quaternion? turned = null)
         {
-            yield return new WaitForSeconds(Application.isBatchMode ? 0.5f : 8f);
+            if (spot == null) yield return new WaitForSeconds(Application.isBatchMode ? 0.5f : 8f);
             Vector3 at; Quaternion rot;
-            Stock.DoorSpot(out at, out rot);
+            if (spot != null) { at = spot.Value; rot = turned ?? Quaternion.identity; }
+            else Stock.DoorSpot(out at, out rot);
             string crateKey = HouseLayout.NewKey();
             HouseLayout.Apply(new HouseLayout.State { key = crateKey, id = "delivery_crate", present = true, pos = at, rot = rot }, true);
             yield return null;
@@ -205,6 +240,7 @@ namespace Together.Cooking
                 Vector3 p = at + right * ((cell % perRow) - (perRow - 1) / 2f) * 0.12f + fwd * ((cell / perRow) - (rows - 1) / 2f) * 0.1f + Vector3.up * (0.07f + layer * 0.12f);
                 HouseLayout.Apply(new HouseLayout.State { key = HouseLayout.NewKey(), id = "food_" + ids[i], present = true, pos = p, rot = rot }, true);
             }
+            if (spot != null) { Debug.Log($"[Shop] bagged {ids.Count} things at {at}"); yield break; }
             Games.Sounds.Play("ding", at, 0.7f, 0.8f);
             var net = NetGame.Instance;
             string words = "Your shopping is at the front door.";

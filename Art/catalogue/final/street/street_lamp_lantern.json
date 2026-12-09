@@ -1,0 +1,28 @@
+{
+ "id": "street_lamp_lantern",
+ "cat": "street",
+ "size": [
+  0.649,
+  0.416,
+  3.561
+ ],
+ "tris": 8862,
+ "tris_modelled": 8862,
+ "materials": {
+  "metal_street_iron": "#34403C",
+  "lamp_street_glass": "#FFE7B0",
+  "metal_street_brass": "#D9B36A"
+ },
+ "marks": {
+  "light": [
+   0.5,
+   0.829,
+   0.5
+  ],
+  "front": [
+   0.5,
+   0.0,
+   1.703
+  ]
+ }
+}

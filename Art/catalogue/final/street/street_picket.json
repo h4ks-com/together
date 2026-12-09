@@ -1,0 +1,15 @@
+{
+ "id": "street_picket",
+ "cat": "street",
+ "size": [
+  2.0,
+  0.05,
+  0.899
+ ],
+ "tris": 528,
+ "tris_modelled": 528,
+ "materials": {
+  "paint_street_picket": "#FBF6EC"
+ },
+ "marks": {}
+}

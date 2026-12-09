@@ -1,0 +1,33 @@
+{
+ "id": "shop_selfcheckout",
+ "cat": "street",
+ "size": [
+  1.12,
+  0.64,
+  1.84
+ ],
+ "tris": 2252,
+ "tris_modelled": 2252,
+ "materials": {
+  "paint_shop_mint": "#BFE3D0",
+  "metal_shop_dark": "#4A3A2E",
+  "metal_shop_steel": "#C9CED2",
+  "glass_shop_scanner": "#2B3440",
+  "paint_shop_cream": "#FBF3E4",
+  "paper_shop_bag": "#D8B98C",
+  "lamp_shop_screen": "#CFEFFF",
+  "lamp_shop_green": "#9EF0B0"
+ },
+ "marks": {
+  "front": [
+   0.509,
+   0.0,
+   1.578
+  ],
+  "bag": [
+   0.777,
+   0.304,
+   0.484
+  ]
+ }
+}

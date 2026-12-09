@@ -1,0 +1,24 @@
+{
+ "id": "shop_sign",
+ "cat": "street",
+ "size": [
+  3.06,
+  0.062,
+  0.62
+ ],
+ "tris": 18616,
+ "tris_modelled": 18616,
+ "materials": {
+  "paint_shop_cream": "#FBF3E4",
+  "paint_shop_mint": "#BFE3D0",
+  "paint_shop_sign_ink": "#C7577C",
+  "metal_shop_brass": "#D9B36A"
+ },
+ "marks": {
+  "front": [
+   0.5,
+   0.5,
+   9.677
+  ]
+ }
+}

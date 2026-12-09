@@ -1,0 +1,17 @@
+{
+ "id": "street_hedge",
+ "cat": "street",
+ "size": [
+  2.484,
+  0.743,
+  1.258
+ ],
+ "tris": 4028,
+ "tris_modelled": 4028,
+ "materials": {
+  "plant_street_leaf_b": "#4C8750",
+  "plant_street_leaf_a": "#5E9A56",
+  "plant_street_leaf_c": "#7DB567"
+ },
+ "marks": {}
+}

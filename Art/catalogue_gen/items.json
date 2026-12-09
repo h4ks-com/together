@@ -1996,6 +1996,167 @@
    "p": "wooden crate that shopping is delivered in",
    "size": 0.56,
    "faces": 8000
+  },
+  {
+   "id": "street_lamp_lantern",
+   "cat": "street",
+   "p": "street lamp: an old lantern on a cast post",
+   "size": 3.561,
+   "faces": 14000
+  },
+  {
+   "id": "street_lamp_crook",
+   "cat": "street",
+   "p": "street lamp: a crook with a hanging bell shade",
+   "size": 3.707,
+   "faces": 14000
+  },
+  {
+   "id": "street_lamp_globe",
+   "cat": "street",
+   "p": "street lamp: a frosted globe on a cast post",
+   "size": 3.351,
+   "faces": 14000
+  },
+  {
+   "id": "street_drain",
+   "cat": "street",
+   "p": "drain grate for the gutter",
+   "size": 0.54,
+   "faces": 2000
+  },
+  {
+   "id": "street_hedge",
+   "cat": "street",
+   "p": "two metres of clipped hedge",
+   "size": 2.484,
+   "faces": 6000
+  },
+  {
+   "id": "street_picket",
+   "cat": "street",
+   "p": "two metres of white picket fence",
+   "size": 2.0,
+   "faces": 3000
+  },
+  {
+   "id": "street_picket_post",
+   "cat": "street",
+   "p": "post for a picket fence",
+   "size": 1.14,
+   "faces": 800
+  },
+  {
+   "id": "street_gate",
+   "cat": "street",
+   "p": "garden gate under a rose arch",
+   "size": 2.436,
+   "faces": 60000
+  },
+  {
+   "id": "street_postbox",
+   "cat": "street",
+   "p": "American kerbside mailbox on a post",
+   "size": 1.215,
+   "faces": 6000
+  },
+  {
+   "id": "street_tree_maple",
+   "cat": "street",
+   "p": "maple tree",
+   "size": 8.586,
+   "faces": 40000
+  },
+  {
+   "id": "street_tree_cherry",
+   "cat": "street",
+   "p": "cherry tree in blossom",
+   "size": 7.292,
+   "faces": 40000
+  },
+  {
+   "id": "street_tree_birch",
+   "cat": "street",
+   "p": "silver birch",
+   "size": 8.871,
+   "faces": 40000
+  },
+  {
+   "id": "street_bush_hydrangea",
+   "cat": "street",
+   "p": "hydrangea bush in flower",
+   "size": 1.444,
+   "faces": 30000
+  },
+  {
+   "id": "street_bush_box",
+   "cat": "street",
+   "p": "box bush clipped into a ball",
+   "size": 1.014,
+   "faces": 12000
+  },
+  {
+   "id": "street_flowerbed",
+   "cat": "street",
+   "p": "flower bed of tulips, edged with stones",
+   "size": 2.345,
+   "faces": 60000
+  },
+  {
+   "id": "street_bench",
+   "cat": "street",
+   "p": "park bench, wooden slats on cast-iron ends",
+   "size": 1.6,
+   "faces": 12000
+  },
+  {
+   "id": "shop_shelf",
+   "cat": "street",
+   "p": "shop shelving, four shelves",
+   "size": 1.74,
+   "faces": 4000
+  },
+  {
+   "id": "shop_counter",
+   "cat": "street",
+   "p": "shop counter, panelled, oak top",
+   "size": 2.08,
+   "faces": 3000
+  },
+  {
+   "id": "shop_till",
+   "cat": "street",
+   "p": "old brass cash register",
+   "size": 0.53,
+   "faces": 9000
+  },
+  {
+   "id": "shop_selfcheckout",
+   "cat": "street",
+   "p": "self-checkout with a screen and a bagging shelf",
+   "size": 1.84,
+   "faces": 8000
+  },
+  {
+   "id": "shop_basket",
+   "cat": "street",
+   "p": "wicker shopping basket",
+   "size": 0.476,
+   "faces": 9000
+  },
+  {
+   "id": "shop_sign",
+   "cat": "street",
+   "p": "shop name board, raised letters",
+   "size": 3.06,
+   "faces": 22000
+  },
+  {
+   "id": "shop_awning",
+   "cat": "street",
+   "p": "striped shop awning, scalloped",
+   "size": 3.624,
+   "faces": 6000
   }
  ]
 }

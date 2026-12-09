@@ -1,0 +1,26 @@
+{
+ "id": "shop_till",
+ "cat": "street",
+ "size": [
+  0.53,
+  0.44,
+  0.535
+ ],
+ "tris": 7584,
+ "tris_modelled": 7584,
+ "materials": {
+  "stone_shop_marble": "#EFEAE4",
+  "metal_shop_brass": "#D9B36A",
+  "metal_shop_dark": "#4A3A2E",
+  "paint_shop_flag": "#F6A6BE",
+  "paint_shop_key": "#FBF3E4",
+  "glass_shop_till": "#DDEFF2"
+ },
+ "marks": {
+  "front": [
+   0.434,
+   0.0,
+   1.864
+  ]
+ }
+}

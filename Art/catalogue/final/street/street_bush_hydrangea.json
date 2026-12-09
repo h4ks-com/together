@@ -1,0 +1,20 @@
+{
+ "id": "street_bush_hydrangea",
+ "cat": "street",
+ "size": [
+  1.444,
+  1.361,
+  1.091
+ ],
+ "tris": 22448,
+ "tris_modelled": 22448,
+ "materials": {
+  "plant_street_leaf_b": "#4C8750",
+  "plant_street_leaf_a": "#5E9A56",
+  "plant_street_leaf_c": "#7DB567",
+  "paint_street_hydrangea_a": "#9DB7EE",
+  "paint_street_hydrangea_b": "#C7A8E6",
+  "paint_street_hydrangea_c": "#F2B0CF"
+ },
+ "marks": {}
+}

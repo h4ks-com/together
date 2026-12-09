@@ -28,6 +28,35 @@ namespace Together.Build
 
         // ------------------------------------------------------------------ materials
 
+        /// <summary>One of the house's own materials by name (made in that colour if the house has none).</summary>
+        public static Material Material(string name, string fallbackHex) => Mat(name, fallbackHex);
+
+        // (set while a house on the street is being made: its own wall and roof colours, and a pitched roof)
+        static Material _facadeNow, _roofNow;
+        static bool _pitched;
+
+        /// <summary>Builds another house from its plan and leaves the first one be: a house on a plot of the street,
+        /// with its own outside wall and roof colours and a pitched roof. Nothing is put away for it.</summary>
+        public static GameObject Make(PlanDoc d, string name, Color wall, Color roof)
+        {
+            var keep = _root;
+            GameObject made = null;
+            try
+            {
+                _facadeNow = new Material(Mat("facade_render", "F1DCC6")) { name = "facade_" + name };
+                _facadeNow.SetColor("_BaseColor", wall);
+                _roofNow = new Material(Mat("roof_tile", "9A5B4E")) { name = "roof_" + name };
+                _roofNow.SetColor("_BaseColor", roof);
+                _pitched = true;
+                Build(d);
+                made = _root;
+                made.name = name;
+            }
+            catch (Exception e) { Debug.LogError("[House] couldn't build " + name + ": " + e); if (_root != keep && _root != null) UnityEngine.Object.Destroy(_root); }
+            finally { _root = keep; _facadeNow = null; _roofNow = null; _pitched = false; }
+            return made;
+        }
+
         static Material Mat(string name, string fallbackHex = "F3E9D7")
         {
             if (_mats == null)
@@ -175,7 +204,7 @@ namespace Together.Build
             foreach (var r in UnityEngine.Object.FindObjectsByType<Renderer>(FindObjectsInactive.Exclude, FindObjectsSortMode.None))
             {
                 if (_root != null && r.transform.IsChildOf(_root.transform)) continue;
-                if (!IsBuiltShell(r.name) || r.GetComponentInParent<Placed>() != null) continue;
+                if (!IsBuiltShell(r.name) || r.GetComponentInParent<Placed>() != null || r.GetComponentInParent<SecretLook>() != null) continue;      // (not the things in it, nor the other houses of the street)
                 r.gameObject.SetActive(false);
                 _hidden.Add(r.gameObject);
             }
@@ -222,7 +251,9 @@ namespace Together.Build
             var white = Mat("paint_white", "F6F0E8");
             var skirt = Mat("trim_wood", "DEAC79");
             var crown = Mat("trim_white", "F6F0E8");
-            var facade = Mat("facade_render", "F1DCC6");
+            var facade = _facadeNow ?? Mat("facade_render", "F1DCC6");
+            var roofMat = _roofNow ?? Mat("roof_tile", "9A5B4E");
+            var eaves = new List<PlanDoc.Rect4>(); float eavesZ = 0;
             int topIndex = d.storeys.Count - 1;
 
             for (int si = 0; si < d.storeys.Count; si++)
@@ -272,9 +303,10 @@ namespace Together.Build
                     if (roofed && !under)
                     {
                         var rb = new Boxes();
-                        if (si == topIndex) rb.Add(r.x0 - FT, r.y0 - FT, z + h + 0.1f, r.x1 + FT, r.y1 + FT, z + h + 0.34f);
+                        if (si == topIndex && _pitched) { eaves.Add(new PlanDoc.Rect4(r.x0 - FT, r.y0 - FT, r.x1 + FT, r.y1 + FT)); eavesZ = Mathf.Max(eavesZ, z + h + 0.1f); }
+                        else if (si == topIndex) rb.Add(r.x0 - FT, r.y0 - FT, z + h + 0.1f, r.x1 + FT, r.y1 + FT, z + h + 0.34f);
                         else foreach (var p in PlanDoc.Cut(rect, d.RoomsOn(d.storeys[si + 1].id).Select(PlanDoc.RectOf))) rb.Add(p.x0, p.y0, z + h + 0.1f, p.x1, p.y1, z + pitchUp - 0.2f + 0.05f);
-                        rb.Make("Rooftop_" + r.id, stT, true, Mat("roof_tile", "9A5B4E"));
+                        rb.Make("Rooftop_" + r.id, stT, true, roofMat);
                     }
 
                     foreach (char side in "NSEW")
@@ -335,6 +367,7 @@ namespace Together.Build
                 foreach (var o in d.openings.Where(o => o.storey == st.id)) Fit(d, o, st, stT, white);
             }
 
+            if (eaves.Count > 0) Pitched(eaves, eavesZ, rootT, roofMat, crown);
             foreach (var s in d.stairs) BuildStair(d, s, rootT);
             foreach (var hch in d.hatches) BuildHatch(d, hch, rootT);
             // pieces of one wall (a hidden panel, a walk-through stretch) take their soft light from the same spot as
@@ -353,6 +386,71 @@ namespace Together.Build
             }
             foreach (var r in _root.GetComponentsInChildren<Renderer>()) Mirrors.Look(r.gameObject);
             _root.AddComponent<SecretLook>();
+        }
+
+        // ------------------------------------------------------------------ a pitched roof
+
+        /// <summary>A hipped roof over rooms of any outline: every biggest rectangle that fits inside the outline gets
+        /// its own hipped roof, and together they are the roof a roofer would build (valleys where wings meet), with
+        /// eaves that overhang and a white board under them.</summary>
+        static void Pitched(List<PlanDoc.Rect4> rects, float z, Transform parent, Material tiles, Material board)
+        {
+            const float Over = 0.32f, Slope = 0.62f, Board = 0.12f;
+            var xs = rects.SelectMany(r => new[] { r.x0, r.x1 }).Distinct().OrderBy(v => v).ToList();
+            var ys = rects.SelectMany(r => new[] { r.y0, r.y1 }).Distinct().OrderBy(v => v).ToList();
+            int nx = xs.Count - 1, ny = ys.Count - 1;
+            var inside = new bool[nx, ny];
+            for (int i = 0; i < nx; i++)
+                for (int j = 0; j < ny; j++)
+                {
+                    float cx = (xs[i] + xs[i + 1]) / 2, cy = (ys[j] + ys[j + 1]) / 2;
+                    inside[i, j] = rects.Any(r => cx > r.x0 && cx < r.x1 && cy > r.y0 && cy < r.y1);
+                }
+            bool Full(int i0, int j0, int i1, int j1)
+            {
+                if (i0 < 0 || j0 < 0 || i1 >= nx || j1 >= ny) return false;
+                for (int i = i0; i <= i1; i++) for (int j = j0; j <= j1; j++) if (!inside[i, j]) return false;
+                return true;
+            }
+            var biggest = new List<PlanDoc.Rect4>();
+            for (int i0 = 0; i0 < nx; i0++)
+                for (int j0 = 0; j0 < ny; j0++)
+                    for (int i1 = i0; i1 < nx; i1++)
+                        for (int j1 = j0; j1 < ny; j1++)
+                        {
+                            if (!Full(i0, j0, i1, j1)) continue;
+                            if (Full(i0 - 1, j0, i1, j1) || Full(i0, j0 - 1, i1, j1) || Full(i0, j0, i1 + 1, j1) || Full(i0, j0, i1, j1 + 1)) continue;
+                            biggest.Add(new PlanDoc.Rect4(xs[i0] - Over, ys[j0] - Over, xs[i1 + 1] + Over, ys[j1 + 1] + Over));
+                        }
+            var bb = new Boxes();
+            foreach (var r in biggest) bb.Add(r.x0, r.y0, z, r.x1, r.y1, z + Board);
+            bb.Make("Roof_eaves", parent, true, board);
+            var v = new List<Vector3>(); var t = new List<int>();
+            void Face(params Vector3[] p)
+            {
+                int b = v.Count; v.AddRange(p);
+                for (int i = 1; i + 1 < p.Length; i++)
+                {
+                    bool up = Vector3.Cross(p[i] - p[0], p[i + 1] - p[0]).y >= 0;
+                    t.Add(b); t.Add(up ? b + i : b + i + 1); t.Add(up ? b + i + 1 : b + i);
+                }
+            }
+            float zb = z + Board;
+            foreach (var r in biggest)
+            {
+                float w = r.x1 - r.x0, dd = r.y1 - r.y0, half = Mathf.Min(w, dd) / 2, top = zb + half * Slope;
+                Vector3 a = PlanDoc.World(r.x0, r.y0, zb), b = PlanDoc.World(r.x1, r.y0, zb), c = PlanDoc.World(r.x1, r.y1, zb), e = PlanDoc.World(r.x0, r.y1, zb);
+                Vector3 r0, r1;
+                if (w >= dd) { r0 = PlanDoc.World(r.x0 + half, r.y0 + half, top); r1 = PlanDoc.World(r.x1 - half, r.y0 + half, top); Face(a, b, r1, r0); Face(b, c, r1); Face(c, e, r0, r1); Face(e, a, r0); }
+                else { r0 = PlanDoc.World(r.x0 + half, r.y0 + half, top); r1 = PlanDoc.World(r.x0 + half, r.y1 - half, top); Face(a, b, r0); Face(b, c, r1, r0); Face(c, e, r1); Face(e, a, r0, r1); }
+            }
+            var mesh = new Mesh { name = "Roof" };
+            mesh.SetVertices(v); mesh.SetTriangles(t, 0); mesh.RecalculateNormals(); mesh.RecalculateBounds();
+            var go = new GameObject("Roof_pitched");
+            go.transform.SetParent(parent, false);
+            go.AddComponent<MeshFilter>().sharedMesh = mesh;
+            go.AddComponent<MeshRenderer>().sharedMaterial = tiles;
+            go.AddComponent<MeshCollider>().sharedMesh = mesh;
         }
 
         /// <summary>Is the ground just past this end of a side, and just outside it, clear of every room (so the

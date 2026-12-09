@@ -188,11 +188,35 @@ namespace Together.Build
             }
         }
 
+        static readonly Dictionary<string, List<Room>> _also = new Dictionary<string, List<Room>>();
+
+        /// <summary>The rooms of another house (one on a plot of the street), so a point in it has a room too. null takes them away.</summary>
+        public static void Also(string key, PlanDoc d, string houseName)
+        {
+            _also.Remove(key);
+            if (d == null) return;
+            var list = new List<Room>();
+            foreach (var s in d.storeys)
+                foreach (var r in d.RoomsOn(s.id))
+                {
+                    var min = new Vector3(-r.x1, s.z, -r.y1);
+                    var max = new Vector3(-r.x0, s.z + (r.Outdoor ? 2.6f : s.h), -r.y0);
+                    list.Add(new Room { id = r.id, name = r.name, storey = s.id, storeyName = houseName, kind = r.kind, box = new Bounds((min + max) * 0.5f, max - min) });
+                }
+            _also[key] = list;
+        }
+
+        static IEnumerable<Room> Everywhere()
+        {
+            foreach (var r in Rooms) yield return r;
+            foreach (var l in _also.Values) foreach (var r in l) yield return r;
+        }
+
         /// <summary>The room a point is in (rooms of a single storey first), or null outside.</summary>
         public static Room At(Vector3 world)
         {
             Room any = null;
-            foreach (var r in Rooms)
+            foreach (var r in Everywhere())
             {
                 var b = r.box;
                 if (world.x < b.min.x || world.x > b.max.x || world.z < b.min.z || world.z > b.max.z) continue;

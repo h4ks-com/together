@@ -1,0 +1,22 @@
+{
+ "id": "street_bench",
+ "cat": "street",
+ "size": [
+  1.6,
+  0.719,
+  0.972
+ ],
+ "tris": 2040,
+ "tris_modelled": 2040,
+ "materials": {
+  "wood_street_bench": "#B9895B",
+  "metal_street_iron": "#34403C"
+ },
+ "marks": {
+  "front": [
+   0.5,
+   0.008,
+   1.357
+  ]
+ }
+}

@@ -1,0 +1,214 @@
+using System.Collections;
+using System.Linq;
+using Together.World;
+using UnityEngine;
+
+namespace Together.Build
+{
+    /// <summary>Test (-tg-streettest): the street with nobody at the keys. The ground is probed all over for holes and
+    /// for its heights (road, kerb, sidewalk, grass); every plot's edging, path and postbox, every house and its doors
+    /// are counted; then the map is changed the ways the editor changes it (a plot with its house moved, a road
+    /// branched off, bad places refused, a house designed on an empty plot, a house taken away) and looked at again.</summary>
+    public class StreetTest : MonoBehaviour
+    {
+        int _bad;
+        void Say(bool ok, string what)
+        {
+            if (!ok) _bad++;
+            Debug.Log("[StreetTest] " + (ok ? "ok: " : "WRONG: ") + what);
+        }
+
+        static bool Ground(Vector2 plan, out RaycastHit hit)
+        {
+            var from = PlanDoc.World(plan.x, plan.y, 60f);
+            return Physics.Raycast(from, Vector3.down, out hit, 200f, ~0, QueryTriggerInteraction.Ignore);
+        }
+
+        static float GroundY(Vector2 plan) => Ground(plan, out var h) ? h.point.y : float.NaN;
+
+        IEnumerator Start()
+        {
+            HouseLayout.SaveEnabled = false;
+            yield return new WaitForSeconds(8f);
+            Street.Show(StreetDoc.Default());      // (the street a new game starts with, whatever this computer has saved)
+            yield return null;
+            Physics.SyncTransforms();
+            var d = Street.Doc;
+            Say(d != null && Street.Root != null, $"the street is standing: {Street.Fingerprint()}");
+            if (d == null) { Debug.Log("[StreetTest] done, nothing to test"); yield break; }
+            var root = Street.Root.transform;
+            int chunks = root.Find("Ground").childCount, lamps = root.Find("Lamps").childCount;
+            Say(chunks > 4, $"{chunks} pieces of land, {lamps} lamps, {root.Find("Things").childCount} trees and things, drains {(root.Find("Drains") != null ? "in" : "MISSING (no model?)")}");
+            Say(lamps >= 6, "lamps stand along the road");
+
+            // ---- heights across the road, at its middle
+            var road = d.roads[0];
+            var (mid, dir) = road.Along(road.Length * 0.37f);
+            var n = new Vector2(-dir.y, dir.x);
+            float yRoad = GroundY(mid), yGutter = GroundY(mid + n * (road.Half - 0.15f)), yKerb = GroundY(mid + n * (road.Half + 0.1f)), yWalk = GroundY(mid + n * (road.Half + 1f)), yGrass = GroundY(mid - n * (road.Half + 4f));
+            Say(Mathf.Abs(yRoad - StreetDoc.RoadZ) < 0.005f && Mathf.Abs(yGutter - StreetDoc.RoadZ) < 0.005f, $"the road lies at {yRoad:0.000} (gutter {yGutter:0.000})");
+            Say(Mathf.Abs(yKerb - StreetDoc.GroundZ) < 0.005f && Mathf.Abs(yWalk - StreetDoc.GroundZ) < 0.005f, $"kerb top {yKerb:0.000}, sidewalk {yWalk:0.000}: a step of {(yWalk - yRoad) * 100:0} cm up from the road");
+            Say(!float.IsNaN(yGrass), $"grass beyond the far sidewalk at {yGrass:0.000}");
+
+            // ---- no holes: all over the mapped land and out into the hills
+            var land = StreetBuilder.LastLand;
+            var rnd = new System.Random(3);
+            int holes = 0, probes = 0; float worst = 0; Vector2 worstAt = default;
+            for (int i = 0; i < 4000; i++)
+            {
+                var p = new Vector2(Mathf.Lerp(land.ext.x0 - 60, land.ext.x1 + 60, (float)rnd.NextDouble()), Mathf.Lerp(land.ext.y0 - 60, land.ext.y1 + 60, (float)rnd.NextDouble()));
+                probes++;
+                if (!Ground(p, out var hit)) { holes++; if (holes < 6) Debug.Log($"[StreetTest] hole at {p}"); continue; }
+                bool inHome = p.x > StreetDoc.Home.x0 && p.x < StreetDoc.Home.x1 && p.y > StreetDoc.Home.y0 && p.y < StreetDoc.Home.y1;
+                if (inHome || hit.collider.GetComponentInParent<Placed>() != null || Street.PlotAt(p) != null) continue;
+                if (hit.collider.transform.IsChildOf(root) && hit.collider.name.StartsWith("Land_"))
+                {
+                    float want = land.Z(p), off = Mathf.Abs(hit.point.y - want);
+                    if (off > worst) { worst = off; worstAt = p; }
+                }
+            }
+            Say(holes == 0, $"{probes} probes of the ground: {holes} holes");
+            Say(worst < 0.13f, $"the ground is where the map says, to {worst * 100:0.0} cm (worst at {worstAt})");
+            // the seam with the first house's garden, along its hedge
+            int seam = 0;
+            for (float x = StreetDoc.Home.x0 - 1; x <= StreetDoc.Home.x1 + 1; x += 0.9f)
+                foreach (float y in new[] { StreetDoc.Home.y0 - 0.05f, StreetDoc.Home.y0 + 0.05f })
+                    if (!Ground(new Vector2(x, y), out var h2) || h2.point.y < StreetDoc.GroundZ - 0.3f) seam++;
+            Say(seam == 0, $"the sidewalk meets the garden along the front hedge with no gap ({seam} gaps)");
+            var gate = StreetBuilder.HomeGate;
+            Say(Mathf.Abs(d.Field(gate) - StreetDoc.Walk) < 0.3f, $"your front gate (x {gate.x:0.00}) opens onto the sidewalk ({d.Field(gate):0.00} m from the road's edge)");
+
+            // ---- the plots
+            foreach (var p in d.plots)
+            {
+                var holder = root.Find("Plot " + p.name);
+                bool edging = holder != null && holder.Find("Edging_" + p.id) != null, path = holder != null && holder.GetComponentsInChildren<MeshRenderer>().Any(r => r.name.StartsWith("Path_"));
+                bool box = holder != null && holder.Find("Postbox_" + p.id) != null;
+                var house = Street.HouseOf(p.id);
+                int doors = house != null ? house.GetComponentsInChildren<Door>().Length : 0;
+                bool roof = house != null && house.GetComponentsInChildren<MeshRenderer>().Any(r => r.name == "Roof_pitched");
+                float reach = d.Field(p.Gate);
+                bool ok = (p.edge == "none" || edging) && path && box && (p.house == null || (house != null && doors >= 5 && roof)) && reach < StreetDoc.Walk + 0.2f;
+                Say(ok, $"{p.name} ({p.W:0}x{p.D:0} m, gate {p.face}, {p.edge}): edging {(edging ? "up" : "none")}, path {(path ? "laid" : "MISSING")}, postbox {(box ? "in" : "MISSING")}, gate {reach:0.00} m from the road's edge" +
+                        (p.house != null ? $"; house {(house != null ? "standing" : "MISSING")}, {doors} doors, pitched roof {(roof ? "on" : "MISSING")}" : p.shop ? "; the shop" : "; no house"));
+                if (house != null)
+                {
+                    var plan = p.shop ? CornerShop.Plan(p) : p.Doc; var r0 = plan.rooms[0];
+                    float fy = GroundY(new Vector2((r0.x0 + r0.x1) / 2, (r0.y0 + r0.y1) / 2));
+                    var room = HousePlan.At(PlanDoc.World((r0.x0 + r0.x1) / 2, (r0.y0 + r0.y1) / 2, 1f));
+                    Say(fy > 2f && room != null, $"   its {r0.name}: roof over it at {fy:0.00}, known as \"{room?.FullName}\"");
+                    var front = p.Front();
+                    Say(front.HasValue, $"   front door at {(front.HasValue ? front.Value.ToString() : "none")}, in line with the gate at {p.Gate}");
+                }
+            }
+            var names = Door.All.Select(x => x.name).ToList();
+            Say(names.Distinct().Count() == names.Count, $"{names.Count} doors in the world, every one with a name of its own");
+            Say(!HouseBuilder.Yours && YourHouse.Site == null, "your own house is as it was (the house as built)");
+
+            // ---- the corner shop: three things off the shelves, paid for at the till
+            var shopT = root.Find("Corner shop");
+            var goods = shopT != null ? shopT.GetComponentsInChildren<ShopGood>() : new ShopGood[0];
+            var tills = shopT != null ? shopT.GetComponentsInChildren<ShopTill>() : new ShopTill[0];
+            Say(shopT != null && goods.Select(g => g.id).Distinct().Count() >= 24 && tills.Length == 2, $"the corner shop: {goods.Select(g => g.id).Distinct().Count()} kinds of food on its shelves ({goods.Length} things), {tills.Length} places to pay, sign {(shopT != null && shopT.Find("shop_sign") != null ? "up" : "MISSING")}, awning {(shopT != null && shopT.Find("shop_awning") != null ? "out" : "MISSING")}");
+            if (goods.Length > 2 && tills.Length > 0)
+            {
+                int floating = 0;
+                foreach (var g in goods) { var rs = g.GetComponentsInChildren<Renderer>(); var gb = rs[0].bounds; foreach (var r in rs) gb.Encapsulate(r.bounds); if (!Physics.Raycast(new Vector3(gb.center.x, gb.min.y + 0.02f, gb.center.z), Vector3.down, 0.08f, ~0, QueryTriggerInteraction.Ignore)) floating++; }
+                Say(floating <= goods.Length / 10, $"{goods.Length - floating} of {goods.Length} things on the shelves rest on a shelf");
+                float had = Together.Cooking.Wallet.Mine;
+                goods[0].Use(null); goods[goods.Length / 2].Use(null); goods[goods.Length - 1].Use(null);
+                float owed = ShopBasket.Total; int before = Placed.All.Count;
+                var till = tills.First(t => !t.self);
+                till.Use(null);
+                yield return new WaitForSeconds(1f);
+                float after = Together.Cooking.Wallet.Mine;
+                bool crate = Placed.All.Values.Any(pl => pl != null && pl.catalogueId == "delivery_crate" && Vector3.Distance(pl.transform.position, till.bag) < 0.6f);
+                Say(Mathf.Abs((had - after) - owed) < 0.005f && ShopBasket.Things.Count == 0 && crate && Placed.All.Count == before + 4, $"three things came to {Together.Cooking.Food.Money(owed)}: wallet {Together.Cooking.Food.Money(had)} -> {Together.Cooking.Food.Money(after)}, crate at the till {(crate ? "with" : "MISSING,")} {Placed.All.Count - before - 1} things in it, at height {till.bag.y:0.00}");
+            }
+
+            // ---- which way the models face
+            foreach (var id in new[] { "street_postbox", "street_gate", d.lamp, "street_lamp_crook" })
+            {
+                var prefab = StreetBuilder.Prefab(id);
+                if (prefab == null) { Say(false, $"no model for {id}"); continue; }
+                bool marked = prefab.GetComponentsInChildren<Transform>(true).Any(t => t.name.EndsWith("__at_front"));
+                Debug.Log($"[StreetTest] {id}: front mark {(marked ? "found" : "none (taken as forward)")}");
+            }
+            var pb = root.Find("Plot " + d.plots[0].name)?.Find("Postbox_" + d.plots[0].id);
+            if (pb != null)
+            {
+                var mark = pb.GetComponentsInChildren<Transform>(true).FirstOrDefault(t => t.name.EndsWith("__at_front"));
+                var want = PlanDoc.World(d.plots[0].Out.x, d.plots[0].Out.y, 0).normalized;
+                if (mark != null) { var f = mark.position - pb.position; f.y = 0; Say(Vector3.Dot(f.normalized, want) > 0.9f, $"the postbox on {d.plots[0].name} faces the road ({Vector3.Dot(f.normalized, want):0.00})"); }
+            }
+
+            // ---- changing the map, as the editor does
+            float t0 = Time.realtimeSinceStartup;
+            var e = Street.Editable();
+            var moved = e.plots.First(p => p.house != null);
+            string movedId = moved.id; var was = Street.HouseOf(movedId).GetComponentsInChildren<MeshRenderer>().First(r => r.name == "Roof_pitched").bounds.center;
+            moved.x0 -= 1.5f; moved.x1 -= 1.5f; var plan2 = PlanDoc.FromJson(moved.house); plan2.Shift(-1.5f, 0); moved.house = plan2.ToJson();
+            Say(e.Problem(moved) == null, $"moving {moved.name} 1.5 m along: {e.Problem(moved) ?? "allowed"}");
+            Street.Commit(e);
+            yield return null;
+            var now = Street.HouseOf(movedId).GetComponentsInChildren<MeshRenderer>().First(r => r.name == "Roof_pitched").bounds.center;
+            Say(Mathf.Abs((now.x - was.x) - 1.5f) < 0.01f, $"its house went with it ({now.x - was.x:0.00} m in the world), rebuilt in {(Time.realtimeSinceStartup - t0) * 1000:0} ms with the street");
+
+            e = Street.Editable();
+            var bad = new StreetDoc.Road { id = "x", pts = { new Vector2(10, -40), new Vector2(10, 10) } };
+            e.roads.Add(bad);
+            Say(e.Problem(bad) != null, $"a road through your garden: {e.Problem(bad) ?? "ALLOWED"}");
+            e.roads.Remove(bad);
+            var onRoad = new StreetDoc.Plot { id = "y", x0 = 0, y0 = -25, x1 = 12, y1 = -12 };
+            Say(e.Problem(onRoad) != null, $"a plot across the road: {e.Problem(onRoad) ?? "ALLOWED"}");
+            // a side road off the far side of the lane, past the last plot, with a dead end
+            float yc = road.pts[0].y;
+            var side = new StreetDoc.Road { id = e.NewId("road"), w = 5f, bulbB = true, pts = { new Vector2(74, yc), new Vector2(74, yc - 30), new Vector2(86, yc - 44) } };
+            e.roads.Add(side);
+            Say(e.Problem(side) == null, $"a side road with a bend and a dead end: {e.Problem(side) ?? "allowed"}");
+            var np = new StreetDoc.Plot { id = e.NewId("plot"), name = "Number 12", x0 = 54, y0 = yc - 44, x1 = 69.5f, y1 = yc - 25 };
+            e.FaceRoad(np);
+            Say(e.Problem(np) == null, $"a new plot beside it: {e.Problem(np) ?? "allowed"}, gate to the {np.face}");
+            e.plots.Add(np);
+            t0 = Time.realtimeSinceStartup;
+            Street.Commit(e);
+            yield return null;
+            Physics.SyncTransforms();
+            float ms = (Time.realtimeSinceStartup - t0) * 1000;
+            d = Street.Doc;
+            float yJ = GroundY(new Vector2(74, yc - 3.5f)), yEnd = GroundY(new Vector2(86, yc - 44)), yBulbEdge = GroundY(new Vector2(86 + 5.5f, yc - 44));
+            Say(Mathf.Abs(yJ - StreetDoc.RoadZ) < 0.005f, $"the junction is road all the way across (no kerb through it): {yJ:0.000}; rebuilt in {ms:0} ms");
+            Say(Mathf.Abs(yEnd - StreetDoc.RoadZ) < 0.005f && Mathf.Abs(yBulbEdge - StreetDoc.RoadZ) < 0.005f, $"the dead end has its turning circle (road 5.5 m out from the end: {yBulbEdge:0.000})");
+
+            // ---- a house designed on the new plot with the floor plan tools' own steps
+            YourHouse.Work(np.id);
+            var site = YourHouse.Editable();
+            Say(YourHouse.Site == np.id && site.rooms.Count == 0 && PlanDoc.Plot.x0 > 54, $"the floor plan tools are on {np.name}: land {PlanDoc.Plot.x0:0.00}..{PlanDoc.Plot.x1:0.00}, {site.rooms.Count} rooms yet");
+            var ra = PlanOps.NewRoom(site, site.storeys[0].id, 57, yc - 40, 63, yc - 35);
+            var rb = PlanOps.NewRoom(site, site.storeys[0].id, 57, yc - 35, 60, yc - 32);
+            var door = PlanOps.Make(site, "door", ra, np.face, np.face == 'N' || np.face == 'S' ? 61.5f : yc - 37.5f, false);
+            door.id = site.NewId("door_");
+            site.openings.Add(door);
+            string cant = PlanOps.CantPlace(site, door), wrong = PlanOps.Problem(site);
+            YourHouse.Commit(site, true);
+            yield return null;
+            var built = Street.HouseOf(np.id);
+            Say(built != null && cant == null && wrong == null, $"two rooms and a front door drawn (L-shaped): door {cant ?? "fine"}, plan {wrong ?? "fine"}; house {(built != null ? "standing" : "MISSING")}; names {ra.id}, {rb.id}, {door.id}");
+            if (built != null)
+            {
+                var roof = built.GetComponentsInChildren<MeshFilter>().FirstOrDefault(m => m.name == "Roof_pitched");
+                Say(roof != null && roof.sharedMesh.triangles.Length / 3 >= 12, $"its roof: {(roof != null ? roof.sharedMesh.triangles.Length / 3 : 0)} faces over the L, top at {(roof != null ? roof.GetComponent<Renderer>().bounds.max.y : 0):0.00}");
+                Say(Street.Plot(np.id).Front().HasValue, $"the path runs to its door at {Street.Plot(np.id).Front()}");
+            }
+            YourHouse.Work(null);
+            Say(YourHouse.Site == null && PlanDoc.Plot.x0 < -13 && !YourHouse.On, "the tools are back on your own house, untouched");
+            Street.SetHouse(np.id, null);
+            yield return null;
+            Say(Street.HouseOf(np.id) == null && Street.Plot(np.id) != null, "the house taken away again; the plot stays");
+            names = Door.All.Select(x => x.name).ToList();
+            Say(names.Distinct().Count() == names.Count, $"{names.Count} doors, still each its own");
+            Debug.Log($"[StreetTest] the street now: {Street.Fingerprint()}");
+            Debug.Log($"[StreetTest] done, {_bad} wrong");
+        }
+    }
+}

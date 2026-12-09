@@ -1,0 +1,28 @@
+{
+ "id": "street_lamp_crook",
+ "cat": "street",
+ "size": [
+  0.439,
+  1.096,
+  3.707
+ ],
+ "tris": 10916,
+ "tris_modelled": 10916,
+ "materials": {
+  "metal_street_iron": "#34403C",
+  "metal_street_brass": "#D9B36A",
+  "lamp_street_glass": "#FFE7B0"
+ },
+ "marks": {
+  "light": [
+   0.5,
+   0.81,
+   0.8
+  ],
+  "front": [
+   0.5,
+   0.0,
+   0.617
+  ]
+ }
+}

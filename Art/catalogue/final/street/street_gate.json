@@ -1,0 +1,30 @@
+{
+ "id": "street_gate",
+ "cat": "street",
+ "size": [
+  1.654,
+  1.314,
+  2.436
+ ],
+ "tris": 15804,
+ "tris_modelled": 15804,
+ "materials": {
+  "paint_street_picket": "#FBF6EC",
+  "metal_street_iron": "#34403C",
+  "wood_street_vine": "#6E5A44",
+  "plant_street_leaf_a": "#5E9A56",
+  "plant_street_leaf_c": "#7DB567",
+  "plant_street_leaf_b": "#4C8750",
+  "paint_street_rose_a": "#F6A6BE",
+  "paint_street_rose_heart": "#F4D06F",
+  "paint_street_rose_b": "#FBD3DD",
+  "paint_street_rose_c": "#EE7F9F"
+ },
+ "marks": {
+  "front": [
+   0.495,
+   0.0,
+   1.204
+  ]
+ }
+}

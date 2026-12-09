@@ -1,0 +1,16 @@
+{
+ "id": "street_drain",
+ "cat": "street",
+ "size": [
+  0.54,
+  0.34,
+  0.012
+ ],
+ "tris": 1460,
+ "tris_modelled": 1460,
+ "materials": {
+  "paint_street_drain_dark": "#121316",
+  "metal_street_grate": "#3B3F42"
+ },
+ "marks": {}
+}

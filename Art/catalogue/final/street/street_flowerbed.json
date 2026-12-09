@@ -1,0 +1,25 @@
+{
+ "id": "street_flowerbed",
+ "cat": "street",
+ "size": [
+  2.345,
+  1.178,
+  0.527
+ ],
+ "tris": 43354,
+ "tris_modelled": 43354,
+ "materials": {
+  "plant_street_soil": "#6B4A3A",
+  "stone_street_edging": "#CFC6BA",
+  "plant_street_leaf_a": "#5E9A56",
+  "plant_street_leaf_b": "#4C8750",
+  "plant_street_leaf_c": "#7DB567",
+  "paint_street_tulip_pink": "#F58FB0",
+  "paint_street_tulip_red": "#EE6A6A",
+  "paint_street_tulip_yellow": "#FFD76A",
+  "paint_street_tulip_white": "#FFF6EE",
+  "paint_street_tulip_lilac": "#C3A2E8",
+  "paint_street_forgetmenot": "#9CC3F2"
+ },
+ "marks": {}
+}

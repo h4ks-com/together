@@ -1,0 +1,19 @@
+{
+ "id": "street_tree_cherry",
+ "cat": "street",
+ "size": [
+  7.292,
+  6.475,
+  6.105
+ ],
+ "tris": 31642,
+ "tris_modelled": 31642,
+ "materials": {
+  "wood_street_bark_cherry": "#7D5A4E",
+  "plant_street_cherry_0": "#FFC4D6",
+  "plant_street_cherry_1": "#FFF0F5",
+  "plant_street_cherry_2": "#F7A8C4",
+  "plant_street_cherry_3": "#FFD9E4"
+ },
+ "marks": {}
+}

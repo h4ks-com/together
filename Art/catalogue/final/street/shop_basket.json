@@ -1,0 +1,16 @@
+{
+ "id": "shop_basket",
+ "cat": "street",
+ "size": [
+  0.476,
+  0.34,
+  0.395
+ ],
+ "tris": 7316,
+ "tris_modelled": 7316,
+ "materials": {
+  "wood_shop_wicker_dark": "#A9814F",
+  "wood_shop_wicker": "#C9A26B"
+ },
+ "marks": {}
+}

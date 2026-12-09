@@ -1,0 +1,25 @@
+{
+ "id": "street_postbox",
+ "cat": "street",
+ "size": [
+  0.196,
+  0.565,
+  1.215
+ ],
+ "tris": 1180,
+ "tris_modelled": 1180,
+ "materials": {
+  "wood_street_post": "#B98C5E",
+  "paint_street_postbox": "#8FB8E8",
+  "metal_street_brass": "#D9B36A",
+  "metal_street_grate": "#3B3F42",
+  "paint_street_flag": "#EE5B5B"
+ },
+ "marks": {
+  "front": [
+   0.485,
+   0.0,
+   1.31
+  ]
+ }
+}

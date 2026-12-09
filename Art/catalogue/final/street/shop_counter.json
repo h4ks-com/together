@@ -1,0 +1,23 @@
+{
+ "id": "shop_counter",
+ "cat": "street",
+ "size": [
+  2.08,
+  0.73,
+  0.95
+ ],
+ "tris": 1100,
+ "tris_modelled": 1100,
+ "materials": {
+  "paint_shop_mint": "#BFE3D0",
+  "paint_shop_cream": "#FBF3E4",
+  "wood_shop_oak": "#C99A66"
+ },
+ "marks": {
+  "front": [
+   0.5,
+   0.0,
+   1.301
+  ]
+ }
+}

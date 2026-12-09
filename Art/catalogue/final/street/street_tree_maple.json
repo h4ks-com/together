@@ -1,0 +1,19 @@
+{
+ "id": "street_tree_maple",
+ "cat": "street",
+ "size": [
+  6.814,
+  7.252,
+  8.586
+ ],
+ "tris": 31014,
+ "tris_modelled": 31014,
+ "materials": {
+  "wood_street_bark_maple": "#7A5E4C",
+  "plant_street_maple_0": "#6FAE5B",
+  "plant_street_maple_1": "#5B9A52",
+  "plant_street_maple_2": "#8FC46A",
+  "plant_street_maple_3": "#E0A44C"
+ },
+ "marks": {}
+}

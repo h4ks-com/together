@@ -1,0 +1,28 @@
+{
+ "id": "street_lamp_globe",
+ "cat": "street",
+ "size": [
+  0.502,
+  0.46,
+  3.351
+ ],
+ "tris": 11000,
+ "tris_modelled": 11000,
+ "materials": {
+  "metal_street_iron": "#34403C",
+  "lamp_street_globe": "#FFF4DC",
+  "metal_street_brass": "#D9B36A"
+ },
+ "marks": {
+  "light": [
+   0.5,
+   0.896,
+   0.5
+  ],
+  "front": [
+   0.5,
+   0.0,
+   1.587
+  ]
+ }
+}

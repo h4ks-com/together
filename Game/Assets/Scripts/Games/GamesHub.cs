@@ -37,6 +37,7 @@ namespace Together.Games
         {
             LoadMine();
             if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-tg-gametest") >= 0) gameObject.AddComponent<GamesTest>();
+            if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-tg-streettest") >= 0) gameObject.AddComponent<Together.Build.StreetTest>();
             if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-tg-opentest") >= 0) gameObject.AddComponent<Together.Build.OpenTest>();
         }
 
@@ -198,6 +199,10 @@ namespace Together.Games
                     if (from != RelayProtocol.HostId) break;      // only the host changes the house
                     Together.Build.YourHouse.Heard(header, data);
                     break;
+                case "street":
+                    if (from != RelayProtocol.HostId) break;      // and the street
+                    Together.Build.Street.Heard(header, data);
+                    break;
                 case "gamesall":
                     if (from != RelayProtocol.HostId) break;
                     ReadExtras(JObject.Parse(header));
@@ -223,6 +228,7 @@ namespace Together.Games
         {
             Debug.Log($"[Games] telling {id} how the games stand ({Mess.PaintMarks} splashes, {PoolTable.All.Count} pool tables)");
             Together.Build.YourHouse.SendTo(id);
+            Together.Build.Street.SendTo(id);
             _net.SendEnvelope(id, "gamesall", Extras().ToString(Newtonsoft.Json.Formatting.None), Mess.Pack(true));
             foreach (var t in PoolTable.All) t.SendStateTo(id);
         }
@@ -310,6 +316,7 @@ namespace Together.Games
         static void LoadMine()
         {
             Together.Build.YourHouse.LoadMine();
+            Together.Build.Street.LoadMine();
             if (!HouseLayout.SaveEnabled) { Mess.Unpack(null, false); return; }
             try
             {

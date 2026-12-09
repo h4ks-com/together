@@ -11157,6 +11157,449 @@
    "recolour": true
   },
   {
+   "id": "shop_awning",
+   "cat": "street",
+   "name": "striped shop awning, scalloped",
+   "size": [
+    3.624,
+    1.07,
+    0.875
+   ],
+   "tris": 506,
+   "materials": {
+    "cloth_shop_awning_pink": "#F6A6BE",
+    "cloth_shop_awning_cream": "#FBF3E4",
+    "metal_street_iron": "#34403C"
+   },
+   "fbx": "Assets/Art/Catalogue/street/shop_awning.fbx",
+   "thumb": "Art/catalogue/final/street/shop_awning.png"
+  },
+  {
+   "id": "shop_basket",
+   "cat": "street",
+   "name": "wicker shopping basket",
+   "size": [
+    0.476,
+    0.34,
+    0.395
+   ],
+   "tris": 7316,
+   "materials": {
+    "wood_shop_wicker_dark": "#A9814F",
+    "wood_shop_wicker": "#C9A26B"
+   },
+   "fbx": "Assets/Art/Catalogue/street/shop_basket.fbx",
+   "thumb": "Art/catalogue/final/street/shop_basket.png"
+  },
+  {
+   "id": "shop_counter",
+   "cat": "street",
+   "name": "shop counter, panelled, oak top",
+   "size": [
+    2.08,
+    0.73,
+    0.95
+   ],
+   "tris": 1100,
+   "materials": {
+    "paint_shop_mint": "#BFE3D0",
+    "paint_shop_cream": "#FBF3E4",
+    "wood_shop_oak": "#C99A66"
+   },
+   "fbx": "Assets/Art/Catalogue/street/shop_counter.fbx",
+   "thumb": "Art/catalogue/final/street/shop_counter.png"
+  },
+  {
+   "id": "shop_selfcheckout",
+   "cat": "street",
+   "name": "self-checkout with a screen and a bagging shelf",
+   "size": [
+    1.12,
+    0.64,
+    1.84
+   ],
+   "tris": 2252,
+   "materials": {
+    "paint_shop_mint": "#BFE3D0",
+    "metal_shop_dark": "#4A3A2E",
+    "metal_shop_steel": "#C9CED2",
+    "glass_shop_scanner": "#2B3440",
+    "paint_shop_cream": "#FBF3E4",
+    "paper_shop_bag": "#D8B98C",
+    "lamp_shop_screen": "#CFEFFF",
+    "lamp_shop_green": "#9EF0B0"
+   },
+   "fbx": "Assets/Art/Catalogue/street/shop_selfcheckout.fbx",
+   "thumb": "Art/catalogue/final/street/shop_selfcheckout.png"
+  },
+  {
+   "id": "shop_shelf",
+   "cat": "street",
+   "name": "shop shelving, four shelves",
+   "size": [
+    1.66,
+    0.438,
+    1.74
+   ],
+   "tris": 1640,
+   "materials": {
+    "paint_shop_mint": "#BFE3D0",
+    "paint_shop_cream": "#FBF3E4",
+    "wood_shop_oak": "#C99A66"
+   },
+   "fbx": "Assets/Art/Catalogue/street/shop_shelf.fbx",
+   "thumb": "Art/catalogue/final/street/shop_shelf.png"
+  },
+  {
+   "id": "shop_sign",
+   "cat": "street",
+   "name": "shop name board, raised letters",
+   "size": [
+    3.06,
+    0.062,
+    0.62
+   ],
+   "tris": 18616,
+   "materials": {
+    "paint_shop_cream": "#FBF3E4",
+    "paint_shop_mint": "#BFE3D0",
+    "paint_shop_sign_ink": "#C7577C",
+    "metal_shop_brass": "#D9B36A"
+   },
+   "fbx": "Assets/Art/Catalogue/street/shop_sign.fbx",
+   "thumb": "Art/catalogue/final/street/shop_sign.png"
+  },
+  {
+   "id": "shop_till",
+   "cat": "street",
+   "name": "old brass cash register",
+   "size": [
+    0.53,
+    0.44,
+    0.535
+   ],
+   "tris": 7584,
+   "materials": {
+    "stone_shop_marble": "#EFEAE4",
+    "metal_shop_brass": "#D9B36A",
+    "metal_shop_dark": "#4A3A2E",
+    "paint_shop_flag": "#F6A6BE",
+    "paint_shop_key": "#FBF3E4",
+    "glass_shop_till": "#DDEFF2"
+   },
+   "fbx": "Assets/Art/Catalogue/street/shop_till.fbx",
+   "thumb": "Art/catalogue/final/street/shop_till.png"
+  },
+  {
+   "id": "street_bench",
+   "cat": "street",
+   "name": "park bench, wooden slats on cast-iron ends",
+   "size": [
+    1.6,
+    0.719,
+    0.972
+   ],
+   "tris": 2040,
+   "materials": {
+    "wood_street_bench": "#B9895B",
+    "metal_street_iron": "#34403C"
+   },
+   "fbx": "Assets/Art/Catalogue/street/street_bench.fbx",
+   "thumb": "Art/catalogue/final/street/street_bench.png"
+  },
+  {
+   "id": "street_bush_box",
+   "cat": "street",
+   "name": "box bush clipped into a ball",
+   "size": [
+    1.014,
+    1.006,
+    0.999
+   ],
+   "tris": 4060,
+   "materials": {
+    "wood_street_vine": "#6E5A44",
+    "plant_street_box_b": "#417A46",
+    "plant_street_box_a": "#4F8A4E",
+    "plant_street_box_c": "#63A058"
+   },
+   "fbx": "Assets/Art/Catalogue/street/street_bush_box.fbx",
+   "thumb": "Art/catalogue/final/street/street_bush_box.png"
+  },
+  {
+   "id": "street_bush_hydrangea",
+   "cat": "street",
+   "name": "hydrangea bush in flower",
+   "size": [
+    1.444,
+    1.361,
+    1.091
+   ],
+   "tris": 22448,
+   "materials": {
+    "plant_street_leaf_b": "#4C8750",
+    "plant_street_leaf_a": "#5E9A56",
+    "plant_street_leaf_c": "#7DB567",
+    "paint_street_hydrangea_a": "#9DB7EE",
+    "paint_street_hydrangea_b": "#C7A8E6",
+    "paint_street_hydrangea_c": "#F2B0CF"
+   },
+   "fbx": "Assets/Art/Catalogue/street/street_bush_hydrangea.fbx",
+   "thumb": "Art/catalogue/final/street/street_bush_hydrangea.png"
+  },
+  {
+   "id": "street_drain",
+   "cat": "street",
+   "name": "drain grate for the gutter",
+   "size": [
+    0.54,
+    0.34,
+    0.012
+   ],
+   "tris": 1460,
+   "materials": {
+    "paint_street_drain_dark": "#121316",
+    "metal_street_grate": "#3B3F42"
+   },
+   "fbx": "Assets/Art/Catalogue/street/street_drain.fbx",
+   "thumb": "Art/catalogue/final/street/street_drain.png"
+  },
+  {
+   "id": "street_flowerbed",
+   "cat": "street",
+   "name": "flower bed of tulips, edged with stones",
+   "size": [
+    2.345,
+    1.178,
+    0.527
+   ],
+   "tris": 43354,
+   "materials": {
+    "plant_street_soil": "#6B4A3A",
+    "stone_street_edging": "#CFC6BA",
+    "plant_street_leaf_a": "#5E9A56",
+    "plant_street_leaf_b": "#4C8750",
+    "plant_street_leaf_c": "#7DB567",
+    "paint_street_tulip_pink": "#F58FB0",
+    "paint_street_tulip_red": "#EE6A6A",
+    "paint_street_tulip_yellow": "#FFD76A",
+    "paint_street_tulip_white": "#FFF6EE",
+    "paint_street_tulip_lilac": "#C3A2E8",
+    "paint_street_forgetmenot": "#9CC3F2"
+   },
+   "fbx": "Assets/Art/Catalogue/street/street_flowerbed.fbx",
+   "thumb": "Art/catalogue/final/street/street_flowerbed.png"
+  },
+  {
+   "id": "street_gate",
+   "cat": "street",
+   "name": "garden gate under a rose arch",
+   "size": [
+    1.654,
+    1.314,
+    2.436
+   ],
+   "tris": 15804,
+   "materials": {
+    "paint_street_picket": "#FBF6EC",
+    "metal_street_iron": "#34403C",
+    "wood_street_vine": "#6E5A44",
+    "plant_street_leaf_a": "#5E9A56",
+    "plant_street_leaf_c": "#7DB567",
+    "plant_street_leaf_b": "#4C8750",
+    "paint_street_rose_a": "#F6A6BE",
+    "paint_street_rose_heart": "#F4D06F",
+    "paint_street_rose_b": "#FBD3DD",
+    "paint_street_rose_c": "#EE7F9F"
+   },
+   "fbx": "Assets/Art/Catalogue/street/street_gate.fbx",
+   "thumb": "Art/catalogue/final/street/street_gate.png"
+  },
+  {
+   "id": "street_hedge",
+   "cat": "street",
+   "name": "two metres of clipped hedge",
+   "size": [
+    2.484,
+    0.743,
+    1.258
+   ],
+   "tris": 4028,
+   "materials": {
+    "plant_street_leaf_b": "#4C8750",
+    "plant_street_leaf_a": "#5E9A56",
+    "plant_street_leaf_c": "#7DB567"
+   },
+   "fbx": "Assets/Art/Catalogue/street/street_hedge.fbx",
+   "thumb": "Art/catalogue/final/street/street_hedge.png"
+  },
+  {
+   "id": "street_lamp_crook",
+   "cat": "street",
+   "name": "street lamp: a crook with a hanging bell shade",
+   "size": [
+    0.439,
+    1.096,
+    3.707
+   ],
+   "tris": 10916,
+   "materials": {
+    "metal_street_iron": "#34403C",
+    "metal_street_brass": "#D9B36A",
+    "lamp_street_glass": "#FFE7B0"
+   },
+   "fbx": "Assets/Art/Catalogue/street/street_lamp_crook.fbx",
+   "thumb": "Art/catalogue/final/street/street_lamp_crook.png"
+  },
+  {
+   "id": "street_lamp_globe",
+   "cat": "street",
+   "name": "street lamp: a frosted globe on a cast post",
+   "size": [
+    0.502,
+    0.46,
+    3.351
+   ],
+   "tris": 11000,
+   "materials": {
+    "metal_street_iron": "#34403C",
+    "lamp_street_globe": "#FFF4DC",
+    "metal_street_brass": "#D9B36A"
+   },
+   "fbx": "Assets/Art/Catalogue/street/street_lamp_globe.fbx",
+   "thumb": "Art/catalogue/final/street/street_lamp_globe.png"
+  },
+  {
+   "id": "street_lamp_lantern",
+   "cat": "street",
+   "name": "street lamp: an old lantern on a cast post",
+   "size": [
+    0.649,
+    0.416,
+    3.561
+   ],
+   "tris": 8862,
+   "materials": {
+    "metal_street_iron": "#34403C",
+    "lamp_street_glass": "#FFE7B0",
+    "metal_street_brass": "#D9B36A"
+   },
+   "fbx": "Assets/Art/Catalogue/street/street_lamp_lantern.fbx",
+   "thumb": "Art/catalogue/final/street/street_lamp_lantern.png"
+  },
+  {
+   "id": "street_picket",
+   "cat": "street",
+   "name": "two metres of white picket fence",
+   "size": [
+    2.0,
+    0.05,
+    0.899
+   ],
+   "tris": 528,
+   "materials": {
+    "paint_street_picket": "#FBF6EC"
+   },
+   "fbx": "Assets/Art/Catalogue/street/street_picket.fbx",
+   "thumb": "Art/catalogue/final/street/street_picket.png"
+  },
+  {
+   "id": "street_picket_post",
+   "cat": "street",
+   "name": "post for a picket fence",
+   "size": [
+    0.134,
+    0.134,
+    1.14
+   ],
+   "tris": 308,
+   "materials": {
+    "paint_street_picket": "#FBF6EC"
+   },
+   "fbx": "Assets/Art/Catalogue/street/street_picket_post.fbx",
+   "thumb": "Art/catalogue/final/street/street_picket_post.png"
+  },
+  {
+   "id": "street_postbox",
+   "cat": "street",
+   "name": "American kerbside mailbox on a post",
+   "size": [
+    0.196,
+    0.565,
+    1.215
+   ],
+   "tris": 1180,
+   "materials": {
+    "wood_street_post": "#B98C5E",
+    "paint_street_postbox": "#8FB8E8",
+    "metal_street_brass": "#D9B36A",
+    "metal_street_grate": "#3B3F42",
+    "paint_street_flag": "#EE5B5B"
+   },
+   "fbx": "Assets/Art/Catalogue/street/street_postbox.fbx",
+   "thumb": "Art/catalogue/final/street/street_postbox.png"
+  },
+  {
+   "id": "street_tree_birch",
+   "cat": "street",
+   "name": "silver birch",
+   "size": [
+    3.866,
+    3.625,
+    8.871
+   ],
+   "tris": 33514,
+   "materials": {
+    "wood_street_bark_birch": "#EEEAE2",
+    "wood_street_birch_mark": "#3D3833",
+    "plant_street_birch_0": "#A9CF7A",
+    "plant_street_birch_1": "#8FBE68",
+    "plant_street_birch_2": "#C3DD8A"
+   },
+   "fbx": "Assets/Art/Catalogue/street/street_tree_birch.fbx",
+   "thumb": "Art/catalogue/final/street/street_tree_birch.png"
+  },
+  {
+   "id": "street_tree_cherry",
+   "cat": "street",
+   "name": "cherry tree in blossom",
+   "size": [
+    7.292,
+    6.475,
+    6.105
+   ],
+   "tris": 31642,
+   "materials": {
+    "wood_street_bark_cherry": "#7D5A4E",
+    "plant_street_cherry_0": "#FFC4D6",
+    "plant_street_cherry_1": "#FFF0F5",
+    "plant_street_cherry_2": "#F7A8C4",
+    "plant_street_cherry_3": "#FFD9E4"
+   },
+   "fbx": "Assets/Art/Catalogue/street/street_tree_cherry.fbx",
+   "thumb": "Art/catalogue/final/street/street_tree_cherry.png"
+  },
+  {
+   "id": "street_tree_maple",
+   "cat": "street",
+   "name": "maple tree",
+   "size": [
+    6.814,
+    7.252,
+    8.586
+   ],
+   "tris": 31014,
+   "materials": {
+    "wood_street_bark_maple": "#7A5E4C",
+    "plant_street_maple_0": "#6FAE5B",
+    "plant_street_maple_1": "#5B9A52",
+    "plant_street_maple_2": "#8FC46A",
+    "plant_street_maple_3": "#E0A44C"
+   },
+   "fbx": "Assets/Art/Catalogue/street/street_tree_maple.fbx",
+   "thumb": "Art/catalogue/final/street/street_tree_maple.png"
+  },
+  {
    "id": "chinese_console_table",
    "cat": "tables",
    "name": "Chinese Console Table",

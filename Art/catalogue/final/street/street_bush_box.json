@@ -1,0 +1,18 @@
+{
+ "id": "street_bush_box",
+ "cat": "street",
+ "size": [
+  1.014,
+  1.006,
+  0.999
+ ],
+ "tris": 4060,
+ "tris_modelled": 4060,
+ "materials": {
+  "wood_street_vine": "#6E5A44",
+  "plant_street_box_b": "#417A46",
+  "plant_street_box_a": "#4F8A4E",
+  "plant_street_box_c": "#63A058"
+ },
+ "marks": {}
+}
