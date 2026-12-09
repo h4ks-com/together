@@ -36,8 +36,10 @@ namespace Together.Games
         void Start()
         {
             LoadMine();
+            gameObject.AddComponent<Together.Build.Flush>();      // flat things never lie level with what they are against (that flickers)
             if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-tg-gametest") >= 0) gameObject.AddComponent<GamesTest>();
             if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-tg-streettest") >= 0) gameObject.AddComponent<Together.Build.StreetTest>();
+            if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-tg-flickertest") >= 0) gameObject.AddComponent<Together.Build.FlickerTest>();
             if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-tg-opentest") >= 0) gameObject.AddComponent<Together.Build.OpenTest>();
         }
 

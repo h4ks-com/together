@@ -278,7 +278,9 @@ namespace Together.Build
         void Sound(Part p, bool opening)
         {
             bool fridge = Model != null && Model.Contains("fridge");
-            Together.Games.Sounds.Play(p.kind == "drawer" ? "click" : fridge || !opening ? "cushion" : "click", p.t.position, opening ? 0.25f : 0.4f, p.kind == "drawer" ? 0.5f : fridge ? 0.7f : 0.9f);
+            // a fridge's seal lets go or takes hold softly; a wooden door or drawer knocks shut and ticks open
+            if (fridge) Together.Games.Sounds.Play("soft", p.t.position, opening ? 0.3f : 0.5f, 1.1f);
+            else Together.Games.Sounds.Play(opening ? "tock" : "knock", p.t.position, opening ? 0.2f : 0.35f, p.kind == "drawer" ? 0.8f : 1.15f);
         }
 
         // ------------------------------------------------------------------ what is in a drawer or on a door's rack goes with it

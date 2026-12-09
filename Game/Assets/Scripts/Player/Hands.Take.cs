@@ -555,8 +555,9 @@ namespace Together.Player
             QuickOver();
             Commit(p);
             var b = p.Bounds;
-            float size = b.size.x * b.size.y * b.size.z;
-            Together.Games.Sounds.Play("cushion", new Vector3(b.center.x, b.min.y, b.center.z), Mathf.Lerp(0.12f, 0.3f, Mathf.Clamp01(size / 0.05f)), Mathf.Lerp(1.9f, 1.1f, Mathf.Clamp01(size / 0.05f)));
+            var foot = new Vector3(b.center.x, b.min.y, b.center.z);
+            Placed onto = Physics.Raycast(foot + Vector3.up * 0.03f, Vector3.down, out var under, 0.1f, ~0, QueryTriggerInteraction.Ignore) ? under.collider.GetComponentInParent<Placed>() : null;
+            Stuff.Thud(p, onto == p ? null : onto, foot, 1.3f);      // set down, not dropped: quietly
         }
 
         // ------------------------------------------------------------------ the outline where it will stand

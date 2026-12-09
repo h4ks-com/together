@@ -355,6 +355,7 @@ namespace Together.Player
             _holdRot = Quaternion.Inverse(me.rotation) * best.transform.rotation;
             _dragOffset = best.transform.position - hand;
             _dragOffset.y = 0;
+            _dragSpeed = Mathf.Lerp(1.9f, 0.85f, Mathf.Clamp01((b.size.x * b.size.y * b.size.z - 0.15f) / 0.9f));
             // weights are held by the handle: the bar lies across the body, its middle in the palm (a kettlebell hangs
             // from its loop; a barbell is taken in both hands)
             string what = best.catalogueId ?? "";
@@ -387,6 +388,39 @@ namespace Together.Player
             else foreach (var c in best.GetComponentsInChildren<Collider>()) if (c.enabled) { c.enabled = false; _offColliders.Add(c); }
             if (net != null) net.SendHandGrab(best.key, true);
             Debug.Log($"[Hands] holding {best.key} ({best.label}){(_heavy ? ", dragging (heavy)" : "")}");
+        }
+
+        float _dragSpeed = 1f;
+
+        /// <summary>As much of this step along the floor as a dragged thing can take before it meets a wall or other
+        /// furniture; it slides along what it meets. Small things on the floor don't stop it.</summary>
+        Vector3 Unblocked(Placed p, Vector3 step)
+        {
+            var b = p.Bounds;
+            var half = new Vector3(Mathf.Max(0.02f, b.extents.x - 0.02f), Mathf.Max(0.02f, b.extents.y - 0.1f), Mathf.Max(0.02f, b.extents.z - 0.02f));
+            var centre = b.center + Vector3.up * 0.08f;      // (clear of rugs and door sills)
+            float Free(Vector3 way)
+            {
+                float dist = way.magnitude;
+                if (dist < 1e-6f) return 0;
+                float free = dist;
+                foreach (var h in Physics.BoxCastAll(centre, half, way / dist, Quaternion.identity, dist + 0.01f, ~0, QueryTriggerInteraction.Ignore))
+                {
+                    if (h.collider.transform.IsChildOf(p.transform) || h.collider.transform.IsChildOf(transform)) continue;
+                    if (h.distance <= 0f) continue;      // (already touching it: it can always be pulled away)
+                    var other = h.collider.GetComponentInParent<Placed>();
+                    if (other != null && !IsHeavy(other.Bounds)) continue;
+                    free = Mathf.Min(free, Mathf.Max(0f, h.distance - 0.01f));
+                }
+                return free / dist;
+            }
+            float all = Free(step);
+            if (all > 0.98f) return step;
+            var alongX = new Vector3(step.x, 0, 0); var alongZ = new Vector3(0, 0, step.z);
+            var slid = alongX * Free(alongX);
+            centre += slid;
+            slid += alongZ * Free(alongZ);
+            return slid.sqrMagnitude > (step * all).sqrMagnitude ? slid : step * all;
         }
 
         /// <summary>Big things (a sofa, a bed, a wardrobe, a table) are dragged, not lifted.</summary>
@@ -428,7 +462,9 @@ namespace Together.Player
                 // slid along the floor behind the hand, no faster than a heavy thing would go
                 var want = _quick && !_quickManual ? transform.TransformPoint(_dragRel) : hand + _dragOffset;
                 want.y = t.position.y;
-                t.position = Vector3.MoveTowards(t.position, want, 1.0f * Time.deltaTime);
+                // a chair comes along at a walk, a table slowly; and nothing goes through a wall or another big thing
+                var step = Vector3.MoveTowards(t.position, want, _dragSpeed * Time.deltaTime) - t.position;
+                if (step.sqrMagnitude > 1e-10f) t.position += Unblocked(_held, step);
             }
             else
             {
@@ -478,7 +514,9 @@ namespace Together.Player
             }
             // light things drop and tumble, or fly if the hand was moving
             foreach (var c in _offColliders) if (c != null) c.enabled = true;
-            StartFlight(p, Vector3.ClampMagnitude(_quickThrow ?? _handVelocity, _weight ? 2.5f : 12f));      // nobody throws a dumbbell far
+            // nobody throws a dumbbell far, or a cast-iron pan as far as a cushion
+            float heft = Stuff.Mass(p, p.Bounds);
+            StartFlight(p, Vector3.ClampMagnitude(_quickThrow ?? _handVelocity, _weight ? 2.5f : Mathf.Lerp(12f, 3.5f, Mathf.Clamp01((heft - 1f) / 11f))));
             _quickThrow = null;
             // let go mid-swing, it goes on turning the way it was swinging
             if (_flying != null && !_weight && _hang > 0.01f && _armLen > 0.01f)
@@ -503,7 +541,7 @@ namespace Together.Player
             var cc = GetComponent<CharacterController>();
             if (cc != null) Physics.IgnoreCollision(_flyingBox, cc);
             _flying = p.gameObject.AddComponent<Rigidbody>();
-            _flying.mass = Mathf.Clamp(b.size.x * b.size.y * b.size.z * 300f, 0.2f, 40f);
+            Stuff.Give(p, _flying, _flyingBox, b);      // (a cushion is light, flops and doesn't bounce; a pan is none of those)
             _flying.interpolation = RigidbodyInterpolation.Interpolate;
             _flying.collisionDetectionMode = CollisionDetectionMode.ContinuousDynamic;
             _flying.linearVelocity = velocity;
@@ -534,9 +572,8 @@ namespace Together.Player
             if (speed > 0.8f && Time.time - _thudAt > 0.08f)
             {
                 _thudAt = Time.time;
-                var rbBy = by.GetComponent<Rigidbody>();
-                float m = rbBy != null ? rbBy.mass : 1f;
-                Together.Games.Sounds.Play("cushion", c.contactCount > 0 ? c.GetContact(0).point : by.transform.position, Mathf.Clamp01(speed / 7f) * 0.7f, Mathf.Lerp(1.5f, 0.7f, Mathf.Clamp01(m / 8f)));
+                // what it is made of decides the sound: a cushion whumps, a pan clangs, a plate clinks
+                Stuff.Thud(by.GetComponent<Placed>(), c.collider.GetComponentInParent<Placed>(), c.contactCount > 0 ? c.GetContact(0).point : by.transform.position, speed);
             }
             if (speed < 1.2f || _knocked.Count >= 12) return;
             var other = c.collider.GetComponentInParent<Placed>();
@@ -559,7 +596,7 @@ namespace Together.Player
             var cc = GetComponent<CharacterController>();
             if (cc != null) Physics.IgnoreCollision(k.box, cc);
             k.rb = other.gameObject.AddComponent<Rigidbody>();
-            k.rb.mass = Mathf.Clamp(ob.size.x * ob.size.y * ob.size.z * 300f, 0.2f, 40f);
+            Stuff.Give(other, k.rb, k.box, ob);
             k.rb.interpolation = RigidbodyInterpolation.Interpolate;
             k.rb.collisionDetectionMode = CollisionDetectionMode.ContinuousDynamic;
             // it takes its share of the blow

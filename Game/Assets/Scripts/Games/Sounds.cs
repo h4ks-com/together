@@ -86,6 +86,22 @@ namespace Together.Games
                     len = 0.5f; f = t => { float n = Noise(); lp += (n - lp) * 0.45f; return lp * 0.5f * Mathf.Sin(Mathf.PI * t / 0.5f); }; break;
                 case "wash":
                     len = 1.2f; f = t => { lp += (Noise() - lp) * 0.25f; return lp * 0.7f * Mathf.Sin(Mathf.PI * t / 1.2f); }; break;
+                case "soft":        // a cushion, a towel, a plush landing: a muffled whump, no knock in it
+                    len = 0.2f; f = t => { lp += (Noise() - lp) * 0.018f; return lp * 9f * Mathf.Clamp01(t / 0.012f) * Mathf.Exp(-t * 26f); }; break;
+                case "knock":       // wood on a floor or a table
+                    len = 0.12f; f = t => { lp += (Noise() - lp) * 0.25f; return Mathf.Sin(2 * Mathf.PI * 410 * t) * 0.6f * Mathf.Exp(-t * 65f) + Mathf.Sin(2 * Mathf.PI * 960 * t) * 0.25f * Mathf.Exp(-t * 110f) + lp * 0.9f * Mathf.Exp(-t * 95f); }; break;
+                case "clang":       // a pan, a kettle, a dumbbell
+                    len = 0.55f; f = t => Mathf.Sin(2 * Mathf.PI * 820 * t) * 0.35f * Mathf.Exp(-t * 9f) + Mathf.Sin(2 * Mathf.PI * 1930 * t) * 0.25f * Mathf.Exp(-t * 12f) + Mathf.Sin(2 * Mathf.PI * 3170 * t) * 0.15f * Mathf.Exp(-t * 17f) + Mathf.Sin(2 * Mathf.PI * 4410 * t) * 0.08f * Mathf.Exp(-t * 24f) + Noise() * 0.35f * Mathf.Exp(-t * 150f); break;
+                case "clink":       // glass
+                    len = 0.24f; f = t => (Mathf.Sin(2 * Mathf.PI * 2650 * t) * 0.4f + Mathf.Sin(2 * Mathf.PI * 4330 * t) * 0.25f + Mathf.Sin(2 * Mathf.PI * 6140 * t) * 0.12f) * Mathf.Exp(-t * 30f) + Noise() * 0.15f * Mathf.Exp(-t * 200f); break;
+                case "tock":        // plastic: short and hollow
+                    len = 0.08f; f = t => { lp += (Noise() - lp) * 0.3f; return Mathf.Sin(2 * Mathf.PI * 690 * t) * 0.55f * Mathf.Exp(-t * 85f) + lp * 0.7f * Mathf.Exp(-t * 110f); }; break;
+                case "flap":        // a book, a box, paper
+                    len = 0.11f; f = t => { float n = Noise(); lp += (n - lp) * 0.35f; return ((n - lp) * 0.5f + lp * 0.9f) * Mathf.Exp(-t * 42f); }; break;
+                case "rustle":      // leaves
+                    len = 0.3f; f = t => { float n = Noise(); lp += (n - lp) * 0.5f; return (n - lp) * 0.45f * Mathf.Exp(-t * 11f) * (0.5f + 0.5f * Mathf.Abs(Mathf.Sin(t * 61f))); }; break;
+                case "thud":        // stone, something really heavy
+                    len = 0.16f; f = t => { lp += (Noise() - lp) * 0.06f; return Mathf.Sin(2 * Mathf.PI * 105 * t) * 0.8f * Mathf.Exp(-t * 38f) + lp * 2.2f * Mathf.Exp(-t * 50f); }; break;
                 default: return null;
             }
             int n = Mathf.CeilToInt(len * Rate);
