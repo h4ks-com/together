@@ -144,7 +144,7 @@ namespace Together.Build
                 if (glass) break;
                 foreach (var m in r.sharedMaterials) if (m != null && m.name.ToLowerInvariant().Contains("glass")) { glass = true; break; }
             }
-            if (glass && p.transform.childCount > 0)
+            if (glass && p.transform.childCount > 0 && p.GetComponentInChildren<OpenPart>() == null)
             {
                 var kids = new List<Transform>();
                 foreach (Transform k in p.transform)
@@ -164,6 +164,8 @@ namespace Together.Build
                     {
                         if (h.collider.transform.IsChildOf(p.transform) || h.distance >= nearest) continue;
                         if (h.collider.GetComponentInParent<Together.Player.FirstPersonController>() != null) continue;
+                        // (only on another thing's top: a floor is never seen through a thing's own base)
+                        if (h.collider.GetComponentInParent<Placed>() == null) continue;
                         nearest = h.distance; on = h.collider.name;
                     }
                     if (on != null && Mathf.Abs(0.05f - nearest) <= 0.0025f)
