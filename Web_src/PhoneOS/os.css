@@ -229,3 +229,16 @@ input.field:focus, textarea.field:focus { border-color: var(--accent); }
 .weblock .weblock-why { color: var(--text, inherit); font-weight: 600; }
 .weblock .pill { font-size: 30px; padding: 22px 44px; margin: 14px 0 18px; }
 .weblock .weblock-small { font-size: 21px; }
+
+/* Smart home: a room folded shut is one line (name, what is on, one switch); tapped, it opens to its things */
+.acc { background: var(--panel); border-radius: var(--radius); margin: 0 4px 12px; overflow: hidden; }
+.acchead { display: flex; align-items: center; gap: 20px; padding: 22px 22px 22px 24px; cursor: pointer; }
+.acchead .meta { flex: 1; min-width: 0; }
+.acchead .meta b { font-size: 29px; display: block; font-weight: 620; }
+.acchead .meta span { font-size: 23px; color: var(--muted); display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.acchead .chev { width: 16px; height: 16px; border-right: 4px solid var(--muted); border-bottom: 4px solid var(--muted); border-radius: 2px; transform: rotate(-45deg); transition: transform .25s var(--ease); flex: none; margin: 0 6px 0 2px; }
+.acc.open .chev { transform: rotate(45deg); }
+.acc.open .acchead { border-bottom: 1px solid var(--line); }
+.accbody { padding: 14px 10px 8px; animation: accin .25s var(--ease); }
+.accbody .card { background: var(--panel-2); }
+@keyframes accin { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: none; } }

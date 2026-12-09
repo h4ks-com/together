@@ -179,6 +179,9 @@ namespace Together.Phone
                     net.RequestStation(Together.Media.Radio.All[i], station);
                     return Ok();
                 }
+                case "room":
+                    // the Smart home app: everything in one room (or "*", the whole house) switched off, or back on
+                    return Ok(RoomSwitch(net, hub, S("room"), B("on")));
                 case "door":
                 {
                     int id = (int?)a["id"] ?? -1;
@@ -264,21 +267,21 @@ namespace Together.Phone
                     };
                 }));
             var mePos = Together.Media.Radio.LocalPlayer() is var lp && lp != null ? lp.transform.position : Vector3.positiveInfinity;
-            var radios = new JArray(Together.Media.Radio.All.Select((r, i) => new JObject { ["index"] = i, ["label"] = r.label, ["station"] = r.Station, ["volume"] = Mathf.Round(r.Level * 100f) / 100f, ["near"] = r.Near(mePos) }));
+            var radios = new JArray(Together.Media.Radio.All.Select((r, i) => new JObject { ["index"] = i, ["label"] = r.label, ["station"] = r.Station, ["volume"] = Mathf.Round(r.Level * 100f) / 100f, ["near"] = r.Near(mePos), ["room"] = RoomOf(r.transform.position, 0.3f) }));
             var stations = new JArray((net != null ? net.Stations : new System.Collections.Generic.List<NetGame.Station>()).Select(s => s.name));
-            var doors = new JArray(Door.All.Where(x => x != null && !x.secret && x.gameObject.activeInHierarchy).Select(x => new JObject { ["id"] = x.Id, ["name"] = Nice(x.name), ["open"] = x.State != 0, ["locked"] = x.locked, ["room"] = Together.Build.HousePlan.NameAt(x.transform.position + Vector3.up * 0.5f) }));
+            var doors = new JArray(Door.All.Where(x => x != null && !x.secret && x.gameObject.activeInHierarchy).Select(x => new JObject { ["id"] = x.Id, ["name"] = Nice(x.name), ["open"] = x.State != 0, ["locked"] = x.locked, ["room"] = RoomOf(x.transform.position, 0.5f) }));
             var discos = new JArray(Together.Games.DiscoBall.All.Where(x => x != null && x.Key != null && x.gameObject.activeInHierarchy).Select(x =>
             {
                 var o = x.S.ToJson();
                 o["key"] = x.Key;
-                o["room"] = Together.Build.HousePlan.NameAt(x.transform.position + Vector3.up * 0.3f);
+                o["room"] = RoomOf(x.transform.position, 0.3f);
                 return o;
             }));
             var smokes = new JArray(Together.Games.SmokeMachine.All.Where(x => x != null && x.Key != null && x.gameObject.activeInHierarchy).Select(x =>
             {
                 var o = x.S.ToJson();
                 o["key"] = x.Key;
-                o["room"] = Together.Build.HousePlan.NameAt(x.transform.position + Vector3.up * 0.2f);
+                o["room"] = RoomOf(x.transform.position, 0.2f);
                 o["fogging"] = x.Fogging;
                 o["haze"] = x.S.haze;
                 o["hazeNow"] = Mathf.Round(Together.Games.SmokeMachine.HazeAt(x.transform.position + Vector3.up * 0.2f) * 100f) / 100f;
@@ -288,7 +291,7 @@ namespace Together.Phone
             {
                 var o = x.S.ToJson();
                 o["key"] = x.Key;
-                o["room"] = Together.Build.HousePlan.NameAt(x.transform.position + Vector3.up * 0.2f);
+                o["room"] = RoomOf(x.transform.position, 0.2f);
                 return o;
             }));
             var moods = UnityEngine.Object.FindFirstObjectByType<MoodController>();
@@ -316,6 +319,62 @@ namespace Together.Phone
                 ["callLog"] = new JArray(d.S.callLog.AsEnumerable().Reverse().Take(30)),
                 ["time"] = PhoneData.Now,
             };
+        }
+
+        /// <summary>What a room's switch turned off, so that switching it back on brings back the same things.</summary>
+        static readonly System.Collections.Generic.Dictionary<string, System.Collections.Generic.List<string>> RoomWas = new System.Collections.Generic.Dictionary<string, System.Collections.Generic.List<string>>();
+
+        /// <summary>One room's switch (or the whole house's, "*"): off turns off every mirror ball, smoke machine, laser
+        /// and radio in it and remembers which were on; on brings those back (or, with nothing remembered, the lights:
+        /// mirror balls and lasers). Returns what to tell the player, or null.</summary>
+        static string RoomSwitch(NetGame net, PhoneHub hub, string room, bool on)
+        {
+            if (string.IsNullOrEmpty(room)) return "no such room";
+            bool all = room == "*";
+            bool In(Vector3 p, float up) => all || RoomOf(p, up) == room;
+            var onPatch = new JObject { ["on"] = on };
+            int done = 0, refused = 0;
+            if (!RoomWas.TryGetValue(room, out var was)) was = null;
+            var now = new System.Collections.Generic.List<string>();
+            bool Wanted(string id, bool isOn, bool light) => on ? !isOn && (was != null && was.Count > 0 ? was.Contains(id) : light) : isOn;
+            foreach (var x in Together.Games.DiscoBall.All.Where(x => x != null && x.Key != null && x.gameObject.activeInHierarchy && In(x.transform.position, 0.3f)))
+                if (Wanted("disco:" + x.Key, x.S.on, true)) { if (Together.Games.DiscoBall.Change(x.Key, onPatch)) { done++; now.Add("disco:" + x.Key); } else refused++; }
+            foreach (var x in Together.Games.LaserMachine.All.Where(x => x != null && x.Key != null && x.gameObject.activeInHierarchy && In(x.transform.position, 0.2f)))
+                if (Wanted("laser:" + x.Key, x.S.on, true)) { if (Together.Games.LaserMachine.Change(x.Key, onPatch)) { done++; now.Add("laser:" + x.Key); } else refused++; }
+            foreach (var x in Together.Games.SmokeMachine.All.Where(x => x != null && x.Key != null && x.gameObject.activeInHierarchy && In(x.transform.position, 0.2f)))
+                if (Wanted("smoke:" + x.Key, x.S.on, false)) { if (Together.Games.SmokeMachine.Change(x.Key, onPatch)) { done++; now.Add("smoke:" + x.Key); } else refused++; }
+            if (net != null)
+                for (int i = 0; i < Together.Media.Radio.All.Count; i++)
+                {
+                    var r = Together.Media.Radio.All[i];
+                    if (r == null || !In(r.transform.position, 0.3f)) continue;
+                    if (!on && r.Station >= 0) { now.Add("radio:" + i + ":" + r.Station); net.RequestStation(r, -1); done++; }
+                    else if (on && r.Station < 0 && was != null)
+                    {
+                        var rec = was.FirstOrDefault(w => w.StartsWith("radio:" + i + ":"));
+                        if (rec != null && int.TryParse(rec.Substring(rec.LastIndexOf(':') + 1), out int st)) { net.RequestStation(r, st); done++; }
+                    }
+                }
+            if (!on && all && net != null && (net.TvPlaying || net.TvWebUrl != null)) { net.StopTv(); net.SetTvWeb(null); done++; }
+            if (!on && now.Count > 0) RoomWas[room] = now;
+            if (on) RoomWas.Remove(room);
+            hub.Changed();
+            string where = all ? "the house" : room;
+            if (done == 0 && refused > 0) return "only the host can switch the lights and machines";
+            if (done == 0) return on ? "nothing to switch on in " + where : "everything in " + where + " is off already";
+            return on ? where + ": back on" : where + ": everything off";
+        }
+
+        /// <summary>The room a thing is in. Things hung from a ceiling or fixed high on a wall sit at the very top of
+        /// their room, where a point just above them is already outside it, so lower points are tried too.</summary>
+        static string RoomOf(Vector3 p, float up)
+        {
+            foreach (float dy in new[] { up, -0.3f, -1f, 1f })
+            {
+                var name = Together.Build.HousePlan.NameAt(p + Vector3.up * dy);
+                if (name != "Outside") return name;
+            }
+            return "Outside";
         }
 
         static string Nice(string n) => System.Text.RegularExpressions.Regex.Replace(n ?? "door", "[_\\d]+", " ").Trim();

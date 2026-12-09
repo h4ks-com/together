@@ -605,25 +605,46 @@ function laserCard(l) {
     <div style="font-size:20px;color:var(--muted);margin-top:6px">The beams are faint in clear air. A smoke machine's haze makes them blaze.</div></div>`;
   return h;
 }
+// which rooms are unfolded in the Smart home app (kept between visits), and the station each radio last played
+const houseOpen = new Set((() => { try { return JSON.parse(localStorage.getItem('houseOpen') || '[]'); } catch (x) { return []; } })());
+const lastStation = {};
 function drawHouse() {
   if (houseBusy) return;
   let html = `<div class="section">Whole house${S.host ? '' : ' (the host sets it)'}</div><div class="card"><div class="dlabel" style="margin-top:0">Lighting</div><div class="pills">${[['day', 'Day', I.sun], ['dusk', 'Dusk', I.sun], ['night', 'Night', I.moon], ['eerie', 'Eerie', I.moon]].map(m => `<button class="pill ${S.mood === m[0] ? 'accent' : ''}" data-mood="${m[0]}" ${S.host ? '' : 'disabled'}>${m[2]} ${m[1]}</button>`).join('')}</div>`;
-  html += `<div class="dlabel">TV</div><div class="pills"><button class="pill" id="hTvOff">${I.tv} TV off</button><button class="pill" id="hGo">${I.music} Radios and TV</button></div>`;
+  html += `<div class="dlabel">TV</div><div class="pills"><button class="pill" id="hTvOff">${I.tv} TV off</button><button class="pill" id="hAllOff">Everything off</button><button class="pill" id="hGo">${I.music} Radios and TV</button></div>`;
   const mess = S.mess || { paint: 0, confetti: 0 };
   const messText = mess.paint || mess.confetti ? `${mess.paint} paint splash${mess.paint === 1 ? '' : 'es'} and ${mess.confetti} bit${mess.confetti === 1 ? '' : 's'} of confetti round the house` : 'The house is clean.';
   html += `<div class="dlabel">Paint and confetti</div><div style="font-size:24px;margin-bottom:14px">${messText}</div><div class="pills"><button class="pill bad" id="hWipe" ${S.host && (mess.paint || mess.confetti) ? '' : 'disabled'}>Wipe the whole house clean</button></div><div style="font-size:20px;color:var(--muted);margin-top:12px">Paint on people stays until they have a bath or a shower.</div></div>`;
-  // room by room: rooms with a mirror ball first, then the rest in order
+  // room by room, each folded shut until it is tapped: its name, what is on in it, and one switch for the lot
   const rooms = new Map();
-  const room = n => { if (!rooms.has(n)) rooms.set(n, { discos: [], doors: [] }); return rooms.get(n); };
-  for (const b of S.discos || []) room(b.room || 'Outside').discos.push(discoCard(b));
-  for (const m of S.smokes || []) room(m.room || 'Outside').discos.push(smokeCard(m));
-  for (const l of S.lasers || []) room(l.room || 'Outside').discos.push(laserCard(l));
+  const room = n => { if (!rooms.has(n)) rooms.set(n, { cards: [], rows: [], doors: [], on: 0, things: 0 }); return rooms.get(n); };
+  const thing = (r, isOn) => { r.things++; if (isOn) r.on++; };
+  for (const b of S.discos || []) { const r = room(b.room || 'Outside'); r.cards.push(discoCard(b)); thing(r, b.on); }
+  for (const m of S.smokes || []) { const r = room(m.room || 'Outside'); r.cards.push(smokeCard(m)); thing(r, m.on); }
+  for (const l of S.lasers || []) { const r = room(l.room || 'Outside'); r.cards.push(laserCard(l)); thing(r, l.on); }
+  for (const x of S.radios || []) {
+    const r = room(x.room || 'Outside'); const playing = x.station >= 0; thing(r, playing);
+    if (playing) lastStation[x.index] = x.station;
+    r.rows.push(`<div class="row" style="cursor:default"><div style="width:52px;height:52px">${I.radio}</div><div class="meta"><b>${esc(x.label)}</b><span>${playing ? esc(S.stations[x.station] || 'Playing') : 'Off'}</span></div><div class="toggle ${playing ? 'on' : ''}" data-hradio="${x.index}" data-st="${playing ? -1 : (lastStation[x.index] ?? 0)}"></div></div>`);
+  }
   for (const d of S.doors) room(d.room || 'Outside').doors.push(d);
-  const order = [...rooms.keys()].sort((a, b) => (rooms.get(b).discos.length - rooms.get(a).discos.length) || a.localeCompare(b));
+  const order = [...rooms.keys()].sort((a, b) => (a === 'Outside') - (b === 'Outside') || a.localeCompare(b, undefined, { numeric: true }));
+  const plural = (n, w) => n + ' ' + w + (n === 1 ? '' : 's');
+  html += `<div class="section">Rooms</div>`;
   for (const name of order) {
     const r = rooms.get(name);
-    html += `<div class="section">${esc(name)}</div>` + r.discos.join('');
-    html += r.doors.map(d => `<div class="row"><div style="width:52px;height:52px">${I.door}</div><div class="meta"><b>${esc(d.name)}</b><span>${d.locked ? '🔒 Locked' : d.open ? 'Open' : 'Shut'}</span></div><button class="pill" data-door="${d.id}" data-open="${d.open ? 0 : 1}">${d.open ? 'Shut' : 'Open'}</button>${S.host ? `<button class="iconbtn" data-lock="${d.id}">${I.lockic}</button>` : ''}</div>`).join('');
+    const bits = [];
+    if (r.things) bits.push(r.on ? (r.on === r.things && r.things > 1 ? 'All ' + r.things + ' on' : r.on + ' of ' + r.things + ' on') : plural(r.things, 'thing') + ', all off');
+    const locked = r.doors.filter(d => d.locked).length, open = r.doors.filter(d => d.open).length;
+    if (r.doors.length) bits.push(plural(r.doors.length, 'door') + (locked ? ', ' + locked + ' locked' : '') + (open ? ', ' + open + ' open' : ''));
+    const isOpen = houseOpen.has(name);
+    html += `<div class="acc ${isOpen ? 'open' : ''}" data-room="${esc(name)}"><div class="acchead"><div class="chev"></div><div class="meta"><b>${esc(name)}</b><span>${esc(bits.join(' · '))}</span></div>${r.things ? `<div class="toggle ${r.on ? 'on' : ''}" data-roomsw="${r.on ? 0 : 1}" title="Everything in this room"></div>` : ''}</div>`;
+    if (isOpen) {
+      html += `<div class="accbody">` + r.cards.join('') + r.rows.join('');
+      html += r.doors.map(d => `<div class="row"><div style="width:52px;height:52px">${I.door}</div><div class="meta"><b>${esc(d.name)}</b><span>${d.locked ? '🔒 Locked' : d.open ? 'Open' : 'Shut'}</span></div><button class="pill" data-door="${d.id}" data-open="${d.open ? 0 : 1}">${d.open ? 'Close' : 'Open'}</button><button class="pill" data-lock="${d.id}">${d.locked ? 'Unlock' : 'Lock'}</button></div>`).join('');
+      html += `</div>`;
+    }
+    html += `</div>`;
   }
   $('#houseBody').innerHTML = html;
   const keyOf = el => el.closest('.disco').dataset.key;
@@ -650,6 +671,15 @@ function drawHouse() {
   $$('#houseBody [data-mood]').forEach(b => b.onclick = () => api('mood', { mood: b.dataset.mood }));
   $$('#houseBody [data-door]').forEach(b => b.onclick = async () => said(await api('door', { id: +b.dataset.door, open: b.dataset.open === '1' })));
   $$('#houseBody [data-lock]').forEach(b => b.onclick = () => api('door', { id: +b.dataset.lock, lock: true }));
+  $$('#houseBody .acchead').forEach(h => h.onclick = e => {
+    const name = h.parentElement.dataset.room;
+    if (e.target.closest('[data-roomsw]')) { api('room', { room: name, on: e.target.closest('[data-roomsw]').dataset.roomsw === '1' }).then(said); return; }
+    houseOpen.has(name) ? houseOpen.delete(name) : houseOpen.add(name);
+    try { localStorage.setItem('houseOpen', JSON.stringify([...houseOpen])); } catch (x) { }
+    drawHouse();
+  });
+  $$('#houseBody [data-hradio]').forEach(t => t.onclick = () => api('radio', { index: +t.dataset.hradio, station: +t.dataset.st }));
+  $('#hAllOff').onclick = () => api('room', { room: '*', on: false }).then(said);
   $('#hTvOff').onclick = () => api('tvstop', {});
   $('#hGo').onclick = () => go('music');
 }
