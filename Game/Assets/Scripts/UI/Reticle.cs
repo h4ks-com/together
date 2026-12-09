@@ -12,17 +12,42 @@ namespace Together.UI
     /// <summary>
     /// The centre pointer: a small dot in a thin ring at the exact middle of the screen, which is where Use (E) and
     /// every tool aims. Over something Use would work on, the ring opens out pink and a small label under it says the
-    /// key and what it will do ("E  sit down", "E  pick up the cue"); over something only your hands can move, it shows
-    /// a hand and the hands key. With a paint gun out the dot takes the paint's colour. It is not shown while the
+    /// key and what it will do ("E  sit down", "E  pick up the cue"); over something that can be picked up or dragged
+    /// a second line shows a hand, the pick-up key and the thing's name, and while carrying, where it would be put
+    /// down and the key that throws. With a paint gun out the dot takes the paint's colour. It is not shown while the
     /// mouse is a pointer (phone up, menu, build mode, a screen in use).
     /// </summary>
     public class Reticle : MonoBehaviour
     {
-        Image _ring, _ringShade, _dot, _dotShade, _pill, _cap, _hand;
-        Text _capText, _words;
-        RectTransform _label;
+        Image _ring, _ringShade, _dot, _dotShade;
         float _next, _open;
-        string _word; bool _hands;
+        string _word, _take; bool _throw;
+
+        /// <summary>One line under the pointer: a key cap, perhaps a hand, and a few words.</summary>
+        class Row
+        {
+            public RectTransform root; public Image cap, hand; public Text capText, words;
+            string _shown;
+            public void Set(string key, string text, bool withHand, float y)
+            {
+                root.gameObject.SetActive(text != null);
+                if (text == null) return;
+                root.anchoredPosition = new Vector2(0, y);
+                string all = key + "|" + text + "|" + withHand;
+                if (all == _shown) return;
+                _shown = all;
+                capText.text = key;
+                words.text = text;
+                float capW = Mathf.Max(30, capText.preferredWidth + 18), wordsW = words.preferredWidth;
+                float x = 12;
+                hand.gameObject.SetActive(withHand);
+                if (withHand) { Put(hand.rectTransform, x, 24, 24); x += 30; }
+                Put(cap.rectTransform, x, capW, 28); x += capW + 9;
+                Put(words.rectTransform, x, wordsW, 28); x += wordsW + 14;
+                root.sizeDelta = new Vector2(x, 38);
+            }
+        }
+        readonly Row[] _rows = new Row[3];
         /// <summary>What Use would do with what the pointer is on, as last worked out (tests read it).</summary>
         public static string Word { get; private set; }
 
@@ -53,15 +78,6 @@ namespace Together.UI
             _dotShade = Img(canvasGo.transform, "Dot shade", "disc", new Color(0, 0, 0, 0.5f), 9);
             _dot = Img(canvasGo.transform, "Dot", "disc", Color.white, 6);
 
-            var label = new GameObject("Label", typeof(RectTransform));
-            label.transform.SetParent(canvasGo.transform, false);
-            _label = (RectTransform)label.transform;
-            _label.anchorMin = _label.anchorMax = new Vector2(0.5f, 0.5f); _label.pivot = new Vector2(0.5f, 1f);
-            _label.anchoredPosition = new Vector2(0, -34);
-            _pill = Img(label.transform, "Pill", "plate", new Color(0.30f, 0.05f, 0.25f, 0.78f), 10);
-            _pill.rectTransform.anchorMin = Vector2.zero; _pill.rectTransform.anchorMax = Vector2.one; _pill.rectTransform.offsetMin = _pill.rectTransform.offsetMax = Vector2.zero;
-            _cap = Img(label.transform, "Key", "plate", new Color(0.98f, 0.33f, 0.66f), 10);
-            _hand = Img(label.transform, "Hand", "hand", Color.white, 24);
             Text Txt(Transform parent, int size, TextAnchor anchor)
             {
                 var go = new GameObject("Text", typeof(RectTransform));
@@ -71,10 +87,22 @@ namespace Together.UI
                 t.horizontalOverflow = HorizontalWrapMode.Overflow; t.verticalOverflow = VerticalWrapMode.Overflow;
                 return t;
             }
-            _capText = Txt(_cap.transform, 19, TextAnchor.MiddleCenter);
-            _capText.rectTransform.anchorMin = Vector2.zero; _capText.rectTransform.anchorMax = Vector2.one; _capText.rectTransform.offsetMin = _capText.rectTransform.offsetMax = Vector2.zero;
-            _words = Txt(label.transform, 21, TextAnchor.MiddleLeft);
-            _words.color = new Color(1f, 0.9f, 0.97f);
+            for (int i = 0; i < _rows.Length; i++)
+            {
+                var label = new GameObject("Label " + i, typeof(RectTransform));
+                label.transform.SetParent(canvasGo.transform, false);
+                var row = _rows[i] = new Row { root = (RectTransform)label.transform };
+                row.root.anchorMin = row.root.anchorMax = new Vector2(0.5f, 0.5f); row.root.pivot = new Vector2(0.5f, 1f);
+                var pill = Img(label.transform, "Pill", "plate", new Color(0.30f, 0.05f, 0.25f, 0.78f), 10);
+                pill.rectTransform.anchorMin = Vector2.zero; pill.rectTransform.anchorMax = Vector2.one; pill.rectTransform.offsetMin = pill.rectTransform.offsetMax = Vector2.zero;
+                row.cap = Img(label.transform, "Key", "plate", new Color(0.98f, 0.33f, 0.66f), 10);
+                row.hand = Img(label.transform, "Hand", "hand", Color.white, 24);
+                row.capText = Txt(row.cap.transform, 19, TextAnchor.MiddleCenter);
+                row.capText.rectTransform.anchorMin = Vector2.zero; row.capText.rectTransform.anchorMax = Vector2.one; row.capText.rectTransform.offsetMin = row.capText.rectTransform.offsetMax = Vector2.zero;
+                row.words = Txt(label.transform, 21, TextAnchor.MiddleLeft);
+                row.words.color = new Color(1f, 0.9f, 0.97f);
+                label.SetActive(false);
+            }
             var scaler = canvasGo.AddComponent<CanvasScaler>();
             scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize; scaler.referenceResolution = new Vector2(1920, 1080); scaler.matchWidthOrHeight = 1f;
         }
@@ -83,7 +111,7 @@ namespace Together.UI
         {
             if (_ring.enabled == on && _dot.enabled == on) return;
             _ring.enabled = _ringShade.enabled = _dot.enabled = _dotShade.enabled = on;
-            if (!on) _label.gameObject.SetActive(false);
+            if (!on) foreach (var row in _rows) row.root.gameObject.SetActive(false);
         }
 
         void Update()
@@ -97,8 +125,10 @@ namespace Together.UI
             if (Time.unscaledTime >= _next)
             {
                 _next = Time.unscaledTime + 0.08f;
-                _word = me.HandsHeld ? null : WordFor(me, out _hands);
-                if (me.HandsHeld) _hands = false;
+                _word = me.HandsHeld ? null : WordFor(me, out _);
+                var hands = Hands.Instance;
+                _take = hands != null && (!me.HandsHeld || hands.QuickHolding) ? hands.TakeWord : null;
+                _throw = hands != null && hands.TakeCanThrow && !me.HandsHeld;
                 Word = _word;
                 Relabel();
             }
@@ -106,9 +136,9 @@ namespace Together.UI
             // a paint gun in hand: the dot is the paint
             var g = Holder.Current;
             bool gun = g != null && g.gun != null;
-            Color tint = gun ? (g.gun.confetti ? Color.white : PaintGuns.Colours[PaintGuns.MyColour]) : _word != null ? new Color(1f, 0.49f, 0.76f) : Color.white;
-            _open = Mathf.Lerp(_open, _word != null ? 1 : 0, 1 - Mathf.Exp(-16f * Time.unscaledDeltaTime));
-            float pulse = _word != null ? 1.5f * Mathf.Sin(Time.unscaledTime * 6f) : 0;
+            Color tint = gun ? (g.gun.confetti ? Color.white : PaintGuns.Colours[PaintGuns.MyColour]) : _word != null || _take != null ? new Color(1f, 0.49f, 0.76f) : Color.white;
+            _open = Mathf.Lerp(_open, _word != null || _take != null ? 1 : 0, 1 - Mathf.Exp(-16f * Time.unscaledDeltaTime));
+            float pulse = _word != null || _take != null ? 1.5f * Mathf.Sin(Time.unscaledTime * 6f) : 0;
             float ring = (gun ? 30 : 22) + 12 * _open + pulse;
             _ring.rectTransform.sizeDelta = new Vector2(ring, ring);
             _ringShade.rectTransform.sizeDelta = new Vector2(ring + 4, ring + 4);
@@ -119,24 +149,13 @@ namespace Together.UI
             _dot.color = tint;
         }
 
-        string _shown; bool _shownHands;
         void Relabel()
         {
-            string text = _word ?? (_hands ? "your hands can move this" : null);
-            bool hands = _word == null && _hands;
-            _label.gameObject.SetActive(text != null);
-            if (text == null || (text == _shown && hands == _shownHands)) return;
-            _shown = text; _shownHands = hands;
-            string key = Controls.Describe(Controls.Get(hands ? "hands" : "use")[0]);
-            _capText.text = key;
-            _words.text = text;
-            float capW = Mathf.Max(30, _capText.preferredWidth + 18), wordsW = _words.preferredWidth;
-            float x = 12;
-            _hand.gameObject.SetActive(hands);
-            if (hands) { Put(_hand.rectTransform, x, 24, 24); x += 30; }
-            Put(_cap.rectTransform, x, capW, 28); x += capW + 9;
-            Put(_words.rectTransform, x, wordsW, 28); x += wordsW + 14;
-            _label.sizeDelta = new Vector2(x, 38);
+            string K(string id) => Controls.Describe(Controls.Get(id)[0]);
+            float y = -34;
+            _rows[0].Set(K("use"), _word, false, y); if (_word != null) y -= 44;
+            _rows[1].Set(K("take"), _take, true, y); if (_take != null) y -= 44;
+            _rows[2].Set(K("grab"), _throw ? "throw it" : null, false, y);
         }
 
         static void Put(RectTransform rt, float left, float width, float height)

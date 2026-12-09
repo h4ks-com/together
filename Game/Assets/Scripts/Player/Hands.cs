@@ -15,7 +15,7 @@ namespace Together.Player
     /// by everyone, like build mode's. A fast hand that hits another player is a slap: a smack and a flinch.
     /// </summary>
     [RequireComponent(typeof(FirstPersonController))]
-    public class Hands : MonoBehaviour
+    public partial class Hands : MonoBehaviour
     {
         public static Hands Instance { get; private set; }
 
@@ -68,6 +68,7 @@ namespace Together.Player
         void Start()
         {
             if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-tg-handtest") >= 0) StartCoroutine(SelfTest());
+            if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-tg-taketest") >= 0) StartCoroutine(TakeTest());
         }
 
         /// <summary>Where a hand position (from the shoulders, standard-arm units) is in the world, for my body.</summary>
@@ -105,8 +106,10 @@ namespace Together.Player
                 _offset.y = Mathf.Clamp(_offset.y, -2.0f, 0.65f);      // low enough to reach the floor (the body bends forward for it)
                 _offset.z = Mathf.Clamp(_offset.z, 0.08f, 0.8f);
             }
-            rightOn = using_ && _useRight;
-            leftOn = using_ && _useLeft;
+            // picked up with the pick-up key: the hand goes to the thing, then holds it out where I am looking
+            Vector3? quickWorld = QuickStep(using_);
+            rightOn = (using_ && _useRight) || _quick;
+            leftOn = (using_ && _useLeft) || (_quick && _twoHands && _held != null);
             rightLocal = _offset;
             leftLocal = new Vector3(-_offset.x, _offset.y, _offset.z);
             if (_aiPose && _held == null)      // the AI holds her arms in a pose (pointing, cheering, clapping)
@@ -130,7 +133,7 @@ namespace Together.Player
                 if (ToolRight.HasValue) rightLocal = Off(ToolRight.Value);
                 if (ToolLeft.HasValue) leftLocal = Off(ToolLeft.Value);
             }
-            bool closing = using_ && (Controls.Held("grab") || _testGrip);
+            bool closing = (using_ && (Controls.Held("grab") || _testGrip)) || _quickClosed;
             bool phoneInHand = PhonePose.HasValue && !using_ && _held == null && !_aiPose && !toolInHand;
             // holding the phone: fingers wrapped round its sides, not a flat hand
             grip = Mathf.MoveTowards(grip, closing ? 1f : toolInHand ? ToolGrip : phoneInHand ? 0.55f : 0f, Time.deltaTime * 8f);
@@ -141,7 +144,7 @@ namespace Together.Player
                 Set(body.rightHand, rightOn, rightLocal, grip);
                 Set(body.leftHand, leftOn, leftLocal, toolInHand ? Mathf.Min(grip, ToolLeftGrip) : grip);
                 // a tool: the palms go to exact points on it (local above is still what the others are sent)
-                body.rightHand.worldTarget = toolInHand ? ToolRight : null;
+                body.rightHand.worldTarget = toolInHand ? ToolRight : quickWorld;
                 body.leftHand.worldTarget = toolInHand ? ToolLeft : null;
                 body.rightHand.along = toolInHand ? ToolRightAlong : null;
                 body.leftHand.along = toolInHand ? ToolLeftAlong : null;
@@ -157,7 +160,9 @@ namespace Together.Player
             _hadHand = rightOn || leftOn;
             if (!_hadHand) _handVelocity = Vector3.zero;
 
-            if (closing && _held == null && grip > 0.6f && _flying == null) TryGrab(hand, right);
+            if (closing && !_quick && _held == null && grip > 0.6f && _flying == null) TryGrab(hand, right);
+            QuickHand(hand);
+            if (_quickClosed) closing = true;      // (it has just closed on what it reached for)
             if (_held != null)
             {
                 if (!closing) Release();
@@ -303,6 +308,7 @@ namespace Together.Player
         float _armLen, _hang;       // how far its middle is from the hand; how freely it hangs (0 held firm, 1 dangling)
         Vector3 _weightAt, _weightV;      // its middle, as a weight on that arm (world)
         Vector3 _gap;               // from the hand to where it was touched, in my space (closes in a moment)
+        float _gapTime = 0.25f;     // how long that moment is (longer for a thing that comes to the hand from across the room)
         float _heldFor;
         /// <summary>How far the held thing has turned from how it was taken, in degrees (tests read it).</summary>
         public float HangTurn { get; private set; }
@@ -329,6 +335,13 @@ namespace Together.Player
                 best = _aiWant != null && Vector3.Distance(hand, _aiWant.Bounds.ClosestPoint(hand)) < 0.38f ? _aiWant : null;
             }
             if (best == null || best.GetComponent<Together.Games.DiscoBall>() != null) return;
+            Take(best, hand, right, null);
+        }
+
+        /// <summary>The hand has this now. touchAt: the point on it the hand has it by (null: the nearest to the hand).</summary>
+        void Take(Placed best, Vector3 hand, bool right, Vector3? touchAt)
+        {
+            var net = Together.Net.NetGame.Instance;
             _held = best;
             Carried = best;
             _heldRight = right;
@@ -348,7 +361,7 @@ namespace Together.Player
             _twoHands = what.StartsWith("barbell");
             // where the hand has it, and how far that is from its middle
             {
-                Vector3 touch = b.ClosestPoint(hand);
+                Vector3 touch = touchAt ?? b.ClosestPoint(hand);
                 _gripAt = Quaternion.Inverse(best.transform.rotation) * (touch - best.transform.position);
                 Vector3 arm = b.center - touch;
                 _armLen = arm.magnitude;
@@ -357,6 +370,7 @@ namespace Together.Player
                 _hang = Mathf.SmoothStep(0f, 1f, (_armLen / longest - 0.12f) / 0.18f);
                 _weightAt = b.center; _weightV = Vector3.zero;
                 _gap = me.InverseTransformDirection(touch - hand);
+                _gapTime = 0.25f;
                 _heldFor = 0; HangTurn = 0;
             }
             if (_weight)
@@ -398,13 +412,20 @@ namespace Together.Player
                     if (r.HasValue && l.HasValue) at = (r.Value + l.Value) / 2f;
                 }
                 var rot = transform.rotation * _holdRot;
-                t.SetPositionAndRotation(at - rot * _gripLocal, rot);
+                var to = at - rot * _gripLocal;
+                if (_quick && _heldFor < _gapTime)      // picked up from a little way off: it comes to the hand
+                {
+                    _heldFor += Time.deltaTime;
+                    float k = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(_heldFor / _gapTime));
+                    to = Vector3.Lerp(t.position, to, k); rot = Quaternion.Slerp(t.rotation, rot, k);
+                }
+                t.SetPositionAndRotation(to, rot);
                 return;
             }
             if (_heavy)
             {
                 // slid along the floor behind the hand, no faster than a heavy thing would go
-                var want = hand + _dragOffset;
+                var want = _quick && !_quickManual ? transform.TransformPoint(_dragRel) : hand + _dragOffset;
                 want.y = t.position.y;
                 t.position = Vector3.MoveTowards(t.position, want, 1.0f * Time.deltaTime);
             }
@@ -414,7 +435,7 @@ namespace Together.Player
                 float dt = Mathf.Min(Time.deltaTime, 0.04f);
                 _heldFor += dt;
                 // the point it is held by comes into the hand over a moment
-                Vector3 pivot = hand + me.TransformDirection(_gap) * Mathf.Clamp01(1f - _heldFor / 0.25f);
+                Vector3 pivot = hand + me.TransformDirection(_gap) * Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(1f - _heldFor / _gapTime));
                 Quaternion firm = me.rotation * _holdRot;                  // as it was taken, turning with me
                 Vector3 firmArm = me.TransformDirection(_armRest);        // where its middle would be, held firm
                 Vector3 arm = firmArm;
@@ -447,6 +468,7 @@ namespace Together.Player
         {
             var p = _held;
             _held = null;
+            QuickOver();
             if (_heavy)
             {
                 DropRiders(_riders, true);
@@ -455,7 +477,8 @@ namespace Together.Player
             }
             // light things drop and tumble, or fly if the hand was moving
             foreach (var c in _offColliders) if (c != null) c.enabled = true;
-            StartFlight(p, Vector3.ClampMagnitude(_handVelocity, _weight ? 2.5f : 12f));      // nobody throws a dumbbell far
+            StartFlight(p, Vector3.ClampMagnitude(_quickThrow ?? _handVelocity, _weight ? 2.5f : 12f));      // nobody throws a dumbbell far
+            _quickThrow = null;
             // let go mid-swing, it goes on turning the way it was swinging
             if (_flying != null && !_weight && _hang > 0.01f && _armLen > 0.01f)
             {
@@ -661,6 +684,7 @@ namespace Together.Player
         System.Collections.IEnumerator SelfTest()
         {
             yield return new WaitForSeconds(10f);
+            Together.Net.NetGame.AutoWalkPaused = true;      // this test stands the player where it needs her
             Placed light = null, heavy = null;
             foreach (var p in Placed.All.Values)
             {
@@ -850,6 +874,9 @@ namespace Together.Player
                     if (floor.point.y > Mathf.Min(box.min.y + 0.3f, point.y - 0.5f)) continue;      // landed on furniture, not the floor
                     var feet = floor.point + Vector3.up * 0.05f;
                     if (Physics.CheckCapsule(feet + Vector3.up * 0.4f, feet + Vector3.up * 1.5f, 0.25f, ~0, QueryTriggerInteraction.Ignore)) continue;
+                    // (not from the other side of a wall)
+                    var eyeAt = feet + Vector3.up * 1.4f; var seen = box.ClosestPoint(eyeAt);
+                    if (Physics.Linecast(eyeAt, seen, out var between, ~0, QueryTriggerInteraction.Ignore) && Vector3.Distance(between.point, seen) > 0.25f) continue;
                     stand = feet;
                     floorSeen = floor.point.y.ToString("0.00");
                     found = true;

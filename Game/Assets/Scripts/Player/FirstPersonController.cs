@@ -75,6 +75,10 @@ namespace Together.Player
         public static bool PointerMode;
         /// <summary>Set while a cue is being drawn back and pushed: the view stops pitching with the mouse.</summary>
         public static bool LookLocked;
+        /// <summary>Set while the mouse is turning a carried thing in the hand: the view keeps still.</summary>
+        public static bool LookFrozen;
+        /// <summary>Where my eyes are (the camera may be behind my head).</summary>
+        public Vector3 EyePoint => transform.position + Vector3.up * _eye;
         public static bool PointerTurning { get; private set; }
         bool _wasPointer;
 
@@ -127,6 +131,7 @@ namespace Together.Player
                 bool alt = kb != null && (kb.leftAltKey.isPressed || kb.rightAltKey.isPressed);
                 HandsTurning = hands && (Controls.Held("run") || alt);
                 Vector2 look = (hands && !HandsTurning) || (pointer && !PointerTurning) ? Vector2.zero : mouse.delta.ReadValue() * lookSensitivity;
+                if (LookFrozen) look = Vector2.zero;
                 if (LookLocked) look = new Vector2(look.x * 0.12f, 0);      // drawing a cue: the mouse's up and down is the stroke; side to side fine-tunes the aim
                 _yaw += look.x;
                 _pitch = Mathf.Clamp(_pitch - look.y, -85f, 85f);
@@ -198,15 +203,16 @@ namespace Together.Player
         }
 
         /// <summary>The first thing in my line of sight, within reach, that isn't me.</summary>
-        bool LookedAt(out RaycastHit hit)
+        bool LookedAt(out RaycastHit hit, float range = -1f)
         {
+            if (range < 0) range = reach;
             hit = default;
             if (head == null) return false;
             float nearest = float.MaxValue;
             // behind the head, the ray still starts at the camera (where the player is aiming) but reaches as far past
             // the character as it would from the eyes, and ignores whatever is between the camera and the character
             float skip = ThirdPerson ? _camDist : 0f;
-            foreach (var h in Physics.RaycastAll(head.position, head.forward, reach + skip, ~0, QueryTriggerInteraction.Ignore))
+            foreach (var h in Physics.RaycastAll(head.position, head.forward, range + skip, ~0, QueryTriggerInteraction.Ignore))
             {
                 if (h.collider.transform.IsChildOf(transform) || h.distance >= nearest || h.distance < skip * 0.85f) continue;
                 nearest = h.distance;
@@ -236,6 +242,8 @@ namespace Together.Player
 
         /// <summary>The first thing in my line of sight within reach (for tools that need to know what I'm looking at).</summary>
         public bool LookingAt(out RaycastHit hit) => LookedAt(out hit);
+        /// <summary>The same, as far as this many metres from my eyes.</summary>
+        public bool LookingAt(out RaycastHit hit, float range) => LookedAt(out hit, range);
 
         /// <summary>Puts me somewhere else at once (up a ladder).</summary>
         public void Warp(Vector3 to)

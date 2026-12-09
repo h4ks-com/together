@@ -486,7 +486,7 @@ namespace Together.UI
             Show(new Toast
             {
                 icon = "home", title = "Welcome home", group = "welcome", seconds = 10f,
-                body = $"{K("use")} uses what the pointer is on. Hold {K("hands")} for your hands.",
+                body = $"{K("use")} uses what the pointer is on. {K("take")} picks a thing up and puts it down. Hold {K("hands")} for your hands.",
                 phone = true,
             });
         }
