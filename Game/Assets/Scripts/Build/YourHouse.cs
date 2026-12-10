@@ -159,6 +159,21 @@ namespace Together.Build
             if (_on || HouseBuilder.Yours) HouseBuilder.Show(_doc, _on);
         }
 
+        /// <summary>An automated run (-tg-yourhouse): the house she really plays in, read from her plan and never written.</summary>
+        public static void ShowMineForTest()
+        {
+            try
+            {
+                if (!File.Exists(FilePath)) return;
+                var j = JObject.Parse(File.ReadAllText(FilePath));
+                if (!((bool?)j["on"] ?? false)) return;
+                _doc = PlanDoc.FromJson(j["plan"].ToString()); _on = true;
+                HouseBuilder.Show(_doc, true);
+                Debug.Log("[House] test: her own house is showing (read only)");
+            }
+            catch (Exception e) { Debug.LogWarning("[House] test: couldn't show her house: " + e.Message); }
+        }
+
         /// <summary>The host hands the house to someone (or everyone): the plan, and how its doors stand.</summary>
         public static void SendTo(byte to)
         {

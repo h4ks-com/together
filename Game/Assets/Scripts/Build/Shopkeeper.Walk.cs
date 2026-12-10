@@ -223,7 +223,7 @@ namespace Together.Build
                     list.Add(new Place { name = "the gate of " + p.name, also = p.name, at = OnGround(p.Gate + p.Out * 0.9f), look = OnGround(p.Centre) });
                 }
                 var big = StreetDoc.Home;
-                var gate = new Vector2((big.x0 + big.x1) / 2, big.y0 - 1.0f);
+                var gate = StreetBuilder.HomeGate + Vector2.down * 1.0f;
                 list.Add(new Place { name = "the gate of the big house", also = "big house " + Net.playerName + " house their house next door neighbours", at = OnGround(gate), look = OnGround(new Vector2(gate.x, big.y0 + 6f)) });
             }
             return list;
@@ -254,6 +254,8 @@ namespace Together.Build
         static Vector3 _pos;
         static float _yaw;
         static bool _placed;
+        /// <summary>Where she stands (as this game last heard).</summary>
+        public static Vector3 Position => _pos;
         List<Vector3> _route;
         int _routeAt;
         string _goingTo, _station;

@@ -211,6 +211,7 @@ namespace Together.AI
         void Update()
         {
             HouseTick();
+            StreetHook();
             SecretsTick();
             PhoneHook();      // her phone's news (texts, calls) reaches her from the start, not only once she's idle
             if (_navDirtyAt > 0 && Time.time > _navDirtyAt && Time.time - _startedAt > 6f)
@@ -425,7 +426,7 @@ namespace Together.AI
 
 WHO AND WHERE YOU ARE
 - You are " + Name + @", really here: a body in a house, living alongside the people who come to it. You act only through your tools.
-- This house is the whole world. There is no outside to go to or come back from: nobody goes out, shops, works or travels. People simply appear in the house when they arrive and vanish when they leave. You have always lived here; " + OwnRoom + @" upstairs, with your rose gothic bed, is your own room. The Main bedroom belongs to the host: only go in when invited.
+- " + StreetSaid() + @" People simply appear in the house when they arrive and vanish when they leave. You have always lived here; " + OwnRoom + @" upstairs, with your rose gothic bed, is your own room. The Main bedroom belongs to the host: only go in when invited.
 - The only people here are the ones listed under People. Never speak of 'the others', 'everyone' or anybody not listed.
 - Never invent things. Do not mention places, objects, events, plans or memories that are not in what you see below, in your memory below, or in this conversation. If you don't know something, say so, or ask, or go and look.
 - You see with your own eyes when you look_around, examine or look_at something (a picture comes with what you're told), and you see photos people send you and the other side of a video call. Of screens you only know the title of what's playing. You don't eat or drink.
@@ -556,7 +557,8 @@ RIGHT NOW (" + DateTime.Now.ToString("dddd HH:mm") + @")
                     var t = Find(Arg("target"));
                     if (t == null) return $"you don't know where \"{Arg("target")}\" is";
                     _follow = null;
-                    var went = await WalkTo(t, t.kind == "person" ? 1.2f : t.kind == "room" ? 1.0f : 0.5f);
+                    var went = await WalkTo(t, t.kind == "person" ? 1.2f : t.kind == "room" || t.kind == "place" ? 1.0f : 0.5f);
+                    if (t.kind == "place" && went.StartsWith("you are")) return went + ". " + OutsideText();
                     return t.kind == "room" && went.StartsWith("you are") ? went + ". " + LookAroundText() : went;
                 }
                 case "sit_on":
@@ -743,7 +745,7 @@ RIGHT NOW (" + DateTime.Now.ToString("dddd HH:mm") + @")
             foreach (var r in _rooms)
                 if (p.x >= r.x0 && p.x <= r.x1 && p.y >= r.y0 && p.y <= r.y1 && p.z >= r.z - 0.4f && p.z < r.z + r.h - 0.2f)
                     return r.storey == "*" ? r.name : $"{r.name} ({(_storeyNames.TryGetValue(r.storey, out var s) ? s : r.storey).ToLowerInvariant()})";
-            return "outside";
+            return StreetWhere(world);
         }
 
         List<Target> People()
@@ -827,6 +829,7 @@ RIGHT NOW (" + DateTime.Now.ToString("dddd HH:mm") + @")
                 float floor = r.z + 0.1f;
                 all.Add(new Target { name = r.name, kind = "room", point = ToWorld((r.x0 + r.x1) / 2, (r.y0 + r.y1) / 2, floor) });
             }
+            all.AddRange(StreetPlaces());      // (out of doors: the street, the shop, the neighbours' gates)
             return all;
         }
 
@@ -942,6 +945,14 @@ RIGHT NOW (" + DateTime.Now.ToString("dddd HH:mm") + @")
                 (found ? ok : no).Add(r.id);
             }
             Debug.Log($"[AI] rooms she can walk to: {string.Join(" ", ok)}; not: {string.Join(" ", no)}");
+            // and out of doors
+            var outOk = new List<string>(); var outNo = new List<string>();
+            foreach (var pl in StreetPlaces())
+            {
+                bool found = NavMesh.SamplePosition(pl.point, out var z2, 2.5f, NavMesh.AllAreas) && NavMesh.CalculatePath(a.position, z2.position, NavMesh.AllAreas, path) && path.status == NavMeshPathStatus.PathComplete;
+                (found ? outOk : outNo).Add(pl.name);
+            }
+            if (outOk.Count + outNo.Count > 0) Debug.Log($"[AI] places out of doors she can walk to: {string.Join(", ", outOk)}; not: {string.Join(", ", outNo)}");
             if (ok.Count == 0 && _rooms.Count > 0) Rescue();
         }
 

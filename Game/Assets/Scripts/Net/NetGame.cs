@@ -98,6 +98,7 @@ namespace Together.Net
             Together.Phone.PhoneDevice.StartWatching();
             Together.Phone.WebDisplays.Begin(this);
             if (_autoTest) AudioListener.volume = 0f;      // automated runs must never make a sound on the computer
+            if (_autoTest && Array.IndexOf(args, "-tg-yourhouse") >= 0) Together.Build.YourHouse.ShowMineForTest();
             if (Array.IndexOf(args, "-tg-host") >= 0) Host();
             else if (Arg("-tg-join") != null) { joinCode = Arg("-tg-join"); Join(); }
             if (Together.Avatars.AvatarLineup.Requested(out _, out _)) { gameObject.AddComponent<Together.Avatars.AvatarLineup>(); return; }

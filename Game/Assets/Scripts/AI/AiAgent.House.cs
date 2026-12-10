@@ -226,10 +226,11 @@ namespace Together.AI
         {
             var root = GameObject.Find("Your house");
             var doc = HouseBuilder.Doc;
-            if (root == null || doc == null) return null;
+            bool yours = HouseBuilder.Yours && root != null && doc != null;
+            if (!yours && Street.Root == null) return null;
             var sources = new List<NavMeshBuildSource>();
             Bounds b = default; bool any = false;
-            foreach (var c in root.GetComponentsInChildren<Collider>())
+            foreach (var c in yours ? root.GetComponentsInChildren<Collider>() : new Collider[0])
             {
                 if (c == null || !c.enabled || c.isTrigger) continue;
                 if (c.GetComponentInParent<Door>() != null || c.name.StartsWith("Hatch_", StringComparison.Ordinal)) continue;      // doors open; nobody walks on a ladder
@@ -244,7 +245,7 @@ namespace Together.AI
             var built = PlanDoc.Built();
             float fx0 = float.MaxValue, fy0 = float.MaxValue, fx1 = float.MinValue, fy1 = float.MinValue;
             foreach (var r in built.rooms) { if (r.Outdoor) continue; fx0 = Mathf.Min(fx0, r.x0); fy0 = Mathf.Min(fy0, r.y0); fx1 = Mathf.Max(fx1, r.x1); fy1 = Mathf.Max(fy1, r.y1); }
-            var sh = doc.Shaft;
+            var sh = yours ? doc.Shaft : default(PlanDoc.Rect4);
             var v = _bakedTri.vertices; var idx = _bakedTri.indices;
             var keep = new List<int>();
             var verts = new List<Vector3>(v ?? new Vector3[0]);
@@ -268,9 +269,9 @@ namespace Together.AI
             {
                 var c = (v[idx[i]] + v[idx[i + 1]] + v[idx[i + 2]]) / 3f;
                 float px = -c.x, py = -c.z;
-                bool inShaft = px > sh.x0 - 0.3f && px < sh.x1 + 0.3f && py > sh.y0 - 0.3f && py < sh.y1 + 0.3f;
+                bool inShaft = !yours || px > sh.x0 - 0.3f && px < sh.x1 + 0.3f && py > sh.y0 - 0.3f && py < sh.y1 + 0.3f;
                 bool inHouse = px > fx0 && px < fx1 && py > fy0 && py < fy1;
-                if (!inShaft && inHouse) continue;
+                if (yours && !inShaft && inHouse) continue;
                 keep.Add(idx[i]); keep.Add(idx[i + 1]); keep.Add(idx[i + 2]);
                 for (int e = 0; e < 3; e++)
                 {
@@ -298,6 +299,34 @@ namespace Together.AI
                 sources.Add(new NavMeshBuildSource { shape = NavMeshBuildSourceShape.Mesh, sourceObject = mesh, transform = Matrix4x4.identity, area = 0 });
                 if (!any) { b = mesh.bounds; any = true; } else b.Encapsulate(mesh.bounds);
             }
+            // the street: out of the front door and the gate, along the pavements, to the shop and the neighbours' gates
+            int streetShapes = 0;
+            void Take(GameObject sroot)
+            {
+                if (sroot == null) return;
+                foreach (var c in sroot.GetComponentsInChildren<Collider>(true))
+                {
+                    if (c == null || c.isTrigger || !c.enabled) continue;
+                    if (c.GetComponentInParent<Door>() != null || c.GetComponentInParent<ShopGood>() != null) continue;      // doors open; goods are on shelves
+                    var s = new NavMeshBuildSource { area = 0, component = c, transform = c.transform.localToWorldMatrix };
+                    if (c is MeshCollider mc && mc.sharedMesh != null)
+                    {
+                        if (mc.sharedMesh.isReadable) { s.shape = NavMeshBuildSourceShape.Mesh; s.sourceObject = mc.sharedMesh; }
+                        else { var mb = mc.sharedMesh.bounds; s.shape = NavMeshBuildSourceShape.Box; s.size = mb.size; s.transform = c.transform.localToWorldMatrix * Matrix4x4.Translate(mb.center); }
+                    }
+                    else if (c is BoxCollider bc) { s.shape = NavMeshBuildSourceShape.Box; s.size = bc.size; s.transform = c.transform.localToWorldMatrix * Matrix4x4.Translate(bc.center); }
+                    else continue;
+                    sources.Add(s); streetShapes++;      // (the land beyond runs to the hills: the map stops at the street's own edge)
+                }
+            }
+            if (Street.Root != null && Street.Doc != null)
+            {
+                Take(Street.Root);
+                foreach (var p in Street.Doc.plots) Take(Street.HouseOf(p.id));
+                var e = Street.Doc.Extent(4f);
+                var sb = new Bounds(PlanDoc.World((e.x0 + e.x1) / 2, (e.y0 + e.y1) / 2, 2f), new Vector3(e.x1 - e.x0, 14f, e.y1 - e.y0));
+                if (!any) { b = sb; any = true; } else b.Encapsulate(sb);
+            }
             if (!any) return null;
             b.Expand(2f);
             var settings = NavMesh.GetSettingsByID(0);      // (the same as the map the game came with: see TogetherAiNav)
@@ -307,7 +336,7 @@ namespace Together.AI
             settings.agentSlope = 60f;      // (two pieces of the old map's stairs lean a little past 50; everything new is flat or a proper flight)
             float t0 = Time.realtimeSinceStartup;
             var data = NavMeshBuilder.BuildNavMeshData(settings, sources, b, Vector3.zero, Quaternion.identity);
-            Debug.Log($"[AI] drew a new map for the rebuilt house: {sources.Count} shapes, {keep.Count / 3} pieces kept of the stairs and garden, {(Time.realtimeSinceStartup - t0) * 1000f:0} ms");
+            Debug.Log($"[AI] drew a new map ({(yours ? "the host's own house" : "the house as built")}{(streetShapes > 0 ? $", and the street: {streetShapes} shapes" : "")}): {sources.Count} shapes, {keep.Count / 3} pieces kept of the stairs and garden, {(Time.realtimeSinceStartup - t0) * 1000f:0} ms");
             return data;
         }
 
@@ -327,7 +356,7 @@ namespace Together.AI
                 _navBuilt = true;
                 Debug.Log($"[AI] map of the house: {_bakedTri.vertices.Length} points");
             }
-            if (HouseBuilder.Yours && (_navStale || !_navIsYours))
+            if ((HouseBuilder.Yours || Street.Root != null) && (_navStale || !_navIsYours))
             {
                 var data = BuildYourNav();
                 if (data != null)
@@ -338,7 +367,7 @@ namespace Together.AI
                     StartCoroutine(ReachableRooms());
                 }
             }
-            else if (!HouseBuilder.Yours && _navIsYours)
+            else if (!HouseBuilder.Yours && Street.Root == null && _navIsYours)
             {
                 if (_nav.valid) NavMesh.RemoveNavMeshData(_nav);
                 _nav = NavMesh.AddNavMeshData(baked);

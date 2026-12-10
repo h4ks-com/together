@@ -226,8 +226,8 @@ namespace Together.Cooking
         {
             at = Vector3.zero;
             if (Street.Doc == null) return false;
-            var big = StreetDoc.Home;
-            at = PlanDoc.World((big.x0 + big.x1) / 2, big.y0 - 0.6f, 0f);
+            var g = StreetBuilder.HomeGate;      // (the gap in the hedge, in line with the garden path)
+            at = PlanDoc.World(g.x, g.y - 0.6f, 0f);
             at.y = Ground(at);
             return true;
         }
