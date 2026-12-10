@@ -140,6 +140,15 @@ namespace Together.Cooking
             else net.SendEnvelope(RelayProtocol.HostId, "cookdo", a.ToString(Formatting.None));
         }
 
+        /// <summary>The same, done by somebody who is not a player with a game of their own (the shopkeeper): only where the kitchen is decided.</summary>
+        public static void DoAs(string act, JObject a, int by, string who)
+        {
+            if (!Decides || Instance == null) return;
+            a = a ?? new JObject();
+            a["a"] = act; a["by"] = by; a["who"] = who;
+            Instance.Execute(a);
+        }
+
         static void Changed(string key) { if (key != null) _changed.Add(key); if (Instance != null) Instance._saveAt = Time.unscaledTime + 2f; }
         static void OthersChanged() { _othersChanged = true; if (Instance != null) Instance._saveAt = Time.unscaledTime + 2f; }
 

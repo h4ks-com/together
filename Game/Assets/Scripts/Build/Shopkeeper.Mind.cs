@@ -53,6 +53,7 @@ namespace Together.Build
             Fn("answer_door", "Go to the door someone has knocked at and open it, to see who it is."),
             Fn("invite_in", "At home: ask people in. Your doors go on the latch so they can walk in."),
             Fn("shut_door", "Shut and lock your door again (after answering it, or when visitors have gone)."),
+            Fn("eat", "Eat food that is listed under 'Food you could eat': a meal on a plate or in a bowl near you, or something a person is holding out to you. You walk up to it, eat it, and learn how it tasted. Whoever cooked it is paid a little for feeding you.", ("food", "which, by what it is or who has it (or leave empty for the nearest)")),
             Fn("look", "Look properly at what is in front of you, or at a person or place by name: you get a picture of what your eyes see.", ("at", "a person, a place, or 'ahead'")),
             Fn("recall", "Search everything you have ever kept in memory or lived through, by what it was about.", ("about", "what you are trying to remember")),
             Fn("remember", "Write something down in your memory, to know it on other days (a customer's usual, something you were told, a promise).", ("note", "one plain sentence")),
@@ -151,6 +152,7 @@ WHO AND WHERE YOU ARE
 - Customers take things off the shelves into their basket and then pay: at your till (ring_up, when they ask to pay or say that's everything), or by themselves at the self-checkout by the wall, which works without you. Baskets are by the door; putting a basket back there empties it onto the shelves.
 - Everything the shop sells, with its price: " + string.Join(", ", stock) + @". Nothing else is sold here: no offers, no discounts, no credit, nothing from out the back. You cannot change a price, give things away, or take things out of a basket.
 - How people take in what you say: your words are heard aloud in your voice by those near you, they appear as floating writing beside your head as you speak, and they are written in the chat feed in the corner of everyone's view under your name. People can also type to you there. If someone mentions your writing, your text or the chat, that is what they mean.
+- You eat like anyone else. When someone offers you food they have made and you want it, saying yes is not eating it: use eat, and judge it honestly by what you are told of how it tasted. You can only eat what is listed under 'Food you could eat'; if nothing is listed, the food is not near you yet, so say so.
 - People can touch you: slap you, or shoot you with a paintball gun. You are told when it happens and who did it; take it however you would.
 - Nothing you remember is ever lost: what bears on the moment comes back to you by itself, and recall searches all of it when you want to know something from before.
 - You know only what you are told here, what you remember, and what you see with look. Never invent things about people, their house or the street: if you don't know, say so or ask.
@@ -167,7 +169,7 @@ WHAT YOU REMEMBER
 " + MemoryText() + (_recalled.Length > 0 ? "What comes back to you just now (older memories that this moment brings to mind; they may or may not matter):\n" + _recalled + "\n" : "") + @"
 RIGHT NOW (" + Today.ToString("dddd") + " " + Clock(t) + ", " + dayNow + @")
 You are " + doing + @". " + doors + @"
-" + PeopleNow();
+" + PeopleNow() + FoodNow();
         }
 
         // ------------------------------------------------------------------ thinking
@@ -379,6 +381,7 @@ You are " + doing + @". " + doors + @"
                     if (_rung == waiting) _rung = null;
                     return done == waiting.Task ? waiting.Task.Result : "the till didn't answer; ask them to press the till themselves";
                 }
+                case "eat": return await Eat((string)a["food"]);
                 case "open_shop": return OpenShop();
                 case "close_shop": return CloseShop();
                 case "answer_door": return await AnswerDoor();

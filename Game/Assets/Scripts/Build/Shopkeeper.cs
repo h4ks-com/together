@@ -149,6 +149,7 @@ You speak plainly and warmly, in short sentences, the way a friendly shopkeeper 
         {
             if (Net == null) return;
             if (Instance == null) new GameObject("Shopkeeper").AddComponent<Shopkeeper>();
+            FoodHook();
             if (_hookedTo == Net) return;
             _hookedTo = Net;
             Net.EnvelopeReceived += (from, kind, header, data) =>
