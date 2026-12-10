@@ -54,6 +54,7 @@ namespace Together.Build
             Fn("invite_in", "At home: ask people in. Your doors go on the latch so they can walk in."),
             Fn("shut_door", "Shut and lock your door again (after answering it, or when visitors have gone)."),
             Fn("look", "Look properly at what is in front of you, or at a person or place by name: you get a picture of what your eyes see.", ("at", "a person, a place, or 'ahead'")),
+            Fn("recall", "Search everything you have ever kept in memory or lived through, by what it was about.", ("about", "what you are trying to remember")),
             Fn("remember", "Write something down in your memory, to know it on other days (a customer's usual, something you were told, a promise).", ("note", "one plain sentence")),
         };
 
@@ -150,6 +151,7 @@ WHO AND WHERE YOU ARE
 - Everything the shop sells, with its price: " + string.Join(", ", stock) + @". Nothing else is sold here: no offers, no discounts, no credit, nothing from out the back. You cannot change a price, give things away, or take things out of a basket.
 - How people take in what you say: your words are heard aloud in your voice by those near you, they appear as floating writing beside your head as you speak, and they are written in the chat feed in the corner of everyone's view under your name. People can also type to you there. If someone mentions your writing, your text or the chat, that is what they mean.
 - People can touch you: slap you, or shoot you with a paintball gun. You are told when it happens and who did it; take it however you would.
+- Nothing you remember is ever lost: what bears on the moment comes back to you by itself, and recall searches all of it when you want to know something from before.
 - You know only what you are told here, what you remember, and what you see with look. Never invent things about people, their house or the street: if you don't know, say so or ask.
 
 HOW TO BE
@@ -161,7 +163,7 @@ HOW TO BE
 - Most things that happen need no action from you at all. Do nothing when nothing is called for.
 
 WHAT YOU REMEMBER
-" + MemoryText() + @"
+" + MemoryText() + (_recalled.Length > 0 ? "What comes back to you just now (older memories that this moment brings to mind; they may or may not matter):\n" + _recalled + "\n" : "") + @"
 RIGHT NOW (" + Today.ToString("dddd") + " " + Clock(t) + ", " + dayNow + @")
 You are " + doing + @". " + doors + @"
 " + PeopleNow();
@@ -232,6 +234,15 @@ You are " + doing + @". " + doors + @"
             _history.Add(new JObject { ["role"] = "user", ["content"] = happened });
             try
             {
+                // what this moment brings back from everything they have ever kept
+                _recalled = "";
+                if (_store != null && _store.Count > 0)
+                {
+                    var story = (JArray)_memory["story"]; var notes = (JArray)_memory["notes"];
+                    var recent = new HashSet<string>(story.Skip(Math.Max(0, story.Count - 5)).Concat(notes.Skip(Math.Max(0, notes.Count - 14))).Select(x => (string)x["text"] ?? ""));
+                    try { _recalled = await _store.RecallText(happened, 6, recent); } catch (Exception) { }
+                    if (this == null) return;
+                }
                 var ai = AI.AiSpawner.Current;
                 var tools = Tools();
                 bool said = false;
@@ -261,7 +272,7 @@ You are " + doing + @". " + doors + @"
                         catch (Exception e) { result = "that didn't work (" + e.Message + ")"; }
                         if (this == null) return;
                         if (name == "say") said = true;
-                        if (name == "ring_up" || name == "look" || name == "answer_door") again = true;
+                        if (name == "ring_up" || name == "look" || name == "answer_door" || name == "recall") again = true;
                         Debug.Log($"[Shop] keeper {name}: {result}");
                         _history.Add(new JObject { ["role"] = "tool", ["tool_name"] = name, ["content"] = result });
                     }
@@ -372,6 +383,12 @@ You are " + doing + @". " + doors + @"
                 case "invite_in": return InviteIn();
                 case "shut_door": return ShutDoor();
                 case "remember": return Remember((string)a["note"]);
+                case "recall":
+                {
+                    if (_store == null || _store.Count == 0) return "you have nothing kept in memory yet";
+                    string found = await _store.RecallText((string)a["about"], 8);
+                    return found.Length == 0 ? "nothing comes back to you about that" : "what comes back to you:\n" + found;
+                }
                 case "look":
                 {
                     string at = ((string)a["at"] ?? "").Trim();
@@ -397,6 +414,8 @@ You are " + doing + @". " + doors + @"
 
         static JObject _memory = new JObject { ["people"] = new JObject(), ["notes"] = new JArray(), ["story"] = new JArray() };
         static bool _memoryRead;
+        static AI.MemoryStore _store;
+        string _recalled = "";
         readonly HashSet<string> _metThisTime = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         readonly Dictionary<string, string> _knownAs = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
 
@@ -413,6 +432,9 @@ You are " + doing + @". " + doors + @"
                 if (File.Exists(MemoryPath)) _memory = JObject.Parse(File.ReadAllText(MemoryPath));
                 if (_memory["people"] == null) _memory["people"] = new JObject();
                 foreach (var k in new[] { "notes", "story" }) if (_memory[k] == null) _memory[k] = new JArray();
+                // everything kept, for good, to come back by meaning (the file above holds who they know and the latest of it)
+                _store = AI.MemoryStore.For("shopkeeper", Testing ? Application.temporaryCachePath : null);
+                _store.Import(_memory);
                 Debug.Log($"[Shop] the shopkeeper's memory: {((JObject)_memory["people"]).Count} people known, {((JArray)_memory["notes"]).Count} notes, {((JArray)_memory["story"]).Count} parts of the story so far");
             }
             catch (Exception e) { Debug.LogWarning("[Shop] couldn't read the shopkeeper's memory: " + e.Message); }
@@ -462,6 +484,7 @@ You are " + doing + @". " + doors + @"
             notes.Add(new JObject { ["t"] = DateTime.Now.ToString("yyyy-MM-dd HH:mm"), ["text"] = note.Length > 240 ? note.Substring(0, 240) : note });
             while (notes.Count > 60) notes.RemoveAt(0);
             SaveMemory();
+            _store?.Add("note", note);
             return "you will remember that";
         }
 
@@ -514,6 +537,7 @@ You are " + doing + @". " + doors + @"
                 story.Add(new JObject { ["t"] = DateTime.Now.ToString("yyyy-MM-dd HH:mm"), ["text"] = sum });
                 while (story.Count > 30) story.RemoveAt(0);
                 SaveMemory();
+                _store?.Add("story", sum);
                 Debug.Log("[Shop] the shopkeeper remembered: " + sum);
             }
             catch (Exception e) { Debug.LogWarning("[Shop] couldn't write the shopkeeper's memory of that: " + e.Message); }

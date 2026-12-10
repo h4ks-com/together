@@ -37,6 +37,7 @@ namespace Together.Net
             if (SpeechText.Pop == null) SpeechText.Pop = MakePop();
             if (Accessibility.Instance == null) gameObject.AddComponent<Accessibility>();
             Together.Build.Shopkeeper.Hook();
+            if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-tg-memorytest") >= 0) Together.AI.MemoryStore.Test();
 
             var args = Environment.GetCommandLineArgs();
             int i = Array.IndexOf(args, "-tg-voicewav");      // test: speak a recorded file instead of a microphone

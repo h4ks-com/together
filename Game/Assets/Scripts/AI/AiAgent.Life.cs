@@ -458,9 +458,31 @@ namespace Together.AI
                 if (File.Exists(MemoryPath)) _memory = JObject.Parse(File.ReadAllText(MemoryPath));
                 foreach (var k in new[] { "people" }) if (_memory[k] == null) _memory[k] = new JObject();
                 foreach (var k in new[] { "notes", "story" }) if (_memory[k] == null) _memory[k] = new JArray();
+                // everything kept, for good, to come back by meaning (the file above holds who she knows and the latest of it)
+                _store = MemoryStore.For(Name);
+                _store.Import(_memory);
                 Debug.Log($"[AI] memory: {((JObject)_memory["people"]).Count} people known, {((JArray)_memory["notes"]).Count} notes, {((JArray)_memory["story"]).Count} parts of the story so far");
             }
             catch (Exception e) { Debug.LogWarning("[AI] couldn't read her memory: " + e.Message); }
+        }
+
+        MemoryStore _store;
+        string _recalled = "";
+
+        /// <summary>What is already in front of her from her memory (the latest of it): not to be brought back twice.</summary>
+        HashSet<string> RecentMemories()
+        {
+            var story = (JArray)_memory["story"]; var notes = (JArray)_memory["notes"];
+            return new HashSet<string>(story.Skip(Math.Max(0, story.Count - 5)).Concat(notes.Skip(Math.Max(0, notes.Count - 14))).Select(x => (string)x["text"] ?? ""));
+        }
+
+        string Recalled() => string.IsNullOrEmpty(_recalled) ? "" : "What comes back to you just now (older memories that this moment brings to mind; they may or may not matter):\n" + _recalled + "\n";
+
+        async System.Threading.Tasks.Task<string> RecallFor(string about)
+        {
+            if (_store == null || _store.Count == 0) return "you have nothing kept in memory yet";
+            string found = await _store.RecallText(about, 8);
+            return found.Length == 0 ? "nothing comes back to you about that" : "what comes back to you:\n" + found;
         }
 
         void SaveMemory()
@@ -509,6 +531,7 @@ namespace Together.AI
             notes.Add(new JObject { ["t"] = DateTime.Now.ToString("yyyy-MM-dd HH:mm"), ["text"] = note.Length > 240 ? note.Substring(0, 240) : note });
             while (notes.Count > 60) notes.RemoveAt(0);
             SaveMemory();
+            _store?.Add("note", note);
             return "you will remember that";
         }
 
@@ -562,6 +585,7 @@ namespace Together.AI
                 story.Add(new JObject { ["t"] = DateTime.Now.ToString("yyyy-MM-dd HH:mm"), ["text"] = Short(sum, 500) });
                 while (story.Count > 30) story.RemoveAt(0);
                 SaveMemory();
+                _store?.Add("story", Short(sum, 500));
                 Debug.Log("[AI] remembered: " + sum);
             }
             catch (Exception e) { Debug.LogWarning("[AI] couldn't write her memory of that: " + e.Message); }

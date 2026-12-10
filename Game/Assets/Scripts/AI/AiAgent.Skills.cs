@@ -49,6 +49,7 @@ namespace Together.AI
             Fn("slap", "Give someone a playful slap (walks up to them first).", ("person", "their name")),
             Fn("sleep", "Go to your bed and sleep. You wake when someone talks near you, or when rested."),
             Fn("remember", "Keep something in memory for good (it will still be there another day).", ("note", "what to remember, as one sentence")),
+            Fn("recall", "Search everything you have ever kept in memory or lived through, by what it was about.", ("about", "what you are trying to remember")),
         };
 
         async Task<string> DoMore(string name, JObject a)
@@ -289,6 +290,8 @@ namespace Together.AI
                 }
                 case "remember":
                     return Remember(Arg("note"));
+                case "recall":
+                    return await RecallFor(Arg("about"));
 
                 case "wait":
                 {

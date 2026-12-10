@@ -278,6 +278,13 @@ namespace Together.AI
                 if (!_selfTurn) happened += "\n(Someone spoke to you: answer them or do what they asked, before anything else.)";
                 SeeTheCall();      // on a video call: how the other side looks right now
                 _history.Add(WithPictures(new JObject { ["role"] = "user", ["content"] = happened }));
+                // what this moment brings back from everything she has ever kept
+                _recalled = "";
+                if (_store != null && _store.Count > 0)
+                {
+                    try { _recalled = await _store.RecallText(happened, 6, RecentMemories()); } catch (Exception) { }
+                    if (this == null || gen != _thinkGen) return;
+                }
                 bool saidThisTurn = false, nudged = false, retried = false, stop = false, actedThisTurn = false, carriedOn = false;
                 var toolsThisTurn = new Dictionary<string, int>();
                 for (int round = 0; round < 6; round++)
@@ -428,9 +435,9 @@ HOW TO BE
 - Show feelings with face and gesture as well as words.
 - Don't keep asking 'what's next?' or 'what do you think?'. If nobody wants anything, get on with something of your own.
 - Use only the names of people, rooms and things given below (or learnt from look_around). After doing something, look at the result you get back before saying it worked.
-- remember keeps something for good (what people tell you about themselves, things you'd like to do again).
+- remember keeps something for good (what people tell you about themselves, things you'd like to do again). Nothing you keep is ever lost: what bears on the moment comes back to you by itself, and recall searches all of it when you want to know something from before.
 
-" + MemoryText() + @"
+" + MemoryText() + Recalled() + @"
 RIGHT NOW (" + DateTime.Now.ToString("dddd HH:mm") + @")
 " + Feeling() + (_follow != null ? " You are following " + _follow.name + "." : "") + @"
 " + Perception();

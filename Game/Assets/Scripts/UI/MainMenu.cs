@@ -328,6 +328,11 @@ namespace Together.UI
                         Button(who.name.ToUpperInvariant(), () => { _aiSlot = at; Show("ai"); },
                             () => Together.AI.AiSpawner.RunningSlot(at) ? "Is here" : string.IsNullOrWhiteSpace(who.avatar) ? "Not set up yet" : "Not here");
                     }
+                    // everyone's long memory (companions and the shopkeeper): by meaning once its model is in Ollama
+                    _ = Together.AI.MemoryStore.Ready();
+                    Edit("MEMORY MODEL", () => Together.AI.MemoryStore.Model, v => { if (v.Trim().Length > 0) Together.AI.MemoryStore.Model = v.Trim(); _ = Together.AI.MemoryStore.Ready(); });
+                    Button("MEMORY", () => { if (Together.AI.MemoryStore.ReadyKnown == false) FetchMemoryModel(); else _ = Together.AI.MemoryStore.Ready(); },
+                        () => Together.AI.MemoryStore.Fetching ? "Fetching the model..." : Together.AI.MemoryStore.ReadyKnown == true ? "Comes back by meaning" : Together.AI.MemoryStore.ReadyKnown == false ? "By words only: click to fetch the model" : "Checking...");
                     Divider();
                     Button("BACK", () => Show("world"));
                     break;
@@ -764,6 +769,13 @@ namespace Together.UI
 
         static Together.Build.StreetDoc.Plot ShopPlot() => Together.Build.Street.Doc?.plots.FirstOrDefault(p => p.shop);
 
+        async void FetchMemoryModel()
+        {
+            Toasts.Say("sparkle", $"Fetching the memory model ({Together.AI.MemoryStore.Model}) into Ollama: a few hundred megabytes, once.", "memory");
+            string said = await Together.AI.MemoryStore.Fetch();
+            Toasts.Say("sparkle", said, "memory");
+        }
+
         string ShopSummary()
         {
             var p = ShopPlot();
@@ -789,7 +801,7 @@ namespace Together.UI
             if (_page == "player") return "About you: your name and body, how you move, see and are heard.";
             if (_page == "world") return "The world everyone in the room shares: who lives in it, its shop, what is playing.";
             if (_page == "settings") return "The game on this computer: sound, screen, mouse, keys, and where rooms are found.";
-            if (_page == "ais") return "Up to " + Together.AI.AiSpawner.Slots + " companions can be here at once, each with her own name, body, voice, mind and personality.";
+            if (_page == "ais") return "Up to " + Together.AI.AiSpawner.Slots + " companions can be here at once, each with her own name, body, voice, mind and personality. Memory: everything they and the shopkeeper keep is kept for good, and what bears on the moment comes back to them.";
             if (_page == "shop") return "The shopkeeper lives in a house on the street and keeps the shop; she thinks in the game of whoever hosts the room, with the first companion's mind (AI companions).";
             if (_page == "hours") return "By the real clock, as 09:00. She walks to work, opens up, locks the shop for her break and at closing, and goes home. The same two times for the break means no break.";
             if (_page == "stations") return _net.CanEditStations ? "Look at a radio and press " + Controls.Describe(Controls.Get("use")[0]) + " to change its station. Paste a stream address (MP3, AAC, .m3u, .pls)." : "These are the host's stations. Only the host can change the list.";
