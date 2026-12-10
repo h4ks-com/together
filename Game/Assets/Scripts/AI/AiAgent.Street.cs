@@ -91,6 +91,52 @@ namespace Together.AI
             return "out on the street";
         }
 
+        /// <summary>For checking the map (-tg-ai-doorprobe): the way through the front door, measured; then again with
+        /// each door near it no longer cut out of the map.</summary>
+        System.Collections.IEnumerator DoorProbe()
+        {
+            if (!Kitchen.FrontDoor(out var door, out var outward)) { Debug.Log("[Probe] no front door found"); yield break; }
+            door.y = Physics.Raycast(door + outward * 0.3f + Vector3.up * 0.5f, Vector3.down, out var dh, 3f, ~0, QueryTriggerInteraction.Ignore) ? dh.point.y : 0f;
+            Debug.Log($"[Probe] front door at {door}, out is {outward}");
+            void Measure(string label)
+            {
+                var side = Vector3.Cross(Vector3.up, outward).normalized;
+                var line = new System.Text.StringBuilder();
+                for (float o = -1.5f; o <= 2.01f; o += 0.25f)
+                {
+                    var row = new System.Text.StringBuilder();
+                    for (float s = -1.2f; s <= 1.21f; s += 0.2f)
+                    {
+                        var p = door + outward * o + side * s;
+                        float floor = Physics.Raycast(p + Vector3.up * 0.6f, Vector3.down, out var fh, 2f, ~0, QueryTriggerInteraction.Ignore) ? fh.point.y : p.y;
+                        bool on = NavMesh.SamplePosition(new Vector3(p.x, floor, p.z), out var hit, 0.12f, NavMesh.AllAreas);
+                        row.Append(on ? '#' : '.');
+                    }
+                    line.Append($"\n[Probe]   {o:+0.00;-0.00} {row}");
+                }
+                NavMesh.SamplePosition(door - outward * 1.4f, out var a, 1f, NavMesh.AllAreas);
+                NavMesh.SamplePosition(door + outward * 1.8f, out var b, 1f, NavMesh.AllAreas);
+                var path = new NavMeshPath();
+                NavMesh.CalculatePath(a.position, b.position, NavMesh.AllAreas, path);
+                float len = 0; for (int i = 1; i < path.corners.Length; i++) len += Vector3.Distance(path.corners[i - 1], path.corners[i]);
+                Debug.Log($"[Probe] {label}: from {a.position:0.00} to {b.position:0.00}: {path.status}, {path.corners.Length} corners, {len:0.0} m. Map across the doorway (rows: metres out; columns: side to side, # = walkable):{line}");
+            }
+            Measure("as it is");
+            foreach (float o in new[] { 0.5f, 0.75f, 1.0f })
+            {
+                var p = door + outward * o;
+                var hits = Physics.RaycastAll(p + Vector3.up * 2.5f, Vector3.down, 4f, ~0, QueryTriggerInteraction.Collide).OrderBy(h => -h.point.y);
+                Debug.Log($"[Probe] what stands at {o:0.00} m out: " + string.Join("; ", hits.Select(h => $"{h.collider.name} ({h.collider.GetType().Name}{(h.collider.isTrigger ? ", trigger" : "")}) top {h.point.y:0.00}, box {h.collider.bounds.min.y:0.00}..{h.collider.bounds.max.y:0.00}, under {(h.collider.transform.parent != null ? h.collider.transform.parent.name : "-")}")));
+                foreach (var c in Physics.OverlapSphere(p + Vector3.up * 0.9f, 0.3f, ~0, QueryTriggerInteraction.Collide))
+                    Debug.Log($"[Probe]   near it at waist height: {c.name} ({c.GetType().Name}) {c.bounds.center:0.00} size {c.bounds.size:0.00}, obstacle {(c.GetComponent<NavMeshObstacle>() != null)}");
+            }
+            var near = Together.World.Door.All.Where(d => d != null && Vector3.Distance(new Vector3(d.Doorway.x, door.y, d.Doorway.z), door) < 2.5f).ToList();
+            foreach (var d in near) Debug.Log($"[Probe] door {d.name}: locked {d.locked}, state {d.State}, at {d.Doorway:0.00}, cut out {(_doorWalls.TryGetValue(d, out var w) && w != null ? w.enabled.ToString() : "none")}");
+            foreach (var d in near) if (_doorWalls.TryGetValue(d, out var w) && w != null) w.enabled = false;
+            yield return null; yield return null; yield return new WaitForSeconds(0.5f);
+            Measure("with no door cut out");
+        }
+
         /// <summary>What she is told about the world beyond the front door.</summary>
         static string StreetSaid()
         {

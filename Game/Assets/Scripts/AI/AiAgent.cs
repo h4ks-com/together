@@ -952,6 +952,7 @@ RIGHT NOW (" + DateTime.Now.ToString("dddd HH:mm") + @")
                 bool found = NavMesh.SamplePosition(pl.point, out var z2, 2.5f, NavMesh.AllAreas) && NavMesh.CalculatePath(a.position, z2.position, NavMesh.AllAreas, path) && path.status == NavMeshPathStatus.PathComplete;
                 (found ? outOk : outNo).Add(pl.name);
             }
+            if (Environment.GetCommandLineArgs().Contains("-tg-ai-doorprobe")) StartCoroutine(DoorProbe());
             if (outOk.Count + outNo.Count > 0) Debug.Log($"[AI] places out of doors she can walk to: {string.Join(", ", outOk)}; not: {string.Join(", ", outNo)}");
             if (ok.Count == 0 && _rooms.Count > 0) Rescue();
         }

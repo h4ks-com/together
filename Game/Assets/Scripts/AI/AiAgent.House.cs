@@ -319,6 +319,17 @@ namespace Together.AI
                     sources.Add(s); streetShapes++;      // (the land beyond runs to the hills: the map stops at the street's own edge)
                 }
             }
+            // the garden round the house (its lawn, the step down from the front door, the path to the gate): part of the
+            // scene, neither the house's own nor the street's
+            var outside = GameObject.Find("House_Outside");
+            if (outside != null)
+            {
+                int before = sources.Count;
+                Take(outside);
+                foreach (var c in outside.GetComponentsInChildren<Collider>())
+                    if (c != null && c.enabled && !c.isTrigger && c.bounds.size.x < 200f && c.bounds.size.z < 200f) { if (!any) { b = c.bounds; any = true; } else b.Encapsulate(c.bounds); }
+                Debug.Log($"[AI] the garden round the house: {sources.Count - before} shapes");
+            }
             if (Street.Root != null && Street.Doc != null)
             {
                 Take(Street.Root);
