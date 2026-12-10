@@ -30,6 +30,7 @@ namespace Together.Talk
         };
 
         const float LetterHeight = 0.065f, MaxWidth = 1.0f, LettersPerSecond = 32f, Hold = 1.5f, Gap = 0.35f;
+        const float ReadableFrom = 1.6f;      // metres: the distance the writing is sized for
         const int MaxChars = 44;      // one row; longer speech is split into parts shown one after another
 
         Transform _anchor;       // what the line floats beside (a head), or the camera for the local player
@@ -227,9 +228,12 @@ namespace Together.Talk
                 if (toCam.sqrMagnitude < 1e-4f) toCam = Vector3.forward;
                 toCam.Normalize();
                 var side = Vector3.Cross(Vector3.up, toCam);
-                line.root.transform.position = head + toCam * 0.35f + side * 0.12f + Vector3.up * 0.02f;
+                // from further off the writing grows, so it is never smaller to the eye than it is from across a table
+                float far = Vector3.Distance(cam.transform.position, head);
+                float grow = Mathf.Clamp(far / ReadableFrom, 1f, 6f);
+                line.root.transform.position = head + toCam * 0.35f + side * 0.12f + Vector3.up * (0.02f + (grow - 1f) * 0.22f);      // (and rises clear of the face as it grows)
                 line.root.transform.rotation = Quaternion.LookRotation(-toCam, Vector3.up);
-                line.root.transform.localScale = Vector3.one;
+                line.root.transform.localScale = Vector3.one * grow;
             }
 
             float now = Time.time;
