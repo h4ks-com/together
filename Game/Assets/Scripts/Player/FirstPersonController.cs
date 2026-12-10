@@ -290,6 +290,7 @@ namespace Together.Player
                     spot.Use(this);
                     return true;
                 }
+                if (door.locked && Together.Build.Shopkeeper.IsHers(door)) { Together.Build.Shopkeeper.Knock(door); return true; }      // somebody's own door: knock
                 if (door.locked) { if (net != null) net.Notice("It's locked."); return false; }
                 // doors open by walking into them; Use props one open so it stays, and lets a propped one shut
                 if (net != null) net.UseDoor(door, transform.position);

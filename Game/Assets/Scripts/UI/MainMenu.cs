@@ -353,8 +353,33 @@ namespace Together.UI
                     }, () => string.IsNullOrEmpty(keeper.voice) ? "The usual voice" : Path.GetFileName(keeper.voice));
                     if (!string.IsNullOrEmpty(keeper.voice)) Button("USE THE USUAL VOICE", () => { keeper.voice = ""; Together.Build.ShopkeeperSettings.Save(); Show("shop"); });
                     Button("SHOPKEEPER'S PERSONALITY", Together.Build.ShopkeeperSettings.EditPersonality, () => "Edit the text file");
+                    Button("SHOPKEEPER LIVES AT", () => { Together.Build.Shopkeeper.NextHome(); Show("shop"); }, () => Together.Build.Shopkeeper.HomeName());
+                    Button("HOURS", () => Show("hours"), () => keeper.opens + " to " + keeper.closes);
                     Divider();
                     Button("BACK", () => Show("world"));
+                    break;
+                }
+
+                case "hours":
+                {
+                    var keeper = Together.Build.ShopkeeperSettings.Current;
+                    void Hour(string label, Func<string> get, Action<string> set) =>
+                        Edit(label, get, v => { set(Together.Build.Shopkeeper.TidyTime(v, get())); Together.Build.ShopkeeperSettings.Save(); });
+                    Hour("STARTS WORK", () => keeper.start, v => keeper.start = v);
+                    Hour("SHOP OPENS", () => keeper.opens, v => keeper.opens = v);
+                    Hour("BREAK FROM", () => keeper.breakFrom, v => keeper.breakFrom = v);
+                    Hour("BREAK UNTIL", () => keeper.breakTo, v => keeper.breakTo = v);
+                    Hour("SHOP CLOSES", () => keeper.closes, v => keeper.closes = v);
+                    Hour("FINISHES WORK", () => keeper.end, v => keeper.end = v);
+                    Button("DAYS SHUT", () =>
+                    {
+                        var all = Together.Build.Shopkeeper.DaysOff;
+                        keeper.dayOff = all[(Array.IndexOf(all, keeper.dayOff ?? "") + 1) % all.Length];
+                        Together.Build.ShopkeeperSettings.Save();
+                        Show("hours");
+                    }, () => Together.Build.Shopkeeper.DayOffSaid(keeper.dayOff));
+                    Divider();
+                    Button("BACK", () => Show("shop"));
                     break;
                 }
 
@@ -721,6 +746,7 @@ namespace Together.UI
         {
             if (page == "relay" || page == "controls") return "settings";
             if (page == "access") return "player";
+            if (page == "hours") return "shop";
             if (page == "ais" || page == "shop" || page == "tv" || page == "stations") return "world";
             if (page == "ai") return "ais";
             if (page == "custom") return _customFrom;
@@ -764,7 +790,8 @@ namespace Together.UI
             if (_page == "world") return "The world everyone in the room shares: who lives in it, its shop, what is playing.";
             if (_page == "settings") return "The game on this computer: sound, screen, mouse, keys, and where rooms are found.";
             if (_page == "ais") return "Up to " + Together.AI.AiSpawner.Slots + " companions can be here at once, each with her own name, body, voice, mind and personality.";
-            if (_page == "shop") return "The shopkeeper lives in the game of whoever hosts the room, and thinks with the first companion's mind (AI companions).";
+            if (_page == "shop") return "The shopkeeper lives in a house on the street and keeps the shop; she thinks in the game of whoever hosts the room, with the first companion's mind (AI companions).";
+            if (_page == "hours") return "By the real clock, as 09:00. She walks to work, opens up, locks the shop for her break and at closing, and goes home. The same two times for the break means no break.";
             if (_page == "stations") return _net.CanEditStations ? "Look at a radio and press " + Controls.Describe(Controls.Get("use")[0]) + " to change its station. Paste a stream address (MP3, AAC, .m3u, .pls)." : "These are the host's stations. Only the host can change the list.";
             if (_page.StartsWith("station:")) return "The address of an internet radio stream, for example from the station's website or radio-browser.info.";
             if (_page == "controls") return "Click a row to change its key  ·  right-click for its second key  ·  Delete clears the second key";
@@ -1237,7 +1264,7 @@ namespace Together.UI
             _walked = true;
             int wrong = 0;
             Open(false);
-            foreach (string page in new[] { "main", "join", "player", "access", "custom", "world", "ais", "ai", "shop", "tv", "stations", "settings", "controls", "relay" })
+            foreach (string page in new[] { "main", "join", "player", "access", "custom", "world", "ais", "ai", "shop", "hours", "tv", "stations", "settings", "controls", "relay" })
             {
                 for (int slot = 0; slot < (page == "ai" ? Together.AI.AiSpawner.Slots : 1); slot++)
                 {

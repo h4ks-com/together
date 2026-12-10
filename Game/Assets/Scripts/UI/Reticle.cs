@@ -209,7 +209,7 @@ namespace Together.UI
             {
                 door = door.Target;
                 if (door.secret) return null;
-                if (door.locked) return "locked";
+                if (door.locked) return Together.Build.Shopkeeper.IsHers(door) ? Together.Build.Shopkeeper.DoorWord(door) : "locked";
                 return "";
             }
             if (Seats.TryFind(hit, me.transform.position, me.Yaw, out _, out _)) return "";

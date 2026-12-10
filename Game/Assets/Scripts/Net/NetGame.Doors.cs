@@ -147,6 +147,12 @@ namespace Together.Net
             foreach (var d in Door.All)
             {
                 if (d == null || d.secret || d.worksAnother != null) continue;
+                // the shop's door, locked: whoever walks into it is told when it opens
+                if (d.locked && d.State == 0 && Time.time - _closedToldAt > 8f && Together.Build.Shopkeeper.IsShopDoor(d) && d.InTheWay(pos, vel))
+                {
+                    _closedToldAt = Time.time;
+                    Together.UI.Toasts.Say("door", Together.Build.Shopkeeper.ClosedLine() + " Use on the door knocks.", "shop");
+                }
                 // walking into a shut one opens it away from the walker
                 if (d.State == 0 && d.WalkThrough && Time.time - d.askedAt > 0.6f && d.InTheWay(pos, vel))
                     RequestDoor(d, d.StateWanted(pos));
@@ -161,6 +167,7 @@ namespace Together.Net
                 // shut again once nobody is at it
                 if (!decides || d.State == 0 || d.Propped || d.locked) continue;
                 bool someone = d.SomeoneAt(pos);
+                if (!someone && Together.Build.Shopkeeper.RootNow != null && d.SomeoneAt(Together.Build.Shopkeeper.RootNow.position)) someone = true;
                 if (!someone) foreach (var p in _players.Values) if (p != null && d.SomeoneAt(p.transform.position)) { someone = true; break; }
                 if (someone) { d.clearSince = -1f; continue; }
                 if (d.clearSince < 0f) d.clearSince = Time.time;
@@ -174,11 +181,22 @@ namespace Together.Net
         public void RequestLock(Door door)
         {
             if (door == null) return;
+            if (Together.Build.Shopkeeper.IsHers(door)) { Together.UI.Toasts.Say("door", $"That is {Together.Build.Shopkeeper.NameNow}'s door: only {Together.Build.Shopkeeper.NameNow} has the key.", "lock"); return; }
             if (InRoom && !IsHost) { Together.UI.Toasts.Say("door", "Only the host can lock and unlock doors."); return; }
             door.SetLocked(!door.locked);
             Together.UI.Toasts.Say("door", door.locked ? "Locked." : "Unlocked.", "lock");
             if (InRoom) BroadcastDoor(door, RelayProtocol.Everyone);
         }
+
+        /// <summary>The game that decides locks or unlocks a door without anyone pressing anything (the shopkeeper's own doors).</summary>
+        public void SetDoorLock(Door door, bool locked)
+        {
+            if (door == null || door.locked == locked || (InRoom && !IsHost)) return;
+            door.SetLocked(locked);
+            if (InRoom) BroadcastDoor(door, RelayProtocol.Everyone);
+        }
+
+        float _closedToldAt = -99f;
 
         void BroadcastDoor(Door door, byte to)
         {
@@ -214,7 +232,7 @@ namespace Together.Net
                 int state = r.GetSByte();
                 bool locked = r.GetBool();
                 bool propped = r.AvailableBytes > 0 ? r.GetBool() : state != 0;
-                if (locked != door.locked) Together.UI.Toasts.Say("door", locked ? "The host locked a door." : "The host unlocked a door.", "lock");
+                if (locked != door.locked && !Together.Build.Shopkeeper.IsHers(door)) Together.UI.Toasts.Say("door", locked ? "The host locked a door." : "The host unlocked a door.", "lock");
                 door.SetLocked(locked);
                 if (state != door.State || propped != door.Propped) door.Set(state, propped);
             }

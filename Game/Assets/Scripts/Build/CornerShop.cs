@@ -12,7 +12,7 @@ namespace Together.Build
     /// over the door; inside, shelves along the walls with every ingredient on them, baskets by the door, a counter
     /// with a brass till and a self-checkout. Use on something on a shelf puts one in your basket; Use on the till or
     /// the self-checkout pays for the basket from your wallet, and your shopping is set down there in a crate to carry
-    /// home. A shopkeeper stands behind the counter when there is a body for one (Avatars/shopkeeper.vrm).
+    /// home. Who keeps it, and their day: Shopkeeper.
     /// </summary>
     public static class CornerShop
     {
@@ -94,7 +94,7 @@ namespace Together.Build
             Vector2 U = M(p, 1, 0) - M(p, 0, 0), V = M(p, 0, 1) - M(p, 0, 0), front = -V;
             Vector3 At(float u, float v, float z) { var m = M(p, u, v); return PlanDoc.World(m.x, m.y, z); }
             var shop = holder.gameObject.AddComponent<ShopFloor>();
-            holder.gameObject.AddComponent<Shopkeeper>().floor = shop;
+            ShopFloor.Current = shop;
             shop.centre = At(W / 2, D / 2, 1f);
 
             // outside: the name over the door and window, the awning over the window
@@ -158,6 +158,7 @@ namespace Together.Build
             shop.keeperAt = At(7.1f, 4.85f, 0);
             shop.keeperFaces = PlanDoc.World(front.x, front.y, 0);
             shop.door = At(1.6f, 0, 1f);
+            Shopkeeper.ShopBuilt();
             Debug.Log($"[Shop] the corner shop is open on {p.name}: {slot} kinds of food on {bays.Count} shelves, a till and a self-checkout");
         }
     }
@@ -249,6 +250,8 @@ namespace Together.Build
     /// forgotten. (Who stands behind the counter, and what they say: Shopkeeper.)</summary>
     public class ShopFloor : MonoBehaviour
     {
+        /// <summary>The shop as it stands now (it is built again whenever the street changes).</summary>
+        public static ShopFloor Current;
         public Vector3 centre, keeperAt, keeperFaces, door;
         public int kinds;
         float _next;
