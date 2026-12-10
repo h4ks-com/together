@@ -339,6 +339,8 @@ namespace Together.Games
             var me = Hands.Instance != null ? Hands.Instance.transform : null;
             if (me != null) yield return ((byte)net.MyId, me);
             foreach (var o in net.Others) if (o != null) yield return (o.id, o.transform);
+            // the shopkeeper can be hit like anyone else
+            if (Together.Build.Shopkeeper.RootNow != null) yield return (Together.Build.Shopkeeper.Id, Together.Build.Shopkeeper.RootNow);
         }
 
         /// <summary>Does this stretch of flight pass through someone (other than the shooter)? A person is a capsule from the knees to the top of the head.</summary>

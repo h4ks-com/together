@@ -130,6 +130,7 @@ namespace Together.Net
         public void Slap(byte target, Vector3 handVelocity)
         {
             SlapHere(target, handVelocity);
+            if (target == Together.Build.Shopkeeper.Id) Together.Build.Shopkeeper.Slapped((byte)MyId, handVelocity.magnitude);
             if (!InRoom) return;
             _w.Reset();
             _w.Put(MsgSlap);
@@ -147,6 +148,13 @@ namespace Together.Net
             {
                 body = _myBody;
                 at = _me != null ? _me.transform.position + Vector3.up * 1.4f : Vector3.zero;
+            }
+            else if (target == Together.Build.Shopkeeper.Id)
+            {
+                body = Together.Build.Shopkeeper.BodyNow;
+                var head = Together.Build.Shopkeeper.HeadNow;
+                if (body == null || head == null) return;
+                at = head.position;
             }
             else if (_players.TryGetValue(target, out var p) && p != null)
             {
@@ -204,6 +212,7 @@ namespace Together.Net
                     var dir = new Vector3(r.GetFloat(), 0, r.GetFloat());
                     SlapHere(target, dir);
                     if (target == MyId) AiSaw(from, "slapped you", 3);
+                    if (target == Together.Build.Shopkeeper.Id) Together.Build.Shopkeeper.Slapped(from, dir.magnitude);
                     return true;
                 }
                 case MsgHandGrab:

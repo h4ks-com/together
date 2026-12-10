@@ -166,7 +166,7 @@ namespace Together.Games
                 {
                     var h = JObject.Parse(header);
                     byte who = (byte)(int)h["p"];
-                    if (who == from) Mess.Wash(who, false);      // nobody washes someone else
+                    if (who == from || (who == Together.Build.Shopkeeper.Id && from == RelayProtocol.HostId)) Mess.Wash(who, false);      // nobody washes someone else
                     break;
                 }
                 case "refill": PaintGuns.Refill((string)JObject.Parse(header)["k"] ?? "", false); break;

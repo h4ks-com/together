@@ -15,7 +15,7 @@ namespace Together.Net
         public static bool Headless { get; private set; }
 
         /// <summary>A player's name as the room knows it (their body may have arrived before their name did).</summary>
-        public string NameOf(byte id) => _names.TryGetValue(id, out var n) ? n : null;
+        public string NameOf(byte id) => id == Together.Build.Shopkeeper.Id ? Together.Build.Shopkeeper.NameNow : _names.TryGetValue(id, out var n) ? n : null;
 
         public string MoodNow => _moods != null ? _moods.Current : null;
 

@@ -514,6 +514,10 @@ namespace Together.Net
 
         // ------------------------------------------------------------------ chat, keys and the session panel
 
+        /// <summary>A line in the chat feed that didn't come from a player (the shopkeeper's words).</summary>
+        public void ChatLine(string line) => Say(line);
+        public string LastChatLine => _chat.Count > 0 ? _chat[_chat.Count - 1].text : null;
+
         void Say(string line)
         {
             _chat.Add((line, Time.unscaledTime + 9f));

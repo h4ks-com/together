@@ -213,6 +213,7 @@ namespace Together.Games
         {
             var net = NetGame.Instance;
             if (net == null) return;
+            if (who == Together.Build.Shopkeeper.Id) Together.Build.Shopkeeper.Painted(by, PaintGuns.ColourNames[colour]);
             if (who == net.MyId && !NetGame.Headless) GamesHub.Hint($"You've been splatted with {PaintGuns.ColourNames[colour]} paint! A bath or a shower washes it off.", 3f);
             // the AI notices when she's hit (and who did it)
             if (who == net.MyId && NetGame.Headless && Together.AI.AiAgent.Instance != null)

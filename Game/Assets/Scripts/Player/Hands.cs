@@ -705,11 +705,12 @@ namespace Together.Player
         {
             var net = Together.Net.NetGame.Instance;
             if (net == null) return;
-            foreach (var other in net.Others)
+            var people = new System.Collections.Generic.List<(byte id, Vector3 head, Vector3 feet)>();
+            foreach (var other in net.Others) if (other != null) people.Add((other.id, other.HeadAnchor.position, other.transform.position));
+            // the shopkeeper can be slapped like anyone else
+            if (Together.Build.Shopkeeper.HeadNow != null) people.Add((Together.Build.Shopkeeper.Id, Together.Build.Shopkeeper.HeadNow.position, Together.Build.Shopkeeper.RootNow.position));
+            foreach (var (id, head, feet) in people)
             {
-                if (other == null) continue;
-                var head = other.HeadAnchor.position;
-                var feet = other.transform.position;
                 // the head, or anywhere on the body (a line from the hips to the neck)
                 var hips = feet + Vector3.up * 0.9f;
                 var neck = new Vector3(feet.x, head.y - 0.15f, feet.z);
@@ -718,7 +719,7 @@ namespace Together.Player
                 if (t < 0 || t > 1) nearest = t < 0 ? hips : neck;
                 if ((hand - head).magnitude > 0.2f && (hand - nearest).magnitude > 0.24f) continue;
                 _slapCooldown = 0.45f;
-                net.Slap(other.id, _handVelocity);
+                net.Slap(id, _handVelocity);
                 return;
             }
         }

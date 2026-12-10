@@ -106,7 +106,15 @@ You speak plainly and warmly, in short sentences, the way a friendly shopkeeper 
         public static readonly bool Testing = Array.IndexOf(Environment.GetCommandLineArgs(), "-tg-keepertest") >= 0;
 
         public bool Present => _body != null;
-        public string Name => ShopkeeperSettings.Current.name;
+        /// <summary>The shopkeeper counts as somebody: hands and paint find them under this number, as they find a player under theirs.</summary>
+        public const byte Id = 250;
+        public static Avatars.AvatarBody BodyNow => _body != null && _body.gameObject.activeInHierarchy ? _body : null;
+        public static Transform RootNow => BodyNow != null ? _body.transform : null;
+        public static Transform HeadNow => BodyNow != null ? (_head != null ? _head : _body.transform) : null;
+        public static string NameNow => Decides || string.IsNullOrEmpty(_hostsName) ? ShopkeeperSettings.Current.name : _hostsName;
+        static string _hostsName;      // (a guest sees the name the host gave, not the one in their own settings)
+
+        public string Name => NameNow;
         static NetGame Net => NetGame.Instance;
         static bool Decides => Kitchen.Decides;       // the host's game (or a game alone) is where they think
 
@@ -137,9 +145,16 @@ You speak plainly and warmly, in short sentences, the way a friendly shopkeeper 
                 var k = Instance;
                 switch (kind)
                 {
-                    case "shop.body": if (from == RelayProtocol.HostId) { _arrived = data; if (k != null && !Decides) k.Stand(data, "the host"); } break;
+                    case "shop.body": if (from == RelayProtocol.HostId) { _arrived = data; _hostsName = header; if (k != null && !Decides) k.Stand(data, "the host"); } break;
                     case "shop.gone": if (from == RelayProtocol.HostId) { _arrived = null; if (k != null && !Decides) k.Leave(); } break;
-                    case "shop.say": if (from == RelayProtocol.HostId && k != null) k.Show(header); break;
+                    case "shop.say":
+                        if (from == RelayProtocol.HostId && k != null)
+                        {
+                            int bar = header.IndexOf('|');      // "name|what was said"
+                            if (bar >= 0) { _hostsName = header.Substring(0, bar); header = header.Substring(bar + 1); }
+                            k.Show(header);
+                        }
+                        break;
                     case "shop.voice": if (from == RelayProtocol.HostId && k != null) k.Play(Decode(data)); break;
                     case "shop.face": if (from == RelayProtocol.HostId && k != null && _body != null) _body.SetFace(header, 4f); break;
                     case "shop.ring": if (from == RelayProtocol.HostId && k != null) k.RingMine(); break;
@@ -149,7 +164,7 @@ You speak plainly and warmly, in short sentences, the way a friendly shopkeeper 
             Net.PlayerJoined += (id, name) =>
             {
                 var k = Instance;
-                if (k != null && Decides && _bytes != null) Net.SendEnvelope(id, "shop.body", "", _bytes);
+                if (k != null && Decides && _bytes != null) Net.SendEnvelope(id, "shop.body", ShopkeeperSettings.Current.name, _bytes);
             };
             NetGame.Spoke += (id, text, typed) => { if (Instance != null && Decides) Instance.Heard(id, text); };
             NetGame.VoiceWanted = id => Instance != null && Decides && Instance.Present && Instance.InShop(Net.TransformOfPlayer(id));
@@ -182,7 +197,7 @@ You speak plainly and warmly, in short sentences, the way a friendly shopkeeper 
                 _bytes = bytes;
                 _loadedFrom = path;
                 Stand(bytes, Path.GetFileName(path));
-                if (Net != null && Net.InRoom) Net.SendEnvelope(NetGame.Everyone, "shop.body", "", bytes);
+                if (Net != null && Net.InRoom) Net.SendEnvelope(NetGame.Everyone, "shop.body", ShopkeeperSettings.Current.name, bytes);
             }
             catch (Exception e) { Debug.LogWarning("[Shop] couldn't read the shopkeeper's avatar: " + e.Message); }
         }
@@ -218,6 +233,7 @@ You speak plainly and warmly, in short sentences, the way a friendly shopkeeper 
 
         void Leave()
         {
+            Games.Mess.Forget(Id);      // (paint on the body that is going goes with it)
             if (_speech != null) Destroy(_speech.gameObject);
             if (_body != null) Destroy(_body.gameObject);
             _body = null; _head = null; _speech = null; _voice = null;
@@ -282,7 +298,49 @@ You speak plainly and warmly, in short sentences, the way a friendly shopkeeper 
             _mouth = Mathf.Lerp(_mouth, open, 0.4f);
             _body.Mouth(_mouth);
 
-            if (Decides) Mind();
+            if (Decides)
+            {
+                // paint on them: wiped off once the shop has stood empty a little while
+                if (Everybody().Any(b => InShop(b.at))) _emptySince = Time.time;
+                else if (Time.time - _emptySince > 40f && Games.Mess.OnPerson(Id) > 0) { Games.Mess.Wash(Id, true); Note("[You have wiped the paint off yourself.]"); }
+                Mind();
+            }
+        }
+
+        float _emptySince;
+
+        // ------------------------------------------------------------------ what people do to them (a slap, a paintball)
+
+        static readonly Dictionary<string, float> _struckAt = new Dictionary<string, float>();
+
+        /// <summary>Somebody's hand hit the shopkeeper. Everyone hears the smack and sees the flinch; whoever does their thinking tells them.</summary>
+        public static void Slapped(byte by, float hard)
+        {
+            var k = Instance;
+            if (k == null || !Decides || !k.Present) return;
+            string who = by == Net.MyId ? Net.playerName : Net.NameOf(by) ?? "Someone";
+            k.Struck(who, $"{who} slapped you{(hard > 5f ? ", hard" : "")}, across the counter. It stung.", "surprised", 1.5f);
+        }
+
+        /// <summary>A paintball (or the splash of one) landed on the shopkeeper.</summary>
+        public static void Painted(byte by, string colour)
+        {
+            var k = Instance;
+            if (k == null || !Decides || !k.Present) return;
+            string who = by == Net.MyId ? Net.playerName : Net.NameOf(by) ?? "Someone";
+            k.Struck(who, $"{who} shot you with {colour} paint from a paintball gun, in your own shop. It's on your clothes (it's only paint; you'll wipe it off when the shop is quiet).", "surprised", 6f);
+        }
+
+        void Struck(string who, string what, string face, float noSoonerThan)
+        {
+            string key = who + "|" + face + "|" + what.Length;
+            if (_struckAt.TryGetValue(key, out float last) && Time.time - last < noSoonerThan) return;      // (a burst of paint is one thing to notice, not thirty)
+            _struckAt[key] = Time.time;
+            if (_body != null) _body.SetFace(face, 2.5f);
+            if (Net.InRoom) Net.SendEnvelope(NetGame.Everyone, "shop.face", face);
+            _talkingWith = who; _talkingUntil = Time.time + 30f;
+            _quietUntil = Mathf.Min(_quietUntil, Time.time + 0.4f);
+            Notice(what, true);
         }
 
         float _mouth;
@@ -653,7 +711,7 @@ RIGHT NOW (" + DateTime.Now.ToString("dddd HH:mm") + @")
             _quietUntil = Time.time + 1.5f + text.Length * 0.055f;
             Debug.Log("[Shop] keeper says: " + text);
             Show(text);
-            if (Net.InRoom) Net.SendEnvelope(NetGame.Everyone, "shop.say", text);
+            if (Net.InRoom) Net.SendEnvelope(NetGame.Everyone, "shop.say", Name + "|" + text);
             // aloud, in their own voice, for everyone in the shop
             var a = Accessibility.Instance;
             if (a == null || Application.isBatchMode || Time.time < _voiceDownUntil) return;
@@ -671,6 +729,7 @@ RIGHT NOW (" + DateTime.Now.ToString("dddd HH:mm") + @")
 
         void Show(string text)
         {
+            if (!NetGame.Headless) Net.ChatLine($"{Name}: {text}");      // in the chat feed, as a player's words are
             if (_speech == null) return;
             _speech.Rename(Name);
             _speech.Say(text);
@@ -708,6 +767,7 @@ RIGHT NOW (" + DateTime.Now.ToString("dddd HH:mm") + @")
             var m = Regex.Match(happened, @"(\S+) says to you: ""([^""]*)""");
             if (round == 0 && m.Success && m.Groups[2].Value.Contains("pay")) calls.Add(Call("ring_up", new JObject { ["customer"] = m.Groups[1].Value }));
             else if (round == 0 && m.Success) calls.Add(Call("say", new JObject { ["text"] = "Tomatoes are forty pence, " + m.Groups[1].Value + "." }));
+            else if (round == 0 && happened.Contains("slapped you")) calls.Add(Call("say", new JObject { ["text"] = "Oi! Hands to yourself." }));
             else if (round == 0 && happened.Contains("has come into the shop")) calls.Add(Call("say", new JObject { ["text"] = "Morning!" }));
             else if (round == 1) calls.Add(Call("say", new JObject { ["text"] = "All paid." }));
             var msg = new JObject { ["role"] = "assistant", ["content"] = "" };
@@ -735,6 +795,33 @@ RIGHT NOW (" + DateTime.Now.ToString("dddd HH:mm") + @")
             HeardFrom("Val", 0, null, "how much are the tomatoes?");
             yield return Settle();
             Check(_lastSaid.Count == said + 1, "answers a customer alone in the shop: " + _lastSaid.Last());
+            Check(Net.LastChatLine == Name + ": " + _lastSaid.Last(), "what they say is in the chat feed: " + Net.LastChatLine);
+
+            said = _lastSaid.Count; _quietUntil = 0;
+            // how far any bone turns in a third of a second: standing as they were, and then slapped
+            float turned = 0;
+            System.Collections.IEnumerator Turning()
+            {
+                var bones = _body.transform.GetComponentsInChildren<Transform>();
+                var from = bones.Select(t => t.rotation).ToArray();
+                turned = 0;
+                for (float until2 = Time.time + 0.35f; Time.time < until2;)
+                {
+                    yield return new WaitForEndOfFrame();
+                    for (int i = 0; i < bones.Length; i++) if (bones[i] != null) turned = Mathf.Max(turned, Quaternion.Angle(from[i], bones[i].rotation));
+                }
+            }
+            yield return Turning();
+            float still = turned;
+            Net.Slap(Id, new Vector3(3f, 0, 1f));
+            yield return Turning();
+            Check(turned > still + 3f, $"flinches when slapped (a bone turned {turned:0.0} degrees; standing still, {still:0.0})");
+            yield return Settle();
+            Check(_lastSaid.Count == said + 1 && _lastSaid.Last().StartsWith("Oi"), "knows they were slapped, and by whom, and says something: " + _lastSaid.Last());
+            Check(Net.BodyOfPlayer(Id) == _body && Games.PaintGuns.Players().Any(p => p.id == Id), "paintballs find them too");
+            Games.Mess.PaintPlayer(Id, _head.position, Vector3.forward, 0.1f, 0, 7, 0, false);
+            Check(Games.Mess.OnPerson(Id) == 1 && _events.Any(e => e.Contains("paint")), "paint lands on them and they notice");
+            Games.Mess.Wash(Id, false);
 
             Event("Bob", 1, "came");
             yield return Settle();
