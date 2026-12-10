@@ -293,6 +293,7 @@ You are " + doing + @". " + doors + @"
             }
             finally
             {
+                if (_wiped) { _wiped = false; _history.Clear(); _events.Clear(); }
                 // pictures are seen once (sending them again every turn would cost dear)
                 foreach (var m in _history) if (m["images"] != null) { m.Remove("images"); m["content"] = (string)m["content"] + " (You saw it then; it is gone now.)"; }
                 if (_history.Count > 30)
@@ -417,6 +418,27 @@ You are " + doing + @". " + doors + @"
         static bool _memoryRead;
         static AI.MemoryStore _store;
         string _recalled = "";
+        bool _wiped;
+
+        /// <summary>Back to nothing: every memory (people, notes, their story) and the whole of the talk so far. Their
+        /// name, body, house and hours are settings, not memories: those stay.</summary>
+        public static void ForgetEverything()
+        {
+            LoadMemory();
+            _memory = new JObject { ["people"] = new JObject(), ["notes"] = new JArray(), ["story"] = new JArray() };
+            SaveMemory();
+            _store?.Clear();
+            _history.Clear(); _events.Clear(); _customers.Clear();
+            var k = Instance;
+            if (k != null)
+            {
+                k._wiped = k._thinking;      // (a thought under way must not write itself back in)
+                k._recalled = ""; k._pictures.Clear();
+                k._metThisTime.Clear(); k._knownAs.Clear(); k._inHome.Clear(); k._lastSaid.Clear();
+                k._talkingWith = null; k._lastOther = null; k._aiTurns = 0; k._answer = false; k._go = false;
+            }
+            Debug.Log("[Shop] the shopkeeper's memory and the talk so far have been wiped: they start from nothing");
+        }
         readonly HashSet<string> _metThisTime = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         readonly Dictionary<string, string> _knownAs = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
 

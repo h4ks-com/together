@@ -176,6 +176,16 @@ namespace Together.AI
             return o.ToString(Formatting.None);
         }
 
+        /// <summary>Everything kept here goes, for good: the memories and their file.</summary>
+        public void Clear()
+        {
+            int had = _items.Count;
+            _items.Clear(); _texts.Clear();
+            try { if (File.Exists(_path)) File.Delete(_path); }
+            catch (Exception e) { Debug.LogWarning("[Memory] couldn't remove " + _path + ": " + e.Message); }
+            Debug.Log($"[Memory] {Path.GetFileName(_path)}: wiped ({had} memories gone)");
+        }
+
         void SaveAll()
         {
             try

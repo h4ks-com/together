@@ -26,7 +26,8 @@ namespace Together.Phone
             public string wallpaper = "aurora";  // a built-in wallpaper's name, or a gallery file name
             public string ringtone = "chime";
             public string caseColour = "#1d2333";
-            public List<string> widgets = new List<string> { "clock", "weather", "now" };
+            public List<string> widgets = new List<string> { "clock", "money", "weather", "now" };
+            public bool moneyWidgetGiven;        // phones saved before the bank had a widget are given it once; after that it is hers to turn off
             public bool doNotDisturb;
         }
 
@@ -93,7 +94,13 @@ namespace Together.Phone
         {
             try
             {
-                if (File.Exists(FilePath)) S = JsonConvert.DeserializeObject<Saved>(File.ReadAllText(FilePath)) ?? new Saved();
+                if (File.Exists(FilePath)) S = JsonConvert.DeserializeObject<Saved>(File.ReadAllText(FilePath), new JsonSerializerSettings { ObjectCreationHandling = ObjectCreationHandling.Replace }) ?? new Saved();
+                if (S.settings != null) S.settings.widgets = (S.settings.widgets ?? new List<string>()).Distinct().ToList();
+                if (S.settings != null && !S.settings.moneyWidgetGiven)
+                {
+                    if (!S.settings.widgets.Contains("money")) S.settings.widgets.Insert(Mathf.Min(1, S.settings.widgets.Count), "money");
+                    S.settings.moneyWidgetGiven = true;
+                }
             }
             catch (Exception e) { Debug.LogWarning("[Phone] couldn't read the saved phone, starting fresh: " + e.Message); S = new Saved(); }
         }

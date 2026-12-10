@@ -268,3 +268,30 @@ input.field:focus, textarea.field:focus { border-color: var(--accent); }
 #basketBar .meta b { display: block; font-size: 29px; }
 #basketBar .meta span { display: block; font-size: 21px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .pill[disabled] { opacity: .45; pointer-events: none; }
+
+/* the bank: the balance on its icon, on the lock screen, in a widget, and the app itself */
+.badge.money { background: var(--good); color: #06281c; top: -12px; right: -6px; font-size: 21px; padding: 0 12px; box-shadow: 0 2px 8px rgba(0,0,0,.3); }
+.widget.moneyw { cursor: pointer; }
+.widget.moneyw .big { font-weight: 650; font-size: 58px; letter-spacing: -1px; }
+#lock .lockMoney { margin-top: 26px; display: flex; align-items: center; gap: 12px; font-size: 30px; padding: 12px 26px; border-radius: 40px; background: var(--panel); backdrop-filter: blur(var(--blur)); }
+#lock .lockMoney:empty { display: none; }
+#lock .lockMoney .ic { width: 34px; height: 34px; display: inline-block; }
+#lock .lockMoney b { font-weight: 700; font-size: 34px; }
+#lock .lockMoney span:last-child { opacity: .75; }
+.bankcard { margin: 0 4px 16px; padding: 30px 32px 28px; border-radius: 38px; color: #fff; background: linear-gradient(140deg, #0f8f7a, #1d6fd1 60%, #6b4fd6); box-shadow: 0 14px 34px rgba(10,40,80,.35); position: relative; overflow: hidden; }
+.bankcard::after { content: ""; position: absolute; right: -90px; top: -110px; width: 330px; height: 330px; border-radius: 50%; background: rgba(255,255,255,.1); }
+.bankcard .top { display: flex; align-items: center; gap: 12px; font-size: 24px; font-weight: 650; opacity: .92; }
+.bankcard .mark { width: 38px; height: 38px; display: inline-block; }
+.bankcard .label { margin-top: 44px; font-size: 22px; font-weight: 700; text-transform: uppercase; letter-spacing: 1.4px; opacity: .8; }
+.bankcard .balance { font-size: 104px; font-weight: 750; letter-spacing: -2.5px; line-height: 1.05; }
+.bankcard .holder { margin-top: 26px; font-size: 25px; letter-spacing: 2px; text-transform: uppercase; opacity: .85; min-height: 30px; }
+.inout { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 0 4px; }
+.inout .card { margin: 0 0 16px; }
+.inout .label { font-size: 21px; color: var(--muted); font-weight: 700; text-transform: uppercase; letter-spacing: 1px; }
+.inout .fig { font-size: 42px; font-weight: 720; margin-top: 4px; }
+.inout .fig.in { color: var(--good); }
+.paynote b { font-size: 27px; font-weight: 620; display: block; }
+.paynote span { font-size: 23px; color: var(--muted); }
+.daymark { font-size: 22px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; padding: 16px 16px 4px; }
+.dotio { width: 58px; height: 58px; border-radius: 50%; display: grid; place-items: center; font-size: 30px; font-weight: 700; flex: none; background: var(--panel); color: var(--text); }
+.dotio.in { background: color-mix(in srgb, var(--good) 22%, transparent); color: var(--good); }

@@ -360,8 +360,16 @@ namespace Together.UI
                     Button("SHOPKEEPER'S PERSONALITY", Together.Build.ShopkeeperSettings.EditPersonality, () => "Edit the text file");
                     Button("SHOPKEEPER LIVES AT", () => { Together.Build.Shopkeeper.NextHome(); Show("shop"); }, () => Together.Build.Shopkeeper.HomeName());
                     Button("HOURS", () => Show("hours"), () => keeper.opens + " to " + keeper.closes);
+                    Button(_confirmForget == 99 ? "CLICK AGAIN: SHE FORGETS EVERYTHING" : "WIPE HER MEMORY", () =>
+                    {
+                        if (_confirmForget != 99) { _confirmForget = 99; Show("shop"); return; }
+                        _confirmForget = -1;
+                        Together.Build.Shopkeeper.ForgetEverything();
+                        Toasts.Say("sparkle", keeper.name + " remembers nothing now: no people, no notes, no story, none of the talk so far.", "memory");
+                        Show("shop");
+                    }, () => _confirmForget == 99 ? "For good: it can't be undone" : "Everyone she knows, everything kept, the talk so far");
                     Divider();
-                    Button("BACK", () => Show("world"));
+                    Button("BACK", () => { _confirmForget = -1; Show("world"); });
                     break;
                 }
 
@@ -455,8 +463,16 @@ namespace Together.UI
                     Divider();
                     if (Together.AI.AiSpawner.RunningSlot(mySlot)) Button("SEND HER AWAY", () => { Together.AI.AiSpawner.Stop(mySlot); Show("ai"); });
                     else Button("BRING HER IN", () => { n.InviteAi(mySlot); Show("ai"); }, () => Together.AI.AiSpawner.StatusOf(mySlot));
+                    Button(_confirmForget == mySlot ? "CLICK AGAIN: SHE FORGETS EVERYTHING" : "WIPE HER MEMORY", () =>
+                    {
+                        if (_confirmForget != mySlot) { _confirmForget = mySlot; Show("ai"); return; }
+                        _confirmForget = -1;
+                        Together.AI.AiSpawner.Forget(n, mySlot);
+                        Toasts.Say("sparkle", ai.name + " remembers nothing now: no people, no notes, no story, none of the talk so far.", "memory");
+                        Show("ai");
+                    }, () => _confirmForget == mySlot ? "For good: it can't be undone" : "Everyone she knows, everything kept, the talk so far");
                     Divider();
-                    Button("BACK", () => Show("ais"));
+                    Button("BACK", () => { _confirmForget = -1; Show("ais"); });
                     break;
                 }
 
@@ -768,6 +784,8 @@ namespace Together.UI
         }
 
         static Together.Build.StreetDoc.Plot ShopPlot() => Together.Build.Street.Doc?.plots.FirstOrDefault(p => p.shop);
+
+        int _confirmForget = -1;      // (whose memory is one click from being wiped: a companion's slot, or 99 for the shopkeeper)
 
         async void FetchMemoryModel()
         {

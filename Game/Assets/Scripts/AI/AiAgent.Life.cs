@@ -71,6 +71,11 @@ namespace Together.AI
             _nextInitiative = Time.time + 45f;
             LoadMemory();
             HouseLayout.Applied += OnLayout;
+            // the host can wipe her memory while she is here (World Settings): she is told by name
+            _net.EnvelopeReceived += (from, kind, header, data) =>
+            {
+                if (kind == "ai.forget" && from == Together.Net.RelayProtocol.HostId && this != null && string.Equals((header ?? "").Trim(), Name, StringComparison.OrdinalIgnoreCase)) ForgetEverything();
+            };
         }
 
         /// <summary>Something she noticed (not said to her). matters: 1 can wait for a quiet moment, 2 worth a thought
@@ -468,6 +473,22 @@ namespace Together.AI
 
         MemoryStore _store;
         string _recalled = "";
+
+        /// <summary>Back to nothing: every memory (people, notes, her story, what she had found out), and the whole of the
+        /// conversation so far. She goes on from here as someone who has only just arrived.</summary>
+        public void ForgetEverything()
+        {
+            _thinkGen++;      // (a thought under way is dropped: it was about what is now forgotten)
+            _thinking = false;
+            _memory = new JObject { ["people"] = new JObject(), ["notes"] = new JArray(), ["story"] = new JArray() };
+            SaveMemory();
+            (_store ?? MemoryStore.For(Name)).Clear();
+            _history.Clear(); _events.Clear(); _pics.Clear();
+            _recalled = "";
+            _metThisTime.Clear(); _pendingKnows.Clear();
+            _talkingWith = null; _lastOtherSpoke = null; _aiTurns = 0;
+            Debug.Log("[AI] her memory and the conversation so far have been wiped: she starts from nothing");
+        }
 
         /// <summary>What is already in front of her from her memory (the latest of it): not to be brought back twice.</summary>
         HashSet<string> RecentMemories()

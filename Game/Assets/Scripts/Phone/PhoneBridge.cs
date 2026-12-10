@@ -331,7 +331,7 @@ namespace Together.Phone
                 ["time"] = PhoneData.Now,
                 ["wallet"] = new JObject
                 {
-                    ["balance"] = Together.Cooking.Wallet.Mine, ["pocket"] = Together.Cooking.Wallet.PocketMoney, ["delivery"] = Together.Cooking.Shop.Delivery,
+                    ["balance"] = Together.Cooking.Wallet.Mine, ["today"] = System.DateTime.Now.ToString("d MMM", System.Globalization.CultureInfo.InvariantCulture), ["pocket"] = Together.Cooking.Wallet.PocketMoney, ["delivery"] = Together.Cooking.Shop.Delivery,
                     ["log"] = new JArray(Together.Cooking.Wallet.MyLog.Select(e => new JObject { ["why"] = e.why, ["amount"] = e.amount, ["when"] = e.when })),
                 },
                 ["shop"] = new JArray(Together.Cooking.Food.All.Select(i => new JObject { ["id"] = i.id, ["name"] = i.name, ["kind"] = i.kind, ["price"] = i.price, ["uses"] = i.uses, ["colour"] = "#" + ColorUtility.ToHtmlStringRGB(i.raw) })),

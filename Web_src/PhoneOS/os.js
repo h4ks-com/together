@@ -69,12 +69,13 @@ $('#sheet').addEventListener('click', e => { if (e.target.classList.contains('gr
 const APPS = [
   ['messages', 'Messages'], ['phoneapp', 'Phone', 'phone'], ['camera', 'Camera'], ['gallery', 'Photos'],
   ['voice', 'Voice notes'], ['browser', 'Browser'], ['profile', 'Profile'], ['music', 'Music'],
-  ['house', 'Smart home'], ['shop', 'Groceries'], ['wallet', 'Wallet'], ['admin', 'Room'], ['settings', 'Settings'],
+  ['house', 'Smart home'], ['shop', 'Groceries'], ['wallet', 'Bank', 'bank'], ['admin', 'Room'], ['settings', 'Settings'],
 ];
 const DOCK = ['phoneapp', 'messages', 'browser', 'camera'];
 function iconHtml(id, label, icon) {
   const key = icon || id;
-  const badge = id === 'messages' && S && S.unread ? `<div class="badge">${S.unread}</div>` : '';
+  let badge = id === 'messages' && S && S.unread ? `<div class="badge">${S.unread}</div>` : '';
+  if (id === 'wallet' && S && S.wallet) badge = `<div class="badge money">${money(S.wallet.balance)}</div>`;   // what she has, without opening it
   return `<div class="appicon" data-app="${id}"><div class="ic" style="background:${APP_COLOURS[key]}">${I[key]}</div><div class="nm">${label}</div>${badge}</div>`;
 }
 function drawHome() {
@@ -91,6 +92,7 @@ function drawWidgets() {
   const now = new Date();
   let html = '';
   if (w.includes('clock')) html += `<div class="widget"><div class="label">${now.toLocaleDateString([], { weekday: 'long' })}</div><div class="big">${now.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}</div><div class="sub">${now.toLocaleDateString([], { day: 'numeric', month: 'long' })}</div></div>`;
+  if (w.includes('money') && S.wallet) { const t = todayMoney(); html += `<div class="widget moneyw" data-app="wallet"><div class="label">In the bank</div><div class="big">${money(S.wallet.balance)}</div><div class="sub">${t.moved ? `Today ${signed(t.inn - t.out)}` : 'Nothing moved today'}</div></div>`; }
   if (w.includes('weather')) { const m = MOOD_INFO[S.mood] || ['Indoors', I.house]; html += `<div class="widget"><div class="label">Outside</div><div style="width:64px;height:64px">${m[1]}</div><div class="sub">${m[0]}</div></div>`; }
   if (w.includes('now')) {
     const playing = S.radios.filter(r => r.station >= 0).map(r => `${r.label}: ${S.stations[r.station] || 'radio'}`);
@@ -100,6 +102,7 @@ function drawWidgets() {
   }
   if (w.includes('people') && S.inRoom) html += `<div class="widget wide"><div style="display:flex;gap:-10px">${S.players.slice(0, 5).map(p => avatar(p.name, 'small')).join('')}</div><div><div class="label">In the house</div><div class="sub">${S.players.length} here</div></div></div>`;
   $('#widgets').innerHTML = html;
+  $$('#widgets [data-app]').forEach(el => el.onclick = () => go(el.dataset.app));
 }
 
 // ------------------------------------------------------------------ status bar, island, lock screen
@@ -109,6 +112,7 @@ function drawChrome() {
   $('#sbRight').innerHTML = `${S && S.settings.doNotDisturb ? `<span style="width:28px;height:28px;display:inline-block">${I.moon}</span>` : ''}<span>${S && S.inRoom ? '●●●' : '○○○'}</span><span style="width:46px;height:22px;border:2px solid currentColor;border-radius:7px;display:inline-block;position:relative"><i style="position:absolute;inset:2px;right:8px;background:currentColor;border-radius:3px"></i></span>`;
   $('#lockTime').textContent = now.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }).replace(/\s?[AP]M/i, '');
   $('#lockDate').textContent = now.toLocaleDateString([], { weekday: 'long', day: 'numeric', month: 'long' });
+  $('#lockMoney').innerHTML = S && S.wallet ? `<span class="ic">${I.bank}</span><b>${money(S.wallet.balance)}</b><span>in the bank</span>` : '';
   const island = $('#island');
   const c = S && S.call;
   if (c && c.state === 'talking' && screen !== 'call') { island.classList.add('wide'); island.innerHTML = `<span class="dot"></span><span>${esc(c.with)} · ${secs(c.seconds)}</span>`; island.onclick = () => go('call'); }
@@ -695,12 +699,30 @@ function drawAdmin() {
 }
 // ------------------------------------------------------------------ wallet and groceries
 const money = p => '£' + Number(p || 0).toFixed(2);
+// what came in and went out today (the game says how "today" is written in the log)
+function todayMoney() {
+  const w = S.wallet, day = w.today || '';
+  let inn = 0, out = 0, moved = 0;
+  for (const e of w.log) if (day && e.when.startsWith(day + ' ')) { moved++; if (e.amount < 0) out -= e.amount; else inn += e.amount; }
+  return { inn, out, moved };
+}
+const signed = p => (p < -0.004 ? '−' : '+') + money(Math.abs(p));
 function drawWallet() {
-  const w = S.wallet;
-  let html = `<div class="card walletTop"><div class="label">You have</div><div class="balance">${money(w.balance)}</div><div class="sub">Pocket money: ${money(w.pocket)} every day you're in the house</div></div>`;
+  const w = S.wallet, t = todayMoney();
+  let html = `<div class="bankcard"><div class="top"><span class="mark">${I.bank}</span><span>Current account</span></div><div class="label">Balance</div><div class="balance">${money(w.balance)}</div><div class="holder">${esc(S.me || '')}</div></div>`;
+  html += `<div class="inout"><div class="card"><div class="label">In today</div><div class="fig in">+${money(t.inn)}</div></div><div class="card"><div class="label">Out today</div><div class="fig">−${money(t.out)}</div></div></div>`;
+  html += `<div class="card paynote"><b>${money(w.pocket)} pocket money</b><span>paid in every day you're in the house</span></div>`;
   html += `<div class="pills" style="padding:4px 8px 6px"><button class="pill accent" id="wShop">${I.shop} Order groceries</button></div>`;
+  // the statement, a day at a time, newest first
+  html += `<div class="section">Statement</div>`;
+  if (!w.log.length) html += `<div class="empty">Nothing in or out yet.</div>`;
+  let day = null;
+  for (const e of w.log) {
+    const cut = e.when.lastIndexOf(' '), d = cut > 0 ? e.when.slice(0, cut) : e.when, at = cut > 0 ? e.when.slice(cut + 1) : '';
+    if (d !== day) { day = d; html += `<div class="daymark">${d === w.today ? 'Today' : esc(d)}</div>`; }
+    html += `<div class="row"><div class="dotio ${e.amount < 0 ? 'out' : 'in'}">${e.amount < 0 ? '↑' : '↓'}</div><div class="meta"><b>${esc(e.why[0].toUpperCase() + e.why.slice(1))}</b><span>${esc(at)}</span></div><div class="amount ${e.amount < 0 ? 'out' : 'in'}">${e.amount < 0 ? '−' : '+'}${money(Math.abs(e.amount))}</div></div>`;
+  }
   html += `<div class="section">Ways to earn</div><div class="card earn"><div><b>Washing up</b><span>each plate or pan scrubbed clean</span></div><div><b>Cooking for someone</b><span>when they eat what you made</span></div><div><b>Winning at pool</b><span>pot the black with all your own balls down</span></div><div><b>Tidying up</b><span>wiping paint and confetti off the house (Smart home)</span></div></div>`;
-  html += `<div class="section">Lately</div>` + (w.log.length ? w.log.map(e => `<div class="row"><div class="meta"><b>${esc(e.why[0].toUpperCase() + e.why.slice(1))}</b><span>${esc(e.when)}</span></div><div class="amount ${e.amount < 0 ? 'out' : 'in'}">${e.amount < 0 ? '−' : '+'}${money(Math.abs(e.amount))}</div></div>`).join('') : `<div class="empty">Nothing yet.</div>`);
   $('#walletBody').innerHTML = html;
   $('#wShop').onclick = () => go('shop');
 }
@@ -756,7 +778,7 @@ async function drawSettings() {
   html += `<div class="section">Wallpaper</div><div class="walls">${Object.keys(WALLPAPERS).map(w => `<div class="wallpick ${st.wallpaper === w ? 'on' : ''}" data-wall="${w}" style="background:${WALLPAPERS[w]}"></div>`).join('')}${photos.map(p => `<div class="wallpick ${st.wallpaper === p.file ? 'on' : ''}" data-wall="${esc(p.file)}" style="background-image:url('/media/${encodeURIComponent(p.file)}?t=${T}')"></div>`).join('')}</div>`;
   html += `<div class="section">Case colour</div><div class="swatches">${CASES.map(c => `<div class="swatch ${st.caseColour === c ? 'on' : ''}" data-case="${c}" style="background:${c}"></div>`).join('')}</div>`;
   html += `<div class="section">Ringtone</div><div class="pills">${S.ringtones.map(r => `<button class="pill ${st.ringtone === r ? 'accent' : ''}" data-ring="${r}">${r[0].toUpperCase() + r.slice(1)}</button>`).join('')}</div>`;
-  html += `<div class="section">Home screen</div>${[['clock', 'Clock'], ['weather', 'Outside'], ['now', 'Now playing'], ['people', 'Who\'s here']].map(w => `<div class="row"><div class="meta"><b>${w[1]}</b></div><div class="toggle ${st.widgets.includes(w[0]) ? 'on' : ''}" data-widget="${w[0]}"></div></div>`).join('')}`;
+  html += `<div class="section">Home screen</div>${[['clock', 'Clock'], ['money', 'Bank balance'], ['weather', 'Outside'], ['now', 'Now playing'], ['people', 'Who\'s here']].map(w => `<div class="row"><div class="meta"><b>${w[1]}</b></div><div class="toggle ${st.widgets.includes(w[0]) ? 'on' : ''}" data-widget="${w[0]}"></div></div>`).join('')}`;
   html += `<div class="section">Notifications</div><div class="row"><div class="meta"><b>Do not disturb</b><span>No sounds or banners; calls go to missed</span></div><div class="toggle ${st.doNotDisturb ? 'on' : ''}" id="dnd"></div></div>`;
   $('#settingsBody').innerHTML = html;
   $$('[data-theme-pick]').forEach(e => e.onclick = () => api('settings', { theme: e.dataset.themePick }));

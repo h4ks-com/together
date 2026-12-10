@@ -772,6 +772,12 @@ You speak plainly and warmly, in short sentences, the way a friendly shopkeeper 
                 Debug.Log($"[KeeperTest] for the record: living room to kitchen through the open arch {e:0.00} ({Media.Hearing.Walls(living, kitchen)} walls); just outside the shop door to the counter {f:0.00} ({Media.Hearing.Walls(floor.door + floor.keeperFaces * 2f + Vector3.up * 0.5f, counter)} walls)");
             }
             Remember("Val asked whether the tomatoes are fresh.");
+            Knows("Val");
+            Check(_store != null && _store.Count > 0 && ((JObject)_memory["people"]).Count > 0, $"has memories to lose: {_store?.Count} kept, {((JObject)_memory["people"]).Count} people known, {_history.Count} turns of talk");
+            ForgetEverything();
+            Check(_store.Count == 0 && ((JObject)_memory["people"]).Count == 0 && ((JArray)_memory["notes"]).Count == 0 && _history.Count == 0 && _events.Count == 0 && !File.ReadAllText(MemoryPath).Contains("tomatoes") && MemoryText().Contains("Nothing written down"),
+                "wiped: no memories, no people, no notes, no talk so far, and the files say the same");
+            Remember("Val asked whether the tomatoes are fresh.");
             Check(File.Exists(MemoryPath) && File.ReadAllText(MemoryPath).Contains("tomatoes"), "what they choose to remember is written down for other days");
             Debug.Log($"[KeeperTest] done: {wrong} wrong");
         }

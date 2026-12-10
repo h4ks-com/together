@@ -99,6 +99,23 @@ You speak casually, the way a young woman talks to friends at home, in short sen
         }
 
         /// <summary>The names of every companion set up (for one to know another is an AI like her).</summary>
+        /// <summary>Wipes a companion's memory and the conversation so far, for good. If she is here her own game does it
+        /// (and forgets what it has in its head); her files go either way.</summary>
+        public static void Forget(Together.Net.NetGame net, int slot)
+        {
+            string name = Slot(slot).name;
+            if (net != null && net.InRoom && RunningSlot(slot)) net.SendEnvelope(Together.Net.NetGame.Everyone, "ai.forget", name);
+            string key = new string((name ?? "").Where(char.IsLetterOrDigit).ToArray()).ToLowerInvariant();
+            try
+            {
+                string old = Path.Combine(Folder, key + "-memory.json");
+                if (File.Exists(old)) File.Delete(old);
+                MemoryStore.For(name).Clear();
+                UnityEngine.Debug.Log($"[AI] {name}'s memory has been wiped");
+            }
+            catch (Exception e) { UnityEngine.Debug.LogWarning("[AI] couldn't wipe " + name + "'s memory: " + e.Message); }
+        }
+
         public static System.Collections.Generic.IEnumerable<string> Names()
         {
             for (int i = 0; i < Slots; i++) if (File.Exists(SettingsPath(i)) || i == 0) yield return Slot(i).name;
