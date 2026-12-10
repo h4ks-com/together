@@ -36,6 +36,7 @@ namespace Together.Net
             }
             if (SpeechText.Pop == null) SpeechText.Pop = MakePop();
             if (Accessibility.Instance == null) gameObject.AddComponent<Accessibility>();
+            Together.Build.Shopkeeper.Hook();
 
             var args = Environment.GetCommandLineArgs();
             int i = Array.IndexOf(args, "-tg-voicewav");      // test: speak a recorded file instead of a microphone
@@ -99,6 +100,7 @@ namespace Together.Net
             if (text.Length == 0) return;
             Say($"{playerName}: {text}");
             MySpeech()?.Say(text);
+            Spoke?.Invoke((byte)MyId, text, true);
             var a = Accessibility.Instance;
             if (a != null && a.voiceMyTyping)
             {
@@ -147,6 +149,7 @@ namespace Together.Net
                 _typedVoiceUntil[from] = Time.unscaledTime + voiced + 1.5f;
             Debug.Log($"[Talk] {from} typed \"{text}\"{(voiced > 0 ? $" (voiced, {voiced:0.0}s)" : "")}");
             AiHeard(from, text, true);
+            Spoke?.Invoke(from, text, true);
         }
 
         // ------------------------------------------------------------------ voice frames in and out
@@ -155,7 +158,8 @@ namespace Together.Net
         void HeardFrame(byte from, float[] frame)
         {
             var a = Accessibility.Instance;
-            if (a == null || !a.captions) return;
+            bool forSomeone = VoiceWanted != null && VoiceWanted(from);
+            if (a == null || (!a.captions && !forSomeone)) return;
             if (_typedVoiceUntil.TryGetValue(from, out var until) && Time.unscaledTime < until) return;
             if (!_captioners.TryGetValue(from, out var c))
             {
@@ -169,9 +173,10 @@ namespace Together.Net
             {
                 if (string.IsNullOrWhiteSpace(text)) return;
                 Debug.Log($"[Talk] caption {who}: \"{text}\"");
-                SpeechOf(who)?.Say(text);
+                if (a.captions) SpeechOf(who)?.Say(text);
                 AiHeard(who, text, false);
-            });
+                Spoke?.Invoke(who, text, false);
+            }, true);
         }
 
         /// <summary>Called from the voice update: send any of my typed-and-voiced speech that is waiting, in real time.</summary>

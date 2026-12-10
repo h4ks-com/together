@@ -243,15 +243,10 @@ namespace Together.UI
                         Button("PLAY ALONE", Close);
                     }
                     Divider();
-                    Edit("NAME", () => n.playerName, v => { n.playerName = v.Trim().Length > 0 ? v.Trim() : "Player"; Remember(); });
-                    Choice("AVATAR", AvatarName, () => StepAvatar(-1), () => StepAvatar(1), PickAvatarFile);
-                    Button("RELAY", () => Show("relay"), () => RelaySummary());
-                    Button("ACCESSIBILITY", () => Show("access"));
-                    Button("CONTROLS", () => Show("controls"));
-                    Button("AI COMPANION", () => Show("ai"), () => Together.AI.AiSpawner.Running ? Together.AI.AiSpawner.Current.name + " is here" : "Invite her in");
-                    Button("TV", () => Show("tv"), () => string.IsNullOrEmpty(n.TvStatus) ? "Play a file or a link" : Shorten(n.TvStatus));
-                    Button("RADIO STATIONS", () => Show("stations"), () => n.Stations.Count.ToString());
-                    Button("SETTINGS", () => Show("settings"));
+                    // three kinds of settings: about you, about the world everyone shares, about the game on this computer
+                    Button("PLAYER SETTINGS", () => Show("player"), () => n.playerName);
+                    Button("WORLD SETTINGS", () => Show("world"), () => CompanionsSummary());
+                    Button("GAME SETTINGS", () => Show("settings"));
                     Divider();
                     Button(_inGame ? "QUIT GAME" : "EXIT", Quit);
                     break;
@@ -268,7 +263,7 @@ namespace Together.UI
                     Edit("PORT", () => n.relayPort.ToString(), v => { if (int.TryParse(v.Trim(), out var p) && p > 0 && p < 65536) n.relayPort = p; Remember(); });
                     Edit("KEY", () => n.relayKey, v => { n.relayKey = v; Remember(); }, secret: true);
                     Divider();
-                    Button("BACK", () => Show("main"));
+                    Button("BACK", () => Show("settings"));
                     break;
 
                 case "access":
@@ -294,18 +289,79 @@ namespace Together.UI
                         if (a.ttsKind == Accessibility.TtsKind.Custom) Edit("MODEL", () => a.ttsModel, v => { a.ttsModel = v.Trim(); a.Save(); });
                     }
                     Divider();
+                    Button("BACK", () => Show("player"));
+                    break;
+
+                case "player":
+                    // you: who you are, how you look and move, how you see and are heard
+                    Edit("NAME", () => n.playerName, v => { n.playerName = v.Trim().Length > 0 ? v.Trim() : "Player"; Remember(); });
+                    Choice("AVATAR", AvatarName, () => StepAvatar(-1), () => StepAvatar(1), PickAvatarFile);
+                    Choice("WALK", () => Together.Avatars.AvatarBody.Walks[Settings.Walk], () => Settings.Walk = Settings.Walk - 1, () => Settings.Walk = Settings.Walk + 1, () => Settings.Walk = Settings.Walk + 1);
+                    Choice("CAMERA VIEW", () => _me != null && _me.ThirdPerson ? "Behind the head" : "First person",
+                        ToggleCamera, ToggleCamera, ToggleCamera);
+                    Choice("MICROPHONE", () => n.openMic ? "Open" : "Hold " + Controls.Describe(Controls.Get("talk")[0]), () => SetMic(!n.openMic), () => SetMic(!n.openMic), () => SetMic(!n.openMic));
+                    Button("ACCESSIBILITY", () => Show("access"), () => (a.captions ? "Captions on" : "Captions off") + (a.voiceMyTyping ? ", typing spoken" : ""));
+                    Button("MY OWN ACTIONS", () => { _customFrom = "player"; Show("custom"); }, () => Controls.CustomActions.Count == 0 ? "None yet" : Controls.CustomActions.Count.ToString());
+                    Divider();
                     Button("BACK", () => Show("main"));
                     break;
 
+                case "world":
+                    // the world everyone in the room shares: who lives in it, its shop, what is playing
+                    Button("AI COMPANIONS", () => Show("ais"), () => CompanionsSummary());
+                    Button("THE SHOP", () => Show("shop"), () => ShopSummary());
+                    Button("TV", () => Show("tv"), () => string.IsNullOrEmpty(n.TvStatus) ? "Play a file or a link" : Shorten(n.TvStatus));
+                    Button("RADIO STATIONS", () => Show("stations"), () => n.Stations.Count.ToString());
+                    Divider();
+                    Button("BACK", () => Show("main"));
+                    break;
+
+                case "ais":
+                    for (int slot = 0; slot < Together.AI.AiSpawner.Slots; slot++)
+                    {
+                        int at = slot;
+                        var who = Together.AI.AiSpawner.Slot(at);
+                        Button(who.name.ToUpperInvariant(), () => { _aiSlot = at; Show("ai"); },
+                            () => Together.AI.AiSpawner.RunningSlot(at) ? "Is here" : string.IsNullOrWhiteSpace(who.avatar) ? "Not set up yet" : "Not here");
+                    }
+                    Divider();
+                    Button("BACK", () => Show("world"));
+                    break;
+
+                case "shop":
+                {
+                    var keeper = Together.Build.ShopkeeperSettings.Current;
+                    Edit("SHOP'S NAME", () => ShopPlot()?.name ?? "", v => RenameShop(v));
+                    Edit("SHOPKEEPER'S NAME", () => keeper.name, v => { if (v.Trim().Length > 0) keeper.name = v.Trim(); Together.Build.ShopkeeperSettings.Save(); });
+                    Button("SHOPKEEPER'S AVATAR", () =>
+                    {
+                        var start = !string.IsNullOrEmpty(keeper.avatar) && File.Exists(keeper.avatar) ? Path.GetDirectoryName(keeper.avatar) : NetGame.AvatarFolder;
+                        var f = Together.Platform.PickFile("The shopkeeper's avatar", "VRM avatar (*.vrm)\0*.vrm\0\0", "vrm", start);
+                        if (!string.IsNullOrEmpty(f)) { keeper.avatar = f.Trim(); Together.Build.ShopkeeperSettings.Save(); Together.Build.Shopkeeper.Refresh(); }
+                        Show("shop");
+                    }, () => Together.Build.ShopkeeperSettings.AvatarPath == null ? "Choose one (nobody is behind the counter)" : Path.GetFileName(Together.Build.ShopkeeperSettings.AvatarPath));
+                    Button("SHOPKEEPER'S VOICE", () =>
+                    {
+                        var start = !string.IsNullOrEmpty(keeper.voice) && File.Exists(keeper.voice) ? Path.GetDirectoryName(keeper.voice) : Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
+                        var f = Together.Platform.PickFile("A recording of the shopkeeper's voice", "Sound (*.wav;*.mp3;*.m4a;*.flac;*.ogg)\0*.wav;*.mp3;*.m4a;*.flac;*.ogg\0\0", "public.audio", start);
+                        if (!string.IsNullOrEmpty(f)) { keeper.voice = f.Trim(); Together.Build.ShopkeeperSettings.Save(); }
+                        Show("shop");
+                    }, () => string.IsNullOrEmpty(keeper.voice) ? "The usual voice" : Path.GetFileName(keeper.voice));
+                    if (!string.IsNullOrEmpty(keeper.voice)) Button("USE THE USUAL VOICE", () => { keeper.voice = ""; Together.Build.ShopkeeperSettings.Save(); Show("shop"); });
+                    Button("SHOPKEEPER'S PERSONALITY", Together.Build.ShopkeeperSettings.EditPersonality, () => "Edit the text file");
+                    Divider();
+                    Button("BACK", () => Show("world"));
+                    break;
+                }
+
                 case "settings":
+                    // the game on this computer: sound, screen, mouse, keys, where rooms are found
                     Choice("VOLUME", () => Percent(Settings.Volume), () => Settings.Volume = Step(Settings.Volume, -0.1f), () => Settings.Volume = Step(Settings.Volume, 0.1f), null);
                     Choice("VOICES", () => Percent(Settings.VoiceVolume), () => Settings.VoiceVolume = Step(Settings.VoiceVolume, -0.1f), () => Settings.VoiceVolume = Step(Settings.VoiceVolume, 0.1f), null);
                     Choice("MOUSE SPEED", () => Settings.MouseSpeed.ToString("0.0"), () => Settings.MouseSpeed = Mathf.Max(0.2f, Settings.MouseSpeed - 0.1f), () => Settings.MouseSpeed = Mathf.Min(3f, Settings.MouseSpeed + 0.1f), null);
-                    Choice("MICROPHONE", () => n.openMic ? "Open" : "Hold " + Controls.Describe(Controls.Get("talk")[0]), () => SetMic(!n.openMic), () => SetMic(!n.openMic), () => SetMic(!n.openMic));
-                    Choice("CAMERA VIEW", () => _me != null && _me.ThirdPerson ? "Behind the head" : "First person",
-                        ToggleCamera, ToggleCamera, ToggleCamera);
-                    Choice("WALK", () => Together.Avatars.AvatarBody.Walks[Settings.Walk], () => Settings.Walk = Settings.Walk - 1, () => Settings.Walk = Settings.Walk + 1, () => Settings.Walk = Settings.Walk + 1);
                     Toggle("FULLSCREEN", () => Screen.fullScreen, v => Screen.fullScreen = v);
+                    Button("CONTROLS", () => Show("controls"));
+                    Button("RELAY", () => Show("relay"), () => RelaySummary());
                     Divider();
                     Button("BACK", () => Show("main"));
                     break;
@@ -322,10 +378,10 @@ namespace Together.UI
                     }
                     Divider();
                     Button("MOUSE", null, Controls.MouseLive);
-                    Button("MY OWN ACTIONS", () => Show("custom"), () => Controls.CustomActions.Count == 0 ? "None yet" : Controls.CustomActions.Count.ToString());
+                    Button("MY OWN ACTIONS", () => { _customFrom = "controls"; Show("custom"); }, () => Controls.CustomActions.Count == 0 ? "None yet" : Controls.CustomActions.Count.ToString());
                     Button("RESET TO DEFAULTS", () => { Controls.ResetAll(); Say("Every control is back to how it started."); });
                     Divider();
-                    Button("BACK", () => Show("main"));
+                    Button("BACK", () => Show("settings"));
                     break;
 
                 case "stations":
@@ -335,7 +391,8 @@ namespace Together.UI
                 case "ai":
                 {
                     // the AI companion runs in her own copy of the game (no window), which joins this room like a player
-                    var ai = Together.AI.AiSpawner.Current;
+                    int mySlot = _aiSlot;
+                    var ai = Together.AI.AiSpawner.Slot(mySlot);
                     Edit("HER NAME", () => ai.name, v => { if (v.Trim().Length > 0) ai.name = v.Trim(); Together.AI.AiSpawner.Save(); });
                     Button("HER AVATAR", () =>
                     {
@@ -344,7 +401,7 @@ namespace Together.UI
                         if (!string.IsNullOrEmpty(f)) { ai.avatar = f.Trim(); Together.AI.AiSpawner.Save(); }
                         Show("ai");
                     }, () => string.IsNullOrEmpty(ai.avatar) ? "Choose one" : Path.GetFileName(ai.avatar));
-                    Button("HER PERSONALITY", Together.AI.AiSpawner.EditPersonality, () => "Edit the text file");
+                    Button("HER PERSONALITY", () => Together.AI.AiSpawner.EditPersonality(mySlot), () => "Edit the text file (" + Path.GetFileName(Together.AI.AiSpawner.PersonalityPathOf(mySlot)) + ")");
                     Button("HER VOICE", () =>
                     {
                         // a recording of the voice she should speak in; yours stays as it is under Accessibility
@@ -362,10 +419,10 @@ namespace Together.UI
                     else OllamaRows(ai);
                     if (ai.mind != "claude") Edit("OLLAMA ADDRESS", () => ai.ollama, v => { ai.ollama = v.Trim(); _ollamaFor = null; Together.AI.AiSpawner.Save(); Show("ai"); });
                     Divider();
-                    if (Together.AI.AiSpawner.Running) Button("SEND HER AWAY", () => { Together.AI.AiSpawner.Stop(); Show("ai"); });
-                    else Button("BRING HER IN", () => { n.InviteAi(); Show("ai"); }, () => Together.AI.AiSpawner.Status);
+                    if (Together.AI.AiSpawner.RunningSlot(mySlot)) Button("SEND HER AWAY", () => { Together.AI.AiSpawner.Stop(mySlot); Show("ai"); });
+                    else Button("BRING HER IN", () => { n.InviteAi(mySlot); Show("ai"); }, () => Together.AI.AiSpawner.StatusOf(mySlot));
                     Divider();
-                    Button("BACK", () => Show("main"));
+                    Button("BACK", () => Show("ais"));
                     break;
                 }
 
@@ -384,7 +441,7 @@ namespace Together.UI
                     Button("PLAY ON THE TV", () => { n.PlayOnTv(n.tvAddress); Show("tv"); }, () => string.IsNullOrEmpty(n.TvStatus) ? "" : Shorten(n.TvStatus));
                     Button("STOP", () => { n.StopTv(); Show("tv"); });
                     Divider();
-                    Button("BACK", () => Show("main"));
+                    Button("BACK", () => Show("world"));
                     break;
 
                 case "custom":
@@ -401,7 +458,7 @@ namespace Together.UI
                         Show("custom:" + (Controls.CustomActions.Count - 1));
                     });
                     Divider();
-                    Button("BACK", () => Show("controls"));
+                    Button("BACK", () => Show(_customFrom));
                     break;
 
                 default:
@@ -548,7 +605,7 @@ namespace Together.UI
                     Show("station:" + (n.Stations.Count - 1));
                 });
             Divider();
-            Button("BACK", () => Show("main"));
+            Button("BACK", () => Show("world"));
         }
 
         void StationPage(int i)
@@ -652,8 +709,58 @@ namespace Together.UI
             return u.Length > 26 ? u.Substring(0, 25) + "…" : u;
         }
 
+        int _aiSlot;
+        string _customFrom = "controls";
+
+        /// <summary>The page a page was opened from (where Escape and BACK lead).</summary>
+        string Parent(string page)
+        {
+            if (page == "relay" || page == "controls") return "settings";
+            if (page == "access") return "player";
+            if (page == "ais" || page == "shop" || page == "tv" || page == "stations") return "world";
+            if (page == "ai") return "ais";
+            if (page == "custom") return _customFrom;
+            if (page.StartsWith("station:")) return "stations";
+            if (page.StartsWith("custom:")) return "custom";
+            return "main";
+        }
+
+        string CompanionsSummary()
+        {
+            var here = new List<string>();
+            for (int i = 0; i < Together.AI.AiSpawner.Slots; i++) if (Together.AI.AiSpawner.RunningSlot(i)) here.Add(Together.AI.AiSpawner.Slot(i).name);
+            return here.Count == 0 ? "No companion is here" : string.Join(", ", here) + (here.Count == 1 ? " is here" : " are here");
+        }
+
+        static Together.Build.StreetDoc.Plot ShopPlot() => Together.Build.Street.Doc?.plots.FirstOrDefault(p => p.shop);
+
+        string ShopSummary()
+        {
+            var p = ShopPlot();
+            if (p == null) return "No shop on the street";
+            return p.name + (Together.Build.ShopkeeperSettings.AvatarPath == null ? " (nobody behind the counter)" : ", kept by " + Together.Build.ShopkeeperSettings.Current.name);
+        }
+
+        void RenameShop(string name)
+        {
+            name = (name ?? "").Trim();
+            var now = ShopPlot();
+            if (now == null) { Say("There is no shop on the street yet: make a plot the corner shop in the street's build mode."); return; }
+            if (name.Length == 0 || name == now.name) return;
+            var doc = Together.Build.Street.Editable();
+            var p = doc.plots.FirstOrDefault(x => x.id == now.id);
+            if (p == null) return;
+            p.name = name.Length > 40 ? name.Substring(0, 40) : name;
+            if (!Together.Build.Street.Commit(doc)) Say("Only the host can rename the shop.");
+        }
+
         string PageHint()
         {
+            if (_page == "player") return "About you: your name and body, how you move, see and are heard.";
+            if (_page == "world") return "The world everyone in the room shares: who lives in it, its shop, what is playing.";
+            if (_page == "settings") return "The game on this computer: sound, screen, mouse, keys, and where rooms are found.";
+            if (_page == "ais") return "Up to " + Together.AI.AiSpawner.Slots + " companions can be here at once, each with her own name, body, voice, mind and personality.";
+            if (_page == "shop") return "The shopkeeper lives in the game of whoever hosts the room, and thinks with the first companion's mind (AI companions).";
             if (_page == "stations") return _net.CanEditStations ? "Look at a radio and press " + Controls.Describe(Controls.Get("use")[0]) + " to change its station. Paste a stream address (MP3, AAC, .m3u, .pls)." : "These are the host's stations. Only the host can change the list.";
             if (_page.StartsWith("station:")) return "The address of an internet radio stream, for example from the station's website or radio-browser.info.";
             if (_page == "controls") return "Click a row to change its key  ·  right-click for its second key  ·  Delete clears the second key";
@@ -993,7 +1100,7 @@ namespace Together.UI
             if (menuKey && !(IsOpen && _rows.Any(r => r.input != null && r.input.isFocused)))
             {
                 if (!IsOpen) { if (_inGameAllowed() && !Together.Build.BuildMode.Active) Open(true); }
-                else if (_page != "main") Show("main");
+                else if (_page != "main") Show(Parent(_page));
                 else if (_inGame) Close();
             }
             ShotForTest();

@@ -94,6 +94,7 @@ namespace Together.Build
             Vector2 U = M(p, 1, 0) - M(p, 0, 0), V = M(p, 0, 1) - M(p, 0, 0), front = -V;
             Vector3 At(float u, float v, float z) { var m = M(p, u, v); return PlanDoc.World(m.x, m.y, z); }
             var shop = holder.gameObject.AddComponent<ShopFloor>();
+            holder.gameObject.AddComponent<Shopkeeper>().floor = shop;
             shop.centre = At(W / 2, D / 2, 1f);
 
             // outside: the name over the door and window, the awning over the window
@@ -168,12 +169,15 @@ namespace Together.Build
         public static float Total => Things.Select(Food.Get).Where(i => i != null).Sum(i => i.price);
         public static string Said => Things.Count == 0 ? "Your basket is empty." : $"Basket: {Things.Count} thing{(Things.Count == 1 ? "" : "s")}, {Food.Money(Total)}";
 
+        public static event System.Action Changed;
+
         public static void Add(string id)
         {
             var item = Food.Get(id);
             if (item == null) return;
             if (Things.Count >= 24) { UI.Toasts.Say("coin", "Your basket is full: pay for these first.", "shop"); return; }
             Things.Add(id);
+            Changed?.Invoke();
             UI.Toasts.Say("coin", $"{char.ToUpperInvariant(item.name[0]) + item.name.Substring(1)} in your basket. {Said}", "shop");
         }
 
@@ -181,6 +185,7 @@ namespace Together.Build
         {
             if (Things.Count == 0) return;
             Things.Clear();
+            Changed?.Invoke();
             if (why != null) UI.Toasts.Say("coin", why, "shop");
         }
     }
@@ -218,29 +223,35 @@ namespace Together.Build
             if (ShopBasket.Things.Count == 0) return null;
             return $"pay · {Food.Money(ShopBasket.Total)}";
         }
-        public void Use(FirstPersonController by)
+        public void Use(FirstPersonController by) => Pay(false);
+
+        /// <summary>Pays for my basket here. rung: the shopkeeper rang it up (I didn't press the till myself).</summary>
+        public void Pay(bool rung)
         {
+            var keeper = Shopkeeper.Instance;
             if (ShopBasket.Things.Count == 0) { UI.Toasts.Say("coin", "Your basket is empty: take what you want off the shelves first.", "shop"); return; }
             float total = ShopBasket.Total;
-            if (Wallet.Mine < total - 0.001f) { UI.Toasts.Say("coin", $"That comes to {Food.Money(total)}, and you have {Food.Money(Wallet.Mine)}. Put something back (the baskets by the door).", "shop"); return; }
-            Shop.BuyMine(new List<string>(ShopBasket.Things), bag, transform.rotation);
+            if (Wallet.Mine < total - 0.001f)
+            {
+                UI.Toasts.Say("coin", $"That comes to {Food.Money(total)}, and you have {Food.Money(Wallet.Mine)}. Put something back (the baskets by the door).", "shop");
+                if (!self && keeper != null) keeper.Tell($"short it comes to {Food.Money(total)} and they have {Food.Money(Wallet.Mine)}");
+                return;
+            }
+            var things = new List<string>(ShopBasket.Things);
+            Shop.BuyMine(things, bag, transform.rotation);
             Games.Sounds.Play(self ? "tap" : "ding", transform.position, 0.6f, self ? 1.6f : 1f);
-            var floor = GetComponentInParent<ShopFloor>();
-            if (floor != null) floor.Sold(ShopBasket.Things.Count, total, self);
             ShopBasket.Things.Clear();
+            if (keeper != null) keeper.Tell($"sold {(self ? "self" : rung ? "rung" : "till")} {total.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture)} {string.Join(",", things)}");
         }
     }
 
-    /// <summary>The shop as a place: greets whoever comes in, forgets a basket carried off, and stands the shopkeeper.</summary>
+    /// <summary>The shop as a place: where its middle, its door and the shopkeeper's spot are, and a basket carried off is
+    /// forgotten. (Who stands behind the counter, and what they say: Shopkeeper.)</summary>
     public class ShopFloor : MonoBehaviour
     {
         public Vector3 centre, keeperAt, keeperFaces, door;
         public int kinds;
-        bool _inside; float _next;
-        Avatars.AvatarBody _keeper; bool _asked;
-
-        static readonly string[] Hello = { "Morning! Baskets are by the door.", "Hello, love. Shout if you can't find something.", "Come in, come in. The strawberries are good today.", "Welcome back. Take your time." };
-        static readonly string[] Thanks = { "There you go. Mind how you carry it.", "Lovely. See you again soon.", "All yours. Something nice for supper, I hope?", "Thank you! The crate's on the counter." };
+        float _next;
 
         void Update()
         {
@@ -249,32 +260,7 @@ namespace Together.Build
             var cam = Camera.main;
             if (cam == null || Net.NetGame.Headless) return;
             float d = Vector3.Distance(cam.transform.position, centre);
-            if (!_asked && d < 40f && !Application.isBatchMode) { _asked = true; Keeper(); }
-            bool inside = d < 5.2f && Mathf.Abs(cam.transform.position.y - centre.y) < 2.5f;
-            if (inside && !_inside && _keeper != null) UI.Toasts.Say("home", "Shopkeeper: " + Hello[Random.Range(0, Hello.Length)], "shop");
-            _inside = inside;
             if (d > 16f && ShopBasket.Things.Count > 0) ShopBasket.Empty("You left the shop without paying: your basket is back on the shelves.");
-        }
-
-        public void Sold(int things, float total, bool self)
-        {
-            if (!self && _keeper != null) UI.Toasts.Say("home", $"Shopkeeper: That's {Food.Money(total)}. " + Thanks[Random.Range(0, Thanks.Length)], "shop");
-        }
-
-        async void Keeper()
-        {
-            try
-            {
-                string path = Path.Combine(Net.NetGame.AvatarFolder, "shopkeeper.vrm");
-                if (!File.Exists(path)) { Debug.Log("[Shop] nobody behind the counter: no Avatars/shopkeeper.vrm"); return; }
-                var body = await Avatars.AvatarBody.LoadAsync(File.ReadAllBytes(path), "shopkeeper");
-                if (body == null || this == null) return;
-                body.transform.SetParent(transform, true);
-                body.transform.SetPositionAndRotation(keeperAt, Quaternion.LookRotation(keeperFaces, Vector3.up));
-                _keeper = body;
-                Debug.Log("[Shop] the shopkeeper is behind the counter");
-            }
-            catch (System.Exception e) { Debug.LogWarning("[Shop] couldn't stand the shopkeeper: " + e.Message); }
         }
     }
 }

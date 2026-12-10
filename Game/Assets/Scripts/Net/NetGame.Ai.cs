@@ -132,19 +132,24 @@ namespace Together.Net
         }
 
         /// <summary>Brings the AI companion in: opens a room first if there isn't one, then starts her copy of the game.</summary>
-        public void InviteAi()
+        public void InviteAi(int slot = 0)
         {
-            if (Together.AI.AiSpawner.Running) return;
+            if (Together.AI.AiSpawner.RunningSlot(slot)) return;
             if (!InRoom) Host();
-            StartCoroutine(InviteWhenOpen());
+            StartCoroutine(InviteWhenOpen(slot));
         }
 
-        System.Collections.IEnumerator InviteWhenOpen()
+        System.Collections.IEnumerator InviteWhenOpen(int slot)
         {
             for (float t = 0; t < 20f && (!InRoom || string.IsNullOrEmpty(InviteCode)); t += Time.unscaledDeltaTime) yield return null;
-            Together.AI.AiSpawner.Start(this);
-            if (!string.IsNullOrEmpty(Together.AI.AiSpawner.Status)) Together.UI.Toasts.Say("heart", Together.AI.AiSpawner.Status, "ai");
+            Together.AI.AiSpawner.Start(this, slot);
+            if (!string.IsNullOrEmpty(Together.AI.AiSpawner.StatusOf(slot))) Together.UI.Toasts.Say("heart", Together.AI.AiSpawner.StatusOf(slot), "ai" + slot);
         }
+
+        /// <summary>Someone said something (typed, or spoken and written down): who, what, and whether it was typed.</summary>
+        public static event Action<byte, string, bool> Spoke;
+        /// <summary>Whether a player's voice should be written down for somebody who isn't reading captions (the shopkeeper).</summary>
+        public static Func<byte, bool> VoiceWanted;
 
         /// <summary>The AI says a line: it floats beside her, and is voiced and sent as her voice.</summary>
         public void SpeakAloud(string text) => SendTyped(text);

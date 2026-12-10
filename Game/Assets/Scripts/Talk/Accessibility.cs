@@ -127,9 +127,9 @@ namespace Together.Talk
         }
 
         /// <summary>Transcribes one stretch of someone's speech (16 kHz mono). Calls back with the text (maybe empty).</summary>
-        public void Transcribe(float[] samples, Action<string> done)
+        public void Transcribe(float[] samples, Action<string> done, bool evenWithoutCaptions = false)
         {
-            if (!captions) return;
+            if (!captions && !evenWithoutCaptions) return;
             EnsureWhisper();
             StartCoroutine(TranscribeRoutine(Wav.Encode(samples, 16000), done, 0));
         }
@@ -178,11 +178,20 @@ namespace Together.Talk
         /// <summary>Speaks this player's typed line. Calls back with 16 kHz mono samples, or null if it failed.</summary>
         public void Speak(string text, Action<float[]> done)
         {
-            StartCoroutine(SpeakRoutine(text, done));
+            StartCoroutine(SpeakRoutine(text, done, null));
         }
 
-        IEnumerator SpeakRoutine(string text, Action<float[]> done)
+        /// <summary>Speaks a line in someone else's voice (the shopkeeper's): a recording for the service to copy, or
+        /// empty for the service's usual voice. Never this player's own chosen voice.</summary>
+        public void SpeakAs(string text, string voice, Action<float[]> done)
         {
+            StartCoroutine(SpeakRoutine(text, done, voice ?? ""));
+        }
+
+        IEnumerator SpeakRoutine(string text, Action<float[]> done, string otherVoice)
+        {
+            string ttsVoice = otherVoice ?? this.ttsVoice;
+            int ttsWarmth = otherVoice != null ? 0 : this.ttsWarmth;
             var sb = new StringBuilder();
             sb.Append("{\"model\":").Append(Json(ttsModel)).Append(",\"input\":").Append(Json(text)).Append(",\"response_format\":\"wav\"");
             if (!string.IsNullOrWhiteSpace(ttsVoice)) sb.Append(",\"voice\":").Append(Json(ttsVoice));

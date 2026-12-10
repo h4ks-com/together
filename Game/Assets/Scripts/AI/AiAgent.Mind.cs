@@ -51,16 +51,33 @@ namespace Together.AI
         /// arguments } } ] }. Throws with a short reason if the mind couldn't be reached.</summary>
         async Task<JObject> AskMind(JArray messages, JArray tools, double temperature)
         {
-            if (_mind == "claude") return await AskClaude(messages, tools);
+            if (_mind == "claude") return await AskClaude(messages, tools, _model, "her-mind-" + new string(Name.Where(char.IsLetterOrDigit).ToArray()).ToLowerInvariant() + ".txt");
             messages = await PicturesForOllama(messages);
+            return await AskOllama(_url, _model, messages, tools, temperature);
+        }
+
+        /// <summary>One turn of thinking for someone who is not the companion (the shopkeeper): the same two minds, the same
+        /// answer shape, no pictures. promptFile: the name their instructions are kept under while Claude Code reads them.</summary>
+        public static async Task<JObject> AskAs(string mind, string model, string url, JArray messages, JArray tools, double temperature, string promptFile)
+        {
+            if (mind == "claude")
+            {
+                if (ClaudeExe() != null) return await AskClaude(messages, tools, model, promptFile);
+                Debug.LogWarning("[AI] Claude Code was chosen, but there is no 'claude' command on this computer: thinking with Ollama instead");
+            }
+            return await AskOllama((url ?? "").TrimEnd('/'), model, messages, tools, temperature);
+        }
+
+        static async Task<JObject> AskOllama(string url, string model, JArray messages, JArray tools, double temperature)
+        {
             var body = new JObject
             {
-                ["model"] = _model, ["stream"] = false, ["think"] = false, ["keep_alive"] = "30m",
+                ["model"] = model, ["stream"] = false, ["think"] = false, ["keep_alive"] = "30m",
                 ["messages"] = messages,
                 ["options"] = new JObject { ["temperature"] = temperature, ["num_ctx"] = 8192 },
             };
             if (tools != null) body["tools"] = tools;
-            var resp = await Http.PostAsync(_url + "/api/chat", new StringContent(body.ToString(Formatting.None), Encoding.UTF8, "application/json"));
+            var resp = await Http.PostAsync(url + "/api/chat", new StringContent(body.ToString(Formatting.None), Encoding.UTF8, "application/json"));
             var text = await resp.Content.ReadAsStringAsync();
             if (!resp.IsSuccessStatusCode) throw new MindException($"Ollama said {(int)resp.StatusCode}: {Short(text, 300)}", true);
             return JObject.Parse(text)["message"] as JObject ?? throw new MindException("Ollama sent back nothing", true);
@@ -72,7 +89,7 @@ namespace Together.AI
             public MindException(string m, bool retry) : base(m) { worthRetrying = retry; }
         }
 
-        async Task<JObject> AskClaude(JArray messages, JArray tools)
+        static async Task<JObject> AskClaude(JArray messages, JArray tools, string model, string promptFile)
         {
             var exe = ClaudeExe();
             if (exe == null) throw new MindException("Claude Code isn't installed on this computer (no 'claude' command found)", false);
@@ -96,7 +113,7 @@ namespace Together.AI
                            "To speak, use the say action. An empty list means you do nothing for now. After actions that take time (walking, picking up, sitting...) " +
                            "you will be told how they went and can then act again.");
             }
-            string sysPath = Path.Combine(work, "her-mind.txt");
+            string sysPath = Path.Combine(work, promptFile);
             File.WriteAllText(sysPath, sys.ToString());
 
             // the conversation so far, as a plain account
@@ -131,7 +148,7 @@ namespace Together.AI
                 "-p", "--output-format", pictures.Count > 0 ? "stream-json" : "json", "--no-session-persistence",
                 "--tools", "", "--strict-mcp-config", "--setting-sources", "", "--disable-slash-commands",
                 "--system-prompt-file", sysPath,
-                "--model", string.IsNullOrWhiteSpace(_model) || _model.Contains(':') ? "sonnet" : _model,
+                "--model", string.IsNullOrWhiteSpace(model) || model.Contains(':') ? "sonnet" : model,
             };
             if (tools != null)
             {

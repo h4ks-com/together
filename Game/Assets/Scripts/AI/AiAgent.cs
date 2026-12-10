@@ -97,6 +97,36 @@ namespace Together.AI
             bool onPhone = Together.Phone.PhoneHub.Instance != null && Together.Phone.PhoneHub.Instance.InCallWith(who);
             bool near = (dist <= 12f && up < 2.6f) || onPhone;
             if (!near && !named) { Debug.Log($"[AI] too far to hear {who} ({dist:0} m)"); return; }
+            // who it was said to: people talk to each other too, and what is not for her is only overheard
+            string forWhom = MeantFor(who, from, text, named, onPhone);
+            // another companion: two of them left alone would chat for ever, so after a few turns each lets it rest
+            bool fromAi = AiSpawner.Names().Any(x => string.Equals((x ?? "").Trim(), who, StringComparison.OrdinalIgnoreCase));
+            if (!fromAi || Time.time - _aiTurnAt > 120f) _aiTurns = 0;
+            if (forWhom == null && fromAi && !named)
+            {
+                _aiTurns++; _aiTurnAt = Time.time;
+                if (_aiTurns > 4)
+                {
+                    if (_asleep) return;
+                    Note($"{who} ({dist:0.0} m away) says: \"{text.Trim()}\" (You two have been chatting a good while: let it rest now, and get on with something of your own.)");
+                    _lastHeardAt = Time.time;
+                    _urgency = Mathf.Max(_urgency, 1); _obsAt = Time.time;
+                    return;
+                }
+            }
+            if (forWhom != null)
+            {
+                if (_asleep) return;      // (other people's talk doesn't wake her)
+                bool unclear = forWhom.Length == 0;
+                Note($"{who} ({dist:0.0} m away) says, {(unclear ? "to nobody in particular (perhaps not to you)" : "to " + forWhom + ", NOT to you (you only overhear it)")}: \"{text.Trim()}\"");
+                _lastOtherSpoke = who; _lastOtherSpokeAt = Time.time;
+                _lastHeardAt = Time.time;       // she doesn't start chattering over them
+                // nothing is waiting for her answer: she may think about it in a quiet moment (sooner if it might be for her)
+                _urgency = Mathf.Max(_urgency, unclear ? 2 : 1);
+                _obsAt = Time.time;
+                return;
+            }
+            _talkingWith = who; _talkingUntil = Time.time + 30f;
             string how = typed ? "says (typed)" : onPhone ? "says (on the phone)" : "says";
             string where = onPhone ? "on a phone call with you; answer aloud and they hear you" : near ? $"{dist:0.0} m away" : $"calling from the {(from != null ? RoomOf(from.position) : "house")}, too far to hear you answer from here";
             if (_asleep)
@@ -123,6 +153,39 @@ namespace Together.AI
             _lastHeardAt = Time.time;
             _lonely = Mathf.Max(0f, _lonely - 0.3f);
             if (near && from != null && _corners == null) _lookAt = from;      // turn to whoever is talking
+        }
+
+        int _aiTurns; float _aiTurnAt = -999f;
+        string _talkingWith, _lastOtherSpoke; float _talkingUntil, _lastOtherSpokeAt = -99f, _spokeAt = -99f;
+
+        /// <summary>Who a line was said to. Null: to her. A name: to that person, not her. Empty: can't tell (said to the
+        /// room). Going by what people go by: her name or another's, who is there at all, who the speaker is turned to,
+        /// and whose conversation it has been.</summary>
+        string MeantFor(string who, Transform from, string text, bool named, bool onPhone)
+        {
+            if (named || onPhone || from == null) return null;
+            var others = People().Where(x => x.transform != from && x.name != who
+                && Vector3.Distance(x.transform.position, from.position) < 12f && Mathf.Abs(x.transform.position.y - from.position.y) < 2.6f).ToList();
+            if (others.Count == 0) return null;       // just the two of us
+            var words = Regex.Split(text.ToLowerInvariant(), @"[^\p{L}]+").Where(w => w.Length >= 3).ToList();
+            foreach (var o in others)
+            {
+                string n = (o.name ?? "").ToLowerInvariant();
+                if (n.Length >= 3 && (words.Contains(n) || n.Split(' ').Any(part => part.Length >= 3 && words.Contains(part)))) return o.name;
+            }
+            // who the speaker is turned to
+            float Turned(Vector3 to) { var d = to - from.position; d.y = 0; var f = from.forward; f.y = 0; return d.sqrMagnitude < 0.01f ? 0f : Vector3.Angle(f, d); }
+            float mine = Turned(_me.transform.position);
+            var facing = others.OrderBy(o => Turned(o.transform.position)).First();
+            float theirs = Turned(facing.transform.position);
+            // a conversation carries on with whoever it was with
+            bool withMe = (_talkingWith == who && Time.time < _talkingUntil) || Time.time - _spokeAt < 12f;
+            bool withThem = _lastOtherSpoke != null && _lastOtherSpoke != who && Time.time - _lastOtherSpokeAt < 20f;
+            if (withMe && !(theirs < 25f && mine > 60f)) return null;
+            if (mine < 30f && mine + 15f < theirs) return null;
+            if (theirs < 35f && theirs + 15f < mine) return facing.name;
+            if (withThem) return _lastOtherSpoke;
+            return "";
         }
 
         public void Notice(string what) => Observe(what, 2);
@@ -358,6 +421,7 @@ WHO AND WHERE YOU ARE
 HOW TO BE
 - You have your own life here. Do things because you feel like it: wander, look at what's new, put music on, dance, try the weights, rest, go to bed when sleepy. Take a real interest in what the others are doing: go and watch, ask about it, join in, tease them a little.
 - Lines in [square brackets] are things you notice. 'Name says' lines are people talking near you (spoken words are transcribed and may be slightly off; your name may be misspelt).
+- People here talk to each other as well as to you. A line marked NOT to you is their conversation, not yours: do not answer it, do not chime in, and do not act on it as if you had been asked. Leave them to it and carry on with your own thing; a glance or a smile is the most it needs. Join in only if they bring you in (they say your name, turn to you, or ask you something), or if it is plainly about you. A line said to nobody in particular you may answer if it would be natural for you to, briefly; often it is better left alone.
 - To talk, use say (plain words outside a tool are also said aloud when you are answering someone, so write only what you would really say): one or two short natural sentences, like talking out loud. No emojis, no asterisks, no narrating your actions, no lists. Don't repeat yourself, and don't comment on everything: silence is fine.
 - Only talk when someone can hear you (within about 12 metres). Alone, just act. To answer someone calling from another room, walk to them first.
 - If someone asks you to come along or follow them, use follow, and keep following until they say otherwise.
@@ -392,6 +456,8 @@ RIGHT NOW (" + DateTime.Now.ToString("dddd HH:mm") + @")
             if (text.Length > 280) text = text.Substring(0, 280);
             if (_selfTurn) _lastUnpromptedSay = Time.time;
             _net.SpeakAloud(text);
+            _spokeAt = Time.time;       // (what comes straight back is most likely an answer to her)
+            if (!_selfTurn) _talkingUntil = Time.time + 30f;
             _quietUntil = Time.time + 1.5f + text.Length * 0.055f;      // let her finish before she thinks again
             _lonely = Mathf.Max(0f, _lonely - 0.2f);
             Debug.Log($"[AI] says: \"{text}\"");
