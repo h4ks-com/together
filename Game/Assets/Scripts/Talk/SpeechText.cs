@@ -37,7 +37,7 @@ namespace Together.Talk
         bool _own;
         string _name;
         Style _style;
-        readonly Queue<string> _queue = new Queue<string>();
+        readonly Queue<(string text, bool faint)> _queue = new Queue<(string, bool)>();
         Line _current;
         float _wait;
         AudioSource _pop;
@@ -59,6 +59,7 @@ namespace Together.Talk
             public int shown;
             public float started, finished = -1;
             public TextMesh nameTag;
+            public bool faint;
         }
 
         public static SpeechText For(Transform anchor, string name, Style style, bool own)
@@ -82,9 +83,10 @@ namespace Together.Talk
         public void SetAnchor(Transform anchor) => _anchor = anchor;
 
         /// <summary>Queue something they said. Long text is split at sentence and word breaks into short rows.</summary>
-        public void Say(string text)
+        /// <summary>faint: only just heard, so written small.</summary>
+        public void Say(string text, bool faint = false)
         {
-            foreach (var part in Split(text)) _queue.Enqueue(part);
+            foreach (var part in Split(text)) _queue.Enqueue((part, faint));
         }
 
         static IEnumerable<string> Split(string text)
@@ -114,7 +116,7 @@ namespace Together.Talk
             if (_current == null)
             {
                 _wait -= Time.deltaTime;
-                if (_wait <= 0 && _queue.Count > 0) _current = Build(_queue.Dequeue());
+                if (_wait <= 0 && _queue.Count > 0) { var next = _queue.Dequeue(); _current = Build(next.text); _current.faint = next.faint; }
             }
 
             if (_current != null)
@@ -231,6 +233,7 @@ namespace Together.Talk
                 // from further off the writing grows, so it is never smaller to the eye than it is from across a table
                 float far = Vector3.Distance(cam.transform.position, head);
                 float grow = Mathf.Clamp(far / ReadableFrom, 1f, 6f);
+                if (line.faint) grow = 0.55f * Mathf.Clamp(far / ReadableFrom, 1f, 2f);      // only just heard: small, and it stays small
                 line.root.transform.position = head + toCam * 0.35f + side * 0.12f + Vector3.up * (0.02f + (grow - 1f) * 0.22f);      // (and rises clear of the face as it grows)
                 line.root.transform.rotation = Quaternion.LookRotation(-toCam, Vector3.up);
                 line.root.transform.localScale = Vector3.one * grow;

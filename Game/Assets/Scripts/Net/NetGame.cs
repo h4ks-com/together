@@ -36,7 +36,7 @@ namespace Together.Net
         readonly Dictionary<byte, RemotePlayer> _players = new Dictionary<byte, RemotePlayer>();
         readonly Dictionary<byte, string> _names = new Dictionary<byte, string>();
         readonly NetDataWriter _w = new NetDataWriter();
-        readonly List<(string text, float until)> _chat = new List<(string, float)>();
+        readonly List<(string text, float until, bool faint)> _chat = new List<(string, float, bool)>();
         FirstPersonController _me;
         MoodController _moods;
         float _sendTimer, _logTimer;
@@ -515,12 +515,16 @@ namespace Together.Net
         // ------------------------------------------------------------------ chat, keys and the session panel
 
         /// <summary>A line in the chat feed that didn't come from a player (the shopkeeper's words).</summary>
-        public void ChatLine(string line) => Say(line);
+        public void ChatLine(string line, bool faint = false) => Say(line, faint);
+
+        /// <summary>How well I hear something said at this spot (Hearing.Level, from where my head is).</summary>
+        public float HearingOf(Vector3 mouth) => _me == null ? 1f : Together.Media.Hearing.Level(mouth, Together.Media.Hearing.Head(_me.transform));
         public string LastChatLine => _chat.Count > 0 ? _chat[_chat.Count - 1].text : null;
 
-        void Say(string line)
+        /// <summary>faint: only just heard (small and pale in the feed).</summary>
+        void Say(string line, bool faint = false)
         {
-            _chat.Add((line, Time.unscaledTime + 9f));
+            _chat.Add((line, Time.unscaledTime + 9f, faint));
             if (_chat.Count > 8) _chat.RemoveAt(0);
         }
 
@@ -541,6 +545,8 @@ namespace Together.Net
             }
         }
 
+        GUIStyle _faintStyle;
+
         void OnGUI()
         {
             float s = Screen.height / 720f;
@@ -552,6 +558,17 @@ namespace Together.Net
             for (int i = _chat.Count - 1; i >= 0; i--)
             {
                 if (_chat[i].until < Time.unscaledTime && !_typing) continue;
+                if (_chat[i].faint)
+                {
+                    // only just heard: small and pale
+                    _faintStyle ??= new GUIStyle(GUI.skin.label);
+                    _faintStyle.fontSize = Mathf.Max(8, Mathf.RoundToInt((GUI.skin.label.fontSize > 0 ? GUI.skin.label.fontSize : 13) * 0.72f));
+                    var was = GUI.color; GUI.color = new Color(was.r, was.g, was.b, was.a * 0.6f);
+                    GUI.Label(new Rect(22, y + 4, 700, 20), _chat[i].text, _faintStyle);
+                    GUI.color = was;
+                    y -= 17;
+                    continue;
+                }
                 GUI.Label(new Rect(22, y, 700, 24), _chat[i].text);
                 y -= 22;
             }

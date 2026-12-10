@@ -122,7 +122,8 @@ namespace Together.Build
             return sb.ToString();
         }
 
-        bool Hears(Transform t) => t != null && _body != null && _placed && Vector3.Distance(t.position, _pos) < 9f;
+        // (what sound would carry to them: the same reckoning as for anyone)
+        bool Hears(Transform t) => t != null && _body != null && _placed && Media.Hearing.Heard(Media.Hearing.Head(t), _pos + Vector3.up * 1.5f);
         bool AnyoneNear() => Everybody().Any(b => Hears(b.at)) || (Testing && _customers.Values.Any(c => c.inside));
 
         string SystemPrompt()

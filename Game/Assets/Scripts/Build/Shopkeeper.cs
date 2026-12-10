@@ -169,7 +169,7 @@ You speak plainly and warmly, in short sentences, the way a friendly shopkeeper 
                             if (bar >= 0) { _hostsName = header.Substring(0, bar); header = header.Substring(bar + 1); }
                             k.Show(header);
                             // (a companion's own game: she hears the shopkeeper as she hears anyone)
-                            if (NetGame.Headless && AI.AiAgent.Instance != null && RootNow != null && Net.TransformOfPlayer((byte)Net.MyId) is Transform her && Vector3.Distance(her.position, RootNow.position) < 9f) AI.AiAgent.Instance.Heard(NameNow, RootNow, header, false);
+                            if (NetGame.Headless && AI.AiAgent.Instance != null && RootNow != null) AI.AiAgent.Instance.Heard(NameNow, RootNow, header, false);
                         }
                         break;
                     case "shop.voice": if (host && k != null) k.Play(Decode(data)); break;
@@ -595,12 +595,13 @@ You speak plainly and warmly, in short sentences, the way a friendly shopkeeper 
         void Show(string text)
         {
             // in the chat feed, as a player's words are: for those near enough to hear (they may be streets away, at home)
-            var me = Net.TransformOfPlayer((byte)Net.MyId);
-            bool near = me == null || RootNow == null || Vector3.Distance(me.position, RootNow.position) < 16f;
-            if (!NetGame.Headless && (near || Testing)) Net.ChatLine($"{Name}: {text}");
+            float level = RootNow == null || Testing ? 1f : Net.HearingOf(RootNow.position + Vector3.up * 1.5f);
+            if (level < Media.Hearing.Faint) return;       // not heard here: not shown here
+            bool faint = level < Media.Hearing.Clear;
+            if (!NetGame.Headless) Net.ChatLine($"{Name}: {text}", faint);
             if (_speech == null) return;
             _speech.Rename(Name);
-            _speech.Say(text);
+            _speech.Say(text, faint);
         }
 
         void Play(float[] samples)
@@ -758,6 +759,18 @@ You speak plainly and warmly, in short sentences, the way a friendly shopkeeper 
             _testClock = 23 * 60 + 30;
             yield return Until(() => WhereAmI().Contains("bedroom"), 60f);
             Check(WhereAmI().Contains("bedroom") || HomeRoom(true) == null || !HomeRoom(true).Contains("bedroom"), "23:30: gone to bed (now " + WhereAmI() + ")");
+            // ---- words go as far as sound does
+            {
+                Vector3 Ear(string place) { var p = Places().FirstOrDefault(x => x.name == place); return (p != null ? p.at : Vector3.zero) + Vector3.up * 1.5f; }
+                Vector3 counter = floor.keeperAt + Vector3.up * 1.5f, shopFloor = Ear("the shop floor"), living = Ear("your living room at home"), bedroom = Ear("your bedroom at home"), kitchen = Ear("your kitchen at home");
+                float a = Media.Hearing.Level(shopFloor, counter), b = Media.Hearing.Level(counter, living), c = Media.Hearing.Level(living + Vector3.right * 1.2f, living - Vector3.right * 1.2f);
+                float d = Media.Hearing.Level(living, bedroom), e = Media.Hearing.Level(living, kitchen), f = Media.Hearing.Level(floor.door + floor.keeperFaces * 2f + Vector3.up * 0.5f, counter);
+                Check(a >= Media.Hearing.Clear, $"across the shop floor to the counter: heard plainly ({a:0.00})");
+                Check(c >= Media.Hearing.Clear, $"across a room at home: heard plainly ({c:0.00})");
+                Check(b < Media.Hearing.Faint, $"from the shop to the house ({Vector3.Distance(counter, living):0} m, other buildings): not heard, so not shown ({b:0.00})");
+                Check(d < Media.Hearing.Clear, $"living room to bedroom, walls between: {(d < Media.Hearing.Faint ? "not heard" : "only just heard, shown small")} ({d:0.00}, {Media.Hearing.Walls(living, bedroom)} walls)");
+                Debug.Log($"[KeeperTest] for the record: living room to kitchen through the open arch {e:0.00} ({Media.Hearing.Walls(living, kitchen)} walls); just outside the shop door to the counter {f:0.00} ({Media.Hearing.Walls(floor.door + floor.keeperFaces * 2f + Vector3.up * 0.5f, counter)} walls)");
+            }
             Remember("Val asked whether the tomatoes are fresh.");
             Check(File.Exists(MemoryPath) && File.ReadAllText(MemoryPath).Contains("tomatoes"), "what they choose to remember is written down for other days");
             Debug.Log($"[KeeperTest] done: {wrong} wrong");

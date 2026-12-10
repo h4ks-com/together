@@ -144,11 +144,17 @@ namespace Together.Net
         {
             string text = r.GetString(300);
             float voiced = r.AvailableBytes >= 4 ? r.GetFloat() : 0f;
-            Say($"{(_names.TryGetValue(from, out var who) ? who : "Player")}: {text}");
-            SpeechOf(from)?.Say(text);
+            // words go as far as sound does: not heard, not shown; only just heard, shown small
+            float level = _players.TryGetValue(from, out var speaker) && speaker != null ? HearingOf(speaker.HeadAnchor.position) : 1f;
+            if (level >= Together.Media.Hearing.Faint && !Headless)
+            {
+                bool faint = level < Together.Media.Hearing.Clear;
+                Say($"{(_names.TryGetValue(from, out var who) ? who : "Player")}: {text}", faint);
+                SpeechOf(from)?.Say(text, faint);
+            }
             if (voiced > 0)      // their voice is about to say this line: don't caption it a second time
                 _typedVoiceUntil[from] = Time.unscaledTime + voiced + 1.5f;
-            Debug.Log($"[Talk] {from} typed \"{text}\"{(voiced > 0 ? $" (voiced, {voiced:0.0}s)" : "")}");
+            Debug.Log($"[Talk] {from} typed \"{text}\"{(voiced > 0 ? $" (voiced, {voiced:0.0}s)" : "")}; heard here at {level:0.00}{(level < Together.Media.Hearing.Faint ? " (not heard: not shown)" : level < Together.Media.Hearing.Clear ? " (faint)" : "")}");
             AiHeard(from, text, true);
             Spoke?.Invoke(from, text, true);
         }
@@ -161,6 +167,11 @@ namespace Together.Net
             var a = Accessibility.Instance;
             bool forSomeone = VoiceWanted != null && VoiceWanted(from);
             if (a == null || (!a.captions && !forSomeone)) return;
+            // a voice too far off (or behind too much of the building) to be heard here is not written down here either
+            float level = _players.TryGetValue(from, out var speaker) && speaker != null ? HearingOf(speaker.HeadAnchor.position) : 1f;
+            bool onCall = Together.Phone.PhoneHub.Instance != null && _names.TryGetValue(from, out var caller) && Together.Phone.PhoneHub.Instance.InCallWith(caller);
+            if (onCall) level = 1f;
+            if (level < Together.Media.Hearing.Faint && !forSomeone) return;
             if (_typedVoiceUntil.TryGetValue(from, out var until) && Time.unscaledTime < until) return;
             if (!_captioners.TryGetValue(from, out var c))
             {
@@ -174,7 +185,7 @@ namespace Together.Net
             {
                 if (string.IsNullOrWhiteSpace(text)) return;
                 Debug.Log($"[Talk] caption {who}: \"{text}\"");
-                if (a.captions) SpeechOf(who)?.Say(text);
+                if (a.captions && level >= Together.Media.Hearing.Faint) SpeechOf(who)?.Say(text, level < Together.Media.Hearing.Clear);
                 AiHeard(who, text, false);
                 Spoke?.Invoke(who, text, false);
             }, true);

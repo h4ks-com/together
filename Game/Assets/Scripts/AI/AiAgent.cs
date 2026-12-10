@@ -95,10 +95,14 @@ namespace Together.AI
             bool named = text.IndexOf(Name, StringComparison.OrdinalIgnoreCase) >= 0
                 || Regex.Split(text.ToLowerInvariant(), @"[^\p{L}]+").Any(w => w.Length >= 3 && Near(w, Name.ToLowerInvariant()));
             bool onPhone = Together.Phone.PhoneHub.Instance != null && Together.Phone.PhoneHub.Instance.InCallWith(who);
-            bool near = (dist <= 12f && up < 2.6f) || onPhone;
-            if (!near && !named) { Debug.Log($"[AI] too far to hear {who} ({dist:0} m)"); return; }
+            // she hears what sound would carry to her, and nothing else: not through the house, not from another
+            // building, not even her own name (typed words count as spoken ones)
+            float level = from != null ? Together.Media.Hearing.Level(Together.Media.Hearing.Head(from), Together.Media.Hearing.Head(_me.transform)) : 0f;
+            if (level < Together.Media.Hearing.Faint && !onPhone) { Debug.Log($"[AI] can't hear {who} from here ({dist:0} m, heard at {level:0.00})"); return; }
+            bool near = (dist <= 12f && up < 2.6f && level >= Together.Media.Hearing.Clear) || onPhone;
             // who it was said to: people talk to each other too, and what is not for her is only overheard
             string forWhom = MeantFor(who, from, text, named, onPhone);
+            if (level < Together.Media.Hearing.Clear && !onPhone) text = text.Trim() + " [only just heard, faint and muffled: you may have caught it wrong]";
             // another companion: two of them left alone would chat for ever, so after a few turns each lets it rest
             bool fromAi = AiSpawner.Names().Any(x => string.Equals((x ?? "").Trim(), who, StringComparison.OrdinalIgnoreCase));
             if (!fromAi || Time.time - _aiTurnAt > 120f) _aiTurns = 0;

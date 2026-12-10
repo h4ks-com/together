@@ -68,9 +68,10 @@ namespace Together.Media
             if (dist < 0.3f) return 0;
             // looked at from both ends: a one-sided surface (or one big piece of the building) only stops a ray one way
             _seen = "";
-            int faces = Mathf.Max(Through(from, d / dist, dist - 0.15f), Through(to - d / dist * 0.15f, -d / dist, dist - 0.15f));
-            // a wall between two rooms is two surfaces (one belonging to each room), and so is a floor with the ceiling under it
-            return Mathf.Min((faces + 1) / 2, 3);
+            var mine = transform.parent != null ? transform.parent : transform;
+            Hearing.Through(from, d / dist, dist - 0.15f, mine, out _seen);
+            // (the same count as decides whether words said here are heard there: sound and words agree)
+            return Hearing.Walls(from, to, mine);
         }
 
         int Through(Vector3 from, Vector3 dir, float dist)
