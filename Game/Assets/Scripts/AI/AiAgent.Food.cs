@@ -18,7 +18,7 @@ namespace Together.AI
         static IEnumerable<JObject> FoodTools() => new[]
         {
             Fn("eat", "Eat: a meal on a plate or in a bowl, or something that can be eaten as it is (fruit, bread, cheese, chocolate...). You walk to it and eat it, and learn how it tasted. Leave the name empty to eat what has been served nearest you.", ("food", "the plate's, bowl's or food's name, or empty")),
-            Fn("kitchen_look", "See what food there is: what is on the cooker and how it is doing, what is on plates, what ingredients are lying about."),
+            Fn("kitchen_look", "See what food there is: what is on the cooker and how it is doing, what is on plates, what is lying about, what is in the fridge, the pantry and the cupboards, and how full the bins are."),
         };
 
         float _kitchenNoteAt = -100;
@@ -47,6 +47,10 @@ namespace Together.AI
                 case "serve": Notice($"{words}: it is on a plate in the {room} (the eat tool eats it, if it is for you)"); break;
                 case "ready": Notice($"From the {room}: {words} It smells good."); break;
                 case "burning": Notice($"From the {room}: {words} You can smell burning."); break;
+                case "binned": case "bagged": case "poured":
+                    if (words.StartsWith(Name + " ")) return;      // (her own doing: she was told already)
+                    if (d < 6f) Notice($"In the {room}: {words}");
+                    break;
                 default:
                     // chopping, things going into pans: the sounds of someone cooking, noted now and then
                     if (Time.time - _kitchenNoteAt < 45f) return;
@@ -105,7 +109,8 @@ namespace Together.AI
                 .GroupBy(p => Kitchen.Label(p.catalogueId) ?? "food").Select(g => g.Count() > 1 ? $"{g.Count()} x {g.Key}" : g.Key).Take(14).ToList();
             if (loose.Count > 0) lines.Add("lying about (not put away): " + string.Join(", ", loose));
             var liked = Tastes();
-            return (lines.Count == 0 ? "Nothing is cooking and nothing is served. There is food in the fridge and the pantry." : "Food in the house: " + string.Join("; ", lines) + ".") + (liked.Length > 0 ? " " + liked : "");
+            string kept = StorageText();
+            return (lines.Count == 0 ? "Nothing is cooking and nothing is served." : "Food in the house: " + string.Join("; ", lines) + ".") + (kept.Length > 0 ? " " + kept : "") + (liked.Length > 0 ? " " + liked : "");
         }
 
         /// <summary>What her memory holds about food she has eaten.</summary>

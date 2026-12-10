@@ -2036,7 +2036,7 @@
    "id": "street_picket",
    "cat": "street",
    "p": "two metres of white picket fence",
-   "size": 2.0,
+   "size": 2,
    "faces": 3000
   },
   {
@@ -2157,6 +2157,20 @@
    "p": "striped shop awning, scalloped",
    "size": 3.624,
    "faces": 6000
+  },
+  {
+   "id": "wheelie_bin",
+   "cat": "street",
+   "p": "wheelie bin, dark green, with a lid",
+   "size": 1.07,
+   "faces": 12000
+  },
+  {
+   "id": "bin_bag",
+   "cat": "kitchen",
+   "p": "full black bin bag, tied",
+   "size": 0.5,
+   "faces": 8000
   }
  ]
 }

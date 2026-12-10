@@ -25,7 +25,7 @@ namespace Together.Cooking
     /// every pan and plate stands. It is saved with the house.
     /// </summary>
     [DefaultExecutionOrder(-90)]
-    public class Kitchen : MonoBehaviour
+    public partial class Kitchen : MonoBehaviour
     {
         public static Kitchen Instance { get; private set; }
 
@@ -89,6 +89,7 @@ namespace Together.Cooking
             if (kind != null) { var v = go.GetComponent<Vessel>() ?? go.AddComponent<Vessel>(); v.kind = kind.Value; return; }
             if (id == "cook_board") { if (go.GetComponent<ChopBoard>() == null) go.AddComponent<ChopBoard>(); return; }
             if (id == "cooker_house" || id == "stove_retro" || id == "bbq_grill") { if (go.GetComponent<Cooker>() == null) go.AddComponent<Cooker>(); return; }
+            if (IsBin(id)) { if (go.GetComponent<Bin>() == null) go.AddComponent<Bin>(); return; }
             if (id.Contains("sink")) { if (go.GetComponent<Sink>() == null) go.AddComponent<Sink>(); return; }
         }
 
@@ -213,6 +214,7 @@ namespace Together.Cooking
                     OthersChanged(); Fx(on ? "ringon" : "ringoff", c, null, by);
                     break;
                 }
+                case "binin": case "tip": case "bag": case "bagin": Rubbish(act, a, by, who); break;
                 case "tap":
                 {
                     string s = (string)a["s"];
@@ -362,6 +364,7 @@ namespace Together.Cooking
         {
             if (!Decides || !st.present || st.key == null || !st.key.StartsWith("P:")) return;
             if (!Placed.All.TryGetValue(st.key, out var p) || p == null) return;
+            if (IntoBin(p, st)) return;
             if (p.GetComponent<FoodItem>() != null)
             {
                 Vector3 c = p.Bounds.center;
@@ -414,6 +417,7 @@ namespace Together.Cooking
                 foreach (var c in Cooker.All) if (c != null && c.isActiveAndEnabled) c.Heat(dt);
                 foreach (var s in Sink.All) if (s != null && s.isActiveAndEnabled) s.Run(dt);
                 if (_stockAt > 0 && Time.unscaledTime > _stockAt) { _stockAt = -1; Stock.IfNew(); }
+                BinTick();
                 Flush();
                 if (_saveAt > 0 && Time.unscaledTime > _saveAt) { _saveAt = -1; Save(); }
             }
@@ -521,6 +525,11 @@ namespace Together.Cooking
                 case "tap": Games.Sounds.Play("click", at, 0.2f, 0.7f); break;
                 case "full": if (mine) Games.GamesHub.Hint("There's no more room in that.", 2.5f); break;
                 case "ready": Games.Sounds.Play("ding", at, 0.6f); break;
+                case "hint": if (mine && text != null) Games.GamesHub.Hint(text, 3.5f); break;
+                case "binin": Games.Sounds.Play("flap", at, 0.45f, 0.7f); LidFlap(k); break;
+                case "bag": Games.Sounds.Play("flap", at, 0.5f, 0.55f); if (mine) Games.GamesHub.Hint("Bag tied. It goes out in the wheelie bin at the front.", 3.5f); break;
+                case "pour": Games.Sounds.Play("wash", at, 0.55f, 0.8f); foreach (var s in Sink.All) if (s != null && s.Key == k) s.Splash(); if (mine && text != null) Games.GamesHub.Hint(text, 2f); break;
+                case "news": if (text != null) Together.UI.Toasts.Say("home", text, "binday"); break;
             }
         }
 

@@ -1,0 +1,16 @@
+{
+ "id": "bin_bag",
+ "cat": "kitchen",
+ "size": [
+  0.434,
+  0.454,
+  0.529
+ ],
+ "tris": 7192,
+ "tris_modelled": 7192,
+ "materials": {
+  "plastic_binbag": "#26262C",
+  "plastic_binbag_tie": "#30303A"
+ },
+ "marks": {}
+}

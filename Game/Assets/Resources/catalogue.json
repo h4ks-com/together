@@ -4323,6 +4323,23 @@
    "thumb": "Art/catalogue/final/games/pool_table.png"
   },
   {
+   "id": "bin_bag",
+   "cat": "kitchen",
+   "name": "full black bin bag, tied",
+   "size": [
+    0.434,
+    0.454,
+    0.529
+   ],
+   "tris": 7192,
+   "materials": {
+    "plastic_binbag": "#26262C",
+    "plastic_binbag_tie": "#30303A"
+   },
+   "fbx": "Assets/Art/Catalogue/kitchen/bin_bag.fbx",
+   "thumb": "Art/catalogue/final/kitchen/bin_bag.png"
+  },
+  {
    "id": "brass_goblets",
    "cat": "kitchen",
    "name": "Brass Goblets",
@@ -11598,6 +11615,45 @@
    },
    "fbx": "Assets/Art/Catalogue/street/street_tree_maple.fbx",
    "thumb": "Art/catalogue/final/street/street_tree_maple.png"
+  },
+  {
+   "id": "wheelie_bin",
+   "cat": "street",
+   "name": "wheelie bin, dark green, with a lid",
+   "size": [
+    0.634,
+    0.777,
+    1.025
+   ],
+   "tris": 5106,
+   "materials": {
+    "plastic_bin_green": "#4F7A5E",
+    "plastic_bin_dark": "#3C5E48",
+    "paint_white": "#F4F1EA",
+    "metal_steel": "#C9CCD2",
+    "rubber_black": "#2A2A2E",
+    "plastic_grey": "#8C9096",
+    "plastic_bin_lid": "#5E8B6C"
+   },
+   "fbx": "Assets/Art/Catalogue/street/wheelie_bin.fbx",
+   "thumb": "Art/catalogue/final/street/wheelie_bin.png",
+   "parts": [
+    {
+     "name": "lid",
+     "kind": "lid"
+    }
+   ],
+   "insides": [
+    {
+     "name": "bin",
+     "part": null,
+     "size": [
+      0.38,
+      0.42,
+      0.85
+     ]
+    }
+   ]
   },
   {
    "id": "chinese_console_table",

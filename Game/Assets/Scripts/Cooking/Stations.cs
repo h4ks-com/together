@@ -416,11 +416,31 @@ namespace Together.Cooking
             return Mathf.Abs(d.x) < b.extents.x + 0.3f && Mathf.Abs(d.z) < b.extents.z + 0.3f && world.y > b.min.y - 0.25f && world.y < b.max.y + 0.3f;
         }
 
-        public string Word(FirstPersonController me) => Running ? "off" : "run";
+        /// <summary>A pan, pot, plate or bowl in the hand, with water in it: tipping it here pours the water away
+        /// (what else is in it stays: pasta is drained).</summary>
+        static Vessel HeldWet(out bool food)
+        {
+            food = false;
+            var held = Player.Hands.Instance != null ? Player.Hands.Instance.Held : null;
+            var v = held != null ? held.GetComponent<Vessel>() : null;
+            if (v == null || v.Key == null) return null;
+            food = v.S.bits.Count > 0;
+            return v;
+        }
+
+        public string Word(FirstPersonController me)
+        {
+            var v = HeldWet(out bool food);
+            if (v != null && v.S.water > 0.02f) return food ? "drain" : "pour away";
+            if (v != null && food) return "food goes in the bin";
+            return Running ? "off" : "run";
+        }
 
         public void Use(FirstPersonController by)
         {
             if (Key == null) return;
+            var v = HeldWet(out bool food);
+            if (v != null && (v.S.water > 0.02f || food)) { Kitchen.Do("tip", new JObject { ["k"] = v.Key, ["to"] = Key }); return; }
             Kitchen.Do("tap", new JObject { ["s"] = Key, ["on"] = !Running });
         }
 

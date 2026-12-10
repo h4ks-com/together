@@ -148,6 +148,7 @@ namespace Together.Cooking
             var s = S;
             if (s.bits.Count == 0)
             {
+                if (s.water > 0.02f && AtSink(out _)) return "pour away";
                 if (s.dirty && AtSink(out _)) return "scrub";
                 return null;
             }
@@ -166,6 +167,7 @@ namespace Together.Cooking
             var s = S;
             string key = Key;
             if (key == null) return;
+            if (s.bits.Count == 0 && s.water > 0.02f && AtSink(out var basin)) { Kitchen.Do("tip", new JObject { ["k"] = key, ["to"] = basin.Key }); return; }
             if (s.bits.Count == 0)
             {
                 if (s.dirty)

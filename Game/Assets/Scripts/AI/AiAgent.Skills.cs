@@ -304,6 +304,7 @@ namespace Together.AI
             if (name.StartsWith("phone_") || name.StartsWith("web_")) return await DoPhone(name, a);
             if (name == "eat") return await Eat(Arg("food"));
             if (name == "kitchen_look") return KitchenLook();
+            if (StorageToolNames.Contains(name)) return await DoStorage(name, a);
             if (GameToolNames.Contains(name)) return await DoGames(name, a);
             // a gesture or a feeling asked for by its own name
             string n = name.ToLowerInvariant().Replace(' ', '_');

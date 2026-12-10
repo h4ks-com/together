@@ -145,7 +145,7 @@ namespace Together.Player
                 }
                 // hung on a wall or from the ceiling (a towel rail, a big picture, a hanging plant): nothing under it to slide on
                 if (!isFixed && !Physics.Raycast(new Vector3(b.center.x, b.min.y + 0.05f, b.center.z), Vector3.down, 0.25f, ~0, QueryTriggerInteraction.Ignore)) isFixed = true;
-                if ((p.catalogueId ?? "").StartsWith("chess_") || (p.catalogueId ?? "").StartsWith("delivery_crate")) isFixed = false;
+                if ((p.catalogueId ?? "").StartsWith("chess_") || (p.catalogueId ?? "").StartsWith("delivery_crate") || (p.catalogueId ?? "").StartsWith("wheelie_bin")) isFixed = false;
             }
             _fixed[id] = isFixed;
             return isFixed;
@@ -168,7 +168,7 @@ namespace Together.Player
                 _aimSized = p;
                 string id = p.catalogueId ?? "";
                 bool weight = id.StartsWith("dumbbell_neoprene") || id.StartsWith("dumbbell_iron") || id.StartsWith("kettlebell") || id.StartsWith("barbell") || id.StartsWith("weight_plate");
-                _aimSizedHeavy = !weight && (IsHeavy(p.Bounds) || id.StartsWith("chess_") || id.StartsWith("delivery_crate"));
+                _aimSizedHeavy = !weight && (IsHeavy(p.Bounds) || id.StartsWith("chess_") || id.StartsWith("delivery_crate") || id.StartsWith("wheelie_bin"));
             }
             return _aimSizedHeavy;
         }

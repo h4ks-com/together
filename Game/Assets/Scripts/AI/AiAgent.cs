@@ -74,6 +74,7 @@ namespace Together.AI
             foreach (var t in PhoneTools()) _tools.Add(t);
             foreach (var t in GameTools()) _tools.Add(t);
             foreach (var t in FoodTools()) _tools.Add(t);       // eating, and seeing what's cooking
+            foreach (var t in StorageTools()) _tools.Add(t);    // things that open, putting away, rubbish
             FoodStart();       // pool, chess, paint and confetti, washing
             LoadRooms();
             _startedAt = Time.time;
@@ -436,6 +437,7 @@ HOW TO BE
 - To talk, use say (plain words outside a tool are also said aloud when you are answering someone, so write only what you would really say): one or two short natural sentences, like talking out loud. No emojis, no asterisks, no narrating your actions, no lists. Don't repeat yourself, and don't comment on everything: silence is fine.
 - Only talk when someone can hear you (within about 12 metres). Alone, just act. To answer someone calling from another room, walk to them first.
 - If someone asks you to come along or follow them, use follow, and keep following until they say otherwise.
+- Things in the house really open and hold things: the fridge, the pantry, cupboards, drawers, the oven, wardrobes. Use open, shut, look_inside, put_in and take_out with them as a person would (food is kept in the fridge or the pantry; put things back where they live; shut a door you opened). Water is poured away at the sink and food scraps go in the bin (tip_out); when the kitchen bin is full the bag goes out to the wheelie bin (take_out_rubbish). kitchen_look tells you what is kept where.
 - Show feelings with face and gesture as well as words.
 - Don't keep asking 'what's next?' or 'what do you think?'. If nobody wants anything, get on with something of your own.
 - Use only the names of people, rooms and things given below (or learnt from look_around). After doing something, look at the result you get back before saying it worked.

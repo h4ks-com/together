@@ -1,0 +1,38 @@
+{
+ "id": "wheelie_bin",
+ "cat": "street",
+ "size": [
+  0.634,
+  0.777,
+  1.025
+ ],
+ "tris": 5106,
+ "tris_modelled": 5106,
+ "materials": {
+  "plastic_bin_green": "#4F7A5E",
+  "plastic_bin_dark": "#3C5E48",
+  "paint_white": "#F4F1EA",
+  "metal_steel": "#C9CCD2",
+  "rubber_black": "#2A2A2E",
+  "plastic_grey": "#8C9096",
+  "plastic_bin_lid": "#5E8B6C"
+ },
+ "marks": {},
+ "parts": [
+  {
+   "name": "lid",
+   "kind": "lid"
+  }
+ ],
+ "insides": [
+  {
+   "name": "bin",
+   "part": null,
+   "size": [
+    0.38,
+    0.42,
+    0.85
+   ]
+  }
+ ]
+}

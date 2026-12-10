@@ -316,6 +316,14 @@ namespace Together.UI
                     Button("THE SHOP", () => Show("shop"), () => ShopSummary());
                     Button("TV", () => Show("tv"), () => string.IsNullOrEmpty(n.TvStatus) ? "Play a file or a link" : Shorten(n.TvStatus));
                     Button("RADIO STATIONS", () => Show("stations"), () => n.Stations.Count.ToString());
+                    // the bin men come at seven, every morning or one morning a week (the game that decides for the room keeps it)
+                    Button("BIN DAY", () =>
+                    {
+                        if (!Together.Cooking.Kitchen.Decides) return;
+                        int d = Together.Cooking.Kitchen.BinDay;
+                        Together.Cooking.Kitchen.BinDay = d >= 6 ? -1 : d + 1;
+                        Show("world");
+                    }, () => Together.Cooking.Kitchen.Decides ? char.ToUpperInvariant(Together.Cooking.Kitchen.BinDaySaid[0]) + Together.Cooking.Kitchen.BinDaySaid.Substring(1) : "Set by the host");
                     Divider();
                     Button("BACK", () => Show("main"));
                     break;
