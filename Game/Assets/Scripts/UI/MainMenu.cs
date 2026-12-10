@@ -69,6 +69,10 @@ namespace Together.UI
             public Shadow labelShadow, valueShadow;
             public InputField input;
             public string actionId;
+            // how it is laid out: one line, or (when the name and what it is set to won't fit side by side) two
+            public float h = RowH, labelW;
+            public string fitted;
+            public bool two;
         }
 
         // ------------------------------------------------------------------ setup
@@ -945,6 +949,8 @@ namespace Together.UI
 
             r.labelText = MakeText(go.transform, r.label, 34, TextAnchor.MiddleLeft, TextColour);
             Fill(r.labelText.rectTransform, 22, 0);
+            r.labelText.text = Squeeze(r.labelText, r.label, RowW - Pad * 2, 34, 22);      // (a name too long for the row is set smaller, then cut)
+            r.labelW = Width(r.labelText, r.labelText.text);
             Fatten(r.labelText);
             r.labelShadow = r.labelText.gameObject.AddComponent<Shadow>();
             r.labelShadow.effectColor = ShadowColour;
@@ -1027,23 +1033,84 @@ namespace Together.UI
         void Choice(string label, Func<string> value, Action left, Action right, Action click) =>
             Add(new Row { label = label, value = value, left = left, right = right, click = click ?? right });
 
-        void Layout()
+        void Place()
         {
             float y = 0;
             foreach (var r in _rows)
             {
                 if (r.divider) { y -= 8; r.rt.anchoredPosition = new Vector2(0, y); y -= 2 + 14; continue; }
                 r.rt.anchoredPosition = new Vector2(0, y);
-                y -= RowH + Gap;
+                y -= r.h + Gap;
             }
             _contentH = -y + 16;
             _scroll = Mathf.Clamp(_scroll, 0, Mathf.Max(0, _contentH - ViewH));
             _column.anchoredPosition = new Vector2(14, -8 + _scroll);
+        }
+
+        const float Pad = 22, Between = 20, Second = 40;
+
+        static float Width(Text t, string s)
+        {
+            if (string.IsNullOrEmpty(s)) return 0f;
+            return t.cachedTextGeneratorForLayout.GetPreferredWidth(s, t.GetGenerationSettings(Vector2.zero)) / t.pixelsPerUnit + 3f;      // (+ its outline)
+        }
+
+        /// <summary>Makes a line fit a width: at its own size if it can, smaller if it must, and only then cut short.</summary>
+        static string Squeeze(Text t, string s, float room, int size, int smallest)
+        {
+            s ??= "";
+            t.fontSize = size;
+            float w = Width(t, s);
+            if (w <= room) return s;
+            t.fontSize = Mathf.Max(smallest, Mathf.FloorToInt(size * room / w));
+            while (t.fontSize > smallest && Width(t, s) > room) t.fontSize--;
+            if (Width(t, s) <= room) return s;
+            int keep = s.Length;
+            while (keep > 1 && Width(t, s.Substring(0, keep).TrimEnd() + "…") > room) keep--;
+            return s.Substring(0, keep).TrimEnd() + "…";
+        }
+
+        /// <summary>Lays one row out for what it is set to just now: beside its name if there is room, and on a line of
+        /// its own underneath if there isn't, so the two never run into each other. True if the row changed height.</summary>
+        bool Fit(Row r, string v)
+        {
+            if (r.valueText == null) return false;
+            v ??= "";
+            if (v == r.fitted) return false;
+            r.fitted = v;
+            bool was = r.two;
+            string measured = r.input != null && r.secret ? new string('•', v.Length) : v;
+            r.valueText.fontSize = 32;
+            float beside = RowW - Pad * 2 - r.labelW - Between;
+            r.two = Width(r.valueText, measured) > beside;
+            r.h = r.two ? RowH + Second : RowH;
+            r.rt.sizeDelta = new Vector2(RowW, r.h);
+            var label = r.labelText.rectTransform; var value = r.valueText.rectTransform;
+            if (!r.two)
+            {
+                label.offsetMin = new Vector2(Pad, 0); label.offsetMax = Vector2.zero;
+                value.offsetMin = new Vector2(Pad + r.labelW + Between, 0); value.offsetMax = new Vector2(-Pad, 0);
+            }
+            else
+            {
+                label.offsetMin = new Vector2(Pad, Second - 4); label.offsetMax = Vector2.zero;
+                value.offsetMin = new Vector2(Pad, 6); value.offsetMax = new Vector2(-Pad, -(RowH - 10));
+            }
+            // (a box being typed in shows as much as fits by itself; anything else is set smaller, then cut, if even a
+            // whole line is not enough)
+            if (r.input == null) r.valueText.text = Squeeze(r.valueText, v, r.two ? RowW - Pad * 2 : beside, 32, 22);
+            return was != r.two;
+        }
+
+        void Layout()
+        {
+            Place();
             Refresh();
         }
 
         void Refresh()
         {
+            bool moved = false;
             foreach (var r in _rows)
             {
                 if (r.divider) continue;
@@ -1054,9 +1121,11 @@ namespace Together.UI
                         string t = r.getText() ?? "";
                         if (r.input.text != t) r.input.text = t;
                     }
+                    moved |= Fit(r, r.input.text);
                 }
-                else if (r.valueText != null) r.valueText.text = r.value != null ? r.value() : "";
+                else if (r.valueText != null) moved |= Fit(r, r.value != null ? r.value() : "");
             }
+            if (moved) Place();
         }
 
         void Activate(Row r)
@@ -1073,7 +1142,7 @@ namespace Together.UI
             {
                 float top = -_rows[_selected].rt.anchoredPosition.y;
                 if (top < _scroll) _scroll = top;
-                if (top + RowH + 12 > _scroll + ViewH) _scroll = top + RowH + 12 - ViewH;
+                if (top + _rows[_selected].h + 12 > _scroll + ViewH) _scroll = top + _rows[_selected].h + 12 - ViewH;
                 _scroll = Mathf.Clamp(_scroll, 0, Mathf.Max(0, _contentH - ViewH));
                 _column.anchoredPosition = new Vector2(14, -8 + _scroll);
             }
@@ -1104,6 +1173,7 @@ namespace Together.UI
                 else if (_inGame) Close();
             }
             ShotForTest();
+            WalkForTest();
             if (!IsOpen) return;
 
             _backdrop.uvRect = new Rect(Time.unscaledTime * 0.012f, Time.unscaledTime * 0.008f, 1920f / 512f, 1080f / 512f);
@@ -1155,6 +1225,48 @@ namespace Together.UI
         // test only: -tg-menushot <file> opens the menu, then the relay page, and takes pictures
         int _shot = -1;
         float _shotClock;
+        bool _walked; float _walkClock;
+
+        /// <summary>Test (-tg-menutest): opens every page and measures every row: does its name fit, does what it is set
+        /// to fit, and do the two keep clear of each other.</summary>
+        void WalkForTest()
+        {
+            if (_walked || Array.IndexOf(Environment.GetCommandLineArgs(), "-tg-menutest") < 0) return;
+            _walkClock += Time.unscaledDeltaTime;
+            if (_walkClock < 12f) return;
+            _walked = true;
+            int wrong = 0;
+            Open(false);
+            foreach (string page in new[] { "main", "join", "player", "access", "custom", "world", "ais", "ai", "shop", "tv", "stations", "settings", "controls", "relay" })
+            {
+                for (int slot = 0; slot < (page == "ai" ? Together.AI.AiSpawner.Slots : 1); slot++)
+                {
+                    _aiSlot = slot;
+                    Show(page);
+                    int two = 0, bad = 0;
+                    foreach (var r in _rows)
+                    {
+                        if (r.divider) continue;
+                        float room = RowW - Pad * 2 + 0.5f;
+                        float lw = Width(r.labelText, r.labelText.text);
+                        string said = null;
+                        if (lw > room) said = $"its name is {lw:0} wide in a row with room for {room:0}";
+                        if (r.valueText != null && r.input == null)
+                        {
+                            float vw = Width(r.valueText, r.valueText.text);
+                            if (r.two) { two++; if (vw > room) said = $"what it is set to is {vw:0} wide on its own line of {room:0}"; }
+                            else if (lw + Between + vw > room) said = $"name {lw:0} + set to {vw:0} don't fit side by side in {room:0}";
+                        }
+                        else if (r.input != null && r.two) two++;
+                        if (said != null) { bad++; wrong++; Debug.Log($"[MenuTest] WRONG on {page}: {r.label}: {said}"); }
+                    }
+                    Debug.Log($"[MenuTest] {page}{(page == "ai" ? " " + (slot + 1) : "")}: {_rows.Count(r => !r.divider)} rows, {two} on two lines, {bad} wrong");
+                }
+            }
+            Close();
+            Debug.Log($"[MenuTest] done: {wrong} wrong");
+        }
+
         void ShotForTest()
         {
             var args = Environment.GetCommandLineArgs();
