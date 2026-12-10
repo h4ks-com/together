@@ -80,7 +80,8 @@ namespace Together.Media
 
         System.Collections.IEnumerator Start()
         {
-            // once the game is up: back to the station and volume it was left on
+            // once the game is up: back to the volume it was left at. (Every radio starts switched off, whatever it was
+            // playing when the world was last left.)
             for (float t = 0; t < 10f && Net.NetGame.Instance == null; t += Time.deltaTime) yield return null;
             yield return new WaitForSeconds(1.5f);
             ApplySaved();
@@ -92,11 +93,6 @@ namespace Together.Media
             if (net == null || (net.InRoom && !net.IsHost)) return;      // a guest hears what the host's radios are doing
             if (!Saved.TryGetValue(SaveKey, out var was)) return;
             if (Mathf.Abs(was.level - Level) > 0.001f) net.RequestRadioLevel(this, was.level);
-            if (Station < 0 && !string.IsNullOrEmpty(was.url))
-            {
-                int i = net.Stations.FindIndex(s => s.url == was.url);
-                if (i >= 0) net.RequestStation(this, i);
-            }
         }
 
         public void SetLevel(float level, bool show)
