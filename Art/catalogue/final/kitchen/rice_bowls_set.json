@@ -1,0 +1,19 @@
+{
+ "id": "rice_bowls_set",
+ "cat": "kitchen",
+ "size": [
+  0.352,
+  0.38,
+  0.083
+ ],
+ "tris": 16556,
+ "tris_modelled": 16556,
+ "materials": {
+  "wood_bamboo_tray": "#C9A66B",
+  "ceramic_blue_white": "#F2F2EE",
+  "paint_cobalt": "#21418F",
+  "paint_lacquer_red": "#8E1F1C",
+  "paint_chopstick_tip": "#1E1514"
+ },
+ "marks": {}
+}

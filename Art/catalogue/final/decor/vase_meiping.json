@@ -1,0 +1,20 @@
+{
+ "id": "vase_meiping",
+ "cat": "decor",
+ "size": [
+  0.221,
+  0.219,
+  0.6
+ ],
+ "tris": 16192,
+ "tris_modelled": 16192,
+ "materials": {
+  "ceramic_porcelain_white": "#F4F1EA",
+  "ceramic_cobalt": "#25478F",
+  "ceramic_cobalt_wash": "#6C8CC8",
+  "wood_plum_branch": "#4A3326",
+  "plant_plum_blossom": "#F2B6C2",
+  "plant_plum_bud": "#C9496A"
+ },
+ "marks": {}
+}

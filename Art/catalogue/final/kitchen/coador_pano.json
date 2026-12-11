@@ -1,0 +1,23 @@
+{
+ "id": "coador_pano",
+ "cat": "kitchen",
+ "size": [
+  0.528,
+  0.181,
+  0.312
+ ],
+ "tris": 4498,
+ "tris_modelled": 4498,
+ "materials": {
+  "wood_stand_light": "#B9895A",
+  "metal_wire": "#9A9EA2",
+  "fabric_coador_stained": "#C8A97E",
+  "fabric_coador_clean": "#EDE3CF",
+  "metal_enamel_white": "#F1EFEA",
+  "metal_enamel_blue": "#2D4E8C",
+  "paint_coffee": "#3A2214",
+  "metal_tin_red": "#B8282A",
+  "metal_tin_gold": "#C9A040"
+ },
+ "marks": {}
+}

@@ -1,0 +1,19 @@
+{
+ "id": "tapete_sisal",
+ "cat": "decor",
+ "size": [
+  2.0,
+  1.4,
+  0.011
+ ],
+ "tris": 1488,
+ "tris_modelled": 1488,
+ "materials": {
+  "fabric_sisal": "#D7C39A",
+  "fabric_sisal_shade": "#BFA878",
+  "fabric_sisal_dark": "#8E7A52",
+  "fabric_cotton_tape_tan": "#A67C52",
+  "fabric_stitch": "#E6D4B0"
+ },
+ "marks": {}
+}

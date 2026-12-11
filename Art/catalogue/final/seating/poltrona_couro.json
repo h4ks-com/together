@@ -1,0 +1,25 @@
+{
+ "id": "poltrona_couro",
+ "cat": "seating",
+ "size": [
+  0.84,
+  0.808,
+  0.828
+ ],
+ "tris": 4792,
+ "tris_modelled": 4792,
+ "materials": {
+  "wood_jacaranda": "#4A2418",
+  "fabric_leather_tan": "#9C5A2E",
+  "fabric_leather_strap": "#6E3A1C",
+  "metal_brass": "#B48C3C",
+  "fabric_stitch": "#E6D4B0"
+ },
+ "marks": {
+  "seat": [
+   0.5,
+   0.492,
+   0.607
+  ]
+ }
+}

@@ -1,0 +1,27 @@
+{
+ "id": "umbrella_oilpaper",
+ "cat": "decor",
+ "size": [
+  0.841,
+  0.781,
+  0.876
+ ],
+ "tris": 18536,
+ "tris_modelled": 18536,
+ "materials": {
+  "fabric_oilpaper_red": "#C2242B",
+  "paint_ink_brown": "#3C2A20",
+  "paint_plum_white": "#F6E6E6",
+  "paint_plum_centre": "#F6E07A",
+  "paint_lacquer_black": "#1E1514",
+  "wood_bamboo_rib": "#C29A5E",
+  "fabric_thread_mixed": "#2E7D6A",
+  "fabric_thread_yellow": "#E1B53B",
+  "fabric_cane_wrap": "#6B4A2A",
+  "paint_gilt": "#D7A944",
+  "fabric_tassel_red": "#C21F27",
+  "wood_rosewood": "#4E2518",
+  "wood_hole": "#1A0E0A"
+ },
+ "marks": {}
+}

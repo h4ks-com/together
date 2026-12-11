@@ -1,6 +1,32 @@
 {
  "items": [
   {
+   "id": "banya_bucket",
+   "cat": "bathroom",
+   "name": "Banya bucket and ladle, with a birch venik",
+   "size": [
+    0.408,
+    0.343,
+    0.621
+   ],
+   "tris": 5672,
+   "materials": {
+    "wood_lime_stave_0": "#D8BE90",
+    "wood_lime_stave_1": "#CDB080",
+    "wood_lime_stave_2": "#E0C89C",
+    "paint_hole_dark": "#1E140C",
+    "metal_brass": "#B48C3C",
+    "glass_water": "#B9CFCB",
+    "wood_birch_twig": "#7A5A3A",
+    "plant_birch_leaf_light": "#86A83E",
+    "plant_birch_leaf": "#5E8A2E",
+    "fabric_twine": "#C9B48A"
+   },
+   "fbx": "Assets/Art/Catalogue/bathroom/banya_bucket.fbx",
+   "thumb": "Art/catalogue/final/bathroom/banya_bucket.png",
+   "set": "russia"
+  },
+  {
    "id": "bath_mat",
    "cat": "bathroom",
    "name": "fluffy bath mat",
@@ -34,6 +60,40 @@
    },
    "fbx": "Assets/Art/Catalogue/bathroom/bathtub_clawfoot.fbx",
    "thumb": "Art/catalogue/final/bathroom/bathtub_clawfoot.png"
+  },
+  {
+   "id": "kamenka",
+   "cat": "bathroom",
+   "name": "Kamenka: banya stove heaped with stones",
+   "size": [
+    0.76,
+    0.702,
+    1.27
+   ],
+   "tris": 10884,
+   "materials": {
+    "ceramic_firebrick": "#B98A5E",
+    "ceramic_mortar": "#D8CDBA",
+    "metal_steel_black": "#2A2827",
+    "ceramic_gabbro_1": "#6A6A6E",
+    "ceramic_gabbro_2": "#3E3E42",
+    "ceramic_gabbro_3": "#7A766E",
+    "ceramic_gabbro_0": "#4E4E52",
+    "metal_stainless": "#B9BDC0",
+    "metal_cast_iron": "#2E2C2B",
+    "glass_stove": "#2A1E18",
+    "lamp_fire": "#FF6A1E"
+   },
+   "fbx": "Assets/Art/Catalogue/bathroom/kamenka.fbx",
+   "thumb": "Art/catalogue/final/bathroom/kamenka.png",
+   "set": "russia",
+   "parts": [
+    {
+     "name": "door",
+     "kind": "door"
+    }
+   ],
+   "insides": []
   },
   {
    "id": "laundry_basket",
@@ -358,6 +418,28 @@
    "thumb": "Art/catalogue/final/beds/bed_single.png"
   },
   {
+   "id": "canopy_bed_chinese",
+   "cat": "beds",
+   "name": "Chinese canopy bed (jiazichuang): carved posts and lattice frieze, red silk curtains",
+   "size": [
+    2.2,
+    1.668,
+    2.21
+   ],
+   "tris": 12700,
+   "materials": {
+    "wood_hongmu": "#5B2A1F",
+    "wood_hongmu_bead": "#74382A",
+    "fabric_linen_pillow": "#F3EEE2",
+    "fabric_brocade_red": "#B3202A",
+    "fabric_cord_gold": "#D8A93E",
+    "fabric_silk_red": "#B4232C"
+   },
+   "fbx": "Assets/Art/Catalogue/beds/canopy_bed_chinese.fbx",
+   "thumb": "Art/catalogue/final/beds/canopy_bed_chinese.png",
+   "set": "china"
+  },
+  {
    "id": "crib",
    "cat": "beds",
    "name": "pastel wooden crib",
@@ -440,6 +522,28 @@
    "recolour": true
   },
   {
+   "id": "luohan_bed",
+   "cat": "beds",
+   "name": "Chinese luohan daybed: carved three-sided railing, a seat cushion and bolsters, a little kang table on it",
+   "size": [
+    2.12,
+    1.022,
+    0.905
+   ],
+   "tris": 7284,
+   "materials": {
+    "wood_hongmu": "#5B2A1F",
+    "wood_hongmu_bead": "#74382A",
+    "wood_cane_mat": "#D7B97C",
+    "fabric_brocade_red": "#B3202A",
+    "fabric_cord_gold": "#D8A93E",
+    "ceramic_celadon_cup": "#C9DCC4"
+   },
+   "fbx": "Assets/Art/Catalogue/beds/luohan_bed.fbx",
+   "thumb": "Art/catalogue/final/beds/luohan_bed.png",
+   "set": "china"
+  },
+  {
    "id": "old_bed_frame",
    "cat": "beds",
    "name": "Old Bed Frame",
@@ -486,6 +590,38 @@
    "thumb": "Art/catalogue/final/beds/vintage_day_bed.png",
    "source": "Poly Haven: vintage_day_bed (CC0), by Aron \u0141yczek",
    "recolour": true
+  },
+  {
+   "id": "zybka",
+   "cat": "beds",
+   "name": "Zybka: hanging wooden cradle",
+   "size": [
+    1.517,
+    0.631,
+    1.7
+   ],
+   "tris": 6449,
+   "materials": {
+    "wood_lime_bast": "#D2AE7A",
+    "wood_birch_pole": "#D2B48A",
+    "paint_folk_yellow": "#E6B83A",
+    "paint_folk_red": "#C8202A",
+    "paint_folk_green": "#2E8A3A",
+    "wood_bast_seam": "#9A7A4E",
+    "fabric_linen_white": "#F1ECE0",
+    "fabric_patch_0": "#C8202A",
+    "fabric_patch_2": "#E6B83A",
+    "fabric_patch_4": "#2E8A3A",
+    "fabric_patch_1": "#2E4E9E",
+    "fabric_patch_3": "#F1E9D6",
+    "fabric_chintz_canopy": "#E9DCC0",
+    "fabric_rope": "#C9B48A",
+    "paint_bark_mark": "#2A2420",
+    "metal_iron_black": "#2E2C2B"
+   },
+   "fbx": "Assets/Art/Catalogue/beds/zybka.fbx",
+   "thumb": "Art/catalogue/final/beds/zybka.png",
+   "set": "russia"
   },
   {
    "id": "alarm_clock_01",
@@ -541,6 +677,53 @@
    "recolour": true
   },
   {
+   "id": "azulejo_panel",
+   "cat": "decor",
+   "name": "Azulejo panel: blue-and-white tile picture for the wall",
+   "size": [
+    1.2,
+    0.012,
+    0.9
+   ],
+   "tris": 8880,
+   "materials": {
+    "ceramic_azulejo_white": "#F2F1EC",
+    "ceramic_grout": "#C9C4BA",
+    "paint_azulejo_cobalt": "#21418F",
+    "paint_azulejo_wash": "#6F8FC6"
+   },
+   "fbx": "Assets/Art/Catalogue/decor/azulejo_panel.fbx",
+   "thumb": "Art/catalogue/final/decor/azulejo_panel.png",
+   "set": "brazil"
+  },
+  {
+   "id": "bandeirinhas",
+   "cat": "decor",
+   "name": "Festa junina bunting: a string of little paper flags",
+   "size": [
+    3.028,
+    0.063,
+    0.366
+   ],
+   "tris": 1052,
+   "materials": {
+    "fabric_string_white": "#EDE8DC",
+    "metal_brass": "#B48C3C",
+    "fabric_tissue_0": "#E03030",
+    "fabric_tissue_1": "#F2C230",
+    "fabric_tissue_2": "#2F6FD0",
+    "fabric_tissue_3": "#2E9A4A",
+    "fabric_tissue_4": "#F27A2A",
+    "fabric_tissue_5": "#8A3AB0",
+    "fabric_tissue_6": "#E04A8A",
+    "fabric_tissue_7": "#4AB8D8",
+    "fabric_tissue_8": "#7AC04A"
+   },
+   "fbx": "Assets/Art/Catalogue/decor/bandeirinhas.fbx",
+   "thumb": "Art/catalogue/final/decor/bandeirinhas.png",
+   "set": "brazil"
+  },
+  {
    "id": "birdcage",
    "cat": "decor",
    "name": "decorative birdcage",
@@ -558,6 +741,40 @@
    },
    "fbx": "Assets/Art/Catalogue/decor/birdcage.fbx",
    "thumb": "Art/catalogue/final/decor/birdcage.png"
+  },
+  {
+   "id": "birdcage_bamboo",
+   "cat": "decor",
+   "name": "Bamboo birdcage: domed, with a porcelain water cup",
+   "size": [
+    0.535,
+    0.323,
+    1.002
+   ],
+   "tris": 7486,
+   "materials": {
+    "wood_rosewood": "#4E2518",
+    "wood_bamboo_band": "#9A7642",
+    "metal_brass": "#B48C3C",
+    "wood_bamboo_cage": "#C9A66B",
+    "ceramic_blue_white": "#F2F2EE",
+    "paint_cobalt": "#21418F",
+    "glass_water": "#B9CFCB",
+    "plant_millet": "#D8B860",
+    "paint_white_eye_green": "#A4B640",
+    "paint_white_eye_ring": "#F4F2EA",
+    "paint_bird_dark": "#3A3A30"
+   },
+   "fbx": "Assets/Art/Catalogue/decor/birdcage_bamboo.fbx",
+   "thumb": "Art/catalogue/final/decor/birdcage_bamboo.png",
+   "set": "china",
+   "parts": [
+    {
+     "name": "door",
+     "kind": "lid"
+    }
+   ],
+   "insides": []
   },
   {
    "id": "book_encyclopedia_set_01",
@@ -778,6 +995,38 @@
    "recolour": true
   },
   {
+   "id": "calligraphy_set",
+   "cat": "decor",
+   "name": "Calligraphy set: brushes on a rest, ink stone and stick, paperweight, rice paper",
+   "size": [
+    0.47,
+    0.42,
+    0.242
+   ],
+   "tris": 4414,
+   "materials": {
+    "fabric_felt_mat": "#2E3236",
+    "fabric_rice_paper": "#F1E9D6",
+    "paint_ink_black": "#141212",
+    "paint_seal_red": "#B8282A",
+    "wood_rosewood": "#4E2518",
+    "ceramic_jade": "#7FB59A",
+    "ceramic_inkstone": "#2B2A2C",
+    "ceramic_inkstone_worn": "#3A383A",
+    "ceramic_blue_white": "#F2F2EE",
+    "paint_cobalt": "#21418F",
+    "fabric_cord_red": "#B32A2A",
+    "wood_brush_bamboo": "#C8A469",
+    "fabric_brush_hair": "#3A2C22",
+    "paint_ink_stick": "#1A1918",
+    "paint_inkstick_gilt": "#C8A040",
+    "fabric_brush_hair_white": "#E6DCC8"
+   },
+   "fbx": "Assets/Art/Catalogue/decor/calligraphy_set.fbx",
+   "thumb": "Art/catalogue/final/decor/calligraphy_set.png",
+   "set": "china"
+  },
+  {
    "id": "candle_holder",
    "cat": "decor",
    "name": "brass candle holder",
@@ -795,6 +1044,29 @@
    },
    "fbx": "Assets/Art/Catalogue/decor/candle_holder.fbx",
    "thumb": "Art/catalogue/final/decor/candle_holder.png"
+  },
+  {
+   "id": "carranca",
+   "cat": "decor",
+   "name": "Carranca: carved S\u00e3o Francisco river figurehead",
+   "size": [
+    0.299,
+    0.398,
+    0.58
+   ],
+   "tris": 11260,
+   "materials": {
+    "wood_carranca_block": "#5A3A24",
+    "paint_carranca_face": "#8A3A24",
+    "paint_carranca_mouth": "#B82020",
+    "paint_carranca_pupil": "#141210",
+    "paint_carranca_eye": "#F1EDE4",
+    "paint_carranca_teeth": "#F1EDE4",
+    "paint_carranca_mane": "#1E1A18"
+   },
+   "fbx": "Assets/Art/Catalogue/decor/carranca.fbx",
+   "thumb": "Art/catalogue/final/decor/carranca.png",
+   "set": "brazil"
   },
   {
    "id": "carved_wooden_elephant",
@@ -941,6 +1213,29 @@
    "recolour": true
   },
   {
+   "id": "chita_cushion",
+   "cat": "decor",
+   "name": "Cushion in chita: bright flowered cotton",
+   "size": [
+    0.494,
+    0.481,
+    0.143
+   ],
+   "tris": 5976,
+   "materials": {
+    "fabric_chita_blue": "#1E4EA8",
+    "fabric_chita_piping": "#C21F27",
+    "fabric_chita_green": "#2E9A4A",
+    "fabric_chita_pink": "#F07A9A",
+    "fabric_chita_yellow": "#F6C82A",
+    "fabric_chita_white": "#F4F0E6",
+    "fabric_chita_red": "#D8262E"
+   },
+   "fbx": "Assets/Art/Catalogue/decor/chita_cushion.fbx",
+   "thumb": "Art/catalogue/final/decor/chita_cushion.png",
+   "set": "brazil"
+  },
+  {
    "id": "clock_alarm",
    "cat": "decor",
    "name": "retro alarm clock",
@@ -1002,6 +1297,32 @@
    "thumb": "Art/catalogue/final/decor/concrete_cat_statue.png",
    "source": "Poly Haven: concrete_cat_statue (CC0), by Rico Cilliers, Riley Queen",
    "recolour": true
+  },
+  {
+   "id": "crystal_vase",
+   "cat": "decor",
+   "name": "Cut crystal vase with flowers",
+   "size": [
+    0.303,
+    0.349,
+    0.539
+   ],
+   "tris": 10286,
+   "materials": {
+    "glass_crystal": "#E3EEF0",
+    "glass_crystal_cut": "#C6DADF",
+    "glass_water": "#B9CFCB",
+    "plant_stem": "#4E7A34",
+    "plant_peony_deep": "#C8506E",
+    "plant_peony_pink": "#E8829A",
+    "plant_leaf": "#4F8A35",
+    "plant_peony_white": "#F6EEEA",
+    "plant_chamomile": "#FBF8F0",
+    "plant_chamomile_centre": "#F2C02A"
+   },
+   "fbx": "Assets/Art/Catalogue/decor/crystal_vase.fbx",
+   "thumb": "Art/catalogue/final/decor/crystal_vase.png",
+   "set": "russia"
   },
   {
    "id": "curtains_cloth_closed",
@@ -1193,6 +1514,79 @@
    "thumb": "Art/catalogue/final/decor/dreamcatcher.png"
   },
   {
+   "id": "dymkovo_toys",
+   "cat": "decor",
+   "name": "Dymkovo clay toys: a lady, a horse and a goose",
+   "size": [
+    0.354,
+    0.131,
+    0.211
+   ],
+   "tris": 7033,
+   "materials": {
+    "ceramic_dymkovo_white": "#F6F4EE",
+    "paint_dymkovo_blue": "#2A5AD0",
+    "paint_dymkovo_yellow": "#F6C82A",
+    "paint_gold_leaf": "#E9BE4C",
+    "paint_dymkovo_red": "#D8202A",
+    "paint_dymkovo_green": "#2E9A3A",
+    "paint_dymkovo_crimson": "#B0205A",
+    "paint_dymkovo_orange": "#F07A1E",
+    "paint_dymkovo_face": "#F8E6D6",
+    "paint_dymkovo_black": "#141210"
+   },
+   "fbx": "Assets/Art/Catalogue/decor/dymkovo_toys.fbx",
+   "thumb": "Art/catalogue/final/decor/dymkovo_toys.png",
+   "set": "russia"
+  },
+  {
+   "id": "esteira_palha",
+   "cat": "decor",
+   "name": "Esteira: woven straw mat",
+   "size": [
+    1.889,
+    0.9,
+    0.007
+   ],
+   "tris": 1840,
+   "materials": {
+    "fabric_straw": "#D6BC82",
+    "fabric_straw_shade": "#B79A62",
+    "fabric_straw_red": "#9E2E26",
+    "fabric_straw_green": "#3E6E3A"
+   },
+   "fbx": "Assets/Art/Catalogue/decor/esteira_palha.fbx",
+   "thumb": "Art/catalogue/final/decor/esteira_palha.png",
+   "set": "brazil"
+  },
+  {
+   "id": "fan_wall",
+   "cat": "decor",
+   "name": "Folding fan: painted silk on bamboo ribs, on a stand",
+   "size": [
+    0.6,
+    0.074,
+    0.401
+   ],
+   "tris": 4276,
+   "materials": {
+    "fabric_fan_silk": "#EFE1BC",
+    "paint_ink_brown": "#3C2A20",
+    "paint_plum_pink": "#E07A8E",
+    "paint_plum_centre": "#F6E07A",
+    "paint_ink_black": "#1B1A19",
+    "paint_seal_red": "#B8282A",
+    "wood_bamboo_rib": "#C29A5E",
+    "paint_lacquer_black": "#1E1514",
+    "paint_gilt": "#D7A944",
+    "fabric_tassel_red": "#C21F27",
+    "wood_rosewood": "#4E2518"
+   },
+   "fbx": "Assets/Art/Catalogue/decor/fan_wall.fbx",
+   "thumb": "Art/catalogue/final/decor/fan_wall.png",
+   "set": "china"
+  },
+  {
    "id": "fishbowl",
    "cat": "decor",
    "name": "goldfish bowl",
@@ -1213,6 +1607,53 @@
    "thumb": "Art/catalogue/final/decor/fishbowl.png"
   },
   {
+   "id": "fitas_bonfim",
+   "cat": "decor",
+   "name": "Fitas do Bonfim: coloured ribbons tied along a wooden rail",
+   "size": [
+    0.827,
+    0.045,
+    0.51
+   ],
+   "tris": 14040,
+   "materials": {
+    "wood_rail": "#8A5A34",
+    "fabric_satin_0": "#E03030",
+    "fabric_satin_1": "#F2C230",
+    "fabric_satin_2": "#2F6FD0",
+    "fabric_satin_3": "#2E9A4A",
+    "fabric_satin_4": "#F27A2A",
+    "fabric_satin_5": "#8A3AB0",
+    "fabric_satin_6": "#F4F2EC",
+    "fabric_satin_7": "#E04A8A",
+    "fabric_satin_8": "#4AB8D8",
+    "fabric_satin_9": "#1E1E1E",
+    "fabric_satin_10": "#7AC04A",
+    "fabric_satin_11": "#D02828"
+   },
+   "fbx": "Assets/Art/Catalogue/decor/fitas_bonfim.fbx",
+   "thumb": "Art/catalogue/final/decor/fitas_bonfim.png",
+   "set": "brazil"
+  },
+  {
+   "id": "ginger_jar",
+   "cat": "decor",
+   "name": "Chinese ginger jar with its lid: blue and white",
+   "size": [
+    0.259,
+    0.258,
+    0.306
+   ],
+   "tris": 13944,
+   "materials": {
+    "ceramic_cobalt": "#25478F",
+    "ceramic_porcelain_white": "#F4F1EA"
+   },
+   "fbx": "Assets/Art/Catalogue/decor/ginger_jar.fbx",
+   "thumb": "Art/catalogue/final/decor/ginger_jar.png",
+   "set": "china"
+  },
+  {
    "id": "globe",
    "cat": "decor",
    "name": "desk globe on stand",
@@ -1230,6 +1671,27 @@
    },
    "fbx": "Assets/Art/Catalogue/decor/globe.fbx",
    "thumb": "Art/catalogue/final/decor/globe.png"
+  },
+  {
+   "id": "guardian_lions",
+   "cat": "decor",
+   "name": "Guardian lions: a pair of small carved stone shishi",
+   "size": [
+    0.52,
+    0.259,
+    0.404
+   ],
+   "tris": 13332,
+   "materials": {
+    "ceramic_granite": "#9C9890",
+    "ceramic_granite_dark": "#6E6A64",
+    "ceramic_granite_light": "#B9B5AC",
+    "ceramic_granite_shadow": "#3E3B37",
+    "ceramic_granite_bell": "#86827A"
+   },
+   "fbx": "Assets/Art/Catalogue/decor/guardian_lions.fbx",
+   "thumb": "Art/catalogue/final/decor/guardian_lions.png",
+   "set": "china"
   },
   {
    "id": "horse_statue_01",
@@ -1259,6 +1721,28 @@
    "thumb": "Art/catalogue/final/decor/horse_statue_01.png",
    "source": "Poly Haven: horse_statue_01 (CC0), by Rico Cilliers",
    "recolour": true
+  },
+  {
+   "id": "incense_burner_ding",
+   "cat": "decor",
+   "name": "Chinese incense burner: bronze tripod ding",
+   "size": [
+    0.212,
+    0.212,
+    0.538
+   ],
+   "tris": 7468,
+   "materials": {
+    "metal_bronze_patina": "#7A5A2E",
+    "metal_bronze_worn": "#A8823F",
+    "metal_bronze_verdigris": "#4F8A74",
+    "metal_bronze_dark": "#2C1E10",
+    "wood_incense_stick": "#8C3B2A",
+    "paint_smoke_grey": "#C9C6C2"
+   },
+   "fbx": "Assets/Art/Catalogue/decor/incense_burner_ding.fbx",
+   "thumb": "Art/catalogue/final/decor/incense_burner_ding.png",
+   "set": "china"
   },
   {
    "id": "jewellery_box",
@@ -1295,6 +1779,92 @@
      ]
     }
    ]
+  },
+  {
+   "id": "khodiki_clock",
+   "cat": "decor",
+   "name": "Khodiki: pendulum wall clock with pine-cone weights",
+   "size": [
+    0.24,
+    0.072,
+    0.98
+   ],
+   "tris": 9754,
+   "materials": {
+    "metal_tin_painted_green": "#2E5A3E",
+    "paint_gilt": "#D7A944",
+    "paint_rose_red": "#C8202A",
+    "paint_leaf_green": "#5EA04A",
+    "paint_rose_pink": "#E88A9A",
+    "ceramic_clock_face": "#F1ECE0",
+    "paint_clock_black": "#141210",
+    "metal_brass": "#B48C3C",
+    "metal_chain": "#5A5C5E",
+    "metal_iron_black": "#2E2C2B"
+   },
+   "fbx": "Assets/Art/Catalogue/decor/khodiki_clock.fbx",
+   "thumb": "Art/catalogue/final/decor/khodiki_clock.png",
+   "set": "russia",
+   "parts": [
+    {
+     "name": "pendulum",
+     "kind": "flap"
+    }
+   ],
+   "insides": []
+  },
+  {
+   "id": "kovyor",
+   "cat": "decor",
+   "name": "Russian wall rug (kovyor): deep red with a medallion, borders and fringe, hung on a wall",
+   "size": [
+    2.06,
+    0.03,
+    1.52
+   ],
+   "tris": 8514,
+   "materials": {
+    "fabric_kovyor_red": "#9B1B22",
+    "fabric_kovyor_navy": "#1E2A55",
+    "fabric_kovyor_ivory": "#EADFC6",
+    "fabric_kovyor_maroon": "#6E1218",
+    "fabric_kovyor_gold": "#D49A34",
+    "fabric_kovyor_green": "#2E5E44",
+    "fabric_kovyor_fringe": "#E8DCC2",
+    "wood_batten": "#7A5032"
+   },
+   "fbx": "Assets/Art/Catalogue/decor/kovyor.fbx",
+   "thumb": "Art/catalogue/final/decor/kovyor.png",
+   "set": "russia"
+  },
+  {
+   "id": "krasny_ugol",
+   "cat": "decor",
+   "name": "Icon corner (krasny ugol): corner shelf with an icon, a lampada and an embroidered towel",
+   "size": [
+    0.389,
+    0.389,
+    0.661
+   ],
+   "tris": 6780,
+   "materials": {
+    "wood_corner_shelf": "#8A5A34",
+    "paint_gilt": "#D7A944",
+    "paint_icon_gold": "#C29236",
+    "paint_icon_maphorion": "#7A2224",
+    "paint_icon_skin": "#B5875A",
+    "paint_icon_blue": "#28457A",
+    "paint_icon_dark": "#2A1E16",
+    "paint_icon_red": "#B02A26",
+    "fabric_linen_white": "#F1ECE0",
+    "fabric_cross_stitch_red": "#B8202A",
+    "metal_brass": "#B48C3C",
+    "glass_ruby": "#A01624",
+    "lamp_flame": "#FFB04A"
+   },
+   "fbx": "Assets/Art/Catalogue/decor/krasny_ugol.fbx",
+   "thumb": "Art/catalogue/final/decor/krasny_ugol.png",
+   "set": "russia"
   },
   {
    "id": "mantel_clock_01",
@@ -1350,6 +1920,34 @@
    "recolour": true
   },
   {
+   "id": "matryoshka",
+   "cat": "decor",
+   "name": "Matryoshka: five nesting dolls standing in a row",
+   "size": [
+    0.567,
+    0.154,
+    0.221
+   ],
+   "tris": 14609,
+   "materials": {
+    "paint_matr_apron": "#F6F0E2",
+    "paint_matr_scarf_red": "#C8202A",
+    "paint_matr_dress_yellow": "#F2B62A",
+    "paint_matr_rose": "#D02830",
+    "paint_matr_leaf": "#2E8A3A",
+    "paint_matr_face": "#F6DCC4",
+    "paint_matr_hair": "#6E3A1E",
+    "paint_matr_eye": "#2A5AAE",
+    "paint_matr_line": "#1E1A18",
+    "paint_matr_cheek": "#F08A8A",
+    "paint_matr_white": "#FFFFFF",
+    "paint_matr_scarf_blue": "#2A4E9E"
+   },
+   "fbx": "Assets/Art/Catalogue/decor/matryoshka.fbx",
+   "thumb": "Art/catalogue/final/decor/matryoshka.png",
+   "set": "russia"
+  },
+  {
    "id": "metal_jug",
    "cat": "decor",
    "name": "Metal Jug",
@@ -1374,6 +1972,112 @@
    "recolour": true
   },
   {
+   "id": "nalichnik",
+   "cat": "decor",
+   "name": "Nalichnik: carved, painted window surround",
+   "size": [
+    1.7,
+    0.065,
+    1.61
+   ],
+   "tris": 3540,
+   "materials": {
+    "glass_window_dark": "#3A4A52",
+    "paint_frame_white": "#E9E4D8",
+    "paint_nalichnik_blue": "#2E6AB0",
+    "paint_nalichnik_white": "#F1EFE9",
+    "paint_folk_yellow": "#E6B83A",
+    "paint_folk_red": "#C8202A",
+    "paint_shutter_blue": "#1E4E8E"
+   },
+   "fbx": "Assets/Art/Catalogue/decor/nalichnik.fbx",
+   "thumb": "Art/catalogue/final/decor/nalichnik.png",
+   "set": "russia"
+  },
+  {
+   "id": "oratorio",
+   "cat": "decor",
+   "name": "Orat\u00f3rio: little painted wooden home altar with doors",
+   "size": [
+    0.38,
+    0.182,
+    0.62
+   ],
+   "tris": 5544,
+   "materials": {
+    "paint_oratorio_green": "#4E7E78",
+    "paint_oratorio_cream": "#E9DFC6",
+    "paint_oratorio_red": "#A8302A",
+    "paint_gilt": "#D7A944",
+    "paint_niche_sky": "#7AA4C8",
+    "paint_cloud_white": "#F1EFEA",
+    "paint_saint_skin": "#E3B898",
+    "paint_robe_white": "#EDE6DA",
+    "paint_mantle_blue": "#2A4E8E",
+    "paint_candle_wax": "#F4EBD6",
+    "plant_leaf": "#4F8A35",
+    "paint_paper_flower_yellow": "#F0C94A",
+    "paint_paper_flower_pink": "#E07A9E"
+   },
+   "fbx": "Assets/Art/Catalogue/decor/oratorio.fbx",
+   "thumb": "Art/catalogue/final/decor/oratorio.png",
+   "set": "brazil",
+   "parts": [
+    {
+     "name": "door_left",
+     "kind": "door"
+    },
+    {
+     "name": "door_right",
+     "kind": "door"
+    }
+   ],
+   "insides": []
+  },
+  {
+   "id": "palekh_box",
+   "cat": "decor",
+   "name": "Palekh lacquer box: black with a painted fairy-tale scene",
+   "size": [
+    0.202,
+    0.142,
+    0.063
+   ],
+   "tris": 2962,
+   "materials": {
+    "paint_palekh_black": "#0E0B0A",
+    "paint_palekh_red": "#9E1A1E",
+    "paint_palekh_gold": "#E0B24A",
+    "paint_palekh_green": "#2E6A3A",
+    "paint_palekh_forest": "#1E3A26",
+    "paint_palekh_white": "#F1ECE0",
+    "paint_firebird_orange": "#F07A1E",
+    "paint_firebird_yellow": "#F6D24A",
+    "paint_palekh_blue": "#2A5AA8",
+    "paint_palekh_skin": "#E8B890"
+   },
+   "fbx": "Assets/Art/Catalogue/decor/palekh_box.fbx",
+   "thumb": "Art/catalogue/final/decor/palekh_box.png",
+   "set": "russia",
+   "parts": [
+    {
+     "name": "lid",
+     "kind": "lid"
+    }
+   ],
+   "insides": [
+    {
+     "name": "box",
+     "part": "lid",
+     "size": [
+      0.184,
+      0.124,
+      0.034
+     ]
+    }
+   ]
+  },
+  {
    "id": "perfume_set",
    "cat": "decor",
    "name": "perfume bottles on a tray",
@@ -1393,6 +2097,31 @@
    },
    "fbx": "Assets/Art/Catalogue/decor/perfume_set.fbx",
    "thumb": "Art/catalogue/final/decor/perfume_set.png"
+  },
+  {
+   "id": "pryalka",
+   "cat": "decor",
+   "name": "Pryalka: spinning distaff with a painted blade",
+   "size": [
+    0.22,
+    0.6,
+    0.94
+   ],
+   "tris": 2254,
+   "materials": {
+    "wood_birch_pryalka": "#D2B48A",
+    "paint_pryalka_red": "#B02A22",
+    "paint_pryalka_ochre": "#E0A83A",
+    "paint_pryalka_white": "#F1E9D6",
+    "paint_pryalka_black": "#1E1A18",
+    "paint_pryalka_green": "#2E6A3A",
+    "fabric_flax": "#B9B2A2",
+    "fabric_ribbon_red": "#C8202A",
+    "fabric_yarn_grey": "#C9C2B2"
+   },
+   "fbx": "Assets/Art/Catalogue/decor/pryalka.fbx",
+   "thumb": "Art/catalogue/final/decor/pryalka.png",
+   "set": "russia"
   },
   {
    "id": "rug_rect",
@@ -1432,6 +2161,27 @@
    },
    "fbx": "Assets/Art/Catalogue/decor/rug_round.fbx",
    "thumb": "Art/catalogue/final/decor/rug_round.png"
+  },
+  {
+   "id": "rushnyk",
+   "cat": "decor",
+   "name": "Rushnyk: embroidered linen towel hung on the wall",
+   "size": [
+    0.892,
+    0.074,
+    1.072
+   ],
+   "tris": 7384,
+   "materials": {
+    "wood_peg_rail": "#8A5A34",
+    "fabric_linen_white": "#F1ECE0",
+    "fabric_cross_stitch_red": "#B8202A",
+    "fabric_cross_stitch_black": "#1E1A18",
+    "fabric_lace_white": "#F6F2EA"
+   },
+   "fbx": "Assets/Art/Catalogue/decor/rushnyk.fbx",
+   "thumb": "Art/catalogue/final/decor/rushnyk.png",
+   "set": "russia"
   },
   {
    "id": "scandinavian_masonry_heater",
@@ -1480,6 +2230,50 @@
    "thumb": "Art/catalogue/final/decor/seadogs_compass.png",
    "source": "Poly Haven: seadogs_compass (CC0), by Benny Weimer",
    "recolour": true
+  },
+  {
+   "id": "silk_folding_screen",
+   "cat": "decor",
+   "name": "Chinese folding screen: four lacquered panels painted with cranes and plum blossom",
+   "size": [
+    1.635,
+    0.256,
+    1.78
+   ],
+   "tris": 15016,
+   "materials": {
+    "paint_lacquer_black": "#1E1514",
+    "paint_gilt": "#D7A944",
+    "fabric_silk_cream": "#EFE3C4",
+    "paint_ink_bark": "#3B2A22",
+    "paint_plum_blossom": "#E9A1AE",
+    "paint_crane_white": "#FBFAF6",
+    "metal_brass_bright": "#D2AE55",
+    "paint_crane_red": "#C42A2A"
+   },
+   "fbx": "Assets/Art/Catalogue/decor/silk_folding_screen.fbx",
+   "thumb": "Art/catalogue/final/decor/silk_folding_screen.png",
+   "set": "china"
+  },
+  {
+   "id": "spring_couplets",
+   "cat": "decor",
+   "name": "Spring couplets: red banners with gold characters and a fu square, for a door",
+   "size": [
+    1.42,
+    0.002,
+    1.73
+   ],
+   "tris": 18928,
+   "materials": {
+    "fabric_paper_red": "#C8161D",
+    "paint_gold_fleck": "#E2B443",
+    "paint_gold_leaf": "#E9BE4C",
+    "paint_ink_dark_red": "#5A0A0C"
+   },
+   "fbx": "Assets/Art/Catalogue/decor/spring_couplets.fbx",
+   "thumb": "Art/catalogue/final/decor/spring_couplets.png",
+   "set": "china"
   },
   {
    "id": "standing_chalkboard_01",
@@ -1533,6 +2327,27 @@
    "thumb": "Art/catalogue/final/decor/sungka_board.png",
    "source": "Poly Haven: sungka_board (CC0), by Ulan Cabanilla",
    "recolour": true
+  },
+  {
+   "id": "tapete_sisal",
+   "cat": "decor",
+   "name": "Sisal rug",
+   "size": [
+    2.0,
+    1.4,
+    0.011
+   ],
+   "tris": 1488,
+   "materials": {
+    "fabric_sisal": "#D7C39A",
+    "fabric_sisal_shade": "#BFA878",
+    "fabric_sisal_dark": "#8E7A52",
+    "fabric_cotton_tape_tan": "#A67C52",
+    "fabric_stitch": "#E6D4B0"
+   },
+   "fbx": "Assets/Art/Catalogue/decor/tapete_sisal.fbx",
+   "thumb": "Art/catalogue/final/decor/tapete_sisal.png",
+   "set": "brazil"
   },
   {
    "id": "throw_blanket_folded",
@@ -1596,6 +2411,62 @@
    "recolour": true
   },
   {
+   "id": "umbrella_oilpaper",
+   "cat": "decor",
+   "name": "Oil-paper umbrella: red with plum blossom, open on a stand",
+   "size": [
+    0.841,
+    0.781,
+    0.876
+   ],
+   "tris": 18536,
+   "materials": {
+    "fabric_oilpaper_red": "#C2242B",
+    "paint_ink_brown": "#3C2A20",
+    "paint_plum_white": "#F6E6E6",
+    "paint_plum_centre": "#F6E07A",
+    "paint_lacquer_black": "#1E1514",
+    "wood_bamboo_rib": "#C29A5E",
+    "fabric_thread_mixed": "#2E7D6A",
+    "fabric_thread_yellow": "#E1B53B",
+    "fabric_cane_wrap": "#6B4A2A",
+    "paint_gilt": "#D7A944",
+    "fabric_tassel_red": "#C21F27",
+    "wood_rosewood": "#4E2518",
+    "wood_hole": "#1A0E0A"
+   },
+   "fbx": "Assets/Art/Catalogue/decor/umbrella_oilpaper.fbx",
+   "thumb": "Art/catalogue/final/decor/umbrella_oilpaper.png",
+   "set": "china"
+  },
+  {
+   "id": "valenki_rack",
+   "cat": "decor",
+   "name": "Valenki and an ushanka on a peg rack",
+   "size": [
+    0.645,
+    0.419,
+    1.637
+   ],
+   "tris": 4292,
+   "materials": {
+    "wood_pine_old": "#B98A56",
+    "fabric_knit_red": "#A82A2A",
+    "fabric_knit_white": "#EDE6D8",
+    "fabric_valenki_felt": "#8C8880",
+    "plastic_galosh_black": "#1E1E1E",
+    "fabric_galosh_red": "#9E1E22",
+    "wood_birch_twig": "#7A5A3A",
+    "fabric_cord_natural": "#D8C9A6",
+    "fabric_ushanka_crown": "#3A3A3E",
+    "fabric_rabbit_fur_grey": "#9A948C",
+    "fabric_cord_black": "#1E1E1E"
+   },
+   "fbx": "Assets/Art/Catalogue/decor/valenki_rack.fbx",
+   "thumb": "Art/catalogue/final/decor/valenki_rack.png",
+   "set": "russia"
+  },
+  {
    "id": "vase_ceramic",
    "cat": "decor",
    "name": "ceramic vase, wavy shape",
@@ -1611,6 +2482,28 @@
    },
    "fbx": "Assets/Art/Catalogue/decor/vase_ceramic.fbx",
    "thumb": "Art/catalogue/final/decor/vase_ceramic.png"
+  },
+  {
+   "id": "vase_meiping",
+   "cat": "decor",
+   "name": "Chinese meiping vase: blue and white, with a plum branch",
+   "size": [
+    0.221,
+    0.219,
+    0.6
+   ],
+   "tris": 16192,
+   "materials": {
+    "ceramic_porcelain_white": "#F4F1EA",
+    "ceramic_cobalt": "#25478F",
+    "ceramic_cobalt_wash": "#6C8CC8",
+    "wood_plum_branch": "#4A3326",
+    "plant_plum_blossom": "#F2B6C2",
+    "plant_plum_bud": "#C9496A"
+   },
+   "fbx": "Assets/Art/Catalogue/decor/vase_meiping.fbx",
+   "thumb": "Art/catalogue/final/decor/vase_meiping.png",
+   "set": "china"
   },
   {
    "id": "vintage_binocular",
@@ -2523,6 +3416,35 @@
    },
    "fbx": "Assets/Art/Catalogue/electronics/soundbar.fbx",
    "thumb": "Art/catalogue/final/electronics/soundbar.png"
+  },
+  {
+   "id": "soviet_tv",
+   "cat": "electronics",
+   "name": "Soviet tube television on splayed legs",
+   "size": [
+    0.741,
+    0.51,
+    1.367
+   ],
+   "tris": 2299,
+   "materials": {
+    "wood_walnut_veneer_polished": "#5A3420",
+    "wood_leg_beech": "#B98A56",
+    "metal_brass": "#B48C3C",
+    "fabric_lace_white": "#F6F2EA",
+    "plastic_back_black": "#1E1E1E",
+    "plastic_bezel_cream": "#E3DCC8",
+    "lamp_tv_screen": "#2E3A36",
+    "fabric_speaker_grille": "#B9A884",
+    "fabric_grille_line": "#8E7E5C",
+    "plastic_knob_ivory": "#EDE4CC",
+    "metal_badge_gold": "#D4AA45",
+    "wood_walnut_dark": "#3A2012",
+    "metal_chrome": "#C8CCD0"
+   },
+   "fbx": "Assets/Art/Catalogue/electronics/soviet_tv.fbx",
+   "thumb": "Art/catalogue/final/electronics/soviet_tv.png",
+   "set": "russia"
   },
   {
    "id": "speaker_bookshelf",
@@ -3683,6 +4605,37 @@
    "recolour": true
   },
   {
+   "id": "scroll_landscape",
+   "cat": "frames",
+   "name": "Hanging scroll: a mountain landscape painting on silk",
+   "size": [
+    0.66,
+    0.044,
+    1.772
+   ],
+   "tris": 3082,
+   "materials": {
+    "fabric_brocade_celadon": "#B9CBBE",
+    "fabric_brocade_edge": "#7E9488",
+    "fabric_silk_aged": "#E8DCC0",
+    "paint_ink_wash": "#9C978C",
+    "paint_mist": "#EFE8D8",
+    "paint_ink_grey": "#5C5A56",
+    "paint_mineral_blue": "#6E8FA6",
+    "paint_mineral_green": "#6F9277",
+    "paint_ink_black": "#1B1A19",
+    "paint_ochre": "#B08A57",
+    "paint_seal_red": "#B8282A",
+    "wood_roller": "#3E2416",
+    "fabric_cord_blue": "#3B4E6A",
+    "metal_brass": "#B48C3C",
+    "ceramic_roller_end": "#E9E0CB"
+   },
+   "fbx": "Assets/Art/Catalogue/frames/scroll_landscape.fbx",
+   "thumb": "Art/catalogue/final/frames/scroll_landscape.png",
+   "set": "china"
+  },
+  {
    "id": "standing_picture_frame_01",
    "cat": "frames",
    "name": "Standing Picture Frame 1",
@@ -3987,6 +4940,33 @@
    "thumb": "Art/catalogue/final/games/chess_rook_white.png"
   },
   {
+   "id": "chess_table_folding",
+   "cat": "games",
+   "name": "Chess table with a folding wooden board and its pieces",
+   "size": [
+    0.6,
+    0.6,
+    0.716
+   ],
+   "tris": 32791,
+   "materials": {
+    "wood_side_table": "#7A4A2A",
+    "wood_board_edge": "#5A321C",
+    "wood_square_dark": "#7A4A26",
+    "wood_square_light": "#E0C28E",
+    "paint_ink_light": "#E9DCC0",
+    "metal_brass": "#B48C3C",
+    "wood_boxwood": "#E9CF98",
+    "wood_ebonised": "#2A1C14",
+    "plastic_clock_case": "#5A3A24",
+    "ceramic_clock_face": "#F1ECE0",
+    "paint_flag_red": "#C8202A"
+   },
+   "fbx": "Assets/Art/Catalogue/games/chess_table_folding.fbx",
+   "thumb": "Art/catalogue/final/games/chess_table_folding.png",
+   "set": "russia"
+  },
+  {
    "id": "confetti_blaster",
    "cat": "games",
    "name": "Confetti blaster, 60 shots, rapid",
@@ -4067,6 +5047,29 @@
    "thumb": "Art/catalogue/final/games/cue_rack.png"
   },
   {
+   "id": "go_table",
+   "cat": "games",
+   "name": "Go (weiqi) board on its own low stand, with lidded bowls of stones",
+   "size": [
+    0.81,
+    0.483,
+    0.261
+   ],
+   "tris": 19276,
+   "materials": {
+    "wood_kaya": "#D9AE69",
+    "wood_kaya_grain": "#C49554",
+    "paint_ink_black": "#1B1A19",
+    "ceramic_slate_black": "#1C1C1E",
+    "ceramic_shell_white": "#F2EFE6",
+    "wood_mulberry": "#8A5A2E",
+    "wood_mulberry_inner": "#3E2716"
+   },
+   "fbx": "Assets/Art/Catalogue/games/go_table.fbx",
+   "thumb": "Art/catalogue/final/games/go_table.png",
+   "set": "china"
+  },
+  {
    "id": "gun_rack",
    "cat": "games",
    "name": "Standing gun rack for the paint and confetti guns (refills them)",
@@ -4092,6 +5095,106 @@
    },
    "fbx": "Assets/Art/Catalogue/games/gun_rack.fbx",
    "thumb": "Art/catalogue/final/games/gun_rack.png"
+  },
+  {
+   "id": "mahjong_table",
+   "cat": "games",
+   "name": "Mahjong table: square, green baize top with a raised rim, a counter drawer on each side, turned legs",
+   "size": [
+    0.928,
+    0.928,
+    0.78
+   ],
+   "tris": 11976,
+   "materials": {
+    "wood_hongmu": "#5B2A1F",
+    "wood_hongmu_bead": "#74382A",
+    "fabric_baize_green": "#2E6A47",
+    "wood_drawer_inside": "#A9754E",
+    "metal_brass_old": "#C29A45"
+   },
+   "fbx": "Assets/Art/Catalogue/games/mahjong_table.fbx",
+   "thumb": "Art/catalogue/final/games/mahjong_table.png",
+   "set": "china",
+   "parts": [
+    {
+     "name": "drawer_south",
+     "kind": "drawer"
+    },
+    {
+     "name": "drawer_east",
+     "kind": "drawer"
+    },
+    {
+     "name": "drawer_north",
+     "kind": "drawer"
+    },
+    {
+     "name": "drawer_west",
+     "kind": "drawer"
+    }
+   ],
+   "insides": [
+    {
+     "name": "drawer_south",
+     "part": "drawer_south",
+     "size": [
+      0.28,
+      0.19,
+      0.017
+     ]
+    },
+    {
+     "name": "drawer_east",
+     "part": "drawer_east",
+     "size": [
+      0.19,
+      0.28,
+      0.017
+     ]
+    },
+    {
+     "name": "drawer_north",
+     "part": "drawer_north",
+     "size": [
+      0.28,
+      0.19,
+      0.017
+     ]
+    },
+    {
+     "name": "drawer_west",
+     "part": "drawer_west",
+     "size": [
+      0.19,
+      0.28,
+      0.017
+     ]
+    }
+   ]
+  },
+  {
+   "id": "mahjong_tiles",
+   "cat": "games",
+   "name": "Mahjong tiles: the full Hong Kong set of 144 (not a thing to place)",
+   "size": [
+    1.752,
+    0.025,
+    0.04
+   ],
+   "tris": 25214,
+   "materials": {
+    "plastic_tile_ivory": "#F4EEDC",
+    "plastic_tile_jade": "#2F8A5E",
+    "paint_tile_black": "#1C1A1A",
+    "paint_tile_red": "#C42A2A",
+    "paint_tile_green": "#1F7A45",
+    "paint_tile_blue": "#24489A",
+    "paint_tile_gold": "#C9962F"
+   },
+   "fbx": "Assets/Art/Catalogue/games/mahjong_tiles.fbx",
+   "thumb": "Art/catalogue/final/games/mahjong_tiles.png",
+   "set": "china"
   },
   {
    "id": "paint_grenades",
@@ -4323,6 +5426,64 @@
    "thumb": "Art/catalogue/final/games/pool_table.png"
   },
   {
+   "id": "xiangqi_board",
+   "cat": "games",
+   "name": "Xiangqi (Chinese chess): board with its round wooden pieces",
+   "size": [
+    0.442,
+    0.487,
+    0.034
+   ],
+   "tris": 27358,
+   "materials": {
+    "wood_xiangqi_board": "#D7B07A",
+    "wood_xiangqi_edge": "#8A5A30",
+    "paint_ink_black": "#1B1A19",
+    "wood_boxwood": "#E9CF98",
+    "paint_xiangqi_red": "#B32222",
+    "paint_xiangqi_black": "#1E1C1B"
+   },
+   "fbx": "Assets/Art/Catalogue/games/xiangqi_board.fbx",
+   "thumb": "Art/catalogue/final/games/xiangqi_board.png",
+   "set": "china"
+  },
+  {
+   "id": "bamboo_steamer",
+   "cat": "kitchen",
+   "name": "Bamboo steamer: three tiers with a lid",
+   "size": [
+    0.286,
+    0.286,
+    0.24
+   ],
+   "tris": 9208,
+   "materials": {
+    "wood_bamboo_steamer": "#D8B477",
+    "wood_bamboo_band": "#B58D52",
+    "wood_bamboo_weave": "#C9A266"
+   },
+   "fbx": "Assets/Art/Catalogue/kitchen/bamboo_steamer.fbx",
+   "thumb": "Art/catalogue/final/kitchen/bamboo_steamer.png",
+   "set": "china",
+   "parts": [
+    {
+     "name": "lid",
+     "kind": "lid"
+    }
+   ],
+   "insides": [
+    {
+     "name": "tier_3",
+     "part": null,
+     "size": [
+      0.169,
+      0.169,
+      0.049
+     ]
+    }
+   ]
+  },
+  {
    "id": "bin_bag",
    "cat": "kitchen",
    "name": "full black bin bag, tied",
@@ -4338,6 +5499,31 @@
    },
    "fbx": "Assets/Art/Catalogue/kitchen/bin_bag.fbx",
    "thumb": "Art/catalogue/final/kitchen/bin_bag.png"
+  },
+  {
+   "id": "botijao_gas",
+   "cat": "kitchen",
+   "name": "Botij\u00e3o: butane gas canister (P13) with its regulator and hose to the cooker",
+   "size": [
+    0.611,
+    0.368,
+    0.451
+   ],
+   "tris": 7958,
+   "materials": {
+    "paint_botijao_blue": "#2F5C9A",
+    "metal_steel_scuff": "#8C9196",
+    "metal_steel_collar": "#3C6AA8",
+    "paint_stamp_dark": "#1E2E4A",
+    "metal_brass": "#B48C3C",
+    "metal_regulator_grey": "#9AA0A4",
+    "plastic_regulator_dial": "#E8E6E0",
+    "plastic_hose_clear": "#D9D4BC",
+    "plastic_hose_stripe": "#E9C022"
+   },
+   "fbx": "Assets/Art/Catalogue/kitchen/botijao_gas.fbx",
+   "thumb": "Art/catalogue/final/kitchen/botijao_gas.png",
+   "set": "brazil"
   },
   {
    "id": "brass_goblets",
@@ -4556,6 +5742,118 @@
    "thumb": "Art/catalogue/final/kitchen/ceramic_pot.png",
    "source": "Poly Haven: ceramic_pot (CC0), by Aron \u0141yczek",
    "recolour": true
+  },
+  {
+   "id": "chimarrao",
+   "cat": "kitchen",
+   "name": "Chimarr\u00e3o: gourd cuia with a silver bomba, and a thermos",
+   "size": [
+    0.3,
+    0.1,
+    0.239
+   ],
+   "tris": 4805,
+   "materials": {
+    "fabric_leather_brown": "#5A3620",
+    "wood_cuia_gourd": "#6E4024",
+    "wood_cuia_light": "#9A6236",
+    "metal_silver": "#C9CCCF",
+    "plant_erva_mate": "#6E9B32",
+    "plant_erva_wet": "#4A6E24",
+    "metal_gold": "#D4AA45",
+    "metal_steel_brushed": "#A9ADB0",
+    "plastic_black": "#1E1E1E",
+    "paper_erva_pack": "#E9D9A0",
+    "paint_pack_green": "#2E7A3A"
+   },
+   "fbx": "Assets/Art/Catalogue/kitchen/chimarrao.fbx",
+   "thumb": "Art/catalogue/final/kitchen/chimarrao.png",
+   "set": "brazil"
+  },
+  {
+   "id": "chugunok",
+   "cat": "kitchen",
+   "name": "Chugunok: cast-iron pot for the stove",
+   "size": [
+    0.23,
+    0.23,
+    0.249
+   ],
+   "tris": 3508,
+   "materials": {
+    "metal_cast_iron": "#2A2827",
+    "metal_soot": "#151312",
+    "wood_lid_pine": "#B98A56"
+   },
+   "fbx": "Assets/Art/Catalogue/kitchen/chugunok.fbx",
+   "thumb": "Art/catalogue/final/kitchen/chugunok.png",
+   "set": "russia",
+   "parts": [
+    {
+     "name": "lid",
+     "kind": "lid"
+    }
+   ],
+   "insides": [
+    {
+     "name": "pot",
+     "part": "lid",
+     "size": [
+      0.14,
+      0.14,
+      0.17
+     ]
+    }
+   ]
+  },
+  {
+   "id": "cleaver_block",
+   "cat": "kitchen",
+   "name": "Chinese cleaver on a round wooden chopping block",
+   "size": [
+    0.406,
+    0.366,
+    0.13
+   ],
+   "tris": 3796,
+   "materials": {
+    "wood_block_endgrain": "#C79A62",
+    "wood_bark": "#5C3E28",
+    "wood_block_ring": "#A97B47",
+    "wood_block_crack": "#4A3220",
+    "metal_cleaver_steel": "#8E9396",
+    "metal_cleaver_edge": "#C9CDCF",
+    "metal_cleaver_spine": "#4A4C4E",
+    "wood_cleaver_handle": "#6E4426"
+   },
+   "fbx": "Assets/Art/Catalogue/kitchen/cleaver_block.fbx",
+   "thumb": "Art/catalogue/final/kitchen/cleaver_block.png",
+   "set": "china"
+  },
+  {
+   "id": "coador_pano",
+   "cat": "kitchen",
+   "name": "Coffee strainer: cloth filter on a wooden stand over an enamel jug",
+   "size": [
+    0.528,
+    0.181,
+    0.312
+   ],
+   "tris": 4498,
+   "materials": {
+    "wood_stand_light": "#B9895A",
+    "metal_wire": "#9A9EA2",
+    "fabric_coador_stained": "#C8A97E",
+    "fabric_coador_clean": "#EDE3CF",
+    "metal_enamel_white": "#F1EFEA",
+    "metal_enamel_blue": "#2D4E8C",
+    "paint_coffee": "#3A2214",
+    "metal_tin_red": "#B8282A",
+    "metal_tin_gold": "#C9A040"
+   },
+   "fbx": "Assets/Art/Catalogue/kitchen/coador_pano.fbx",
+   "thumb": "Art/catalogue/final/kitchen/coador_pano.png",
+   "set": "brazil"
   },
   {
    "id": "coffee_machine",
@@ -4804,6 +6102,43 @@
    "recolour": true
   },
   {
+   "id": "cuscuzeira",
+   "cat": "kitchen",
+   "name": "Cuscuzeira: enamel couscous steamer",
+   "size": [
+    0.243,
+    0.205,
+    0.238
+   ],
+   "tris": 7216,
+   "materials": {
+    "metal_enamel_white": "#F1EFEA",
+    "metal_enamel_blue": "#2D4E8C",
+    "metal_enamel_chip": "#2A2A2C",
+    "metal_aluminium_brushed": "#B9BEC2"
+   },
+   "fbx": "Assets/Art/Catalogue/kitchen/cuscuzeira.fbx",
+   "thumb": "Art/catalogue/final/kitchen/cuscuzeira.png",
+   "set": "brazil",
+   "parts": [
+    {
+     "name": "lid",
+     "kind": "lid"
+    }
+   ],
+   "insides": [
+    {
+     "name": "pot",
+     "part": "lid",
+     "size": [
+      0.12,
+      0.12,
+      0.07
+     ]
+    }
+   ]
+  },
+  {
    "id": "delivery_crate",
    "cat": "kitchen",
    "name": "wooden crate that shopping is delivered in",
@@ -4870,6 +6205,106 @@
    "thumb": "Art/catalogue/final/kitchen/electric_stove.png",
    "source": "Poly Haven: electric_stove (CC0), by Kuutti Siitonen",
    "recolour": true
+  },
+  {
+   "id": "filtro_barro",
+   "cat": "kitchen",
+   "name": "Filtro de barro: clay water filter with its tap, on a stand",
+   "size": [
+    0.3,
+    0.336,
+    0.505
+   ],
+   "tris": 7090,
+   "materials": {
+    "wood_pine_stand": "#B9895A",
+    "ceramic_terracotta_slip": "#B5643E",
+    "ceramic_terracotta_band": "#C9784E",
+    "ceramic_terracotta_damp": "#8C4A2C",
+    "metal_chrome": "#C8CCD0",
+    "glass_cup": "#D9E7E4",
+    "glass_water": "#B9CFCB"
+   },
+   "fbx": "Assets/Art/Catalogue/kitchen/filtro_barro.fbx",
+   "thumb": "Art/catalogue/final/kitchen/filtro_barro.png",
+   "set": "brazil",
+   "parts": [
+    {
+     "name": "lid",
+     "kind": "lid"
+    }
+   ],
+   "insides": []
+  },
+  {
+   "id": "fogao_lenha",
+   "cat": "kitchen",
+   "name": "Fog\u00e3o a lenha: tiled wood-fired stove with an iron hotplate, firebox and chimney",
+   "size": [
+    1.34,
+    0.67,
+    1.62
+   ],
+   "tris": 8814,
+   "materials": {
+    "ceramic_tile_white": "#F1EFE9",
+    "ceramic_grout": "#C9C4BA",
+    "ceramic_tile_blue": "#2F5C9A",
+    "paint_soot": "#151312",
+    "wood_bark": "#4E3626",
+    "wood_firewood": "#8A6A48",
+    "paint_vermelhao": "#A0322A",
+    "metal_cast_iron": "#2A2827",
+    "metal_brass": "#B48C3C",
+    "metal_iron_polished": "#4A4644",
+    "lamp_ember": "#FF5A1E",
+    "metal_enamel_kettle": "#D8D3C8"
+   },
+   "fbx": "Assets/Art/Catalogue/kitchen/fogao_lenha.fbx",
+   "thumb": "Art/catalogue/final/kitchen/fogao_lenha.png",
+   "set": "brazil",
+   "parts": [
+    {
+     "name": "boca_1",
+     "kind": "lid"
+    },
+    {
+     "name": "boca_2",
+     "kind": "lid"
+    },
+    {
+     "name": "firebox_door",
+     "kind": "door"
+    },
+    {
+     "name": "ash_door",
+     "kind": "door"
+    },
+    {
+     "name": "oven_door",
+     "kind": "flap"
+    }
+   ],
+   "insides": [
+    {
+     "name": "oven",
+     "part": "oven_door",
+     "size": [
+      0.37,
+      0.5,
+      0.33
+     ]
+    },
+    {
+     "name": "firebox",
+     "part": "firebox_door",
+     "size": [
+      0.24,
+      0.48,
+      0.19
+     ]
+    }
+   ]
   },
   {
    "id": "fridge_retro",
@@ -5040,6 +6475,105 @@
    "thumb": "Art/catalogue/final/kitchen/fruit_bowl.png"
   },
   {
+   "id": "fruteira_tropical",
+   "cat": "kitchen",
+   "name": "Fruit bowl: mango, papaya, pineapple and bananas",
+   "size": [
+    0.454,
+    0.413,
+    0.354
+   ],
+   "tris": 11300,
+   "materials": {
+    "wood_bowl_light": "#B98A58",
+    "wood_bowl_rim": "#6E4428",
+    "plant_pineapple": "#C9952E",
+    "plant_pineapple_eye": "#6E5222",
+    "plant_pineapple_crown": "#4E7A3A",
+    "plant_papaya_skin": "#E8A02E",
+    "plant_papaya_flesh": "#F2753A",
+    "plant_papaya_cavity": "#E86A2E",
+    "plant_papaya_seed": "#1E1A16",
+    "plant_papaya_green": "#8AA83A",
+    "plant_fruit_mango_green": "#7AA040",
+    "plant_fruit_mango_blush": "#C8452E",
+    "plant_fruit_banana": "#E9C944",
+    "plant_banana_stalk": "#5E6E2E",
+    "plant_fruit_maracuja": "#D9C24A",
+    "plant_fruit_lime": "#6EA537"
+   },
+   "fbx": "Assets/Art/Catalogue/kitchen/fruteira_tropical.fbx",
+   "thumb": "Art/catalogue/final/kitchen/fruteira_tropical.png",
+   "set": "brazil"
+  },
+  {
+   "id": "garrafa_termica",
+   "cat": "kitchen",
+   "name": "Coffee thermos with little glasses on a tray",
+   "size": [
+    0.334,
+    0.324,
+    0.291
+   ],
+   "tris": 4412,
+   "materials": {
+    "metal_steel_tray": "#B9BDC0",
+    "plastic_thermos_red": "#B8262A",
+    "metal_chrome": "#C8CCD0",
+    "plastic_white": "#F1EFEA",
+    "glass_cup": "#D9E7E4",
+    "paint_coffee": "#3A2214",
+    "ceramic_sugar_bowl": "#F4F1EA",
+    "paint_sugar": "#FBFAF4"
+   },
+   "fbx": "Assets/Art/Catalogue/kitchen/garrafa_termica.fbx",
+   "thumb": "Art/catalogue/final/kitchen/garrafa_termica.png",
+   "set": "brazil"
+  },
+  {
+   "id": "gongfu_tea_tray",
+   "cat": "kitchen",
+   "name": "Gongfu tea tray: slatted wooden tray, Yixing clay teapot, cups and a pitcher",
+   "size": [
+    0.53,
+    0.32,
+    0.21
+   ],
+   "tris": 8924,
+   "materials": {
+    "wood_ebony_tray": "#3A2518",
+    "wood_tray_slat": "#4E3322",
+    "ceramic_yixing_clay": "#7A3B2A",
+    "ceramic_celadon_cup": "#C9DCC4",
+    "paint_tea_amber": "#B5651D",
+    "glass_pitcher": "#D9E7E4",
+    "wood_bamboo": "#C9A66B",
+    "ceramic_toad_gold": "#C9962F"
+   },
+   "fbx": "Assets/Art/Catalogue/kitchen/gongfu_tea_tray.fbx",
+   "thumb": "Art/catalogue/final/kitchen/gongfu_tea_tray.png",
+   "set": "china"
+  },
+  {
+   "id": "gzhel_teapot",
+   "cat": "kitchen",
+   "name": "Gzhel teapot and cups: cobalt on white porcelain",
+   "size": [
+    0.286,
+    0.31,
+    0.161
+   ],
+   "tris": 8445,
+   "materials": {
+    "ceramic_gzhel_white": "#F6F6F2",
+    "paint_gzhel_wash": "#6E8ED0",
+    "paint_gzhel_cobalt": "#1E3E98"
+   },
+   "fbx": "Assets/Art/Catalogue/kitchen/gzhel_teapot.fbx",
+   "thumb": "Art/catalogue/final/kitchen/gzhel_teapot.png",
+   "set": "russia"
+  },
+  {
    "id": "hamburger_buns",
    "cat": "kitchen",
    "name": "Hamburger Buns",
@@ -5088,6 +6622,57 @@
    "recolour": true
   },
   {
+   "id": "kadka_cabbage",
+   "cat": "kitchen",
+   "name": "Kadka: oak tub of pickled cabbage with a stone on the lid",
+   "size": [
+    0.521,
+    0.487,
+    0.6
+   ],
+   "tris": 2972,
+   "materials": {
+    "wood_oak_stave_0": "#8A6440",
+    "paint_hole_dark": "#1E140C",
+    "wood_oak_stave_1": "#7A5634",
+    "wood_oak_stave_2": "#9A7048",
+    "metal_iron_hoop": "#3A3634",
+    "plant_sauerkraut": "#E8DFA6",
+    "plant_carrot_shred": "#E8862A",
+    "fabric_linen_white": "#F1ECE0",
+    "wood_press_board": "#C9A06A",
+    "ceramic_river_stone": "#7E7A72"
+   },
+   "fbx": "Assets/Art/Catalogue/kitchen/kadka_cabbage.fbx",
+   "thumb": "Art/catalogue/final/kitchen/kadka_cabbage.png",
+   "set": "russia"
+  },
+  {
+   "id": "karavai",
+   "cat": "kitchen",
+   "name": "Karavai: round decorated bread on a rushnyk, with a salt cellar",
+   "size": [
+    0.716,
+    0.41,
+    0.197
+   ],
+   "tris": 11552,
+   "materials": {
+    "wood_board_oak": "#9A7048",
+    "fabric_linen_white": "#F1ECE0",
+    "fabric_cross_stitch_red": "#B8202A",
+    "plant_bread_crust": "#B8702E",
+    "plant_bread_gloss": "#D8963E",
+    "plant_bread_dark": "#8A4A1E",
+    "ceramic_salt_cellar": "#F4F2EC",
+    "paint_salt": "#FBFAF4",
+    "paint_cobalt": "#21418F"
+   },
+   "fbx": "Assets/Art/Catalogue/kitchen/karavai.fbx",
+   "thumb": "Art/catalogue/final/kitchen/karavai.png",
+   "set": "russia"
+  },
+  {
    "id": "kettle",
    "cat": "kitchen",
    "name": "electric kettle, pastel",
@@ -5104,6 +6689,26 @@
    },
    "fbx": "Assets/Art/Catalogue/kitchen/kettle.fbx",
    "thumb": "Art/catalogue/final/kitchen/kettle.png"
+  },
+  {
+   "id": "khokhloma_set",
+   "cat": "kitchen",
+   "name": "Khokhloma bowl and spoons: gold, red and black painted wood",
+   "size": [
+    0.355,
+    0.423,
+    0.089
+   ],
+   "tris": 6919,
+   "materials": {
+    "paint_khokhloma_black": "#16110F",
+    "paint_khokhloma_gold": "#D9A83A",
+    "paint_khokhloma_red": "#C8202A",
+    "paint_khokhloma_green": "#3A7A2E"
+   },
+   "fbx": "Assets/Art/Catalogue/kitchen/khokhloma_set.fbx",
+   "thumb": "Art/catalogue/final/kitchen/khokhloma_set.png",
+   "set": "russia"
   },
   {
    "id": "kitchen_base_single",
@@ -5834,6 +7439,62 @@
    "recolour": true
   },
   {
+   "id": "moringa",
+   "cat": "kitchen",
+   "name": "Moringa: clay water jug with a cup for a lid",
+   "size": [
+    0.272,
+    0.272,
+    0.263
+   ],
+   "tris": 5808,
+   "materials": {
+    "ceramic_terracotta": "#B86A43",
+    "ceramic_terracotta_incised": "#7C3E22",
+    "ceramic_terracotta_damp": "#8C4A2C",
+    "fabric_crochet_white": "#F1ECE0",
+    "fabric_crochet_shadow": "#D9D2C2"
+   },
+   "fbx": "Assets/Art/Catalogue/kitchen/moringa.fbx",
+   "thumb": "Art/catalogue/final/kitchen/moringa.png",
+   "set": "brazil"
+  },
+  {
+   "id": "panela_barro",
+   "cat": "kitchen",
+   "name": "Panela de barro: black clay cooking pot with its lid",
+   "size": [
+    0.382,
+    0.329,
+    0.179
+   ],
+   "tris": 4672,
+   "materials": {
+    "ceramic_panela_black": "#262220",
+    "ceramic_panela_brown": "#4E3426"
+   },
+   "fbx": "Assets/Art/Catalogue/kitchen/panela_barro.fbx",
+   "thumb": "Art/catalogue/final/kitchen/panela_barro.png",
+   "set": "brazil",
+   "parts": [
+    {
+     "name": "lid",
+     "kind": "lid"
+    }
+   ],
+   "insides": [
+    {
+     "name": "pot",
+     "part": "lid",
+     "size": [
+      0.18,
+      0.18,
+      0.073
+     ]
+    }
+   ]
+  },
+  {
    "id": "pantry_tall",
    "cat": "kitchen",
    "name": "tall pantry cupboard, two doors, six shelves",
@@ -5920,6 +7581,60 @@
    ]
   },
   {
+   "id": "pechka",
+   "cat": "kitchen",
+   "name": "Russian stove (pechka): whitewashed, blue-and-white tiled front, oven mouth with iron door, sleeping ledge on top with a quilt, steps up, chimney",
+   "size": [
+    2.9,
+    1.59,
+    2.733
+   ],
+   "tris": 63876,
+   "materials": {
+    "paint_whitewash": "#F1EEE6",
+    "paint_whitewash_soot": "#D9D3C6",
+    "stone_oven_soot": "#2A2522",
+    "ceramic_izrazets_white": "#F4F1E8",
+    "ceramic_izrazets_blue": "#6F8FCB",
+    "ceramic_izrazets_cobalt": "#2C4F9E",
+    "ceramic_izrazets_ochre": "#D69A3A",
+    "metal_iron_black": "#2E2C2B",
+    "wood_pine_old": "#A97A4C",
+    "fabric_quilt_cream": "#EFE3C8",
+    "fabric_quilt_red": "#B8312F",
+    "fabric_quilt_green": "#4E7B4A",
+    "fabric_quilt_ochre": "#D9A441",
+    "fabric_linen_pillow": "#F3EEE2",
+    "wood_pine_edge": "#8A5F38",
+    "wood_birch_log": "#E6DFD0",
+    "wood_log_end": "#C9A272",
+    "lamp_ember_glow": "#FF8A3A"
+   },
+   "fbx": "Assets/Art/Catalogue/kitchen/pechka.fbx",
+   "thumb": "Art/catalogue/final/kitchen/pechka.png",
+   "set": "russia"
+  },
+  {
+   "id": "pilao",
+   "cat": "kitchen",
+   "name": "Pil\u00e3o: floor-standing wooden mortar and pestle",
+   "size": [
+    0.329,
+    0.329,
+    1.412
+   ],
+   "tris": 3352,
+   "materials": {
+    "wood_pilao": "#8A6440",
+    "wood_pilao_adze": "#6E4C2E",
+    "wood_pilao_worn": "#A98A66",
+    "wood_pilao_inside": "#3A2818"
+   },
+   "fbx": "Assets/Art/Catalogue/kitchen/pilao.fbx",
+   "thumb": "Art/catalogue/final/kitchen/pilao.png",
+   "set": "brazil"
+  },
+  {
    "id": "plastic_thermos",
    "cat": "kitchen",
    "name": "Plastic Thermos",
@@ -5942,6 +7657,31 @@
    "thumb": "Art/catalogue/final/kitchen/plastic_thermos.png",
    "source": "Poly Haven: plastic_thermos (CC0), by PierreB3D",
    "recolour": true
+  },
+  {
+   "id": "podstakannik",
+   "cat": "kitchen",
+   "name": "Tea glasses in silver holders (podstakanniki)",
+   "size": [
+    0.216,
+    0.214,
+    0.158
+   ],
+   "tris": 3452,
+   "materials": {
+    "ceramic_porcelain_white": "#F4F2EC",
+    "paint_sugar": "#FBFAF4",
+    "metal_nickel_silver": "#C5C3B8",
+    "metal_nickel_shadow": "#7E7C74",
+    "paint_star_red": "#B8202A",
+    "glass_faceted": "#E3EEF0",
+    "paint_tea_amber": "#9A4E14",
+    "plant_lemon_rind": "#E8C42A",
+    "plant_lemon_slice": "#F4E06A"
+   },
+   "fbx": "Assets/Art/Catalogue/kitchen/podstakannik.fbx",
+   "thumb": "Art/catalogue/final/kitchen/podstakannik.png",
+   "set": "russia"
   },
   {
    "id": "pot_enamel_01",
@@ -5990,6 +7730,27 @@
    "thumb": "Art/catalogue/final/kitchen/pot_plant_herbs.png"
   },
   {
+   "id": "rice_bowls_set",
+   "cat": "kitchen",
+   "name": "Rice bowls with chopsticks on rests: blue and white",
+   "size": [
+    0.352,
+    0.38,
+    0.083
+   ],
+   "tris": 16556,
+   "materials": {
+    "wood_bamboo_tray": "#C9A66B",
+    "ceramic_blue_white": "#F2F2EE",
+    "paint_cobalt": "#21418F",
+    "paint_lacquer_red": "#8E1F1C",
+    "paint_chopstick_tip": "#1E1514"
+   },
+   "fbx": "Assets/Art/Catalogue/kitchen/rice_bowls_set.fbx",
+   "thumb": "Art/catalogue/final/kitchen/rice_bowls_set.png",
+   "set": "china"
+  },
+  {
    "id": "rice_cooker",
    "cat": "kitchen",
    "name": "cute rice cooker",
@@ -6008,6 +7769,54 @@
    },
    "fbx": "Assets/Art/Catalogue/kitchen/rice_cooker.fbx",
    "thumb": "Art/catalogue/final/kitchen/rice_cooker.png"
+  },
+  {
+   "id": "russian_food_cans_01",
+   "cat": "kitchen",
+   "name": "Russian Food Cans",
+   "size": [
+    0.142,
+    0.046,
+    0.085
+   ],
+   "tris": 1348,
+   "materials": {
+    "cc0_russian_food_cans_01": "#FFFFFF"
+   },
+   "textures": {
+    "cc0_russian_food_cans_01": {
+     "tex": "Assets/Art/Catalogue/kitchen/tex/russian_food_cans_01.jpg",
+     "lum": 0.3799
+    }
+   },
+   "fbx": "Assets/Art/Catalogue/kitchen/russian_food_cans_01.fbx",
+   "thumb": "Art/catalogue/final/kitchen/russian_food_cans_01.png",
+   "source": "Poly Haven: russian_food_cans_01 (CC0), by Kosan Aziz",
+   "recolour": true,
+   "set": "russia"
+  },
+  {
+   "id": "samovar",
+   "cat": "kitchen",
+   "name": "Russian samovar: brass, tap and teapot on the crown",
+   "size": [
+    0.375,
+    0.363,
+    0.578
+   ],
+   "tris": 17300,
+   "materials": {
+    "metal_brass_samovar": "#CFA548",
+    "metal_brass_chased": "#A9832F",
+    "wood_samovar_grip": "#1E1512",
+    "ceramic_teapot_white": "#F5F1EA",
+    "ceramic_teapot_gold": "#D4AA4A",
+    "ceramic_teapot_rose": "#C8435A",
+    "ceramic_teapot_leaf": "#4C8A50"
+   },
+   "fbx": "Assets/Art/Catalogue/kitchen/samovar.fbx",
+   "thumb": "Art/catalogue/final/kitchen/samovar.png",
+   "set": "russia"
   },
   {
    "id": "spice_rack",
@@ -6224,6 +8033,93 @@
    ]
   },
   {
+   "id": "tuesok",
+   "cat": "kitchen",
+   "name": "Tuesok: birch-bark boxes",
+   "size": [
+    0.276,
+    0.251,
+    0.283
+   ],
+   "tris": 4374,
+   "materials": {
+    "wood_birch_bark": "#EDE6D2",
+    "wood_birch_lenticel": "#3A3430",
+    "wood_bark_under": "#8A5A30",
+    "wood_bark_inner": "#C9965A",
+    "wood_lid_pine": "#B98A56"
+   },
+   "fbx": "Assets/Art/Catalogue/kitchen/tuesok.fbx",
+   "thumb": "Art/catalogue/final/kitchen/tuesok.png",
+   "set": "russia",
+   "parts": [
+    {
+     "name": "tuesok_large_lid",
+     "kind": "lid"
+    },
+    {
+     "name": "tuesok_medium_lid",
+     "kind": "lid"
+    },
+    {
+     "name": "tuesok_small_lid",
+     "kind": "lid"
+    }
+   ],
+   "insides": [
+    {
+     "name": "tuesok_large",
+     "part": "tuesok_large_lid",
+     "size": [
+      0.105,
+      0.105,
+      0.196
+     ]
+    },
+    {
+     "name": "tuesok_medium",
+     "part": "tuesok_medium_lid",
+     "size": [
+      0.077,
+      0.077,
+      0.126
+     ]
+    },
+    {
+     "name": "tuesok_small",
+     "part": "tuesok_small_lid",
+     "size": [
+      0.056,
+      0.056,
+      0.076
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ukhvat_rack",
+   "cat": "kitchen",
+   "name": "Oven fork (ukhvat), poker and bread peel in a rack",
+   "size": [
+    0.828,
+    0.158,
+    1.687
+   ],
+   "tris": 1848,
+   "materials": {
+    "wood_pine_old": "#B98A56",
+    "wood_birch_pole": "#D2B48A",
+    "wood_pole_worn": "#A8865A",
+    "metal_forged_iron": "#2E2C2B",
+    "wood_peel_aspen": "#D8BE90",
+    "wood_scorched": "#4A3220",
+    "fabric_goose_feather": "#EDE8DC"
+   },
+   "fbx": "Assets/Art/Catalogue/kitchen/ukhvat_rack.fbx",
+   "thumb": "Art/catalogue/final/kitchen/ukhvat_rack.png",
+   "set": "russia"
+  },
+  {
    "id": "vintage_electric_kettle",
    "cat": "kitchen",
    "name": "Vintage Electric Kettle",
@@ -6349,6 +8245,26 @@
    "recolour": true
   },
   {
+   "id": "wok",
+   "cat": "kitchen",
+   "name": "Wok: carbon steel with a wooden handle",
+   "size": [
+    0.368,
+    0.736,
+    0.177
+   ],
+   "tris": 6600,
+   "materials": {
+    "metal_wok_seasoned": "#3A332E",
+    "metal_wok_patina": "#5A4535",
+    "wood_wok_handle": "#8A5A34",
+    "metal_iron_black": "#2E2C2B"
+   },
+   "fbx": "Assets/Art/Catalogue/kitchen/wok.fbx",
+   "thumb": "Art/catalogue/final/kitchen/wok.png",
+   "set": "china"
+  },
+  {
    "id": "wooden_bowl_01",
    "cat": "kitchen",
    "name": "Wooden Bowl 1",
@@ -6467,6 +8383,41 @@
    "thumb": "Art/catalogue/final/kitchen/yellow_onion.png",
    "source": "Poly Haven: yellow_onion (CC0), by Kuutti Siitonen",
    "recolour": true
+  },
+  {
+   "id": "zakatki_shelf",
+   "cat": "kitchen",
+   "name": "Shelf of preserving jars: pickles, tomatoes and jam",
+   "size": [
+    0.9,
+    0.32,
+    1.6
+   ],
+   "tris": 20604,
+   "materials": {
+    "paint_shelf_white": "#E9E4D8",
+    "glass_jar": "#D9E7E4",
+    "glass_brine": "#C8CF9A",
+    "plant_pickle": "#5E7A2E",
+    "plant_dill": "#7A8A3A",
+    "plant_garlic": "#EDE6D2",
+    "metal_tin_lid": "#C9C6B8",
+    "paper_label": "#F1EBD8",
+    "paint_ink_blue": "#2A3A7E",
+    "glass_brine_red": "#D88A6A",
+    "plant_tomato_pickled": "#C8302A",
+    "paint_jam_strawberry": "#9E1A2A",
+    "fabric_jam_cloth_check": "#C8202A",
+    "fabric_string_white": "#EDE8DC",
+    "paint_jam_blackcurrant": "#3A1428",
+    "fabric_jam_cloth_blue": "#2E4E9E",
+    "paint_jam_apricot": "#E08A2A",
+    "paint_lecho": "#D8502A",
+    "plant_mushroom_pickled": "#8A6440"
+   },
+   "fbx": "Assets/Art/Catalogue/kitchen/zakatki_shelf.fbx",
+   "thumb": "Art/catalogue/final/kitchen/zakatki_shelf.png",
+   "set": "russia"
   },
   {
    "id": "brass_candleholders",
@@ -7084,6 +9035,30 @@
    "thumb": "Art/catalogue/final/lights/lamp_table_mushroom.png"
   },
   {
+   "id": "lampiao",
+   "cat": "lights",
+   "name": "Lampi\u00e3o: kerosene lantern",
+   "size": [
+    0.185,
+    0.185,
+    0.388
+   ],
+   "tris": 4836,
+   "materials": {
+    "paint_lantern_red": "#A82A24",
+    "metal_tin_worn": "#9EA2A4",
+    "metal_brass": "#B48C3C",
+    "glass_globe": "#E4ECE8",
+    "lamp_flame": "#FFB04A",
+    "metal_wire": "#5A5C5E",
+    "paint_soot": "#151312",
+    "wood_handle_black": "#2A2420"
+   },
+   "fbx": "Assets/Art/Catalogue/lights/lampiao.fbx",
+   "thumb": "Art/catalogue/final/lights/lampiao.png",
+   "set": "brazil"
+  },
+  {
    "id": "lantern_01",
    "cat": "lights",
    "name": "Lantern 1",
@@ -7161,6 +9136,52 @@
    },
    "fbx": "Assets/Art/Catalogue/lights/lantern_garden.fbx",
    "thumb": "Art/catalogue/final/lights/lantern_garden.png"
+  },
+  {
+   "id": "lantern_palace",
+   "cat": "lights",
+   "name": "Chinese palace lantern: hexagonal rosewood frame, painted silk panels, tassels",
+   "size": [
+    0.535,
+    0.613,
+    0.904
+   ],
+   "tris": 11411,
+   "materials": {
+    "wood_hongmu": "#5B2A1F",
+    "lamp_shade": "#F3E2B8",
+    "paint_silk_peony": "#C8435A",
+    "paint_gilt": "#D7A944",
+    "paint_silk_leaf": "#4C8A50",
+    "paint_silk_bird": "#3E6DB0",
+    "fabric_tassel_red": "#C21F27",
+    "glass_bead_red": "#B0242C",
+    "metal_iron_black": "#2E2C2B"
+   },
+   "fbx": "Assets/Art/Catalogue/lights/lantern_palace.fbx",
+   "thumb": "Art/catalogue/final/lights/lantern_palace.png",
+   "set": "china"
+  },
+  {
+   "id": "lantern_red_silk",
+   "cat": "lights",
+   "name": "Chinese red silk lantern with a gold tassel, hanging",
+   "size": [
+    0.345,
+    0.345,
+    0.792
+   ],
+   "tris": 9415,
+   "materials": {
+    "lamp_shade_red": "#D2232A",
+    "paint_lantern_gold": "#E0B04A",
+    "paint_lacquer_black": "#1E1514",
+    "fabric_tassel_red": "#C21F27",
+    "fabric_cord_gold": "#D8A93E"
+   },
+   "fbx": "Assets/Art/Catalogue/lights/lantern_red_silk.fbx",
+   "thumb": "Art/catalogue/final/lights/lantern_red_silk.png",
+   "set": "china"
   },
   {
    "id": "laser_machine",
@@ -8056,6 +10077,30 @@
    "recolour": true
   },
   {
+   "id": "bromelia",
+   "cat": "plants",
+   "name": "Bromeliad in a clay pot",
+   "size": [
+    0.59,
+    0.6,
+    0.431
+   ],
+   "tris": 11324,
+   "materials": {
+    "ceramic_terracotta": "#B86A43",
+    "plant_bark_mix": "#3A2818",
+    "plant_bromeliad_leaf_light": "#5E9A44",
+    "plant_bromeliad_band": "#8ABA66",
+    "plant_bromeliad_leaf": "#3E7A34",
+    "glass_water": "#B9CFCB",
+    "plant_bromeliad_bract": "#D8202E",
+    "plant_bromeliad_flower": "#F4E070"
+   },
+   "fbx": "Assets/Art/Catalogue/plants/bromelia.fbx",
+   "thumb": "Art/catalogue/final/plants/bromelia.png",
+   "set": "brazil"
+  },
+  {
    "id": "bush_round",
    "cat": "plants",
    "name": "round garden bush",
@@ -8075,6 +10120,36 @@
    },
    "fbx": "Assets/Art/Catalogue/plants/bush_round.fbx",
    "thumb": "Art/catalogue/final/plants/bush_round.png"
+  },
+  {
+   "id": "fish_jar_lotus",
+   "cat": "plants",
+   "name": "Fish jar: glazed, with lotus and goldfish",
+   "size": [
+    0.543,
+    0.546,
+    0.744
+   ],
+   "tris": 14304,
+   "materials": {
+    "ceramic_jar_blue": "#2F5D7C",
+    "ceramic_jar_band": "#E9E4D4",
+    "paint_carp_orange": "#D9692A",
+    "paint_cobalt": "#21418F",
+    "wood_stand": "#3E1E14",
+    "glass_water_dark": "#24372F",
+    "plant_lotus_pad": "#4C7F36",
+    "plant_lotus_pad_vein": "#79A85A",
+    "paint_goldfish": "#E8742A",
+    "paint_goldfish_white": "#F4EDE2",
+    "plant_lotus_stem": "#5D8A3E",
+    "plant_lotus_petal": "#F2B9C6",
+    "plant_lotus_tip": "#D9667F",
+    "plant_lotus_seedhead": "#C8C36A"
+   },
+   "fbx": "Assets/Art/Catalogue/plants/fish_jar_lotus.fbx",
+   "thumb": "Art/catalogue/final/plants/fish_jar_lotus.png",
+   "set": "china"
   },
   {
    "id": "flowers_sunflowers",
@@ -8138,6 +10213,32 @@
    },
    "fbx": "Assets/Art/Catalogue/plants/flowers_vase_roses.fbx",
    "thumb": "Art/catalogue/final/plants/flowers_vase_roses.png"
+  },
+  {
+   "id": "lucky_bamboo",
+   "cat": "plants",
+   "name": "Lucky bamboo in a blue-and-white pot",
+   "size": [
+    0.355,
+    0.403,
+    0.537
+   ],
+   "tris": 25128,
+   "materials": {
+    "ceramic_blue_white": "#F2F2EE",
+    "paint_cobalt": "#21418F",
+    "glass_water": "#B9CFCB",
+    "ceramic_pebble_white": "#E8E4DA",
+    "plant_bamboo_stalk": "#7FA84A",
+    "plant_bamboo_node": "#5E8636",
+    "plant_bamboo_cut": "#C9D79A",
+    "plant_leaf_young": "#7BAE45",
+    "plant_leaf": "#4F8A35",
+    "fabric_ribbon_gold": "#D4A63A"
+   },
+   "fbx": "Assets/Art/Catalogue/plants/lucky_bamboo.fbx",
+   "thumb": "Art/catalogue/final/plants/lucky_bamboo.png",
+   "set": "china"
   },
   {
    "id": "plant_bonsai",
@@ -8319,6 +10420,28 @@
    },
    "fbx": "Assets/Art/Catalogue/plants/planter_box.fbx",
    "thumb": "Art/catalogue/final/plants/planter_box.png"
+  },
+  {
+   "id": "samambaia",
+   "cat": "plants",
+   "name": "Samambaia: hanging fern in a fibre pot",
+   "size": [
+    0.936,
+    0.854,
+    0.982
+   ],
+   "tris": 30926,
+   "materials": {
+    "wood_xaxim_fibre": "#4A3022",
+    "wood_xaxim_strand": "#6A4630",
+    "plant_fern_rib": "#3E6E2A",
+    "plant_fern_light": "#76AE48",
+    "plant_fern": "#4E8A34",
+    "metal_iron_black": "#2E2C2B"
+   },
+   "fbx": "Assets/Art/Catalogue/plants/samambaia.fbx",
+   "thumb": "Art/catalogue/final/plants/samambaia.png",
+   "set": "brazil"
   },
   {
    "id": "tree_garden",
@@ -8528,6 +10651,46 @@
    "thumb": "Art/catalogue/final/seating/armchair_wingback.png"
   },
   {
+   "id": "banco_rustico",
+   "cat": "seating",
+   "name": "Rustic long bench of reclaimed wood",
+   "size": [
+    1.808,
+    0.32,
+    0.456
+   ],
+   "tris": 2782,
+   "materials": {
+    "wood_peroba_reclaimed": "#8A5A36",
+    "wood_peroba_worn": "#A97A50",
+    "wood_peroba_streak": "#6A4026",
+    "paint_nail_hole": "#2A1A10",
+    "paint_old_blue": "#5E86A0"
+   },
+   "fbx": "Assets/Art/Catalogue/seating/banco_rustico.fbx",
+   "thumb": "Art/catalogue/final/seating/banco_rustico.png",
+   "set": "brazil"
+  },
+  {
+   "id": "banya_polok",
+   "cat": "seating",
+   "name": "Russian banya bench (polok): two tiers of pale linden slats, wooden headrest",
+   "size": [
+    1.9,
+    0.91,
+    1.06
+   ],
+   "tris": 4264,
+   "materials": {
+    "wood_linden": "#E8CFA0",
+    "wood_linden_frame": "#CDAF7C",
+    "fabric_banya_felt": "#E9E2D2"
+   },
+   "fbx": "Assets/Art/Catalogue/seating/banya_polok.fbx",
+   "thumb": "Art/catalogue/final/seating/banya_polok.png",
+   "set": "russia"
+  },
+  {
    "id": "bar_chair_round_01",
    "cat": "seating",
    "name": "Bar Chair Round 1",
@@ -8626,6 +10789,26 @@
    },
    "fbx": "Assets/Art/Catalogue/seating/bench_wooden.fbx",
    "thumb": "Art/catalogue/final/seating/bench_wooden.png"
+  },
+  {
+   "id": "cadeira_balanco",
+   "cat": "seating",
+   "name": "Brazilian cadeira de balan\u00e7o: bentwood rocking chair with woven cane seat and back",
+   "size": [
+    0.524,
+    1.013,
+    1.136
+   ],
+   "tris": 11460,
+   "materials": {
+    "wood_imbuia": "#4A2C1C",
+    "wood_imbuia_turned": "#5C3824",
+    "wood_cane_shadow": "#6B4F2E",
+    "wood_cane_palhinha": "#D8B97E"
+   },
+   "fbx": "Assets/Art/Catalogue/seating/cadeira_balanco.fbx",
+   "thumb": "Art/catalogue/final/seating/cadeira_balanco.png",
+   "set": "brazil"
   },
   {
    "id": "chinese_armchair",
@@ -8759,6 +10942,26 @@
    "thumb": "Art/catalogue/final/seating/dining_chair_wood.png"
   },
   {
+   "id": "drum_stool_porcelain",
+   "cat": "seating",
+   "name": "Chinese garden drum stool: blue-and-white porcelain",
+   "size": [
+    0.417,
+    0.447,
+    0.465
+   ],
+   "tris": 13600,
+   "materials": {
+    "ceramic_porcelain_white": "#F4F1EA",
+    "ceramic_cobalt": "#25478F",
+    "ceramic_cobalt_wash": "#6C8CC8",
+    "ceramic_porcelain_inside": "#C9C3B6"
+   },
+   "fbx": "Assets/Art/Catalogue/seating/drum_stool_porcelain.fbx",
+   "thumb": "Art/catalogue/final/seating/drum_stool_porcelain.png",
+   "set": "china"
+  },
+  {
    "id": "egg_chair_hanging",
    "cat": "seating",
    "name": "hanging egg chair, rattan, with stand",
@@ -8776,6 +10979,25 @@
    },
    "fbx": "Assets/Art/Catalogue/seating/egg_chair_hanging.fbx",
    "thumb": "Art/catalogue/final/seating/egg_chair_hanging.png"
+  },
+  {
+   "id": "floor_cushion_silk",
+   "cat": "seating",
+   "name": "Chinese floor cushion: round, red silk brocade, knotted centre",
+   "size": [
+    0.552,
+    0.564,
+    0.156
+   ],
+   "tris": 8444,
+   "materials": {
+    "fabric_brocade_red": "#B3202A",
+    "fabric_cord_gold": "#D8A93E",
+    "fabric_brocade_gold": "#C08A2A"
+   },
+   "fbx": "Assets/Art/Catalogue/seating/floor_cushion_silk.fbx",
+   "thumb": "Art/catalogue/final/seating/floor_cushion_silk.png",
+   "set": "china"
   },
   {
    "id": "floor_cushion_square",
@@ -8886,6 +11108,28 @@
    "recolour": true
   },
   {
+   "id": "lavka",
+   "cat": "seating",
+   "name": "Lavka: long plank wall bench",
+   "size": [
+    2.0,
+    0.58,
+    0.468
+   ],
+   "tris": 1328,
+   "materials": {
+    "wood_pine_old": "#B98A56",
+    "wood_pine_dark": "#7A5634",
+    "wood_pine_worn": "#D2A874",
+    "fabric_homespun_cream": "#E9DFC6",
+    "fabric_homespun_blue": "#2E4E7E",
+    "fabric_homespun_red": "#A8302A"
+   },
+   "fbx": "Assets/Art/Catalogue/seating/lavka.fbx",
+   "thumb": "Art/catalogue/final/seating/lavka.png",
+   "set": "russia"
+  },
+  {
    "id": "metal_stool_01",
    "cat": "seating",
    "name": "Metal Stool 1",
@@ -8980,6 +11224,26 @@
    "thumb": "Art/catalogue/final/seating/mid_century_lounge_chair.png",
    "source": "Poly Haven: mid_century_lounge_chair (CC0), by Kuutti Siitonen",
    "recolour": true
+  },
+  {
+   "id": "ming_armchair",
+   "cat": "seating",
+   "name": "Ming-style horseshoe armchair: huanghuali wood, curved back splat, woven seat",
+   "size": [
+    0.737,
+    0.637,
+    0.905
+   ],
+   "tris": 7466,
+   "materials": {
+    "wood_huanghuali": "#B07A45",
+    "wood_huanghuali_dark": "#8E5C31",
+    "wood_cane_shadow": "#6B4F2E",
+    "wood_cane_mat": "#D7B97C"
+   },
+   "fbx": "Assets/Art/Catalogue/seating/ming_armchair.fbx",
+   "thumb": "Art/catalogue/final/seating/ming_armchair.png",
+   "set": "china"
   },
   {
    "id": "modern_arm_chair_01",
@@ -9217,6 +11481,27 @@
    "recolour": true
   },
   {
+   "id": "poltrona_couro",
+   "cat": "seating",
+   "name": "Brazilian modernist lounge chair: jacaranda frame, slung leather seat and loose cushions",
+   "size": [
+    0.84,
+    0.808,
+    0.828
+   ],
+   "tris": 4792,
+   "materials": {
+    "wood_jacaranda": "#4A2418",
+    "fabric_leather_tan": "#9C5A2E",
+    "fabric_leather_strap": "#6E3A1C",
+    "metal_brass": "#B48C3C",
+    "fabric_stitch": "#E6D4B0"
+   },
+   "fbx": "Assets/Art/Catalogue/seating/poltrona_couro.fbx",
+   "thumb": "Art/catalogue/final/seating/poltrona_couro.png",
+   "set": "brazil"
+  },
+  {
    "id": "pouf_knitted",
    "cat": "seating",
    "name": "knitted pouf ottoman, peach",
@@ -9232,6 +11517,31 @@
    },
    "fbx": "Assets/Art/Catalogue/seating/pouf_knitted.fbx",
    "thumb": "Art/catalogue/final/seating/pouf_knitted.png"
+  },
+  {
+   "id": "rede_hammock",
+   "cat": "seating",
+   "name": "Brazilian rede: woven cotton hammock with crochet fringe, slung between two wall hooks",
+   "size": [
+    3.224,
+    1.594,
+    1.796
+   ],
+   "tris": 20016,
+   "materials": {
+    "fabric_rede_cream": "#F2E6CC",
+    "fabric_rede_red": "#C8372D",
+    "fabric_rede_orange": "#E8892B",
+    "fabric_rede_yellow": "#F1C232",
+    "fabric_rede_green": "#3E8E4E",
+    "fabric_rede_blue": "#2F6DB0",
+    "fabric_rede_cord": "#E9DCC0",
+    "metal_wall_plate": "#3A3836",
+    "metal_iron_hook": "#2C2B2A"
+   },
+   "fbx": "Assets/Art/Catalogue/seating/rede_hammock.fbx",
+   "thumb": "Art/catalogue/final/seating/rede_hammock.png",
+   "set": "brazil"
   },
   {
    "id": "rocking_chair",
@@ -9449,6 +11759,27 @@
    "thumb": "Art/catalogue/final/seating/stool_milking.png"
   },
   {
+   "id": "tamborete",
+   "cat": "seating",
+   "name": "Brazilian tamborete: low wooden stool with a cowhide leather seat",
+   "size": [
+    0.462,
+    0.462,
+    0.457
+   ],
+   "tris": 4168,
+   "materials": {
+    "wood_peroba": "#7A4E2C",
+    "wood_peroba_dark": "#5E3B21",
+    "fabric_cowhide_white": "#EFE6D6",
+    "fabric_cowhide_brown": "#6B3E22",
+    "metal_brass_nail": "#C9A24A"
+   },
+   "fbx": "Assets/Art/Catalogue/seating/tamborete.fbx",
+   "thumb": "Art/catalogue/final/seating/tamborete.png",
+   "set": "brazil"
+  },
+  {
    "id": "wooden_stool_01",
    "cat": "seating",
    "name": "Wooden Stool 1",
@@ -9519,6 +11850,33 @@
    "thumb": "Art/catalogue/final/seating/woodenchair_01.png",
    "source": "Poly Haven: WoodenChair_01 (CC0), by Jake Mobley",
    "recolour": true
+  },
+  {
+   "id": "balaio",
+   "cat": "storage",
+   "name": "Balaio: woven basket of fruit",
+   "size": [
+    0.513,
+    0.508,
+    0.288
+   ],
+   "tris": 13712,
+   "materials": {
+    "wood_taquara": "#C9A266",
+    "wood_taquara_dark": "#9A7444",
+    "plant_fruit_orange": "#E8862A",
+    "plant_fruit_lime": "#6EA537",
+    "plant_fruit_mango": "#E3A232",
+    "plant_fruit_mango_blush": "#C8452E",
+    "plant_fruit_maracuja": "#D9C24A",
+    "plant_fruit_caju": "#D8352A",
+    "plant_caju_nut": "#8A6A48",
+    "plant_fruit_banana": "#E9C944",
+    "plant_banana_stalk": "#5E6E2E"
+   },
+   "fbx": "Assets/Art/Catalogue/storage/balaio.fbx",
+   "thumb": "Art/catalogue/final/storage/balaio.png",
+   "set": "brazil"
   },
   {
    "id": "barrel_01",
@@ -9752,6 +12110,109 @@
    "thumb": "Art/catalogue/final/storage/coat_stand.png"
   },
   {
+   "id": "cristaleira",
+   "cat": "storage",
+   "name": "Cristaleira: glass-fronted cabinet with crockery",
+   "size": [
+    1.06,
+    0.45,
+    1.802
+   ],
+   "tris": 14172,
+   "materials": {
+    "wood_imbuia": "#4A2E1E",
+    "wood_imbuia_dark": "#2E1A10",
+    "metal_mirror_back": "#9AA6A8",
+    "glass_cabinet": "#CFE0DC",
+    "ceramic_porcelain_white": "#F4F2EC",
+    "paint_gilt": "#D7A944",
+    "paint_porcelain_rose": "#D86D86",
+    "glass_crystal": "#E3EEF0",
+    "metal_brass": "#B48C3C"
+   },
+   "fbx": "Assets/Art/Catalogue/storage/cristaleira.fbx",
+   "thumb": "Art/catalogue/final/storage/cristaleira.png",
+   "set": "brazil",
+   "parts": [
+    {
+     "name": "door_upper_left",
+     "kind": "door"
+    },
+    {
+     "name": "door_upper_right",
+     "kind": "door"
+    },
+    {
+     "name": "drawer",
+     "kind": "drawer"
+    },
+    {
+     "name": "door_lower_left",
+     "kind": "door"
+    },
+    {
+     "name": "door_lower_right",
+     "kind": "door"
+    }
+   ],
+   "insides": [
+    {
+     "name": "shelf_1",
+     "part": "door_upper_left",
+     "size": [
+      0.916,
+      0.34,
+      0.258
+     ]
+    },
+    {
+     "name": "shelf_2",
+     "part": null,
+     "size": [
+      0.916,
+      0.34,
+      0.278
+     ]
+    },
+    {
+     "name": "shelf_3",
+     "part": null,
+     "size": [
+      0.916,
+      0.34,
+      0.238
+     ]
+    },
+    {
+     "name": "drawer",
+     "part": "drawer",
+     "size": [
+      0.896,
+      0.34,
+      0.12
+     ]
+    },
+    {
+     "name": "cupboard_left",
+     "part": "door_lower_left",
+     "size": [
+      0.438,
+      0.35,
+      0.57
+     ]
+    },
+    {
+     "name": "cupboard_right",
+     "part": "door_lower_right",
+     "size": [
+      0.438,
+      0.35,
+      0.57
+     ]
+    }
+   ]
+  },
+  {
    "id": "cube_shelf",
    "cat": "storage",
    "name": "cube shelf with baskets",
@@ -9868,6 +12329,71 @@
       0.966,
       0.405,
       0.165
+     ]
+    }
+   ]
+  },
+  {
+   "id": "duobaoge_shelf",
+   "cat": "storage",
+   "name": "Curio shelf (duobaoge): staggered compartments with porcelain and jade",
+   "size": [
+    1.0,
+    0.368,
+    1.874
+   ],
+   "tris": 13212,
+   "materials": {
+    "wood_rosewood": "#4E2518",
+    "wood_rosewood_dark": "#2E140D",
+    "ceramic_blue_white": "#F2F2EE",
+    "paint_cobalt": "#21418F",
+    "ceramic_celadon": "#A9C4A6",
+    "ceramic_jade": "#7FB59A",
+    "ceramic_jade_white": "#DCE3CF",
+    "metal_bronze_patina": "#7A5A2E",
+    "ceramic_famille_rose": "#F4EDE4",
+    "paint_famille_pink": "#D86D86",
+    "paint_famille_yellow": "#E9C45A",
+    "paint_famille_green": "#5E9B66",
+    "fabric_book_indigo": "#2D3B5E",
+    "fabric_rice_paper": "#F1E9D6",
+    "ceramic_scholar_rock": "#5C5E63",
+    "ceramic_rock_hole": "#2B2C30",
+    "wood_gourd": "#C79A4E",
+    "ceramic_yixing_clay": "#7A3B2A",
+    "metal_brass": "#B48C3C"
+   },
+   "fbx": "Assets/Art/Catalogue/storage/duobaoge_shelf.fbx",
+   "thumb": "Art/catalogue/final/storage/duobaoge_shelf.png",
+   "set": "china",
+   "parts": [
+    {
+     "name": "door_left",
+     "kind": "door"
+    },
+    {
+     "name": "door_right",
+     "kind": "door"
+    }
+   ],
+   "insides": [
+    {
+     "name": "cupboard_left",
+     "part": "door_left",
+     "size": [
+      0.423,
+      0.31,
+      0.355
+     ]
+    },
+    {
+     "name": "cupboard_right",
+     "part": "door_right",
+     "size": [
+      0.423,
+      0.31,
+      0.355
      ]
     }
    ]
@@ -9995,6 +12521,67 @@
    "thumb": "Art/catalogue/final/storage/gothiccommode_01.png",
    "source": "Poly Haven: GothicCommode_01 (CC0), by Kirill Sannikov",
    "recolour": true
+  },
+  {
+   "id": "lacquer_cabinet",
+   "cat": "storage",
+   "name": "Chinese lacquered cabinet: cinnabar red with gold painting, two doors, brass hinge plates and lock plate",
+   "size": [
+    1.04,
+    0.558,
+    1.7
+   ],
+   "tris": 5244,
+   "materials": {
+    "paint_lacquer_black": "#1E1514",
+    "paint_lacquer_cinnabar": "#A8241C",
+    "paint_lacquer_inside": "#7E1E17",
+    "metal_brass_bright": "#D2AE55",
+    "paint_gilt": "#D7A944",
+    "paint_gilt_dark": "#A9822F"
+   },
+   "fbx": "Assets/Art/Catalogue/storage/lacquer_cabinet.fbx",
+   "thumb": "Art/catalogue/final/storage/lacquer_cabinet.png",
+   "set": "china",
+   "parts": [
+    {
+     "name": "door_left",
+     "kind": "door"
+    },
+    {
+     "name": "door_right",
+     "kind": "door"
+    }
+   ],
+   "insides": [
+    {
+     "name": "shelf_1",
+     "part": null,
+     "size": [
+      0.936,
+      0.428,
+      0.442
+     ]
+    },
+    {
+     "name": "shelf_2",
+     "part": null,
+     "size": [
+      0.936,
+      0.428,
+      0.442
+     ]
+    },
+    {
+     "name": "shelf_3",
+     "part": null,
+     "size": [
+      0.936,
+      0.428,
+      0.442
+     ]
+    }
+   ]
   },
   {
    "id": "ladder_shelf",
@@ -10513,6 +13100,180 @@
    "recolour": true
   },
   {
+   "id": "stenka",
+   "cat": "storage",
+   "name": "Stenka: Soviet wall unit with crystal behind glass",
+   "size": [
+    2.55,
+    0.48,
+    2.2
+   ],
+   "tris": 10876,
+   "materials": {
+    "wood_walnut_veneer_polished": "#5A3420",
+    "wood_walnut_veneer_light": "#7A4A2C",
+    "wood_plinth_dark": "#2A1A10",
+    "metal_mirror_back": "#9AA6A8",
+    "lamp_cabinet_light": "#FFE9C0",
+    "glass_cabinet": "#CFE0DC",
+    "glass_crystal": "#E3EEF0",
+    "ceramic_porcelain_white": "#F4F2EC",
+    "paint_cobalt_net": "#21418F",
+    "fabric_book_0": "#2E3E6E",
+    "paint_book_gilt": "#D7A944",
+    "fabric_book_1": "#6E1E1E",
+    "fabric_book_2": "#2E5A3A",
+    "fabric_book_3": "#5A3A1E",
+    "metal_handle_gold": "#C9A04A"
+   },
+   "fbx": "Assets/Art/Catalogue/storage/stenka.fbx",
+   "thumb": "Art/catalogue/final/storage/stenka.png",
+   "set": "russia",
+   "parts": [
+    {
+     "name": "door_1_left",
+     "kind": "door"
+    },
+    {
+     "name": "door_1_right",
+     "kind": "door"
+    },
+    {
+     "name": "door_2_left",
+     "kind": "door"
+    },
+    {
+     "name": "door_2_right",
+     "kind": "door"
+    },
+    {
+     "name": "door_3_left",
+     "kind": "door"
+    },
+    {
+     "name": "door_3_right",
+     "kind": "door"
+    },
+    {
+     "name": "wardrobe_door",
+     "kind": "door"
+    },
+    {
+     "name": "bar_flap",
+     "kind": "flap"
+    },
+    {
+     "name": "glass_door_left",
+     "kind": "door"
+    },
+    {
+     "name": "glass_door_right",
+     "kind": "door"
+    }
+   ],
+   "insides": [
+    {
+     "name": "cupboard_1_left",
+     "part": "door_1_left",
+     "size": [
+      0.389,
+      0.39,
+      0.51
+     ]
+    },
+    {
+     "name": "cupboard_1_right",
+     "part": "door_1_right",
+     "size": [
+      0.389,
+      0.39,
+      0.51
+     ]
+    },
+    {
+     "name": "cupboard_2_left",
+     "part": "door_2_left",
+     "size": [
+      0.389,
+      0.39,
+      0.51
+     ]
+    },
+    {
+     "name": "cupboard_2_right",
+     "part": "door_2_right",
+     "size": [
+      0.389,
+      0.39,
+      0.51
+     ]
+    },
+    {
+     "name": "cupboard_3_left",
+     "part": "door_3_left",
+     "size": [
+      0.389,
+      0.39,
+      0.51
+     ]
+    },
+    {
+     "name": "cupboard_3_right",
+     "part": "door_3_right",
+     "size": [
+      0.389,
+      0.39,
+      0.51
+     ]
+    },
+    {
+     "name": "wardrobe",
+     "part": "wardrobe_door",
+     "size": [
+      0.786,
+      0.39,
+      1.52
+     ]
+    },
+    {
+     "name": "bar",
+     "part": "bar_flap",
+     "size": [
+      0.79,
+      0.39,
+      0.41
+     ]
+    },
+    {
+     "name": "crystal_shelf_1",
+     "part": "glass_door_left",
+     "size": [
+      0.79,
+      0.37,
+      0.358
+     ]
+    },
+    {
+     "name": "crystal_shelf_2",
+     "part": null,
+     "size": [
+      0.79,
+      0.37,
+      0.328
+     ]
+    },
+    {
+     "name": "crystal_shelf_3",
+     "part": null,
+     "size": [
+      0.79,
+      0.37,
+      0.348
+     ]
+    }
+   ]
+  },
+  {
    "id": "storage_basket",
    "cat": "storage",
    "name": "woven storage basket",
@@ -10529,6 +13290,47 @@
    },
    "fbx": "Assets/Art/Catalogue/storage/storage_basket.fbx",
    "thumb": "Art/catalogue/final/storage/storage_basket.png"
+  },
+  {
+   "id": "sunduk",
+   "cat": "storage",
+   "name": "Sunduk: painted chest with iron bands",
+   "size": [
+    1.05,
+    0.581,
+    0.628
+   ],
+   "tris": 6558,
+   "materials": {
+    "paint_sunduk_red": "#A82A22",
+    "paint_sunduk_green": "#2E6E3A",
+    "paint_sunduk_yellow": "#E6B83A",
+    "paint_sunduk_white": "#F1E9D6",
+    "paint_sunduk_blue": "#2A4E8E",
+    "metal_iron_black": "#2E2C2B",
+    "wood_pine_inside": "#C9A06A",
+    "paint_keyhole": "#0E0C0A"
+   },
+   "fbx": "Assets/Art/Catalogue/storage/sunduk.fbx",
+   "thumb": "Art/catalogue/final/storage/sunduk.png",
+   "set": "russia",
+   "parts": [
+    {
+     "name": "lid",
+     "kind": "lid"
+    }
+   ],
+   "insides": [
+    {
+     "name": "chest",
+     "part": "lid",
+     "size": [
+      0.92,
+      0.47,
+      0.46
+     ]
+    }
+   ]
   },
   {
    "id": "toy_chest",
@@ -11656,6 +14458,24 @@
    ]
   },
   {
+   "id": "altar_table",
+   "cat": "tables",
+   "name": "Altar table (qiaotou'an): long and narrow with everted ends",
+   "size": [
+    1.999,
+    0.42,
+    0.92
+   ],
+   "tris": 12964,
+   "materials": {
+    "wood_huanghuali": "#9A5E2E",
+    "wood_huanghuali_dark": "#6C3E1E"
+   },
+   "fbx": "Assets/Art/Catalogue/tables/altar_table.fbx",
+   "thumb": "Art/catalogue/final/tables/altar_table.png",
+   "set": "china"
+  },
+  {
    "id": "chinese_console_table",
    "cat": "tables",
    "name": "Chinese Console Table",
@@ -12197,6 +15017,82 @@
    "recolour": true
   },
   {
+   "id": "izba_table",
+   "cat": "tables",
+   "name": "Izba table with an embroidered tablecloth",
+   "size": [
+    1.69,
+    0.942,
+    0.764
+   ],
+   "tris": 17772,
+   "materials": {
+    "wood_pine_old": "#B98A56",
+    "fabric_linen_white": "#F1ECE0",
+    "fabric_cross_stitch_red": "#B8202A",
+    "fabric_cross_stitch_black": "#1E1A18",
+    "fabric_lace_white": "#F6F2EA"
+   },
+   "fbx": "Assets/Art/Catalogue/tables/izba_table.fbx",
+   "thumb": "Art/catalogue/final/tables/izba_table.png",
+   "set": "russia"
+  },
+  {
+   "id": "jacaranda_side_table",
+   "cat": "tables",
+   "name": "Brazilian jacaranda side table: dark rosewood, turned legs, a drawer",
+   "size": [
+    0.529,
+    0.451,
+    0.622
+   ],
+   "tris": 6060,
+   "materials": {
+    "wood_jacaranda": "#4B2618",
+    "wood_jacaranda_figure": "#2A130B",
+    "wood_jacaranda_turned": "#5E3020",
+    "wood_drawer_inside": "#A9754E"
+   },
+   "fbx": "Assets/Art/Catalogue/tables/jacaranda_side_table.fbx",
+   "thumb": "Art/catalogue/final/tables/jacaranda_side_table.png",
+   "set": "brazil",
+   "parts": [
+    {
+     "name": "drawer",
+     "kind": "drawer"
+    }
+   ],
+   "insides": [
+    {
+     "name": "shelf",
+     "part": null,
+     "size": [
+      0.4,
+      0.32,
+      0.329
+     ]
+    },
+    {
+     "name": "top",
+     "part": null,
+     "size": [
+      0.48,
+      0.4,
+      0.299
+     ]
+    },
+    {
+     "name": "drawer",
+     "part": "drawer",
+     "size": [
+      0.36,
+      0.326,
+      0.058
+     ]
+    }
+   ]
+  },
+  {
    "id": "kotatsu",
    "cat": "tables",
    "name": "kotatsu table with quilt blanket",
@@ -12213,6 +15109,29 @@
    },
    "fbx": "Assets/Art/Catalogue/tables/kotatsu.fbx",
    "thumb": "Art/catalogue/final/tables/kotatsu.png"
+  },
+  {
+   "id": "mesa_demolicao",
+   "cat": "tables",
+   "name": "Reclaimed-wood dining table with a thick plank top",
+   "size": [
+    2.124,
+    0.946,
+    0.783
+   ],
+   "tris": 1900,
+   "materials": {
+    "wood_peroba_reclaimed": "#8A5A36",
+    "wood_peroba_streak": "#5A3420",
+    "paint_nail_hole": "#2A1A10",
+    "wood_ipe": "#6E4428",
+    "wood_cumaru": "#9A6A42",
+    "wood_peroba_light": "#A47650",
+    "wood_butterfly_key": "#3E2414"
+   },
+   "fbx": "Assets/Art/Catalogue/tables/mesa_demolicao.fbx",
+   "thumb": "Art/catalogue/final/tables/mesa_demolicao.png",
+   "set": "brazil"
   },
   {
    "id": "metal_office_desk",
@@ -12440,6 +15359,25 @@
    "thumb": "Art/catalogue/final/tables/picnic_table.png"
   },
   {
+   "id": "round_table_lazy_susan",
+   "cat": "tables",
+   "name": "Chinese round dining table with a lazy Susan and a carved apron",
+   "size": [
+    1.374,
+    1.374,
+    0.793
+   ],
+   "tris": 10920,
+   "materials": {
+    "wood_hongmu": "#5B2A1F",
+    "wood_hongmu_dark": "#3A1812",
+    "metal_brass": "#B48C3C"
+   },
+   "fbx": "Assets/Art/Catalogue/tables/round_table_lazy_susan.fbx",
+   "thumb": "Art/catalogue/final/tables/round_table_lazy_susan.png",
+   "set": "china"
+  },
+  {
    "id": "round_wooden_table_01",
    "cat": "tables",
    "name": "Round Wooden Table 1",
@@ -12486,6 +15424,25 @@
    "thumb": "Art/catalogue/final/tables/round_wooden_table_02.png",
    "source": "Poly Haven: round_wooden_table_02 (CC0), by Ulan Cabanilla",
    "recolour": true
+  },
+  {
+   "id": "samovar_table",
+   "cat": "tables",
+   "name": "Russian round tea table with a lace cloth, for the samovar",
+   "size": [
+    0.743,
+    0.753,
+    0.729
+   ],
+   "tris": 7236,
+   "materials": {
+    "wood_birch_karelian": "#B9864E",
+    "wood_birch_dark": "#8E6236",
+    "fabric_lace_white": "#F7F3EA"
+   },
+   "fbx": "Assets/Art/Catalogue/tables/samovar_table.fbx",
+   "thumb": "Art/catalogue/final/tables/samovar_table.png",
+   "set": "russia"
   },
   {
    "id": "schooldesk_01",
@@ -12642,6 +15599,27 @@
    "thumb": "Art/catalogue/final/tables/small_wooden_table_01.png",
    "source": "Poly Haven: small_wooden_table_01 (CC0), by Ulan Cabanilla",
    "recolour": true
+  },
+  {
+   "id": "tea_table_low",
+   "cat": "tables",
+   "name": "Chinese low tea table: carved elm, waisted apron, horse-hoof feet, with a clay teapot and cups",
+   "size": [
+    1.008,
+    0.614,
+    0.487
+   ],
+   "tris": 9108,
+   "materials": {
+    "wood_elm_chinese": "#8C5A34",
+    "wood_elm_edge": "#6B4226",
+    "wood_bamboo_tray": "#C9A66B",
+    "ceramic_yixing_clay": "#7A3B2A",
+    "ceramic_celadon_cup": "#C9DCC4"
+   },
+   "fbx": "Assets/Art/Catalogue/tables/tea_table_low.fbx",
+   "thumb": "Art/catalogue/final/tables/tea_table_low.png",
+   "set": "china"
   },
   {
    "id": "vanity_table",
@@ -12815,6 +15793,61 @@
    "recolour": true
   },
   {
+   "id": "balalaika",
+   "cat": "toys",
+   "name": "Balalaika on a stand",
+   "size": [
+    0.341,
+    0.26,
+    0.7
+   ],
+   "tris": 7801,
+   "materials": {
+    "wood_spruce_top": "#E0B97A",
+    "wood_maple_back": "#C58A4A",
+    "wood_rib_dark": "#6E3E1E",
+    "wood_rosewood_board": "#2E160E",
+    "paint_folk_red": "#C8202A",
+    "paint_gilt": "#D7A944",
+    "paint_soundhole": "#140C08",
+    "metal_fret": "#C9CCCF",
+    "ceramic_mother_of_pearl": "#EDEBE3",
+    "metal_chrome": "#C8CCD0",
+    "metal_string": "#BFC3C6",
+    "paint_stand_black": "#1E1E1E"
+   },
+   "fbx": "Assets/Art/Catalogue/toys/balalaika.fbx",
+   "thumb": "Art/catalogue/final/toys/balalaika.png",
+   "set": "russia"
+  },
+  {
+   "id": "berimbau",
+   "cat": "toys",
+   "name": "Berimbau with its gourd, stick and caxixi",
+   "size": [
+    0.211,
+    0.131,
+    1.504
+   ],
+   "tris": 3238,
+   "materials": {
+    "wood_biriba": "#A9804E",
+    "metal_wire": "#9A9EA2",
+    "fabric_leather_brown": "#5A3620",
+    "wood_cabaca": "#B5843E",
+    "wood_cabaca_inside": "#E2C99A",
+    "paint_brazil_green": "#1E8A3A",
+    "paint_brazil_yellow": "#F2C624",
+    "paint_brazil_blue": "#1E3E8A",
+    "fabric_cord_natural": "#D8C9A6",
+    "fabric_straw": "#D6BC82",
+    "metal_copper_coin": "#B5703E"
+   },
+   "fbx": "Assets/Art/Catalogue/toys/berimbau.fbx",
+   "thumb": "Art/catalogue/final/toys/berimbau.png",
+   "set": "brazil"
+  },
+  {
    "id": "board_game",
    "cat": "toys",
    "name": "board game box with pieces",
@@ -12834,6 +15867,33 @@
    },
    "fbx": "Assets/Art/Catalogue/toys/board_game.fbx",
    "thumb": "Art/catalogue/final/toys/board_game.png"
+  },
+  {
+   "id": "cavaquinho",
+   "cat": "toys",
+   "name": "Cavaquinho: small four-string guitar on a stand",
+   "size": [
+    0.202,
+    0.245,
+    0.6
+   ],
+   "tris": 10172,
+   "materials": {
+    "wood_jacaranda": "#4A2418",
+    "wood_spruce_top": "#E0B97A",
+    "plastic_binding_cream": "#EDE2C6",
+    "paint_soundhole": "#140C08",
+    "wood_rosewood_board": "#2E160E",
+    "metal_fret": "#C9CCCF",
+    "ceramic_mother_of_pearl": "#EDEBE3",
+    "metal_chrome": "#C8CCD0",
+    "metal_string": "#BFC3C6",
+    "paint_stand_black": "#1E1E1E",
+    "plastic_stand_foam": "#2A2A2A"
+   },
+   "fbx": "Assets/Art/Catalogue/toys/cavaquinho.fbx",
+   "thumb": "Art/catalogue/final/toys/cavaquinho.png",
+   "set": "brazil"
   },
   {
    "id": "chess_set",
@@ -12916,6 +15976,58 @@
    "thumb": "Art/catalogue/final/toys/easel_painting.png"
   },
   {
+   "id": "erhu",
+   "cat": "toys",
+   "name": "Erhu: two-string fiddle with its bow, on a stand",
+   "size": [
+    0.672,
+    0.283,
+    0.877
+   ],
+   "tris": 4320,
+   "materials": {
+    "wood_rosewood_dark": "#2E140D",
+    "wood_rosewood": "#4E2518",
+    "fabric_python_skin": "#C9B48A",
+    "paint_python_scale": "#6E5432",
+    "fabric_cord_red": "#B32A2A",
+    "metal_string": "#BFC3C6",
+    "ceramic_bone": "#E7DDC6",
+    "fabric_felt_red": "#9C2A2A",
+    "wood_bow_bamboo": "#B99560",
+    "fabric_horsehair": "#ECE6D6"
+   },
+   "fbx": "Assets/Art/Catalogue/toys/erhu.fbx",
+   "thumb": "Art/catalogue/final/toys/erhu.png",
+   "set": "china"
+  },
+  {
+   "id": "garmon",
+   "cat": "toys",
+   "name": "Garmon: Russian button accordion",
+   "size": [
+    0.288,
+    0.187,
+    0.4
+   ],
+   "tris": 3980,
+   "materials": {
+    "wood_garmon_case": "#6E2A1A",
+    "wood_garmon_board": "#1E1A18",
+    "paint_folk_red": "#C8202A",
+    "paint_gilt": "#D7A944",
+    "paint_folk_green": "#2E8A3A",
+    "metal_chrome": "#C8CCD0",
+    "plastic_button_pearl": "#F1ECE0",
+    "fabric_leather_brown": "#5A3620",
+    "fabric_bellows_fold": "#1A1414",
+    "fabric_bellows_red": "#B02028"
+   },
+   "fbx": "Assets/Art/Catalogue/toys/garmon.fbx",
+   "thumb": "Art/catalogue/final/toys/garmon.png",
+   "set": "russia"
+  },
+  {
    "id": "guitar_acoustic",
    "cat": "toys",
    "name": "acoustic guitar on stand",
@@ -12936,6 +16048,53 @@
    },
    "fbx": "Assets/Art/Catalogue/toys/guitar_acoustic.fbx",
    "thumb": "Art/catalogue/final/toys/guitar_acoustic.png"
+  },
+  {
+   "id": "guqin",
+   "cat": "toys",
+   "name": "Guqin: seven-string zither on its low stand",
+   "size": [
+    1.245,
+    0.4,
+    0.779
+   ],
+   "tris": 3810,
+   "materials": {
+    "wood_qin_table": "#3E1E14",
+    "paint_lacquer_black": "#16110F",
+    "paint_lacquer_crackle": "#2E2420",
+    "wood_rosewood": "#4E2518",
+    "ceramic_mother_of_pearl": "#EDEBE3",
+    "fabric_silk_string": "#E8DDB8",
+    "fabric_tassel_blue": "#2E4E7E",
+    "ceramic_jade": "#7FB59A"
+   },
+   "fbx": "Assets/Art/Catalogue/toys/guqin.fbx",
+   "thumb": "Art/catalogue/final/toys/guqin.png",
+   "set": "china"
+  },
+  {
+   "id": "pandeiro",
+   "cat": "toys",
+   "name": "Pandeiro: tambourine with jingles",
+   "size": [
+    0.272,
+    0.284,
+    0.059
+   ],
+   "tris": 3140,
+   "materials": {
+    "wood_pandeiro": "#6E3E22",
+    "wood_inlay_light": "#D9B57A",
+    "fabric_goatskin": "#E6D2A8",
+    "fabric_goatskin_worn": "#C9AE80",
+    "metal_chrome": "#C8CCD0",
+    "paint_slot_dark": "#1E120A",
+    "metal_brass_jingle": "#C9A24A"
+   },
+   "fbx": "Assets/Art/Catalogue/toys/pandeiro.fbx",
+   "thumb": "Art/catalogue/final/toys/pandeiro.png",
+   "set": "brazil"
   },
   {
    "id": "plush_bear",
@@ -13062,6 +16221,31 @@
    },
    "fbx": "Assets/Art/Catalogue/toys/skateboard.fbx",
    "thumb": "Art/catalogue/final/toys/skateboard.png"
+  },
+  {
+   "id": "surdo",
+   "cat": "toys",
+   "name": "Surdo: big samba bass drum with its stick",
+   "size": [
+    0.528,
+    0.635,
+    0.602
+   ],
+   "tris": 4388,
+   "materials": {
+    "metal_aluminium_brushed": "#B9BEC2",
+    "metal_aluminium_dent": "#9EA3A8",
+    "plastic_drumhead_white": "#F1EFE9",
+    "metal_chrome": "#C8CCD0",
+    "plastic_drumhead_worn": "#D8D4CA",
+    "fabric_webbing_black": "#202020",
+    "fabric_towel_green": "#2E8A4A",
+    "wood_mallet": "#C9A066",
+    "fabric_felt_mallet": "#3A3A3A"
+   },
+   "fbx": "Assets/Art/Catalogue/toys/surdo.fbx",
+   "thumb": "Art/catalogue/final/toys/surdo.png",
+   "set": "brazil"
   },
   {
    "id": "ukulele",

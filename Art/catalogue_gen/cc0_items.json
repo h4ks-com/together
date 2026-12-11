@@ -1431,6 +1431,14 @@
    "cat": "outdoor",
    "name": "Lifebuoy",
    "by": "Hank Kaamura"
+  },
+  {
+   "id": "russian_food_cans_01",
+   "src": "russian_food_cans_01",
+   "cat": "kitchen",
+   "name": "Russian Food Cans",
+   "by": "Kosan Aziz",
+   "set": "russia"
   }
  ]
 }

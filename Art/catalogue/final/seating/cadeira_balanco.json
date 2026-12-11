@@ -1,0 +1,29 @@
+{
+ "id": "cadeira_balanco",
+ "cat": "seating",
+ "size": [
+  0.524,
+  1.013,
+  1.136
+ ],
+ "tris": 11460,
+ "tris_modelled": 11460,
+ "materials": {
+  "wood_imbuia": "#4A2C1C",
+  "wood_imbuia_turned": "#5C3824",
+  "wood_cane_shadow": "#6B4F2E",
+  "wood_cane_palhinha": "#D8B97E"
+ },
+ "marks": {
+  "rock": [
+   0.5,
+   0.968,
+   0.5
+  ],
+  "seat": [
+   0.5,
+   0.379,
+   0.52
+  ]
+ }
+}

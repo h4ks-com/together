@@ -51,23 +51,43 @@ def item():
     return _ITEM
 
 
-def sweep(name, path, widths, depths, material=None, coll=None, n=28, p=2.4, resample=4, cap=True):
-    """A smooth body swept along a path in the y-z plane (a horse's neck and head, a curved spout): each ring is a
-    rounded rectangle at right angles to the path, `widths` across (x, half sizes) and `depths` in the path's plane.
-    The path and both size lists are smoothed together (Catmull-Rom)."""
+def sweep(name, path, widths, depths, material=None, coll=None, n=28, p=2.4, resample=4, cap=True, side=None):
+    """A smooth body swept along a path (a horse's neck and head, a curved spout, a leaf, a strap): each ring is a
+    rounded rectangle at right angles to the path, `widths` across and `depths` the other way (half sizes).
+    Which way is 'across' starts as `side` if given, else level and square to the path (x for a path in the y-z
+    plane, as it always was), and is carried along the path without twisting. The path and both size lists are
+    smoothed together (Catmull-Rom)."""
     pts = tk.densify([(a[0], a[1], a[2], w, d) for a, w, d in zip(path, widths, depths)], resample) if resample else \
         [(a[0], a[1], a[2], w, d) for a, w, d in zip(path, widths, depths)]
     me = bpy.data.meshes.new(name)
     bm = bmesh.new()
     rings = []
     m = len(pts)
+    X = Vector((1, 0, 0))
+    prev = None
     for i, (x, y, z, w, d) in enumerate(pts):
         a = Vector(pts[max(i - 1, 0)][:3])
         b = Vector(pts[min(i + 1, m - 1)][:3])
         t = (b - a)
         t = t.normalized() if t.length > 1e-9 else Vector((0, 0, 1))
-        side = Vector((1, 0, 0))
-        nrm = t.cross(side).normalized()
+        if prev is None:
+            if side is not None:
+                s = Vector(side)
+            else:
+                s = Vector((0, 0, 1)).cross(t)
+                if s.length < 0.3:
+                    s = X.copy()
+                if s.dot(X) < -1e-6:
+                    s = -s
+        else:
+            s = prev.copy()
+        s = s - t * s.dot(t)
+        if s.length < 1e-6:
+            s = Vector((0, 1, 0)) - t * t.y
+        s = s.normalized()
+        prev = s
+        sd = s
+        nrm = t.cross(sd).normalized()
         c = Vector((x, y, z))
         ring = []
         for k in range(n):
@@ -75,7 +95,7 @@ def sweep(name, path, widths, depths, material=None, coll=None, n=28, p=2.4, res
             ca, sa = math.cos(ang), math.sin(ang)
             u = math.copysign(abs(ca) ** (2 / p), ca) * max(w, 0.0005)
             v = math.copysign(abs(sa) ** (2 / p), sa) * max(d, 0.0005)
-            ring.append(bm.verts.new(c + side * u + nrm * v))
+            ring.append(bm.verts.new(c + sd * u + nrm * v))
         rings.append(ring)
     for r0, r1 in zip(rings[:-1], rings[1:]):
         for k in range(n):

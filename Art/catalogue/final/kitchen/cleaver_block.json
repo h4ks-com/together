@@ -1,0 +1,22 @@
+{
+ "id": "cleaver_block",
+ "cat": "kitchen",
+ "size": [
+  0.406,
+  0.366,
+  0.13
+ ],
+ "tris": 3796,
+ "tris_modelled": 3796,
+ "materials": {
+  "wood_block_endgrain": "#C79A62",
+  "wood_bark": "#5C3E28",
+  "wood_block_ring": "#A97B47",
+  "wood_block_crack": "#4A3220",
+  "metal_cleaver_steel": "#8E9396",
+  "metal_cleaver_edge": "#C9CDCF",
+  "metal_cleaver_spine": "#4A4C4E",
+  "wood_cleaver_handle": "#6E4426"
+ },
+ "marks": {}
+}

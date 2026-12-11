@@ -1,0 +1,25 @@
+{
+ "id": "tea_table_low",
+ "cat": "tables",
+ "size": [
+  1.008,
+  0.614,
+  0.487
+ ],
+ "tris": 9108,
+ "tris_modelled": 9108,
+ "materials": {
+  "wood_elm_chinese": "#8C5A34",
+  "wood_elm_edge": "#6B4226",
+  "wood_bamboo_tray": "#C9A66B",
+  "ceramic_yixing_clay": "#7A3B2A",
+  "ceramic_celadon_cup": "#C9DCC4"
+ },
+ "marks": {
+  "top": [
+   0.5,
+   0.719,
+   0.5
+  ]
+ }
+}

@@ -1,0 +1,36 @@
+{
+ "id": "luohan_bed",
+ "cat": "beds",
+ "size": [
+  2.12,
+  1.022,
+  0.905
+ ],
+ "tris": 7284,
+ "tris_modelled": 7284,
+ "materials": {
+  "wood_hongmu": "#5B2A1F",
+  "wood_hongmu_bead": "#74382A",
+  "wood_cane_mat": "#D7B97C",
+  "fabric_brocade_red": "#B3202A",
+  "fabric_cord_gold": "#D8A93E",
+  "ceramic_celadon_cup": "#C9DCC4"
+ },
+ "marks": {
+  "seat": [
+   0.759,
+   0.586,
+   0.646
+  ],
+  "lie_head": [
+   0.146,
+   0.586,
+   0.597
+  ],
+  "lie_foot": [
+   0.901,
+   0.586,
+   0.597
+  ]
+ }
+}

@@ -1,0 +1,21 @@
+{
+ "id": "mahjong_tiles",
+ "cat": "games",
+ "size": [
+  1.752,
+  0.025,
+  0.04
+ ],
+ "tris": 25214,
+ "tris_modelled": 25214,
+ "materials": {
+  "plastic_tile_ivory": "#F4EEDC",
+  "plastic_tile_jade": "#2F8A5E",
+  "paint_tile_black": "#1C1A1A",
+  "paint_tile_red": "#C42A2A",
+  "paint_tile_green": "#1F7A45",
+  "paint_tile_blue": "#24489A",
+  "paint_tile_gold": "#C9962F"
+ },
+ "marks": {}
+}

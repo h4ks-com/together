@@ -1,0 +1,26 @@
+{
+ "id": "balalaika",
+ "cat": "toys",
+ "size": [
+  0.341,
+  0.26,
+  0.7
+ ],
+ "tris": 7801,
+ "tris_modelled": 7801,
+ "materials": {
+  "wood_spruce_top": "#E0B97A",
+  "wood_maple_back": "#C58A4A",
+  "wood_rib_dark": "#6E3E1E",
+  "wood_rosewood_board": "#2E160E",
+  "paint_folk_red": "#C8202A",
+  "paint_gilt": "#D7A944",
+  "paint_soundhole": "#140C08",
+  "metal_fret": "#C9CCCF",
+  "ceramic_mother_of_pearl": "#EDEBE3",
+  "metal_chrome": "#C8CCD0",
+  "metal_string": "#BFC3C6",
+  "paint_stand_black": "#1E1E1E"
+ },
+ "marks": {}
+}

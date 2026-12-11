@@ -1,0 +1,36 @@
+{
+ "id": "chess_table_folding",
+ "cat": "games",
+ "size": [
+  0.6,
+  0.6,
+  0.716
+ ],
+ "tris": 32791,
+ "tris_modelled": 32791,
+ "materials": {
+  "wood_side_table": "#7A4A2A",
+  "wood_board_edge": "#5A321C",
+  "wood_square_dark": "#7A4A26",
+  "wood_square_light": "#E0C28E",
+  "paint_ink_light": "#E9DCC0",
+  "metal_brass": "#B48C3C",
+  "wood_boxwood": "#E9CF98",
+  "wood_ebonised": "#2A1C14",
+  "plastic_clock_case": "#5A3A24",
+  "ceramic_clock_face": "#F1ECE0",
+  "paint_flag_red": "#C8202A"
+ },
+ "marks": {
+  "play_white": [
+   0.5,
+   0.0,
+   1.5
+  ],
+  "play_black": [
+   0.5,
+   0.0,
+   -0.5
+  ]
+ }
+}

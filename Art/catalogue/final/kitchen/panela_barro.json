@@ -1,0 +1,44 @@
+{
+ "id": "panela_barro",
+ "cat": "kitchen",
+ "size": [
+  0.382,
+  0.329,
+  0.179
+ ],
+ "tris": 4672,
+ "tris_modelled": 4672,
+ "materials": {
+  "ceramic_panela_black": "#262220",
+  "ceramic_panela_brown": "#4E3426"
+ },
+ "marks": {
+  "floor": [
+   0.5,
+   0.082,
+   0.5
+  ],
+  "rim": [
+   0.88,
+   0.496,
+   0.5
+  ]
+ },
+ "parts": [
+  {
+   "name": "lid",
+   "kind": "lid"
+  }
+ ],
+ "insides": [
+  {
+   "name": "pot",
+   "part": "lid",
+   "size": [
+    0.18,
+    0.18,
+    0.073
+   ]
+  }
+ ]
+}

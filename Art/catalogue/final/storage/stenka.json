@@ -1,0 +1,172 @@
+{
+ "id": "stenka",
+ "cat": "storage",
+ "size": [
+  2.55,
+  0.48,
+  2.2
+ ],
+ "tris": 10876,
+ "tris_modelled": 10876,
+ "materials": {
+  "wood_walnut_veneer_polished": "#5A3420",
+  "wood_walnut_veneer_light": "#7A4A2C",
+  "wood_plinth_dark": "#2A1A10",
+  "metal_mirror_back": "#9AA6A8",
+  "lamp_cabinet_light": "#FFE9C0",
+  "glass_cabinet": "#CFE0DC",
+  "glass_crystal": "#E3EEF0",
+  "ceramic_porcelain_white": "#F4F2EC",
+  "paint_cobalt_net": "#21418F",
+  "fabric_book_0": "#2E3E6E",
+  "paint_book_gilt": "#D7A944",
+  "fabric_book_1": "#6E1E1E",
+  "fabric_book_2": "#2E5A3A",
+  "fabric_book_3": "#5A3A1E",
+  "metal_handle_gold": "#C9A04A"
+ },
+ "marks": {},
+ "parts": [
+  {
+   "name": "door_1_left",
+   "kind": "door"
+  },
+  {
+   "name": "door_1_right",
+   "kind": "door"
+  },
+  {
+   "name": "door_2_left",
+   "kind": "door"
+  },
+  {
+   "name": "door_2_right",
+   "kind": "door"
+  },
+  {
+   "name": "door_3_left",
+   "kind": "door"
+  },
+  {
+   "name": "door_3_right",
+   "kind": "door"
+  },
+  {
+   "name": "wardrobe_door",
+   "kind": "door"
+  },
+  {
+   "name": "bar_flap",
+   "kind": "flap"
+  },
+  {
+   "name": "glass_door_left",
+   "kind": "door"
+  },
+  {
+   "name": "glass_door_right",
+   "kind": "door"
+  }
+ ],
+ "insides": [
+  {
+   "name": "cupboard_1_left",
+   "part": "door_1_left",
+   "size": [
+    0.389,
+    0.39,
+    0.51
+   ]
+  },
+  {
+   "name": "cupboard_1_right",
+   "part": "door_1_right",
+   "size": [
+    0.389,
+    0.39,
+    0.51
+   ]
+  },
+  {
+   "name": "cupboard_2_left",
+   "part": "door_2_left",
+   "size": [
+    0.389,
+    0.39,
+    0.51
+   ]
+  },
+  {
+   "name": "cupboard_2_right",
+   "part": "door_2_right",
+   "size": [
+    0.389,
+    0.39,
+    0.51
+   ]
+  },
+  {
+   "name": "cupboard_3_left",
+   "part": "door_3_left",
+   "size": [
+    0.389,
+    0.39,
+    0.51
+   ]
+  },
+  {
+   "name": "cupboard_3_right",
+   "part": "door_3_right",
+   "size": [
+    0.389,
+    0.39,
+    0.51
+   ]
+  },
+  {
+   "name": "wardrobe",
+   "part": "wardrobe_door",
+   "size": [
+    0.786,
+    0.39,
+    1.52
+   ]
+  },
+  {
+   "name": "bar",
+   "part": "bar_flap",
+   "size": [
+    0.79,
+    0.39,
+    0.41
+   ]
+  },
+  {
+   "name": "crystal_shelf_1",
+   "part": "glass_door_left",
+   "size": [
+    0.79,
+    0.37,
+    0.358
+   ]
+  },
+  {
+   "name": "crystal_shelf_2",
+   "part": null,
+   "size": [
+    0.79,
+    0.37,
+    0.328
+   ]
+  },
+  {
+   "name": "crystal_shelf_3",
+   "part": null,
+   "size": [
+    0.79,
+    0.37,
+    0.348
+   ]
+  }
+ ]
+}

@@ -1,0 +1,21 @@
+{
+ "id": "pandeiro",
+ "cat": "toys",
+ "size": [
+  0.272,
+  0.284,
+  0.059
+ ],
+ "tris": 3140,
+ "tris_modelled": 3140,
+ "materials": {
+  "wood_pandeiro": "#6E3E22",
+  "wood_inlay_light": "#D9B57A",
+  "fabric_goatskin": "#E6D2A8",
+  "fabric_goatskin_worn": "#C9AE80",
+  "metal_chrome": "#C8CCD0",
+  "paint_slot_dark": "#1E120A",
+  "metal_brass_jingle": "#C9A24A"
+ },
+ "marks": {}
+}

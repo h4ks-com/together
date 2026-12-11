@@ -1,0 +1,19 @@
+{
+ "id": "tamborete",
+ "cat": "seating",
+ "size": [
+  0.462,
+  0.462,
+  0.457
+ ],
+ "tris": 4168,
+ "tris_modelled": 4168,
+ "materials": {
+  "wood_peroba": "#7A4E2C",
+  "wood_peroba_dark": "#5E3B21",
+  "fabric_cowhide_white": "#EFE6D6",
+  "fabric_cowhide_brown": "#6B3E22",
+  "metal_brass_nail": "#C9A24A"
+ },
+ "marks": {}
+}

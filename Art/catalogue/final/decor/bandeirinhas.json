@@ -1,0 +1,25 @@
+{
+ "id": "bandeirinhas",
+ "cat": "decor",
+ "size": [
+  3.028,
+  0.063,
+  0.366
+ ],
+ "tris": 1052,
+ "tris_modelled": 1052,
+ "materials": {
+  "fabric_string_white": "#EDE8DC",
+  "metal_brass": "#B48C3C",
+  "fabric_tissue_0": "#E03030",
+  "fabric_tissue_1": "#F2C230",
+  "fabric_tissue_2": "#2F6FD0",
+  "fabric_tissue_3": "#2E9A4A",
+  "fabric_tissue_4": "#F27A2A",
+  "fabric_tissue_5": "#8A3AB0",
+  "fabric_tissue_6": "#E04A8A",
+  "fabric_tissue_7": "#4AB8D8",
+  "fabric_tissue_8": "#7AC04A"
+ },
+ "marks": {}
+}

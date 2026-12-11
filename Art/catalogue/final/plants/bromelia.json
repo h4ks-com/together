@@ -1,0 +1,22 @@
+{
+ "id": "bromelia",
+ "cat": "plants",
+ "size": [
+  0.59,
+  0.6,
+  0.431
+ ],
+ "tris": 11324,
+ "tris_modelled": 11324,
+ "materials": {
+  "ceramic_terracotta": "#B86A43",
+  "plant_bark_mix": "#3A2818",
+  "plant_bromeliad_leaf_light": "#5E9A44",
+  "plant_bromeliad_band": "#8ABA66",
+  "plant_bromeliad_leaf": "#3E7A34",
+  "glass_water": "#B9CFCB",
+  "plant_bromeliad_bract": "#D8202E",
+  "plant_bromeliad_flower": "#F4E070"
+ },
+ "marks": {}
+}

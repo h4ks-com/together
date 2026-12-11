@@ -1,0 +1,19 @@
+{
+ "id": "izba_table",
+ "cat": "tables",
+ "size": [
+  1.69,
+  0.942,
+  0.764
+ ],
+ "tris": 17772,
+ "tris_modelled": 17772,
+ "materials": {
+  "wood_pine_old": "#B98A56",
+  "fabric_linen_white": "#F1ECE0",
+  "fabric_cross_stitch_red": "#B8202A",
+  "fabric_cross_stitch_black": "#1E1A18",
+  "fabric_lace_white": "#F6F2EA"
+ },
+ "marks": {}
+}

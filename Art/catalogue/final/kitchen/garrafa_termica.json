@@ -1,0 +1,22 @@
+{
+ "id": "garrafa_termica",
+ "cat": "kitchen",
+ "size": [
+  0.334,
+  0.324,
+  0.291
+ ],
+ "tris": 4412,
+ "tris_modelled": 4412,
+ "materials": {
+  "metal_steel_tray": "#B9BDC0",
+  "plastic_thermos_red": "#B8262A",
+  "metal_chrome": "#C8CCD0",
+  "plastic_white": "#F1EFEA",
+  "glass_cup": "#D9E7E4",
+  "paint_coffee": "#3A2214",
+  "ceramic_sugar_bowl": "#F4F1EA",
+  "paint_sugar": "#FBFAF4"
+ },
+ "marks": {}
+}

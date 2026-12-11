@@ -1,0 +1,18 @@
+{
+ "id": "azulejo_panel",
+ "cat": "decor",
+ "size": [
+  1.2,
+  0.012,
+  0.9
+ ],
+ "tris": 8880,
+ "tris_modelled": 8880,
+ "materials": {
+  "ceramic_azulejo_white": "#F2F1EC",
+  "ceramic_grout": "#C9C4BA",
+  "paint_azulejo_cobalt": "#21418F",
+  "paint_azulejo_wash": "#6F8FC6"
+ },
+ "marks": {}
+}

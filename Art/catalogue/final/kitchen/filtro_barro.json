@@ -1,0 +1,34 @@
+{
+ "id": "filtro_barro",
+ "cat": "kitchen",
+ "size": [
+  0.3,
+  0.336,
+  0.505
+ ],
+ "tris": 7090,
+ "tris_modelled": 7090,
+ "materials": {
+  "wood_pine_stand": "#B9895A",
+  "ceramic_terracotta_slip": "#B5643E",
+  "ceramic_terracotta_band": "#C9784E",
+  "ceramic_terracotta_damp": "#8C4A2C",
+  "metal_chrome": "#C8CCD0",
+  "glass_cup": "#D9E7E4",
+  "glass_water": "#B9CFCB"
+ },
+ "marks": {
+  "tap": [
+   0.5,
+   0.158,
+   0.984
+  ]
+ },
+ "parts": [
+  {
+   "name": "lid",
+   "kind": "lid"
+  }
+ ],
+ "insides": []
+}

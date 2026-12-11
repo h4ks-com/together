@@ -1,0 +1,46 @@
+{
+ "id": "zybka",
+ "cat": "beds",
+ "size": [
+  1.517,
+  0.631,
+  1.7
+ ],
+ "tris": 6449,
+ "tris_modelled": 6449,
+ "materials": {
+  "wood_lime_bast": "#D2AE7A",
+  "wood_birch_pole": "#D2B48A",
+  "paint_folk_yellow": "#E6B83A",
+  "paint_folk_red": "#C8202A",
+  "paint_folk_green": "#2E8A3A",
+  "wood_bast_seam": "#9A7A4E",
+  "fabric_linen_white": "#F1ECE0",
+  "fabric_patch_0": "#C8202A",
+  "fabric_patch_2": "#E6B83A",
+  "fabric_patch_4": "#2E8A3A",
+  "fabric_patch_1": "#2E4E9E",
+  "fabric_patch_3": "#F1E9D6",
+  "fabric_chintz_canopy": "#E9DCC0",
+  "fabric_rope": "#C9B48A",
+  "paint_bark_mark": "#2A2420",
+  "metal_iron_black": "#2E2C2B"
+ },
+ "marks": {
+  "lie_head": [
+   0.806,
+   0.265,
+   0.49
+  ],
+  "lie_foot": [
+   0.384,
+   0.265,
+   0.49
+  ],
+  "swing": [
+   0.595,
+   0.824,
+   0.49
+  ]
+ }
+}

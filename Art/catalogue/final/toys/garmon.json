@@ -1,0 +1,24 @@
+{
+ "id": "garmon",
+ "cat": "toys",
+ "size": [
+  0.288,
+  0.187,
+  0.4
+ ],
+ "tris": 3980,
+ "tris_modelled": 3980,
+ "materials": {
+  "wood_garmon_case": "#6E2A1A",
+  "wood_garmon_board": "#1E1A18",
+  "paint_folk_red": "#C8202A",
+  "paint_gilt": "#D7A944",
+  "paint_folk_green": "#2E8A3A",
+  "metal_chrome": "#C8CCD0",
+  "plastic_button_pearl": "#F1ECE0",
+  "fabric_leather_brown": "#5A3620",
+  "fabric_bellows_fold": "#1A1414",
+  "fabric_bellows_red": "#B02028"
+ },
+ "marks": {}
+}

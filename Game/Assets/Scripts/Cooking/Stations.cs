@@ -200,7 +200,7 @@ namespace Together.Cooking
         void Start()
         {
             _open = GetComponent<Openable>();
-            var marks = GetComponentsInChildren<Transform>(true).Where(t => t.name.Contains("__at_burner_")).OrderBy(t => t.name, System.StringComparer.Ordinal).ToList();
+            var marks = GetComponentsInChildren<Transform>(true).Where(t => t.name.Contains("__at_burner_") || t.name.Contains("__at_hob_")).OrderBy(t => t.name, System.StringComparer.Ordinal).ToList();
             foreach (var m in marks) _rings.Add(transform.InverseTransformPoint(m.position));
             if (_rings.Count == 0)
             {

@@ -1,0 +1,63 @@
+{
+ "id": "duobaoge_shelf",
+ "cat": "storage",
+ "size": [
+  1.0,
+  0.368,
+  1.874
+ ],
+ "tris": 13212,
+ "tris_modelled": 13212,
+ "materials": {
+  "wood_rosewood": "#4E2518",
+  "wood_rosewood_dark": "#2E140D",
+  "ceramic_blue_white": "#F2F2EE",
+  "paint_cobalt": "#21418F",
+  "ceramic_celadon": "#A9C4A6",
+  "ceramic_jade": "#7FB59A",
+  "ceramic_jade_white": "#DCE3CF",
+  "metal_bronze_patina": "#7A5A2E",
+  "ceramic_famille_rose": "#F4EDE4",
+  "paint_famille_pink": "#D86D86",
+  "paint_famille_yellow": "#E9C45A",
+  "paint_famille_green": "#5E9B66",
+  "fabric_book_indigo": "#2D3B5E",
+  "fabric_rice_paper": "#F1E9D6",
+  "ceramic_scholar_rock": "#5C5E63",
+  "ceramic_rock_hole": "#2B2C30",
+  "wood_gourd": "#C79A4E",
+  "ceramic_yixing_clay": "#7A3B2A",
+  "metal_brass": "#B48C3C"
+ },
+ "marks": {},
+ "parts": [
+  {
+   "name": "door_left",
+   "kind": "door"
+  },
+  {
+   "name": "door_right",
+   "kind": "door"
+  }
+ ],
+ "insides": [
+  {
+   "name": "cupboard_left",
+   "part": "door_left",
+   "size": [
+    0.423,
+    0.31,
+    0.355
+   ]
+  },
+  {
+   "name": "cupboard_right",
+   "part": "door_right",
+   "size": [
+    0.423,
+    0.31,
+    0.355
+   ]
+  }
+ ]
+}

@@ -1,0 +1,59 @@
+{
+ "id": "lacquer_cabinet",
+ "cat": "storage",
+ "size": [
+  1.04,
+  0.558,
+  1.7
+ ],
+ "tris": 5244,
+ "tris_modelled": 5244,
+ "materials": {
+  "paint_lacquer_black": "#1E1514",
+  "paint_lacquer_cinnabar": "#A8241C",
+  "paint_lacquer_inside": "#7E1E17",
+  "metal_brass_bright": "#D2AE55",
+  "paint_gilt": "#D7A944",
+  "paint_gilt_dark": "#A9822F"
+ },
+ "marks": {},
+ "parts": [
+  {
+   "name": "door_left",
+   "kind": "door"
+  },
+  {
+   "name": "door_right",
+   "kind": "door"
+  }
+ ],
+ "insides": [
+  {
+   "name": "shelf_1",
+   "part": null,
+   "size": [
+    0.936,
+    0.428,
+    0.442
+   ]
+  },
+  {
+   "name": "shelf_2",
+   "part": null,
+   "size": [
+    0.936,
+    0.428,
+    0.442
+   ]
+  },
+  {
+   "name": "shelf_3",
+   "part": null,
+   "size": [
+    0.936,
+    0.428,
+    0.442
+   ]
+  }
+ ]
+}

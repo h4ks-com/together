@@ -1,0 +1,20 @@
+{
+ "id": "samambaia",
+ "cat": "plants",
+ "size": [
+  0.936,
+  0.854,
+  0.982
+ ],
+ "tris": 30926,
+ "tris_modelled": 30926,
+ "materials": {
+  "wood_xaxim_fibre": "#4A3022",
+  "wood_xaxim_strand": "#6A4630",
+  "plant_fern_rib": "#3E6E2A",
+  "plant_fern_light": "#76AE48",
+  "plant_fern": "#4E8A34",
+  "metal_iron_black": "#2E2C2B"
+ },
+ "marks": {}
+}

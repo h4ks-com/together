@@ -1,0 +1,33 @@
+{
+ "id": "banya_polok",
+ "cat": "seating",
+ "size": [
+  1.9,
+  0.91,
+  1.06
+ ],
+ "tris": 4264,
+ "tris_modelled": 4264,
+ "materials": {
+  "wood_linden": "#E8CFA0",
+  "wood_linden_frame": "#CDAF7C",
+  "fabric_banya_felt": "#E9E2D2"
+ },
+ "marks": {
+  "lie_head": [
+   0.158,
+   0.868,
+   0.302
+  ],
+  "lie_foot": [
+   0.921,
+   0.868,
+   0.302
+  ],
+  "seat": [
+   0.5,
+   0.425,
+   0.775
+  ]
+ }
+}

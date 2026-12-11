@@ -1,0 +1,29 @@
+{
+ "id": "botijao_gas",
+ "cat": "kitchen",
+ "size": [
+  0.611,
+  0.368,
+  0.451
+ ],
+ "tris": 7958,
+ "tris_modelled": 7958,
+ "materials": {
+  "paint_botijao_blue": "#2F5C9A",
+  "metal_steel_scuff": "#8C9196",
+  "metal_steel_collar": "#3C6AA8",
+  "paint_stamp_dark": "#1E2E4A",
+  "metal_brass": "#B48C3C",
+  "metal_regulator_grey": "#9AA0A4",
+  "plastic_regulator_dial": "#E8E6E0",
+  "plastic_hose_clear": "#D9D4BC",
+  "plastic_hose_stripe": "#E9C022"
+ },
+ "marks": {
+  "hose_end": [
+   0.989,
+   0.025,
+   0.337
+  ]
+ }
+}

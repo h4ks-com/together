@@ -1,0 +1,50 @@
+{
+ "id": "chugunok",
+ "cat": "kitchen",
+ "size": [
+  0.23,
+  0.23,
+  0.249
+ ],
+ "tris": 3508,
+ "tris_modelled": 3508,
+ "materials": {
+  "metal_cast_iron": "#2A2827",
+  "metal_soot": "#151312",
+  "wood_lid_pine": "#B98A56"
+ },
+ "marks": {
+  "floor": [
+   0.5,
+   0.07,
+   0.5
+  ],
+  "rim": [
+   0.891,
+   0.8,
+   0.5
+  ],
+  "grip": [
+   0.5,
+   0.487,
+   0.5
+  ]
+ },
+ "parts": [
+  {
+   "name": "lid",
+   "kind": "lid"
+  }
+ ],
+ "insides": [
+  {
+   "name": "pot",
+   "part": "lid",
+   "size": [
+    0.14,
+    0.14,
+    0.17
+   ]
+  }
+ ]
+}

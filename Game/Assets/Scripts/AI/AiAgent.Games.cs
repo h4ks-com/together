@@ -24,13 +24,17 @@ namespace Together.AI
             Fn("chess_look", "See the giant chess board: where every piece stands, and whether people are playing."),
             Fn("chess_move", "Move a giant chess piece by pushing it from one square to another (a piece on the square you move to is pushed off the board). Only in a game you're part of, or when asked to play.", ("from", "its square, like e2"), ("to", "the square, like e4"), ("invited", "yes if someone asked you to play")),
             Fn("chess_reset", "Set all the chess pieces back on their squares (not while others are playing).", ("invited", "yes if the players asked you to")),
+            Fn("mahjong_look", "See the mahjong table: who sits at which side, the score, whose turn, and your own tiles if you're playing."),
+            Fn("mahjong_sit", "Sit in at the mahjong table to play (Hong Kong rules; you play your tiles yourself as the game goes, and the table plays any side nobody has). Not at a side someone else has.", ("invited", "yes if someone asked you to play")),
+            Fn("mahjong_deal", "Deal the next hand of mahjong (you must be sitting in, and the last hand over)."),
+            Fn("mahjong_leave", "Get up from the mahjong table (the table plays your side till the hand ends)."),
             Fn("paint_shoot", "Shoot someone with paint, for fun (it only paints: nobody is hurt or stopped, and it washes off in a bath or shower). You take a paint gun first.", ("person", "their name"), ("gun", "pistol, revolver, rifle, smg, shotgun, hose or grenades, or empty for any")),
             Fn("confetti", "Fire confetti into the air to celebrate (you take a confetti gun first).", ("gun", "popper, blaster or cannon, or empty for any")),
             Fn("put_back", "Hang the cue or gun you're holding back on its rack (a gun is filled again there)."),
             Fn("wash", "Go and have a bath or a shower to wash paint off yourself."),
         };
 
-        static readonly HashSet<string> GameToolNames = new HashSet<string> { "pool_look", "pool_shot", "pool_rack", "chess_look", "chess_move", "chess_reset", "paint_shoot", "confetti", "put_back", "wash" };
+        static readonly HashSet<string> GameToolNames = new HashSet<string> { "pool_look", "pool_shot", "pool_rack", "chess_look", "chess_move", "chess_reset", "paint_shoot", "confetti", "put_back", "wash", "mahjong_look", "mahjong_sit", "mahjong_deal", "mahjong_leave" };
 
         byte MyNetId => (byte)(_net != null && _net.InRoom ? _net.MyId : 0);
 
@@ -201,6 +205,61 @@ namespace Together.AI
                     await PushPiece(piece, b.SquareCentre(to));
                     return $"you pushed the {piece.Name} from {from} to {to}{(taken != null ? $", and the {taken.Name} that was there off the board" : "")}";
                 }
+                case "mahjong_look":
+                {
+                    var m = NearestMahjong();
+                    if (m == null) return "there is no mahjong table in the house";
+                    return $"({RoomOf(m.transform.position)}) " + m.Describe(MyNetId);
+                }
+                case "mahjong_sit":
+                {
+                    var m = NearestMahjong();
+                    if (m == null) return "there is no mahjong table in the house";
+                    if (m.MySeat >= 0) return "you're already sitting in at the " + MahjongRules.WindNames[m.SeatWind(m.MySeat)] + " side. " + m.Describe(MyNetId);
+                    int side = -1;
+                    for (int i = 0; i < 4; i++)
+                    {
+                        int s = (m.SideNearest(_me.transform.position) + i) % 4;
+                        var o = m.seats[s].owner;
+                        if (o == MahjongTable.Empty || o == MahjongTable.TablePlays) { side = s; break; }
+                    }
+                    if (side < 0) return "every side of the mahjong table has someone at it";
+                    if (m.Playing && !invited && m.seats.Any(x => x.owner != MahjongTable.Empty && x.owner != MahjongTable.TablePlays))
+                        return "a hand is being played: ask the players if you can join (the table is playing the empty sides), or wait for the hand to end";
+                    var (at, facing) = m.Place(side);
+                    var went = await WalkTo(new Target { name = "the mahjong table", kind = "thing", point = at }, 0.35f);
+                    if (!went.StartsWith("you are")) return went;
+                    _lookAt = null; _lookPoint = m.transform.position + Vector3.up * 0.8f;
+                    // a chair at that side to sit on, if there is one
+                    foreach (var c in Physics.OverlapSphere(at + Vector3.up * 0.4f, 0.6f, ~0, QueryTriggerInteraction.Ignore))
+                    {
+                        var p = c.GetComponentInParent<Placed>();
+                        if (p == null || !Together.World.Seats.CanSitOn(p.catalogueId)) continue;
+                        var top = new Vector3(c.bounds.center.x, c.bounds.max.y + 0.4f, c.bounds.center.z);
+                        if (c.Raycast(new Ray(top, Vector3.down), out var hit, 2f) && _me.UseHit(hit) && _me.Seated) break;
+                    }
+                    m.Ask(new JObject { ["op"] = "sit", ["seat"] = side });
+                    await Wait(1.5f);
+                    return m.MySeat >= 0 ? $"you sat in at the {MahjongRules.WindNames[m.SeatWind(m.MySeat)]} side. " + (m.Playing ? "You take over that side's tiles; you play them yourself as it goes." : "Deal when everyone is ready (mahjong_deal).") : "you couldn't sit in just now (someone may have taken that side)";
+                }
+                case "mahjong_deal":
+                {
+                    var m = NearestMahjong();
+                    if (m == null) return "there is no mahjong table in the house";
+                    if (m.MySeat < 0) return "sit in at the table first";
+                    if (m.Playing) return "a hand is being played already";
+                    m.Ask(new JObject { ["op"] = "deal" });
+                    await Wait(1.5f);
+                    return m.Playing ? "you dealt; the hand has begun. " + m.Describe(MyNetId) : "it wasn't dealt";
+                }
+                case "mahjong_leave":
+                {
+                    var m = NearestMahjong();
+                    if (m == null || m.MySeat < 0) return "you aren't sitting in at mahjong";
+                    m.Ask(new JObject { ["op"] = "leave" });
+                    if (_me.Seated) _me.StandUp();
+                    return "you got up from the mahjong table";
+                }
                 case "paint_shoot":
                 {
                     var who = Find(Arg("person"));
@@ -262,6 +321,8 @@ namespace Together.AI
             return "there is no such action";
         }
 
+        MahjongTable NearestMahjong() => MahjongTable.All.OrderBy(t => (t.transform.position - _me.transform.position).sqrMagnitude).FirstOrDefault();
+
         PoolTable NearestTable() => PoolTable.All.OrderBy(t => (t.transform.position - _me.transform.position).sqrMagnitude).FirstOrDefault();
 
         /// <summary>Gets a tool into her hand: keeps the one she holds if it fits, else walks to the nearest free one and takes it.</summary>
@@ -305,6 +366,7 @@ namespace Together.AI
                 var g = GunSpec.For(id);
                 if (g != null) return "holding a " + g.name;
             }
+            foreach (var m in MahjongTable.All) if (m.SeatOf(rp.id) >= 0 && (m.Playing || m.phase == "over")) return "playing mahjong";
             foreach (var b in ChessBoard.All) if (b.SquareAt(rp.transform.position) != null && b.MovedBy.Contains(rp.id) && Time.time - b.LastMoveAt < 600f) return "playing giant chess";
             int paint = Mess.OnPerson(rp.id);
             return paint > 0 ? $"splattered with paint ({paint} splashes)" : null;

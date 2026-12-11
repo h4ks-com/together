@@ -1,0 +1,31 @@
+{
+ "id": "xiangqi_board",
+ "cat": "games",
+ "size": [
+  0.442,
+  0.487,
+  0.034
+ ],
+ "tris": 27358,
+ "tris_modelled": 27358,
+ "materials": {
+  "wood_xiangqi_board": "#D7B07A",
+  "wood_xiangqi_edge": "#8A5A30",
+  "paint_ink_black": "#1B1A19",
+  "wood_boxwood": "#E9CF98",
+  "paint_xiangqi_red": "#B32222",
+  "paint_xiangqi_black": "#1E1C1B"
+ },
+ "marks": {
+  "play_red": [
+   0.5,
+   0.0,
+   1.424
+  ],
+  "play_black": [
+   0.5,
+   0.0,
+   -0.424
+  ]
+ }
+}

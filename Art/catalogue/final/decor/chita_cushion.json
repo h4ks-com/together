@@ -1,0 +1,21 @@
+{
+ "id": "chita_cushion",
+ "cat": "decor",
+ "size": [
+  0.494,
+  0.481,
+  0.143
+ ],
+ "tris": 5976,
+ "tris_modelled": 5976,
+ "materials": {
+  "fabric_chita_blue": "#1E4EA8",
+  "fabric_chita_piping": "#C21F27",
+  "fabric_chita_green": "#2E9A4A",
+  "fabric_chita_pink": "#F07A9A",
+  "fabric_chita_yellow": "#F6C82A",
+  "fabric_chita_white": "#F4F0E6",
+  "fabric_chita_red": "#D8262E"
+ },
+ "marks": {}
+}

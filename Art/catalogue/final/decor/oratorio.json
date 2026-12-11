@@ -1,0 +1,38 @@
+{
+ "id": "oratorio",
+ "cat": "decor",
+ "size": [
+  0.38,
+  0.182,
+  0.62
+ ],
+ "tris": 5544,
+ "tris_modelled": 5544,
+ "materials": {
+  "paint_oratorio_green": "#4E7E78",
+  "paint_oratorio_cream": "#E9DFC6",
+  "paint_oratorio_red": "#A8302A",
+  "paint_gilt": "#D7A944",
+  "paint_niche_sky": "#7AA4C8",
+  "paint_cloud_white": "#F1EFEA",
+  "paint_saint_skin": "#E3B898",
+  "paint_robe_white": "#EDE6DA",
+  "paint_mantle_blue": "#2A4E8E",
+  "paint_candle_wax": "#F4EBD6",
+  "plant_leaf": "#4F8A35",
+  "paint_paper_flower_yellow": "#F0C94A",
+  "paint_paper_flower_pink": "#E07A9E"
+ },
+ "marks": {},
+ "parts": [
+  {
+   "name": "door_left",
+   "kind": "door"
+  },
+  {
+   "name": "door_right",
+   "kind": "door"
+  }
+ ],
+ "insides": []
+}

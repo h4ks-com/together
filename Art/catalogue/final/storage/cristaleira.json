@@ -1,0 +1,101 @@
+{
+ "id": "cristaleira",
+ "cat": "storage",
+ "size": [
+  1.06,
+  0.45,
+  1.802
+ ],
+ "tris": 14172,
+ "tris_modelled": 14172,
+ "materials": {
+  "wood_imbuia": "#4A2E1E",
+  "wood_imbuia_dark": "#2E1A10",
+  "metal_mirror_back": "#9AA6A8",
+  "glass_cabinet": "#CFE0DC",
+  "ceramic_porcelain_white": "#F4F2EC",
+  "paint_gilt": "#D7A944",
+  "paint_porcelain_rose": "#D86D86",
+  "glass_crystal": "#E3EEF0",
+  "metal_brass": "#B48C3C"
+ },
+ "marks": {},
+ "parts": [
+  {
+   "name": "door_upper_left",
+   "kind": "door"
+  },
+  {
+   "name": "door_upper_right",
+   "kind": "door"
+  },
+  {
+   "name": "drawer",
+   "kind": "drawer"
+  },
+  {
+   "name": "door_lower_left",
+   "kind": "door"
+  },
+  {
+   "name": "door_lower_right",
+   "kind": "door"
+  }
+ ],
+ "insides": [
+  {
+   "name": "shelf_1",
+   "part": "door_upper_left",
+   "size": [
+    0.916,
+    0.34,
+    0.258
+   ]
+  },
+  {
+   "name": "shelf_2",
+   "part": null,
+   "size": [
+    0.916,
+    0.34,
+    0.278
+   ]
+  },
+  {
+   "name": "shelf_3",
+   "part": null,
+   "size": [
+    0.916,
+    0.34,
+    0.238
+   ]
+  },
+  {
+   "name": "drawer",
+   "part": "drawer",
+   "size": [
+    0.896,
+    0.34,
+    0.12
+   ]
+  },
+  {
+   "name": "cupboard_left",
+   "part": "door_lower_left",
+   "size": [
+    0.438,
+    0.35,
+    0.57
+   ]
+  },
+  {
+   "name": "cupboard_right",
+   "part": "door_lower_right",
+   "size": [
+    0.438,
+    0.35,
+    0.57
+   ]
+  }
+ ]
+}

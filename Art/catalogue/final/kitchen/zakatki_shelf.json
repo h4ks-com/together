@@ -1,0 +1,33 @@
+{
+ "id": "zakatki_shelf",
+ "cat": "kitchen",
+ "size": [
+  0.9,
+  0.32,
+  1.6
+ ],
+ "tris": 20604,
+ "tris_modelled": 20604,
+ "materials": {
+  "paint_shelf_white": "#E9E4D8",
+  "glass_jar": "#D9E7E4",
+  "glass_brine": "#C8CF9A",
+  "plant_pickle": "#5E7A2E",
+  "plant_dill": "#7A8A3A",
+  "plant_garlic": "#EDE6D2",
+  "metal_tin_lid": "#C9C6B8",
+  "paper_label": "#F1EBD8",
+  "paint_ink_blue": "#2A3A7E",
+  "glass_brine_red": "#D88A6A",
+  "plant_tomato_pickled": "#C8302A",
+  "paint_jam_strawberry": "#9E1A2A",
+  "fabric_jam_cloth_check": "#C8202A",
+  "fabric_string_white": "#EDE8DC",
+  "paint_jam_blackcurrant": "#3A1428",
+  "fabric_jam_cloth_blue": "#2E4E9E",
+  "paint_jam_apricot": "#E08A2A",
+  "paint_lecho": "#D8502A",
+  "plant_mushroom_pickled": "#8A6440"
+ },
+ "marks": {}
+}

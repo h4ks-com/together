@@ -1,0 +1,21 @@
+{
+ "id": "carranca",
+ "cat": "decor",
+ "size": [
+  0.299,
+  0.398,
+  0.58
+ ],
+ "tris": 11260,
+ "tris_modelled": 11260,
+ "materials": {
+  "wood_carranca_block": "#5A3A24",
+  "paint_carranca_face": "#8A3A24",
+  "paint_carranca_mouth": "#B82020",
+  "paint_carranca_pupil": "#141210",
+  "paint_carranca_eye": "#F1EDE4",
+  "paint_carranca_teeth": "#F1EDE4",
+  "paint_carranca_mane": "#1E1A18"
+ },
+ "marks": {}
+}

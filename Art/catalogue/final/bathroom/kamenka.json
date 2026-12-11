@@ -1,0 +1,48 @@
+{
+ "id": "kamenka",
+ "cat": "bathroom",
+ "size": [
+  0.76,
+  0.702,
+  1.27
+ ],
+ "tris": 10884,
+ "tris_modelled": 10884,
+ "materials": {
+  "ceramic_firebrick": "#B98A5E",
+  "ceramic_mortar": "#D8CDBA",
+  "metal_steel_black": "#2A2827",
+  "ceramic_gabbro_1": "#6A6A6E",
+  "ceramic_gabbro_2": "#3E3E42",
+  "ceramic_gabbro_3": "#7A766E",
+  "ceramic_gabbro_0": "#4E4E52",
+  "metal_stainless": "#B9BDC0",
+  "metal_cast_iron": "#2E2C2B",
+  "glass_stove": "#2A1E18",
+  "lamp_fire": "#FF6A1E"
+ },
+ "marks": {
+  "fire": [
+   0.434,
+   0.268,
+   0.783
+  ],
+  "stones": [
+   0.434,
+   0.795,
+   0.499
+  ],
+  "tap": [
+   0.882,
+   0.142,
+   0.848
+  ]
+ },
+ "parts": [
+  {
+   "name": "door",
+   "kind": "door"
+  }
+ ],
+ "insides": []
+}

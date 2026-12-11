@@ -674,7 +674,9 @@ namespace Together.Build
 
         static readonly string[] WallThings = { "frame_wall", "clock_wall", "mirror_sunburst", "wall_tapestry", "dreamcatcher", "corkboard", "wall_shelf", "lamp_neon", "frame_polaroid",
             "hanging_picture_frame", "fancy_picture_frame", "ornate_mirror", "dartboard", "wall_clock", "vintage_telephone_wall_clock", "lifebuoy", "garden_hose_wall", "industrial_wall",
-            "curtains", "monitor_ultrawide_wall", "monitor_wall_arm", "cinema_screen", "tv_wall" };
+            "curtains", "monitor_ultrawide_wall", "monitor_wall_arm", "cinema_screen", "tv_wall",
+            // the China, Brazil and Russia collections' things that hang on a wall
+            "kovyor", "scroll_landscape", "spring_couplets", "azulejo_panel", "rushnyk", "khodiki_clock", "nalichnik", "krasny_ugol", "fitas_bonfim" };
 
         readonly Dictionary<string, Vector3> _fronts = new Dictionary<string, Vector3>();
 
@@ -725,7 +727,7 @@ namespace Together.Build
             return front;
         }
 
-        static readonly string[] CeilingThings = { "disco_ball" };
+        static readonly string[] CeilingThings = { "disco_ball", "lantern_red_silk", "lantern_palace", "samambaia", "zybka", "bandeirinhas" };
 
         bool HangsFromCeiling(Placed p) => CeilingThings.Any((p.catalogueId ?? "").StartsWith);
 

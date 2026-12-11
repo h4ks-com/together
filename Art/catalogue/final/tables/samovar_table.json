@@ -1,0 +1,17 @@
+{
+ "id": "samovar_table",
+ "cat": "tables",
+ "size": [
+  0.743,
+  0.753,
+  0.729
+ ],
+ "tris": 7236,
+ "tris_modelled": 7236,
+ "materials": {
+  "wood_birch_karelian": "#B9864E",
+  "wood_birch_dark": "#8E6236",
+  "fabric_lace_white": "#F7F3EA"
+ },
+ "marks": {}
+}

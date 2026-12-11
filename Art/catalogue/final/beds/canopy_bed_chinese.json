@@ -1,0 +1,31 @@
+{
+ "id": "canopy_bed_chinese",
+ "cat": "beds",
+ "size": [
+  2.2,
+  1.668,
+  2.21
+ ],
+ "tris": 12700,
+ "tris_modelled": 12700,
+ "materials": {
+  "wood_hongmu": "#5B2A1F",
+  "wood_hongmu_bead": "#74382A",
+  "fabric_linen_pillow": "#F3EEE2",
+  "fabric_brocade_red": "#B3202A",
+  "fabric_cord_gold": "#D8A93E",
+  "fabric_silk_red": "#B4232C"
+ },
+ "marks": {
+  "lie_head": [
+   0.841,
+   0.271,
+   0.48
+  ],
+  "lie_foot": [
+   0.136,
+   0.271,
+   0.48
+  ]
+ }
+}

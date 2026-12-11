@@ -1,0 +1,19 @@
+{
+ "id": "rushnyk",
+ "cat": "decor",
+ "size": [
+  0.892,
+  0.074,
+  1.072
+ ],
+ "tris": 7384,
+ "tris_modelled": 7384,
+ "materials": {
+  "wood_peg_rail": "#8A5A34",
+  "fabric_linen_white": "#F1ECE0",
+  "fabric_cross_stitch_red": "#B8202A",
+  "fabric_cross_stitch_black": "#1E1A18",
+  "fabric_lace_white": "#F6F2EA"
+ },
+ "marks": {}
+}

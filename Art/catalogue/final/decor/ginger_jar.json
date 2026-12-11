@@ -1,0 +1,16 @@
+{
+ "id": "ginger_jar",
+ "cat": "decor",
+ "size": [
+  0.259,
+  0.258,
+  0.306
+ ],
+ "tris": 13944,
+ "tris_modelled": 13944,
+ "materials": {
+  "ceramic_cobalt": "#25478F",
+  "ceramic_porcelain_white": "#F4F1EA"
+ },
+ "marks": {}
+}

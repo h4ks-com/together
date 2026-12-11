@@ -1,0 +1,53 @@
+{
+ "id": "jacaranda_side_table",
+ "cat": "tables",
+ "size": [
+  0.529,
+  0.451,
+  0.622
+ ],
+ "tris": 6060,
+ "tris_modelled": 6060,
+ "materials": {
+  "wood_jacaranda": "#4B2618",
+  "wood_jacaranda_figure": "#2A130B",
+  "wood_jacaranda_turned": "#5E3020",
+  "wood_drawer_inside": "#A9754E"
+ },
+ "marks": {},
+ "parts": [
+  {
+   "name": "drawer",
+   "kind": "drawer"
+  }
+ ],
+ "insides": [
+  {
+   "name": "shelf",
+   "part": null,
+   "size": [
+    0.4,
+    0.32,
+    0.329
+   ]
+  },
+  {
+   "name": "top",
+   "part": null,
+   "size": [
+    0.48,
+    0.4,
+    0.299
+   ]
+  },
+  {
+   "name": "drawer",
+   "part": "drawer",
+   "size": [
+    0.36,
+    0.326,
+    0.058
+   ]
+  }
+ ]
+}

@@ -1,0 +1,18 @@
+{
+ "id": "khokhloma_set",
+ "cat": "kitchen",
+ "size": [
+  0.355,
+  0.423,
+  0.089
+ ],
+ "tris": 6919,
+ "tris_modelled": 6919,
+ "materials": {
+  "paint_khokhloma_black": "#16110F",
+  "paint_khokhloma_gold": "#D9A83A",
+  "paint_khokhloma_red": "#C8202A",
+  "paint_khokhloma_green": "#3A7A2E"
+ },
+ "marks": {}
+}

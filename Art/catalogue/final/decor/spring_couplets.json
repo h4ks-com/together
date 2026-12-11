@@ -1,0 +1,18 @@
+{
+ "id": "spring_couplets",
+ "cat": "decor",
+ "size": [
+  1.42,
+  0.002,
+  1.73
+ ],
+ "tris": 18928,
+ "tris_modelled": 18928,
+ "materials": {
+  "fabric_paper_red": "#C8161D",
+  "paint_gold_fleck": "#E2B443",
+  "paint_gold_leaf": "#E9BE4C",
+  "paint_ink_dark_red": "#5A0A0C"
+ },
+ "marks": {}
+}

@@ -1,0 +1,22 @@
+{
+ "id": "silk_folding_screen",
+ "cat": "decor",
+ "size": [
+  1.635,
+  0.256,
+  1.78
+ ],
+ "tris": 15016,
+ "tris_modelled": 15016,
+ "materials": {
+  "paint_lacquer_black": "#1E1514",
+  "paint_gilt": "#D7A944",
+  "fabric_silk_cream": "#EFE3C4",
+  "paint_ink_bark": "#3B2A22",
+  "paint_plum_blossom": "#E9A1AE",
+  "paint_crane_white": "#FBFAF6",
+  "metal_brass_bright": "#D2AE55",
+  "paint_crane_red": "#C42A2A"
+ },
+ "marks": {}
+}

@@ -1,0 +1,39 @@
+{
+ "id": "rede_hammock",
+ "cat": "seating",
+ "size": [
+  3.224,
+  1.594,
+  1.796
+ ],
+ "tris": 20016,
+ "tris_modelled": 20016,
+ "materials": {
+  "fabric_rede_cream": "#F2E6CC",
+  "fabric_rede_red": "#C8372D",
+  "fabric_rede_orange": "#E8892B",
+  "fabric_rede_yellow": "#F1C232",
+  "fabric_rede_green": "#3E8E4E",
+  "fabric_rede_blue": "#2F6DB0",
+  "fabric_rede_cord": "#E9DCC0",
+  "metal_wall_plate": "#3A3836",
+  "metal_iron_hook": "#2C2B2A"
+ },
+ "marks": {
+  "lie_head": [
+   0.321,
+   0.323,
+   0.5
+  ],
+  "lie_foot": [
+   0.695,
+   0.335,
+   0.5
+  ],
+  "swing": [
+   0.5,
+   0.95,
+   0.5
+  ]
+ }
+}

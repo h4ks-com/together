@@ -1,0 +1,25 @@
+{
+ "id": "valenki_rack",
+ "cat": "decor",
+ "size": [
+  0.645,
+  0.419,
+  1.637
+ ],
+ "tris": 4292,
+ "tris_modelled": 4292,
+ "materials": {
+  "wood_pine_old": "#B98A56",
+  "fabric_knit_red": "#A82A2A",
+  "fabric_knit_white": "#EDE6D8",
+  "fabric_valenki_felt": "#8C8880",
+  "plastic_galosh_black": "#1E1E1E",
+  "fabric_galosh_red": "#9E1E22",
+  "wood_birch_twig": "#7A5A3A",
+  "fabric_cord_natural": "#D8C9A6",
+  "fabric_ushanka_crown": "#3A3A3E",
+  "fabric_rabbit_fur_grey": "#9A948C",
+  "fabric_cord_black": "#1E1E1E"
+ },
+ "marks": {}
+}

@@ -1,0 +1,16 @@
+{
+ "id": "altar_table",
+ "cat": "tables",
+ "size": [
+  1.999,
+  0.42,
+  0.92
+ ],
+ "tris": 12964,
+ "tris_modelled": 12964,
+ "materials": {
+  "wood_huanghuali": "#9A5E2E",
+  "wood_huanghuali_dark": "#6C3E1E"
+ },
+ "marks": {}
+}

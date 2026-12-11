@@ -1,0 +1,28 @@
+{
+ "id": "lampiao",
+ "cat": "lights",
+ "size": [
+  0.185,
+  0.185,
+  0.388
+ ],
+ "tris": 4836,
+ "tris_modelled": 4836,
+ "materials": {
+  "paint_lantern_red": "#A82A24",
+  "metal_tin_worn": "#9EA2A4",
+  "metal_brass": "#B48C3C",
+  "glass_globe": "#E4ECE8",
+  "lamp_flame": "#FFB04A",
+  "metal_wire": "#5A5C5E",
+  "paint_soot": "#151312",
+  "wood_handle_black": "#2A2420"
+ },
+ "marks": {
+  "light": [
+   0.5,
+   0.324,
+   0.5
+  ]
+ }
+}

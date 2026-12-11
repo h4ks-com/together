@@ -1,0 +1,23 @@
+{
+ "id": "surdo",
+ "cat": "toys",
+ "size": [
+  0.528,
+  0.635,
+  0.602
+ ],
+ "tris": 4388,
+ "tris_modelled": 4388,
+ "materials": {
+  "metal_aluminium_brushed": "#B9BEC2",
+  "metal_aluminium_dent": "#9EA3A8",
+  "plastic_drumhead_white": "#F1EFE9",
+  "metal_chrome": "#C8CCD0",
+  "plastic_drumhead_worn": "#D8D4CA",
+  "fabric_webbing_black": "#202020",
+  "fabric_towel_green": "#2E8A4A",
+  "wood_mallet": "#C9A066",
+  "fabric_felt_mallet": "#3A3A3A"
+ },
+ "marks": {}
+}

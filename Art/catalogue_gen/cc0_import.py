@@ -5,7 +5,7 @@ Game/Assets/Art/Catalogue/<cat>/<id>.fbx, its colour picture(s) beside it in tex
 Art/catalogue/final/<cat>/<id>.png, and its entry in Game/Assets/Art/Catalogue/catalogue.json (with 'textures':
 which picture each material uses and how bright that picture is on average, which recolouring needs).
 
-  blender -b --factory-startup -P cc0_import.py -- [category]
+  blender -b --factory-startup -P cc0_import.py -- [category or id]
 """
 import bpy, json, math, os, shutil, sys
 from mathutils import Vector
@@ -64,7 +64,7 @@ def mean_brightness(img):
 
 done, failed = 0, []
 for it in spec['items']:
-    if only and it['cat'] != only:
+    if only and it['cat'] != only and it['id'] != only:
         continue
     iid, cat = it['id'], it['cat']
     folder = os.path.join(SRC, it['src'])
@@ -154,6 +154,8 @@ for it in spec['items']:
         index[iid] = dict(id=iid, cat=cat, name=it.get('name', iid), size=dims, tris=after, materials=mats, textures=textures,
                           fbx='Assets/Art/Catalogue/%s/%s.fbx' % (cat, iid), thumb='Art/catalogue/final/%s/%s.png' % (cat, iid),
                           source='Poly Haven: %s (CC0), by %s' % (it['src'], it.get('by', '')), recolour=bool(textures))
+        if it.get('set'):
+            index[iid]['set'] = it['set']
         done += 1
         print('[cc0] %s: %s m, %d triangles (was %d), %d materials, %d pictures' % (iid, dims, after, before, len(mats), len(textures)))
     except Exception as e:

@@ -37,7 +37,7 @@ async function file(url, md5, to) {
 (async () => {
   let ok = 0, failed = [];
   for (const it of spec.items) {
-    if (onlyCat && it.cat !== onlyCat) continue;
+    if (onlyCat && it.cat !== onlyCat && it.id !== onlyCat) continue;
     const dir = path.join(DEST, it.src);
     try {
       const info = JSON.parse((await get('https://api.polyhaven.com/files/' + it.src)).toString('utf8'));

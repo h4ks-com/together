@@ -1,0 +1,25 @@
+{
+ "id": "fan_wall",
+ "cat": "decor",
+ "size": [
+  0.6,
+  0.074,
+  0.401
+ ],
+ "tris": 4276,
+ "tris_modelled": 4276,
+ "materials": {
+  "fabric_fan_silk": "#EFE1BC",
+  "paint_ink_brown": "#3C2A20",
+  "paint_plum_pink": "#E07A8E",
+  "paint_plum_centre": "#F6E07A",
+  "paint_ink_black": "#1B1A19",
+  "paint_seal_red": "#B8282A",
+  "wood_bamboo_rib": "#C29A5E",
+  "paint_lacquer_black": "#1E1514",
+  "paint_gilt": "#D7A944",
+  "fabric_tassel_red": "#C21F27",
+  "wood_rosewood": "#4E2518"
+ },
+ "marks": {}
+}

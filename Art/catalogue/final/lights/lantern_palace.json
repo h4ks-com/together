@@ -1,0 +1,23 @@
+{
+ "id": "lantern_palace",
+ "cat": "lights",
+ "size": [
+  0.535,
+  0.613,
+  0.904
+ ],
+ "tris": 11411,
+ "tris_modelled": 11411,
+ "materials": {
+  "wood_hongmu": "#5B2A1F",
+  "lamp_shade": "#F3E2B8",
+  "paint_silk_peony": "#C8435A",
+  "paint_gilt": "#D7A944",
+  "paint_silk_leaf": "#4C8A50",
+  "paint_silk_bird": "#3E6DB0",
+  "fabric_tassel_red": "#C21F27",
+  "glass_bead_red": "#B0242C",
+  "metal_iron_black": "#2E2C2B"
+ },
+ "marks": {}
+}

@@ -1,0 +1,24 @@
+{
+ "id": "crystal_vase",
+ "cat": "decor",
+ "size": [
+  0.303,
+  0.349,
+  0.539
+ ],
+ "tris": 10286,
+ "tris_modelled": 10286,
+ "materials": {
+  "glass_crystal": "#E3EEF0",
+  "glass_crystal_cut": "#C6DADF",
+  "glass_water": "#B9CFCB",
+  "plant_stem": "#4E7A34",
+  "plant_peony_deep": "#C8506E",
+  "plant_peony_pink": "#E8829A",
+  "plant_leaf": "#4F8A35",
+  "plant_peony_white": "#F6EEEA",
+  "plant_chamomile": "#FBF8F0",
+  "plant_chamomile_centre": "#F2C02A"
+ },
+ "marks": {}
+}

@@ -1,0 +1,29 @@
+{
+ "id": "scroll_landscape",
+ "cat": "frames",
+ "size": [
+  0.66,
+  0.044,
+  1.772
+ ],
+ "tris": 3082,
+ "tris_modelled": 3082,
+ "materials": {
+  "fabric_brocade_celadon": "#B9CBBE",
+  "fabric_brocade_edge": "#7E9488",
+  "fabric_silk_aged": "#E8DCC0",
+  "paint_ink_wash": "#9C978C",
+  "paint_mist": "#EFE8D8",
+  "paint_ink_grey": "#5C5A56",
+  "paint_mineral_blue": "#6E8FA6",
+  "paint_mineral_green": "#6F9277",
+  "paint_ink_black": "#1B1A19",
+  "paint_ochre": "#B08A57",
+  "paint_seal_red": "#B8282A",
+  "wood_roller": "#3E2416",
+  "fabric_cord_blue": "#3B4E6A",
+  "metal_brass": "#B48C3C",
+  "ceramic_roller_end": "#E9E0CB"
+ },
+ "marks": {}
+}

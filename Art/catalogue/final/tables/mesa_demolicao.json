@@ -1,0 +1,21 @@
+{
+ "id": "mesa_demolicao",
+ "cat": "tables",
+ "size": [
+  2.124,
+  0.946,
+  0.783
+ ],
+ "tris": 1900,
+ "tris_modelled": 1900,
+ "materials": {
+  "wood_peroba_reclaimed": "#8A5A36",
+  "wood_peroba_streak": "#5A3420",
+  "paint_nail_hole": "#2A1A10",
+  "wood_ipe": "#6E4428",
+  "wood_cumaru": "#9A6A42",
+  "wood_peroba_light": "#A47650",
+  "wood_butterfly_key": "#3E2414"
+ },
+ "marks": {}
+}

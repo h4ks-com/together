@@ -1,0 +1,27 @@
+{
+ "id": "samovar",
+ "cat": "kitchen",
+ "size": [
+  0.375,
+  0.363,
+  0.578
+ ],
+ "tris": 17300,
+ "tris_modelled": 17300,
+ "materials": {
+  "metal_brass_samovar": "#CFA548",
+  "metal_brass_chased": "#A9832F",
+  "wood_samovar_grip": "#1E1512",
+  "ceramic_teapot_white": "#F5F1EA",
+  "ceramic_teapot_gold": "#D4AA4A",
+  "ceramic_teapot_rose": "#C8435A",
+  "ceramic_teapot_leaf": "#4C8A50"
+ },
+ "marks": {
+  "tap": [
+   0.5,
+   0.288,
+   0.883
+  ]
+ }
+}

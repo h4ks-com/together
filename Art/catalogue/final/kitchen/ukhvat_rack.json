@@ -1,0 +1,21 @@
+{
+ "id": "ukhvat_rack",
+ "cat": "kitchen",
+ "size": [
+  0.828,
+  0.158,
+  1.687
+ ],
+ "tris": 1848,
+ "tris_modelled": 1848,
+ "materials": {
+  "wood_pine_old": "#B98A56",
+  "wood_birch_pole": "#D2B48A",
+  "wood_pole_worn": "#A8865A",
+  "metal_forged_iron": "#2E2C2B",
+  "wood_peel_aspen": "#D8BE90",
+  "wood_scorched": "#4A3220",
+  "fabric_goose_feather": "#EDE8DC"
+ },
+ "marks": {}
+}

@@ -1,0 +1,58 @@
+{
+ "id": "pechka",
+ "cat": "kitchen",
+ "size": [
+  2.9,
+  1.59,
+  2.733
+ ],
+ "tris": 63876,
+ "tris_modelled": 63876,
+ "materials": {
+  "paint_whitewash": "#F1EEE6",
+  "paint_whitewash_soot": "#D9D3C6",
+  "stone_oven_soot": "#2A2522",
+  "ceramic_izrazets_white": "#F4F1E8",
+  "ceramic_izrazets_blue": "#6F8FCB",
+  "ceramic_izrazets_cobalt": "#2C4F9E",
+  "ceramic_izrazets_ochre": "#D69A3A",
+  "metal_iron_black": "#2E2C2B",
+  "wood_pine_old": "#A97A4C",
+  "fabric_quilt_cream": "#EFE3C8",
+  "fabric_quilt_red": "#B8312F",
+  "fabric_quilt_green": "#4E7B4A",
+  "fabric_quilt_ochre": "#D9A441",
+  "fabric_linen_pillow": "#F3EEE2",
+  "wood_pine_edge": "#8A5F38",
+  "wood_birch_log": "#E6DFD0",
+  "wood_log_end": "#C9A272",
+  "lamp_ember_glow": "#FF8A3A"
+ },
+ "marks": {
+  "ledge_head": [
+   0.3,
+   0.644,
+   0.491
+  ],
+  "ledge_foot": [
+   0.724,
+   0.644,
+   0.491
+  ],
+  "step_top": [
+   0.162,
+   0.476,
+   0.491
+  ],
+  "fire": [
+   0.862,
+   0.344,
+   0.585
+  ],
+  "mouth": [
+   0.862,
+   0.355,
+   0.994
+  ]
+ }
+}

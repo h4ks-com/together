@@ -1,0 +1,31 @@
+{
+ "id": "berimbau",
+ "cat": "toys",
+ "size": [
+  0.211,
+  0.131,
+  1.504
+ ],
+ "tris": 3238,
+ "tris_modelled": 3238,
+ "materials": {
+  "wood_biriba": "#A9804E",
+  "metal_wire": "#9A9EA2",
+  "fabric_leather_brown": "#5A3620",
+  "wood_cabaca": "#B5843E",
+  "wood_cabaca_inside": "#E2C99A",
+  "paint_brazil_green": "#1E8A3A",
+  "paint_brazil_yellow": "#F2C624",
+  "paint_brazil_blue": "#1E3E8A",
+  "fabric_cord_natural": "#D8C9A6",
+  "fabric_straw": "#D6BC82",
+  "metal_copper_coin": "#B5703E"
+ },
+ "marks": {
+  "play": [
+   0.412,
+   0.001,
+   3.921
+  ]
+ }
+}

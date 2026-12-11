@@ -1,0 +1,29 @@
+{
+ "id": "pryalka",
+ "cat": "decor",
+ "size": [
+  0.22,
+  0.6,
+  0.94
+ ],
+ "tris": 2254,
+ "tris_modelled": 2254,
+ "materials": {
+  "wood_birch_pryalka": "#D2B48A",
+  "paint_pryalka_red": "#B02A22",
+  "paint_pryalka_ochre": "#E0A83A",
+  "paint_pryalka_white": "#F1E9D6",
+  "paint_pryalka_black": "#1E1A18",
+  "paint_pryalka_green": "#2E6A3A",
+  "fabric_flax": "#B9B2A2",
+  "fabric_ribbon_red": "#C8202A",
+  "fabric_yarn_grey": "#C9C2B2"
+ },
+ "marks": {
+  "seat": [
+   0.5,
+   0.043,
+   0.667
+  ]
+ }
+}

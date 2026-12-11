@@ -84,11 +84,11 @@ namespace Together.Cooking
         {
             if (id == null) return;
             if (id.StartsWith("food_")) { if (go.GetComponent<FoodItem>() == null) go.AddComponent<FoodItem>(); return; }
-            Vessel.Kind? kind = id == "cook_pan" ? Vessel.Kind.Pan : id == "cook_pot" ? Vessel.Kind.Pot : id == "cook_dish" ? Vessel.Kind.Dish
+            Vessel.Kind? kind = id == "cook_pan" || id == "wok" ? Vessel.Kind.Pan : id == "cook_pot" || id == "panela_barro" || id == "chugunok" || id == "cuscuzeira" ? Vessel.Kind.Pot : id == "cook_dish" ? Vessel.Kind.Dish
                 : id == "cook_plate" ? Vessel.Kind.Plate : id == "cook_bowl" ? Vessel.Kind.Bowl : (Vessel.Kind?)null;
             if (kind != null) { var v = go.GetComponent<Vessel>() ?? go.AddComponent<Vessel>(); v.kind = kind.Value; return; }
             if (id == "cook_board") { if (go.GetComponent<ChopBoard>() == null) go.AddComponent<ChopBoard>(); return; }
-            if (id == "cooker_house" || id == "stove_retro" || id == "bbq_grill") { if (go.GetComponent<Cooker>() == null) go.AddComponent<Cooker>(); return; }
+            if (id == "cooker_house" || id == "stove_retro" || id == "bbq_grill" || id == "fogao_lenha" || id == "pechka") { if (go.GetComponent<Cooker>() == null) go.AddComponent<Cooker>(); return; }
             if (IsBin(id)) { if (go.GetComponent<Bin>() == null) go.AddComponent<Bin>(); return; }
             if (id.Contains("sink")) { if (go.GetComponent<Sink>() == null) go.AddComponent<Sink>(); return; }
         }
@@ -110,6 +110,10 @@ namespace Together.Cooking
                 case "cook_plate": return "plate";
                 case "cook_bowl": return "bowl";
                 case "cook_board": return "chopping board";
+                case "wok": return "wok";
+                case "panela_barro": return "clay pot";
+                case "chugunok": return "chugunok";
+                case "cuscuzeira": return "cuscuzeira";
             }
             return null;
         }

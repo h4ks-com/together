@@ -1,0 +1,24 @@
+{
+ "id": "banya_bucket",
+ "cat": "bathroom",
+ "size": [
+  0.408,
+  0.343,
+  0.621
+ ],
+ "tris": 5672,
+ "tris_modelled": 5672,
+ "materials": {
+  "wood_lime_stave_0": "#D8BE90",
+  "wood_lime_stave_1": "#CDB080",
+  "wood_lime_stave_2": "#E0C89C",
+  "paint_hole_dark": "#1E140C",
+  "metal_brass": "#B48C3C",
+  "glass_water": "#B9CFCB",
+  "wood_birch_twig": "#7A5A3A",
+  "plant_birch_leaf_light": "#86A83E",
+  "plant_birch_leaf": "#5E8A2E",
+  "fabric_twine": "#C9B48A"
+ },
+ "marks": {}
+}

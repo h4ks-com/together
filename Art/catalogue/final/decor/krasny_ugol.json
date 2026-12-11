@@ -1,0 +1,33 @@
+{
+ "id": "krasny_ugol",
+ "cat": "decor",
+ "size": [
+  0.389,
+  0.389,
+  0.661
+ ],
+ "tris": 6780,
+ "tris_modelled": 6780,
+ "materials": {
+  "wood_corner_shelf": "#8A5A34",
+  "paint_gilt": "#D7A944",
+  "paint_icon_gold": "#C29236",
+  "paint_icon_maphorion": "#7A2224",
+  "paint_icon_skin": "#B5875A",
+  "paint_icon_blue": "#28457A",
+  "paint_icon_dark": "#2A1E16",
+  "paint_icon_red": "#B02A26",
+  "fabric_linen_white": "#F1ECE0",
+  "fabric_cross_stitch_red": "#B8202A",
+  "metal_brass": "#B48C3C",
+  "glass_ruby": "#A01624",
+  "lamp_flame": "#FFB04A"
+ },
+ "marks": {
+  "light": [
+   0.321,
+   0.637,
+   0.679
+  ]
+ }
+}

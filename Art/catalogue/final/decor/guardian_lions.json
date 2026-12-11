@@ -1,0 +1,19 @@
+{
+ "id": "guardian_lions",
+ "cat": "decor",
+ "size": [
+  0.52,
+  0.259,
+  0.404
+ ],
+ "tris": 13332,
+ "tris_modelled": 13332,
+ "materials": {
+  "ceramic_granite": "#9C9890",
+  "ceramic_granite_dark": "#6E6A64",
+  "ceramic_granite_light": "#B9B5AC",
+  "ceramic_granite_shadow": "#3E3B37",
+  "ceramic_granite_bell": "#86827A"
+ },
+ "marks": {}
+}

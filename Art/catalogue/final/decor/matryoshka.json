@@ -1,0 +1,26 @@
+{
+ "id": "matryoshka",
+ "cat": "decor",
+ "size": [
+  0.567,
+  0.154,
+  0.221
+ ],
+ "tris": 14609,
+ "tris_modelled": 14609,
+ "materials": {
+  "paint_matr_apron": "#F6F0E2",
+  "paint_matr_scarf_red": "#C8202A",
+  "paint_matr_dress_yellow": "#F2B62A",
+  "paint_matr_rose": "#D02830",
+  "paint_matr_leaf": "#2E8A3A",
+  "paint_matr_face": "#F6DCC4",
+  "paint_matr_hair": "#6E3A1E",
+  "paint_matr_eye": "#2A5AAE",
+  "paint_matr_line": "#1E1A18",
+  "paint_matr_cheek": "#F08A8A",
+  "paint_matr_white": "#FFFFFF",
+  "paint_matr_scarf_blue": "#2A4E9E"
+ },
+ "marks": {}
+}

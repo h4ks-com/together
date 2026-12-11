@@ -1,0 +1,28 @@
+{
+ "id": "guqin",
+ "cat": "toys",
+ "size": [
+  1.245,
+  0.4,
+  0.779
+ ],
+ "tris": 3810,
+ "tris_modelled": 3810,
+ "materials": {
+  "wood_qin_table": "#3E1E14",
+  "paint_lacquer_black": "#16110F",
+  "paint_lacquer_crackle": "#2E2420",
+  "wood_rosewood": "#4E2518",
+  "ceramic_mother_of_pearl": "#EDEBE3",
+  "fabric_silk_string": "#E8DDB8",
+  "fabric_tassel_blue": "#2E4E7E",
+  "ceramic_jade": "#7FB59A"
+ },
+ "marks": {
+  "play": [
+   0.498,
+   0.0,
+   1.625
+  ]
+ }
+}

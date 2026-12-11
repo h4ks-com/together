@@ -1,0 +1,17 @@
+{
+ "id": "round_table_lazy_susan",
+ "cat": "tables",
+ "size": [
+  1.374,
+  1.374,
+  0.793
+ ],
+ "tris": 10920,
+ "tris_modelled": 10920,
+ "materials": {
+  "wood_hongmu": "#5B2A1F",
+  "wood_hongmu_dark": "#3A1812",
+  "metal_brass": "#B48C3C"
+ },
+ "marks": {}
+}

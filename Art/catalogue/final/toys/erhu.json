@@ -1,0 +1,24 @@
+{
+ "id": "erhu",
+ "cat": "toys",
+ "size": [
+  0.672,
+  0.283,
+  0.877
+ ],
+ "tris": 4320,
+ "tris_modelled": 4320,
+ "materials": {
+  "wood_rosewood_dark": "#2E140D",
+  "wood_rosewood": "#4E2518",
+  "fabric_python_skin": "#C9B48A",
+  "paint_python_scale": "#6E5432",
+  "fabric_cord_red": "#B32A2A",
+  "metal_string": "#BFC3C6",
+  "ceramic_bone": "#E7DDC6",
+  "fabric_felt_red": "#9C2A2A",
+  "wood_bow_bamboo": "#B99560",
+  "fabric_horsehair": "#ECE6D6"
+ },
+ "marks": {}
+}

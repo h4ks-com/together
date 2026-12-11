@@ -1,0 +1,46 @@
+{
+ "id": "lavka",
+ "cat": "seating",
+ "size": [
+  2.0,
+  0.58,
+  0.468
+ ],
+ "tris": 1328,
+ "tris_modelled": 1328,
+ "materials": {
+  "wood_pine_old": "#B98A56",
+  "wood_pine_dark": "#7A5634",
+  "wood_pine_worn": "#D2A874",
+  "fabric_homespun_cream": "#E9DFC6",
+  "fabric_homespun_blue": "#2E4E7E",
+  "fabric_homespun_red": "#A8302A"
+ },
+ "marks": {
+  "seat_1": [
+   0.2,
+   0.99,
+   0.707
+  ],
+  "seat_2": [
+   0.5,
+   0.99,
+   0.707
+  ],
+  "seat_3": [
+   0.8,
+   0.99,
+   0.707
+  ],
+  "lie_head": [
+   0.875,
+   0.99,
+   0.672
+  ],
+  "lie_foot": [
+   0.125,
+   0.99,
+   0.672
+  ]
+ }
+}

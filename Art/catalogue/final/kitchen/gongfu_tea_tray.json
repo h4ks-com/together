@@ -1,0 +1,22 @@
+{
+ "id": "gongfu_tea_tray",
+ "cat": "kitchen",
+ "size": [
+  0.53,
+  0.32,
+  0.21
+ ],
+ "tris": 8924,
+ "tris_modelled": 8924,
+ "materials": {
+  "wood_ebony_tray": "#3A2518",
+  "wood_tray_slat": "#4E3322",
+  "ceramic_yixing_clay": "#7A3B2A",
+  "ceramic_celadon_cup": "#C9DCC4",
+  "paint_tea_amber": "#B5651D",
+  "glass_pitcher": "#D9E7E4",
+  "wood_bamboo": "#C9A66B",
+  "ceramic_toad_gold": "#C9962F"
+ },
+ "marks": {}
+}

@@ -1,0 +1,46 @@
+{
+ "id": "cuscuzeira",
+ "cat": "kitchen",
+ "size": [
+  0.243,
+  0.205,
+  0.238
+ ],
+ "tris": 7216,
+ "tris_modelled": 7216,
+ "materials": {
+  "metal_enamel_white": "#F1EFEA",
+  "metal_enamel_blue": "#2D4E8C",
+  "metal_enamel_chip": "#2A2A2C",
+  "metal_aluminium_brushed": "#B9BEC2"
+ },
+ "marks": {
+  "floor": [
+   0.5,
+   0.415,
+   0.5
+  ],
+  "rim": [
+   0.854,
+   0.735,
+   0.5
+  ]
+ },
+ "parts": [
+  {
+   "name": "lid",
+   "kind": "lid"
+  }
+ ],
+ "insides": [
+  {
+   "name": "pot",
+   "part": "lid",
+   "size": [
+    0.12,
+    0.12,
+    0.07
+   ]
+  }
+ ]
+}

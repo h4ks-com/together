@@ -1,0 +1,18 @@
+{
+ "id": "ming_armchair",
+ "cat": "seating",
+ "size": [
+  0.737,
+  0.637,
+  0.905
+ ],
+ "tris": 7466,
+ "tris_modelled": 7466,
+ "materials": {
+  "wood_huanghuali": "#B07A45",
+  "wood_huanghuali_dark": "#8E5C31",
+  "wood_cane_shadow": "#6B4F2E",
+  "wood_cane_mat": "#D7B97C"
+ },
+ "marks": {}
+}

@@ -1,0 +1,18 @@
+{
+ "id": "esteira_palha",
+ "cat": "decor",
+ "size": [
+  1.889,
+  0.9,
+  0.007
+ ],
+ "tris": 1840,
+ "tris_modelled": 1840,
+ "materials": {
+  "fabric_straw": "#D6BC82",
+  "fabric_straw_shade": "#B79A62",
+  "fabric_straw_red": "#9E2E26",
+  "fabric_straw_green": "#3E6E3A"
+ },
+ "marks": {}
+}

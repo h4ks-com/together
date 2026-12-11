@@ -1,0 +1,18 @@
+{
+ "id": "drum_stool_porcelain",
+ "cat": "seating",
+ "size": [
+  0.417,
+  0.447,
+  0.465
+ ],
+ "tris": 13600,
+ "tris_modelled": 13600,
+ "materials": {
+  "ceramic_porcelain_white": "#F4F1EA",
+  "ceramic_cobalt": "#25478F",
+  "ceramic_cobalt_wash": "#6C8CC8",
+  "ceramic_porcelain_inside": "#C9C3B6"
+ },
+ "marks": {}
+}

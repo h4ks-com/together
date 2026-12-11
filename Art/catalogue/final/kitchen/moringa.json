@@ -1,0 +1,19 @@
+{
+ "id": "moringa",
+ "cat": "kitchen",
+ "size": [
+  0.272,
+  0.272,
+  0.263
+ ],
+ "tris": 5808,
+ "tris_modelled": 5808,
+ "materials": {
+  "ceramic_terracotta": "#B86A43",
+  "ceramic_terracotta_incised": "#7C3E22",
+  "ceramic_terracotta_damp": "#8C4A2C",
+  "fabric_crochet_white": "#F1ECE0",
+  "fabric_crochet_shadow": "#D9D2C2"
+ },
+ "marks": {}
+}

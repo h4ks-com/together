@@ -1,0 +1,23 @@
+{
+ "id": "podstakannik",
+ "cat": "kitchen",
+ "size": [
+  0.216,
+  0.214,
+  0.158
+ ],
+ "tris": 3452,
+ "tris_modelled": 3452,
+ "materials": {
+  "ceramic_porcelain_white": "#F4F2EC",
+  "paint_sugar": "#FBFAF4",
+  "metal_nickel_silver": "#C5C3B8",
+  "metal_nickel_shadow": "#7E7C74",
+  "paint_star_red": "#B8202A",
+  "glass_faceted": "#E3EEF0",
+  "paint_tea_amber": "#9A4E14",
+  "plant_lemon_rind": "#E8C42A",
+  "plant_lemon_slice": "#F4E06A"
+ },
+ "marks": {}
+}

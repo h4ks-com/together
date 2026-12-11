@@ -1,0 +1,25 @@
+{
+ "id": "balaio",
+ "cat": "storage",
+ "size": [
+  0.513,
+  0.508,
+  0.288
+ ],
+ "tris": 13712,
+ "tris_modelled": 13712,
+ "materials": {
+  "wood_taquara": "#C9A266",
+  "wood_taquara_dark": "#9A7444",
+  "plant_fruit_orange": "#E8862A",
+  "plant_fruit_lime": "#6EA537",
+  "plant_fruit_mango": "#E3A232",
+  "plant_fruit_mango_blush": "#C8452E",
+  "plant_fruit_maracuja": "#D9C24A",
+  "plant_fruit_caju": "#D8352A",
+  "plant_caju_nut": "#8A6A48",
+  "plant_fruit_banana": "#E9C944",
+  "plant_banana_stalk": "#5E6E2E"
+ },
+ "marks": {}
+}

@@ -1,0 +1,86 @@
+{
+ "id": "mahjong_table",
+ "cat": "games",
+ "size": [
+  0.928,
+  0.928,
+  0.78
+ ],
+ "tris": 11976,
+ "tris_modelled": 11976,
+ "materials": {
+  "wood_hongmu": "#5B2A1F",
+  "wood_hongmu_bead": "#74382A",
+  "fabric_baize_green": "#2E6A47",
+  "wood_drawer_inside": "#A9754E",
+  "metal_brass_old": "#C29A45"
+ },
+ "marks": {
+  "well_lo": [
+   0.064,
+   0.964,
+   0.936
+  ],
+  "well_hi": [
+   0.936,
+   0.964,
+   0.064
+  ]
+ },
+ "parts": [
+  {
+   "name": "drawer_south",
+   "kind": "drawer"
+  },
+  {
+   "name": "drawer_east",
+   "kind": "drawer"
+  },
+  {
+   "name": "drawer_north",
+   "kind": "drawer"
+  },
+  {
+   "name": "drawer_west",
+   "kind": "drawer"
+  }
+ ],
+ "insides": [
+  {
+   "name": "drawer_south",
+   "part": "drawer_south",
+   "size": [
+    0.28,
+    0.19,
+    0.017
+   ]
+  },
+  {
+   "name": "drawer_east",
+   "part": "drawer_east",
+   "size": [
+    0.19,
+    0.28,
+    0.017
+   ]
+  },
+  {
+   "name": "drawer_north",
+   "part": "drawer_north",
+   "size": [
+    0.28,
+    0.19,
+    0.017
+   ]
+  },
+  {
+   "name": "drawer_west",
+   "part": "drawer_west",
+   "size": [
+    0.19,
+    0.28,
+    0.017
+   ]
+  }
+ ]
+}

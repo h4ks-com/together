@@ -1,0 +1,25 @@
+{
+ "id": "chimarrao",
+ "cat": "kitchen",
+ "size": [
+  0.3,
+  0.1,
+  0.239
+ ],
+ "tris": 4805,
+ "tris_modelled": 4805,
+ "materials": {
+  "fabric_leather_brown": "#5A3620",
+  "wood_cuia_gourd": "#6E4024",
+  "wood_cuia_light": "#9A6236",
+  "metal_silver": "#C9CCCF",
+  "plant_erva_mate": "#6E9B32",
+  "plant_erva_wet": "#4A6E24",
+  "metal_gold": "#D4AA45",
+  "metal_steel_brushed": "#A9ADB0",
+  "plastic_black": "#1E1E1E",
+  "paper_erva_pack": "#E9D9A0",
+  "paint_pack_green": "#2E7A3A"
+ },
+ "marks": {}
+}

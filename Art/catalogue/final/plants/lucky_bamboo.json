@@ -1,0 +1,24 @@
+{
+ "id": "lucky_bamboo",
+ "cat": "plants",
+ "size": [
+  0.355,
+  0.403,
+  0.537
+ ],
+ "tris": 25128,
+ "tris_modelled": 25128,
+ "materials": {
+  "ceramic_blue_white": "#F2F2EE",
+  "paint_cobalt": "#21418F",
+  "glass_water": "#B9CFCB",
+  "ceramic_pebble_white": "#E8E4DA",
+  "plant_bamboo_stalk": "#7FA84A",
+  "plant_bamboo_node": "#5E8636",
+  "plant_bamboo_cut": "#C9D79A",
+  "plant_leaf_young": "#7BAE45",
+  "plant_leaf": "#4F8A35",
+  "fabric_ribbon_gold": "#D4A63A"
+ },
+ "marks": {}
+}

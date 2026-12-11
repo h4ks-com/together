@@ -1,0 +1,28 @@
+{
+ "id": "fish_jar_lotus",
+ "cat": "plants",
+ "size": [
+  0.543,
+  0.546,
+  0.744
+ ],
+ "tris": 14304,
+ "tris_modelled": 14304,
+ "materials": {
+  "ceramic_jar_blue": "#2F5D7C",
+  "ceramic_jar_band": "#E9E4D4",
+  "paint_carp_orange": "#D9692A",
+  "paint_cobalt": "#21418F",
+  "wood_stand": "#3E1E14",
+  "glass_water_dark": "#24372F",
+  "plant_lotus_pad": "#4C7F36",
+  "plant_lotus_pad_vein": "#79A85A",
+  "paint_goldfish": "#E8742A",
+  "paint_goldfish_white": "#F4EDE2",
+  "plant_lotus_stem": "#5D8A3E",
+  "plant_lotus_petal": "#F2B9C6",
+  "plant_lotus_tip": "#D9667F",
+  "plant_lotus_seedhead": "#C8C36A"
+ },
+ "marks": {}
+}

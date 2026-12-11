@@ -1,0 +1,25 @@
+{
+ "id": "cavaquinho",
+ "cat": "toys",
+ "size": [
+  0.202,
+  0.245,
+  0.6
+ ],
+ "tris": 10172,
+ "tris_modelled": 10172,
+ "materials": {
+  "wood_jacaranda": "#4A2418",
+  "wood_spruce_top": "#E0B97A",
+  "plastic_binding_cream": "#EDE2C6",
+  "paint_soundhole": "#140C08",
+  "wood_rosewood_board": "#2E160E",
+  "metal_fret": "#C9CCCF",
+  "ceramic_mother_of_pearl": "#EDEBE3",
+  "metal_chrome": "#C8CCD0",
+  "metal_string": "#BFC3C6",
+  "paint_stand_black": "#1E1E1E",
+  "plastic_stand_foam": "#2A2A2A"
+ },
+ "marks": {}
+}

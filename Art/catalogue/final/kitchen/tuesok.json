@@ -1,0 +1,62 @@
+{
+ "id": "tuesok",
+ "cat": "kitchen",
+ "size": [
+  0.276,
+  0.251,
+  0.283
+ ],
+ "tris": 4374,
+ "tris_modelled": 4374,
+ "materials": {
+  "wood_birch_bark": "#EDE6D2",
+  "wood_birch_lenticel": "#3A3430",
+  "wood_bark_under": "#8A5A30",
+  "wood_bark_inner": "#C9965A",
+  "wood_lid_pine": "#B98A56"
+ },
+ "marks": {},
+ "parts": [
+  {
+   "name": "tuesok_large_lid",
+   "kind": "lid"
+  },
+  {
+   "name": "tuesok_medium_lid",
+   "kind": "lid"
+  },
+  {
+   "name": "tuesok_small_lid",
+   "kind": "lid"
+  }
+ ],
+ "insides": [
+  {
+   "name": "tuesok_large",
+   "part": "tuesok_large_lid",
+   "size": [
+    0.105,
+    0.105,
+    0.196
+   ]
+  },
+  {
+   "name": "tuesok_medium",
+   "part": "tuesok_medium_lid",
+   "size": [
+    0.077,
+    0.077,
+    0.126
+   ]
+  },
+  {
+   "name": "tuesok_small",
+   "part": "tuesok_small_lid",
+   "size": [
+    0.056,
+    0.056,
+    0.076
+   ]
+  }
+ ]
+}

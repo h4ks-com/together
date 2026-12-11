@@ -1,0 +1,24 @@
+{
+ "id": "kadka_cabbage",
+ "cat": "kitchen",
+ "size": [
+  0.521,
+  0.487,
+  0.6
+ ],
+ "tris": 2972,
+ "tris_modelled": 2972,
+ "materials": {
+  "wood_oak_stave_0": "#8A6440",
+  "paint_hole_dark": "#1E140C",
+  "wood_oak_stave_1": "#7A5634",
+  "wood_oak_stave_2": "#9A7048",
+  "metal_iron_hoop": "#3A3634",
+  "plant_sauerkraut": "#E8DFA6",
+  "plant_carrot_shred": "#E8862A",
+  "fabric_linen_white": "#F1ECE0",
+  "wood_press_board": "#C9A06A",
+  "ceramic_river_stone": "#7E7A72"
+ },
+ "marks": {}
+}

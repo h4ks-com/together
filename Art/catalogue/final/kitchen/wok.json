@@ -1,0 +1,29 @@
+{
+ "id": "wok",
+ "cat": "kitchen",
+ "size": [
+  0.368,
+  0.736,
+  0.177
+ ],
+ "tris": 6600,
+ "tris_modelled": 6600,
+ "materials": {
+  "metal_wok_seasoned": "#3A332E",
+  "metal_wok_patina": "#5A4535",
+  "wood_wok_handle": "#8A5A34",
+  "metal_iron_black": "#2E2C2B"
+ },
+ "marks": {
+  "floor": [
+   0.5,
+   0.232,
+   0.32
+  ],
+  "rim": [
+   0.949,
+   0.696,
+   0.32
+  ]
+ }
+}

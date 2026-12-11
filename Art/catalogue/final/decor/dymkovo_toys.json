@@ -1,0 +1,24 @@
+{
+ "id": "dymkovo_toys",
+ "cat": "decor",
+ "size": [
+  0.354,
+  0.131,
+  0.211
+ ],
+ "tris": 7033,
+ "tris_modelled": 7033,
+ "materials": {
+  "ceramic_dymkovo_white": "#F6F4EE",
+  "paint_dymkovo_blue": "#2A5AD0",
+  "paint_dymkovo_yellow": "#F6C82A",
+  "paint_gold_leaf": "#E9BE4C",
+  "paint_dymkovo_red": "#D8202A",
+  "paint_dymkovo_green": "#2E9A3A",
+  "paint_dymkovo_crimson": "#B0205A",
+  "paint_dymkovo_orange": "#F07A1E",
+  "paint_dymkovo_face": "#F8E6D6",
+  "paint_dymkovo_black": "#141210"
+ },
+ "marks": {}
+}

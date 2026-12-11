@@ -1,0 +1,23 @@
+{
+ "id": "karavai",
+ "cat": "kitchen",
+ "size": [
+  0.716,
+  0.41,
+  0.197
+ ],
+ "tris": 11552,
+ "tris_modelled": 11552,
+ "materials": {
+  "wood_board_oak": "#9A7048",
+  "fabric_linen_white": "#F1ECE0",
+  "fabric_cross_stitch_red": "#B8202A",
+  "plant_bread_crust": "#B8702E",
+  "plant_bread_gloss": "#D8963E",
+  "plant_bread_dark": "#8A4A1E",
+  "ceramic_salt_cellar": "#F4F2EC",
+  "paint_salt": "#FBFAF4",
+  "paint_cobalt": "#21418F"
+ },
+ "marks": {}
+}

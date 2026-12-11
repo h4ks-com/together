@@ -1,0 +1,34 @@
+{
+ "id": "bamboo_steamer",
+ "cat": "kitchen",
+ "size": [
+  0.286,
+  0.286,
+  0.24
+ ],
+ "tris": 9208,
+ "tris_modelled": 9208,
+ "materials": {
+  "wood_bamboo_steamer": "#D8B477",
+  "wood_bamboo_band": "#B58D52",
+  "wood_bamboo_weave": "#C9A266"
+ },
+ "marks": {},
+ "parts": [
+  {
+   "name": "lid",
+   "kind": "lid"
+  }
+ ],
+ "insides": [
+  {
+   "name": "tier_3",
+   "part": null,
+   "size": [
+    0.169,
+    0.169,
+    0.049
+   ]
+  }
+ ]
+}

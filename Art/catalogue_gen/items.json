@@ -2171,6 +2171,854 @@
    "p": "full black bin bag, tied",
    "size": 0.5,
    "faces": 8000
+  },
+  {
+   "id": "mahjong_table",
+   "cat": "games",
+   "p": "Mahjong table: square, green baize top with a raised rim, a counter drawer on each side, turned legs",
+   "size": 0.92,
+   "faces": 24000,
+   "set": "china"
+  },
+  {
+   "id": "mahjong_tiles",
+   "cat": "games",
+   "p": "Mahjong tiles: the full Hong Kong set of 144 (not a thing to place)",
+   "size": 0.04,
+   "faces": 150000,
+   "set": "china"
+  },
+  {
+   "id": "tea_table_low",
+   "cat": "tables",
+   "p": "Chinese low tea table: carved elm, waisted apron, horse-hoof feet, with a clay teapot and cups",
+   "size": 1.1,
+   "faces": 16000,
+   "set": "china"
+  },
+  {
+   "id": "floor_cushion_silk",
+   "cat": "seating",
+   "p": "Chinese floor cushion: round, red silk brocade, knotted centre",
+   "size": 0.55,
+   "faces": 9000,
+   "set": "china"
+  },
+  {
+   "id": "ming_armchair",
+   "cat": "seating",
+   "p": "Ming-style horseshoe armchair: huanghuali wood, curved back splat, woven seat",
+   "size": 0.92,
+   "faces": 16000,
+   "set": "china"
+  },
+  {
+   "id": "lacquer_cabinet",
+   "cat": "storage",
+   "p": "Chinese lacquered cabinet: cinnabar red with gold painting, two doors, brass hinge plates and lock plate",
+   "size": 1.7,
+   "faces": 16000,
+   "set": "china"
+  },
+  {
+   "id": "rede_hammock",
+   "cat": "seating",
+   "p": "Brazilian rede: woven cotton hammock with crochet fringe, slung between two wall hooks",
+   "size": 3.2,
+   "faces": 21000,
+   "set": "brazil"
+  },
+  {
+   "id": "cadeira_balanco",
+   "cat": "seating",
+   "p": "Brazilian cadeira de balanço: bentwood rocking chair with woven cane seat and back",
+   "size": 1.1,
+   "faces": 18000,
+   "set": "brazil"
+  },
+  {
+   "id": "jacaranda_side_table",
+   "cat": "tables",
+   "p": "Brazilian jacaranda side table: dark rosewood, turned legs, a drawer",
+   "size": 0.62,
+   "faces": 9000,
+   "set": "brazil"
+  },
+  {
+   "id": "tamborete",
+   "cat": "seating",
+   "p": "Brazilian tamborete: low wooden stool with a cowhide leather seat",
+   "size": 0.45,
+   "faces": 6000,
+   "set": "brazil"
+  },
+  {
+   "id": "pechka",
+   "cat": "kitchen",
+   "p": "Russian stove (pechka): whitewashed, blue-and-white tiled front, oven mouth with iron door, sleeping ledge on top with a quilt, steps up, chimney",
+   "size": 2.9,
+   "faces": 70000,
+   "set": "russia"
+  },
+  {
+   "id": "samovar",
+   "cat": "kitchen",
+   "p": "Russian samovar: brass, tap and teapot on the crown",
+   "size": 0.62,
+   "faces": 18000,
+   "set": "russia"
+  },
+  {
+   "id": "samovar_table",
+   "cat": "tables",
+   "p": "Russian round tea table with a lace cloth, for the samovar",
+   "size": 0.75,
+   "faces": 9000,
+   "set": "russia"
+  },
+  {
+   "id": "banya_polok",
+   "cat": "seating",
+   "p": "Russian banya bench (polok): two tiers of pale linden slats, wooden headrest",
+   "size": 1.9,
+   "faces": 10000,
+   "set": "russia"
+  },
+  {
+   "id": "kovyor",
+   "cat": "decor",
+   "p": "Russian wall rug (kovyor): deep red with a medallion, borders and fringe, hung on a wall",
+   "size": 2,
+   "faces": 14000,
+   "set": "russia"
+  },
+  {
+   "id": "silk_folding_screen",
+   "cat": "decor",
+   "p": "Chinese folding screen: four lacquered panels painted with cranes and plum blossom",
+   "size": 1.8,
+   "faces": 16000,
+   "set": "china"
+  },
+  {
+   "id": "luohan_bed",
+   "cat": "beds",
+   "p": "Chinese luohan daybed: carved three-sided railing, a seat cushion and bolsters, a little kang table on it",
+   "size": 2.1,
+   "faces": 18000,
+   "set": "china"
+  },
+  {
+   "id": "canopy_bed_chinese",
+   "cat": "beds",
+   "p": "Chinese canopy bed (jiazichuang): carved posts and lattice frieze, red silk curtains",
+   "size": 2.25,
+   "faces": 24000,
+   "set": "china"
+  },
+  {
+   "id": "drum_stool_porcelain",
+   "cat": "seating",
+   "p": "Chinese garden drum stool: blue-and-white porcelain",
+   "size": 0.46,
+   "faces": 14000,
+   "set": "china"
+  },
+  {
+   "id": "vase_meiping",
+   "cat": "decor",
+   "p": "Chinese meiping vase: blue and white, with a plum branch",
+   "size": 0.6,
+   "faces": 17000,
+   "set": "china"
+  },
+  {
+   "id": "ginger_jar",
+   "cat": "decor",
+   "p": "Chinese ginger jar with its lid: blue and white",
+   "size": 0.3,
+   "faces": 14500,
+   "set": "china"
+  },
+  {
+   "id": "lantern_red_silk",
+   "cat": "lights",
+   "p": "Chinese red silk lantern with a gold tassel, hanging",
+   "size": 0.75,
+   "faces": 9515,
+   "set": "china"
+  },
+  {
+   "id": "lantern_palace",
+   "cat": "lights",
+   "p": "Chinese palace lantern: hexagonal rosewood frame, painted silk panels, tassels",
+   "size": 0.8,
+   "faces": 12000,
+   "set": "china"
+  },
+  {
+   "id": "incense_burner_ding",
+   "cat": "decor",
+   "p": "Chinese incense burner: bronze tripod ding",
+   "size": 0.53,
+   "faces": 8000,
+   "set": "china"
+  },
+  {
+   "id": "gongfu_tea_tray",
+   "cat": "kitchen",
+   "p": "Gongfu tea tray: slatted wooden tray, Yixing clay teapot, cups and a pitcher",
+   "size": 0.5,
+   "faces": 10000,
+   "set": "china"
+  },
+  {
+   "id": "bamboo_steamer",
+   "cat": "kitchen",
+   "p": "Bamboo steamer: three tiers with a lid",
+   "size": 0.28,
+   "faces": 9308,
+   "set": "china"
+  },
+  {
+   "id": "wok",
+   "cat": "kitchen",
+   "p": "Wok: carbon steel with a wooden handle",
+   "size": 0.69,
+   "faces": 6700,
+   "set": "china"
+  },
+  {
+   "id": "cleaver_block",
+   "cat": "kitchen",
+   "p": "Chinese cleaver on a round wooden chopping block",
+   "size": 0.38,
+   "faces": 5000,
+   "set": "china"
+  },
+  {
+   "id": "calligraphy_set",
+   "cat": "decor",
+   "p": "Calligraphy set: brushes on a rest, ink stone and stick, paperweight, rice paper",
+   "size": 0.5,
+   "faces": 10000,
+   "set": "china"
+  },
+  {
+   "id": "scroll_landscape",
+   "cat": "frames",
+   "p": "Hanging scroll: a mountain landscape painting on silk",
+   "size": 1.7,
+   "faces": 6000,
+   "set": "china"
+  },
+  {
+   "id": "guqin",
+   "cat": "toys",
+   "p": "Guqin: seven-string zither on its low stand",
+   "size": 1.25,
+   "faces": 10000,
+   "set": "china"
+  },
+  {
+   "id": "erhu",
+   "cat": "toys",
+   "p": "Erhu: two-string fiddle with its bow, on a stand",
+   "size": 0.85,
+   "faces": 8000,
+   "set": "china"
+  },
+  {
+   "id": "lucky_bamboo",
+   "cat": "plants",
+   "p": "Lucky bamboo in a blue-and-white pot",
+   "size": 0.6,
+   "faces": 25228,
+   "set": "china"
+  },
+  {
+   "id": "fish_jar_lotus",
+   "cat": "plants",
+   "p": "Fish jar: glazed, with lotus and goldfish",
+   "size": 0.65,
+   "faces": 14404,
+   "set": "china"
+  },
+  {
+   "id": "fan_wall",
+   "cat": "decor",
+   "p": "Folding fan: painted silk on bamboo ribs, on a stand",
+   "size": 0.6,
+   "faces": 6000,
+   "set": "china"
+  },
+  {
+   "id": "duobaoge_shelf",
+   "cat": "storage",
+   "p": "Curio shelf (duobaoge): staggered compartments with porcelain and jade",
+   "size": 1.8,
+   "faces": 18000,
+   "set": "china"
+  },
+  {
+   "id": "altar_table",
+   "cat": "tables",
+   "p": "Altar table (qiaotou'an): long and narrow with everted ends",
+   "size": 1.9,
+   "faces": 13064,
+   "set": "china"
+  },
+  {
+   "id": "round_table_lazy_susan",
+   "cat": "tables",
+   "p": "Chinese round dining table with a lazy Susan and a carved apron",
+   "size": 1.3,
+   "faces": 12000,
+   "set": "china"
+  },
+  {
+   "id": "rice_bowls_set",
+   "cat": "kitchen",
+   "p": "Rice bowls with chopsticks on rests: blue and white",
+   "size": 0.35,
+   "faces": 16656,
+   "set": "china"
+  },
+  {
+   "id": "go_table",
+   "cat": "games",
+   "p": "Go (weiqi) board on its own low stand, with lidded bowls of stones",
+   "size": 0.8,
+   "faces": 19376,
+   "set": "china"
+  },
+  {
+   "id": "xiangqi_board",
+   "cat": "games",
+   "p": "Xiangqi (Chinese chess): board with its round wooden pieces",
+   "size": 0.5,
+   "faces": 27458,
+   "set": "china"
+  },
+  {
+   "id": "guardian_lions",
+   "cat": "decor",
+   "p": "Guardian lions: a pair of small carved stone shishi",
+   "size": 0.5,
+   "faces": 16000,
+   "set": "china"
+  },
+  {
+   "id": "birdcage_bamboo",
+   "cat": "decor",
+   "p": "Bamboo birdcage: domed, with a porcelain water cup",
+   "size": 1,
+   "faces": 12000,
+   "set": "china"
+  },
+  {
+   "id": "umbrella_oilpaper",
+   "cat": "decor",
+   "p": "Oil-paper umbrella: red with plum blossom, open on a stand",
+   "size": 1,
+   "faces": 18636,
+   "set": "china"
+  },
+  {
+   "id": "spring_couplets",
+   "cat": "decor",
+   "p": "Spring couplets: red banners with gold characters and a fu square, for a door",
+   "size": 2,
+   "faces": 19028,
+   "set": "china"
+  },
+  {
+   "id": "botijao_gas",
+   "cat": "kitchen",
+   "p": "Botijão: butane gas canister (P13) with its regulator and hose to the cooker",
+   "size": 0.6,
+   "faces": 8000,
+   "set": "brazil"
+  },
+  {
+   "id": "fogao_lenha",
+   "cat": "kitchen",
+   "p": "Fogão a lenha: tiled wood-fired stove with an iron hotplate, firebox and chimney",
+   "size": 1.6,
+   "faces": 20000,
+   "set": "brazil"
+  },
+  {
+   "id": "filtro_barro",
+   "cat": "kitchen",
+   "p": "Filtro de barro: clay water filter with its tap, on a stand",
+   "size": 0.55,
+   "faces": 8000,
+   "set": "brazil"
+  },
+  {
+   "id": "moringa",
+   "cat": "kitchen",
+   "p": "Moringa: clay water jug with a cup for a lid",
+   "size": 0.3,
+   "faces": 6000,
+   "set": "brazil"
+  },
+  {
+   "id": "panela_barro",
+   "cat": "kitchen",
+   "p": "Panela de barro: black clay cooking pot with its lid",
+   "size": 0.35,
+   "faces": 6000,
+   "set": "brazil"
+  },
+  {
+   "id": "coador_pano",
+   "cat": "kitchen",
+   "p": "Coffee strainer: cloth filter on a wooden stand over an enamel jug",
+   "size": 0.57,
+   "faces": 8000,
+   "set": "brazil"
+  },
+  {
+   "id": "garrafa_termica",
+   "cat": "kitchen",
+   "p": "Coffee thermos with little glasses on a tray",
+   "size": 0.32,
+   "faces": 8000,
+   "set": "brazil"
+  },
+  {
+   "id": "chimarrao",
+   "cat": "kitchen",
+   "p": "Chimarrão: gourd cuia with a silver bomba, and a thermos",
+   "size": 0.3,
+   "faces": 8000,
+   "set": "brazil"
+  },
+  {
+   "id": "pilao",
+   "cat": "kitchen",
+   "p": "Pilão: floor-standing wooden mortar and pestle",
+   "size": 1.4,
+   "faces": 6000,
+   "set": "brazil"
+  },
+  {
+   "id": "balaio",
+   "cat": "storage",
+   "p": "Balaio: woven basket of fruit",
+   "size": 0.5,
+   "faces": 13812,
+   "set": "brazil"
+  },
+  {
+   "id": "esteira_palha",
+   "cat": "decor",
+   "p": "Esteira: woven straw mat",
+   "size": 1.8,
+   "faces": 6000,
+   "set": "brazil"
+  },
+  {
+   "id": "poltrona_couro",
+   "cat": "seating",
+   "p": "Brazilian modernist lounge chair: jacaranda frame, slung leather seat and loose cushions",
+   "size": 0.86,
+   "faces": 16000,
+   "set": "brazil"
+  },
+  {
+   "id": "banco_rustico",
+   "cat": "seating",
+   "p": "Rustic long bench of reclaimed wood",
+   "size": 1.8,
+   "faces": 6000,
+   "set": "brazil"
+  },
+  {
+   "id": "mesa_demolicao",
+   "cat": "tables",
+   "p": "Reclaimed-wood dining table with a thick plank top",
+   "size": 2,
+   "faces": 8000,
+   "set": "brazil"
+  },
+  {
+   "id": "oratorio",
+   "cat": "decor",
+   "p": "Oratório: little painted wooden home altar with doors",
+   "size": 0.6,
+   "faces": 10000,
+   "set": "brazil"
+  },
+  {
+   "id": "carranca",
+   "cat": "decor",
+   "p": "Carranca: carved São Francisco river figurehead",
+   "size": 0.6,
+   "faces": 14000,
+   "set": "brazil"
+  },
+  {
+   "id": "fitas_bonfim",
+   "cat": "decor",
+   "p": "Fitas do Bonfim: coloured ribbons tied along a wooden rail",
+   "size": 0.8,
+   "faces": 14140,
+   "set": "brazil"
+  },
+  {
+   "id": "berimbau",
+   "cat": "toys",
+   "p": "Berimbau with its gourd, stick and caxixi",
+   "size": 1.5,
+   "faces": 6000,
+   "set": "brazil"
+  },
+  {
+   "id": "pandeiro",
+   "cat": "toys",
+   "p": "Pandeiro: tambourine with jingles",
+   "size": 0.27,
+   "faces": 8000,
+   "set": "brazil"
+  },
+  {
+   "id": "cavaquinho",
+   "cat": "toys",
+   "p": "Cavaquinho: small four-string guitar on a stand",
+   "size": 0.6,
+   "faces": 10272,
+   "set": "brazil"
+  },
+  {
+   "id": "surdo",
+   "cat": "toys",
+   "p": "Surdo: big samba bass drum with its stick",
+   "size": 0.6,
+   "faces": 8000,
+   "set": "brazil"
+  },
+  {
+   "id": "azulejo_panel",
+   "cat": "decor",
+   "p": "Azulejo panel: blue-and-white tile picture for the wall",
+   "size": 1.2,
+   "faces": 12000,
+   "set": "brazil"
+  },
+  {
+   "id": "chita_cushion",
+   "cat": "decor",
+   "p": "Cushion in chita: bright flowered cotton",
+   "size": 0.45,
+   "faces": 27740,
+   "set": "brazil"
+  },
+  {
+   "id": "bromelia",
+   "cat": "plants",
+   "p": "Bromeliad in a clay pot",
+   "size": 0.6,
+   "faces": 11424,
+   "set": "brazil"
+  },
+  {
+   "id": "samambaia",
+   "cat": "plants",
+   "p": "Samambaia: hanging fern in a fibre pot",
+   "size": 0.9,
+   "faces": 31026,
+   "set": "brazil"
+  },
+  {
+   "id": "fruteira_tropical",
+   "cat": "kitchen",
+   "p": "Fruit bowl: mango, papaya, pineapple and bananas",
+   "size": 0.45,
+   "faces": 12000,
+   "set": "brazil"
+  },
+  {
+   "id": "cristaleira",
+   "cat": "storage",
+   "p": "Cristaleira: glass-fronted cabinet with crockery",
+   "size": 1.8,
+   "faces": 16000,
+   "set": "brazil"
+  },
+  {
+   "id": "tapete_sisal",
+   "cat": "decor",
+   "p": "Sisal rug",
+   "size": 2,
+   "faces": 4000,
+   "set": "brazil"
+  },
+  {
+   "id": "bandeirinhas",
+   "cat": "decor",
+   "p": "Festa junina bunting: a string of little paper flags",
+   "size": 3,
+   "faces": 6000,
+   "set": "brazil"
+  },
+  {
+   "id": "lampiao",
+   "cat": "lights",
+   "p": "Lampião: kerosene lantern",
+   "size": 0.35,
+   "faces": 6000,
+   "set": "brazil"
+  },
+  {
+   "id": "cuscuzeira",
+   "cat": "kitchen",
+   "p": "Cuscuzeira: enamel couscous steamer",
+   "size": 0.25,
+   "faces": 7316,
+   "set": "brazil"
+  },
+  {
+   "id": "matryoshka",
+   "cat": "decor",
+   "p": "Matryoshka: five nesting dolls standing in a row",
+   "size": 0.57,
+   "faces": 12000,
+   "set": "russia"
+  },
+  {
+   "id": "krasny_ugol",
+   "cat": "decor",
+   "p": "Icon corner (krasny ugol): corner shelf with an icon, a lampada and an embroidered towel",
+   "size": 0.62,
+   "faces": 10000,
+   "set": "russia"
+  },
+  {
+   "id": "khokhloma_set",
+   "cat": "kitchen",
+   "p": "Khokhloma bowl and spoons: gold, red and black painted wood",
+   "size": 0.42,
+   "faces": 8000,
+   "set": "russia"
+  },
+  {
+   "id": "gzhel_teapot",
+   "cat": "kitchen",
+   "p": "Gzhel teapot and cups: cobalt on white porcelain",
+   "size": 0.3,
+   "faces": 8000,
+   "set": "russia"
+  },
+  {
+   "id": "balalaika",
+   "cat": "toys",
+   "p": "Balalaika on a stand",
+   "size": 0.7,
+   "faces": 7901,
+   "set": "russia"
+  },
+  {
+   "id": "garmon",
+   "cat": "toys",
+   "p": "Garmon: Russian button accordion",
+   "size": 0.4,
+   "faces": 12000,
+   "set": "russia"
+  },
+  {
+   "id": "palekh_box",
+   "cat": "decor",
+   "p": "Palekh lacquer box: black with a painted fairy-tale scene",
+   "size": 0.2,
+   "faces": 4000,
+   "set": "russia"
+  },
+  {
+   "id": "sunduk",
+   "cat": "storage",
+   "p": "Sunduk: painted chest with iron bands",
+   "size": 1,
+   "faces": 10000,
+   "set": "russia"
+  },
+  {
+   "id": "lavka",
+   "cat": "seating",
+   "p": "Lavka: long plank wall bench",
+   "size": 2,
+   "faces": 5000,
+   "set": "russia"
+  },
+  {
+   "id": "izba_table",
+   "cat": "tables",
+   "p": "Izba table with an embroidered tablecloth",
+   "size": 1.6,
+   "faces": 17872,
+   "set": "russia"
+  },
+  {
+   "id": "rushnyk",
+   "cat": "decor",
+   "p": "Rushnyk: embroidered linen towel hung on the wall",
+   "size": 1.07,
+   "faces": 7484,
+   "set": "russia"
+  },
+  {
+   "id": "podstakannik",
+   "cat": "kitchen",
+   "p": "Tea glasses in silver holders (podstakanniki)",
+   "size": 0.2,
+   "faces": 8000,
+   "set": "russia"
+  },
+  {
+   "id": "chess_table_folding",
+   "cat": "games",
+   "p": "Chess table with a folding wooden board and its pieces",
+   "size": 0.7,
+   "faces": 32891,
+   "set": "russia"
+  },
+  {
+   "id": "khodiki_clock",
+   "cat": "decor",
+   "p": "Khodiki: pendulum wall clock with pine-cone weights",
+   "size": 0.98,
+   "faces": 9854,
+   "set": "russia"
+  },
+  {
+   "id": "stenka",
+   "cat": "storage",
+   "p": "Stenka: Soviet wall unit with crystal behind glass",
+   "size": 2.6,
+   "faces": 20000,
+   "set": "russia"
+  },
+  {
+   "id": "crystal_vase",
+   "cat": "decor",
+   "p": "Cut crystal vase with flowers",
+   "size": 0.54,
+   "faces": 10386,
+   "set": "russia"
+  },
+  {
+   "id": "valenki_rack",
+   "cat": "decor",
+   "p": "Valenki and an ushanka on a peg rack",
+   "size": 1.62,
+   "faces": 10000,
+   "set": "russia"
+  },
+  {
+   "id": "kadka_cabbage",
+   "cat": "kitchen",
+   "p": "Kadka: oak tub of pickled cabbage with a stone on the lid",
+   "size": 0.55,
+   "faces": 8000,
+   "set": "russia"
+  },
+  {
+   "id": "zakatki_shelf",
+   "cat": "kitchen",
+   "p": "Shelf of preserving jars: pickles, tomatoes and jam",
+   "size": 1.6,
+   "faces": 20704,
+   "set": "russia"
+  },
+  {
+   "id": "chugunok",
+   "cat": "kitchen",
+   "p": "Chugunok: cast-iron pot for the stove",
+   "size": 0.25,
+   "faces": 5000,
+   "set": "russia"
+  },
+  {
+   "id": "ukhvat_rack",
+   "cat": "kitchen",
+   "p": "Oven fork (ukhvat), poker and bread peel in a rack",
+   "size": 1.7,
+   "faces": 6000,
+   "set": "russia"
+  },
+  {
+   "id": "pryalka",
+   "cat": "decor",
+   "p": "Pryalka: spinning distaff with a painted blade",
+   "size": 1,
+   "faces": 6000,
+   "set": "russia"
+  },
+  {
+   "id": "zybka",
+   "cat": "beds",
+   "p": "Zybka: hanging wooden cradle",
+   "size": 1.7,
+   "faces": 8000,
+   "set": "russia"
+  },
+  {
+   "id": "tuesok",
+   "cat": "kitchen",
+   "p": "Tuesok: birch-bark boxes",
+   "size": 0.25,
+   "faces": 6000,
+   "set": "russia"
+  },
+  {
+   "id": "banya_bucket",
+   "cat": "bathroom",
+   "p": "Banya bucket and ladle, with a birch venik",
+   "size": 0.62,
+   "faces": 8000,
+   "set": "russia"
+  },
+  {
+   "id": "kamenka",
+   "cat": "bathroom",
+   "p": "Kamenka: banya stove heaped with stones",
+   "size": 1.27,
+   "faces": 14000,
+   "set": "russia"
+  },
+  {
+   "id": "nalichnik",
+   "cat": "decor",
+   "p": "Nalichnik: carved, painted window surround",
+   "size": 1.6,
+   "faces": 12000,
+   "set": "russia"
+  },
+  {
+   "id": "soviet_tv",
+   "cat": "electronics",
+   "p": "Soviet tube television on splayed legs",
+   "size": 1.37,
+   "faces": 8000,
+   "set": "russia"
+  },
+  {
+   "id": "karavai",
+   "cat": "kitchen",
+   "p": "Karavai: round decorated bread on a rushnyk, with a salt cellar",
+   "size": 0.72,
+   "faces": 11636,
+   "set": "russia"
+  },
+  {
+   "id": "dymkovo_toys",
+   "cat": "decor",
+   "p": "Dymkovo clay toys: a lady, a horse and a goose",
+   "size": 0.35,
+   "faces": 10000,
+   "set": "russia"
   }
  ]
 }

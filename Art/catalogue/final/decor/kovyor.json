@@ -1,0 +1,22 @@
+{
+ "id": "kovyor",
+ "cat": "decor",
+ "size": [
+  2.06,
+  0.03,
+  1.52
+ ],
+ "tris": 8514,
+ "tris_modelled": 8514,
+ "materials": {
+  "fabric_kovyor_red": "#9B1B22",
+  "fabric_kovyor_navy": "#1E2A55",
+  "fabric_kovyor_ivory": "#EADFC6",
+  "fabric_kovyor_maroon": "#6E1218",
+  "fabric_kovyor_gold": "#D49A34",
+  "fabric_kovyor_green": "#2E5E44",
+  "fabric_kovyor_fringe": "#E8DCC2",
+  "wood_batten": "#7A5032"
+ },
+ "marks": {}
+}

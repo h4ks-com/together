@@ -1,0 +1,17 @@
+{
+ "id": "floor_cushion_silk",
+ "cat": "seating",
+ "size": [
+  0.552,
+  0.564,
+  0.156
+ ],
+ "tris": 8444,
+ "tris_modelled": 8444,
+ "materials": {
+  "fabric_brocade_red": "#B3202A",
+  "fabric_cord_gold": "#D8A93E",
+  "fabric_brocade_gold": "#C08A2A"
+ },
+ "marks": {}
+}

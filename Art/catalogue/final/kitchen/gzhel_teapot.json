@@ -1,0 +1,17 @@
+{
+ "id": "gzhel_teapot",
+ "cat": "kitchen",
+ "size": [
+  0.286,
+  0.31,
+  0.161
+ ],
+ "tris": 8445,
+ "tris_modelled": 8445,
+ "materials": {
+  "ceramic_gzhel_white": "#F6F6F2",
+  "paint_gzhel_wash": "#6E8ED0",
+  "paint_gzhel_cobalt": "#1E3E98"
+ },
+ "marks": {}
+}

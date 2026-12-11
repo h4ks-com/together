@@ -1,0 +1,35 @@
+{
+ "id": "banco_rustico",
+ "cat": "seating",
+ "size": [
+  1.808,
+  0.32,
+  0.456
+ ],
+ "tris": 2782,
+ "tris_modelled": 2782,
+ "materials": {
+  "wood_peroba_reclaimed": "#8A5A36",
+  "wood_peroba_worn": "#A97A50",
+  "wood_peroba_streak": "#6A4026",
+  "paint_nail_hole": "#2A1A10",
+  "paint_old_blue": "#5E86A0"
+ },
+ "marks": {
+  "seat_1": [
+   0.196,
+   0.987,
+   0.5
+  ],
+  "seat_2": [
+   0.5,
+   0.987,
+   0.5
+  ],
+  "seat_3": [
+   0.804,
+   0.987,
+   0.5
+  ]
+ }
+}

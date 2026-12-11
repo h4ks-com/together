@@ -1,0 +1,41 @@
+{
+ "id": "palekh_box",
+ "cat": "decor",
+ "size": [
+  0.202,
+  0.142,
+  0.063
+ ],
+ "tris": 2962,
+ "tris_modelled": 2962,
+ "materials": {
+  "paint_palekh_black": "#0E0B0A",
+  "paint_palekh_red": "#9E1A1E",
+  "paint_palekh_gold": "#E0B24A",
+  "paint_palekh_green": "#2E6A3A",
+  "paint_palekh_forest": "#1E3A26",
+  "paint_palekh_white": "#F1ECE0",
+  "paint_firebird_orange": "#F07A1E",
+  "paint_firebird_yellow": "#F6D24A",
+  "paint_palekh_blue": "#2A5AA8",
+  "paint_palekh_skin": "#E8B890"
+ },
+ "marks": {},
+ "parts": [
+  {
+   "name": "lid",
+   "kind": "lid"
+  }
+ ],
+ "insides": [
+  {
+   "name": "box",
+   "part": "lid",
+   "size": [
+    0.184,
+    0.124,
+    0.034
+   ]
+  }
+ ]
+}

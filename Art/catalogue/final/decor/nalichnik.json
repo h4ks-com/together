@@ -1,0 +1,21 @@
+{
+ "id": "nalichnik",
+ "cat": "decor",
+ "size": [
+  1.7,
+  0.065,
+  1.61
+ ],
+ "tris": 3540,
+ "tris_modelled": 3540,
+ "materials": {
+  "glass_window_dark": "#3A4A52",
+  "paint_frame_white": "#E9E4D8",
+  "paint_nalichnik_blue": "#2E6AB0",
+  "paint_nalichnik_white": "#F1EFE9",
+  "paint_folk_yellow": "#E6B83A",
+  "paint_folk_red": "#C8202A",
+  "paint_shutter_blue": "#1E4E8E"
+ },
+ "marks": {}
+}

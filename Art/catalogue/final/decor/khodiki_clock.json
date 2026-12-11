@@ -1,0 +1,31 @@
+{
+ "id": "khodiki_clock",
+ "cat": "decor",
+ "size": [
+  0.24,
+  0.072,
+  0.98
+ ],
+ "tris": 9754,
+ "tris_modelled": 9754,
+ "materials": {
+  "metal_tin_painted_green": "#2E5A3E",
+  "paint_gilt": "#D7A944",
+  "paint_rose_red": "#C8202A",
+  "paint_leaf_green": "#5EA04A",
+  "paint_rose_pink": "#E88A9A",
+  "ceramic_clock_face": "#F1ECE0",
+  "paint_clock_black": "#141210",
+  "metal_brass": "#B48C3C",
+  "metal_chain": "#5A5C5E",
+  "metal_iron_black": "#2E2C2B"
+ },
+ "marks": {},
+ "parts": [
+  {
+   "name": "pendulum",
+   "kind": "flap"
+  }
+ ],
+ "insides": []
+}

@@ -1,0 +1,30 @@
+{
+ "id": "fruteira_tropical",
+ "cat": "kitchen",
+ "size": [
+  0.454,
+  0.413,
+  0.354
+ ],
+ "tris": 11300,
+ "tris_modelled": 11300,
+ "materials": {
+  "wood_bowl_light": "#B98A58",
+  "wood_bowl_rim": "#6E4428",
+  "plant_pineapple": "#C9952E",
+  "plant_pineapple_eye": "#6E5222",
+  "plant_pineapple_crown": "#4E7A3A",
+  "plant_papaya_skin": "#E8A02E",
+  "plant_papaya_flesh": "#F2753A",
+  "plant_papaya_cavity": "#E86A2E",
+  "plant_papaya_seed": "#1E1A16",
+  "plant_papaya_green": "#8AA83A",
+  "plant_fruit_mango_green": "#7AA040",
+  "plant_fruit_mango_blush": "#C8452E",
+  "plant_fruit_banana": "#E9C944",
+  "plant_banana_stalk": "#5E6E2E",
+  "plant_fruit_maracuja": "#D9C24A",
+  "plant_fruit_lime": "#6EA537"
+ },
+ "marks": {}
+}

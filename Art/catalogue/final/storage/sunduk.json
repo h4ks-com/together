@@ -1,0 +1,39 @@
+{
+ "id": "sunduk",
+ "cat": "storage",
+ "size": [
+  1.05,
+  0.581,
+  0.628
+ ],
+ "tris": 6558,
+ "tris_modelled": 6558,
+ "materials": {
+  "paint_sunduk_red": "#A82A22",
+  "paint_sunduk_green": "#2E6E3A",
+  "paint_sunduk_yellow": "#E6B83A",
+  "paint_sunduk_white": "#F1E9D6",
+  "paint_sunduk_blue": "#2A4E8E",
+  "metal_iron_black": "#2E2C2B",
+  "wood_pine_inside": "#C9A06A",
+  "paint_keyhole": "#0E0C0A"
+ },
+ "marks": {},
+ "parts": [
+  {
+   "name": "lid",
+   "kind": "lid"
+  }
+ ],
+ "insides": [
+  {
+   "name": "chest",
+   "part": "lid",
+   "size": [
+    0.92,
+    0.47,
+    0.46
+   ]
+  }
+ ]
+}

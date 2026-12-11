@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using Newtonsoft.Json.Linq;
 using Together.Build;
 using Together.Net;
@@ -38,6 +39,7 @@ namespace Together.Games
             LoadMine();
             gameObject.AddComponent<Together.Build.Flush>();      // flat things never lie level with what they are against (that flickers)
             if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-tg-gametest") >= 0) gameObject.AddComponent<GamesTest>();
+            if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-tg-mahjongtest") >= 0) gameObject.AddComponent<MahjongTest>();
             if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-tg-streettest") >= 0) gameObject.AddComponent<Together.Build.StreetTest>();
             if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-tg-jackettest") >= 0) gameObject.AddComponent<Together.World.JacketTest>();
             if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-tg-flickertest") >= 0) gameObject.AddComponent<Together.Build.FlickerTest>();
@@ -50,12 +52,14 @@ namespace Together.Games
         public static void Attach(GameObject go, string catalogueId)
         {
             string id = GunSpec.BaseId(catalogueId);
+            Glow.Attach(go, id);      // lamps and fires that light the room
             if (id == "pool_table") { if (go.GetComponent<PoolTable>() == null) go.AddComponent<PoolTable>(); return; }
             if (id == "pool_cue") { if (go.GetComponent<Tool>() == null) go.AddComponent<Tool>(); return; }
             var gun = GunSpec.For(id);
             if (gun != null) { if (go.GetComponent<Tool>() == null) go.AddComponent<Tool>().gun = gun; return; }
             if (id == "cue_rack" || id == "gun_rack") { var r = go.GetComponent<Rack>() ?? go.AddComponent<Rack>(); r.Init(id == "gun_rack"); return; }
             if (id == "chess_board") { if (go.GetComponent<ChessBoard>() == null) go.AddComponent<ChessBoard>(); return; }
+            if (id == "mahjong_table") { if (go.GetComponent<MahjongTable>() == null) go.AddComponent<MahjongTable>(); return; }
             if (id.StartsWith("chess_")) { if (go.GetComponent<ChessPiece>() == null) go.AddComponent<ChessPiece>(); return; }
             if (id == "disco_ball") { if (go.GetComponent<DiscoBall>() == null) go.AddComponent<DiscoBall>(); return; }
             if (id == "smoke_machine") { if (go.GetComponent<SmokeMachine>() == null) go.AddComponent<SmokeMachine>(); return; }
@@ -94,7 +98,7 @@ namespace Together.Games
                 _net = NetGame.Instance;
                 _net.EnvelopeReceived += OnEnvelope;
                 _net.PlayerJoined += OnJoined;
-                _net.PlayerLeft += (id, _) => { Mess.Forget(id); foreach (var t in PoolTable.All) t.Forget(id); };
+                _net.PlayerLeft += (id, _) => { Mess.Forget(id); foreach (var t in PoolTable.All) t.Forget(id); foreach (var m in MahjongTable.All.ToArray()) m.Forget(id); };
             }
             if (Hands.Instance != null && Hands.Instance.GetComponent<Pusher>() == null) Hands.Instance.gameObject.AddComponent<Pusher>();
 
@@ -102,7 +106,7 @@ namespace Together.Games
             bool guest = _net != null && _net.InRoom && !_net.IsHost;
             if (guest && !_wasGuest)
             {
-                Mess.Unpack(null, false); PaintGuns.Ammo.Clear(); DiscoBall.States.Clear(); SmokeMachine.States.Clear(); LaserMachine.States.Clear();
+                Mess.Unpack(null, false); PaintGuns.Ammo.Clear(); DiscoBall.States.Clear(); SmokeMachine.States.Clear(); LaserMachine.States.Clear(); Glow.States.Clear();
                 _helloAt = Time.unscaledTime + 1f;      // then ask the host how everything stands
             }
             if (_helloAt > 0 && Time.unscaledTime > _helloAt && guest)
@@ -159,6 +163,11 @@ namespace Together.Games
                     }
                     break;
                 }
+                case "mahjong": MahjongTable.OnMessage(from, JObject.Parse(header)); break;
+                case "glow":
+                    if (_net != null && !_net.IsHost && from != RelayProtocol.HostId) break;      // a guest hears only the host
+                    Glow.Heard(JObject.Parse(header));
+                    break;
                 case "shot": PaintGuns.OnShot(from, JObject.Parse(header)); break;
                 case "painted": Mess.OnPainted(JObject.Parse(header)); break;
                 case "splats": Mess.OnSplats(data); break;
@@ -234,6 +243,7 @@ namespace Together.Games
             Together.Build.Street.SendTo(id);
             _net.SendEnvelope(id, "gamesall", Extras().ToString(Newtonsoft.Json.Formatting.None), Mess.Pack(true));
             foreach (var t in PoolTable.All) t.SendStateTo(id);
+            foreach (var m in MahjongTable.All) m.SendStateTo(id);
         }
 
         static JObject Extras()
@@ -248,7 +258,7 @@ namespace Together.Games
             foreach (var kv in LaserMachine.States) laser[kv.Key] = kv.Value.ToJson();
             var radios = new JObject();
             foreach (var r in Together.Media.Radio.All) if (r != null) radios[r.SaveKey] = new JObject { ["url"] = r.Url, ["level"] = r.Level };
-            return new JObject { ["ammo"] = ammo, ["disco"] = disco, ["smoke"] = smoke, ["laser"] = laser, ["radios"] = radios, ["covers"] = Together.Build.Coverings.ToJson(), ["open"] = Together.Build.Openable.AllStates() };
+            return new JObject { ["ammo"] = ammo, ["disco"] = disco, ["smoke"] = smoke, ["laser"] = laser, ["radios"] = radios, ["covers"] = Together.Build.Coverings.ToJson(), ["open"] = Together.Build.Openable.AllStates(), ["glow"] = Glow.ToJson() };
         }
 
         static void ReadExtras(JObject h)
@@ -271,6 +281,7 @@ namespace Together.Games
             }
             Together.Build.Coverings.ReadAll(h["covers"] as JObject);
             if (net != null && net.InRoom && !net.IsHost) Together.Build.Openable.ReadAll(h["open"] as JObject);      // (my own house starts with everything shut)
+            Glow.ReadAll(h["glow"] as JObject);
             LaserMachine.States.Clear();
             if (h["laser"] is JObject la) foreach (var p in la.Properties()) LaserMachine.States[p.Name] = LaserMachine.Settings.From(p.Value);
         }

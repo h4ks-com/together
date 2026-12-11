@@ -1,0 +1,19 @@
+{
+ "id": "lantern_red_silk",
+ "cat": "lights",
+ "size": [
+  0.345,
+  0.345,
+  0.792
+ ],
+ "tris": 9415,
+ "tris_modelled": 9415,
+ "materials": {
+  "lamp_shade_red": "#D2232A",
+  "paint_lantern_gold": "#E0B04A",
+  "paint_lacquer_black": "#1E1514",
+  "fabric_tassel_red": "#C21F27",
+  "fabric_cord_gold": "#D8A93E"
+ },
+ "marks": {}
+}

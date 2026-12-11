@@ -1,0 +1,32 @@
+{
+ "id": "go_table",
+ "cat": "games",
+ "size": [
+  0.81,
+  0.483,
+  0.261
+ ],
+ "tris": 19276,
+ "tris_modelled": 19276,
+ "materials": {
+  "wood_kaya": "#D9AE69",
+  "wood_kaya_grain": "#C49554",
+  "paint_ink_black": "#1B1A19",
+  "ceramic_slate_black": "#1C1C1E",
+  "ceramic_shell_white": "#F2EFE6",
+  "wood_mulberry": "#8A5A2E",
+  "wood_mulberry_inner": "#3E2716"
+ },
+ "marks": {
+  "play_n": [
+   0.5,
+   0.006,
+   -0.639
+  ],
+  "play_s": [
+   0.5,
+   0.006,
+   1.639
+  ]
+ }
+}

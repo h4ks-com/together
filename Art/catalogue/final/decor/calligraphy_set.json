@@ -1,0 +1,30 @@
+{
+ "id": "calligraphy_set",
+ "cat": "decor",
+ "size": [
+  0.47,
+  0.42,
+  0.242
+ ],
+ "tris": 4414,
+ "tris_modelled": 4414,
+ "materials": {
+  "fabric_felt_mat": "#2E3236",
+  "fabric_rice_paper": "#F1E9D6",
+  "paint_ink_black": "#141212",
+  "paint_seal_red": "#B8282A",
+  "wood_rosewood": "#4E2518",
+  "ceramic_jade": "#7FB59A",
+  "ceramic_inkstone": "#2B2A2C",
+  "ceramic_inkstone_worn": "#3A383A",
+  "ceramic_blue_white": "#F2F2EE",
+  "paint_cobalt": "#21418F",
+  "fabric_cord_red": "#B32A2A",
+  "wood_brush_bamboo": "#C8A469",
+  "fabric_brush_hair": "#3A2C22",
+  "paint_ink_stick": "#1A1918",
+  "paint_inkstick_gilt": "#C8A040",
+  "fabric_brush_hair_white": "#E6DCC8"
+ },
+ "marks": {}
+}

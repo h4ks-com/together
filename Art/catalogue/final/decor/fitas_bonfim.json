@@ -1,0 +1,27 @@
+{
+ "id": "fitas_bonfim",
+ "cat": "decor",
+ "size": [
+  0.827,
+  0.045,
+  0.51
+ ],
+ "tris": 14040,
+ "tris_modelled": 14040,
+ "materials": {
+  "wood_rail": "#8A5A34",
+  "fabric_satin_0": "#E03030",
+  "fabric_satin_1": "#F2C230",
+  "fabric_satin_2": "#2F6FD0",
+  "fabric_satin_3": "#2E9A4A",
+  "fabric_satin_4": "#F27A2A",
+  "fabric_satin_5": "#8A3AB0",
+  "fabric_satin_6": "#F4F2EC",
+  "fabric_satin_7": "#E04A8A",
+  "fabric_satin_8": "#4AB8D8",
+  "fabric_satin_9": "#1E1E1E",
+  "fabric_satin_10": "#7AC04A",
+  "fabric_satin_11": "#D02828"
+ },
+ "marks": {}
+}

@@ -1,0 +1,32 @@
+{
+ "id": "birdcage_bamboo",
+ "cat": "decor",
+ "size": [
+  0.535,
+  0.323,
+  1.002
+ ],
+ "tris": 7486,
+ "tris_modelled": 7486,
+ "materials": {
+  "wood_rosewood": "#4E2518",
+  "wood_bamboo_band": "#9A7642",
+  "metal_brass": "#B48C3C",
+  "wood_bamboo_cage": "#C9A66B",
+  "ceramic_blue_white": "#F2F2EE",
+  "paint_cobalt": "#21418F",
+  "glass_water": "#B9CFCB",
+  "plant_millet": "#D8B860",
+  "paint_white_eye_green": "#A4B640",
+  "paint_white_eye_ring": "#F4F2EA",
+  "paint_bird_dark": "#3A3A30"
+ },
+ "marks": {},
+ "parts": [
+  {
+   "name": "door",
+   "kind": "lid"
+  }
+ ],
+ "insides": []
+}

@@ -1,0 +1,20 @@
+{
+ "id": "incense_burner_ding",
+ "cat": "decor",
+ "size": [
+  0.212,
+  0.212,
+  0.538
+ ],
+ "tris": 7468,
+ "tris_modelled": 7468,
+ "materials": {
+  "metal_bronze_patina": "#7A5A2E",
+  "metal_bronze_worn": "#A8823F",
+  "metal_bronze_verdigris": "#4F8A74",
+  "metal_bronze_dark": "#2C1E10",
+  "wood_incense_stick": "#8C3B2A",
+  "paint_smoke_grey": "#C9C6C2"
+ },
+ "marks": {}
+}

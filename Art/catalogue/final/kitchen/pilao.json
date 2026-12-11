@@ -1,0 +1,18 @@
+{
+ "id": "pilao",
+ "cat": "kitchen",
+ "size": [
+  0.329,
+  0.329,
+  1.412
+ ],
+ "tris": 3352,
+ "tris_modelled": 3352,
+ "materials": {
+  "wood_pilao": "#8A6440",
+  "wood_pilao_adze": "#6E4C2E",
+  "wood_pilao_worn": "#A98A66",
+  "wood_pilao_inside": "#3A2818"
+ },
+ "marks": {}
+}

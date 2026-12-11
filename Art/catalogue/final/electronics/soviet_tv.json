@@ -1,0 +1,33 @@
+{
+ "id": "soviet_tv",
+ "cat": "electronics",
+ "size": [
+  0.741,
+  0.51,
+  1.367
+ ],
+ "tris": 2299,
+ "tris_modelled": 2299,
+ "materials": {
+  "wood_walnut_veneer_polished": "#5A3420",
+  "wood_leg_beech": "#B98A56",
+  "metal_brass": "#B48C3C",
+  "fabric_lace_white": "#F6F2EA",
+  "plastic_back_black": "#1E1E1E",
+  "plastic_bezel_cream": "#E3DCC8",
+  "lamp_tv_screen": "#2E3A36",
+  "fabric_speaker_grille": "#B9A884",
+  "fabric_grille_line": "#8E7E5C",
+  "plastic_knob_ivory": "#EDE4CC",
+  "metal_badge_gold": "#D4AA45",
+  "wood_walnut_dark": "#3A2012",
+  "metal_chrome": "#C8CCD0"
+ },
+ "marks": {
+  "screen": [
+   0.486,
+   0.544,
+   0.94
+  ]
+ }
+}
