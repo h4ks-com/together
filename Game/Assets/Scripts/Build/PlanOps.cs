@@ -44,6 +44,78 @@ namespace Together.Build
             return line;
         }
 
+        /// <summary>Just one stretch of a wall: the part between the two joints either side of this point along it (a
+        /// joint is where a room's edge starts or ends on the line), with the room edges that run along that stretch.</summary>
+        public static Line Segment(PlanDoc d, Line l, float along)
+        {
+            var cuts = new List<float> { l.a, l.b };
+            foreach (var (r, s) in l.sides) { var (a, b) = r.Span(s); cuts.Add(a); cuts.Add(b); }
+            float lo = l.a, hi = l.b;
+            foreach (var c in cuts)
+            {
+                if (c <= along + 0.001f && c > lo && c < l.b - 0.01f) lo = c;
+                if (c >= along - 0.001f && c < hi && c > l.a + 0.01f) hi = c;
+            }
+            if (hi - lo < 0.02f) { lo = l.a; hi = l.b; }
+            var seg = new Line { storey = l.storey, axis = l.axis, pos = l.pos, a = lo, b = hi };
+            foreach (var (r, s) in l.sides)
+            {
+                var (a, b) = r.Span(s);
+                if (a < hi - 0.01f && b > lo + 0.01f) seg.sides.Add((r, s));
+            }
+            return seg;
+        }
+
+        /// <summary>Is this stretch only part of a longer wall (so Alt picking it means something)?</summary>
+        public static bool IsPart(Line seg, Line whole) => seg.a > whole.a + 0.01f || seg.b < whole.b - 0.01f;
+
+        /// <summary>Does every room edge on this stretch end at its joints (so it can move on its own)?</summary>
+        public static string CantMoveAlone(Line seg)
+        {
+            foreach (var (r, s) in seg.sides)
+            {
+                var (a, b) = r.Span(s);
+                if (a < seg.a - 0.01f || b > seg.b + 0.01f) return $"The {r.name.ToLowerInvariant()}'s wall runs on past this stretch, and a room has to stay a rectangle: move the whole wall (let go of Alt), or Alt+Delete to open just this stretch up.";
+            }
+            return null;
+        }
+
+        /// <summary>Takes out one stretch of a wall: the rooms either side of it become one there. A room that runs on past
+        /// the stretch is first cut in two where the stretch ends (rooms are rectangles), and only its part beside the
+        /// stretch joins in. Returns why it can't be done, or null; `cut` names the rooms that were cut.</summary>
+        public static string MergeSegment(PlanDoc d, Line seg, List<string> cut)
+        {
+            var one = seg.sides.Where(x => x.side == (seg.axis == 'x' ? 'E' : 'N')).ToList();
+            var two = seg.sides.Where(x => x.side == (seg.axis == 'x' ? 'W' : 'S')).ToList();
+            if (one.Count == 0 || two.Count == 0) return "There is no room on the other side of this stretch: it is an outside wall.";
+            if (one.Count > 1 || two.Count > 1) return "More than one room meets this stretch on one side.";
+            var ends = new List<(PlanDoc.Room room, char side)>();
+            foreach (var (r0, s) in new[] { one[0], two[0] })
+            {
+                var r = r0;
+                var (a, b) = r.Span(s);
+                bool wallAtX = seg.axis == 'y';      // the cut goes across the room, square to this wall
+                if (a < seg.a - 0.01f)
+                {
+                    var rest = Divide(d, r, wallAtX, seg.a, out var no);
+                    if (no != null) return $"The {r.name.ToLowerInvariant()} would have to be cut where this stretch ends, and a piece of it would be less than a metre across.";
+                    cut.Add(r.name);
+                    r = rest;      // (the part from the cut on)
+                }
+                (a, b) = r.Span(s);
+                if (b > seg.b + 0.01f)
+                {
+                    Divide(d, r, wallAtX, seg.b, out var no);
+                    if (no != null) return $"The {r.name.ToLowerInvariant()} would have to be cut where this stretch ends, and a piece of it would be less than a metre across.";
+                    if (!cut.Contains(r.name)) cut.Add(r.name);
+                }
+                ends.Add((r, s));
+            }
+            var line = new Line { storey = seg.storey, axis = seg.axis, pos = seg.pos, a = seg.a, b = seg.b };
+            line.sides.AddRange(ends);
+            return Merge(d, line);
+        }
+
         /// <summary>The same wall on the other storeys (a wall standing on the same line, over or under this one).</summary>
         public static List<Line> OnOtherStoreys(PlanDoc d, Line l)
         {

@@ -39,6 +39,7 @@ namespace Together.Build
         Vector2 _dragFrom;
         float _dragPos0;
         bool _dragAll;
+        bool _dragSeg; float _dragAlong;     // Alt: only the stretch of the wall at _dragAlong
         string _dragProblem;
         List<Placed> _dragBlockers = new List<Placed>();
         int _stairDir;
@@ -59,6 +60,7 @@ namespace Together.Build
         static readonly Color PHot = new Color(1f, 0.35f, 0.75f, 1f);
         static readonly Color PBad = new Color(1f, 0.25f, 0.3f, 1f);
         static readonly Color PGood = new Color(0.4f, 0.95f, 0.55f, 1f);
+        static readonly Color PDim = new Color(1f, 0.35f, 0.75f, 0.35f);
 
         static readonly string[] RoomNames = { "Room", "Bedroom", "Bathroom", "Kitchen", "Dining room", "Living room", "Study", "Library", "Playroom", "Dressing room", "Pantry", "Storage", "Hall", "Landing", "Secret room", "Studio", "Guest room", "Nursery", "Gym", "Workshop" };
 
@@ -89,8 +91,50 @@ namespace Together.Build
 
         System.Collections.IEnumerator TestAll()
         {
+            TestSegments();
             yield return TestWallMove();
             yield return TestTakeOut();
+        }
+
+        /// <summary>For tests: Alt picks one stretch of a long wall; taking it out or moving it touches only that stretch.</summary>
+        static void TestSegments()
+        {
+            PlanDoc Doc()
+            {
+                var d = new PlanDoc();
+                d.rooms.Add(new PlanDoc.Room { id = "A", name = "Stair hall", storey = "G", x0 = 0, y0 = 0, x1 = 4, y1 = 8 });
+                d.rooms.Add(new PlanDoc.Room { id = "B", name = "Entrance hall", storey = "G", x0 = 4, y0 = 0, x1 = 8, y1 = 4 });
+                d.rooms.Add(new PlanDoc.Room { id = "C", name = "Kitchen", storey = "G", x0 = 4, y0 = 4, x1 = 8, y1 = 8 });
+                d.rooms.Add(new PlanDoc.Room { id = "D", name = "Entrance hall", storey = "G", x0 = 0, y0 = 8, x1 = 4, y1 = 12 });
+                d.rooms.Add(new PlanDoc.Room { id = "E", name = "Porch", storey = "G", x0 = 4, y0 = 8, x1 = 8, y1 = 12 });
+                return d;
+            }
+            int bad = 0;
+            void Check(bool ok, string what) { if (!ok) bad++; Debug.Log($"[Build] segment test: {(ok ? "PASS" : "FAIL")} {what}"); }
+            var d1 = Doc();
+            var whole = PlanOps.LineOf(d1, d1.rooms[0], 'E');
+            Check(whole.a == 0 && whole.b == 12 && whole.sides.Count == 5, $"the long wall x=4 runs 0..12 with 5 room edges ({whole.a}..{whole.b}, {whole.sides.Count})");
+            var s1 = PlanOps.Segment(d1, whole, 2);
+            Check(s1.a == 0 && s1.b == 4 && s1.sides.Count == 2 && PlanOps.IsPart(s1, whole), $"Alt at 2 m picks 0..4 ({s1.a}..{s1.b}, {s1.sides.Count} edges)");
+            var s3 = PlanOps.Segment(d1, whole, 10);
+            Check(s3.a == 8 && s3.b == 12 && s3.sides.Count == 2, $"Alt at 10 m picks 8..12 ({s3.a}..{s3.b})");
+            Check(PlanOps.CantMoveAlone(s1) != null, "the stretch beside the stair hall can't move alone (the stair hall runs on)");
+            Check(PlanOps.CantMoveAlone(s3) == null, "the stretch 8..12 between two rooms that end there can move alone");
+            var cut = new List<string>();
+            string no = PlanOps.MergeSegment(d1, s3, cut);
+            Check(no == null && cut.Count == 0 && d1.rooms.Count == 4 && d1.rooms.Any(r => r.x0 == 0 && r.x1 == 8 && r.y0 == 8 && r.y1 == 12), $"taking 8..12 out joins those two rooms only ({no ?? "ok"}, {d1.rooms.Count} rooms)");
+            Check(d1.rooms.Any(r => r.id == "A" && r.y1 == 8) && d1.rooms.Any(r => r.id == "C"), "the rest of the long wall is still there");
+            var d2 = Doc();
+            var s2 = PlanOps.Segment(d2, PlanOps.LineOf(d2, d2.rooms[0], 'E'), 2);
+            cut.Clear();
+            no = PlanOps.MergeSegment(d2, s2, cut);
+            Check(no == null && cut.Count == 1 && d2.rooms.Count == 5 && d2.rooms.Any(r => r.x0 == 0 && r.x1 == 8 && r.y0 == 0 && r.y1 == 4) && d2.rooms.Any(r => r.x0 == 0 && r.x1 == 4 && r.y0 == 4 && r.y1 == 8),
+                $"taking 0..4 out cuts the stair hall at 4 m and joins its lower part to the entrance hall ({no ?? "ok"}, cut {string.Join(",", cut)}, {d2.rooms.Count} rooms)");
+            var d3 = Doc();
+            var s4 = PlanOps.Segment(d3, PlanOps.LineOf(d3, d3.rooms[0], 'E'), 10);
+            PlanOps.Move(d3, s4, 5);
+            Check(d3.rooms.First(r => r.id == "D").x1 == 5 && d3.rooms.First(r => r.id == "E").x0 == 5 && d3.rooms.First(r => r.id == "A").x1 == 4, "moving 8..12 moves only those two rooms' edges");
+            Debug.Log($"[Build] segment test: {(bad == 0 ? "ALL PASS" : bad + " FAILED")}");
         }
 
         static int Standing() => Placed.All.Values.Count(p => p != null && p.gameObject.activeInHierarchy);
@@ -749,6 +793,33 @@ namespace Together.Build
                 null, "Ctrl+Z brings the wall back.", "Keep the wall", "Take it out", red, after, "Wall taken out: one room now. Ctrl+Z brings it back.");
         }
 
+        /// <summary>Alt+Delete on a wall: only the stretch from a to b comes out.</summary>
+        void AskSegmentOut(float from, float to, PlanDoc.Room wallRoom, char wallSide)
+        {
+            EnsureYours();
+            var after = PlanDoc.FromJson(_plan.ToJson());
+            var room = after.rooms.FirstOrDefault(r => r.id == wallRoom.id);
+            if (room == null) return;
+            var seg = PlanOps.Segment(after, PlanOps.LineOf(after, room, wallSide), (from + to) / 2f);
+            string no = PlanOps.BuiltIn(after, seg);
+            if (no != null) { Say(no); return; }
+            var names = seg.sides.Select(x => x.room.name).Distinct().ToList();
+            var cut = new List<string>();
+            no = PlanOps.MergeSegment(after, seg, cut);
+            if (no != null) { Say(no); return; }
+            var mine = _plan;
+            _inWallsBefore = InWalls(mine);
+            _plan = after; no = PlanProblem(); _plan = mine;
+            _dragBlockers.Clear(); _inWallsBefore = null;
+            if (no != null) { Say(no); return; }
+            var red = new List<PlanDoc.Rect4> { seg.axis == 'x' ? new PlanDoc.Rect4(seg.pos - 0.12f, seg.a, seg.pos + 0.12f, seg.b) : new PlanDoc.Rect4(seg.a, seg.pos - 0.12f, seg.b, seg.pos + 0.12f) };
+            int strays = PlanDoc.FromJson(after.ToJson()).DropStrays();
+            string who = names.Count == 2 ? (names[0] == names[1] ? $"the two parts of the {names[0]}" : $"the {names[0]} and the {names[1]}") : "the rooms either side";
+            string cuts = cut.Count == 0 ? "" : $" The {string.Join(" and the ", cut.Select(c => c.ToLowerInvariant()))} {(cut.Count == 1 ? "runs" : "run")} on past it, so {(cut.Count == 1 ? "it is" : "they are")} cut where the stretch ends (a room is a rectangle) and only the part beside the stretch joins in; the rest of the wall stays.";
+            AskTakeOut("Take this stretch of wall out?", $"{seg.b - seg.a:0.##} m of wall comes out and {who} open into each other there.{cuts}" + (strays > 0 ? $" {Plural(strays, "door or window", "doors or windows")} in it {(strays == 1 ? "goes" : "go")} with it." : "") + " Nothing standing in the rooms is touched.",
+                null, "Ctrl+Z brings it back.", "Keep it", "Take it out", red, after, "That stretch of wall is out. Ctrl+Z brings it back.");
+        }
+
         void AskRoomOut(PlanDoc.Room room)
         {
             EnsureYours();
@@ -890,20 +961,40 @@ namespace Together.Build
             }
             if (wallRoom != null)
             {
-                var line = PlanOps.LineOf(_plan, wallRoom, wallSide);
-                foreach (var (r, s) in line.sides)
+                var whole = PlanOps.LineOf(_plan, wallRoom, wallSide);
+                bool alt = kb.leftAltKey.isPressed || kb.rightAltKey.isPressed;
+                float along = whole.axis == 'x' ? m.y : m.x;
+                var seg = PlanOps.Segment(_plan, whole, along);
+                bool part = PlanOps.IsPart(seg, whole);
+                if (alt && part)
+                {
+                    if (whole.axis == 'x') PRect(whole.pos, whole.a, whole.pos, whole.b, PDim, 1); else PRect(whole.a, whole.pos, whole.b, whole.pos, PDim, 1);
+                    if (seg.axis == 'x') PRect(seg.pos, seg.a, seg.pos, seg.b, PHot, 4); else PRect(seg.a, seg.pos, seg.b, seg.pos, PHot, 4);
+                    tip = $"Just this stretch of the wall ({seg.b - seg.a:0.##} m).  Alt+drag moves only it, if the rooms either side end where it does · Alt+Delete takes only it out (opens the rooms either side into each other here)";
+                    if (del) { AskSegmentOut(seg.a, seg.b, wallRoom, wallSide); return; }
+                    if (press)
+                    {
+                        string no = PlanOps.BuiltIn(_plan, seg) ?? PlanOps.CantMoveAlone(seg);
+                        if (no != null) { Say(no); return; }
+                        BeginDrag("wall", m);
+                        _dragRoom = wallRoom.id; _dragSide = wallSide; _dragPos0 = seg.pos; _dragAll = false; _dragSeg = true; _dragAlong = (seg.a + seg.b) / 2f;
+                    }
+                    return;
+                }
+                foreach (var (r, s) in whole.sides)
                 {
                     var (a, b) = r.Span(s);
-                    if (line.axis == 'x') PRect(line.pos, a, line.pos, b, PHot, 3); else PRect(a, line.pos, b, line.pos, PHot, 3);
+                    if (whole.axis == 'x') PRect(whole.pos, a, whole.pos, b, PHot, 3); else PRect(a, whole.pos, b, whole.pos, PHot, 3);
                 }
-                tip = "A wall.  Drag to move it (the rooms either side change together; what hangs on it goes with it) · Shift+drag: the same wall on every storey · Delete takes it out (two rooms become one)";
+                tip = "A wall.  Drag to move it (the rooms either side change together; what hangs on it goes with it) · Shift+drag: the same wall on every storey · Delete takes it out (two rooms become one)"
+                    + (part ? "\nHold Alt to pick just the stretch of it under the pointer." : "");
                 if (del) { AskWallOut(wallRoom, wallSide); return; }
                 if (press)
                 {
-                    string no = PlanOps.BuiltIn(_plan, line);
+                    string no = PlanOps.BuiltIn(_plan, whole);
                     if (no != null) { Say(no); return; }
                     BeginDrag("wall", m);
-                    _dragRoom = wallRoom.id; _dragSide = wallSide; _dragPos0 = line.pos; _dragAll = shift;
+                    _dragRoom = wallRoom.id; _dragSide = wallSide; _dragPos0 = whole.pos; _dragAll = shift; _dragSeg = false;
                 }
                 return;
             }
@@ -945,7 +1036,7 @@ namespace Together.Build
                     if (room == null) { EndDrag(false, null); return; }
                     float to = PlanDoc.Snap(_dragSide == 'E' || _dragSide == 'W' ? m.x : m.y);
                     float by = to - _dragPos0;
-                    var lines = MoveWall(room, _dragSide, to, _dragAll, hung);
+                    var lines = MoveWall(room, _dragSide, to, _dragAll, hung, _dragSeg ? _dragAlong : float.NaN);
                     foreach (var l in lines)
                         if (l.storey == st.id)
                         {
@@ -1029,9 +1120,10 @@ namespace Together.Build
 
         /// <summary>Moves a wall of the working plan (and, with all, the same wall on every storey), noting what hangs
         /// on it and has to go with it. Sets _dragProblem.</summary>
-        List<PlanOps.Line> MoveWall(PlanDoc.Room room, char side, float to, bool all, List<(string key, Vector3 by)> hung)
+        List<PlanOps.Line> MoveWall(PlanDoc.Room room, char side, float to, bool all, List<(string key, Vector3 by)> hung, float only = float.NaN)
         {
             var line = PlanOps.LineOf(_plan, room, side);
+            if (!float.IsNaN(only)) { line = PlanOps.Segment(_plan, line, only); all = false; }
             var lines = new List<PlanOps.Line> { line };
             if (all) lines.AddRange(PlanOps.OnOtherStoreys(_plan, line).Where(l => PlanOps.BuiltIn(_plan, l) == null));
             float by = to - line.pos;
@@ -1049,6 +1141,7 @@ namespace Together.Build
                 PlanOps.Move(_plan, l, to);
             }
             _dragProblem = Mathf.Abs(by) < 0.001f ? null : PlanProblem();
+            if (!float.IsNaN(only)) _dragProblem = PlanOps.CantMoveAlone(line) ?? _dragProblem;
             return lines;
         }
 
