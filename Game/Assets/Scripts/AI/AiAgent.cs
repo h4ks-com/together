@@ -211,9 +211,15 @@ namespace Together.AI
         void Update()
         {
             HouseTick();
+            HouseTellTick();
+            LayoutTellTick();
             StreetHook();
             SecretsTick();
             PhoneHook();      // her phone's news (texts, calls) reaches her from the start, not only once she's idle
+            // her first map waits (up to half a minute) for the host's own house to arrive, so she never starts out
+            // knowing walls that aren't there
+            if (!_arrived && _navDirtyAt > 0 && Time.time > _navDirtyAt && !HouseBuilder.Yours && Time.time - _startedAt < 30f)
+                _navDirtyAt = Time.time + 1f;
             if (_navDirtyAt > 0 && Time.time > _navDirtyAt && Time.time - _startedAt > 6f)
             {
                 _navDirtyAt = -1;

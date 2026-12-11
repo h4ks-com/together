@@ -258,7 +258,8 @@ namespace Together.AI
         /// grows curious about new things elsewhere.</summary>
         void OnLayout(HouseLayout.State s)
         {
-            if (this == null || Time.time - _joinedAt < 15f || s == null || s.key == null) return;
+            if (this == null || s == null || s.key == null) return;
+            if (!_arrived || Time.time - _joinedAt < 30f) { _knownKeys.Add(s.key); _navDirtyAt = Mathf.Max(_navDirtyAt, Time.time + 3f); return; }      // the house as it is when she arrives is not news
             if (_layoutSaid.TryGetValue(s.key, out var at) && Time.time - at < 4f) return;
             if (Hands.Instance != null && Hands.Instance.Held != null && Hands.Instance.Held.key == s.key) return;      // her own doing
             if (Time.time - _myPlacedAt < 6f || s.key == _myLastHeld) return;
@@ -272,13 +273,36 @@ namespace Together.AI
             bool here = s.present ? CanSee(s.pos) : (p != null && CanSee(p.transform.position));
             bool isNew = s.present && !_knownKeys.Contains(s.key) && !s.key.StartsWith("F:");
             _knownKeys.Add(s.key);
-            if (!s.present) { if (here) Observe($"{host} took the {label} away", 1); return; }
-            if (here) Observe(isNew ? $"{host} has just put a {label} in the {room}" : $"{host} moved the {label}", isNew ? 2 : 1);
+            // gathered up and told in one go once the rearranging pauses (moving a room's worth of things is one
+            // piece of news, not twenty)
+            if (!s.present) { if (here) Gather($"took the {label} away"); return; }
+            if (here) Gather(isNew ? $"put a {label} in the {room}" : $"moved the {label}");
             else if (isNew)
             {
                 string c = $"a new {label} in the {room}";
                 if (!_curious.Contains(c)) { _curious.Add(c); if (_curious.Count > 6) _curious.RemoveAt(0); }
             }
+        }
+
+        readonly List<string> _layoutNews = new List<string>();
+        float _layoutTellAt = -1f;
+
+        void Gather(string what)
+        {
+            if (!_layoutNews.Contains(what)) _layoutNews.Add(what);
+            _layoutTellAt = Time.time + 8f;
+        }
+
+        void LayoutTellTick()
+        {
+            if (_layoutTellAt < 0 || Time.time < _layoutTellAt) return;
+            _layoutTellAt = -1f;
+            if (_layoutNews.Count == 0) return;
+            string host = _net.NameOf(RelayProtocol.HostId) ?? "Someone";
+            var shown = _layoutNews.Take(4).ToList();
+            string more = _layoutNews.Count > 4 ? $" and {_layoutNews.Count - 4} more things" : "";
+            Observe($"{host} has been rearranging near you: {string.Join(", ", shown)}{more}", 1);
+            _layoutNews.Clear();
         }
 
         readonly HashSet<string> _knownKeys = new HashSet<string>();

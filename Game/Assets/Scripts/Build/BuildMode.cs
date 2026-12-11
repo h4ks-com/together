@@ -115,6 +115,7 @@ namespace Together.Build
                     string cid = (string)it["id"];
                     if (cid == "cook_kit" || cid == "food_bits") continue;      // the shapes cooked food is drawn with, and a pile of chopped nothing: not things to place
                     _catalogue.Add(((string)it["id"], (string)it["cat"], (string)it["name"]));
+                    ReadMeta(it);
                     if ((bool?)it["recolour"] == true) _recolourable.Add((string)it["id"]);
                 }
             _category = _catalogue.Select(c => c.cat).FirstOrDefault();
@@ -219,6 +220,12 @@ namespace Together.Build
             var kb = Keyboard.current;
             var mouse = Mouse.current;
             if (kb == null || mouse == null) return;
+            // typing in the catalogue's search box: the keys are letters (Esc leaves the box, clearing it first)
+            if (Typing)
+            {
+                if (kb.escapeKey.wasPressedThisFrame) { if (_search.text != "") _search.text = ""; else _search.DeactivateInputField(); }
+                return;
+            }
             if (Controls.DownAlways("build")) { Leave(); return; }
             bool overPanel = EventSystem.current != null && EventSystem.current.IsPointerOverGameObject();
             bool ctrl = kb.leftCtrlKey.isPressed || kb.rightCtrlKey.isPressed;
@@ -348,6 +355,7 @@ namespace Together.Build
             ShowSwatches(null);
             FillTabs();
             FillTiles();
+            ShowDrawer();
         }
 
         void FillTabs()
@@ -935,7 +943,9 @@ namespace Together.Build
             irt.anchorMin = irt.anchorMax = new Vector2(0, 1); irt.pivot = new Vector2(0, 1);
             irt.anchoredPosition = new Vector2(30, -24); irt.sizeDelta = new Vector2(1500, 160);
             _info.gameObject.AddComponent<Shadow>().effectColor = new Color(0.16f, 0.03f, 0.14f, 0.9f);
+            BuildDrawer();
             FillTiles();
+            ShowDrawer();
         }
 
         void FillTiles()
@@ -945,6 +955,7 @@ namespace Together.Build
             if (_mode == "plan") FillPlanTiles();
             else if (_mode == "street") FillStreetTiles();
             else if (_mode == "paint") FillCoverTiles();
+            else if (_drawer != null) FillDrawer();
             else foreach (var it in _catalogue.Where(c => c.cat == _category))
             {
                 var id = it.id;

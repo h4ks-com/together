@@ -17,7 +17,7 @@ namespace Together.AI
     /// </summary>
     public partial class AiAgent
     {
-        class Through { public PlanDoc.Opening o; public NavMeshObstacle wall; public string key; }
+        class Through { public PlanDoc.Opening o; public NavMeshObstacle wall; public string key; public readonly Dictionary<Transform, float> side = new Dictionary<Transform, float>(); }
         class Rungs { public Ladder ladder; public string key; public NavMeshLinkInstance link; public bool linked; }
 
         readonly Dictionary<Door, int> _secretWas = new Dictionary<Door, int>();
@@ -149,7 +149,14 @@ namespace Together.AI
                         if (p.transform == null) continue;
                         var pp = PlanDoc.Plan(p.transform.position);
                         float along = t.o.axis == 'x' ? pp.y : pp.x, across = t.o.axis == 'x' ? pp.x : pp.y;
-                        if (Mathf.Abs(along - t.o.at) > t.o.w / 2 || Mathf.Abs(across - t.o.pos) > 0.28f || Mathf.Abs(p.transform.position.y - mid.y) > 1.6f) continue;
+                        // seen to go through only when they cross from one side of the wall to the other within the
+                        // opening (standing beside it, or walking along it, is not going through it)
+                        float off = across - t.o.pos;
+                        bool within = Mathf.Abs(along - t.o.at) <= t.o.w / 2 && Mathf.Abs(p.transform.position.y - mid.y) <= 1.6f && Mathf.Abs(off) < 1.2f;
+                        bool had = t.side.TryGetValue(p.transform, out float before);
+                        if (!within) { t.side.Remove(p.transform); continue; }
+                        if (Mathf.Abs(off) > 0.12f) t.side[p.transform] = Mathf.Sign(off);
+                        if (!had || Mathf.Abs(off) <= 0.12f || Mathf.Sign(off) == before) continue;
                         if (!CanSee(p.transform.position)) continue;
                         LearnSecret(t.o.id, $"You just saw {p.name} walk straight through a wall.");
                         break;

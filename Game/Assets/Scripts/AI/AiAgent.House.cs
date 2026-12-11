@@ -45,20 +45,37 @@ namespace Together.AI
             Coverings.Painted += (surface, id) => { if (this != null) { _repainted[surface] = id ?? ""; _repaintedAt = Time.time + 4f; } };
         }
 
+        bool _houseWasYours;
+        PlanDoc _houseTold;          // the house as she last heard about it (changes are told once things settle)
+        float _houseTellAt = -1f;
+
         void HouseChanged()
         {
             if (this == null) return;
-            var was = _houseWas;
             var now = HouseNow();
+            // the host's own house taking the place of the house as built (on arriving, or on loading it) is the
+            // house she lives in, not a change to it: it becomes what later changes are measured against
+            bool baseline = HouseBuilder.Yours != _houseWasYours || !_arrived || Time.time - _joinedAt < 30f;
+            _houseWasYours = HouseBuilder.Yours;
             _houseWas = now;
             LoadRooms();
             _named.Clear();
             _navStale = true;
             _navDirtyAt = Time.time + 0.5f;
             Debug.Log($"[AI] the house changed: {_rooms.Count} rooms now ({(HouseBuilder.Yours ? "the host's own house" : "the house as built")})");
-            if (!_arrived || was == null) return;      // (arriving in a house that is already changed is not news)
-            string told = HouseDiff(was, now);
-            if (told != null) Observe(told, 2);
+            if (baseline || _houseTold == null) { _houseTold = now; _houseTellAt = -1f; return; }
+            // the host may be in the middle of rebuilding: she is told once, about the whole of it, when it has been
+            // still for a while (her map follows every change straight away)
+            _houseTellAt = Time.time + 20f;
+        }
+
+        void HouseTellTick()
+        {
+            if (_houseTellAt < 0 || Time.time < _houseTellAt || _houseTold == null || _houseWas == null) return;
+            _houseTellAt = -1f;
+            string told = HouseDiff(_houseTold, _houseWas);
+            _houseTold = _houseWas;
+            if (told != null) Observe(told, 1);
         }
 
         string Host() => (_net != null ? _net.NameOf(RelayProtocol.HostId) : null) ?? "The host";

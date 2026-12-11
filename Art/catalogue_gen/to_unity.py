@@ -63,6 +63,8 @@ for cat in sorted(os.listdir(FINAL)):
         index[iid] = dict(id=iid, cat=cat, name=it.get('p', iid), size=meta.get('size'), tris=meta.get('tris'),
                           materials=mats, fbx='Assets/Art/Catalogue/%s/%s.fbx' % (cat, iid),
                           thumb='Art/catalogue/final/%s/%s.png' % (cat, iid))     # from the project folder
+        if it.get('set'):
+            index[iid]['set'] = it['set']      # the collection it belongs to (china, brazil, russia)
         if meta.get('parts'):
             index[iid]['parts'] = meta['parts']
             index[iid]['insides'] = meta.get('insides', [])

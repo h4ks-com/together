@@ -21,6 +21,7 @@ namespace Together.Net
         {
             BuildMode.Ensure();
             HouseLayout.SaveEnabled = !_settingsFromArgs;
+            BalconyPieces.Make();          // the terrace set becomes movable pieces before the saved layout is applied
             HouseLayout.LoadMine();
             HouseLayout.Changed += s =>
             {
