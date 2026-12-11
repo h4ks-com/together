@@ -8,19 +8,21 @@ using UnityEngine.UI;
 namespace Together.Build
 {
     /// <summary>
-    /// The catalogue for furnishing, as a drawer down the left of the screen (the room stays in view beside it): a
-    /// search box that finds things by name across everything as you type, the categories in a list down the drawer's
-    /// left edge with the country collections under them, and a grid of pictures that scrolls up and down. Pointing
-    /// at a picture shows it big beside the drawer, with what it is and its size.
+    /// Build mode's drawer down the left of the screen (the room stays in view beside it), the same for all four modes:
+    /// the mode buttons over it, a search box that filters as you type, a list down its left edge, and a grid that
+    /// scrolls up and down. Furnish: the categories, and pictures of the furniture. Decorate: the groups of paints,
+    /// papers, panels, floors and ceilings, and pictures of each. Floor plan: what can be done to the house (add or take
+    /// off a storey, start again), and the tools. Street: what can be done to whatever is chosen (a plot, a road, a
+    /// tree) or to the whole street, and the tools. Pointing at a picture shows it big beside the drawer.
     /// </summary>
     public partial class BuildMode
     {
         RectTransform _drawer, _drawerCats, _drawerGrid, _preview;
         ScrollRect _drawerScroll;
+        GridLayoutGroup _drawerLayout;
         InputField _search;
         Text _drawerCount, _previewName, _previewAbout;
         RawImage _previewPic;
-        string _set;           // a country collection being shown (instead of a category)
 
         class Meta { public string set, about; public Vector3 size; }
         readonly Dictionary<string, Meta> _meta = new Dictionary<string, Meta>();
@@ -79,14 +81,14 @@ namespace Together.Build
             _search.textComponent = text;
             _search.placeholder = hint;
             _search.lineType = InputField.LineType.SingleLine;
-            _search.onValueChanged.AddListener(_ => FillDrawer());
+            _search.onValueChanged.AddListener(_ => FillTiles());
             // a cross to clear it
-            var clear = Button(box.transform, "✕", () => { _search.text = ""; FillDrawer(); });
+            var clear = Button(box.transform, "✕", () => { _search.text = ""; FillTiles(); });
             var crt = clear.GetComponent<RectTransform>();
             crt.anchorMin = new Vector2(1, 0.5f); crt.anchorMax = new Vector2(1, 0.5f); crt.pivot = new Vector2(1, 0.5f);
             crt.sizeDelta = new Vector2(40, 40); crt.anchoredPosition = new Vector2(-4, 0);
 
-            // categories and collections down the left edge (they scroll if there are more than fit)
+            // categories down the left edge (they scroll if there are more than fit)
             var catsGo = new GameObject("Categories");
             var cart = catsGo.AddComponent<RectTransform>();
             cart.SetParent(_drawer, false);
@@ -98,6 +100,7 @@ namespace Together.Build
             _drawerCats = new GameObject("List").AddComponent<RectTransform>();
             _drawerCats.SetParent(cart, false);
             _drawerCats.anchorMin = new Vector2(0, 1); _drawerCats.anchorMax = new Vector2(1, 1); _drawerCats.pivot = new Vector2(0.5f, 1);
+            _drawerCats.sizeDelta = Vector2.zero;      // exactly the frame's width (a new one is 100 wider, and its left edge was cut off)
             var cl = _drawerCats.gameObject.AddComponent<VerticalLayoutGroup>();
             cl.spacing = 5; cl.childControlWidth = true; cl.childForceExpandWidth = true; cl.childControlHeight = true; cl.childForceExpandHeight = false;
             _drawerCats.gameObject.AddComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.PreferredSize;
@@ -121,11 +124,13 @@ namespace Together.Build
             _drawerGrid = new GameObject("Content").AddComponent<RectTransform>();
             _drawerGrid.SetParent(grt, false);
             _drawerGrid.anchorMin = new Vector2(0, 1); _drawerGrid.anchorMax = new Vector2(1, 1); _drawerGrid.pivot = new Vector2(0.5f, 1);
+            _drawerGrid.sizeDelta = Vector2.zero;
             var g = _drawerGrid.gameObject.AddComponent<GridLayoutGroup>();
             g.cellSize = new Vector2(138, 166); g.spacing = new Vector2(8, 8);
             g.constraint = GridLayoutGroup.Constraint.FixedColumnCount; g.constraintCount = 3;
             _drawerGrid.gameObject.AddComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.PreferredSize;
             _drawerScroll.content = _drawerGrid;
+            _drawerLayout = g;
 
             // the big picture of whatever is pointed at, beside the drawer
             var pv = new GameObject("Preview").AddComponent<Image>();
@@ -170,15 +175,15 @@ namespace Together.Build
             return t;
         }
 
-        /// <summary>The drawer is for furnishing; the other modes keep the strip along the bottom.</summary>
+        /// <summary>The drawer, set for the mode build mode is in (every mode has it).</summary>
         void ShowDrawer()
         {
             if (_drawer == null) return;
-            bool on = _mode == "things";
+            bool on = true;
+            if (_search != null)
+                _search.placeholder.GetComponent<Text>().text = _mode == "paint" ? "Search paints, papers, floors…" : _mode == "plan" ? "Search the tools…" : _mode == "street" ? "Search the tools and trees…" : "Search everything…";
             _drawer.gameObject.SetActive(on);
             if (!on) { _preview.gameObject.SetActive(false); if (Typing) _search.DeactivateInputField(); }
-            var panel = _tabs != null ? _tabs.parent : null;
-            if (panel != null) panel.gameObject.SetActive(!on);
             // the mode buttons sit over the drawer at the top; what to do is said beside it
             if (_modes != null)
             {
@@ -186,42 +191,97 @@ namespace Together.Build
                 _modes.pivot = on ? new Vector2(0, 1) : new Vector2(0, 0);
                 _modes.anchoredPosition = on ? new Vector2(0, -6) : new Vector2(0, 262);
             }
-            if (_info != null) _info.rectTransform.anchoredPosition = on ? new Vector2(DrawerW + 30, -84) : new Vector2(30, -24);
+            if (_info != null)
+            {
+                // beside the drawer, as wide as the screen leaves (it wraps rather than running off the edge)
+                var irt = _info.rectTransform;
+                irt.anchorMin = new Vector2(0, 1); irt.anchorMax = new Vector2(1, 1); irt.pivot = new Vector2(0, 1);
+                irt.offsetMin = new Vector2(DrawerW + 30, -84 - 240); irt.offsetMax = new Vector2(-30, -84);
+                _info.horizontalOverflow = HorizontalWrapMode.Wrap; _info.verticalOverflow = VerticalWrapMode.Overflow;
+            }
             if (_swatches != null) _swatches.anchoredPosition = new Vector2(on ? DrawerW / 2 : 0, on ? 20 : 272);
         }
 
-        void FillDrawer()
-        {
-            if (_drawer == null) return;
-            // categories, then the collections
-            foreach (Transform t in _drawerCats) Destroy(t.gameObject);
-            string q = _search != null ? _search.text.Trim() : "";
-            foreach (var c in _catalogue.Select(x => x.cat).Distinct())
-            {
-                var cat = c;
-                var b = Button(_drawerCats, CatLabel(c), () => { _category = cat; _set = null; if (_search.text != "") _search.text = ""; FillDrawer(); _drawerScroll.verticalNormalizedPosition = 1; });
-                b.AddComponent<LayoutElement>().preferredHeight = 40;
-                b.GetComponentInChildren<Text>().fontSize = 20;
-                b.GetComponent<Image>().color = q == "" && _set == null && _category == c ? Hot : new Color(0.3f, 0.1f, 0.28f, 0.9f);
-            }
-            var gap = new GameObject("Gap").AddComponent<LayoutElement>();
-            gap.transform.SetParent(_drawerCats, false);
-            gap.preferredHeight = 14;
-            var head = MakeText(_drawerCats, "Collections", 17, Ink, TextAnchor.MiddleLeft);
-            head.text = "  Collections";
-            head.gameObject.AddComponent<LayoutElement>().preferredHeight = 26;
-            foreach (var (sid, label) in Sets)
-            {
-                var s = sid;
-                if (!_meta.Values.Any(m => m.set == s)) continue;
-                var b = Button(_drawerCats, label, () => { _set = s; if (_search.text != "") _search.text = ""; FillDrawer(); _drawerScroll.verticalNormalizedPosition = 1; });
-                b.AddComponent<LayoutElement>().preferredHeight = 40;
-                b.GetComponentInChildren<Text>().fontSize = 20;
-                b.GetComponent<Image>().color = q == "" && _set == s ? Hot : new Color(0.24f, 0.12f, 0.34f, 0.92f);
-            }
+        string Query => _search != null ? _search.text.Trim() : "";
 
-            // what to show: what the search finds (every word somewhere in its name, what it is, its category or
-            // collection), or the chosen collection, or the chosen category
+        /// <summary>Test (-tg-drawertest): each mode in turn, its list, how many its grid shows, and a search, to the log.</summary>
+        public System.Collections.IEnumerator TestDrawer()
+        {
+            if (!_active) Toggle();
+            foreach (var (mode, find) in new[] { ("things", "chair"), ("paint", "wood"), ("plan", "door"), ("street", "tree"), ("things", "russian") })
+            {
+                SetMode(mode);
+                yield return null; yield return null;
+                var side = string.Join(" | ", _tabs.Cast<Transform>().Select(t => { var x = t.GetComponentInChildren<Text>(); return x != null ? x.text : t.name; }));
+                Debug.Log($"[Drawer] {mode}: list [{side}]; {_drawerCount.text}; {_drawerGrid.childCount} in the grid; drawer showing {_drawer.gameObject.activeInHierarchy}, list width {((RectTransform)_drawerCats.parent).rect.width:0}/{_drawerCats.rect.width:0}, grid width {((RectTransform)_drawerGrid.parent).rect.width:0}/{_drawerGrid.rect.width:0}");
+                _search.text = find;
+                yield return null; yield return null;
+                Debug.Log($"[Drawer] {mode}: search \"{find}\": {_drawerCount.text}");
+                _search.text = "";
+                yield return null;
+            }
+            Debug.Log("[Drawer] done");
+        }
+
+        /// <summary>Does the search find this (every word typed somewhere in these)? Everything, when nothing is typed.</summary>
+        bool Found(params string[] text)
+        {
+            string q = Query;
+            if (q == "") return true;
+            string hay = string.Join(" ", text).ToLowerInvariant();
+            return q.ToLowerInvariant().Split(new[] { ' ' }, System.StringSplitOptions.RemoveEmptyEntries).All(w => hay.Contains(w));
+        }
+
+        /// <summary>The grid's cells for the mode: pictures three across, or the tools' cards two across.</summary>
+        void SetGrid()
+        {
+            if (_drawerLayout == null) return;
+            bool cards = _mode == "plan" || _mode == "street";
+            _drawerLayout.constraintCount = cards ? 2 : 3;
+            _drawerLayout.cellSize = cards ? new Vector2(211, 176) : _mode == "paint" ? new Vector2(138, 176) : new Vector2(138, 166);
+        }
+
+        /// <summary>A list button down the drawer's edge (a category, a group, or something to do).</summary>
+        GameObject SideButton(string label, string name, System.Action click)
+        {
+            var b = Button(_tabs, label, click);
+            b.name = name;
+            b.AddComponent<LayoutElement>().preferredHeight = label.Length > 16 ? 52 : 40;
+            var t = b.GetComponentInChildren<Text>();
+            t.resizeTextForBestFit = true; t.resizeTextMinSize = 13; t.resizeTextMaxSize = 20;
+            t.rectTransform.offsetMin = new Vector2(8, 0); t.rectTransform.offsetMax = new Vector2(-8, 0);
+            return b;
+        }
+
+        /// <summary>A small heading in the list down the drawer's edge.</summary>
+        void SideHeading(string text)
+        {
+            var head = MakeText(_tabs, "Heading", 17, Ink, TextAnchor.MiddleLeft);
+            head.text = text;
+            head.gameObject.AddComponent<LayoutElement>().preferredHeight = 30;
+        }
+
+        /// <summary>The list down the edge: the chosen one lit (not while searching, when the search decides).</summary>
+        void LightTabs()
+        {
+            if (_tabs == null) return;
+            string on = "Tab_" + (_mode == "paint" ? _paintGroup : _mode == "things" ? _category : "");
+            foreach (Transform t in _tabs)
+            {
+                var img = t.GetComponent<Image>();
+                if (img == null || !t.name.StartsWith("Tab_")) continue;
+                bool chosen = (_mode == "things" || _mode == "paint") && Query == "" && t.name == on;
+                img.color = chosen ? Hot : new Color(0.3f, 0.1f, 0.28f, 0.9f);
+            }
+        }
+
+        int FillDrawer()
+        {
+            if (_drawer == null) return 0;
+            string q = Query;
+
+            // what to show: what the search finds (every word somewhere in its name, what it is, its category or the
+            // country it comes from), or the chosen category
             IEnumerable<(string id, string cat, string name)> items;
             string what;
             if (q != "")
@@ -230,17 +290,12 @@ namespace Together.Build
                 items = _catalogue.Where(it =>
                 {
                     _meta.TryGetValue(it.id, out var m);
-                    string hay = (it.name + " " + it.id.Replace('_', ' ') + " " + it.cat + " " + (m?.set ?? "")).ToLowerInvariant();
+                    string hay = (it.name + " " + it.id.Replace('_', ' ') + " " + it.cat + " " + (m?.set == "china" ? "china chinese" : m?.set == "brazil" ? "brazil brazilian" : m?.set == "russia" ? "russia russian" : "")).ToLowerInvariant();
                     return words.All(w => hay.Contains(w));
                 })
                 // names that start with the search first
                 .OrderBy(it => ShortName(it.name).ToLowerInvariant().StartsWith(words[0]) ? 0 : 1).ThenBy(it => ShortName(it.name));
                 what = "found";
-            }
-            else if (_set != null)
-            {
-                items = _catalogue.Where(it => _meta.TryGetValue(it.id, out var m) && m.set == _set).OrderBy(it => it.cat).ThenBy(it => ShortName(it.name));
-                what = "in " + Sets.First(s => s.id == _set).label;
             }
             else
             {
@@ -250,7 +305,6 @@ namespace Together.Build
             var list = items.ToList();
             _drawerCount.text = list.Count == 0 ? (q != "" ? $"Nothing called \"{q}\"" : "Nothing here yet") : $"{list.Count} {what}";
 
-            foreach (Transform t in _drawerGrid) Destroy(t.gameObject);
             foreach (var it in list)
             {
                 var id = it.id;
@@ -283,6 +337,30 @@ namespace Together.Build
                 scroll.callback.AddListener(e => _drawerScroll.OnScroll((PointerEventData)e));
                 trig.triggers.Add(scroll);
             }
+            return list.Count;
+        }
+
+        /// <summary>Pointing at a tile shows this big beside the drawer; the wheel over it still scrolls the grid.</summary>
+        void PreviewOnHover(GameObject tile, System.Action show)
+        {
+            var trig = tile.AddComponent<EventTrigger>();
+            var enter = new EventTrigger.Entry { eventID = EventTriggerType.PointerEnter };
+            enter.callback.AddListener(_ => show());
+            trig.triggers.Add(enter);
+            var exit = new EventTrigger.Entry { eventID = EventTriggerType.PointerExit };
+            exit.callback.AddListener(_ => _preview.gameObject.SetActive(false));
+            trig.triggers.Add(exit);
+            var scroll = new EventTrigger.Entry { eventID = EventTriggerType.Scroll };
+            scroll.callback.AddListener(e => _drawerScroll.OnScroll((PointerEventData)e));
+            trig.triggers.Add(scroll);
+        }
+
+        void ShowPreviewOf(Texture pic, string name, string about)
+        {
+            _preview.gameObject.SetActive(true);
+            _previewPic.texture = pic;
+            _previewName.text = name;
+            _previewAbout.text = about;
         }
 
         void ShowPreview(string id, string name, Texture pic)

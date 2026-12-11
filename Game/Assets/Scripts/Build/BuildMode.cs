@@ -353,6 +353,8 @@ namespace Together.Build
             if (_mode == "street") StreetEnter();
             _box.positionCount = 0;
             ShowSwatches(null);
+            if (_search != null && _search.text != "") _search.text = "";
+            if (_preview != null) _preview.gameObject.SetActive(false);
             FillTabs();
             FillTiles();
             ShowDrawer();
@@ -361,20 +363,43 @@ namespace Together.Build
         void FillTabs()
         {
             foreach (Transform t in _tabs) Destroy(t.gameObject);
-            if (_mode == "plan") FillPlanTabs();
-            else if (_mode == "street") FillStreetTabs();
+            bool side = _drawerCats != null && _tabs == _drawerCats;
+            if (_mode == "plan")
+            {
+                if (side) SideHeading(YourHouse.Site != null ? "This house" : "The house");
+                FillPlanTabs();
+            }
+            else if (_mode == "street")
+            {
+                if (side) SideHeading(_street == null ? "The street" : SPlot != null ? SPlot.name : SRoad != null ? "This road" : SProp != null ? "This one" : "The whole street");
+                FillStreetTabs();
+            }
             else if (_mode == "paint")
                 foreach (var g in Coverings.Groups)
                 {
                     var group = g;
-                    Button(_tabs, g, () => { _paintGroup = group; _cover = null; ShowSwatches(null); FillTiles(); }).name = "Tab_" + g;
+                    System.Action pick = () => { _paintGroup = group; _cover = null; ShowSwatches(null); if (_search.text != "") _search.text = ""; FillTiles(); _drawerScroll.verticalNormalizedPosition = 1; };
+                    if (side) SideButton(g, "Tab_" + g, pick); else Button(_tabs, g, pick).name = "Tab_" + g;
                 }
             else
                 foreach (var c in _catalogue.Select(x => x.cat).Distinct())
                 {
                     var cat = c;
-                    Button(_tabs, char.ToUpper(c[0]) + c.Substring(1), () => { _category = cat; FillTiles(); }).name = "Tab_" + c;
+                    System.Action pick = () => { _category = cat; if (_search.text != "") _search.text = ""; FillTiles(); _drawerScroll.verticalNormalizedPosition = 1; };
+                    if (side) SideButton(CatLabel(c), "Tab_" + c, pick); else Button(_tabs, CatLabel(c), pick).name = "Tab_" + c;
                 }
+            // what plan and street put in the list gets a height there (and its words fit the drawer's width)
+            if (side)
+                foreach (Transform t in _tabs)
+                {
+                    if (t.GetComponent<LayoutElement>() != null) continue;
+                    var label = t.GetComponentInChildren<Text>();
+                    t.gameObject.AddComponent<LayoutElement>().preferredHeight = label != null && label.text.Length > 16 ? 52 : 40;
+                    if (label == null) continue;
+                    label.resizeTextForBestFit = true; label.resizeTextMinSize = 13; label.resizeTextMaxSize = 20;
+                    label.rectTransform.offsetMin = new Vector2(8, 0); label.rectTransform.offsetMax = new Vector2(-8, 0);
+                }
+            if (side) LightTabs();
             if (_modes != null)
                 foreach (Transform t in _modes)
                 {
@@ -384,10 +409,12 @@ namespace Together.Build
         }
 
         /// <summary>The coverings of the chosen group, each shown in the colours last picked for it (or its first).</summary>
-        void FillCoverTiles()
+        int FillCoverTiles()
         {
-            foreach (var c in Coverings.All.Where(x => x.group == _paintGroup))
+            int n = 0;
+            foreach (var c in Coverings.All.Where(x => Query == "" ? x.group == _paintGroup : Found(x.name, x.group, x.id.Replace('_', ' '))))
             {
+                n++;
                 var cover = c;
                 var way = _cover == c && _way != null ? _way : c.ways[0];
                 var tile = new GameObject(c.id).AddComponent<Image>();
@@ -402,7 +429,7 @@ namespace Together.Build
                 pic.raycastTarget = false;
                 var prt = pic.rectTransform;
                 prt.anchorMin = new Vector2(0, 1); prt.anchorMax = new Vector2(1, 1); prt.pivot = new Vector2(0.5f, 1);
-                prt.sizeDelta = new Vector2(-8, 142); prt.anchoredPosition = new Vector2(0, -4);
+                prt.sizeDelta = new Vector2(-8, 130); prt.anchoredPosition = new Vector2(0, -4);
                 var label = new GameObject("Name").AddComponent<Text>();
                 label.transform.SetParent(tile.transform, false);
                 label.font = _font; label.fontSize = 15; label.color = new Color(0.35f, 0.12f, 0.3f); label.alignment = TextAnchor.MiddleCenter;
@@ -410,7 +437,10 @@ namespace Together.Build
                 label.raycastTarget = false;
                 var lrt = label.rectTransform;
                 lrt.anchorMin = new Vector2(0, 0); lrt.anchorMax = new Vector2(1, 0); lrt.pivot = new Vector2(0.5f, 0);
-                lrt.sizeDelta = new Vector2(-6, 30); lrt.anchoredPosition = new Vector2(0, 2);
+                lrt.sizeDelta = new Vector2(-6, 38); lrt.anchoredPosition = new Vector2(0, 2);
+                var shown = way;
+                PreviewOnHover(tile.gameObject, () => ShowPreviewOf(Coverings.Thumb(cover, shown, 256), cover.name,
+                    $"{cover.group}  ·  {shown.name}\n{(cover.ways.Count > 1 ? $"{cover.ways.Count} colourways: click it, then choose one" : "One colourway")}\nThen click a {(cover.group == "Floors" ? "floor" : cover.group == "Ceilings" ? "ceiling" : "wall")} to cover it"));
                 tile.gameObject.AddComponent<UnityEngine.UI.Button>().onClick.AddListener(() =>
                 {
                     if (_cover != cover) { _cover = cover; _way = cover.ways[0]; }
@@ -420,6 +450,7 @@ namespace Together.Build
                     ShowWays();
                 });
             }
+            return n;
         }
 
         /// <summary>The chosen covering's colourways, as a row of little pictures above the list.</summary>
@@ -946,6 +977,11 @@ namespace Together.Build
             irt.anchoredPosition = new Vector2(30, -24); irt.sizeDelta = new Vector2(1500, 160);
             _info.gameObject.AddComponent<Shadow>().effectColor = new Color(0.16f, 0.03f, 0.14f, 0.9f);
             BuildDrawer();
+            // every mode works in the drawer now: its list and grid take the place of the strip along the bottom
+            panel.gameObject.SetActive(false);
+            _tabs = _drawerCats;
+            _tiles = _drawerGrid;
+            FillTabs();
             FillTiles();
             ShowDrawer();
         }
@@ -953,11 +989,23 @@ namespace Together.Build
         void FillTiles()
         {
             foreach (Transform t in _tiles) Destroy(t.gameObject);
-            _tiles.anchoredPosition = new Vector2(0, _tiles.anchoredPosition.y);      // a new category starts at its beginning
+            _tiles.anchoredPosition = new Vector2(0, _tiles.anchoredPosition.y);
+            if (_drawer != null)
+            {
+                SetGrid();
+                int n; string what;
+                if (_mode == "plan") { n = FillPlanTiles(); what = n == 1 ? "tool for the floor plan" : "tools for the floor plan"; }
+                else if (_mode == "street") { n = FillStreetTiles(); what = n == 1 ? "tool for the street" : "tools for the street"; }
+                else if (_mode == "paint") { n = FillCoverTiles(); what = Query != "" ? "found" : "in " + _paintGroup; }
+                else { FillDrawer(); LightTabs(); return; }
+                if (Query != "" && what != "found") what += " found";
+                _drawerCount.text = n == 0 ? (Query != "" ? $"Nothing called \"{Query}\"" : "Nothing here yet") : $"{n} {what}";
+                LightTabs();
+                return;
+            }
             if (_mode == "plan") FillPlanTiles();
             else if (_mode == "street") FillStreetTiles();
             else if (_mode == "paint") FillCoverTiles();
-            else if (_drawer != null) FillDrawer();
             else foreach (var it in _catalogue.Where(c => c.cat == _category))
             {
                 var id = it.id;
@@ -987,7 +1035,7 @@ namespace Together.Build
                 var btn = tile.gameObject.AddComponent<UnityEngine.UI.Button>();
                 btn.onClick.AddListener(() => StartPlacing(id));
             }
-            foreach (Transform t in _tiles.parent.parent.Find("Tabs"))
+            foreach (Transform t in _tabs)
             {
                 var img = t.GetComponent<Image>();
                 if (img != null) img.color = t.name == "Tab_" + (_mode == "paint" ? _paintGroup : _category) ? Hot : new Color(0.3f, 0.1f, 0.28f, 0.9f);

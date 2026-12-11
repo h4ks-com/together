@@ -39,11 +39,19 @@ namespace Together.Games
             LoadMine();
             gameObject.AddComponent<Together.Build.Flush>();      // flat things never lie level with what they are against (that flickers)
             if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-tg-gametest") >= 0) gameObject.AddComponent<GamesTest>();
+            if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-tg-drawertest") >= 0) StartCoroutine(DrawerTest());
             if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-tg-mahjongtest") >= 0) gameObject.AddComponent<MahjongTest>();
             if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-tg-streettest") >= 0) gameObject.AddComponent<Together.Build.StreetTest>();
             if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-tg-jackettest") >= 0) gameObject.AddComponent<Together.World.JacketTest>();
             if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-tg-flickertest") >= 0) gameObject.AddComponent<Together.Build.FlickerTest>();
             if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-tg-opentest") >= 0) gameObject.AddComponent<Together.Build.OpenTest>();
+        }
+
+        System.Collections.IEnumerator DrawerTest()
+        {
+            yield return new WaitForSecondsRealtime(20f);
+            while (Together.Build.BuildMode.Instance == null) yield return null;
+            yield return Together.Build.BuildMode.Instance.TestDrawer();
         }
 
         // ------------------------------------------------------------------ catalogue things come to life

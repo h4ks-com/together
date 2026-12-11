@@ -594,10 +594,13 @@ namespace Together.Build
             StreetCommit(before, $"The road is {r.w:0.#} m wide.");
         }
 
-        void FillStreetTiles()
+        int FillStreetTiles()
         {
+            int n = 0;
             foreach (var tool in StreetTools)
             {
+                if (!Found(tool.name, tool.about, tool.id.Replace("_", " "))) continue;
+                n++;
                 var id = tool.id;
                 var tile = new GameObject("Tool_" + id).AddComponent<Image>();
                 tile.transform.SetParent(_tiles, false);
@@ -627,6 +630,7 @@ namespace Together.Build
                     _tiles.anchoredPosition = new Vector2(keep, _tiles.anchoredPosition.y);
                 });
             }
+            return n;
         }
     }
 }
