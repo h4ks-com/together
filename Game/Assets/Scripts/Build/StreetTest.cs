@@ -136,12 +136,24 @@ namespace Together.Build
                 float after = Together.Cooking.Wallet.Mine;
                 bool bag = Placed.All.Values.Any(pl => pl != null && pl.catalogueId == "paper_bag" && Vector3.Distance(pl.transform.position, till.bag) < 0.6f);
                 Say(Mathf.Abs((had - after) - owed) < 0.005f && ShopBasket.Things.Count == 0 && bag && Placed.All.Count == before + 4, $"three things came to {Together.Cooking.Food.Money(owed)}: wallet {Together.Cooking.Food.Money(had)} -> {Together.Cooking.Food.Money(after)}, paper bag at the till {(bag ? "with" : "MISSING,")} {Placed.All.Count - before - 1} things in it, at height {till.bag.y:0.00}");
+                // the bag picked up takes its shopping with it (Hands.TakeContents, as the hand does), then lets it go
+                var bagP = Placed.All.Values.FirstOrDefault(pl => pl != null && pl.catalogueId == "paper_bag" && Vector3.Distance(pl.transform.position, till.bag) < 0.6f);
+                if (bagP != null)
+                {
+                    var rid = new List<(Placed p, Transform parent)>(); var offs = new List<Collider>();
+                    Together.Player.Hands.TakeContents(bagP, rid, offs);
+                    Say(rid.Count == 3 && rid.All(r => r.p.transform.IsChildOf(bagP.transform)), $"picking up the paper bag takes the {rid.Count} things in it along");
+                    foreach (var (r, parent) in rid) if (r != null) r.transform.SetParent(parent, true);
+                    foreach (var c in offs) if (c != null) c.enabled = true;
+                }
                 int restocked = floor != null ? floor.Restock() : 0;
                 Say(gaps == 3 && restocked == 3 && floor.GapCount == 0, $"taking them left {gaps} gaps on the shelves; filling the shelves put {restocked} back");
                 // a trolley: taken from the row, pushed, let go of by the bay (back in the row)
                 var stand = floor != null ? floor.trolleys.FirstOrDefault(t => t != null && t.gameObject.activeInHierarchy) : null;
                 if (stand != null)
                 {
+                    // (trolleys left out by an earlier day are saved where they were: count only this one)
+                    var outBefore = ShopTrolley.All.Where(x => x != null && x.gameObject.activeInHierarchy).ToList();
                     stand.Use(null);
                     yield return null;
                     var mine = ShopTrolley.Mine;
@@ -150,7 +162,9 @@ namespace Together.Build
                     {
                         mine.LetGo();
                         yield return new WaitForSeconds(1f);
-                        Say(ShopTrolley.Mine == null && ShopTrolley.All.Count(x => x != null && x.gameObject.activeInHierarchy) == 0, $"let go of it by the bay: {ShopTrolley.All.Count(x => x != null && x.gameObject.activeInHierarchy)} trolleys out");
+                        var outs = ShopTrolley.All.Where(x => x != null && x.gameObject.activeInHierarchy && !outBefore.Contains(x)).ToList();
+                        string which = string.Join("; ", outs.Select(x => { var pl = x.GetComponent<Placed>(); return $"{(pl != null ? pl.key : x.name)} at {x.transform.position}"; }));
+                        Say(ShopTrolley.Mine == null && mine == null && outs.Count == 0, $"let go of it by the bay: {(mine == null ? "back in the row" : "STILL OUT")}{(outs.Count > 0 ? "; out besides: " + which : "")} ({outBefore.Count} left out before, not counted)");
                     }
                 }
                 Debug.Log("[StreetTest] the shop's guide:\n" + floor?.Guide());

@@ -236,6 +236,15 @@ namespace Together.Player
         void ToggleSeat()
         {
             if (Seated) { StandUp(); return; }
+            // pushing a trolley: Use on something with its own use (goods on a shelf, a till, a door) does that; on
+            // anything else (the floor, a wall, nothing) it lets go. (The trolley itself can't be pointed at while it is
+            // pushed: it gives up its colliders so it doesn't trip you.)
+            var trolley = Together.Build.ShopTrolley.Mine;
+            if (trolley != null)
+            {
+                if (!LookedAt(out var at) || !UseHit(at)) trolley.LetGo();
+                return;
+            }
             if (!LookedAt(out var hit)) { Together.Games.Holder.PutDownAhead(this, null); return; }
             if (!UseHit(hit)) Together.Games.Holder.PutDownAhead(this, hit);      // E on nothing in particular with a cue or gun: set it down there
         }

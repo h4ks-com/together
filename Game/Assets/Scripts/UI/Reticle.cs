@@ -172,7 +172,9 @@ namespace Together.UI
             hands = false;
             if (me.Seated) return "";
             var held = Holder.Current;
-            if (!me.LookingAt(out var hit)) return held != null ? "place" : null;
+            const string letGo = "let go of the trolley";
+            bool pushing = Together.Build.ShopTrolley.Mine != null;      // (Use on anything without its own use lets go)
+            if (!me.LookingAt(out var hit)) return pushing ? letGo : held != null ? "place" : null;
             var col = hit.collider;
             var tool = col.GetComponentInParent<Tool>();
             if (tool != null) return "take";
@@ -198,6 +200,7 @@ namespace Together.UI
             {
                 string say = worded.Word(me);
                 if (say != null) return say;
+                if (pushing && col.GetComponentInParent<IUsable>() == null) return letGo;
                 var thing = col.GetComponentInParent<Placed>();
                 hands = thing != null && Hands.CanTake(thing);
                 return null;
@@ -212,6 +215,7 @@ namespace Together.UI
                 if (door.locked) return Together.Build.Shopkeeper.IsHers(door) ? Together.Build.Shopkeeper.DoorWord(door) : "locked";
                 return "";
             }
+            if (pushing) return letGo;
             if (Seats.TryFind(hit, me.transform.position, me.Yaw, out _, out _)) return "";
             if (held != null) return "place";
             var placed = col.GetComponentInParent<Placed>();

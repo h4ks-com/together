@@ -15,6 +15,7 @@ namespace Together.Player
             QuickOver();
             _weight = _twoHands = false;
             foreach (var c in _offColliders) if (c != null) c.enabled = true;
+            DropRiders(_riders, true);      // (only the thing itself goes over the bin: what was inside it is let go of where it is)
             var b = p.Bounds;
             p.transform.position += mouth - b.center;
             _testGrip = false;

@@ -86,7 +86,9 @@ namespace Together.Build
             Gather();
             _off.Clear();
             foreach (var c in GetComponentsInChildren<Collider>()) if (c.enabled) { c.enabled = false; _off.Add(c); }
-            UI.Toasts.Say("coin", ShopBasket.Things.Count > 0 ? $"Your basket's {ShopBasket.Things.Count} things are in the trolley. Use it again to let go." : "You're pushing a trolley: what you take goes in it (up to 60 things). Use it again to let go.", "shop");
+            string key = Controls.Describe(Controls.Get("use")[0]);
+            string letGo = $"To let go, press {key} with nothing in front of you (by the trolley bay, it goes back in the row).";
+            UI.Toasts.Say("coin", ShopBasket.Things.Count > 0 ? $"Your basket's {ShopBasket.Things.Count} things are in the trolley. {letGo}" : $"You're pushing a trolley: what you take goes in it (up to 60 things). {letGo}", "shop");
             foreach (var id in ShopBasket.Things) ShowUnpaid(id);
         }
 

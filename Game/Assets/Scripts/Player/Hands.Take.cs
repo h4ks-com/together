@@ -377,6 +377,7 @@ namespace Together.Player
             {
                 var k = new Knocked { p = p, rb = _flying, box = _flyingBox, knocker = p.GetComponent<Knocker>(), from = _grabPos, fromRot = _grabRot };
                 k.off.AddRange(_offColliders);
+                k.riders.AddRange(_riders); _riders.Clear();      // (what is inside it flies on with it)
                 _knocked.Add(k);
             }
             _flying = null; _flyingBox = null;
@@ -554,6 +555,7 @@ namespace Together.Player
             Physics.SyncTransforms();
             QuickOver();
             Commit(p);
+            DropRiders(_riders, true);      // (what is inside it is set down in it)
             var b = p.Bounds;
             var foot = new Vector3(b.center.x, b.min.y, b.center.z);
             Placed onto = Physics.Raycast(foot + Vector3.up * 0.03f, Vector3.down, out var under, 0.1f, ~0, QueryTriggerInteraction.Ignore) ? under.collider.GetComponentInParent<Placed>() : null;

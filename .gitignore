@@ -55,11 +55,6 @@ __pycache__/
 # ---- this computer's own settings
 /local.env
 /Chatterbox/local-settings.bat
-/Drama3/local-settings.bat
-/Drama3/cache/
-/Drama3/llama-server.log
-/Drama3/bench/*
-!/Drama3/bench/results.md
 
 # ---- local tooling (Prism's own notes and skills for this project stay on this computer)
 /.prism/

@@ -187,11 +187,6 @@ folder into the game's **Voice** field.
 3. In the game, pick **Chatterbox**, and set **Speech address** to that server's speech endpoint
    (the default is `http://127.0.0.1:8004/v1/audio/speech`). Put a voice name in **Voice** if your server uses one.
 
-**Drama 3** (Fish Audio's acting voice model) is the other local choice: double-click `Drama3\start-drama3.bat`,
-pick **Drama 3** in the game, and choose your recording. It acts out tags typed into a line (`[laughs]`, `[sighs]`,
-`[whispers]`). It is much heavier than Chatterbox (a 20 GB model, slower than real time on a 16 GB card): see
-`Drama3\README.md` for setup and `Drama3\bench\results.md` for how it measures on this PC.
-
 The game asks for WAV audio. Any other service with the same kind of endpoint works through **Other** (address,
 model, voice, key), and **OpenAI** works with your OpenAI key.
 

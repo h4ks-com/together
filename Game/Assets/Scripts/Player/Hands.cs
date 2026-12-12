@@ -239,6 +239,7 @@ namespace Together.Player
                 var b = p.Bounds;
                 p.transform.position += new Vector3(restOn.x - b.center.x, restOn.y - b.min.y, restOn.z - b.center.z);
                 Commit(p);
+                DropRiders(_riders, true);      // (what is inside it is put down in it)
             }
             _testGrip = false;
             yield return new WaitForSeconds(0.3f);
@@ -385,7 +386,11 @@ namespace Together.Player
             }
             _offColliders.Clear();
             if (_heavy) TakeRiders(best, _riders);
-            else foreach (var c in best.GetComponentsInChildren<Collider>()) if (c.enabled) { c.enabled = false; _offColliders.Add(c); }
+            else
+            {
+                foreach (var c in best.GetComponentsInChildren<Collider>()) if (c.enabled) { c.enabled = false; _offColliders.Add(c); }
+                TakeContents(best, _riders, _offColliders);
+            }
             if (net != null) net.SendHandGrab(best.key, true);
             Debug.Log($"[Hands] holding {best.key} ({best.label}){(_heavy ? ", dragging (heavy)" : "")}");
         }
@@ -560,7 +565,7 @@ namespace Together.Player
 
         // Light things a thrown thing hits are knocked: they fall, slide and roll in their turn (and knock what they
         // hit), and where each comes to rest is where it now is, for everyone. Big furniture stands firm.
-        class Knocked { public Placed p; public Rigidbody rb; public BoxCollider box; public Knocker knocker; public List<Collider> off = new List<Collider>(); public float t, still; public Vector3 from; public Quaternion fromRot; }
+        class Knocked { public Placed p; public Rigidbody rb; public BoxCollider box; public Knocker knocker; public List<Collider> off = new List<Collider>(); public float t, still; public Vector3 from; public Quaternion fromRot; public List<(Placed p, Transform parent)> riders = new List<(Placed, Transform)>(); }
         readonly List<Knocked> _knocked = new List<Knocked>();
         float _thudAt;
         /// <summary>How many things thrown things have knocked over since the game began (tests read it).</summary>
@@ -624,6 +629,7 @@ namespace Together.Player
                 else if (Together.Build.Flush.Unbury(k.p)) Debug.Log($"[Hands] {k.p.key} had gone into the floor: brought back up");
                 var carried = Carried;
                 Commit(k.p);
+                DropRiders(k.riders, true);      // (a thrown bag's shopping lands with it)
                 Carried = carried;      // (what is in the hand, or still in the air, is still that)
                 _knocked.RemoveAt(i);
             }
@@ -652,10 +658,11 @@ namespace Together.Player
             _flyingBox = null;
             foreach (var c in _offColliders) if (c != null) c.enabled = true;
             _offColliders.Clear();
-            if (p == null) { Carried = null; return; }
+            if (p == null) { Carried = null; DropRiders(_riders, false); return; }
             if (lost) p.transform.SetPositionAndRotation(_grabPos, _grabRot);       // fell out of the world: back where it was
             else if (Together.Build.Flush.Unbury(p)) Debug.Log($"[Hands] {p.key} had gone into the floor: brought back up");
             Commit(p);
+            DropRiders(_riders, true);      // (what was inside it landed with it)
         }
 
         /// <summary>Where it ended up becomes where it is, for everyone (and saved, like a build-mode move).</summary>
@@ -685,6 +692,28 @@ namespace Together.Player
                 riders.Add((other, other.transform.parent));
                 other.transform.SetParent(p.transform, true);
             }
+        }
+
+        /// <summary>What is inside a light thing that holds things (the shopping in a paper bag, what is in a box or a
+        /// basket: anything in one of its spaces) goes with it, in the hand and through the air. (A pan keeps its own
+        /// contents.)</summary>
+        public static void TakeContents(Placed p, List<(Placed p, Transform parent)> riders, List<Collider> off)
+        {
+            if (p == null || p.GetComponent<Together.Cooking.Vessel>() != null) return;
+            var spaces = CornerShop.Spaces(p.gameObject);
+            if (spaces.Count == 0) return;
+            foreach (var other in Placed.All.Values)
+            {
+                if (other == null || other == p || !other.gameObject.activeInHierarchy || other.transform.IsChildOf(p.transform)) continue;
+                var l = p.transform.InverseTransformPoint(other.Bounds.center);
+                bool inside = false;
+                foreach (var s in spaces) { var b = s.box; b.Expand(0.03f); if (b.Contains(l)) { inside = true; break; } }
+                if (!inside) continue;
+                riders.Add((other, other.transform.parent));
+                other.transform.SetParent(p.transform, true);
+                foreach (var c in other.GetComponentsInChildren<Collider>()) if (c.enabled) { c.enabled = false; off.Add(c); }
+            }
+            if (riders.Count > 0) Debug.Log($"[Hands] {riders.Count} thing(s) inside {p.key} ({p.label}) go with it");
         }
 
         /// <summary>Lets riders go where they now are; commit: tell everyone where each one is now.</summary>
