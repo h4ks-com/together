@@ -62,6 +62,7 @@ function back() { const p = stack.pop(); go(p || 'home', false); }
 function home() { stack = []; closeSheet(); go('home', false); }
 $('#homebar').onclick = home;
 document.addEventListener('click', e => { if (e.target.closest('[data-back]')) back(); });
+$$('[data-back]').forEach(b => { if (!b.innerHTML.trim()) b.innerHTML = I.back; b.setAttribute('aria-label', 'Back'); });      // (the arrow was never drawn in them)
 $('#lock').onclick = () => go('home', false);
 $('#sheet').addEventListener('click', e => { if (e.target.classList.contains('grabber')) closeSheet(); });
 
@@ -180,8 +181,12 @@ async function drawChat(scroll) {
   const t = chatData;
   t.typing = t.typing || []; t.messages = t.messages || []; t.members = t.members || [];
   $('#chatWho').innerHTML = `${t.group ? `<div class="avatar small" style="background:var(--accent-2)">${I.group}</div>` : avatar(t.title, 'small')}<div><b>${esc(t.title)}</b><span>${t.typing.length ? 'typing…' : t.group ? t.members.length + ' people' : (S.players.some(p => p.name === t.id) ? 'in the house' : 'away')}</span></div>`;
-  $('#chatCall').innerHTML = I.phone; $('#chatVideo').innerHTML = I.video;
+  $('#chatCall').innerHTML = I.phone; $('#chatVideo').innerHTML = I.video; $('#chatPay').innerHTML = I.bank;
   $('#chatCall').style.visibility = $('#chatVideo').style.visibility = t.group ? 'hidden' : 'visible';
+  // send them money (anyone the bank knows)
+  const payee = !t.group && S.wallet && (S.wallet.people || []).find(p => p.name === t.id);
+  $('#chatPay').style.display = payee ? '' : 'none';
+  $('#chatPay').onclick = () => sendMoney(t.id);
   $('#chatCall').onclick = () => call(t.id, false);
   $('#chatVideo').onclick = () => call(t.id, true);
   let html = '', lastDay = '', lastFrom = '';
@@ -231,13 +236,13 @@ function playAudio(el) {
 function drawComposer() {
   const c = $('#composer');
   if (recordingVoice) {
-    c.innerHTML = `<button class="iconbtn" id="vCancel">${I.trash}</button><div class="recording"><i></i><span id="vTime">${secs(S.recording.voiceSeconds)}</span> Recording</div><button class="iconbtn accent" id="vSend">${I.send}</button>`;
+    c.innerHTML = `<button class="iconbtn" id="vCancel" aria-label="Throw away the voice note">${I.trash}</button><div class="recording"><i></i><span id="vTime">${secs(S.recording.voiceSeconds)}</span> Recording</div><button class="iconbtn accent" id="vSend" aria-label="Send the voice note">${I.send}</button>`;
     $('#vCancel').onclick = async () => { recordingVoice = false; await api('voicecancel', {}); drawComposer(); };
     $('#vSend').onclick = async () => { recordingVoice = false; const r = await api('voicestop', {}); if (r.file) await api('sendmedia', { thread: chatId, file: r.file }); drawChat(true); };
     return;
   }
   if (c.querySelector('textarea')) return;      // keep what's being typed
-  c.innerHTML = `<button class="iconbtn" id="cAttach">${I.attach}</button><textarea class="field" id="cText" placeholder="Message" rows="1"></textarea><button class="iconbtn" id="cMic">${I.mic}</button><button class="iconbtn accent" id="cSend">${I.send}</button>`;
+  c.innerHTML = `<button class="iconbtn" id="cAttach" aria-label="Send a photo or video">${I.attach}</button><textarea class="field" id="cText" placeholder="Message" aria-label="Message" rows="1"></textarea><button class="iconbtn" id="cMic" aria-label="Record a voice note">${I.mic}</button><button class="iconbtn accent" id="cSend" aria-label="Send">${I.send}</button>`;
   const ta = $('#cText');
   let lastTyping = 0;
   ta.oninput = () => { ta.style.height = 'auto'; ta.style.height = Math.min(200, ta.scrollHeight) + 'px'; if (Date.now() - lastTyping > 2500) { lastTyping = Date.now(); api('typing', { thread: chatId }).catch(() => {}); } };
@@ -698,7 +703,7 @@ function drawAdmin() {
   $$('#adminBody [data-unban]').forEach(b => b.onclick = () => api('unban', { name: b.dataset.unban }));
 }
 // ------------------------------------------------------------------ wallet and groceries
-const money = p => '£' + Number(p || 0).toFixed(2);
+const money = p => '£' + Number(p || 0).toLocaleString('en-GB', { minimumFractionDigits: 2, maximumFractionDigits: 2 });      // (£1,000,033.50: thousands grouped)
 // what came in and went out today (the game says how "today" is written in the log)
 function todayMoney() {
   const w = S.wallet, day = w.today || '';
@@ -709,10 +714,14 @@ function todayMoney() {
 const signed = p => (p < -0.004 ? '−' : '+') + money(Math.abs(p));
 function drawWallet() {
   const w = S.wallet, t = todayMoney();
-  let html = `<div class="bankcard"><div class="top"><span class="mark">${I.bank}</span><span>Current account</span></div><div class="label">Balance</div><div class="balance">${money(w.balance)}</div><div class="holder">${esc(S.me || '')}</div></div>`;
+  const bal = money(w.balance);
+  let html = `<div class="bankcard"><div class="top"><span class="mark">${I.bank}</span><span>Current account</span></div><div class="label">Balance</div><div class="balance${bal.length > 12 ? ' longer' : bal.length > 9 ? ' long' : ''}">${bal}</div><div class="holder">${esc(S.me || '')}</div></div>`;
   html += `<div class="inout"><div class="card"><div class="label">In today</div><div class="fig in">+${money(t.inn)}</div></div><div class="card"><div class="label">Out today</div><div class="fig">−${money(t.out)}</div></div></div>`;
   html += `<div class="card paynote"><b>${money(w.pocket)} pocket money</b><span>paid in every day you're in the house</span></div>`;
-  html += `<div class="pills" style="padding:4px 8px 6px"><button class="pill accent" id="wShop">${I.shop} Order groceries</button></div>`;
+  html += `<div class="pills" style="padding:4px 8px 6px"><button class="pill accent" id="wSend">${I.send} Send money</button><button class="pill" id="wShop">${I.shop} Order groceries</button></div>`;
+  // who to pay, a tap away (people here first)
+  const people = w.people || [];
+  if (people.length) html += `<div class="section">Pay someone</div><div class="payees">${people.map(p => `<button class="payee" data-pay="${esc(p.name)}" aria-label="Send money to ${esc(p.name)}">${avatar(p.name)}<b>${esc(p.name)}</b><span>${p.ai ? 'companion' : p.here ? 'here now' : 'away'}</span></button>`).join('')}</div>`;
   // the statement, a day at a time, newest first
   html += `<div class="section">Statement</div>`;
   if (!w.log.length) html += `<div class="empty">Nothing in or out yet.</div>`;
@@ -725,6 +734,57 @@ function drawWallet() {
   html += `<div class="section">Ways to earn</div><div class="card earn"><div><b>Washing up</b><span>each plate or pan scrubbed clean</span></div><div><b>Cooking for someone</b><span>when they eat what you made</span></div><div><b>Winning at pool</b><span>pot the black with all your own balls down</span></div><div><b>Tidying up</b><span>wiping paint and confetti off the house (Smart home)</span></div></div>`;
   $('#walletBody').innerHTML = html;
   $('#wShop').onclick = () => go('shop');
+  $('#wSend').onclick = () => sendMoney();
+  $$('#walletBody [data-pay]').forEach(b => b.onclick = () => sendMoney(b.dataset.pay));
+}
+// sending money: who to (anyone the bank knows), how much, a note, then a last look before it goes
+function sendMoney(to = null, was = {}) {
+  const w = S.wallet, people = w.people || [];
+  if (!to) {
+    sheet(`<h3>Send money</h3><p class="paysub">From your current account · you have ${money(w.balance)}</p><div class="paylist">`
+      + (people.length ? people.map(p => `<div class="row" data-pay="${esc(p.name)}">${avatar(p.name)}<div class="meta"><b>${esc(p.name)}</b><span>${[p.ai ? 'AI companion' : 'friend', p.here ? 'here now' : 'not here now'].join(' · ')}</span></div></div>`).join('')
+        : `<div class="empty">Nobody else has an account yet: friends and companions get one the first time they come in.</div>`) + `</div>`);
+    $$('#sheetBody [data-pay]').forEach(r => r.onclick = () => sendMoney(r.dataset.pay));
+    return;
+  }
+  const who = people.find(p => p.name === to);
+  sheet(`<div class="payto">${avatar(to)}<div><h3>Send money to ${esc(to)}</h3><span>${who && who.ai ? 'AI companion · ' : ''}you have ${money(w.balance)}</span></div></div>
+    <div class="payamount"><span>£</span><input id="payAmt" inputmode="decimal" autocomplete="off" placeholder="0.00" aria-label="How much to send, in pounds" value="${was.amount ? was.amount.toFixed(2) : ''}"></div>
+    <div class="pills payquick">${[5, 10, 20, 50, 100, 1000].map(v => `<button class="pill" data-amt="${v}">£${v.toLocaleString('en-GB')}</button>`).join('')}</div>
+    <input id="payNote" class="field" maxlength="80" placeholder="What it's for (optional)" aria-label="A note with it (optional)" value="${esc(was.note || '')}">
+    <div class="paysay" id="paySay" role="status"></div>
+    <div class="pills"><button class="pill accent" id="paySend" disabled>Send</button><button class="pill" id="payBack">${people.length > 1 ? 'Someone else' : 'Cancel'}</button></div>`);
+  const amt = $('#payAmt'), note = $('#payNote'), btn = $('#paySend'), say = $('#paySay');
+  const amountNow = () => { const v = parseFloat(String(amt.value).replace(/[£,\s]/g, '')); return isFinite(v) ? Math.round(v * 100) / 100 : 0; };
+  const update = () => {
+    const v = amountNow(), short = v > S.wallet.balance + 0.001;
+    btn.disabled = !(v >= 0.01) || short;
+    btn.textContent = v >= 0.01 ? `Send ${money(v)}` : 'Send';
+    say.textContent = short ? `You have ${money(S.wallet.balance)}: not enough.` : '';
+  };
+  amt.oninput = update;
+  $$('#sheetBody [data-amt]').forEach(b => b.onclick = () => { amt.value = Number(b.dataset.amt).toFixed(2); update(); });
+  amt.onkeydown = note.onkeydown = e => { if (e.key === 'Enter' && !btn.disabled) btn.click(); };
+  $('#payBack').onclick = () => people.length > 1 ? sendMoney() : closeSheet();
+  btn.onclick = () => {
+    const v = amountNow(), n = note.value.trim();
+    // a last look: money that's gone can only come back if they send it
+    sheet(`<div class="payto">${avatar(to)}<div><h3>Send ${money(v)} to ${esc(to)}?</h3><span>${n ? '“' + esc(n) + '”' : 'No note'}</span></div></div>
+      <p class="paysub">It goes straight into ${esc(to)}'s account${who && !who.here ? ', for when they are next here' : ''}. Only ${esc(to)} can send it back. You'll have ${money(S.wallet.balance - v)} left.</p>
+      <div class="pills"><button class="pill accent" id="payYes">Send ${money(v)}</button><button class="pill" id="payNo">Change it</button></div>`);
+    $('#payNo').onclick = () => sendMoney(to, { amount: v, note: n });
+    $('#payYes').onclick = async () => {
+      $('#payYes').disabled = true; $('#payYes').textContent = 'Sending…';
+      let r;
+      try { r = await api('sendmoney', { to, amount: v, note: n }); } catch (e) { r = { ok: false, said: "The bank isn't answering." }; }
+      if (r.ok) { closeSheet(); toast('Bank', r.said || 'Sent.'); return; }
+      sheet(`<h3>Not sent</h3><p class="paysub">${esc(r.said || 'Something went wrong: nothing was sent.')}</p><div class="pills"><button class="pill accent" id="payAgain">Try again</button><button class="pill" id="payClose">Close</button></div>`);
+      $('#payAgain').onclick = () => sendMoney(to, { amount: v, note: n });
+      $('#payClose').onclick = closeSheet;
+    };
+  };
+  update();
+  setTimeout(() => (was.amount ? note : amt).focus(), 350);
 }
 const basket = {};      // ingredient id -> how many
 const KIND_NAMES = { veg: 'Vegetables', fruit: 'Fruit', meat: 'Meat and fish', egg: 'Eggs', dairy: 'Dairy', carb: 'Bread, pasta and baking', sweet: 'Sweet things' };

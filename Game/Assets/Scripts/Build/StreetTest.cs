@@ -126,16 +126,16 @@ namespace Together.Build
                     if (!under.Any(h => !h.collider.transform.IsChildOf(g.transform))) { floating++; if (floats.Count < 12) floats.Add(g.id + " (" + g.where + ")"); }
                 }
                 Say(floating <= goods.Length / 8, $"{goods.Length - floating} of {goods.Length} things on show rest on something" + (floats.Count > 0 ? "; not resting: " + string.Join(", ", floats) : ""));
-                float had = Together.Cooking.Wallet.Mine;
+                double had = Together.Cooking.Wallet.Mine;
                 goods[0].Use(null); goods[goods.Length / 2].Use(null); goods[goods.Length - 1].Use(null);
                 int gaps = floor != null ? floor.GapCount : 0;
                 float owed = ShopBasket.Total; int before = Placed.All.Count;
                 var till = tills.First(t => !t.self);
                 till.Use(null);
                 yield return new WaitForSeconds(1f);
-                float after = Together.Cooking.Wallet.Mine;
+                double after = Together.Cooking.Wallet.Mine;
                 bool bag = Placed.All.Values.Any(pl => pl != null && pl.catalogueId == "paper_bag" && Vector3.Distance(pl.transform.position, till.bag) < 0.6f);
-                Say(Mathf.Abs((had - after) - owed) < 0.005f && ShopBasket.Things.Count == 0 && bag && Placed.All.Count == before + 4, $"three things came to {Together.Cooking.Food.Money(owed)}: wallet {Together.Cooking.Food.Money(had)} -> {Together.Cooking.Food.Money(after)}, paper bag at the till {(bag ? "with" : "MISSING,")} {Placed.All.Count - before - 1} things in it, at height {till.bag.y:0.00}");
+                Say(System.Math.Abs((had - after) - owed) < 0.005 && ShopBasket.Things.Count == 0 && bag && Placed.All.Count == before + 4, $"three things came to {Together.Cooking.Food.Money(owed)}: wallet {Together.Cooking.Food.Money(had)} -> {Together.Cooking.Food.Money(after)}, paper bag at the till {(bag ? "with" : "MISSING,")} {Placed.All.Count - before - 1} things in it, at height {till.bag.y:0.00}");
                 // the bag picked up takes its shopping with it (Hands.TakeContents, as the hand does), then lets it go
                 var bagP = Placed.All.Values.FirstOrDefault(pl => pl != null && pl.catalogueId == "paper_bag" && Vector3.Distance(pl.transform.position, till.bag) < 0.6f);
                 if (bagP != null)

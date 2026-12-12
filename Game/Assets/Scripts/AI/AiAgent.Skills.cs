@@ -301,7 +301,7 @@ namespace Together.AI
                     return _events.Count > 0 ? "something happened while you waited" : "a little time has passed; nothing new";
                 }
             }
-            if (name.StartsWith("phone_") || name.StartsWith("web_")) return await DoPhone(name, a);
+            if (name.StartsWith("phone_") || name.StartsWith("web_") || name == "send_money") return await DoPhone(name, a);
             if (name == "eat") return await Eat(Arg("food"));
             if (name == "kitchen_look") return KitchenLook();
             if (StorageToolNames.Contains(name)) return await DoStorage(name, a);

@@ -80,10 +80,11 @@ namespace Together.AI
             _startedAt = Time.time;
             LoadCatalogueNames();
             LifeStart();
+            Together.Cooking.Wallet.Received += MoneyCame;      // someone sent her money
             Debug.Log(_mind == "claude" ? $"[AI] {Name} is awake: thinking with Claude Code ({ClaudeExe()}), model {(_model.Contains(':') ? "sonnet" : _model)}" : $"[AI] {Name} is awake: model {_model} at {_url}");
         }
 
-        void OnDestroy() { FoodEnd(); if (Instance == this) Instance = null; }
+        void OnDestroy() { FoodEnd(); Together.Cooking.Wallet.Received -= MoneyCame; if (Instance == this) Instance = null; }
 
         // ------------------------------------------------------------------ what she hears and notices
 
@@ -881,6 +882,7 @@ RIGHT NOW (" + DateTime.Now.ToString("dddd HH:mm") + @")
             if (_net.YtNow != null) sb.Append($"On the screen: a YouTube video{(_ytTitle != null ? ", " + _ytTitle : "")} (put on by {_net.YtFrom})\n");
             var worn = Wardrobe.Instance != null ? Wardrobe.Instance.WornBy(_net.MyId) : null;
             if (worn != null) sb.Append($"You are wearing the {Nice(worn.id)}.\n");
+            sb.Append($"Your bank account (on your phone): {Together.Cooking.Food.Money(Together.Cooking.Wallet.Mine)}.\n");
             return sb.ToString();
         }
 

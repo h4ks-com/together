@@ -31,6 +31,7 @@ namespace Together.AI
             Fn("phone_flip_camera", "On a video call: turn your phone round to show them what's in front of you (back), or back to your face (front).", ("to", "back or front")),
             Fn("phone_react", "React to the last thing someone sent you, with an emoji.", ("person", "their name"), ("emoji", "one emoji, e.g. ❤️ 😂 😮 😢 🔥 👍")),
             Fn("phone_read", "Read your recent texts with someone (or a group).", ("person", "their name, or a group chat's name")),
+            Fn("send_money", "Send money from your bank account (your phone's bank) to someone: they can be anywhere, even away from the house. For when you mean it: a gift, paying someone back, your share of something, sending back what you were given.", ("person", "their name"), ("amount", "how much, in pounds (e.g. 5 or 12.50)"), ("note", "a few words with it (what it's for), or empty")),
             Fn("web_sites", "See the websites in the house's own web (on your phone)."),
             Fn("web_read", "Read a site: what it is and its latest posts, stories, threads or videos (with their ids).", ("site", "the site's name (e.g. forum, news, feed, videos)")),
             Fn("web_post", "Add something to a site: a thread, a reply, a story, a comment. Fields are given as JSON, as web_read describes.", ("site", "the site's name"), ("list", "which list (e.g. threads, posts, stories, comments)"), ("fields", "a JSON object of the fields")),
@@ -120,6 +121,18 @@ namespace Together.AI
                     if (th == null || th.messages.Count == 0) return "no messages with them yet";
                     hub.MarkRead(t);
                     return string.Join("\n", th.messages.Skip(Math.Max(0, th.messages.Count - 12)).Select(m => $"{(m.from == hub.Me ? "you" : m.from)}: {(m.kind == "text" ? m.text : "[" + m.kind + "] " + m.text)}"));
+                }
+                case "send_money":
+                {
+                    // "£12.50", "12.5", "twelve fifty" (only numbers are understood)
+                    var m = Regex.Match(Arg("amount").Replace(",", ""), @"\d+(\.\d+)?");
+                    if (!m.Success || !double.TryParse(m.Value, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var pounds) || pounds < 0.01)
+                        return "say how much, in pounds (e.g. 5 or 12.50)";
+                    if (Arg("person").Length == 0) return "say who to send it to";
+                    var (ok, said) = await Together.Cooking.Wallet.SendMine(Arg("person"), pounds, Arg("note"));
+                    if (ok) _net?.Face("happy", 1.5f);
+                    Debug.Log($"[AI] send_money {Arg("person")} {pounds:0.00}: {said}");
+                    return ok ? said + $" You have {Together.Cooking.Food.Money(Together.Cooking.Wallet.Mine)} left." : "it didn't go: " + said;
                 }
 
                 // ---------------------------------------------------------- the in-game web
@@ -233,6 +246,13 @@ namespace Together.AI
                 if (st == 200) SeePicture(label, img);
             }
             return sb.ToString() + PictureComing();
+        }
+
+        /// <summary>Someone sent her money (the bank tells her, as her phone would).</summary>
+        void MoneyCame(string from, double pounds, string note, double now)
+        {
+            string with = string.IsNullOrWhiteSpace(note) ? "" : $", with a note: \"{note}\"";
+            Observe($"Your phone's bank: {from} sent you {Together.Cooking.Food.Money(pounds)}{with}. You have {Together.Cooking.Food.Money(now)} now.", 2);
         }
 
         /// <summary>For her initiative: someone she likes has been elsewhere a while. A line to think about, or null.</summary>

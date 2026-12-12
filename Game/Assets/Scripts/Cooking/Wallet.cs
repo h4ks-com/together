@@ -13,18 +13,20 @@ namespace Together.Cooking
     /// Everyone's money. A little pocket money arrives each day you play, and more is earned by doing things about the
     /// house: washing up, cooking something someone else eats, winning a game, tidying up. It is spent on groceries,
     /// ordered from the phone and brought to the door. The host's game keeps the books (by name, so your money is
-    /// still yours next time) and tells each player how theirs stands.
+    /// still yours next time) and tells each player how theirs stands. Money can be sent to anyone the bank knows
+    /// (friends who have been in the house, the AI companions), from the phone's Bank app or by a companion herself.
     /// </summary>
     public static class Wallet
     {
-        [System.Serializable] public class Entry { public string name, why; public float amount; public string when; }
-        [System.Serializable] class Account { public string name; public float balance; public string lastAllowance; }
+        [System.Serializable] public class Entry { public string name, why; public double amount; public string when; }
+        // (a balance is kept in double precision and to the penny: a float can't count pennies past about £100,000)
+        [System.Serializable] class Account { public string name; public double balance; public string lastAllowance; }
         [System.Serializable] class Saved { public List<Account> accounts = new List<Account>(); public List<Entry> log = new List<Entry>(); }
 
         public const float PocketMoney = 5f, StartingMoney = 20f;
         static Saved _books;
         // what the host last told me (when I am a guest)
-        static float _mine;
+        static double _mine;
         static List<Entry> _mineLog = new List<Entry>();
         /// <summary>Something changed (the phone's page is told).</summary>
         public static event System.Action Changed;
@@ -60,14 +62,17 @@ namespace Together.Cooking
             return a;
         }
 
-        static void Note(string name, float amount, string why)
+        static void Note(string name, double amount, string why)
         {
-            Books.log.Add(new Entry { name = name, amount = amount, why = why, when = System.DateTime.Now.ToString("d MMM HH:mm", System.Globalization.CultureInfo.InvariantCulture) });
+            Books.log.Add(new Entry { name = name, amount = Pennies(amount), why = why, when = System.DateTime.Now.ToString("d MMM HH:mm", System.Globalization.CultureInfo.InvariantCulture) });
             if (Books.log.Count > 400) Books.log.RemoveRange(0, Books.log.Count - 400);
         }
 
         /// <summary>How much I have.</summary>
-        public static float Mine => Kitchen.Decides ? Of(Me).balance : _mine;
+        public static double Mine => Kitchen.Decides ? Of(Me).balance : _mine;
+
+        /// <summary>To the penny (prices are floats: 0.9 comes in as 0.89999998).</summary>
+        static double Pennies(double pounds) => System.Math.Round(pounds, 2, System.MidpointRounding.AwayFromZero);
         /// <summary>What came in and went out lately (newest first).</summary>
         public static List<Entry> MyLog => Kitchen.Decides ? Books.log.Where(e => e.name == Me).Reverse().Take(30).ToList() : _mineLog;
 
@@ -75,7 +80,7 @@ namespace Together.Cooking
         public static void Earn(string name, float pounds, string why)
         {
             if (!Kitchen.Decides || string.IsNullOrEmpty(name) || pounds <= 0) return;
-            Of(name).balance += pounds;
+            Of(name).balance = Pennies(Of(name).balance + pounds);
             Note(name, pounds, why);
             Debug.Log($"[Wallet] {name} +{Food.Money(pounds)} for {why}; now {Food.Money(Of(name).balance)}");
             Save();
@@ -87,9 +92,9 @@ namespace Together.Cooking
         {
             if (!Kitchen.Decides || string.IsNullOrEmpty(name)) return false;
             var a = Of(name);
-            if (a.balance + 0.001f < pounds) return false;
-            a.balance -= pounds;
-            Note(name, -pounds, why);
+            if (a.balance + 0.001 < Pennies(pounds)) return false;
+            a.balance = Pennies(a.balance - pounds);
+            Note(name, -(double)pounds, why);
             Save();
             TellName(name, null);
             return true;
@@ -112,6 +117,7 @@ namespace Together.Cooking
         {
             var j = new JObject { ["n"] = name, ["bal"] = Of(name).balance, ["log"] = JArray.FromObject(Books.log.Where(e => e.name == name).Reverse().Take(30).ToList()) };
             if (toast != null) j["toast"] = toast;
+            j["people"] = new JArray(Books.accounts.Select(x => new JObject { ["n"] = x.name, ["ai"] = IsCompanion(x.name) }));
             return j;
         }
 
@@ -120,6 +126,104 @@ namespace Together.Cooking
             var net = NetGame.Instance;
             if (name == Me) { if (toast != null) Together.UI.Toasts.Say("coin", toast, "wallet"); Changed?.Invoke(); }
             else if (net != null && net.InRoom && net.IsHost) net.SendEnvelope(NetGame.Everyone, "wallet", About(name, toast).ToString(Formatting.None));
+        }
+
+        // ------------------------------------------------------------------ sending money to someone
+
+        /// <summary>Money arrived from someone (in the game of the person it was sent to): who, how much, their note,
+        /// and what I have now. The AI companions are told this way.</summary>
+        public static event System.Action<string, double, string, double> Received;
+
+        /// <summary>The most that can be sent at once.</summary>
+        public const double MostAtOnce = 1000000000;
+
+        static List<string> _known = new List<string>();
+        static HashSet<string> _knownAi = new HashSet<string>();
+        static readonly Dictionary<string, System.Threading.Tasks.TaskCompletionSource<(bool, string)>> _sending = new Dictionary<string, System.Threading.Tasks.TaskCompletionSource<(bool, string)>>();
+
+        static bool IsCompanion(string name)
+        {
+            if (!Kitchen.Decides) return _knownAi.Contains(name);
+            try { return Together.AI.AiSpawner.Names().Any(n => string.Equals((n ?? "").Trim(), name, System.StringComparison.OrdinalIgnoreCase)); }
+            catch (System.Exception) { return false; }
+        }
+
+        public struct Payee { public string name; public bool here, ai; }
+
+        /// <summary>Who I can send money to: everyone in the room, and everyone the bank knows (friends who have been in
+        /// the house before, companions who have been here); not me. People here first, then by name.</summary>
+        public static List<Payee> People()
+        {
+            var net = NetGame.Instance;
+            var here = net != null && net.InRoom ? net.Players.Select(p => p.Value).ToList() : new List<string>();
+            var names = new List<string>(here);
+            names.AddRange(Kitchen.Decides ? Books.accounts.Select(a => a.name) : _known);
+            return names.Where(n => !string.IsNullOrWhiteSpace(n) && n != Me).Distinct(System.StringComparer.OrdinalIgnoreCase)
+                .Select(n => new Payee { name = n, here = here.Contains(n), ai = IsCompanion(n) })
+                .OrderBy(p => p.here ? 0 : 1).ThenBy(p => p.name, System.StringComparer.OrdinalIgnoreCase).ToList();
+        }
+
+        /// <summary>The game that keeps the books: move money from one person to another. Whether it went, and what to
+        /// tell the sender.</summary>
+        public static (bool ok, string said) Send(string from, string to, double pounds, string note)
+        {
+            if (!Kitchen.Decides || string.IsNullOrEmpty(from)) return (false, "The bank isn't answering.");
+            // who: anyone in the room or known to the bank (as the sender would see them)
+            string who = (to ?? "").Trim();
+            var net = NetGame.Instance;
+            var known = Books.accounts.Select(a => a.name).ToList();
+            if (net != null && net.InRoom) known.AddRange(net.Players.Select(p => p.Value));
+            who = known.FirstOrDefault(n => string.Equals(n, who, System.StringComparison.OrdinalIgnoreCase))
+                ?? known.FirstOrDefault(n => who.Length > 0 && n.StartsWith(who, System.StringComparison.OrdinalIgnoreCase));
+            if (who == null) return (false, $"The bank doesn't know anyone called {(string.IsNullOrWhiteSpace(to) ? "that" : to.Trim())}.");
+            if (string.Equals(who, from, System.StringComparison.OrdinalIgnoreCase)) return (false, "That's your own account.");
+            pounds = Pennies(pounds);
+            if (double.IsNaN(pounds) || pounds < 0.01) return (false, "Send at least a penny.");
+            if (pounds > MostAtOnce) return (false, "That's more than the bank sends at once (" + Food.Money(MostAtOnce) + ").");
+            note = (note ?? "").Trim();
+            if (note.Length > 80) note = note.Substring(0, 80).TrimEnd() + "…";
+            var a = Of(from);
+            if (a.balance + 0.001 < pounds) return (false, $"Not enough money: you have {Food.Money(a.balance)}.");
+            var b = Of(who);
+            a.balance = Pennies(a.balance - pounds);
+            b.balance = Pennies(b.balance + pounds);
+            string with = note.Length > 0 ? ": " + note : "";
+            Note(from, -pounds, "to " + who + with);
+            Note(who, pounds, "from " + from + with);
+            Save();
+            Debug.Log($"[Wallet] {from} sent {who} {Food.Money(pounds)}{(note.Length > 0 ? " (\"" + note + "\")" : "")}; {from} has {Food.Money(a.balance)}, {who} has {Food.Money(b.balance)}");
+            // both are told (the one it went to gets a note on screen, and companions hear of it)
+            TellName(from, null);
+            string toast = $"{from} sent you {Food.Money(pounds)}{(note.Length > 0 ? ": \"" + note + "\"" : "")}";
+            if (who == Me)
+            {
+                Together.UI.Toasts.Say("coin", toast, "wallet");
+                Received?.Invoke(from, pounds, note, b.balance);
+                Changed?.Invoke();
+            }
+            else if (net != null && net.InRoom && net.IsHost)
+            {
+                var j = About(who, toast);
+                j["got"] = new JObject { ["from"] = from, ["amount"] = pounds, ["note"] = note };
+                net.SendEnvelope(NetGame.Everyone, "wallet", j.ToString(Formatting.None));
+            }
+            bool there = who == Me || (net != null && net.InRoom && net.Players.Any(p => p.Value == who));
+            return (true, $"Sent {Food.Money(pounds)} to {who}." + (there ? "" : $" It's in {who}'s account for when they're next here."));
+        }
+
+        /// <summary>I send money to someone: on the game that keeps the books straight away, from a guest's game by
+        /// asking the host (the answer comes back, or after a few seconds a word that the bank isn't answering).</summary>
+        public static System.Threading.Tasks.Task<(bool ok, string said)> SendMine(string to, double pounds, string note)
+        {
+            if (Kitchen.Decides) return System.Threading.Tasks.Task.FromResult(Send(Me, to, pounds, note));
+            var net = NetGame.Instance;
+            if (net == null || !net.InRoom) return System.Threading.Tasks.Task.FromResult((false, "The bank isn't answering."));
+            string rid = System.Guid.NewGuid().ToString("N").Substring(0, 12);
+            var wait = new System.Threading.Tasks.TaskCompletionSource<(bool, string)>(System.Threading.Tasks.TaskCreationOptions.RunContinuationsAsynchronously);
+            _sending[rid] = wait;
+            net.SendEnvelope(RelayProtocol.HostId, "wallet", new JObject { ["send"] = new JObject { ["to"] = to, ["amount"] = pounds, ["note"] = note ?? "", ["rid"] = rid } }.ToString(Formatting.None));
+            System.Threading.Tasks.Task.Delay(8000).ContinueWith(_ => { if (wait.TrySetResult((false, "The bank didn't answer: nothing was sent."))) Together.Phone.MainThread.Run(() => _sending.Remove(rid)); });
+            return wait.Task;
         }
 
         /// <summary>The host tells someone who has just arrived how their money stands (and gives today's pocket money).</summary>
@@ -153,11 +257,37 @@ namespace Together.Cooking
                 if (net != null && net.IsHost) HouseLayout.Apply(new HouseLayout.State { key = (string)h["trolley"], id = "sm_trolley", present = false }, true);
                 return;
             }
+            if (h["send"] is JObject send)
+            {
+                // a guest sends money to someone: the host's books move it, and say back how it went
+                if (net == null || !net.IsHost) return;
+                var (ok, words) = Send(net.NameOf(from) ?? "Someone", (string)send["to"], (double?)send["amount"] ?? 0, (string)send["note"]);
+                net.SendEnvelope(from, "wallet", new JObject { ["sent"] = (string)send["rid"], ["ok"] = ok, ["said"] = words }.ToString(Formatting.None));
+                return;
+            }
+            if (h["sent"] != null)
+            {
+                // the host's answer to money I sent
+                if (_sending.TryGetValue((string)h["sent"], out var wait)) { _sending.Remove((string)h["sent"]); wait.TrySetResult(((bool?)h["ok"] ?? false, (string)h["said"])); }
+                return;
+            }
             if (h["said"] != null) { Together.UI.Toasts.Say("coin", (string)h["said"], "wallet"); return; }
-            if (from != RelayProtocol.HostId || (string)h["n"] != Me) return;
-            _mine = (float?)h["bal"] ?? 0f;
+            if (from != RelayProtocol.HostId) return;
+            if (h["people"] is JArray people)
+            {
+                _known = people.Select(x => (string)x["n"]).Where(x => !string.IsNullOrEmpty(x)).ToList();
+                _knownAi = new HashSet<string>(people.Where(x => (bool?)x["ai"] == true).Select(x => (string)x["n"]));
+            }
+            if ((string)h["n"] != Me) { Changed?.Invoke(); return; }
+            _mine = (double?)h["bal"] ?? 0.0;
             _mineLog = h["log"] is JArray log ? log.ToObject<List<Entry>>() : new List<Entry>();
             if (h["toast"] != null) Together.UI.Toasts.Say("coin", (string)h["toast"], "wallet");
+            if (h["got"] is JObject got)
+            {
+                // money from someone (a companion is told, as her phone would tell her)
+                Debug.Log($"[Wallet] {(string)got["from"]} sent me {Food.Money((double?)got["amount"] ?? 0)}; I have {Food.Money(_mine)}");
+                Received?.Invoke((string)got["from"], (double?)got["amount"] ?? 0, (string)got["note"], _mine);
+            }
             Changed?.Invoke();
         }
     }

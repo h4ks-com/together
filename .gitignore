@@ -40,6 +40,7 @@ crashlytics-build.properties
 /nettest/
 /playtest/
 /phonetest/
+/moneytest/
 /Shots/
 *.log
 /*.out

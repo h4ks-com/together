@@ -178,7 +178,9 @@ namespace Together.Cooking
             return "Awful.";
         }
 
-        public static string Money(float pounds) => "£" + pounds.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture);
+        public static string Money(float pounds) => Money((double)pounds);
+        /// <summary>"£1,000,033.50": thousands grouped once there are any.</summary>
+        public static string Money(double pounds) => "£" + System.Math.Round(pounds, 2, System.MidpointRounding.AwayFromZero).ToString(System.Math.Abs(pounds) >= 1000 ? "#,0.00" : "0.00", System.Globalization.CultureInfo.InvariantCulture);
     }
 
     [System.Serializable]

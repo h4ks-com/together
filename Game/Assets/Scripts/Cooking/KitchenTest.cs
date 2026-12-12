@@ -152,7 +152,7 @@ namespace Together.Cooking
             Say(eaten == dish && ps.dirty, $"eaten in {bites} bites: \"{eaten}\" ({Food.Verdict(how, false)}); the plate is {(ps.dirty ? "dirty" : "NOT dirty")}");
 
             // ---- washing up
-            float had = Wallet.Mine;
+            double had = Wallet.Mine;
             for (int i = 0; i < 3; i++) { Kitchen.Do("scrub", new JObject { ["k"] = plateKey }); yield return null; }
             Say(!ps.dirty && Wallet.Mine > had, $"three scrubs: the plate is clean, and washing up earned {Food.Money(Wallet.Mine - had)} (now {Food.Money(Wallet.Mine)})");
 
@@ -199,7 +199,7 @@ namespace Together.Cooking
             if (crate != null)
             {
                 var cb = crate.Bounds; cb.Expand(0.1f);
-                int inCrate = Placed.All.Values.Count(p => p != null && p.catalogueId.StartsWith("food_") && cb.Contains(p.Bounds.center));
+                int inCrate = Placed.All.Values.Count(p => p != null && p.catalogueId != null && p.catalogueId.StartsWith("food_") && cb.Contains(p.Bounds.center));
                 Say(inCrate == 3, $"{inCrate} of the 3 things ordered are in it");
             }
             Done();

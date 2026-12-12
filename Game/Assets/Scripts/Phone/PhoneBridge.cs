@@ -28,6 +28,14 @@ namespace Together.Phone
             try { a = req.Body.Length == 0 ? new JObject() : JObject.Parse(req.Text); } catch (Exception) { return HttpResponse.Text("Not JSON", 400); }
             try
             {
+                if (op == "sendmoney")
+                {
+                    // money to someone: a guest's game waits for the host's books to answer
+                    var sending = await MainThread.Run(() => Together.Cooking.Wallet.SendMine((string)a["to"], (double?)a["amount"] ?? 0, (string)a["note"]));
+                    var (ok, said) = await sending;
+                    if (ok) await MainThread.Run(() => PhoneDevice.Tone("sent"));
+                    return HttpResponse.Json(new JObject { ["ok"] = ok, ["said"] = said }.ToString(Formatting.None));
+                }
                 var result = await MainThread.Run(() => Do(hub, op, a, req));
                 return result == null ? HttpResponse.NotFound() : HttpResponse.Json(result.ToString(Formatting.None));
             }
@@ -333,6 +341,7 @@ namespace Together.Phone
                 {
                     ["balance"] = Together.Cooking.Wallet.Mine, ["today"] = System.DateTime.Now.ToString("d MMM", System.Globalization.CultureInfo.InvariantCulture), ["pocket"] = Together.Cooking.Wallet.PocketMoney, ["delivery"] = Together.Cooking.Shop.Delivery,
                     ["log"] = new JArray(Together.Cooking.Wallet.MyLog.Select(e => new JObject { ["why"] = e.why, ["amount"] = e.amount, ["when"] = e.when })),
+                    ["people"] = new JArray(Together.Cooking.Wallet.People().Select(p => new JObject { ["name"] = p.name, ["here"] = p.here, ["ai"] = p.ai })),
                 },
                 ["shop"] = new JArray(Together.Cooking.Food.All.Select(i => new JObject { ["id"] = i.id, ["name"] = i.name, ["kind"] = i.kind, ["price"] = i.price, ["uses"] = i.uses, ["colour"] = "#" + ColorUtility.ToHtmlStringRGB(i.raw), ["aisle"] = i.aisle, ["xmas"] = i.Christmassy })),
                 ["aisles"] = new JArray(Together.Cooking.Food.Aisles.Select(a => new JObject { ["id"] = a.id, ["name"] = a.name, ["where"] = ShopWhere(a.id) })),
