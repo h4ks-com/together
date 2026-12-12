@@ -21,16 +21,16 @@ namespace Together.Talk
     {
         public static Accessibility Instance { get; private set; }
 
-        public enum TtsKind { Chatterbox, OpenAI, Custom }      // (saved by number: new kinds go on the end; 3 was Drama 3, taken out)
+        public enum TtsKind { Chatterbox, OpenAI, Custom, Drama3 }      // (saved by number: new kinds go on the end)
 
         /// <summary>The voice services in the order the settings step through them.</summary>
-        public static readonly TtsKind[] TtsOrder = { TtsKind.Chatterbox, TtsKind.OpenAI, TtsKind.Custom };
+        public static readonly TtsKind[] TtsOrder = { TtsKind.Chatterbox, TtsKind.Drama3, TtsKind.OpenAI, TtsKind.Custom };
 
         /// <summary>A service's name as the player sees it.</summary>
-        public static string TtsName(TtsKind k) => k == TtsKind.Custom ? "Other" : k.ToString();
+        public static string TtsName(TtsKind k) => k == TtsKind.Drama3 ? "Drama 3" : k == TtsKind.Custom ? "Other" : k.ToString();
 
         /// <summary>Is this a service that copies a voice from a recording on this computer?</summary>
-        public bool TtsCopiesVoice => ttsKind == TtsKind.Chatterbox;
+        public bool TtsCopiesVoice => ttsKind == TtsKind.Chatterbox || ttsKind == TtsKind.Drama3;
 
         // settings (saved per player)
         public bool captions;
@@ -63,8 +63,6 @@ namespace Together.Talk
             ttsKey = PlayerPrefs.GetString("tg.a11y.ttskey", "");
             ttsModel = PlayerPrefs.GetString("tg.a11y.ttsmodel", ttsModel);
             ttsVoice = PlayerPrefs.GetString("tg.a11y.ttsvoice", "");
-            // a service that is no longer offered (Drama 3) goes back to Chatterbox, its address with it
-            if (!Enum.IsDefined(typeof(TtsKind), ttsKind)) { ChooseTts(TtsKind.Chatterbox); Save(); }
             var args = Environment.GetCommandLineArgs();
             if (Array.IndexOf(args, "-tg-captions") >= 0) captions = true;
             if (Array.IndexOf(args, "-tg-voicetyping") >= 0) voiceMyTyping = true;
@@ -76,7 +74,7 @@ namespace Together.Talk
             if (tw >= 0 && tw + 1 < args.Length) int.TryParse(args[tw + 1], out ttsWarmth);
             int w = Array.IndexOf(args, "-tg-whisperport");
             if (w >= 0 && w + 1 < args.Length) whisperUrl = "http://127.0.0.1:" + args[w + 1];
-            int tk = Array.IndexOf(args, "-tg-ttskind");      // this run's voice service (chatterbox, openai), not saved
+            int tk = Array.IndexOf(args, "-tg-ttskind");      // this run's voice service (chatterbox, drama3, openai), not saved
             if (tk >= 0 && tk + 1 < args.Length && Enum.TryParse(args[tk + 1], true, out TtsKind kind)) ChooseTts(kind);
             // test: -tg-ttstest asks the voice service for a few lines (nothing is played) and says what came back
             if (Array.IndexOf(args, "-tg-ttstest") >= 0) StartCoroutine(TtsTest());
@@ -119,6 +117,7 @@ namespace Together.Talk
         {
             ttsKind = kind;
             if (kind == TtsKind.Chatterbox) { ttsUrl = "http://127.0.0.1:8004/v1/audio/speech"; ttsModel = "chatterbox"; }
+            if (kind == TtsKind.Drama3) { ttsUrl = "http://127.0.0.1:8005/v1/audio/speech"; ttsModel = "drama-3"; }
             if (kind == TtsKind.OpenAI) { ttsUrl = "https://api.openai.com/v1/audio/speech"; ttsModel = "gpt-4o-mini-tts"; if (string.IsNullOrEmpty(ttsVoice)) ttsVoice = "alloy"; }
         }
 
@@ -226,10 +225,13 @@ namespace Together.Talk
         {
             string ttsVoice = otherVoice ?? this.ttsVoice;
             int ttsWarmth = otherVoice != null ? 0 : this.ttsWarmth;
-            // a tag typed into a line ([laughs], [sighs]) would be read out as words, so it goes
-            text = System.Text.RegularExpressions.Regex.Replace(text, @"\[[^\]\n]{1,24}\]", " ");
-            text = System.Text.RegularExpressions.Regex.Replace(text, @"\s{2,}", " ").Trim();
-            if (text.Length == 0) { done?.Invoke(null); yield break; }
+            // Drama 3 acts out [laughs], [sighs] and the like; any other service would read the tag out, so it goes
+            if (ttsKind != TtsKind.Drama3)
+            {
+                text = System.Text.RegularExpressions.Regex.Replace(text, @"\[[^\]\n]{1,24}\]", " ");
+                text = System.Text.RegularExpressions.Regex.Replace(text, @"\s{2,}", " ").Trim();
+                if (text.Length == 0) { done?.Invoke(null); yield break; }
+            }
             var sb = new StringBuilder();
             sb.Append("{\"model\":").Append(Json(ttsModel)).Append(",\"input\":").Append(Json(text)).Append(",\"response_format\":\"wav\"");
             if (!string.IsNullOrWhiteSpace(ttsVoice)) sb.Append(",\"voice\":").Append(Json(ttsVoice));
@@ -240,17 +242,22 @@ namespace Together.Talk
                 req.downloadHandler = new DownloadHandlerBuffer();
                 req.SetRequestHeader("Content-Type", "application/json");
                 if (!string.IsNullOrWhiteSpace(ttsKey)) req.SetRequestHeader("Authorization", "Bearer " + ttsKey.Trim());
-                req.timeout = 60;
+                req.timeout = ttsKind == TtsKind.Drama3 ? 180 : 60;      // (Drama 3 on a home graphics card takes a while over a long line)
                 yield return req.SendWebRequest();
                 if (req.result != UnityWebRequest.Result.Success)
                 {
                     Status = TtsCopiesVoice && req.responseCode == 0
-                        ? "Voice: " + TtsName(ttsKind) + " isn't answering at " + ttsUrl + ". Is it running? (Chatterbox\\start-chatterbox.bat)"
+                        ? "Voice: " + TtsName(ttsKind) + " isn't answering at " + ttsUrl + ". Is it running? (" + (ttsKind == TtsKind.Drama3 ? "Drama3\\start-drama3.bat" : "Chatterbox\\start-chatterbox.bat") + ")"
                         : "Voice: the speech service said no (" + req.error + ").";
                     done?.Invoke(null);
                     yield break;
                 }
-                if (!string.IsNullOrWhiteSpace(ttsVoice) && req.GetResponseHeader("X-Voice-Found") == "no")
+                if (!string.IsNullOrWhiteSpace(ttsVoice) && req.GetResponseHeader("X-Voice-Found") == "cannot-copy")
+                {
+                    Status = "Voice: " + TtsName(ttsKind) + " can't copy a voice with the files it was started with, so it used its own voice (see Drama3\\README.md).";
+                    Debug.LogWarning("[Voice] " + Status);
+                }
+                else if (!string.IsNullOrWhiteSpace(ttsVoice) && req.GetResponseHeader("X-Voice-Found") == "no")
                 {
                     Status = "Voice: " + TtsName(ttsKind) + " couldn't find \"" + ttsVoice + "\", so it used its usual voice. Choose the recording again (a full path always works).";
                     Debug.LogWarning("[Voice] " + Status);
