@@ -693,14 +693,27 @@ function drawHouse() {
   $('#hGo').onclick = () => go('music');
 }
 function drawAdmin() {
-  if (!S.host || !S.inRoom) { $('#adminBody').innerHTML = `<div class="empty">Only the host can manage the room.</div>`; return; }
-  const others = S.players.filter(p => !p.me);
-  let html = `<div class="section">People in the room</div>` + (others.map(p => `<div class="row">${avatar(p.name)}<div class="meta"><b>${esc(p.name)}</b></div><button class="pill" data-kick="${esc(p.name)}">${I.kick} Send out</button><button class="pill bad" data-ban="${esc(p.name)}">${I.ban} Ban</button></div>`).join('') || `<div class="empty">Nobody else is here.</div>`);
-  if (S.banned.length) html += `<div class="section">Banned</div>` + S.banned.map(n => `<div class="row">${avatar(n)}<div class="meta"><b>${esc(n)}</b><span>Can't come back while this room is open</span></div><button class="pill" data-unban="${esc(n)}">Let back in</button></div>`).join('');
+  if (!S.host) { $('#adminBody').innerHTML = `<div class="empty">Only the host can manage the room.</div>`; return; }
+  let html = '';
+  if (S.inRoom) {
+    const others = S.players.filter(p => !p.me);
+    html += `<div class="section">People in the room</div>` + (others.map(p => `<div class="row">${avatar(p.name)}<div class="meta"><b>${esc(p.name)}</b></div><button class="pill" data-kick="${esc(p.name)}">${I.kick} Send out</button><button class="pill bad" data-ban="${esc(p.name)}">${I.ban} Ban</button></div>`).join('') || `<div class="empty">Nobody else is here.</div>`);
+    if (S.banned.length) html += `<div class="section">Banned</div>` + S.banned.map(n => `<div class="row">${avatar(n)}<div class="meta"><b>${esc(n)}</b><span>Their computer can't come back, under any name, while this room is open</span></div><button class="pill" data-unban="${esc(n)}">Let back in</button></div>`).join('');
+  }
+  // the book of who is who: each name belongs to the computer that first came in with it
+  const known = S.known || [];
+  html += `<div class="section">People known in this house</div><div class="row"><div class="meta"><span>Each name belongs to the computer that first came in with it. Anyone else using that name is turned away. If a friend has a new computer, forget the old one and their name is free for it.</span></div></div>`;
+  html += known.map(p => {
+    const where = p.me ? 'You, on this computer' : p.here ? 'Here now' : p.last ? `Last here ${esc(p.last)}` : '';
+    const also = p.also && p.also.length ? ` · also ${p.also.map(esc).join(', ')}` : '';
+    return `<div class="row">${avatar(p.name)}<div class="meta"><b>${esc(p.name)}${p.ai ? ' (companion)' : ''}</b><span>${where}${also}</span></div>` +
+      (p.me ? '' : `<button class="pill" data-forget="${esc(p.print)}" data-fname="${esc(p.name)}" aria-label="Forget ${esc(p.name)}'s computer">Forget computer</button>`) + `</div>`;
+  }).join('') || `<div class="empty">Nobody has been in yet.</div>`;
   $('#adminBody').innerHTML = html;
   $$('#adminBody [data-kick]').forEach(b => b.onclick = () => confirmSheet(`Send ${b.dataset.kick} out of the room?`, 'They can come back in with the invite code.', 'Send out', async () => said(await api('kick', { name: b.dataset.kick, ban: false }))));
-  $$('#adminBody [data-ban]').forEach(b => b.onclick = () => confirmSheet(`Ban ${b.dataset.ban}?`, 'They\'re sent out and can\'t come back in while this room is open.', 'Ban', async () => said(await api('kick', { name: b.dataset.ban, ban: true }))));
+  $$('#adminBody [data-ban]').forEach(b => b.onclick = () => confirmSheet(`Ban ${b.dataset.ban}?`, 'They\'re sent out, and their computer can\'t come back in under any name while this room is open.', 'Ban', async () => said(await api('kick', { name: b.dataset.ban, ban: true }))));
   $$('#adminBody [data-unban]').forEach(b => b.onclick = () => api('unban', { name: b.dataset.unban }));
+  $$('#adminBody [data-forget]').forEach(b => b.onclick = () => confirmSheet(`Forget ${b.dataset.fname}'s computer?`, `The name ${b.dataset.fname} is free again: the next computer to come in as ${b.dataset.fname} becomes ${b.dataset.fname} here, and gets their money. This can't be undone.`, 'Forget', async () => said(await api('forgetperson', { print: b.dataset.forget }))));
 }
 // ------------------------------------------------------------------ wallet and groceries
 const money = p => '£' + Number(p || 0).toLocaleString('en-GB', { minimumFractionDigits: 2, maximumFractionDigits: 2 });      // (£1,000,033.50: thousands grouped)

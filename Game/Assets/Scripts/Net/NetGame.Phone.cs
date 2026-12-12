@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using LiteNetLib;
 using LiteNetLib.Utils;
 using UnityEngine;
@@ -32,7 +33,6 @@ namespace Together.Net
         readonly Queue<Piece> _phoneOut = new Queue<Piece>();
         class Assembly { public string kind, header; public byte[] data; public int got; public float at; }
         readonly Dictionary<string, Assembly> _assemblies = new Dictionary<string, Assembly>();
-        readonly HashSet<string> _banned = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         readonly Dictionary<byte, (bool up, string colour)> _phonesUp = new Dictionary<byte, (bool, string)>();
         string _tvWebUrl;
 
@@ -170,7 +170,6 @@ namespace Together.Net
             byte to = e.GetByte();
             byte from = e.GetByte();
             if (sender != RelayProtocol.HostId && from != sender) return;            // not who it says it is
-            if (IsHost && _banned.Contains(NameOf(sender) ?? "")) return;
             string kind = e.GetString(), header = e.GetString(), tid = e.GetString();
             int index = e.GetInt(), count = e.GetInt(), total = e.GetInt();
             var data = e.GetBytesWithLength();
@@ -244,33 +243,27 @@ namespace Together.Net
             _client.SendToOthers(_w, DeliveryMethod.ReliableOrdered);
         }
 
-        /// <summary>Host only: sends a player out of the room (ban: and keeps them out by name while this room is open).</summary>
+        /// <summary>Host only: sends a player out of the room (ban: and keeps their computer out, whatever name it comes
+        /// back with, while this room is open). Every game ignores them from then on, even if theirs doesn't leave.</summary>
         public bool Kick(byte id, bool ban)
         {
             if (!IsHost || id == MyId || !_names.TryGetValue(id, out var name)) return false;
-            if (ban) _banned.Add(name);
-            _w.Reset();
-            _w.Put(MsgKick);
-            _w.Put(ban ? "The host has banned you from this room." : "The host has asked you to leave.");
-            _client.SendToPeer(id, _w, DeliveryMethod.ReliableOrdered);
+            if (ban && PrintOfPlayer(id) is string print) _bannedNames[print] = name;
             Together.UI.Toasts.Tell("person", name, ban ? "was banned from this room" : "was sent out", "join:" + name);
+            TurnAway(id, ban ? "The host has banned you from this room." : "The host has asked you to leave.", null);
             return true;
         }
 
-        public void Unban(string name) => _banned.Remove(name);
-        public IEnumerable<string> Banned => _banned;
+        /// <summary>Lets a banned computer back in (by the name it was banned under).</summary>
+        public void Unban(string name)
+        {
+            foreach (var print in _bannedNames.Where(kv => string.Equals(kv.Value, name, StringComparison.OrdinalIgnoreCase)).Select(kv => kv.Key).ToList())
+                _bannedNames.Remove(print);
+        }
+        public IEnumerable<string> Banned => _bannedNames.Values;
 
-        /// <summary>A banned player who comes back is sent straight out again.</summary>
         void PhoneOnJoined(byte id, string name)
         {
-            if (IsHost && _banned.Contains(name))
-            {
-                _w.Reset();
-                _w.Put(MsgKick);
-                _w.Put("The host has banned you from this room.");
-                _client.SendToPeer(id, _w, DeliveryMethod.ReliableOrdered);
-                return;
-            }
             if (IsHost && _tvWebUrl != null)
             {
                 _w.Reset();

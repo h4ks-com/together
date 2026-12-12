@@ -55,6 +55,15 @@ You speak casually, the way a young woman talks to friends at home, in short sen
         public static string StatusOf(int slot) => _status[Mathf.Clamp(slot, 0, Slots - 1)] ?? "";
         public static string Status => StatusOf(0);
         public static bool RunningSlot(int slot) => slot >= 0 && slot < Slots && _p[slot] != null && !HasExited(_p[slot]);
+        /// <summary>Did this game bring in a companion of this name (she is running now)? The host knows her by the key
+        /// it keeps for her (Identity.CompanionFile).</summary>
+        public static bool Brought(string name)
+        {
+            for (int i = 0; i < Slots; i++)
+                if (RunningSlot(i) && string.Equals((Slot(i).name ?? "").Trim(), (name ?? "").Trim(), StringComparison.OrdinalIgnoreCase)) return true;
+            return false;
+        }
+
         /// <summary>Is any companion here?</summary>
         public static bool Running { get { for (int i = 0; i < Slots; i++) if (RunningSlot(i)) return true; return false; } }
         public static int RunningCount { get { int n = 0; for (int i = 0; i < Slots; i++) if (RunningSlot(i)) n++; return n; } }
@@ -180,6 +189,8 @@ You speak casually, the way a young woman talks to friends at home, in short sen
                 "-batchmode", "-nographics", "-tg-ai", "-tg-ai-parent", Process.GetCurrentProcess().Id.ToString(),
                 "-tg-relay", Q(relay), "-tg-port", net.relayPort.ToString(), "-tg-key", Q(net.relayKey), "-tg-join", Q(net.InviteCode),
                 "-tg-name", Q(s.name), "-tg-avatar", Q(s.avatar),
+                // her own key, made and kept here: the host knows her by it, and nobody else can come in as her
+                "-tg-idfile", Q(Together.Net.Identity.CompanionFile(s.name)),
                 "-tg-ai-mind", s.mind == "claude" ? "claude" : "ollama", "-tg-ai-model", Q(s.model), "-tg-ai-url", Q(s.ollama), "-tg-ai-prompt", Q(PersonalityPathOf(slot)),
                 string.IsNullOrWhiteSpace(s.eyes) ? "" : "-tg-ai-eyes " + Q(s.eyes),
                 "-tg-captions", "-tg-voicetyping",

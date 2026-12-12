@@ -125,7 +125,37 @@ namespace Together.Cooking
         {
             var net = NetGame.Instance;
             if (name == Me) { if (toast != null) Together.UI.Toasts.Say("coin", toast, "wallet"); Changed?.Invoke(); }
-            else if (net != null && net.InRoom && net.IsHost) net.SendEnvelope(NetGame.Everyone, "wallet", About(name, toast).ToString(Formatting.None));
+            else TellOnly(name, About(name, toast));
+        }
+
+        /// <summary>How someone's money stands goes to them alone (if they are here), never to the whole room.</summary>
+        static void TellOnly(string name, JObject about)
+        {
+            var net = NetGame.Instance;
+            if (net == null || !net.InRoom || !net.IsHost) return;
+            byte id = net.IdOf(name);
+            if (id != 0xFE && id != net.MyId) net.SendEnvelope(id, "wallet", about.ToString(Formatting.None));
+        }
+
+        /// <summary>The game that keeps the books: someone known by one name is now called another (the host's book of
+        /// who is who saw the same computer come back with a new name). Their account and statement follow them; if
+        /// they had an account under the new name already (it was theirs before), the two are put together.</summary>
+        public static void Rename(string from, string to)
+        {
+            if (!Kitchen.Decides || string.IsNullOrEmpty(from) || string.IsNullOrEmpty(to) || from == to) return;
+            var a = Books.accounts.Find(x => x.name == from);
+            if (a == null) return;
+            var b = Books.accounts.Find(x => x.name == to);
+            if (b == null) a.name = to;
+            else
+            {
+                b.balance = Pennies(b.balance + a.balance);
+                if (string.CompareOrdinal(a.lastAllowance ?? "", b.lastAllowance ?? "") > 0) b.lastAllowance = a.lastAllowance;
+                Books.accounts.Remove(a);
+            }
+            foreach (var e in Books.log) if (e.name == from) e.name = to;
+            Save();
+            Debug.Log($"[Wallet] {from}'s account is now {to}'s: {Food.Money(Of(to).balance)}");
         }
 
         // ------------------------------------------------------------------ sending money to someone
@@ -201,11 +231,11 @@ namespace Together.Cooking
                 Received?.Invoke(from, pounds, note, b.balance);
                 Changed?.Invoke();
             }
-            else if (net != null && net.InRoom && net.IsHost)
+            else
             {
                 var j = About(who, toast);
                 j["got"] = new JObject { ["from"] = from, ["amount"] = pounds, ["note"] = note };
-                net.SendEnvelope(NetGame.Everyone, "wallet", j.ToString(Formatting.None));
+                TellOnly(who, j);
             }
             bool there = who == Me || (net != null && net.InRoom && net.Players.Any(p => p.Value == who));
             return (true, $"Sent {Food.Money(pounds)} to {who}." + (there ? "" : $" It's in {who}'s account for when they're next here."));

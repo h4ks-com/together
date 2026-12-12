@@ -249,6 +249,14 @@ namespace Together.Phone
                     return Ok(id != 0xFE && net.Kick(id, B("ban")) ? null : "they aren't here");
                 }
                 case "unban": if (net != null && net.IsHost) net.Unban(S("name")); hub.Changed(); return Ok();
+                case "forgetperson":
+                {
+                    if (net != null && net.InRoom && !net.IsHost) return Ok("only the host can do that");
+                    if (S("print") == Together.Net.Identity.Print) return Ok("that's this computer");
+                    bool gone = Together.Net.People.Forget(S("print"));
+                    hub.Changed();
+                    return Ok(gone ? null : "the house doesn't know that computer");
+                }
 
                 // ---- groceries
                 case "order":
@@ -334,6 +342,7 @@ namespace Together.Phone
                 ["webSafe"] = WebSafety.Safe, ["webState"] = WebSafety.Now.ToString(), ["webWhy"] = WebSafety.Why,
                 ["recording"] = new JObject { ["video"] = PhoneCamera.Recording, ["voice"] = VoiceNotes.Recording, ["voiceSeconds"] = VoiceNotes.Seconds },
                 ["banned"] = new JArray(net != null ? net.Banned.ToArray() : new string[0]),
+                ["known"] = net == null || !net.InRoom || net.IsHost ? KnownPeople(net) : new JArray(),
                 ["ringtones"] = new JArray(PhoneDevice.Ringtones),
                 ["callLog"] = new JArray(d.S.callLog.AsEnumerable().Reverse().Take(30)),
                 ["time"] = PhoneData.Now,
@@ -349,6 +358,18 @@ namespace Together.Phone
         }
 
         /// <summary>Where a section of the goods is in the supermarket, in a few words (for the phone's shop).</summary>
+        /// <summary>The host's book of who is who: each computer that has been in this house, with its names.</summary>
+        static JArray KnownPeople(NetGame net)
+        {
+            var here = new System.Collections.Generic.HashSet<string>();
+            if (net != null && net.InRoom) foreach (var p in net.Players) { var pr = net.PrintOfPlayer(p.Key); if (pr != null) here.Add(pr); }
+            return new JArray(Together.Net.People.All.OrderBy(p => p.print == Together.Net.Identity.Print ? 0 : 1).ThenBy(p => p.name, System.StringComparer.OrdinalIgnoreCase).Select(p => new JObject
+            {
+                ["name"] = p.name, ["also"] = new JArray(p.names.Where(n => n != p.name).ToArray()), ["print"] = p.print,
+                ["first"] = p.first, ["last"] = p.last, ["ai"] = p.ai, ["here"] = here.Contains(p.print), ["me"] = p.print == Together.Net.Identity.Print,
+            }));
+        }
+
         static string ShopWhere(string aisle)
         {
             int k = System.Array.IndexOf(Together.Build.CornerShop.AisleIds, aisle);

@@ -69,3 +69,4 @@ __pycache__/
 Thumbs.db
 desktop.ini
 /dist/
+/identitytest/

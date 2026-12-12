@@ -86,6 +86,7 @@ namespace Together.Net
             // (decided before the avatar loads: a run started with settings on the command line, an AI's for one, must
             // never save them as this computer's player's own)
             _settingsFromArgs = fromArgs || _autoTest || Headless;
+            IdentityStart(args);      // this computer's key (made the first time, on a thread)
             if (!string.IsNullOrWhiteSpace(avatarPath)) LoadMyAvatar();
             // an AI's copy, or a test copy, is no screen to cast to (and the YouTube player's browser plays its sound outside the
             // game's own volume, so a test copy must never start it)
@@ -133,6 +134,7 @@ namespace Together.Net
         void Connect(bool host)
         {
             Leave(false);
+            IdentityReset();
             if (!_settingsFromArgs)      // settings given on the command line (tests, shortcuts) are for that run only
             {
                 PlayerPrefs.SetString("tg.relay", relayAddress);
@@ -171,7 +173,7 @@ namespace Together.Net
                 ClearRoom();
                 if (Headless) AiLostRoom(why);
             };
-            _client.Joined += (_, __) => _rejoinTries = 0;
+            _client.Joined += (_, __) => { _rejoinTries = 0; _joinedAt = Time.unscaledTime; };
             Status = host ? "Opening a room on the relay…" : "Joining…";
             _client.Start(relayAddress, relayPort, relayKey, playerName, host, joinCode);
         }
@@ -223,6 +225,7 @@ namespace Together.Net
             foreach (var id in new List<byte>(_speech.Keys)) TalkForget(id);
             _players.Clear();
             _names.Clear();
+            IdentityReset();
             if (_moods != null) _moods.keysEnabled = true;
             if (_me != null) _me.playerId = 0;
             if (_myStations != null && Stations != _myStations) RadioLeftRoom();
@@ -232,7 +235,14 @@ namespace Together.Net
                     if (!j.OnRail && j.Wearer != Jacket.GirlId) j.HangUp();
         }
 
+        /// <summary>The relay says someone came in: they are let in once the host has checked who they are
+        /// (NetGame.Identity).</summary>
         void OnPeerJoined(byte id, string name)
+        {
+            if (IdLetIn(id, name)) OnPeerJoinedNow(id, name);
+        }
+
+        void OnPeerJoinedNow(byte id, string name)
         {
             _names[id] = name;
             if (!_players.ContainsKey(id)) _players[id] = RemotePlayer.Create(id, name);
@@ -245,6 +255,12 @@ namespace Together.Net
         }
 
         void OnPeerLeft(byte id)
+        {
+            if (IdGone(id)) return;
+            OnPeerLeftNow(id);
+        }
+
+        void OnPeerLeftNow(byte id)
         {
             if (_players.TryGetValue(id, out var p) && p != null) Destroy(p.gameObject);
             _players.Remove(id);
@@ -268,6 +284,7 @@ namespace Together.Net
         void Update()
         {
             _client?.Poll();
+            IdentityUpdate();
             HandleKeys();
             ActionsUpdate();
             TvUpdate();
@@ -392,6 +409,7 @@ namespace Together.Net
         {
             if (r.AvailableBytes < 1) return;
             byte type = r.GetByte();
+            if (IdData(type, from, r)) return;
             if (AvatarData(type, from, r) || VoiceData(type, from, r) || DoorData(type, from, r) || ActionData(type, from, r) || TvData(type, from, r) || YtData(type, from, r) || RadioData(type, from, r) || BuildData(type, from, r) || HandsData(type, from, r) || TvScreenData(type, r) || AiData(type, from, r) || PhoneNetData(type, from, r)) return;
             switch (type)
             {
