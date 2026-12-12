@@ -1,0 +1,18 @@
+{
+ "id": "food_shaoxing_wine",
+ "cat": "food",
+ "size": [
+  0.079,
+  0.079,
+  0.292
+ ],
+ "tris": 2212,
+ "tris_modelled": 2212,
+ "materials": {
+  "glass_clear": "#E4F4F2",
+  "food_shaoxing_wine_liquid": "#8A5A22",
+  "label_food_shaoxing_wine": "#7A1E1E",
+  "plastic_cap_D4AF5A": "#D4AF5A"
+ },
+ "marks": {}
+}

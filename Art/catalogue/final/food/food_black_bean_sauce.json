@@ -1,0 +1,19 @@
+{
+ "id": "food_black_bean_sauce",
+ "cat": "food",
+ "size": [
+  0.092,
+  0.092,
+  0.12
+ ],
+ "tris": 2704,
+ "tris_modelled": 2704,
+ "materials": {
+  "glass_clear": "#E4F4F2",
+  "food_black_bean_sauce": "#2A1E18",
+  "food_black_bean_sauce_2": "#141010",
+  "label_food_black_bean_sauce": "#1C1C1C",
+  "metal_lid_2A2A2E": "#2A2A2E"
+ },
+ "marks": {}
+}

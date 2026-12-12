@@ -1,0 +1,15 @@
+{
+ "id": "food_parmesan",
+ "cat": "food",
+ "size": [
+  0.123,
+  0.072,
+  0.036
+ ],
+ "tris": 228,
+ "tris_modelled": 228,
+ "materials": {
+  "label_food_parmesan": "#F4E2A8"
+ },
+ "marks": {}
+}

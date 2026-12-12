@@ -1,0 +1,16 @@
+{
+ "id": "food_basmati_rice",
+ "cat": "food",
+ "size": [
+  0.144,
+  0.089,
+  0.221
+ ],
+ "tris": 1332,
+ "tris_modelled": 1332,
+ "materials": {
+  "label_food_basmati_rice": "#8E1F2C",
+  "plastic_basmati_rice_plain": "#8E1F2C"
+ },
+ "marks": {}
+}

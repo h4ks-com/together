@@ -1,0 +1,19 @@
+{
+ "id": "food_bao_buns",
+ "cat": "food",
+ "size": [
+  0.187,
+  0.058,
+  0.261
+ ],
+ "tris": 1784,
+ "tris_modelled": 1784,
+ "materials": {
+  "label_food_bao_buns": "#F2C230",
+  "glass_clear": "#E4F4F2",
+  "plastic_bao_buns_plain": "#F2C230",
+  "food_bao_buns_fill": "#DDDAD3",
+  "food_bao_buns": "#FBF8F0"
+ },
+ "marks": {}
+}

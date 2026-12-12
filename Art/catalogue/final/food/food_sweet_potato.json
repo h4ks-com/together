@@ -1,0 +1,16 @@
+{
+ "id": "food_sweet_potato",
+ "cat": "food",
+ "size": [
+  0.198,
+  0.072,
+  0.066
+ ],
+ "tris": 2830,
+ "tris_modelled": 2830,
+ "materials": {
+  "food_sweetpotato_skin": "#B65E46",
+  "food_sweetpotato_eye": "#7E3E32"
+ },
+ "marks": {}
+}

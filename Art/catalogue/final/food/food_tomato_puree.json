@@ -1,0 +1,17 @@
+{
+ "id": "food_tomato_puree",
+ "cat": "food",
+ "size": [
+  0.17,
+  0.064,
+  0.038
+ ],
+ "tris": 1168,
+ "tris_modelled": 1168,
+ "materials": {
+  "label_food_tomato_puree": "#C8202F",
+  "plastic_tomato_puree_plain": "#C8202F",
+  "plastic_cap_F2F2EE": "#F2F2EE"
+ },
+ "marks": {}
+}

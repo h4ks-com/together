@@ -1,0 +1,17 @@
+{
+ "id": "food_hot_chocolate",
+ "cat": "food",
+ "size": [
+  0.11,
+  0.115,
+  0.154
+ ],
+ "tris": 2212,
+ "tris_modelled": 2212,
+ "materials": {
+  "plastic_hot_chocolate_plain": "#5A3620",
+  "label_food_hot_chocolate": "#5A3620",
+  "plastic_cap_5A3620": "#5A3620"
+ },
+ "marks": {}
+}

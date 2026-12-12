@@ -1,0 +1,17 @@
+{
+ "id": "food_salt",
+ "cat": "food",
+ "size": [
+  0.089,
+  0.094,
+  0.145
+ ],
+ "tris": 2212,
+ "tris_modelled": 2212,
+ "materials": {
+  "plastic_salt_plain": "#1E5AA8",
+  "label_food_salt": "#1E5AA8",
+  "plastic_cap_1E5AA8": "#1E5AA8"
+ },
+ "marks": {}
+}

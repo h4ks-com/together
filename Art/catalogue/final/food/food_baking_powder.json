@@ -1,0 +1,17 @@
+{
+ "id": "food_baking_powder",
+ "cat": "food",
+ "size": [
+  0.067,
+  0.072,
+  0.094
+ ],
+ "tris": 2212,
+ "tris_modelled": 2212,
+ "materials": {
+  "plastic_baking_powder_plain": "#1E5AA8",
+  "label_food_baking_powder": "#1E5AA8",
+  "plastic_cap_1E5AA8": "#1E5AA8"
+ },
+ "marks": {}
+}

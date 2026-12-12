@@ -1,0 +1,18 @@
+{
+ "id": "food_dende_oil",
+ "cat": "food",
+ "size": [
+  0.067,
+  0.067,
+  0.228
+ ],
+ "tris": 2528,
+ "tris_modelled": 2528,
+ "materials": {
+  "glass_clear": "#E4F4F2",
+  "food_dende_oil_oil": "#E0601A",
+  "label_food_dende_oil": "#F2C230",
+  "plastic_cap_8E1F2C": "#8E1F2C"
+ },
+ "marks": {}
+}

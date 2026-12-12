@@ -1,0 +1,18 @@
+{
+ "id": "food_sparkling_water",
+ "cat": "food",
+ "size": [
+  0.091,
+  0.091,
+  0.301
+ ],
+ "tris": 2378,
+ "tris_modelled": 2378,
+ "materials": {
+  "glass_clear": "#E4F4F2",
+  "food_sparkling_water_drink": "#E8F2F4",
+  "label_food_sparkling_water": "#1E5AA8",
+  "plastic_cap_1E5AA8": "#1E5AA8"
+ },
+ "marks": {}
+}

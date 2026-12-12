@@ -371,6 +371,7 @@ namespace Together.UI
                     Button("SHOPKEEPER'S PERSONALITY", Together.Build.ShopkeeperSettings.EditPersonality, () => "Edit the text file");
                     Button("SHOPKEEPER LIVES AT", () => { Together.Build.Shopkeeper.NextHome(); Show("shop"); }, () => Together.Build.Shopkeeper.HomeName());
                     Button("HOURS", () => Show("hours"), () => keeper.opens + " to " + keeper.closes);
+                    Button("CO-WORKER", () => { _confirmForget = -1; Show("mate"); }, () => Together.Build.ShopMateSettings.AvatarPath == null ? "Nobody yet: choose their avatar" : Together.Build.ShopMateSettings.Current.name);
                     Button(_confirmForget == 99 ? "CLICK AGAIN: SHE FORGETS EVERYTHING" : "WIPE HER MEMORY", () =>
                     {
                         if (_confirmForget != 99) { _confirmForget = 99; Show("shop"); return; }
@@ -381,6 +382,43 @@ namespace Together.UI
                     }, () => _confirmForget == 99 ? "For good: it can't be undone" : "Everyone she knows, everything kept, the talk so far");
                     Divider();
                     Button("BACK", () => { _confirmForget = -1; Show("world"); });
+                    break;
+                }
+
+                case "mate":
+                {
+                    // the shopkeeper's co-worker: who they are, their body and voice, where they live, their tea breaks
+                    var mate = Together.Build.ShopMateSettings.Current;
+                    Edit("CO-WORKER'S NAME", () => mate.name, v => { if (v.Trim().Length > 0) mate.name = v.Trim(); Together.Build.ShopMateSettings.Save(); });
+                    Button("CO-WORKER'S AVATAR", () =>
+                    {
+                        var start = !string.IsNullOrEmpty(mate.avatar) && File.Exists(mate.avatar) ? Path.GetDirectoryName(mate.avatar) : NetGame.AvatarFolder;
+                        var f = Together.Platform.PickFile("The co-worker's avatar", "VRM avatar (*.vrm)\0*.vrm\0\0", "vrm", start);
+                        if (!string.IsNullOrEmpty(f)) { mate.avatar = f.Trim(); Together.Build.ShopMateSettings.Save(); Together.Build.ShopMate.Refresh(); }
+                        Show("mate");
+                    }, () => Together.Build.ShopMateSettings.AvatarPath == null ? "Choose one (nobody works with " + Together.Build.ShopkeeperSettings.Current.name + ")" : Path.GetFileName(Together.Build.ShopMateSettings.AvatarPath));
+                    Button("CO-WORKER'S VOICE", () =>
+                    {
+                        var start = !string.IsNullOrEmpty(mate.voice) && File.Exists(mate.voice) ? Path.GetDirectoryName(mate.voice) : Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
+                        var f = Together.Platform.PickFile("A recording of the co-worker's voice", "Sound (*.wav;*.mp3;*.m4a;*.flac;*.ogg)\0*.wav;*.mp3;*.m4a;*.flac;*.ogg\0\0", "public.audio", start);
+                        if (!string.IsNullOrEmpty(f)) { mate.voice = f.Trim(); Together.Build.ShopMateSettings.Save(); }
+                        Show("mate");
+                    }, () => string.IsNullOrEmpty(mate.voice) ? "The usual voice" : Path.GetFileName(mate.voice));
+                    if (!string.IsNullOrEmpty(mate.voice)) Button("USE THE USUAL VOICE", () => { mate.voice = ""; Together.Build.ShopMateSettings.Save(); Show("mate"); });
+                    Button("CO-WORKER'S PERSONALITY", Together.Build.ShopMateSettings.EditPersonality, () => "Edit the text file");
+                    Button("CO-WORKER LIVES AT", () => { Together.Build.ShopMate.NextHome(); Show("mate"); }, () => Together.Build.ShopMate.HomeName());
+                    Edit("THEIR TEA BREAK", () => mate.tea, v => { mate.tea = Together.Build.Shopkeeper.TidyTime(v, mate.tea); Together.Build.ShopMateSettings.Save(); });
+                    Edit(Together.Build.ShopkeeperSettings.Current.name.ToUpperInvariant() + "'S TEA BREAK", () => mate.keeperTea, v => { mate.keeperTea = Together.Build.Shopkeeper.TidyTime(v, mate.keeperTea); Together.Build.ShopMateSettings.Save(); });
+                    Button(_confirmForget == 98 ? "CLICK AGAIN: THEY FORGET EVERYTHING" : "WIPE THEIR MEMORY", () =>
+                    {
+                        if (_confirmForget != 98) { _confirmForget = 98; Show("mate"); return; }
+                        _confirmForget = -1;
+                        Together.Build.ShopMate.ForgetEverything();
+                        Toasts.Say("sparkle", mate.name + " remembers nothing now: no people, no notes, none of the talk so far.", "memory");
+                        Show("mate");
+                    }, () => _confirmForget == 98 ? "For good: it can't be undone" : "Everyone they know, everything kept");
+                    Divider();
+                    Button("BACK", () => { _confirmForget = -1; Show("shop"); });
                     break;
                 }
 
@@ -778,7 +816,7 @@ namespace Together.UI
         {
             if (page == "relay" || page == "controls") return "settings";
             if (page == "access") return "player";
-            if (page == "hours") return "shop";
+            if (page == "hours" || page == "mate") return "shop";
             if (page == "ais" || page == "shop" || page == "tv" || page == "stations") return "world";
             if (page == "ai") return "ais";
             if (page == "custom") return _customFrom;
@@ -833,6 +871,7 @@ namespace Together.UI
             if (_page == "ais") return "Up to " + Together.AI.AiSpawner.Slots + " companions can be here at once, each with her own name, body, voice, mind and personality. Memory: everything they and the shopkeeper keep is kept for good, and what bears on the moment comes back to them.";
             if (_page == "shop") return "The shopkeeper lives in a house on the street and keeps the shop; she thinks in the game of whoever hosts the room, with the first companion's mind (AI companions).";
             if (_page == "hours") return "By the real clock, as 09:00. She walks to work, opens up, locks the shop for her break and at closing, and goes home. The same two times for the break means no break.";
+            if (_page == "mate") return "Who works with the shopkeeper: their body, voice, house and tea breaks. The two of them share out the jobs between them at the start of each shift and when the shop changes.";
             if (_page == "stations") return _net.CanEditStations ? "Look at a radio and press " + Controls.Describe(Controls.Get("use")[0]) + " to change its station. Paste a stream address (MP3, AAC, .m3u, .pls)." : "These are the host's stations. Only the host can change the list.";
             if (_page.StartsWith("station:")) return "The address of an internet radio stream, for example from the station's website or radio-browser.info.";
             if (_page == "controls") return "Click a row to change its key  ·  right-click for its second key  ·  Delete clears the second key";
@@ -1307,7 +1346,7 @@ namespace Together.UI
             _walked = true;
             int wrong = 0;
             Open(false);
-            foreach (string page in new[] { "main", "join", "player", "access", "custom", "world", "ais", "ai", "shop", "hours", "tv", "stations", "settings", "controls", "relay" })
+            foreach (string page in new[] { "main", "join", "player", "access", "custom", "world", "ais", "ai", "shop", "hours", "mate", "tv", "stations", "settings", "controls", "relay" })
             {
                 for (int slot = 0; slot < (page == "ai" ? Together.AI.AiSpawner.Slots : 1); slot++)
                 {

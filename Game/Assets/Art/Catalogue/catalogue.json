@@ -3783,6 +3783,30 @@
    "thumb": "Art/catalogue/final/fitness/weight_plate.png"
   },
   {
+   "id": "food_acai",
+   "cat": "food",
+   "name": "a tub of frozen a\u00e7a\u00ed",
+   "size": [
+    0.142,
+    0.147,
+    0.114
+   ],
+   "tris": 2212,
+   "materials": {
+    "plastic_acai_plain": "#4A1A4A",
+    "label_food_acai": "#FFFFFF",
+    "plastic_cap_4A1A4A": "#4A1A4A"
+   },
+   "fbx": "Assets/Art/Catalogue/food/food_acai.fbx",
+   "thumb": "Art/catalogue/final/food/food_acai.png",
+   "textures": {
+    "label_food_acai": {
+     "tex": "Assets/Art/Catalogue/food/tex/label_food_acai.png",
+     "lum": 0.2171
+    }
+   }
+  },
+  {
    "id": "food_apple",
    "cat": "food",
    "name": "an apple",
@@ -3799,6 +3823,49 @@
    },
    "fbx": "Assets/Art/Catalogue/food/food_apple.fbx",
    "thumb": "Art/catalogue/final/food/food_apple.png"
+  },
+  {
+   "id": "food_apple_juice",
+   "cat": "food",
+   "name": "a 1 l carton of apple juice",
+   "size": [
+    0.072,
+    0.075,
+    0.24
+   ],
+   "tris": 626,
+   "materials": {
+    "label_food_apple_juice": "#FFFFFF",
+    "plastic_apple_juice_plain": "#3C6E47",
+    "plastic_cap_3C6E47": "#3C6E47"
+   },
+   "fbx": "Assets/Art/Catalogue/food/food_apple_juice.fbx",
+   "thumb": "Art/catalogue/final/food/food_apple_juice.png",
+   "textures": {
+    "label_food_apple_juice": {
+     "tex": "Assets/Art/Catalogue/food/tex/label_food_apple_juice.png",
+     "lum": 0.2975
+    }
+   }
+  },
+  {
+   "id": "food_aubergine",
+   "cat": "food",
+   "name": "a glossy aubergine",
+   "size": [
+    0.205,
+    0.082,
+    0.08
+   ],
+   "tris": 4052,
+   "materials": {
+    "food_aubergine_skin": "#56325F",
+    "food_aubergine_calyx": "#6A8C4C",
+    "food_aubergine_stem": "#7A8C52",
+    "food_aubergine_cut": "#CACA9C"
+   },
+   "fbx": "Assets/Art/Catalogue/food/food_aubergine.fbx",
+   "thumb": "Art/catalogue/final/food/food_aubergine.png"
   },
   {
    "id": "food_bacon",
@@ -3818,6 +3885,99 @@
    "thumb": "Art/catalogue/final/food/food_bacon.png"
   },
   {
+   "id": "food_baguette",
+   "cat": "food",
+   "name": "a baguette in a paper sleeve",
+   "size": [
+    0.61,
+    0.094,
+    0.062
+   ],
+   "tris": 5280,
+   "materials": {
+    "food_baguette_crust": "#D8A05A",
+    "food_baguette_cut": "#F0CF8E",
+    "food_baguette_ear": "#B9783A",
+    "paper_baguette_sleeve": "#F5EFE3",
+    "paper_baguette_red": "#C8343C",
+    "paper_baguette_blue": "#3C6EB4",
+    "paper_baguette_inside": "#EAE0CC"
+   },
+   "fbx": "Assets/Art/Catalogue/food/food_baguette.fbx",
+   "thumb": "Art/catalogue/final/food/food_baguette.png"
+  },
+  {
+   "id": "food_baked_beans",
+   "cat": "food",
+   "name": "415 g tin of baked beans in tomato sauce, turquoise label",
+   "size": [
+    0.077,
+    0.077,
+    0.11
+   ],
+   "tris": 2636,
+   "materials": {
+    "metal_tin_C6CBD0": "#C6CBD0",
+    "label_food_baked_beans": "#FFFFFF",
+    "metal_score": "#8E9398"
+   },
+   "fbx": "Assets/Art/Catalogue/food/food_baked_beans.fbx",
+   "thumb": "Art/catalogue/final/food/food_baked_beans.png",
+   "textures": {
+    "label_food_baked_beans": {
+     "tex": "Assets/Art/Catalogue/food/tex/label_food_baked_beans.png",
+     "lum": 0.4214
+    }
+   }
+  },
+  {
+   "id": "food_baking_powder",
+   "cat": "food",
+   "name": "little tub of baking powder",
+   "size": [
+    0.067,
+    0.072,
+    0.094
+   ],
+   "tris": 2212,
+   "materials": {
+    "plastic_baking_powder_plain": "#1E5AA8",
+    "label_food_baking_powder": "#FFFFFF",
+    "plastic_cap_1E5AA8": "#1E5AA8"
+   },
+   "fbx": "Assets/Art/Catalogue/food/food_baking_powder.fbx",
+   "thumb": "Art/catalogue/final/food/food_baking_powder.png",
+   "textures": {
+    "label_food_baking_powder": {
+     "tex": "Assets/Art/Catalogue/food/tex/label_food_baking_powder.png",
+     "lum": 0.3422
+    }
+   }
+  },
+  {
+   "id": "food_bamboo_shoots",
+   "cat": "food",
+   "name": "tin of sliced bamboo shoots",
+   "size": [
+    0.077,
+    0.077,
+    0.11
+   ],
+   "tris": 2176,
+   "materials": {
+    "metal_tin_C6CBD0": "#C6CBD0",
+    "label_food_bamboo_shoots": "#FFFFFF"
+   },
+   "fbx": "Assets/Art/Catalogue/food/food_bamboo_shoots.fbx",
+   "thumb": "Art/catalogue/final/food/food_bamboo_shoots.png",
+   "textures": {
+    "label_food_bamboo_shoots": {
+     "tex": "Assets/Art/Catalogue/food/tex/label_food_bamboo_shoots.png",
+     "lum": 0.4518
+    }
+   }
+  },
+  {
    "id": "food_banana",
    "cat": "food",
    "name": "a banana",
@@ -3835,6 +3995,203 @@
    "thumb": "Art/catalogue/final/food/food_banana.png"
   },
   {
+   "id": "food_bao_buns",
+   "cat": "food",
+   "name": "a bag of frozen char siu bao",
+   "size": [
+    0.187,
+    0.058,
+    0.261
+   ],
+   "tris": 1784,
+   "materials": {
+    "label_food_bao_buns": "#FFFFFF",
+    "glass_clear": "#E4F4F2",
+    "plastic_bao_buns_plain": "#F2C230",
+    "food_bao_buns_fill": "#DDDAD3",
+    "food_bao_buns": "#FBF8F0"
+   },
+   "fbx": "Assets/Art/Catalogue/food/food_bao_buns.fbx",
+   "thumb": "Art/catalogue/final/food/food_bao_buns.png",
+   "textures": {
+    "label_food_bao_buns": {
+     "tex": "Assets/Art/Catalogue/food/tex/label_food_bao_buns.png",
+     "lum": 0.5632
+    }
+   }
+  },
+  {
+   "id": "food_basmati_rice",
+   "cat": "food",
+   "name": "1 kg bag of basmati rice, deep red and gold",
+   "size": [
+    0.144,
+    0.089,
+    0.221
+   ],
+   "tris": 1332,
+   "materials": {
+    "label_food_basmati_rice": "#FFFFFF",
+    "plastic_basmati_rice_plain": "#8E1F2C"
+   },
+   "fbx": "Assets/Art/Catalogue/food/food_basmati_rice.fbx",
+   "thumb": "Art/catalogue/final/food/food_basmati_rice.png",
+   "textures": {
+    "label_food_basmati_rice": {
+     "tex": "Assets/Art/Catalogue/food/tex/label_food_basmati_rice.png",
+     "lum": 0.2945
+    }
+   }
+  },
+  {
+   "id": "food_bay_leaves",
+   "cat": "food",
+   "name": "glass spice jar of dried bay leaves",
+   "size": [
+    0.047,
+    0.047,
+    0.102
+   ],
+   "tris": 1780,
+   "materials": {
+    "glass_clear": "#E4F4F2",
+    "food_bay_leaves": "#7A8A4A",
+    "label_food_bay_leaves": "#FFFFFF",
+    "plastic_cap_2A2A2E": "#2A2A2E",
+    "plastic_sifter_hole": "#3A3632"
+   },
+   "fbx": "Assets/Art/Catalogue/food/food_bay_leaves.fbx",
+   "thumb": "Art/catalogue/final/food/food_bay_leaves.png",
+   "textures": {
+    "label_food_bay_leaves": {
+     "tex": "Assets/Art/Catalogue/food/tex/label_food_bay_leaves.png",
+     "lum": 0.4137
+    }
+   }
+  },
+  {
+   "id": "food_beansprouts",
+   "cat": "food",
+   "name": "a clear bag of beansprouts",
+   "size": [
+    0.136,
+    0.044,
+    0.201
+   ],
+   "tris": 2592,
+   "materials": {
+    "label_food_beansprouts": "#FFFFFF",
+    "glass_clear": "#E4F4F2",
+    "plastic_beansprouts_plain": "#2E7D4F",
+    "food_beansprouts_fill": "#D5D3C2",
+    "food_beansprouts": "#F2F0DC",
+    "food_beansprouts_2": "#D8CC72"
+   },
+   "fbx": "Assets/Art/Catalogue/food/food_beansprouts.fbx",
+   "thumb": "Art/catalogue/final/food/food_beansprouts.png",
+   "textures": {
+    "label_food_beansprouts": {
+     "tex": "Assets/Art/Catalogue/food/tex/label_food_beansprouts.png",
+     "lum": 0.502
+    }
+   }
+  },
+  {
+   "id": "food_beef_joint",
+   "cat": "food",
+   "name": "a topside beef roasting joint tied with string",
+   "size": [
+    0.185,
+    0.126,
+    0.095
+   ],
+   "tris": 4304,
+   "materials": {
+    "food_beef_joint": "#B83A3A",
+    "food_beef_cut": "#C8424A",
+    "food_beef_fat": "#F4E4D2",
+    "fabric_butcher_string": "#F4EEE2"
+   },
+   "fbx": "Assets/Art/Catalogue/food/food_beef_joint.fbx",
+   "thumb": "Art/catalogue/final/food/food_beef_joint.png"
+  },
+  {
+   "id": "food_beef_mince",
+   "cat": "food",
+   "name": "a tray of beef mince under film",
+   "size": [
+    0.2,
+    0.15,
+    0.035
+   ],
+   "tris": 5888,
+   "materials": {
+    "food_beef_mince": "#B8403E",
+    "food_beef_mince_strand": "#A8353A",
+    "food_beef_mince_fat": "#F2D6CC",
+    "plastic_tray_black": "#2C2A30",
+    "glass_film": "#EEF4F6",
+    "label_food_beef_mince": "#FFFFFF"
+   },
+   "fbx": "Assets/Art/Catalogue/food/food_beef_mince.fbx",
+   "thumb": "Art/catalogue/final/food/food_beef_mince.png",
+   "textures": {
+    "label_food_beef_mince": {
+     "tex": "Assets/Art/Catalogue/food/tex/label_food_beef_mince.png",
+     "lum": 0.2995
+    }
+   }
+  },
+  {
+   "id": "food_beef_strips",
+   "cat": "food",
+   "name": "a tray of thin beef strips for stir-fry",
+   "size": [
+    0.2,
+    0.15,
+    0.034
+   ],
+   "tris": 4556,
+   "materials": {
+    "food_beef_strip": "#B63A3C",
+    "food_beef_strip_fat": "#F2DDD0",
+    "food_beef_strip_dark": "#9E2F33",
+    "plastic_tray_black": "#2C2A30",
+    "glass_film": "#EEF4F6",
+    "label_food_beef_strips": "#FFFFFF"
+   },
+   "fbx": "Assets/Art/Catalogue/food/food_beef_strips.fbx",
+   "thumb": "Art/catalogue/final/food/food_beef_strips.png",
+   "textures": {
+    "label_food_beef_strips": {
+     "tex": "Assets/Art/Catalogue/food/tex/label_food_beef_strips.png",
+     "lum": 0.2471
+    }
+   }
+  },
+  {
+   "id": "food_beetroot",
+   "cat": "food",
+   "name": "a bunch of beetroots with their leaves",
+   "size": [
+    0.312,
+    0.246,
+    0.071
+   ],
+   "tris": 5772,
+   "materials": {
+    "food_beet_skin": "#88294C",
+    "food_beet_tail": "#9C4A5C",
+    "food_beet_leaf": "#4F7E44",
+    "food_beet_vein": "#B23A54",
+    "food_beet_under": "#6F9A5C",
+    "food_beet_stem": "#C8405A",
+    "rubber_band_blue": "#4E7FC8"
+   },
+   "fbx": "Assets/Art/Catalogue/food/food_beetroot.fbx",
+   "thumb": "Art/catalogue/final/food/food_beetroot.png"
+  },
+  {
    "id": "food_bits",
    "cat": "food",
    "name": "chopped food (takes the colour of what was chopped)",
@@ -3849,6 +4206,177 @@
    },
    "fbx": "Assets/Art/Catalogue/food/food_bits.fbx",
    "thumb": "Art/catalogue/final/food/food_bits.png"
+  },
+  {
+   "id": "food_black_bean_sauce",
+   "cat": "food",
+   "name": "jar of black bean and garlic sauce",
+   "size": [
+    0.092,
+    0.092,
+    0.12
+   ],
+   "tris": 2704,
+   "materials": {
+    "glass_clear": "#E4F4F2",
+    "food_black_bean_sauce": "#2A1E18",
+    "food_black_bean_sauce_2": "#141010",
+    "label_food_black_bean_sauce": "#FFFFFF",
+    "metal_lid_2A2A2E": "#2A2A2E"
+   },
+   "fbx": "Assets/Art/Catalogue/food/food_black_bean_sauce.fbx",
+   "thumb": "Art/catalogue/final/food/food_black_bean_sauce.png",
+   "textures": {
+    "label_food_black_bean_sauce": {
+     "tex": "Assets/Art/Catalogue/food/tex/label_food_black_bean_sauce.png",
+     "lum": 0.1634
+    }
+   }
+  },
+  {
+   "id": "food_black_beans",
+   "cat": "food",
+   "name": "1 kg clear-fronted bag of dried black beans",
+   "size": [
+    0.12,
+    0.074,
+    0.184
+   ],
+   "tris": 2850,
+   "materials": {
+    "label_food_black_beans": "#FFFFFF",
+    "glass_clear": "#E4F4F2",
+    "plastic_black_beans_plain": "#1C1C1C",
+    "food_black_beans_fill": "#251A1E",
+    "food_black_beans": "#2A1E22"
+   },
+   "fbx": "Assets/Art/Catalogue/food/food_black_beans.fbx",
+   "thumb": "Art/catalogue/final/food/food_black_beans.png",
+   "textures": {
+    "label_food_black_beans": {
+     "tex": "Assets/Art/Catalogue/food/tex/label_food_black_beans.png",
+     "lum": 0.2441
+    }
+   }
+  },
+  {
+   "id": "food_black_pepper",
+   "cat": "food",
+   "name": "black peppercorn grinder with a clear body",
+   "size": [
+    0.059,
+    0.059,
+    0.14
+   ],
+   "tris": 1540,
+   "materials": {
+    "glass_clear": "#E4F4F2",
+    "food_black_pepper": "#3A3430",
+    "label_food_black_pepper": "#FFFFFF",
+    "plastic_cap_2A2A2E": "#2A2A2E"
+   },
+   "fbx": "Assets/Art/Catalogue/food/food_black_pepper.fbx",
+   "thumb": "Art/catalogue/final/food/food_black_pepper.png",
+   "textures": {
+    "label_food_black_pepper": {
+     "tex": "Assets/Art/Catalogue/food/tex/label_food_black_pepper.png",
+     "lum": 0.1925
+    }
+   }
+  },
+  {
+   "id": "food_black_tea",
+   "cat": "food",
+   "name": "box of loose black tea with a samovar on it",
+   "size": [
+    0.095,
+    0.04,
+    0.141
+   ],
+   "tris": 216,
+   "materials": {
+    "label_food_black_tea": "#FFFFFF",
+    "paper_card_white": "#F2EFE6"
+   },
+   "fbx": "Assets/Art/Catalogue/food/food_black_tea.fbx",
+   "thumb": "Art/catalogue/final/food/food_black_tea.png",
+   "textures": {
+    "label_food_black_tea": {
+     "tex": "Assets/Art/Catalogue/food/tex/label_food_black_tea.png",
+     "lum": 0.1461
+    }
+   }
+  },
+  {
+   "id": "food_black_vinegar",
+   "cat": "food",
+   "name": "glass bottle of dark Chinkiang vinegar, yellow label",
+   "size": [
+    0.071,
+    0.071,
+    0.252
+   ],
+   "tris": 2212,
+   "materials": {
+    "glass_clear": "#E4F4F2",
+    "food_black_vinegar_liquid": "#2A160C",
+    "label_food_black_vinegar": "#FFFFFF",
+    "plastic_cap_C8202F": "#C8202F"
+   },
+   "fbx": "Assets/Art/Catalogue/food/food_black_vinegar.fbx",
+   "thumb": "Art/catalogue/final/food/food_black_vinegar.png",
+   "textures": {
+    "label_food_black_vinegar": {
+     "tex": "Assets/Art/Catalogue/food/tex/label_food_black_vinegar.png",
+     "lum": 0.4756
+    }
+   }
+  },
+  {
+   "id": "food_blueberries",
+   "cat": "food",
+   "name": "a punnet of blueberries",
+   "size": [
+    0.121,
+    0.091,
+    0.035
+   ],
+   "tris": 6856,
+   "materials": {
+    "glass_clear": "#E6F4F7",
+    "paper_label_white": "#FBF8F0",
+    "paper_label_blue": "#5A6EB0",
+    "paper_tag_ink": "#4A4038",
+    "food_blueberry": "#4E5E96",
+    "food_blueberry_deep": "#3F4C82",
+    "food_blueberry_crown": "#2E2C48"
+   },
+   "fbx": "Assets/Art/Catalogue/food/food_blueberries.fbx",
+   "thumb": "Art/catalogue/final/food/food_blueberries.png"
+  },
+  {
+   "id": "food_brandy_butter",
+   "cat": "food",
+   "name": "a round tub of brandy butter with a holly print",
+   "size": [
+    0.102,
+    0.107,
+    0.083
+   ],
+   "tris": 2212,
+   "materials": {
+    "plastic_brandy_butter_plain": "#7A1E28",
+    "label_food_brandy_butter": "#FFFFFF",
+    "plastic_cap_2E6B3E": "#2E6B3E"
+   },
+   "fbx": "Assets/Art/Catalogue/food/food_brandy_butter.fbx",
+   "thumb": "Art/catalogue/final/food/food_brandy_butter.png",
+   "textures": {
+    "label_food_brandy_butter": {
+     "tex": "Assets/Art/Catalogue/food/tex/label_food_brandy_butter.png",
+     "lum": 0.2703
+    }
+   }
   },
   {
    "id": "food_bread",
@@ -3869,6 +4397,49 @@
    "thumb": "Art/catalogue/final/food/food_bread.png"
   },
   {
+   "id": "food_bread_rolls",
+   "cat": "food",
+   "name": "a paper bag of six soft white rolls",
+   "size": [
+    0.163,
+    0.105,
+    0.228
+   ],
+   "tris": 6296,
+   "materials": {
+    "paper_bakery_bag": "#F7F2E8",
+    "glass_film": "#EEF4F6",
+    "paper_bakery_print_blue": "#5B86C2",
+    "paper_bakery_bag_inside": "#EDE4D2",
+    "food_roll_crust": "#E4AE6C",
+    "food_roll_side": "#F4DDB4"
+   },
+   "fbx": "Assets/Art/Catalogue/food/food_bread_rolls.fbx",
+   "thumb": "Art/catalogue/final/food/food_bread_rolls.png"
+  },
+  {
+   "id": "food_bread_sauce",
+   "cat": "food",
+   "name": "a sachet of bread sauce mix",
+   "size": [
+    0.109,
+    0.14,
+    0.008
+   ],
+   "tris": 560,
+   "materials": {
+    "label_food_bread_sauce": "#FFFFFF"
+   },
+   "fbx": "Assets/Art/Catalogue/food/food_bread_sauce.fbx",
+   "thumb": "Art/catalogue/final/food/food_bread_sauce.png",
+   "textures": {
+    "label_food_bread_sauce": {
+     "tex": "Assets/Art/Catalogue/food/tex/label_food_bread_sauce.png",
+     "lum": 0.4932
+    }
+   }
+  },
+  {
    "id": "food_broccoli",
    "cat": "food",
    "name": "a head of broccoli",
@@ -3884,6 +4455,55 @@
    },
    "fbx": "Assets/Art/Catalogue/food/food_broccoli.fbx",
    "thumb": "Art/catalogue/final/food/food_broccoli.png"
+  },
+  {
+   "id": "food_brown_sugar",
+   "cat": "food",
+   "name": "500 g bag of soft light brown sugar",
+   "size": [
+    0.102,
+    0.063,
+    0.156
+   ],
+   "tris": 1332,
+   "materials": {
+    "label_food_brown_sugar": "#FFFFFF",
+    "plastic_brown_sugar_plain": "#8E5A2A"
+   },
+   "fbx": "Assets/Art/Catalogue/food/food_brown_sugar.fbx",
+   "thumb": "Art/catalogue/final/food/food_brown_sugar.png",
+   "textures": {
+    "label_food_brown_sugar": {
+     "tex": "Assets/Art/Catalogue/food/tex/label_food_brown_sugar.png",
+     "lum": 0.3558
+    }
+   }
+  },
+  {
+   "id": "food_buckwheat",
+   "cat": "food",
+   "name": "900 g bag of roasted buckwheat (grechka)",
+   "size": [
+    0.12,
+    0.074,
+    0.184
+   ],
+   "tris": 2850,
+   "materials": {
+    "label_food_buckwheat": "#FFFFFF",
+    "glass_clear": "#E4F4F2",
+    "plastic_buckwheat_plain": "#8E5A2A",
+    "food_buckwheat_fill": "#946A41",
+    "food_buckwheat": "#A8784A"
+   },
+   "fbx": "Assets/Art/Catalogue/food/food_buckwheat.fbx",
+   "thumb": "Art/catalogue/final/food/food_buckwheat.png",
+   "textures": {
+    "label_food_buckwheat": {
+     "tex": "Assets/Art/Catalogue/food/tex/label_food_buckwheat.png",
+     "lum": 0.3725
+    }
+   }
   },
   {
    "id": "food_butter",
@@ -3904,6 +4524,100 @@
    "thumb": "Art/catalogue/final/food/food_butter.png"
   },
   {
+   "id": "food_cabbage",
+   "cat": "food",
+   "name": "a pale white cabbage",
+   "size": [
+    0.196,
+    0.206,
+    0.15
+   ],
+   "tris": 4884,
+   "materials": {
+    "food_cabbage_heart": "#E2ECB8",
+    "food_cabbage_leaf": "#D6E5AA",
+    "food_cabbage_vein": "#F1F4DA",
+    "food_cabbage_outer": "#A6C67C",
+    "food_cabbage_cut": "#EEF0D0"
+   },
+   "fbx": "Assets/Art/Catalogue/food/food_cabbage.fbx",
+   "thumb": "Art/catalogue/final/food/food_cabbage.png"
+  },
+  {
+   "id": "food_calabresa",
+   "cat": "food",
+   "name": "vacuum pack of a smoked calabresa sausage ring",
+   "size": [
+    0.25,
+    0.165,
+    0.028
+   ],
+   "tris": 1340,
+   "materials": {
+    "food_calabresa": "#A8402E",
+    "glass_clear": "#E4F4F2",
+    "label_food_calabresa": "#FFFFFF"
+   },
+   "fbx": "Assets/Art/Catalogue/food/food_calabresa.fbx",
+   "thumb": "Art/catalogue/final/food/food_calabresa.png",
+   "textures": {
+    "label_food_calabresa": {
+     "tex": "Assets/Art/Catalogue/food/tex/label_food_calabresa.png",
+     "lum": 0.3465
+    }
+   }
+  },
+  {
+   "id": "food_carioca_beans",
+   "cat": "food",
+   "name": "1 kg bag of speckled carioca beans",
+   "size": [
+    0.12,
+    0.074,
+    0.184
+   ],
+   "tris": 2850,
+   "materials": {
+    "label_food_carioca_beans": "#FFFFFF",
+    "glass_clear": "#E4F4F2",
+    "plastic_carioca_beans_plain": "#E2762A",
+    "food_carioca_beans_fill": "#A28864",
+    "food_carioca_beans": "#B89A72"
+   },
+   "fbx": "Assets/Art/Catalogue/food/food_carioca_beans.fbx",
+   "thumb": "Art/catalogue/final/food/food_carioca_beans.png",
+   "textures": {
+    "label_food_carioca_beans": {
+     "tex": "Assets/Art/Catalogue/food/tex/label_food_carioca_beans.png",
+     "lum": 0.4674
+    }
+   }
+  },
+  {
+   "id": "food_carne_seca",
+   "cat": "food",
+   "name": "vacuum pack of salted dried beef",
+   "size": [
+    0.2,
+    0.132,
+    0.021
+   ],
+   "tris": 1654,
+   "materials": {
+    "food_carne_seca": "#8E3A2A",
+    "glass_clear": "#E4F4F2",
+    "label_food_carne_seca": "#FFFFFF"
+   },
+   "fbx": "Assets/Art/Catalogue/food/food_carne_seca.fbx",
+   "thumb": "Art/catalogue/final/food/food_carne_seca.png",
+   "textures": {
+    "label_food_carne_seca": {
+     "tex": "Assets/Art/Catalogue/food/tex/label_food_carne_seca.png",
+     "lum": 0.2664
+    }
+   }
+  },
+  {
    "id": "food_carrot",
    "cat": "food",
    "name": "a carrot with its tops",
@@ -3920,6 +4634,92 @@
    },
    "fbx": "Assets/Art/Catalogue/food/food_carrot.fbx",
    "thumb": "Art/catalogue/final/food/food_carrot.png"
+  },
+  {
+   "id": "food_cassava",
+   "cat": "food",
+   "name": "a cassava root (mandioca), dark bark-like skin",
+   "size": [
+    0.312,
+    0.07,
+    0.071
+   ],
+   "tris": 4062,
+   "materials": {
+    "food_cassava_bark": "#7A5236",
+    "food_cassava_scuff": "#A27458",
+    "food_cassava_inner": "#C8988A",
+    "food_cassava_flesh": "#F4EDD8",
+    "food_cassava_cortex": "#E3C6B2",
+    "food_cassava_wax": "#EFE2BE"
+   },
+   "fbx": "Assets/Art/Catalogue/food/food_cassava.fbx",
+   "thumb": "Art/catalogue/final/food/food_cassava.png"
+  },
+  {
+   "id": "food_cassava_flour",
+   "cat": "food",
+   "name": "500 g bag of toasted cassava flour (farinha de mandioca)",
+   "size": [
+    0.14,
+    0.04,
+    0.201
+   ],
+   "tris": 1664,
+   "materials": {
+    "label_food_cassava_flour": "#FFFFFF",
+    "glass_clear": "#E4F4F2",
+    "plastic_cassava_flour_plain": "#F2C230",
+    "food_cassava_flour_fill": "#D1C5A2"
+   },
+   "fbx": "Assets/Art/Catalogue/food/food_cassava_flour.fbx",
+   "thumb": "Art/catalogue/final/food/food_cassava_flour.png",
+   "textures": {
+    "label_food_cassava_flour": {
+     "tex": "Assets/Art/Catalogue/food/tex/label_food_cassava_flour.png",
+     "lum": 0.5875
+    }
+   }
+  },
+  {
+   "id": "food_cauliflower",
+   "cat": "food",
+   "name": "a cauliflower in its leaves",
+   "size": [
+    0.182,
+    0.186,
+    0.11
+   ],
+   "tris": 5184,
+   "materials": {
+    "food_cauli_curd": "#F3EDD8",
+    "food_cauli_leaf": "#6E9C60",
+    "food_cauli_rib": "#E0E9C6",
+    "food_cauli_under": "#9CBC88",
+    "food_cauli_cut": "#E8ECCC"
+   },
+   "fbx": "Assets/Art/Catalogue/food/food_cauliflower.fbx",
+   "thumb": "Art/catalogue/final/food/food_cauliflower.png"
+  },
+  {
+   "id": "food_celery",
+   "cat": "food",
+   "name": "a head of celery",
+   "size": [
+    0.335,
+    0.108,
+    0.084
+   ],
+   "tris": 5152,
+   "materials": {
+    "food_celery_stalk": "#B2D386",
+    "food_celery_cut": "#EAF0D2",
+    "food_celery_inner": "#D8EAB0",
+    "food_celery_leaf": "#8DC05C",
+    "food_celery_base": "#E0E3BE"
+   },
+   "fbx": "Assets/Art/Catalogue/food/food_celery.fbx",
+   "thumb": "Art/catalogue/final/food/food_celery.png"
   },
   {
    "id": "food_cheese",
@@ -3939,6 +4739,30 @@
    "thumb": "Art/catalogue/final/food/food_cheese.png"
   },
   {
+   "id": "food_chestnuts",
+   "cat": "food",
+   "name": "vacuum pack of cooked peeled chestnuts",
+   "size": [
+    0.15,
+    0.099,
+    0.02
+   ],
+   "tris": 2104,
+   "materials": {
+    "food_chestnuts": "#7A4A2A",
+    "glass_clear": "#E4F4F2",
+    "label_food_chestnuts": "#FFFFFF"
+   },
+   "fbx": "Assets/Art/Catalogue/food/food_chestnuts.fbx",
+   "thumb": "Art/catalogue/final/food/food_chestnuts.png",
+   "textures": {
+    "label_food_chestnuts": {
+     "tex": "Assets/Art/Catalogue/food/tex/label_food_chestnuts.png",
+     "lum": 0.2656
+    }
+   }
+  },
+  {
    "id": "food_chicken",
    "cat": "food",
    "name": "a chicken breast",
@@ -3954,6 +4778,198 @@
    },
    "fbx": "Assets/Art/Catalogue/food/food_chicken.fbx",
    "thumb": "Art/catalogue/final/food/food_chicken.png"
+  },
+  {
+   "id": "food_chicken_stock",
+   "cat": "food",
+   "name": "small box of eight chicken stock cubes",
+   "size": [
+    0.11,
+    0.037,
+    0.069
+   ],
+   "tris": 216,
+   "materials": {
+    "label_food_chicken_stock": "#FFFFFF",
+    "paper_card_white": "#F2EFE6"
+   },
+   "fbx": "Assets/Art/Catalogue/food/food_chicken_stock.fbx",
+   "thumb": "Art/catalogue/final/food/food_chicken_stock.png",
+   "textures": {
+    "label_food_chicken_stock": {
+     "tex": "Assets/Art/Catalogue/food/tex/label_food_chicken_stock.png",
+     "lum": 0.5366
+    }
+   }
+  },
+  {
+   "id": "food_chicken_thighs",
+   "cat": "food",
+   "name": "a tray of chicken thighs",
+   "size": [
+    0.2,
+    0.15,
+    0.032
+   ],
+   "tris": 5648,
+   "materials": {
+    "paper_soaker_pad": "#F7F7F2",
+    "food_chicken_thigh_meat": "#EFB1A2",
+    "food_chicken_skin": "#F3CDB4",
+    "food_chicken_pore": "#E6B49A",
+    "food_chicken_bone": "#F4E6D4",
+    "plastic_tray_white": "#F3F1EC",
+    "glass_film": "#EEF4F6",
+    "label_food_chicken_thighs": "#FFFFFF"
+   },
+   "fbx": "Assets/Art/Catalogue/food/food_chicken_thighs.fbx",
+   "thumb": "Art/catalogue/final/food/food_chicken_thighs.png",
+   "textures": {
+    "label_food_chicken_thighs": {
+     "tex": "Assets/Art/Catalogue/food/tex/label_food_chicken_thighs.png",
+     "lum": 0.4539
+    }
+   }
+  },
+  {
+   "id": "food_chickpeas",
+   "cat": "food",
+   "name": "400 g tin of chickpeas in water",
+   "size": [
+    0.077,
+    0.077,
+    0.11
+   ],
+   "tris": 2636,
+   "materials": {
+    "metal_tin_C6CBD0": "#C6CBD0",
+    "label_food_chickpeas": "#FFFFFF",
+    "metal_score": "#8E9398"
+   },
+   "fbx": "Assets/Art/Catalogue/food/food_chickpeas.fbx",
+   "thumb": "Art/catalogue/final/food/food_chickpeas.png",
+   "textures": {
+    "label_food_chickpeas": {
+     "tex": "Assets/Art/Catalogue/food/tex/label_food_chickpeas.png",
+     "lum": 0.475
+    }
+   }
+  },
+  {
+   "id": "food_chilli",
+   "cat": "food",
+   "name": "a fresh red chilli",
+   "size": [
+    0.102,
+    0.025,
+    0.016
+   ],
+   "tris": 1322,
+   "materials": {
+    "food_chilli_red": "#D73E30",
+    "food_chilli_calyx": "#5F8E3F",
+    "food_chilli_stem": "#6E8E44"
+   },
+   "fbx": "Assets/Art/Catalogue/food/food_chilli.fbx",
+   "thumb": "Art/catalogue/final/food/food_chilli.png"
+  },
+  {
+   "id": "food_chilli_bean_paste",
+   "cat": "food",
+   "name": "jar of Pixian chilli bean paste (doubanjiang)",
+   "size": [
+    0.092,
+    0.092,
+    0.12
+   ],
+   "tris": 2360,
+   "materials": {
+    "glass_clear": "#E4F4F2",
+    "food_chilli_bean_paste": "#B0301E",
+    "food_chilli_bean_paste_2": "#7A1A10",
+    "label_food_chilli_bean_paste": "#FFFFFF",
+    "metal_lid_C8202F": "#C8202F"
+   },
+   "fbx": "Assets/Art/Catalogue/food/food_chilli_bean_paste.fbx",
+   "thumb": "Art/catalogue/final/food/food_chilli_bean_paste.png",
+   "textures": {
+    "label_food_chilli_bean_paste": {
+     "tex": "Assets/Art/Catalogue/food/tex/label_food_chilli_bean_paste.png",
+     "lum": 0.2212
+    }
+   }
+  },
+  {
+   "id": "food_chilli_oil",
+   "cat": "food",
+   "name": "jar of crispy chilli oil with flakes visible",
+   "size": [
+    0.085,
+    0.085,
+    0.12
+   ],
+   "tris": 2440,
+   "materials": {
+    "glass_clear": "#E4F4F2",
+    "food_chilli_oil": "#A8281A",
+    "food_chilli_oil_2": "#6E1A12",
+    "label_food_chilli_oil": "#FFFFFF",
+    "metal_lid_C8202F": "#C8202F"
+   },
+   "fbx": "Assets/Art/Catalogue/food/food_chilli_oil.fbx",
+   "thumb": "Art/catalogue/final/food/food_chilli_oil.png",
+   "textures": {
+    "label_food_chilli_oil": {
+     "tex": "Assets/Art/Catalogue/food/tex/label_food_chilli_oil.png",
+     "lum": 0.4413
+    }
+   }
+  },
+  {
+   "id": "food_chinese_cabbage",
+   "cat": "food",
+   "name": "a long Chinese leaf (napa cabbage)",
+   "size": [
+    0.293,
+    0.133,
+    0.133
+   ],
+   "tris": 4232,
+   "materials": {
+    "food_napa_heart": "#EFF0C4",
+    "food_napa_leaf": "#DDE9A8",
+    "food_napa_top": "#B4D27A",
+    "food_napa_rib": "#F5F3DF",
+    "food_napa_cut": "#E4DCB4"
+   },
+   "fbx": "Assets/Art/Catalogue/food/food_chinese_cabbage.fbx",
+   "thumb": "Art/catalogue/final/food/food_chinese_cabbage.png"
+  },
+  {
+   "id": "food_chipolatas",
+   "cat": "food",
+   "name": "a tray of pork chipolatas",
+   "size": [
+    0.2,
+    0.15,
+    0.032
+   ],
+   "tris": 4072,
+   "materials": {
+    "food_sausage_raw": "#DC8E7F",
+    "food_sausage_tie": "#F1D9C9",
+    "plastic_tray_black": "#2C2A30",
+    "glass_film": "#EEF4F6",
+    "label_food_chipolatas": "#FFFFFF"
+   },
+   "fbx": "Assets/Art/Catalogue/food/food_chipolatas.fbx",
+   "thumb": "Art/catalogue/final/food/food_chipolatas.png",
+   "textures": {
+    "label_food_chipolatas": {
+     "tex": "Assets/Art/Catalogue/food/tex/label_food_chipolatas.png",
+     "lum": 0.2947
+    }
+   }
   },
   {
    "id": "food_chocolate",
@@ -3974,6 +4990,1000 @@
    "thumb": "Art/catalogue/final/food/food_chocolate.png"
   },
   {
+   "id": "food_chocolate_coins",
+   "cat": "food",
+   "name": "a gold net of foil-wrapped chocolate coins",
+   "size": [
+    0.14,
+    0.078,
+    0.036
+   ],
+   "tris": 6908,
+   "materials": {
+    "metal_coin_goldred": "#D9A444",
+    "metal_coin_gold": "#E6C058",
+    "plastic_net_gold": "#DDB24A",
+    "plastic_clip_red": "#D24E48",
+    "paper_tag_white": "#FBF7EC",
+    "paper_tag_red": "#D24E48",
+    "paper_tag_ink": "#4A4038",
+    "paper_tag_holly": "#3E8A4E"
+   },
+   "fbx": "Assets/Art/Catalogue/food/food_chocolate_coins.fbx",
+   "thumb": "Art/catalogue/final/food/food_chocolate_coins.png"
+  },
+  {
+   "id": "food_chocolate_sprinkles",
+   "cat": "food",
+   "name": "small bag of chocolate granulado sprinkles",
+   "size": [
+    0.108,
+    0.059,
+    0.151
+   ],
+   "tris": 2838,
+   "materials": {
+    "label_food_chocolate_sprinkles": "#FFFFFF",
+    "glass_clear": "#E4F4F2",
+    "plastic_chocolate_sprinkles_plain": "#5A3620",
+    "food_chocolate_sprinkles_fill": "#331C13",
+    "food_chocolate_sprinkles": "#3A2016"
+   },
+   "fbx": "Assets/Art/Catalogue/food/food_chocolate_sprinkles.fbx",
+   "thumb": "Art/catalogue/final/food/food_chocolate_sprinkles.png",
+   "textures": {
+    "label_food_chocolate_sprinkles": {
+     "tex": "Assets/Art/Catalogue/food/tex/label_food_chocolate_sprinkles.png",
+     "lum": 0.2962
+    }
+   }
+  },
+  {
+   "id": "food_chopped_tomatoes",
+   "cat": "food",
+   "name": "400 g tin of chopped tomatoes",
+   "size": [
+    0.077,
+    0.077,
+    0.11
+   ],
+   "tris": 2636,
+   "materials": {
+    "metal_tin_C6CBD0": "#C6CBD0",
+    "label_food_chopped_tomatoes": "#FFFFFF",
+    "metal_score": "#8E9398"
+   },
+   "fbx": "Assets/Art/Catalogue/food/food_chopped_tomatoes.fbx",
+   "thumb": "Art/catalogue/final/food/food_chopped_tomatoes.png",
+   "textures": {
+    "label_food_chopped_tomatoes": {
+     "tex": "Assets/Art/Catalogue/food/tex/label_food_chopped_tomatoes.png",
+     "lum": 0.2833
+    }
+   }
+  },
+  {
+   "id": "food_christmas_cake",
+   "cat": "food",
+   "name": "a round iced Christmas cake with a red ribbon and a holly sprig, on a gold board",
+   "size": [
+    0.201,
+    0.201,
+    0.101
+   ],
+   "tris": 7132,
+   "materials": {
+    "metal_cake_board_gold": "#E3BE5A",
+    "food_icing_white": "#FBF8F2",
+    "fabric_ribbon_red": "#C8202F",
+    "fabric_ribbon_gold_edge": "#E2B84C",
+    "plant_holly_green": "#2F6B3A",
+    "plant_holly_vein": "#7FA868",
+    "plant_holly_berry": "#D01E2A",
+    "plant_holly_berry_end": "#3A1E1A"
+   },
+   "fbx": "Assets/Art/Catalogue/food/food_christmas_cake.fbx",
+   "thumb": "Art/catalogue/final/food/food_christmas_cake.png"
+  },
+  {
+   "id": "food_christmas_pudding",
+   "cat": "food",
+   "name": "a Christmas pudding in a plastic basin with a lid and a printed sleeve",
+   "size": [
+    0.142,
+    0.142,
+    0.114
+   ],
+   "tris": 1440,
+   "materials": {
+    "plastic_basin_white": "#F4F2EC",
+    "label_food_christmas_pudding": "#FFFFFF"
+   },
+   "fbx": "Assets/Art/Catalogue/food/food_christmas_pudding.fbx",
+   "thumb": "Art/catalogue/final/food/food_christmas_pudding.png",
+   "textures": {
+    "label_food_christmas_pudding": {
+     "tex": "Assets/Art/Catalogue/food/tex/label_food_christmas_pudding.png",
+     "lum": 0.2447
+    }
+   }
+  },
+  {
+   "id": "food_cinnamon",
+   "cat": "food",
+   "name": "glass spice jar of ground cinnamon",
+   "size": [
+    0.047,
+    0.047,
+    0.102
+   ],
+   "tris": 1780,
+   "materials": {
+    "glass_clear": "#E4F4F2",
+    "food_cinnamon": "#A86A3A",
+    "label_food_cinnamon": "#FFFFFF",
+    "plastic_cap_2A2A2E": "#2A2A2E",
+    "plastic_sifter_hole": "#3A3632"
+   },
+   "fbx": "Assets/Art/Catalogue/food/food_cinnamon.fbx",
+   "thumb": "Art/catalogue/final/food/food_cinnamon.png",
+   "textures": {
+    "label_food_cinnamon": {
+     "tex": "Assets/Art/Catalogue/food/tex/label_food_cinnamon.png",
+     "lum": 0.4721
+    }
+   }
+  },
+  {
+   "id": "food_clementine",
+   "cat": "food",
+   "name": "a net of clementines",
+   "size": [
+    0.24,
+    0.125,
+    0.092
+   ],
+   "tris": 7868,
+   "materials": {
+    "food_clementine_peel": "#F48C2E",
+    "food_clementine_stub": "#7A6E44",
+    "food_clementine_calyx": "#7E9246",
+    "plastic_net_red": "#E2553E",
+    "metal_net_clip": "#C9CDD4",
+    "paper_tag_white": "#FBF7EC",
+    "paper_tag_orange": "#F2963C",
+    "paper_tag_ink": "#4A4038",
+    "paper_tag_leaf": "#5E9E4E"
+   },
+   "fbx": "Assets/Art/Catalogue/food/food_clementine.fbx",
+   "thumb": "Art/catalogue/final/food/food_clementine.png"
+  },
+  {
+   "id": "food_cloves",
+   "cat": "food",
+   "name": "glass spice jar of whole cloves",
+   "size": [
+    0.047,
+    0.047,
+    0.102
+   ],
+   "tris": 1780,
+   "materials": {
+    "glass_clear": "#E4F4F2",
+    "food_cloves": "#5A3020",
+    "label_food_cloves": "#FFFFFF",
+    "plastic_cap_2A2A2E": "#2A2A2E",
+    "plastic_sifter_hole": "#3A3632"
+   },
+   "fbx": "Assets/Art/Catalogue/food/food_cloves.fbx",
+   "thumb": "Art/catalogue/final/food/food_cloves.png",
+   "textures": {
+    "label_food_cloves": {
+     "tex": "Assets/Art/Catalogue/food/tex/label_food_cloves.png",
+     "lum": 0.2945
+    }
+   }
+  },
+  {
+   "id": "food_cocoa",
+   "cat": "food",
+   "name": "tin of cocoa powder (chocolate em p\u00f3 50%)",
+   "size": [
+    0.092,
+    0.092,
+    0.137
+   ],
+   "tris": 1608,
+   "materials": {
+    "metal_tin_C6CBD0": "#C6CBD0",
+    "metal_tin_F2D27A": "#F2D27A",
+    "metal_tin_gold": "#D8BC78",
+    "label_food_cocoa": "#FFFFFF"
+   },
+   "fbx": "Assets/Art/Catalogue/food/food_cocoa.fbx",
+   "thumb": "Art/catalogue/final/food/food_cocoa.png",
+   "textures": {
+    "label_food_cocoa": {
+     "tex": "Assets/Art/Catalogue/food/tex/label_food_cocoa.png",
+     "lum": 0.2834
+    }
+   }
+  },
+  {
+   "id": "food_coconut_milk",
+   "cat": "food",
+   "name": "200 ml glass bottle of leite de coco",
+   "size": [
+    0.055,
+    0.055,
+    0.182
+   ],
+   "tris": 2212,
+   "materials": {
+    "glass_clear": "#E4F4F2",
+    "food_coconut_milk_liquid": "#FBF8F0",
+    "label_food_coconut_milk": "#FFFFFF",
+    "plastic_cap_F4F4F0": "#F4F4F0"
+   },
+   "fbx": "Assets/Art/Catalogue/food/food_coconut_milk.fbx",
+   "thumb": "Art/catalogue/final/food/food_coconut_milk.png",
+   "textures": {
+    "label_food_coconut_milk": {
+     "tex": "Assets/Art/Catalogue/food/tex/label_food_coconut_milk.png",
+     "lum": 0.7648
+    }
+   }
+  },
+  {
+   "id": "food_cod",
+   "cat": "food",
+   "name": "two thick white cod fillets on a tray",
+   "size": [
+    0.2,
+    0.15,
+    0.037
+   ],
+   "tris": 5360,
+   "materials": {
+    "paper_soaker_pad": "#F7F7F2",
+    "food_cod_skin": "#8E949C",
+    "food_cod": "#F4F0EA",
+    "food_cod_flake": "#DCD4CC",
+    "plastic_tray_black": "#2C2A30",
+    "glass_film": "#EEF4F6"
+   },
+   "fbx": "Assets/Art/Catalogue/food/food_cod.fbx",
+   "thumb": "Art/catalogue/final/food/food_cod.png"
+  },
+  {
+   "id": "food_coffee",
+   "cat": "food",
+   "name": "500 g vacuum brick of ground coffee",
+   "size": [
+    0.16,
+    0.106,
+    0.024
+   ],
+   "tris": 888,
+   "materials": {
+    "food_coffee_fill": "#332015",
+    "plastic_coffee_plain": "#8E1F2C",
+    "label_food_coffee": "#FFFFFF"
+   },
+   "fbx": "Assets/Art/Catalogue/food/food_coffee.fbx",
+   "thumb": "Art/catalogue/final/food/food_coffee.png",
+   "textures": {
+    "label_food_coffee": {
+     "tex": "Assets/Art/Catalogue/food/tex/label_food_coffee.png",
+     "lum": 0.2762
+    }
+   }
+  },
+  {
+   "id": "food_cola",
+   "cat": "food",
+   "name": "a 330 ml can of cola, red",
+   "size": [
+    0.069,
+    0.069,
+    0.12
+   ],
+   "tris": 1884,
+   "materials": {
+    "metal_can": "#CDD2D6",
+    "label_food_cola": "#FFFFFF",
+    "metal_score": "#8E9398"
+   },
+   "fbx": "Assets/Art/Catalogue/food/food_cola.fbx",
+   "thumb": "Art/catalogue/final/food/food_cola.png",
+   "textures": {
+    "label_food_cola": {
+     "tex": "Assets/Art/Catalogue/food/tex/label_food_cola.png",
+     "lum": 0.2759
+    }
+   }
+  },
+  {
+   "id": "food_collard_greens",
+   "cat": "food",
+   "name": "a bunch of collard greens (couve)",
+   "size": [
+    0.382,
+    0.261,
+    0.044
+   ],
+   "tris": 6076,
+   "materials": {
+    "food_collard_leaf": "#4E8454",
+    "food_collard_rib": "#D9E7C9",
+    "food_collard_under": "#80A87E",
+    "food_collard_stem": "#BDD5A9",
+    "rubber_band_red": "#D2524A"
+   },
+   "fbx": "Assets/Art/Catalogue/food/food_collard_greens.fbx",
+   "thumb": "Art/catalogue/final/food/food_collard_greens.png"
+  },
+  {
+   "id": "food_condensed_milk",
+   "cat": "food",
+   "name": "395 g tin of sweetened condensed milk, blue label",
+   "size": [
+    0.071,
+    0.071,
+    0.1
+   ],
+   "tris": 2176,
+   "materials": {
+    "metal_tin_C6CBD0": "#C6CBD0",
+    "label_food_condensed_milk": "#FFFFFF"
+   },
+   "fbx": "Assets/Art/Catalogue/food/food_condensed_milk.fbx",
+   "thumb": "Art/catalogue/final/food/food_condensed_milk.png",
+   "textures": {
+    "label_food_condensed_milk": {
+     "tex": "Assets/Art/Catalogue/food/tex/label_food_condensed_milk.png",
+     "lum": 0.3426
+    }
+   }
+  },
+  {
+   "id": "food_coriander",
+   "cat": "food",
+   "name": "a bunch of coriander",
+   "size": [
+    0.26,
+    0.125,
+    0.03
+   ],
+   "tris": 7004,
+   "materials": {
+    "food_coriander_leaf": "#5CA844",
+    "food_coriander_under": "#7EBA62",
+    "food_coriander_stem": "#94C06A",
+    "food_coriander_root": "#E6DCC0",
+    "rubber_band_red": "#D2524A"
+   },
+   "fbx": "Assets/Art/Catalogue/food/food_coriander.fbx",
+   "thumb": "Art/catalogue/final/food/food_coriander.png"
+  },
+  {
+   "id": "food_cornflour",
+   "cat": "food",
+   "name": "500 g box of cornflour, yellow and blue",
+   "size": [
+    0.109,
+    0.045,
+    0.161
+   ],
+   "tris": 216,
+   "materials": {
+    "label_food_cornflour": "#FFFFFF",
+    "paper_card_white": "#F2EFE6"
+   },
+   "fbx": "Assets/Art/Catalogue/food/food_cornflour.fbx",
+   "thumb": "Art/catalogue/final/food/food_cornflour.png",
+   "textures": {
+    "label_food_cornflour": {
+     "tex": "Assets/Art/Catalogue/food/tex/label_food_cornflour.png",
+     "lum": 0.5339
+    }
+   }
+  },
+  {
+   "id": "food_courgette",
+   "cat": "food",
+   "name": "a courgette",
+   "size": [
+    0.205,
+    0.043,
+    0.04
+   ],
+   "tris": 2636,
+   "materials": {
+    "food_courgette_skin": "#4A7A3E",
+    "food_courgette_speck": "#88AA68",
+    "food_courgette_stalk": "#8BA162",
+    "food_courgette_scar": "#BFB070"
+   },
+   "fbx": "Assets/Art/Catalogue/food/food_courgette.fbx",
+   "thumb": "Art/catalogue/final/food/food_courgette.png"
+  },
+  {
+   "id": "food_couscous",
+   "cat": "food",
+   "name": "500 g box of couscous, sand yellow",
+   "size": [
+    0.126,
+    0.054,
+    0.181
+   ],
+   "tris": 216,
+   "materials": {
+    "label_food_couscous": "#FFFFFF",
+    "paper_card_white": "#F2EFE6"
+   },
+   "fbx": "Assets/Art/Catalogue/food/food_couscous.fbx",
+   "thumb": "Art/catalogue/final/food/food_couscous.png",
+   "textures": {
+    "label_food_couscous": {
+     "tex": "Assets/Art/Catalogue/food/tex/label_food_couscous.png",
+     "lum": 0.4912
+    }
+   }
+  },
+  {
+   "id": "food_crackers",
+   "cat": "food",
+   "name": "a window box of six red and gold Christmas crackers",
+   "size": [
+    0.36,
+    0.065,
+    0.26
+   ],
+   "tris": 216,
+   "materials": {
+    "label_food_crackers": "#FFFFFF",
+    "paper_card_white": "#F2EFE6"
+   },
+   "fbx": "Assets/Art/Catalogue/food/food_crackers.fbx",
+   "thumb": "Art/catalogue/final/food/food_crackers.png",
+   "textures": {
+    "label_food_crackers": {
+     "tex": "Assets/Art/Catalogue/food/tex/label_food_crackers.png",
+     "lum": 0.1646
+    }
+   }
+  },
+  {
+   "id": "food_cranberries",
+   "cat": "food",
+   "name": "a punnet of fresh cranberries",
+   "size": [
+    0.116,
+    0.086,
+    0.037
+   ],
+   "tris": 6856,
+   "materials": {
+    "glass_clear": "#E6F4F7",
+    "paper_label_white": "#FBF8F0",
+    "paper_label_red": "#C84A56",
+    "paper_tag_ink": "#4A4038",
+    "food_cranberry": "#B9303E",
+    "food_cranberry_bright": "#CC4250",
+    "food_cranberry_dark": "#962634",
+    "food_cranberry_end": "#5C2228"
+   },
+   "fbx": "Assets/Art/Catalogue/food/food_cranberries.fbx",
+   "thumb": "Art/catalogue/final/food/food_cranberries.png"
+  },
+  {
+   "id": "food_cranberry_juice",
+   "cat": "food",
+   "name": "a 1 l bottle of cranberry juice drink",
+   "size": [
+    0.085,
+    0.085,
+    0.281
+   ],
+   "tris": 2378,
+   "materials": {
+    "glass_clear": "#E4F4F2",
+    "food_cranberry_juice_drink": "#A8182A",
+    "label_food_cranberry_juice": "#FFFFFF",
+    "plastic_cap_FFFFFF": "#FFFFFF"
+   },
+   "fbx": "Assets/Art/Catalogue/food/food_cranberry_juice.fbx",
+   "thumb": "Art/catalogue/final/food/food_cranberry_juice.png",
+   "textures": {
+    "label_food_cranberry_juice": {
+     "tex": "Assets/Art/Catalogue/food/tex/label_food_cranberry_juice.png",
+     "lum": 0.2948
+    }
+   }
+  },
+  {
+   "id": "food_cranberry_sauce",
+   "cat": "food",
+   "name": "a jar of cranberry sauce",
+   "size": [
+    0.08,
+    0.08,
+    0.11
+   ],
+   "tris": 2272,
+   "materials": {
+    "glass_clear": "#E4F4F2",
+    "food_cranberry_sauce": "#8E0A20",
+    "food_cranberry_sauce_2": "#6A0818",
+    "label_food_cranberry_sauce": "#FFFFFF",
+    "metal_lid_D8BC78": "#D8BC78"
+   },
+   "fbx": "Assets/Art/Catalogue/food/food_cranberry_sauce.fbx",
+   "thumb": "Art/catalogue/final/food/food_cranberry_sauce.png",
+   "textures": {
+    "label_food_cranberry_sauce": {
+     "tex": "Assets/Art/Catalogue/food/tex/label_food_cranberry_sauce.png",
+     "lum": 0.3434
+    }
+   }
+  },
+  {
+   "id": "food_crisps",
+   "cat": "food",
+   "name": "a sharing bag of ready salted crisps",
+   "size": [
+    0.168,
+    0.048,
+    0.241
+   ],
+   "tris": 1180,
+   "materials": {
+    "label_food_crisps": "#FFFFFF",
+    "plastic_crisps_plain": "#C8202F"
+   },
+   "fbx": "Assets/Art/Catalogue/food/food_crisps.fbx",
+   "thumb": "Art/catalogue/final/food/food_crisps.png",
+   "textures": {
+    "label_food_crisps": {
+     "tex": "Assets/Art/Catalogue/food/tex/label_food_crisps.png",
+     "lum": 0.4078
+    }
+   }
+  },
+  {
+   "id": "food_croissants",
+   "cat": "food",
+   "name": "a clear-windowed bag of four croissants",
+   "size": [
+    0.206,
+    0.144,
+    0.05
+   ],
+   "tris": 5264,
+   "materials": {
+    "paper_croissant_bag": "#F4ECDC",
+    "glass_film": "#EEF4F6",
+    "paper_croissant_print": "#D9A84A",
+    "paper_bakery_bag_inside": "#EDE4D2",
+    "food_croissant_crust": "#D6973E",
+    "food_croissant_layer": "#EFC57A"
+   },
+   "fbx": "Assets/Art/Catalogue/food/food_croissants.fbx",
+   "thumb": "Art/catalogue/final/food/food_croissants.png"
+  },
+  {
+   "id": "food_cucumber",
+   "cat": "food",
+   "name": "a cucumber",
+   "size": [
+    0.3,
+    0.052,
+    0.052
+   ],
+   "tris": 4480,
+   "materials": {
+    "food_cucumber_skin": "#477E3F",
+    "food_cucumber_stripe": "#6E9E58",
+    "food_cucumber_dot": "#9DC27C",
+    "food_cucumber_stalk": "#8C9C5A",
+    "food_cucumber_scar": "#A89A5E"
+   },
+   "fbx": "Assets/Art/Catalogue/food/food_cucumber.fbx",
+   "thumb": "Art/catalogue/final/food/food_cucumber.png"
+  },
+  {
+   "id": "food_curry_powder",
+   "cat": "food",
+   "name": "glass spice jar of medium curry powder",
+   "size": [
+    0.047,
+    0.047,
+    0.102
+   ],
+   "tris": 1780,
+   "materials": {
+    "glass_clear": "#E4F4F2",
+    "food_curry_powder": "#D8A02A",
+    "label_food_curry_powder": "#FFFFFF",
+    "plastic_cap_2A2A2E": "#2A2A2E",
+    "plastic_sifter_hole": "#3A3632"
+   },
+   "fbx": "Assets/Art/Catalogue/food/food_curry_powder.fbx",
+   "thumb": "Art/catalogue/final/food/food_curry_powder.png",
+   "textures": {
+    "label_food_curry_powder": {
+     "tex": "Assets/Art/Catalogue/food/tex/label_food_curry_powder.png",
+     "lum": 0.464
+    }
+   }
+  },
+  {
+   "id": "food_custard",
+   "cat": "food",
+   "name": "a 500 g carton of fresh custard",
+   "size": [
+    0.058,
+    0.058,
+    0.16
+   ],
+   "tris": 162,
+   "materials": {
+    "label_food_custard": "#FFFFFF",
+    "plastic_custard_plain": "#F2C83A"
+   },
+   "fbx": "Assets/Art/Catalogue/food/food_custard.fbx",
+   "thumb": "Art/catalogue/final/food/food_custard.png",
+   "textures": {
+    "label_food_custard": {
+     "tex": "Assets/Art/Catalogue/food/tex/label_food_custard.png",
+     "lum": 0.5284
+    }
+   }
+  },
+  {
+   "id": "food_dark_soy",
+   "cat": "food",
+   "name": "500 ml glass bottle of dark soy sauce, black and gold label",
+   "size": [
+    0.071,
+    0.071,
+    0.252
+   ],
+   "tris": 2212,
+   "materials": {
+    "glass_clear": "#E4F4F2",
+    "food_dark_soy_liquid": "#3A1E10",
+    "label_food_dark_soy": "#FFFFFF",
+    "plastic_cap_1E1E22": "#1E1E22"
+   },
+   "fbx": "Assets/Art/Catalogue/food/food_dark_soy.fbx",
+   "thumb": "Art/catalogue/final/food/food_dark_soy.png",
+   "textures": {
+    "label_food_dark_soy": {
+     "tex": "Assets/Art/Catalogue/food/tex/label_food_dark_soy.png",
+     "lum": 0.1567
+    }
+   }
+  },
+  {
+   "id": "food_dende_oil",
+   "cat": "food",
+   "name": "500 ml bottle of deep orange azeite de dend\u00ea",
+   "size": [
+    0.067,
+    0.067,
+    0.228
+   ],
+   "tris": 2528,
+   "materials": {
+    "glass_clear": "#E4F4F2",
+    "food_dende_oil_oil": "#E0601A",
+    "label_food_dende_oil": "#FFFFFF",
+    "plastic_cap_8E1F2C": "#8E1F2C"
+   },
+   "fbx": "Assets/Art/Catalogue/food/food_dende_oil.fbx",
+   "thumb": "Art/catalogue/final/food/food_dende_oil.png",
+   "textures": {
+    "label_food_dende_oil": {
+     "tex": "Assets/Art/Catalogue/food/tex/label_food_dende_oil.png",
+     "lum": 0.539
+    }
+   }
+  },
+  {
+   "id": "food_desiccated_coconut",
+   "cat": "food",
+   "name": "pouch of grated coconut (coco ralado)",
+   "size": [
+    0.115,
+    0.063,
+    0.161
+   ],
+   "tris": 1316,
+   "materials": {
+    "label_food_desiccated_coconut": "#FFFFFF",
+    "plastic_desiccated_coconut_plain": "#2E7D4F"
+   },
+   "fbx": "Assets/Art/Catalogue/food/food_desiccated_coconut.fbx",
+   "thumb": "Art/catalogue/final/food/food_desiccated_coconut.png",
+   "textures": {
+    "label_food_desiccated_coconut": {
+     "tex": "Assets/Art/Catalogue/food/tex/label_food_desiccated_coconut.png",
+     "lum": 0.4506
+    }
+   }
+  },
+  {
+   "id": "food_digestives",
+   "cat": "food",
+   "name": "a paper-wrapped roll of digestive biscuits",
+   "size": [
+    0.211,
+    0.066,
+    0.063
+   ],
+   "tris": 576,
+   "materials": {
+    "label_food_digestives": "#FFFFFF",
+    "plastic_digestives_plain": "#1E5AA8"
+   },
+   "fbx": "Assets/Art/Catalogue/food/food_digestives.fbx",
+   "thumb": "Art/catalogue/final/food/food_digestives.png",
+   "textures": {
+    "label_food_digestives": {
+     "tex": "Assets/Art/Catalogue/food/tex/label_food_digestives.png",
+     "lum": 0.3262
+    }
+   }
+  },
+  {
+   "id": "food_dill",
+   "cat": "food",
+   "name": "a bunch of fresh dill",
+   "size": [
+    0.254,
+    0.134,
+    0.039
+   ],
+   "tris": 6896,
+   "materials": {
+    "food_dill_stem": "#7DAE5A",
+    "food_dill_frond": "#68A44F",
+    "food_dill_frond_light": "#86B868",
+    "rubber_band_blue": "#4E7FC8"
+   },
+   "fbx": "Assets/Art/Catalogue/food/food_dill.fbx",
+   "thumb": "Art/catalogue/final/food/food_dill.png"
+  },
+  {
+   "id": "food_dinner_mints",
+   "cat": "food",
+   "name": "a flat dark-green box of thin dark-chocolate mints",
+   "size": [
+    0.201,
+    0.124,
+    0.026
+   ],
+   "tris": 208,
+   "materials": {
+    "label_food_dinner_mints": "#FFFFFF"
+   },
+   "fbx": "Assets/Art/Catalogue/food/food_dinner_mints.fbx",
+   "thumb": "Art/catalogue/final/food/food_dinner_mints.png",
+   "textures": {
+    "label_food_dinner_mints": {
+     "tex": "Assets/Art/Catalogue/food/tex/label_food_dinner_mints.png",
+     "lum": 0.1079
+    }
+   }
+  },
+  {
+   "id": "food_doce_de_leite",
+   "cat": "food",
+   "name": "jar of thick caramel doce de leite",
+   "size": [
+    0.092,
+    0.096,
+    0.111
+   ],
+   "tris": 2672,
+   "materials": {
+    "glass_clear": "#E4F4F2",
+    "food_doce_de_leite": "#B87A3A",
+    "label_food_doce_de_leite": "#FFFFFF",
+    "metal_lid_D8BC78": "#D8BC78",
+    "fabric_lid_3A6AB0": "#3A6AB0",
+    "fabric_lid_band": "#E8D8B0"
+   },
+   "fbx": "Assets/Art/Catalogue/food/food_doce_de_leite.fbx",
+   "thumb": "Art/catalogue/final/food/food_doce_de_leite.png",
+   "textures": {
+    "label_food_doce_de_leite": {
+     "tex": "Assets/Art/Catalogue/food/tex/label_food_doce_de_leite.png",
+     "lum": 0.4634
+    }
+   }
+  },
+  {
+   "id": "food_double_cream",
+   "cat": "food",
+   "name": "a 300 ml pot of double cream",
+   "size": [
+    0.102,
+    0.107,
+    0.083
+   ],
+   "tris": 2212,
+   "materials": {
+    "plastic_double_cream_plain": "#F7F0DA",
+    "label_food_double_cream": "#FFFFFF",
+    "plastic_cap_E2B84C": "#E2B84C"
+   },
+   "fbx": "Assets/Art/Catalogue/food/food_double_cream.fbx",
+   "thumb": "Art/catalogue/final/food/food_double_cream.png",
+   "textures": {
+    "label_food_double_cream": {
+     "tex": "Assets/Art/Catalogue/food/tex/label_food_double_cream.png",
+     "lum": 0.7253
+    }
+   }
+  },
+  {
+   "id": "food_dried_chillies",
+   "cat": "food",
+   "name": "clear bag of whole dried red chillies",
+   "size": [
+    0.115,
+    0.063,
+    0.161
+   ],
+   "tris": 2698,
+   "materials": {
+    "label_food_dried_chillies": "#FFFFFF",
+    "glass_clear": "#E4F4F2",
+    "plastic_dried_chillies_plain": "#D52B1E",
+    "food_dried_chillies_fill": "#9F251A",
+    "food_dried_chillies": "#B52A1E",
+    "food_dried_chillies_2": "#7A7A3A"
+   },
+   "fbx": "Assets/Art/Catalogue/food/food_dried_chillies.fbx",
+   "thumb": "Art/catalogue/final/food/food_dried_chillies.png",
+   "textures": {
+    "label_food_dried_chillies": {
+     "tex": "Assets/Art/Catalogue/food/tex/label_food_dried_chillies.png",
+     "lum": 0.4766
+    }
+   }
+  },
+  {
+   "id": "food_dried_sage",
+   "cat": "food",
+   "name": "glass spice jar of rubbed sage",
+   "size": [
+    0.047,
+    0.047,
+    0.102
+   ],
+   "tris": 1780,
+   "materials": {
+    "glass_clear": "#E4F4F2",
+    "food_dried_sage": "#8A9A6A",
+    "label_food_dried_sage": "#FFFFFF",
+    "plastic_cap_2A2A2E": "#2A2A2E",
+    "plastic_sifter_hole": "#3A3632"
+   },
+   "fbx": "Assets/Art/Catalogue/food/food_dried_sage.fbx",
+   "thumb": "Art/catalogue/final/food/food_dried_sage.png",
+   "textures": {
+    "label_food_dried_sage": {
+     "tex": "Assets/Art/Catalogue/food/tex/label_food_dried_sage.png",
+     "lum": 0.4568
+    }
+   }
+  },
+  {
+   "id": "food_dried_shiitake",
+   "cat": "food",
+   "name": "clear stand-up pouch of dried shiitake mushrooms",
+   "size": [
+    0.133,
+    0.075,
+    0.181
+   ],
+   "tris": 2698,
+   "materials": {
+    "label_food_dried_shiitake": "#FFFFFF",
+    "glass_clear": "#E4F4F2",
+    "plastic_dried_shiitake_plain": "#5B3A22",
+    "food_dried_shiitake_fill": "#614128",
+    "food_dried_shiitake_2": "#D9C9A8",
+    "food_dried_shiitake": "#6E4A2E"
+   },
+   "fbx": "Assets/Art/Catalogue/food/food_dried_shiitake.fbx",
+   "thumb": "Art/catalogue/final/food/food_dried_shiitake.png",
+   "textures": {
+    "label_food_dried_shiitake": {
+     "tex": "Assets/Art/Catalogue/food/tex/label_food_dried_shiitake.png",
+     "lum": 0.3783
+    }
+   }
+  },
+  {
+   "id": "food_duck",
+   "cat": "food",
+   "name": "a whole duck on a tray",
+   "size": [
+    0.2,
+    0.3,
+    0.113
+   ],
+   "tris": 9236,
+   "materials": {
+    "food_duck_skin": "#EDC6B2",
+    "food_duck_skin_warm": "#E6B49C",
+    "food_duck_knuckle": "#EEDCC8",
+    "food_duck_cavity": "#B8705E",
+    "food_duck_crease": "#C99078",
+    "food_duck_pore": "#D9A48C",
+    "plastic_tray_black": "#2C2A30",
+    "glass_film": "#EEF4F6"
+   },
+   "fbx": "Assets/Art/Catalogue/food/food_duck.fbx",
+   "thumb": "Art/catalogue/final/food/food_duck.png"
+  },
+  {
+   "id": "food_dumpling_wrappers",
+   "cat": "food",
+   "name": "stack of round dumpling wrappers in a film sleeve",
+   "size": [
+    0.109,
+    0.109,
+    0.032
+   ],
+   "tris": 1040,
+   "materials": {
+    "food_dumpling_wrappers_edge": "#E1DBCA",
+    "food_dumpling_wrappers": "#F5EEDC",
+    "glass_clear": "#E4F4F2",
+    "label_food_dumpling_wrappers": "#FFFFFF"
+   },
+   "fbx": "Assets/Art/Catalogue/food/food_dumpling_wrappers.fbx",
+   "thumb": "Art/catalogue/final/food/food_dumpling_wrappers.png",
+   "textures": {
+    "label_food_dumpling_wrappers": {
+     "tex": "Assets/Art/Catalogue/food/tex/label_food_dumpling_wrappers.png",
+     "lum": 0.6064
+    }
+   }
+  },
+  {
+   "id": "food_dumplings_frozen",
+   "cat": "food",
+   "name": "a bag of frozen pork and cabbage jiaozi",
+   "size": [
+    0.187,
+    0.052,
+    0.261
+   ],
+   "tris": 2816,
+   "materials": {
+    "label_food_dumplings_frozen": "#FFFFFF",
+    "glass_clear": "#E4F4F2",
+    "plastic_dumplings_frozen_plain": "#C8202F",
+    "food_dumplings_frozen_fill": "#D5D1C2",
+    "food_dumplings_frozen": "#F2EEDC"
+   },
+   "fbx": "Assets/Art/Catalogue/food/food_dumplings_frozen.fbx",
+   "thumb": "Art/catalogue/final/food/food_dumplings_frozen.png",
+   "textures": {
+    "label_food_dumplings_frozen": {
+     "tex": "Assets/Art/Catalogue/food/tex/label_food_dumplings_frozen.png",
+     "lum": 0.4324
+    }
+   }
+  },
+  {
    "id": "food_egg",
    "cat": "food",
    "name": "an egg",
@@ -3988,6 +5998,32 @@
    },
    "fbx": "Assets/Art/Catalogue/food/food_egg.fbx",
    "thumb": "Art/catalogue/final/food/food_egg.png"
+  },
+  {
+   "id": "food_egg_noodles",
+   "cat": "food",
+   "name": "250 g box with a window showing dried egg-noodle nests",
+   "size": [
+    0.22,
+    0.067,
+    0.137
+   ],
+   "tris": 1346,
+   "materials": {
+    "label_food_egg_noodles": "#FFFFFF",
+    "paper_card_white": "#F2EFE6",
+    "glass_clear": "#E4F4F2",
+    "food_egg_noodles": "#E9C45A",
+    "food_egg_noodles_fill": "#CDAC4F"
+   },
+   "fbx": "Assets/Art/Catalogue/food/food_egg_noodles.fbx",
+   "thumb": "Art/catalogue/final/food/food_egg_noodles.png",
+   "textures": {
+    "label_food_egg_noodles": {
+     "tex": "Assets/Art/Catalogue/food/tex/label_food_egg_noodles.png",
+     "lum": 0.5639
+    }
+   }
   },
   {
    "id": "food_fish",
@@ -4008,6 +6044,51 @@
    "thumb": "Art/catalogue/final/food/food_fish.png"
   },
   {
+   "id": "food_fish_fingers",
+   "cat": "food",
+   "name": "a box of ten fish fingers",
+   "size": [
+    0.221,
+    0.137,
+    0.033
+   ],
+   "tris": 208,
+   "materials": {
+    "label_food_fish_fingers": "#FFFFFF"
+   },
+   "fbx": "Assets/Art/Catalogue/food/food_fish_fingers.fbx",
+   "thumb": "Art/catalogue/final/food/food_fish_fingers.png",
+   "textures": {
+    "label_food_fish_fingers": {
+     "tex": "Assets/Art/Catalogue/food/tex/label_food_fish_fingers.png",
+     "lum": 0.1939
+    }
+   }
+  },
+  {
+   "id": "food_five_spice",
+   "cat": "food",
+   "name": "small stand-up pouch of five-spice powder",
+   "size": [
+    0.091,
+    0.049,
+    0.131
+   ],
+   "tris": 1316,
+   "materials": {
+    "label_food_five_spice": "#FFFFFF",
+    "plastic_five_spice_plain": "#C8202F"
+   },
+   "fbx": "Assets/Art/Catalogue/food/food_five_spice.fbx",
+   "thumb": "Art/catalogue/final/food/food_five_spice.png",
+   "textures": {
+    "label_food_five_spice": {
+     "tex": "Assets/Art/Catalogue/food/tex/label_food_five_spice.png",
+     "lum": 0.3652
+    }
+   }
+  },
+  {
    "id": "food_flour",
    "cat": "food",
    "name": "a bag of flour",
@@ -4024,6 +6105,1106 @@
    },
    "fbx": "Assets/Art/Catalogue/food/food_flour.fbx",
    "thumb": "Art/catalogue/final/food/food_flour.png"
+  },
+  {
+   "id": "food_fresh_egg_noodles",
+   "cat": "food",
+   "name": "film-wrapped tray of fresh yellow egg noodles",
+   "size": [
+    0.202,
+    0.142,
+    0.038
+   ],
+   "tris": 4712,
+   "materials": {
+    "glass_clear": "#E4F4F2",
+    "food_fresh_egg_noodles_fill": "#D3B453",
+    "food_fresh_egg_noodles": "#F0CC5E",
+    "label_food_fresh_egg_noodles": "#FFFFFF"
+   },
+   "fbx": "Assets/Art/Catalogue/food/food_fresh_egg_noodles.fbx",
+   "thumb": "Art/catalogue/final/food/food_fresh_egg_noodles.png",
+   "textures": {
+    "label_food_fresh_egg_noodles": {
+     "tex": "Assets/Art/Catalogue/food/tex/label_food_fresh_egg_noodles.png",
+     "lum": 0.4954
+    }
+   }
+  },
+  {
+   "id": "food_frozen_pizza",
+   "cat": "food",
+   "name": "a flat box with a stone-baked margherita pizza",
+   "size": [
+    0.301,
+    0.301,
+    0.036
+   ],
+   "tris": 208,
+   "materials": {
+    "label_food_frozen_pizza": "#FFFFFF"
+   },
+   "fbx": "Assets/Art/Catalogue/food/food_frozen_pizza.fbx",
+   "thumb": "Art/catalogue/final/food/food_frozen_pizza.png",
+   "textures": {
+    "label_food_frozen_pizza": {
+     "tex": "Assets/Art/Catalogue/food/tex/label_food_frozen_pizza.png",
+     "lum": 0.2134
+    }
+   }
+  },
+  {
+   "id": "food_fuba",
+   "cat": "food",
+   "name": "1 kg bag of fub\u00e1, fine yellow cornmeal",
+   "size": [
+    0.14,
+    0.04,
+    0.201
+   ],
+   "tris": 1180,
+   "materials": {
+    "label_food_fuba": "#FFFFFF",
+    "plastic_fuba_plain": "#F2C230"
+   },
+   "fbx": "Assets/Art/Catalogue/food/food_fuba.fbx",
+   "thumb": "Art/catalogue/final/food/food_fuba.png",
+   "textures": {
+    "label_food_fuba": {
+     "tex": "Assets/Art/Catalogue/food/tex/label_food_fuba.png",
+     "lum": 0.5296
+    }
+   }
+  },
+  {
+   "id": "food_gammon",
+   "cat": "food",
+   "name": "a gammon joint in string netting",
+   "size": [
+    0.179,
+    0.146,
+    0.114
+   ],
+   "tris": 6488,
+   "materials": {
+    "food_gammon": "#E99A92",
+    "food_gammon_cut": "#EE8E88",
+    "food_gammon_fat": "#F6E2D2",
+    "food_gammon_rind": "#EBC7A8",
+    "fabric_net_string": "#F6F1E8"
+   },
+   "fbx": "Assets/Art/Catalogue/food/food_gammon.fbx",
+   "thumb": "Art/catalogue/final/food/food_gammon.png"
+  },
+  {
+   "id": "food_garlic",
+   "cat": "food",
+   "name": "a bulb of garlic",
+   "size": [
+    0.063,
+    0.062,
+    0.072
+   ],
+   "tris": 4436,
+   "materials": {
+    "food_garlic_skin": "#F3ECDE",
+    "food_garlic_streak": "#DCC2CE",
+    "food_garlic_neck": "#E6DAC0",
+    "food_garlic_plate": "#CDB994",
+    "food_garlic_root": "#DCCCA8"
+   },
+   "fbx": "Assets/Art/Catalogue/food/food_garlic.fbx",
+   "thumb": "Art/catalogue/final/food/food_garlic.png"
+  },
+  {
+   "id": "food_ginger",
+   "cat": "food",
+   "name": "a knobbly hand of fresh ginger",
+   "size": [
+    0.136,
+    0.089,
+    0.03
+   ],
+   "tris": 4668,
+   "materials": {
+    "food_ginger_skin": "#D7B27A",
+    "food_ginger_bud": "#E6AC96",
+    "food_ginger_cut": "#EFDA9A",
+    "food_ginger_ring": "#AB8650"
+   },
+   "fbx": "Assets/Art/Catalogue/food/food_ginger.fbx",
+   "thumb": "Art/catalogue/final/food/food_ginger.png"
+  },
+  {
+   "id": "food_glace_cherries",
+   "cat": "food",
+   "name": "little tub of shiny red glac\u00e9 cherries",
+   "size": [
+    0.102,
+    0.107,
+    0.083
+   ],
+   "tris": 2212,
+   "materials": {
+    "plastic_glace_cherries_plain": "#C8102A",
+    "label_food_glace_cherries": "#FFFFFF",
+    "plastic_cap_C8102A": "#C8102A"
+   },
+   "fbx": "Assets/Art/Catalogue/food/food_glace_cherries.fbx",
+   "thumb": "Art/catalogue/final/food/food_glace_cherries.png",
+   "textures": {
+    "label_food_glace_cherries": {
+     "tex": "Assets/Art/Catalogue/food/tex/label_food_glace_cherries.png",
+     "lum": 0.3401
+    }
+   }
+  },
+  {
+   "id": "food_glass_noodles",
+   "cat": "food",
+   "name": "clear bag of mung-bean glass noodles in little skeins",
+   "size": [
+    0.168,
+    0.048,
+    0.241
+   ],
+   "tris": 2528,
+   "materials": {
+    "label_food_glass_noodles": "#FFFFFF",
+    "glass_clear": "#E4F4F2",
+    "plastic_glass_noodles_plain": "#1F6FB2",
+    "food_glass_noodles_fill": "#D6D4CE",
+    "food_glass_noodles_2": "#E7EEF0",
+    "food_glass_noodles": "#F3F1EA"
+   },
+   "fbx": "Assets/Art/Catalogue/food/food_glass_noodles.fbx",
+   "thumb": "Art/catalogue/final/food/food_glass_noodles.png",
+   "textures": {
+    "label_food_glass_noodles": {
+     "tex": "Assets/Art/Catalogue/food/tex/label_food_glass_noodles.png",
+     "lum": 0.488
+    }
+   }
+  },
+  {
+   "id": "food_glutinous_rice_flour",
+   "cat": "food",
+   "name": "500 g bag of glutinous rice flour, white and pink",
+   "size": [
+    0.132,
+    0.04,
+    0.201
+   ],
+   "tris": 1180,
+   "materials": {
+    "label_food_glutinous_rice_flour": "#FFFFFF",
+    "plastic_glutinous_rice_flour_plain": "#E86A8A"
+   },
+   "fbx": "Assets/Art/Catalogue/food/food_glutinous_rice_flour.fbx",
+   "thumb": "Art/catalogue/final/food/food_glutinous_rice_flour.png",
+   "textures": {
+    "label_food_glutinous_rice_flour": {
+     "tex": "Assets/Art/Catalogue/food/tex/label_food_glutinous_rice_flour.png",
+     "lum": 0.5767
+    }
+   }
+  },
+  {
+   "id": "food_golden_syrup",
+   "cat": "food",
+   "name": "green and gold tin of golden syrup with a lever lid",
+   "size": [
+    0.077,
+    0.077,
+    0.11
+   ],
+   "tris": 2112,
+   "materials": {
+    "metal_tin_D4B050": "#D4B050",
+    "label_food_golden_syrup": "#FFFFFF"
+   },
+   "fbx": "Assets/Art/Catalogue/food/food_golden_syrup.fbx",
+   "thumb": "Art/catalogue/final/food/food_golden_syrup.png",
+   "textures": {
+    "label_food_golden_syrup": {
+     "tex": "Assets/Art/Catalogue/food/tex/label_food_golden_syrup.png",
+     "lum": 0.3118
+    }
+   }
+  },
+  {
+   "id": "food_goose_fat",
+   "cat": "food",
+   "name": "a jar of goose fat with a gold lid",
+   "size": [
+    0.08,
+    0.08,
+    0.11
+   ],
+   "tris": 1840,
+   "materials": {
+    "glass_clear": "#E4F4F2",
+    "food_goose_fat": "#F8F0D0",
+    "label_food_goose_fat": "#FFFFFF",
+    "metal_lid_D8BC78": "#D8BC78"
+   },
+   "fbx": "Assets/Art/Catalogue/food/food_goose_fat.fbx",
+   "thumb": "Art/catalogue/final/food/food_goose_fat.png",
+   "textures": {
+    "label_food_goose_fat": {
+     "tex": "Assets/Art/Catalogue/food/tex/label_food_goose_fat.png",
+     "lum": 0.2361
+    }
+   }
+  },
+  {
+   "id": "food_grapes",
+   "cat": "food",
+   "name": "a bunch of green grapes in a punnet",
+   "size": [
+    0.166,
+    0.12,
+    0.057
+   ],
+   "tris": 6416,
+   "materials": {
+    "glass_clear": "#E6F4F7",
+    "paper_label_white": "#FBF8F0",
+    "paper_label_lime": "#8EB85A",
+    "paper_tag_ink": "#4A4038",
+    "food_grape_green": "#B8CE68",
+    "food_grape_pale": "#C8D880",
+    "food_grape_deep": "#A6C058",
+    "food_grape_stalk": "#8E8A52"
+   },
+   "fbx": "Assets/Art/Catalogue/food/food_grapes.fbx",
+   "thumb": "Art/catalogue/final/food/food_grapes.png"
+  },
+  {
+   "id": "food_gravy_granules",
+   "cat": "food",
+   "name": "tall tub of gravy granules with a flip lid",
+   "size": [
+    0.094,
+    0.1,
+    0.145
+   ],
+   "tris": 2212,
+   "materials": {
+    "plastic_gravy_granules_plain": "#5A3620",
+    "label_food_gravy_granules": "#FFFFFF",
+    "plastic_cap_5A3620": "#5A3620"
+   },
+   "fbx": "Assets/Art/Catalogue/food/food_gravy_granules.fbx",
+   "thumb": "Art/catalogue/final/food/food_gravy_granules.png",
+   "textures": {
+    "label_food_gravy_granules": {
+     "tex": "Assets/Art/Catalogue/food/tex/label_food_gravy_granules.png",
+     "lum": 0.2506
+    }
+   }
+  },
+  {
+   "id": "food_green_beans",
+   "cat": "food",
+   "name": "a film-topped tray of fine green beans",
+   "size": [
+    0.162,
+    0.111,
+    0.03
+   ],
+   "tris": 4492,
+   "materials": {
+    "plastic_tray_2A2A2E": "#2A2A2E",
+    "food_green_beans": "#5A9A3A",
+    "food_green_beans_2": "#4A8A30",
+    "glass_clear": "#E4F4F2",
+    "label_food_green_beans": "#FFFFFF"
+   },
+   "fbx": "Assets/Art/Catalogue/food/food_green_beans.fbx",
+   "thumb": "Art/catalogue/final/food/food_green_beans.png",
+   "textures": {
+    "label_food_green_beans": {
+     "tex": "Assets/Art/Catalogue/food/tex/label_food_green_beans.png",
+     "lum": 0.3287
+    }
+   }
+  },
+  {
+   "id": "food_ground_almonds",
+   "cat": "food",
+   "name": "200 g bag of ground almonds",
+   "size": [
+    0.122,
+    0.067,
+    0.171
+   ],
+   "tris": 1818,
+   "materials": {
+    "label_food_ground_almonds": "#FFFFFF",
+    "glass_clear": "#E4F4F2",
+    "plastic_ground_almonds_plain": "#F2E8C8",
+    "food_ground_almonds_fill": "#CCBB9B"
+   },
+   "fbx": "Assets/Art/Catalogue/food/food_ground_almonds.fbx",
+   "thumb": "Art/catalogue/final/food/food_ground_almonds.png",
+   "textures": {
+    "label_food_ground_almonds": {
+     "tex": "Assets/Art/Catalogue/food/tex/label_food_ground_almonds.png",
+     "lum": 0.6517
+    }
+   }
+  },
+  {
+   "id": "food_guarana",
+   "cat": "food",
+   "name": "350 ml can of guaran\u00e1 soda, green with red berries",
+   "size": [
+    0.069,
+    0.069,
+    0.12
+   ],
+   "tris": 1884,
+   "materials": {
+    "metal_can": "#CDD2D6",
+    "label_food_guarana": "#FFFFFF",
+    "metal_score": "#8E9398"
+   },
+   "fbx": "Assets/Art/Catalogue/food/food_guarana.fbx",
+   "thumb": "Art/catalogue/final/food/food_guarana.png",
+   "textures": {
+    "label_food_guarana": {
+     "tex": "Assets/Art/Catalogue/food/tex/label_food_guarana.png",
+     "lum": 0.3131
+    }
+   }
+  },
+  {
+   "id": "food_guava_paste",
+   "cat": "food",
+   "name": "block of goiabada guava paste in a printed card box",
+   "size": [
+    0.161,
+    0.1,
+    0.054
+   ],
+   "tris": 208,
+   "materials": {
+    "label_food_guava_paste": "#FFFFFF"
+   },
+   "fbx": "Assets/Art/Catalogue/food/food_guava_paste.fbx",
+   "thumb": "Art/catalogue/final/food/food_guava_paste.png",
+   "textures": {
+    "label_food_guava_paste": {
+     "tex": "Assets/Art/Catalogue/food/tex/label_food_guava_paste.png",
+     "lum": 0.2168
+    }
+   }
+  },
+  {
+   "id": "food_halva",
+   "cat": "food",
+   "name": "wrapped block of sunflower halva",
+   "size": [
+    0.143,
+    0.084,
+    0.042
+   ],
+   "tris": 228,
+   "materials": {
+    "label_food_halva": "#FFFFFF"
+   },
+   "fbx": "Assets/Art/Catalogue/food/food_halva.fbx",
+   "thumb": "Art/catalogue/final/food/food_halva.png",
+   "textures": {
+    "label_food_halva": {
+     "tex": "Assets/Art/Catalogue/food/tex/label_food_halva.png",
+     "lum": 0.2373
+    }
+   }
+  },
+  {
+   "id": "food_hearts_of_palm",
+   "cat": "food",
+   "name": "tall glass jar of palmito, whole stems in brine",
+   "size": [
+    0.076,
+    0.076,
+    0.15
+   ],
+   "tris": 1840,
+   "materials": {
+    "glass_clear": "#E4F4F2",
+    "food_hearts_of_palm": "#F4EED8",
+    "label_food_hearts_of_palm": "#FFFFFF",
+    "metal_lid_D8BC78": "#D8BC78"
+   },
+   "fbx": "Assets/Art/Catalogue/food/food_hearts_of_palm.fbx",
+   "thumb": "Art/catalogue/final/food/food_hearts_of_palm.png",
+   "textures": {
+    "label_food_hearts_of_palm": {
+     "tex": "Assets/Art/Catalogue/food/tex/label_food_hearts_of_palm.png",
+     "lum": 0.4023
+    }
+   }
+  },
+  {
+   "id": "food_herring",
+   "cat": "food",
+   "name": "jar of herring fillets in oil",
+   "size": [
+    0.094,
+    0.094,
+    0.13
+   ],
+   "tris": 2272,
+   "materials": {
+    "glass_clear": "#E4F4F2",
+    "food_herring": "#C8B8A8",
+    "food_herring_2": "#9EA4AA",
+    "label_food_herring": "#FFFFFF",
+    "metal_lid_1E5AA8": "#1E5AA8"
+   },
+   "fbx": "Assets/Art/Catalogue/food/food_herring.fbx",
+   "thumb": "Art/catalogue/final/food/food_herring.png",
+   "textures": {
+    "label_food_herring": {
+     "tex": "Assets/Art/Catalogue/food/tex/label_food_herring.png",
+     "lum": 0.3804
+    }
+   }
+  },
+  {
+   "id": "food_ho_fun",
+   "cat": "food",
+   "name": "folded sheets of fresh flat rice noodle in a clear film pack",
+   "size": [
+    0.222,
+    0.156,
+    0.036
+   ],
+   "tris": 2932,
+   "materials": {
+    "glass_clear": "#E4F4F2",
+    "food_ho_fun": "#F8F6F0",
+    "label_food_ho_fun": "#FFFFFF"
+   },
+   "fbx": "Assets/Art/Catalogue/food/food_ho_fun.fbx",
+   "thumb": "Art/catalogue/final/food/food_ho_fun.png",
+   "textures": {
+    "label_food_ho_fun": {
+     "tex": "Assets/Art/Catalogue/food/tex/label_food_ho_fun.png",
+     "lum": 0.4338
+    }
+   }
+  },
+  {
+   "id": "food_hoisin",
+   "cat": "food",
+   "name": "jar of hoisin sauce, brown and orange label",
+   "size": [
+    0.086,
+    0.086,
+    0.13
+   ],
+   "tris": 1840,
+   "materials": {
+    "glass_clear": "#E4F4F2",
+    "food_hoisin": "#4A2016",
+    "label_food_hoisin": "#FFFFFF",
+    "metal_lid_D8BC78": "#D8BC78"
+   },
+   "fbx": "Assets/Art/Catalogue/food/food_hoisin.fbx",
+   "thumb": "Art/catalogue/final/food/food_hoisin.png",
+   "textures": {
+    "label_food_hoisin": {
+     "tex": "Assets/Art/Catalogue/food/tex/label_food_hoisin.png",
+     "lum": 0.3454
+    }
+   }
+  },
+  {
+   "id": "food_honey",
+   "cat": "food",
+   "name": "jar of buckwheat honey with a cloth-capped lid",
+   "size": [
+    0.098,
+    0.102,
+    0.121
+   ],
+   "tris": 2672,
+   "materials": {
+    "glass_clear": "#E4F4F2",
+    "food_honey": "#E0A030",
+    "label_food_honey": "#FFFFFF",
+    "metal_lid_D8BC78": "#D8BC78",
+    "fabric_lid_D8C49A": "#D8C49A",
+    "fabric_lid_band": "#E8D8B0"
+   },
+   "fbx": "Assets/Art/Catalogue/food/food_honey.fbx",
+   "thumb": "Art/catalogue/final/food/food_honey.png",
+   "textures": {
+    "label_food_honey": {
+     "tex": "Assets/Art/Catalogue/food/tex/label_food_honey.png",
+     "lum": 0.4561
+    }
+   }
+  },
+  {
+   "id": "food_horseradish",
+   "cat": "food",
+   "name": "small jar of grated horseradish",
+   "size": [
+    0.073,
+    0.073,
+    0.1
+   ],
+   "tris": 1840,
+   "materials": {
+    "glass_clear": "#E4F4F2",
+    "food_horseradish": "#F2EEDC",
+    "label_food_horseradish": "#FFFFFF",
+    "metal_lid_2E7D4F": "#2E7D4F"
+   },
+   "fbx": "Assets/Art/Catalogue/food/food_horseradish.fbx",
+   "thumb": "Art/catalogue/final/food/food_horseradish.png",
+   "textures": {
+    "label_food_horseradish": {
+     "tex": "Assets/Art/Catalogue/food/tex/label_food_horseradish.png",
+     "lum": 0.7308
+    }
+   }
+  },
+  {
+   "id": "food_hot_chocolate",
+   "cat": "food",
+   "name": "a tub of hot chocolate powder",
+   "size": [
+    0.11,
+    0.115,
+    0.154
+   ],
+   "tris": 2212,
+   "materials": {
+    "plastic_hot_chocolate_plain": "#5A3620",
+    "label_food_hot_chocolate": "#FFFFFF",
+    "plastic_cap_5A3620": "#5A3620"
+   },
+   "fbx": "Assets/Art/Catalogue/food/food_hot_chocolate.fbx",
+   "thumb": "Art/catalogue/final/food/food_hot_chocolate.png",
+   "textures": {
+    "label_food_hot_chocolate": {
+     "tex": "Assets/Art/Catalogue/food/tex/label_food_hot_chocolate.png",
+     "lum": 0.247
+    }
+   }
+  },
+  {
+   "id": "food_ice_cream",
+   "cat": "food",
+   "name": "a 1 l tub of vanilla ice cream",
+   "size": [
+    0.152,
+    0.157,
+    0.105
+   ],
+   "tris": 2212,
+   "materials": {
+    "plastic_ice_cream_plain": "#F7EBC8",
+    "label_food_ice_cream": "#FFFFFF",
+    "plastic_cap_2F5DA8": "#2F5DA8"
+   },
+   "fbx": "Assets/Art/Catalogue/food/food_ice_cream.fbx",
+   "thumb": "Art/catalogue/final/food/food_ice_cream.png",
+   "textures": {
+    "label_food_ice_cream": {
+     "tex": "Assets/Art/Catalogue/food/tex/label_food_ice_cream.png",
+     "lum": 0.7109
+    }
+   }
+  },
+  {
+   "id": "food_icing_sugar",
+   "cat": "food",
+   "name": "500 g box of icing sugar",
+   "size": [
+    0.109,
+    0.045,
+    0.161
+   ],
+   "tris": 216,
+   "materials": {
+    "label_food_icing_sugar": "#FFFFFF",
+    "paper_card_white": "#F2EFE6"
+   },
+   "fbx": "Assets/Art/Catalogue/food/food_icing_sugar.fbx",
+   "thumb": "Art/catalogue/final/food/food_icing_sugar.png",
+   "textures": {
+    "label_food_icing_sugar": {
+     "tex": "Assets/Art/Catalogue/food/tex/label_food_icing_sugar.png",
+     "lum": 0.4369
+    }
+   }
+  },
+  {
+   "id": "food_instant_coffee",
+   "cat": "food",
+   "name": "a glass jar of instant coffee granules",
+   "size": [
+    0.101,
+    0.101,
+    0.14
+   ],
+   "tris": 2480,
+   "materials": {
+    "glass_clear": "#E4F4F2",
+    "food_instant_coffee": "#3A2418",
+    "food_instant_coffee_2": "#6A4A30",
+    "label_food_instant_coffee": "#FFFFFF",
+    "metal_lid_2A1A14": "#2A1A14"
+   },
+   "fbx": "Assets/Art/Catalogue/food/food_instant_coffee.fbx",
+   "thumb": "Art/catalogue/final/food/food_instant_coffee.png",
+   "textures": {
+    "label_food_instant_coffee": {
+     "tex": "Assets/Art/Catalogue/food/tex/label_food_instant_coffee.png",
+     "lum": 0.2006
+    }
+   }
+  },
+  {
+   "id": "food_instant_noodles",
+   "cat": "food",
+   "name": "pillow packet of instant noodles, spicy beef flavour, red",
+   "size": [
+    0.136,
+    0.171,
+    0.027
+   ],
+   "tris": 1292,
+   "materials": {
+    "label_food_instant_noodles": "#FFFFFF",
+    "plastic_instant_noodles_plain": "#D52B1E"
+   },
+   "fbx": "Assets/Art/Catalogue/food/food_instant_noodles.fbx",
+   "thumb": "Art/catalogue/final/food/food_instant_noodles.png",
+   "textures": {
+    "label_food_instant_noodles": {
+     "tex": "Assets/Art/Catalogue/food/tex/label_food_instant_noodles.png",
+     "lum": 0.3292
+    }
+   }
+  },
+  {
+   "id": "food_jasmine_rice",
+   "cat": "food",
+   "name": "1 kg woven-look plastic rice bag, block bottom, green and gold",
+   "size": [
+    0.156,
+    0.095,
+    0.239
+   ],
+   "tris": 1332,
+   "materials": {
+    "label_food_jasmine_rice": "#FFFFFF",
+    "plastic_jasmine_rice_plain": "#2E7D4F"
+   },
+   "fbx": "Assets/Art/Catalogue/food/food_jasmine_rice.fbx",
+   "thumb": "Art/catalogue/final/food/food_jasmine_rice.png",
+   "textures": {
+    "label_food_jasmine_rice": {
+     "tex": "Assets/Art/Catalogue/food/tex/label_food_jasmine_rice.png",
+     "lum": 0.4137
+    }
+   }
+  },
+  {
+   "id": "food_jasmine_tea",
+   "cat": "food",
+   "name": "round tea caddy of jasmine tea, painted with blossom",
+   "size": [
+    0.097,
+    0.097,
+    0.137
+   ],
+   "tris": 1608,
+   "materials": {
+    "metal_tin_C6CBD0": "#C6CBD0",
+    "metal_tin_F7E7B0": "#F7E7B0",
+    "metal_tin_gold": "#D8BC78",
+    "label_food_jasmine_tea": "#FFFFFF"
+   },
+   "fbx": "Assets/Art/Catalogue/food/food_jasmine_tea.fbx",
+   "thumb": "Art/catalogue/final/food/food_jasmine_tea.png",
+   "textures": {
+    "label_food_jasmine_tea": {
+     "tex": "Assets/Art/Catalogue/food/tex/label_food_jasmine_tea.png",
+     "lum": 0.4092
+    }
+   }
+  },
+  {
+   "id": "food_kefir",
+   "cat": "food",
+   "name": "1 l gable-top carton of kefir",
+   "size": [
+    0.072,
+    0.075,
+    0.2
+   ],
+   "tris": 626,
+   "materials": {
+    "label_food_kefir": "#FFFFFF",
+    "plastic_kefir_plain": "#FFFFFF",
+    "plastic_cap_2E7D4F": "#2E7D4F"
+   },
+   "fbx": "Assets/Art/Catalogue/food/food_kefir.fbx",
+   "thumb": "Art/catalogue/final/food/food_kefir.png",
+   "textures": {
+    "label_food_kefir": {
+     "tex": "Assets/Art/Catalogue/food/tex/label_food_kefir.png",
+     "lum": 0.818
+    }
+   }
+  },
+  {
+   "id": "food_ketchup",
+   "cat": "food",
+   "name": "upside-down squeezy bottle of tomato ketchup",
+   "size": [
+    0.073,
+    0.073,
+    0.209
+   ],
+   "tris": 2284,
+   "materials": {
+    "glass_clear": "#E4F4F2",
+    "food_ketchup_liquid": "#B8201E",
+    "label_food_ketchup": "#FFFFFF",
+    "plastic_cap_F2F2EE": "#F2F2EE"
+   },
+   "fbx": "Assets/Art/Catalogue/food/food_ketchup.fbx",
+   "thumb": "Art/catalogue/final/food/food_ketchup.png",
+   "textures": {
+    "label_food_ketchup": {
+     "tex": "Assets/Art/Catalogue/food/tex/label_food_ketchup.png",
+     "lum": 0.3376
+    }
+   }
+  },
+  {
+   "id": "food_kolbasa",
+   "cat": "food",
+   "name": "thick cooked sausage (doktorskaya) in its plastic casing",
+   "size": [
+    0.22,
+    0.145,
+    0.036
+   ],
+   "tris": 952,
+   "materials": {
+    "food_kolbasa": "#E8A8A0",
+    "glass_clear": "#E4F4F2",
+    "label_food_kolbasa": "#FFFFFF"
+   },
+   "fbx": "Assets/Art/Catalogue/food/food_kolbasa.fbx",
+   "thumb": "Art/catalogue/final/food/food_kolbasa.png",
+   "textures": {
+    "label_food_kolbasa": {
+     "tex": "Assets/Art/Catalogue/food/tex/label_food_kolbasa.png",
+     "lum": 0.4568
+    }
+   }
+  },
+  {
+   "id": "food_lamb_leg",
+   "cat": "food",
+   "name": "a leg of lamb on a tray",
+   "size": [
+    0.34,
+    0.21,
+    0.114
+   ],
+   "tris": 6178,
+   "materials": {
+    "food_lamb_fat": "#F1DECE",
+    "food_lamb_thin": "#E4AFA2",
+    "food_lamb_meat": "#C8605A",
+    "food_lamb_bone": "#F3EADB",
+    "food_lamb_marrow": "#B8564E",
+    "plastic_tray_black": "#2C2A30",
+    "glass_film": "#EEF4F6"
+   },
+   "fbx": "Assets/Art/Catalogue/food/food_lamb_leg.fbx",
+   "thumb": "Art/catalogue/final/food/food_lamb_leg.png"
+  },
+  {
+   "id": "food_leek",
+   "cat": "food",
+   "name": "a leek",
+   "size": [
+    0.367,
+    0.133,
+    0.045
+   ],
+   "tris": 3540,
+   "materials": {
+    "food_leek_white": "#F3F2E2",
+    "food_leek_pale": "#D3E4A8",
+    "food_leek_green": "#5C8A57",
+    "food_leek_plate": "#D7CDAA",
+    "food_leek_inner": "#8DB672",
+    "food_leek_root": "#E5DBC1"
+   },
+   "fbx": "Assets/Art/Catalogue/food/food_leek.fbx",
+   "thumb": "Art/catalogue/final/food/food_leek.png"
+  },
+  {
+   "id": "food_lemon",
+   "cat": "food",
+   "name": "a lemon",
+   "size": [
+    0.087,
+    0.062,
+    0.061
+   ],
+   "tris": 5642,
+   "materials": {
+    "food_lemon_peel": "#F4D84E",
+    "food_lemon_calyx": "#9AA052",
+    "food_lemon_stub": "#857A4C",
+    "paper_sticker_white": "#FBF8EE",
+    "paper_sticker_blue": "#4A78B8"
+   },
+   "fbx": "Assets/Art/Catalogue/food/food_lemon.fbx",
+   "thumb": "Art/catalogue/final/food/food_lemon.png"
+  },
+  {
+   "id": "food_lemonade",
+   "cat": "food",
+   "name": "a 2 l bottle of cloudy lemonade",
+   "size": [
+    0.103,
+    0.103,
+    0.301
+   ],
+   "tris": 2378,
+   "materials": {
+    "glass_clear": "#E4F4F2",
+    "food_lemonade_drink": "#F2F0D8",
+    "label_food_lemonade": "#FFFFFF",
+    "plastic_cap_1E5AA8": "#1E5AA8"
+   },
+   "fbx": "Assets/Art/Catalogue/food/food_lemonade.fbx",
+   "thumb": "Art/catalogue/final/food/food_lemonade.png",
+   "textures": {
+    "label_food_lemonade": {
+     "tex": "Assets/Art/Catalogue/food/tex/label_food_lemonade.png",
+     "lum": 0.5516
+    }
+   }
+  },
+  {
+   "id": "food_lettuce",
+   "cat": "food",
+   "name": "a round lettuce",
+   "size": [
+    0.195,
+    0.196,
+    0.091
+   ],
+   "tris": 5112,
+   "materials": {
+    "food_lettuce_heart": "#D4E79A",
+    "food_lettuce_rib": "#E6F1C0",
+    "food_lettuce_leaf": "#A4D068",
+    "food_lettuce_outer": "#88BD56",
+    "food_lettuce_cut": "#EDEFCC"
+   },
+   "fbx": "Assets/Art/Catalogue/food/food_lettuce.fbx",
+   "thumb": "Art/catalogue/final/food/food_lettuce.png"
+  },
+  {
+   "id": "food_light_soy",
+   "cat": "food",
+   "name": "500 ml glass bottle of light soy sauce, red label",
+   "size": [
+    0.071,
+    0.071,
+    0.252
+   ],
+   "tris": 2212,
+   "materials": {
+    "glass_clear": "#E4F4F2",
+    "food_light_soy_liquid": "#8A4A1E",
+    "label_food_light_soy": "#FFFFFF",
+    "plastic_cap_C8202F": "#C8202F"
+   },
+   "fbx": "Assets/Art/Catalogue/food/food_light_soy.fbx",
+   "thumb": "Art/catalogue/final/food/food_light_soy.png",
+   "textures": {
+    "label_food_light_soy": {
+     "tex": "Assets/Art/Catalogue/food/tex/label_food_light_soy.png",
+     "lum": 0.315
+    }
+   }
+  },
+  {
+   "id": "food_lime",
+   "cat": "food",
+   "name": "a lime",
+   "size": [
+    0.065,
+    0.053,
+    0.053
+   ],
+   "tris": 4402,
+   "materials": {
+    "food_lime_peel": "#7FBC4C",
+    "food_lime_pale": "#A6CC62",
+    "food_lime_stub": "#7E7A4A"
+   },
+   "fbx": "Assets/Art/Catalogue/food/food_lime.fbx",
+   "thumb": "Art/catalogue/final/food/food_lime.png"
+  },
+  {
+   "id": "food_lychee",
+   "cat": "food",
+   "name": "a punnet of lychees, knobbly pink-red shells",
+   "size": [
+    0.122,
+    0.092,
+    0.063
+   ],
+   "tris": 6074,
+   "materials": {
+    "glass_clear": "#E6F4F7",
+    "paper_label_white": "#FBF8F0",
+    "paper_label_pink": "#D86A7A",
+    "paper_tag_ink": "#4A4038",
+    "food_lychee_shell": "#D85A6C",
+    "food_lychee_twig": "#7A5C3E",
+    "food_lychee_shell_deep": "#C24A5A",
+    "food_lychee_shell_ripe": "#DE7A68"
+   },
+   "fbx": "Assets/Art/Catalogue/food/food_lychee.fbx",
+   "thumb": "Art/catalogue/final/food/food_lychee.png"
+  },
+  {
+   "id": "food_malt_vinegar",
+   "cat": "food",
+   "name": "glass bottle of malt vinegar",
+   "size": [
+    0.067,
+    0.067,
+    0.222
+   ],
+   "tris": 2212,
+   "materials": {
+    "glass_clear": "#E4F4F2",
+    "food_malt_vinegar_liquid": "#7A4A1E",
+    "label_food_malt_vinegar": "#FFFFFF",
+    "plastic_cap_2A2A2E": "#2A2A2E"
+   },
+   "fbx": "Assets/Art/Catalogue/food/food_malt_vinegar.fbx",
+   "thumb": "Art/catalogue/final/food/food_malt_vinegar.png",
+   "textures": {
+    "label_food_malt_vinegar": {
+     "tex": "Assets/Art/Catalogue/food/tex/label_food_malt_vinegar.png",
+     "lum": 0.407
+    }
+   }
+  },
+  {
+   "id": "food_mango",
+   "cat": "food",
+   "name": "a ripe mango, red blushing to green",
+   "size": [
+    0.132,
+    0.088,
+    0.068
+   ],
+   "tris": 2654,
+   "materials": {
+    "food_mango_orange": "#ECA243",
+    "food_mango_red": "#D95C44",
+    "food_mango_yellow": "#E6C65A",
+    "food_mango_green": "#88AE50",
+    "food_mango_stem": "#6E5A3A",
+    "paper_sticker_white": "#FBF8EE",
+    "paper_sticker_red": "#D2524A"
+   },
+   "fbx": "Assets/Art/Catalogue/food/food_mango.fbx",
+   "thumb": "Art/catalogue/final/food/food_mango.png"
+  },
+  {
+   "id": "food_marzipan",
+   "cat": "food",
+   "name": "block of golden marzipan in a printed wrapper",
+   "size": [
+    0.163,
+    0.096,
+    0.048
+   ],
+   "tris": 228,
+   "materials": {
+    "label_food_marzipan": "#FFFFFF"
+   },
+   "fbx": "Assets/Art/Catalogue/food/food_marzipan.fbx",
+   "thumb": "Art/catalogue/final/food/food_marzipan.png",
+   "textures": {
+    "label_food_marzipan": {
+     "tex": "Assets/Art/Catalogue/food/tex/label_food_marzipan.png",
+     "lum": 0.5599
+    }
+   }
+  },
+  {
+   "id": "food_mate_tea",
+   "cat": "food",
+   "name": "box of roasted ch\u00e1 mate",
+   "size": [
+    0.095,
+    0.04,
+    0.141
+   ],
+   "tris": 216,
+   "materials": {
+    "label_food_mate_tea": "#FFFFFF",
+    "paper_card_white": "#F2EFE6"
+   },
+   "fbx": "Assets/Art/Catalogue/food/food_mate_tea.fbx",
+   "thumb": "Art/catalogue/final/food/food_mate_tea.png",
+   "textures": {
+    "label_food_mate_tea": {
+     "tex": "Assets/Art/Catalogue/food/tex/label_food_mate_tea.png",
+     "lum": 0.2814
+    }
+   }
+  },
+  {
+   "id": "food_mayonnaise",
+   "cat": "food",
+   "name": "soft doypack of mayonnaise with a screw spout",
+   "size": [
+    0.144,
+    0.079,
+    0.2
+   ],
+   "tris": 1412,
+   "materials": {
+    "label_food_mayonnaise": "#FFFFFF",
+    "plastic_mayonnaise_plain": "#F2C230",
+    "plastic_cap_1E5AA8": "#1E5AA8"
+   },
+   "fbx": "Assets/Art/Catalogue/food/food_mayonnaise.fbx",
+   "thumb": "Art/catalogue/final/food/food_mayonnaise.png",
+   "textures": {
+    "label_food_mayonnaise": {
+     "tex": "Assets/Art/Catalogue/food/tex/label_food_mayonnaise.png",
+     "lum": 0.5949
+    }
+   }
   },
   {
    "id": "food_milk",
@@ -4045,6 +7226,210 @@
    "thumb": "Art/catalogue/final/food/food_milk.png"
   },
   {
+   "id": "food_milk_candy",
+   "cat": "food",
+   "name": "a bag of creamy milk sweets in twist wrappers",
+   "size": [
+    0.13,
+    0.04,
+    0.181
+   ],
+   "tris": 2484,
+   "materials": {
+    "food_milk_candy_2": "#2F5DA8",
+    "label_food_milk_candy": "#FFFFFF",
+    "glass_clear": "#E4F4F2",
+    "plastic_milk_candy_plain": "#1E5AA8",
+    "food_milk_candy_fill": "#D8D7D1",
+    "food_milk_candy": "#F6F4EE"
+   },
+   "fbx": "Assets/Art/Catalogue/food/food_milk_candy.fbx",
+   "thumb": "Art/catalogue/final/food/food_milk_candy.png",
+   "textures": {
+    "label_food_milk_candy": {
+     "tex": "Assets/Art/Catalogue/food/tex/label_food_milk_candy.png",
+     "lum": 0.507
+    }
+   }
+  },
+  {
+   "id": "food_mince_pies",
+   "cat": "food",
+   "name": "a box of six mince pies in foil cases, window on top",
+   "size": [
+    0.21,
+    0.055,
+    0.139
+   ],
+   "tris": 6554,
+   "materials": {
+    "label_food_mince_pies": "#FFFFFF",
+    "paper_card_white": "#F2EFE6",
+    "glass_clear": "#E4F4F2",
+    "food_mince_pies_fill": "#BE8D54",
+    "metal_foil_case": "#C9CDD2",
+    "food_mince_pies": "#D8A060",
+    "food_mince_pies_2": "#C8904A",
+    "pastry_sugar_dust": "#F3EEE4"
+   },
+   "fbx": "Assets/Art/Catalogue/food/food_mince_pies.fbx",
+   "thumb": "Art/catalogue/final/food/food_mince_pies.png",
+   "textures": {
+    "label_food_mince_pies": {
+     "tex": "Assets/Art/Catalogue/food/tex/label_food_mince_pies.png",
+     "lum": 0.2437
+    }
+   }
+  },
+  {
+   "id": "food_mixed_dried_fruit",
+   "cat": "food",
+   "name": "500 g bag of mixed raisins, sultanas, currants and peel",
+   "size": [
+    0.144,
+    0.079,
+    0.201
+   ],
+   "tris": 2498,
+   "materials": {
+    "label_food_mixed_dried_fruit": "#FFFFFF",
+    "glass_clear": "#E4F4F2",
+    "plastic_mixed_dried_fruit_plain": "#8E1F2C",
+    "food_mixed_dried_fruit_fill": "#5D331E",
+    "food_mixed_dried_fruit": "#6A3A22"
+   },
+   "fbx": "Assets/Art/Catalogue/food/food_mixed_dried_fruit.fbx",
+   "thumb": "Art/catalogue/final/food/food_mixed_dried_fruit.png",
+   "textures": {
+    "label_food_mixed_dried_fruit": {
+     "tex": "Assets/Art/Catalogue/food/tex/label_food_mixed_dried_fruit.png",
+     "lum": 0.3064
+    }
+   }
+  },
+  {
+   "id": "food_mixed_herbs",
+   "cat": "food",
+   "name": "glass spice jar of dried mixed herbs",
+   "size": [
+    0.047,
+    0.047,
+    0.102
+   ],
+   "tris": 1780,
+   "materials": {
+    "glass_clear": "#E4F4F2",
+    "food_mixed_herbs": "#6E7E3E",
+    "label_food_mixed_herbs": "#FFFFFF",
+    "plastic_cap_2A2A2E": "#2A2A2E",
+    "plastic_sifter_hole": "#3A3632"
+   },
+   "fbx": "Assets/Art/Catalogue/food/food_mixed_herbs.fbx",
+   "thumb": "Art/catalogue/final/food/food_mixed_herbs.png",
+   "textures": {
+    "label_food_mixed_herbs": {
+     "tex": "Assets/Art/Catalogue/food/tex/label_food_mixed_herbs.png",
+     "lum": 0.399
+    }
+   }
+  },
+  {
+   "id": "food_mixed_spice",
+   "cat": "food",
+   "name": "glass spice jar of ground mixed spice",
+   "size": [
+    0.047,
+    0.047,
+    0.102
+   ],
+   "tris": 1780,
+   "materials": {
+    "glass_clear": "#E4F4F2",
+    "food_mixed_spice": "#8A5A3A",
+    "label_food_mixed_spice": "#FFFFFF",
+    "plastic_cap_2A2A2E": "#2A2A2E",
+    "plastic_sifter_hole": "#3A3632"
+   },
+   "fbx": "Assets/Art/Catalogue/food/food_mixed_spice.fbx",
+   "thumb": "Art/catalogue/final/food/food_mixed_spice.png",
+   "textures": {
+    "label_food_mixed_spice": {
+     "tex": "Assets/Art/Catalogue/food/tex/label_food_mixed_spice.png",
+     "lum": 0.258
+    }
+   }
+  },
+  {
+   "id": "food_mooli",
+   "cat": "food",
+   "name": "a long white mooli (daikon) radish",
+   "size": [
+    0.354,
+    0.06,
+    0.055
+   ],
+   "tris": 4404,
+   "materials": {
+    "food_mooli_white": "#F6F4EC",
+    "food_mooli_green": "#D7E6B4",
+    "food_mooli_green_deep": "#C2D898",
+    "food_mooli_line": "#DEDACA",
+    "food_mooli_stub": "#A9C47E"
+   },
+   "fbx": "Assets/Art/Catalogue/food/food_mooli.fbx",
+   "thumb": "Art/catalogue/final/food/food_mooli.png"
+  },
+  {
+   "id": "food_mors",
+   "cat": "food",
+   "name": "1 l bottle of cranberry mors (a fruit drink)",
+   "size": [
+    0.079,
+    0.079,
+    0.261
+   ],
+   "tris": 2378,
+   "materials": {
+    "glass_clear": "#E4F4F2",
+    "food_mors_drink": "#A8182A",
+    "label_food_mors": "#FFFFFF",
+    "plastic_cap_C8202F": "#C8202F"
+   },
+   "fbx": "Assets/Art/Catalogue/food/food_mors.fbx",
+   "thumb": "Art/catalogue/final/food/food_mors.png",
+   "textures": {
+    "label_food_mors": {
+     "tex": "Assets/Art/Catalogue/food/tex/label_food_mors.png",
+     "lum": 0.3646
+    }
+   }
+  },
+  {
+   "id": "food_mozzarella",
+   "cat": "food",
+   "name": "a ball of mozzarella in a liquid-filled pillow bag",
+   "size": [
+    0.109,
+    0.141,
+    0.041
+   ],
+   "tris": 1788,
+   "materials": {
+    "label_food_mozzarella": "#FFFFFF",
+    "glass_clear": "#E4F4F2",
+    "plastic_mozzarella_plain": "#1F7A3E",
+    "food_mozzarella_fill": "#DDDCD7"
+   },
+   "fbx": "Assets/Art/Catalogue/food/food_mozzarella.fbx",
+   "thumb": "Art/catalogue/final/food/food_mozzarella.png",
+   "textures": {
+    "label_food_mozzarella": {
+     "tex": "Assets/Art/Catalogue/food/tex/label_food_mozzarella.png",
+     "lum": 0.4227
+    }
+   }
+  },
+  {
    "id": "food_mushroom",
    "cat": "food",
    "name": "chestnut mushrooms",
@@ -4063,6 +7448,127 @@
    "thumb": "Art/catalogue/final/food/food_mushroom.png"
   },
   {
+   "id": "food_mustard_ru",
+   "cat": "food",
+   "name": "small jar of hot Russian mustard",
+   "size": [
+    0.073,
+    0.073,
+    0.1
+   ],
+   "tris": 1840,
+   "materials": {
+    "glass_clear": "#E4F4F2",
+    "food_mustard_ru": "#C8A030",
+    "label_food_mustard_ru": "#FFFFFF",
+    "metal_lid_8E1F2C": "#8E1F2C"
+   },
+   "fbx": "Assets/Art/Catalogue/food/food_mustard_ru.fbx",
+   "thumb": "Art/catalogue/final/food/food_mustard_ru.png",
+   "textures": {
+    "label_food_mustard_ru": {
+     "tex": "Assets/Art/Catalogue/food/tex/label_food_mustard_ru.png",
+     "lum": 0.5158
+    }
+   }
+  },
+  {
+   "id": "food_nutmeg",
+   "cat": "food",
+   "name": "glass spice jar of whole nutmegs",
+   "size": [
+    0.047,
+    0.047,
+    0.102
+   ],
+   "tris": 1780,
+   "materials": {
+    "glass_clear": "#E4F4F2",
+    "food_nutmeg": "#9A7048",
+    "label_food_nutmeg": "#FFFFFF",
+    "plastic_cap_2A2A2E": "#2A2A2E",
+    "plastic_sifter_hole": "#3A3632"
+   },
+   "fbx": "Assets/Art/Catalogue/food/food_nutmeg.fbx",
+   "thumb": "Art/catalogue/final/food/food_nutmeg.png",
+   "textures": {
+    "label_food_nutmeg": {
+     "tex": "Assets/Art/Catalogue/food/tex/label_food_nutmeg.png",
+     "lum": 0.1966
+    }
+   }
+  },
+  {
+   "id": "food_oats",
+   "cat": "food",
+   "name": "1 kg bag of porridge oats",
+   "size": [
+    0.132,
+    0.082,
+    0.202
+   ],
+   "tris": 1332,
+   "materials": {
+    "label_food_oats": "#FFFFFF",
+    "plastic_oats_plain": "#3C6E47"
+   },
+   "fbx": "Assets/Art/Catalogue/food/food_oats.fbx",
+   "thumb": "Art/catalogue/final/food/food_oats.png",
+   "textures": {
+    "label_food_oats": {
+     "tex": "Assets/Art/Catalogue/food/tex/label_food_oats.png",
+     "lum": 0.3562
+    }
+   }
+  },
+  {
+   "id": "food_okra",
+   "cat": "food",
+   "name": "a punnet of okra (quiabo)",
+   "size": [
+    0.128,
+    0.098,
+    0.044
+   ],
+   "tris": 7184,
+   "materials": {
+    "glass_clear": "#E6F4F7",
+    "paper_label_white": "#FBF8F0",
+    "paper_label_green": "#6AAE5A",
+    "paper_tag_ink": "#4A4038",
+    "food_okra_pod": "#6CA447",
+    "food_okra_cap": "#8FA05A",
+    "food_okra_cut": "#D8E2B0"
+   },
+   "fbx": "Assets/Art/Catalogue/food/food_okra.fbx",
+   "thumb": "Art/catalogue/final/food/food_okra.png"
+  },
+  {
+   "id": "food_olive_oil",
+   "cat": "food",
+   "name": "500 ml dark green glass bottle of extra virgin olive oil",
+   "size": [
+    0.067,
+    0.067,
+    0.292
+   ],
+   "tris": 2212,
+   "materials": {
+    "glass_bottle_2E4A2E": "#2E4A2E",
+    "food_olive_oil_liquid": "#C8C040",
+    "label_food_olive_oil": "#FFFFFF",
+    "plastic_cap_C9A54A": "#C9A54A"
+   },
+   "fbx": "Assets/Art/Catalogue/food/food_olive_oil.fbx",
+   "thumb": "Art/catalogue/final/food/food_olive_oil.png",
+   "textures": {
+    "label_food_olive_oil": {
+     "tex": "Assets/Art/Catalogue/food/tex/label_food_olive_oil.png",
+     "lum": 0.2454
+    }
+   }
+  },
+  {
    "id": "food_onion",
    "cat": "food",
    "name": "a brown onion",
@@ -4078,6 +7584,338 @@
    },
    "fbx": "Assets/Art/Catalogue/food/food_onion.fbx",
    "thumb": "Art/catalogue/final/food/food_onion.png"
+  },
+  {
+   "id": "food_orange",
+   "cat": "food",
+   "name": "an orange",
+   "size": [
+    0.085,
+    0.086,
+    0.079
+   ],
+   "tris": 5010,
+   "materials": {
+    "food_orange_peel": "#F39A36",
+    "food_orange_stub": "#7C7448",
+    "food_orange_calyx": "#8E9C4C",
+    "paper_sticker_white": "#FBF8EE",
+    "paper_sticker_green": "#4E9A62"
+   },
+   "fbx": "Assets/Art/Catalogue/food/food_orange.fbx",
+   "thumb": "Art/catalogue/final/food/food_orange.png"
+  },
+  {
+   "id": "food_orange_juice",
+   "cat": "food",
+   "name": "a 1 l carton of orange juice",
+   "size": [
+    0.072,
+    0.075,
+    0.24
+   ],
+   "tris": 626,
+   "materials": {
+    "label_food_orange_juice": "#FFFFFF",
+    "plastic_orange_juice_plain": "#F29A1E",
+    "plastic_cap_F28A1E": "#F28A1E"
+   },
+   "fbx": "Assets/Art/Catalogue/food/food_orange_juice.fbx",
+   "thumb": "Art/catalogue/final/food/food_orange_juice.png",
+   "textures": {
+    "label_food_orange_juice": {
+     "tex": "Assets/Art/Catalogue/food/tex/label_food_orange_juice.png",
+     "lum": 0.5116
+    }
+   }
+  },
+  {
+   "id": "food_oven_chips",
+   "cat": "food",
+   "name": "a 1 kg bag of frozen oven chips",
+   "size": [
+    0.224,
+    0.064,
+    0.321
+   ],
+   "tris": 1180,
+   "materials": {
+    "label_food_oven_chips": "#FFFFFF",
+    "plastic_oven_chips_plain": "#1E5AA8"
+   },
+   "fbx": "Assets/Art/Catalogue/food/food_oven_chips.fbx",
+   "thumb": "Art/catalogue/final/food/food_oven_chips.png",
+   "textures": {
+    "label_food_oven_chips": {
+     "tex": "Assets/Art/Catalogue/food/tex/label_food_oven_chips.png",
+     "lum": 0.3268
+    }
+   }
+  },
+  {
+   "id": "food_oyster_sauce",
+   "cat": "food",
+   "name": "squat glass bottle of oyster sauce with a picture of a boat",
+   "size": [
+    0.081,
+    0.081,
+    0.202
+   ],
+   "tris": 2212,
+   "materials": {
+    "glass_clear": "#E4F4F2",
+    "food_oyster_sauce_liquid": "#5A3418",
+    "label_food_oyster_sauce": "#FFFFFF",
+    "plastic_cap_C8202F": "#C8202F"
+   },
+   "fbx": "Assets/Art/Catalogue/food/food_oyster_sauce.fbx",
+   "thumb": "Art/catalogue/final/food/food_oyster_sauce.png",
+   "textures": {
+    "label_food_oyster_sauce": {
+     "tex": "Assets/Art/Catalogue/food/tex/label_food_oyster_sauce.png",
+     "lum": 0.4246
+    }
+   }
+  },
+  {
+   "id": "food_pacoca",
+   "cat": "food",
+   "name": "little tub of round peanut pa\u00e7oca sweets, each wrapped",
+   "size": [
+    0.095,
+    0.04,
+    0.141
+   ],
+   "tris": 216,
+   "materials": {
+    "label_food_pacoca": "#FFFFFF",
+    "paper_card_white": "#F2EFE6"
+   },
+   "fbx": "Assets/Art/Catalogue/food/food_pacoca.fbx",
+   "thumb": "Art/catalogue/final/food/food_pacoca.png",
+   "textures": {
+    "label_food_pacoca": {
+     "tex": "Assets/Art/Catalogue/food/tex/label_food_pacoca.png",
+     "lum": 0.2675
+    }
+   }
+  },
+  {
+   "id": "food_pak_choi",
+   "cat": "food",
+   "name": "a head of pak choi, white stems, green leaves",
+   "size": [
+    0.203,
+    0.154,
+    0.135
+   ],
+   "tris": 4576,
+   "materials": {
+    "food_pakchoi_leaf": "#4F8C3F",
+    "food_pakchoi_under": "#70A45A",
+    "food_pakchoi_stem": "#EEF3DC",
+    "food_pakchoi_rib": "#D4E7B4",
+    "food_pakchoi_base": "#D7E1B6"
+   },
+   "fbx": "Assets/Art/Catalogue/food/food_pak_choi.fbx",
+   "thumb": "Art/catalogue/final/food/food_pak_choi.png"
+  },
+  {
+   "id": "food_panettone",
+   "cat": "food",
+   "name": "a tall panettone (panetone) in its paper case and a ribboned box",
+   "size": [
+    0.169,
+    0.205,
+    0.175
+   ],
+   "tris": 6920,
+   "materials": {
+    "paper_panettone_case": "#7E4E2A",
+    "paper_panettone_gold": "#D9B05A",
+    "food_panettone_crust": "#7A4622",
+    "food_panettone_crumb": "#EAC57A",
+    "paper_box_red": "#B8282E",
+    "paper_box_gold": "#E2B84C",
+    "fabric_ribbon_gold": "#E9C25A"
+   },
+   "fbx": "Assets/Art/Catalogue/food/food_panettone.fbx",
+   "thumb": "Art/catalogue/final/food/food_panettone.png"
+  },
+  {
+   "id": "food_pao_de_queijo",
+   "cat": "food",
+   "name": "a bag of frozen p\u00e3o de queijo balls",
+   "size": [
+    0.182,
+    0.052,
+    0.261
+   ],
+   "tris": 2470,
+   "materials": {
+    "label_food_pao_de_queijo": "#FFFFFF",
+    "glass_clear": "#E4F4F2",
+    "plastic_pao_de_queijo_plain": "#F2C230",
+    "food_pao_de_queijo_fill": "#D5C58D",
+    "food_pao_de_queijo": "#F2E0A0"
+   },
+   "fbx": "Assets/Art/Catalogue/food/food_pao_de_queijo.fbx",
+   "thumb": "Art/catalogue/final/food/food_pao_de_queijo.png",
+   "textures": {
+    "label_food_pao_de_queijo": {
+     "tex": "Assets/Art/Catalogue/food/tex/label_food_pao_de_queijo.png",
+     "lum": 0.5541
+    }
+   }
+  },
+  {
+   "id": "food_pao_frances",
+   "cat": "food",
+   "name": "four crusty Brazilian French rolls in a paper bag",
+   "size": [
+    0.126,
+    0.082,
+    0.152
+   ],
+   "tris": 5228,
+   "materials": {
+    "paper_kraft_bag": "#C9A27A",
+    "paper_kraft_inside": "#D8B892",
+    "paper_padaria_green": "#2E8A4E",
+    "paper_padaria_yellow": "#F2C230",
+    "food_pao_crust": "#DFA356",
+    "food_pao_split": "#F2D69C",
+    "food_pao_ear": "#C2803A"
+   },
+   "fbx": "Assets/Art/Catalogue/food/food_pao_frances.fbx",
+   "thumb": "Art/catalogue/final/food/food_pao_frances.png"
+  },
+  {
+   "id": "food_papaya",
+   "cat": "food",
+   "name": "a papaya, yellow-green",
+   "size": [
+    0.202,
+    0.092,
+    0.09
+   ],
+   "tris": 3260,
+   "materials": {
+    "food_papaya_green": "#88AC4E",
+    "food_papaya_yellow": "#E6C452",
+    "food_papaya_orange": "#EEAA4A",
+    "food_papaya_stem": "#7A8A4A",
+    "food_papaya_scar": "#6A5A3A",
+    "paper_sticker_white": "#FBF8EE",
+    "paper_sticker_green": "#4E9A62"
+   },
+   "fbx": "Assets/Art/Catalogue/food/food_papaya.fbx",
+   "thumb": "Art/catalogue/final/food/food_papaya.png"
+  },
+  {
+   "id": "food_paprika",
+   "cat": "food",
+   "name": "glass spice jar of smoked paprika",
+   "size": [
+    0.047,
+    0.047,
+    0.102
+   ],
+   "tris": 1780,
+   "materials": {
+    "glass_clear": "#E4F4F2",
+    "food_paprika": "#C8401E",
+    "label_food_paprika": "#FFFFFF",
+    "plastic_cap_2A2A2E": "#2A2A2E",
+    "plastic_sifter_hole": "#3A3632"
+   },
+   "fbx": "Assets/Art/Catalogue/food/food_paprika.fbx",
+   "thumb": "Art/catalogue/final/food/food_paprika.png",
+   "textures": {
+    "label_food_paprika": {
+     "tex": "Assets/Art/Catalogue/food/tex/label_food_paprika.png",
+     "lum": 0.451
+    }
+   }
+  },
+  {
+   "id": "food_parmesan",
+   "cat": "food",
+   "name": "a wedge of parmesan in film",
+   "size": [
+    0.123,
+    0.072,
+    0.036
+   ],
+   "tris": 228,
+   "materials": {
+    "label_food_parmesan": "#FFFFFF"
+   },
+   "fbx": "Assets/Art/Catalogue/food/food_parmesan.fbx",
+   "thumb": "Art/catalogue/final/food/food_parmesan.png",
+   "textures": {
+    "label_food_parmesan": {
+     "tex": "Assets/Art/Catalogue/food/tex/label_food_parmesan.png",
+     "lum": 0.704
+    }
+   }
+  },
+  {
+   "id": "food_parsley",
+   "cat": "food",
+   "name": "a bunch of flat-leaf parsley",
+   "size": [
+    0.253,
+    0.149,
+    0.03
+   ],
+   "tris": 7436,
+   "materials": {
+    "food_parsley_leaf": "#3F8B3B",
+    "food_parsley_under": "#6AA85A",
+    "food_parsley_stem": "#8CBA62",
+    "rubber_band_red": "#D2524A"
+   },
+   "fbx": "Assets/Art/Catalogue/food/food_parsley.fbx",
+   "thumb": "Art/catalogue/final/food/food_parsley.png"
+  },
+  {
+   "id": "food_parsnip",
+   "cat": "food",
+   "name": "a parsnip, creamy and tapering",
+   "size": [
+    0.246,
+    0.056,
+    0.054
+   ],
+   "tris": 4706,
+   "materials": {
+    "food_parsnip_skin": "#EEDDB5",
+    "food_parsnip_line": "#CDB07E",
+    "food_parsnip_crown": "#DDC590",
+    "food_parsnip_stub": "#ADAE72"
+   },
+   "fbx": "Assets/Art/Catalogue/food/food_parsnip.fbx",
+   "thumb": "Art/catalogue/final/food/food_parsnip.png"
+  },
+  {
+   "id": "food_passion_fruit",
+   "cat": "food",
+   "name": "a wrinkly purple passion fruit (maracuj\u00e1)",
+   "size": [
+    0.071,
+    0.057,
+    0.055
+   ],
+   "tris": 3580,
+   "materials": {
+    "food_passion_skin": "#5E3058",
+    "food_passion_speck": "#B89AB2",
+    "food_passion_stem": "#7E8C4A",
+    "food_passion_bract": "#8E9A56"
+   },
+   "fbx": "Assets/Art/Catalogue/food/food_passion_fruit.fbx",
+   "thumb": "Art/catalogue/final/food/food_passion_fruit.png"
   },
   {
    "id": "food_pasta",
@@ -4098,6 +7936,102 @@
    "thumb": "Art/catalogue/final/food/food_pasta.png"
   },
   {
+   "id": "food_peanut_butter",
+   "cat": "food",
+   "name": "plastic jar of smooth peanut butter",
+   "size": [
+    0.087,
+    0.087,
+    0.12
+   ],
+   "tris": 1840,
+   "materials": {
+    "glass_clear": "#E4F4F2",
+    "food_peanut_butter": "#B8804A",
+    "label_food_peanut_butter": "#FFFFFF",
+    "metal_lid_C8202F": "#C8202F"
+   },
+   "fbx": "Assets/Art/Catalogue/food/food_peanut_butter.fbx",
+   "thumb": "Art/catalogue/final/food/food_peanut_butter.png",
+   "textures": {
+    "label_food_peanut_butter": {
+     "tex": "Assets/Art/Catalogue/food/tex/label_food_peanut_butter.png",
+     "lum": 0.2692
+    }
+   }
+  },
+  {
+   "id": "food_pear",
+   "cat": "food",
+   "name": "a pear",
+   "size": [
+    0.073,
+    0.073,
+    0.114
+   ],
+   "tris": 3412,
+   "materials": {
+    "food_pear_skin": "#C9C462",
+    "food_pear_russet": "#B4965A",
+    "food_pear_speck": "#9E8E52",
+    "food_pear_stalk": "#6E5236",
+    "food_pear_calyx": "#5E4C32",
+    "paper_sticker_white": "#FBF8EE",
+    "paper_sticker_blue": "#4A78B8"
+   },
+   "fbx": "Assets/Art/Catalogue/food/food_pear.fbx",
+   "thumb": "Art/catalogue/final/food/food_pear.png"
+  },
+  {
+   "id": "food_peas_fresh",
+   "cat": "food",
+   "name": "a bag of frozen garden peas",
+   "size": [
+    0.182,
+    0.052,
+    0.261
+   ],
+   "tris": 1180,
+   "materials": {
+    "label_food_peas_fresh": "#FFFFFF",
+    "plastic_peas_fresh_plain": "#3C6E47"
+   },
+   "fbx": "Assets/Art/Catalogue/food/food_peas_fresh.fbx",
+   "thumb": "Art/catalogue/final/food/food_peas_fresh.png",
+   "textures": {
+    "label_food_peas_fresh": {
+     "tex": "Assets/Art/Catalogue/food/tex/label_food_peas_fresh.png",
+     "lum": 0.4388
+    }
+   }
+  },
+  {
+   "id": "food_pelmeni",
+   "cat": "food",
+   "name": "a bag of frozen pelmeni",
+   "size": [
+    0.182,
+    0.052,
+    0.261
+   ],
+   "tris": 2816,
+   "materials": {
+    "label_food_pelmeni": "#FFFFFF",
+    "glass_clear": "#E4F4F2",
+    "plastic_pelmeni_plain": "#1E5AA8",
+    "food_pelmeni_fill": "#D5D1C2",
+    "food_pelmeni": "#F2EEDC"
+   },
+   "fbx": "Assets/Art/Catalogue/food/food_pelmeni.fbx",
+   "thumb": "Art/catalogue/final/food/food_pelmeni.png",
+   "textures": {
+    "label_food_pelmeni": {
+     "tex": "Assets/Art/Catalogue/food/tex/label_food_pelmeni.png",
+     "lum": 0.4133
+    }
+   }
+  },
+  {
    "id": "food_pepper",
    "cat": "food",
    "name": "a yellow pepper",
@@ -4115,6 +8049,219 @@
    "thumb": "Art/catalogue/final/food/food_pepper.png"
   },
   {
+   "id": "food_persimmon",
+   "cat": "food",
+   "name": "a persimmon (kaki) with its four-leaf cap",
+   "size": [
+    0.079,
+    0.08,
+    0.056
+   ],
+   "tris": 3320,
+   "materials": {
+    "food_persimmon_skin": "#EE8A36",
+    "food_persimmon_calyx": "#7A8A4A",
+    "food_persimmon_calyx_dry": "#9E8E5C",
+    "food_persimmon_stalk": "#6A5A3A",
+    "paper_sticker_white": "#FBF8EE",
+    "paper_sticker_red": "#D2524A"
+   },
+   "fbx": "Assets/Art/Catalogue/food/food_persimmon.fbx",
+   "thumb": "Art/catalogue/final/food/food_persimmon.png"
+  },
+  {
+   "id": "food_pickled_cucumbers",
+   "cat": "food",
+   "name": "tall jar of small pickled cucumbers with dill",
+   "size": [
+    0.096,
+    0.096,
+    0.17
+   ],
+   "tris": 2440,
+   "materials": {
+    "glass_clear": "#E4F4F2",
+    "food_pickled_cucumbers": "#7A9A3A",
+    "food_pickled_cucumbers_2": "#3E5A22",
+    "label_food_pickled_cucumbers": "#FFFFFF",
+    "metal_lid_D8BC78": "#D8BC78"
+   },
+   "fbx": "Assets/Art/Catalogue/food/food_pickled_cucumbers.fbx",
+   "thumb": "Art/catalogue/final/food/food_pickled_cucumbers.png",
+   "textures": {
+    "label_food_pickled_cucumbers": {
+     "tex": "Assets/Art/Catalogue/food/tex/label_food_pickled_cucumbers.png",
+     "lum": 0.3431
+    }
+   }
+  },
+  {
+   "id": "food_pigs_in_blankets",
+   "cat": "food",
+   "name": "a tray of chipolatas wrapped in bacon, under film",
+   "size": [
+    0.2,
+    0.15,
+    0.034
+   ],
+   "tris": 5732,
+   "materials": {
+    "food_sausage_raw": "#DC8E7F",
+    "food_bacon_lean": "#D96A66",
+    "food_bacon_fat": "#F7E0D6",
+    "plastic_tray_black": "#2C2A30",
+    "glass_film": "#EEF4F6",
+    "label_food_pigs_in_blankets": "#FFFFFF"
+   },
+   "fbx": "Assets/Art/Catalogue/food/food_pigs_in_blankets.fbx",
+   "thumb": "Art/catalogue/final/food/food_pigs_in_blankets.png",
+   "textures": {
+    "label_food_pigs_in_blankets": {
+     "tex": "Assets/Art/Catalogue/food/tex/label_food_pigs_in_blankets.png",
+     "lum": 0.2463
+    }
+   }
+  },
+  {
+   "id": "food_pineapple",
+   "cat": "food",
+   "name": "a pineapple with its crown",
+   "size": [
+    0.22,
+    0.216,
+    0.296
+   ],
+   "tris": 5168,
+   "materials": {
+    "food_pineapple_eye": "#E8B852",
+    "food_pineapple_groove": "#9E8A48",
+    "food_pineapple_bract": "#6E5A34",
+    "food_pineapple_base": "#8A7440",
+    "food_pineapple_leaf": "#5E8E5E",
+    "food_pineapple_leaf_under": "#86A87A"
+   },
+   "fbx": "Assets/Art/Catalogue/food/food_pineapple.fbx",
+   "thumb": "Art/catalogue/final/food/food_pineapple.png"
+  },
+  {
+   "id": "food_plantain",
+   "cat": "food",
+   "name": "a ripe plantain, yellow with black patches",
+   "size": [
+    0.268,
+    0.079,
+    0.045
+   ],
+   "tris": 3612,
+   "materials": {
+    "food_plantain_yellow": "#E3C25A",
+    "food_plantain_patch": "#4C3C2E",
+    "food_plantain_brown": "#8E6C40",
+    "food_plantain_stalk": "#6B5A3A",
+    "food_plantain_cut": "#C4AE7A",
+    "food_plantain_tip": "#3E3228"
+   },
+   "fbx": "Assets/Art/Catalogue/food/food_plantain.fbx",
+   "thumb": "Art/catalogue/final/food/food_plantain.png"
+  },
+  {
+   "id": "food_plum_sauce",
+   "cat": "food",
+   "name": "jar of sweet plum sauce, purple label",
+   "size": [
+    0.086,
+    0.086,
+    0.13
+   ],
+   "tris": 2272,
+   "materials": {
+    "glass_clear": "#E4F4F2",
+    "food_plum_sauce": "#C0602A",
+    "food_plum_sauce_2": "#7A2E3A",
+    "label_food_plum_sauce": "#FFFFFF",
+    "metal_lid_D8BC78": "#D8BC78"
+   },
+   "fbx": "Assets/Art/Catalogue/food/food_plum_sauce.fbx",
+   "thumb": "Art/catalogue/final/food/food_plum_sauce.png",
+   "textures": {
+    "label_food_plum_sauce": {
+     "tex": "Assets/Art/Catalogue/food/tex/label_food_plum_sauce.png",
+     "lum": 0.2973
+    }
+   }
+  },
+  {
+   "id": "food_popcorn",
+   "cat": "food",
+   "name": "a bag of sweet and salty popcorn",
+   "size": [
+    0.168,
+    0.048,
+    0.241
+   ],
+   "tris": 1180,
+   "materials": {
+    "label_food_popcorn": "#FFFFFF",
+    "plastic_popcorn_plain": "#F2C230"
+   },
+   "fbx": "Assets/Art/Catalogue/food/food_popcorn.fbx",
+   "thumb": "Art/catalogue/final/food/food_popcorn.png",
+   "textures": {
+    "label_food_popcorn": {
+     "tex": "Assets/Art/Catalogue/food/tex/label_food_popcorn.png",
+     "lum": 0.5566
+    }
+   }
+  },
+  {
+   "id": "food_pork_belly",
+   "cat": "food",
+   "name": "a slab of pork belly with its skin on, on a tray",
+   "size": [
+    0.22,
+    0.15,
+    0.044
+   ],
+   "tris": 4416,
+   "materials": {
+    "food_pork_lean": "#EC9F96",
+    "food_pork_fat": "#FBEFE6",
+    "food_pork_rind": "#F4DCC6",
+    "food_pork_score": "#C9A288",
+    "plastic_tray_white": "#F3F1EC",
+    "glass_film": "#EEF4F6"
+   },
+   "fbx": "Assets/Art/Catalogue/food/food_pork_belly.fbx",
+   "thumb": "Art/catalogue/final/food/food_pork_belly.png"
+  },
+  {
+   "id": "food_pork_mince",
+   "cat": "food",
+   "name": "a tray of pork mince under film",
+   "size": [
+    0.2,
+    0.15,
+    0.035
+   ],
+   "tris": 5872,
+   "materials": {
+    "food_pork_mince": "#EAA6A2",
+    "food_pork_mince_fat": "#F8E2DC",
+    "food_pork_mince_strand": "#E09894",
+    "plastic_tray_black": "#2C2A30",
+    "glass_film": "#EEF4F6",
+    "label_food_pork_mince": "#FFFFFF"
+   },
+   "fbx": "Assets/Art/Catalogue/food/food_pork_mince.fbx",
+   "thumb": "Art/catalogue/final/food/food_pork_mince.png",
+   "textures": {
+    "label_food_pork_mince": {
+     "tex": "Assets/Art/Catalogue/food/tex/label_food_pork_mince.png",
+     "lum": 0.433
+    }
+   }
+  },
+  {
    "id": "food_potato",
    "cat": "food",
    "name": "a potato",
@@ -4130,6 +8277,250 @@
    },
    "fbx": "Assets/Art/Catalogue/food/food_potato.fbx",
    "thumb": "Art/catalogue/final/food/food_potato.png"
+  },
+  {
+   "id": "food_prawn_crackers",
+   "cat": "food",
+   "name": "a bag of prawn crackers",
+   "size": [
+    0.168,
+    0.048,
+    0.241
+   ],
+   "tris": 2584,
+   "materials": {
+    "label_food_prawn_crackers": "#FFFFFF",
+    "glass_clear": "#E4F4F2",
+    "plastic_prawn_crackers_plain": "#E86A8A",
+    "food_prawn_crackers_fill": "#DAD5C9",
+    "food_prawn_crackers": "#F8F2E4",
+    "food_prawn_crackers_2": "#F4C9C2"
+   },
+   "fbx": "Assets/Art/Catalogue/food/food_prawn_crackers.fbx",
+   "thumb": "Art/catalogue/final/food/food_prawn_crackers.png",
+   "textures": {
+    "label_food_prawn_crackers": {
+     "tex": "Assets/Art/Catalogue/food/tex/label_food_prawn_crackers.png",
+     "lum": 0.5241
+    }
+   }
+  },
+  {
+   "id": "food_prawns",
+   "cat": "food",
+   "name": "a tray of raw king prawns",
+   "size": [
+    0.16,
+    0.12,
+    0.03
+   ],
+   "tris": 5452,
+   "materials": {
+    "food_prawn_raw": "#C9BDBA",
+    "food_prawn_raw_line": "#A59894",
+    "food_prawn_tail": "#8E8C9E",
+    "plastic_tray_black": "#2C2A30",
+    "glass_film": "#EEF4F6",
+    "label_food_prawns": "#FFFFFF"
+   },
+   "fbx": "Assets/Art/Catalogue/food/food_prawns.fbx",
+   "thumb": "Art/catalogue/final/food/food_prawns.png",
+   "textures": {
+    "label_food_prawns": {
+     "tex": "Assets/Art/Catalogue/food/tex/label_food_prawns.png",
+     "lum": 0.2901
+    }
+   }
+  },
+  {
+   "id": "food_pryaniki",
+   "cat": "food",
+   "name": "clear bag of glazed honey-spice pryaniki",
+   "size": [
+    0.154,
+    0.049,
+    0.221
+   ],
+   "tris": 2484,
+   "materials": {
+    "label_food_pryaniki": "#FFFFFF",
+    "glass_clear": "#E4F4F2",
+    "plastic_pryaniki_plain": "#8E1F2C",
+    "food_pryaniki_fill": "#B68F64",
+    "food_pryaniki": "#CFA272"
+   },
+   "fbx": "Assets/Art/Catalogue/food/food_pryaniki.fbx",
+   "thumb": "Art/catalogue/final/food/food_pryaniki.png",
+   "textures": {
+    "label_food_pryaniki": {
+     "tex": "Assets/Art/Catalogue/food/tex/label_food_pryaniki.png",
+     "lum": 0.3901
+    }
+   }
+  },
+  {
+   "id": "food_queijo_coalho",
+   "cat": "food",
+   "name": "vacuum pack of queijo coalho grilling-cheese sticks",
+   "size": [
+    0.16,
+    0.106,
+    0.021
+   ],
+   "tris": 1276,
+   "materials": {
+    "food_queijo_coalho": "#F6EBC8",
+    "glass_clear": "#E4F4F2",
+    "label_food_queijo_coalho": "#FFFFFF"
+   },
+   "fbx": "Assets/Art/Catalogue/food/food_queijo_coalho.fbx",
+   "thumb": "Art/catalogue/final/food/food_queijo_coalho.png",
+   "textures": {
+    "label_food_queijo_coalho": {
+     "tex": "Assets/Art/Catalogue/food/tex/label_food_queijo_coalho.png",
+     "lum": 0.441
+    }
+   }
+  },
+  {
+   "id": "food_ramen",
+   "cat": "food",
+   "name": "two curly nests of fresh ramen in a film pack",
+   "size": [
+    0.202,
+    0.138,
+    0.04
+   ],
+   "tris": 4376,
+   "materials": {
+    "plastic_tray_2A2A2E": "#2A2A2E",
+    "food_ramen": "#EDD27A",
+    "glass_clear": "#E4F4F2",
+    "label_food_ramen": "#FFFFFF"
+   },
+   "fbx": "Assets/Art/Catalogue/food/food_ramen.fbx",
+   "thumb": "Art/catalogue/final/food/food_ramen.png",
+   "textures": {
+    "label_food_ramen": {
+     "tex": "Assets/Art/Catalogue/food/tex/label_food_ramen.png",
+     "lum": 0.2098
+    }
+   }
+  },
+  {
+   "id": "food_ready_icing",
+   "cat": "food",
+   "name": "block of white ready-to-roll icing in a wrapper",
+   "size": [
+    0.163,
+    0.096,
+    0.048
+   ],
+   "tris": 228,
+   "materials": {
+    "label_food_ready_icing": "#FFFFFF"
+   },
+   "fbx": "Assets/Art/Catalogue/food/food_ready_icing.fbx",
+   "thumb": "Art/catalogue/final/food/food_ready_icing.png",
+   "textures": {
+    "label_food_ready_icing": {
+     "tex": "Assets/Art/Catalogue/food/tex/label_food_ready_icing.png",
+     "lum": 0.1934
+    }
+   }
+  },
+  {
+   "id": "food_red_bean_paste",
+   "cat": "food",
+   "name": "tin of sweet red bean paste",
+   "size": [
+    0.087,
+    0.087,
+    0.12
+   ],
+   "tris": 2636,
+   "materials": {
+    "metal_tin_C6CBD0": "#C6CBD0",
+    "label_food_red_bean_paste": "#FFFFFF",
+    "metal_score": "#8E9398"
+   },
+   "fbx": "Assets/Art/Catalogue/food/food_red_bean_paste.fbx",
+   "thumb": "Art/catalogue/final/food/food_red_bean_paste.png",
+   "textures": {
+    "label_food_red_bean_paste": {
+     "tex": "Assets/Art/Catalogue/food/tex/label_food_red_bean_paste.png",
+     "lum": 0.2769
+    }
+   }
+  },
+  {
+   "id": "food_red_cabbage",
+   "cat": "food",
+   "name": "a red cabbage",
+   "size": [
+    0.178,
+    0.173,
+    0.136
+   ],
+   "tris": 4884,
+   "materials": {
+    "food_redcab_heart": "#8C5286",
+    "food_redcab_leaf": "#7E4678",
+    "food_redcab_vein": "#DABCD8",
+    "food_redcab_outer": "#6C5288",
+    "food_redcab_cut": "#EADDE6"
+   },
+   "fbx": "Assets/Art/Catalogue/food/food_red_cabbage.fbx",
+   "thumb": "Art/catalogue/final/food/food_red_cabbage.png"
+  },
+  {
+   "id": "food_red_caviar",
+   "cat": "food",
+   "name": "small shallow tin of salmon roe (red caviar)",
+   "size": [
+    0.092,
+    0.092,
+    0.029
+   ],
+   "tris": 2380,
+   "materials": {
+    "metal_tin_D2C08A": "#D2C08A",
+    "label_food_red_caviar": "#FFFFFF",
+    "metal_score": "#8E9398",
+    "metal_tin_C6CBD0": "#C6CBD0"
+   },
+   "fbx": "Assets/Art/Catalogue/food/food_red_caviar.fbx",
+   "thumb": "Art/catalogue/final/food/food_red_caviar.png",
+   "textures": {
+    "label_food_red_caviar": {
+     "tex": "Assets/Art/Catalogue/food/tex/label_food_red_caviar.png",
+     "lum": 0.2981
+    }
+   }
+  },
+  {
+   "id": "food_requeijao",
+   "cat": "food",
+   "name": "glass cup of creamy requeij\u00e3o with a foil lid",
+   "size": [
+    0.102,
+    0.107,
+    0.083
+   ],
+   "tris": 2212,
+   "materials": {
+    "plastic_requeijao_plain": "#1E5AA8",
+    "label_food_requeijao": "#FFFFFF",
+    "plastic_cap_1E5AA8": "#1E5AA8"
+   },
+   "fbx": "Assets/Art/Catalogue/food/food_requeijao.fbx",
+   "thumb": "Art/catalogue/final/food/food_requeijao.png",
+   "textures": {
+    "label_food_requeijao": {
+     "tex": "Assets/Art/Catalogue/food/tex/label_food_requeijao.png",
+     "lum": 0.3396
+    }
+   }
   },
   {
    "id": "food_rice",
@@ -4151,6 +8542,193 @@
    "thumb": "Art/catalogue/final/food/food_rice.png"
   },
   {
+   "id": "food_rice_vermicelli",
+   "cat": "food",
+   "name": "clear bag of white rice vermicelli bundles, red header",
+   "size": [
+    0.182,
+    0.052,
+    0.261
+   ],
+   "tris": 2528,
+   "materials": {
+    "label_food_rice_vermicelli": "#FFFFFF",
+    "glass_clear": "#E4F4F2",
+    "plastic_rice_vermicelli_plain": "#C8202F",
+    "food_rice_vermicelli_fill": "#D9D8D1",
+    "food_rice_vermicelli_2": "#FBFAF6",
+    "food_rice_vermicelli": "#F7F5EE"
+   },
+   "fbx": "Assets/Art/Catalogue/food/food_rice_vermicelli.fbx",
+   "thumb": "Art/catalogue/final/food/food_rice_vermicelli.png",
+   "textures": {
+    "label_food_rice_vermicelli": {
+     "tex": "Assets/Art/Catalogue/food/tex/label_food_rice_vermicelli.png",
+     "lum": 0.4358
+    }
+   }
+  },
+  {
+   "id": "food_rice_vinegar",
+   "cat": "food",
+   "name": "glass bottle of pale rice vinegar",
+   "size": [
+    0.071,
+    0.071,
+    0.252
+   ],
+   "tris": 2212,
+   "materials": {
+    "glass_clear": "#E4F4F2",
+    "food_rice_vinegar_liquid": "#F0DDA0",
+    "label_food_rice_vinegar": "#FFFFFF",
+    "plastic_cap_F2F2EE": "#F2F2EE"
+   },
+   "fbx": "Assets/Art/Catalogue/food/food_rice_vinegar.fbx",
+   "thumb": "Art/catalogue/final/food/food_rice_vinegar.png",
+   "textures": {
+    "label_food_rice_vinegar": {
+     "tex": "Assets/Art/Catalogue/food/tex/label_food_rice_vinegar.png",
+     "lum": 0.8147
+    }
+   }
+  },
+  {
+   "id": "food_roast_potatoes_frozen",
+   "cat": "food",
+   "name": "a bag of frozen roast potatoes",
+   "size": [
+    0.224,
+    0.064,
+    0.321
+   ],
+   "tris": 1180,
+   "materials": {
+    "label_food_roast_potatoes_frozen": "#FFFFFF",
+    "plastic_roast_potatoes_frozen_plain": "#C8202F"
+   },
+   "fbx": "Assets/Art/Catalogue/food/food_roast_potatoes_frozen.fbx",
+   "thumb": "Art/catalogue/final/food/food_roast_potatoes_frozen.png",
+   "textures": {
+    "label_food_roast_potatoes_frozen": {
+     "tex": "Assets/Art/Catalogue/food/tex/label_food_roast_potatoes_frozen.png",
+     "lum": 0.4603
+    }
+   }
+  },
+  {
+   "id": "food_rosemary",
+   "cat": "food",
+   "name": "a bunch of rosemary sprigs",
+   "size": [
+    0.183,
+    0.083,
+    0.029
+   ],
+   "tris": 6690,
+   "materials": {
+    "food_rosemary_needle": "#567A50",
+    "food_rosemary_under": "#A9B9A0",
+    "food_rosemary_stem": "#7E6E4C",
+    "paper_herb_band": "#CDA678",
+    "paper_herb_stripe": "#5E8A4E"
+   },
+   "fbx": "Assets/Art/Catalogue/food/food_rosemary.fbx",
+   "thumb": "Art/catalogue/final/food/food_rosemary.png"
+  },
+  {
+   "id": "food_rye_bread",
+   "cat": "food",
+   "name": "a dark Borodinsky rye loaf with coriander seeds on top, in a printed bag",
+   "size": [
+    0.241,
+    0.111,
+    0.098
+   ],
+   "tris": 6268,
+   "materials": {
+    "food_rye_side": "#56321F",
+    "food_rye_top": "#3E2216",
+    "food_coriander_seed": "#B8996A",
+    "glass_film": "#EEF4F6",
+    "metal_twist_tie": "#D9B36A",
+    "paper_rye_band_red": "#9E1C24",
+    "paper_rye_band_gold": "#E2B84C"
+   },
+   "fbx": "Assets/Art/Catalogue/food/food_rye_bread.fbx",
+   "thumb": "Art/catalogue/final/food/food_rye_bread.png"
+  },
+  {
+   "id": "food_sage",
+   "cat": "food",
+   "name": "a bunch of fresh sage",
+   "size": [
+    0.16,
+    0.132,
+    0.032
+   ],
+   "tris": 7908,
+   "materials": {
+    "food_sage_leaf": "#8FA47F",
+    "food_sage_under": "#BAC6AB",
+    "food_sage_stem": "#9AA886",
+    "paper_herb_band": "#CDA678",
+    "paper_herb_stripe": "#5E8A4E"
+   },
+   "fbx": "Assets/Art/Catalogue/food/food_sage.fbx",
+   "thumb": "Art/catalogue/final/food/food_sage.png"
+  },
+  {
+   "id": "food_salt",
+   "cat": "food",
+   "name": "round drum of table salt with a pouring spout",
+   "size": [
+    0.089,
+    0.094,
+    0.145
+   ],
+   "tris": 2212,
+   "materials": {
+    "plastic_salt_plain": "#1E5AA8",
+    "label_food_salt": "#FFFFFF",
+    "plastic_cap_1E5AA8": "#1E5AA8"
+   },
+   "fbx": "Assets/Art/Catalogue/food/food_salt.fbx",
+   "thumb": "Art/catalogue/final/food/food_salt.png",
+   "textures": {
+    "label_food_salt": {
+     "tex": "Assets/Art/Catalogue/food/tex/label_food_salt.png",
+     "lum": 0.3526
+    }
+   }
+  },
+  {
+   "id": "food_sauerkraut",
+   "cat": "food",
+   "name": "jar of sauerkraut with carrot (kvashenaya kapusta)",
+   "size": [
+    0.109,
+    0.109,
+    0.15
+   ],
+   "tris": 2440,
+   "materials": {
+    "glass_clear": "#E4F4F2",
+    "food_sauerkraut": "#E8E0B0",
+    "food_sauerkraut_2": "#E07A2A",
+    "label_food_sauerkraut": "#FFFFFF",
+    "metal_lid_8E1F2C": "#8E1F2C"
+   },
+   "fbx": "Assets/Art/Catalogue/food/food_sauerkraut.fbx",
+   "thumb": "Art/catalogue/final/food/food_sauerkraut.png",
+   "textures": {
+    "label_food_sauerkraut": {
+     "tex": "Assets/Art/Catalogue/food/tex/label_food_sauerkraut.png",
+     "lum": 0.8397
+    }
+   }
+  },
+  {
    "id": "food_sausage",
    "cat": "food",
    "name": "three sausages",
@@ -4166,6 +8744,472 @@
    },
    "fbx": "Assets/Art/Catalogue/food/food_sausage.fbx",
    "thumb": "Art/catalogue/final/food/food_sausage.png"
+  },
+  {
+   "id": "food_self_raising_flour",
+   "cat": "food",
+   "name": "1.5 kg paper bag of self-raising flour, red band",
+   "size": [
+    0.12,
+    0.074,
+    0.2
+   ],
+   "tris": 1136,
+   "materials": {
+    "label_food_self_raising_flour": "#FFFFFF",
+    "plastic_self_raising_flour_plain": "#C8202F"
+   },
+   "fbx": "Assets/Art/Catalogue/food/food_self_raising_flour.fbx",
+   "thumb": "Art/catalogue/final/food/food_self_raising_flour.png",
+   "textures": {
+    "label_food_self_raising_flour": {
+     "tex": "Assets/Art/Catalogue/food/tex/label_food_self_raising_flour.png",
+     "lum": 0.3914
+    }
+   }
+  },
+  {
+   "id": "food_semolina",
+   "cat": "food",
+   "name": "700 g bag of manka (semolina)",
+   "size": [
+    0.14,
+    0.04,
+    0.201
+   ],
+   "tris": 1664,
+   "materials": {
+    "label_food_semolina": "#FFFFFF",
+    "glass_clear": "#E4F4F2",
+    "plastic_semolina_plain": "#1E5AA8",
+    "food_semolina_fill": "#D5CCB0"
+   },
+   "fbx": "Assets/Art/Catalogue/food/food_semolina.fbx",
+   "thumb": "Art/catalogue/final/food/food_semolina.png",
+   "textures": {
+    "label_food_semolina": {
+     "tex": "Assets/Art/Catalogue/food/tex/label_food_semolina.png",
+     "lum": 0.3846
+    }
+   }
+  },
+  {
+   "id": "food_sesame_oil",
+   "cat": "food",
+   "name": "small glass bottle of toasted sesame oil",
+   "size": [
+    0.061,
+    0.061,
+    0.192
+   ],
+   "tris": 2212,
+   "materials": {
+    "glass_clear": "#E4F4F2",
+    "food_sesame_oil_liquid": "#B57A2C",
+    "label_food_sesame_oil": "#FFFFFF",
+    "plastic_cap_E2B23C": "#E2B23C"
+   },
+   "fbx": "Assets/Art/Catalogue/food/food_sesame_oil.fbx",
+   "thumb": "Art/catalogue/final/food/food_sesame_oil.png",
+   "textures": {
+    "label_food_sesame_oil": {
+     "tex": "Assets/Art/Catalogue/food/tex/label_food_sesame_oil.png",
+     "lum": 0.6815
+    }
+   }
+  },
+  {
+   "id": "food_shanghai_noodles",
+   "cat": "food",
+   "name": "fresh thick white Shanghai noodles dusted with flour, film pack",
+   "size": [
+    0.212,
+    0.149,
+    0.04
+   ],
+   "tris": 4636,
+   "materials": {
+    "glass_clear": "#E4F4F2",
+    "food_shanghai_noodles_fill": "#D8D1BE",
+    "food_shanghai_noodles": "#F5EDD8",
+    "label_food_shanghai_noodles": "#FFFFFF"
+   },
+   "fbx": "Assets/Art/Catalogue/food/food_shanghai_noodles.fbx",
+   "thumb": "Art/catalogue/final/food/food_shanghai_noodles.png",
+   "textures": {
+    "label_food_shanghai_noodles": {
+     "tex": "Assets/Art/Catalogue/food/tex/label_food_shanghai_noodles.png",
+     "lum": 0.4037
+    }
+   }
+  },
+  {
+   "id": "food_shaoxing_wine",
+   "cat": "food",
+   "name": "tall glass bottle of Shaoxing cooking wine (for cooking, salted)",
+   "size": [
+    0.079,
+    0.079,
+    0.292
+   ],
+   "tris": 2212,
+   "materials": {
+    "glass_clear": "#E4F4F2",
+    "food_shaoxing_wine_liquid": "#8A5A22",
+    "label_food_shaoxing_wine": "#FFFFFF",
+    "plastic_cap_D4AF5A": "#D4AF5A"
+   },
+   "fbx": "Assets/Art/Catalogue/food/food_shaoxing_wine.fbx",
+   "thumb": "Art/catalogue/final/food/food_shaoxing_wine.png",
+   "textures": {
+    "label_food_shaoxing_wine": {
+     "tex": "Assets/Art/Catalogue/food/tex/label_food_shaoxing_wine.png",
+     "lum": 0.2975
+    }
+   }
+  },
+  {
+   "id": "food_shiitake",
+   "cat": "food",
+   "name": "a punnet of fresh shiitake mushrooms",
+   "size": [
+    0.13,
+    0.102,
+    0.06
+   ],
+   "tris": 7512,
+   "materials": {
+    "glass_clear": "#E6F4F7",
+    "paper_label_white": "#FBF8F0",
+    "paper_label_brown": "#8E6A4A",
+    "paper_tag_ink": "#4A4038",
+    "food_shiitake_stem": "#D8C4A2",
+    "food_shiitake_gill": "#F0E4CE",
+    "food_shiitake_cap": "#9A6644",
+    "food_shiitake_fleck": "#E8D8BE"
+   },
+   "fbx": "Assets/Art/Catalogue/food/food_shiitake.fbx",
+   "thumb": "Art/catalogue/final/food/food_shiitake.png"
+  },
+  {
+   "id": "food_short_rice",
+   "cat": "food",
+   "name": "1 kg paper bag of short-grain pudding rice, blue",
+   "size": [
+    0.144,
+    0.089,
+    0.24
+   ],
+   "tris": 1136,
+   "materials": {
+    "label_food_short_rice": "#FFFFFF",
+    "plastic_short_rice_plain": "#2F5D9E"
+   },
+   "fbx": "Assets/Art/Catalogue/food/food_short_rice.fbx",
+   "thumb": "Art/catalogue/final/food/food_short_rice.png",
+   "textures": {
+    "label_food_short_rice": {
+     "tex": "Assets/Art/Catalogue/food/tex/label_food_short_rice.png",
+     "lum": 0.3229
+    }
+   }
+  },
+  {
+   "id": "food_sichuan_pepper",
+   "cat": "food",
+   "name": "clear pouch of reddish Sichuan peppercorns",
+   "size": [
+    0.094,
+    0.052,
+    0.131
+   ],
+   "tris": 2826,
+   "materials": {
+    "label_food_sichuan_pepper": "#FFFFFF",
+    "glass_clear": "#E4F4F2",
+    "plastic_sichuan_pepper_plain": "#C8202F",
+    "food_sichuan_pepper_fill": "#883321",
+    "food_sichuan_pepper": "#9A3A26",
+    "food_sichuan_pepper_2": "#2A2420"
+   },
+   "fbx": "Assets/Art/Catalogue/food/food_sichuan_pepper.fbx",
+   "thumb": "Art/catalogue/final/food/food_sichuan_pepper.png",
+   "textures": {
+    "label_food_sichuan_pepper": {
+     "tex": "Assets/Art/Catalogue/food/tex/label_food_sichuan_pepper.png",
+     "lum": 0.4157
+    }
+   }
+  },
+  {
+   "id": "food_smetana",
+   "cat": "food",
+   "name": "tub of thick smetana, 20%",
+   "size": [
+    0.102,
+    0.107,
+    0.083
+   ],
+   "tris": 2212,
+   "materials": {
+    "plastic_smetana_plain": "#1E5AA8",
+    "label_food_smetana": "#FFFFFF",
+    "plastic_cap_1E5AA8": "#1E5AA8"
+   },
+   "fbx": "Assets/Art/Catalogue/food/food_smetana.fbx",
+   "thumb": "Art/catalogue/final/food/food_smetana.png",
+   "textures": {
+    "label_food_smetana": {
+     "tex": "Assets/Art/Catalogue/food/tex/label_food_smetana.png",
+     "lum": 0.3408
+    }
+   }
+  },
+  {
+   "id": "food_smoked_salmon",
+   "cat": "food",
+   "name": "slices of smoked salmon on a gold card under film",
+   "size": [
+    0.22,
+    0.13,
+    0.016
+   ],
+   "tris": 4764,
+   "materials": {
+    "paper_card_gold": "#E2BC52",
+    "food_smoked_salmon": "#F2803A",
+    "food_smoked_salmon_line": "#F8C49A",
+    "glass_film": "#EEF4F6",
+    "label_food_smoked_salmon": "#FFFFFF"
+   },
+   "fbx": "Assets/Art/Catalogue/food/food_smoked_salmon.fbx",
+   "thumb": "Art/catalogue/final/food/food_smoked_salmon.png",
+   "textures": {
+    "label_food_smoked_salmon": {
+     "tex": "Assets/Art/Catalogue/food/tex/label_food_smoked_salmon.png",
+     "lum": 0.1881
+    }
+   }
+  },
+  {
+   "id": "food_soba",
+   "cat": "food",
+   "name": "dried buckwheat noodles in a paper band, three bundles in a long packet",
+   "size": [
+    0.254,
+    0.09,
+    0.028
+   ],
+   "tris": 954,
+   "materials": {
+    "label_food_soba": "#FFFFFF",
+    "paper_card_white": "#F2EFE6",
+    "glass_clear": "#E4F4F2",
+    "food_soba": "#9C8A6E",
+    "food_soba_2": "#A8957A",
+    "paper_soba_band": "#F4EEDC",
+    "paper_soba_band_red": "#B8282E"
+   },
+   "fbx": "Assets/Art/Catalogue/food/food_soba.fbx",
+   "thumb": "Art/catalogue/final/food/food_soba.png",
+   "textures": {
+    "label_food_soba": {
+     "tex": "Assets/Art/Catalogue/food/tex/label_food_soba.png",
+     "lum": 0.2118
+    }
+   }
+  },
+  {
+   "id": "food_soy_milk",
+   "cat": "food",
+   "name": "1 l carton of soy milk",
+   "size": [
+    0.072,
+    0.075,
+    0.2
+   ],
+   "tris": 626,
+   "materials": {
+    "label_food_soy_milk": "#FFFFFF",
+    "plastic_soy_milk_plain": "#FFFFFF",
+    "plastic_cap_F2F2EE": "#F2F2EE"
+   },
+   "fbx": "Assets/Art/Catalogue/food/food_soy_milk.fbx",
+   "thumb": "Art/catalogue/final/food/food_soy_milk.png",
+   "textures": {
+    "label_food_soy_milk": {
+     "tex": "Assets/Art/Catalogue/food/tex/label_food_soy_milk.png",
+     "lum": 0.8249
+    }
+   }
+  },
+  {
+   "id": "food_spaghetti_wholewheat",
+   "cat": "food",
+   "name": "500 g bag of wholewheat penne",
+   "size": [
+    0.154,
+    0.044,
+    0.221
+   ],
+   "tris": 2592,
+   "materials": {
+    "label_food_spaghetti_wholewheat": "#FFFFFF",
+    "glass_clear": "#E4F4F2",
+    "plastic_spaghetti_wholewheat_plain": "#3C6E47",
+    "food_spaghetti_wholewheat_fill": "#B1905D",
+    "food_spaghetti_wholewheat": "#C9A46A"
+   },
+   "fbx": "Assets/Art/Catalogue/food/food_spaghetti_wholewheat.fbx",
+   "thumb": "Art/catalogue/final/food/food_spaghetti_wholewheat.png",
+   "textures": {
+    "label_food_spaghetti_wholewheat": {
+     "tex": "Assets/Art/Catalogue/food/tex/label_food_spaghetti_wholewheat.png",
+     "lum": 0.46
+    }
+   }
+  },
+  {
+   "id": "food_sparkling_water",
+   "cat": "food",
+   "name": "a 1.5 l bottle of sparkling spring water",
+   "size": [
+    0.091,
+    0.091,
+    0.301
+   ],
+   "tris": 2378,
+   "materials": {
+    "glass_clear": "#E4F4F2",
+    "food_sparkling_water_drink": "#E8F2F4",
+    "label_food_sparkling_water": "#FFFFFF",
+    "plastic_cap_1E5AA8": "#1E5AA8"
+   },
+   "fbx": "Assets/Art/Catalogue/food/food_sparkling_water.fbx",
+   "thumb": "Art/catalogue/final/food/food_sparkling_water.png",
+   "textures": {
+    "label_food_sparkling_water": {
+     "tex": "Assets/Art/Catalogue/food/tex/label_food_sparkling_water.png",
+     "lum": 0.4201
+    }
+   }
+  },
+  {
+   "id": "food_sprats",
+   "cat": "food",
+   "name": "flat round tin of smoked sprats in oil, ring pull",
+   "size": [
+    0.132,
+    0.132,
+    0.042
+   ],
+   "tris": 2380,
+   "materials": {
+    "metal_tin_D2C08A": "#D2C08A",
+    "label_food_sprats": "#FFFFFF",
+    "metal_score": "#8E9398",
+    "metal_tin_C6CBD0": "#C6CBD0"
+   },
+   "fbx": "Assets/Art/Catalogue/food/food_sprats.fbx",
+   "thumb": "Art/catalogue/final/food/food_sprats.png",
+   "textures": {
+    "label_food_sprats": {
+     "tex": "Assets/Art/Catalogue/food/tex/label_food_sprats.png",
+     "lum": 0.2798
+    }
+   }
+  },
+  {
+   "id": "food_spring_onion",
+   "cat": "food",
+   "name": "a bunch of spring onions with a band",
+   "size": [
+    0.325,
+    0.058,
+    0.039
+   ],
+   "tris": 5748,
+   "materials": {
+    "food_sonion_white": "#F4F2E4",
+    "food_sonion_pale": "#D5E8AE",
+    "food_sonion_green": "#78B04A",
+    "food_sonion_root": "#E9E1C9",
+    "rubber_band_blue": "#4E7FC8"
+   },
+   "fbx": "Assets/Art/Catalogue/food/food_spring_onion.fbx",
+   "thumb": "Art/catalogue/final/food/food_spring_onion.png"
+  },
+  {
+   "id": "food_spring_rolls",
+   "cat": "food",
+   "name": "a box of frozen vegetable spring rolls",
+   "size": [
+    0.221,
+    0.132,
+    0.044
+   ],
+   "tris": 208,
+   "materials": {
+    "label_food_spring_rolls": "#FFFFFF"
+   },
+   "fbx": "Assets/Art/Catalogue/food/food_spring_rolls.fbx",
+   "thumb": "Art/catalogue/final/food/food_spring_rolls.png",
+   "textures": {
+    "label_food_spring_rolls": {
+     "tex": "Assets/Art/Catalogue/food/tex/label_food_spring_rolls.png",
+     "lum": 0.2317
+    }
+   }
+  },
+  {
+   "id": "food_sprouts",
+   "cat": "food",
+   "name": "a net of Brussels sprouts",
+   "size": [
+    0.191,
+    0.099,
+    0.072
+   ],
+   "tris": 7690,
+   "materials": {
+    "food_sprout_heart": "#A6C866",
+    "food_sprout_leaf": "#76AA4C",
+    "food_sprout_cut": "#E3E8BE",
+    "plastic_net_green": "#4E9A52",
+    "metal_net_clip": "#C9CDD4",
+    "paper_tag_white": "#FBF7EC",
+    "paper_tag_green": "#6AAE5A",
+    "paper_tag_ink": "#4A4038"
+   },
+   "fbx": "Assets/Art/Catalogue/food/food_sprouts.fbx",
+   "thumb": "Art/catalogue/final/food/food_sprouts.png"
+  },
+  {
+   "id": "food_star_anise",
+   "cat": "food",
+   "name": "clear pouch showing whole star anise",
+   "size": [
+    0.094,
+    0.052,
+    0.131
+   ],
+   "tris": 2362,
+   "materials": {
+    "label_food_star_anise": "#FFFFFF",
+    "glass_clear": "#E4F4F2",
+    "plastic_star_anise_plain": "#8E1F2C",
+    "food_star_anise_fill": "#5E331E",
+    "food_star_anise": "#6B3A22",
+    "food_star_anise_2": "#A8743A"
+   },
+   "fbx": "Assets/Art/Catalogue/food/food_star_anise.fbx",
+   "thumb": "Art/catalogue/final/food/food_star_anise.png",
+   "textures": {
+    "label_food_star_anise": {
+     "tex": "Assets/Art/Catalogue/food/tex/label_food_star_anise.png",
+     "lum": 0.4532
+    }
+   }
   },
   {
    "id": "food_steak",
@@ -4185,6 +9229,33 @@
    "thumb": "Art/catalogue/final/food/food_steak.png"
   },
   {
+   "id": "food_sticky_rice",
+   "cat": "food",
+   "name": "1 kg clear-fronted bag of short white glutinous rice",
+   "size": [
+    0.144,
+    0.089,
+    0.24
+   ],
+   "tris": 2838,
+   "materials": {
+    "paper_shelf_shadow": "#3A3632",
+    "label_food_sticky_rice": "#FFFFFF",
+    "glass_clear": "#E4F4F2",
+    "plastic_sticky_rice_plain": "#F4F1E8",
+    "food_sticky_rice_fill": "#DDDAD5",
+    "food_sticky_rice": "#FBF8F2"
+   },
+   "fbx": "Assets/Art/Catalogue/food/food_sticky_rice.fbx",
+   "thumb": "Art/catalogue/final/food/food_sticky_rice.png",
+   "textures": {
+    "label_food_sticky_rice": {
+     "tex": "Assets/Art/Catalogue/food/tex/label_food_sticky_rice.png",
+     "lum": 0.7035
+    }
+   }
+  },
+  {
    "id": "food_strawberry",
    "cat": "food",
    "name": "a punnet of strawberries",
@@ -4201,6 +9272,79 @@
    },
    "fbx": "Assets/Art/Catalogue/food/food_strawberry.fbx",
    "thumb": "Art/catalogue/final/food/food_strawberry.png"
+  },
+  {
+   "id": "food_strawberry_jam",
+   "cat": "food",
+   "name": "jar of strawberry jam with a gingham lid",
+   "size": [
+    0.092,
+    0.096,
+    0.111
+   ],
+   "tris": 2672,
+   "materials": {
+    "glass_clear": "#E4F4F2",
+    "food_strawberry_jam": "#A8182A",
+    "label_food_strawberry_jam": "#FFFFFF",
+    "metal_lid_D8BC78": "#D8BC78",
+    "fabric_lid_C8202F": "#C8202F",
+    "fabric_lid_band": "#E8D8B0"
+   },
+   "fbx": "Assets/Art/Catalogue/food/food_strawberry_jam.fbx",
+   "thumb": "Art/catalogue/final/food/food_strawberry_jam.png",
+   "textures": {
+    "label_food_strawberry_jam": {
+     "tex": "Assets/Art/Catalogue/food/tex/label_food_strawberry_jam.png",
+     "lum": 0.5351
+    }
+   }
+  },
+  {
+   "id": "food_stuffing_mix",
+   "cat": "food",
+   "name": "a box of sage and onion stuffing mix",
+   "size": [
+    0.109,
+    0.045,
+    0.161
+   ],
+   "tris": 216,
+   "materials": {
+    "label_food_stuffing_mix": "#FFFFFF",
+    "paper_card_white": "#F2EFE6"
+   },
+   "fbx": "Assets/Art/Catalogue/food/food_stuffing_mix.fbx",
+   "thumb": "Art/catalogue/final/food/food_stuffing_mix.png",
+   "textures": {
+    "label_food_stuffing_mix": {
+     "tex": "Assets/Art/Catalogue/food/tex/label_food_stuffing_mix.png",
+     "lum": 0.2417
+    }
+   }
+  },
+  {
+   "id": "food_suet",
+   "cat": "food",
+   "name": "box of shredded vegetable suet",
+   "size": [
+    0.102,
+    0.043,
+    0.151
+   ],
+   "tris": 216,
+   "materials": {
+    "label_food_suet": "#FFFFFF",
+    "paper_card_white": "#F2EFE6"
+   },
+   "fbx": "Assets/Art/Catalogue/food/food_suet.fbx",
+   "thumb": "Art/catalogue/final/food/food_suet.png",
+   "textures": {
+    "label_food_suet": {
+     "tex": "Assets/Art/Catalogue/food/tex/label_food_suet.png",
+     "lum": 0.2911
+    }
+   }
   },
   {
    "id": "food_sugar",
@@ -4222,6 +9366,234 @@
    "thumb": "Art/catalogue/final/food/food_sugar.png"
   },
   {
+   "id": "food_sunflower_oil",
+   "cat": "food",
+   "name": "1 l plastic bottle of unrefined sunflower oil",
+   "size": [
+    0.091,
+    0.091,
+    0.308
+   ],
+   "tris": 2528,
+   "materials": {
+    "glass_clear": "#E4F4F2",
+    "food_sunflower_oil_oil": "#F2D45A",
+    "label_food_sunflower_oil": "#FFFFFF",
+    "plastic_cap_2E7D4F": "#2E7D4F"
+   },
+   "fbx": "Assets/Art/Catalogue/food/food_sunflower_oil.fbx",
+   "thumb": "Art/catalogue/final/food/food_sunflower_oil.png",
+   "textures": {
+    "label_food_sunflower_oil": {
+     "tex": "Assets/Art/Catalogue/food/tex/label_food_sunflower_oil.png",
+     "lum": 0.5581
+    }
+   }
+  },
+  {
+   "id": "food_sushki",
+   "cat": "food",
+   "name": "clear bag of little dry bread rings (sushki) with poppy seeds",
+   "size": [
+    0.154,
+    0.044,
+    0.221
+   ],
+   "tris": 2584,
+   "materials": {
+    "label_food_sushki": "#FFFFFF",
+    "glass_clear": "#E4F4F2",
+    "plastic_sushki_plain": "#F2C230",
+    "food_sushki_fill": "#BE9454",
+    "food_sushki": "#D8A860",
+    "food_sushki_2": "#B8823E"
+   },
+   "fbx": "Assets/Art/Catalogue/food/food_sushki.fbx",
+   "thumb": "Art/catalogue/final/food/food_sushki.png",
+   "textures": {
+    "label_food_sushki": {
+     "tex": "Assets/Art/Catalogue/food/tex/label_food_sushki.png",
+     "lum": 0.5944
+    }
+   }
+  },
+  {
+   "id": "food_swede",
+   "cat": "food",
+   "name": "a swede, purple top, yellow bottom",
+   "size": [
+    0.104,
+    0.129,
+    0.105
+   ],
+   "tris": 4048,
+   "materials": {
+    "food_swede_yellow": "#EED58E",
+    "food_swede_purple": "#8E5C88",
+    "food_swede_blend": "#C49A92",
+    "food_swede_scar": "#7A4E72",
+    "food_swede_cut": "#EADCA4",
+    "food_swede_root": "#D8C08A"
+   },
+   "fbx": "Assets/Art/Catalogue/food/food_swede.fbx",
+   "thumb": "Art/catalogue/final/food/food_swede.png"
+  },
+  {
+   "id": "food_sweet_potato",
+   "cat": "food",
+   "name": "a sweet potato, red-brown skin",
+   "size": [
+    0.198,
+    0.072,
+    0.066
+   ],
+   "tris": 2830,
+   "materials": {
+    "food_sweetpotato_skin": "#B65E46",
+    "food_sweetpotato_eye": "#7E3E32"
+   },
+   "fbx": "Assets/Art/Catalogue/food/food_sweet_potato.fbx",
+   "thumb": "Art/catalogue/final/food/food_sweet_potato.png"
+  },
+  {
+   "id": "food_sweetcorn",
+   "cat": "food",
+   "name": "198 g tin of sweetcorn",
+   "size": [
+    0.083,
+    0.083,
+    0.064
+   ],
+   "tris": 2636,
+   "materials": {
+    "metal_tin_C6CBD0": "#C6CBD0",
+    "label_food_sweetcorn": "#FFFFFF",
+    "metal_score": "#8E9398"
+   },
+   "fbx": "Assets/Art/Catalogue/food/food_sweetcorn.fbx",
+   "thumb": "Art/catalogue/final/food/food_sweetcorn.png",
+   "textures": {
+    "label_food_sweetcorn": {
+     "tex": "Assets/Art/Catalogue/food/tex/label_food_sweetcorn.png",
+     "lum": 0.3097
+    }
+   }
+  },
+  {
+   "id": "food_tapioca_flakes",
+   "cat": "food",
+   "name": "tub of hydrated tapioca (goma) for tapioca pancakes",
+   "size": [
+    0.132,
+    0.137,
+    0.106
+   ],
+   "tris": 2212,
+   "materials": {
+    "plastic_tapioca_flakes_plain": "#E86A8A",
+    "label_food_tapioca_flakes": "#FFFFFF",
+    "plastic_cap_E86A8A": "#E86A8A"
+   },
+   "fbx": "Assets/Art/Catalogue/food/food_tapioca_flakes.fbx",
+   "thumb": "Art/catalogue/final/food/food_tapioca_flakes.png",
+   "textures": {
+    "label_food_tapioca_flakes": {
+     "tex": "Assets/Art/Catalogue/food/tex/label_food_tapioca_flakes.png",
+     "lum": 0.4721
+    }
+   }
+  },
+  {
+   "id": "food_tapioca_starch",
+   "cat": "food",
+   "name": "500 g bag of polvilho (tapioca starch) for p\u00e3o de queijo",
+   "size": [
+    0.133,
+    0.038,
+    0.191
+   ],
+   "tris": 1180,
+   "materials": {
+    "label_food_tapioca_starch": "#FFFFFF",
+    "plastic_tapioca_starch_plain": "#FFFFFF"
+   },
+   "fbx": "Assets/Art/Catalogue/food/food_tapioca_starch.fbx",
+   "thumb": "Art/catalogue/final/food/food_tapioca_starch.png",
+   "textures": {
+    "label_food_tapioca_starch": {
+     "tex": "Assets/Art/Catalogue/food/tex/label_food_tapioca_starch.png",
+     "lum": 0.7289
+    }
+   }
+  },
+  {
+   "id": "food_tea_bags",
+   "cat": "food",
+   "name": "a box of 80 English breakfast tea bags",
+   "size": [
+    0.15,
+    0.075,
+    0.124
+   ],
+   "tris": 216,
+   "materials": {
+    "label_food_tea_bags": "#FFFFFF",
+    "paper_card_white": "#F2EFE6"
+   },
+   "fbx": "Assets/Art/Catalogue/food/food_tea_bags.fbx",
+   "thumb": "Art/catalogue/final/food/food_tea_bags.png",
+   "textures": {
+    "label_food_tea_bags": {
+     "tex": "Assets/Art/Catalogue/food/tex/label_food_tea_bags.png",
+     "lum": 0.1668
+    }
+   }
+  },
+  {
+   "id": "food_thyme",
+   "cat": "food",
+   "name": "a bunch of thyme",
+   "size": [
+    0.147,
+    0.067,
+    0.019
+   ],
+   "tris": 7152,
+   "materials": {
+    "food_thyme_stem": "#8A7558",
+    "food_thyme_leaf": "#738654",
+    "food_thyme_leaf_pale": "#8C9C68",
+    "paper_herb_band": "#CDA678",
+    "paper_herb_stripe": "#5E8A4E"
+   },
+   "fbx": "Assets/Art/Catalogue/food/food_thyme.fbx",
+   "thumb": "Art/catalogue/final/food/food_thyme.png"
+  },
+  {
+   "id": "food_tofu",
+   "cat": "food",
+   "name": "block of firm tofu in water in a sealed tray",
+   "size": [
+    0.142,
+    0.103,
+    0.043
+   ],
+   "tris": 2464,
+   "materials": {
+    "glass_clear": "#E4F4F2",
+    "food_tofu": "#F6F1E1",
+    "label_food_tofu": "#FFFFFF"
+   },
+   "fbx": "Assets/Art/Catalogue/food/food_tofu.fbx",
+   "thumb": "Art/catalogue/final/food/food_tofu.png",
+   "textures": {
+    "label_food_tofu": {
+     "tex": "Assets/Art/Catalogue/food/tex/label_food_tofu.png",
+     "lum": 0.7192
+    }
+   }
+  },
+  {
    "id": "food_tomato",
    "cat": "food",
    "name": "a ripe tomato",
@@ -4237,6 +9609,419 @@
    },
    "fbx": "Assets/Art/Catalogue/food/food_tomato.fbx",
    "thumb": "Art/catalogue/final/food/food_tomato.png"
+  },
+  {
+   "id": "food_tomato_puree",
+   "cat": "food",
+   "name": "squeezy tube of double-concentrated tomato pur\u00e9e",
+   "size": [
+    0.17,
+    0.064,
+    0.038
+   ],
+   "tris": 1168,
+   "materials": {
+    "label_food_tomato_puree": "#FFFFFF",
+    "plastic_tomato_puree_plain": "#C8202F",
+    "plastic_cap_F2F2EE": "#F2F2EE"
+   },
+   "fbx": "Assets/Art/Catalogue/food/food_tomato_puree.fbx",
+   "thumb": "Art/catalogue/final/food/food_tomato_puree.png",
+   "textures": {
+    "label_food_tomato_puree": {
+     "tex": "Assets/Art/Catalogue/food/tex/label_food_tomato_puree.png",
+     "lum": 0.3126
+    }
+   }
+  },
+  {
+   "id": "food_tuna",
+   "cat": "food",
+   "name": "squat tin of tuna chunks in spring water",
+   "size": [
+    0.092,
+    0.092,
+    0.038
+   ],
+   "tris": 2380,
+   "materials": {
+    "metal_tin_D2C08A": "#D2C08A",
+    "label_food_tuna": "#FFFFFF",
+    "metal_score": "#8E9398",
+    "metal_tin_C6CBD0": "#C6CBD0"
+   },
+   "fbx": "Assets/Art/Catalogue/food/food_tuna.fbx",
+   "thumb": "Art/catalogue/final/food/food_tuna.png",
+   "textures": {
+    "label_food_tuna": {
+     "tex": "Assets/Art/Catalogue/food/tex/label_food_tuna.png",
+     "lum": 0.3253
+    }
+   }
+  },
+  {
+   "id": "food_turkey",
+   "cat": "food",
+   "name": "a whole oven-ready turkey, trussed, in a printed bag with a handle",
+   "size": [
+    0.35,
+    0.438,
+    0.281
+   ],
+   "tris": 11788,
+   "materials": {
+    "food_turkey_skin": "#F4D2BC",
+    "food_turkey_skin_warm": "#EFC2A6",
+    "food_turkey_knuckle": "#F3E6D4",
+    "food_turkey_cavity": "#C47E70",
+    "food_turkey_crease": "#D49C80",
+    "food_turkey_pore": "#E2AE92",
+    "fabric_butcher_string": "#F4EEE2",
+    "glass_film": "#EEF4F6",
+    "plastic_bag_print_red": "#B8242E",
+    "plastic_bag_print_gold": "#E2B84C",
+    "plastic_bag_print_green": "#2E5A3A",
+    "plastic_handle_red": "#C8202F"
+   },
+   "fbx": "Assets/Art/Catalogue/food/food_turkey.fbx",
+   "thumb": "Art/catalogue/final/food/food_turkey.png"
+  },
+  {
+   "id": "food_turkey_crown",
+   "cat": "food",
+   "name": "a boned turkey crown in netting on a tray",
+   "size": [
+    0.26,
+    0.19,
+    0.117
+   ],
+   "tris": 7812,
+   "materials": {
+    "food_turkey_skin": "#F4D2BC",
+    "food_turkey_breast": "#F2C6B6",
+    "food_turkey_skin_warm": "#EFC2A6",
+    "food_turkey_crease": "#D49C80",
+    "food_turkey_pore": "#E2AE92",
+    "fabric_net_string": "#F6F1E8",
+    "plastic_tray_black": "#2C2A30"
+   },
+   "fbx": "Assets/Art/Catalogue/food/food_turkey_crown.fbx",
+   "thumb": "Art/catalogue/final/food/food_turkey_crown.png"
+  },
+  {
+   "id": "food_tvorog",
+   "cat": "food",
+   "name": "foil-wrapped brick of tvorog (curd cheese)",
+   "size": [
+    0.113,
+    0.068,
+    0.037
+   ],
+   "tris": 228,
+   "materials": {
+    "label_food_tvorog": "#FFFFFF"
+   },
+   "fbx": "Assets/Art/Catalogue/food/food_tvorog.fbx",
+   "thumb": "Art/catalogue/final/food/food_tvorog.png",
+   "textures": {
+    "label_food_tvorog": {
+     "tex": "Assets/Art/Catalogue/food/tex/label_food_tvorog.png",
+     "lum": 0.262
+    }
+   }
+  },
+  {
+   "id": "food_udon",
+   "cat": "food",
+   "name": "vacuum pouch of one portion of thick white udon",
+   "size": [
+    0.2,
+    0.136,
+    0.017
+   ],
+   "tris": 2148,
+   "materials": {
+    "food_udon_fill": "#D9D5C9",
+    "food_udon": "#F7F2E4",
+    "glass_clear": "#E4F4F2",
+    "label_food_udon": "#FFFFFF"
+   },
+   "fbx": "Assets/Art/Catalogue/food/food_udon.fbx",
+   "thumb": "Art/catalogue/final/food/food_udon.png",
+   "textures": {
+    "label_food_udon": {
+     "tex": "Assets/Art/Catalogue/food/tex/label_food_udon.png",
+     "lum": 0.664
+    }
+   }
+  },
+  {
+   "id": "food_vanilla",
+   "cat": "food",
+   "name": "little brown glass bottle of vanilla extract",
+   "size": [
+    0.034,
+    0.034,
+    0.112
+   ],
+   "tris": 2212,
+   "materials": {
+    "glass_bottle_5A3418": "#5A3418",
+    "food_vanilla_liquid": "#4A2A16",
+    "label_food_vanilla": "#FFFFFF",
+    "plastic_cap_1C1C1C": "#1C1C1C"
+   },
+   "fbx": "Assets/Art/Catalogue/food/food_vanilla.fbx",
+   "thumb": "Art/catalogue/final/food/food_vanilla.png",
+   "textures": {
+    "label_food_vanilla": {
+     "tex": "Assets/Art/Catalogue/food/tex/label_food_vanilla.png",
+     "lum": 0.7042
+    }
+   }
+  },
+  {
+   "id": "food_varenye",
+   "cat": "food",
+   "name": "jar of whole-cherry varenye preserve",
+   "size": [
+    0.098,
+    0.102,
+    0.121
+   ],
+   "tris": 2672,
+   "materials": {
+    "glass_clear": "#E4F4F2",
+    "food_varenye": "#7A1020",
+    "label_food_varenye": "#FFFFFF",
+    "metal_lid_D8BC78": "#D8BC78",
+    "fabric_lid_B0202E": "#B0202E",
+    "fabric_lid_band": "#E8D8B0"
+   },
+   "fbx": "Assets/Art/Catalogue/food/food_varenye.fbx",
+   "thumb": "Art/catalogue/final/food/food_varenye.png",
+   "textures": {
+    "label_food_varenye": {
+     "tex": "Assets/Art/Catalogue/food/tex/label_food_varenye.png",
+     "lum": 0.2992
+    }
+   }
+  },
+  {
+   "id": "food_veg_stock",
+   "cat": "food",
+   "name": "small box of eight vegetable stock cubes",
+   "size": [
+    0.11,
+    0.037,
+    0.069
+   ],
+   "tris": 216,
+   "materials": {
+    "label_food_veg_stock": "#FFFFFF",
+    "paper_card_white": "#F2EFE6"
+   },
+   "fbx": "Assets/Art/Catalogue/food/food_veg_stock.fbx",
+   "thumb": "Art/catalogue/final/food/food_veg_stock.png",
+   "textures": {
+    "label_food_veg_stock": {
+     "tex": "Assets/Art/Catalogue/food/tex/label_food_veg_stock.png",
+     "lum": 0.2449
+    }
+   }
+  },
+  {
+   "id": "food_vegetable_oil",
+   "cat": "food",
+   "name": "1 l plastic bottle of vegetable oil",
+   "size": [
+    0.091,
+    0.091,
+    0.308
+   ],
+   "tris": 2528,
+   "materials": {
+    "glass_clear": "#E4F4F2",
+    "food_vegetable_oil_oil": "#F2E08A",
+    "label_food_vegetable_oil": "#FFFFFF",
+    "plastic_cap_1E5AA8": "#1E5AA8"
+   },
+   "fbx": "Assets/Art/Catalogue/food/food_vegetable_oil.fbx",
+   "thumb": "Art/catalogue/final/food/food_vegetable_oil.png",
+   "textures": {
+    "label_food_vegetable_oil": {
+     "tex": "Assets/Art/Catalogue/food/tex/label_food_vegetable_oil.png",
+     "lum": 0.5458
+    }
+   }
+  },
+  {
+   "id": "food_water_chestnuts",
+   "cat": "food",
+   "name": "tin of sliced water chestnuts",
+   "size": [
+    0.077,
+    0.077,
+    0.11
+   ],
+   "tris": 2176,
+   "materials": {
+    "metal_tin_C6CBD0": "#C6CBD0",
+    "label_food_water_chestnuts": "#FFFFFF"
+   },
+   "fbx": "Assets/Art/Catalogue/food/food_water_chestnuts.fbx",
+   "thumb": "Art/catalogue/final/food/food_water_chestnuts.png",
+   "textures": {
+    "label_food_water_chestnuts": {
+     "tex": "Assets/Art/Catalogue/food/tex/label_food_water_chestnuts.png",
+     "lum": 0.33
+    }
+   }
+  },
+  {
+   "id": "food_white_pepper",
+   "cat": "food",
+   "name": "small shaker of ground white pepper",
+   "size": [
+    0.051,
+    0.051,
+    0.112
+   ],
+   "tris": 1780,
+   "materials": {
+    "glass_clear": "#E4F4F2",
+    "food_white_pepper": "#E8DCC0",
+    "label_food_white_pepper": "#FFFFFF",
+    "plastic_cap_F2F2EE": "#F2F2EE",
+    "plastic_sifter_hole": "#3A3632"
+   },
+   "fbx": "Assets/Art/Catalogue/food/food_white_pepper.fbx",
+   "thumb": "Art/catalogue/final/food/food_white_pepper.png",
+   "textures": {
+    "label_food_white_pepper": {
+     "tex": "Assets/Art/Catalogue/food/tex/label_food_white_pepper.png",
+     "lum": 0.7
+    }
+   }
+  },
+  {
+   "id": "food_whole_chicken",
+   "cat": "food",
+   "name": "a whole chicken on a tray under film",
+   "size": [
+    0.2,
+    0.26,
+    0.126
+   ],
+   "tris": 10096,
+   "materials": {
+    "food_chicken_skin": "#F4CFB8",
+    "food_chicken_skin_warm": "#F0C2A4",
+    "food_chicken_knuckle": "#F3E4D2",
+    "food_chicken_cavity": "#C98274",
+    "food_chicken_crease": "#D9A287",
+    "food_chicken_pore": "#E3B095",
+    "fabric_butcher_string": "#F4EEE2",
+    "paper_soaker_pad": "#F7F7F2",
+    "plastic_tray_black": "#2C2A30",
+    "glass_film": "#EEF4F6"
+   },
+   "fbx": "Assets/Art/Catalogue/food/food_whole_chicken.fbx",
+   "thumb": "Art/catalogue/final/food/food_whole_chicken.png"
+  },
+  {
+   "id": "food_wonton_wrappers",
+   "cat": "food",
+   "name": "stack of square yellow wonton wrappers in a film pack",
+   "size": [
+    0.099,
+    0.099,
+    0.033
+   ],
+   "tris": 1040,
+   "materials": {
+    "food_wonton_wrappers_edge": "#DECC90",
+    "food_wonton_wrappers": "#F1DE9C",
+    "glass_clear": "#E4F4F2",
+    "label_food_wonton_wrappers": "#FFFFFF"
+   },
+   "fbx": "Assets/Art/Catalogue/food/food_wonton_wrappers.fbx",
+   "thumb": "Art/catalogue/final/food/food_wonton_wrappers.png",
+   "textures": {
+    "label_food_wonton_wrappers": {
+     "tex": "Assets/Art/Catalogue/food/tex/label_food_wonton_wrappers.png",
+     "lum": 0.4496
+    }
+   }
+  },
+  {
+   "id": "food_yeast",
+   "cat": "food",
+   "name": "strip of sachets of fast-action dried yeast",
+   "size": [
+    0.1,
+    0.062,
+    0.005
+   ],
+   "tris": 1680,
+   "materials": {
+    "label_food_yeast": "#FFFFFF"
+   },
+   "fbx": "Assets/Art/Catalogue/food/food_yeast.fbx",
+   "thumb": "Art/catalogue/final/food/food_yeast.png",
+   "textures": {
+    "label_food_yeast": {
+     "tex": "Assets/Art/Catalogue/food/tex/label_food_yeast.png",
+     "lum": 0.5338
+    }
+   }
+  },
+  {
+   "id": "food_yoghurt",
+   "cat": "food",
+   "name": "a 500 g tub of natural yoghurt",
+   "size": [
+    0.122,
+    0.127,
+    0.098
+   ],
+   "tris": 2212,
+   "materials": {
+    "plastic_yoghurt_plain": "#FFFFFF",
+    "label_food_yoghurt": "#FFFFFF",
+    "plastic_cap_FFFFFF": "#FFFFFF"
+   },
+   "fbx": "Assets/Art/Catalogue/food/food_yoghurt.fbx",
+   "thumb": "Art/catalogue/final/food/food_yoghurt.png",
+   "textures": {
+    "label_food_yoghurt": {
+     "tex": "Assets/Art/Catalogue/food/tex/label_food_yoghurt.png",
+     "lum": 0.8136
+    }
+   }
+  },
+  {
+   "id": "food_yorkshire_puddings",
+   "cat": "food",
+   "name": "a box of twelve frozen Yorkshire puddings",
+   "size": [
+    0.15,
+    0.062,
+    0.221
+   ],
+   "tris": 216,
+   "materials": {
+    "label_food_yorkshire_puddings": "#FFFFFF",
+    "paper_card_white": "#F2EFE6"
+   },
+   "fbx": "Assets/Art/Catalogue/food/food_yorkshire_puddings.fbx",
+   "thumb": "Art/catalogue/final/food/food_yorkshire_puddings.png",
+   "textures": {
+    "label_food_yorkshire_puddings": {
+     "tex": "Assets/Art/Catalogue/food/tex/label_food_yorkshire_puddings.png",
+     "lum": 0.2978
+    }
+   }
   },
   {
    "id": "corkboard",
@@ -5907,6 +11692,25 @@
    "recolour": true
   },
   {
+   "id": "cook_baster",
+   "cat": "kitchen",
+   "name": "turkey baster: glass tube, red rubber bulb",
+   "size": [
+    0.3,
+    0.052,
+    0.053
+   ],
+   "tris": 2610,
+   "materials": {
+    "glass_clear": "#E9F4F5",
+    "plastic_baster_collar": "#F2EEE6",
+    "rubber_baster_red": "#C8262E",
+    "paint_baster_scale": "#2E3A55"
+   },
+   "fbx": "Assets/Art/Catalogue/kitchen/cook_baster.fbx",
+   "thumb": "Art/catalogue/final/kitchen/cook_baster.png"
+  },
+  {
    "id": "cook_board",
    "cat": "kitchen",
    "name": "beech chopping board with a cook's knife",
@@ -5944,6 +11748,25 @@
    "thumb": "Art/catalogue/final/kitchen/cook_bowl.png"
   },
   {
+   "id": "cook_carving_set",
+   "cat": "kitchen",
+   "name": "carving knife and fork on a rest",
+   "size": [
+    0.337,
+    0.1,
+    0.048
+   ],
+   "tris": 3012,
+   "materials": {
+    "metal_knife_blade": "#D5D9DE",
+    "metal_steel": "#C9CCD2",
+    "wood_carving_handle": "#6E4A34",
+    "wood_knife_rest": "#8A5A3C"
+   },
+   "fbx": "Assets/Art/Catalogue/kitchen/cook_carving_set.fbx",
+   "thumb": "Art/catalogue/final/kitchen/cook_carving_set.png"
+  },
+  {
    "id": "cook_dish",
    "cat": "kitchen",
    "name": "round oven dish, fluted, pink",
@@ -5961,15 +11784,49 @@
    "thumb": "Art/catalogue/final/kitchen/cook_dish.png"
   },
   {
+   "id": "cook_gravy_boat",
+   "cat": "kitchen",
+   "name": "gravy boat on its saucer, cream china",
+   "size": [
+    0.219,
+    0.14,
+    0.08
+   ],
+   "tris": 4756,
+   "materials": {
+    "ceramic_gravy_cream": "#F8F1E3",
+    "ceramic_gravy_gold": "#D9B36A"
+   },
+   "fbx": "Assets/Art/Catalogue/kitchen/cook_gravy_boat.fbx",
+   "thumb": "Art/catalogue/final/kitchen/cook_gravy_boat.png"
+  },
+  {
+   "id": "cook_jug",
+   "cat": "kitchen",
+   "name": "measuring jug, glass",
+   "size": [
+    0.182,
+    0.122,
+    0.143
+   ],
+   "tris": 3416,
+   "materials": {
+    "glass_clear": "#E9F4F5",
+    "paint_jug_scale": "#D8343A"
+   },
+   "fbx": "Assets/Art/Catalogue/kitchen/cook_jug.fbx",
+   "thumb": "Art/catalogue/final/kitchen/cook_jug.png"
+  },
+  {
    "id": "cook_kit",
    "cat": "kitchen",
    "name": "the shapes cooked food is shown with (not a thing to place)",
    "size": [
     2.12,
-    0.24,
+    0.46,
     0.504
    ],
-   "tris": 14474,
+   "tris": 27814,
    "materials": {
     "paper_kit_tray": "#EDE6DA",
     "food_plain": "#FFFFFF"
@@ -6014,6 +11871,25 @@
    "thumb": "Art/catalogue/final/kitchen/cook_plate.png"
   },
   {
+   "id": "cook_platter",
+   "cat": "kitchen",
+   "name": "large oval serving platter, cream with a holly-green rim",
+   "size": [
+    0.481,
+    0.337,
+    0.023
+   ],
+   "tris": 4080,
+   "materials": {
+    "ceramic_platter_cream": "#FBF5EA",
+    "ceramic_platter_holly": "#3F7A4E",
+    "ceramic_platter_gold": "#D9B36A",
+    "ceramic_platter_red": "#C8343C"
+   },
+   "fbx": "Assets/Art/Catalogue/kitchen/cook_platter.fbx",
+   "thumb": "Art/catalogue/final/kitchen/cook_platter.png"
+  },
+  {
    "id": "cook_pot",
    "cat": "kitchen",
    "name": "saucepan, mint enamel, wooden handle",
@@ -6031,6 +11907,26 @@
    },
    "fbx": "Assets/Art/Catalogue/kitchen/cook_pot.fbx",
    "thumb": "Art/catalogue/final/kitchen/cook_pot.png"
+  },
+  {
+   "id": "cook_roasting_tin",
+   "cat": "kitchen",
+   "name": "deep enamel roasting tin with folding handles and a rack",
+   "size": [
+    0.42,
+    0.29,
+    0.088
+   ],
+   "tris": 5008,
+   "materials": {
+    "enamel_tin_blue": "#4F6E9E",
+    "enamel_tin_cream": "#F4EEE2",
+    "enamel_tin_rim": "#2B3550",
+    "enamel_tin_speckle": "#EEF0F4",
+    "metal_steel": "#C9CCD2"
+   },
+   "fbx": "Assets/Art/Catalogue/kitchen/cook_roasting_tin.fbx",
+   "thumb": "Art/catalogue/final/kitchen/cook_roasting_tin.png"
   },
   {
    "id": "cooker_house",
@@ -6076,6 +11972,45 @@
      ]
     }
    ]
+  },
+  {
+   "id": "cracker",
+   "cat": "kitchen",
+   "name": "a Christmas cracker, red and gold, ready to pull",
+   "size": [
+    0.328,
+    0.051,
+    0.05
+   ],
+   "tris": 4892,
+   "materials": {
+    "metal_foil_red": "#C8202F",
+    "metal_foil_gold": "#E2B84C",
+    "paper_cracker_inside": "#F6EEDC"
+   },
+   "fbx": "Assets/Art/Catalogue/kitchen/cracker.fbx",
+   "thumb": "Art/catalogue/final/kitchen/cracker.png"
+  },
+  {
+   "id": "cracker_half",
+   "cat": "kitchen",
+   "name": "one torn half of a pulled cracker",
+   "size": [
+    0.2,
+    0.05,
+    0.05
+   ],
+   "tris": 2692,
+   "materials": {
+    "metal_foil_red": "#C8202F",
+    "metal_foil_gold": "#E2B84C",
+    "paper_cracker_inside": "#F6EEDC",
+    "paper_cracker_card": "#D9C39C",
+    "paper_cracker_snap": "#EADFC8",
+    "paper_cracker_snap_strip": "#8A7A62"
+   },
+   "fbx": "Assets/Art/Catalogue/kitchen/cracker_half.fbx",
+   "thumb": "Art/catalogue/final/kitchen/cracker_half.png"
   },
   {
    "id": "croissant",
@@ -7695,6 +13630,22 @@
      ]
     }
    ]
+  },
+  {
+   "id": "paper_crown",
+   "cat": "kitchen",
+   "name": "tissue-paper crown from a cracker, worn on the head",
+   "size": [
+    0.193,
+    0.175,
+    0.064
+   ],
+   "tris": 1764,
+   "materials": {
+    "paper_tissue_yellow": "#F6D35A"
+   },
+   "fbx": "Assets/Art/Catalogue/kitchen/paper_crown.fbx",
+   "thumb": "Art/catalogue/final/kitchen/paper_crown.png"
   },
   {
    "id": "pechka",
@@ -14092,6 +20043,25 @@
    "recolour": true
   },
   {
+   "id": "paper_bag",
+   "cat": "street",
+   "name": "paper carrier bag with twisted paper handles (shopping is carried home in it)",
+   "size": [
+    0.32,
+    0.176,
+    0.418
+   ],
+   "tris": 3000,
+   "materials": {
+    "paper_sm_kraft": "#C49A6C",
+    "paper_sm_kraft_inside": "#B48A5E",
+    "paint_sm_leaf": "#5E9E5A",
+    "paint_sm_leaf_light": "#9CCB86"
+   },
+   "fbx": "Assets/Art/Catalogue/street/paper_bag.fbx",
+   "thumb": "Art/catalogue/final/street/paper_bag.png"
+  },
+  {
    "id": "shop_awning",
    "cat": "street",
    "name": "striped shop awning, scalloped",
@@ -14224,6 +20194,815 @@
    },
    "fbx": "Assets/Art/Catalogue/street/shop_till.fbx",
    "thumb": "Art/catalogue/final/street/shop_till.png"
+  },
+  {
+   "id": "sm_aisle_sign",
+   "cat": "street",
+   "name": "hanging aisle sign board on two chains, blank faces both sides for the aisle name",
+   "size": [
+    1.2,
+    0.055,
+    1.15
+   ],
+   "tris": 3860,
+   "materials": {
+    "paint_sm_green": "#5E9E78",
+    "paint_sign_face": "#FBF7EE",
+    "metal_sm_chrome": "#DDE3E7"
+   },
+   "fbx": "Assets/Art/Catalogue/street/sm_aisle_sign.fbx",
+   "thumb": "Art/catalogue/final/street/sm_aisle_sign.png"
+  },
+  {
+   "id": "sm_basket_stand",
+   "cat": "street",
+   "name": "stand for a stack of shop baskets with a little sign",
+   "size": [
+    0.499,
+    0.398,
+    0.689
+   ],
+   "tris": 4048,
+   "materials": {
+    "rubber_sm_wheel": "#8E9499",
+    "plastic_sm_hub": "#5C6166",
+    "metal_sm_steel": "#C9CED2",
+    "metal_sm_dark": "#4A4F55",
+    "plastic_sm_handle": "#5FAF7E",
+    "metal_sm_chrome": "#DDE3E7",
+    "paper_sm_sign_card": "#FBF7EE"
+   },
+   "fbx": "Assets/Art/Catalogue/street/sm_basket_stand.fbx",
+   "thumb": "Art/catalogue/final/street/sm_basket_stand.png"
+  },
+  {
+   "id": "sm_bread_rack",
+   "cat": "street",
+   "name": "wooden bakery rack with slanted slatted shelves and wicker baskets",
+   "size": [
+    1.28,
+    0.625,
+    1.92
+   ],
+   "tris": 14360,
+   "materials": {
+    "wood_sm_oak": "#C99A66",
+    "wood_sm_oak_dark": "#A97A4C",
+    "wood_sm_wicker_dark": "#A9814F",
+    "fabric_sm_linen": "#F3E9D8",
+    "wood_sm_wicker": "#C9A26B"
+   },
+   "fbx": "Assets/Art/Catalogue/street/sm_bread_rack.fbx",
+   "thumb": "Art/catalogue/final/street/sm_bread_rack.png"
+  },
+  {
+   "id": "sm_checkout",
+   "cat": "street",
+   "name": "checkout desk: conveyor belt, divider bars, scanner, till screen, card machine, bagging well, cashier stool",
+   "size": [
+    2.8,
+    1.352,
+    2.174
+   ],
+   "tris": 12156,
+   "materials": {
+    "plastic_sm_dark": "#4A4752",
+    "metal_sm_steel": "#CDD2D6",
+    "metal_chrome": "#DDE2E6",
+    "paint_sm_mint": "#BFE3D0",
+    "paint_sm_cream": "#F7EFE3",
+    "rubber_black": "#2A2A2E",
+    "lamp_sm_laser": "#FF6A6A",
+    "paint_sm_sage": "#8FC2AE",
+    "plastic_sm_bumper": "#E9E3D8",
+    "glass_shop_scanner": "#2B3440",
+    "paint_sm_white": "#FBF8F3",
+    "metal_sm_coin_gold": "#E2C06B",
+    "lamp_sm_display": "#A8F0FF",
+    "paper_sm_promo": "#FFD86B",
+    "pc_screen": "#2F3B55",
+    "paper_sm_ticket": "#FFF9EC",
+    "metal_sm_grille": "#5E5D66",
+    "paper_sm_bag": "#D8B98C",
+    "lamp_sm_number": "#FFF3C4",
+    "fabric_sm_seat": "#9CCBB8"
+   },
+   "fbx": "Assets/Art/Catalogue/street/sm_checkout.fbx",
+   "thumb": "Art/catalogue/final/street/sm_checkout.png"
+  },
+  {
+   "id": "sm_chiller",
+   "cat": "street",
+   "name": "open-fronted multideck chiller for the back wall: four lit shelves and a well, price strips, night blind",
+   "size": [
+    1.879,
+    1.081,
+    2.05
+   ],
+   "tris": 12572,
+   "materials": {
+    "paint_sm_mint": "#BFE3D0",
+    "glass_clear": "#EAF6FF",
+    "rubber_black": "#2A2A2E",
+    "metal_sm_alu": "#D9DDE0",
+    "plastic_sm_dark": "#4A4752",
+    "metal_sm_steel": "#CDD2D6",
+    "metal_chrome": "#DDE2E6",
+    "paint_sm_cream": "#F7EFE3",
+    "plastic_sm_bumper": "#E9E3D8",
+    "plastic_sm_strip": "#9ED2BE",
+    "paper_sm_ticket": "#FFF9EC",
+    "paper_sm_promo": "#FFD86B",
+    "metal_sm_grille": "#5E5D66",
+    "paint_sm_white": "#FBF8F3",
+    "lamp_bulb": "#FFF4DC"
+   },
+   "fbx": "Assets/Art/Catalogue/street/sm_chiller.fbx",
+   "thumb": "Art/catalogue/final/street/sm_chiller.png"
+  },
+  {
+   "id": "sm_deli_counter",
+   "cat": "street",
+   "name": "serve-over counter with curved front glass, chilled display deck, a back work shelf with scales",
+   "size": [
+    2.504,
+    1.156,
+    1.29
+   ],
+   "tris": 12400,
+   "materials": {
+    "paint_sm_mint": "#BFE3D0",
+    "metal_sm_steel": "#CDD2D6",
+    "glass_clear": "#EAF6FF",
+    "plastic_sm_dark": "#4A4752",
+    "metal_chrome": "#DDE2E6",
+    "paint_sm_cream": "#F7EFE3",
+    "wood_sm_oak": "#C99A66",
+    "plastic_sm_strip": "#9ED2BE",
+    "paper_sm_ticket": "#FFF9EC",
+    "paper_sm_promo": "#FFD86B",
+    "rubber_black": "#2A2A2E",
+    "lamp_bulb": "#FFF4DC",
+    "metal_sm_grille": "#5E5D66",
+    "paint_sm_white": "#FBF8F3",
+    "lamp_sm_display": "#A8F0FF",
+    "paper_sm_wrap": "#F6EFE2"
+   },
+   "fbx": "Assets/Art/Catalogue/street/sm_deli_counter.fbx",
+   "thumb": "Art/catalogue/final/street/sm_deli_counter.png"
+  },
+  {
+   "id": "sm_drinks_fridge",
+   "cat": "street",
+   "name": "single glass-door drinks fridge with a lit header, five shelves",
+   "size": [
+    0.7,
+    0.808,
+    2.05
+   ],
+   "tris": 8304,
+   "materials": {
+    "paint_sm_mint": "#BFE3D0",
+    "paint_sm_white": "#FBF8F3",
+    "metal_sm_alu": "#D9DDE0",
+    "lamp_bulb": "#FFF4DC",
+    "plastic_sm_dark": "#4A4752",
+    "rubber_black": "#2A2A2E",
+    "metal_sm_grille": "#5E5D66",
+    "metal_chrome": "#DDE2E6",
+    "paint_sm_cream": "#F7EFE3",
+    "lamp_sm_header": "#EFFFF7",
+    "metal_sm_steel": "#CDD2D6",
+    "metal_sm_wire": "#E4E6E8",
+    "plastic_sm_strip": "#9ED2BE",
+    "paper_sm_ticket": "#FFF9EC",
+    "paper_sm_promo": "#FFD86B",
+    "glass_clear": "#EAF6FF"
+   },
+   "fbx": "Assets/Art/Catalogue/street/sm_drinks_fridge.fbx",
+   "thumb": "Art/catalogue/final/street/sm_drinks_fridge.png",
+   "parts": [
+    {
+     "name": "door",
+     "kind": "door"
+    }
+   ],
+   "insides": [
+    {
+     "name": "shelf_0",
+     "part": null,
+     "size": [
+      0.55,
+      0.575,
+      0.28
+     ]
+    },
+    {
+     "name": "shelf_1",
+     "part": null,
+     "size": [
+      0.55,
+      0.575,
+      0.28
+     ]
+    },
+    {
+     "name": "shelf_2",
+     "part": null,
+     "size": [
+      0.55,
+      0.575,
+      0.28
+     ]
+    },
+    {
+     "name": "shelf_3",
+     "part": null,
+     "size": [
+      0.55,
+      0.575,
+      0.26
+     ]
+    },
+    {
+     "name": "shelf_4",
+     "part": null,
+     "size": [
+      0.55,
+      0.575,
+      0.29
+     ]
+    }
+   ]
+  },
+  {
+   "id": "sm_fascia",
+   "cat": "street",
+   "name": "shop-front name board with a lit trough over it, blank face for the name",
+   "size": [
+    9.07,
+    0.299,
+    1.194
+   ],
+   "tris": 2892,
+   "materials": {
+    "paint_sm_green": "#5E9E78",
+    "wood_sm_oak": "#C99A66",
+    "paint_fascia_face": "#FBF5E8",
+    "metal_sm_chrome": "#DDE3E7",
+    "lamp_bulb": "#FFF4DC",
+    "metal_sm_dark": "#4A4F55"
+   },
+   "fbx": "Assets/Art/Catalogue/street/sm_fascia.fbx",
+   "thumb": "Art/catalogue/final/street/sm_fascia.png"
+  },
+  {
+   "id": "sm_freezer_chest",
+   "cat": "street",
+   "name": "chest freezer with two sliding glass lids and a well with a wire divider",
+   "size": [
+    1.968,
+    1.03,
+    0.898
+   ],
+   "tris": 5684,
+   "materials": {
+    "paint_sm_white": "#FBF8F3",
+    "plastic_sm_dark": "#4A4752",
+    "plastic_sm_mintbump": "#A9D9C4",
+    "rubber_black": "#2A2A2E",
+    "plastic_sm_strip": "#9ED2BE",
+    "paper_sm_promo": "#FFD86B",
+    "paper_sm_ticket": "#FFF9EC",
+    "glass_clear": "#EAF6FF",
+    "lamp_sm_display": "#A8F0FF",
+    "lamp_bulb": "#FFF4DC",
+    "metal_sm_steel": "#CDD2D6",
+    "metal_sm_alu": "#D9DDE0",
+    "metal_sm_wire": "#E4E6E8",
+    "paint_sm_sage": "#8FC2AE"
+   },
+   "fbx": "Assets/Art/Catalogue/street/sm_freezer_chest.fbx",
+   "thumb": "Art/catalogue/final/street/sm_freezer_chest.png",
+   "parts": [
+    {
+     "name": "lid_1",
+     "kind": "drawer"
+    },
+    {
+     "name": "lid_2",
+     "kind": "drawer"
+    }
+   ],
+   "insides": [
+    {
+     "name": "well_1",
+     "part": null,
+     "size": [
+      0.83,
+      0.75,
+      0.506
+     ]
+    },
+    {
+     "name": "well_2",
+     "part": null,
+     "size": [
+      0.83,
+      0.75,
+      0.506
+     ]
+    }
+   ]
+  },
+  {
+   "id": "sm_freezer_upright",
+   "cat": "street",
+   "name": "upright freezer with three glass doors that open, five wire shelves behind each",
+   "size": [
+    2.304,
+    0.958,
+    2.05
+   ],
+   "tris": 20696,
+   "materials": {
+    "paint_sm_cream": "#F7EFE3",
+    "paint_sm_white": "#FBF8F3",
+    "metal_sm_alu": "#D9DDE0",
+    "plastic_sm_dark": "#4A4752",
+    "rubber_black": "#2A2A2E",
+    "metal_sm_grille": "#5E5D66",
+    "metal_chrome": "#DDE2E6",
+    "paint_sm_mint": "#BFE3D0",
+    "lamp_sm_header": "#EFFFF7",
+    "lamp_sm_display": "#A8F0FF",
+    "metal_sm_steel": "#CDD2D6",
+    "lamp_bulb": "#FFF4DC",
+    "metal_sm_wire": "#E4E6E8",
+    "plastic_sm_strip": "#9ED2BE",
+    "paper_sm_ticket": "#FFF9EC",
+    "paper_sm_promo": "#FFD86B",
+    "glass_clear": "#EAF6FF"
+   },
+   "fbx": "Assets/Art/Catalogue/street/sm_freezer_upright.fbx",
+   "thumb": "Art/catalogue/final/street/sm_freezer_upright.png",
+   "parts": [
+    {
+     "name": "door_1",
+     "kind": "door"
+    },
+    {
+     "name": "door_2",
+     "kind": "door"
+    },
+    {
+     "name": "door_3",
+     "kind": "door"
+    }
+   ],
+   "insides": [
+    {
+     "name": "shelf_1_0",
+     "part": null,
+     "size": [
+      0.621,
+      0.69,
+      0.28
+     ]
+    },
+    {
+     "name": "shelf_1_1",
+     "part": null,
+     "size": [
+      0.621,
+      0.69,
+      0.28
+     ]
+    },
+    {
+     "name": "shelf_1_2",
+     "part": null,
+     "size": [
+      0.621,
+      0.69,
+      0.28
+     ]
+    },
+    {
+     "name": "shelf_1_3",
+     "part": null,
+     "size": [
+      0.621,
+      0.69,
+      0.28
+     ]
+    },
+    {
+     "name": "shelf_1_4",
+     "part": null,
+     "size": [
+      0.621,
+      0.69,
+      0.29
+     ]
+    },
+    {
+     "name": "shelf_2_0",
+     "part": null,
+     "size": [
+      0.621,
+      0.69,
+      0.28
+     ]
+    },
+    {
+     "name": "shelf_2_1",
+     "part": null,
+     "size": [
+      0.621,
+      0.69,
+      0.28
+     ]
+    },
+    {
+     "name": "shelf_2_2",
+     "part": null,
+     "size": [
+      0.621,
+      0.69,
+      0.28
+     ]
+    },
+    {
+     "name": "shelf_2_3",
+     "part": null,
+     "size": [
+      0.621,
+      0.69,
+      0.28
+     ]
+    },
+    {
+     "name": "shelf_2_4",
+     "part": null,
+     "size": [
+      0.621,
+      0.69,
+      0.29
+     ]
+    },
+    {
+     "name": "shelf_3_0",
+     "part": null,
+     "size": [
+      0.621,
+      0.69,
+      0.28
+     ]
+    },
+    {
+     "name": "shelf_3_1",
+     "part": null,
+     "size": [
+      0.621,
+      0.69,
+      0.28
+     ]
+    },
+    {
+     "name": "shelf_3_2",
+     "part": null,
+     "size": [
+      0.621,
+      0.69,
+      0.28
+     ]
+    },
+    {
+     "name": "shelf_3_3",
+     "part": null,
+     "size": [
+      0.621,
+      0.69,
+      0.28
+     ]
+    },
+    {
+     "name": "shelf_3_4",
+     "part": null,
+     "size": [
+      0.621,
+      0.69,
+      0.29
+     ]
+    }
+   ]
+  },
+  {
+   "id": "sm_gondola",
+   "cat": "street",
+   "name": "double-sided shelving bay: four shelves and a base deck each side, price-strip edges, kick plates",
+   "size": [
+    1.25,
+    1.196,
+    1.65
+   ],
+   "tris": 6780,
+   "materials": {
+    "paint_sm_cream": "#FBF3E4",
+    "plastic_sm_price_strip": "#E4F1EF",
+    "paint_sm_sage": "#9FC7AF",
+    "metal_sm_dark": "#4A4F55",
+    "wood_sm_oak": "#C99A66",
+    "metal_sm_slot": "#2F3438",
+    "rubber_sm_black": "#3A3D40",
+    "metal_sm_steel": "#C9CED2"
+   },
+   "fbx": "Assets/Art/Catalogue/street/sm_gondola.fbx",
+   "thumb": "Art/catalogue/final/street/sm_gondola.png"
+  },
+  {
+   "id": "sm_gondola_end",
+   "cat": "street",
+   "name": "end-of-aisle display: deep shelves and a header board",
+   "size": [
+    1.2,
+    0.556,
+    1.955
+   ],
+   "tris": 3612,
+   "materials": {
+    "paint_sm_cream": "#FBF3E4",
+    "plastic_sm_price_strip": "#E4F1EF",
+    "paint_sm_sage": "#9FC7AF",
+    "metal_sm_dark": "#4A4F55",
+    "wood_sm_oak": "#C99A66",
+    "metal_sm_slot": "#2F3438",
+    "rubber_sm_black": "#3A3D40",
+    "metal_sm_steel": "#C9CED2",
+    "paint_sm_green": "#5E9E78",
+    "paint_sign_face": "#FBF7EE",
+    "metal_sm_chrome": "#DDE3E7"
+   },
+   "fbx": "Assets/Art/Catalogue/street/sm_gondola_end.fbx",
+   "thumb": "Art/catalogue/final/street/sm_gondola_end.png"
+  },
+  {
+   "id": "sm_light_linear",
+   "cat": "street",
+   "name": "long linear ceiling light on two hanging wires",
+   "size": [
+    2.4,
+    0.072,
+    0.68
+   ],
+   "tris": 842,
+   "materials": {
+    "metal_sm_alu": "#D5D9DB",
+    "lamp_bulb": "#FFF4DC",
+    "metal_sm_slot": "#2F3438",
+    "metal_sm_steel": "#C9CED2",
+    "plastic_sm_white": "#F4F4F0"
+   },
+   "fbx": "Assets/Art/Catalogue/street/sm_light_linear.fbx",
+   "thumb": "Art/catalogue/final/street/sm_light_linear.png"
+  },
+  {
+   "id": "sm_produce_stand",
+   "cat": "street",
+   "name": "stepped stand of tilted wooden crates for fruit and veg, three tiers of three",
+   "size": [
+    1.81,
+    1.136,
+    0.999
+   ],
+   "tris": 8492,
+   "materials": {
+    "wood_sm_pine": "#E2BC86",
+    "wood_sm_pine_end": "#D3A872",
+    "paint_sm_print": "#6E5236",
+    "wood_sm_oak_dark": "#A97A4C",
+    "wood_sm_oak": "#C99A66"
+   },
+   "fbx": "Assets/Art/Catalogue/street/sm_produce_stand.fbx",
+   "thumb": "Art/catalogue/final/street/sm_produce_stand.png"
+  },
+  {
+   "id": "sm_roll_cage",
+   "cat": "street",
+   "name": "roll cage on castors for restocking, mesh sides, cardboard cases inside",
+   "size": [
+    0.816,
+    0.722,
+    1.799
+   ],
+   "tris": 6592,
+   "materials": {
+    "rubber_sm_wheel": "#8E9499",
+    "plastic_sm_hub": "#5C6166",
+    "metal_sm_steel": "#C9CED2",
+    "metal_sm_dark": "#4A4F55",
+    "paint_sm_sage": "#9FC7AF",
+    "metal_sm_zinc": "#B7BFC2",
+    "rubber_sm_black": "#3A3D40",
+    "paper_sm_card": "#C9A06C",
+    "paint_sm_print": "#6E5236",
+    "plastic_sm_tape": "#D8B27A"
+   },
+   "fbx": "Assets/Art/Catalogue/street/sm_roll_cage.fbx",
+   "thumb": "Art/catalogue/final/street/sm_roll_cage.png",
+   "parts": [
+    {
+     "name": "gate",
+     "kind": "door"
+    }
+   ],
+   "insides": [
+    {
+     "name": "cage",
+     "part": null,
+     "size": [
+      0.74,
+      0.635,
+      1.275
+     ]
+    }
+   ]
+  },
+  {
+   "id": "sm_sliding_doors",
+   "cat": "street",
+   "name": "automatic sliding glass entrance doors in an aluminium frame, two leaves, sensor box over them",
+   "size": [
+    2.6,
+    1.406,
+    2.412
+   ],
+   "tris": 7060,
+   "materials": {
+    "metal_sm_alu": "#D9DDE0",
+    "rubber_black": "#2A2A2E",
+    "metal_sm_steel": "#CDD2D6",
+    "plastic_sm_dark": "#4A4752",
+    "glass_shop_scanner": "#2B3440",
+    "lamp_sm_ready": "#9EF0B0",
+    "glass_clear": "#EAF6FF",
+    "paint_sm_white": "#FBF8F3",
+    "paint_sm_mint": "#BFE3D0",
+    "metal_chrome": "#DDE2E6",
+    "fabric_sm_mat": "#5B544F"
+   },
+   "fbx": "Assets/Art/Catalogue/street/sm_sliding_doors.fbx",
+   "thumb": "Art/catalogue/final/street/sm_sliding_doors.png",
+   "parts": [
+    {
+     "name": "door_l",
+     "kind": "drawer"
+    },
+    {
+     "name": "door_r",
+     "kind": "drawer"
+    }
+   ],
+   "insides": []
+  },
+  {
+   "id": "sm_stock_box",
+   "cat": "street",
+   "name": "cardboard outer case, open top, flaps folded back",
+   "size": [
+    0.49,
+    0.343,
+    0.281
+   ],
+   "tris": 320,
+   "materials": {
+    "paper_sm_card": "#C9A06C",
+    "paper_sm_card_inside": "#B88E5C",
+    "plastic_sm_tape": "#D8B27A",
+    "paint_sm_print": "#6E5236"
+   },
+   "fbx": "Assets/Art/Catalogue/street/sm_stock_box.fbx",
+   "thumb": "Art/catalogue/final/street/sm_stock_box.png"
+  },
+  {
+   "id": "sm_swing_doors",
+   "cat": "street",
+   "name": "stock room double swing doors with round porthole windows and kick plates",
+   "size": [
+    1.6,
+    0.32,
+    2.1
+   ],
+   "tris": 8068,
+   "materials": {
+    "paint_sm_frame": "#8E8A94",
+    "metal_sm_steel": "#CDD2D6",
+    "metal_chrome": "#DDE2E6",
+    "paint_sm_sage": "#8FC2AE",
+    "glass_clear": "#EAF6FF",
+    "rubber_black": "#2A2A2E"
+   },
+   "fbx": "Assets/Art/Catalogue/street/sm_swing_doors.fbx",
+   "thumb": "Art/catalogue/final/street/sm_swing_doors.png",
+   "parts": [
+    {
+     "name": "door_l",
+     "kind": "door"
+    },
+    {
+     "name": "door_r",
+     "kind": "door"
+    }
+   ],
+   "insides": []
+  },
+  {
+   "id": "sm_trolley",
+   "cat": "street",
+   "name": "push trolley: wire basket, folding child seat, handle bar, four swivel castors",
+   "size": [
+    0.603,
+    0.983,
+    1.02
+   ],
+   "tris": 15224,
+   "materials": {
+    "metal_sm_chrome": "#DDE3E7",
+    "plastic_sm_hub": "#5C6166",
+    "plastic_sm_handle": "#5FAF7E",
+    "plastic_sm_lock": "#F2C14E",
+    "metal_sm_slot": "#2F3438",
+    "plastic_sm_white": "#F4F4F0",
+    "plastic_sm_red": "#E27166",
+    "rubber_sm_wheel": "#8E9499",
+    "metal_sm_steel": "#C9CED2",
+    "metal_sm_dark": "#4A4F55"
+   },
+   "fbx": "Assets/Art/Catalogue/street/sm_trolley.fbx",
+   "thumb": "Art/catalogue/final/street/sm_trolley.png",
+   "parts": [
+    {
+     "name": "seat",
+     "kind": "flap"
+    }
+   ],
+   "insides": [
+    {
+     "name": "basket",
+     "part": null,
+     "size": [
+      0.32,
+      0.63,
+      0.285
+     ]
+    }
+   ]
+  },
+  {
+   "id": "sm_trolley_bay",
+   "cat": "street",
+   "name": "trolley shelter: curved roof on posts, two guide rails, a sign panel",
+   "size": [
+    1.32,
+    3.318,
+    2.219
+   ],
+   "tris": 6936,
+   "materials": {
+    "paint_sm_sage": "#9FC7AF",
+    "metal_sm_dark": "#4A4F55",
+    "metal_sm_steel": "#C9CED2",
+    "glass_sm_roof": "#D6ECEC",
+    "metal_sm_alu": "#D5D9DB",
+    "paint_sm_green": "#5E9E78",
+    "paint_sign_face": "#FBF7EE"
+   },
+   "fbx": "Assets/Art/Catalogue/street/sm_trolley_bay.fbx",
+   "thumb": "Art/catalogue/final/street/sm_trolley_bay.png"
+  },
+  {
+   "id": "sm_wall_bay",
+   "cat": "street",
+   "name": "single-sided wall shelving bay: five shelves and a base deck, price-strip edges",
+   "size": [
+    1.25,
+    0.554,
+    2.1
+   ],
+   "tris": 4196,
+   "materials": {
+    "paint_sm_cream": "#FBF3E4",
+    "plastic_sm_price_strip": "#E4F1EF",
+    "paint_sm_sage": "#9FC7AF",
+    "metal_sm_dark": "#4A4F55",
+    "wood_sm_oak": "#C99A66",
+    "metal_sm_slot": "#2F3438",
+    "rubber_sm_black": "#3A3D40",
+    "metal_sm_steel": "#C9CED2"
+   },
+   "fbx": "Assets/Art/Catalogue/street/sm_wall_bay.fbx",
+   "thumb": "Art/catalogue/final/street/sm_wall_bay.png"
   },
   {
    "id": "street_bench",

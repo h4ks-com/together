@@ -1,0 +1,18 @@
+{
+ "id": "food_semolina",
+ "cat": "food",
+ "size": [
+  0.14,
+  0.04,
+  0.201
+ ],
+ "tris": 1664,
+ "tris_modelled": 1664,
+ "materials": {
+  "label_food_semolina": "#1E5AA8",
+  "glass_clear": "#E4F4F2",
+  "plastic_semolina_plain": "#1E5AA8",
+  "food_semolina_fill": "#D5CCB0"
+ },
+ "marks": {}
+}

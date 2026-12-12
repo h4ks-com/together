@@ -1,0 +1,16 @@
+{
+ "id": "food_custard",
+ "cat": "food",
+ "size": [
+  0.058,
+  0.058,
+  0.16
+ ],
+ "tris": 162,
+ "tris_modelled": 162,
+ "materials": {
+  "label_food_custard": "#F2C83A",
+  "plastic_custard_plain": "#F2C83A"
+ },
+ "marks": {}
+}

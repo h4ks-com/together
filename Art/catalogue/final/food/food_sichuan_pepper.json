@@ -1,0 +1,20 @@
+{
+ "id": "food_sichuan_pepper",
+ "cat": "food",
+ "size": [
+  0.094,
+  0.052,
+  0.131
+ ],
+ "tris": 2826,
+ "tris_modelled": 2826,
+ "materials": {
+  "label_food_sichuan_pepper": "#C8202F",
+  "glass_clear": "#E4F4F2",
+  "plastic_sichuan_pepper_plain": "#C8202F",
+  "food_sichuan_pepper_fill": "#883321",
+  "food_sichuan_pepper": "#9A3A26",
+  "food_sichuan_pepper_2": "#2A2420"
+ },
+ "marks": {}
+}

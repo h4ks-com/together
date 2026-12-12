@@ -1,0 +1,18 @@
+{
+ "id": "food_ground_almonds",
+ "cat": "food",
+ "size": [
+  0.122,
+  0.067,
+  0.171
+ ],
+ "tris": 1818,
+ "tris_modelled": 1818,
+ "materials": {
+  "label_food_ground_almonds": "#F2E8C8",
+  "glass_clear": "#E4F4F2",
+  "plastic_ground_almonds_plain": "#F2E8C8",
+  "food_ground_almonds_fill": "#CCBB9B"
+ },
+ "marks": {}
+}

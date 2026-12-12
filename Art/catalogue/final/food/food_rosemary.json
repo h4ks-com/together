@@ -1,0 +1,19 @@
+{
+ "id": "food_rosemary",
+ "cat": "food",
+ "size": [
+  0.183,
+  0.083,
+  0.029
+ ],
+ "tris": 6690,
+ "tris_modelled": 6690,
+ "materials": {
+  "food_rosemary_needle": "#567A50",
+  "food_rosemary_under": "#A9B9A0",
+  "food_rosemary_stem": "#7E6E4C",
+  "paper_herb_band": "#CDA678",
+  "paper_herb_stripe": "#5E8A4E"
+ },
+ "marks": {}
+}

@@ -42,12 +42,13 @@ namespace Together.Build
         JArray Tools() => new JArray
         {
             Fn("say", "Say something aloud to whoever is near you.", ("text", "one or two short sentences")),
+            Fn("find", "Look up something the shop sells: exactly where it is in the shop and its price (and similar things, if it is not one thing).", ("thing", "what they asked for")),
             Fn("face", "Show a feeling on your face.", ("feeling", string.Join(", ", Feelings))),
             Fn("gesture", "Make a gesture with your body.", ("which", string.Join(", ", Gestures))),
             Fn("go_to", "Walk somewhere: a place you know (see Places), the shelf of something the shop sells (to show a customer where it is), or up to a person by name. You are told when you arrive.", ("place", "the place, the thing sold, or the person")),
             Fn("follow", "Walk along with someone for a few minutes.", ("person", "their name")),
             Fn("stop", "Stop walking and stay where you are."),
-            Fn("ring_up", "Ring up a customer's basket at your till (you walk to it first if you aren't there): they pay and their shopping goes in the crate on the counter. Only when they ask to pay or say they are done.", ("customer", "their name")),
+            Fn("ring_up", "Ring up a customer's shopping at a till (you walk to one first if you aren't at one): they pay and it is packed into paper bags there (or their trolley). Only when they ask to pay or say they are done.", ("customer", "their name")),
             Fn("open_shop", "Unlock the shop door and open the shop outside its usual hours (you must be at the shop)."),
             Fn("close_shop", "Close the shop now, outside its usual hours: no new customers, and the door locks once it is empty."),
             Fn("answer_door", "Go to the door someone has knocked at and open it, to see who it is."),
@@ -113,6 +114,10 @@ namespace Together.Build
             }
             // (a test's customers have no bodies)
             if (Testing) foreach (var c in _customers.Values.Where(c => c.inside)) near.Add($"- {c.name}: in the shop; basket: {BasketText(c.basket)}");
+            // the co-worker
+            var mate = ShopMate.Here ? ShopMate.Instance : null;
+            if (mate != null && (FlatDistance(mate.HandPos, _pos) < 14f || AmInShop && mate.InShop))
+                near.Add($"- {mate.Name} (your co-worker): {WhereIs(mate.HandPos)}, {FlatDistance(mate.HandPos, _pos):0} m from you{(mate.HandWorking && mate.Work.Doing.Length > 0 ? ", " + mate.Work.Doing : mate.HandAway != null ? ", " + mate.HandAway.Replace("is ", "") : "")}");
             if (near.Count == 0) sb.Append("Nobody is near you.\n");
             else sb.Append("With you (nobody else is):\n").Append(string.Join("\n", near)).Append('\n');
             if (!AmInShop)
@@ -123,20 +128,61 @@ namespace Together.Build
             return sb.ToString();
         }
 
+        /// <summary>Where something sold is and what it costs (for the shopkeeper and the co-worker to tell a customer
+        /// exactly): the things whose names match best, up to five.</summary>
+        internal static string LookUp(string what)
+        {
+            string q = (what ?? "").Trim().ToLowerInvariant();
+            q = System.Text.RegularExpressions.Regex.Replace(q, @"^(the|some|a|an|any|your)\s+", "").Trim(' ', '.', '?', '!', '"');
+            if (q.Length < 2) return "look up what? Give the thing's name";
+            var shop = ShopFloor.Current;
+            string One(string w) => w.EndsWith("ies") && w.Length > 4 ? w.Substring(0, w.Length - 3) + "y" : w.EndsWith("oes") ? w.Substring(0, w.Length - 2) : w.EndsWith("s") && !w.EndsWith("ss") && w.Length > 3 ? w.Substring(0, w.Length - 1) : w;
+            List<string> Words(string s) => System.Text.RegularExpressions.Regex.Split(s, @"[^\p{L}\p{N}]+").Where(w => w.Length > 0).Select(One).ToList();
+            var qw = Words(q);
+            string qs = string.Join(" ", qw);
+            var scored = new List<(Ingredient i, float s)>();
+            foreach (var i in Food.All)
+            {
+                var nw = Words(i.name.ToLowerInvariant());
+                string ns = string.Join(" ", nw);
+                float s = 0;
+                if (ns == qs) s = 10;
+                else if (ns.Contains(qs)) s = 6f - Mathf.Min(3f, (ns.Length - qs.Length) / 6f);
+                else if (qs.Contains(ns)) s = 5;
+                else
+                {
+                    int hit = qw.Count(w => w.Length >= 3 && nw.Contains(w));
+                    if (hit > 0) s = 2f * hit / qw.Count + (hit == nw.Count ? 1f : 0f);
+                    else if ((i.native ?? "").ToLowerInvariant().Contains(q) || (i.brand ?? "").ToLowerInvariant().Contains(q) || i.id.Replace('_', ' ').Contains(qs)) s = 3;
+                }
+                if (s > 0) scored.Add((i, s));
+            }
+            if (scored.Count == 0)
+                return $"nothing called \"{what}\" is sold here (look up something else it might be called). The aisles: " + (shop != null ? string.Join("; ", shop.aisles.Select(a => $"aisle {a.number}, {a.name}")) : "") + ".";
+            float best = scored.Max(x => x.s);
+            var top = scored.Where(x => x.s >= best - 1.5f).OrderByDescending(x => x.s).ThenBy(x => x.i.name.Length).Take(5).ToList();
+            var lines = top.Select(x => $"{x.i.name}: {Food.Money(x.i.price)}, {(shop != null ? shop.WhereIs(x.i.id) ?? "not out on the shelves just now" : "on the shelves")}").ToList();
+            return (best < 5 ? "nothing called exactly that; the nearest:\n" : "") + string.Join("\n", lines);
+        }
+
         // (what sound would carry to them: the same reckoning as for anyone)
         bool Hears(Transform t) => t != null && _body != null && _placed && Media.Hearing.Heard(Media.Hearing.Head(t), _pos + Vector3.up * 1.5f);
         bool AnyoneNear() => Everybody().Any(b => Hears(b.at)) || (Testing && _customers.Values.Any(c => c.inside));
 
         string SystemPrompt()
         {
-            var stock = Food.All.OrderBy(f => f.name).Select(f => $"{f.name} {Food.Money(f.price)}");
             var h = HoursOn(Today); int t = NowMin;
             var part = PartAt(t, h);
             var home = HomePlot();
             var shopPlot = Street.Doc?.plots.FirstOrDefault(p => p.shop);
             string shopName = shopPlot != null ? shopPlot.name : "the corner shop";
-            string doing = Walking ? (_goingTo != null ? $"walking to {_goingTo}, at the moment {WhereAmI()}" : _following != null ? $"walking along with {_followingName}, at the moment {WhereAmI()}" : "walking, " + WhereAmI())
-                : _following != null ? $"with {_followingName}, {WhereAmI()}" : WhereAmI();
+            string doing = Walking ? (_goingTo != null ? $"walking to {_goingTo}, at the moment {WhereAmI()}" : _errand != null ? $"walking to {_errand} ({Work.Doing}), at the moment {WhereAmI()}" : _following != null ? $"walking along with {_followingName}, at the moment {WhereAmI()}" : "walking, " + WhereAmI())
+                : _following != null ? $"with {_followingName}, {WhereAmI()}" : WhereAmI() + (HandWorking && Work.Doing.Length > 0 ? ", " + Work.Doing : "");
+            var mate = ShopMate.Here ? ShopMate.Instance : null;
+            string together = mate == null ? ""
+                : "\n- You work with " + mate.Name + ", your co-worker, who lives " + (ShopMate.HomePlot() != null ? "at " + ShopMate.HomeName() : "off the street") + ". The two of you share out the jobs (the tills, the deli counter, restocking, trolleys, the stock room) when the shop's picture changes, and then just get on with them. "
+                  + (HandWorking || mate.HandWorking ? "Just now " + ShopBoard.SaidFor(Name) + "." : "Neither of you is at work just now.") + " You do your share of it without needing to think about it; you may still do anything else when there is a reason.";
+            var shopFloor = floor;
             string dayNow = part == Part.Off ? (h.dayOff ? "your day off" : t < h.start ? "before your working day" : "after your working day") + (Night(t, h) ? " (night: you would be in bed)" : "")
                 : part == Part.BeforeOpen ? "at work, before opening" : part == Part.Open ? "opening hours" : part == Part.Break ? "your break (the shop is shut for it)" : "after closing, finishing up";
             string doors = $"The shop is {(_shopOpen ? "OPEN (door unlocked)" : "SHUT (" + (_shopDoors.Any(d => d != null && d.locked) ? "door locked" : "door not locked yet: someone is inside") + "; " + NextOpening() + ")")}."
@@ -149,8 +195,10 @@ WHO AND WHERE YOU ARE
 - You have a body and you go about on foot: to work and home again, round your shop, out on the street, up to people. You act only through your actions. Places you know: " + string.Join("; ", Places().Where(x => x.listed).Select(x => x.name)) + @"; the shelf of anything the shop sells; anyone near you.
 - Your day goes by the clock without your having to arrange it: you set off for work, unlock and open up, lock up for your break and at closing, and go home, and you are told as it happens. " + HoursSaid() + @" You may still do otherwise when there is a reason (stay to help someone, open up for a neighbour who knocks, step out).
 - Your doors: only you have the keys to the shop and to your house. They lock themselves behind you when the place is shut and empty, and unlock for you. People knock (on the shop door when it is shut, on your front door at home): you hear it if you are inside, and decide whether to answer.
-- Customers take things off the shelves into their basket and then pay: at your till (ring_up, when they ask to pay or say that's everything), or by themselves at the self-checkout by the wall, which works without you. Baskets are by the door; putting a basket back there empties it onto the shelves.
-- Everything the shop sells, with its price: " + string.Join(", ", stock) + @". Nothing else is sold here: no offers, no discounts, no credit, nothing from out the back. You cannot change a price, give things away, or take things out of a basket.
+- Your shop is a supermarket now. Its layout:
+" + (shopFloor != null ? shopFloor.Guide() : "(not built yet)") + @"
+- Everything the shop sells is out on the shelves with its price on the shelf edge. To tell someone where a thing is or what it costs, use find first (it gives the exact place and price); never guess either. go_to walks you to its shelf to show them. Prices are as marked: no discounts, no credit, nothing from out the back. You cannot change a price, give things away, or take things out of a basket.
+- Customers take things off the shelves into a basket (by the door) or a trolley (in the bay out front, and by the door) and then pay: at a till (ring_up, when they ask to pay or say that's everything), or by themselves at one of the three self-checkouts, which work without you. Their shopping is packed into paper bags. Putting a basket back at the stand empties it onto the shelves." + together + @"
 - How people take in what you say: your words are heard aloud in your voice by those near you, they appear as floating writing beside your head as you speak, and they are written in the chat feed in the corner of everyone's view under your name. People can also type to you there. If someone mentions your writing, your text or the chat, that is what they mean.
 - You eat like anyone else. When someone offers you food they have made and you want it, saying yes is not eating it: use eat, and judge it honestly by what you are told of how it tasted. You can only eat what is listed under 'Food you could eat'; if nothing is listed, the food is not near you yet, so say so.
 - People can touch you: slap you, or shoot you with a paintball gun. You are told when it happens and who did it; take it however you would.
@@ -275,7 +323,7 @@ You are " + doing + @". " + doors + @"
                         catch (Exception e) { result = "that didn't work (" + e.Message + ")"; }
                         if (this == null) return;
                         if (name == "say") said = true;
-                        if (name == "ring_up" || name == "look" || name == "answer_door" || name == "recall") again = true;
+                        if (name == "ring_up" || name == "look" || name == "answer_door" || name == "recall" || name == "find") again = true;
                         Debug.Log($"[Shop] keeper {name}: {result}");
                         _history.Add(new JObject { ["role"] = "tool", ["tool_name"] = name, ["content"] = result });
                     }
@@ -356,30 +404,27 @@ You are " + doing + @". " + doors + @"
                     return r;
                 }
                 case "stop": return StopWalking();
+                case "find": return LookUp((string)a["thing"]);
                 case "ring_up":
                 {
                     string who = ((string)a["customer"] ?? "").Trim();
-                    var c = _customers.Values.FirstOrDefault(x => string.Equals(x.name, who, StringComparison.OrdinalIgnoreCase));
-                    if (c == null || !c.inside) return who + " isn't in the shop";
-                    if (c.basket.Count == 0) return c.name + "'s basket is empty: there is nothing to ring up";
-                    if (!AtCounter)
+                    string can = CanRingUp(who);
+                    if (can != null) return can;
+                    // at a till: the one they are on, else theirs on the board, else one the co-worker isn't on
+                    var till = Work.Till ?? (floor != null ? floor.tills.Where(t => t != null && !t.self).OrderBy(t => ShopBoard.Has(Name, t.number == 1 ? ShopJobs.Till1 : ShopJobs.Till2) ? 0 : t.staffed == null ? 1 : 2).ThenBy(t => FlatDistance(t.cashier, _pos)).FirstOrDefault() : null);
+                    if (till == null) return "there is no till here";
+                    if (FlatDistance(_pos, till.cashier) > 0.6f)
                     {
-                        string r = GoToPlace("behind the counter");
-                        if (!r.StartsWith("you set off", StringComparison.Ordinal) && !AtCounter) return "you can't get to your till from here (" + r + ")";
+                        if (!Route(till.cashier, true, out _, out _)) return "you can't get to a till from here; they can use a self-checkout";
+                        _goingTo = null; _errand = "till " + till.number; _lookAfter = till.cashier + till.faces * 2f; _station = null;
                         _quietArrival = true; _ownUntil = Time.time + 120f;
                         float until = Time.time + 60f;
                         while (Walking && Time.time < until) await Task.Delay(100);
                         if (this == null) return "";
-                        if (!AtCounter) return "you didn't get to your till; ask them to use the self-checkout, or try again";
+                        if (FlatDistance(_pos, till.cashier) > 1.2f) return "you didn't get to the till; ask them to use a self-checkout, or try again";
                     }
-                    _rung = new TaskCompletionSource<string>();
-                    var waiting = _rung;
-                    if (Testing) Event(c.name, c.id, "sold rung 1.00 " + string.Join(",", c.basket));
-                    else if (c.id == Net.MyId) RingMine();
-                    else Net.SendEnvelope(c.id, "shop.ring", "");
-                    var done = await Task.WhenAny(waiting.Task, Task.Delay(6000));
-                    if (_rung == waiting) _rung = null;
-                    return done == waiting.Task ? waiting.Task.Result : "the till didn't answer; ask them to press the till themselves";
+                    till.staffed = Name;
+                    return await RingUp(who, till.number);
                 }
                 case "eat": return await Eat((string)a["food"]);
                 case "open_shop": return OpenShop();

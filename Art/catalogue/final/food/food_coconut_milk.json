@@ -1,0 +1,18 @@
+{
+ "id": "food_coconut_milk",
+ "cat": "food",
+ "size": [
+  0.055,
+  0.055,
+  0.182
+ ],
+ "tris": 2212,
+ "tris_modelled": 2212,
+ "materials": {
+  "glass_clear": "#E4F4F2",
+  "food_coconut_milk_liquid": "#FBF8F0",
+  "label_food_coconut_milk": "#FFFFFF",
+  "plastic_cap_F4F4F0": "#F4F4F0"
+ },
+ "marks": {}
+}

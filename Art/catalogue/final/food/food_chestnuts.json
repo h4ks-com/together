@@ -1,0 +1,17 @@
+{
+ "id": "food_chestnuts",
+ "cat": "food",
+ "size": [
+  0.15,
+  0.099,
+  0.02
+ ],
+ "tris": 2104,
+ "tris_modelled": 2104,
+ "materials": {
+  "food_chestnuts": "#7A4A2A",
+  "glass_clear": "#E4F4F2",
+  "label_food_chestnuts": "#8E5A2A"
+ },
+ "marks": {}
+}

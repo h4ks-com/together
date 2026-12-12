@@ -1,0 +1,19 @@
+{
+ "id": "food_herring",
+ "cat": "food",
+ "size": [
+  0.094,
+  0.094,
+  0.13
+ ],
+ "tris": 2272,
+ "tris_modelled": 2272,
+ "materials": {
+  "glass_clear": "#E4F4F2",
+  "food_herring": "#C8B8A8",
+  "food_herring_2": "#9EA4AA",
+  "label_food_herring": "#1E5AA8",
+  "metal_lid_1E5AA8": "#1E5AA8"
+ },
+ "marks": {}
+}

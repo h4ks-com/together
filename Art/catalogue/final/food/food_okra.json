@@ -1,0 +1,21 @@
+{
+ "id": "food_okra",
+ "cat": "food",
+ "size": [
+  0.128,
+  0.098,
+  0.044
+ ],
+ "tris": 7184,
+ "tris_modelled": 7184,
+ "materials": {
+  "glass_clear": "#E6F4F7",
+  "paper_label_white": "#FBF8F0",
+  "paper_label_green": "#6AAE5A",
+  "paper_tag_ink": "#4A4038",
+  "food_okra_pod": "#6CA447",
+  "food_okra_cap": "#8FA05A",
+  "food_okra_cut": "#D8E2B0"
+ },
+ "marks": {}
+}

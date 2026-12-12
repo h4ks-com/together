@@ -1,0 +1,19 @@
+{
+ "id": "food_pelmeni",
+ "cat": "food",
+ "size": [
+  0.182,
+  0.052,
+  0.261
+ ],
+ "tris": 2816,
+ "tris_modelled": 2816,
+ "materials": {
+  "label_food_pelmeni": "#1E5AA8",
+  "glass_clear": "#E4F4F2",
+  "plastic_pelmeni_plain": "#1E5AA8",
+  "food_pelmeni_fill": "#D5D1C2",
+  "food_pelmeni": "#F2EEDC"
+ },
+ "marks": {}
+}

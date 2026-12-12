@@ -1,0 +1,17 @@
+{
+ "id": "food_soy_milk",
+ "cat": "food",
+ "size": [
+  0.072,
+  0.075,
+  0.2
+ ],
+ "tris": 626,
+ "tris_modelled": 626,
+ "materials": {
+  "label_food_soy_milk": "#FFFFFF",
+  "plastic_soy_milk_plain": "#FFFFFF",
+  "plastic_cap_F2F2EE": "#F2F2EE"
+ },
+ "marks": {}
+}

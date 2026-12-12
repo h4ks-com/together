@@ -181,7 +181,15 @@ namespace Together.Net
         public void RequestLock(Door door)
         {
             if (door == null) return;
-            if (Together.Build.Shopkeeper.IsHers(door)) { Together.UI.Toasts.Say("door", $"That is {Together.Build.Shopkeeper.NameNow}'s door: only {Together.Build.Shopkeeper.NameNow} has the key.", "lock"); return; }
+            if (Together.Build.Shopkeeper.IsHers(door))
+            {
+                string keeper = Together.Build.Shopkeeper.NameNow, mate = Together.Build.ShopMate.NameNow;
+                string line = Together.Build.ShopMate.IsHomeDoor(door) ? $"That is {mate}'s door: only {mate} has the key."
+                    : Together.Build.Shopkeeper.IsShopDoor(door) && Together.Build.ShopMate.Instance != null ? $"That is the shop's door: only {keeper} and {mate} have the keys."
+                    : $"That is {keeper}'s door: only {keeper} has the key.";
+                Together.UI.Toasts.Say("door", line, "lock");
+                return;
+            }
             if (InRoom && !IsHost) { Together.UI.Toasts.Say("door", "Only the host can lock and unlock doors."); return; }
             door.SetLocked(!door.locked);
             Together.UI.Toasts.Say("door", door.locked ? "Locked." : "Unlocked.", "lock");

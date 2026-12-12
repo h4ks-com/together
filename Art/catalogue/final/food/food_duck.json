@@ -1,0 +1,22 @@
+{
+ "id": "food_duck",
+ "cat": "food",
+ "size": [
+  0.2,
+  0.3,
+  0.113
+ ],
+ "tris": 9236,
+ "tris_modelled": 9236,
+ "materials": {
+  "food_duck_skin": "#EDC6B2",
+  "food_duck_skin_warm": "#E6B49C",
+  "food_duck_knuckle": "#EEDCC8",
+  "food_duck_cavity": "#B8705E",
+  "food_duck_crease": "#C99078",
+  "food_duck_pore": "#D9A48C",
+  "plastic_tray_black": "#2C2A30",
+  "glass_film": "#EEF4F6"
+ },
+ "marks": {}
+}

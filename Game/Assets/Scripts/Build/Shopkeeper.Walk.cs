@@ -59,13 +59,50 @@ namespace Together.Build
             return r != null && !r.Outdoor ? r : null;
         }
 
+        /// <summary>The room of a house a spot is in (on its ground floor), or null.</summary>
+        internal static PlanDoc.Room RoomIn(StreetDoc.Plot plot, Vector3 world) => RoomOf(plot, PlanDoc.Plan(world));
+
+        /// <summary>Is a spot inside one of the houses on the street (or the big house)?</summary>
+        internal static bool InSomeonesHouse(Vector3 world)
+        {
+            var doc = Street.Doc;
+            if (doc == null) return false;
+            var m = PlanDoc.Plan(world);
+            var plot = doc.plots.FirstOrDefault(p => !p.shop && p.Contains(m));
+            if (plot != null && RoomOf(plot, m) != null) return true;
+            var big = StreetDoc.Home;
+            return m.x > big.x0 && m.x < big.x1 && m.y > big.y0 && m.y < big.y1;
+        }
+
         static Vector3 Flat(Vector3 v) => new Vector3(v.x, 0, v.z);
         static float FlatDistance(Vector3 a, Vector3 b) => Vector3.Distance(Flat(a), Flat(b));
+
+        /// <summary>Where in the shop a spot is, in words: at a till, at the deli counter, in an aisle, in the stock room.</summary>
+        internal static string ShopSpot(Vector3 p, bool yours)
+        {
+            var f = ShopFloor.Current;
+            if (f == null) return "in the shop";
+            string shop = yours ? "the shop" : "your shop";
+            float depth = Vector3.Dot(p - f.door, f.inward);
+            if (depth > CornerShop.Sales + 0.2f) return "in the stock room at the back of " + shop;
+            foreach (var t in f.tills) if (t != null && !t.self && FlatDistance(p, t.cashier) < 0.9f) return $"at till {t.number} of {shop}" + (t.number == 1 && !yours ? " (behind the counter)" : "");
+            if (FlatDistance(p, f.counter) < 1.2f) return "behind the deli counter of " + shop;
+            foreach (var a in f.aisles)
+            {
+                var along = a.end - a.start; along.y = 0;
+                float k = Vector3.Dot(Flat(p - a.start), along.normalized);
+                if (k < 0 || k > along.magnitude) continue;
+                var side = Flat(p - a.start) - along.normalized * k;
+                if (side.magnitude < 1.1f) return $"in aisle {a.number} ({a.name}) of {shop}";
+            }
+            if (FlatDistance(p, f.trolleyBay) < 2.5f) return "at the trolley bay outside " + shop;
+            return "on the floor of " + shop;
+        }
 
         /// <summary>A spot, said as the shopkeeper would say it.</summary>
         string WhereIs(Vector3 world)
         {
-            if (floor != null && InShopAt(world)) return FlatDistance(world, floor.keeperAt) < 1.2f ? "behind the counter of your shop" : "on the floor of your shop";
+            if (floor != null && InShopAt(world)) return ShopSpot(world, false);
             var doc = Street.Doc;
             if (doc == null) return "somewhere";
             var m = PlanDoc.Plan(world);
@@ -93,6 +130,8 @@ namespace Together.Build
         static AsyncOperation _mapOp;
         static bool _mapReady;
         static float _mapDirtyAt = -1f, _mapAsked;
+        /// <summary>Is the map of the street drawn (the co-worker walks by it too)?</summary>
+        internal static bool MapReady => _mapReady;
 
         /// <summary>The street, the shop or a house has changed: the map is drawn again shortly.</summary>
         public static void MapDirty() { _mapDirtyAt = Time.time + 1.5f; }
@@ -123,6 +162,9 @@ namespace Together.Build
                 {
                     if (c == null || c.isTrigger) continue;
                     if (c.GetComponentInParent<Door>() != null || c.GetComponentInParent<ShopGood>() != null) continue;      // doors open; goods are on shelves
+                    // (the shop's sliding doors and the stock room's swing doors open too: their leaves are no wall)
+                    var o = c.GetComponentInParent<Openable>();
+                    if (o != null && (o.Model == "sm_sliding_doors" || o.Model == "sm_swing_doors") && o.Parts.Any(p => p.t != null && c.transform.IsChildOf(p.t))) continue;
                     var s = new NavMeshBuildSource { area = 0, component = c, transform = c.transform.localToWorldMatrix };
                     if (c is MeshCollider mc && mc.sharedMesh != null)
                     {
@@ -164,9 +206,73 @@ namespace Together.Build
 
         // ------------------------------------------------------------------ places they know
 
-        class Place { public string name, also = ""; public Vector3 at; public Vector3? look; public bool exact, listed = true; }
+        internal class Place { public string name, also = ""; public Vector3 at; public Vector3? look; public bool exact, listed = true; }
 
         Vector3 OnGround(Vector2 m) => PlanDoc.World(m.x, m.y, 0.05f);
+
+        /// <summary>A spot in the stock room (along: across the room from its middle).</summary>
+        internal static Vector3 StockSpot(ShopFloor f, float along) => f.stockroom + Vector3.Cross(Vector3.up, f.inward).normalized * along;
+
+        /// <summary>The places in the shop anyone who works there knows: the tills, the deli counter, the aisles, the
+        /// stock room, the doorway and the trolley bay, and the shelf of everything sold.</summary>
+        internal static List<Place> ShopPlaces()
+        {
+            var list = new List<Place>();
+            var f = ShopFloor.Current;
+            if (f == null) return list;
+            float y = f.keeperAt.y;
+            Vector3 On(Vector3 p) => new Vector3(p.x, y, p.z);
+            foreach (var t in f.tills.Where(t => t != null && !t.self).OrderBy(t => t.number))
+                list.Add(new Place
+                {
+                    name = t.number == 1 ? "till 1 (behind the counter)" : "till " + t.number,
+                    also = t.number == 1 ? "counter behind the counter my till the till work tills checkout" : "tills checkout second till other till",
+                    at = t.cashier, look = t.cashier + t.faces * 2f, exact = true,
+                });
+            if (f.counter != Vector3.zero) list.Add(new Place { name = "the deli counter", also = "deli counter behind the deli meat cheese", at = f.counter, look = f.counter + f.counterFaces * 2f, exact = true });
+            foreach (var a in f.aisles)
+                list.Add(new Place { name = $"aisle {a.number}, {a.name}", also = "aisle " + a.number + " " + a.id, at = On((a.start + a.end) / 2f), look = On(a.end) });
+            list.Add(new Place { name = "the stock room", also = "stockroom store room back room out the back", at = StockSpot(f, 0f), look = StockSpot(f, 0f) + f.inward });
+            list.Add(new Place { name = "the shop floor", also = "floor middle of the shop", at = On(f.centre) });
+            list.Add(new Place { name = "the shop doorway", also = "shop door doorway entrance", at = On(f.door) + f.inward * 0.9f, look = f.door - f.inward * 3f });
+            list.Add(new Place { name = "outside the shop", also = "outside out front pavement sidewalk", at = On(f.door) - f.inward * 1.8f, look = f.door - f.inward * 6f });
+            list.Add(new Place { name = "the trolley bay", also = "trolleys trolley bay car park", at = On(f.trolleyBay) - f.inward * 1.2f, look = f.trolleyBay });
+            // the shelf of each thing sold: standing in front of it
+            var seen = new HashSet<string>();
+            foreach (var g in f.All)
+            {
+                var item = Food.Get(g.id);
+                if (item == null || !seen.Add(g.id)) continue;
+                list.Add(new Place { name = "the " + item.name, also = "shelf " + item.id, at = On(g.stand), look = g.transform.position, listed = false });
+            }
+            return list;
+        }
+
+        /// <summary>The place best called by these words, of a list.</summary>
+        internal static Place FindIn(List<Place> places, string what)
+        {
+            what = (what ?? "").Trim().ToLowerInvariant();
+            if (what.Length == 0) return null;
+            var exact = places.FirstOrDefault(p => p.name.ToLowerInvariant() == what);
+            if (exact != null) return exact;
+            var words = what.Split(new[] { ' ', ',', '.', '\'', ':' }, StringSplitOptions.RemoveEmptyEntries).Where(w => (w.Length >= 3 || char.IsDigit(w[0])) && w != "the" && w != "your" && w != "own").ToList();
+            Place best = null; float bestScore = 0;
+            foreach (var p in places)
+            {
+                string n = p.name.ToLowerInvariant(), a = (p.also ?? "").ToLowerInvariant();
+                float score = 0;
+                if (n.Contains(what) || what.Contains(n)) score += 3;
+                foreach (var w in words)
+                {
+                    bool digit = char.IsDigit(w[0]);
+                    bool inName = digit ? System.Text.RegularExpressions.Regex.IsMatch(n, @"\b" + w + @"\b") : n.Contains(w);
+                    bool inAlso = digit ? System.Text.RegularExpressions.Regex.IsMatch(a, @"\b" + w + @"\b") : a.Contains(w);
+                    if (inName) score += 1f; else if (inAlso) score += 0.8f;
+                }
+                if (score > bestScore) { bestScore = score; best = p; }
+            }
+            return bestScore >= 0.8f ? best : null;
+        }
 
         List<Place> Places()
         {
@@ -179,25 +285,13 @@ namespace Together.Build
                 var stand = b.at.position + (from.sqrMagnitude > 0.01f ? from.normalized : Vector3.forward) * 1.2f;
                 list.Add(new Place { name = b.name, at = stand, look = b.at.position, listed = false });
             }
-            if (floor != null)
+            if (ShopMate.Here)
             {
-                var front = floor.keeperFaces;
-                list.Add(new Place { name = "behind the counter", also = "counter till the till my till shop the shop work", at = floor.keeperAt, look = floor.keeperAt + front, exact = true });
-                list.Add(new Place { name = "the shop floor", also = "floor middle of the shop", at = new Vector3(floor.centre.x, floor.keeperAt.y, floor.centre.z) });
-                list.Add(new Place { name = "the shop doorway", also = "shop door doorway", at = new Vector3(floor.door.x, floor.keeperAt.y, floor.door.z) - front * 0.9f, look = floor.door + front * 3f });
-                list.Add(new Place { name = "outside the shop", also = "outside out front pavement sidewalk", at = new Vector3(floor.door.x, floor.keeperAt.y, floor.door.z) + front * 1.8f, look = floor.door + front * 6f });
-                var seen = new HashSet<string>();
-                foreach (var g in floor.GetComponentsInChildren<ShopGood>())
-                {
-                    var item = Food.Get(g.id);
-                    if (item == null || !seen.Add(g.id)) continue;
-                    var to = Flat(floor.centre - g.transform.position);
-                    // (in front of its shelf, a step back from it)
-                    var stand = g.transform.position + (to.sqrMagnitude > 0.01f ? to.normalized : Vector3.forward) * 0.85f;
-                    stand.y = floor.keeperAt.y;
-                    list.Add(new Place { name = "the " + item.name, also = "shelf " + item.id, at = stand, look = g.transform.position, listed = false });
-                }
+                var m = ShopMate.Position;
+                var from = Flat(_pos - m);
+                list.Add(new Place { name = ShopMate.NameNow, also = "co-worker", at = m + (from.sqrMagnitude > 0.01f ? from.normalized : Vector3.forward) * 1.2f, look = m, listed = false });
             }
+            list.AddRange(ShopPlaces());
             var doc = Street.Doc;
             var home = HomePlot();
             if (doc != null)
@@ -229,25 +323,7 @@ namespace Together.Build
             return list;
         }
 
-        Place FindPlace(string what)
-        {
-            what = (what ?? "").Trim().ToLowerInvariant();
-            if (what.Length == 0) return null;
-            var places = Places();
-            var exact = places.FirstOrDefault(p => p.name.ToLowerInvariant() == what);
-            if (exact != null) return exact;
-            var words = what.Split(new[] { ' ', ',', '.', '\'', ':' }, StringSplitOptions.RemoveEmptyEntries).Where(w => w.Length >= 3 && w != "the" && w != "your" && w != "own").ToList();
-            Place best = null; float bestScore = 0;
-            foreach (var p in places)
-            {
-                string n = p.name.ToLowerInvariant(), a = (p.also ?? "").ToLowerInvariant();
-                float score = 0;
-                if (n.Contains(what) || what.Contains(n)) score += 3;
-                foreach (var w in words) { if (n.Contains(w)) score += 1f; else if (a.Contains(w)) score += 0.8f; }
-                if (score > bestScore) { bestScore = score; best = p; }
-            }
-            return bestScore >= 0.8f ? best : null;
-        }
+        Place FindPlace(string what) => FindIn(Places(), what);
 
         // ------------------------------------------------------------------ walking
 
@@ -258,12 +334,14 @@ namespace Together.Build
         public static Vector3 Position => _pos;
         List<Vector3> _route;
         int _routeAt;
-        string _goingTo, _station;
+        string _goingTo, _station, _errand;      // (_errand: where the work has sent them, quietly)
         Vector3? _lookAfter;
         Transform _following; string _followingName; float _followUntil, _followCheck;
         int _doorsOpened;
-        const float WalkSpeed = 1.35f;
-        float Pace => Testing ? WalkSpeed * 6f : WalkSpeed;
+        internal const float WalkSpeed = 1.35f;
+        /// <summary>How much faster than life a test goes (walking, and the pauses in work).</summary>
+        internal static float Hurry => Testing ? 6f : 1f;
+        float Pace => WalkSpeed * Hurry;
         bool Walking => _route != null;
         bool AtCounter => floor != null && _placed && FlatDistance(_pos, floor.keeperAt) < 0.6f;
 
@@ -312,7 +390,7 @@ namespace Together.Build
             _following = null;
             if (FlatDistance(_pos, p.at) < 0.45f && Mathf.Abs(_pos.y - p.at.y) < 1f) { _lookAfter = p.look; return "you are already there"; }
             if (!Route(p.at, p.exact, out float len, out bool part)) return "there is no way to walk there from where you are";
-            _goingTo = p.name; _lookAfter = p.look; _station = null;
+            _goingTo = p.name; _lookAfter = p.look; _station = null; _errand = null;
             Debug.Log($"[Shop] keeper sets off for {p.name}: {len:0.0} m{(part ? " (part of the way)" : "")}");
             return $"you set off for {p.name}: about {len:0} m, {Mathf.Max(1, Mathf.RoundToInt(len / WalkSpeed))} seconds' walk{(part ? " (you can only get part of the way there)" : "")}. You will be told when you arrive; you can talk as you walk.";
         }
@@ -336,7 +414,7 @@ namespace Together.Build
         void Arrived()
         {
             string where = _goingTo;
-            _route = null; _goingTo = null;
+            _route = null; _goingTo = null; _errand = null;
             if (floor != null && FlatDistance(_pos, floor.keeperAt) < 0.3f) _station = "counter";
             string kind = InShopAt(_pos) ? "shop" : WhereAmI().StartsWith("at home", StringComparison.Ordinal) ? "home" : "out";
             if ((string)_memory["where"] != kind) { _memory["where"] = kind; SaveMemory(); }
@@ -392,10 +470,10 @@ namespace Together.Build
                     {
                         if (d == null || d.worksAnother != null || !d.InTheWay(_pos, want)) continue;
                         if (d.State != 0) { if (d.Moving) hold = true; continue; }
-                        if (d.locked && IsHers(d)) Net.SetDoorLock(d, false);      // their own door: they have the key
+                        if (d.locked && (IsShopDoor(d) || IsHomeDoor(d))) Net.SetDoorLock(d, false);      // their own door: they have the key
                         if (d.locked || !d.WalkThrough)
                         {
-                            _route = null; _goingTo = null; _following = null;
+                            _route = null; _goingTo = null; _following = null; _errand = null;
                             Notice($"A locked door is in your way: you have stopped, {WhereAmI()}.", true);
                             break;
                         }

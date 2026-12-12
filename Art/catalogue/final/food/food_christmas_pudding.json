@@ -1,0 +1,16 @@
+{
+ "id": "food_christmas_pudding",
+ "cat": "food",
+ "size": [
+  0.142,
+  0.142,
+  0.114
+ ],
+ "tris": 1440,
+ "tris_modelled": 1440,
+ "materials": {
+  "plastic_basin_white": "#F4F2EC",
+  "label_food_christmas_pudding": "#8E1F2C"
+ },
+ "marks": {}
+}

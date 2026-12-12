@@ -1,0 +1,27 @@
+{
+ "id": "cook_jug",
+ "cat": "kitchen",
+ "size": [
+  0.182,
+  0.122,
+  0.143
+ ],
+ "tris": 3416,
+ "tris_modelled": 3416,
+ "materials": {
+  "glass_clear": "#E9F4F5",
+  "paint_jug_scale": "#D8343A"
+ },
+ "marks": {
+  "floor": [
+   0.435,
+   0.051,
+   0.5
+  ],
+  "rim": [
+   0.721,
+   0.874,
+   0.5
+  ]
+ }
+}

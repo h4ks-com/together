@@ -1,0 +1,16 @@
+{
+ "id": "food_crisps",
+ "cat": "food",
+ "size": [
+  0.168,
+  0.048,
+  0.241
+ ],
+ "tris": 1180,
+ "tris_modelled": 1180,
+ "materials": {
+  "label_food_crisps": "#C8202F",
+  "plastic_crisps_plain": "#C8202F"
+ },
+ "marks": {}
+}

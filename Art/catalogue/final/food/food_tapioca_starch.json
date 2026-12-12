@@ -1,0 +1,16 @@
+{
+ "id": "food_tapioca_starch",
+ "cat": "food",
+ "size": [
+  0.133,
+  0.038,
+  0.191
+ ],
+ "tris": 1180,
+ "tris_modelled": 1180,
+ "materials": {
+  "label_food_tapioca_starch": "#FFFFFF",
+  "plastic_tapioca_starch_plain": "#FFFFFF"
+ },
+ "marks": {}
+}

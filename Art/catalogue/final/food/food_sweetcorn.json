@@ -1,0 +1,17 @@
+{
+ "id": "food_sweetcorn",
+ "cat": "food",
+ "size": [
+  0.083,
+  0.083,
+  0.064
+ ],
+ "tris": 2636,
+ "tris_modelled": 2636,
+ "materials": {
+  "metal_tin_C6CBD0": "#C6CBD0",
+  "label_food_sweetcorn": "#3C6E47",
+  "metal_score": "#8E9398"
+ },
+ "marks": {}
+}

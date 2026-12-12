@@ -1,0 +1,19 @@
+{
+ "id": "food_red_cabbage",
+ "cat": "food",
+ "size": [
+  0.178,
+  0.173,
+  0.136
+ ],
+ "tris": 4884,
+ "tris_modelled": 4884,
+ "materials": {
+  "food_redcab_heart": "#8C5286",
+  "food_redcab_leaf": "#7E4678",
+  "food_redcab_vein": "#DABCD8",
+  "food_redcab_outer": "#6C5288",
+  "food_redcab_cut": "#EADDE6"
+ },
+ "marks": {}
+}

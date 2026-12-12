@@ -1,0 +1,18 @@
+{
+ "id": "food_cranberry_juice",
+ "cat": "food",
+ "size": [
+  0.085,
+  0.085,
+  0.281
+ ],
+ "tris": 2378,
+ "tris_modelled": 2378,
+ "materials": {
+  "glass_clear": "#E4F4F2",
+  "food_cranberry_juice_drink": "#A8182A",
+  "label_food_cranberry_juice": "#8E1F2C",
+  "plastic_cap_FFFFFF": "#FFFFFF"
+ },
+ "marks": {}
+}

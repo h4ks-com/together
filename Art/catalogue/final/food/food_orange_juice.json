@@ -1,0 +1,17 @@
+{
+ "id": "food_orange_juice",
+ "cat": "food",
+ "size": [
+  0.072,
+  0.075,
+  0.24
+ ],
+ "tris": 626,
+ "tris_modelled": 626,
+ "materials": {
+  "label_food_orange_juice": "#F29A1E",
+  "plastic_orange_juice_plain": "#F29A1E",
+  "plastic_cap_F28A1E": "#F28A1E"
+ },
+ "marks": {}
+}

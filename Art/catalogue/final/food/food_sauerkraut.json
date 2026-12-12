@@ -1,0 +1,19 @@
+{
+ "id": "food_sauerkraut",
+ "cat": "food",
+ "size": [
+  0.109,
+  0.109,
+  0.15
+ ],
+ "tris": 2440,
+ "tris_modelled": 2440,
+ "materials": {
+  "glass_clear": "#E4F4F2",
+  "food_sauerkraut": "#E8E0B0",
+  "food_sauerkraut_2": "#E07A2A",
+  "label_food_sauerkraut": "#FFFFFF",
+  "metal_lid_8E1F2C": "#8E1F2C"
+ },
+ "marks": {}
+}

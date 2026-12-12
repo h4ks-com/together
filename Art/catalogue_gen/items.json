@@ -3033,6 +3033,1931 @@
    "p": "Belfast sink unit: deep white fireclay sink on a fitted cupboard, two doors, brass bridge tap",
    "size": 1.21,
    "faces": 16000
+  },
+  {
+   "id": "food_jasmine_rice",
+   "cat": "food",
+   "p": "1 kg woven-look plastic rice bag, block bottom, green and gold",
+   "size": 0.26,
+   "faces": 3000
+  },
+  {
+   "id": "food_sticky_rice",
+   "cat": "food",
+   "p": "1 kg clear-fronted bag of short white glutinous rice",
+   "size": 0.24,
+   "faces": 3000
+  },
+  {
+   "id": "food_short_rice",
+   "cat": "food",
+   "p": "1 kg paper bag of short-grain pudding rice, blue",
+   "size": 0.24,
+   "faces": 3000
+  },
+  {
+   "id": "food_basmati_rice",
+   "cat": "food",
+   "p": "1 kg bag of basmati rice, deep red and gold",
+   "size": 0.24,
+   "faces": 3000
+  },
+  {
+   "id": "food_couscous",
+   "cat": "food",
+   "p": "500 g box of couscous, sand yellow",
+   "size": 0.18,
+   "faces": 3000
+  },
+  {
+   "id": "food_egg_noodles",
+   "cat": "food",
+   "p": "250 g box with a window showing dried egg-noodle nests",
+   "size": 0.22,
+   "faces": 3000
+  },
+  {
+   "id": "food_rice_vermicelli",
+   "cat": "food",
+   "p": "clear bag of white rice vermicelli bundles, red header",
+   "size": 0.26,
+   "faces": 3000
+  },
+  {
+   "id": "food_soba",
+   "cat": "food",
+   "p": "dried buckwheat noodles in a paper band, three bundles in a long packet",
+   "size": 0.25,
+   "faces": 3000
+  },
+  {
+   "id": "food_glass_noodles",
+   "cat": "food",
+   "p": "clear bag of mung-bean glass noodles in little skeins",
+   "size": 0.24,
+   "faces": 3000
+  },
+  {
+   "id": "food_instant_noodles",
+   "cat": "food",
+   "p": "pillow packet of instant noodles, spicy beef flavour, red",
+   "size": 0.17,
+   "faces": 3000
+  },
+  {
+   "id": "food_spaghetti_wholewheat",
+   "cat": "food",
+   "p": "500 g bag of wholewheat penne",
+   "size": 0.22,
+   "faces": 3000
+  },
+  {
+   "id": "food_fresh_egg_noodles",
+   "cat": "food",
+   "p": "film-wrapped tray of fresh yellow egg noodles",
+   "size": 0.2,
+   "faces": 6000
+  },
+  {
+   "id": "food_udon",
+   "cat": "food",
+   "p": "vacuum pouch of one portion of thick white udon",
+   "size": 0.2,
+   "faces": 3000
+  },
+  {
+   "id": "food_ho_fun",
+   "cat": "food",
+   "p": "folded sheets of fresh flat rice noodle in a clear film pack",
+   "size": 0.22,
+   "faces": 6000
+  },
+  {
+   "id": "food_ramen",
+   "cat": "food",
+   "p": "two curly nests of fresh ramen in a film pack",
+   "size": 0.2,
+   "faces": 6000
+  },
+  {
+   "id": "food_shanghai_noodles",
+   "cat": "food",
+   "p": "fresh thick white Shanghai noodles dusted with flour, film pack",
+   "size": 0.21,
+   "faces": 6000
+  },
+  {
+   "id": "food_tofu",
+   "cat": "food",
+   "p": "block of firm tofu in water in a sealed tray",
+   "size": 0.14,
+   "faces": 6000
+  },
+  {
+   "id": "food_dumpling_wrappers",
+   "cat": "food",
+   "p": "stack of round dumpling wrappers in a film sleeve",
+   "size": 0.11,
+   "faces": 3000
+  },
+  {
+   "id": "food_wonton_wrappers",
+   "cat": "food",
+   "p": "stack of square yellow wonton wrappers in a film pack",
+   "size": 0.1,
+   "faces": 3000
+  },
+  {
+   "id": "food_light_soy",
+   "cat": "food",
+   "p": "500 ml glass bottle of light soy sauce, red label",
+   "size": 0.25,
+   "faces": 3000
+  },
+  {
+   "id": "food_dark_soy",
+   "cat": "food",
+   "p": "500 ml glass bottle of dark soy sauce, black and gold label",
+   "size": 0.25,
+   "faces": 3000
+  },
+  {
+   "id": "food_oyster_sauce",
+   "cat": "food",
+   "p": "squat glass bottle of oyster sauce with a picture of a boat",
+   "size": 0.2,
+   "faces": 3000
+  },
+  {
+   "id": "food_sesame_oil",
+   "cat": "food",
+   "p": "small glass bottle of toasted sesame oil",
+   "size": 0.19,
+   "faces": 3000
+  },
+  {
+   "id": "food_rice_vinegar",
+   "cat": "food",
+   "p": "glass bottle of pale rice vinegar",
+   "size": 0.25,
+   "faces": 3000
+  },
+  {
+   "id": "food_black_vinegar",
+   "cat": "food",
+   "p": "glass bottle of dark Chinkiang vinegar, yellow label",
+   "size": 0.25,
+   "faces": 3000
+  },
+  {
+   "id": "food_shaoxing_wine",
+   "cat": "food",
+   "p": "tall glass bottle of Shaoxing cooking wine (for cooking, salted)",
+   "size": 0.29,
+   "faces": 3000
+  },
+  {
+   "id": "food_five_spice",
+   "cat": "food",
+   "p": "small stand-up pouch of five-spice powder",
+   "size": 0.13,
+   "faces": 3000
+  },
+  {
+   "id": "food_star_anise",
+   "cat": "food",
+   "p": "clear pouch showing whole star anise",
+   "size": 0.13,
+   "faces": 3000
+  },
+  {
+   "id": "food_sichuan_pepper",
+   "cat": "food",
+   "p": "clear pouch of reddish Sichuan peppercorns",
+   "size": 0.13,
+   "faces": 3000
+  },
+  {
+   "id": "food_dried_chillies",
+   "cat": "food",
+   "p": "clear bag of whole dried red chillies",
+   "size": 0.16,
+   "faces": 3000
+  },
+  {
+   "id": "food_white_pepper",
+   "cat": "food",
+   "p": "small shaker of ground white pepper",
+   "size": 0.11,
+   "faces": 3000
+  },
+  {
+   "id": "food_chilli_bean_paste",
+   "cat": "food",
+   "p": "jar of Pixian chilli bean paste (doubanjiang)",
+   "size": 0.12,
+   "faces": 3000
+  },
+  {
+   "id": "food_hoisin",
+   "cat": "food",
+   "p": "jar of hoisin sauce, brown and orange label",
+   "size": 0.13,
+   "faces": 3000
+  },
+  {
+   "id": "food_black_bean_sauce",
+   "cat": "food",
+   "p": "jar of black bean and garlic sauce",
+   "size": 0.12,
+   "faces": 3000
+  },
+  {
+   "id": "food_chilli_oil",
+   "cat": "food",
+   "p": "jar of crispy chilli oil with flakes visible",
+   "size": 0.12,
+   "faces": 3000
+  },
+  {
+   "id": "food_plum_sauce",
+   "cat": "food",
+   "p": "jar of sweet plum sauce, purple label",
+   "size": 0.13,
+   "faces": 3000
+  },
+  {
+   "id": "food_red_bean_paste",
+   "cat": "food",
+   "p": "tin of sweet red bean paste",
+   "size": 0.12,
+   "faces": 3000
+  },
+  {
+   "id": "food_glutinous_rice_flour",
+   "cat": "food",
+   "p": "500 g bag of glutinous rice flour, white and pink",
+   "size": 0.2,
+   "faces": 3000
+  },
+  {
+   "id": "food_cornflour",
+   "cat": "food",
+   "p": "500 g box of cornflour, yellow and blue",
+   "size": 0.16,
+   "faces": 3000
+  },
+  {
+   "id": "food_dried_shiitake",
+   "cat": "food",
+   "p": "clear stand-up pouch of dried shiitake mushrooms",
+   "size": 0.18,
+   "faces": 3000
+  },
+  {
+   "id": "food_bamboo_shoots",
+   "cat": "food",
+   "p": "tin of sliced bamboo shoots",
+   "size": 0.11,
+   "faces": 3000
+  },
+  {
+   "id": "food_water_chestnuts",
+   "cat": "food",
+   "p": "tin of sliced water chestnuts",
+   "size": 0.11,
+   "faces": 3000
+  },
+  {
+   "id": "food_jasmine_tea",
+   "cat": "food",
+   "p": "round tea caddy of jasmine tea, painted with blossom",
+   "size": 0.13,
+   "faces": 3000
+  },
+  {
+   "id": "food_soy_milk",
+   "cat": "food",
+   "p": "1 l carton of soy milk",
+   "size": 0.2,
+   "faces": 3000
+  },
+  {
+   "id": "food_black_beans",
+   "cat": "food",
+   "p": "1 kg clear-fronted bag of dried black beans",
+   "size": 0.2,
+   "faces": 3000
+  },
+  {
+   "id": "food_carioca_beans",
+   "cat": "food",
+   "p": "1 kg bag of speckled carioca beans",
+   "size": 0.2,
+   "faces": 3000
+  },
+  {
+   "id": "food_cassava_flour",
+   "cat": "food",
+   "p": "500 g bag of toasted cassava flour (farinha de mandioca)",
+   "size": 0.2,
+   "faces": 3000
+  },
+  {
+   "id": "food_tapioca_starch",
+   "cat": "food",
+   "p": "500 g bag of polvilho (tapioca starch) for pão de queijo",
+   "size": 0.19,
+   "faces": 3000
+  },
+  {
+   "id": "food_tapioca_flakes",
+   "cat": "food",
+   "p": "tub of hydrated tapioca (goma) for tapioca pancakes",
+   "size": 0.13,
+   "faces": 3000
+  },
+  {
+   "id": "food_condensed_milk",
+   "cat": "food",
+   "p": "395 g tin of sweetened condensed milk, blue label",
+   "size": 0.1,
+   "faces": 3000
+  },
+  {
+   "id": "food_chocolate_sprinkles",
+   "cat": "food",
+   "p": "small bag of chocolate granulado sprinkles",
+   "size": 0.15,
+   "faces": 3000
+  },
+  {
+   "id": "food_cocoa",
+   "cat": "food",
+   "p": "tin of cocoa powder (chocolate em pó 50%)",
+   "size": 0.13,
+   "faces": 3000
+  },
+  {
+   "id": "food_guava_paste",
+   "cat": "food",
+   "p": "block of goiabada guava paste in a printed card box",
+   "size": 0.16,
+   "faces": 3000
+  },
+  {
+   "id": "food_coconut_milk",
+   "cat": "food",
+   "p": "200 ml glass bottle of leite de coco",
+   "size": 0.18,
+   "faces": 3000
+  },
+  {
+   "id": "food_desiccated_coconut",
+   "cat": "food",
+   "p": "pouch of grated coconut (coco ralado)",
+   "size": 0.16,
+   "faces": 3000
+  },
+  {
+   "id": "food_dende_oil",
+   "cat": "food",
+   "p": "500 ml bottle of deep orange azeite de dendê",
+   "size": 0.22,
+   "faces": 3000
+  },
+  {
+   "id": "food_hearts_of_palm",
+   "cat": "food",
+   "p": "tall glass jar of palmito, whole stems in brine",
+   "size": 0.15,
+   "faces": 3000
+  },
+  {
+   "id": "food_fuba",
+   "cat": "food",
+   "p": "1 kg bag of fubá, fine yellow cornmeal",
+   "size": 0.2,
+   "faces": 3000
+  },
+  {
+   "id": "food_doce_de_leite",
+   "cat": "food",
+   "p": "jar of thick caramel doce de leite",
+   "size": 0.11,
+   "faces": 3000
+  },
+  {
+   "id": "food_coffee",
+   "cat": "food",
+   "p": "500 g vacuum brick of ground coffee",
+   "size": 0.16,
+   "faces": 3000
+  },
+  {
+   "id": "food_mate_tea",
+   "cat": "food",
+   "p": "box of roasted chá mate",
+   "size": 0.14,
+   "faces": 3000
+  },
+  {
+   "id": "food_requeijao",
+   "cat": "food",
+   "p": "glass cup of creamy requeijão with a foil lid",
+   "size": 0.1,
+   "faces": 3000
+  },
+  {
+   "id": "food_queijo_coalho",
+   "cat": "food",
+   "p": "vacuum pack of queijo coalho grilling-cheese sticks",
+   "size": 0.16,
+   "faces": 3000
+  },
+  {
+   "id": "food_calabresa",
+   "cat": "food",
+   "p": "vacuum pack of a smoked calabresa sausage ring",
+   "size": 0.25,
+   "faces": 3000
+  },
+  {
+   "id": "food_carne_seca",
+   "cat": "food",
+   "p": "vacuum pack of salted dried beef",
+   "size": 0.2,
+   "faces": 3000
+  },
+  {
+   "id": "food_pacoca",
+   "cat": "food",
+   "p": "little tub of round peanut paçoca sweets, each wrapped",
+   "size": 0.14,
+   "faces": 3000
+  },
+  {
+   "id": "food_guarana",
+   "cat": "food",
+   "p": "350 ml can of guaraná soda, green with red berries",
+   "size": 0.12,
+   "faces": 3000
+  },
+  {
+   "id": "food_buckwheat",
+   "cat": "food",
+   "p": "900 g bag of roasted buckwheat (grechka)",
+   "size": 0.2,
+   "faces": 3000
+  },
+  {
+   "id": "food_semolina",
+   "cat": "food",
+   "p": "700 g bag of manka (semolina)",
+   "size": 0.2,
+   "faces": 3000
+  },
+  {
+   "id": "food_smetana",
+   "cat": "food",
+   "p": "tub of thick smetana, 20%",
+   "size": 0.1,
+   "faces": 3000
+  },
+  {
+   "id": "food_tvorog",
+   "cat": "food",
+   "p": "foil-wrapped brick of tvorog (curd cheese)",
+   "size": 0.11,
+   "faces": 3000
+  },
+  {
+   "id": "food_kefir",
+   "cat": "food",
+   "p": "1 l gable-top carton of kefir",
+   "size": 0.2,
+   "faces": 3000
+  },
+  {
+   "id": "food_pickled_cucumbers",
+   "cat": "food",
+   "p": "tall jar of small pickled cucumbers with dill",
+   "size": 0.17,
+   "faces": 3000
+  },
+  {
+   "id": "food_sauerkraut",
+   "cat": "food",
+   "p": "jar of sauerkraut with carrot (kvashenaya kapusta)",
+   "size": 0.15,
+   "faces": 3000
+  },
+  {
+   "id": "food_mayonnaise",
+   "cat": "food",
+   "p": "soft doypack of mayonnaise with a screw spout",
+   "size": 0.2,
+   "faces": 3000
+  },
+  {
+   "id": "food_sunflower_oil",
+   "cat": "food",
+   "p": "1 l plastic bottle of unrefined sunflower oil",
+   "size": 0.3,
+   "faces": 3000
+  },
+  {
+   "id": "food_honey",
+   "cat": "food",
+   "p": "jar of buckwheat honey with a cloth-capped lid",
+   "size": 0.12,
+   "faces": 3000
+  },
+  {
+   "id": "food_herring",
+   "cat": "food",
+   "p": "jar of herring fillets in oil",
+   "size": 0.13,
+   "faces": 3000
+  },
+  {
+   "id": "food_sprats",
+   "cat": "food",
+   "p": "flat round tin of smoked sprats in oil, ring pull",
+   "size": 0.13,
+   "faces": 3000
+  },
+  {
+   "id": "food_red_caviar",
+   "cat": "food",
+   "p": "small shallow tin of salmon roe (red caviar)",
+   "size": 0.09,
+   "faces": 3000
+  },
+  {
+   "id": "food_kolbasa",
+   "cat": "food",
+   "p": "thick cooked sausage (doktorskaya) in its plastic casing",
+   "size": 0.22,
+   "faces": 3000
+  },
+  {
+   "id": "food_mustard_ru",
+   "cat": "food",
+   "p": "small jar of hot Russian mustard",
+   "size": 0.1,
+   "faces": 3000
+  },
+  {
+   "id": "food_horseradish",
+   "cat": "food",
+   "p": "small jar of grated horseradish",
+   "size": 0.1,
+   "faces": 3000
+  },
+  {
+   "id": "food_varenye",
+   "cat": "food",
+   "p": "jar of whole-cherry varenye preserve",
+   "size": 0.12,
+   "faces": 3000
+  },
+  {
+   "id": "food_black_tea",
+   "cat": "food",
+   "p": "box of loose black tea with a samovar on it",
+   "size": 0.14,
+   "faces": 3000
+  },
+  {
+   "id": "food_sushki",
+   "cat": "food",
+   "p": "clear bag of little dry bread rings (sushki) with poppy seeds",
+   "size": 0.22,
+   "faces": 3000
+  },
+  {
+   "id": "food_halva",
+   "cat": "food",
+   "p": "wrapped block of sunflower halva",
+   "size": 0.14,
+   "faces": 3000
+  },
+  {
+   "id": "food_pryaniki",
+   "cat": "food",
+   "p": "clear bag of glazed honey-spice pryaniki",
+   "size": 0.22,
+   "faces": 3000
+  },
+  {
+   "id": "food_mors",
+   "cat": "food",
+   "p": "1 l bottle of cranberry mors (a fruit drink)",
+   "size": 0.26,
+   "faces": 3000
+  },
+  {
+   "id": "food_self_raising_flour",
+   "cat": "food",
+   "p": "1.5 kg paper bag of self-raising flour, red band",
+   "size": 0.2,
+   "faces": 3000
+  },
+  {
+   "id": "food_brown_sugar",
+   "cat": "food",
+   "p": "500 g bag of soft light brown sugar",
+   "size": 0.17,
+   "faces": 3000
+  },
+  {
+   "id": "food_icing_sugar",
+   "cat": "food",
+   "p": "500 g box of icing sugar",
+   "size": 0.16,
+   "faces": 3000
+  },
+  {
+   "id": "food_baking_powder",
+   "cat": "food",
+   "p": "little tub of baking powder",
+   "size": 0.09,
+   "faces": 3000
+  },
+  {
+   "id": "food_yeast",
+   "cat": "food",
+   "p": "strip of sachets of fast-action dried yeast",
+   "size": 0.1,
+   "faces": 3000
+  },
+  {
+   "id": "food_vanilla",
+   "cat": "food",
+   "p": "little brown glass bottle of vanilla extract",
+   "size": 0.11,
+   "faces": 3000
+  },
+  {
+   "id": "food_golden_syrup",
+   "cat": "food",
+   "p": "green and gold tin of golden syrup with a lever lid",
+   "size": 0.11,
+   "faces": 3000
+  },
+  {
+   "id": "food_mixed_spice",
+   "cat": "food",
+   "p": "glass spice jar of ground mixed spice",
+   "size": 0.1,
+   "faces": 3000
+  },
+  {
+   "id": "food_cinnamon",
+   "cat": "food",
+   "p": "glass spice jar of ground cinnamon",
+   "size": 0.1,
+   "faces": 3000
+  },
+  {
+   "id": "food_nutmeg",
+   "cat": "food",
+   "p": "glass spice jar of whole nutmegs",
+   "size": 0.1,
+   "faces": 3000
+  },
+  {
+   "id": "food_cloves",
+   "cat": "food",
+   "p": "glass spice jar of whole cloves",
+   "size": 0.1,
+   "faces": 3000
+  },
+  {
+   "id": "food_bay_leaves",
+   "cat": "food",
+   "p": "glass spice jar of dried bay leaves",
+   "size": 0.1,
+   "faces": 3000
+  },
+  {
+   "id": "food_dried_sage",
+   "cat": "food",
+   "p": "glass spice jar of rubbed sage",
+   "size": 0.1,
+   "faces": 3000
+  },
+  {
+   "id": "food_mixed_herbs",
+   "cat": "food",
+   "p": "glass spice jar of dried mixed herbs",
+   "size": 0.1,
+   "faces": 3000
+  },
+  {
+   "id": "food_paprika",
+   "cat": "food",
+   "p": "glass spice jar of smoked paprika",
+   "size": 0.1,
+   "faces": 3000
+  },
+  {
+   "id": "food_curry_powder",
+   "cat": "food",
+   "p": "glass spice jar of medium curry powder",
+   "size": 0.1,
+   "faces": 3000
+  },
+  {
+   "id": "food_salt",
+   "cat": "food",
+   "p": "round drum of table salt with a pouring spout",
+   "size": 0.14,
+   "faces": 3000
+  },
+  {
+   "id": "food_black_pepper",
+   "cat": "food",
+   "p": "black peppercorn grinder with a clear body",
+   "size": 0.14,
+   "faces": 3000
+  },
+  {
+   "id": "food_chicken_stock",
+   "cat": "food",
+   "p": "small box of eight chicken stock cubes",
+   "size": 0.11,
+   "faces": 3000
+  },
+  {
+   "id": "food_veg_stock",
+   "cat": "food",
+   "p": "small box of eight vegetable stock cubes",
+   "size": 0.11,
+   "faces": 3000
+  },
+  {
+   "id": "food_gravy_granules",
+   "cat": "food",
+   "p": "tall tub of gravy granules with a flip lid",
+   "size": 0.14,
+   "faces": 3000
+  },
+  {
+   "id": "food_olive_oil",
+   "cat": "food",
+   "p": "500 ml dark green glass bottle of extra virgin olive oil",
+   "size": 0.29,
+   "faces": 3000
+  },
+  {
+   "id": "food_vegetable_oil",
+   "cat": "food",
+   "p": "1 l plastic bottle of vegetable oil",
+   "size": 0.3,
+   "faces": 3000
+  },
+  {
+   "id": "food_malt_vinegar",
+   "cat": "food",
+   "p": "glass bottle of malt vinegar",
+   "size": 0.22,
+   "faces": 3000
+  },
+  {
+   "id": "food_tomato_puree",
+   "cat": "food",
+   "p": "squeezy tube of double-concentrated tomato purée",
+   "size": 0.17,
+   "faces": 3000
+  },
+  {
+   "id": "food_chopped_tomatoes",
+   "cat": "food",
+   "p": "400 g tin of chopped tomatoes",
+   "size": 0.11,
+   "faces": 3000
+  },
+  {
+   "id": "food_baked_beans",
+   "cat": "food",
+   "p": "415 g tin of baked beans in tomato sauce, turquoise label",
+   "size": 0.11,
+   "faces": 3000
+  },
+  {
+   "id": "food_sweetcorn",
+   "cat": "food",
+   "p": "198 g tin of sweetcorn",
+   "size": 0.08,
+   "faces": 3000
+  },
+  {
+   "id": "food_chickpeas",
+   "cat": "food",
+   "p": "400 g tin of chickpeas in water",
+   "size": 0.11,
+   "faces": 3000
+  },
+  {
+   "id": "food_tuna",
+   "cat": "food",
+   "p": "squat tin of tuna chunks in spring water",
+   "size": 0.09,
+   "faces": 3000
+  },
+  {
+   "id": "food_peanut_butter",
+   "cat": "food",
+   "p": "plastic jar of smooth peanut butter",
+   "size": 0.12,
+   "faces": 3000
+  },
+  {
+   "id": "food_strawberry_jam",
+   "cat": "food",
+   "p": "jar of strawberry jam with a gingham lid",
+   "size": 0.11,
+   "faces": 3000
+  },
+  {
+   "id": "food_ketchup",
+   "cat": "food",
+   "p": "upside-down squeezy bottle of tomato ketchup",
+   "size": 0.2,
+   "faces": 3000
+  },
+  {
+   "id": "food_mixed_dried_fruit",
+   "cat": "food",
+   "p": "500 g bag of mixed raisins, sultanas, currants and peel",
+   "size": 0.2,
+   "faces": 3000
+  },
+  {
+   "id": "food_glace_cherries",
+   "cat": "food",
+   "p": "little tub of shiny red glacé cherries",
+   "size": 0.1,
+   "faces": 3000
+  },
+  {
+   "id": "food_ground_almonds",
+   "cat": "food",
+   "p": "200 g bag of ground almonds",
+   "size": 0.17,
+   "faces": 3000
+  },
+  {
+   "id": "food_marzipan",
+   "cat": "food",
+   "p": "block of golden marzipan in a printed wrapper",
+   "size": 0.16,
+   "faces": 3000
+  },
+  {
+   "id": "food_ready_icing",
+   "cat": "food",
+   "p": "block of white ready-to-roll icing in a wrapper",
+   "size": 0.16,
+   "faces": 3000
+  },
+  {
+   "id": "food_suet",
+   "cat": "food",
+   "p": "box of shredded vegetable suet",
+   "size": 0.15,
+   "faces": 3000
+  },
+  {
+   "id": "food_oats",
+   "cat": "food",
+   "p": "1 kg bag of porridge oats",
+   "size": 0.22,
+   "faces": 3000
+  },
+  {
+   "id": "food_parsnip",
+   "cat": "food",
+   "p": "a parsnip, creamy and tapering",
+   "size": 0.25,
+   "faces": 6000
+  },
+  {
+   "id": "food_sprouts",
+   "cat": "food",
+   "p": "a net of Brussels sprouts",
+   "size": 0.18,
+   "faces": 8000
+  },
+  {
+   "id": "food_red_cabbage",
+   "cat": "food",
+   "p": "a red cabbage",
+   "size": 0.18,
+   "faces": 6000
+  },
+  {
+   "id": "food_cabbage",
+   "cat": "food",
+   "p": "a pale white cabbage",
+   "size": 0.2,
+   "faces": 6000
+  },
+  {
+   "id": "food_chinese_cabbage",
+   "cat": "food",
+   "p": "a long Chinese leaf (napa cabbage)",
+   "size": 0.3,
+   "faces": 6000
+  },
+  {
+   "id": "food_pak_choi",
+   "cat": "food",
+   "p": "a head of pak choi, white stems, green leaves",
+   "size": 0.22,
+   "faces": 6000
+  },
+  {
+   "id": "food_beansprouts",
+   "cat": "food",
+   "p": "a clear bag of beansprouts",
+   "size": 0.2,
+   "faces": 3000
+  },
+  {
+   "id": "food_shiitake",
+   "cat": "food",
+   "p": "a punnet of fresh shiitake mushrooms",
+   "size": 0.14,
+   "faces": 8000
+  },
+  {
+   "id": "food_spring_onion",
+   "cat": "food",
+   "p": "a bunch of spring onions with a band",
+   "size": 0.32,
+   "faces": 8000
+  },
+  {
+   "id": "food_garlic",
+   "cat": "food",
+   "p": "a bulb of garlic",
+   "size": 0.07,
+   "faces": 6000
+  },
+  {
+   "id": "food_ginger",
+   "cat": "food",
+   "p": "a knobbly hand of fresh ginger",
+   "size": 0.14,
+   "faces": 6000
+  },
+  {
+   "id": "food_chilli",
+   "cat": "food",
+   "p": "a fresh red chilli",
+   "size": 0.1,
+   "faces": 6000
+  },
+  {
+   "id": "food_cucumber",
+   "cat": "food",
+   "p": "a cucumber",
+   "size": 0.3,
+   "faces": 6000
+  },
+  {
+   "id": "food_lettuce",
+   "cat": "food",
+   "p": "a round lettuce",
+   "size": 0.2,
+   "faces": 6000
+  },
+  {
+   "id": "food_cassava",
+   "cat": "food",
+   "p": "a cassava root (mandioca), dark bark-like skin",
+   "size": 0.32,
+   "faces": 6000
+  },
+  {
+   "id": "food_plantain",
+   "cat": "food",
+   "p": "a ripe plantain, yellow with black patches",
+   "size": 0.28,
+   "faces": 6000
+  },
+  {
+   "id": "food_collard_greens",
+   "cat": "food",
+   "p": "a bunch of collard greens (couve)",
+   "size": 0.38,
+   "faces": 8000
+  },
+  {
+   "id": "food_okra",
+   "cat": "food",
+   "p": "a punnet of okra (quiabo)",
+   "size": 0.14,
+   "faces": 8000
+  },
+  {
+   "id": "food_beetroot",
+   "cat": "food",
+   "p": "a bunch of beetroots with their leaves",
+   "size": 0.3,
+   "faces": 8000
+  },
+  {
+   "id": "food_dill",
+   "cat": "food",
+   "p": "a bunch of fresh dill",
+   "size": 0.25,
+   "faces": 8000
+  },
+  {
+   "id": "food_parsley",
+   "cat": "food",
+   "p": "a bunch of flat-leaf parsley",
+   "size": 0.24,
+   "faces": 8000
+  },
+  {
+   "id": "food_coriander",
+   "cat": "food",
+   "p": "a bunch of coriander",
+   "size": 0.24,
+   "faces": 8000
+  },
+  {
+   "id": "food_sage",
+   "cat": "food",
+   "p": "a bunch of fresh sage",
+   "size": 0.16,
+   "faces": 8000
+  },
+  {
+   "id": "food_rosemary",
+   "cat": "food",
+   "p": "a bunch of rosemary sprigs",
+   "size": 0.18,
+   "faces": 8000
+  },
+  {
+   "id": "food_thyme",
+   "cat": "food",
+   "p": "a bunch of thyme",
+   "size": 0.15,
+   "faces": 8000
+  },
+  {
+   "id": "food_sweet_potato",
+   "cat": "food",
+   "p": "a sweet potato, red-brown skin",
+   "size": 0.2,
+   "faces": 6000
+  },
+  {
+   "id": "food_swede",
+   "cat": "food",
+   "p": "a swede, purple top, yellow bottom",
+   "size": 0.14,
+   "faces": 6000
+  },
+  {
+   "id": "food_leek",
+   "cat": "food",
+   "p": "a leek",
+   "size": 0.38,
+   "faces": 6000
+  },
+  {
+   "id": "food_green_beans",
+   "cat": "food",
+   "p": "a film-topped tray of fine green beans",
+   "size": 0.16,
+   "faces": 6000
+  },
+  {
+   "id": "food_cauliflower",
+   "cat": "food",
+   "p": "a cauliflower in its leaves",
+   "size": 0.18,
+   "faces": 6000
+  },
+  {
+   "id": "food_celery",
+   "cat": "food",
+   "p": "a head of celery",
+   "size": 0.35,
+   "faces": 6000
+  },
+  {
+   "id": "food_mooli",
+   "cat": "food",
+   "p": "a long white mooli (daikon) radish",
+   "size": 0.34,
+   "faces": 6000
+  },
+  {
+   "id": "food_peas_fresh",
+   "cat": "food",
+   "p": "a bag of frozen garden peas",
+   "size": 0.26,
+   "faces": 3000
+  },
+  {
+   "id": "food_chestnuts",
+   "cat": "food",
+   "p": "vacuum pack of cooked peeled chestnuts",
+   "size": 0.15,
+   "faces": 3000
+  },
+  {
+   "id": "food_aubergine",
+   "cat": "food",
+   "p": "a glossy aubergine",
+   "size": 0.2,
+   "faces": 6000
+  },
+  {
+   "id": "food_courgette",
+   "cat": "food",
+   "p": "a courgette",
+   "size": 0.2,
+   "faces": 6000
+  },
+  {
+   "id": "food_clementine",
+   "cat": "food",
+   "p": "a net of clementines",
+   "size": 0.22,
+   "faces": 8000
+  },
+  {
+   "id": "food_orange",
+   "cat": "food",
+   "p": "an orange",
+   "size": 0.085,
+   "faces": 6000
+  },
+  {
+   "id": "food_lemon",
+   "cat": "food",
+   "p": "a lemon",
+   "size": 0.085,
+   "faces": 6000
+  },
+  {
+   "id": "food_lime",
+   "cat": "food",
+   "p": "a lime",
+   "size": 0.065,
+   "faces": 6000
+  },
+  {
+   "id": "food_lychee",
+   "cat": "food",
+   "p": "a punnet of lychees, knobbly pink-red shells",
+   "size": 0.14,
+   "faces": 8000
+  },
+  {
+   "id": "food_mango",
+   "cat": "food",
+   "p": "a ripe mango, red blushing to green",
+   "size": 0.13,
+   "faces": 6000
+  },
+  {
+   "id": "food_papaya",
+   "cat": "food",
+   "p": "a papaya, yellow-green",
+   "size": 0.2,
+   "faces": 6000
+  },
+  {
+   "id": "food_passion_fruit",
+   "cat": "food",
+   "p": "a wrinkly purple passion fruit (maracujá)",
+   "size": 0.07,
+   "faces": 6000
+  },
+  {
+   "id": "food_pineapple",
+   "cat": "food",
+   "p": "a pineapple with its crown",
+   "size": 0.32,
+   "faces": 6000
+  },
+  {
+   "id": "food_grapes",
+   "cat": "food",
+   "p": "a bunch of green grapes in a punnet",
+   "size": 0.18,
+   "faces": 8000
+  },
+  {
+   "id": "food_pear",
+   "cat": "food",
+   "p": "a pear",
+   "size": 0.11,
+   "faces": 6000
+  },
+  {
+   "id": "food_cranberries",
+   "cat": "food",
+   "p": "a punnet of fresh cranberries",
+   "size": 0.13,
+   "faces": 8000
+  },
+  {
+   "id": "food_persimmon",
+   "cat": "food",
+   "p": "a persimmon (kaki) with its four-leaf cap",
+   "size": 0.08,
+   "faces": 6000
+  },
+  {
+   "id": "food_blueberries",
+   "cat": "food",
+   "p": "a punnet of blueberries",
+   "size": 0.12,
+   "faces": 8000
+  },
+  {
+   "id": "food_turkey",
+   "cat": "food",
+   "p": "a whole oven-ready turkey, trussed, in a printed bag with a handle",
+   "size": 0.42,
+   "faces": 12000
+  },
+  {
+   "id": "food_turkey_crown",
+   "cat": "food",
+   "p": "a boned turkey crown in netting on a tray",
+   "size": 0.26,
+   "faces": 12000
+  },
+  {
+   "id": "food_gammon",
+   "cat": "food",
+   "p": "a gammon joint in string netting",
+   "size": 0.2,
+   "faces": 12000
+  },
+  {
+   "id": "food_whole_chicken",
+   "cat": "food",
+   "p": "a whole chicken on a tray under film",
+   "size": 0.26,
+   "faces": 12000
+  },
+  {
+   "id": "food_beef_joint",
+   "cat": "food",
+   "p": "a topside beef roasting joint tied with string",
+   "size": 0.2,
+   "faces": 12000
+  },
+  {
+   "id": "food_lamb_leg",
+   "cat": "food",
+   "p": "a leg of lamb on a tray",
+   "size": 0.34,
+   "faces": 12000
+  },
+  {
+   "id": "food_duck",
+   "cat": "food",
+   "p": "a whole duck on a tray",
+   "size": 0.3,
+   "faces": 12000
+  },
+  {
+   "id": "food_pigs_in_blankets",
+   "cat": "food",
+   "p": "a tray of chipolatas wrapped in bacon, under film",
+   "size": 0.2,
+   "faces": 6000
+  },
+  {
+   "id": "food_chipolatas",
+   "cat": "food",
+   "p": "a tray of pork chipolatas",
+   "size": 0.2,
+   "faces": 6000
+  },
+  {
+   "id": "food_beef_mince",
+   "cat": "food",
+   "p": "a tray of beef mince under film",
+   "size": 0.2,
+   "faces": 6000
+  },
+  {
+   "id": "food_pork_mince",
+   "cat": "food",
+   "p": "a tray of pork mince under film",
+   "size": 0.2,
+   "faces": 6000
+  },
+  {
+   "id": "food_pork_belly",
+   "cat": "food",
+   "p": "a slab of pork belly with its skin on, on a tray",
+   "size": 0.22,
+   "faces": 6000
+  },
+  {
+   "id": "food_beef_strips",
+   "cat": "food",
+   "p": "a tray of thin beef strips for stir-fry",
+   "size": 0.2,
+   "faces": 6000
+  },
+  {
+   "id": "food_prawns",
+   "cat": "food",
+   "p": "a tray of raw king prawns",
+   "size": 0.16,
+   "faces": 6000
+  },
+  {
+   "id": "food_cod",
+   "cat": "food",
+   "p": "two thick white cod fillets on a tray",
+   "size": 0.2,
+   "faces": 6000
+  },
+  {
+   "id": "food_smoked_salmon",
+   "cat": "food",
+   "p": "slices of smoked salmon on a gold card under film",
+   "size": 0.22,
+   "faces": 6000
+  },
+  {
+   "id": "food_chicken_thighs",
+   "cat": "food",
+   "p": "a tray of chicken thighs",
+   "size": 0.2,
+   "faces": 6000
+  },
+  {
+   "id": "food_double_cream",
+   "cat": "food",
+   "p": "a 300 ml pot of double cream",
+   "size": 0.1,
+   "faces": 3000
+  },
+  {
+   "id": "food_yoghurt",
+   "cat": "food",
+   "p": "a 500 g tub of natural yoghurt",
+   "size": 0.12,
+   "faces": 3000
+  },
+  {
+   "id": "food_brandy_butter",
+   "cat": "food",
+   "p": "a round tub of brandy butter with a holly print",
+   "size": 0.1,
+   "faces": 3000
+  },
+  {
+   "id": "food_custard",
+   "cat": "food",
+   "p": "a 500 g carton of fresh custard",
+   "size": 0.16,
+   "faces": 3000
+  },
+  {
+   "id": "food_mozzarella",
+   "cat": "food",
+   "p": "a ball of mozzarella in a liquid-filled pillow bag",
+   "size": 0.14,
+   "faces": 3000
+  },
+  {
+   "id": "food_parmesan",
+   "cat": "food",
+   "p": "a wedge of parmesan in film",
+   "size": 0.12,
+   "faces": 3000
+  },
+  {
+   "id": "food_bread_rolls",
+   "cat": "food",
+   "p": "a paper bag of six soft white rolls",
+   "size": 0.24,
+   "faces": 8000
+  },
+  {
+   "id": "food_baguette",
+   "cat": "food",
+   "p": "a baguette in a paper sleeve",
+   "size": 0.62,
+   "faces": 8000
+  },
+  {
+   "id": "food_croissants",
+   "cat": "food",
+   "p": "a clear-windowed bag of four croissants",
+   "size": 0.2,
+   "faces": 8000
+  },
+  {
+   "id": "food_rye_bread",
+   "cat": "food",
+   "p": "a dark Borodinsky rye loaf with coriander seeds on top, in a printed bag",
+   "size": 0.22,
+   "faces": 8000
+  },
+  {
+   "id": "food_pao_frances",
+   "cat": "food",
+   "p": "four crusty Brazilian French rolls in a paper bag",
+   "size": 0.16,
+   "faces": 8000
+  },
+  {
+   "id": "food_mince_pies",
+   "cat": "food",
+   "p": "a box of six mince pies in foil cases, window on top",
+   "size": 0.21,
+   "faces": 7000
+  },
+  {
+   "id": "food_christmas_cake",
+   "cat": "food",
+   "p": "a round iced Christmas cake with a red ribbon and a holly sprig, on a gold board",
+   "size": 0.2,
+   "faces": 8000
+  },
+  {
+   "id": "food_panettone",
+   "cat": "food",
+   "p": "a tall panettone (panetone) in its paper case and a ribboned box",
+   "size": 0.2,
+   "faces": 8000
+  },
+  {
+   "id": "food_christmas_pudding",
+   "cat": "food",
+   "p": "a Christmas pudding in a plastic basin with a lid and a printed sleeve",
+   "size": 0.14,
+   "faces": 3000
+  },
+  {
+   "id": "food_oven_chips",
+   "cat": "food",
+   "p": "a 1 kg bag of frozen oven chips",
+   "size": 0.32,
+   "faces": 3000
+  },
+  {
+   "id": "food_roast_potatoes_frozen",
+   "cat": "food",
+   "p": "a bag of frozen roast potatoes",
+   "size": 0.32,
+   "faces": 3000
+  },
+  {
+   "id": "food_yorkshire_puddings",
+   "cat": "food",
+   "p": "a box of twelve frozen Yorkshire puddings",
+   "size": 0.22,
+   "faces": 3000
+  },
+  {
+   "id": "food_ice_cream",
+   "cat": "food",
+   "p": "a 1 l tub of vanilla ice cream",
+   "size": 0.18,
+   "faces": 3000
+  },
+  {
+   "id": "food_dumplings_frozen",
+   "cat": "food",
+   "p": "a bag of frozen pork and cabbage jiaozi",
+   "size": 0.26,
+   "faces": 3000
+  },
+  {
+   "id": "food_bao_buns",
+   "cat": "food",
+   "p": "a bag of frozen char siu bao",
+   "size": 0.26,
+   "faces": 3000
+  },
+  {
+   "id": "food_spring_rolls",
+   "cat": "food",
+   "p": "a box of frozen vegetable spring rolls",
+   "size": 0.22,
+   "faces": 3000
+  },
+  {
+   "id": "food_pelmeni",
+   "cat": "food",
+   "p": "a bag of frozen pelmeni",
+   "size": 0.26,
+   "faces": 3000
+  },
+  {
+   "id": "food_pao_de_queijo",
+   "cat": "food",
+   "p": "a bag of frozen pão de queijo balls",
+   "size": 0.26,
+   "faces": 3000
+  },
+  {
+   "id": "food_acai",
+   "cat": "food",
+   "p": "a tub of frozen açaí",
+   "size": 0.14,
+   "faces": 3000
+  },
+  {
+   "id": "food_fish_fingers",
+   "cat": "food",
+   "p": "a box of ten fish fingers",
+   "size": 0.22,
+   "faces": 3000
+  },
+  {
+   "id": "food_frozen_pizza",
+   "cat": "food",
+   "p": "a flat box with a stone-baked margherita pizza",
+   "size": 0.3,
+   "faces": 3000
+  },
+  {
+   "id": "food_orange_juice",
+   "cat": "food",
+   "p": "a 1 l carton of orange juice",
+   "size": 0.24,
+   "faces": 3000
+  },
+  {
+   "id": "food_apple_juice",
+   "cat": "food",
+   "p": "a 1 l carton of apple juice",
+   "size": 0.24,
+   "faces": 3000
+  },
+  {
+   "id": "food_cranberry_juice",
+   "cat": "food",
+   "p": "a 1 l bottle of cranberry juice drink",
+   "size": 0.28,
+   "faces": 3000
+  },
+  {
+   "id": "food_sparkling_water",
+   "cat": "food",
+   "p": "a 1.5 l bottle of sparkling spring water",
+   "size": 0.3,
+   "faces": 3000
+  },
+  {
+   "id": "food_lemonade",
+   "cat": "food",
+   "p": "a 2 l bottle of cloudy lemonade",
+   "size": 0.3,
+   "faces": 3000
+  },
+  {
+   "id": "food_cola",
+   "cat": "food",
+   "p": "a 330 ml can of cola, red",
+   "size": 0.12,
+   "faces": 3000
+  },
+  {
+   "id": "food_tea_bags",
+   "cat": "food",
+   "p": "a box of 80 English breakfast tea bags",
+   "size": 0.15,
+   "faces": 3000
+  },
+  {
+   "id": "food_instant_coffee",
+   "cat": "food",
+   "p": "a glass jar of instant coffee granules",
+   "size": 0.14,
+   "faces": 3000
+  },
+  {
+   "id": "food_hot_chocolate",
+   "cat": "food",
+   "p": "a tub of hot chocolate powder",
+   "size": 0.15,
+   "faces": 3000
+  },
+  {
+   "id": "food_crisps",
+   "cat": "food",
+   "p": "a sharing bag of ready salted crisps",
+   "size": 0.24,
+   "faces": 3000
+  },
+  {
+   "id": "food_prawn_crackers",
+   "cat": "food",
+   "p": "a bag of prawn crackers",
+   "size": 0.24,
+   "faces": 3000
+  },
+  {
+   "id": "food_digestives",
+   "cat": "food",
+   "p": "a paper-wrapped roll of digestive biscuits",
+   "size": 0.2,
+   "faces": 3000
+  },
+  {
+   "id": "food_milk_candy",
+   "cat": "food",
+   "p": "a bag of creamy milk sweets in twist wrappers",
+   "size": 0.18,
+   "faces": 3000
+  },
+  {
+   "id": "food_popcorn",
+   "cat": "food",
+   "p": "a bag of sweet and salty popcorn",
+   "size": 0.24,
+   "faces": 3000
+  },
+  {
+   "id": "food_chocolate_coins",
+   "cat": "food",
+   "p": "a gold net of foil-wrapped chocolate coins",
+   "size": 0.14,
+   "faces": 8000
+  },
+  {
+   "id": "food_dinner_mints",
+   "cat": "food",
+   "p": "a flat dark-green box of thin dark-chocolate mints",
+   "size": 0.2,
+   "faces": 3000
+  },
+  {
+   "id": "food_crackers",
+   "cat": "food",
+   "p": "a window box of six red and gold Christmas crackers",
+   "size": 0.36,
+   "faces": 3000
+  },
+  {
+   "id": "food_stuffing_mix",
+   "cat": "food",
+   "p": "a box of sage and onion stuffing mix",
+   "size": 0.16,
+   "faces": 3000
+  },
+  {
+   "id": "food_cranberry_sauce",
+   "cat": "food",
+   "p": "a jar of cranberry sauce",
+   "size": 0.11,
+   "faces": 3000
+  },
+  {
+   "id": "food_goose_fat",
+   "cat": "food",
+   "p": "a jar of goose fat with a gold lid",
+   "size": 0.11,
+   "faces": 3000
+  },
+  {
+   "id": "food_bread_sauce",
+   "cat": "food",
+   "p": "a sachet of bread sauce mix",
+   "size": 0.14,
+   "faces": 3000
+  },
+  {
+   "id": "sm_chiller",
+   "cat": "street",
+   "p": "open-fronted multideck chiller for the back wall: four lit shelves and a well, price strips, night blind",
+   "size": 2.1,
+   "faces": 30000
+  },
+  {
+   "id": "sm_freezer_upright",
+   "cat": "street",
+   "p": "upright freezer with three glass doors that open, five wire shelves behind each",
+   "size": 2.3,
+   "faces": 30000
+  },
+  {
+   "id": "sm_freezer_chest",
+   "cat": "street",
+   "p": "chest freezer with two sliding glass lids and a well with a wire divider",
+   "size": 1.9,
+   "faces": 20000
+  },
+  {
+   "id": "sm_deli_counter",
+   "cat": "street",
+   "p": "serve-over counter with curved front glass, chilled display deck, a back work shelf with scales",
+   "size": 2.5,
+   "faces": 30000
+  },
+  {
+   "id": "sm_drinks_fridge",
+   "cat": "street",
+   "p": "single glass-door drinks fridge with a lit header, five shelves",
+   "size": 2.05,
+   "faces": 16000
+  },
+  {
+   "id": "sm_checkout",
+   "cat": "street",
+   "p": "checkout desk: conveyor belt, divider bars, scanner, till screen, card machine, bagging well, cashier stool",
+   "size": 2.8,
+   "faces": 30000
+  },
+  {
+   "id": "sm_sliding_doors",
+   "cat": "street",
+   "p": "automatic sliding glass entrance doors in an aluminium frame, two leaves, sensor box over them",
+   "size": 2.6,
+   "faces": 16000
+  },
+  {
+   "id": "sm_swing_doors",
+   "cat": "street",
+   "p": "stock room double swing doors with round porthole windows and kick plates",
+   "size": 2.1,
+   "faces": 12000
+  },
+  {
+   "id": "sm_gondola",
+   "cat": "street",
+   "p": "double-sided shelving bay: four shelves and a base deck each side, price-strip edges, kick plates",
+   "size": 1.65,
+   "faces": 16000
+  },
+  {
+   "id": "sm_gondola_end",
+   "cat": "street",
+   "p": "end-of-aisle display: deep shelves and a header board",
+   "size": 1.9,
+   "faces": 12000
+  },
+  {
+   "id": "sm_wall_bay",
+   "cat": "street",
+   "p": "single-sided wall shelving bay: five shelves and a base deck, price-strip edges",
+   "size": 2.1,
+   "faces": 12000
+  },
+  {
+   "id": "sm_produce_stand",
+   "cat": "street",
+   "p": "stepped stand of tilted wooden crates for fruit and veg, three tiers of three",
+   "size": 1.8,
+   "faces": 24000
+  },
+  {
+   "id": "sm_bread_rack",
+   "cat": "street",
+   "p": "wooden bakery rack with slanted slatted shelves and wicker baskets",
+   "size": 1.9,
+   "faces": 24000
+  },
+  {
+   "id": "sm_trolley",
+   "cat": "street",
+   "p": "push trolley: wire basket, folding child seat, handle bar, four swivel castors",
+   "size": 1.05,
+   "faces": 30000
+  },
+  {
+   "id": "sm_trolley_bay",
+   "cat": "street",
+   "p": "trolley shelter: curved roof on posts, two guide rails, a sign panel",
+   "size": 3.2,
+   "faces": 20000
+  },
+  {
+   "id": "sm_aisle_sign",
+   "cat": "street",
+   "p": "hanging aisle sign board on two chains, blank faces both sides for the aisle name",
+   "size": 1.6,
+   "faces": 4000
+  },
+  {
+   "id": "sm_roll_cage",
+   "cat": "street",
+   "p": "roll cage on castors for restocking, mesh sides, cardboard cases inside",
+   "size": 1.8,
+   "faces": 20000
+  },
+  {
+   "id": "sm_stock_box",
+   "cat": "street",
+   "p": "cardboard outer case, open top, flaps folded back",
+   "size": 0.45,
+   "faces": 2000
+  },
+  {
+   "id": "sm_fascia",
+   "cat": "street",
+   "p": "shop-front name board with a lit trough over it, blank face for the name",
+   "size": 9.0,
+   "faces": 8000
+  },
+  {
+   "id": "sm_light_linear",
+   "cat": "street",
+   "p": "long linear ceiling light on two hanging wires",
+   "size": 2.4,
+   "faces": 3000
+  },
+  {
+   "id": "sm_basket_stand",
+   "cat": "street",
+   "p": "stand for a stack of shop baskets with a little sign",
+   "size": 0.7,
+   "faces": 6000
+  },
+  {
+   "id": "paper_bag",
+   "cat": "street",
+   "p": "paper carrier bag with twisted paper handles (shopping is carried home in it)",
+   "size": 0.42,
+   "faces": 4000
+  },
+  {
+   "id": "cook_roasting_tin",
+   "cat": "kitchen",
+   "p": "deep enamel roasting tin with folding handles and a rack",
+   "size": 0.46,
+   "faces": 8000
+  },
+  {
+   "id": "cook_gravy_boat",
+   "cat": "kitchen",
+   "p": "gravy boat on its saucer, cream china",
+   "size": 0.22,
+   "faces": 6000
+  },
+  {
+   "id": "cook_platter",
+   "cat": "kitchen",
+   "p": "large oval serving platter, cream with a holly-green rim",
+   "size": 0.48,
+   "faces": 6000
+  },
+  {
+   "id": "cook_carving_set",
+   "cat": "kitchen",
+   "p": "carving knife and fork on a rest",
+   "size": 0.34,
+   "faces": 6000
+  },
+  {
+   "id": "cook_baster",
+   "cat": "kitchen",
+   "p": "turkey baster: glass tube, red rubber bulb",
+   "size": 0.3,
+   "faces": 3000
+  },
+  {
+   "id": "cook_jug",
+   "cat": "kitchen",
+   "p": "measuring jug, glass",
+   "size": 0.18,
+   "faces": 4000
+  },
+  {
+   "id": "cracker",
+   "cat": "kitchen",
+   "p": "a Christmas cracker, red and gold, ready to pull",
+   "size": 0.32,
+   "faces": 5000
+  },
+  {
+   "id": "paper_crown",
+   "cat": "kitchen",
+   "p": "tissue-paper crown from a cracker, worn on the head",
+   "size": 0.2,
+   "faces": 2000
+  },
+  {
+   "id": "cracker_half",
+   "cat": "kitchen",
+   "p": "one torn half of a pulled cracker",
+   "size": 0.18,
+   "faces": 3000
   }
  ]
 }

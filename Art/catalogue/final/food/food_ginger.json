@@ -1,0 +1,18 @@
+{
+ "id": "food_ginger",
+ "cat": "food",
+ "size": [
+  0.136,
+  0.089,
+  0.03
+ ],
+ "tris": 4668,
+ "tris_modelled": 4668,
+ "materials": {
+  "food_ginger_skin": "#D7B27A",
+  "food_ginger_bud": "#E6AC96",
+  "food_ginger_cut": "#EFDA9A",
+  "food_ginger_ring": "#AB8650"
+ },
+ "marks": {}
+}

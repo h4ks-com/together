@@ -1,0 +1,15 @@
+{
+ "id": "paper_crown",
+ "cat": "kitchen",
+ "size": [
+  0.193,
+  0.175,
+  0.064
+ ],
+ "tris": 1764,
+ "tris_modelled": 1764,
+ "materials": {
+  "paper_tissue_yellow": "#F6D35A"
+ },
+ "marks": {}
+}

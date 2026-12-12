@@ -1,0 +1,17 @@
+{
+ "id": "food_acai",
+ "cat": "food",
+ "size": [
+  0.142,
+  0.147,
+  0.114
+ ],
+ "tris": 2212,
+ "tris_modelled": 2212,
+ "materials": {
+  "plastic_acai_plain": "#4A1A4A",
+  "label_food_acai": "#4A1A4A",
+  "plastic_cap_4A1A4A": "#4A1A4A"
+ },
+ "marks": {}
+}

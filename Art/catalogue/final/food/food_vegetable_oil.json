@@ -1,0 +1,18 @@
+{
+ "id": "food_vegetable_oil",
+ "cat": "food",
+ "size": [
+  0.091,
+  0.091,
+  0.308
+ ],
+ "tris": 2528,
+ "tris_modelled": 2528,
+ "materials": {
+  "glass_clear": "#E4F4F2",
+  "food_vegetable_oil_oil": "#F2E08A",
+  "label_food_vegetable_oil": "#F2C230",
+  "plastic_cap_1E5AA8": "#1E5AA8"
+ },
+ "marks": {}
+}

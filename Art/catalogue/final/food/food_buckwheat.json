@@ -1,0 +1,19 @@
+{
+ "id": "food_buckwheat",
+ "cat": "food",
+ "size": [
+  0.12,
+  0.074,
+  0.184
+ ],
+ "tris": 2850,
+ "tris_modelled": 2850,
+ "materials": {
+  "label_food_buckwheat": "#8E5A2A",
+  "glass_clear": "#E4F4F2",
+  "plastic_buckwheat_plain": "#8E5A2A",
+  "food_buckwheat_fill": "#946A41",
+  "food_buckwheat": "#A8784A"
+ },
+ "marks": {}
+}

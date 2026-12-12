@@ -1,0 +1,16 @@
+{
+ "id": "food_veg_stock",
+ "cat": "food",
+ "size": [
+  0.11,
+  0.037,
+  0.069
+ ],
+ "tris": 216,
+ "tris_modelled": 216,
+ "materials": {
+  "label_food_veg_stock": "#3C6E47",
+  "paper_card_white": "#F2EFE6"
+ },
+ "marks": {}
+}

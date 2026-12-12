@@ -1,0 +1,18 @@
+{
+ "id": "food_olive_oil",
+ "cat": "food",
+ "size": [
+  0.067,
+  0.067,
+  0.292
+ ],
+ "tris": 2212,
+ "tris_modelled": 2212,
+ "materials": {
+  "glass_bottle_2E4A2E": "#2E4A2E",
+  "food_olive_oil_liquid": "#C8C040",
+  "label_food_olive_oil": "#2E4A2E",
+  "plastic_cap_C9A54A": "#C9A54A"
+ },
+ "marks": {}
+}

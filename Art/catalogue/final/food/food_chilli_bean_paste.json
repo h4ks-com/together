@@ -1,0 +1,19 @@
+{
+ "id": "food_chilli_bean_paste",
+ "cat": "food",
+ "size": [
+  0.092,
+  0.092,
+  0.12
+ ],
+ "tris": 2360,
+ "tris_modelled": 2360,
+ "materials": {
+  "glass_clear": "#E4F4F2",
+  "food_chilli_bean_paste": "#B0301E",
+  "food_chilli_bean_paste_2": "#7A1A10",
+  "label_food_chilli_bean_paste": "#8E1F2C",
+  "metal_lid_C8202F": "#C8202F"
+ },
+ "marks": {}
+}

@@ -1,0 +1,17 @@
+{
+ "id": "food_tofu",
+ "cat": "food",
+ "size": [
+  0.142,
+  0.103,
+  0.043
+ ],
+ "tris": 2464,
+ "tris_modelled": 2464,
+ "materials": {
+  "glass_clear": "#E4F4F2",
+  "food_tofu": "#F6F1E1",
+  "label_food_tofu": "#FFFFFF"
+ },
+ "marks": {}
+}

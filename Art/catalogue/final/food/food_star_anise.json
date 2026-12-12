@@ -1,0 +1,20 @@
+{
+ "id": "food_star_anise",
+ "cat": "food",
+ "size": [
+  0.094,
+  0.052,
+  0.131
+ ],
+ "tris": 2362,
+ "tris_modelled": 2362,
+ "materials": {
+  "label_food_star_anise": "#8E1F2C",
+  "glass_clear": "#E4F4F2",
+  "plastic_star_anise_plain": "#8E1F2C",
+  "food_star_anise_fill": "#5E331E",
+  "food_star_anise": "#6B3A22",
+  "food_star_anise_2": "#A8743A"
+ },
+ "marks": {}
+}

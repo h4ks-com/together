@@ -1,0 +1,21 @@
+{
+ "id": "food_mango",
+ "cat": "food",
+ "size": [
+  0.132,
+  0.088,
+  0.068
+ ],
+ "tris": 2654,
+ "tris_modelled": 2654,
+ "materials": {
+  "food_mango_orange": "#ECA243",
+  "food_mango_red": "#D95C44",
+  "food_mango_yellow": "#E6C65A",
+  "food_mango_green": "#88AE50",
+  "food_mango_stem": "#6E5A3A",
+  "paper_sticker_white": "#FBF8EE",
+  "paper_sticker_red": "#D2524A"
+ },
+ "marks": {}
+}

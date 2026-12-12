@@ -1,0 +1,22 @@
+{
+ "id": "food_sprouts",
+ "cat": "food",
+ "size": [
+  0.191,
+  0.099,
+  0.072
+ ],
+ "tris": 7690,
+ "tris_modelled": 7690,
+ "materials": {
+  "food_sprout_heart": "#A6C866",
+  "food_sprout_leaf": "#76AA4C",
+  "food_sprout_cut": "#E3E8BE",
+  "plastic_net_green": "#4E9A52",
+  "metal_net_clip": "#C9CDD4",
+  "paper_tag_white": "#FBF7EC",
+  "paper_tag_green": "#6AAE5A",
+  "paper_tag_ink": "#4A4038"
+ },
+ "marks": {}
+}

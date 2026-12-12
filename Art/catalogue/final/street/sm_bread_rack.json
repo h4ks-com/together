@@ -1,0 +1,19 @@
+{
+ "id": "sm_bread_rack",
+ "cat": "street",
+ "size": [
+  1.28,
+  0.625,
+  1.92
+ ],
+ "tris": 14360,
+ "tris_modelled": 14360,
+ "materials": {
+  "wood_sm_oak": "#C99A66",
+  "wood_sm_oak_dark": "#A97A4C",
+  "wood_sm_wicker_dark": "#A9814F",
+  "fabric_sm_linen": "#F3E9D8",
+  "wood_sm_wicker": "#C9A26B"
+ },
+ "marks": {}
+}

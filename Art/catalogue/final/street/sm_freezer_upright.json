@@ -1,0 +1,188 @@
+{
+ "id": "sm_freezer_upright",
+ "cat": "street",
+ "size": [
+  2.304,
+  0.958,
+  2.05
+ ],
+ "tris": 20696,
+ "tris_modelled": 20696,
+ "materials": {
+  "paint_sm_cream": "#F7EFE3",
+  "paint_sm_white": "#FBF8F3",
+  "metal_sm_alu": "#D9DDE0",
+  "plastic_sm_dark": "#4A4752",
+  "rubber_black": "#2A2A2E",
+  "metal_sm_grille": "#5E5D66",
+  "metal_chrome": "#DDE2E6",
+  "paint_sm_mint": "#BFE3D0",
+  "lamp_sm_header": "#EFFFF7",
+  "lamp_sm_display": "#A8F0FF",
+  "metal_sm_steel": "#CDD2D6",
+  "lamp_bulb": "#FFF4DC",
+  "metal_sm_wire": "#E4E6E8",
+  "plastic_sm_strip": "#9ED2BE",
+  "paper_sm_ticket": "#FFF9EC",
+  "paper_sm_promo": "#FFD86B",
+  "glass_clear": "#EAF6FF"
+ },
+ "marks": {
+  "front": [
+   0.5,
+   0.0,
+   1.514
+  ]
+ },
+ "parts": [
+  {
+   "name": "door_1",
+   "kind": "door"
+  },
+  {
+   "name": "door_2",
+   "kind": "door"
+  },
+  {
+   "name": "door_3",
+   "kind": "door"
+  }
+ ],
+ "insides": [
+  {
+   "name": "shelf_1_0",
+   "part": null,
+   "size": [
+    0.621,
+    0.69,
+    0.28
+   ]
+  },
+  {
+   "name": "shelf_1_1",
+   "part": null,
+   "size": [
+    0.621,
+    0.69,
+    0.28
+   ]
+  },
+  {
+   "name": "shelf_1_2",
+   "part": null,
+   "size": [
+    0.621,
+    0.69,
+    0.28
+   ]
+  },
+  {
+   "name": "shelf_1_3",
+   "part": null,
+   "size": [
+    0.621,
+    0.69,
+    0.28
+   ]
+  },
+  {
+   "name": "shelf_1_4",
+   "part": null,
+   "size": [
+    0.621,
+    0.69,
+    0.29
+   ]
+  },
+  {
+   "name": "shelf_2_0",
+   "part": null,
+   "size": [
+    0.621,
+    0.69,
+    0.28
+   ]
+  },
+  {
+   "name": "shelf_2_1",
+   "part": null,
+   "size": [
+    0.621,
+    0.69,
+    0.28
+   ]
+  },
+  {
+   "name": "shelf_2_2",
+   "part": null,
+   "size": [
+    0.621,
+    0.69,
+    0.28
+   ]
+  },
+  {
+   "name": "shelf_2_3",
+   "part": null,
+   "size": [
+    0.621,
+    0.69,
+    0.28
+   ]
+  },
+  {
+   "name": "shelf_2_4",
+   "part": null,
+   "size": [
+    0.621,
+    0.69,
+    0.29
+   ]
+  },
+  {
+   "name": "shelf_3_0",
+   "part": null,
+   "size": [
+    0.621,
+    0.69,
+    0.28
+   ]
+  },
+  {
+   "name": "shelf_3_1",
+   "part": null,
+   "size": [
+    0.621,
+    0.69,
+    0.28
+   ]
+  },
+  {
+   "name": "shelf_3_2",
+   "part": null,
+   "size": [
+    0.621,
+    0.69,
+    0.28
+   ]
+  },
+  {
+   "name": "shelf_3_3",
+   "part": null,
+   "size": [
+    0.621,
+    0.69,
+    0.28
+   ]
+  },
+  {
+   "name": "shelf_3_4",
+   "part": null,
+   "size": [
+    0.621,
+    0.69,
+    0.29
+   ]
+  }
+ ]
+}

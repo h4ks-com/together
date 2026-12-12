@@ -1,0 +1,16 @@
+{
+ "id": "food_five_spice",
+ "cat": "food",
+ "size": [
+  0.091,
+  0.049,
+  0.131
+ ],
+ "tris": 1316,
+ "tris_modelled": 1316,
+ "materials": {
+  "label_food_five_spice": "#C8202F",
+  "plastic_five_spice_plain": "#C8202F"
+ },
+ "marks": {}
+}

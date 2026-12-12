@@ -1,0 +1,16 @@
+{
+ "id": "food_pacoca",
+ "cat": "food",
+ "size": [
+  0.095,
+  0.04,
+  0.141
+ ],
+ "tris": 216,
+ "tris_modelled": 216,
+ "materials": {
+  "label_food_pacoca": "#C8202F",
+  "paper_card_white": "#F2EFE6"
+ },
+ "marks": {}
+}

@@ -1,0 +1,20 @@
+{
+ "id": "food_sushki",
+ "cat": "food",
+ "size": [
+  0.154,
+  0.044,
+  0.221
+ ],
+ "tris": 2584,
+ "tris_modelled": 2584,
+ "materials": {
+  "label_food_sushki": "#F2C230",
+  "glass_clear": "#E4F4F2",
+  "plastic_sushki_plain": "#F2C230",
+  "food_sushki_fill": "#BE9454",
+  "food_sushki": "#D8A860",
+  "food_sushki_2": "#B8823E"
+ },
+ "marks": {}
+}

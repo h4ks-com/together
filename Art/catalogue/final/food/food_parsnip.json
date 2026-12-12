@@ -1,0 +1,18 @@
+{
+ "id": "food_parsnip",
+ "cat": "food",
+ "size": [
+  0.246,
+  0.056,
+  0.054
+ ],
+ "tris": 4706,
+ "tris_modelled": 4706,
+ "materials": {
+  "food_parsnip_skin": "#EEDDB5",
+  "food_parsnip_line": "#CDB07E",
+  "food_parsnip_crown": "#DDC590",
+  "food_parsnip_stub": "#ADAE72"
+ },
+ "marks": {}
+}

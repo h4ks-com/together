@@ -1,0 +1,18 @@
+{
+ "id": "food_sesame_oil",
+ "cat": "food",
+ "size": [
+  0.061,
+  0.061,
+  0.192
+ ],
+ "tris": 2212,
+ "tris_modelled": 2212,
+ "materials": {
+  "glass_clear": "#E4F4F2",
+  "food_sesame_oil_liquid": "#B57A2C",
+  "label_food_sesame_oil": "#F2E2B8",
+  "plastic_cap_E2B23C": "#E2B23C"
+ },
+ "marks": {}
+}

@@ -1,0 +1,17 @@
+{
+ "id": "food_ice_cream",
+ "cat": "food",
+ "size": [
+  0.152,
+  0.157,
+  0.105
+ ],
+ "tris": 2212,
+ "tris_modelled": 2212,
+ "materials": {
+  "plastic_ice_cream_plain": "#F7EBC8",
+  "label_food_ice_cream": "#F7EBC8",
+  "plastic_cap_2F5DA8": "#2F5DA8"
+ },
+ "marks": {}
+}

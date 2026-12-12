@@ -1,0 +1,65 @@
+{
+ "id": "sm_checkout",
+ "cat": "street",
+ "size": [
+  2.8,
+  1.352,
+  2.174
+ ],
+ "tris": 12156,
+ "tris_modelled": 12156,
+ "materials": {
+  "plastic_sm_dark": "#4A4752",
+  "metal_sm_steel": "#CDD2D6",
+  "metal_chrome": "#DDE2E6",
+  "paint_sm_mint": "#BFE3D0",
+  "paint_sm_cream": "#F7EFE3",
+  "rubber_black": "#2A2A2E",
+  "lamp_sm_laser": "#FF6A6A",
+  "paint_sm_sage": "#8FC2AE",
+  "plastic_sm_bumper": "#E9E3D8",
+  "glass_shop_scanner": "#2B3440",
+  "paint_sm_white": "#FBF8F3",
+  "metal_sm_coin_gold": "#E2C06B",
+  "lamp_sm_display": "#A8F0FF",
+  "paper_sm_promo": "#FFD86B",
+  "pc_screen": "#2F3B55",
+  "paper_sm_ticket": "#FFF9EC",
+  "metal_sm_grille": "#5E5D66",
+  "paper_sm_bag": "#D8B98C",
+  "lamp_sm_number": "#FFF3C4",
+  "fabric_sm_seat": "#9CCBB8"
+ },
+ "marks": {
+  "cashier": [
+   0.618,
+   0.0,
+   0.201
+  ],
+  "customer": [
+   0.607,
+   0.0,
+   1.325
+  ],
+  "bag": [
+   0.889,
+   0.331,
+   0.734
+  ],
+  "belt_start": [
+   0.043,
+   0.398,
+   0.786
+  ],
+  "belt_end": [
+   0.443,
+   0.398,
+   0.786
+  ],
+  "lamp": [
+   0.964,
+   0.948,
+   0.501
+  ]
+ }
+}

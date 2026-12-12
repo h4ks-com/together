@@ -1,0 +1,17 @@
+{
+ "id": "food_mayonnaise",
+ "cat": "food",
+ "size": [
+  0.144,
+  0.079,
+  0.2
+ ],
+ "tris": 1412,
+ "tris_modelled": 1412,
+ "materials": {
+  "label_food_mayonnaise": "#F2C230",
+  "plastic_mayonnaise_plain": "#F2C230",
+  "plastic_cap_1E5AA8": "#1E5AA8"
+ },
+ "marks": {}
+}

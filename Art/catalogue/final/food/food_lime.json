@@ -1,0 +1,17 @@
+{
+ "id": "food_lime",
+ "cat": "food",
+ "size": [
+  0.065,
+  0.053,
+  0.053
+ ],
+ "tris": 4402,
+ "tris_modelled": 4402,
+ "materials": {
+  "food_lime_peel": "#7FBC4C",
+  "food_lime_pale": "#A6CC62",
+  "food_lime_stub": "#7E7A4A"
+ },
+ "marks": {}
+}

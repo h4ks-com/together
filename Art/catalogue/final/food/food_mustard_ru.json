@@ -1,0 +1,18 @@
+{
+ "id": "food_mustard_ru",
+ "cat": "food",
+ "size": [
+  0.073,
+  0.073,
+  0.1
+ ],
+ "tris": 1840,
+ "tris_modelled": 1840,
+ "materials": {
+  "glass_clear": "#E4F4F2",
+  "food_mustard_ru": "#C8A030",
+  "label_food_mustard_ru": "#F2C230",
+  "metal_lid_8E1F2C": "#8E1F2C"
+ },
+ "marks": {}
+}

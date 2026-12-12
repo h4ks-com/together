@@ -1,0 +1,18 @@
+{
+ "id": "food_dill",
+ "cat": "food",
+ "size": [
+  0.254,
+  0.134,
+  0.039
+ ],
+ "tris": 6896,
+ "tris_modelled": 6896,
+ "materials": {
+  "food_dill_stem": "#7DAE5A",
+  "food_dill_frond": "#68A44F",
+  "food_dill_frond_light": "#86B868",
+  "rubber_band_blue": "#4E7FC8"
+ },
+ "marks": {}
+}

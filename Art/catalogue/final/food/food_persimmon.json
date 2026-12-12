@@ -1,0 +1,20 @@
+{
+ "id": "food_persimmon",
+ "cat": "food",
+ "size": [
+  0.079,
+  0.08,
+  0.056
+ ],
+ "tris": 3320,
+ "tris_modelled": 3320,
+ "materials": {
+  "food_persimmon_skin": "#EE8A36",
+  "food_persimmon_calyx": "#7A8A4A",
+  "food_persimmon_calyx_dry": "#9E8E5C",
+  "food_persimmon_stalk": "#6A5A3A",
+  "paper_sticker_white": "#FBF8EE",
+  "paper_sticker_red": "#D2524A"
+ },
+ "marks": {}
+}

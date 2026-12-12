@@ -1,0 +1,21 @@
+{
+ "id": "food_pear",
+ "cat": "food",
+ "size": [
+  0.073,
+  0.073,
+  0.114
+ ],
+ "tris": 3412,
+ "tris_modelled": 3412,
+ "materials": {
+  "food_pear_skin": "#C9C462",
+  "food_pear_russet": "#B4965A",
+  "food_pear_speck": "#9E8E52",
+  "food_pear_stalk": "#6E5236",
+  "food_pear_calyx": "#5E4C32",
+  "paper_sticker_white": "#FBF8EE",
+  "paper_sticker_blue": "#4A78B8"
+ },
+ "marks": {}
+}

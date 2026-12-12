@@ -1,0 +1,17 @@
+{
+ "id": "food_kefir",
+ "cat": "food",
+ "size": [
+  0.072,
+  0.075,
+  0.2
+ ],
+ "tris": 626,
+ "tris_modelled": 626,
+ "materials": {
+  "label_food_kefir": "#FFFFFF",
+  "plastic_kefir_plain": "#FFFFFF",
+  "plastic_cap_2E7D4F": "#2E7D4F"
+ },
+ "marks": {}
+}

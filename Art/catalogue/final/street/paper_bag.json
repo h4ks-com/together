@@ -1,0 +1,24 @@
+{
+ "id": "paper_bag",
+ "cat": "street",
+ "size": [
+  0.32,
+  0.176,
+  0.418
+ ],
+ "tris": 3000,
+ "tris_modelled": 3000,
+ "materials": {
+  "paper_sm_kraft": "#C49A6C",
+  "paper_sm_kraft_inside": "#B48A5E",
+  "paint_sm_leaf": "#5E9E5A",
+  "paint_sm_leaf_light": "#9CCB86"
+ },
+ "marks": {
+  "handle": [
+   0.5,
+   0.996,
+   0.5
+  ]
+ }
+}

@@ -1,0 +1,19 @@
+{
+ "id": "food_chilli_oil",
+ "cat": "food",
+ "size": [
+  0.085,
+  0.085,
+  0.12
+ ],
+ "tris": 2440,
+ "tris_modelled": 2440,
+ "materials": {
+  "glass_clear": "#E4F4F2",
+  "food_chilli_oil": "#A8281A",
+  "food_chilli_oil_2": "#6E1A12",
+  "label_food_chilli_oil": "#D52B1E",
+  "metal_lid_C8202F": "#C8202F"
+ },
+ "marks": {}
+}

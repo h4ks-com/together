@@ -1,0 +1,35 @@
+{
+ "id": "sm_chiller",
+ "cat": "street",
+ "size": [
+  1.879,
+  1.081,
+  2.05
+ ],
+ "tris": 12572,
+ "tris_modelled": 12572,
+ "materials": {
+  "paint_sm_mint": "#BFE3D0",
+  "glass_clear": "#EAF6FF",
+  "rubber_black": "#2A2A2E",
+  "metal_sm_alu": "#D9DDE0",
+  "plastic_sm_dark": "#4A4752",
+  "metal_sm_steel": "#CDD2D6",
+  "metal_chrome": "#DDE2E6",
+  "paint_sm_cream": "#F7EFE3",
+  "plastic_sm_bumper": "#E9E3D8",
+  "plastic_sm_strip": "#9ED2BE",
+  "paper_sm_ticket": "#FFF9EC",
+  "paper_sm_promo": "#FFD86B",
+  "metal_sm_grille": "#5E5D66",
+  "paint_sm_white": "#FBF8F3",
+  "lamp_bulb": "#FFF4DC"
+ },
+ "marks": {
+  "front": [
+   0.5,
+   0.0,
+   1.318
+  ]
+ }
+}

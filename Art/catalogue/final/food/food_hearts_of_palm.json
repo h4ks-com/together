@@ -1,0 +1,18 @@
+{
+ "id": "food_hearts_of_palm",
+ "cat": "food",
+ "size": [
+  0.076,
+  0.076,
+  0.15
+ ],
+ "tris": 1840,
+ "tris_modelled": 1840,
+ "materials": {
+  "glass_clear": "#E4F4F2",
+  "food_hearts_of_palm": "#F4EED8",
+  "label_food_hearts_of_palm": "#2E7D4F",
+  "metal_lid_D8BC78": "#D8BC78"
+ },
+ "marks": {}
+}

@@ -1,0 +1,16 @@
+{
+ "id": "food_popcorn",
+ "cat": "food",
+ "size": [
+  0.168,
+  0.048,
+  0.241
+ ],
+ "tris": 1180,
+ "tris_modelled": 1180,
+ "materials": {
+  "label_food_popcorn": "#F2C230",
+  "plastic_popcorn_plain": "#F2C230"
+ },
+ "marks": {}
+}

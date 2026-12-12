@@ -1,0 +1,37 @@
+{
+ "id": "sm_trolley_bay",
+ "cat": "street",
+ "size": [
+  1.32,
+  3.318,
+  2.219
+ ],
+ "tris": 6936,
+ "tris_modelled": 6936,
+ "materials": {
+  "paint_sm_sage": "#9FC7AF",
+  "metal_sm_dark": "#4A4F55",
+  "metal_sm_steel": "#C9CED2",
+  "glass_sm_roof": "#D6ECEC",
+  "metal_sm_alu": "#D5D9DB",
+  "paint_sm_green": "#5E9E78",
+  "paint_sign_face": "#FBF7EE"
+ },
+ "marks": {
+  "sign": [
+   0.5,
+   0.888,
+   0.998
+  ],
+  "rail_start": [
+   0.5,
+   0.0,
+   0.931
+  ],
+  "rail_end": [
+   0.5,
+   0.0,
+   0.057
+  ]
+ }
+}

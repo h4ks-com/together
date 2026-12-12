@@ -1,0 +1,21 @@
+{
+ "id": "food_lamb_leg",
+ "cat": "food",
+ "size": [
+  0.34,
+  0.21,
+  0.114
+ ],
+ "tris": 6178,
+ "tris_modelled": 6178,
+ "materials": {
+  "food_lamb_fat": "#F1DECE",
+  "food_lamb_thin": "#E4AFA2",
+  "food_lamb_meat": "#C8605A",
+  "food_lamb_bone": "#F3EADB",
+  "food_lamb_marrow": "#B8564E",
+  "plastic_tray_black": "#2C2A30",
+  "glass_film": "#EEF4F6"
+ },
+ "marks": {}
+}

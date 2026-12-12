@@ -1,0 +1,18 @@
+{
+ "id": "cook_carving_set",
+ "cat": "kitchen",
+ "size": [
+  0.337,
+  0.1,
+  0.048
+ ],
+ "tris": 3012,
+ "tris_modelled": 3012,
+ "materials": {
+  "metal_knife_blade": "#D5D9DE",
+  "metal_steel": "#C9CCD2",
+  "wood_carving_handle": "#6E4A34",
+  "wood_knife_rest": "#8A5A3C"
+ },
+ "marks": {}
+}

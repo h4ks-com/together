@@ -57,12 +57,14 @@ namespace Together.AI
         }
 
         /// <summary>One turn of thinking for someone who is not the companion (the shopkeeper): the same two minds, the same
-        /// answer shape, no pictures. promptFile: the name their instructions are kept under while Claude Code reads them.</summary>
-        public static async Task<JObject> AskAs(string mind, string model, string url, JArray messages, JArray tools, double temperature, string promptFile)
+        /// answer shape, no pictures. promptFile: the name their instructions are kept under while Claude Code reads them.
+        /// think: false asks Claude Code to answer straight away without thinking first (small, plain decisions: about half
+        /// the tokens and a third of the time). Claude's answer carries "usage" (its token counts) when it says them.</summary>
+        public static async Task<JObject> AskAs(string mind, string model, string url, JArray messages, JArray tools, double temperature, string promptFile, bool think = true)
         {
             if (mind == "claude")
             {
-                if (ClaudeExe() != null) return await AskClaude(messages, tools, model, promptFile);
+                if (ClaudeExe() != null) return await AskClaude(messages, tools, model, promptFile, think);
                 Debug.LogWarning("[AI] Claude Code was chosen, but there is no 'claude' command on this computer: thinking with Ollama instead");
             }
             return await AskOllama((url ?? "").TrimEnd('/'), model, messages, tools, temperature);
@@ -89,7 +91,7 @@ namespace Together.AI
             public MindException(string m, bool retry) : base(m) { worthRetrying = retry; }
         }
 
-        static async Task<JObject> AskClaude(JArray messages, JArray tools, string model, string promptFile)
+        static async Task<JObject> AskClaude(JArray messages, JArray tools, string model, string promptFile, bool think = true)
         {
             var exe = ClaudeExe();
             if (exe == null) throw new MindException("Claude Code isn't installed on this computer (no 'claude' command found)", false);
@@ -190,7 +192,7 @@ namespace Together.AI
                 input = new JObject { ["type"] = "user", ["message"] = new JObject { ["role"] = "user", ["content"] = content }, ["parent_tool_use_id"] = null }.ToString(Formatting.None) + "\n";
                 Debug.Log($"[AI] thinking with {pictures.Count} picture(s)");
             }
-            string output = await Task.Run(() => RunClaude(exe, work, argv, input));
+            string output = await Task.Run(() => RunClaude(exe, work, argv, input, think));
             if (pictures.Count > 0)
             {
                 // a line for each thing that happened; the last, the result, has the same shape as the plain answer
@@ -202,6 +204,7 @@ namespace Together.AI
             catch (Exception) { throw new MindException("Claude Code answered with something that isn't JSON: " + Short(output, 200), true); }
             if ((bool?)j["is_error"] == true) throw new MindException("Claude Code: " + Short((string)j["result"] ?? (string)j["subtype"] ?? "an error", 300), true);
             var answer = new JObject { ["role"] = "assistant", ["content"] = "" };
+            if (j["usage"] is JObject usage) answer["usage"] = usage;
             if (tools == null) { answer["content"] = (string)j["result"] ?? ""; return answer; }
             var structured = j["structured_output"] as JObject;
             if (structured == null)
@@ -215,7 +218,7 @@ namespace Together.AI
         }
 
         /// <summary>Runs the claude command once and returns what it printed (on a worker thread).</summary>
-        static string RunClaude(string exe, string work, List<string> argv, string input)
+        static string RunClaude(string exe, string work, List<string> argv, string input, bool think = true)
         {
             var psi = new ProcessStartInfo
             {
@@ -226,6 +229,7 @@ namespace Together.AI
                 RedirectStandardInput = true, RedirectStandardOutput = true, RedirectStandardError = true,
                 StandardOutputEncoding = Encoding.UTF8,
             };
+            if (!think) psi.EnvironmentVariables["MAX_THINKING_TOKENS"] = "0";      // answer straight away
             using (var p = Process.Start(psi))
             {
                 var outTask = p.StandardOutput.ReadToEndAsync();

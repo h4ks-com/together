@@ -1,0 +1,21 @@
+{
+ "id": "food_rye_bread",
+ "cat": "food",
+ "size": [
+  0.241,
+  0.111,
+  0.098
+ ],
+ "tris": 6268,
+ "tris_modelled": 6268,
+ "materials": {
+  "food_rye_side": "#56321F",
+  "food_rye_top": "#3E2216",
+  "food_coriander_seed": "#B8996A",
+  "glass_film": "#EEF4F6",
+  "metal_twist_tie": "#D9B36A",
+  "paper_rye_band_red": "#9E1C24",
+  "paper_rye_band_gold": "#E2B84C"
+ },
+ "marks": {}
+}

@@ -1,0 +1,18 @@
+{
+ "id": "food_rice_vinegar",
+ "cat": "food",
+ "size": [
+  0.071,
+  0.071,
+  0.252
+ ],
+ "tris": 2212,
+ "tris_modelled": 2212,
+ "materials": {
+  "glass_clear": "#E4F4F2",
+  "food_rice_vinegar_liquid": "#F0DDA0",
+  "label_food_rice_vinegar": "#FFFFFF",
+  "plastic_cap_F2F2EE": "#F2F2EE"
+ },
+ "marks": {}
+}

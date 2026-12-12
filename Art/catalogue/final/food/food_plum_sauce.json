@@ -1,0 +1,19 @@
+{
+ "id": "food_plum_sauce",
+ "cat": "food",
+ "size": [
+  0.086,
+  0.086,
+  0.13
+ ],
+ "tris": 2272,
+ "tris_modelled": 2272,
+ "materials": {
+  "glass_clear": "#E4F4F2",
+  "food_plum_sauce": "#C0602A",
+  "food_plum_sauce_2": "#7A2E3A",
+  "label_food_plum_sauce": "#6B2A5A",
+  "metal_lid_D8BC78": "#D8BC78"
+ },
+ "marks": {}
+}

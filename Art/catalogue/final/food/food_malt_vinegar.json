@@ -1,0 +1,18 @@
+{
+ "id": "food_malt_vinegar",
+ "cat": "food",
+ "size": [
+  0.067,
+  0.067,
+  0.222
+ ],
+ "tris": 2212,
+ "tris_modelled": 2212,
+ "materials": {
+  "glass_clear": "#E4F4F2",
+  "food_malt_vinegar_liquid": "#7A4A1E",
+  "label_food_malt_vinegar": "#8E5A2A",
+  "plastic_cap_2A2A2E": "#2A2A2E"
+ },
+ "marks": {}
+}

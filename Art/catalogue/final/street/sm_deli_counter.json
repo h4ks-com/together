@@ -1,0 +1,41 @@
+{
+ "id": "sm_deli_counter",
+ "cat": "street",
+ "size": [
+  2.504,
+  1.156,
+  1.29
+ ],
+ "tris": 12400,
+ "tris_modelled": 12400,
+ "materials": {
+  "paint_sm_mint": "#BFE3D0",
+  "metal_sm_steel": "#CDD2D6",
+  "glass_clear": "#EAF6FF",
+  "plastic_sm_dark": "#4A4752",
+  "metal_chrome": "#DDE2E6",
+  "paint_sm_cream": "#F7EFE3",
+  "wood_sm_oak": "#C99A66",
+  "plastic_sm_strip": "#9ED2BE",
+  "paper_sm_ticket": "#FFF9EC",
+  "paper_sm_promo": "#FFD86B",
+  "rubber_black": "#2A2A2E",
+  "lamp_bulb": "#FFF4DC",
+  "metal_sm_grille": "#5E5D66",
+  "paint_sm_white": "#FBF8F3",
+  "lamp_sm_display": "#A8F0FF",
+  "paper_sm_wrap": "#F6EFE2"
+ },
+ "marks": {
+  "server": [
+   0.5,
+   0.0,
+   -0.249
+  ],
+  "customer": [
+   0.5,
+   0.0,
+   1.307
+  ]
+ }
+}

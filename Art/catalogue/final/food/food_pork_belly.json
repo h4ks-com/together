@@ -1,0 +1,20 @@
+{
+ "id": "food_pork_belly",
+ "cat": "food",
+ "size": [
+  0.22,
+  0.15,
+  0.044
+ ],
+ "tris": 4416,
+ "tris_modelled": 4416,
+ "materials": {
+  "food_pork_lean": "#EC9F96",
+  "food_pork_fat": "#FBEFE6",
+  "food_pork_rind": "#F4DCC6",
+  "food_pork_score": "#C9A288",
+  "plastic_tray_white": "#F3F1EC",
+  "glass_film": "#EEF4F6"
+ },
+ "marks": {}
+}

@@ -1,0 +1,19 @@
+{
+ "id": "food_pickled_cucumbers",
+ "cat": "food",
+ "size": [
+  0.096,
+  0.096,
+  0.17
+ ],
+ "tris": 2440,
+ "tris_modelled": 2440,
+ "materials": {
+  "glass_clear": "#E4F4F2",
+  "food_pickled_cucumbers": "#7A9A3A",
+  "food_pickled_cucumbers_2": "#3E5A22",
+  "label_food_pickled_cucumbers": "#2E7D4F",
+  "metal_lid_D8BC78": "#D8BC78"
+ },
+ "marks": {}
+}

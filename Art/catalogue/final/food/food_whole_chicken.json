@@ -1,0 +1,24 @@
+{
+ "id": "food_whole_chicken",
+ "cat": "food",
+ "size": [
+  0.2,
+  0.26,
+  0.126
+ ],
+ "tris": 10096,
+ "tris_modelled": 10096,
+ "materials": {
+  "food_chicken_skin": "#F4CFB8",
+  "food_chicken_skin_warm": "#F0C2A4",
+  "food_chicken_knuckle": "#F3E4D2",
+  "food_chicken_cavity": "#C98274",
+  "food_chicken_crease": "#D9A287",
+  "food_chicken_pore": "#E3B095",
+  "fabric_butcher_string": "#F4EEE2",
+  "paper_soaker_pad": "#F7F7F2",
+  "plastic_tray_black": "#2C2A30",
+  "glass_film": "#EEF4F6"
+ },
+ "marks": {}
+}

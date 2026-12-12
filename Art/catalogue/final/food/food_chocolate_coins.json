@@ -1,0 +1,22 @@
+{
+ "id": "food_chocolate_coins",
+ "cat": "food",
+ "size": [
+  0.14,
+  0.078,
+  0.036
+ ],
+ "tris": 6908,
+ "tris_modelled": 6908,
+ "materials": {
+  "metal_coin_goldred": "#D9A444",
+  "metal_coin_gold": "#E6C058",
+  "plastic_net_gold": "#DDB24A",
+  "plastic_clip_red": "#D24E48",
+  "paper_tag_white": "#FBF7EC",
+  "paper_tag_red": "#D24E48",
+  "paper_tag_ink": "#4A4038",
+  "paper_tag_holly": "#3E8A4E"
+ },
+ "marks": {}
+}

@@ -1,0 +1,18 @@
+{
+ "id": "food_beef_joint",
+ "cat": "food",
+ "size": [
+  0.185,
+  0.126,
+  0.095
+ ],
+ "tris": 4304,
+ "tris_modelled": 4304,
+ "materials": {
+  "food_beef_joint": "#B83A3A",
+  "food_beef_cut": "#C8424A",
+  "food_beef_fat": "#F4E4D2",
+  "fabric_butcher_string": "#F4EEE2"
+ },
+ "marks": {}
+}

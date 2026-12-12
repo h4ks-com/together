@@ -1,0 +1,19 @@
+{
+ "id": "food_collard_greens",
+ "cat": "food",
+ "size": [
+  0.382,
+  0.261,
+  0.044
+ ],
+ "tris": 6076,
+ "tris_modelled": 6076,
+ "materials": {
+  "food_collard_leaf": "#4E8454",
+  "food_collard_rib": "#D9E7C9",
+  "food_collard_under": "#80A87E",
+  "food_collard_stem": "#BDD5A9",
+  "rubber_band_red": "#D2524A"
+ },
+ "marks": {}
+}

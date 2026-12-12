@@ -86,9 +86,14 @@ namespace Together.Cooking
             if (id == null) return;
             if (id.StartsWith("food_")) { if (go.GetComponent<FoodItem>() == null) go.AddComponent<FoodItem>(); return; }
             Vessel.Kind? kind = id == "cook_pan" || id == "wok" ? Vessel.Kind.Pan : id == "cook_pot" || id == "panela_barro" || id == "chugunok" || id == "cuscuzeira" ? Vessel.Kind.Pot : id == "cook_dish" ? Vessel.Kind.Dish
-                : id == "cook_plate" ? Vessel.Kind.Plate : id == "cook_bowl" ? Vessel.Kind.Bowl : (Vessel.Kind?)null;
+                : id == "cook_plate" || id == "cook_platter" ? Vessel.Kind.Plate : id == "cook_bowl" || id == "cook_gravy_boat" || id == "cook_jug" ? Vessel.Kind.Bowl
+                : id == "cook_roasting_tin" ? Vessel.Kind.Tin : id == "bamboo_steamer" ? Vessel.Kind.Steamer : (Vessel.Kind?)null;
             if (kind != null) { var v = go.GetComponent<Vessel>() ?? go.AddComponent<Vessel>(); v.kind = kind.Value; return; }
             if (id == "cook_board") { if (go.GetComponent<ChopBoard>() == null) go.AddComponent<ChopBoard>(); return; }
+            if (id == "kettle") { if (go.GetComponent<Kettle>() == null) go.AddComponent<Kettle>(); return; }
+            if (id == "cracker") { if (go.GetComponent<Cracker>() == null) go.AddComponent<Cracker>(); return; }
+            if (id == "paper_crown") { if (go.GetComponent<Crown>() == null) go.AddComponent<Crown>(); return; }
+            if (id == "sm_trolley") { if (go.GetComponent<Together.Build.ShopTrolley>() == null) go.AddComponent<Together.Build.ShopTrolley>(); return; }
             if (id == "cooker_house" || id == "stove_retro" || id == "bbq_grill" || id == "fogao_lenha" || id == "pechka") { if (go.GetComponent<Cooker>() == null) go.AddComponent<Cooker>(); return; }
             if (IsBin(id)) { if (go.GetComponent<Bin>() == null) go.AddComponent<Bin>(); return; }
             if (id.Contains("sink")) { if (go.GetComponent<Sink>() == null) go.AddComponent<Sink>(); return; }
@@ -115,6 +120,14 @@ namespace Together.Cooking
                 case "panela_barro": return "clay pot";
                 case "chugunok": return "chugunok";
                 case "cuscuzeira": return "cuscuzeira";
+                case "cook_roasting_tin": return "roasting tin";
+                case "cook_platter": return "platter";
+                case "cook_gravy_boat": return "gravy boat";
+                case "cook_jug": return "jug";
+                case "bamboo_steamer": return "bamboo steamer";
+                case "kettle": return "kettle";
+                case "cracker": return "Christmas cracker";
+                case "paper_crown": return "paper crown";
             }
             return null;
         }
@@ -159,7 +172,7 @@ namespace Together.Cooking
         static void OthersChanged() { _othersChanged = true; if (Instance != null) Instance._saveAt = Time.unscaledTime + 2f; }
 
         /// <summary>A moment everyone sees or hears (a knife stroke, a stir, a bite).</summary>
-        static void Fx(string kind, string key, string text = null, int by = -1)
+        public static void Fx(string kind, string key, string text = null, int by = -1)
         {
             var j = new JObject { ["t"] = kind, ["k"] = key, ["by"] = by };
             if (text != null) j["text"] = text;
@@ -220,6 +233,38 @@ namespace Together.Cooking
                     break;
                 }
                 case "binin": case "tip": case "bag": case "bagin": Rubbish(act, a, by, who); break;
+                case "tipin": TipIn(k, (string)a["to"], by, who); break;
+                case "drain":
+                {
+                    var s = Of(k);
+                    if (s.water <= 0.02f) break;
+                    s.water = 0; s.warm = 0;
+                    Changed(k);
+                    Fx("pour", (string)a["to"], "Drained.", by);
+                    break;
+                }
+                case "baste":
+                {
+                    var s = Of(k);
+                    if (Time.unscaledTime - _lastBaste.GetValueOrDefault(k, -99f) < 20f) { Fx("hint", k, "Basted already: give it a while.", by); break; }
+                    _lastBaste[k] = Time.unscaledTime;
+                    s.bastes++;
+                    Changed(k); Fx("baste", k, null, by);
+                    break;
+                }
+                case "carve": Carve(k, by, who); break;
+                case "kettle": KettleDo(a, by, who); break;
+                case "pull": Cracker.Pull(a, by, who); break;
+                case "cracker":
+                {
+                    if (!Thing(f, out var box) || Food.Get(box.catalogueId)?.id != "crackers") break;
+                    var bb = box.Bounds;
+                    var rot = Quaternion.Euler(0, box.transform.eulerAngles.y + 90f, 0);
+                    HouseLayout.Apply(new HouseLayout.State { key = HouseLayout.NewKey(), id = "cracker", present = true, pos = new Vector3(bb.center.x, bb.min.y, bb.center.z) + box.transform.right * (bb.extents.x + 0.12f), rot = rot }, true);
+                    UseUp(box, Food.Get("crackers"));
+                    Fx("hint", f, "A cracker. Hold one end out to someone and pull.", by);
+                    break;
+                }
                 case "tap":
                 {
                     string s = (string)a["s"];
@@ -230,9 +275,9 @@ namespace Together.Cooking
             }
         }
 
-        static bool Thing(string key, out Placed p) { p = null; return key != null && Placed.All.TryGetValue(key, out p) && p != null; }
+        public static bool Thing(string key, out Placed p) { p = null; return key != null && Placed.All.TryGetValue(key, out p) && p != null; }
 
-        static void Remove(Placed p)
+        public static void Remove(Placed p)
         {
             Used.Remove("chop:" + p.key); Used.Remove("use:" + p.key);
             HouseLayout.Apply(new HouseLayout.State { key = p.key, id = p.catalogueId, present = false }, true);
@@ -258,8 +303,31 @@ namespace Together.Cooking
             var v = vp.GetComponent<Vessel>();
             if (ing == null || v == null) return;
             var s = Of(k);
-            if (s.bits.Count >= v.Room) { Fx("full", k, null, by); return; }
-            s.bits.Add(new Bit { id = ing.id, cut = Food.IsChopped(food.catalogueId) || !ing.chops || ing.uses > 1 });
+            if (!ing.Seasoning && v.Full >= v.Room) { Fx("full", k, null, by); return; }
+            if (ing.Seasoning && s.bits.Count(b => Food.Get(b.id)?.Seasoning == true) >= 10) { Fx("full", k, null, by); return; }
+            var bit = new Bit { id = ing.id, cut = Food.IsChopped(food.catalogueId) || !ing.chops || ing.uses > 1 };
+            if (!v.Cooks && s.bits.Count > 0)
+            {
+                // a plate that has something on it: this is a helping of its own (cranberry sauce, a dollop of smetana)
+                if (s.portions == null) s.portions = new List<Portion>();
+                if (s.portions.Count == 0) s.portions.Add(new Portion { dish = s.dish ?? Food.DishName(s), quality = s.quality > 0 ? s.quality : Food.Quality(s), method = s.method, n = s.bits.Count });
+                var last = s.portions[s.portions.Count - 1];
+                bool same = s.bits.Count > 0 && s.bits[s.bits.Count - 1].id == ing.id;
+                if (!same) { s.portions.Add(new Portion { dish = ing.name, quality = 0.8f, method = "raw", n = 0 }); last = s.portions[s.portions.Count - 1]; }
+                bit.p = s.portions.Count - 1;
+                last.n++;
+                s.bits.Add(bit);
+                s.dish = Food.DishName(s); s.quality = Food.Quality(s);
+                s.bites = s.bitesOf = Mathf.Max(s.bitesOf, 5);
+                UseUp(food, ing);
+                Changed(k);
+                Fx("add", k, ing.name, by);
+                return;
+            }
+            s.bits.Add(bit);
+            if (v.OnHob && v.kind != Vessel.Kind.Pot && s.water <= 0.02f && ing.needsWater && Food.Get(food.catalogueId) != null)
+                Fx("hint", k, ing.kind == "noodle" ? "Dried noodles want boiling first: boil them in a pot, drain them at the sink, then tip them into the wok." : "Rice wants boiling first: boil it in a pot of water, drain it at the sink, then fry it.", by);
+            if (s.water > 0.02f && s.warm > 0 && ing.Soaks) Fx("hint", k, "It softens in the hot water in a minute or two.", by);
             s.dish = null; s.bites = s.bitesOf = 0;
             s.dirty = false; s.scrubs = 0; s.rang = false;
             s.cookId = by; s.cookName = who;
@@ -310,23 +378,101 @@ namespace Together.Cooking
         {
             if (k == null || to == null || k == to) return;
             var s = Of(k); var p = Of(to);
-            if (s.bits.Count == 0 || p.bits.Count > 0) return;
-            if (s.bitesOf == 0) { s.bitesOf = Mathf.Clamp((s.bits.Count + 1) / 2, 1, 4); s.bites = s.bitesOf; }
-            var c = s.Copy();
-            p.bits = c.bits;
-            p.water = s.water > 0.05f ? 0.5f : 0f;
-            p.method = Food.Doneness(s) < 0 ? "raw" : s.method;
-            p.stirs = s.stirs;
-            p.dish = Food.DishName(s);
-            p.quality = Food.Quality(s);
-            p.bites = p.bitesOf = 5;
+            if (s.bits.Count == 0) return;
+            if (s.bits.Any(b => Food.Get(b.id)?.Joint == true) && !s.carved && Food.Doneness(s) >= 0) { Fx("hint", k, "Carve it first.", by); return; }
+            if (s.bitesOf == 0) { s.bitesOf = Mathf.Clamp((Food.Body(s).Count() + 1) / 2, 1, 4); if (s.bits.Any(b => Food.Get(b.id)?.Joint == true)) s.bitesOf = Mathf.Max(s.bitesOf, Food.Get(s.bits.First(b => Food.Get(b.id)?.Joint == true).id).uses); s.bites = s.bitesOf; }
+            string dish = Food.DishName(s);
+            float quality = Food.Quality(s);
+            string method = Food.Doneness(s) < 0 ? "raw" : s.method;
+            if (p.portions == null) p.portions = new List<Portion>();
+            if (p.bits.Count == 0 || p.dirty)
+            {
+                p.bits = s.Copy().bits;
+                foreach (var b in p.bits) b.p = 0;
+                p.portions.Clear();
+                p.portions.Add(new Portion { dish = dish, quality = quality, method = method, n = p.bits.Count });
+                p.water = s.water > 0.05f ? 0.5f : 0f;
+                p.method = method;
+                p.stirs = s.stirs;
+                p.dish = dish;
+                p.quality = quality;
+                p.carved = s.carved;
+            }
+            else
+            {
+                if (p.portions.Count >= 5) { Fx("full", to, null, by); return; }
+                if (p.portions.Count == 0) p.portions.Add(new Portion { dish = p.dish ?? Food.DishName(p), quality = p.quality, method = p.method, n = p.bits.Count });
+                int idx = p.portions.Count;
+                // a helping: a few of each thing in the pan (not the whole pan's worth of pieces)
+                var helping = s.Copy().bits.GroupBy(b => b.id).SelectMany(g => g.Take(2)).Take(5).ToList();
+                foreach (var b in helping) { b.p = idx; p.bits.Add(b); }
+                p.portions.Add(new Portion { dish = dish, quality = quality, method = method, n = helping.Count });
+                if (s.carved) p.carved = true;
+                p.dish = Food.DishName(p);
+                p.quality = Food.Quality(p);
+            }
+            p.bites = p.bitesOf = Mathf.Clamp(3 + p.portions.Count, 4, 8);
             p.dirty = false; p.scrubs = 0;
             p.cookId = s.cookId; p.cookName = s.cookName;
             s.bites--;
-            if (s.bites <= 0) Empty(s);
+            if (s.bites <= 0) { float juice = s.juice; Empty(s); s.juice = juice; }
             Changed(k); Changed(to);
             Fx("serve", to, p.dish, by);
-            Happened?.Invoke("serve", to, who + " served " + p.dish);
+            Happened?.Invoke("serve", to, who + " served " + dish + (p.portions.Count > 1 ? " (" + p.dish + ")" : ""));
+        }
+
+        /// <summary>Everything in the pan I carry goes into another (rice drained from the pot into the wok, the roasting
+        /// tin's juices into the gravy pan). Each piece keeps how it was cooked.</summary>
+        void TipIn(string from, string to, int by, string who)
+        {
+            if (from == null || to == null || from == to) return;
+            if (!Thing(to, out var tp)) return;
+            var target = tp.GetComponent<Vessel>();
+            if (target == null) return;
+            var s = Of(from); var d = Of(to);
+            if (s.bits.Count == 0 && s.water <= 0.02f && s.juice <= 0.05f) return;
+            int room = target.Room - target.Full;
+            int moved = 0;
+            var keep = new List<Bit>();
+            foreach (var b in s.bits)
+            {
+                var i = Food.Get(b.id);
+                bool seasoning = i != null && i.Seasoning;
+                if (!seasoning && room <= 0) { keep.Add(b); continue; }
+                if (!seasoning) room--;
+                var c = b.Copy(); c.p = 0;
+                d.bits.Add(c); moved++;
+            }
+            if (target.Cooks) { d.water = Mathf.Min(1f, d.water + s.water); d.warm = Mathf.Max(d.warm, s.warm); }
+            d.juice = Mathf.Min(1f, d.juice + s.juice);
+            if (s.carved) d.carved = true;
+            d.dish = null; d.bites = d.bitesOf = 0; d.rang = false; d.dirty = false; d.scrubs = 0;
+            d.cookId = by; d.cookName = who;
+            s.bits = keep;
+            if (keep.Count == 0) { Empty(s); s.dirty = true; }
+            s.water = 0; s.juice = 0; s.warm = 0;
+            Changed(from); Changed(to);
+            Fx("tipin", to, keep.Count > 0 ? "Not everything fitted." : null, by);
+            Happened?.Invoke("add", to, who + " tipped the " + (Label(Placed.All.TryGetValue(from, out var fp) && fp != null ? fp.catalogueId : null) ?? "pan") + " into the " + (Label(tp.catalogueId) ?? "pan"));
+        }
+
+        readonly Dictionary<string, float> _lastBaste = new Dictionary<string, float>();
+
+        /// <summary>The roast is carved in its tin: slices to serve. Carved before it rested, it is a little dry.</summary>
+        void Carve(string k, int by, string who)
+        {
+            var s = Of(k);
+            var joint = s.bits.FirstOrDefault(b => Food.Get(b.id)?.Joint == true);
+            if (joint == null || s.carved) return;
+            if (joint.cook < 0.8f) { Fx("hint", k, "It isn't cooked yet.", by); return; }
+            s.carved = true;
+            s.carvedEarly = joint.rest < 30f;
+            foreach (var b in s.bits) if (Food.Get(b.id)?.Joint == true) b.cut = true;
+            s.bites = s.bitesOf = Mathf.Max(4, Food.Get(joint.id).uses);
+            Changed(k);
+            Fx("chop", k, null, by);
+            Fx("hint", k, s.carvedEarly ? "Carved. (It would have been juicier left to rest a little first.)" : "Carved, and nicely rested.", by);
+            Happened?.Invoke("serve", k, who + " carved the " + Food.Get(joint.id).tag);
         }
 
         static void Empty(VesselState s)
@@ -334,6 +480,8 @@ namespace Together.Cooking
             s.bits.Clear();
             s.water = 0; s.bites = s.bitesOf = 0; s.method = ""; s.stirs = 0; s.sinceStir = 0; s.rang = false; s.dish = null;
             s.dirty = true; s.scrubs = 0;
+            s.warm = 0; s.juice = 0; s.bastes = 0; s.carved = false; s.carvedEarly = false;
+            if (s.portions != null) s.portions.Clear();
         }
 
         void Bite(string k, int by, string who)
@@ -381,7 +529,7 @@ namespace Together.Cooking
                 }
             }
             var vessel = p.GetComponent<Vessel>();
-            if (vessel != null && (vessel.kind == Vessel.Kind.Pan || vessel.kind == Vessel.Kind.Pot))
+            if (vessel != null && vessel.OnHob)
             {
                 foreach (var cooker in Cooker.All)
                 {
@@ -422,6 +570,7 @@ namespace Together.Cooking
                 foreach (var c in Cooker.All) if (c != null && c.isActiveAndEnabled) c.Heat(dt);
                 foreach (var s in Sink.All) if (s != null && s.isActiveAndEnabled) s.Run(dt);
                 if (_stockAt > 0 && Time.unscaledTime > _stockAt) { _stockAt = -1; Stock.IfNew(); }
+                Tick(dt);
                 BinTick();
                 Flush();
                 if (_saveAt > 0 && Time.unscaledTime > _saveAt) { _saveAt = -1; Save(); }
@@ -430,6 +579,65 @@ namespace Together.Cooking
         }
 
         float _sentAt;
+        readonly Dictionary<string, float> _kettleOn = new Dictionary<string, float>();
+
+        /// <summary>What happens off the heat: cooked things cool and rest, just-boiled water soaks what is in it and
+        /// cools, a kettle comes to the boil.</summary>
+        void Tick(float dt)
+        {
+            foreach (var kv in States)
+            {
+                var s = kv.Value;
+                bool heated = _heated.Contains(kv.Key);
+                if (!heated) foreach (var b in s.bits) if (b.cook > 0.5f || b.how.Length > 0) b.rest += dt;
+                if (s.warm > 0 && !heated)
+                {
+                    s.warm -= dt;
+                    var v = Vessel.All.FirstOrDefault(x => x != null && x.Key == kv.Key);
+                    if (v != null && s.water > 0.02f && s.bits.Count > 0) v.HeatAs(dt, "soak");
+                }
+            }
+            if (_kettleOn.Count > 0)
+            {
+                foreach (var k in _kettleOn.Keys.ToList())
+                {
+                    if (Time.time - _kettleOn[k] < Kettle.BoilSeconds) continue;
+                    _kettleOn.Remove(k);
+                    Used["kettle:" + k] = 3;
+                    OthersChanged();
+                    Fx("kettle", k, "done");
+                }
+            }
+        }
+
+        /// <summary>The kettle: fill it at the tap, switch it on, pour the water where it is wanted.</summary>
+        void KettleDo(JObject a, int by, string who)
+        {
+            string k = (string)a["k"], what = (string)a["do"];
+            Used.TryGetValue("kettle:" + k, out int st);      // 0 empty, 1 full and cold, 2 boiling, 3 boiled
+            switch (what)
+            {
+                case "fill": if (st == 0) { Used["kettle:" + k] = 1; Used["kettlew:" + k] = 4; OthersChanged(); Fx("kettle", k, "fill", by); } break;
+                case "on": if (st == 1) { Used["kettle:" + k] = 2; _kettleOn[k] = Time.time; OthersChanged(); Fx("kettle", k, "on", by); } break;
+                case "pour":
+                {
+                    string to = (string)a["to"];
+                    if (st == 0 || to == null) break;
+                    var d = Of(to);
+                    d.water = Mathf.Min(1f, d.water + 0.6f);
+                    if (st == 3) d.warm = 150f;
+                    d.dirty = false;
+                    Used.TryGetValue("kettlew:" + k, out int left);
+                    left--;
+                    if (left <= 0) { Used["kettle:" + k] = 0; Used.Remove("kettlew:" + k); }
+                    else Used["kettlew:" + k] = left;
+                    Changed(to); OthersChanged();
+                    Fx("kettle", to, "pour", by);
+                    if (st != 3) Fx("hint", to, "That water was cold: switch the kettle on first.", by);
+                    break;
+                }
+            }
+        }
 
         /// <summary>The cooker says this pan had heat this frame (so everyone is kept up with how it is doing).</summary>
         public static void Heated(string key) { if (key != null) _heated.Add(key); }
@@ -535,6 +743,10 @@ namespace Together.Cooking
                 case "bag": Games.Sounds.Play("flap", at, 0.5f, 0.55f); if (mine) Games.GamesHub.Hint("Bag tied. It goes out in the wheelie bin at the front.", 3.5f); break;
                 case "pour": Games.Sounds.Play("wash", at, 0.55f, 0.8f); foreach (var s in Sink.All) if (s != null && s.Key == k) s.Splash(); if (mine && text != null) Games.GamesHub.Hint(text, 2f); break;
                 case "news": if (text != null) Together.UI.Toasts.Say("home", text, "binday"); break;
+                case "baste": Games.Sounds.Play("sizzle", at, 0.5f, 0.8f); if (mine) Games.GamesHub.Hint("Basted.", 1.5f); break;
+                case "tipin": Games.Sounds.Play(vessel != null && vessel.Hot ? "sizzle" : "plop", at, 0.55f, 0.8f); if (mine && text != null) Games.GamesHub.Hint(text, 2.5f); break;
+                case "kettle": Games.Sounds.Play(text == "on" ? "click" : text == "done" ? "click" : "wash", at, text == "on" ? 0.3f : 0.45f, text == "done" ? 1.3f : 1f); if (text == "done") Games.Sounds.Play("bubble", at, 0.3f, 1.4f); break;
+                case "bang": Games.Sounds.Play("pop", at, 1f, 0.7f); Games.Sounds.Play("burst", at, 0.6f, 1.6f); Cracker.Heard(k, text); break;
             }
         }
 

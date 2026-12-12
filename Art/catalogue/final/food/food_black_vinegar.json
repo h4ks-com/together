@@ -1,0 +1,18 @@
+{
+ "id": "food_black_vinegar",
+ "cat": "food",
+ "size": [
+  0.071,
+  0.071,
+  0.252
+ ],
+ "tris": 2212,
+ "tris_modelled": 2212,
+ "materials": {
+  "glass_clear": "#E4F4F2",
+  "food_black_vinegar_liquid": "#2A160C",
+  "label_food_black_vinegar": "#F2C230",
+  "plastic_cap_C8202F": "#C8202F"
+ },
+ "marks": {}
+}

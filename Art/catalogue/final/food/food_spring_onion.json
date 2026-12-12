@@ -1,0 +1,19 @@
+{
+ "id": "food_spring_onion",
+ "cat": "food",
+ "size": [
+  0.325,
+  0.058,
+  0.039
+ ],
+ "tris": 5748,
+ "tris_modelled": 5748,
+ "materials": {
+  "food_sonion_white": "#F4F2E4",
+  "food_sonion_pale": "#D5E8AE",
+  "food_sonion_green": "#78B04A",
+  "food_sonion_root": "#E9E1C9",
+  "rubber_band_blue": "#4E7FC8"
+ },
+ "marks": {}
+}

@@ -1,0 +1,19 @@
+{
+ "id": "food_cranberry_sauce",
+ "cat": "food",
+ "size": [
+  0.08,
+  0.08,
+  0.11
+ ],
+ "tris": 2272,
+ "tris_modelled": 2272,
+ "materials": {
+  "glass_clear": "#E4F4F2",
+  "food_cranberry_sauce": "#8E0A20",
+  "food_cranberry_sauce_2": "#6A0818",
+  "label_food_cranberry_sauce": "#8E1F2C",
+  "metal_lid_D8BC78": "#D8BC78"
+ },
+ "marks": {}
+}

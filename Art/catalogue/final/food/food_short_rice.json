@@ -1,0 +1,16 @@
+{
+ "id": "food_short_rice",
+ "cat": "food",
+ "size": [
+  0.144,
+  0.089,
+  0.24
+ ],
+ "tris": 1136,
+ "tris_modelled": 1136,
+ "materials": {
+  "label_food_short_rice": "#2F5D9E",
+  "plastic_short_rice_plain": "#2F5D9E"
+ },
+ "marks": {}
+}

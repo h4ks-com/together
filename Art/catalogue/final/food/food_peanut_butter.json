@@ -1,0 +1,18 @@
+{
+ "id": "food_peanut_butter",
+ "cat": "food",
+ "size": [
+  0.087,
+  0.087,
+  0.12
+ ],
+ "tris": 1840,
+ "tris_modelled": 1840,
+ "materials": {
+  "glass_clear": "#E4F4F2",
+  "food_peanut_butter": "#B8804A",
+  "label_food_peanut_butter": "#C8202F",
+  "metal_lid_C8202F": "#C8202F"
+ },
+ "marks": {}
+}

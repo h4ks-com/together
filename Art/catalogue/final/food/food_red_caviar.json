@@ -1,0 +1,18 @@
+{
+ "id": "food_red_caviar",
+ "cat": "food",
+ "size": [
+  0.092,
+  0.092,
+  0.029
+ ],
+ "tris": 2380,
+ "tris_modelled": 2380,
+ "materials": {
+  "metal_tin_D2C08A": "#D2C08A",
+  "label_food_red_caviar": "#C8202F",
+  "metal_score": "#8E9398",
+  "metal_tin_C6CBD0": "#C6CBD0"
+ },
+ "marks": {}
+}

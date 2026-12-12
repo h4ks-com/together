@@ -1,0 +1,19 @@
+{
+ "id": "food_spaghetti_wholewheat",
+ "cat": "food",
+ "size": [
+  0.154,
+  0.044,
+  0.221
+ ],
+ "tris": 2592,
+ "tris_modelled": 2592,
+ "materials": {
+  "label_food_spaghetti_wholewheat": "#3C6E47",
+  "glass_clear": "#E4F4F2",
+  "plastic_spaghetti_wholewheat_plain": "#3C6E47",
+  "food_spaghetti_wholewheat_fill": "#B1905D",
+  "food_spaghetti_wholewheat": "#C9A46A"
+ },
+ "marks": {}
+}

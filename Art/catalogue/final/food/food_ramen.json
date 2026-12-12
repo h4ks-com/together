@@ -1,0 +1,18 @@
+{
+ "id": "food_ramen",
+ "cat": "food",
+ "size": [
+  0.202,
+  0.138,
+  0.04
+ ],
+ "tris": 4376,
+ "tris_modelled": 4376,
+ "materials": {
+  "plastic_tray_2A2A2E": "#2A2A2E",
+  "food_ramen": "#EDD27A",
+  "glass_clear": "#E4F4F2",
+  "label_food_ramen": "#2A2A2A"
+ },
+ "marks": {}
+}

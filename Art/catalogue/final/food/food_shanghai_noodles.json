@@ -1,0 +1,18 @@
+{
+ "id": "food_shanghai_noodles",
+ "cat": "food",
+ "size": [
+  0.212,
+  0.149,
+  0.04
+ ],
+ "tris": 4636,
+ "tris_modelled": 4636,
+ "materials": {
+  "glass_clear": "#E4F4F2",
+  "food_shanghai_noodles_fill": "#D8D1BE",
+  "food_shanghai_noodles": "#F5EDD8",
+  "label_food_shanghai_noodles": "#1E5AA8"
+ },
+ "marks": {}
+}

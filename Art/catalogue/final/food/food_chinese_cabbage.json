@@ -1,0 +1,19 @@
+{
+ "id": "food_chinese_cabbage",
+ "cat": "food",
+ "size": [
+  0.293,
+  0.133,
+  0.133
+ ],
+ "tris": 4232,
+ "tris_modelled": 4232,
+ "materials": {
+  "food_napa_heart": "#EFF0C4",
+  "food_napa_leaf": "#DDE9A8",
+  "food_napa_top": "#B4D27A",
+  "food_napa_rib": "#F5F3DF",
+  "food_napa_cut": "#E4DCB4"
+ },
+ "marks": {}
+}

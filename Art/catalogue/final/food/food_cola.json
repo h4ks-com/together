@@ -1,0 +1,17 @@
+{
+ "id": "food_cola",
+ "cat": "food",
+ "size": [
+  0.069,
+  0.069,
+  0.12
+ ],
+ "tris": 1884,
+ "tris_modelled": 1884,
+ "materials": {
+  "metal_can": "#CDD2D6",
+  "label_food_cola": "#C8202F",
+  "metal_score": "#8E9398"
+ },
+ "marks": {}
+}

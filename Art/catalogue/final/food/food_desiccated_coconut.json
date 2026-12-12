@@ -1,0 +1,16 @@
+{
+ "id": "food_desiccated_coconut",
+ "cat": "food",
+ "size": [
+  0.115,
+  0.063,
+  0.161
+ ],
+ "tris": 1316,
+ "tris_modelled": 1316,
+ "materials": {
+  "label_food_desiccated_coconut": "#2E7D4F",
+  "plastic_desiccated_coconut_plain": "#2E7D4F"
+ },
+ "marks": {}
+}

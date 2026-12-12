@@ -147,6 +147,12 @@ namespace Together.Cooking
                 if (net != null && net.IsHost) Shop.Buy(net.NameOf(from) ?? "Someone", buy.Select(x => (string)x).ToList(), from, new Vector3((float)ba[0], (float)ba[1], (float)ba[2]), Quaternion.Euler(0, (float?)h["yaw"] ?? 0, 0));
                 return;
             }
+            if (h["trolley"] != null)
+            {
+                // a trolley brought back to the shop: it goes back in the row
+                if (net != null && net.IsHost) HouseLayout.Apply(new HouseLayout.State { key = (string)h["trolley"], id = "sm_trolley", present = false }, true);
+                return;
+            }
             if (h["said"] != null) { Together.UI.Toasts.Say("coin", (string)h["said"], "wallet"); return; }
             if (from != RelayProtocol.HostId || (string)h["n"] != Me) return;
             _mine = (float?)h["bal"] ?? 0f;
@@ -176,10 +182,19 @@ namespace Together.Cooking
             return "Ordered.";
         }
 
-        /// <summary>I pay for these at the corner shop (no delivery to pay): they are set down in a crate at the till.</summary>
+        /// <summary>A trolley is back at the shop (the host takes it away; it stands in the row again).</summary>
+        public static void TrolleyBack(string key)
+        {
+            var net = NetGame.Instance;
+            if (net == null || !net.InRoom || net.IsHost) HouseLayout.Apply(new HouseLayout.State { key = key, id = "sm_trolley", present = false }, true);
+            else net.SendEnvelope(RelayProtocol.HostId, "wallet", new JObject { ["trolley"] = key }.ToString(Formatting.None));
+        }
+
+        /// <summary>I pay for these at the shop (no delivery to pay): they are packed into paper bags at the till, or in
+        /// the trolley I push.</summary>
         public static void BuyMine(List<string> ids, Vector3 at, Quaternion rot)
         {
-            ids = ids.Where(i => Food.Get(i) != null).Take(24).ToList();
+            ids = ids.Where(i => Food.Get(i) != null).Take(60).ToList();
             if (ids.Count == 0) return;
             var net = NetGame.Instance;
             if (Kitchen.Decides) { Buy(net != null ? net.playerName : "Player", ids, 255, at, rot); return; }
@@ -188,14 +203,15 @@ namespace Together.Cooking
 
         public static string Buy(string name, List<string> ids, byte from, Vector3 at, Quaternion rot)
         {
-            ids = ids.Where(i => Food.Get(i) != null).Take(24).ToList();
+            ids = ids.Where(i => Food.Get(i) != null).Take(60).ToList();
             float cost = ids.Select(Food.Get).Sum(i => i.price);
             string said;
+            int bags = (ids.Count + PerBag - 1) / PerBag;
             if (ids.Count == 0) said = "Nothing in the basket.";
-            else if (!Wallet.Spend(name, cost, "the corner shop (" + ids.Count + " things)")) said = "Not enough money: that comes to " + Food.Money(cost) + ".";
+            else if (!Wallet.Spend(name, cost, "the supermarket (" + ids.Count + " things)")) said = "Not enough money: that comes to " + Food.Money(cost) + ".";
             else
             {
-                said = "Paid " + Food.Money(cost) + ". Your shopping is in the crate at the till.";
+                said = "Paid " + Food.Money(cost) + $". Your shopping is packed in {(bags == 1 ? "a paper bag" : bags + " paper bags")}.";
                 if (Kitchen.Instance != null) Kitchen.Instance.StartCoroutine(Deliver(ids, at, rot));
             }
             var net = NetGame.Instance;
@@ -222,8 +238,39 @@ namespace Together.Cooking
             return said;
         }
 
+        public const int PerBag = 8;
+
+        /// <summary>Shopping paid for at the shop: in paper bags side by side (three to a row), up to eight things in each.</summary>
+        static System.Collections.IEnumerator Bag(List<string> ids, Vector3 at, Quaternion rot)
+        {
+            var prefab = Resources.Load<GameObject>("Catalogue/paper_bag");
+            var box = prefab != null ? prefab.GetComponent<BoxCollider>() : null;
+            Vector3 size = box != null ? box.size : new Vector3(0.3f, 0.36f, 0.17f);
+            Vector3 right = rot * Vector3.right, fwd = rot * Vector3.forward;
+            int bags = (ids.Count + PerBag - 1) / PerBag;
+            int across = Mathf.Min(3, bags);
+            for (int b = 0; b < bags; b++)
+            {
+                int col = b % across, row = b / across;
+                Vector3 c = at + right * ((col - (across - 1) / 2f) * (size.x + 0.03f)) - fwd * (row * (size.z + 0.03f));
+                var bagRot = rot * Quaternion.Euler(0, (b % 2 == 0 ? 1 : -1) * 3f, 0);
+                HouseLayout.Apply(new HouseLayout.State { key = HouseLayout.NewKey(), id = "paper_bag", present = true, pos = c, rot = bagRot }, true);
+                // in it: two by two, then a second layer (tall things stand up out of the top)
+                var mine = ids.Skip(b * PerBag).Take(PerBag).ToList();
+                for (int i = 0; i < mine.Count; i++)
+                {
+                    int layer = i / 4, cell = i % 4;
+                    Vector3 p = c + right * ((cell % 2) - 0.5f) * size.x * 0.45f + fwd * ((cell / 2) - 0.5f) * size.z * 0.4f + Vector3.up * (0.012f + layer * size.y * 0.35f);
+                    HouseLayout.Apply(new HouseLayout.State { key = HouseLayout.NewKey(), id = "food_" + mine[i], present = true, pos = p, rot = bagRot * Quaternion.Euler(0, (i * 37) % 30 - 15, 0) }, true);
+                }
+                yield return null;
+            }
+            Debug.Log($"[Shop] packed {ids.Count} things in {bags} paper bag{(bags == 1 ? "" : "s")} at {at}");
+        }
+
         static System.Collections.IEnumerator Deliver(List<string> ids, Vector3? spot = null, Quaternion? turned = null)
         {
+            if (spot != null) { yield return Bag(ids, spot.Value, turned ?? Quaternion.identity); yield break; }
             if (spot == null) yield return new WaitForSeconds(Application.isBatchMode ? 0.5f : 8f);
             Vector3 at; Quaternion rot;
             if (spot != null) { at = spot.Value; rot = turned ?? Quaternion.identity; }

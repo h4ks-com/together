@@ -1,0 +1,16 @@
+{
+ "id": "food_mate_tea",
+ "cat": "food",
+ "size": [
+  0.095,
+  0.04,
+  0.141
+ ],
+ "tris": 216,
+ "tris_modelled": 216,
+ "materials": {
+  "label_food_mate_tea": "#2E7D4F",
+  "paper_card_white": "#F2EFE6"
+ },
+ "marks": {}
+}

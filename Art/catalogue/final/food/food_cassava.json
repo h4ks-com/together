@@ -1,0 +1,20 @@
+{
+ "id": "food_cassava",
+ "cat": "food",
+ "size": [
+  0.312,
+  0.07,
+  0.071
+ ],
+ "tris": 4062,
+ "tris_modelled": 4062,
+ "materials": {
+  "food_cassava_bark": "#7A5236",
+  "food_cassava_scuff": "#A27458",
+  "food_cassava_inner": "#C8988A",
+  "food_cassava_flesh": "#F4EDD8",
+  "food_cassava_cortex": "#E3C6B2",
+  "food_cassava_wax": "#EFE2BE"
+ },
+ "marks": {}
+}

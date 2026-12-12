@@ -1,0 +1,20 @@
+{
+ "id": "food_beef_mince",
+ "cat": "food",
+ "size": [
+  0.2,
+  0.15,
+  0.035
+ ],
+ "tris": 5888,
+ "tris_modelled": 5888,
+ "materials": {
+  "food_beef_mince": "#B8403E",
+  "food_beef_mince_strand": "#A8353A",
+  "food_beef_mince_fat": "#F2D6CC",
+  "plastic_tray_black": "#2C2A30",
+  "glass_film": "#EEF4F6",
+  "label_food_beef_mince": "#8E1F2C"
+ },
+ "marks": {}
+}

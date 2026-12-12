@@ -1,0 +1,64 @@
+{
+ "id": "sm_freezer_chest",
+ "cat": "street",
+ "size": [
+  1.968,
+  1.03,
+  0.898
+ ],
+ "tris": 5684,
+ "tris_modelled": 5684,
+ "materials": {
+  "paint_sm_white": "#FBF8F3",
+  "plastic_sm_dark": "#4A4752",
+  "plastic_sm_mintbump": "#A9D9C4",
+  "rubber_black": "#2A2A2E",
+  "plastic_sm_strip": "#9ED2BE",
+  "paper_sm_promo": "#FFD86B",
+  "paper_sm_ticket": "#FFF9EC",
+  "glass_clear": "#EAF6FF",
+  "lamp_sm_display": "#A8F0FF",
+  "lamp_bulb": "#FFF4DC",
+  "metal_sm_steel": "#CDD2D6",
+  "metal_sm_alu": "#D9DDE0",
+  "metal_sm_wire": "#E4E6E8",
+  "paint_sm_sage": "#8FC2AE"
+ },
+ "marks": {
+  "front": [
+   0.5,
+   0.0,
+   1.38
+  ]
+ },
+ "parts": [
+  {
+   "name": "lid_1",
+   "kind": "drawer"
+  },
+  {
+   "name": "lid_2",
+   "kind": "drawer"
+  }
+ ],
+ "insides": [
+  {
+   "name": "well_1",
+   "part": null,
+   "size": [
+    0.83,
+    0.75,
+    0.506
+   ]
+  },
+  {
+   "name": "well_2",
+   "part": null,
+   "size": [
+    0.83,
+    0.75,
+    0.506
+   ]
+  }
+ ]
+}

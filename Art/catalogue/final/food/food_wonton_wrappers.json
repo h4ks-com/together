@@ -1,0 +1,18 @@
+{
+ "id": "food_wonton_wrappers",
+ "cat": "food",
+ "size": [
+  0.099,
+  0.099,
+  0.033
+ ],
+ "tris": 1040,
+ "tris_modelled": 1040,
+ "materials": {
+  "food_wonton_wrappers_edge": "#DECC90",
+  "food_wonton_wrappers": "#F1DE9C",
+  "glass_clear": "#E4F4F2",
+  "label_food_wonton_wrappers": "#F2C230"
+ },
+ "marks": {}
+}

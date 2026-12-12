@@ -1,0 +1,18 @@
+{
+ "id": "food_fresh_egg_noodles",
+ "cat": "food",
+ "size": [
+  0.202,
+  0.142,
+  0.038
+ ],
+ "tris": 4712,
+ "tris_modelled": 4712,
+ "materials": {
+  "glass_clear": "#E4F4F2",
+  "food_fresh_egg_noodles_fill": "#D3B453",
+  "food_fresh_egg_noodles": "#F0CC5E",
+  "label_food_fresh_egg_noodles": "#F7D23E"
+ },
+ "marks": {}
+}

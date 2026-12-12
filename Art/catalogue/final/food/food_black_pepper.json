@@ -1,0 +1,18 @@
+{
+ "id": "food_black_pepper",
+ "cat": "food",
+ "size": [
+  0.059,
+  0.059,
+  0.14
+ ],
+ "tris": 1540,
+ "tris_modelled": 1540,
+ "materials": {
+  "glass_clear": "#E4F4F2",
+  "food_black_pepper": "#3A3430",
+  "label_food_black_pepper": "#1C1C1C",
+  "plastic_cap_2A2A2E": "#2A2A2E"
+ },
+ "marks": {}
+}

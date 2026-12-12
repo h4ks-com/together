@@ -1,0 +1,19 @@
+{
+ "id": "food_smoked_salmon",
+ "cat": "food",
+ "size": [
+  0.22,
+  0.13,
+  0.016
+ ],
+ "tris": 4764,
+ "tris_modelled": 4764,
+ "materials": {
+  "paper_card_gold": "#E2BC52",
+  "food_smoked_salmon": "#F2803A",
+  "food_smoked_salmon_line": "#F8C49A",
+  "glass_film": "#EEF4F6",
+  "label_food_smoked_salmon": "#1C2A4A"
+ },
+ "marks": {}
+}

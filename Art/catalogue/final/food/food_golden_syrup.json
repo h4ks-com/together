@@ -1,0 +1,16 @@
+{
+ "id": "food_golden_syrup",
+ "cat": "food",
+ "size": [
+  0.077,
+  0.077,
+  0.11
+ ],
+ "tris": 2112,
+ "tris_modelled": 2112,
+ "materials": {
+  "metal_tin_D4B050": "#D4B050",
+  "label_food_golden_syrup": "#2E7D4F"
+ },
+ "marks": {}
+}

@@ -1,0 +1,16 @@
+{
+ "id": "food_black_tea",
+ "cat": "food",
+ "size": [
+  0.095,
+  0.04,
+  0.141
+ ],
+ "tris": 216,
+ "tris_modelled": 216,
+ "materials": {
+  "label_food_black_tea": "#1C1C1C",
+  "paper_card_white": "#F2EFE6"
+ },
+ "marks": {}
+}

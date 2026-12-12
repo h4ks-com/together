@@ -1,0 +1,18 @@
+{
+ "id": "food_passion_fruit",
+ "cat": "food",
+ "size": [
+  0.071,
+  0.057,
+  0.055
+ ],
+ "tris": 3580,
+ "tris_modelled": 3580,
+ "materials": {
+  "food_passion_skin": "#5E3058",
+  "food_passion_speck": "#B89AB2",
+  "food_passion_stem": "#7E8C4A",
+  "food_passion_bract": "#8E9A56"
+ },
+ "marks": {}
+}

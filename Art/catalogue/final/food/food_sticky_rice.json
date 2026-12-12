@@ -1,0 +1,20 @@
+{
+ "id": "food_sticky_rice",
+ "cat": "food",
+ "size": [
+  0.144,
+  0.089,
+  0.24
+ ],
+ "tris": 2838,
+ "tris_modelled": 2838,
+ "materials": {
+  "paper_shelf_shadow": "#3A3632",
+  "label_food_sticky_rice": "#F4F1E8",
+  "glass_clear": "#E4F4F2",
+  "plastic_sticky_rice_plain": "#F4F1E8",
+  "food_sticky_rice_fill": "#DDDAD5",
+  "food_sticky_rice": "#FBF8F2"
+ },
+ "marks": {}
+}

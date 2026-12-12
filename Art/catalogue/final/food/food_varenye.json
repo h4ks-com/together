@@ -1,0 +1,20 @@
+{
+ "id": "food_varenye",
+ "cat": "food",
+ "size": [
+  0.098,
+  0.102,
+  0.121
+ ],
+ "tris": 2672,
+ "tris_modelled": 2672,
+ "materials": {
+  "glass_clear": "#E4F4F2",
+  "food_varenye": "#7A1020",
+  "label_food_varenye": "#8E1F2C",
+  "metal_lid_D8BC78": "#D8BC78",
+  "fabric_lid_B0202E": "#B0202E",
+  "fabric_lid_band": "#E8D8B0"
+ },
+ "marks": {}
+}

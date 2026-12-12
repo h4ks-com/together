@@ -1,0 +1,20 @@
+{
+ "id": "food_leek",
+ "cat": "food",
+ "size": [
+  0.367,
+  0.133,
+  0.045
+ ],
+ "tris": 3540,
+ "tris_modelled": 3540,
+ "materials": {
+  "food_leek_white": "#F3F2E2",
+  "food_leek_pale": "#D3E4A8",
+  "food_leek_green": "#5C8A57",
+  "food_leek_plate": "#D7CDAA",
+  "food_leek_inner": "#8DB672",
+  "food_leek_root": "#E5DBC1"
+ },
+ "marks": {}
+}

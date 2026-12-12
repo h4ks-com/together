@@ -1,0 +1,20 @@
+{
+ "id": "food_beansprouts",
+ "cat": "food",
+ "size": [
+  0.136,
+  0.044,
+  0.201
+ ],
+ "tris": 2592,
+ "tris_modelled": 2592,
+ "materials": {
+  "label_food_beansprouts": "#2E7D4F",
+  "glass_clear": "#E4F4F2",
+  "plastic_beansprouts_plain": "#2E7D4F",
+  "food_beansprouts_fill": "#D5D3C2",
+  "food_beansprouts": "#F2F0DC",
+  "food_beansprouts_2": "#D8CC72"
+ },
+ "marks": {}
+}

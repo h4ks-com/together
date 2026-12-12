@@ -1,0 +1,17 @@
+{
+ "id": "food_chopped_tomatoes",
+ "cat": "food",
+ "size": [
+  0.077,
+  0.077,
+  0.11
+ ],
+ "tris": 2636,
+ "tris_modelled": 2636,
+ "materials": {
+  "metal_tin_C6CBD0": "#C6CBD0",
+  "label_food_chopped_tomatoes": "#C8202F",
+  "metal_score": "#8E9398"
+ },
+ "marks": {}
+}

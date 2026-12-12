@@ -334,8 +334,27 @@ namespace Together.Phone
                     ["balance"] = Together.Cooking.Wallet.Mine, ["today"] = System.DateTime.Now.ToString("d MMM", System.Globalization.CultureInfo.InvariantCulture), ["pocket"] = Together.Cooking.Wallet.PocketMoney, ["delivery"] = Together.Cooking.Shop.Delivery,
                     ["log"] = new JArray(Together.Cooking.Wallet.MyLog.Select(e => new JObject { ["why"] = e.why, ["amount"] = e.amount, ["when"] = e.when })),
                 },
-                ["shop"] = new JArray(Together.Cooking.Food.All.Select(i => new JObject { ["id"] = i.id, ["name"] = i.name, ["kind"] = i.kind, ["price"] = i.price, ["uses"] = i.uses, ["colour"] = "#" + ColorUtility.ToHtmlStringRGB(i.raw) })),
+                ["shop"] = new JArray(Together.Cooking.Food.All.Select(i => new JObject { ["id"] = i.id, ["name"] = i.name, ["kind"] = i.kind, ["price"] = i.price, ["uses"] = i.uses, ["colour"] = "#" + ColorUtility.ToHtmlStringRGB(i.raw), ["aisle"] = i.aisle, ["xmas"] = i.Christmassy })),
+                ["aisles"] = new JArray(Together.Cooking.Food.Aisles.Select(a => new JObject { ["id"] = a.id, ["name"] = a.name, ["where"] = ShopWhere(a.id) })),
             };
+        }
+
+        /// <summary>Where a section of the goods is in the supermarket, in a few words (for the phone's shop).</summary>
+        static string ShopWhere(string aisle)
+        {
+            int k = System.Array.IndexOf(Together.Build.CornerShop.AisleIds, aisle);
+            if (k >= 0) return "aisle " + (k + 1);
+            switch (aisle)
+            {
+                case "fresh": return "crates by the door";
+                case "bakery": return "racks on the right";
+                case "drinks": return "fridges on the right";
+                case "snacks": return "end of aisle 1";
+                case "xmas": return "Christmas displays";
+                case "meat": case "dairy": case "chill": return "chillers at the back";
+                case "frozen": return "freezers at the back";
+                default: return "";
+            }
         }
 
         /// <summary>What a room's switch turned off, so that switching it back on brings back the same things.</summary>

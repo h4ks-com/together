@@ -1,0 +1,17 @@
+{
+ "id": "food_ho_fun",
+ "cat": "food",
+ "size": [
+  0.222,
+  0.156,
+  0.036
+ ],
+ "tris": 2932,
+ "tris_modelled": 2932,
+ "materials": {
+  "glass_clear": "#E4F4F2",
+  "food_ho_fun": "#F8F6F0",
+  "label_food_ho_fun": "#E43B2E"
+ },
+ "marks": {}
+}

@@ -969,4 +969,15 @@ def cook_kit(tk):
     st = tk.lathe('stream', [(0, -0.5), (0.0048, -0.5), (0.0052, -0.3), (0.0058, -0.1), (0.0064, -0.01), (0.006, 0.0), (0, 0.0)], (0, 0, 0), plain, c, segs=10, pleats=(3, 0.06), resample=0)
     _map(st, lambda p: (p.x, p.y, p.z + 0.5))       # stood on the tray to be measured with the rest; its pivot is its top
     put('stream', st, x, origin=(0, 0, 0.5))
+    # more shapes (made in meatkit.py): leaf, pea, dumpling, bun, flecks, nest, carved, prawn, roastie, pudding, on a
+    # second tray behind the first so the kit stays as long as it was (its size in items.json)
+    import meatkit
+    Y, x2 = 0.25, -0.02
+    for name, make, w in meatkit.KIT:
+        obs = make(c, plain)
+        move(obs, (0, Y, 0))
+        x2 += w / 2
+        put(name, obs, x2, origin=(0, Y, 0))
+        x2 += w / 2 + 0.03
+    tk.box('tray2', -0.06, Y - 0.09, -0.004, x2 + 0.03, Y + 0.09, 0.0, tray, c)
     tk.box('tray', -0.06, -0.12, -0.004, x + 0.06, 0.12, 0.0, tray, c)

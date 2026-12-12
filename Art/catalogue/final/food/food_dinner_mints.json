@@ -1,0 +1,15 @@
+{
+ "id": "food_dinner_mints",
+ "cat": "food",
+ "size": [
+  0.201,
+  0.124,
+  0.026
+ ],
+ "tris": 208,
+ "tris_modelled": 208,
+ "materials": {
+  "label_food_dinner_mints": "#1C3A2A"
+ },
+ "marks": {}
+}

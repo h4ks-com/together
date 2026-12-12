@@ -1,0 +1,19 @@
+{
+ "id": "food_chocolate_sprinkles",
+ "cat": "food",
+ "size": [
+  0.108,
+  0.059,
+  0.151
+ ],
+ "tris": 2838,
+ "tris_modelled": 2838,
+ "materials": {
+  "label_food_chocolate_sprinkles": "#5A3620",
+  "glass_clear": "#E4F4F2",
+  "plastic_chocolate_sprinkles_plain": "#5A3620",
+  "food_chocolate_sprinkles_fill": "#331C13",
+  "food_chocolate_sprinkles": "#3A2016"
+ },
+ "marks": {}
+}

@@ -1,0 +1,17 @@
+{
+ "id": "cracker",
+ "cat": "kitchen",
+ "size": [
+  0.328,
+  0.051,
+  0.05
+ ],
+ "tris": 4892,
+ "tris_modelled": 4892,
+ "materials": {
+  "metal_foil_red": "#C8202F",
+  "metal_foil_gold": "#E2B84C",
+  "paper_cracker_inside": "#F6EEDC"
+ },
+ "marks": {}
+}

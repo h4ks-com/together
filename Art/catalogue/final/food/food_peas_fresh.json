@@ -1,0 +1,16 @@
+{
+ "id": "food_peas_fresh",
+ "cat": "food",
+ "size": [
+  0.182,
+  0.052,
+  0.261
+ ],
+ "tris": 1180,
+ "tris_modelled": 1180,
+ "materials": {
+  "label_food_peas_fresh": "#3C6E47",
+  "plastic_peas_fresh_plain": "#3C6E47"
+ },
+ "marks": {}
+}

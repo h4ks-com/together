@@ -1,0 +1,28 @@
+{
+ "id": "sm_aisle_sign",
+ "cat": "street",
+ "size": [
+  1.2,
+  0.055,
+  1.15
+ ],
+ "tris": 3860,
+ "tris_modelled": 3860,
+ "materials": {
+  "paint_sm_green": "#5E9E78",
+  "paint_sign_face": "#FBF7EE",
+  "metal_sm_chrome": "#DDE3E7"
+ },
+ "marks": {
+  "text_front": [
+   0.5,
+   0.152,
+   0.797
+  ],
+  "text_back": [
+   0.5,
+   0.152,
+   0.203
+  ]
+ }
+}

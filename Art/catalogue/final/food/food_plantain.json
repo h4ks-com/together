@@ -1,0 +1,20 @@
+{
+ "id": "food_plantain",
+ "cat": "food",
+ "size": [
+  0.268,
+  0.079,
+  0.045
+ ],
+ "tris": 3612,
+ "tris_modelled": 3612,
+ "materials": {
+  "food_plantain_yellow": "#E3C25A",
+  "food_plantain_patch": "#4C3C2E",
+  "food_plantain_brown": "#8E6C40",
+  "food_plantain_stalk": "#6B5A3A",
+  "food_plantain_cut": "#C4AE7A",
+  "food_plantain_tip": "#3E3228"
+ },
+ "marks": {}
+}

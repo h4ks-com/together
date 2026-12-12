@@ -1,0 +1,20 @@
+{
+ "id": "food_prawn_crackers",
+ "cat": "food",
+ "size": [
+  0.168,
+  0.048,
+  0.241
+ ],
+ "tris": 2584,
+ "tris_modelled": 2584,
+ "materials": {
+  "label_food_prawn_crackers": "#E86A8A",
+  "glass_clear": "#E4F4F2",
+  "plastic_prawn_crackers_plain": "#E86A8A",
+  "food_prawn_crackers_fill": "#DAD5C9",
+  "food_prawn_crackers": "#F8F2E4",
+  "food_prawn_crackers_2": "#F4C9C2"
+ },
+ "marks": {}
+}

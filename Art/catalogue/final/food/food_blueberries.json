@@ -1,0 +1,21 @@
+{
+ "id": "food_blueberries",
+ "cat": "food",
+ "size": [
+  0.121,
+  0.091,
+  0.035
+ ],
+ "tris": 6856,
+ "tris_modelled": 6856,
+ "materials": {
+  "glass_clear": "#E6F4F7",
+  "paper_label_white": "#FBF8F0",
+  "paper_label_blue": "#5A6EB0",
+  "paper_tag_ink": "#4A4038",
+  "food_blueberry": "#4E5E96",
+  "food_blueberry_deep": "#3F4C82",
+  "food_blueberry_crown": "#2E2C48"
+ },
+ "marks": {}
+}

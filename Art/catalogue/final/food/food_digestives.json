@@ -1,0 +1,16 @@
+{
+ "id": "food_digestives",
+ "cat": "food",
+ "size": [
+  0.211,
+  0.066,
+  0.063
+ ],
+ "tris": 576,
+ "tris_modelled": 576,
+ "materials": {
+  "label_food_digestives": "#1E5AA8",
+  "plastic_digestives_plain": "#1E5AA8"
+ },
+ "marks": {}
+}

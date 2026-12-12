@@ -1,0 +1,18 @@
+{
+ "id": "food_mozzarella",
+ "cat": "food",
+ "size": [
+  0.109,
+  0.141,
+  0.041
+ ],
+ "tris": 1788,
+ "tris_modelled": 1788,
+ "materials": {
+  "label_food_mozzarella": "#1F7A3E",
+  "glass_clear": "#E4F4F2",
+  "plastic_mozzarella_plain": "#1F7A3E",
+  "food_mozzarella_fill": "#DDDCD7"
+ },
+ "marks": {}
+}

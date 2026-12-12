@@ -1,0 +1,27 @@
+{
+ "id": "cook_gravy_boat",
+ "cat": "kitchen",
+ "size": [
+  0.219,
+  0.14,
+  0.08
+ ],
+ "tris": 4756,
+ "tris_modelled": 4756,
+ "materials": {
+  "ceramic_gravy_cream": "#F8F1E3",
+  "ceramic_gravy_gold": "#D9B36A"
+ },
+ "marks": {
+  "floor": [
+   0.5,
+   0.213,
+   0.5
+  ],
+  "rim": [
+   0.208,
+   0.655,
+   0.5
+  ]
+ }
+}

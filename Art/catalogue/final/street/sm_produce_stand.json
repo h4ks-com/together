@@ -1,0 +1,19 @@
+{
+ "id": "sm_produce_stand",
+ "cat": "street",
+ "size": [
+  1.81,
+  1.136,
+  0.999
+ ],
+ "tris": 8492,
+ "tris_modelled": 8492,
+ "materials": {
+  "wood_sm_pine": "#E2BC86",
+  "wood_sm_pine_end": "#D3A872",
+  "paint_sm_print": "#6E5236",
+  "wood_sm_oak_dark": "#A97A4C",
+  "wood_sm_oak": "#C99A66"
+ },
+ "marks": {}
+}

@@ -1,0 +1,16 @@
+{
+ "id": "food_fuba",
+ "cat": "food",
+ "size": [
+  0.14,
+  0.04,
+  0.201
+ ],
+ "tris": 1180,
+ "tris_modelled": 1180,
+ "materials": {
+  "label_food_fuba": "#F2C230",
+  "plastic_fuba_plain": "#F2C230"
+ },
+ "marks": {}
+}

@@ -1,0 +1,26 @@
+{
+ "id": "food_turkey",
+ "cat": "food",
+ "size": [
+  0.35,
+  0.438,
+  0.281
+ ],
+ "tris": 11788,
+ "tris_modelled": 11788,
+ "materials": {
+  "food_turkey_skin": "#F4D2BC",
+  "food_turkey_skin_warm": "#EFC2A6",
+  "food_turkey_knuckle": "#F3E6D4",
+  "food_turkey_cavity": "#C47E70",
+  "food_turkey_crease": "#D49C80",
+  "food_turkey_pore": "#E2AE92",
+  "fabric_butcher_string": "#F4EEE2",
+  "glass_film": "#EEF4F6",
+  "plastic_bag_print_red": "#B8242E",
+  "plastic_bag_print_gold": "#E2B84C",
+  "plastic_bag_print_green": "#2E5A3A",
+  "plastic_handle_red": "#C8202F"
+ },
+ "marks": {}
+}

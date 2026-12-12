@@ -1,0 +1,17 @@
+{
+ "id": "food_chilli",
+ "cat": "food",
+ "size": [
+  0.102,
+  0.025,
+  0.016
+ ],
+ "tris": 1322,
+ "tris_modelled": 1322,
+ "materials": {
+  "food_chilli_red": "#D73E30",
+  "food_chilli_calyx": "#5F8E3F",
+  "food_chilli_stem": "#6E8E44"
+ },
+ "marks": {}
+}

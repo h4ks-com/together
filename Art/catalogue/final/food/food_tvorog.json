@@ -1,0 +1,15 @@
+{
+ "id": "food_tvorog",
+ "cat": "food",
+ "size": [
+  0.113,
+  0.068,
+  0.037
+ ],
+ "tris": 228,
+ "tris_modelled": 228,
+ "materials": {
+  "label_food_tvorog": "#2E7D4F"
+ },
+ "marks": {}
+}

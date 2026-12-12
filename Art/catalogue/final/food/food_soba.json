@@ -1,0 +1,21 @@
+{
+ "id": "food_soba",
+ "cat": "food",
+ "size": [
+  0.254,
+  0.09,
+  0.028
+ ],
+ "tris": 954,
+ "tris_modelled": 954,
+ "materials": {
+  "label_food_soba": "#5B4A3A",
+  "paper_card_white": "#F2EFE6",
+  "glass_clear": "#E4F4F2",
+  "food_soba": "#9C8A6E",
+  "food_soba_2": "#A8957A",
+  "paper_soba_band": "#F4EEDC",
+  "paper_soba_band_red": "#B8282E"
+ },
+ "marks": {}
+}

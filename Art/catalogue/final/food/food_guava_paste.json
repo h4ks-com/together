@@ -1,0 +1,15 @@
+{
+ "id": "food_guava_paste",
+ "cat": "food",
+ "size": [
+  0.161,
+  0.1,
+  0.054
+ ],
+ "tris": 208,
+ "tris_modelled": 208,
+ "materials": {
+  "label_food_guava_paste": "#C8202F"
+ },
+ "marks": {}
+}

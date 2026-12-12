@@ -1,0 +1,19 @@
+{
+ "id": "food_instant_coffee",
+ "cat": "food",
+ "size": [
+  0.101,
+  0.101,
+  0.14
+ ],
+ "tris": 2480,
+ "tris_modelled": 2480,
+ "materials": {
+  "glass_clear": "#E4F4F2",
+  "food_instant_coffee": "#3A2418",
+  "food_instant_coffee_2": "#6A4A30",
+  "label_food_instant_coffee": "#3A2418",
+  "metal_lid_2A1A14": "#2A1A14"
+ },
+ "marks": {}
+}

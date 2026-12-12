@@ -1,0 +1,15 @@
+{
+ "id": "food_bread_sauce",
+ "cat": "food",
+ "size": [
+  0.109,
+  0.14,
+  0.008
+ ],
+ "tris": 560,
+ "tris_modelled": 560,
+ "materials": {
+  "label_food_bread_sauce": "#E2B84C"
+ },
+ "marks": {}
+}

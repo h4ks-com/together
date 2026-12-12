@@ -1,0 +1,15 @@
+{
+ "id": "food_ready_icing",
+ "cat": "food",
+ "size": [
+  0.163,
+  0.096,
+  0.048
+ ],
+ "tris": 228,
+ "tris_modelled": 228,
+ "materials": {
+  "label_food_ready_icing": "#1E5AA8"
+ },
+ "marks": {}
+}

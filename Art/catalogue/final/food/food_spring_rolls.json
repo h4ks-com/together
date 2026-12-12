@@ -1,0 +1,15 @@
+{
+ "id": "food_spring_rolls",
+ "cat": "food",
+ "size": [
+  0.221,
+  0.132,
+  0.044
+ ],
+ "tris": 208,
+ "tris_modelled": 208,
+ "materials": {
+  "label_food_spring_rolls": "#D52B1E"
+ },
+ "marks": {}
+}

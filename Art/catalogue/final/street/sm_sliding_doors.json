@@ -1,0 +1,36 @@
+{
+ "id": "sm_sliding_doors",
+ "cat": "street",
+ "size": [
+  2.6,
+  1.406,
+  2.412
+ ],
+ "tris": 7060,
+ "tris_modelled": 7060,
+ "materials": {
+  "metal_sm_alu": "#D9DDE0",
+  "rubber_black": "#2A2A2E",
+  "metal_sm_steel": "#CDD2D6",
+  "plastic_sm_dark": "#4A4752",
+  "glass_shop_scanner": "#2B3440",
+  "lamp_sm_ready": "#9EF0B0",
+  "glass_clear": "#EAF6FF",
+  "paint_sm_white": "#FBF8F3",
+  "paint_sm_mint": "#BFE3D0",
+  "metal_chrome": "#DDE2E6",
+  "fabric_sm_mat": "#5B544F"
+ },
+ "marks": {},
+ "parts": [
+  {
+   "name": "door_l",
+   "kind": "drawer"
+  },
+  {
+   "name": "door_r",
+   "kind": "drawer"
+  }
+ ],
+ "insides": []
+}

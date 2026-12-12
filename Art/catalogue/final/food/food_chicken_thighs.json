@@ -1,0 +1,22 @@
+{
+ "id": "food_chicken_thighs",
+ "cat": "food",
+ "size": [
+  0.2,
+  0.15,
+  0.032
+ ],
+ "tris": 5648,
+ "tris_modelled": 5648,
+ "materials": {
+  "paper_soaker_pad": "#F7F7F2",
+  "food_chicken_thigh_meat": "#EFB1A2",
+  "food_chicken_skin": "#F3CDB4",
+  "food_chicken_pore": "#E6B49A",
+  "food_chicken_bone": "#F4E6D4",
+  "plastic_tray_white": "#F3F1EC",
+  "glass_film": "#EEF4F6",
+  "label_food_chicken_thighs": "#F2C230"
+ },
+ "marks": {}
+}

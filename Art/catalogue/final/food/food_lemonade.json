@@ -1,0 +1,18 @@
+{
+ "id": "food_lemonade",
+ "cat": "food",
+ "size": [
+  0.103,
+  0.103,
+  0.301
+ ],
+ "tris": 2378,
+ "tris_modelled": 2378,
+ "materials": {
+  "glass_clear": "#E4F4F2",
+  "food_lemonade_drink": "#F2F0D8",
+  "label_food_lemonade": "#F2DC3A",
+  "plastic_cap_1E5AA8": "#1E5AA8"
+ },
+ "marks": {}
+}

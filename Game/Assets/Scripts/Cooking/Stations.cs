@@ -57,7 +57,8 @@ namespace Together.Cooking
             string into = Kitchen.Label(v.GetComponent<Placed>().catalogueId) ?? "pan";
             string prep = v.kind == Vessel.Kind.Plate ? " on the " : " in the ";
             if (ing.id == "egg" && !Chopped) return "crack";
-            if (ing.form == "liquid" || ing.form == "powder" || ing.form == "strand" || ing.form == "grain") return "pour";
+            if (ing.Seasoning) return ing.form == "sauce" ? "splash" : ing.form == "herb" ? "sprinkle" : "add a spoonful";
+            if (ing.form == "liquid" || ing.form == "powder" || ing.form == "strand" || ing.form == "grain" || ing.form == "pea") return "pour";
             return "add";
         }
 
@@ -65,10 +66,11 @@ namespace Together.Cooking
         {
             var ing = Ing;
             if (ing == null) return null;
+            if (ing.id == "crackers") return "take a cracker";
             if (!Chopped && ing.chops && BoardUnder() != null) return "chop";
             var v = VesselNear();
             if (v != null) return AddWords(ing, v);
-            if (ing.rawOk) return "eat";
+            if (ing.rawOk) return ing.Drink ? "drink" : "eat";
             return null;
         }
 
@@ -76,6 +78,7 @@ namespace Together.Cooking
         {
             var ing = Ing;
             if (ing == null || _p == null || _p.key == null) return;
+            if (ing.id == "crackers") { Kitchen.Do("cracker", new JObject { ["f"] = _p.key }); return; }
             if (!Chopped && ing.chops && BoardUnder() != null) { Kitchen.Do("chop", new JObject { ["f"] = _p.key }); return; }
             var v = VesselNear();
             if (v != null) { Kitchen.Do("add", new JObject { ["f"] = _p.key, ["k"] = v.Key }); return; }
@@ -282,9 +285,9 @@ namespace Together.Cooking
             foreach (var v in Vessel.All)
             {
                 if (v == null || !v.gameObject.activeInHierarchy || v.Key == null) continue;
-                if (v.kind == Vessel.Kind.Pan || v.kind == Vessel.Kind.Pot)
+                if (v.OnHob)
                 {
-                    int i = mask != 0 ? RingNear(v.transform.position, 0.12f) : -1;
+                    int i = mask != 0 ? RingNear(v.transform.position, v.kind == Vessel.Kind.Tin ? 0.2f : 0.12f) : -1;
                     if (i >= 0 && (mask & (1 << i)) != 0)
                     {
                         // (a barbecue's lid must be up for a pan to sit on it; its fire heats whatever is there)

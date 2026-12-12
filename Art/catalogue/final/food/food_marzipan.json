@@ -1,0 +1,15 @@
+{
+ "id": "food_marzipan",
+ "cat": "food",
+ "size": [
+  0.163,
+  0.096,
+  0.048
+ ],
+ "tris": 228,
+ "tris_modelled": 228,
+ "materials": {
+  "label_food_marzipan": "#F2C230"
+ },
+ "marks": {}
+}

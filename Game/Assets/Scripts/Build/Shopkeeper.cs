@@ -111,7 +111,9 @@ You speak plainly and warmly, in short sentences, the way a friendly shopkeeper 
         static bool _loading, _told;
         static byte[] _arrived;        // a guest's copy of the body, if it came before the shop was built
         static NetGame _hookedTo; static bool _hookedOnce, _testStarted;
-        public static readonly bool Testing = Array.IndexOf(Environment.GetCommandLineArgs(), "-tg-keepertest") >= 0;
+        /// <summary>A test of the shopkeeper (-tg-keepertest), or of the two of them working together (-tg-matetest).</summary>
+        public static readonly bool Testing = Array.IndexOf(Environment.GetCommandLineArgs(), "-tg-keepertest") >= 0 || Array.IndexOf(Environment.GetCommandLineArgs(), "-tg-matetest") >= 0;
+        public static readonly bool MateTesting = Array.IndexOf(Environment.GetCommandLineArgs(), "-tg-matetest") >= 0;
 
         public bool Present => _body != null;
         /// <summary>The shopkeeper counts as somebody: hands and paint find them under this number, as they find a player under theirs.</summary>
@@ -128,7 +130,7 @@ You speak plainly and warmly, in short sentences, the way a friendly shopkeeper 
 
         // ------------------------------------------------------------------ being there
 
-        void Awake() { Instance = this; LoadMemory(); }
+        void Awake() { Instance = this; Work = new ShopWork(this); LoadMemory(); }
         void OnDestroy() { if (Instance == this) Instance = null; }
 
         /// <summary>The shop has been built (again: it is whenever the street changes). The shopkeeper is not part of it:
@@ -140,15 +142,17 @@ You speak plainly and warmly, in short sentences, the way a friendly shopkeeper 
             if (k == null) return;
             MapDirty();
             k._doorsAt = 0;
+            ShopMate.ShopBuilt();
             if (Application.isBatchMode && !Testing) return;
             if (Decides) k.LoadMine();
-            if (Testing && !_testStarted) { _testStarted = true; k.StartCoroutine(k.Test()); }
+            if (Testing && !_testStarted) { _testStarted = true; k.StartCoroutine(MateTesting ? k.MateTest() : k.Test()); }
         }
 
         public static void Hook()
         {
             if (Net == null) return;
             if (Instance == null) new GameObject("Shopkeeper").AddComponent<Shopkeeper>();
+            ShopMate.Hook();
             FoodHook();
             if (_hookedTo == Net) return;
             _hookedTo = Net;
@@ -176,9 +180,11 @@ You speak plainly and warmly, in short sentences, the way a friendly shopkeeper 
                     case "shop.voice": if (host && k != null) k.Play(Decode(data)); break;
                     case "shop.face": if (host && k != null && _body != null) _body.SetFace(header, 4f); break;
                     case "shop.emote": if (host && k != null && _body != null) _body.PlayEmote(header); break;
-                    case "shop.ring": if (host && k != null) k.RingMine(); break;
+                    case "shop.ring": if (host && k != null) k.RingMine(int.TryParse(header, out int number) ? number : 1); break;
                     case "shop.knock": if (int.TryParse(header, out int door)) Knocked(from, door); break;
                     case "shop.event": if (k != null && Decides) k.Event(Net.NameOf(from) ?? "Someone", from, header); break;
+                    case "shop.board": if (host && !Decides) ShopBoard.Heard(header); break;
+                    case "shop.fill": if (host && !Decides) HeardFill(header); break;
                 }
             };
             Net.PlayerJoined += (id, name) =>
@@ -191,7 +197,7 @@ You speak plainly and warmly, in short sentences, the way a friendly shopkeeper 
             if (_hookedOnce) return;
             _hookedOnce = true;
             NetGame.Spoke += (id, text, typed) => { if (Instance != null && Decides) Instance.Heard(id, text); };
-            NetGame.VoiceWanted = id => Instance != null && Decides && Instance.Present && Instance.Hears(Net.TransformOfPlayer(id));
+            NetGame.VoiceWanted = id => Instance != null && Decides && (Instance.Present && Instance.Hears(Net.TransformOfPlayer(id)) || ShopMate.Here && ShopMate.Instance.Hears(Net.TransformOfPlayer(id)));
             NetGame.MicFrame += frame => { if (Instance != null) Instance.MyMic(frame); };
             ShopBasket.Changed += () => { if (Instance != null) Instance.Tell("basket " + string.Join(",", ShopBasket.Things)); };
             Street.Changed += MapDirty;
@@ -266,11 +272,7 @@ You speak plainly and warmly, in short sentences, the way a friendly shopkeeper 
 
         public bool InShop(Transform who) => who != null && InShopAt(who.position);
 
-        public bool InShopAt(Vector3 p)
-        {
-            if (floor == null) return false;
-            return Vector3.Distance(new Vector3(p.x, floor.centre.y, p.z), floor.centre) < 5.4f && Mathf.Abs(p.y - floor.centre.y) < 2.5f;
-        }
+        public bool InShopAt(Vector3 p) => floor != null && floor.Inside(p);
 
         bool _meInside;
 
@@ -290,10 +292,10 @@ You speak plainly and warmly, in short sentences, the way a friendly shopkeeper 
                     UI.Toasts.Say("home", "Nobody keeps the shop yet: choose the shopkeeper's avatar under World Settings.", "shop");
                 }
             }
-            if (Decides) MapUpdate();
+            if (Decides) { MapUpdate(); ShopBoard.Watch(); }
             if (_body == null) return;
             _body.seated = false;
-            if (Decides) { Walk(); SendWhere(); }
+            if (Decides) { Walk(); Work.Carry(); SendWhere(); }
             else FollowHost();
             if (_speech != null && _head != null) _speech.SetAnchor(_head);
 
@@ -312,6 +314,7 @@ You speak plainly and warmly, in short sentences, the way a friendly shopkeeper 
             {
                 Locks();
                 Routine();
+                Work.Tick();
                 // paint on them: wiped off once nobody has been near for a little while
                 if (Everybody().Any(b => b.at != null && Vector3.Distance(b.at.position, _pos) < 12f)) _emptySince = Time.time;
                 else if (Time.time - _emptySince > 40f && Games.Mess.OnPerson(Id) > 0) { Games.Mess.Wash(Id, true); Note("[You have wiped the paint off yourself.]"); }
@@ -358,9 +361,10 @@ You speak plainly and warmly, in short sentences, the way a friendly shopkeeper 
 
         float _mouth;
 
-        struct Body { public string name; public Transform at; public byte id; }
+        internal struct Body { public string name; public Transform at; public byte id; }
 
-        IEnumerable<Body> Everybody()
+        /// <summary>The people in the room (players and companions), with where they are.</summary>
+        internal static IEnumerable<Body> Everybody()
         {
             if (Net == null) yield break;
             if (!NetGame.Headless) { var me = Net.TransformOfPlayer((byte)Net.MyId); if (me != null) yield return new Body { name = Net.playerName, at = me, id = (byte)Net.MyId }; }
@@ -399,7 +403,11 @@ You speak plainly and warmly, in short sentences, the way a friendly shopkeeper 
                     c.inside = true; c.basket = Ids(rest);
                     _potterAt = 0;
                     if (AmInShop) Notice($"{who} has come into the shop.", true);
-                    else Notice($"The door chime on your phone: {who} has just gone into your shop, and you are not there (you are {WhereAmI()}{(floor != null ? $", about {FlatDistance(_pos, floor.keeperAt):0} m from your counter" : "")}). The self-checkout works without you; your till doesn't.", true);
+                    else if (ShopMate.Here && ShopMate.Instance.HandWorking) Notice($"The door chime on your phone: {who} has just gone into your shop. You are {WhereAmI()}; {ShopMate.NameNow} is there.", false);
+                    else Notice($"The door chime on your phone: {who} has just gone into your shop, and you are not there (you are {WhereAmI()}{(floor != null ? $", about {FlatDistance(_pos, floor.keeperAt):0} m from your till" : "")}). The self-checkouts work without you; the tills don't.", true);
+                    break;
+                case "trolley":
+                    Note($"[{who} put a trolley back in the row.]");
                     break;
                 case "left":
                     if (!c.inside) break;
@@ -411,13 +419,30 @@ You speak plainly and warmly, in short sentences, the way a friendly shopkeeper 
                     break;
                 case "sold":
                 {
-                    // sold <self|till|rung> <total> <ids>
+                    // sold <self|till|rung>[till number] <total> <ids>
                     var parts = rest.Split(new[] { ' ' }, 3);
+                    int tillNo = 0;
+                    if (parts.Length > 0)
+                    {
+                        string kind = parts[0].TrimEnd('0', '1', '2', '3', '4', '5', '6', '7', '8', '9');
+                        int.TryParse(parts[0].Substring(kind.Length), out tillNo);
+                        parts[0] = kind;
+                    }
                     c.basket.Clear();
                     if (parts.Length < 2) break;
                     string things = parts.Length > 2 ? BasketText(Ids(parts[2])) : "their shopping";
-                    if (parts[0] == "rung") { _rung?.TrySetResult($"rung up: {who} paid £{parts[1]} for {things}; it is in the crate on the counter"); _rung = null; }
-                    else Notice(parts[0] == "self" ? $"{who} paid £{parts[1]} at the self-checkout, for {things}." : $"{who} paid £{parts[1]} at your till, for {things}. It is in the crate on the counter.", parts[0] != "self");
+                    // (what someone else took off the shelves in their own game leaves its gaps here too, to be filled)
+                    if (parts.Length > 2 && id != Net.MyId && floor != null)
+                        foreach (var g in Ids(parts[2])) floor.All.FirstOrDefault(x => x.id == g && !x.gone)?.Take();
+                    if (parts[0] == "rung") { _rung?.TrySetResult($"rung up: {who} paid £{parts[1]} for {things}; it is packed in paper bags at the till"); _rung = null; }
+                    else
+                    {
+                        string at = tillNo > 0 ? (parts[0] == "self" ? $"self-checkout {tillNo}" : $"till {tillNo}") : parts[0] == "self" ? "a self-checkout" : "a till";
+                        string line = parts[0] == "self" ? $"{who} paid £{parts[1]} at {at}, for {things}." : $"{who} paid £{parts[1]} at {at}, for {things}; it is packed in paper bags.";
+                        // (spoken to only when it was the till they are on: someone else's till is just heard about)
+                        Notice(line, parts[0] != "self" && Work.Till != null && (tillNo == 0 || Work.Till.number == tillNo));
+                        if (ShopMate.Here) ShopMate.Instance.Told(line);
+                    }
                     break;
                 }
                 case "short":
@@ -427,13 +452,80 @@ You speak plainly and warmly, in short sentences, the way a friendly shopkeeper 
             }
         }
 
-        TaskCompletionSource<string> _rung;
+        static TaskCompletionSource<string> _rung;
 
-        /// <summary>The shopkeeper rang my basket up: I pay, as at the till.</summary>
-        void RingMine()
+        /// <summary>The shopkeeper (or the co-worker) rang my basket up at a till: I pay, as at the till.</summary>
+        void RingMine(int number)
         {
-            var till = floor != null ? floor.GetComponentsInChildren<ShopTill>().FirstOrDefault(t => !t.self) : null;
+            var till = floor != null ? floor.tills.FirstOrDefault(t => t != null && !t.self && t.number == number) ?? floor.tills.FirstOrDefault(t => t != null && !t.self) : null;
             if (till != null) till.Pay(true);
+        }
+
+        /// <summary>Why a customer's shopping can't be rung up (null: it can).</summary>
+        internal static string CanRingUp(string who)
+        {
+            var c = _customers.Values.FirstOrDefault(x => string.Equals(x.name, (who ?? "").Trim(), StringComparison.OrdinalIgnoreCase));
+            if (c == null || !c.inside) return who + " isn't in the shop";
+            if (c.basket.Count == 0) return c.name + "'s basket is empty: there is nothing to ring up";
+            return null;
+        }
+
+        /// <summary>Rings up a customer's shopping at a till (whoever is at it): they pay in their own game, and what
+        /// came of it is the answer.</summary>
+        internal static async Task<string> RingUp(string who, int till)
+        {
+            var c = _customers.Values.FirstOrDefault(x => string.Equals(x.name, (who ?? "").Trim(), StringComparison.OrdinalIgnoreCase));
+            if (c == null) return who + " isn't in the shop";
+            _rung = new TaskCompletionSource<string>();
+            var waiting = _rung;
+            if (Testing) Instance?.Event(c.name, c.id, "sold rung 1.00 " + string.Join(",", c.basket));
+            else if (c.id == Net.MyId) Instance?.RingMine(till);
+            else Net.SendEnvelope(c.id, "shop.ring", till.ToString());
+            var done = await Task.WhenAny(waiting.Task, Task.Delay(6000));
+            if (_rung == waiting) _rung = null;
+            return done == waiting.Task ? waiting.Task.Result : "the till didn't answer; ask them to press the till themselves";
+        }
+
+        /// <summary>Someone in the shop, as the work sees them: where they stand (none for a test's customers) and how
+        /// much is in their basket.</summary>
+        public struct Shopper { public string name; public Vector3? at; public int basket; }
+
+        public static List<Shopper> Customers()
+        {
+            var list = new List<Shopper>();
+            var f = ShopFloor.Current;
+            if (f == null || Net == null) return list;
+            foreach (var b in Everybody())
+            {
+                if (b.at == null || !f.Inside(b.at.position)) continue;
+                _customers.TryGetValue(b.name, out var c);
+                list.Add(new Shopper { name = b.name, at = b.at.position, basket = c != null ? c.basket.Count : 0 });
+            }
+            if (Testing) foreach (var c in _customers.Values.Where(c => c.inside && list.All(x => x.name != c.name))) list.Add(new Shopper { name = c.name, basket = c.basket.Count });
+            return list;
+        }
+
+        /// <summary>A gap filled in the game that decides: everyone else's game fills its own gap there too.</summary>
+        internal static void FilledOne(ShopGood g)
+        {
+            if (g == null || Net == null || !Net.InRoom) return;
+            Net.SendEnvelope(NetGame.Everyone, "shop.fill", g.id + "|" + g.where);
+        }
+
+        internal static void FilledAll()
+        {
+            if (Net != null && Net.InRoom) Net.SendEnvelope(NetGame.Everyone, "shop.fill", "*");
+        }
+
+        static void HeardFill(string header)
+        {
+            var f = ShopFloor.Current;
+            if (f == null || header == null) return;
+            if (header == "*") { f.Restock(); return; }
+            int bar = header.IndexOf('|');
+            if (bar < 0) return;
+            string id = header.Substring(0, bar), where = header.Substring(bar + 1);
+            f.All.FirstOrDefault(g => g.gone && g.id == id && g.where == where)?.PutBack();
         }
 
         static string BasketText(List<string> ids)
@@ -450,14 +542,52 @@ You speak plainly and warmly, in short sentences, the way a friendly shopkeeper 
 
         void Heard(byte id, string text)
         {
-            if (!Present || string.IsNullOrWhiteSpace(text)) return;
+            if (string.IsNullOrWhiteSpace(text)) return;
             var from = Net.TransformOfPlayer(id);
-            if (!Hears(from) && !(Testing && from == null)) return;
             string who = id == Net.MyId ? Net.playerName : Net.NameOf(id) ?? "Someone";
             HeardFrom(who, id, from, text);
         }
 
+        /// <summary>Something said within earshot of the people who work here: the shopkeeper's, the co-worker's, or
+        /// someone else's (customers talk to each other). When both of them hear it, it goes to whoever it was said to:
+        /// by name, to whoever they were already talking with, the deli to whoever is on it, else whoever is nearer.</summary>
         void HeardFrom(string who, byte id, Transform from, string text)
+        {
+            var mate = ShopMate.Here ? ShopMate.Instance : null;
+            bool me = Present && (Hears(from) || (Testing && from == null));
+            bool them = mate != null && (from != null ? mate.Hears(from) : Testing);
+            if (!me && !them) return;
+            if (Regex.IsMatch(text.ToLowerInvariant(), @"\b(deli|counter|sliced|slice|ham|gammon|salami|kolbasa|smoked salmon|carne seca|queijo)\b") && (from == null || InShop(from))) ShopBoard.DeliAsked(who);
+            bool toMate = them && (!me || ForMate(who, from, text, mate));
+            if (toMate)
+            {
+                if (me) Note($"{who} says, to {mate.Name}, NOT to you (you only overhear it): \"{text.Trim()}\"");
+                // (customers talking to each other: the co-worker leaves it, as the shopkeeper does)
+                string other = MeantFor(who, from, text, mate.Name);
+                if (other != null && !Regex.IsMatch(text.ToLowerInvariant(), "\\b" + Regex.Escape(mate.Name.ToLowerInvariant()) + "\\b")) mate.Overheard(who, other.Length == 0 ? "someone else" : other, text);
+                else mate.HeardFrom(who, text);
+                return;
+            }
+            if (them) mate.Overheard(who, Name, text);
+            Hear(who, id, from, text);
+        }
+
+        /// <summary>Of a line both of them heard, was it said to the co-worker?</summary>
+        bool ForMate(string who, Transform from, string text, ShopMate mate)
+        {
+            var words = Regex.Split(text.ToLowerInvariant(), @"[^\p{L}]+").ToList();
+            bool mine = words.Contains(Name.ToLowerInvariant()) || Regex.IsMatch(text.ToLowerInvariant(), @"\bshop ?keeper\b");
+            bool theirs = words.Contains(mate.Name.ToLowerInvariant());
+            if (theirs && !mine) return true;
+            if (mine) return false;
+            if (_talkingWith == who && Time.time < _talkingUntil) return false;
+            if (mate.TalkingWith(who)) return true;
+            if (ShopBoard.DeliWanted && Regex.IsMatch(text.ToLowerInvariant(), @"\b(deli|counter|sliced|slice)\b")) return ShopBoard.Has(mate.Name, ShopJobs.Deli);
+            if (from == null) return false;
+            return FlatDistance(mate.HandPos, from.position) + 0.5f < FlatDistance(_pos, from.position);
+        }
+
+        void Hear(string who, byte id, Transform from, string text)
         {
             _lastHeardAt = Time.time;
             if (from == null || InShop(from)) Of(who, id).inside = true;
@@ -479,11 +609,11 @@ You speak plainly and warmly, in short sentences, the way a friendly shopkeeper 
 
         /// <summary>Who a line said in the shop was for. Null: the shopkeeper. Otherwise somebody else (a name, or empty if
         /// it can't be told who): customers talk to each other, and that is not the shopkeeper's to answer.</summary>
-        string MeantFor(string who, Transform from, string text)
+        string MeantFor(string who, Transform from, string text, string co = null)
         {
             string low = text.ToLowerInvariant();
             var words = Regex.Split(low, @"[^\p{L}]+").Where(w => w.Length >= 3).ToList();
-            if (words.Contains(Name.ToLowerInvariant()) || Regex.IsMatch(low, @"\b(shopkeeper|shop keeper|excuse me)\b")) return null;
+            if (words.Contains((co ?? Name).ToLowerInvariant()) || Regex.IsMatch(low, @"\b(shopkeeper|shop keeper|excuse me)\b")) return null;
             var others = Everybody().Where(b => b.name != who && b.at != null && (from != null ? Vector3.Distance(b.at.position, from.position) < 7f : InShop(b.at))).ToList();
             foreach (var extra in _customers.Values) if (Testing && extra.inside && extra.name != who && others.All(o => o.name != extra.name)) others.Add(new Body { name = extra.name });
             if (others.Count == 0) return null;       // nobody else to be talking to
@@ -492,6 +622,8 @@ You speak plainly and warmly, in short sentences, the way a friendly shopkeeper 
                 string n = (o.name ?? "").ToLowerInvariant();
                 if (n.Length >= 3 && (words.Contains(n) || n.Split(' ').Any(part => part.Length >= 3 && words.Contains(part)))) return o.name;
             }
+            // (for the co-worker: only a name said, or a talk between customers going on, makes it someone else's)
+            if (co != null) return _lastOther != null && _lastOther != who && Time.time - _lastOtherAt < 20f ? _lastOther : null;
             bool withMe = (_talkingWith == who && Time.time < _talkingUntil) || Time.time - _spokeAt < 12f;
             bool withThem = _lastOther != null && _lastOther != who && Time.time - _lastOtherAt < 20f;
             if (from != null)
@@ -516,7 +648,9 @@ You speak plainly and warmly, in short sentences, the way a friendly shopkeeper 
 
         void MyMic(float[] frame)
         {
-            if (!Decides || !Present || Net == null || !Hears(Net.TransformOfPlayer((byte)Net.MyId))) return;
+            if (!Decides || Net == null) return;
+            var mine = Net.TransformOfPlayer((byte)Net.MyId);
+            if (!(Present && Hears(mine)) && !(ShopMate.Here && ShopMate.Instance.Hears(mine))) return;
             if (!Net.Talking && !Net.openMic) return;
             var a = Accessibility.Instance;
             if (a == null) return;
@@ -558,7 +692,7 @@ You speak plainly and warmly, in short sentences, the way a friendly shopkeeper 
         float _voiceDownUntil;
         string _voiceClip, _voiceClipOf;
 
-        static string Clean(string s)
+        internal static string Clean(string s)
         {
             s = Regex.Replace(s ?? "", @"\*[^*]*\*", " ");
             s = Regex.Replace(s, @"[\p{Cs}\p{So}]", "");
@@ -617,8 +751,19 @@ You speak plainly and warmly, in short sentences, the way a friendly shopkeeper 
             _voice.Play();
         }
 
-        static byte[] Encode(float[] s) { var b = new byte[s.Length]; for (int i = 0; i < s.Length; i++) b[i] = MuLaw.Encode(s[i]); return b; }
-        static float[] Decode(byte[] b) { var s = new float[b.Length]; for (int i = 0; i < b.Length; i++) s[i] = MuLaw.Decode(b[i]); return s; }
+        internal static byte[] Encode(float[] s) { var b = new byte[s.Length]; for (int i = 0; i < s.Length; i++) b[i] = MuLaw.Encode(s[i]); return b; }
+        internal static float[] Decode(byte[] b) { var s = new float[b.Length]; for (int i = 0; i < b.Length; i++) s[i] = MuLaw.Decode(b[i]); return s; }
+
+        /// <summary>A word to the co-worker while the jobs are shared out: aloud only if a customer is near to hear it,
+        /// and never over a customer they are talking with.</summary>
+        public void SayAside(string text)
+        {
+            if (Present && !_thinking && Time.time >= _quietUntil && AnyoneNear()) Say(text);
+            else Debug.Log($"[Shop] keeper (to {ShopMate.NameNow}, nobody else near): {text}");
+        }
+
+        /// <summary>Something they should know, with no thought needed (it is there the next time they think).</summary>
+        public void Told(string what) => Note("[" + what + "]");
 
         // ------------------------------------------------------------------ test (-tg-keepertest: no sound, no real mind)
 
@@ -635,8 +780,13 @@ You speak plainly and warmly, in short sentences, the way a friendly shopkeeper 
             var calls = new JArray();
             JObject Call(string n, JObject a) => new JObject { ["function"] = new JObject { ["name"] = n, ["arguments"] = a } };
             var m = Regex.Match(happened, @"(\S+) says to you: ""([^""]*)""");
+            var last = _history.Count > 0 ? _history[_history.Count - 1] : null;
+            bool found = last != null && (string)last["role"] == "tool" && (string)last["tool_name"] == "find";
+            var ask = m.Success ? Regex.Match(m.Groups[2].Value, @"(?:where(?:'s| is| are)(?: the)?|how much (?:is|are)(?: the)?)\s+([^?]+)", RegexOptions.IgnoreCase) : Match.Empty;
             if (round == 0 && m.Success && m.Groups[2].Value.Contains("pay")) calls.Add(Call("ring_up", new JObject { ["customer"] = m.Groups[1].Value }));
-            else if (round == 0 && m.Success) calls.Add(Call("say", new JObject { ["text"] = "Tomatoes are forty pence, " + m.Groups[1].Value + "." }));
+            else if (round == 0 && ask.Success) calls.Add(Call("find", new JObject { ["thing"] = ask.Groups[1].Value.Trim() }));
+            else if (round == 1 && found) calls.Add(Call("say", new JObject { ["text"] = ((string)last["content"]).Split('\n')[0] + ", " + m.Groups[1].Value + "." }));
+            else if (round == 0 && m.Success) calls.Add(Call("say", new JObject { ["text"] = "Hello, " + m.Groups[1].Value + "." }));
             else if (round == 0 && happened.Contains("slapped you")) calls.Add(Call("say", new JObject { ["text"] = "Oi! Hands to yourself." }));
             else if (round == 0 && happened.Contains("knocking at")) calls.Add(Call("answer_door", new JObject()));
             else if (round == 0 && happened.Contains("has come into the shop")) calls.Add(Call("say", new JObject { ["text"] = "Morning!" }));
@@ -765,12 +915,12 @@ You speak plainly and warmly, in short sentences, the way a friendly shopkeeper 
                 Vector3 Ear(string place) { var p = Places().FirstOrDefault(x => x.name == place); return (p != null ? p.at : Vector3.zero) + Vector3.up * 1.5f; }
                 Vector3 counter = floor.keeperAt + Vector3.up * 1.5f, shopFloor = Ear("the shop floor"), living = Ear("your living room at home"), bedroom = Ear("your bedroom at home"), kitchen = Ear("your kitchen at home");
                 float a = Media.Hearing.Level(shopFloor, counter), b = Media.Hearing.Level(counter, living), c = Media.Hearing.Level(living + Vector3.right * 1.2f, living - Vector3.right * 1.2f);
-                float d = Media.Hearing.Level(living, bedroom), e = Media.Hearing.Level(living, kitchen), f = Media.Hearing.Level(floor.door + floor.keeperFaces * 2f + Vector3.up * 0.5f, counter);
+                float d = Media.Hearing.Level(living, bedroom), e = Media.Hearing.Level(living, kitchen), f = Media.Hearing.Level(floor.door - floor.inward * 2f + Vector3.up * 0.5f, counter);
                 Check(a >= Media.Hearing.Clear, $"across the shop floor to the counter: heard plainly ({a:0.00})");
                 Check(c >= Media.Hearing.Clear, $"across a room at home: heard plainly ({c:0.00})");
                 Check(b < Media.Hearing.Faint, $"from the shop to the house ({Vector3.Distance(counter, living):0} m, other buildings): not heard, so not shown ({b:0.00})");
                 Check(d < Media.Hearing.Clear, $"living room to bedroom, walls between: {(d < Media.Hearing.Faint ? "not heard" : "only just heard, shown small")} ({d:0.00}, {Media.Hearing.Walls(living, bedroom)} walls)");
-                Debug.Log($"[KeeperTest] for the record: living room to kitchen through the open arch {e:0.00} ({Media.Hearing.Walls(living, kitchen)} walls); just outside the shop door to the counter {f:0.00} ({Media.Hearing.Walls(floor.door + floor.keeperFaces * 2f + Vector3.up * 0.5f, counter)} walls)");
+                Debug.Log($"[KeeperTest] for the record: living room to kitchen through the open arch {e:0.00} ({Media.Hearing.Walls(living, kitchen)} walls); just outside the shop door to the till {f:0.00} ({Media.Hearing.Walls(floor.door - floor.inward * 2f + Vector3.up * 0.5f, counter)} walls)");
             }
             Remember("Val asked whether the tomatoes are fresh.");
             Knows("Val");

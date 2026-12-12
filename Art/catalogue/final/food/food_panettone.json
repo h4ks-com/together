@@ -1,0 +1,21 @@
+{
+ "id": "food_panettone",
+ "cat": "food",
+ "size": [
+  0.169,
+  0.205,
+  0.175
+ ],
+ "tris": 6920,
+ "tris_modelled": 6920,
+ "materials": {
+  "paper_panettone_case": "#7E4E2A",
+  "paper_panettone_gold": "#D9B05A",
+  "food_panettone_crust": "#7A4622",
+  "food_panettone_crumb": "#EAC57A",
+  "paper_box_red": "#B8282E",
+  "paper_box_gold": "#E2B84C",
+  "fabric_ribbon_gold": "#E9C25A"
+ },
+ "marks": {}
+}

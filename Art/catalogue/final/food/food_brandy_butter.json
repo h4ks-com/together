@@ -1,0 +1,17 @@
+{
+ "id": "food_brandy_butter",
+ "cat": "food",
+ "size": [
+  0.102,
+  0.107,
+  0.083
+ ],
+ "tris": 2212,
+ "tris_modelled": 2212,
+ "materials": {
+  "plastic_brandy_butter_plain": "#7A1E28",
+  "label_food_brandy_butter": "#7A1E28",
+  "plastic_cap_2E6B3E": "#2E6B3E"
+ },
+ "marks": {}
+}

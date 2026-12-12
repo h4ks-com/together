@@ -1,0 +1,18 @@
+{
+ "id": "food_hoisin",
+ "cat": "food",
+ "size": [
+  0.086,
+  0.086,
+  0.13
+ ],
+ "tris": 1840,
+ "tris_modelled": 1840,
+ "materials": {
+  "glass_clear": "#E4F4F2",
+  "food_hoisin": "#4A2016",
+  "label_food_hoisin": "#E2762A",
+  "metal_lid_D8BC78": "#D8BC78"
+ },
+ "marks": {}
+}

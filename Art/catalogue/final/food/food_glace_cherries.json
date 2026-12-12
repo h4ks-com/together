@@ -1,0 +1,17 @@
+{
+ "id": "food_glace_cherries",
+ "cat": "food",
+ "size": [
+  0.102,
+  0.107,
+  0.083
+ ],
+ "tris": 2212,
+ "tris_modelled": 2212,
+ "materials": {
+  "plastic_glace_cherries_plain": "#C8102A",
+  "label_food_glace_cherries": "#C8102A",
+  "plastic_cap_C8102A": "#C8102A"
+ },
+ "marks": {}
+}

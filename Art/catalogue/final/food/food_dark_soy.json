@@ -1,0 +1,18 @@
+{
+ "id": "food_dark_soy",
+ "cat": "food",
+ "size": [
+  0.071,
+  0.071,
+  0.252
+ ],
+ "tris": 2212,
+ "tris_modelled": 2212,
+ "materials": {
+  "glass_clear": "#E4F4F2",
+  "food_dark_soy_liquid": "#3A1E10",
+  "label_food_dark_soy": "#1C1C1C",
+  "plastic_cap_1E1E22": "#1E1E22"
+ },
+ "marks": {}
+}

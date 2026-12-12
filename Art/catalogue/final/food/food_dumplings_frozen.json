@@ -1,0 +1,19 @@
+{
+ "id": "food_dumplings_frozen",
+ "cat": "food",
+ "size": [
+  0.187,
+  0.052,
+  0.261
+ ],
+ "tris": 2816,
+ "tris_modelled": 2816,
+ "materials": {
+  "label_food_dumplings_frozen": "#C8202F",
+  "glass_clear": "#E4F4F2",
+  "plastic_dumplings_frozen_plain": "#C8202F",
+  "food_dumplings_frozen_fill": "#D5D1C2",
+  "food_dumplings_frozen": "#F2EEDC"
+ },
+ "marks": {}
+}

@@ -1,0 +1,19 @@
+{
+ "id": "food_pao_de_queijo",
+ "cat": "food",
+ "size": [
+  0.182,
+  0.052,
+  0.261
+ ],
+ "tris": 2470,
+ "tris_modelled": 2470,
+ "materials": {
+  "label_food_pao_de_queijo": "#F2C230",
+  "glass_clear": "#E4F4F2",
+  "plastic_pao_de_queijo_plain": "#F2C230",
+  "food_pao_de_queijo_fill": "#D5C58D",
+  "food_pao_de_queijo": "#F2E0A0"
+ },
+ "marks": {}
+}

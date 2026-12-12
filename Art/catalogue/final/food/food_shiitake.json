@@ -1,0 +1,22 @@
+{
+ "id": "food_shiitake",
+ "cat": "food",
+ "size": [
+  0.13,
+  0.102,
+  0.06
+ ],
+ "tris": 7512,
+ "tris_modelled": 7512,
+ "materials": {
+  "glass_clear": "#E6F4F7",
+  "paper_label_white": "#FBF8F0",
+  "paper_label_brown": "#8E6A4A",
+  "paper_tag_ink": "#4A4038",
+  "food_shiitake_stem": "#D8C4A2",
+  "food_shiitake_gill": "#F0E4CE",
+  "food_shiitake_cap": "#9A6644",
+  "food_shiitake_fleck": "#E8D8BE"
+ },
+ "marks": {}
+}

@@ -1,0 +1,18 @@
+{
+ "id": "food_dumpling_wrappers",
+ "cat": "food",
+ "size": [
+  0.109,
+  0.109,
+  0.032
+ ],
+ "tris": 1040,
+ "tris_modelled": 1040,
+ "materials": {
+  "food_dumpling_wrappers_edge": "#E1DBCA",
+  "food_dumpling_wrappers": "#F5EEDC",
+  "glass_clear": "#E4F4F2",
+  "label_food_dumpling_wrappers": "#F4F1E8"
+ },
+ "marks": {}
+}

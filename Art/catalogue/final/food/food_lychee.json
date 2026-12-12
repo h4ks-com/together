@@ -1,0 +1,22 @@
+{
+ "id": "food_lychee",
+ "cat": "food",
+ "size": [
+  0.122,
+  0.092,
+  0.063
+ ],
+ "tris": 6074,
+ "tris_modelled": 6074,
+ "materials": {
+  "glass_clear": "#E6F4F7",
+  "paper_label_white": "#FBF8F0",
+  "paper_label_pink": "#D86A7A",
+  "paper_tag_ink": "#4A4038",
+  "food_lychee_shell": "#D85A6C",
+  "food_lychee_twig": "#7A5C3E",
+  "food_lychee_shell_deep": "#C24A5A",
+  "food_lychee_shell_ripe": "#DE7A68"
+ },
+ "marks": {}
+}

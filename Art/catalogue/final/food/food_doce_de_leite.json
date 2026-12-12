@@ -1,0 +1,20 @@
+{
+ "id": "food_doce_de_leite",
+ "cat": "food",
+ "size": [
+  0.092,
+  0.096,
+  0.111
+ ],
+ "tris": 2672,
+ "tris_modelled": 2672,
+ "materials": {
+  "glass_clear": "#E4F4F2",
+  "food_doce_de_leite": "#B87A3A",
+  "label_food_doce_de_leite": "#E2B84C",
+  "metal_lid_D8BC78": "#D8BC78",
+  "fabric_lid_3A6AB0": "#3A6AB0",
+  "fabric_lid_band": "#E8D8B0"
+ },
+ "marks": {}
+}

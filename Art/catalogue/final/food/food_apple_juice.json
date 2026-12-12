@@ -1,0 +1,17 @@
+{
+ "id": "food_apple_juice",
+ "cat": "food",
+ "size": [
+  0.072,
+  0.075,
+  0.24
+ ],
+ "tris": 626,
+ "tris_modelled": 626,
+ "materials": {
+  "label_food_apple_juice": "#3C6E47",
+  "plastic_apple_juice_plain": "#3C6E47",
+  "plastic_cap_3C6E47": "#3C6E47"
+ },
+ "marks": {}
+}

@@ -1,0 +1,18 @@
+{
+ "id": "food_horseradish",
+ "cat": "food",
+ "size": [
+  0.073,
+  0.073,
+  0.1
+ ],
+ "tris": 1840,
+ "tris_modelled": 1840,
+ "materials": {
+  "glass_clear": "#E4F4F2",
+  "food_horseradish": "#F2EEDC",
+  "label_food_horseradish": "#FFFFFF",
+  "metal_lid_2E7D4F": "#2E7D4F"
+ },
+ "marks": {}
+}

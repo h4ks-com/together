@@ -1,0 +1,16 @@
+{
+ "id": "food_oats",
+ "cat": "food",
+ "size": [
+  0.132,
+  0.082,
+  0.202
+ ],
+ "tris": 1332,
+ "tris_modelled": 1332,
+ "materials": {
+  "label_food_oats": "#3C6E47",
+  "plastic_oats_plain": "#3C6E47"
+ },
+ "marks": {}
+}

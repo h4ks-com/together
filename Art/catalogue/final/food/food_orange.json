@@ -1,0 +1,19 @@
+{
+ "id": "food_orange",
+ "cat": "food",
+ "size": [
+  0.085,
+  0.086,
+  0.079
+ ],
+ "tris": 5010,
+ "tris_modelled": 5010,
+ "materials": {
+  "food_orange_peel": "#F39A36",
+  "food_orange_stub": "#7C7448",
+  "food_orange_calyx": "#8E9C4C",
+  "paper_sticker_white": "#FBF8EE",
+  "paper_sticker_green": "#4E9A62"
+ },
+ "marks": {}
+}

@@ -1,0 +1,17 @@
+{
+ "id": "food_double_cream",
+ "cat": "food",
+ "size": [
+  0.102,
+  0.107,
+  0.083
+ ],
+ "tris": 2212,
+ "tris_modelled": 2212,
+ "materials": {
+  "plastic_double_cream_plain": "#F7F0DA",
+  "label_food_double_cream": "#F7F0DA",
+  "plastic_cap_E2B84C": "#E2B84C"
+ },
+ "marks": {}
+}

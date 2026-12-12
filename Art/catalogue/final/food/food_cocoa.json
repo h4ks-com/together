@@ -1,0 +1,18 @@
+{
+ "id": "food_cocoa",
+ "cat": "food",
+ "size": [
+  0.092,
+  0.092,
+  0.137
+ ],
+ "tris": 1608,
+ "tris_modelled": 1608,
+ "materials": {
+  "metal_tin_C6CBD0": "#C6CBD0",
+  "metal_tin_F2D27A": "#F2D27A",
+  "metal_tin_gold": "#D8BC78",
+  "label_food_cocoa": "#5A3620"
+ },
+ "marks": {}
+}

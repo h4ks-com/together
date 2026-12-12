@@ -1,0 +1,29 @@
+{
+ "id": "cook_platter",
+ "cat": "kitchen",
+ "size": [
+  0.481,
+  0.337,
+  0.023
+ ],
+ "tris": 4080,
+ "tris_modelled": 4080,
+ "materials": {
+  "ceramic_platter_cream": "#FBF5EA",
+  "ceramic_platter_holly": "#3F7A4E",
+  "ceramic_platter_gold": "#D9B36A",
+  "ceramic_platter_red": "#C8343C"
+ },
+ "marks": {
+  "floor": [
+   0.5,
+   0.3,
+   0.5
+  ],
+  "rim": [
+   0.874,
+   0.408,
+   0.5
+  ]
+ }
+}

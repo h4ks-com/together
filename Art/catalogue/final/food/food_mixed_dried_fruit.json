@@ -1,0 +1,19 @@
+{
+ "id": "food_mixed_dried_fruit",
+ "cat": "food",
+ "size": [
+  0.144,
+  0.079,
+  0.201
+ ],
+ "tris": 2498,
+ "tris_modelled": 2498,
+ "materials": {
+  "label_food_mixed_dried_fruit": "#8E1F2C",
+  "glass_clear": "#E4F4F2",
+  "plastic_mixed_dried_fruit_plain": "#8E1F2C",
+  "food_mixed_dried_fruit_fill": "#5D331E",
+  "food_mixed_dried_fruit": "#6A3A22"
+ },
+ "marks": {}
+}

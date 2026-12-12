@@ -1,0 +1,19 @@
+{
+ "id": "food_pryaniki",
+ "cat": "food",
+ "size": [
+  0.154,
+  0.049,
+  0.221
+ ],
+ "tris": 2484,
+ "tris_modelled": 2484,
+ "materials": {
+  "label_food_pryaniki": "#8E1F2C",
+  "glass_clear": "#E4F4F2",
+  "plastic_pryaniki_plain": "#8E1F2C",
+  "food_pryaniki_fill": "#B68F64",
+  "food_pryaniki": "#CFA272"
+ },
+ "marks": {}
+}

@@ -1,0 +1,17 @@
+{
+ "id": "food_coffee",
+ "cat": "food",
+ "size": [
+  0.16,
+  0.106,
+  0.024
+ ],
+ "tris": 888,
+ "tris_modelled": 888,
+ "materials": {
+  "food_coffee_fill": "#332015",
+  "plastic_coffee_plain": "#8E1F2C",
+  "label_food_coffee": "#8E1F2C"
+ },
+ "marks": {}
+}

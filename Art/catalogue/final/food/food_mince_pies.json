@@ -1,0 +1,22 @@
+{
+ "id": "food_mince_pies",
+ "cat": "food",
+ "size": [
+  0.21,
+  0.055,
+  0.139
+ ],
+ "tris": 6554,
+ "tris_modelled": 6554,
+ "materials": {
+  "label_food_mince_pies": "#8E1F2C",
+  "paper_card_white": "#F2EFE6",
+  "glass_clear": "#E4F4F2",
+  "food_mince_pies_fill": "#BE8D54",
+  "metal_foil_case": "#C9CDD2",
+  "food_mince_pies": "#D8A060",
+  "food_mince_pies_2": "#C8904A",
+  "pastry_sugar_dust": "#F3EEE4"
+ },
+ "marks": {}
+}

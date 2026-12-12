@@ -1,0 +1,22 @@
+{
+ "id": "food_cranberries",
+ "cat": "food",
+ "size": [
+  0.116,
+  0.086,
+  0.037
+ ],
+ "tris": 6856,
+ "tris_modelled": 6856,
+ "materials": {
+  "glass_clear": "#E6F4F7",
+  "paper_label_white": "#FBF8F0",
+  "paper_label_red": "#C84A56",
+  "paper_tag_ink": "#4A4038",
+  "food_cranberry": "#B9303E",
+  "food_cranberry_bright": "#CC4250",
+  "food_cranberry_dark": "#962634",
+  "food_cranberry_end": "#5C2228"
+ },
+ "marks": {}
+}

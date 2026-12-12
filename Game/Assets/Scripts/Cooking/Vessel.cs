@@ -15,7 +15,7 @@ namespace Together.Cooking
     /// </summary>
     public class Vessel : MonoBehaviour, IUsable, IWorded
     {
-        public enum Kind { Pan, Pot, Dish, Plate, Bowl }
+        public enum Kind { Pan, Pot, Dish, Plate, Bowl, Tin, Steamer }
         public Kind kind;
         public static readonly List<Vessel> All = new List<Vessel>();
 
@@ -37,8 +37,12 @@ namespace Together.Cooking
         MaterialPropertyBlock _block;
 
         /// <summary>How many measures it takes.</summary>
-        public int Room => kind == Kind.Pot ? 8 : kind == Kind.Dish ? 8 : kind == Kind.Pan ? 6 : kind == Kind.Bowl ? 5 : 4;
-        public bool Cooks => kind == Kind.Pan || kind == Kind.Pot || kind == Kind.Dish;
+        public int Room => kind == Kind.Pot ? 8 : kind == Kind.Dish ? 8 : kind == Kind.Tin ? 10 : kind == Kind.Pan ? 6 : kind == Kind.Steamer ? 6 : kind == Kind.Bowl ? 5 : 6;
+        public bool Cooks => kind == Kind.Pan || kind == Kind.Pot || kind == Kind.Dish || kind == Kind.Tin || kind == Kind.Steamer;
+        /// <summary>Sits on a ring (a pan, a pot, a roasting tin for gravy).</summary>
+        public bool OnHob => kind == Kind.Pan || kind == Kind.Pot || kind == Kind.Tin;
+        /// <summary>How many of the things in it take room (a splash of soy sauce doesn't).</summary>
+        public int Full => S.bits.Count(b => { var i = Food.Get(b.id); return i == null || !i.Seasoning; });
         /// <summary>Had heat in the last moment (a lit ring under it, or the oven shut on it).</summary>
         public bool Hot => Time.time - _heatAt < 0.6f;
         public int LastBy => S.cookId;
@@ -90,31 +94,65 @@ namespace Together.Cooking
         /// <summary>A moment of heat from a ring ("fry", or "boil" if there is water in it) or the oven ("bake").</summary>
         public void Heat(float dt, bool oven)
         {
+            var s = S;
+            string method = oven ? "bake" : s.water > 0.03f ? "boil" : "fry";
+            HeatAs(dt, method);
+            // a steamer sat on a pot of boiling water steams what is in it
+            if (method == "boil" && kind == Kind.Pot)
+                foreach (var v in All)
+                {
+                    if (v == null || v == this || v.kind != Kind.Steamer || !v.gameObject.activeInHierarchy || v.Key == null) continue;
+                    Vector3 d = v.transform.position - transform.position;
+                    if (d.y < -0.02f || d.y > 0.4f || new Vector2(d.x, d.z).magnitude > 0.18f) continue;
+                    v.HeatAs(dt, "steam");
+                }
+        }
+
+        public static char Way(string method) => method == "boil" ? 'B' : method == "fry" ? 'F' : method == "bake" ? 'R' : method == "steam" ? 'S' : method == "soak" ? 'K' : '?';
+
+        /// <summary>Heat by one way of cooking. Each piece keeps how it was cooked before: rice boiled and then fried is
+        /// done twice over (its frying starts half way, being cooked already), and is fried rice.</summary>
+        public void HeatAs(float dt, string method)
+        {
             _heatAt = Time.time;
             var s = S;
             if (s.bits.Count == 0 && s.water <= 0) return;
-            string method = oven ? "bake" : s.water > 0.03f ? "boil" : "fry";
             s.method = method;
-            bool wet = method == "boil";
+            bool wet = method == "boil" || method == "steam" || method == "soak";
+            bool oven = method == "bake";
+            string way = Way(method).ToString();
             int before = Food.Doneness(s);
             foreach (var b in s.bits)
             {
                 var ing = Food.Get(b.id);
                 if (ing == null) continue;
+                b.rest = 0;
+                if (b.m != way)
+                {
+                    // done one way and now cooked another: it remembers the first, and is half way there already
+                    if (!string.IsNullOrEmpty(b.m) && b.cook >= 0.8f) { b.how = (b.how ?? "") + b.m; b.cook = Mathf.Min(b.cook, 0.55f); }
+                    b.m = way;
+                }
+                if (method == "soak" && !ing.Soaks && ing.kind != "drink") continue;      // only what softens in hot water does
                 float t = ing.seconds * (b.cut ? 1f : 1.6f) * (oven ? 1.5f : 1f);
-                if (ing.needsWater && !wet) t *= 2.5f;                                    // dry pasta in a pan mostly scorches
+                if (ing.Joint && oven) t = ing.seconds;                                            // a joint is timed whole
+                if (ing.Seasoning) t = Mathf.Max(t, 8f);
+                if (ing.needsWater && !wet && !b.Had('B') && !b.Had('S')) t *= 2.5f;                // raw rice in a pan mostly scorches
+                if (method == "steam") t *= 1.2f;
                 float rate = 1f / Mathf.Max(3f, t);
-                if (b.cook >= 1f) rate *= 0.6f * (method == "fry" && s.sinceStir > 25f ? 1.8f : 1f);      // past done it heads for burnt; faster left unstirred
+                if (b.cook >= 1f) rate *= 0.6f * (method == "fry" && s.sinceStir > 25f ? 1.8f : 1f) * (ing.Joint && s.bastes > 0 ? 0.7f : 1f);      // past done it heads for burnt; faster left unstirred
                 b.cook += dt * rate;
-                if (wet) b.cook = Mathf.Min(b.cook, 1.35f);                              // nothing burns under water
+                if (wet) b.cook = Mathf.Min(b.cook, 1.35f);                                         // nothing burns under water
+                if (oven && ing.Joint && b.cook > 0.4f) s.juice = Mathf.Min(1f, s.juice + dt * 0.004f);      // the roast gives its juices to the tin
             }
-            if (wet) s.water = Mathf.Max(0f, s.water - dt / 220f);                         // it boils away in the end
+            if (method == "boil") s.water = Mathf.Max(0f, s.water - dt / 220f);                     // it boils away in the end
             if (method == "fry") s.sinceStir += dt;
+            if (method == "boil" || method == "fry") s.juice = Mathf.Max(0f, s.juice - dt / 400f);
             Kitchen.Heated(Key);
             int now = Food.Doneness(s);
-            if (now != before || (!s.rang && now == 1 && s.bits.All(b => b.cook >= 0.95f)))
+            if (now != before || (!s.rang && now == 1 && Food.Body(s).All(b => b.cook >= 0.95f)))
             {
-                if (now == 1 && !s.rang && s.bits.All(b => b.cook >= 0.95f)) { s.rang = true; Kitchen.Moment("ready", Key, "The " + Food.DishName(s) + " is ready."); }
+                if (now == 1 && !s.rang && Food.Body(s).All(b => b.cook >= 0.95f)) { s.rang = true; Kitchen.Moment("ready", Key, "The " + Food.DishName(s) + " is ready."); }
                 else if (now == 2 && before != 2) Kitchen.Moment("burning", Key, "The " + Food.DishName(s).Replace("burnt ", "") + " is burning!");
             }
         }
@@ -128,32 +166,48 @@ namespace Together.Cooking
             return false;
         }
 
-        Vessel EmptyPlateNear()
+        /// <summary>What I am carrying, if it is a pan or pot with something in it to tip.</summary>
+        static Vessel CarriedFull(out VesselState st)
         {
-            Vessel best = null;
-            float bestD = 1.6f * 1.6f;
-            foreach (var v in All)
-            {
-                if (v == null || v == this || !v.gameObject.activeInHierarchy || v.Key == null) continue;
-                if (v.kind != Kind.Plate && v.kind != Kind.Bowl) continue;
-                if (v.S.bits.Count > 0) continue;
-                float d = (v.transform.position - transform.position).sqrMagnitude;
-                if (d < bestD) { bestD = d; best = v; }
-            }
-            return best;
+            st = null;
+            var held = Hands.Instance != null ? Hands.Instance.Held : null;
+            var v = held != null ? held.GetComponent<Vessel>() : null;
+            if (v == null || v.Key == null) return null;
+            st = v.S;
+            if (st.bits.Count == 0 && st.water <= 0.02f && st.juice <= 0.05f) return null;
+            return v;
+        }
+
+        bool HasJoint(VesselState s, out Bit joint)
+        {
+            joint = s.bits.FirstOrDefault(b => Food.Get(b.id)?.Joint == true);
+            return joint != null;
         }
 
         public string Word(FirstPersonController me)
         {
             var s = S;
+            var carried = CarriedFull(out var cs);
+            if (carried != null && carried != this)
+            {
+                if (!Cooks) return cs.bits.Count > 0 ? "serve onto it" : null;
+                return cs.bits.Count == 0 && cs.water > 0.02f ? "pour the water in" : cs.bits.Count == 0 ? "pour the juices in" : "tip it in";
+            }
             if (s.bits.Count == 0)
             {
                 if (s.water > 0.02f && AtSink(out _)) return "pour away";
                 if (s.dirty && AtSink(out _)) return "scrub";
                 return null;
             }
+            if (s.water > 0.02f && Cooks && kind != Kind.Steamer && AtSink(out _) && !Hot) return "drain";
             if (!Cooks) return "eat";
-            if (Hot && kind != Kind.Dish) return "stir";
+            if (HasJoint(s, out var j))
+            {
+                if (Hot) return "baste";
+                if (!s.carved && j.cook >= 0.8f) return "carve";
+                if (!s.carved) return null;
+            }
+            if (Hot && kind != Kind.Dish && kind != Kind.Steamer) return "stir";
             if (Hot) return null;
             return "serve";
         }
@@ -167,6 +221,13 @@ namespace Together.Cooking
             var s = S;
             string key = Key;
             if (key == null) return;
+            var carried = CarriedFull(out var cs);
+            if (carried != null && carried != this)
+            {
+                if (!Cooks) { if (cs.bits.Count > 0) Kitchen.Do("serve", new JObject { ["k"] = carried.Key, ["to"] = key }); return; }
+                Kitchen.Do("tipin", new JObject { ["k"] = carried.Key, ["to"] = key });
+                return;
+            }
             if (s.bits.Count == 0 && s.water > 0.02f && AtSink(out var basin)) { Kitchen.Do("tip", new JObject { ["k"] = key, ["to"] = basin.Key }); return; }
             if (s.bits.Count == 0)
             {
@@ -177,12 +238,42 @@ namespace Together.Cooking
                 }
                 return;
             }
+            if (s.water > 0.02f && Cooks && kind != Kind.Steamer && !Hot && AtSink(out var drainAt)) { Kitchen.Do("drain", new JObject { ["k"] = key, ["to"] = drainAt.Key }); return; }
             if (!Cooks) { Kitchen.Do("bite", new JObject { ["k"] = key }); return; }
-            if (Hot && kind != Kind.Dish) { Kitchen.Do("stir", new JObject { ["k"] = key }); return; }
+            if (HasJoint(s, out var joint))
+            {
+                if (Hot) { Kitchen.Do("baste", new JObject { ["k"] = key }); return; }
+                if (!s.carved)
+                {
+                    if (joint.cook >= 0.8f) Kitchen.Do("carve", new JObject { ["k"] = key });
+                    else Games.GamesHub.Hint("It isn't cooked yet: it goes in the oven.", 3f);
+                    return;
+                }
+            }
+            if (Hot && kind != Kind.Dish && kind != Kind.Steamer) { Kitchen.Do("stir", new JObject { ["k"] = key }); return; }
             if (Hot) return;
-            var plate = EmptyPlateNear();
-            if (plate == null) { Games.GamesHub.Hint("Put an empty plate or bowl beside it to serve.", 3f); return; }
+            var plate = PlateNear();
+            if (plate == null) { Games.GamesHub.Hint("Put a plate or bowl beside it to serve (or carry it to another pan to tip it in).", 3f); return; }
             Kitchen.Do("serve", new JObject { ["k"] = key, ["to"] = plate.Key });
+        }
+
+        /// <summary>The nearest plate or bowl that has room for another helping (an empty one first).</summary>
+        Vessel PlateNear()
+        {
+            Vessel best = null;
+            float bestD = float.MaxValue;
+            foreach (var v in All)
+            {
+                if (v == null || v == this || !v.gameObject.activeInHierarchy || v.Key == null) continue;
+                if (v.kind != Kind.Plate && v.kind != Kind.Bowl) continue;
+                var st = v.S;
+                if (st.dirty) continue;
+                int helpings = st.portions != null && st.portions.Count > 0 ? st.portions.Count : st.bits.Count > 0 ? 1 : 0;
+                if (helpings >= 5 || st.bites < st.bitesOf && st.bitesOf > 0 && st.bits.Count > 0 && st.bites < 5) continue;      // (being eaten)
+                float d = (v.transform.position - transform.position).sqrMagnitude + (helpings > 0 ? 0.25f : 0f);
+                if (d < 1.6f * 1.6f && d < bestD) { bestD = d; best = v; }
+            }
+            return best;
         }
 
         public void StirShow() { _stirUntil = Time.time + 0.9f; }
@@ -193,7 +284,8 @@ namespace Together.Cooking
         string Signature(VesselState s)
         {
             var sb = new System.Text.StringBuilder();
-            foreach (var b in s.bits) sb.Append(b.id).Append(b.cut ? '+' : '-');
+            foreach (var b in s.bits) sb.Append(b.id).Append(b.cut ? '+' : '-').Append(b.m).Append(b.p);
+            sb.Append(s.carved ? 'c' : '_').Append(s.portions != null ? s.portions.Count : 0);
             sb.Append('|').Append(s.water > 0.02f ? 'w' : '_').Append(s.stirs > 0 ? 's' : '_').Append(s.dirty ? 'd' : '_').Append(s.method).Append(s.bitesOf).Append('/').Append(s.bites);
             return sb.ToString();
         }
@@ -323,9 +415,18 @@ namespace Together.Cooking
                 if (ing.form == "liquid") continue;                                   // in the liquid
                 if ((cake || batter) && (ing.form == "powder" || ing.form == "egg" || ing.id == "butter" || ing.id == "sugar")) continue;      // in the batter
                 int n; string shape; Vector3 size; float melt = 0;
+                bool carvedJoint = ing.form == "whole" && (b.cut || s.carved);
                 switch (ing.form)
                 {
+                    case "strand" when ing.kind == "noodle": shape = "nest"; n = plate ? 1 : 2; size = Vector3.one * Mathf.Clamp(R * 1.1f / 0.1f, 0.5f, 1.6f); break;
                     case "strand": shape = "strand"; n = plate ? 9 : 12; size = Vector3.one; break;
+                    case "leaf": shape = b.cut || b.cook > 0.3f ? "leaf" : null; n = shape != null ? 6 : 1; size = Vector3.one; break;
+                    case "pea": shape = "pea"; n = plate ? 7 : 10; size = Vector3.one; break;
+                    case "herb": shape = "flecks"; n = 1; size = Vector3.one * Mathf.Clamp(R / 0.06f, 0.5f, 1.4f); break;
+                    case "sauce": shape = "smear"; n = 3; size = Vector3.one * 1.6f; break;
+                    case "dumpling": shape = ing.id == "bao_buns" ? "bun" : "dumpling"; n = plate ? 3 : 4; size = Vector3.one; break;
+                    case "whole" when carvedJoint: shape = "carved"; n = plate ? 3 : 5; size = Vector3.one; break;
+                    case "whole": shape = null; n = 1; size = Vector3.one; break;
                     case "grain": shape = "mound"; n = 1; size = new Vector3(R * 0.75f / 0.05f, 1f, R * 0.75f / 0.05f); break;
                     case "powder": shape = "mound"; n = 1; size = new Vector3(0.7f, 0.6f, 0.7f); break;
                     case "egg": shape = s.stirs > 0 ? "blob" : "egg_white"; n = s.stirs > 0 ? 5 : 1; size = Vector3.one; break;
@@ -333,12 +434,23 @@ namespace Together.Cooking
                     case "slice": shape = b.cut ? "strip" : "slab"; n = b.cut ? 5 : 1; size = Vector3.one; break;
                     default: shape = b.cut ? (bi % 2 == 0 ? "dice" : "slice") : null; n = b.cut ? 7 : 1; size = Vector3.one; break;
                 }
+                if (ing.id == "prawns") { shape = "prawn"; n = plate ? 4 : 6; size = Vector3.one; }
+                else if (ing.id == "christmas_pudding") { shape = "pudding"; n = 1; size = Vector3.one * (plate ? 0.7f : 1f); }
+                else if ((ing.id == "potato" || ing.id == "roast_potatoes_frozen") && b.cut && b.m == "R") { shape = "roastie"; n = plate ? 4 : 6; size = Vector3.one; }
                 if (plate) n = Mathf.Max(1, Mathf.CeilToInt(n * 0.7f));
                 int show = Mathf.Max(left > 0 ? 1 : 0, Mathf.CeilToInt(n * left));
+                int helpings = s.portions != null ? s.portions.Count : 0;
                 for (int k = 0; k < show; k++)
                 {
                     int h = bi * 31 + k * 7;
                     float a = Hash(seed, h) * Mathf.PI * 2f, d = Mathf.Sqrt(Hash(seed, h + 1)) * R * (n == 1 ? 0.45f : 1f);
+                    if (plate && helpings > 1)
+                    {
+                        // each helping in its own part of the plate
+                        int p = Mathf.Clamp(b.p, 0, helpings - 1);
+                        a = (p + 0.15f + 0.7f * Hash(seed, h)) / helpings * Mathf.PI * 2f;
+                        d = Mathf.Lerp(0.3f, 0.92f, Mathf.Sqrt(Hash(seed, h + 1))) * R;
+                    }
                     var at = _floor + new Vector3(Mathf.Cos(a) * d, top + (k % 3) * 0.004f, Mathf.Sin(a) * d);
                     if (shape == null)
                     {
@@ -512,6 +624,16 @@ namespace Together.Cooking
                 case "knife": m = Primitive(PrimitiveType.Cube, new Vector3(0.2f, 0.03f, 0.003f), Vector3.up * 0.015f); break;
                 case "flame": m = Primitive(PrimitiveType.Sphere, new Vector3(0.012f, 0.03f, 0.012f), Vector3.up * 0.012f); break;
                 case "stream": m = Primitive(PrimitiveType.Cylinder, new Vector3(0.012f, 0.5f, 0.012f), Vector3.down * 0.5f); break;
+                case "leaf": m = Primitive(PrimitiveType.Cylinder, new Vector3(0.04f, 0.0012f, 0.03f), Vector3.up * 0.0012f); break;
+                case "pea": m = Primitive(PrimitiveType.Sphere, Vector3.one * 0.012f, Vector3.up * 0.006f); break;
+                case "dumpling": m = Primitive(PrimitiveType.Sphere, new Vector3(0.05f, 0.022f, 0.03f), Vector3.up * 0.011f); break;
+                case "bun": m = Primitive(PrimitiveType.Sphere, new Vector3(0.06f, 0.04f, 0.06f), Vector3.up * 0.02f); break;
+                case "flecks": m = Primitive(PrimitiveType.Cylinder, new Vector3(0.06f, 0.0004f, 0.06f), Vector3.up * 0.0004f); break;
+                case "nest": m = Primitive(PrimitiveType.Sphere, new Vector3(0.1f, 0.03f, 0.1f), Vector3.up * 0.012f); break;
+                case "carved": m = Primitive(PrimitiveType.Cube, new Vector3(0.09f, 0.008f, 0.06f), Vector3.up * 0.004f); break;
+                case "prawn": m = Primitive(PrimitiveType.Capsule, new Vector3(0.015f, 0.025f, 0.015f), Vector3.up * 0.008f); break;
+                case "roastie": m = Primitive(PrimitiveType.Cube, Vector3.one * 0.04f, Vector3.up * 0.02f); break;
+                case "pudding": m = Primitive(PrimitiveType.Sphere, new Vector3(0.12f, 0.1f, 0.12f), Vector3.zero); break;
                 default: m = Primitive(PrimitiveType.Cube, Vector3.one * 0.02f, Vector3.up * 0.01f); break;
             }
             _meshes[shape] = m;

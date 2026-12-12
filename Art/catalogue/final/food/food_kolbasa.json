@@ -1,0 +1,17 @@
+{
+ "id": "food_kolbasa",
+ "cat": "food",
+ "size": [
+  0.22,
+  0.145,
+  0.036
+ ],
+ "tris": 952,
+ "tris_modelled": 952,
+ "materials": {
+  "food_kolbasa": "#E8A8A0",
+  "glass_clear": "#E4F4F2",
+  "label_food_kolbasa": "#E86A8A"
+ },
+ "marks": {}
+}

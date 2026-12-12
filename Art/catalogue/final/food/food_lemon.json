@@ -1,0 +1,19 @@
+{
+ "id": "food_lemon",
+ "cat": "food",
+ "size": [
+  0.087,
+  0.062,
+  0.061
+ ],
+ "tris": 5642,
+ "tris_modelled": 5642,
+ "materials": {
+  "food_lemon_peel": "#F4D84E",
+  "food_lemon_calyx": "#9AA052",
+  "food_lemon_stub": "#857A4C",
+  "paper_sticker_white": "#FBF8EE",
+  "paper_sticker_blue": "#4A78B8"
+ },
+ "marks": {}
+}

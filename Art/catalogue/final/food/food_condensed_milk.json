@@ -1,0 +1,16 @@
+{
+ "id": "food_condensed_milk",
+ "cat": "food",
+ "size": [
+  0.071,
+  0.071,
+  0.1
+ ],
+ "tris": 2176,
+ "tris_modelled": 2176,
+ "materials": {
+  "metal_tin_C6CBD0": "#C6CBD0",
+  "label_food_condensed_milk": "#1E5AA8"
+ },
+ "marks": {}
+}

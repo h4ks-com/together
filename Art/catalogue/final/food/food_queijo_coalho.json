@@ -1,0 +1,17 @@
+{
+ "id": "food_queijo_coalho",
+ "cat": "food",
+ "size": [
+  0.16,
+  0.106,
+  0.021
+ ],
+ "tris": 1276,
+ "tris_modelled": 1276,
+ "materials": {
+  "food_queijo_coalho": "#F6EBC8",
+  "glass_clear": "#E4F4F2",
+  "label_food_queijo_coalho": "#F2C230"
+ },
+ "marks": {}
+}

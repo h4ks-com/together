@@ -1,0 +1,21 @@
+{
+ "id": "food_pao_frances",
+ "cat": "food",
+ "size": [
+  0.126,
+  0.082,
+  0.152
+ ],
+ "tris": 5228,
+ "tris_modelled": 5228,
+ "materials": {
+  "paper_kraft_bag": "#C9A27A",
+  "paper_kraft_inside": "#D8B892",
+  "paper_padaria_green": "#2E8A4E",
+  "paper_padaria_yellow": "#F2C230",
+  "food_pao_crust": "#DFA356",
+  "food_pao_split": "#F2D69C",
+  "food_pao_ear": "#C2803A"
+ },
+ "marks": {}
+}

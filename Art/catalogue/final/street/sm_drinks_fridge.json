@@ -1,0 +1,89 @@
+{
+ "id": "sm_drinks_fridge",
+ "cat": "street",
+ "size": [
+  0.7,
+  0.808,
+  2.05
+ ],
+ "tris": 8304,
+ "tris_modelled": 8304,
+ "materials": {
+  "paint_sm_mint": "#BFE3D0",
+  "paint_sm_white": "#FBF8F3",
+  "metal_sm_alu": "#D9DDE0",
+  "lamp_bulb": "#FFF4DC",
+  "plastic_sm_dark": "#4A4752",
+  "rubber_black": "#2A2A2E",
+  "metal_sm_grille": "#5E5D66",
+  "metal_chrome": "#DDE2E6",
+  "paint_sm_cream": "#F7EFE3",
+  "lamp_sm_header": "#EFFFF7",
+  "metal_sm_steel": "#CDD2D6",
+  "metal_sm_wire": "#E4E6E8",
+  "plastic_sm_strip": "#9ED2BE",
+  "paper_sm_ticket": "#FFF9EC",
+  "paper_sm_promo": "#FFD86B",
+  "glass_clear": "#EAF6FF"
+ },
+ "marks": {
+  "front": [
+   0.5,
+   0.0,
+   1.454
+  ]
+ },
+ "parts": [
+  {
+   "name": "door",
+   "kind": "door"
+  }
+ ],
+ "insides": [
+  {
+   "name": "shelf_0",
+   "part": null,
+   "size": [
+    0.55,
+    0.575,
+    0.28
+   ]
+  },
+  {
+   "name": "shelf_1",
+   "part": null,
+   "size": [
+    0.55,
+    0.575,
+    0.28
+   ]
+  },
+  {
+   "name": "shelf_2",
+   "part": null,
+   "size": [
+    0.55,
+    0.575,
+    0.28
+   ]
+  },
+  {
+   "name": "shelf_3",
+   "part": null,
+   "size": [
+    0.55,
+    0.575,
+    0.26
+   ]
+  },
+  {
+   "name": "shelf_4",
+   "part": null,
+   "size": [
+    0.55,
+    0.575,
+    0.29
+   ]
+  }
+ ]
+}

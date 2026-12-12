@@ -1,67 +1,86 @@
 using System.Collections.Generic;
 using System.Linq;
+using Newtonsoft.Json.Linq;
 using UnityEngine;
 
 namespace Together.Cooking
 {
-    /// <summary>One thing you can cook with.</summary>
+    /// <summary>One thing you can cook with (or drink, or eat as it is), as the supermarket sells it.</summary>
     public class Ingredient
     {
         public string id, name;
-        public string kind;          // veg, fruit, meat, egg, dairy, carb, sweet
-        public string form;          // chunk, slice, strand, grain, egg, liquid, powder, melt
+        public string kind;          // veg fruit herb meat fish egg dairy carb noodle bean tofu sauce spice oil sweet snack drink nut
+        public string form;          // chunk slice strand grain egg liquid powder melt leaf pea whole herb sauce dumpling
         public Color raw, cooked;
         public float seconds;        // on the heat until it is done (chopped; whole takes longer)
         public bool chops;           // a knife does something to it
         public bool rawOk;           // can be eaten as it is
-        public bool needsWater;      // pasta, rice
+        public bool needsWater;      // must be boiled before anything else (rice, dried noodles, dried beans)
         public int uses = 1;         // a bag or a bottle gives several measures
         public float price;          // at the shop, in pounds
+        public string aisle = "", origin = "", pack = "", flags = "", native, brand;
+
+        public bool Seasoning => flags.IndexOf('s') >= 0;      // a splash or a pinch: flavours a dish, takes no room
+        public bool Soaks => flags.IndexOf('k') >= 0;          // soaks soft in just-boiled water
+        public bool FreshNoodle => flags.IndexOf('f') >= 0;     // fresh noodles: straight into the wok
+        public bool Steams => flags.IndexOf('t') >= 0;
+        public bool Joint => flags.IndexOf('o') >= 0;          // roasts whole, rests, is carved
+        public bool Drink => flags.IndexOf('d') >= 0;
+        public bool Snack => flags.IndexOf('e') >= 0;
+        public bool Christmassy => flags.IndexOf('x') >= 0;
+        /// <summary>What it is called in a dish's name ("chicken" for breasts and thighs, "beef" for strips and mince).</summary>
+        public string tag;
     }
 
     /// <summary>
-    /// What there is to cook with, and what a pan of it is called. There is no list of recipes to follow: whatever
-    /// goes in decides what comes out (eggs, flour and sugar in the oven are a cake; add chocolate and it is a
-    /// chocolate cake; mushrooms in water are mushroom soup), how long it had decides whether it is half-cooked, done or
-    /// burnt, and anything not known by a name of its own is named after what is in it.
+    /// What there is to cook with (everything the supermarket sells: Resources/Food/goods.json, made from
+    /// Art/catalogue_gen/goods.py), and how a pan of it is doing. What a pan is called: Dishes.
     /// </summary>
     public static class Food
     {
         static readonly Dictionary<string, Ingredient> _all = new Dictionary<string, Ingredient>();
         public static IEnumerable<Ingredient> All => _all.Values;
+        public static readonly List<(string id, string name)> Aisles = new List<(string, string)>();
 
         static Color C(string hex) { ColorUtility.TryParseHtmlString(hex, out var c); return c; }
 
-        static void Add(string id, string name, string kind, string form, string raw, string cooked, float seconds, bool chops, bool rawOk, float price, int uses = 1, bool needsWater = false)
-            => _all[id] = new Ingredient { id = id, name = name, kind = kind, form = form, raw = C(raw), cooked = C(cooked), seconds = seconds, chops = chops, rawOk = rawOk, price = price, uses = uses, needsWater = needsWater };
+        static readonly Dictionary<string, string> Tags = new Dictionary<string, string>
+        {
+            ["chicken"] = "chicken", ["chicken_thighs"] = "chicken", ["whole_chicken"] = "chicken",
+            ["steak"] = "beef", ["beef_strips"] = "beef", ["beef_mince"] = "beef", ["beef_joint"] = "beef", ["carne_seca"] = "beef",
+            ["pork_mince"] = "pork", ["pork_belly"] = "pork", ["gammon"] = "gammon", ["kolbasa"] = "kolbasa", ["calabresa"] = "calabresa",
+            ["bacon"] = "bacon", ["sausage"] = "sausage", ["chipolatas"] = "sausage", ["pigs_in_blankets"] = "pigs in blankets",
+            ["turkey"] = "turkey", ["turkey_crown"] = "turkey", ["lamb_leg"] = "lamb", ["duck"] = "duck",
+            ["prawns"] = "prawn", ["fish"] = "salmon", ["cod"] = "cod", ["smoked_salmon"] = "smoked salmon", ["tuna"] = "tuna",
+            ["herring"] = "herring", ["sprats"] = "sprat", ["fish_fingers"] = "fish finger",
+            ["jasmine_rice"] = "rice", ["basmati_rice"] = "rice", ["short_rice"] = "rice", ["sticky_rice"] = "sticky rice",
+            ["fresh_egg_noodles"] = "egg noodles", ["egg_noodles"] = "egg noodles", ["instant_noodles"] = "noodles",
+            ["spaghetti_wholewheat"] = "penne", ["pasta"] = "spaghetti", ["cheese"] = "cheese", ["queijo_coalho"] = "cheese",
+            ["sprouts"] = "sprouts", ["peas_fresh"] = "peas", ["chinese_cabbage"] = "Chinese leaf", ["red_cabbage"] = "red cabbage",
+            ["sweet_potato"] = "sweet potato", ["oven_chips"] = "chips", ["roast_potatoes_frozen"] = "roast potatoes",
+        };
 
         static Food()
         {
-            Add("tomato", "tomato", "veg", "chunk", "#E8493F", "#C63A2E", 30, true, true, 0.4f);
-            Add("onion", "onion", "veg", "chunk", "#F1E3C8", "#D9A865", 35, true, false, 0.3f);
-            Add("carrot", "carrot", "veg", "chunk", "#F28A2E", "#E07A1F", 55, true, true, 0.2f);
-            Add("pepper", "pepper", "veg", "chunk", "#F2C230", "#E0A21F", 35, true, true, 0.6f);
-            Add("mushroom", "mushroom", "veg", "chunk", "#E9DCC8", "#A88463", 30, true, false, 0.5f);
-            Add("potato", "potato", "veg", "chunk", "#E9D49A", "#E0B45C", 70, true, false, 0.3f);
-            Add("broccoli", "broccoli", "veg", "chunk", "#5FA052", "#4E8A3F", 40, true, false, 0.7f);
-            Add("egg", "egg", "egg", "egg", "#FFF7E8", "#FFF3D6", 25, false, false, 0.3f);
-            Add("chicken", "chicken", "meat", "slice", "#F4C7B8", "#E9C896", 70, true, false, 2.5f);
-            Add("bacon", "bacon", "meat", "slice", "#E58C86", "#B5523F", 35, true, false, 1.8f);
-            Add("fish", "salmon", "meat", "slice", "#F4A27C", "#F3C9AE", 45, true, false, 3.0f);
-            Add("sausage", "sausage", "meat", "chunk", "#E8A69A", "#A8653F", 60, true, false, 1.5f);
-            Add("steak", "steak", "meat", "slice", "#C2423F", "#7A4A36", 50, true, false, 4.0f);
-            Add("cheese", "cheese", "dairy", "melt", "#F7C948", "#F2B93B", 15, true, true, 1.6f, 3);
-            Add("butter", "butter", "dairy", "melt", "#F8E08A", "#F2D36B", 6, false, false, 1.2f, 6);
-            Add("milk", "milk", "dairy", "liquid", "#FBF8F0", "#F6EEDC", 20, false, false, 0.9f, 4);
-            Add("pasta", "pasta", "carb", "strand", "#F0D58A", "#F4E2A8", 60, false, false, 1.0f, 4, true);
-            Add("rice", "rice", "carb", "grain", "#F3EEDF", "#FBF8EE", 70, false, false, 1.2f, 4, true);
-            Add("bread", "bread", "carb", "slice", "#E9C78F", "#C98F4A", 20, true, true, 1.1f, 6);
-            Add("flour", "flour", "carb", "powder", "#F8F3E6", "#E8C98F", 60, false, false, 0.8f, 5);
-            Add("sugar", "sugar", "sweet", "powder", "#FDFBF5", "#D9A050", 30, false, false, 0.7f, 6);
-            Add("chocolate", "chocolate", "sweet", "melt", "#6B4226", "#5A3620", 15, true, true, 1.4f, 3);
-            Add("strawberry", "strawberries", "fruit", "chunk", "#E63950", "#C22E44", 25, true, true, 2.0f, 3);
-            Add("banana", "banana", "fruit", "chunk", "#F6E27A", "#E3BE5A", 25, true, true, 0.25f);
-            Add("apple", "apple", "fruit", "chunk", "#D94F45", "#E0B36B", 25, true, true, 0.35f);
+            var ta = Resources.Load<TextAsset>("Food/goods");
+            if (ta == null) { Debug.LogWarning("[Cook] the list of goods (Resources/Food/goods.json) is missing"); return; }
+            var j = JObject.Parse(ta.text);
+            foreach (var a in (JArray)j["aisles"]) Aisles.Add(((string)a["id"], (string)a["name"]));
+            foreach (JObject g in (JArray)j["goods"])
+            {
+                string flags = (string)g["flags"] ?? "";
+                var i = new Ingredient
+                {
+                    id = (string)g["id"], name = (string)g["name"], kind = (string)g["kind"], form = (string)g["form"],
+                    raw = C((string)g["raw"]), cooked = C((string)g["cooked"]), seconds = (float)g["seconds"],
+                    chops = flags.IndexOf('c') >= 0, rawOk = flags.IndexOf('r') >= 0 || flags.IndexOf('e') >= 0 || flags.IndexOf('d') >= 0,
+                    needsWater = flags.IndexOf('w') >= 0, uses = (int)g["uses"], price = (float)g["price"],
+                    aisle = (string)g["aisle"] ?? "", origin = (string)g["origin"] ?? "", pack = (string)g["pack"] ?? "", flags = flags,
+                    native = (string)g["native"], brand = (string)g["brand"],
+                };
+                i.tag = Tags.TryGetValue(i.id, out var t) ? t : i.name;
+                _all[i.id] = i;
+            }
         }
 
         /// <summary>"food_tomato" or "food_bits~tomato" or "tomato": the ingredient, or null.</summary>
@@ -76,6 +95,8 @@ namespace Together.Cooking
             return _all.TryGetValue(id, out var i) ? i : null;
         }
 
+        public static string AisleName(string id) { foreach (var a in Aisles) if (a.id == id) return a.name; return id; }
+
         public static bool IsChopped(string catalogueId) => catalogueId != null && catalogueId.StartsWith("food_bits~");
 
         public static readonly Color Burnt = new Color(0.09f, 0.07f, 0.06f);
@@ -87,161 +108,70 @@ namespace Together.Cooking
             return Color.Lerp(i.cooked, Burnt, Mathf.Clamp01((cook - 1.1f) / 0.6f));
         }
 
-        // ------------------------------------------------------------------ what it is called
-
-        static string Join(List<string> names)
-        {
-            if (names.Count == 0) return "";
-            if (names.Count == 1) return names[0];
-            if (names.Count == 2) return names[0] + " and " + names[1];
-            return names[0] + ", " + names[1] + " and " + names[2];
-        }
+        /// <summary>Bits that are the food itself (not a splash of sauce or a pinch of spice).</summary>
+        public static IEnumerable<Bit> Body(VesselState s) => s.bits.Where(b => { var i = Get(b.id); return i == null || !i.Seasoning; });
 
         /// <summary>How the whole pan is doing: -1 nothing cooked, 0 half-cooked, 1 done, 2 burnt.</summary>
         public static int Doneness(VesselState s)
         {
-            if (s.bits.Count == 0) return -1;
-            float mean = s.bits.Average(b => b.cook), worst = s.bits.Max(b => b.cook);
-            if (worst >= 1.6f && s.bits.Count(b => b.cook >= 1.6f) * 2 >= s.bits.Count) return 2;
-            if (mean < 0.15f) return -1;
+            var body = Body(s).ToList();
+            if (body.Count == 0) body = s.bits;
+            if (body.Count == 0) return -1;
+            float mean = body.Average(b => b.cook);
+            if (body.Count(b => b.cook >= 1.6f) * 2 >= body.Count && body.Max(b => b.cook) >= 1.6f) return 2;
+            if (mean < 0.15f && body.All(b => string.IsNullOrEmpty(b.how))) return -1;
             if (mean < 0.8f) return 0;
             return 1;
         }
 
-        /// <summary>The name of what is in a pan, a dish or on a plate, from what went in and how it was cooked.</summary>
-        public static string DishName(VesselState s)
-        {
-            var has = new HashSet<string>(s.bits.Select(b => Get(b.id)?.id).Where(x => x != null));
-            if (has.Count == 0) return s.water > 0.05f ? "water" : "nothing";
-            bool H(params string[] ids) => ids.All(has.Contains);
-            bool Any(params string[] ids) => ids.Any(has.Contains);
-            var veg = has.Where(x => Get(x).kind == "veg").ToList();
-            var fruit = has.Where(x => Get(x).kind == "fruit").ToList();
-            var meat = has.Where(x => Get(x).kind == "meat").ToList();
-            string Name(string id) => Get(id).name;
-            int done = Doneness(s);
-            string method = done < 0 ? "raw" : string.IsNullOrEmpty(s.method) ? "fry" : s.method;
-            string flavour = has.Contains("chocolate") ? "chocolate" : fruit.Count > 0 ? (fruit[0] == "strawberry" ? "strawberry" : Name(fruit[0])) : null;
-            string topping = veg.Count > 0 ? Name(veg[0]) : meat.Count > 0 ? Name(meat[0]) : null;
-            string name = null;
+        /// <summary>The name of what is in a pan, a dish, a bowl or on a plate.</summary>
+        public static string DishName(VesselState s) => Dishes.Name(s);
 
-            if (method == "raw")
-            {
-                if (H("bread", "cheese")) name = Any("tomato") ? "cheese and tomato sandwich" : "cheese sandwich";
-                else if (H("bread", "butter")) name = fruit.Count > 0 || has.Contains("chocolate") ? "sweet sandwich" : "bread and butter";
-                else if (has.Contains("bread") && fruit.Contains("banana")) name = "banana sandwich";
-                else if (fruit.Count >= 2) name = "fruit salad";
-                else if (veg.Count >= 2) name = "salad";
-                else if (fruit.Count == 1 && Any("sugar", "milk")) name = Name(fruit[0]) + (has.Contains("milk") ? " and cream" : " with sugar");
-                else if (has.Count == 1) name = Name(has.First());
-                else name = Join(has.Select(Name).Take(3).ToList()) + " platter";
-            }
-            else if (method == "bake")
-            {
-                if (H("flour", "egg", "sugar")) name = has.Contains("banana") ? "banana bread" : flavour != null ? flavour + " cake" : "sponge cake";
-                else if (H("flour", "butter") && fruit.Count > 0) name = Name(fruit[0]) + " pie";
-                else if (H("flour", "sugar", "butter")) name = has.Contains("chocolate") ? "chocolate biscuits" : "shortbread";
-                else if (H("flour", "cheese", "tomato")) name = (meat.Count > 0 ? Name(meat[0]) + " " : veg.Count > 1 ? Name(veg.First(v => v != "tomato")) + " " : "") + "pizza";
-                else if (H("flour", "cheese")) name = "cheese scones";
-                else if (has.Contains("flour")) name = Any("milk", "egg", "butter") ? "bread rolls" : "flatbread";
-                else if (H("pasta", "cheese")) name = has.Contains("milk") ? "macaroni cheese" : "pasta bake";
-                else if (H("potato", "cheese")) name = has.Contains("milk") ? "potato gratin" : "cheesy potatoes";
-                else if (H("bread", "cheese")) name = "cheese on toast";
-                else if (meat.Count > 0 && has.Contains("potato")) name = "roast " + Name(meat[0]) + " and potatoes";
-                else if (meat.Count > 0) name = (meat[0] == "fish" ? "baked " : "roast ") + Name(meat[0]) + (veg.Count > 0 ? " with " + Join(veg.Select(Name).Take(2).ToList()) : "");
-                else if (has.Contains("potato")) name = veg.Count > 1 ? "roast vegetables" : "roast potatoes";
-                else if (veg.Count > 0) name = veg.Count > 1 ? "roast vegetables" : "roast " + Name(veg[0]);
-                else if (fruit.Count > 0) name = "baked " + Name(fruit[0]);
-                else if (has.Contains("bread")) name = "toast";
-                else if (has.Contains("egg")) name = "baked eggs";
-                else name = "baked " + Join(has.Select(Name).Take(2).ToList());
-            }
-            else if (method == "boil")
-            {
-                if (has.Contains("pasta"))
-                {
-                    if (H("bacon", "egg")) name = "carbonara";
-                    else if (has.Contains("tomato") && Any("steak", "sausage")) name = "bolognese";
-                    else if (H("cheese", "milk")) name = "macaroni cheese";
-                    else if (has.Contains("tomato")) name = "tomato pasta";
-                    else if (has.Contains("cheese")) name = "cheesy pasta";
-                    else if (meat.Count > 0) name = Name(meat[0]) + " pasta";
-                    else if (veg.Count > 0) name = Name(veg[0]) + " pasta";
-                    else name = has.Contains("butter") ? "buttered pasta" : "plain pasta";
-                }
-                else if (has.Contains("rice"))
-                {
-                    if (H("milk", "sugar")) name = "rice pudding";
-                    else if (meat.Count > 0) name = Name(meat[0]) + " and rice";
-                    else if (veg.Count > 0) name = veg.Count > 1 ? "vegetable rice" : Name(veg[0]) + " rice";
-                    else name = "boiled rice";
-                }
-                else if (H("milk", "chocolate")) name = "hot chocolate";
-                else if (has.Contains("potato") && Any("milk", "butter") && veg.Count == 1 && meat.Count == 0) name = "mashed potato";
-                else if (meat.Count > 0 && veg.Count > 0) name = Name(meat[0]) + " stew";
-                else if (meat.Count > 0) name = meat[0] == "sausage" ? "boiled sausages" : "poached " + Name(meat[0]);
-                else if (veg.Count >= 3) name = "vegetable soup";
-                else if (veg.Count > 0) name = veg.Count == 1 && veg[0] == "potato" ? "boiled potatoes" : Name(veg[0]) + " soup";
-                else if (has.Contains("egg") && has.Count == 1) name = "boiled egg";
-                else if (fruit.Count > 0) name = has.Contains("sugar") ? Name(fruit[0]) + " jam" : "stewed " + Name(fruit[0]);
-                else if (H("milk", "sugar")) name = "sweet milk";
-                else name = Join(has.Select(Name).Take(2).ToList()) + " broth";
-            }
-            else
-            {
-                if (H("flour", "egg", "milk")) name = (flavour != null ? flavour + " " : "") + "pancakes";
-                else if (H("bread", "egg") && Any("milk", "sugar")) name = "french toast";
-                else if (has.Contains("egg") && has.Contains("rice")) name = "egg fried rice";
-                else if (has.Contains("egg") && Any("bacon", "sausage")) name = has.Count >= 4 ? "full breakfast" : has.Contains("bacon") ? "bacon and eggs" : "sausage and eggs";
-                else if (has.Contains("egg") && has.Contains("cheese")) name = (veg.Count > 0 ? Name(veg[0]) + " and cheese" : "cheese") + " omelette";
-                else if (has.Contains("egg") && veg.Count > 0) name = Name(veg[0]) + " omelette";
-                else if (has.Contains("egg") && has.Contains("bread")) name = "eggy bread";
-                else if (has.Contains("egg") && has.Count <= 2) name = s.stirs > 0 ? "scrambled eggs" : "fried egg";
-                else if (H("bread", "cheese")) name = "grilled cheese";
-                else if (has.Contains("rice")) name = (meat.Count > 0 ? Name(meat[0]) + " " : veg.Count > 0 ? "vegetable " : "") + "fried rice";
-                else if (has.Contains("pasta")) name = "fried pasta";
-                else if (has.Contains("steak")) name = has.Contains("onion") ? "steak and onions" : has.Contains("potato") ? "steak and chips" : veg.Count > 0 ? "steak with " + Name(veg[0]) : "steak";
-                else if (has.Contains("fish")) name = has.Contains("potato") ? "fish and chips" : "pan-fried fish";
-                else if (meat.Count > 0 && veg.Count > 0) name = Name(meat[0]) + (veg.Count == 1 && veg[0] == "potato" ? " hash" : " stir-fry");
-                else if (meat.Count > 0) name = meat[0] == "bacon" ? "crispy bacon" : meat[0] == "sausage" ? "sausages" : "fried " + Name(meat[0]);
-                else if (veg.Count == 1 && veg[0] == "potato") name = "chips";
-                else if (veg.Count >= 3) name = "vegetable stir-fry";
-                else if (veg.Count > 0) name = "fried " + Join(veg.Select(Name).ToList());
-                else if (fruit.Count > 0) name = Any("sugar", "butter") ? "caramelised " + Name(fruit[0]) : "fried " + Name(fruit[0]);
-                else if (has.Contains("bread")) name = has.Contains("butter") ? "fried bread" : "toast";
-                else if (H("sugar", "butter")) name = "caramel";
-                else if (has.Contains("cheese")) name = "melted cheese";
-                else name = "fried " + Join(has.Select(Name).Take(2).ToList());
-            }
-            if (done == 2) return "burnt " + name;
-            if (done == 0) return "half-cooked " + name;
-            return name;
-        }
+        /// <summary>How well cooked through counts for, before what makes a dish better (seasoning, a proper mix,
+        /// cooled rice for frying, a basted roast, gravy from the roast's juices): those lift it to "Perfect!".</summary>
+        public const float CookedThrough = 0.88f;
 
-        /// <summary>How good it turned out, 0..1: everything cooked through and nothing burnt is 1.</summary>
+        /// <summary>How good it turned out, 0..1: everything cooked through and nothing burnt is "Delicious!"; the right
+        /// seasoning, rice boiled and cooled before it was fried, a basted and rested roast make it "Perfect!".</summary>
         public static float Quality(VesselState s)
         {
-            if (s.bits.Count == 0) return 0;
-            if (Doneness(s) < 0) return s.bits.All(b => Get(b.id) != null && Get(b.id).rawOk) ? 0.8f : 0.3f;      // served raw
+            if (s.portions != null && s.portions.Count > 1) return Dishes.PlateQuality(s);
+            var body = Body(s).ToList();
+            if (body.Count == 0) body = s.bits.ToList();         // (a sauce, gravy, tea: all of it counts)
+            if (body.Count == 0) return 0;
+            if (Doneness(s) < 0) return body.All(b => Get(b.id) != null && Get(b.id).rawOk) ? 0.8f : 0.3f;      // served raw
             float sum = 0;
-            foreach (var b in s.bits)
+            bool unboiled = false;
+            foreach (var b in body)
             {
-                float q = b.cook < 0.85f ? Mathf.InverseLerp(0.2f, 0.85f, b.cook) * 0.7f
-                        : b.cook <= 1.35f ? 1f
-                        : Mathf.Lerp(0.8f, 0f, Mathf.InverseLerp(1.35f, 1.9f, b.cook));
+                float c = b.cook;
+                float q = c < 0.85f ? Mathf.InverseLerp(0.2f, 0.85f, c) * 0.7f
+                        : c <= 1.35f ? CookedThrough
+                        : Mathf.Lerp(0.75f, 0f, Mathf.InverseLerp(1.35f, 1.9f, c));
                 var i = Get(b.id);
-                if (i != null && i.needsWater && s.method != "boil") q *= 0.4f;      // pasta and rice want water
+                if (i != null && i.needsWater && !b.Had('B') && !b.Had('S') && s.method != "boil" && s.method != "steam") { q *= 0.35f; unboiled = true; }      // rice and dried noodles want water first
+                if (i != null && i.Soaks && !b.Had('K') && !b.Had('B') && s.method != "boil" && s.method != "soak") q *= 0.5f;
                 sum += q;
             }
-            float quality = sum / s.bits.Count;
-            int kinds = s.bits.Select(b => Get(b.id)?.kind).Distinct().Count();
-            if (kinds >= 3) quality = Mathf.Min(1f, quality + 0.05f);      // a proper meal
+            float quality = sum / body.Count;
+            if (unboiled) quality *= 0.75f;                                                         // (and it spoils the whole pan: hard, scorched grains)
+            if (s.juice > 0.05f && s.method == "boil") quality += 0.06f;                            // gravy made with the roast's juices
+            int kinds = body.Select(b => Get(b.id)?.kind).Distinct().Count();
+            if (kinds >= 3) quality += 0.05f;                                                       // a proper meal
+            quality += Dishes.SeasoningBonus(s);
+            if (s.method == "fry" && body.Any(b => b.Had('B') && b.rest > 90f && Get(b.id)?.form == "grain")) quality += 0.08f;      // yesterday's rice fries best
+            if (body.Any(b => Get(b.id)?.Joint == true))
+            {
+                if (s.bastes >= 2) quality += 0.06f;
+                if (s.carvedEarly) quality -= 0.08f;
+            }
             return Mathf.Clamp01(quality);
         }
 
         public static string Verdict(float quality, bool burnt)
         {
             if (burnt) return "Burnt to a crisp.";
+            if (quality >= 0.92f) return "Perfect!";
             if (quality >= 0.85f) return "Delicious!";
             if (quality >= 0.6f) return "Pretty good.";
             if (quality >= 0.35f) return "Edible.";
@@ -256,7 +186,24 @@ namespace Together.Cooking
     {
         public string id;      // the ingredient ("tomato")
         public bool cut;
-        public float cook;     // 0 raw .. 1 done .. 1.6 burnt
+        public float cook;     // 0 raw .. 1 done .. 1.6 burnt, under the way it is being cooked now
+        public string how = "";  // the ways it was cooked before this one, in order: B boiled, F fried, R roasted/baked, S steamed, K soaked
+        public string m = "";    // the way it is being cooked now (the same letters)
+        public float rest;     // seconds since it last had heat
+        public int p;          // on a plate: which helping it came with
+
+        public bool Had(char way) => (how != null && how.IndexOf(way) >= 0) || (m == way.ToString() && cook >= 0.8f);
+        public Bit Copy() => new Bit { id = id, cut = cut, cook = cook, how = how, m = m, rest = rest, p = p };
+    }
+
+    /// <summary>One helping put on a plate: what it was called, how good, how many of the plate's bits are it.</summary>
+    [System.Serializable]
+    public class Portion
+    {
+        public string dish;
+        public float quality;
+        public string method;
+        public int n;
     }
 
     /// <summary>Everything about what a pan, pot, oven dish, plate or bowl has in it.</summary>
@@ -264,10 +211,11 @@ namespace Together.Cooking
     public class VesselState
     {
         public List<Bit> bits = new List<Bit>();
-        public float water;            // 0..1, pots
+        public float water;            // 0..1, pots (and bowls of hot water)
+        public float warm;             // seconds the water stays just-boiled (from the kettle): soaks noodles, makes tea
         public float sinceStir;
         public int stirs;
-        public string method = "";     // fry, boil, bake (the last heat it had)
+        public string method = "";     // fry, boil, bake, steam, soak (the last heat it had)
         public string dish;            // what it was called when served (plates and bowls)
         public float quality;
         public int bites, bitesOf;     // left to eat (plates); helpings left (pans, once the first is served)
@@ -276,11 +224,17 @@ namespace Together.Cooking
         public int cookId = -1;        // who cooked it
         public string cookName;
         public bool rang;              // the "it's ready" moment has been marked
+        public float juice;            // what a roast left in the tin (for gravy)
+        public int bastes;             // a roast basted while it cooked
+        public bool carvedEarly;       // carved before it had rested
+        public bool carved;
+        public List<Portion> portions = new List<Portion>();      // plates: the helpings on it
 
         public VesselState Copy()
         {
             var c = (VesselState)MemberwiseClone();
-            c.bits = bits.Select(b => new Bit { id = b.id, cut = b.cut, cook = b.cook }).ToList();
+            c.bits = bits.Select(b => b.Copy()).ToList();
+            c.portions = portions == null ? new List<Portion>() : portions.Select(p => new Portion { dish = p.dish, quality = p.quality, method = p.method, n = p.n }).ToList();
             return c;
         }
     }

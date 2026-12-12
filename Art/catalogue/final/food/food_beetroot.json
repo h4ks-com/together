@@ -1,0 +1,21 @@
+{
+ "id": "food_beetroot",
+ "cat": "food",
+ "size": [
+  0.312,
+  0.246,
+  0.071
+ ],
+ "tris": 5772,
+ "tris_modelled": 5772,
+ "materials": {
+  "food_beet_skin": "#88294C",
+  "food_beet_tail": "#9C4A5C",
+  "food_beet_leaf": "#4F7E44",
+  "food_beet_vein": "#B23A54",
+  "food_beet_under": "#6F9A5C",
+  "food_beet_stem": "#C8405A",
+  "rubber_band_blue": "#4E7FC8"
+ },
+ "marks": {}
+}

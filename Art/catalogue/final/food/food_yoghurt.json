@@ -1,0 +1,17 @@
+{
+ "id": "food_yoghurt",
+ "cat": "food",
+ "size": [
+  0.122,
+  0.127,
+  0.098
+ ],
+ "tris": 2212,
+ "tris_modelled": 2212,
+ "materials": {
+  "plastic_yoghurt_plain": "#FFFFFF",
+  "label_food_yoghurt": "#FFFFFF",
+  "plastic_cap_FFFFFF": "#FFFFFF"
+ },
+ "marks": {}
+}

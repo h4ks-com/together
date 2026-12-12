@@ -1,0 +1,15 @@
+{
+ "id": "food_yeast",
+ "cat": "food",
+ "size": [
+  0.1,
+  0.062,
+  0.005
+ ],
+ "tris": 1680,
+ "tris_modelled": 1680,
+ "materials": {
+  "label_food_yeast": "#F2C230"
+ },
+ "marks": {}
+}

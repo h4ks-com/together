@@ -1,0 +1,20 @@
+{
+ "id": "food_glass_noodles",
+ "cat": "food",
+ "size": [
+  0.168,
+  0.048,
+  0.241
+ ],
+ "tris": 2528,
+ "tris_modelled": 2528,
+ "materials": {
+  "label_food_glass_noodles": "#1F6FB2",
+  "glass_clear": "#E4F4F2",
+  "plastic_glass_noodles_plain": "#1F6FB2",
+  "food_glass_noodles_fill": "#D6D4CE",
+  "food_glass_noodles_2": "#E7EEF0",
+  "food_glass_noodles": "#F3F1EA"
+ },
+ "marks": {}
+}

@@ -1,0 +1,41 @@
+{
+ "id": "sm_roll_cage",
+ "cat": "street",
+ "size": [
+  0.816,
+  0.722,
+  1.799
+ ],
+ "tris": 6592,
+ "tris_modelled": 6592,
+ "materials": {
+  "rubber_sm_wheel": "#8E9499",
+  "plastic_sm_hub": "#5C6166",
+  "metal_sm_steel": "#C9CED2",
+  "metal_sm_dark": "#4A4F55",
+  "paint_sm_sage": "#9FC7AF",
+  "metal_sm_zinc": "#B7BFC2",
+  "rubber_sm_black": "#3A3D40",
+  "paper_sm_card": "#C9A06C",
+  "paint_sm_print": "#6E5236",
+  "plastic_sm_tape": "#D8B27A"
+ },
+ "marks": {},
+ "parts": [
+  {
+   "name": "gate",
+   "kind": "door"
+  }
+ ],
+ "insides": [
+  {
+   "name": "cage",
+   "part": null,
+   "size": [
+    0.74,
+    0.635,
+    1.275
+   ]
+  }
+ ]
+}

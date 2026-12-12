@@ -1,0 +1,15 @@
+{
+ "id": "food_frozen_pizza",
+ "cat": "food",
+ "size": [
+  0.301,
+  0.301,
+  0.036
+ ],
+ "tris": 208,
+ "tris_modelled": 208,
+ "materials": {
+  "label_food_frozen_pizza": "#2E7D4F"
+ },
+ "marks": {}
+}

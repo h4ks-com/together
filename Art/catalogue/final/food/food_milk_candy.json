@@ -1,0 +1,20 @@
+{
+ "id": "food_milk_candy",
+ "cat": "food",
+ "size": [
+  0.13,
+  0.04,
+  0.181
+ ],
+ "tris": 2484,
+ "tris_modelled": 2484,
+ "materials": {
+  "food_milk_candy_2": "#2F5DA8",
+  "label_food_milk_candy": "#1E5AA8",
+  "glass_clear": "#E4F4F2",
+  "plastic_milk_candy_plain": "#1E5AA8",
+  "food_milk_candy_fill": "#D8D7D1",
+  "food_milk_candy": "#F6F4EE"
+ },
+ "marks": {}
+}

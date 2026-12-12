@@ -1,0 +1,16 @@
+{
+ "id": "food_suet",
+ "cat": "food",
+ "size": [
+  0.102,
+  0.043,
+  0.151
+ ],
+ "tris": 216,
+ "tris_modelled": 216,
+ "materials": {
+  "label_food_suet": "#2E7D4F",
+  "paper_card_white": "#F2EFE6"
+ },
+ "marks": {}
+}

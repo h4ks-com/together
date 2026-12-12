@@ -1,0 +1,20 @@
+{
+ "id": "food_dried_chillies",
+ "cat": "food",
+ "size": [
+  0.115,
+  0.063,
+  0.161
+ ],
+ "tris": 2698,
+ "tris_modelled": 2698,
+ "materials": {
+  "label_food_dried_chillies": "#D52B1E",
+  "glass_clear": "#E4F4F2",
+  "plastic_dried_chillies_plain": "#D52B1E",
+  "food_dried_chillies_fill": "#9F251A",
+  "food_dried_chillies": "#B52A1E",
+  "food_dried_chillies_2": "#7A7A3A"
+ },
+ "marks": {}
+}

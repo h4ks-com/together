@@ -1,0 +1,19 @@
+{
+ "id": "food_gammon",
+ "cat": "food",
+ "size": [
+  0.179,
+  0.146,
+  0.114
+ ],
+ "tris": 6488,
+ "tris_modelled": 6488,
+ "materials": {
+  "food_gammon": "#E99A92",
+  "food_gammon_cut": "#EE8E88",
+  "food_gammon_fat": "#F6E2D2",
+  "food_gammon_rind": "#EBC7A8",
+  "fabric_net_string": "#F6F1E8"
+ },
+ "marks": {}
+}

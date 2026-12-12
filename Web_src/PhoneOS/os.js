@@ -751,8 +751,20 @@ function drawShop() {
   const sig = S.shop.map(i => i.id + i.price).join();
   if (sig !== shopSig) {
     shopSig = sig;
-    const kinds = [...new Set(S.shop.map(i => i.kind))];
-    $('#shopBody').innerHTML = `<div class="card" style="font-size:24px;color:var(--muted)">Brought to the front door in a crate a few moments after you order.</div>` + kinds.map(k => `<div class="section">${esc(KIND_NAMES[k] || k)}</div>` + S.shop.filter(i => i.kind === k).map(i => `<div class="row grocery" data-g="${i.id}"><div class="dot" style="background:${i.colour}"></div><div class="meta"><b>${esc(i.name[0].toUpperCase() + i.name.slice(1))}</b><span>${money(i.price)}${i.uses > 1 ? ' · enough for ' + i.uses + ' meals' : ''}</span></div><div class="stepper"><button data-d="-1" aria-label="One fewer ${esc(i.name)}">−</button><b>0</b><button data-d="1" aria-label="One more ${esc(i.name)}">+</button></div></div>`).join('')).join('') + '<div style="height:150px"></div>';
+    // (grouped as the supermarket's aisles are, in its order; by kind if the game sent no aisles)
+    const groups = (S.aisles && S.aisles.length)
+      ? S.aisles.filter(a => S.shop.some(i => i.aisle === a.id)).map(a => ({ title: a.name + (a.where ? ' · ' + a.where : ''), items: S.shop.filter(i => i.aisle === a.id) }))
+      : [...new Set(S.shop.map(i => i.kind))].map(k => ({ title: KIND_NAMES[k] || k, items: S.shop.filter(i => i.kind === k) }));
+    const row = i => `<div class="row grocery" data-g="${i.id}" data-n="${esc(i.name.toLowerCase())}"><div class="dot" style="background:${i.colour}"></div><div class="meta"><b>${esc(i.name[0].toUpperCase() + i.name.slice(1))}</b><span>${money(i.price)}${i.uses > 1 ? ' · enough for ' + i.uses + ' meals' : ''}${i.xmas ? ' · Christmas' : ''}</span></div><div class="stepper"><button data-d="-1" aria-label="One fewer ${esc(i.name)}">−</button><b>0</b><button data-d="1" aria-label="One more ${esc(i.name)}">+</button></div></div>`;
+    $('#shopBody').innerHTML = `<div class="card" style="font-size:24px;color:var(--muted)">Brought to the front door in a crate a few moments after you order. Everything here is on the supermarket's shelves too.</div>`
+      + `<input id="shopFind" class="field" type="search" placeholder="Find something (${S.shop.length} things)" aria-label="Find something in the shop" style="width:100%;box-sizing:border-box;font-size:26px;padding:14px 18px;margin:6px 0 4px;border-radius:18px;border:none">`
+      + groups.map(g => `<div class="aisle"><div class="section">${esc(g.title)}</div>${g.items.map(row).join('')}</div>`).join('') + '<div style="height:150px"></div>';
+    const find = $('#shopFind');
+    find.oninput = () => {
+      const q = find.value.trim().toLowerCase();
+      $$('#shopBody .grocery').forEach(r => r.style.display = !q || r.dataset.n.includes(q) ? '' : 'none');
+      $$('#shopBody .aisle').forEach(a => a.style.display = [...a.querySelectorAll('.grocery')].some(r => r.style.display !== 'none') ? '' : 'none');
+    };
     $$('#shopBody .grocery button').forEach(b => b.onclick = e => {
       e.stopPropagation();
       const id = b.closest('.grocery').dataset.g;

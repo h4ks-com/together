@@ -1,0 +1,19 @@
+{
+ "id": "food_green_beans",
+ "cat": "food",
+ "size": [
+  0.162,
+  0.111,
+  0.03
+ ],
+ "tris": 4492,
+ "tris_modelled": 4492,
+ "materials": {
+  "plastic_tray_2A2A2E": "#2A2A2E",
+  "food_green_beans": "#5A9A3A",
+  "food_green_beans_2": "#4A8A30",
+  "glass_clear": "#E4F4F2",
+  "label_food_green_beans": "#3C6E47"
+ },
+ "marks": {}
+}

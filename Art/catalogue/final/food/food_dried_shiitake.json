@@ -1,0 +1,20 @@
+{
+ "id": "food_dried_shiitake",
+ "cat": "food",
+ "size": [
+  0.133,
+  0.075,
+  0.181
+ ],
+ "tris": 2698,
+ "tris_modelled": 2698,
+ "materials": {
+  "label_food_dried_shiitake": "#5B3A22",
+  "glass_clear": "#E4F4F2",
+  "plastic_dried_shiitake_plain": "#5B3A22",
+  "food_dried_shiitake_fill": "#614128",
+  "food_dried_shiitake_2": "#D9C9A8",
+  "food_dried_shiitake": "#6E4A2E"
+ },
+ "marks": {}
+}

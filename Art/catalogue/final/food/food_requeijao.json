@@ -1,0 +1,17 @@
+{
+ "id": "food_requeijao",
+ "cat": "food",
+ "size": [
+  0.102,
+  0.107,
+  0.083
+ ],
+ "tris": 2212,
+ "tris_modelled": 2212,
+ "materials": {
+  "plastic_requeijao_plain": "#1E5AA8",
+  "label_food_requeijao": "#1E5AA8",
+  "plastic_cap_1E5AA8": "#1E5AA8"
+ },
+ "marks": {}
+}

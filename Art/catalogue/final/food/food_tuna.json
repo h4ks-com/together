@@ -1,0 +1,18 @@
+{
+ "id": "food_tuna",
+ "cat": "food",
+ "size": [
+  0.092,
+  0.092,
+  0.038
+ ],
+ "tris": 2380,
+ "tris_modelled": 2380,
+ "materials": {
+  "metal_tin_D2C08A": "#D2C08A",
+  "label_food_tuna": "#1E5AA8",
+  "metal_score": "#8E9398",
+  "metal_tin_C6CBD0": "#C6CBD0"
+ },
+ "marks": {}
+}

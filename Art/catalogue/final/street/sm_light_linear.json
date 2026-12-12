@@ -1,0 +1,19 @@
+{
+ "id": "sm_light_linear",
+ "cat": "street",
+ "size": [
+  2.4,
+  0.072,
+  0.68
+ ],
+ "tris": 842,
+ "tris_modelled": 842,
+ "materials": {
+  "metal_sm_alu": "#D5D9DB",
+  "lamp_bulb": "#FFF4DC",
+  "metal_sm_slot": "#2F3438",
+  "metal_sm_steel": "#C9CED2",
+  "plastic_sm_white": "#F4F4F0"
+ },
+ "marks": {}
+}

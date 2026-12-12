@@ -1,0 +1,19 @@
+{
+ "id": "food_white_pepper",
+ "cat": "food",
+ "size": [
+  0.051,
+  0.051,
+  0.112
+ ],
+ "tris": 1780,
+ "tris_modelled": 1780,
+ "materials": {
+  "glass_clear": "#E4F4F2",
+  "food_white_pepper": "#E8DCC0",
+  "label_food_white_pepper": "#FFFFFF",
+  "plastic_cap_F2F2EE": "#F2F2EE",
+  "plastic_sifter_hole": "#3A3632"
+ },
+ "marks": {}
+}

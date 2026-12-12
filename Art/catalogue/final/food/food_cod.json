@@ -1,0 +1,20 @@
+{
+ "id": "food_cod",
+ "cat": "food",
+ "size": [
+  0.2,
+  0.15,
+  0.037
+ ],
+ "tris": 5360,
+ "tris_modelled": 5360,
+ "materials": {
+  "paper_soaker_pad": "#F7F7F2",
+  "food_cod_skin": "#8E949C",
+  "food_cod": "#F4F0EA",
+  "food_cod_flake": "#DCD4CC",
+  "plastic_tray_black": "#2C2A30",
+  "glass_film": "#EEF4F6"
+ },
+ "marks": {}
+}

@@ -1,0 +1,21 @@
+{
+ "id": "food_papaya",
+ "cat": "food",
+ "size": [
+  0.202,
+  0.092,
+  0.09
+ ],
+ "tris": 3260,
+ "tris_modelled": 3260,
+ "materials": {
+  "food_papaya_green": "#88AC4E",
+  "food_papaya_yellow": "#E6C452",
+  "food_papaya_orange": "#EEAA4A",
+  "food_papaya_stem": "#7A8A4A",
+  "food_papaya_scar": "#6A5A3A",
+  "paper_sticker_white": "#FBF8EE",
+  "paper_sticker_green": "#4E9A62"
+ },
+ "marks": {}
+}

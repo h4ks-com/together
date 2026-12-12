@@ -1,0 +1,18 @@
+{
+ "id": "food_vanilla",
+ "cat": "food",
+ "size": [
+  0.034,
+  0.034,
+  0.112
+ ],
+ "tris": 2212,
+ "tris_modelled": 2212,
+ "materials": {
+  "glass_bottle_5A3418": "#5A3418",
+  "food_vanilla_liquid": "#4A2A16",
+  "label_food_vanilla": "#F2E8C8",
+  "plastic_cap_1C1C1C": "#1C1C1C"
+ },
+ "marks": {}
+}

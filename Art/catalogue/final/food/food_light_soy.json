@@ -1,0 +1,18 @@
+{
+ "id": "food_light_soy",
+ "cat": "food",
+ "size": [
+  0.071,
+  0.071,
+  0.252
+ ],
+ "tris": 2212,
+ "tris_modelled": 2212,
+ "materials": {
+  "glass_clear": "#E4F4F2",
+  "food_light_soy_liquid": "#8A4A1E",
+  "label_food_light_soy": "#C8202F",
+  "plastic_cap_C8202F": "#C8202F"
+ },
+ "marks": {}
+}

@@ -1,0 +1,19 @@
+{
+ "id": "food_lettuce",
+ "cat": "food",
+ "size": [
+  0.195,
+  0.196,
+  0.091
+ ],
+ "tris": 5112,
+ "tris_modelled": 5112,
+ "materials": {
+  "food_lettuce_heart": "#D4E79A",
+  "food_lettuce_rib": "#E6F1C0",
+  "food_lettuce_leaf": "#A4D068",
+  "food_lettuce_outer": "#88BD56",
+  "food_lettuce_cut": "#EDEFCC"
+ },
+ "marks": {}
+}

@@ -1,0 +1,16 @@
+{
+ "id": "food_self_raising_flour",
+ "cat": "food",
+ "size": [
+  0.12,
+  0.074,
+  0.2
+ ],
+ "tris": 1136,
+ "tris_modelled": 1136,
+ "materials": {
+  "label_food_self_raising_flour": "#C8202F",
+  "plastic_self_raising_flour_plain": "#C8202F"
+ },
+ "marks": {}
+}

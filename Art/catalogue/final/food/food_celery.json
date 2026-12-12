@@ -1,0 +1,19 @@
+{
+ "id": "food_celery",
+ "cat": "food",
+ "size": [
+  0.335,
+  0.108,
+  0.084
+ ],
+ "tris": 5152,
+ "tris_modelled": 5152,
+ "materials": {
+  "food_celery_stalk": "#B2D386",
+  "food_celery_cut": "#EAF0D2",
+  "food_celery_inner": "#D8EAB0",
+  "food_celery_leaf": "#8DC05C",
+  "food_celery_base": "#E0E3BE"
+ },
+ "marks": {}
+}

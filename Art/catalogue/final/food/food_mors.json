@@ -1,0 +1,18 @@
+{
+ "id": "food_mors",
+ "cat": "food",
+ "size": [
+  0.079,
+  0.079,
+  0.261
+ ],
+ "tris": 2378,
+ "tris_modelled": 2378,
+ "materials": {
+  "glass_clear": "#E4F4F2",
+  "food_mors_drink": "#A8182A",
+  "label_food_mors": "#8E1F2C",
+  "plastic_cap_C8202F": "#C8202F"
+ },
+ "marks": {}
+}

@@ -1,0 +1,19 @@
+{
+ "id": "food_pak_choi",
+ "cat": "food",
+ "size": [
+  0.203,
+  0.154,
+  0.135
+ ],
+ "tris": 4576,
+ "tris_modelled": 4576,
+ "materials": {
+  "food_pakchoi_leaf": "#4F8C3F",
+  "food_pakchoi_under": "#70A45A",
+  "food_pakchoi_stem": "#EEF3DC",
+  "food_pakchoi_rib": "#D4E7B4",
+  "food_pakchoi_base": "#D7E1B6"
+ },
+ "marks": {}
+}

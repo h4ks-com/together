@@ -1,0 +1,17 @@
+{
+ "id": "food_carne_seca",
+ "cat": "food",
+ "size": [
+  0.2,
+  0.132,
+  0.021
+ ],
+ "tris": 1654,
+ "tris_modelled": 1654,
+ "materials": {
+  "food_carne_seca": "#8E3A2A",
+  "glass_clear": "#E4F4F2",
+  "label_food_carne_seca": "#8E1F2C"
+ },
+ "marks": {}
+}

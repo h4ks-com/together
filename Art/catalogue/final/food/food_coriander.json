@@ -1,0 +1,19 @@
+{
+ "id": "food_coriander",
+ "cat": "food",
+ "size": [
+  0.26,
+  0.125,
+  0.03
+ ],
+ "tris": 7004,
+ "tris_modelled": 7004,
+ "materials": {
+  "food_coriander_leaf": "#5CA844",
+  "food_coriander_under": "#7EBA62",
+  "food_coriander_stem": "#94C06A",
+  "food_coriander_root": "#E6DCC0",
+  "rubber_band_red": "#D2524A"
+ },
+ "marks": {}
+}

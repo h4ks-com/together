@@ -3,9 +3,10 @@ Game/Assets/Art/Catalogue/<cat>/<id>.fbx, with a catalogue.json listing every it
 their colours) for the game's catalogue and material set-up.
 
   blender -b --factory-startup -P to_unity.py [-- id1 id2 ...]      (no ids: every finished item)"""
-import bpy, json, os, sys
+import bpy, json, os, shutil, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+LABELS = os.path.join(HERE, 'labels')
 FINAL = os.path.normpath(os.path.join(HERE, '..', 'catalogue', 'final'))
 OUT = os.path.normpath(os.path.join(HERE, '..', '..', 'Game', 'Assets', 'Art', 'Catalogue'))
 ITEMS = {i['id']: i for i in json.load(open(os.path.join(HERE, 'items.json'), encoding='utf-8'))['items']}
@@ -70,6 +71,30 @@ for cat in sorted(os.listdir(FINAL)):
             index[iid]['insides'] = meta.get('insides', [])
         if iid.startswith('curtains_cloth'):
             index[iid]['recolour'] = True      # plain cloth: takes the catalogue's colours
+        # printed packaging: a 'label_<x>' material shows labels/<x>.png (copied in beside the model, with its brightness)
+        pics = {}
+        for name in list(mats):
+            if not name.startswith('label_'):
+                continue
+            src = os.path.join(LABELS, name[6:].split('.')[0] + '.png')
+            if not os.path.exists(src):
+                print('[to_unity] %s: no picture for %s' % (iid, name))
+                continue
+            tex_dir = os.path.join(OUT, cat, 'tex')
+            os.makedirs(tex_dir, exist_ok=True)
+            dst = os.path.join(tex_dir, name + '.png')
+            shutil.copyfile(src, dst)
+            img = bpy.data.images.load(src, check_existing=False)
+            px = list(img.pixels)
+            n = len(px) // 4
+            step = max(1, n // 4096)
+            # (average brightness in linear light, which is what the game's shader sees)
+            lum = sum(0.2126 * px[i * 4] ** 2.2 + 0.7152 * px[i * 4 + 1] ** 2.2 + 0.0722 * px[i * 4 + 2] ** 2.2 for i in range(0, n, step)) / max(1, len(range(0, n, step)))
+            bpy.data.images.remove(img)
+            pics[name] = dict(tex='Assets/Art/Catalogue/%s/tex/%s.png' % (cat, name), lum=round(lum, 4))
+            mats[name] = '#FFFFFF'
+        if pics:
+            index[iid]['textures'] = pics
         done += 1
         print('[to_unity] %s -> %s' % (iid, cat))
 

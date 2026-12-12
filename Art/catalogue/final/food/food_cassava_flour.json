@@ -1,0 +1,18 @@
+{
+ "id": "food_cassava_flour",
+ "cat": "food",
+ "size": [
+  0.14,
+  0.04,
+  0.201
+ ],
+ "tris": 1664,
+ "tris_modelled": 1664,
+ "materials": {
+  "label_food_cassava_flour": "#F2C230",
+  "glass_clear": "#E4F4F2",
+  "plastic_cassava_flour_plain": "#F2C230",
+  "food_cassava_flour_fill": "#D1C5A2"
+ },
+ "marks": {}
+}

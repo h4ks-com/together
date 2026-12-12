@@ -1,0 +1,18 @@
+{
+ "id": "sm_stock_box",
+ "cat": "street",
+ "size": [
+  0.49,
+  0.343,
+  0.281
+ ],
+ "tris": 320,
+ "tris_modelled": 320,
+ "materials": {
+  "paper_sm_card": "#C9A06C",
+  "paper_sm_card_inside": "#B88E5C",
+  "plastic_sm_tape": "#D8B27A",
+  "paint_sm_print": "#6E5236"
+ },
+ "marks": {}
+}

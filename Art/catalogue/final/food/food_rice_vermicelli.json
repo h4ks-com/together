@@ -1,0 +1,20 @@
+{
+ "id": "food_rice_vermicelli",
+ "cat": "food",
+ "size": [
+  0.182,
+  0.052,
+  0.261
+ ],
+ "tris": 2528,
+ "tris_modelled": 2528,
+ "materials": {
+  "label_food_rice_vermicelli": "#C8202F",
+  "glass_clear": "#E4F4F2",
+  "plastic_rice_vermicelli_plain": "#C8202F",
+  "food_rice_vermicelli_fill": "#D9D8D1",
+  "food_rice_vermicelli_2": "#FBFAF6",
+  "food_rice_vermicelli": "#F7F5EE"
+ },
+ "marks": {}
+}

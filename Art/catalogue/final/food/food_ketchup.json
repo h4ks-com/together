@@ -1,0 +1,18 @@
+{
+ "id": "food_ketchup",
+ "cat": "food",
+ "size": [
+  0.073,
+  0.073,
+  0.209
+ ],
+ "tris": 2284,
+ "tris_modelled": 2284,
+ "materials": {
+  "glass_clear": "#E4F4F2",
+  "food_ketchup_liquid": "#B8201E",
+  "label_food_ketchup": "#C8202F",
+  "plastic_cap_F2F2EE": "#F2F2EE"
+ },
+ "marks": {}
+}

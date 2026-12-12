@@ -1,0 +1,18 @@
+{
+ "id": "food_aubergine",
+ "cat": "food",
+ "size": [
+  0.205,
+  0.082,
+  0.08
+ ],
+ "tris": 4052,
+ "tris_modelled": 4052,
+ "materials": {
+  "food_aubergine_skin": "#56325F",
+  "food_aubergine_calyx": "#6A8C4C",
+  "food_aubergine_stem": "#7A8C52",
+  "food_aubergine_cut": "#CACA9C"
+ },
+ "marks": {}
+}

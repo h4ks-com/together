@@ -1,0 +1,15 @@
+{
+ "id": "food_fish_fingers",
+ "cat": "food",
+ "size": [
+  0.221,
+  0.137,
+  0.033
+ ],
+ "tris": 208,
+ "tris_modelled": 208,
+ "materials": {
+  "label_food_fish_fingers": "#1E5AA8"
+ },
+ "marks": {}
+}

@@ -1,0 +1,22 @@
+{
+ "id": "food_grapes",
+ "cat": "food",
+ "size": [
+  0.166,
+  0.12,
+  0.057
+ ],
+ "tris": 6416,
+ "tris_modelled": 6416,
+ "materials": {
+  "glass_clear": "#E6F4F7",
+  "paper_label_white": "#FBF8F0",
+  "paper_label_lime": "#8EB85A",
+  "paper_tag_ink": "#4A4038",
+  "food_grape_green": "#B8CE68",
+  "food_grape_pale": "#C8D880",
+  "food_grape_deep": "#A6C058",
+  "food_grape_stalk": "#8E8A52"
+ },
+ "marks": {}
+}

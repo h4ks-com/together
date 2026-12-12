@@ -1,0 +1,16 @@
+{
+ "id": "food_glutinous_rice_flour",
+ "cat": "food",
+ "size": [
+  0.132,
+  0.04,
+  0.201
+ ],
+ "tris": 1180,
+ "tris_modelled": 1180,
+ "materials": {
+  "label_food_glutinous_rice_flour": "#E86A8A",
+  "plastic_glutinous_rice_flour_plain": "#E86A8A"
+ },
+ "marks": {}
+}

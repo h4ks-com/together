@@ -1,0 +1,17 @@
+{
+ "id": "food_tapioca_flakes",
+ "cat": "food",
+ "size": [
+  0.132,
+  0.137,
+  0.106
+ ],
+ "tris": 2212,
+ "tris_modelled": 2212,
+ "materials": {
+  "plastic_tapioca_flakes_plain": "#E86A8A",
+  "label_food_tapioca_flakes": "#E86A8A",
+  "plastic_cap_E86A8A": "#E86A8A"
+ },
+ "marks": {}
+}

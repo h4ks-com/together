@@ -1,0 +1,16 @@
+{
+ "id": "food_couscous",
+ "cat": "food",
+ "size": [
+  0.126,
+  0.054,
+  0.181
+ ],
+ "tris": 216,
+ "tris_modelled": 216,
+ "materials": {
+  "label_food_couscous": "#E9B949",
+  "paper_card_white": "#F2EFE6"
+ },
+ "marks": {}
+}

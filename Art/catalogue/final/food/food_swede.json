@@ -1,0 +1,20 @@
+{
+ "id": "food_swede",
+ "cat": "food",
+ "size": [
+  0.104,
+  0.129,
+  0.105
+ ],
+ "tris": 4048,
+ "tris_modelled": 4048,
+ "materials": {
+  "food_swede_yellow": "#EED58E",
+  "food_swede_purple": "#8E5C88",
+  "food_swede_blend": "#C49A92",
+  "food_swede_scar": "#7A4E72",
+  "food_swede_cut": "#EADCA4",
+  "food_swede_root": "#D8C08A"
+ },
+ "marks": {}
+}

@@ -1,0 +1,15 @@
+{
+ "id": "food_halva",
+ "cat": "food",
+ "size": [
+  0.143,
+  0.084,
+  0.042
+ ],
+ "tris": 228,
+ "tris_modelled": 228,
+ "materials": {
+  "label_food_halva": "#2E7D4F"
+ },
+ "marks": {}
+}

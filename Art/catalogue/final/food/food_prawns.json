@@ -1,0 +1,20 @@
+{
+ "id": "food_prawns",
+ "cat": "food",
+ "size": [
+  0.16,
+  0.12,
+  0.03
+ ],
+ "tris": 5452,
+ "tris_modelled": 5452,
+ "materials": {
+  "food_prawn_raw": "#C9BDBA",
+  "food_prawn_raw_line": "#A59894",
+  "food_prawn_tail": "#8E8C9E",
+  "plastic_tray_black": "#2C2A30",
+  "glass_film": "#EEF4F6",
+  "label_food_prawns": "#1E5AA8"
+ },
+ "marks": {}
+}

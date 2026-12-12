@@ -1,0 +1,19 @@
+{
+ "id": "food_mooli",
+ "cat": "food",
+ "size": [
+  0.354,
+  0.06,
+  0.055
+ ],
+ "tris": 4404,
+ "tris_modelled": 4404,
+ "materials": {
+  "food_mooli_white": "#F6F4EC",
+  "food_mooli_green": "#D7E6B4",
+  "food_mooli_green_deep": "#C2D898",
+  "food_mooli_line": "#DEDACA",
+  "food_mooli_stub": "#A9C47E"
+ },
+ "marks": {}
+}

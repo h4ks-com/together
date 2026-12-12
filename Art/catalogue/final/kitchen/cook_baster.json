@@ -1,0 +1,18 @@
+{
+ "id": "cook_baster",
+ "cat": "kitchen",
+ "size": [
+  0.3,
+  0.052,
+  0.053
+ ],
+ "tris": 2610,
+ "tris_modelled": 2610,
+ "materials": {
+  "glass_clear": "#E9F4F5",
+  "plastic_baster_collar": "#F2EEE6",
+  "rubber_baster_red": "#C8262E",
+  "paint_baster_scale": "#2E3A55"
+ },
+ "marks": {}
+}

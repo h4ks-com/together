@@ -1,0 +1,19 @@
+{
+ "id": "food_sage",
+ "cat": "food",
+ "size": [
+  0.16,
+  0.132,
+  0.032
+ ],
+ "tris": 7908,
+ "tris_modelled": 7908,
+ "materials": {
+  "food_sage_leaf": "#8FA47F",
+  "food_sage_under": "#BAC6AB",
+  "food_sage_stem": "#9AA886",
+  "paper_herb_band": "#CDA678",
+  "paper_herb_stripe": "#5E8A4E"
+ },
+ "marks": {}
+}

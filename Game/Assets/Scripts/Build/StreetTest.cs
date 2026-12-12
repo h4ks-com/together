@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Collections.Generic;
 using System.Linq;
 using Together.World;
 using UnityEngine;
@@ -105,25 +106,54 @@ namespace Together.Build
             Say(names.Distinct().Count() == names.Count, $"{names.Count} doors in the world, every one with a name of its own");
             Say(!HouseBuilder.Yours && YourHouse.Site == null, "your own house is as it was (the house as built)");
 
-            // ---- the corner shop: three things off the shelves, paid for at the till
-            var shopT = root.Find("Corner shop");
+            // ---- the supermarket: everything on show, three things off the shelves, paid for at a till, bagged
+            var shopT = root.GetComponentsInChildren<ShopFloor>(true).FirstOrDefault()?.transform;
+            var floor = ShopFloor.Current;
             var goods = shopT != null ? shopT.GetComponentsInChildren<ShopGood>() : new ShopGood[0];
             var tills = shopT != null ? shopT.GetComponentsInChildren<ShopTill>() : new ShopTill[0];
-            Say(shopT != null && goods.Select(g => g.id).Distinct().Count() >= 24 && tills.Length == 2, $"the corner shop: {goods.Select(g => g.id).Distinct().Count()} kinds of food on its shelves ({goods.Length} things), {tills.Length} places to pay, sign {(shopT != null && shopT.Find("shop_sign") != null ? "up" : "MISSING")}, awning {(shopT != null && shopT.Find("shop_awning") != null ? "out" : "MISSING")}");
+            int kinds = goods.Select(g => g.id).Distinct().Count(), all = Together.Cooking.Food.All.Count();
+            Say(shopT != null && kinds >= all - 5 && tills.Length == 5 && floor != null && floor.aisles.Count == 5, $"the supermarket: {kinds} of {all} kinds of food on show ({goods.Length} things), {tills.Length} places to pay, {(floor != null ? floor.aisles.Count : 0)} aisles, {(floor != null ? floor.trolleys.Count : 0)} trolleys, name board {(shopT != null && shopT.Find("Name board") != null ? "up" : "MISSING")}");
+            if (floor != null) foreach (var a in floor.aisles) Debug.Log($"[StreetTest]   aisle {a.number}: {a.name}, {goods.Count(g => g.where == "aisle " + a.number)} things on its shelves");
+            if (floor != null) Debug.Log("[StreetTest]   by place: " + string.Join("; ", goods.GroupBy(g => g.where).Select(x => $"{x.Key} {x.Count()}")));
             if (goods.Length > 2 && tills.Length > 0)
             {
-                int floating = 0;
-                foreach (var g in goods) { var rs = g.GetComponentsInChildren<Renderer>(); var gb = rs[0].bounds; foreach (var r in rs) gb.Encapsulate(r.bounds); if (!Physics.Raycast(new Vector3(gb.center.x, gb.min.y + 0.02f, gb.center.z), Vector3.down, 0.08f, ~0, QueryTriggerInteraction.Ignore)) floating++; }
-                Say(floating <= goods.Length / 10, $"{goods.Length - floating} of {goods.Length} things on the shelves rest on a shelf");
+                int floating = 0; var floats = new List<string>();
+                foreach (var g in goods)
+                {
+                    var rs = g.GetComponentsInChildren<Renderer>(); var gb = rs[0].bounds; foreach (var r in rs) gb.Encapsulate(r.bounds);
+                    // (down from its middle to a little under its bottom: a shelf, a crate's floor, or what it is heaped on)
+                    var under = Physics.RaycastAll(gb.center, Vector3.down, gb.extents.y + 0.1f, ~0, QueryTriggerInteraction.Ignore);
+                    if (!under.Any(h => !h.collider.transform.IsChildOf(g.transform))) { floating++; if (floats.Count < 12) floats.Add(g.id + " (" + g.where + ")"); }
+                }
+                Say(floating <= goods.Length / 8, $"{goods.Length - floating} of {goods.Length} things on show rest on something" + (floats.Count > 0 ? "; not resting: " + string.Join(", ", floats) : ""));
                 float had = Together.Cooking.Wallet.Mine;
                 goods[0].Use(null); goods[goods.Length / 2].Use(null); goods[goods.Length - 1].Use(null);
+                int gaps = floor != null ? floor.GapCount : 0;
                 float owed = ShopBasket.Total; int before = Placed.All.Count;
                 var till = tills.First(t => !t.self);
                 till.Use(null);
                 yield return new WaitForSeconds(1f);
                 float after = Together.Cooking.Wallet.Mine;
-                bool crate = Placed.All.Values.Any(pl => pl != null && pl.catalogueId == "delivery_crate" && Vector3.Distance(pl.transform.position, till.bag) < 0.6f);
-                Say(Mathf.Abs((had - after) - owed) < 0.005f && ShopBasket.Things.Count == 0 && crate && Placed.All.Count == before + 4, $"three things came to {Together.Cooking.Food.Money(owed)}: wallet {Together.Cooking.Food.Money(had)} -> {Together.Cooking.Food.Money(after)}, crate at the till {(crate ? "with" : "MISSING,")} {Placed.All.Count - before - 1} things in it, at height {till.bag.y:0.00}");
+                bool bag = Placed.All.Values.Any(pl => pl != null && pl.catalogueId == "paper_bag" && Vector3.Distance(pl.transform.position, till.bag) < 0.6f);
+                Say(Mathf.Abs((had - after) - owed) < 0.005f && ShopBasket.Things.Count == 0 && bag && Placed.All.Count == before + 4, $"three things came to {Together.Cooking.Food.Money(owed)}: wallet {Together.Cooking.Food.Money(had)} -> {Together.Cooking.Food.Money(after)}, paper bag at the till {(bag ? "with" : "MISSING,")} {Placed.All.Count - before - 1} things in it, at height {till.bag.y:0.00}");
+                int restocked = floor != null ? floor.Restock() : 0;
+                Say(gaps == 3 && restocked == 3 && floor.GapCount == 0, $"taking them left {gaps} gaps on the shelves; filling the shelves put {restocked} back");
+                // a trolley: taken from the row, pushed, let go of by the bay (back in the row)
+                var stand = floor != null ? floor.trolleys.FirstOrDefault(t => t != null && t.gameObject.activeInHierarchy) : null;
+                if (stand != null)
+                {
+                    stand.Use(null);
+                    yield return null;
+                    var mine = ShopTrolley.Mine;
+                    Say(mine != null && ShopBasket.Max == 60, $"took a trolley from the row: {(mine != null ? "pushing it, room for " + ShopBasket.Max : "NOT pushing one")}");
+                    if (mine != null)
+                    {
+                        mine.LetGo();
+                        yield return new WaitForSeconds(1f);
+                        Say(ShopTrolley.Mine == null && ShopTrolley.All.Count(x => x != null && x.gameObject.activeInHierarchy) == 0, $"let go of it by the bay: {ShopTrolley.All.Count(x => x != null && x.gameObject.activeInHierarchy)} trolleys out");
+                    }
+                }
+                Debug.Log("[StreetTest] the shop's guide:\n" + floor?.Guide());
             }
 
             // ---- which way the models face

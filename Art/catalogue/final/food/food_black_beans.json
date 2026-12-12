@@ -1,0 +1,19 @@
+{
+ "id": "food_black_beans",
+ "cat": "food",
+ "size": [
+  0.12,
+  0.074,
+  0.184
+ ],
+ "tris": 2850,
+ "tris_modelled": 2850,
+ "materials": {
+  "label_food_black_beans": "#1C1C1C",
+  "glass_clear": "#E4F4F2",
+  "plastic_black_beans_plain": "#1C1C1C",
+  "food_black_beans_fill": "#251A1E",
+  "food_black_beans": "#2A1E22"
+ },
+ "marks": {}
+}

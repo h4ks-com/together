@@ -1,0 +1,23 @@
+{
+ "id": "food_clementine",
+ "cat": "food",
+ "size": [
+  0.24,
+  0.125,
+  0.092
+ ],
+ "tris": 7868,
+ "tris_modelled": 7868,
+ "materials": {
+  "food_clementine_peel": "#F48C2E",
+  "food_clementine_stub": "#7A6E44",
+  "food_clementine_calyx": "#7E9246",
+  "plastic_net_red": "#E2553E",
+  "metal_net_clip": "#C9CDD4",
+  "paper_tag_white": "#FBF7EC",
+  "paper_tag_orange": "#F2963C",
+  "paper_tag_ink": "#4A4038",
+  "paper_tag_leaf": "#5E9E4E"
+ },
+ "marks": {}
+}

@@ -1,0 +1,30 @@
+{
+ "id": "cook_roasting_tin",
+ "cat": "kitchen",
+ "size": [
+  0.42,
+  0.29,
+  0.088
+ ],
+ "tris": 5008,
+ "tris_modelled": 5008,
+ "materials": {
+  "enamel_tin_blue": "#4F6E9E",
+  "enamel_tin_cream": "#F4EEE2",
+  "enamel_tin_rim": "#2B3550",
+  "enamel_tin_speckle": "#EEF0F4",
+  "metal_steel": "#C9CCD2"
+ },
+ "marks": {
+  "floor": [
+   0.5,
+   0.034,
+   0.5
+  ],
+  "rim": [
+   0.967,
+   0.905,
+   0.5
+  ]
+ }
+}

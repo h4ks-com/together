@@ -1,0 +1,18 @@
+{
+ "id": "food_oyster_sauce",
+ "cat": "food",
+ "size": [
+  0.081,
+  0.081,
+  0.202
+ ],
+ "tris": 2212,
+ "tris_modelled": 2212,
+ "materials": {
+  "glass_clear": "#E4F4F2",
+  "food_oyster_sauce_liquid": "#5A3418",
+  "label_food_oyster_sauce": "#B8282E",
+  "plastic_cap_C8202F": "#C8202F"
+ },
+ "marks": {}
+}

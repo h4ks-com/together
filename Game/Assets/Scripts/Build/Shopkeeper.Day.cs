@@ -62,6 +62,21 @@ namespace Together.Build
         static int NowMin => _testClock >= 0 ? _testClock : Testing ? 10 * 60 : (int)DateTime.Now.TimeOfDay.TotalMinutes;
 
         enum Part { Off, BeforeOpen, Open, Break, AfterClose }
+        /// <summary>The part of the shop's day (the same as Part, for the co-worker and the work).</summary>
+        public enum DayPart { Off, BeforeOpen, Open, Break, AfterClose }
+        public static DayPart PartNow => (DayPart)PartAt(NowMin, HoursOn(Today));
+        /// <summary>The time of day the shop goes by, in minutes (a test's own clock in a test).</summary>
+        public static int NowMinute => NowMin;
+        public static bool Night(int t) => Night(t, HoursOn(Today));
+
+        /// <summary>The shop's break: is it spent at work (too short to get home and back)? From the walk home, in seconds.</summary>
+        internal static bool BreakAtWork(float commute, bool hasHome)
+        {
+            var h = HoursOn(Today); int t = NowMin;
+            int lead = Mathf.CeilToInt(commute / 60f) + 1;
+            bool longEnough = hasHome && (h.breakTo - h.breakFrom) * 60f > 2f * commute + 240f;
+            return !longEnough || t >= h.breakTo - lead;
+        }
 
         static Part PartAt(int t, Hours h)
         {
@@ -113,8 +128,9 @@ namespace Together.Build
 
         public static bool IsShopDoor(Door d) => d != null && (Decides ? _shopDoors.Contains(d) : _shopIds.Contains(d.Id));
         public static bool IsHomeDoor(Door d) => d != null && (Decides ? _homeDoors.Contains(d) : _homeIds.Contains(d.Id));
-        /// <summary>A door only the shopkeeper has the key to: the shop's, and the outside doors of their house.</summary>
-        public static bool IsHers(Door d) => IsShopDoor(d) || IsHomeDoor(d);
+        /// <summary>A door only the people who work at the shop have the key to: the shop's, the outside doors of the
+        /// shopkeeper's house, and the co-worker's. (Locked, they are knocked on.)</summary>
+        public static bool IsHers(Door d) => IsShopDoor(d) || IsHomeDoor(d) || ShopMate.IsHomeDoor(d);
         public static bool ShopOpen => _shopOpen;
 
         /// <summary>What the pointer says on one of their doors when it is locked.</summary>
@@ -127,7 +143,7 @@ namespace Together.Build
             return $"{(plot != null ? plot.name : "The shop")} is closed: {_shopLine}.";
         }
 
-        static void DoorsOf(StreetDoc.Plot plot, PlanDoc doc, List<Door> into)
+        internal static void DoorsOf(StreetDoc.Plot plot, PlanDoc doc, List<Door> into)
         {
             into.Clear();
             if (plot == null || doc == null || doc.storeys.Count == 0) return;
@@ -248,6 +264,7 @@ namespace Together.Build
                 if (want)
                 {
                     if (Walking && FlatDistance(_pos, d.Doorway) < 2.4f) continue;                     // on their own way through it
+                    if (ShopMate.Through(d)) continue;                                                  // (or the co-worker on theirs)
                     if (d.SomeoneAt(_pos) && Walking) continue;
                     if (people.Any(b => d.SomeoneAt(b.at.position)) && d.State != 0) continue;         // never shut on someone
                 }
@@ -304,6 +321,7 @@ namespace Together.Build
 
         void HeardKnock(string who, Door door)
         {
+            if (ShopMate.IsHomeDoor(door)) { ShopMate.Instance?.HeardKnock(who, door); return; }      // (the co-worker's house)
             if (!Present || !_placed || !IsHers(door)) return;
             bool shop = IsShopDoor(door);
             bool inside = shop ? AmInShop : AmHome;
@@ -486,14 +504,28 @@ namespace Together.Build
                 if (leaving && Time.time - _closingSince < 240f) return;       // waits for them before going
             }
 
+            // at work (for the jobs board): in the shop in working hours (or out of it on its business, a trolley), not on a break
+            bool tea = work && TeaNow(t);
+            bool atWork = AmInShop || Work.Out;
+            _working = work && atWork && !tea && (part == Part.BeforeOpen || part == Part.Open || part == Part.AfterClose);
+            _away = !work ? (part == Part.Break ? "is on the shop's break" : "has gone home") : tea ? "is on a tea break" : part == Part.Break ? "is on the shop's break" : !atWork ? "is on the way in" : null;
+
             if (Walking || _following != null && Time.time < _ownUntil) return;
 
-            if (work && !AmInShop)
+            // a tea break in the stock room, while the co-worker keeps the shop
+            if (tea)
+            {
+                bool inStock = floor != null && Vector3.Dot(_pos - floor.door, floor.inward) > CornerShop.Sales + 0.3f;
+                if (!inStock && !Busy) SetOff("the stock room", $"It is {Clock(t)}: your tea break, a quarter of an hour in the stock room. {ShopMate.NameNow} keeps the shop.", false);
+                return;
+            }
+
+            if (work && !atWork)
             {
                 if (Busy && part != Part.Open && part != Part.BeforeOpen) return;
                 if (Time.time < _ownUntil) return;
                 _following = null;
-                SetOff("behind the counter", part == Part.Break ? $"It is {Clock(t)}: your break is nearly over. You set off back to the shop." : $"It is {Clock(t)}: you lock up behind you and set off for the shop.", false);
+                SetOff(WorkPlace(), part == Part.Break ? $"It is {Clock(t)}: your break is nearly over. You set off back to the shop." : $"It is {Clock(t)}: you lock up behind you and set off for the shop.", false);
                 return;
             }
             if (!work && !AmHome)
@@ -517,23 +549,13 @@ namespace Together.Build
                 return;
             }
 
+            // at work in the shop: their jobs on the board (ShopWork), done without a thought
+            if (AmInShop && work) return;
             // otherwise, pottering: nobody stands on one spot all day
             if (Testing) return;
             if (_potterAt <= 0) _potterAt = Time.time + UnityEngine.Random.Range(40f, 90f);
             if (Time.time < _potterAt) return;
-            if (AmInShop && work)
-            {
-                bool quiet = customers.Count == 0;
-                if (!quiet) { _potterAt = Time.time + 30f; if (!AtCounter) SetOff("behind the counter", null, false); return; }
-                _potterAt = Time.time + (part == Part.Open ? UnityEngine.Random.Range(90f, 200f) : UnityEngine.Random.Range(35f, 80f));
-                var shelves = Places().Where(p => p.also.StartsWith("shelf", StringComparison.Ordinal)).ToList();
-                float roll = UnityEngine.Random.value;
-                if (!AtCounter && roll < 0.45f) SetOff("behind the counter", null, false);
-                else if (roll < 0.85f && shelves.Count > 0) { var s = shelves[UnityEngine.Random.Range(0, shelves.Count)]; SetOff(s.name, $"You go to straighten {s.name} on the shelf.", false); }
-                else if (part == Part.Open) SetOff("the shop doorway", "You go and stand in the shop doorway a moment, looking out at the street.", false);
-                else SetOff("the shop floor", null, false);
-            }
-            else if (AmHome && !work)
+            if (AmHome && !work)
             {
                 _potterAt = Time.time + UnityEngine.Random.Range(150f, 320f);
                 var rooms = Places().Where(p => p.name.EndsWith(" at home", StringComparison.Ordinal) && FlatDistance(p.at, _pos) > 1.5f).ToList();

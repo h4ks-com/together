@@ -1,0 +1,47 @@
+{
+ "id": "sm_trolley",
+ "cat": "street",
+ "size": [
+  0.603,
+  0.983,
+  1.02
+ ],
+ "tris": 15224,
+ "tris_modelled": 15224,
+ "materials": {
+  "metal_sm_chrome": "#DDE3E7",
+  "plastic_sm_hub": "#5C6166",
+  "plastic_sm_handle": "#5FAF7E",
+  "plastic_sm_lock": "#F2C14E",
+  "metal_sm_slot": "#2F3438",
+  "plastic_sm_white": "#F4F4F0",
+  "plastic_sm_red": "#E27166",
+  "rubber_sm_wheel": "#8E9499",
+  "metal_sm_steel": "#C9CED2",
+  "metal_sm_dark": "#4A4F55"
+ },
+ "marks": {
+  "handle": [
+   0.5,
+   0.966,
+   0.032
+  ]
+ },
+ "parts": [
+  {
+   "name": "seat",
+   "kind": "flap"
+  }
+ ],
+ "insides": [
+  {
+   "name": "basket",
+   "part": null,
+   "size": [
+    0.32,
+    0.63,
+    0.285
+   ]
+  }
+ ]
+}

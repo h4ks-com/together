@@ -1,0 +1,18 @@
+{
+ "id": "food_udon",
+ "cat": "food",
+ "size": [
+  0.2,
+  0.136,
+  0.017
+ ],
+ "tris": 2148,
+ "tris_modelled": 2148,
+ "materials": {
+  "food_udon_fill": "#D9D5C9",
+  "food_udon": "#F7F2E4",
+  "glass_clear": "#E4F4F2",
+  "label_food_udon": "#FFFFFF"
+ },
+ "marks": {}
+}

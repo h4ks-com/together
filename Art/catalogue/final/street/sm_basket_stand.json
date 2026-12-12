@@ -1,0 +1,27 @@
+{
+ "id": "sm_basket_stand",
+ "cat": "street",
+ "size": [
+  0.499,
+  0.398,
+  0.689
+ ],
+ "tris": 4048,
+ "tris_modelled": 4048,
+ "materials": {
+  "rubber_sm_wheel": "#8E9499",
+  "plastic_sm_hub": "#5C6166",
+  "metal_sm_steel": "#C9CED2",
+  "metal_sm_dark": "#4A4F55",
+  "plastic_sm_handle": "#5FAF7E",
+  "metal_sm_chrome": "#DDE3E7",
+  "paper_sm_sign_card": "#FBF7EE"
+ },
+ "marks": {
+  "top": [
+   0.5,
+   0.133,
+   0.549
+  ]
+ }
+}

@@ -1,0 +1,19 @@
+{
+ "id": "food_thyme",
+ "cat": "food",
+ "size": [
+  0.147,
+  0.067,
+  0.019
+ ],
+ "tris": 7152,
+ "tris_modelled": 7152,
+ "materials": {
+  "food_thyme_stem": "#8A7558",
+  "food_thyme_leaf": "#738654",
+  "food_thyme_leaf_pale": "#8C9C68",
+  "paper_herb_band": "#CDA678",
+  "paper_herb_stripe": "#5E8A4E"
+ },
+ "marks": {}
+}

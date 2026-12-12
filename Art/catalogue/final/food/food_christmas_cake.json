@@ -1,0 +1,22 @@
+{
+ "id": "food_christmas_cake",
+ "cat": "food",
+ "size": [
+  0.201,
+  0.201,
+  0.101
+ ],
+ "tris": 7132,
+ "tris_modelled": 7132,
+ "materials": {
+  "metal_cake_board_gold": "#E3BE5A",
+  "food_icing_white": "#FBF8F2",
+  "fabric_ribbon_red": "#C8202F",
+  "fabric_ribbon_gold_edge": "#E2B84C",
+  "plant_holly_green": "#2F6B3A",
+  "plant_holly_vein": "#7FA868",
+  "plant_holly_berry": "#D01E2A",
+  "plant_holly_berry_end": "#3A1E1A"
+ },
+ "marks": {}
+}

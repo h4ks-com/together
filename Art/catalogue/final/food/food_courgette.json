@@ -1,0 +1,18 @@
+{
+ "id": "food_courgette",
+ "cat": "food",
+ "size": [
+  0.205,
+  0.043,
+  0.04
+ ],
+ "tris": 2636,
+ "tris_modelled": 2636,
+ "materials": {
+  "food_courgette_skin": "#4A7A3E",
+  "food_courgette_speck": "#88AA68",
+  "food_courgette_stalk": "#8BA162",
+  "food_courgette_scar": "#BFB070"
+ },
+ "marks": {}
+}

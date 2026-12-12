@@ -1,0 +1,17 @@
+{
+ "id": "food_gravy_granules",
+ "cat": "food",
+ "size": [
+  0.094,
+  0.1,
+  0.145
+ ],
+ "tris": 2212,
+ "tris_modelled": 2212,
+ "materials": {
+  "plastic_gravy_granules_plain": "#5A3620",
+  "label_food_gravy_granules": "#5A3620",
+  "plastic_cap_5A3620": "#5A3620"
+ },
+ "marks": {}
+}

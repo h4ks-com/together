@@ -1,0 +1,19 @@
+{
+ "id": "food_garlic",
+ "cat": "food",
+ "size": [
+  0.063,
+  0.062,
+  0.072
+ ],
+ "tris": 4436,
+ "tris_modelled": 4436,
+ "materials": {
+  "food_garlic_skin": "#F3ECDE",
+  "food_garlic_streak": "#DCC2CE",
+  "food_garlic_neck": "#E6DAC0",
+  "food_garlic_plate": "#CDB994",
+  "food_garlic_root": "#DCCCA8"
+ },
+ "marks": {}
+}

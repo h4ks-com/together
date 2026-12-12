@@ -1,0 +1,17 @@
+{
+ "id": "food_calabresa",
+ "cat": "food",
+ "size": [
+  0.25,
+  0.165,
+  0.028
+ ],
+ "tris": 1340,
+ "tris_modelled": 1340,
+ "materials": {
+  "food_calabresa": "#A8402E",
+  "glass_clear": "#E4F4F2",
+  "label_food_calabresa": "#C8202F"
+ },
+ "marks": {}
+}

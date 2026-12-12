@@ -1,0 +1,19 @@
+{
+ "id": "food_cucumber",
+ "cat": "food",
+ "size": [
+  0.3,
+  0.052,
+  0.052
+ ],
+ "tris": 4480,
+ "tris_modelled": 4480,
+ "materials": {
+  "food_cucumber_skin": "#477E3F",
+  "food_cucumber_stripe": "#6E9E58",
+  "food_cucumber_dot": "#9DC27C",
+  "food_cucumber_stalk": "#8C9C5A",
+  "food_cucumber_scar": "#A89A5E"
+ },
+ "marks": {}
+}

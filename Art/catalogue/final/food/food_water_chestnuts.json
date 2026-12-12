@@ -1,0 +1,16 @@
+{
+ "id": "food_water_chestnuts",
+ "cat": "food",
+ "size": [
+  0.077,
+  0.077,
+  0.11
+ ],
+ "tris": 2176,
+ "tris_modelled": 2176,
+ "materials": {
+  "metal_tin_C6CBD0": "#C6CBD0",
+  "label_food_water_chestnuts": "#1E5AA8"
+ },
+ "marks": {}
+}

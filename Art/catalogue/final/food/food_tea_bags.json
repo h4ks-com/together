@@ -1,0 +1,16 @@
+{
+ "id": "food_tea_bags",
+ "cat": "food",
+ "size": [
+  0.15,
+  0.075,
+  0.124
+ ],
+ "tris": 216,
+ "tris_modelled": 216,
+ "materials": {
+  "label_food_tea_bags": "#8E1F2C",
+  "paper_card_white": "#F2EFE6"
+ },
+ "marks": {}
+}

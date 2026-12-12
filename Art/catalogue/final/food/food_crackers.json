@@ -1,0 +1,16 @@
+{
+ "id": "food_crackers",
+ "cat": "food",
+ "size": [
+  0.36,
+  0.065,
+  0.26
+ ],
+ "tris": 216,
+ "tris_modelled": 216,
+ "materials": {
+  "label_food_crackers": "#8E1F2C",
+  "paper_card_white": "#F2EFE6"
+ },
+ "marks": {}
+}

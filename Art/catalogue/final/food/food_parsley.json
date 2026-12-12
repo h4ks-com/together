@@ -1,0 +1,18 @@
+{
+ "id": "food_parsley",
+ "cat": "food",
+ "size": [
+  0.253,
+  0.149,
+  0.03
+ ],
+ "tris": 7436,
+ "tris_modelled": 7436,
+ "materials": {
+  "food_parsley_leaf": "#3F8B3B",
+  "food_parsley_under": "#6AA85A",
+  "food_parsley_stem": "#8CBA62",
+  "rubber_band_red": "#D2524A"
+ },
+ "marks": {}
+}

@@ -1,0 +1,20 @@
+{
+ "id": "food_pineapple",
+ "cat": "food",
+ "size": [
+  0.22,
+  0.216,
+  0.296
+ ],
+ "tris": 5168,
+ "tris_modelled": 5168,
+ "materials": {
+  "food_pineapple_eye": "#E8B852",
+  "food_pineapple_groove": "#9E8A48",
+  "food_pineapple_bract": "#6E5A34",
+  "food_pineapple_base": "#8A7440",
+  "food_pineapple_leaf": "#5E8E5E",
+  "food_pineapple_leaf_under": "#86A87A"
+ },
+ "marks": {}
+}

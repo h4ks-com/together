@@ -1,0 +1,16 @@
+{
+ "id": "food_jasmine_rice",
+ "cat": "food",
+ "size": [
+  0.156,
+  0.095,
+  0.239
+ ],
+ "tris": 1332,
+ "tris_modelled": 1332,
+ "materials": {
+  "label_food_jasmine_rice": "#2E7D4F",
+  "plastic_jasmine_rice_plain": "#2E7D4F"
+ },
+ "marks": {}
+}

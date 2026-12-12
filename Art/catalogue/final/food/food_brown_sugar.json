@@ -1,0 +1,16 @@
+{
+ "id": "food_brown_sugar",
+ "cat": "food",
+ "size": [
+  0.102,
+  0.063,
+  0.156
+ ],
+ "tris": 1332,
+ "tris_modelled": 1332,
+ "materials": {
+  "label_food_brown_sugar": "#8E5A2A",
+  "plastic_brown_sugar_plain": "#8E5A2A"
+ },
+ "marks": {}
+}

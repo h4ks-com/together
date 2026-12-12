@@ -1,0 +1,20 @@
+{
+ "id": "food_bread_rolls",
+ "cat": "food",
+ "size": [
+  0.163,
+  0.105,
+  0.228
+ ],
+ "tris": 6296,
+ "tris_modelled": 6296,
+ "materials": {
+  "paper_bakery_bag": "#F7F2E8",
+  "glass_film": "#EEF4F6",
+  "paper_bakery_print_blue": "#5B86C2",
+  "paper_bakery_bag_inside": "#EDE4D2",
+  "food_roll_crust": "#E4AE6C",
+  "food_roll_side": "#F4DDB4"
+ },
+ "marks": {}
+}

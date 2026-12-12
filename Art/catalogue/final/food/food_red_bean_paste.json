@@ -1,0 +1,17 @@
+{
+ "id": "food_red_bean_paste",
+ "cat": "food",
+ "size": [
+  0.087,
+  0.087,
+  0.12
+ ],
+ "tris": 2636,
+ "tris_modelled": 2636,
+ "materials": {
+  "metal_tin_C6CBD0": "#C6CBD0",
+  "label_food_red_bean_paste": "#8E1F2C",
+  "metal_score": "#8E9398"
+ },
+ "marks": {}
+}

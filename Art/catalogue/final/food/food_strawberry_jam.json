@@ -1,0 +1,20 @@
+{
+ "id": "food_strawberry_jam",
+ "cat": "food",
+ "size": [
+  0.092,
+  0.096,
+  0.111
+ ],
+ "tris": 2672,
+ "tris_modelled": 2672,
+ "materials": {
+  "glass_clear": "#E4F4F2",
+  "food_strawberry_jam": "#A8182A",
+  "label_food_strawberry_jam": "#E8E0D0",
+  "metal_lid_D8BC78": "#D8BC78",
+  "fabric_lid_C8202F": "#C8202F",
+  "fabric_lid_band": "#E8D8B0"
+ },
+ "marks": {}
+}

@@ -1,0 +1,20 @@
+{
+ "id": "food_croissants",
+ "cat": "food",
+ "size": [
+  0.206,
+  0.144,
+  0.05
+ ],
+ "tris": 5264,
+ "tris_modelled": 5264,
+ "materials": {
+  "paper_croissant_bag": "#F4ECDC",
+  "glass_film": "#EEF4F6",
+  "paper_croissant_print": "#D9A84A",
+  "paper_bakery_bag_inside": "#EDE4D2",
+  "food_croissant_crust": "#D6973E",
+  "food_croissant_layer": "#EFC57A"
+ },
+ "marks": {}
+}

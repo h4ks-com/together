@@ -1,0 +1,19 @@
+{
+ "id": "food_mixed_herbs",
+ "cat": "food",
+ "size": [
+  0.047,
+  0.047,
+  0.102
+ ],
+ "tris": 1780,
+ "tris_modelled": 1780,
+ "materials": {
+  "glass_clear": "#E4F4F2",
+  "food_mixed_herbs": "#6E7E3E",
+  "label_food_mixed_herbs": "#3C6E47",
+  "plastic_cap_2A2A2E": "#2A2A2E",
+  "plastic_sifter_hole": "#3A3632"
+ },
+ "marks": {}
+}

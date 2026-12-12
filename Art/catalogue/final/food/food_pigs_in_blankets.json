@@ -1,0 +1,20 @@
+{
+ "id": "food_pigs_in_blankets",
+ "cat": "food",
+ "size": [
+  0.2,
+  0.15,
+  0.034
+ ],
+ "tris": 5732,
+ "tris_modelled": 5732,
+ "materials": {
+  "food_sausage_raw": "#DC8E7F",
+  "food_bacon_lean": "#D96A66",
+  "food_bacon_fat": "#F7E0D6",
+  "plastic_tray_black": "#2C2A30",
+  "glass_film": "#EEF4F6",
+  "label_food_pigs_in_blankets": "#2E5A2E"
+ },
+ "marks": {}
+}

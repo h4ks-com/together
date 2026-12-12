@@ -79,7 +79,7 @@ namespace Together.Build
                 Vector2? best = null; float bestD = 1e9f;
                 foreach (var o in d.openings)
                 {
-                    if (o.storey != ground.id || o.kind != "door" || o.axis != axis) continue;
+                    if (o.storey != ground.id || !(o.kind == "door" || shop && o.kind == "open") || o.axis != axis) continue;      // (the supermarket's sliding doors stand in an opening)
                     var at = axis == 'y' ? new Vector2(o.at, o.pos) : new Vector2(o.pos, o.at);
                     // (an outside door: nothing indoors on the gate side of it)
                     var beyond = at + Out * 0.3f;
@@ -234,7 +234,56 @@ namespace Together.Build
             }
             foreach (var p in j["props"] as JArray ?? new JArray())
                 d.props.Add(new Prop { id = (string)p["id"], kind = (string)p["kind"], x = (float)p["x"], y = (float)p["y"], rot = (float?)p["rot"] ?? 0 });
+            foreach (var p in d.plots.Where(x => x.shop)) d.Deepen(p, ShopDeep);
             return d;
+        }
+
+        /// <summary>How deep the shop's plot is (front to back): the supermarket needs 40 m.</summary>
+        public const float ShopDeep = 40f;
+
+        /// <summary>Makes a plot deeper, away from the road it faces, as far as the land behind it is free (no other
+        /// plot, no road) up to `deep`. (The corner shop's plot was 19 m; the supermarket needs 40.)</summary>
+        public void Deepen(Plot p, float deep)
+        {
+            bool ns = p.face == 'N' || p.face == 'S';
+            float now = ns ? p.y1 - p.y0 : p.x1 - p.x0;
+            if (now >= deep - 0.01f) return;
+            float x0 = p.x0, y0 = p.y0, x1 = p.x1, y1 = p.y1;
+            for (float want = deep; want > now + 0.25f; want -= 0.5f)
+            {
+                switch (p.face)
+                {
+                    case 'N': y0 = p.y1 - want; break;      // the road is north: the plot goes on south
+                    case 'S': y1 = p.y0 + want; break;
+                    case 'W': x1 = p.x0 + want; break;
+                    default: x0 = p.x1 - want; break;
+                }
+                bool clear = !plots.Any(o => o != p && o.x0 < x1 - 0.01f && o.x1 > x0 + 0.01f && o.y0 < y1 - 0.01f && o.y1 > y0 + 0.01f);
+                // (and no road through the new land: the far edge stays a pavement's width off any road)
+                if (clear)
+                    foreach (var r in roads)
+                    {
+                        float m = r.w / 2f + 1.5f;
+                        for (int i = 0; i + 1 < r.pts.Count && clear; i++)
+                        {
+                            Vector2 a = r.pts[i], b = r.pts[i + 1];
+                            int steps = Mathf.Max(1, Mathf.CeilToInt(Vector2.Distance(a, b) / 0.5f));
+                            for (int s = 0; s <= steps; s++)
+                            {
+                                var q = Vector2.Lerp(a, b, s / (float)steps);
+                                bool inNew = q.x > x0 - m && q.x < x1 + m && q.y > y0 - m && q.y < y1 + m;
+                                bool inOld = q.x > p.x0 - m && q.x < p.x1 + m && q.y > p.y0 - m && q.y < p.y1 + m;
+                                if (inNew && !inOld) { clear = false; break; }
+                            }
+                        }
+                        if (!clear) break;
+                    }
+                if (!clear) continue;
+                Debug.Log($"[Street] {p.name}: the plot is {want:0.#} m deep now (was {now:0.#}), for the supermarket");
+                p.x0 = x0; p.y0 = y0; p.x1 = x1; p.y1 = y1;
+                return;
+            }
+            Debug.Log($"[Street] {p.name}: no room behind the plot to make it deeper ({now:0.#} m): the supermarket is squeezed in");
         }
 
         // ------------------------------------------------------------------ a house to start a plot with
@@ -328,7 +377,7 @@ namespace Together.Build
             Plot("Number 2", x, south - 19, x + 17, south, 'N', true); x += 17;
             Plot("Number 4", x, south - 19, x + 17, south, 'N', false); x += 17;
             Plot("Number 6", x, south - 19, x + 17, south, 'N', true); x += 17;
-            Plot("The corner shop", x, south - 19, x + 17, south, 'N', false, true); x += 17;
+            Plot("The supermarket", x, south - ShopDeep, x + 17, south, 'N', false, true); x += 17;
             Plot("Number 8", x, south - 19, x + 17, south, 'N', true); x += 17;
             Plot("Number 10", x, south - 19, x + 17, south, 'N', false);
             Plot("Number 1", -33, Home.y0, -15, Home.y0 + 19, 'S', true);

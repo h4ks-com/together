@@ -38,6 +38,16 @@ public static class TogetherCatalogue
         var path = $"{MatDir}/{name}.mat";
         var m = AssetDatabase.LoadAssetAtPath<Material>(path);
         if (m != null) return m;
+        // film and clear glass new to the house (cling film over a tray, a chiller's glass): see-through, faintly tinted
+        if (name.StartsWith("glass_film") || name.StartsWith("glass_sm_") || name.StartsWith("film_"))
+        {
+            var g = new Material(Shader.Find("Together/Glass"));
+            var tint = Hex(hex);
+            g.SetColor("_Tint", new Color(tint.r, tint.g, tint.b, name.Contains("film") ? 0.08f : 0.03f));
+            g.renderQueue = (int)UnityEngine.Rendering.RenderQueue.Transparent;
+            AssetDatabase.CreateAsset(g, path);
+            return g;
+        }
         m = new Material(Shader.Find("Together/Painted"));
         m.SetColor("_BaseColor", Hex(hex));
         m.SetFloat("_Paint", 0.04f);

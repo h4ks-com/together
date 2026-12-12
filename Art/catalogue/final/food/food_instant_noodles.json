@@ -1,0 +1,16 @@
+{
+ "id": "food_instant_noodles",
+ "cat": "food",
+ "size": [
+  0.136,
+  0.171,
+  0.027
+ ],
+ "tris": 1292,
+ "tris_modelled": 1292,
+ "materials": {
+  "label_food_instant_noodles": "#D52B1E",
+  "plastic_instant_noodles_plain": "#D52B1E"
+ },
+ "marks": {}
+}

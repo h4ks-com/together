@@ -1,0 +1,16 @@
+{
+ "id": "food_cornflour",
+ "cat": "food",
+ "size": [
+  0.109,
+  0.045,
+  0.161
+ ],
+ "tris": 216,
+ "tris_modelled": 216,
+ "materials": {
+  "label_food_cornflour": "#F2C230",
+  "paper_card_white": "#F2EFE6"
+ },
+ "marks": {}
+}
