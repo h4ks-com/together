@@ -41,16 +41,105 @@ namespace Together.Avatars
         static readonly int StyleId = Animator.StringToHash("Style");
         public static readonly string[] Walks = { "The usual", "Soft and feminine", "Cute and bouncy", "Catwalk strut" };
 
-        /// <summary>Loads a VRM (0.x or 1.0) from its bytes. Returns null and reports why if it isn't a usable model.</summary>
-        public static async Task<AvatarBody> LoadAsync(byte[] bytes, string label)
+        /// <summary>Spreads the building of an avatar over frames by time: it works on until the frame's share is used,
+        /// and only then waits for the next frame. The library's own way waits for a new frame at every step (a texture,
+        /// a mesh, a material) whether or not any time has gone: a 5 MB avatar took about 950 frames, ten seconds and
+        /// more while the world was being built behind the menu. The share is for all the avatars being built in a
+        /// frame together, so two at once (my body and the menu's picture of me) don't hold the screen twice as long.</summary>
+        sealed class BudgetCaller : UniGLTF.IAwaitCaller
         {
+            static int _frame = -1;
+            static float _frameStart;
+            readonly float _budget;
+            /// <summary>The longest the screen was held up by avatars in one frame (seconds).</summary>
+            public float Longest;
+            public BudgetCaller(float budget) { _budget = budget; Begin(); }
+            /// <summary>Notes when avatar work began in this frame, the first time any avatar works in it.</summary>
+            static void Begin() { if (Time.frameCount != _frame) { _frame = Time.frameCount; _frameStart = Time.realtimeSinceStartup; } }
+            async Task Frame()
+            {
+                Longest = Mathf.Max(Longest, Time.realtimeSinceStartup - _frameStart);
+                await Task.Yield();
+                Begin();
+            }
+            public Task NextFrame() { Begin(); return Time.realtimeSinceStartup - _frameStart >= _budget ? Frame() : Task.CompletedTask; }
+            public Task NextFrameIfTimedOut() => NextFrame();
+            public Task Run(Action action) { action(); return NextFrame(); }
+            public async Task<T> Run<T>(Func<T> action) { var r = action(); await NextFrame(); return r; }
+        }
+
+        /// <summary>What reading a VRM file gives: plain data, with nothing of the game's in it, so it is made on a thread.</summary>
+        sealed class ReadVrm : IDisposable
+        {
+            public UniGLTF.GltfData Gltf, Converted;
+            public Vrm10Data Data;
+            public double Seconds;
+            public void Dispose() { Converted?.Dispose(); Gltf?.Dispose(); }
+
+            /// <summary>Reads the file: as VRM 1.0, or an older 0.x one converted to 1.0. Throws if it is neither.</summary>
+            public static ReadVrm From(byte[] bytes)
+            {
+                var clock = System.Diagnostics.Stopwatch.StartNew();
+                var r = new ReadVrm();
+                try
+                {
+                    r.Gltf = UniGLTF.GlbLowLevelParser.Parse("", bytes);
+                    r.Data = Vrm10Data.Parse(r.Gltf);
+                    if (r.Data == null)
+                    {
+                        r.Converted = Vrm10Data.Migrate(r.Gltf, out var converted, out var migration);
+                        r.Data = converted;
+                        if (r.Data == null) throw new Exception(migration?.Message ?? "it is neither VRM 1.0 nor 0.x");
+                    }
+                    r.Seconds = clock.Elapsed.TotalSeconds;
+                    return r;
+                }
+                catch { r.Dispose(); throw; }
+            }
+        }
+
+        /// <summary>How many of my own avatar's loads (mine, and the menu's picture of me) are under way: everyone
+        /// else's wait for them, so mine is never queued behind the shopkeeper's.</summary>
+        static int _mineLoading;
+
+        /// <summary>Loads a VRM (0.x or 1.0) from its bytes. Returns null and reports why if it isn't a usable model.
+        /// The file is read on a thread of its own, at once, while the game goes on (at startup, while the house, the
+        /// street and the supermarket are built); then the avatar is built from it, a share of each frame at a time.
+        /// Mine (my own body, and the menu's picture of me) is built first and fast: up to 50 ms of a frame. Anyone
+        /// else's is built after mine, up to 8 ms of a frame, so a friend arriving mid-game doesn't make it stutter.
+        /// (The library's own way went back and forth between the thread and the game for every step of the reading,
+        /// and at startup each trip waited for the world to finish building: two seconds for a quarter of a second
+        /// of reading.)</summary>
+        public static async Task<AvatarBody> LoadAsync(byte[] bytes, string label, bool mine = false)
+        {
+            float t0 = Time.realtimeSinceStartup; int f0 = Time.frameCount;
+            if (mine) _mineLoading++;
+            ReadVrm read = null;
             try
             {
-                // no control rig: the animation system drives the model's real bones and does the retargeting itself
                 // The loader converts older VRM 0.x files in place, rewriting the very bytes it is given. Always hand it a
                 // copy: the caller keeps the original to send to other players, and a half-converted file loads twisted.
-                var vrm = await Vrm10.LoadBytesAsync((byte[])bytes.Clone(), canLoadVrm0X: true, controlRigGenerationOption: ControlRigGenerationOption.None, showMeshes: true);
-                if (vrm == null) return null;
+                var copy = (byte[])bytes.Clone();
+                read = await Task.Factory.StartNew(() => ReadVrm.From(copy), System.Threading.CancellationToken.None,
+                    TaskCreationOptions.LongRunning, TaskScheduler.Default);
+                float tRead = Time.realtimeSinceStartup;
+                if (!mine) while (_mineLoading > 0) await Task.Delay(50);
+                float tBuild = Time.realtimeSinceStartup;
+                var caller = new BudgetCaller(mine ? 0.05f : 0.008f);
+                Vrm10Instance vrm;
+                // no control rig: the animation system drives the model's real bones and does the retargeting itself
+                using (var loader = new Vrm10Importer(read.Data, useControlRig: false))
+                {
+                    var built = await loader.LoadAsync(caller);
+                    vrm = built != null ? built.GetComponent<Vrm10Instance>() : null;
+                    if (vrm == null)
+                    {
+                        if (built != null) built.Dispose();
+                        throw new Exception("it built, but not as a VRM");
+                    }
+                    built.ShowMeshes();
+                }
+                float tVrm = Time.realtimeSinceStartup;
                 vrm.gameObject.name = "Avatar (" + label + ")";
                 AvatarProbe.Stage(vrm.gameObject, label, "1 just loaded, nothing touched");
                 var body = vrm.gameObject.AddComponent<AvatarBody>();
@@ -93,12 +182,19 @@ namespace Together.Avatars
                     r.lightProbeUsage = UnityEngine.Rendering.LightProbeUsage.BlendProbes;
                     if (r is SkinnedMeshRenderer s) s.updateWhenOffscreen = true;
                 }
+                float t1 = Time.realtimeSinceStartup;
+                Debug.Log($"[Avatar] {label} loaded in {t1 - t0:0.00} s over {Time.frameCount - f0} frames ({bytes.Length / 1048576f:0.0} MB: read on a thread in {read.Seconds:0.00} s{(tRead - t0 > read.Seconds + 0.1f ? $", picked up {tRead - t0 - read.Seconds:0.0} s later as the game was busy" : "")}{(tBuild - tRead > 0.05f ? $", waited {tBuild - tRead:0.0} s for mine" : "")}, built in {tVrm - tBuild:0.00} s, the face and the rest {t1 - tVrm:0.00} s; the screen held up {caller.Longest * 1000f:0} ms at most); {t1:0.0} s after the game started");
                 return body;
             }
             catch (Exception e)
             {
                 Debug.LogWarning($"[Avatar] could not load {label}: {e.Message}");
                 return null;
+            }
+            finally
+            {
+                if (mine) _mineLoading--;
+                read?.Dispose();
             }
         }
 

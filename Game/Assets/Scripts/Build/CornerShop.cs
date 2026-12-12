@@ -693,6 +693,7 @@ namespace Together.Build
             shop.keeperFaces = staffed != null ? staffed.faces : -u3;
             Shopkeeper.ShopBuilt();
             Debug.Log($"[Shop] the supermarket is open on {p.name}: {shop.kinds} of {Food.All.Count()} kinds of food on show ({_made} things), {shop.aisles.Count} aisles, {shop.tills.Count} tills, {shop.trolleys.Count} trolleys");
+            Together.UI.StartupClock.Mark("the supermarket is stocked");
             var missing = Food.All.Where(g => shop.Showing(g.id) == 0).Select(g => g.id).ToList();
             if (missing.Count > 0) Debug.Log($"[Shop] not on show ({missing.Count}): {string.Join(", ", missing)}");
         }

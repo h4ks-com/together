@@ -61,6 +61,7 @@ namespace Together.Net
 
         void Start()
         {
+            Together.UI.StartupClock.Mark("the game's own start (before this, Unity loading itself)");
             _me = FindFirstObjectByType<FirstPersonController>();
             _moods = FindFirstObjectByType<MoodController>();
             MoodController.UserChanged += OnMoodChangedHere;

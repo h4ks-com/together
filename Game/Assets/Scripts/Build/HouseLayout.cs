@@ -184,6 +184,7 @@ namespace Together.Build
                 _next = Math.Max(_next, saved.next);
                 foreach (var s in saved.states) Apply(s, false);
                 Debug.Log($"[Build] house layout loaded: {saved.states.Count} changes");
+                Together.UI.StartupClock.Mark("your house's layout is in");
             }
             catch (Exception e) { Debug.LogWarning("[Build] couldn't read the saved house: " + e.Message); }
         }

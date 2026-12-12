@@ -56,7 +56,18 @@ namespace Together.Net
             return list;
         }
 
+        /// <summary>My avatar is being loaded (the menu holds Play until it is here).</summary>
+        public bool AvatarLoading => _avatarLoads > 0;
+        int _avatarLoads;
+
         public async void LoadMyAvatar()
+        {
+            _avatarLoads++;
+            try { await LoadMyAvatarNow(); }
+            finally { _avatarLoads--; }
+        }
+
+        async System.Threading.Tasks.Task LoadMyAvatarNow()
         {
             if (!_settingsFromArgs) PlayerPrefs.SetString("tg.avatar", avatarPath ?? "");
             if (string.IsNullOrWhiteSpace(avatarPath) || !File.Exists(avatarPath))
@@ -71,7 +82,7 @@ namespace Together.Net
 
             string hash;
             using (var sha = SHA1.Create()) hash = BitConverter.ToString(sha.ComputeHash(bytes)).Replace("-", "");
-            var body = await AvatarBody.LoadAsync(bytes, playerName);
+            var body = await AvatarBody.LoadAsync(bytes, playerName, mine: true);
             if (body == null) { Status = "That file didn't load as a VRM avatar."; return; }
             if (_myBody != null) Destroy(_myBody.gameObject);
             _myBody = body;

@@ -15,6 +15,14 @@ using UnityEngine.UI;
 
 namespace Together.UI
 {
+    /// <summary>When things are ready, in seconds since the game started (in the log as [Startup]), to see where a slow
+    /// start goes.</summary>
+    public static class StartupClock
+    {
+        static readonly System.Collections.Generic.HashSet<string> _said = new System.Collections.Generic.HashSet<string>();
+        public static void Mark(string what) { if (_said.Add(what)) Debug.Log($"[Startup] {Time.realtimeSinceStartup:0.0} s: {what}"); }
+    }
+
     /// <summary>
     /// The menu: a column of rounded rows on a hearts-and-stars backdrop, with your avatar turning beside it. It opens
     /// when the game starts, and on Esc during play (then the room carries on behind a tint). Values sit right-aligned
@@ -51,6 +59,9 @@ namespace Together.UI
         RenderTexture _previewTex;
         AvatarBody _previewBody;
         string _previewPath, _previewLoading;
+        Text _previewNote;
+        /// <summary>Play (alone, hosting or joining) pressed while my avatar was still loading: done when it is in.</summary>
+        Action _whenAvatarReady;
         Light _previewLight;
         const int PreviewLayer = 31;
         static readonly Vector3 PreviewSpot = new Vector3(500f, 0f, 500f);      // far off to the side, at floor level
@@ -119,6 +130,13 @@ namespace Together.UI
             prt.anchorMin = prt.anchorMax = new Vector2(0.72f, 0.5f);
             prt.sizeDelta = new Vector2(760, 1000);
             _preview.raycastTarget = false;
+            // where my avatar will stand, while it is loading
+            _previewNote = MakeText(_canvas.transform, "", 34, TextAnchor.MiddleCenter, TextColour);
+            var nrt = _previewNote.rectTransform;
+            nrt.anchorMin = nrt.anchorMax = new Vector2(0.72f, 0.5f);
+            nrt.sizeDelta = new Vector2(760, 120);
+            _previewNote.gameObject.AddComponent<Shadow>().effectColor = ShadowColour;
+            _previewNote.raycastTarget = false;
 
             _title = MakeText(_canvas.transform, "Together", 64, TextAnchor.MiddleLeft, TextColour);
             var trt = _title.rectTransform;
@@ -203,6 +221,7 @@ namespace Together.UI
             Cursor.visible = true;
             Show("main");
             RefreshPreview();
+            StartupClock.Mark("the start menu is up");
         }
 
         public void Close()
@@ -242,9 +261,9 @@ namespace Together.UI
                     }
                     else
                     {
-                        Button("HOST A ROOM", HostNow);
+                        Button("HOST A ROOM", HostNow, AvatarWait);
                         Button("JOIN A ROOM", () => Show("join"));
-                        Button("PLAY ALONE", Close);
+                        Button("PLAY ALONE", () => WhenAvatarReady(Close), AvatarWait);
                     }
                     Divider();
                     // three kinds of settings: about you, about the world everyone shares, about the game on this computer
@@ -916,9 +935,21 @@ namespace Together.UI
             PlayerPrefs.Save();
         }
 
+        /// <summary>Beside Play while my avatar is loading.</summary>
+        string AvatarWait() => _net != null && _net.AvatarLoading ? "avatar loading…" : "";
+
+        /// <summary>Starts now, or as soon as my avatar has loaded (nobody starts the game without their body).</summary>
+        void WhenAvatarReady(Action start)
+        {
+            if (_net == null || !_net.AvatarLoading) { start(); return; }
+            _whenAvatarReady = start;
+            Say("Your avatar is still loading: the game starts the moment it's in.");
+        }
+
         void HostNow()
         {
             if (string.IsNullOrWhiteSpace(_net.relayKey) || string.IsNullOrWhiteSpace(_net.relayAddress)) { Show("relay"); Say("Set the relay address and key first."); return; }
+            if (_net.AvatarLoading) { WhenAvatarReady(HostNow); return; }
             _net.Host();
             _waitingFor = "host";
         }
@@ -927,6 +958,7 @@ namespace Together.UI
         {
             if (string.IsNullOrWhiteSpace(_net.relayKey) || string.IsNullOrWhiteSpace(_net.relayAddress)) { Show("relay"); Say("Set the relay address and key first."); return; }
             if (_net.joinCode.Trim().Length < 4) { Say("Type the invite code you were given."); return; }
+            if (_net.AvatarLoading) { WhenAvatarReady(JoinNow); return; }
             _net.Join();
             _waitingFor = "join";
         }
@@ -989,7 +1021,7 @@ namespace Together.UI
             _previewLoading = path;
             if (_previewBody != null) { Destroy(_previewBody.gameObject); _previewBody = null; }
             if (string.IsNullOrWhiteSpace(path) || !File.Exists(path)) { _preview.enabled = false; Debug.Log("[Menu] no avatar to preview: " + path); return; }
-            var body = await AvatarBody.LoadAsync(File.ReadAllBytes(path), "preview");
+            var body = await AvatarBody.LoadAsync(File.ReadAllBytes(path), "preview", mine: true);
             _previewLoading = null;
             if (body == null || _previewPath != path) { if (body != null) Destroy(body.gameObject); return; }
             _previewBody = body;
@@ -1283,7 +1315,9 @@ namespace Together.UI
             }
             ShotForTest();
             WalkForTest();
+            if (_whenAvatarReady != null && _net != null && !_net.AvatarLoading && IsOpen) { var go = _whenAvatarReady; _whenAvatarReady = null; go(); }
             if (!IsOpen) return;
+            if (_previewNote != null) _previewNote.text = _previewLoading != null || (_net != null && _net.AvatarLoading && _previewBody == null) ? "Loading your avatar…" : "";
 
             _backdrop.uvRect = new Rect(Time.unscaledTime * 0.012f, Time.unscaledTime * 0.008f, 1920f / 512f, 1080f / 512f);
             if (_previewBody != null) _previewBody.transform.rotation = Quaternion.Euler(0, 200f + Mathf.Sin(Time.unscaledTime * 0.4f) * 28f, 0);
