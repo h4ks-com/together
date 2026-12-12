@@ -179,6 +179,7 @@ namespace Together.Player
             _aimed = null; _aimFar = false; _aimHeavy = false;
             if (!LookRay(out var hit, TakeReach)) return;
             var p = Takeable(hit.collider);
+            if (p != null && BagOf(p) is Placed bagHeld && CanTake(bagHeld)) p = bagHeld;      // (a hand on shopping in a bag takes the bag)
             Vector3 touch = hit.point;
             if (p == null || HeavyOne(p))
             {

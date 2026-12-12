@@ -98,6 +98,7 @@ namespace Together.Cooking
             if (id == "kettle" || id == "samovar") { if (go.GetComponent<Kettle>() == null) go.AddComponent<Kettle>(); return; }
             if (id == "coffee_machine") { if (go.GetComponent<CoffeeMachine>() == null) go.AddComponent<CoffeeMachine>(); return; }
             if (id == "microwave") { if (go.GetComponent<Microwave>() == null) go.AddComponent<Microwave>(); return; }
+            if (id == "paper_bag") { if (go.GetComponent<Together.Player.PaperBag>() == null) go.AddComponent<Together.Player.PaperBag>(); return; }
             if (id.StartsWith(Flatpack.Box + "~")) { if (go.GetComponent<FlatpackBox>() == null) go.AddComponent<FlatpackBox>(); return; }
             if (id == "cracker") { if (go.GetComponent<Cracker>() == null) go.AddComponent<Cracker>(); return; }
             if (id == "paper_crown") { if (go.GetComponent<Crown>() == null) go.AddComponent<Crown>(); return; }

@@ -336,6 +336,7 @@ namespace Together.Player
                 // the AI reaches for one particular thing: her hand closes on that or on nothing
                 best = _aiWant != null && Vector3.Distance(hand, _aiWant.Bounds.ClosestPoint(hand)) < 0.38f ? _aiWant : null;
             }
+            if (best != null && BagOf(best) is Placed bagOf && CanTake(bagOf)) best = bagOf;      // (the bag, not what sticks out of it)
             if (best == null || best.GetComponent<Together.Games.DiscoBall>() != null) return;
             Take(best, hand, right, null);
         }
