@@ -391,7 +391,7 @@ You speak plainly and warmly, in short sentences, the way a friendly shopkeeper 
             return c;
         }
 
-        static List<string> Ids(string list) => (list ?? "").Split(',').Select(s => s.Trim()).Where(s => Food.Get(s) != null).Take(24).ToList();
+        static List<string> Ids(string list) => (list ?? "").Split(',').Select(s => s.Trim()).Where(s => Wares.Get(s) != null).Take(60).ToList();
 
         void Event(string who, byte id, string what)
         {
@@ -531,7 +531,7 @@ You speak plainly and warmly, in short sentences, the way a friendly shopkeeper 
         static string BasketText(List<string> ids)
         {
             if (ids == null || ids.Count == 0) return "nothing";
-            return string.Join(", ", ids.GroupBy(i => i).Select(g => (g.Count() > 1 ? g.Count() + " × " : "") + Food.Get(g.Key).name));
+            return string.Join(", ", ids.GroupBy(i => i).Select(g => (g.Count() > 1 ? g.Count() + " × " : "") + (Wares.Get(g.Key)?.name ?? g.Key)));
         }
 
         // ------------------------------------------------------------------ hearing

@@ -178,7 +178,9 @@ namespace Together.Build
 
         public void ShowUnpaid(string id)
         {
-            var prefab = Resources.Load<GameObject>("Catalogue/food_" + id);
+            var ware = Together.Cooking.Wares.Get(id);
+            if (ware == null || !ware.Bagged) return;      // (a chair isn't carried round in the trolley: it stays on show until it's paid for)
+            var prefab = Resources.Load<GameObject>("Catalogue/" + ware.model);
             if (prefab == null) return;
             int i = _unpaid.Count;
             int perRow = 4, rows = 5;

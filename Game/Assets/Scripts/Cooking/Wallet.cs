@@ -278,7 +278,8 @@ namespace Together.Cooking
             }
             if (h["buy"] is JArray buy && h["at"] is JArray ba && ba.Count == 3)
             {
-                if (net != null && net.IsHost) Shop.Buy(net.NameOf(from) ?? "Someone", buy.Select(x => (string)x).ToList(), from, new Vector3((float)ba[0], (float)ba[1], (float)ba[2]), Quaternion.Euler(0, (float?)h["yaw"] ?? 0, 0));
+                Vector3? fl = h["fl"] is JArray fa && fa.Count == 3 ? new Vector3((float)fa[0], (float)fa[1], (float)fa[2]) : (Vector3?)null;
+                if (net != null && net.IsHost) Shop.Buy(net.NameOf(from) ?? "Someone", buy.Select(x => (string)x).ToList(), from, new Vector3((float)ba[0], (float)ba[1], (float)ba[2]), Quaternion.Euler(0, (float?)h["yaw"] ?? 0, 0), fl);
                 return;
             }
             if (h["trolley"] != null)
@@ -351,28 +352,38 @@ namespace Together.Cooking
         }
 
         /// <summary>I pay for these at the shop (no delivery to pay): they are packed into paper bags at the till, or in
-        /// the trolley I push.</summary>
-        public static void BuyMine(List<string> ids, Vector3 at, Quaternion rot)
+        /// the trolley I push; what is too big for a bag (a chair, a lamp) stands on the floor near `floor`.</summary>
+        public static void BuyMine(List<string> ids, Vector3 at, Quaternion rot, Vector3? floor = null)
         {
-            ids = ids.Where(i => Food.Get(i) != null).Take(60).ToList();
+            ids = ids.Where(i => Wares.Get(i) != null).Take(60).ToList();
             if (ids.Count == 0) return;
             var net = NetGame.Instance;
-            if (Kitchen.Decides) { Buy(net != null ? net.playerName : "Player", ids, 255, at, rot); return; }
-            net.SendEnvelope(RelayProtocol.HostId, "wallet", new JObject { ["buy"] = new JArray(ids.ToArray()), ["at"] = new JArray(at.x, at.y, at.z), ["yaw"] = rot.eulerAngles.y }.ToString(Formatting.None));
+            if (Kitchen.Decides) { Buy(net != null ? net.playerName : "Player", ids, 255, at, rot, floor); return; }
+            var j = new JObject { ["buy"] = new JArray(ids.ToArray()), ["at"] = new JArray(at.x, at.y, at.z), ["yaw"] = rot.eulerAngles.y };
+            if (floor.HasValue) j["fl"] = new JArray(floor.Value.x, floor.Value.y, floor.Value.z);
+            net.SendEnvelope(RelayProtocol.HostId, "wallet", j.ToString(Formatting.None));
         }
 
-        public static string Buy(string name, List<string> ids, byte from, Vector3 at, Quaternion rot)
+        public static string Buy(string name, List<string> ids, byte from, Vector3 at, Quaternion rot, Vector3? floor = null)
         {
-            ids = ids.Where(i => Food.Get(i) != null).Take(60).ToList();
-            float cost = ids.Select(Food.Get).Sum(i => i.price);
+            ids = ids.Where(i => Wares.Get(i) != null).Take(60).ToList();
+            float cost = ids.Select(Wares.Get).Sum(i => i.price);
+            var bagged = ids.Where(i => Wares.Get(i).Bagged).ToList();
+            var loose = ids.Where(i => !Wares.Get(i).Bagged).ToList();
             string said;
-            int bags = (ids.Count + PerBag - 1) / PerBag;
+            int bags = (bagged.Count + PerBag - 1) / PerBag;
             if (ids.Count == 0) said = "Nothing in the basket.";
             else if (!Wallet.Spend(name, cost, "the supermarket (" + ids.Count + " things)")) said = "Not enough money: that comes to " + Food.Money(cost) + ".";
             else
             {
-                said = "Paid " + Food.Money(cost) + $". Your shopping is packed in {(bags == 1 ? "a paper bag" : bags + " paper bags")}.";
-                if (Kitchen.Instance != null) Kitchen.Instance.StartCoroutine(Deliver(ids, at, rot));
+                string packed = bags == 0 ? "" : $" Your shopping is packed in {(bags == 1 ? "a paper bag" : bags + " paper bags")}.";
+                string carried = loose.Count == 0 ? "" : loose.Count == 1 ? $" The {Wares.Get(loose[0]).name} is beside you, to carry home." : $" The {Join(loose.Select(i => Wares.Get(i).name).ToList())} are beside you, to carry home.";
+                said = "Paid " + Food.Money(cost) + "." + packed + carried;
+                if (Kitchen.Instance != null)
+                {
+                    if (bagged.Count > 0) Kitchen.Instance.StartCoroutine(Deliver(bagged, at, rot));
+                    if (loose.Count > 0) Kitchen.Instance.StartCoroutine(StandOut(loose, floor ?? at, rot));
+                }
             }
             var net = NetGame.Instance;
             if (from != 255 && net != null && net.InRoom) net.SendEnvelope(from, "wallet", new JObject { ["said"] = said }.ToString(Formatting.None));
@@ -400,6 +411,45 @@ namespace Together.Cooking
 
         public const int PerBag = 8;
 
+        static string Join(List<string> l) => l.Count <= 1 ? string.Join("", l) : string.Join(", ", l.Take(l.Count - 1)) + " and " + l[l.Count - 1];
+
+        /// <summary>Things too big for a bag, stood on free floor near a point (each where nothing else is), facing the way
+        /// the customer faces.</summary>
+        static System.Collections.IEnumerator StandOut(List<string> ids, Vector3 near, Quaternion rot)
+        {
+            var taken = new List<(Vector3 at, float r)>();
+            foreach (var id in ids)
+            {
+                var w = Wares.Get(id);
+                Physics.SyncTransforms();
+                var spot = FreeFloor(near, w.size, taken);
+                taken.Add((spot, Mathf.Max(w.size.x, w.size.z) * 0.5f + 0.1f));
+                HouseLayout.Apply(new HouseLayout.State { key = HouseLayout.NewKey(), id = w.model, present = true, pos = spot, rot = rot }, true);
+                yield return null;
+            }
+            Debug.Log($"[Shop] {ids.Count} thing{(ids.Count == 1 ? "" : "s")} too big for a bag stood out near {near}: {string.Join(", ", ids)}");
+        }
+
+        /// <summary>The nearest bit of floor (at `near`'s height) round a point with room for something this size: nothing
+        /// solid there, and not where something just put down stands.</summary>
+        public static Vector3 FreeFloor(Vector3 near, Vector3 size, List<(Vector3 at, float r)> taken = null)
+        {
+            float r0 = Mathf.Max(size.x, size.z) * 0.5f;
+            var half = new Vector3(size.x * 0.5f + 0.06f, size.y * 0.5f, size.z * 0.5f + 0.06f);
+            for (float ring = 0.7f; ring < 3.2f; ring += 0.3f)
+                for (int k = 0; k < 16; k++)
+                {
+                    float a = k * Mathf.PI * 2f / 16f;
+                    var p = near + new Vector3(Mathf.Cos(a), 0, Mathf.Sin(a)) * (ring + r0);
+                    if (!Physics.Raycast(p + Vector3.up * 0.5f, Vector3.down, out var floor, 0.8f, ~0, QueryTriggerInteraction.Ignore) || Mathf.Abs(floor.point.y - near.y) > 0.08f) continue;
+                    p.y = floor.point.y;
+                    if (taken != null && taken.Any(t => (new Vector2(t.at.x - p.x, t.at.z - p.z)).magnitude < t.r + r0 + 0.1f)) continue;
+                    if (Physics.CheckBox(p + Vector3.up * (half.y + 0.03f), half, Quaternion.identity, ~0, QueryTriggerInteraction.Ignore)) continue;
+                    return p;
+                }
+            return near;
+        }
+
         /// <summary>Shopping paid for at the shop: in paper bags side by side (three to a row), up to eight things in each.</summary>
         static System.Collections.IEnumerator Bag(List<string> ids, Vector3 at, Quaternion rot)
         {
@@ -421,7 +471,7 @@ namespace Together.Cooking
                 {
                     int layer = i / 4, cell = i % 4;
                     Vector3 p = c + right * ((cell % 2) - 0.5f) * size.x * 0.45f + fwd * ((cell / 2) - 0.5f) * size.z * 0.4f + Vector3.up * (0.012f + layer * size.y * 0.35f);
-                    HouseLayout.Apply(new HouseLayout.State { key = HouseLayout.NewKey(), id = "food_" + mine[i], present = true, pos = p, rot = bagRot * Quaternion.Euler(0, (i * 37) % 30 - 15, 0) }, true);
+                    HouseLayout.Apply(new HouseLayout.State { key = HouseLayout.NewKey(), id = Wares.Get(mine[i])?.model ?? "food_" + mine[i], present = true, pos = p, rot = bagRot * Quaternion.Euler(0, (i * 37) % 30 - 15, 0) }, true);
                 }
                 yield return null;
             }

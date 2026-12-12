@@ -241,9 +241,9 @@ namespace Together.Build
             var seen = new HashSet<string>();
             foreach (var g in f.All)
             {
-                var item = Food.Get(g.id);
+                var item = Wares.Get(g.id);
                 if (item == null || !seen.Add(g.id)) continue;
-                list.Add(new Place { name = "the " + item.name, also = "shelf " + item.id, at = On(g.stand), look = g.transform.position, listed = false });
+                list.Add(new Place { name = "the " + item.name, also = "shelf " + item.id.Replace(Wares.Home, ""), at = On(g.stand), look = g.transform.position, listed = false });
             }
             return list;
         }

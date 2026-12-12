@@ -109,7 +109,7 @@ namespace Together.Build
                 bool together = d < 14f || (AmInShop && InShop(b.at)) || (AmHome && InHomeAt(b.at.position));
                 if (!together) continue;
                 string basket = "";
-                if (InShop(b.at) && _customers.TryGetValue(b.name, out var c)) basket = $"; basket: {BasketText(c.basket)}{(c.basket.Count > 0 ? ", " + Food.Money(c.basket.Select(Food.Get).Sum(i => i.price)) : "")}";
+                if (InShop(b.at) && _customers.TryGetValue(b.name, out var c)) basket = $"; basket: {BasketText(c.basket)}{(c.basket.Count > 0 ? ", " + Food.Money(c.basket.Select(Wares.Get).Where(i => i != null).Sum(i => i.price)) : "")}";
                 near.Add($"- {b.name} ({Knows(b.name)}): {WhereIs(b.at.position)}, {d:0} m from you, {Activity(b)}{basket}");
             }
             // (a test's customers have no bodies)
@@ -140,9 +140,11 @@ namespace Together.Build
             List<string> Words(string s) => System.Text.RegularExpressions.Regex.Split(s, @"[^\p{L}\p{N}]+").Where(w => w.Length > 0).Select(One).ToList();
             var qw = Words(q);
             string qs = string.Join(" ", qw);
-            var scored = new List<(Ingredient i, float s)>();
-            foreach (var i in Food.All)
+            var scored = new List<(Ware i, float s)>();
+            var home = shop != null ? shop.All.Select(g => g.id).Where(x => x.StartsWith(Wares.Home)).Distinct().Select(Wares.Get).Where(x => x != null) : Enumerable.Empty<Ware>();
+            foreach (var i in Food.All.Select(Wares.Of).Concat(home))
             {
+                var ing = i.Food ? Food.Get(i.id) : null;
                 var nw = Words(i.name.ToLowerInvariant());
                 string ns = string.Join(" ", nw);
                 float s = 0;
@@ -153,7 +155,7 @@ namespace Together.Build
                 {
                     int hit = qw.Count(w => w.Length >= 3 && nw.Contains(w));
                     if (hit > 0) s = 2f * hit / qw.Count + (hit == nw.Count ? 1f : 0f);
-                    else if ((i.native ?? "").ToLowerInvariant().Contains(q) || (i.brand ?? "").ToLowerInvariant().Contains(q) || i.id.Replace('_', ' ').Contains(qs)) s = 3;
+                    else if ((ing?.native ?? "").ToLowerInvariant().Contains(q) || (ing?.brand ?? "").ToLowerInvariant().Contains(q) || i.id.Replace(Wares.Home, "").Replace('_', ' ').Contains(qs)) s = 3;
                 }
                 if (s > 0) scored.Add((i, s));
             }

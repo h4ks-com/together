@@ -21,7 +21,7 @@ namespace Together.Build
     /// </summary>
     public static class CornerShop
     {
-        public const float W = 16f, H = 3.6f, Sales = 23.5f, Back = 6f, D = Sales + Back;
+        public const float W = 16f, H = 3.6f, HomeDeep = 10f, Sales = 23.5f + HomeDeep, Back = 6f, D = Sales + Back;
         const float AisleV0 = 9.9f, DoorU = 3.3f, StockDoorU = 12.8f;
         const int Bays = 5;
 
@@ -186,18 +186,21 @@ namespace Together.Build
         /// out, up to a limit), each with its price on the shelf edge. back: these spaces are on the fitting's back
         /// (a gondola's other side), so the goods face its -z.</summary>
         static void Stock(GameObject fitting, List<Space> spaces, List<Ingredient> goods, ShopFloor shop, string where, int maxFacings = 8, bool back = false)
+            => Stock(fitting, spaces, goods.Select(Wares.Of).ToList(), shop, where, maxFacings, back);
+
+        static void Stock(GameObject fitting, List<Space> spaces, List<Ware> goods, ShopFloor shop, string where, int maxFacings = 8, bool back = false)
         {
             if (fitting == null || spaces.Count == 0 || goods.Count == 0) return;
-            goods = goods.Where(g => StreetBuilder.Prefab("food_" + g.id) != null).ToList();
+            goods = goods.Where(g => StreetBuilder.Prefab(g.model) != null).ToList();
             if (goods.Count == 0) return;
             float room = spaces.Sum(s => s.box.size.x) * 0.9f;
-            float need = goods.Sum(g => GoodSize("food_" + g.id).x + 0.012f);
+            float need = goods.Sum(g => GoodSize(g.model).x + 0.012f);
             int facings = Mathf.Clamp(Mathf.FloorToInt(room / Mathf.Max(0.05f, need)), 1, maxFacings);
             int si = 0;
             float x = spaces[0].box.min.x + 0.02f;
             foreach (var g in goods)
             {
-                string id = "food_" + g.id;
+                string id = g.model;
                 var size = GoodSize(id);
                 float pitch = size.x + 0.012f;
                 // the next shelf with room (and height) for at least one
@@ -211,7 +214,8 @@ namespace Together.Build
                     x = spaces[si % spaces.Count].box.min.x + 0.02f;
                 }
                 var b = spaces[si % spaces.Count].box;
-                int n = Mathf.Clamp(Mathf.FloorToInt((b.max.x - 0.005f - x) / pitch), 1, facings);
+                if (size.y > b.size.y + 0.03f && !g.Food) continue;      // (a lamp too tall for any shelf here: not crammed in)
+                int n = Mathf.Clamp(Mathf.FloorToInt((b.max.x - 0.005f - x) / pitch), 1, g.Food ? facings : Mathf.Min(facings, 2));
                 float startX = x;
                 // rows go back from the front edge while they fit (two deep on a deep shelf)
                 int deep = Mathf.Clamp(Mathf.FloorToInt((b.size.z - 0.02f) / Mathf.Max(0.04f, size.z + 0.01f)), 1, 2);
@@ -262,7 +266,7 @@ namespace Together.Build
                         float ly = b.min.y + 0.003f + layer * size.y * 0.75f;
                         One(shop, go.transform, id, g.id, new Vector3(lx, ly, lz), Quaternion.Euler(0, (k * 47f) % 50f - 25f, 0), where, false);
                     }
-                    Price(go.transform, g, new Vector3(x0 + w / 2f, b.min.y - 0.03f, b.max.z + 0.015f), false);
+                    Price(go.transform, Wares.Of(g), new Vector3(x0 + w / 2f, b.min.y - 0.03f, b.max.z + 0.015f), false);
                 }
             }
         }
@@ -332,7 +336,7 @@ namespace Together.Build
         static readonly Color Ink = new Color(0.16f, 0.13f, 0.12f), Red = new Color(0.72f, 0.12f, 0.16f), Green = new Color(0.2f, 0.32f, 0.22f);
 
         /// <summary>A shelf-edge label: the price big, the name small under it.</summary>
-        static void Price(Transform fitting, Ingredient g, Vector3 local, bool back)
+        static void Price(Transform fitting, Ware g, Vector3 local, bool back)
         {
             var at = fitting.TransformPoint(local);
             var outward = (back ? -1f : 1f) * fitting.forward;
@@ -594,9 +598,12 @@ namespace Together.Build
                 }
             }
 
+            HomeSection(shop, holder, Fit, At, aisleV1 + endSize.z + 1.5f, aisleV1 + HomeDeep - 0.2f, bay, gd, front, U, V, floorY);
+
             // ---- the back of the shop: deli counter, freezers, chillers along the wall
             float backWallV = Sales - T;
-            var deli = Fit("sm_deli_counter", T + deliSize.z / 2f + 0.02f, aisleV1 + 0.5f + deliSize.x / 2f, U, "Deli counter");
+            float backV = aisleV1 + HomeDeep;      // (where the aisles ended before there was a Home section)
+            var deli = Fit("sm_deli_counter", T + deliSize.z / 2f + 0.02f, backV + 0.5f + deliSize.x / 2f, U, "Deli counter");
             if (deli != null)
             {
                 Openable.Attach(deli, "sm_deli_counter");
@@ -608,21 +615,21 @@ namespace Together.Build
                 shop.counterCustomer = Mark(deli, "customer", deli.transform.position + u3 * 1.0f);
                 shop.counterCustomer.y = floorY;
             }
-            Hang(holder, "Deli counter", At(T + 1.2f, aisleV1 + 0.5f + deliSize.x / 2f, 0), U);
+            Hang(holder, "Deli counter", At(T + 1.2f, backV + 0.5f + deliSize.x / 2f, 0), U);
             var frozen = Goods(g => g.aisle == "frozen");
             float upU = W - T - uprightSize.z / 2f - 0.02f;
             const int uprights = 2;
             for (int i = 0; i < uprights; i++)
             {
-                var f = Fit("sm_freezer_upright", upU, aisleV1 + 0.6f + (i + 0.5f) * (uprightSize.x + 0.02f), -U, "Freezer");
+                var f = Fit("sm_freezer_upright", upU, backV + 0.6f + (i + 0.5f) * (uprightSize.x + 0.02f), -U, "Freezer");
                 if (f == null) continue;
                 Openable.Attach(f, "sm_freezer_upright");
                 Stock(f, Spaces(f).Where(s => s.name.StartsWith("shelf")).OrderBy(s => Mathf.Abs(s.box.center.y - 1.2f)).ToList(), frozen.Where((g, k) => k % uprights == i).ToList(), shop, "the freezers (back right)", 4);
             }
-            Hang(holder, Food.AisleName("frozen"), At(W - 1.8f, aisleV1 + 0.6f + uprightSize.x, 0), -U);
+            Hang(holder, Food.AisleName("frozen"), At(W - 1.8f, backV + 0.6f + uprightSize.x, 0), -U);
             var chestGoods = Goods(g => g.id == "peas_fresh" || g.id == "oven_chips" || g.id == "ice_cream" || g.id == "roast_potatoes_frozen" || g.id == "yorkshire_puddings" || g.id == "dumplings_frozen" || g.id == "pelmeni" || g.id == "fish_fingers");
             var wells = new List<(GameObject, Space)>();
-            float chestV = (aisleV1 + endSize.z + backWallV - chillerSize.z) / 2f + 0.2f;
+            float chestV = (backV + endSize.z + backWallV - chillerSize.z) / 2f + 0.2f;
             float cw = chestSize.x + 0.03f;
             foreach (float u in new[] { 7.0f - cw * 1.5f, 7.0f - cw * 0.5f, 9.6f + cw * 0.5f, 9.6f + cw * 1.5f })
             {
@@ -675,10 +682,10 @@ namespace Together.Build
             {
                 Hanging(holder, "sm_light_linear", At(u, 3.8f, 0), U);
                 Hanging(holder, "sm_light_linear", At(u, 7.0f, 0), U);
-                Hanging(holder, "sm_light_linear", At(u, (aisleV1 + backWallV) / 2f, 0), U);
+                Hanging(holder, "sm_light_linear", At(u, (backV + backWallV) / 2f, 0), U);
             }
             Hanging(holder, "sm_light_linear", At(8f, Sales + 3f, 0), U);
-            foreach (var (u, v) in new[] { (4f, 3f), (12f, 3f), (8f, 6.5f), (4f, 12.5f), (12f, 12.5f), (5f, 19.5f), (11f, 19.5f), (8f, Sales + 3f) })
+            foreach (var (u, v) in new[] { (4f, 3f), (12f, 3f), (8f, 6.5f), (4f, 12.5f), (12f, 12.5f), (5f, 19.5f + HomeDeep), (11f, 19.5f + HomeDeep), (4f, 20.5f), (12f, 20.5f), (8f, 23.5f), (8f, Sales + 3f) })
             {
                 var l = new GameObject("Shop light").AddComponent<Light>();
                 l.transform.SetParent(holder, false);
@@ -692,15 +699,162 @@ namespace Together.Build
             shop.keeperAt = staffed != null ? staffed.cashier : At(8.0f, 2.8f, 0);
             shop.keeperFaces = staffed != null ? staffed.faces : -u3;
             Shopkeeper.ShopBuilt();
-            Debug.Log($"[Shop] the supermarket is open on {p.name}: {shop.kinds} of {Food.All.Count()} kinds of food on show ({_made} things), {shop.aisles.Count} aisles, {shop.tills.Count} tills, {shop.trolleys.Count} trolleys");
+            Debug.Log($"[Shop] the supermarket is open on {p.name}: {shop.All.Where(g => !g.id.StartsWith(Wares.Home)).Select(g => g.id).Distinct().Count()} of {Food.All.Count()} kinds of food and {shop.All.Where(g => g.id.StartsWith(Wares.Home)).Select(g => g.id).Distinct().Count()} kinds of homeware and furniture on show ({_made} things), {shop.aisles.Count} aisles, {shop.tills.Count} tills, {shop.trolleys.Count} trolleys");
             Together.UI.StartupClock.Mark("the supermarket is stocked");
             var missing = Food.All.Where(g => shop.Showing(g.id) == 0).Select(g => g.id).ToList();
             if (missing.Count > 0) Debug.Log($"[Shop] not on show ({missing.Count}): {string.Join(", ", missing)}");
         }
 
+        /// <summary>The Home section, across the shop between the aisles and the back (v0 to v1): aisle 6, two runs of
+        /// shelving with the homeware aisle between them (kitchen and table things on the aisle's sides, lamps, candles,
+        /// clocks, frames, small plants and toys on the outer sides), on the left; the furniture corner on the right, in rows
+        /// back to back with walkways between (chairs, stools, side tables, small shelves, floor lamps, big plants); rugs
+        /// laid on the floor behind the shelving; mirrors, pictures and wall rugs hung on the right-hand wall.</summary>
+        static void HomeSection(ShopFloor shop, Transform holder, System.Func<string, float, float, Vector2, string, bool, GameObject> fit, System.Func<float, float, float, Vector3> at,
+            float v0, float v1, float bay, float gd, Vector2 front, Vector2 U, Vector2 V, float floorY)
+        {
+            float T = PlanDoc.T;
+            var shelfWares = Wares.Shelves().Where(w => StreetBuilder.Prefab(w.model) != null).ToList();
+            var floorWares = Wares.Floor().Where(w => StreetBuilder.Prefab(w.model) != null).ToList();
+            var hung = floorWares.Where(w => w.size.z < 0.13f && w.size.y > 0.2f).ToList();      // thin and upright: frames, mirrors, wall rugs
+            var rugs = floorWares.Where(w => w.size.y < 0.07f && !hung.Contains(w)).ToList();     // flat: rugs and mats
+            // (like a shop's displays: the chairs and stools together, then the tables, the shelves and storage, the lamps,
+            //  the big plants, a little decor; a few of each when there isn't room for all, low ones in front)
+            var quota = new Dictionary<string, int> { ["seating"] = 10, ["tables"] = 8, ["storage"] = 7, ["lights"] = 6, ["plants"] = 6, ["decor"] = 4, ["bathroom"] = 2, ["frames"] = 1 };
+            string[] order = { "seating", "tables", "storage", "lights", "plants", "decor", "bathroom", "frames" };
+            var standing = floorWares.Except(hung).Except(rugs).GroupBy(w => w.cat).OrderBy(g => System.Array.IndexOf(order, g.Key) < 0 ? 99 : System.Array.IndexOf(order, g.Key))
+                .SelectMany(g => g.OrderBy(w => Stable(w.id)).Take(quota.TryGetValue(g.Key, out int qn) ? qn : 2).OrderBy(w => w.size.y)).ToList();
+
+            // ---- aisle 6: two runs of shelving across the shop, the homeware aisle between them
+            float runU0 = T + 0.9f;
+            int bays = Mathf.Clamp(Mathf.FloorToInt((W / 2f - runU0 - 0.1f) / bay), 2, 6);
+            float rowA = v0 + gd / 2f, rowB = v0 + gd + 1.9f + gd / 2f;
+            var runA = new List<GameObject>(); var runB = new List<GameObject>();
+            for (int b = 0; b < bays; b++)
+            {
+                float u = runU0 + (b + 0.5f) * bay;
+                var a = fit("sm_gondola", u, rowA, front, "Home shelving", true); if (a != null) runA.Add(a);
+                var c = fit("sm_gondola", u, rowB, front, "Home shelving", true); if (c != null) runB.Add(c);
+            }
+            // (kitchen and table things first: they face each other across the aisle; the rest on the outer sides)
+            int q = (shelfWares.Count + 3) / 4;
+            Side(runA, "shelf_b", true, shelfWares.Take(q).ToList(), "aisle 6", shop);
+            Side(runB, "shelf_f", false, shelfWares.Skip(q).Take(q).ToList(), "aisle 6", shop);
+            Side(runA, "shelf_f", false, shelfWares.Skip(2 * q).Take(q).ToList(), "aisle 6", shop);
+            Side(runB, "shelf_b", true, shelfWares.Skip(3 * q).ToList(), "aisle 6", shop);
+            float midV = (rowA + rowB) / 2f;
+            shop.aisles.Add(new ShopFloor.Aisle { number = 6, id = "home", name = "Home", start = at(runU0 - 0.7f, midV, 0), end = at(runU0 + bays * bay + 0.7f, midV, 0) });
+            Hang(holder, "6  Home", at(runU0 + bays * bay / 2f, v0 - 0.5f, 0), front);
+
+            // ---- the furniture corner: rows across, back to back in twos, a walkway between each pair
+            var areas = new List<(float u0, float u1, float v0, float v1)>
+            {
+                (W / 2f + 0.4f, W - T - 1.3f, v0, v1),                                              // the right half (a walkway left along the wall)
+                (T + 0.3f, W / 2f - 0.1f, rowB + gd / 2f + 1.3f + 1.6f, v1),                       // behind the shelving, behind the rugs
+            };
+            int placed = 0, row = 0, ai = 0;
+            float rv = areas[0].v0, ru = areas[0].u0, depth = 0;
+            var rowItems = new List<(Ware w, float u)>();
+            void Flush()
+            {
+                if (rowItems.Count == 0) return;
+                bool facesFront = row % 2 == 0;      // (the first of a pair faces the walkway in front of it, the second the one behind)
+                Vector2 faces = facesFront ? front : V;
+                foreach (var (w, u) in rowItems)
+                {
+                    float vc = facesFront ? rv + w.size.z / 2f : rv + depth - w.size.z / 2f;
+                    var go = Put(holder, w.model, at(u, vc, 0), FrontYaw(w.model, faces), "Good_" + w.id);
+                    if (go == null) continue;
+                    Level(go, floorY, false);
+                    var sg = go.AddComponent<ShopGood>();
+                    sg.id = w.id; sg.where = "the furniture corner (Home, at the back)";
+                    var out3 = PlanDoc.World(faces.x, faces.y, 0).normalized;
+                    sg.stand = go.transform.position + out3 * (w.size.z / 2f + 0.6f); sg.stand.y = floorY;
+                    shop.Add(sg);
+                    _made++;
+                    Ticket(holder, w, go.transform.position + out3 * (w.size.z / 2f + 0.03f), out3);
+                    placed++;
+                }
+                rowItems.Clear();
+                rv += depth + (row % 2 == 0 ? 0.15f : 1.4f);
+                row++;
+                depth = 0;
+                ru = areas[ai].u0;
+            }
+            foreach (var w in standing)
+            {
+                float wid = Mathf.Max(w.size.x, 0.25f), dep = Mathf.Min(Mathf.Max(w.size.z, 0.25f), 1.3f);
+                if (ru + wid > areas[ai].u1) Flush();
+                if (rv + Mathf.Max(depth, dep) > areas[ai].v1)
+                {
+                    Flush();
+                    if (++ai >= areas.Count) break;
+                    rv = areas[ai].v0; ru = areas[ai].u0; row = 0;
+                }
+                rowItems.Add((w, ru + wid / 2f));
+                ru += wid + 0.42f;
+                depth = Mathf.Max(depth, dep);
+            }
+            if (ai < areas.Count) Flush();
+            Hang(holder, "Furniture", at((areas[0].u0 + areas[0].u1) / 2f, v0 - 0.5f, 0), front);
+
+            // ---- rugs and mats laid on the floor behind the shelving, fanned out on top of each other
+            float rugV = rowB + gd / 2f + 1.3f + 0.8f;
+            for (int i = 0; i < rugs.Count; i++)
+            {
+                var w = rugs[i];
+                float u = T + 0.3f + Mathf.Max(w.size.x, w.size.z) / 2f + i * Mathf.Min(1.3f, (W / 2f - T - 2.8f) / Mathf.Max(1, rugs.Count - 1));
+                var go = Put(holder, w.model, at(u, rugV, 0), FrontYaw(w.model, front) + (i % 2 == 0 ? 0f : -7f), "Good_" + w.id);
+                if (go == null) continue;
+                Level(go, floorY + 0.004f + i * 0.012f, false);
+                foreach (var c in go.GetComponentsInChildren<Collider>()) if (c is BoxCollider bc) { bc.size = new Vector3(bc.size.x, Mathf.Max(bc.size.y, 0.03f), bc.size.z); }
+                var sg = go.AddComponent<ShopGood>();
+                sg.id = w.id; sg.where = "the rugs laid out in the Home section (behind aisle 6)";
+                sg.stand = go.transform.position - PlanDoc.World(V.x, V.y, 0).normalized * 1.2f; sg.stand.y = floorY;
+                shop.Add(sg); _made++; placed++;
+            }
+
+            // ---- mirrors, pictures and wall rugs on the right-hand wall
+            Vector3 inward = -PlanDoc.World(U.x, U.y, 0).normalized;      // (off the right-hand wall, into the shop)
+            float hv = v0 + 0.3f;
+            foreach (var w in hung)
+            {
+                if (hv + w.size.x > v1) break;
+                float vc = hv + w.size.x / 2f;
+                var go = Put(holder, w.model, at(W - T - w.size.z / 2f - 0.02f, vc, 0), FrontYaw(w.model, -U), "Good_" + w.id);
+                if (go == null) continue;
+                Level(go, w.size.y > 1.3f ? floorY : floorY + 1.55f - w.size.y / 2f, false);
+                var sg = go.AddComponent<ShopGood>();
+                sg.id = w.id; sg.where = "on the right-hand wall of the Home section";
+                sg.stand = go.transform.position + inward * 0.9f; sg.stand.y = floorY;
+                shop.Add(sg); _made++; placed++;
+                Ticket(holder, w, new Vector3(go.transform.position.x, floorY + 0.95f, go.transform.position.z) + inward * (w.size.z / 2f + 0.03f), inward);
+                hv += w.size.x + 0.35f;
+            }
+
+            // ---- its lights
+            foreach (float u in new[] { 4f, 12f })
+                foreach (float v in new[] { v0 + 1.8f, v1 - 1.8f }) Hanging(holder, "sm_light_linear", at(u, v, 0), U);
+            Debug.Log($"[Shop] the Home section: {shelfWares.Count} kinds on the shelves of aisle 6, {placed} pieces of furniture, rugs and wall things ({standing.Count} standing, {rugs.Count} rugs, {hung.Count} for the wall)");
+        }
+
+        /// <summary>The same number for the same words in every game (string.GetHashCode may differ between runs).</summary>
+        static int Stable(string s) { unchecked { int h = 17; foreach (char c in s) h = h * 31 + c; return h & 0x7fffffff; } }
+
+        /// <summary>A price ticket standing in front of a piece of furniture: the price, and its name under it.</summary>
+        static void Ticket(Transform parent, Ware w, Vector3 at, Vector3 outward)
+        {
+            var face = Quaternion.LookRotation(-outward, Vector3.up);
+            Words(parent, Food.Money(w.price), at + Vector3.up * 0.16f, face, 0.05f, Red, "Price " + w.id);
+            Words(parent, Shorten(w.name), at + Vector3.up * 0.1f, face, 0.022f, Ink, "Label " + w.id);
+        }
+
         /// <summary>One side of an aisle, a bay at a time: its goods on the shelves from eye level out; the top shelf holds
         /// cases of spare stock.</summary>
         static void Side(List<GameObject> bays, string prefix, bool back, List<Ingredient> list, string where, ShopFloor shop)
+            => Side(bays, prefix, back, list.Select(Wares.Of).ToList(), where, shop);
+
+        static void Side(List<GameObject> bays, string prefix, bool back, List<Ware> list, string where, ShopFloor shop)
         {
             if (bays.Count == 0 || list.Count == 0) return;
             int per = Mathf.CeilToInt(list.Count / (float)bays.Count);
@@ -733,7 +887,7 @@ namespace Together.Build
         public static readonly List<string> Things = new List<string>();
         static readonly List<ShopGood> _taken = new List<ShopGood>();
         public static int Max => ShopTrolley.Mine != null ? 60 : 24;
-        public static float Total => Things.Select(Food.Get).Where(i => i != null).Sum(i => i.price);
+        public static float Total => Things.Select(Wares.Get).Where(i => i != null).Sum(i => i.price);
         static string Holder => ShopTrolley.Mine != null ? "trolley" : "basket";
         public static string Said => Things.Count == 0 ? $"Your {Holder} is empty." : $"{char.ToUpperInvariant(Holder[0]) + Holder.Substring(1)}: {Things.Count} thing{(Things.Count == 1 ? "" : "s")}, {Food.Money(Total)}";
 
@@ -741,7 +895,7 @@ namespace Together.Build
 
         public static void Add(string id, ShopGood from = null)
         {
-            var item = Food.Get(id);
+            var item = Wares.Get(id);
             if (item == null) return;
             if (Things.Count >= Max) { UI.Toasts.Say("coin", ShopTrolley.Mine != null ? "Your trolley is full: pay for these first." : "Your basket is full: pay for these first, or take a trolley (by the door).", "shop"); return; }
             Things.Add(id);
@@ -784,7 +938,7 @@ namespace Together.Build
 
         public string Word(FirstPersonController me)
         {
-            var item = Food.Get(id);
+            var item = Wares.Get(id);
             return item == null ? null : $"{item.name} · {Food.Money(item.price)}";
         }
 
@@ -836,6 +990,15 @@ namespace Together.Build
         }
         public void Use(FirstPersonController by) => Pay(false);
 
+        /// <summary>Near where what doesn't go in a bag is stood when it's paid for (the free floor nearest the customer's
+        /// side of the till, or the trolley): see Shop.FreeFloor.</summary>
+        public Vector3 FloorSpot(ShopTrolley trolley)
+        {
+            Vector3 p = trolley != null ? trolley.transform.position : customer;
+            p.y = ShopFloor.Current != null ? ShopFloor.Current.centre.y - 1f : customer.y;
+            return p;
+        }
+
         /// <summary>Pays for my basket here. rung: whoever is on the till rang it up (I didn't press the till myself).</summary>
         public void Pay(bool rung)
         {
@@ -849,11 +1012,11 @@ namespace Together.Build
                 return;
             }
             var things = new List<string>(ShopBasket.Things);
-            // into the trolley I push, else bagged up here
+            // into the trolley I push, else bagged up here; furniture stands on the floor beside me, to carry out as it is
             var trolley = ShopTrolley.Mine;
             Vector3 at = trolley != null ? trolley.BagSpot : bag;
             Quaternion rot = trolley != null ? trolley.transform.rotation : Quaternion.LookRotation(faces.sqrMagnitude > 0.01f ? faces : transform.forward, Vector3.up);
-            Shop.BuyMine(things, at, rot);
+            Shop.BuyMine(things, at, rot, FloorSpot(trolley));
             if (trolley != null) trolley.Loading();
             Games.Sounds.Play(self ? "tap" : "ding", transform.position, 0.6f, self ? 1.6f : 1f);
             ShopBasket.Paid();
@@ -919,6 +1082,7 @@ namespace Together.Build
                 return a != null ? $"aisle {k} ({a.name})" : w;
             }
             if (w == "fresh") return "on the fruit and veg crates just inside the door";
+            if (w.StartsWith("the furniture corner")) return "in the furniture corner of the Home section (behind the aisles, on the right; carried out as it is)";
             if (w == "bakery") return "on the bakery racks on the right as you come in";
             if (w == "drinks") return "in the drinks fridges on the right as you come in";
             return w;
@@ -931,7 +1095,8 @@ namespace Together.Build
             foreach (var a in aisles) lines.Add($"aisle {a.number}: {a.name}");
             lines.Add("by the door: fruit and veg on crates; bakery racks and drinks fridges on the right; tills 1 and 2 and three self-checkouts");
             lines.Add("on the ends of the aisles: snacks, Christmas things, drinks; offers at the back ends");
-            lines.Add("at the back: deli counter (left), chest freezers (middle), upright freezers (right), chillers along the back wall (meat and fish, dairy and eggs, fresh noodles and tofu)");
+            lines.Add("behind the aisles, the Home section: aisle 6 on the left (two runs of shelving across the shop: kitchen and table things, pans, mugs, glasses, cutlery, small appliances, lamps, candles, clocks, frames, small plants, toys); the furniture corner on the right (chairs, stools, side tables, small shelves, floor lamps, big plants), rugs laid on the floor behind aisle 6, mirrors and pictures on the right-hand wall. Furniture isn't bagged: it stands by the till to be carried home. Bigger furniture is sold online, on the phone.");
+            lines.Add("at the back, past the Home section: deli counter (left), chest freezers (middle), upright freezers (right), chillers along the back wall (meat and fish, dairy and eggs, fresh noodles and tofu)");
             lines.Add("the stock room: through the swing doors at the back right");
             return string.Join("\n", lines);
         }

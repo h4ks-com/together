@@ -238,8 +238,8 @@ namespace Together.Build
             return d;
         }
 
-        /// <summary>How deep the shop's plot is (front to back): the supermarket needs 40 m.</summary>
-        public const float ShopDeep = 40f;
+        /// <summary>How deep the shop's plot is (front to back): the supermarket with its Home section needs 50 m.</summary>
+        public const float ShopDeep = 50f;
 
         /// <summary>Makes a plot deeper, away from the road it faces, as far as the land behind it is free (no other
         /// plot, no road) up to `deep`. (The corner shop's plot was 19 m; the supermarket needs 40.)</summary>

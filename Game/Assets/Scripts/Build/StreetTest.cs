@@ -111,9 +111,11 @@ namespace Together.Build
             var floor = ShopFloor.Current;
             var goods = shopT != null ? shopT.GetComponentsInChildren<ShopGood>() : new ShopGood[0];
             var tills = shopT != null ? shopT.GetComponentsInChildren<ShopTill>() : new ShopTill[0];
+            var homeGoods = goods.Where(g => g.id.StartsWith(Together.Cooking.Wares.Home)).ToArray();
+            goods = goods.Where(g => !g.id.StartsWith(Together.Cooking.Wares.Home)).ToArray();
             int kinds = goods.Select(g => g.id).Distinct().Count(), all = Together.Cooking.Food.All.Count();
-            Say(shopT != null && kinds >= all - 5 && tills.Length == 5 && floor != null && floor.aisles.Count == 5, $"the supermarket: {kinds} of {all} kinds of food on show ({goods.Length} things), {tills.Length} places to pay, {(floor != null ? floor.aisles.Count : 0)} aisles, {(floor != null ? floor.trolleys.Count : 0)} trolleys, name board {(shopT != null && shopT.Find("Name board") != null ? "up" : "MISSING")}");
-            if (floor != null) foreach (var a in floor.aisles) Debug.Log($"[StreetTest]   aisle {a.number}: {a.name}, {goods.Count(g => g.where == "aisle " + a.number)} things on its shelves");
+            Say(shopT != null && kinds >= all - 5 && tills.Length == 5 && floor != null && floor.aisles.Count == 6, $"the supermarket: {kinds} of {all} kinds of food on show ({goods.Length} things), {tills.Length} places to pay, {(floor != null ? floor.aisles.Count : 0)} aisles, {(floor != null ? floor.trolleys.Count : 0)} trolleys, name board {(shopT != null && shopT.Find("Name board") != null ? "up" : "MISSING")}");
+            if (floor != null) foreach (var a in floor.aisles) Debug.Log($"[StreetTest]   aisle {a.number}: {a.name}, {goods.Concat(homeGoods).Count(g => g.where == "aisle " + a.number)} things on its shelves");
             if (floor != null) Debug.Log("[StreetTest]   by place: " + string.Join("; ", goods.GroupBy(g => g.where).Select(x => $"{x.Key} {x.Count()}")));
             if (goods.Length > 2 && tills.Length > 0)
             {
@@ -198,6 +200,63 @@ namespace Together.Build
                     if (!back && tp != null) HouseLayout.Apply(new HouseLayout.State { key = tk, id = "sm_trolley", present = false }, true);
                 }
                 Debug.Log("[StreetTest] the shop's guide:\n" + floor?.Guide());
+
+                // ---- the Home section: homeware on aisle 6's shelves, furniture on the floor, rugs, things on the wall
+                var W = Together.Cooking.Wares.Home;
+                int shelfKinds = homeGoods.Where(g => g.where == "aisle 6").Select(g => g.id).Distinct().Count();
+                var floorGoods = homeGoods.Where(g => g.where.StartsWith("the furniture corner")).ToList();
+                var rugGoods = homeGoods.Where(g => g.where.StartsWith("the rugs")).ToList();
+                var wallGoods = homeGoods.Where(g => g.where.StartsWith("on the right-hand wall")).ToList();
+                Say(shelfKinds >= 100 && floorGoods.Count >= 25 && rugGoods.Count >= 2 && wallGoods.Count >= 5 && floor.aisles.Any(a => a.number == 6 && a.name == "Home"),
+                    $"the Home section: {shelfKinds} kinds of homeware on aisle 6, {floorGoods.Count} pieces of furniture standing, {rugGoods.Count} rugs, {wallGoods.Count} things on the wall");
+                Debug.Log("[StreetTest]   furniture: " + string.Join(", ", floorGoods.Take(40).Select(g => { var w = Together.Cooking.Wares.Get(g.id); return w.name + " " + Together.Cooking.Food.Money(w.price); })));
+                Debug.Log("[StreetTest]   on aisle 6, a few: " + string.Join(", ", homeGoods.Where(g => g.where == "aisle 6").Select(g => g.id).Distinct().Take(30).Select(id => { var w = Together.Cooking.Wares.Get(id); return w.name + " " + Together.Cooking.Food.Money(w.price); })));
+                int homeFloat = 0; var homeFloats = new List<string>();
+                foreach (var g in homeGoods.Where(g => !wallGoods.Contains(g)))
+                {
+                    var rs = g.GetComponentsInChildren<Renderer>(); if (rs.Length == 0) continue;
+                    var gb = rs[0].bounds; foreach (var r in rs) gb.Encapsulate(r.bounds);
+                    var under = Physics.RaycastAll(gb.center + Vector3.up * 0.05f, Vector3.down, gb.extents.y + 0.15f, ~0, QueryTriggerInteraction.Ignore);
+                    if (!under.Any(h => !h.collider.transform.IsChildOf(g.transform))) { homeFloat++; if (homeFloats.Count < 10) homeFloats.Add(g.id.Replace(W, "") + " (" + g.where + ")"); }
+                }
+                Say(homeFloat <= homeGoods.Length / 10, $"{homeGoods.Length - homeFloat} of {homeGoods.Length} Home things rest on something" + (homeFloats.Count > 0 ? "; not resting: " + string.Join(", ", homeFloats) : ""));
+                // (no two pieces of furniture stand in each other)
+                int clash = 0; var clashes = new List<string>();
+                for (int i = 0; i < floorGoods.Count; i++)
+                    for (int k = i + 1; k < floorGoods.Count; k++)
+                    {
+                        var a = floorGoods[i].GetComponentInChildren<Collider>(); var b = floorGoods[k].GetComponentInChildren<Collider>();
+                        if (a == null || b == null) continue;
+                        var ab = a.bounds; ab.Expand(-0.04f);
+                        if (ab.Intersects(b.bounds)) { clash++; if (clashes.Count < 6) clashes.Add(floorGoods[i].id.Replace(W, "") + " / " + floorGoods[k].id.Replace(W, "")); }
+                    }
+                Say(clash == 0, $"no two pieces of furniture stand in each other{(clash > 0 ? ": " + clash + ", " + string.Join("; ", clashes) : "")}");
+                // a mug and a chair, paid for at a till: the mug in a paper bag, the chair on the floor by the till
+                var mug = homeGoods.FirstOrDefault(g => Together.Cooking.Wares.Get(g.id).Bagged && g.id.Contains("mug")) ?? homeGoods.FirstOrDefault(g => Together.Cooking.Wares.Get(g.id).Bagged);
+                var chair = floorGoods.FirstOrDefault(g => g.id.Contains("chair")) ?? floorGoods.FirstOrDefault();
+                if (mug != null && chair != null)
+                {
+                    Together.Cooking.Wallet.Earn(Together.Net.NetGame.Instance.playerName, 50f, "the test");      // (enough for a chair)
+                    yield return null;
+                    double had2 = Together.Cooking.Wallet.Mine;
+                    mug.Use(null); chair.Use(null);
+                    float owed2 = ShopBasket.Total;
+                    bool chairShows = chair.GetComponentsInChildren<Renderer>().Any(r => r.enabled);
+                    var till2 = tills.Last(t => !t.self);
+                    string chairModel = chair.id.Replace(W, ""), mugModel = mug.id.Replace(W, "");
+                    till2.Use(null);
+                    yield return new WaitForSeconds(1.5f);
+                    double after2 = Together.Cooking.Wallet.Mine;
+                    var bought = Placed.All.Values.Where(pl => pl != null && pl.catalogueId == chairModel && Vector3.Distance(pl.transform.position, till2.customer) < 4.5f).ToList();
+                    var mugBag = Placed.All.Values.Any(pl => pl != null && pl.catalogueId == mugModel && Vector3.Distance(pl.transform.position, till2.bag) < 0.6f);
+                    float chairY = bought.Count > 0 ? bought[0].Bounds.min.y : 99f;
+                    Say(System.Math.Abs((had2 - after2) - owed2) < 0.005 && mugBag && bought.Count == 1 && Mathf.Abs(chairY - (floor.centre.y - 1f)) < 0.08f && chairShows,
+                        $"a {Together.Cooking.Wares.Get(mug.id).name} and a {Together.Cooking.Wares.Get(chair.id).name} came to {Together.Cooking.Food.Money(owed2)} (wallet {Together.Cooking.Food.Money(had2)} -> {Together.Cooking.Food.Money(after2)}): the mug {(mugBag ? "in a paper bag at the till" : "NOT BAGGED")}, the chair {(bought.Count == 1 ? $"on the floor {Vector3.Distance(bought[0].transform.position, till2.customer):0.0} m from the till's customer side, its bottom {(chairY - (floor.centre.y - 1f)) * 100f:0} cm off the floor" : "MISSING (" + bought.Count + ")")}; the one on show {(chairShows ? "stays on show" : "WENT")}");
+                    foreach (var pl in bought) HouseLayout.Apply(new HouseLayout.State { key = pl.key, id = pl.catalogueId, present = false }, true);
+                }
+                int unpriced = Together.Cooking.Wares.AllSold().Count(id => Together.Cooking.Wares.PriceOf(id) <= 0f);
+                var sample = new[] { "mug", "dining_chair_wood", "sofa_01", "bed_double", "wardrobe_double", "lamp_floor_paper", "tv_flat", "plant_monstera" };
+                Say(unpriced == 0, $"every one of the {Together.Cooking.Wares.AllSold().Count()} things for sale has a price: " + string.Join(", ", sample.Select(id => $"{Together.Cooking.Wares.NameOf(id)} {Together.Cooking.Food.Money(Together.Cooking.Wares.PriceOf(id))}")));
             }
 
             // ---- which way the models face
