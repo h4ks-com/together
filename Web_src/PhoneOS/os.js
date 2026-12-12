@@ -55,6 +55,7 @@ function go(name, push = true) {
   if (name === 'camera') openCamera();
   if (name === 'gallery') drawGallery();
   if (name === 'voice') drawVoice();
+  if (name === 'store') drawStore();
   if (name === 'browser' && !$('#frame').src) browse(S ? S.sites + '/search/' : '');
   draw();
 }
@@ -70,7 +71,7 @@ $('#sheet').addEventListener('click', e => { if (e.target.classList.contains('gr
 const APPS = [
   ['messages', 'Messages'], ['phoneapp', 'Phone', 'phone'], ['camera', 'Camera'], ['gallery', 'Photos'],
   ['voice', 'Voice notes'], ['browser', 'Browser'], ['profile', 'Profile'], ['music', 'Music'],
-  ['house', 'Smart home'], ['shop', 'Groceries'], ['wallet', 'Bank', 'bank'], ['admin', 'Room'], ['settings', 'Settings'],
+  ['house', 'Smart home'], ['shop', 'Groceries'], ['store', 'Home store'], ['wallet', 'Bank', 'bank'], ['admin', 'Room'], ['settings', 'Settings'],
 ];
 const DOCK = ['phoneapp', 'messages', 'browser', 'camera'];
 function iconHtml(id, label, icon) {
@@ -707,12 +708,14 @@ function drawAdmin() {
     const where = p.me ? 'You, on this computer' : p.here ? 'Here now' : p.last ? `Last here ${esc(p.last)}` : '';
     const also = p.also && p.also.length ? ` · also ${p.also.map(esc).join(', ')}` : '';
     return `<div class="row">${avatar(p.name)}<div class="meta"><b>${esc(p.name)}${p.ai ? ' (companion)' : ''}</b><span>${where}${also}</span></div>` +
+      (p.me || p.ai ? '' : `<button class="pill" data-rooms="${esc(p.print)}" data-rname="${esc(p.name)}" aria-label="${esc(p.name)}'s own rooms">Rooms</button>`) +
       (p.me ? '' : `<button class="pill" data-forget="${esc(p.print)}" data-fname="${esc(p.name)}" aria-label="Forget ${esc(p.name)}'s computer">Forget computer</button>`) + `</div>`;
   }).join('') || `<div class="empty">Nobody has been in yet.</div>`;
   $('#adminBody').innerHTML = html;
   $$('#adminBody [data-kick]').forEach(b => b.onclick = () => confirmSheet(`Send ${b.dataset.kick} out of the room?`, 'They can come back in with the invite code.', 'Send out', async () => said(await api('kick', { name: b.dataset.kick, ban: false }))));
   $$('#adminBody [data-ban]').forEach(b => b.onclick = () => confirmSheet(`Ban ${b.dataset.ban}?`, 'They\'re sent out, and their computer can\'t come back in under any name while this room is open.', 'Ban', async () => said(await api('kick', { name: b.dataset.ban, ban: true }))));
   $$('#adminBody [data-unban]').forEach(b => b.onclick = () => api('unban', { name: b.dataset.unban }));
+  $$('#adminBody [data-rooms]').forEach(b => b.onclick = () => propertySheet(b.dataset.rooms, b.dataset.rname));
   $$('#adminBody [data-forget]').forEach(b => b.onclick = () => confirmSheet(`Forget ${b.dataset.fname}'s computer?`, `The name ${b.dataset.fname} is free again: the next computer to come in as ${b.dataset.fname} becomes ${b.dataset.fname} here, and gets their money. This can't be undone.`, 'Forget', async () => said(await api('forgetperson', { print: b.dataset.forget }))));
 }
 // ------------------------------------------------------------------ wallet and groceries
@@ -849,6 +852,71 @@ function drawShop() {
   $$('#shopBody .grocery').forEach(r => { const n = basket[r.dataset.g] || 0; r.querySelector('.stepper b').textContent = n; r.classList.toggle('in', n > 0); });
   drawBasket();
 }
+// ------------------------------------------------------------------ the Home store: the builder's catalogue, delivered in boxes
+const CAT_NAMES = { seating: 'Seating', tables: 'Tables', storage: 'Storage', beds: 'Beds', lights: 'Lights', decor: 'Decor', frames: 'Frames and mirrors', plants: 'Plants', kitchen: 'Kitchen', bathroom: 'Bathroom', electronics: 'Electronics', games: 'Games', toys: 'Toys', fitness: 'Fitness', outdoor: 'Garden', seasonal: 'Seasonal', street: 'Street' };
+const CAT_ORDER = ['seating', 'tables', 'storage', 'beds', 'lights', 'decor', 'frames', 'plants', 'kitchen', 'bathroom', 'electronics', 'games', 'toys', 'fitness', 'outdoor', 'seasonal', 'street'];
+const cart = {};
+let STORE = null;
+async function drawStore() {
+  if (!STORE) {
+    $('#storeBody').innerHTML = '<div class="empty">Opening the store…</div>';
+    STORE = await api('store');
+    const cats = [...new Set(STORE.items.map(i => i.cat))].sort((a, b) => ((CAT_ORDER.indexOf(a) + 99) % 99) - ((CAT_ORDER.indexOf(b) + 99) % 99));
+    const row = i => `<div class="row ware" data-w="${esc(i.id)}" data-n="${esc(i.name.toLowerCase())}"><img class="pic" loading="lazy" alt="" src="/thumb/${encodeURIComponent(i.m)}.png?t=${T}" onerror="this.style.visibility='hidden'"><div class="meta"><b>${esc(i.name[0].toUpperCase() + i.name.slice(1))}</b><span>${money(i.price)} · ${i.box === 'build' ? 'flat-packed: you build it' : 'boxed'}</span></div><div class="stepper"><button data-d="-1" aria-label="One fewer ${esc(i.name)}">−</button><b>0</b><button data-d="1" aria-label="One more ${esc(i.name)}">+</button></div></div>`;
+    $('#storeBody').innerHTML = `<div class="card" style="font-size:24px;color:var(--muted)">Everything in the house's catalogue. It comes in a box to the front door (your own, if you have a house on the street). Carry or drag the box into the room, point at it and press E to build or unpack it there.</div>`
+      + `<input id="storeFind" class="field" type="search" placeholder="Find something (${STORE.items.length} things)" aria-label="Find something in the Home store" style="width:100%;box-sizing:border-box;font-size:26px;padding:14px 18px;margin:6px 0 4px;border-radius:18px;border:none">`
+      + cats.map(c => `<div class="aisle"><div class="section">${esc(CAT_NAMES[c] || c)}</div>${STORE.items.filter(i => i.cat === c).map(row).join('')}</div>`).join('') + '<div style="height:150px"></div>';
+    const find = $('#storeFind');
+    find.oninput = () => {
+      const q = find.value.trim().toLowerCase();
+      $$('#storeBody .ware').forEach(r => r.style.display = !q || r.dataset.n.includes(q) ? '' : 'none');
+      $$('#storeBody .aisle').forEach(a => a.style.display = [...a.querySelectorAll('.ware')].some(r => r.style.display !== 'none') ? '' : 'none');
+    };
+    $$('#storeBody .ware button').forEach(b => b.onclick = e => {
+      e.stopPropagation();
+      const id = b.closest('.ware').dataset.w;
+      const total = Object.values(cart).reduce((x, y) => x + y, 0);
+      if (+b.dataset.d > 0 && total >= STORE.max) { toast('Home store', `Up to ${STORE.max} things an order.`); return; }
+      cart[id] = Math.max(0, Math.min(9, (cart[id] || 0) + +b.dataset.d));
+      if (!cart[id]) delete cart[id];
+      drawStoreBar();
+    });
+  }
+  drawStoreBar();
+}
+function drawStoreBar() {
+  if (!STORE || !S) return;
+  $$('#storeBody .ware').forEach(r => { const n = cart[r.dataset.w] || 0; r.querySelector('.stepper b').textContent = n; r.classList.toggle('in', n > 0); });
+  const n = Object.values(cart).reduce((a, b) => a + b, 0);
+  const total = STORE.items.reduce((t, i) => t + (cart[i.id] || 0) * i.price, 0) + (n ? STORE.delivery : 0);
+  const short = total > S.wallet.balance + 0.001;
+  $('#storeBar').className = n ? 'show' : '';
+  $('#storeBar').innerHTML = n ? `<div class="meta"><b>${n} thing${n === 1 ? '' : 's'} · ${money(total)}</b><span>${short ? 'You have ' + money(S.wallet.balance) + ': not enough' : 'with ' + money(STORE.delivery) + ' delivery · you have ' + money(S.wallet.balance)}</span></div><button class="pill" id="sClear">Empty</button><button class="pill accent" id="sOrder" ${short ? 'disabled' : ''}>Order</button>` : '';
+  if (!n) return;
+  $('#sClear').onclick = () => { for (const k in cart) delete cart[k]; drawStoreBar(); };
+  $('#sOrder').onclick = async () => {
+    const ids = [];
+    for (const k in cart) for (let i = 0; i < cart[k]; i++) ids.push(k);
+    const r = await api('storeorder', { ids });
+    toast('Home store', r.said || 'Ordered.');
+    if (r.ok) { for (const k in cart) delete cart[k]; drawStoreBar(); }
+  };
+}
+// the host gives a friend rooms or a house of their own
+async function propertySheet(print, name) {
+  const r = await api('places');
+  const mine = (r.owners || []).find(o => o.print === print) || { rooms: [], plots: [] };
+  const owner = id => { const [k, v] = [id.slice(0, id.indexOf(':')), id.slice(id.indexOf(':') + 1)]; return (r.owners || []).find(o => (k === 'plot' ? o.plots : o.rooms).includes(v)); };
+  const has = id => { const v = id.slice(id.indexOf(':') + 1); return (id.startsWith('plot:') ? mine.plots : mine.rooms).includes(v); };
+  sheet(`<h3>${esc(name)}'s own places</h3><p style="font-size:22px;color:var(--muted)">In these, ${esc(name)} has build mode: moving, adding and painting what is there (new things are paid from their bank). They can't change a room's size or shape.</p>`
+    + r.places.map(p => { const o = owner(p.id); return `<div class="row"><div class="meta"><b>${esc(p.name)}</b>${o && o.print !== print ? `<span>${esc(o.name)}'s now</span>` : ''}</div><div class="toggle ${has(p.id) ? 'on' : ''}" data-place="${esc(p.id)}" role="switch" aria-label="${esc(p.name)}"></div></div>`; }).join(''));
+  $$('#sheet [data-place]').forEach(t => t.onclick = async () => {
+    const on = !t.classList.contains('on');
+    const res = await api('setplace', { print, name, place: t.dataset.place, on });
+    if (res && res.said) { toast('Room', res.said); return; }
+    propertySheet(print, name);
+  });
+}
 function confirmSheet(title, body, verb, yes) {
   sheet(`<h3>${esc(title)}</h3><p style="font-size:24px;color:var(--muted)">${esc(body)}</p><div class="pills"><button class="pill bad" id="cfYes">${esc(verb)}</button><button class="pill" id="cfNo">Cancel</button></div>`);
   $('#cfNo').onclick = closeSheet;
@@ -887,6 +955,7 @@ function draw() {
   if (screen === 'house') drawHouse();
   if (screen === 'wallet') drawWallet();
   if (screen === 'shop') drawShop();
+  if (screen === 'store') drawStoreBar();
   if (screen === 'admin') drawAdmin();
   if (screen === 'settings') drawSettings();
   if (screen === 'camera') drawCameraControls();

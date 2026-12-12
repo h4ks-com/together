@@ -71,6 +71,7 @@ namespace Together.Cooking
             if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-tg-sinktest") >= 0) gameObject.AddComponent<SinkTest>();
             if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-tg-drinktest") >= 0) gameObject.AddComponent<DrinksTest>();
             if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-tg-appliancetest") >= 0) gameObject.AddComponent<AppliancesTest>();
+            if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-tg-storetest") >= 0) gameObject.AddComponent<StoreTest>();
         }
 
         public static VesselState Of(string key)
@@ -97,6 +98,7 @@ namespace Together.Cooking
             if (id == "kettle" || id == "samovar") { if (go.GetComponent<Kettle>() == null) go.AddComponent<Kettle>(); return; }
             if (id == "coffee_machine") { if (go.GetComponent<CoffeeMachine>() == null) go.AddComponent<CoffeeMachine>(); return; }
             if (id == "microwave") { if (go.GetComponent<Microwave>() == null) go.AddComponent<Microwave>(); return; }
+            if (id.StartsWith(Flatpack.Box + "~")) { if (go.GetComponent<FlatpackBox>() == null) go.AddComponent<FlatpackBox>(); return; }
             if (id == "cracker") { if (go.GetComponent<Cracker>() == null) go.AddComponent<Cracker>(); return; }
             if (id == "paper_crown") { if (go.GetComponent<Crown>() == null) go.AddComponent<Crown>(); return; }
             if (id == "sm_trolley") { if (go.GetComponent<Together.Build.ShopTrolley>() == null) go.AddComponent<Together.Build.ShopTrolley>(); return; }
@@ -296,6 +298,7 @@ namespace Together.Cooking
                 case "pound": PoundDo(k, by, who); break;
                 case "micro": MicroDo(a, by, who); break;
                 case "pull": Cracker.Pull(a, by, who); break;
+                case "build": Flatpack.Build(a, by, who); break;
                 case "cracker":
                 {
                     if (!Thing(f, out var box) || Food.Get(box.catalogueId)?.id != "crackers") break;
@@ -822,6 +825,7 @@ namespace Together.Cooking
                 case "tap": Games.Sounds.Play("click", at, 0.2f, 0.7f); break;
                 case "full": if (mine) Games.GamesHub.Hint("There's no more room in that.", 2.5f); break;
                 case "ready": Games.Sounds.Play("ding", at, 0.6f); break;
+                case "built": Games.Sounds.Play("thud", at, 0.5f, 0.9f); if (mine && text != null) Games.GamesHub.Hint(text, 3.5f); break;
                 case "hint": if (mine && text != null) Games.GamesHub.Hint(text, 3.5f); break;
                 case "binin": Games.Sounds.Play("flap", at, 0.45f, 0.7f); LidFlap(k); break;
                 case "bag": Games.Sounds.Play("flap", at, 0.5f, 0.55f); if (mine) Games.GamesHub.Hint("Bag tied. It goes out in the wheelie bin at the front.", 3.5f); break;

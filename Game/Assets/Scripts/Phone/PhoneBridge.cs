@@ -266,6 +266,37 @@ namespace Together.Phone
                     hub.Changed();
                     return new JObject { ["ok"] = answer != null && (answer.StartsWith("Paid") || answer.StartsWith("Ordered")), ["said"] = answer };
                 }
+
+                // ---- the Home store: everything in the builder's catalogue, delivered in boxes
+                case "store":
+                    return new JObject
+                    {
+                        ["delivery"] = Together.Cooking.Flatpack.Delivery, ["max"] = Together.Cooking.Flatpack.MaxOrder,
+                        ["items"] = new JArray(Together.Cooking.Wares.AllSold().Select(c => Together.Cooking.Wares.Get(Together.Cooking.Wares.Home + c)).Where(w => w != null)
+                            .OrderBy(w => w.cat).ThenBy(w => w.name)
+                            .Select(w => new JObject { ["id"] = w.id, ["m"] = w.model, ["name"] = w.name, ["price"] = w.price, ["cat"] = w.cat, ["box"] = Together.Cooking.Flatpack.Word(w.model) })),
+                    };
+                case "storeorder":
+                {
+                    var ids = a["ids"] is JArray arr ? arr.Select(x => (string)x).ToList() : new System.Collections.Generic.List<string>();
+                    string answer = Together.Cooking.Flatpack.OrderMine(ids);
+                    hub.Changed();
+                    return new JObject { ["ok"] = answer != null && (answer.StartsWith("Paid") || answer.StartsWith("Ordered")), ["said"] = answer };
+                }
+
+                // ---- property: the host gives friends rooms and houses of their own
+                case "places":
+                {
+                    var owners = Together.Build.Property.Table();
+                    return new JObject { ["places"] = new JArray(Together.Build.Property.Places().Select(p => new JObject { ["id"] = p.id, ["name"] = p.name })), ["owners"] = owners };
+                }
+                case "setplace":
+                {
+                    if (net != null && net.InRoom && !net.IsHost) return Ok("only the host can do that");
+                    string no = Together.Build.Property.Set(S("print"), S("name"), S("place"), (bool?)a["on"] ?? false);
+                    hub.Changed();
+                    return Ok(no);
+                }
             }
             return null;
         }

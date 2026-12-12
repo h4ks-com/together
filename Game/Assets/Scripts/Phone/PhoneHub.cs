@@ -1033,6 +1033,18 @@ namespace Together.Phone
                 return p == null ? HttpResponse.NotFound() : HttpResponse.Bytes(File.ReadAllBytes(p), HttpServer.MimeOf(p));
             }
             if (req.Path.StartsWith("/bridge/")) return await PhoneBridge.Handle(this, req.Path.Substring(8), req);
+            if (req.Path.StartsWith("/thumb/"))
+            {
+                // a catalogue thing's picture, for the Home store (made readable on the main thread, then kept)
+                string id = req.Path.Substring(7);
+                if (id.EndsWith(".png")) id = id.Substring(0, id.Length - 4);
+                if (!System.Text.RegularExpressions.Regex.IsMatch(id, "^[a-z0-9_]+$")) return HttpResponse.NotFound();
+                var png = await MainThread.Run(() => Together.Cooking.Thumbs.Png(id));
+                if (png == null) return HttpResponse.NotFound();
+                var res = HttpResponse.Bytes(png, "image/png");
+                res.Headers["Cache-Control"] = "max-age=86400";
+                return res;
+            }
             return HttpResponse.NotFound();
         }
 

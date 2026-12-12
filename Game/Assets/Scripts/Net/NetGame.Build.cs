@@ -190,6 +190,8 @@ namespace Together.Net
                     Debug.Log($"[Build] test sees {p.key} ({p.label}) at {p.transform.position}{(p.IsHouseFurniture ? " moved from " + p.homePosition : "")}, radios in house {Together.Media.Radio.All.Count}");
         }
 
+        public void SendBuildTo(HouseLayout.State s, byte to) => SendBuild(s, to);
+
         void SendBuild(HouseLayout.State s, byte to)
         {
             _w.Reset();

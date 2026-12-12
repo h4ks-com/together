@@ -127,7 +127,12 @@ namespace Together.Build
         {
             if (_active) { Leave(); return; }
             var net = Net.NetGame.Instance;
-            if (net != null && net.InRoom && !net.IsHost) { net.Notice("Only the host can change the house."); return; }
+            if (net != null && net.InRoom && !net.IsHost)
+            {
+                // a friend the host has given rooms to: build mode in those (the host checks every change)
+                if (!Property.Mine) { net.Notice("Only the host can change the house."); return; }
+                net.Notice("Your own rooms: move, add and paint what is in them. New things are paid from your bank.");
+            }
             Enter();
         }
 
@@ -341,6 +346,8 @@ namespace Together.Build
         void SetMode(string mode)
         {
             if (_mode == mode) return;
+            var nm = Net.NetGame.Instance;
+            if ((mode == "plan" || mode == "street") && nm != null && nm.InRoom && !nm.IsHost) { nm.Notice("Only the host can change the size and shape of the house and street."); return; }
             CancelCarry();
             if (_mode == "plan")
             {
@@ -762,6 +769,9 @@ namespace Together.Build
 
         bool HangsFromCeiling(Placed p) => CeilingThings.Any((p.catalogueId ?? "").StartsWith);
 
+        public static bool HangsOnWallId(string id) => WallThings.Any((id ?? "").StartsWith);
+        public static bool HangsFromCeilingId(string id) => CeilingThings.Any((id ?? "").StartsWith);
+
         bool HangsOnWalls(Placed p)
         {
             string id = p.catalogueId ?? "";
@@ -1028,6 +1038,7 @@ namespace Together.Build
                 label.transform.SetParent(tile.transform, false);
                 label.font = _font; label.fontSize = 15; label.color = new Color(0.35f, 0.12f, 0.3f); label.alignment = TextAnchor.MiddleCenter;
                 label.text = it.name.Length > 30 ? it.name.Substring(0, 29) + "…" : it.name;
+                if (Net.NetGame.Instance != null && Net.NetGame.Instance.InRoom && !Net.NetGame.Instance.IsHost) label.text += "\n" + Cooking.Food.Money(Cooking.Wares.PriceOf(id));      // owners pay; the host builds free
                 label.raycastTarget = false;
                 var lrt = label.rectTransform;
                 lrt.anchorMin = new Vector2(0, 0); lrt.anchorMax = new Vector2(1, 0); lrt.pivot = new Vector2(0.5f, 0);

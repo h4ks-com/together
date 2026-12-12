@@ -265,6 +265,7 @@ namespace Together.Cooking
             if (name == null) return;
             Daily(name);
             net.SendEnvelope(id, "wallet", About(name, null).ToString(Formatting.None));
+            Together.Build.Property.Share(id);      // who owns which rooms
         }
 
         /// <summary>From the host: how someone's money stands (mine, if it is my name). To the host: an order for groceries.</summary>
@@ -276,6 +277,14 @@ namespace Together.Cooking
                 if (net != null && net.IsHost) Shop.Order(net.NameOf(from) ?? "Someone", order.Select(x => (string)x).ToList(), from);
                 return;
             }
+            if (h["boxes"] is JArray boxes)
+            {
+                if (net != null && net.IsHost) Flatpack.Order(net.NameOf(from) ?? "Someone", net.PrintOfPlayer(from), boxes.Select(x => (string)x).ToList(), from);
+                return;
+            }
+            if (h["builddo"] is JObject bd) { Together.Build.Property.Request(from, bd); return; }
+            if (h["paintdo"] is JObject pd) { Together.Build.Property.PaintRequest(from, pd); return; }
+            if (h["property"] is JArray prop) { if (from == RelayProtocol.HostId) Together.Build.Property.Heard(prop); return; }
             if (h["buy"] is JArray buy && h["at"] is JArray ba && ba.Count == 3)
             {
                 Vector3? fl = h["fl"] is JArray fa && fa.Count == 3 ? new Vector3((float)fa[0], (float)fa[1], (float)fa[2]) : (Vector3?)null;

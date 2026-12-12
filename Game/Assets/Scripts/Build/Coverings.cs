@@ -358,6 +358,10 @@ namespace Together.Build
             return b.min.y;
         }
 
+        /// <summary>The host paints surfaces by name (an owner's, checked).</summary>
+        public static bool PaintNamed(IEnumerable<string> names, string id) { FindSurfaces(); return Paint(names.Where(Surfaces.ContainsKey).Select(n => Surfaces[n]).ToList(), id); }
+        public static Vector3? Centre(string name) { FindSurfaces(); return name != null && Surfaces.TryGetValue(name, out var s) ? s.Bounds.center : (Vector3?)null; }
+
         /// <summary>Puts a covering on a surface here (no telling anyone): "" puts it back as the house was built.</summary>
         public static void Set(string surface, string id)
         {
@@ -374,7 +378,7 @@ namespace Together.Build
         public static bool Paint(IEnumerable<Surface> surfaces, string id)
         {
             var net = NetGame.Instance;
-            if (net != null && net.InRoom && !net.IsHost) return false;
+            if (net != null && net.InRoom && !net.IsHost) return Property.AskPaint(surfaces.Select(s => s.name).ToList(), id);      // an owner: the host checks
             var step = new List<(string, string, string)>();
             foreach (var s in surfaces)
             {

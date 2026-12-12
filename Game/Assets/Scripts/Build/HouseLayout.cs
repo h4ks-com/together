@@ -101,9 +101,9 @@ namespace Together.Build
                 if (sort >= 0) withoutPhoto = withoutPhoto.Substring(0, sort);
                 int at = withoutPhoto.IndexOf('@');
                 string model = at < 0 ? withoutPhoto : withoutPhoto.Substring(0, at);
-                var prefab = Resources.Load<GameObject>("Catalogue/" + model);
-                if (prefab == null) { Debug.LogWarning("[Build] nothing in the catalogue called " + catalogueId); return null; }
-                go = UnityEngine.Object.Instantiate(prefab);
+                var prefab = model == Together.Cooking.Flatpack.Box ? null : Resources.Load<GameObject>("Catalogue/" + model);
+                if (prefab == null && model != Together.Cooking.Flatpack.Box) { Debug.LogWarning("[Build] nothing in the catalogue called " + catalogueId); return null; }
+                go = model == Together.Cooking.Flatpack.Box ? Together.Cooking.Flatpack.Make(catalogueId) : UnityEngine.Object.Instantiate(prefab);
                 if (at >= 0) Colours.Apply(go, withoutPhoto.Substring(at + 1));
                 if (photo != null) Together.Phone.PhotoPrints.Apply(go, photo);
             }
@@ -201,6 +201,7 @@ namespace Together.Build
             _undo.Add((before, Copy(after)));
             if (_undo.Count > 200) _undo.RemoveAt(0);
             _redo.Clear();
+            if (Property.AskHost(after)) return;      // an owner, in their own rooms: the host checks and shares it
             Apply(after, true);
         }
 
@@ -210,7 +211,7 @@ namespace Together.Build
             var (before, after) = _undo[_undo.Count - 1];
             _undo.RemoveAt(_undo.Count - 1);
             _redo.Add((before, after));
-            Apply(before, true);
+            if (!Property.AskHost(before)) Apply(before, true);
             return true;
         }
 
@@ -220,7 +221,7 @@ namespace Together.Build
             var (before, after) = _redo[_redo.Count - 1];
             _redo.RemoveAt(_redo.Count - 1);
             _undo.Add((before, after));
-            Apply(after, true);
+            if (!Property.AskHost(after)) Apply(after, true);
             return true;
         }
     }

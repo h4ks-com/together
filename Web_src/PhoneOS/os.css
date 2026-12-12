@@ -262,11 +262,11 @@ input.field:focus, textarea.field:focus { border-color: var(--accent); }
 .stepper button { width: 64px; height: 64px; border-radius: 50%; border: none; background: var(--panel-2); color: var(--text); font: 600 36px var(--font); cursor: pointer; }
 .stepper button:active { transform: scale(.94); }
 .stepper b { min-width: 40px; text-align: center; font-size: 30px; }
-#basketBar { position: absolute; left: 18px; right: 18px; bottom: 44px; display: none; align-items: center; gap: 14px; padding: 18px 20px 18px 28px; border-radius: 44px; background: var(--panel-2); box-shadow: 0 14px 40px rgba(0,0,0,.35); border: 1px solid var(--line); }
-#basketBar.show { display: flex; }
-#basketBar .meta { flex: 1; min-width: 0; }
-#basketBar .meta b { display: block; font-size: 29px; }
-#basketBar .meta span { display: block; font-size: 21px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#basketBar, #storeBar { position: absolute; left: 18px; right: 18px; bottom: 44px; display: none; align-items: center; gap: 14px; padding: 18px 20px 18px 28px; border-radius: 44px; background: var(--panel-2); box-shadow: 0 14px 40px rgba(0,0,0,.35); border: 1px solid var(--line); }
+#basketBar.show, #storeBar.show { display: flex; }
+#basketBar .meta, #storeBar .meta { flex: 1; min-width: 0; }
+#basketBar .meta b, #storeBar .meta b { display: block; font-size: 29px; }
+#basketBar .meta span, #storeBar .meta span { display: block; font-size: 21px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .pill[disabled] { opacity: .45; pointer-events: none; }
 
 /* the bank: the balance on its icon, on the lock screen, in a widget, and the app itself */
@@ -315,3 +315,5 @@ input.field:focus, textarea.field:focus { border-color: var(--accent); }
 .payquick { margin-bottom: 16px; }
 .paysay { min-height: 34px; font-size: 23px; color: var(--bad); padding: 10px 8px 6px; }
 .payquick .pill { background: var(--panel); border: 1px solid var(--line); }
+.ware .pic { width: 84px; height: 84px; flex: none; border-radius: 18px; background: var(--panel-2); object-fit: contain; }
+.ware.in { background: var(--panel); }
