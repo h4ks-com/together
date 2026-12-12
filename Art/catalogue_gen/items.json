@@ -3019,6 +3019,20 @@
    "size": 0.35,
    "faces": 10000,
    "set": "russia"
+  },
+  {
+   "id": "kitchen_sink_unit",
+   "cat": "kitchen",
+   "p": "kitchen sink unit: fitted cupboard, two doors, stainless inset sink with a drainer, chrome mixer tap",
+   "size": 1.3,
+   "faces": 16000
+  },
+  {
+   "id": "kitchen_sink_belfast",
+   "cat": "kitchen",
+   "p": "Belfast sink unit: deep white fireclay sink on a fitted cupboard, two doors, brass bridge tap",
+   "size": 1.21,
+   "faces": 16000
   }
  ]
 }

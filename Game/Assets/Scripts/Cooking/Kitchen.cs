@@ -68,6 +68,7 @@ namespace Together.Cooking
             HouseSink.Find();
             _stockAt = Time.unscaledTime + 4f;
             if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-tg-cooktest") >= 0) gameObject.AddComponent<KitchenTest>();
+            if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-tg-sinktest") >= 0) gameObject.AddComponent<SinkTest>();
         }
 
         public static VesselState Of(string key)

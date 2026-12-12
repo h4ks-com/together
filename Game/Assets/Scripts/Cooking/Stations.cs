@@ -405,12 +405,54 @@ namespace Together.Cooking
             }
         }
 
+        Transform _spoutMark, _basinMark;
+        bool _marksRead;
+
+        /// <summary>A modelled sink says where its spout and the bottom of its bowl are (marks); an old one is measured.</summary>
+        void ReadMarks()
+        {
+            if (_marksRead) return;
+            _marksRead = true;
+            foreach (var t in GetComponentsInChildren<Transform>(true))
+            {
+                if (t.name.EndsWith("__at_spout")) _spoutMark = t;
+                else if (t.name.EndsWith("__at_basin")) _basinMark = t;
+            }
+        }
+
         /// <summary>Where the water comes out.</summary>
-        public Vector3 Spout { get { var b = Box; return new Vector3(b.center.x, b.max.y - 0.04f, b.center.z); } }
+        public Vector3 Spout
+        {
+            get
+            {
+                ReadMarks();
+                if (_spoutMark != null) return _spoutMark.position;
+                var b = Box; return new Vector3(b.center.x, b.max.y - 0.04f, b.center.z);
+            }
+        }
+
+        /// <summary>Where the water lands: the bottom of the bowl.</summary>
+        public Vector3 Basin
+        {
+            get
+            {
+                ReadMarks();
+                if (_basinMark != null) return _basinMark.position;
+                var b = Box; return new Vector3(b.center.x, b.min.y + 0.05f, b.center.z);
+            }
+        }
 
         /// <summary>Is a thing at this point in or right beside the sink?</summary>
         public bool Near(Vector3 world)
         {
+            ReadMarks();
+            if (_basinMark != null)
+            {
+                // a sink in a cupboard: the bowl and the worktop round it, not the cupboard under it
+                Vector3 bp = _basinMark.position, sp = Spout;
+                Vector3 c = new Vector3((bp.x + sp.x) / 2f, bp.y, (bp.z + sp.z) / 2f);
+                return Mathf.Abs(world.x - c.x) < 0.42f && Mathf.Abs(world.z - c.z) < 0.42f && world.y > bp.y - 0.08f && world.y < sp.y + 0.15f;
+            }
             var b = Box;
             Vector3 d = world - b.center;
             return Mathf.Abs(d.x) < b.extents.x + 0.3f && Mathf.Abs(d.z) < b.extents.z + 0.3f && world.y > b.min.y - 0.25f && world.y < b.max.y + 0.3f;
@@ -484,8 +526,7 @@ namespace Together.Cooking
                 if (_stream.activeSelf != on) _stream.SetActive(on);
                 if (on)
                 {
-                    var b = Box;
-                    float drop = Mathf.Max(0.08f, (b.max.y - 0.04f) - (b.min.y + 0.05f));
+                    float drop = Mathf.Max(0.08f, Spout.y - Basin.y);
                     _stream.transform.position = Spout;
                     _stream.transform.rotation = Quaternion.identity;
                     Vector3 ls = transform.lossyScale;
