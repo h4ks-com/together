@@ -31,7 +31,6 @@ def teapot(x, y):
 def cup(x, y):
     q = [tk.lathe('cup', [(0.0, 0.0), (0.03, 0.0), (0.036, 0.008), (0.04, 0.04), (0.042, 0.07), (0.038, 0.075), (0.034, 0.07),
                           (0.032, 0.04), (0.028, 0.012), (0.0, 0.012)], (x, y, H), ceramic2, c, segs=28),
-         tk.lathe('tea', [(0.0, 0.05), (0.034, 0.05)], (x, y, H), tea, c, segs=24, resample=0),
          tk.tube_path('handle', tk.densify([(x + 0.038, y, H + 0.058), (x + 0.058, y, H + 0.056), (x + 0.062, y, H + 0.032), (x + 0.044, y, H + 0.02)], 4),
                       0.005, ceramic2, c, segs=8)]
     return tk.join(q, 'cup_%d' % int(x * 100 + 50 + y * 100))
@@ -42,4 +41,9 @@ parts.append(cup(-0.1, -0.09))
 parts.append(cup(0.1, -0.09))
 
 tk.join(parts, 'teapot_set')
+K.mark('floor', (0.0, 0.03, H + 0.01))
+K.mark('rim', (0.035, 0.03, H + 0.125))
+K.mark('cup_1', (-0.1, -0.09, H + 0.012))
+K.mark('cup_2', (0.1, -0.09, H + 0.012))
+K.mark('cuprim', (-0.1 + 0.033, -0.09, H + 0.068))
 K.finish()

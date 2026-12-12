@@ -1,0 +1,28 @@
+{
+ "id": "mug",
+ "cat": "kitchen",
+ "size": [
+  0.112,
+  0.083,
+  0.097
+ ],
+ "tris": 5000,
+ "tris_modelled": 9628,
+ "materials": {
+  "ceramic_mug_cream": "#FBF3E4",
+  "ceramic_mug_inside": "#FFFAF2",
+  "ceramic_mug_pink": "#F3A9BD"
+ },
+ "marks": {
+  "floor": [
+   0.371,
+   0.091,
+   0.5
+  ],
+  "rim": [
+   0.701,
+   0.946,
+   0.5
+  ]
+ }
+}

@@ -10,9 +10,11 @@ using UnityEngine;
 namespace Together.Cooking
 {
     /// <summary>
-    /// The kettle: Use fills it at the tap (it must be by a sink), Use again switches it on, and once it clicks off,
-    /// Use pours just-boiled water into the bowl, pot or pan beside it (or carry it and Use on the one you want).
-    /// Rice vermicelli, glass noodles and couscous soften in it; tea bags make tea.
+    /// The kettle (and the samovar, a big one that is lit): Use fills it at the tap (it must be by a sink), Use again
+    /// switches it on, and once it clicks off, Use pours just-boiled water into the mug, teapot, bowl or pot beside it
+    /// (a mug first), or carry it and Use on the one you want. Tea bags, instant coffee and hot chocolate in a mug, tea
+    /// in a teapot, coffee in the cloth filter brew in it; rice vermicelli, glass noodles and couscous soften in it. A
+    /// kettle left boiled goes cold after ten minutes (the samovar keeps hot for half an hour).
     /// </summary>
     public class Kettle : MonoBehaviour, IUsable, IWorded
     {
@@ -21,8 +23,17 @@ namespace Together.Cooking
         float _puffOwed;
         string Key => _p != null ? _p.key : null;
         int State { get { Kitchen.Used.TryGetValue("kettle:" + Key, out int s); return s; } }
+        bool Samovar => _p != null && _p.catalogueId == "samovar";
+        int Left { get { Kitchen.Used.TryGetValue("kettlew:" + Key, out int n); return n; } }
 
-        void Start() { _p = GetComponent<Placed>(); if (_p != null) _p.label = "kettle"; }
+        public static bool IsSamovar(string key) => Kitchen.Thing(key, out var p) && p.catalogueId == "samovar";
+        /// <summary>How many mugs' worth it holds (a pot or a bowl takes two).</summary>
+        public static int Measures(string key) => IsSamovar(key) ? 20 : 8;
+        public static float BoilSecondsOf(string key) => IsSamovar(key) ? 50f : BoilSeconds;
+        /// <summary>How long it stays just-boiled.</summary>
+        public static float HotFor(string key) => IsSamovar(key) ? 1800f : 600f;
+
+        void Start() { _p = GetComponent<Placed>(); if (_p != null) _p.label = Samovar ? "samovar" : "kettle"; }
 
         bool AtSink()
         {
@@ -36,10 +47,13 @@ namespace Together.Cooking
             foreach (var v in Vessel.All)
             {
                 if (v == null || v.Key == null || !v.gameObject.activeInHierarchy || v.kind == Vessel.Kind.Plate) continue;
+                var st = v.S;
+                if (v.kind == Vessel.Kind.Cup && v.Id != Drinks.Gourd && (st.water > 0.9f || st.dirty || st.bits.Any(b => Food.Get(b.id)?.kind == "drink" && Food.Get(b.id)?.Brews != true))) continue;      // full, dirty, or juice in it
+                if (v.kind == Vessel.Kind.Brewer && st.water > 0.95f) continue;
                 Vector3 d = v.transform.position - transform.position;
                 if (Mathf.Abs(d.y) > 0.5f) continue;
                 d.y = 0;
-                float score = d.sqrMagnitude - (v.S.bits.Any(b => Food.Get(b.id) is Ingredient i && (i.Soaks || i.Drink)) ? 0.3f : 0f);
+                float score = d.sqrMagnitude - (st.bits.Any(b => Food.Get(b.id) is Ingredient i && (i.Soaks || i.Brews)) ? 0.3f : 0f) - (v.ForDrink ? 0.1f : 0f);
                 if (score < bestD) { bestD = score; best = v; }
             }
             return best;
@@ -47,10 +61,11 @@ namespace Together.Cooking
 
         public string Word(FirstPersonController me)
         {
+            if (State == 1 && AtSink() && Left < Measures(Key)) return "fill";      // cold and part used: topped up at the tap
             switch (State)
             {
                 case 0: return AtSink() ? "fill" : null;
-                case 1: return "switch on";
+                case 1: return Samovar ? "light" : "boil";
                 case 2: return null;
                 default: return Target() != null ? "pour" : null;
             }
@@ -59,6 +74,7 @@ namespace Together.Cooking
         public void Use(FirstPersonController by)
         {
             if (Key == null) return;
+            if (State == 1 && AtSink() && Left < Measures(Key)) { Kitchen.Do("kettle", new JObject { ["k"] = Key, ["do"] = "fill" }); return; }
             switch (State)
             {
                 case 0:
@@ -66,10 +82,10 @@ namespace Together.Cooking
                     else Games.GamesHub.Hint("It's empty: take it to the sink to fill it.", 3f);
                     break;
                 case 1: Kitchen.Do("kettle", new JObject { ["k"] = Key, ["do"] = "on" }); break;
-                case 2: Games.GamesHub.Hint("It's coming to the boil.", 2f); break;
+                case 2: Games.GamesHub.Hint(Samovar ? "The samovar is heating up." : "It's coming to the boil.", 2f); break;
                 default:
                     var t = Target();
-                    if (t == null) { Games.GamesHub.Hint("Put a bowl or a pot beside it to pour into.", 3f); return; }
+                    if (t == null) { Games.GamesHub.Hint("Put a mug, a teapot, a bowl or a pot beside it to pour into.", 3f); return; }
                     Kitchen.Do("kettle", new JObject { ["k"] = Key, ["do"] = "pour", ["to"] = t.Key });
                     break;
             }

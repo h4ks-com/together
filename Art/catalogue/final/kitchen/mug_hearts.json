@@ -1,0 +1,27 @@
+{
+ "id": "mug_hearts",
+ "cat": "kitchen",
+ "size": [
+  0.113,
+  0.086,
+  0.093
+ ],
+ "tris": 7000,
+ "tris_modelled": 10036,
+ "materials": {
+  "ceramic_mug_rose": "#F6B3C6",
+  "ceramic_mug_white": "#FFFDF8"
+ },
+ "marks": {
+  "floor": [
+   0.38,
+   0.094,
+   0.5
+  ],
+  "rim": [
+   0.712,
+   0.946,
+   0.5
+  ]
+ }
+}

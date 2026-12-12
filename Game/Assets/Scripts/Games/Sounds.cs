@@ -102,6 +102,14 @@ namespace Together.Games
                     len = 0.3f; f = t => { float n = Noise(); lp += (n - lp) * 0.5f; return (n - lp) * 0.45f * Mathf.Exp(-t * 11f) * (0.5f + 0.5f * Mathf.Abs(Mathf.Sin(t * 61f))); }; break;
                 case "thud":        // stone, something really heavy
                     len = 0.16f; f = t => { lp += (Noise() - lp) * 0.06f; return Mathf.Sin(2 * Mathf.PI * 105 * t) * 0.8f * Mathf.Exp(-t * 38f) + lp * 2.2f * Mathf.Exp(-t * 50f); }; break;
+                case "sip":         // a little slurp off the top of a hot drink
+                    len = 0.32f; f = t => { float n = Noise(); lp += (n - lp) * 0.22f; float env = Mathf.Sin(Mathf.PI * Mathf.Clamp01(t / 0.32f)); return (lp * 1.1f + Mathf.Sin(2 * Mathf.PI * (620 + 900 * t) * t) * 0.06f) * env * env; }; break;
+                case "pour":        // liquid running into a cup: a gurgle that rises as it fills
+                    len = 0.8f; f = t => { float n = Noise(); lp += (n - lp) * 0.3f; float k = Mathf.Repeat(t * 13f, 1f); return (lp * 0.55f + Mathf.Sin(2 * Mathf.PI * (300 + 420 * t) * t) * 0.12f * Mathf.Exp(-k * 5f)) * Mathf.Sin(Mathf.PI * t / 0.8f); }; break;
+                case "hiss":        // the coffee machine: steam and a pump
+                    len = 1.2f; f = t => { float n = Noise(); lp += (n - lp) * 0.7f; return ((n - lp) * 0.35f + Mathf.Sin(2 * Mathf.PI * 50 * t) * 0.12f * (0.6f + 0.4f * Mathf.Sin(t * 90f))) * Mathf.Sin(Mathf.PI * t / 1.2f); }; break;
+                case "whirr":       // a motor: the mixer, the microwave's turntable
+                    len = 1.0f; f = t => (Mathf.Sin(2 * Mathf.PI * 118 * t) * 0.3f + Mathf.Sin(2 * Mathf.PI * 236 * t) * 0.14f + Noise() * 0.05f) * Mathf.Clamp01(t / 0.05f) * Mathf.Clamp01((1f - t) / 0.05f); break;
                 default: return null;
             }
             int n = Mathf.CeilToInt(len * Rate);

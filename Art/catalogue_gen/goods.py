@@ -20,6 +20,7 @@ Each row: G(id, name, aisle, origin, kind, form, pack, size, price, uses, raw, c
   flags    c chops   r good raw   w must be boiled first (rice, dried noodles, beans)   k soaks in just-boiled water
            f fresh noodles (straight into the wok)   s seasoning (a splash or a pinch, many uses)   t steams well
            o roasting joint (roasts, rests, carves)   d drink   e eat as it is (a snack)   x Christmas
+           b brews in hot water (tea, coffee, maté, cocoa: made into a drink, never drunk or eaten as it is)
   p        what the model is, for whoever models it
   label    L(native name, English name, background, ink, brand) for packed things; the language is the origin's
 """
@@ -186,7 +187,7 @@ G('bamboo_shoots', 'bamboo shoots', 'china', 'china', 'veg', 'slice', 'tin', 0.1
   'tin of sliced bamboo shoots', L('竹笋片', 'Sliced bamboo shoots', '#2E7D4F', '#FFFFFF', ZH))
 G('water_chestnuts', 'water chestnuts', 'china', 'china', 'veg', 'slice', 'tin', 0.11, 0.9, 1, '#F2EEDF', '#E8E0C8', 15, 'cr',
   'tin of sliced water chestnuts', L('马蹄片', 'Sliced water chestnuts', '#1E5AA8', '#FFFFFF', ZH))
-G('jasmine_tea', 'jasmine tea', 'china', 'china', 'drink', 'liquid', 'tin', 0.13, 3.2, 20, '#E8D48A', '#C9A84E', 0, 'd',
+G('jasmine_tea', 'jasmine tea', 'china', 'china', 'drink', 'liquid', 'tin', 0.13, 3.2, 20, '#9A9A5A', '#D8B860', 25, 'b',
   'round tea caddy of jasmine tea, painted with blossom', L('茉莉花茶', 'Jasmine tea', '#2E7D4F', '#F7E7B0', ZH3))
 G('soy_milk', 'soy milk', 'drinks', 'china', 'drink', 'liquid', 'carton', 0.2, 1.3, 4, '#F4EBD6', '#EADDBF', 20, 'd',
   '1 l carton of soy milk', L('豆浆', 'Soy milk', '#FFFFFF', '#2E7D4F', ZH3))
@@ -222,9 +223,9 @@ G('fuba', 'cornmeal', 'brazil', 'brazil', 'carb', 'powder', 'bag_crimp', 0.2, 1.
   '1 kg bag of fubá, fine yellow cornmeal', L('Fubá mimoso', 'Fine cornmeal', '#F2C230', '#C8202F', BR2))
 G('doce_de_leite', 'doce de leite', 'brazil', 'brazil', 'sweet', 'melt', 'jar', 0.11, 2.4, 4, '#B87A3A', '#A86A2E', 10, 're',
   'jar of thick caramel doce de leite', L('Doce de leite', 'Milk caramel', '#E2B84C', '#5A3620', BR3))
-G('coffee', 'ground coffee', 'brazil', 'brazil', 'drink', 'liquid', 'vacuum', 0.16, 3.4, 15, '#3A2418', '#2A1A10', 0, 'd',
+G('coffee', 'ground coffee', 'brazil', 'brazil', 'drink', 'liquid', 'vacuum', 0.16, 3.4, 15, '#3A2418', '#2A1608', 20, 'b',
   '500 g vacuum brick of ground coffee', L('Café torrado e moído', 'Ground coffee', '#8E1F2C', '#F2D27A', BR))
-G('mate_tea', 'mate tea', 'brazil', 'brazil', 'drink', 'liquid', 'box', 0.14, 2.2, 15, '#A88A3A', '#8E6E2E', 0, 'd',
+G('mate_tea', 'mate tea', 'brazil', 'brazil', 'drink', 'liquid', 'box', 0.14, 2.2, 15, '#6E9B32', '#8A8A30', 12, 'b',
   'box of roasted chá mate', L('Chá mate tostado', 'Roasted mate tea', '#2E7D4F', '#F2C230', BR2))
 G('requeijao', 'requeijão', 'dairy', 'brazil', 'dairy', 'melt', 'tub', 0.1, 2.2, 4, '#F8F3E6', '#F2E2B8', 10, 'r',
   'glass cup of creamy requeijão with a foil lid', L('Requeijão cremoso', 'Creamy cheese', '#1E5AA8', '#FFFFFF', BR3))
@@ -244,7 +245,7 @@ G('buckwheat', 'buckwheat', 'russia', 'russia', 'carb', 'grain', 'bag_block', 0.
   '900 g bag of roasted buckwheat (grechka)', L('Гречка', 'Buckwheat, roasted', '#8E5A2A', '#F7E7B0', RU))
 G('semolina', 'semolina', 'russia', 'russia', 'carb', 'powder', 'bag_crimp', 0.2, 0.9, 5, '#F2E8C8', '#F4ECD2', 25, 'w',
   '700 g bag of manka (semolina)', L('Манная крупа', 'Semolina', '#1E5AA8', '#FFFFFF', RU2))
-G('smetana', 'smetana', 'dairy', 'russia', 'dairy', 'sauce', 'tub', 0.1, 1.8, 6, '#FBF8F0', '#F6EEDC', 5, 'rs',
+G('smetana', 'smetana', 'dairy', 'russia', 'dairy', 'sauce', 'tub', 0.1, 1.8, 6, '#FBF8F0', '#F6EEDC', 5, 's',
   'tub of thick smetana, 20%', L('Сметана 20%', 'Smetana, soured cream', '#1E5AA8', '#FFFFFF', RU3))
 G('tvorog', 'tvorog', 'dairy', 'russia', 'dairy', 'melt', 'brick', 0.11, 2.0, 3, '#FBF8F2', '#F0D8A0', 20, 'r',
   'foil-wrapped brick of tvorog (curd cheese)', L('Творог 9%', 'Curd cheese', '#2E7D4F', '#FFFFFF', RU3))
@@ -254,7 +255,7 @@ G('pickled_cucumbers', 'pickled cucumbers', 'russia', 'russia', 'veg', 'slice', 
   'tall jar of small pickled cucumbers with dill', L('Огурцы маринованные', 'Pickled cucumbers', '#2E7D4F', '#F2C230', RU2))
 G('sauerkraut', 'sauerkraut', 'russia', 'russia', 'veg', 'leaf', 'jar', 0.15, 1.8, 4, '#E8E0B0', '#D8CC98', 20, 'r',
   'jar of sauerkraut with carrot (kvashenaya kapusta)', L('Капуста квашеная', 'Sauerkraut', '#FFFFFF', '#8E1F2C', RU2))
-G('mayonnaise', 'mayonnaise', 'russia', 'russia', 'sauce', 'sauce', 'pouch', 0.2, 1.5, 10, '#FBF5DC', '#F2E8C8', 5, 'sr',
+G('mayonnaise', 'mayonnaise', 'russia', 'russia', 'sauce', 'sauce', 'pouch', 0.2, 1.5, 10, '#FBF5DC', '#F2E8C8', 5, 's',
   'soft doypack of mayonnaise with a screw spout', L('Майонез Провансаль', 'Mayonnaise Provençal', '#F2C230', '#1E5AA8', RU))
 G('sunflower_oil', 'sunflower oil', 'russia', 'russia', 'oil', 'sauce', 'bottle_oil', 0.3, 2.2, 14, '#F2D45A', '#E8C24A', 5, 's',
   '1 l plastic bottle of unrefined sunflower oil', L('Масло подсолнечное', 'Sunflower oil, unrefined', '#F2C230', '#2E7D4F', RU))
@@ -274,7 +275,7 @@ G('horseradish', 'horseradish', 'russia', 'russia', 'sauce', 'sauce', 'jar', 0.1
   'small jar of grated horseradish', L('Хрен столовый', 'Horseradish', '#FFFFFF', '#2E7D4F', RU2))
 G('varenye', 'cherry varenye', 'russia', 'russia', 'sweet', 'sauce', 'jar', 0.12, 2.6, 8, '#7A1020', '#6A0E1A', 5, 'sre',
   'jar of whole-cherry varenye preserve', L('Варенье вишнёвое', 'Cherry preserve', '#8E1F2C', '#F7E7B0', RU3))
-G('black_tea', 'black tea', 'russia', 'russia', 'drink', 'liquid', 'box', 0.14, 2.4, 25, '#8A3A1A', '#6E2E14', 0, 'd',
+G('black_tea', 'black tea', 'russia', 'russia', 'drink', 'liquid', 'box', 0.14, 2.4, 25, '#5A2E14', '#6E2E10', 30, 'b',
   'box of loose black tea with a samovar on it', L('Чай чёрный', 'Black tea', '#1C1C1C', '#E2B84C', RU))
 G('sushki', 'sushki', 'snacks', 'russia', 'snack', 'chunk', 'bag_crimp', 0.22, 1.2, 6, '#D8A860', '#C89850', 0, 'e',
   'clear bag of little dry bread rings (sushki) with poppy seeds', L('Сушки с маком', 'Bread rings with poppy seeds', '#F2C230', '#8E1F2C', RU2))
@@ -298,7 +299,7 @@ G('yeast', 'dried yeast', 'larder', '', 'spice', 'herb', 'packet', 0.1, 0.8, 4, 
   'strip of sachets of fast-action dried yeast', L('Fast-action yeast', 'dried, 7 g sachets', '#F2C230', '#5A3620', EN2))
 G('vanilla', 'vanilla extract', 'larder', '', 'spice', 'sauce', 'bottle', 0.11, 2.6, 20, '#4A2A16', '#4A2A16', 3, 's',
   'little brown glass bottle of vanilla extract', L('Vanilla extract', 'Madagascan', '#F2E8C8', '#5A3620', EN))
-G('golden_syrup', 'golden syrup', 'larder', '', 'sweet', 'sauce', 'tin', 0.11, 1.4, 10, '#E8A830', '#D89020', 5, 'sr',
+G('golden_syrup', 'golden syrup', 'larder', '', 'sweet', 'sauce', 'tin', 0.11, 1.4, 10, '#E8A830', '#D89020', 5, 's',
   'green and gold tin of golden syrup with a lever lid', L('Golden syrup', 'pure cane sugar syrup', '#2E7D4F', '#E2B84C', EN2))
 G('mixed_spice', 'mixed spice', 'larder', '', 'spice', 'herb', 'shaker', 0.1, 1.1, 25, '#8A5A3A', '#7A4A2E', 3, 'sx',
   'glass spice jar of ground mixed spice', L('Mixed spice', 'for puddings and cakes', '#8E1F2C', '#F2D27A', OWN))
@@ -360,7 +361,7 @@ G('ground_almonds', 'ground almonds', 'larder', '', 'nut', 'powder', 'pouch', 0.
   '200 g bag of ground almonds', L('Ground almonds', '', '#F2E8C8', '#5A3620', EN))
 G('marzipan', 'marzipan', 'larder', '', 'sweet', 'melt', 'wrapper', 0.16, 1.9, 2, '#F2E0A0', '#F2E0A0', 10, 'rx',
   'block of golden marzipan in a printed wrapper', L('Golden marzipan', 'ready to roll', '#F2C230', '#8E1F2C', EN))
-G('ready_icing', 'ready-to-roll icing', 'larder', '', 'sweet', 'melt', 'wrapper', 0.16, 1.7, 2, '#FFFFFF', '#FFFFFF', 10, 'rx',
+G('ready_icing', 'ready-to-roll icing', 'larder', '', 'sweet', 'melt', 'wrapper', 0.16, 1.7, 2, '#FFFFFF', '#FFFFFF', 10, 'x',
   'block of white ready-to-roll icing in a wrapper', L('Ready to roll icing', 'white', '#1E5AA8', '#FFFFFF', EN))
 G('suet', 'vegetable suet', 'larder', '', 'dairy', 'melt', 'box', 0.15, 1.6, 4, '#F4EEDC', '#F0E2C0', 10, 'x',
   'box of shredded vegetable suet', L('Vegetable suet', 'shredded', '#2E7D4F', '#FFFFFF', EN2))
@@ -441,10 +442,10 @@ G('smoked_salmon', 'smoked salmon', 'meat', '', 'fish', 'slice', 'tray', 0.22, 4
 G('chicken_thighs', 'chicken thighs', 'meat', '', 'meat', 'chunk', 'tray', 0.2, 3.0, 2, '#F2C0B0', '#C8904A', 70, 'ct', 'a tray of chicken thighs', L('Chicken thighs', '', '#F2C230', '#8E1F2C', OWN))
 
 # ---------------------------------------------------------------- dairy and eggs
-G('double_cream', 'double cream', 'dairy', '', 'dairy', 'liquid', 'tub', 0.1, 1.2, 3, '#FBF6E4', '#F6EED4', 15, 'rx', 'a 300 ml pot of double cream', L('Double cream', 'Fresh double cream, 300 ml', '#F7F0DA', '#2A4C8A', EN))
+G('double_cream', 'double cream', 'dairy', '', 'dairy', 'liquid', 'tub', 0.1, 1.2, 3, '#FBF6E4', '#F6EED4', 15, 'x', 'a 300 ml pot of double cream', L('Double cream', 'Fresh double cream, 300 ml', '#F7F0DA', '#2A4C8A', EN))
 G('yoghurt', 'natural yoghurt', 'dairy', '', 'dairy', 'sauce', 'tub', 0.12, 1.1, 4, '#FBFAF4', '#FBFAF4', 5, 'r', 'a 500 g tub of natural yoghurt', L('Natural yoghurt', 'Thick and creamy, 500 g', '#FFFFFF', '#2E6E4A', EN2))
 G('brandy_butter', 'brandy butter', 'dairy', '', 'dairy', 'melt', 'tub', 0.1, 2.4, 4, '#F2E0A0', '#F2E0A0', 5, 'rx', 'a round tub of brandy butter with a holly print', L('Brandy butter', 'For Christmas pudding', '#7A1E28', '#F6E3A6', EN))
-G('custard', 'custard', 'dairy', '', 'dairy', 'liquid', 'carton', 0.16, 1.3, 4, '#F2D04A', '#F2C83A', 15, 'rx', 'a 500 g carton of fresh custard', L('Fresh custard', 'Made with real vanilla', '#F2C83A', '#5A2E10', OWN))
+G('custard', 'custard', 'dairy', '', 'dairy', 'liquid', 'carton', 0.16, 1.3, 4, '#F2D04A', '#F2C83A', 15, 'x', 'a 500 g carton of fresh custard', L('Fresh custard', 'Made with real vanilla', '#F2C83A', '#5A2E10', OWN))
 G('mozzarella', 'mozzarella', 'dairy', '', 'dairy', 'melt', 'packet', 0.14, 1.0, 2, '#FBFAF4', '#F2E8C8', 15, 'cr', 'a ball of mozzarella in a liquid-filled pillow bag', L('Mozzarella', 'Fresh, in brine', '#1F7A3E', '#FFFFFF', EN2))
 G('parmesan', 'parmesan', 'dairy', '', 'dairy', 'herb', 'wrapper', 0.12, 2.8, 8, '#F2E0A0', '#E8C880', 5, 'crs', 'a wedge of parmesan in film', L('Parmesan', 'Aged 24 months', '#F4E2A8', '#6A3A12', EN))
 
@@ -480,9 +481,9 @@ G('cranberry_juice', 'cranberry juice', 'drinks', '', 'drink', 'liquid', 'bottle
 G('sparkling_water', 'sparkling water', 'drinks', '', 'drink', 'liquid', 'bottle_pet', 0.3, 0.6, 4, '#E8F2F4', '#E8F2F4', 0, 'd', 'a 1.5 l bottle of sparkling spring water', L('Sparkling water', 'spring water', '#1E5AA8', '#FFFFFF', OWN))
 G('lemonade', 'lemonade', 'drinks', '', 'drink', 'liquid', 'bottle_pet', 0.3, 0.9, 4, '#F2F0D8', '#F2F0D8', 0, 'd', 'a 2 l bottle of cloudy lemonade', L('Cloudy lemonade', '', '#F2DC3A', '#1E5AA8', EN2))
 G('cola', 'cola', 'drinks', '', 'drink', 'liquid', 'can', 0.12, 0.8, 1, '#3A1E14', '#3A1E14', 0, 'd', 'a 330 ml can of cola, red', L('Cola', 'classic', '#C8202F', '#FFFFFF', EN))
-G('tea_bags', 'tea bags', 'drinks', '', 'drink', 'liquid', 'box', 0.15, 2.8, 40, '#8A4A2A', '#B87A50', 0, 'd', 'a box of 80 English breakfast tea bags', L('English breakfast', '80 tea bags', '#8E1F2C', '#F2D27A', EN))
-G('instant_coffee', 'instant coffee', 'drinks', '', 'drink', 'liquid', 'jar', 0.14, 3.6, 30, '#3A2418', '#3A2418', 0, 'd', 'a glass jar of instant coffee granules', L('Instant coffee', 'rich roast', '#3A2418', '#E2B84C', EN))
-G('hot_chocolate', 'hot chocolate', 'drinks', '', 'drink', 'powder', 'tub', 0.15, 2.4, 12, '#6B4226', '#6B4226', 0, 'dx', 'a tub of hot chocolate powder', L('Hot chocolate', 'just add milk', '#5A3620', '#F2D27A', EN))
+G('tea_bags', 'tea bags', 'drinks', '', 'drink', 'liquid', 'box', 0.15, 2.8, 40, '#8A4A2A', '#7A3E16', 20, 'b', 'a box of 80 English breakfast tea bags', L('English breakfast', '80 tea bags', '#8E1F2C', '#F2D27A', EN))
+G('instant_coffee', 'instant coffee', 'drinks', '', 'drink', 'liquid', 'jar', 0.14, 3.6, 30, '#3A2418', '#3A2010', 4, 'b', 'a glass jar of instant coffee granules', L('Instant coffee', 'rich roast', '#3A2418', '#E2B84C', EN))
+G('hot_chocolate', 'hot chocolate', 'drinks', '', 'drink', 'powder', 'tub', 0.15, 2.4, 12, '#6B4226', '#5A3018', 6, 'bx', 'a tub of hot chocolate powder', L('Hot chocolate', 'just add milk', '#5A3620', '#F2D27A', EN))
 
 # ---------------------------------------------------------------- snacks and sweets
 G('crisps', 'crisps', 'snacks', '', 'snack', 'chunk', 'bag_crimp', 0.24, 1.2, 4, '#F2D070', '#F2D070', 0, 'e', 'a sharing bag of ready salted crisps', L('Ready salted', 'crisps', '#C8202F', '#FFFFFF', EN2))
@@ -496,7 +497,7 @@ G('dinner_mints', 'after-dinner mints', 'xmas', '', 'sweet', 'chunk', 'box', 0.2
 # ---------------------------------------------------------------- Christmas end-cap
 G('crackers', 'Christmas crackers', 'xmas', '', 'snack', 'chunk', 'box', 0.36, 6.0, 6, '#C8202F', '#C8202F', 0, 'x', 'a window box of six red and gold Christmas crackers', L('Christmas crackers', '6 crackers, hats and jokes', '#8E1F2C', '#E2B84C', EN))
 G('stuffing_mix', 'sage & onion stuffing', 'xmas', '', 'carb', 'grain', 'box', 0.16, 0.9, 3, '#C8A060', '#A8803A', 60, 'x', 'a box of sage and onion stuffing mix', L('Sage & onion stuffing', 'just add water', '#2E5A2E', '#F2D27A', EN2))
-G('cranberry_sauce', 'cranberry sauce', 'xmas', '', 'sauce', 'sauce', 'jar', 0.11, 1.5, 6, '#8E0A20', '#8E0A20', 5, 'rsx', 'a jar of cranberry sauce', L('Cranberry sauce', 'with whole berries', '#8E1F2C', '#FFFFFF', EN))
+G('cranberry_sauce', 'cranberry sauce', 'xmas', '', 'sauce', 'sauce', 'jar', 0.11, 1.5, 6, '#8E0A20', '#8E0A20', 5, 'sx', 'a jar of cranberry sauce', L('Cranberry sauce', 'with whole berries', '#8E1F2C', '#FFFFFF', EN))
 G('goose_fat', 'goose fat', 'xmas', '', 'oil', 'melt', 'jar', 0.11, 2.4, 6, '#F8F0D0', '#F2E0A0', 5, 'sx', 'a jar of goose fat with a gold lid', L('Goose fat', 'for roast potatoes', '#2E5A2E', '#E2B84C', EN))
 G('bread_sauce', 'bread sauce mix', 'xmas', '', 'sauce', 'powder', 'packet', 0.14, 0.8, 2, '#F2EEDC', '#F2EEDC', 20, 'x', 'a sachet of bread sauce mix', L('Bread sauce mix', 'just add milk', '#E2B84C', '#8E1F2C', EN2))
 

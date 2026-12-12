@@ -1,0 +1,15 @@
+{
+ "id": "spoon",
+ "cat": "kitchen",
+ "size": [
+  0.184,
+  0.042,
+  0.011
+ ],
+ "tris": 1700,
+ "tris_modelled": 1700,
+ "materials": {
+  "metal_cutlery_steel": "#D3D7DC"
+ },
+ "marks": {}
+}

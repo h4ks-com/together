@@ -13,9 +13,9 @@ namespace Together.Cooking
     /// pieces, changing colour as they cook, in water or batter where there is some), and Use does what makes sense
     /// just then: stir on the heat, serve a helping off it, eat a bite from a plate, scrub it at the sink.
     /// </summary>
-    public class Vessel : MonoBehaviour, IUsable, IWorded
+    public partial class Vessel : MonoBehaviour, IUsable, IWorded
     {
-        public enum Kind { Pan, Pot, Dish, Plate, Bowl, Tin, Steamer }
+        public enum Kind { Pan, Pot, Dish, Plate, Bowl, Tin, Steamer, Cup, Brewer }
         public Kind kind;
         public static readonly List<Vessel> All = new List<Vessel>();
 
@@ -25,7 +25,8 @@ namespace Together.Cooking
 
         // its hollow, in its own space: the middle of its floor, how wide, how deep
         Vector3 _floor;
-        float _radius = 0.1f, _depth = 0.04f;
+        float _radius = 0.1f, _depth = 0.04f, _cupRadius = 0.03f, _cupDepth = 0.05f;
+        readonly List<Vector3> _cups = new List<Vector3>();
         bool _measured;
 
         Transform _food;
@@ -37,7 +38,10 @@ namespace Together.Cooking
         MaterialPropertyBlock _block;
 
         /// <summary>How many measures it takes.</summary>
-        public int Room => kind == Kind.Pot ? 8 : kind == Kind.Dish ? 8 : kind == Kind.Tin ? 10 : kind == Kind.Pan ? 6 : kind == Kind.Steamer ? 6 : kind == Kind.Bowl ? 5 : 6;
+        public int Room => kind == Kind.Pot ? 8 : kind == Kind.Dish ? 8 : kind == Kind.Tin ? 10 : kind == Kind.Pan ? 6 : kind == Kind.Steamer ? 6 : kind == Kind.Bowl ? 5 : kind == Kind.Cup ? 4 : kind == Kind.Brewer ? 3 : 6;
+        /// <summary>A cup, a glass, a teapot, the coffee filter, the gourd: what is in it is a drink.</summary>
+        public bool ForDrink => kind == Kind.Cup || kind == Kind.Brewer;
+        public string Id => _placed != null ? _placed.catalogueId : null;
         public bool Cooks => kind == Kind.Pan || kind == Kind.Pot || kind == Kind.Dish || kind == Kind.Tin || kind == Kind.Steamer;
         /// <summary>Sits on a ring (a pan, a pot, a roasting tin for gravy).</summary>
         public bool OnHob => kind == Kind.Pan || kind == Kind.Pot || kind == Kind.Tin;
@@ -55,17 +59,32 @@ namespace Together.Cooking
         {
             _measured = true;
             Transform floor = null, rim = null;
+            Transform cupRim = null;
+            var cups = new List<(string name, Transform t)>();
             foreach (var t in GetComponentsInChildren<Transform>(true))
             {
                 if (t.name.EndsWith("__at_floor")) floor = t;
                 else if (t.name.EndsWith("__at_rim")) rim = t;
+                else if (t.name.EndsWith("__at_cuprim")) cupRim = t;
+                else if (t.name.Contains("__at_cup_")) cups.Add((t.name, t));
             }
+            // a set's own cups (a tea set's, the tray of little glasses): more hollows, all alike
+            _cups.Clear();
+            foreach (var cup in cups.OrderBy(x => x.name, System.StringComparer.Ordinal)) _cups.Add(transform.InverseTransformPoint(cup.t.position));
             if (floor != null && rim != null)
             {
                 _floor = transform.InverseTransformPoint(floor.position);
                 Vector3 r = transform.InverseTransformPoint(rim.position);
                 _radius = Mathf.Max(0.03f, new Vector2(r.x - _floor.x, r.z - _floor.z).magnitude);
                 _depth = Mathf.Max(0.006f, r.y - _floor.y);
+                _cupRadius = _radius; _cupDepth = _depth;
+                if (cupRim != null && _cups.Count > 0)
+                {
+                    Vector3 cr = transform.InverseTransformPoint(cupRim.position);
+                    Vector3 nearest = _cups.OrderBy(p => new Vector2(p.x - cr.x, p.z - cr.z).sqrMagnitude).First();
+                    _cupRadius = Mathf.Max(0.012f, new Vector2(cr.x - nearest.x, cr.z - nearest.z).magnitude);
+                    _cupDepth = Mathf.Max(0.006f, cr.y - nearest.y);
+                }
                 return;
             }
             // (no marks on the model: go by its size)
@@ -148,7 +167,8 @@ namespace Together.Cooking
             if (method == "boil") s.water = Mathf.Max(0f, s.water - dt / 220f);                     // it boils away in the end
             if (method == "fry") s.sinceStir += dt;
             if (method == "boil" || method == "fry") s.juice = Mathf.Max(0f, s.juice - dt / 400f);
-            Kitchen.Heated(Key);
+            if (method == "soak") Kitchen.Soaked(Key); else Kitchen.Heated(Key);
+            if (ForDrink) return;
             int now = Food.Doneness(s);
             if (now != before || (!s.rang && now == 1 && Food.Body(s).All(b => b.cook >= 0.95f)))
             {
@@ -186,8 +206,12 @@ namespace Together.Cooking
 
         public string Word(FirstPersonController me)
         {
+            if (ForDrink) return DrinkWord(me);
+            var held = HeldFood();
+            if (held != null && held.Ing != null && (!held.Ing.Seasoning || Cooks || S.bits.Count > 0)) return held.Ing.form == "liquid" ? "pour" : "add";
             var s = S;
             var carried = CarriedFull(out var cs);
+            if (carried != null && carried != this && carried.kind == Kind.Brewer) return null;
             if (carried != null && carried != this)
             {
                 if (!Cooks) return cs.bits.Count > 0 ? "serve onto it" : null;
@@ -214,14 +238,23 @@ namespace Together.Cooking
 
         string Name => Kitchen.Label(_placed != null ? _placed.catalogueId : null) ?? "pan";
 
-        void Start() { if (_placed == null) _placed = GetComponent<Placed>(); if (_placed != null && Kitchen.Label(_placed.catalogueId) != null) _placed.label = Kitchen.Label(_placed.catalogueId); }
+        void Start()
+        {
+            if (_placed == null) _placed = GetComponent<Placed>();
+            if (_placed != null && Kitchen.Label(_placed.catalogueId) != null) _placed.label = Kitchen.Label(_placed.catalogueId);
+            if (ForDrink && Key != null) S.cup = _placed.catalogueId;
+        }
 
         public void Use(FirstPersonController by)
         {
+            if (ForDrink) { DrinkUse(by); return; }
             var s = S;
             string key = Key;
             if (key == null) return;
+            var held = HeldFood();
+            if (held != null && held.Ing != null) { Kitchen.Do("add", new JObject { ["f"] = held.GetComponent<Placed>().key, ["k"] = key }); return; }
             var carried = CarriedFull(out var cs);
+            if (carried != null && carried != this && carried.kind == Kind.Brewer) return;
             if (carried != null && carried != this)
             {
                 if (!Cooks) { if (cs.bits.Count > 0) Kitchen.Do("serve", new JObject { ["k"] = carried.Key, ["to"] = key }); return; }
@@ -252,8 +285,8 @@ namespace Together.Cooking
             }
             if (Hot && kind != Kind.Dish && kind != Kind.Steamer) { Kitchen.Do("stir", new JObject { ["k"] = key }); return; }
             if (Hot) return;
-            var plate = PlateNear();
-            if (plate == null) { Games.GamesHub.Hint("Put a plate or bowl beside it to serve (or carry it to another pan to tip it in).", 3f); return; }
+            var plate = Drinks.IsDrinkPot(s) ? CupNear(1.6f) ?? PlateNear() : PlateNear();
+            if (plate == null) { Games.GamesHub.Hint(Drinks.IsDrinkPot(s) ? "Put a mug or a cup beside it to pour some out." : "Put a plate or bowl beside it to serve (or carry it to another pan to tip it in).", 3f); return; }
             Kitchen.Do("serve", new JObject { ["k"] = key, ["to"] = plate.Key });
         }
 
@@ -286,6 +319,7 @@ namespace Together.Cooking
             var sb = new System.Text.StringBuilder();
             foreach (var b in s.bits) sb.Append(b.id).Append(b.cut ? '+' : '-').Append(b.m).Append(b.p);
             sb.Append(s.carved ? 'c' : '_').Append(s.portions != null ? s.portions.Count : 0);
+            if (ForDrink) sb.Append('~').Append(Mathf.RoundToInt(s.water * 8f)).Append(s.warm > 0 ? 'h' : 'c');
             sb.Append('|').Append(s.water > 0.02f ? 'w' : '_').Append(s.stirs > 0 ? 's' : '_').Append(s.dirty ? 'd' : '_').Append(s.method).Append(s.bitesOf).Append('/').Append(s.bites);
             return sb.ToString();
         }
@@ -314,14 +348,14 @@ namespace Together.Cooking
             if (Hot && (s.bits.Count > 0 || s.water > 0.02f))
             {
                 bool burning = s.bits.Any(b => b.cook >= 1.6f);
-                _steamOwed += Time.deltaTime * (burning ? 9f : s.water > 0.02f ? 6f : 3.5f);
+                _steamOwed += Time.deltaTime * (burning ? 9f : s.method == "soak" ? (ForDrink ? 1.2f : 2.5f) : s.water > 0.02f ? 6f : 3.5f);
                 while (_steamOwed >= 1f)
                 {
                     _steamOwed -= 1f;
                     Vector3 at = FloorPoint + new Vector3(Random.Range(-1f, 1f), 0, Random.Range(-1f, 1f)) * _radius * 0.6f + Vector3.up * _depth * 0.6f;
                     Steam.Puff(at, burning);
                 }
-                if (Time.time > _sizzleAt)
+                if (Time.time > _sizzleAt && s.method != "soak")
                 {
                     _sizzleAt = Time.time + Random.Range(0.5f, 0.8f);
                     Games.Sounds.Play(s.method == "boil" ? "bubble" : "sizzle", FloorPoint, s.method == "bake" ? 0.05f : 0.22f);
@@ -354,6 +388,7 @@ namespace Together.Cooking
             var holder = new GameObject("Food");
             _food = holder.transform;
             _food.SetParent(transform, false);
+            if (ForDrink) { RebuildDrink(s); return; }
             int seed = (Key ?? name).GetHashCode();
             bool plate = !Cooks;
             float R = _radius * (plate ? 0.62f : 0.82f);
@@ -504,6 +539,7 @@ namespace Together.Cooking
 
         void Tint(VesselState s)
         {
+            if (ForDrink) { TintDrink(s); return; }
             Color mix = Color.black; int nMix = 0;
             foreach (var b in s.bits) { var i = Food.Get(b.id); if (i != null) { mix += Food.Shade(i, b.cook); nMix++; } }
             if (nMix > 0) mix /= nMix;
@@ -634,6 +670,7 @@ namespace Together.Cooking
                 case "prawn": m = Primitive(PrimitiveType.Capsule, new Vector3(0.015f, 0.025f, 0.015f), Vector3.up * 0.008f); break;
                 case "roastie": m = Primitive(PrimitiveType.Cube, Vector3.one * 0.04f, Vector3.up * 0.02f); break;
                 case "pudding": m = Primitive(PrimitiveType.Sphere, new Vector3(0.12f, 0.1f, 0.12f), Vector3.zero); break;
+                case "teabag": m = Primitive(PrimitiveType.Cube, new Vector3(0.042f, 0.005f, 0.05f), Vector3.up * 0.0025f); break;
                 default: m = Primitive(PrimitiveType.Cube, Vector3.one * 0.02f, Vector3.up * 0.01f); break;
             }
             _meshes[shape] = m;

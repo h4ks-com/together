@@ -36,7 +36,6 @@ parts.append(tk.lathe('sock_top', [(0.056, 0.002), (0.056, -0.012), (0.0555, -0.
 jp = [(0.0, 0.0), (0.055, 0.0), (0.06, 0.03), (0.058, 0.09), (0.054, 0.11), (0.0, 0.11)]
 parts.append(tk.lathe('jug', jp, (0, 0, 0.018), enamel, c, segs=28, resample=3))
 parts.append(tk.arc('jug_rim', (0, 0, 0.128), 0.055, 0, 360, 0.0035, rim, c, plane='xy', steps=28, segs=5))
-parts.append(W.flat('jug_coffee', (0, 0, 0.12), (1, 0, 0), (0, 1, 0), [('disc', 0, 0, 0.05, 0.05, coffee)], c))
 parts.append(tk.arc('jug_handle', (0.062, 0, 0.075), 0.03, -80, 80, 0.005, enamel, c, plane='xz', steps=12, segs=6))
 parts.append(K.sweep('jug_lip', [(-0.05, 0, 0.125), (-0.065, 0, 0.13)], [0.015, 0.008], [0.003, 0.003], enamel, c, n=8, resample=1))
 # kettle and coffee tin beside it
@@ -50,4 +49,6 @@ tn.append(tk.lathe('tin_lid', [(0.0, 0.0), (0.047, 0.0), (0.047, 0.015), (0.0, 0
 tn.append(W.glyphs('tin_label', 'CAFÉ', (-0.19, 0.03 - 0.0455, 0.06), (1, 0, 0), (0, 0, 1), 0.02, tin_lid, depth=0.0, font='serif'))
 K.piece('coffee_tin', tn)
 tk.join(parts, 'coador_pano')
+K.mark('floor', (0.0, 0.0, 0.024))
+K.mark('rim', (0.054, 0.0, 0.124))
 K.finish()

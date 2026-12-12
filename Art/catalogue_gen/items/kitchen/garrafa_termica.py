@@ -33,8 +33,7 @@ for k in range(6):
     x, y = 0.04 + math.cos(a) * 0.1, -0.01 + math.sin(a) * 0.1
     g = [tk.lathe('saucer', [(0.0, 0.0), (0.03, 0.0), (0.034, 0.006), (0.0, 0.003)], (x, y, 0.004), white, c, segs=20, resample=0)]
     g.append(tk.lathe('glass', [(0.0, 0.0), (0.022, 0.0), (0.027, 0.07), (0.025, 0.07), (0.02, 0.003), (0.0, 0.003)], (x, y, 0.009), glass, c, segs=18, resample=0, pleats=(12, 0.03)))
-    if k in (1, 4):
-        g.append(W.flat('coffee', (x, y, 0.009 + 0.05), (1, 0, 0), (0, 1, 0), [('disc', 0, 0, 0.024, 0.024, coffee)], c))
+    K.mark('cup_%d' % (k + 1), (x, y, 0.012))
     K.piece('glass_%d' % (k + 1), g)
 # sugar bowl with spoon
 sb = [tk.lathe('sugar_bowl', [(0.0, 0.0), (0.025, 0.0), (0.04, 0.02), (0.042, 0.045), (0.0, 0.03)], (0.07, 0.09, 0.004), sugar, c, segs=24, resample=3)]
@@ -42,4 +41,7 @@ sb.append(W.flat('sugar', (0.07, 0.09, 0.04), (1, 0, 0), (0, 1, 0), [('disc', 0,
 sb.append(tk.rod('spoon', (0.07, 0.09, 0.035), (0.1, 0.11, 0.08), 0.0025, chrome, c, segs=5))
 K.piece('sugar_bowl', sb)
 tk.join(parts, 'garrafa_termica')
+K.mark('floor', (TX, TY, 0.014))
+K.mark('rim', (TX + 0.04, TY, 0.235))
+K.mark('cuprim', (0.04 + 0.1 * math.cos(math.radians(-160)) + 0.025, -0.01 + 0.1 * math.sin(math.radians(-160)), 0.075))
 K.finish()

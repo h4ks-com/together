@@ -6,18 +6,31 @@
   0.214,
   0.158
  ],
- "tris": 3452,
- "tris_modelled": 3452,
+ "tris": 3212,
+ "tris_modelled": 3212,
  "materials": {
   "ceramic_porcelain_white": "#F4F2EC",
   "paint_sugar": "#FBFAF4",
   "metal_nickel_silver": "#C5C3B8",
   "metal_nickel_shadow": "#7E7C74",
   "paint_star_red": "#B8202A",
-  "glass_faceted": "#E3EEF0",
-  "paint_tea_amber": "#9A4E14",
-  "plant_lemon_rind": "#E8C42A",
-  "plant_lemon_slice": "#F4E06A"
+  "glass_faceted": "#E3EEF0"
  },
- "marks": {}
+ "marks": {
+  "floor": [
+   0.18,
+   0.103,
+   0.182
+  ],
+  "rim": [
+   0.323,
+   0.615,
+   0.182
+  ],
+  "cup_2": [
+   0.688,
+   0.103,
+   0.182
+  ]
+ }
 }

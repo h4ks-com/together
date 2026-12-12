@@ -1,0 +1,26 @@
+{
+ "id": "glass_tumbler",
+ "cat": "kitchen",
+ "size": [
+  0.07,
+  0.07,
+  0.098
+ ],
+ "tris": 2500,
+ "tris_modelled": 2784,
+ "materials": {
+  "glass_tumbler_clear": "#E6F1F3"
+ },
+ "marks": {
+  "floor": [
+   0.5,
+   0.129,
+   0.5
+  ],
+  "rim": [
+   0.96,
+   0.89,
+   0.5
+  ]
+ }
+}

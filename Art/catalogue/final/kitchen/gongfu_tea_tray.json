@@ -6,17 +6,62 @@
   0.32,
   0.21
  ],
- "tris": 8924,
- "tris_modelled": 8924,
+ "tris": 8756,
+ "tris_modelled": 8756,
  "materials": {
   "wood_ebony_tray": "#3A2518",
   "wood_tray_slat": "#4E3322",
   "ceramic_yixing_clay": "#7A3B2A",
   "ceramic_celadon_cup": "#C9DCC4",
-  "paint_tea_amber": "#B5651D",
   "glass_pitcher": "#D9E7E4",
   "wood_bamboo": "#C9A66B",
   "ceramic_toad_gold": "#C9962F"
  },
- "marks": {}
+ "marks": {
+  "cup_1": [
+   0.679,
+   0.267,
+   0.771
+  ],
+  "cup_2": [
+   0.738,
+   0.267,
+   0.684
+  ],
+  "cup_3": [
+   0.769,
+   0.267,
+   0.565
+  ],
+  "cup_4": [
+   0.769,
+   0.267,
+   0.435
+  ],
+  "cup_5": [
+   0.738,
+   0.267,
+   0.316
+  ],
+  "cup_6": [
+   0.679,
+   0.267,
+   0.229
+  ],
+  "floor": [
+   0.226,
+   0.257,
+   0.438
+  ],
+  "rim": [
+   0.279,
+   0.543,
+   0.438
+  ],
+  "cuprim": [
+   0.717,
+   0.371,
+   0.771
+  ]
+ }
 }

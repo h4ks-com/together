@@ -1,0 +1,27 @@
+{
+ "id": "mug_tall",
+ "cat": "kitchen",
+ "size": [
+  0.109,
+  0.081,
+  0.123
+ ],
+ "tris": 5000,
+ "tris_modelled": 9136,
+ "materials": {
+  "ceramic_mug_mint": "#BDE3D3",
+  "ceramic_mug_rim": "#FBF4E6"
+ },
+ "marks": {
+  "floor": [
+   0.37,
+   0.08,
+   0.5
+  ],
+  "rim": [
+   0.708,
+   0.953,
+   0.5
+  ]
+ }
+}

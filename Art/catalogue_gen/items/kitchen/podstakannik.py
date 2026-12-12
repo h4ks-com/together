@@ -36,10 +36,7 @@ def holder(x, y, spoon):
     out.append(tk.tube_path('handle', [(x + 0.036, y, 0.065), (x + 0.058, y, 0.064), (x + 0.064, y, 0.045), (x + 0.056, y, 0.024), (x + 0.036, y, 0.018)], 0.0035, silver, c, segs=8))
     gp = [(0.0, 0.012), (0.03, 0.012), (0.0335, 0.1), (0.0315, 0.1), (0.028, 0.016), (0.0, 0.016)]
     out.append(tk.lathe('glass', gp, (x, y, 0), glass, c, segs=14, resample=0))
-    out.append(W.flat('tea', (x, y, 0.085), (1, 0, 0), (0, 1, 0), [('disc', 0, 0, 0.031, 0.031, tea)], c))
-    out.append(tk.lathe('lemon', [(0.0, 0.0), (0.016, 0.0), (0.016, 0.004), (0.0, 0.004)], (x - 0.006, y + 0.004, 0.0852), rind, c, segs=16, resample=0))
     sl = [('disc', 0, 0, 0.0145, 0.0145, lemon)] + [('rect', math.cos(a) * 0.007, math.sin(a) * 0.007, 0.012, 0.0008, rind) for a in [k * math.pi / 4 for k in range(4)]]
-    out.append(W.flat('lemon_face', (x - 0.006, y + 0.004, 0.0893), (1, 0, 0), (0, 1, 0), sl, c))
     if spoon:
         out.append(tk.rod('spoon', (x + 0.01, y - 0.01, 0.03), (x + 0.022, y - 0.018, 0.15), 0.0022, silver, c, segs=5))
         out.append(tk.blob('spoon_end', (x + 0.023, y - 0.019, 0.152), (0.004, 0.003, 0.006), silver, c, segs=6, rings=4))
@@ -50,4 +47,8 @@ for k in range(4):
 K.piece('glass_1', holder(-0.05, 0.04, True))
 K.piece('glass_2', holder(0.06, 0.04, False))
 tk.join(parts, 'podstakannik')
+# (the tea is the game's: it pours into the glasses)
+K.mark('floor', (-0.05, 0.04, 0.016))
+K.mark('rim', (-0.05 + 0.031, 0.04, 0.097))
+K.mark('cup_2', (0.06, 0.04, 0.016))
 K.finish()

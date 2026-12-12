@@ -1,0 +1,15 @@
+{
+ "id": "table_knife",
+ "cat": "kitchen",
+ "size": [
+  0.217,
+  0.021,
+  0.012
+ ],
+ "tris": 988,
+ "tris_modelled": 988,
+ "materials": {
+  "metal_cutlery_steel": "#D3D7DC"
+ },
+ "marks": {}
+}

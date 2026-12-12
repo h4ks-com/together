@@ -1,0 +1,16 @@
+{
+ "id": "tea_towel",
+ "cat": "kitchen",
+ "size": [
+  0.22,
+  0.151,
+  0.015
+ ],
+ "tris": 540,
+ "tris_modelled": 540,
+ "materials": {
+  "fabric_towel_white": "#FAF6EE",
+  "fabric_towel_red": "#D9505A"
+ },
+ "marks": {}
+}

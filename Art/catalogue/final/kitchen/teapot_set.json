@@ -7,12 +7,38 @@
   0.182
  ],
  "tris": 4000,
- "tris_modelled": 9972,
+ "tris_modelled": 9880,
  "materials": {
   "wood_pale": "#E8C9A8",
   "ceramic_pink": "#FFD9DE",
   "metal_brass": "#D9B36A",
-  "ceramic_cream": "#F6F0E8",
-  "tea": "#C97B4A"
+  "ceramic_cream": "#F6F0E8"
+ },
+ "marks": {
+  "floor": [
+   0.488,
+   0.121,
+   0.347
+  ],
+  "rim": [
+   0.595,
+   0.753,
+   0.347
+  ],
+  "cup_1": [
+   0.183,
+   0.132,
+   0.808
+  ],
+  "cup_2": [
+   0.793,
+   0.132,
+   0.808
+  ],
+  "cuprim": [
+   0.284,
+   0.44,
+   0.808
+  ]
  }
 }

@@ -17,7 +17,7 @@ namespace Together.AI
     {
         static IEnumerable<JObject> FoodTools() => new[]
         {
-            Fn("eat", "Eat: a meal on a plate or in a bowl, or something that can be eaten as it is (fruit, bread, cheese, chocolate...). You walk to it and eat it, and learn how it tasted. Leave the name empty to eat what has been served nearest you.", ("food", "the plate's, bowl's or food's name, or empty")),
+            Fn("eat", "Eat or drink: a meal on a plate or in a bowl, a drink in a mug, cup or glass (tea, coffee, juice...), a cup from a teapot or thermos set, a round of chimarrão, or something that can be eaten as it is (fruit, bread, cheese, chocolate...). You walk to it and eat or drink it, and learn how it tasted. Leave the name empty for what has been served nearest you.", ("food", "the plate's, cup's, drink's or food's name, or empty")),
             Fn("kitchen_look", "See what food there is: what is on the cooker and how it is doing, what is on plates, what is lying about, what is in the fridge, the pantry and the cupboards, and how full the bins are."),
         };
 
@@ -80,9 +80,16 @@ namespace Together.AI
             if (v != null)
             {
                 var s = v.S;
+                string made = string.IsNullOrEmpty(s.cookName) ? "" : $", made by {(s.cookName == Name ? "you" : s.cookName)}";
+                if (v.ForDrink)
+                {
+                    if (s.bits.Count == 0 && s.water <= 0.05f) return s.dirty ? "It is dirty: it wants washing at the sink. " : "It is empty and clean. ";
+                    string drink = Food.DishName(s);
+                    if (!Drinks.Drinkable(s, v.Id) || (v.kind == Vessel.Kind.Brewer && Drinks.OwnCups(v.Id) == 0)) return $"In it: {drink}{made}. ";
+                    return $"In it: {drink}{made}. It can be drunk (the eat tool). ";
+                }
                 if (s.bits.Count == 0) return s.dirty ? "It is dirty: it wants washing at the sink. " : s.water > 0.05f ? "There is water in it. " : "It is empty and clean. ";
                 string what = s.dish ?? Food.DishName(s);
-                string made = string.IsNullOrEmpty(s.cookName) ? "" : $", made by {(s.cookName == Name ? "you" : s.cookName)}";
                 return v.Cooks ? $"In it: {what} ({HowItIs(s)}{(v.Hot ? ", on the heat" : "")}{made}). " : $"On it: {what}{made}. It can be eaten (the eat tool). ";
             }
             var f = p.GetComponent<FoodItem>();
@@ -103,6 +110,7 @@ namespace Together.AI
                 string room = RoomOf(v.transform.position);
                 if (s.bits.Count == 0) { lines.Add($"a dirty {name} in the {room}"); continue; }
                 string what = s.dish ?? Food.DishName(s);
+                if (v.ForDrink) { lines.Add($"a {name} of {Food.DishName(s)} in the {room}"); continue; }
                 lines.Add(v.Cooks ? $"a {name} in the {room} with {what} in it ({HowItIs(s)}{(v.Hot ? ", on the heat" : "")})" : $"a {name} of {what} in the {room}, ready to eat");
             }
             var loose = Placed.All.Values.Where(p => p != null && p.gameObject.activeInHierarchy && p.GetComponent<FoodItem>() != null && Openable.Holding(p.Bounds.center) == null)
@@ -166,6 +174,7 @@ namespace Together.AI
                 return $"you ate {(food.Ing.uses > 1 ? "some of the " : "the ")}{name}. Simple and nice.";
             }
             var s = vessel.S;
+            if (vessel.ForDrink) return await DrinkFrom(vessel, key);
             string dish = s.dish ?? Food.DishName(s);
             string cook = s.cookName;
             bool burnt = Food.Doneness(s) == 2;
@@ -178,6 +187,27 @@ namespace Together.AI
             if (q >= 0.72f && !burnt) { Remember($"You loved the {dish}{(by.Length > 0 ? " that" + by : "")}."); result += " You'll remember you loved it. Tell them, if you like!"; }
             else if (burnt || q < 0.3f) { Remember($"You didn't like the {dish}{(by.Length > 0 ? " that" + by : "")}{(burnt ? ": it was burnt" : "")}."); result += " You'll remember that one, and not fondly. (Be kind about it, or tease them.)"; }
             result += " The plate is dirty now: it wants washing at the sink.";
+            return result;
+        }
+
+        /// <summary>A mug drunk in four sips; one cup from a tea set or thermos; one round of chimarrão.</summary>
+        async Task<string> DrinkFrom(Vessel vessel, string key)
+        {
+            var s = vessel.S;
+            if (!Drinks.Drinkable(s, vessel.Id)) return Drinks.Unmade(s) ? "it isn't made yet: it wants hot water from the kettle" : "there is nothing in it to drink";
+            if (vessel.kind == Vessel.Kind.Brewer && Drinks.OwnCups(vessel.Id) == 0) return "that is the pot: it is poured into a mug or a cup to drink";
+            string drink = vessel.kind == Vessel.Kind.Brewer ? Drinks.Name(Drinks.Poured(s, vessel.Id), "teacup") : Food.DishName(s);
+            float q = vessel.kind == Vessel.Kind.Brewer ? Drinks.Quality(Drinks.Poured(s, vessel.Id), "teacup") : Food.Quality(s);
+            string cook = s.cookName;
+            bool once = vessel.kind == Vessel.Kind.Brewer || vessel.Id == Drinks.Gourd;
+            for (int i = 0; i < (once ? 1 : 6) && vessel != null && Drinks.Drinkable(vessel.S, vessel.Id); i++) { Kitchen.Do("bite", new JObject { ["k"] = key }); await Wait(1.4f); }
+            string verdict = Food.Verdict(q, false);
+            string by = string.IsNullOrEmpty(cook) || cook == Name ? "" : $" {cook} made";
+            string result = vessel.Id == Drinks.Gourd ? $"you drank a round of the {drink}{(by.Length > 0 ? " that" + by : "")} through the bomba. {verdict} (Pass it on: it goes round.)"
+                          : once ? $"you drank a cup of the {drink}{(by.Length > 0 ? " that" + by : "")}. {verdict}"
+                          : $"you drank the {drink}{(by.Length > 0 ? " that" + by : "")}. {verdict}";
+            if (q < 0.3f) { Remember($"You didn't like the {drink}{(by.Length > 0 ? " that" + by : "")}."); result += " You'll remember that one, and not fondly."; }
+            if (!once && vessel != null && vessel.S.dirty) result += " The cup wants washing at the sink now.";
             return result;
         }
     }

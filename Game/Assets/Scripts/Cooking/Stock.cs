@@ -19,6 +19,12 @@ namespace Together.Cooking
             if (!Kitchen.Decides) return;
             var net = NetGame.Instance;
             if (net != null) Wallet.Daily(net.playerName);
+            Basics();
+            if (Kitchen.Stocked) Tableware();
+        }
+
+        static void Basics()
+        {
             if (Kitchen.Stocked) return;
             if (Placed.All.Values.Any(p => p != null && p.catalogueId != null && (p.catalogueId.StartsWith("food_") || p.catalogueId.StartsWith("cook_")))) { Kitchen.Stocked = true; Kitchen.SaveSoon(); return; }
             var fridge = Find("fridge");
@@ -61,6 +67,118 @@ namespace Together.Cooking
             Kitchen.Stocked = true;
             Kitchen.SaveSoon();
             Debug.Log($"[Cook] the kitchen is stocked: {n} things");
+        }
+
+        /// <summary>Mugs, a teacup, glasses and the cutlery: in the wall cupboard beside the plates, the cutlery tray in the
+        /// top drawer, two mugs out by the kettle, the tea towel in the next drawer. Once per house (a house stocked before
+        /// they were made gets them the first time this runs).</summary>
+        static void Tableware()
+        {
+            if (Kitchen.StockedTable) return;
+            if (Placed.All.Values.Any(p => p != null && p.catalogueId != null && (Drinks.Cups.Contains(p.catalogueId) || p.catalogueId == "cutlery_tray"))) { Kitchen.StockedTable = true; Kitchen.SaveSoon(); return; }
+            var run = Find("kitchen_run_long");
+            var wall = Find("kitchen_wall_double");
+            var cups = wall ?? run;
+            if (cups == null) return;
+            int n = FillIds(cups, s => s.name.StartsWith("cupboard_2"), "teacup", "teacup", "mug_tall", "glass_tumbler", "glass_tumbler", "glass_tall", "glass_tall");
+            if (run != null)
+            {
+                n += FillIds(run, s => s.name == "drawer_1_1", "cutlery_tray");
+                n += FillIds(run, s => s.name == "drawer_1_2", "tea_towel");
+            }
+            int out_ = 0;
+            // the kitchen's own kettle (not one on a shop shelf down the street); a kitchen without one gets one by the sink
+            Vector3 anchor = (run ?? wall).transform.position;
+            var sink = Sink.All.Where(s => s != null && s.isActiveAndEnabled).OrderBy(s => (s.transform.position - anchor).sqrMagnitude).FirstOrDefault();
+            Vector3 sinkAt = sink != null ? sink.Spout : anchor;
+            Placed KettleHere() => Placed.All.Values.Where(p => p != null && p.gameObject.activeInHierarchy && (p.catalogueId == "kettle" || p.catalogueId == "samovar")
+                    && (p.transform.position - anchor).sqrMagnitude < 6f * 6f && Mathf.Abs(p.transform.position.y - anchor.y) < 2f)
+                .OrderBy(p => (p.transform.position - sinkAt).sqrMagnitude).FirstOrDefault();
+            var kettle = KettleHere();
+            if (kettle == null && run != null && FreeWorktopSpot(run, "kettle", sinkAt, out var kat))
+            {
+                Put("kettle", kat, run.transform.rotation); n++;
+                Physics.SyncTransforms();
+                kettle = KettleHere();
+                Debug.Log("[Cook] the kitchen had no kettle: one is on the worktop by the sink");
+            }
+            if (kettle != null)
+                foreach (var id in new[] { "mug_hearts", "mug" })
+                {
+                    Physics.SyncTransforms();      // (the mug just put down is in the way of the next)
+                    if (BesideOnWorktop(kettle, id, out var at)) { Put(id, at, kettle.transform.rotation); out_++; n++; }
+                }
+            if (out_ < 2) n += FillIds(cups, s => s.name.StartsWith("cupboard_2"), out_ == 0 ? new[] { "mug_hearts", "mug" } : new[] { "mug" });
+            Kitchen.StockedTable = true;
+            Kitchen.SaveSoon();
+            Debug.Log($"[Cook] mugs, cups, glasses and cutlery put in the kitchen: {n} things ({out_} out by the kettle)");
+        }
+
+        /// <summary>A free spot on the worktop beside this thing, for a mug: on the same surface, with nothing in the way.</summary>
+        static bool BesideOnWorktop(Placed by, string id, out Vector3 at)
+        {
+            at = Vector3.zero;
+            var b = by.Bounds;
+            float baseY = b.min.y;
+            var prefab = Resources.Load<GameObject>("Catalogue/" + id);
+            var box = prefab != null ? prefab.GetComponent<BoxCollider>() : null;
+            Vector3 size = box != null ? box.size : new Vector3(0.1f, 0.1f, 0.1f);
+            foreach (float step in new[] { 0.06f, 0.16f, 0.26f })
+                foreach (var dir in new[] { by.transform.right, -by.transform.right, -by.transform.forward })
+                {
+                    Vector3 p = new Vector3(b.center.x, baseY, b.center.z) + dir * (Mathf.Max(b.extents.x, b.extents.z) + size.x * 0.5f + step);
+                    if (!Physics.Raycast(p + Vector3.up * 0.4f, Vector3.down, out var hit, 0.8f, ~0, QueryTriggerInteraction.Ignore)) continue;
+                    if (Mathf.Abs(hit.point.y - baseY) > 0.03f) continue;                      // the worktop, not the floor or a shelf
+                    if (!Worktop(hit.collider)) continue;                                        // not the sink's rim, the dish rack, a chopping board
+                    if (Physics.CheckBox(hit.point + Vector3.up * (size.y * 0.5f + 0.01f), size * 0.5f, Quaternion.identity, ~0, QueryTriggerInteraction.Ignore)) continue;
+                    at = hit.point;
+                    return true;
+                }
+            return false;
+        }
+
+        /// <summary>A free spot on top of a kitchen run for this thing, as near as can be to a point (the sink): on the
+        /// worktop itself (not in the sink, not on the hob), with nothing in the way.</summary>
+        static bool FreeWorktopSpot(Openable run, string id, Vector3 near, out Vector3 at)
+        {
+            at = Vector3.zero;
+            var b = Bounds(run.gameObject);
+            var prefab = Resources.Load<GameObject>("Catalogue/" + id);
+            var box = prefab != null ? prefab.GetComponent<BoxCollider>() : null;
+            Vector3 size = box != null ? box.size : new Vector3(0.2f, 0.25f, 0.2f);
+            float best = float.MaxValue;
+            bool found = false;
+            // the worktop's height: what most of the run's top is (not a tap, a splashback or the bottom of the sink)
+            var heights = new List<float>();
+            for (float x = b.min.x + 0.1f; x < b.max.x - 0.1f; x += 0.08f)
+                for (float z = b.min.z + 0.1f; z < b.max.z - 0.1f; z += 0.08f)
+                    if (Physics.Raycast(new Vector3(x, b.max.y + 0.02f, z), Vector3.down, out var h, b.size.y + 0.02f, ~0, QueryTriggerInteraction.Ignore) && h.point.y > b.min.y + 0.5f)
+                        heights.Add(Mathf.Round(h.point.y * 100f) / 100f);
+            if (heights.Count == 0) return false;
+            float top = heights.GroupBy(y => y).OrderByDescending(g => g.Count()).First().Key;
+            for (float x = b.min.x + 0.1f; x < b.max.x - 0.1f; x += 0.08f)
+                for (float z = b.min.z + 0.1f; z < b.max.z - 0.1f; z += 0.08f)
+                {
+                    if (!Physics.Raycast(new Vector3(x, b.max.y + 0.02f, z), Vector3.down, out var hit, b.size.y + 0.02f, ~0, QueryTriggerInteraction.Ignore)) continue;
+                    if (Mathf.Abs(hit.point.y - top) > 0.02f) continue;                           // the worktop, not down in the sink
+                    if (!Worktop(hit.collider)) continue;
+                    if (Cooker.All.Any(c => c != null && c.RingNear(hit.point, 0.3f) >= 0)) continue;      // not on the hob
+                    if (Sink.All.Any(s => s != null && s.isActiveAndEnabled && new Vector2(s.Basin.x - hit.point.x, s.Basin.z - hit.point.z).magnitude < 0.5f)) continue;      // nor on the drainer
+                    if (Physics.CheckBox(hit.point + Vector3.up * (size.y * 0.5f + 0.012f), new Vector3(size.x * 0.5f + 0.02f, size.y * 0.5f, size.z * 0.5f + 0.02f), run.transform.rotation, ~0, QueryTriggerInteraction.Ignore)) continue;
+                    float d = (hit.point - near).sqrMagnitude;
+                    if (d < best) { best = d; at = hit.point; found = true; }
+                }
+            if (!found) Debug.Log($"[Cook] no free spot on the worktop for a {id} (worktop at {top:0.00} m, {heights.Count} points looked at)");
+            return found;
+        }
+
+        /// <summary>The worktop itself (a kitchen unit's top), not a sink, a dish rack or anything else standing on it.</summary>
+        static bool Worktop(Collider c)
+        {
+            if (c == null || c.GetComponentInParent<Sink>() != null || c.GetComponentInParent<Vessel>() != null || c.GetComponentInParent<ChopBoard>() != null) return false;
+            if (c.name.Contains("Sink") || c.name.Contains("Basin") || c.name.Contains("DishRack") || c.name.Contains("Hob")) return false;
+            var placed = c.GetComponentInParent<Placed>();
+            return placed == null || c.GetComponentInParent<Openable>() != null;
         }
 
         static Bounds Bounds(GameObject go)
@@ -118,7 +236,16 @@ namespace Together.Cooking
                     }
                     Vector3 local = new Vector3(x + size.x / 2f, b.min.y + 0.002f, z - size.z / 2f);
                     Transform space = sp.part != null ? sp.part.t : o.transform;
-                    Put(id, space.TransformPoint(local), o.transform.rotation);
+                    Vector3 world = space.TransformPoint(local);
+                    // on the shelf's own surface (a space's box can start a little below the shelf's top)
+                    float look = Mathf.Min(0.1f, b.size.y * 0.5f);
+                    // (only the cupboard's own shelf counts: not a packet put down beside this one a moment ago)
+                    float top = float.NegativeInfinity;
+                    foreach (var hit in Physics.RaycastAll(world + Vector3.up * look, Vector3.down, look + 0.03f, ~0, QueryTriggerInteraction.Ignore))
+                        if (hit.collider.transform.IsChildOf(o.transform) && hit.collider.GetComponentInParent<Placed>() == o.GetComponentInParent<Placed>())
+                            top = Mathf.Max(top, hit.point.y);
+                    if (top > world.y) world.y = top + 0.001f;
+                    Put(id, world, o.transform.rotation);
                     x += size.x + 0.015f;
                     rowDepth = Mathf.Max(rowDepth, size.z);
                     done++;

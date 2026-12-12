@@ -30,20 +30,51 @@ namespace Together.Cooking
             }
         }
 
+        /// <summary>The pan, plate, cup or teapot this would go in: drinks and what goes in them prefer a cup or a
+        /// teapot; nothing else goes in one.</summary>
         Vessel VesselNear()
         {
             Vessel best = null;
             float bestD = 0.75f * 0.75f;
             Vector3 me = transform.position;
+            var ing = Ing;
+            bool cupThing = Drinks.GoesInCup(ing);
             foreach (var v in Vessel.All)
             {
                 if (v == null || !v.gameObject.activeInHierarchy || v.Key == null) continue;
+                if (v.ForDrink && !cupThing) continue;
+                if (v.ForDrink && v.kind == Vessel.Kind.Brewer && Drinks.RefuseInBrewer(ing, v.Id) != null) continue;
+                if (v.ForDrink && v.Id == Drinks.Gourd && (ing == null || ing.id != "mate_tea")) continue;
                 Vector3 d = v.transform.position - me;
                 if (Mathf.Abs(d.y) > 0.5f) continue;
                 d.y = 0;
-                if (d.sqrMagnitude < bestD) { bestD = d.sqrMagnitude; best = v; }
+                float score = d.sqrMagnitude - (v.ForDrink && cupThing ? 0.15f : 0f);
+                if (score < bestD) { bestD = score; best = v; }
             }
             return best;
+        }
+
+        /// <summary>What to do with something that isn't eaten as it is, said when Use finds nothing to put it in.</summary>
+        static string HowTo(Ingredient ing)
+        {
+            switch (ing.id)
+            {
+                case "tea_bags": return "Tea bags make tea: put one in a mug (hold the box and press E on the mug), then pour on hot water from the kettle.";
+                case "black_tea": return "Loose tea is made in a teapot: put some in (hold it and press E on the teapot), then pour on hot water from the kettle.";
+                case "jasmine_tea": return "Jasmine tea is made in a teapot or a glass: put some leaves in, then pour on hot water from the kettle.";
+                case "mate_tea": return "Erva-mate fills the chimarrão's gourd (or brews in a mug as chá mate) with hot water from the kettle.";
+                case "coffee": return "Ground coffee goes in the coffee machine, or in the cloth filter (the coador) with hot water from the kettle.";
+                case "instant_coffee": return "Instant coffee: a spoonful in a mug, then hot water from the kettle.";
+                case "hot_chocolate": return "Hot chocolate: a spoonful in a mug, then hot water from the kettle (or warm milk in a pan).";
+                case "double_cream": case "custard": return "Pour it over something: put a bowl or a plate of pudding or fruit beside it.";
+                case "mayonnaise": return "Mayonnaise goes with something: on a plate of salad, potatoes, a sandwich.";
+                case "golden_syrup": return "Golden syrup goes on or in something: pancakes, porridge, a sponge.";
+                case "cranberry_sauce": return "Cranberry sauce goes on the plate with a roast dinner.";
+                case "smetana": return "Smetana goes with something: on borscht, pelmeni, blini.";
+                case "ready_icing": return "Ready-to-roll icing goes on a cake.";
+            }
+            if (ing.Seasoning) return "It's for cooking with: put it beside a pan, a pot or a plate to add it.";
+            return ing.chops ? "Put it on the chopping board to chop it, or beside a pan to put it in." : "Put it beside a pan, a pot or a dish to add it.";
         }
 
         ChopBoard BoardUnder()
@@ -54,6 +85,7 @@ namespace Together.Cooking
 
         string AddWords(Ingredient ing, Vessel v)
         {
+            if (v.ForDrink) return v.Id == Drinks.Gourd ? "fill" : ing.form == "liquid" && !ing.Brews ? "pour" : "add";
             string into = Kitchen.Label(v.GetComponent<Placed>().catalogueId) ?? "pan";
             string prep = v.kind == Vessel.Kind.Plate ? " on the " : " in the ";
             if (ing.id == "egg" && !Chopped) return "crack";
@@ -68,6 +100,7 @@ namespace Together.Cooking
             if (ing == null) return null;
             if (ing.id == "crackers") return "take a cracker";
             if (!Chopped && ing.chops && BoardUnder() != null) return "chop";
+            if (ing.id == "coffee" && CoffeeMachine.Near(transform.position, 0.6f) != null) return "add";
             var v = VesselNear();
             if (v != null) return AddWords(ing, v);
             if (ing.rawOk) return ing.Drink ? "drink" : "eat";
@@ -80,10 +113,12 @@ namespace Together.Cooking
             if (ing == null || _p == null || _p.key == null) return;
             if (ing.id == "crackers") { Kitchen.Do("cracker", new JObject { ["f"] = _p.key }); return; }
             if (!Chopped && ing.chops && BoardUnder() != null) { Kitchen.Do("chop", new JObject { ["f"] = _p.key }); return; }
+            var machine = ing.id == "coffee" ? CoffeeMachine.Near(transform.position, 0.6f) : null;
+            if (machine != null) { Kitchen.Do("coffee", new JObject { ["k"] = machine.Key, ["do"] = "grounds", ["f"] = _p.key }); return; }
             var v = VesselNear();
             if (v != null) { Kitchen.Do("add", new JObject { ["f"] = _p.key, ["k"] = v.Key }); return; }
             if (ing.rawOk) { Kitchen.Do("eatraw", new JObject { ["f"] = _p.key }); return; }
-            Games.GamesHub.Hint(ing.chops ? "Put it on the chopping board to chop it, or beside a pan to put it in." : "Put it beside a pan, a pot or a dish to add it.", 3.5f);
+            Games.GamesHub.Hint(HowTo(ing), 4.5f);
         }
     }
 
@@ -476,6 +511,8 @@ namespace Together.Cooking
         public string Word(FirstPersonController me)
         {
             var v = HeldWet(out bool food);
+            if (v != null && v.ForDrink && (food || v.S.water > 0.02f)) return "empty";
+            if (v != null && v.kind == Vessel.Kind.Cup && v.Id != Drinks.Gourd && !v.S.dirty) return "fill";
             if (v != null && v.S.water > 0.02f) return food ? "drain" : "pour away";
             if (v != null && food) return "food goes in the bin";
             return Running ? "off" : "run";
@@ -486,6 +523,8 @@ namespace Together.Cooking
             if (Key == null) return;
             var v = HeldWet(out bool food);
             if (v != null && (v.S.water > 0.02f || food)) { Kitchen.Do("tip", new JObject { ["k"] = v.Key, ["to"] = Key }); return; }
+            var cup = Player.Hands.Instance != null && Player.Hands.Instance.Held != null ? Player.Hands.Instance.Held.GetComponent<Vessel>() : null;
+            if (cup != null && cup.kind == Vessel.Kind.Cup && cup.Id != Drinks.Gourd && cup.Key != null && !cup.S.dirty) { Kitchen.Do("tapfill", new JObject { ["k"] = cup.Key, ["s"] = Key }); return; }
             Kitchen.Do("tap", new JObject { ["s"] = Key, ["on"] = !Running });
         }
 
@@ -500,11 +539,13 @@ namespace Together.Cooking
             foreach (var v in Vessel.All)
             {
                 if (v == null || v.Key == null || !v.gameObject.activeInHierarchy) continue;
-                if (v.kind != Vessel.Kind.Pot && v.kind != Vessel.Kind.Pan && v.kind != Vessel.Kind.Bowl) continue;
+                if (v.kind != Vessel.Kind.Pot && v.kind != Vessel.Kind.Pan && v.kind != Vessel.Kind.Bowl && v.kind != Vessel.Kind.Cup) continue;
                 if (!Near(v.transform.position)) continue;
                 var s = v.S;
                 if (s.water >= 1f) continue;
-                s.water = Mathf.Min(1f, s.water + dt / 3f);
+                if (v.kind == Vessel.Kind.Cup && (s.dirty || v.Id == Drinks.Gourd)) continue;      // (dirty ones are washed; the gourd's thermos takes the kettle's water)
+                if (v.kind == Vessel.Kind.Cup) { s.cup = v.Id; s.dish = null; s.bites = s.bitesOf = 0; }
+                s.water = Mathf.Min(1f, s.water + dt / (v.kind == Vessel.Kind.Cup ? 1.2f : 3f));
                 Kitchen.Heated(v.Key);
             }
             if (!RunningSince.TryGetValue(key, out float since)) RunningSince[key] = since = Time.time;

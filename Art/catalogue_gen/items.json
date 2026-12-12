@@ -4958,6 +4958,97 @@
    "p": "one torn half of a pulled cracker",
    "size": 0.18,
    "faces": 3000
+  },
+  {
+   "id": "mug",
+   "cat": "kitchen",
+   "p": "mug, cream with a pink band",
+   "size": 0.11,
+   "faces": 5000
+  },
+  {
+   "id": "mug_hearts",
+   "cat": "kitchen",
+   "p": "mug, pink with little white hearts",
+   "size": 0.11,
+   "faces": 7000
+  },
+  {
+   "id": "mug_tall",
+   "cat": "kitchen",
+   "p": "tall latte mug, mint with a cream rim",
+   "size": 0.125,
+   "faces": 5000
+  },
+  {
+   "id": "teacup",
+   "cat": "kitchen",
+   "p": "teacup and saucer: white porcelain, gold rims, little pink flowers",
+   "size": 0.152,
+   "faces": 13000
+  },
+  {
+   "id": "glass_tumbler",
+   "cat": "kitchen",
+   "p": "drinking glass, a tumbler",
+   "size": 0.092,
+   "faces": 2500
+  },
+  {
+   "id": "glass_tall",
+   "cat": "kitchen",
+   "p": "tall drinking glass",
+   "size": 0.148,
+   "faces": 2500
+  },
+  {
+   "id": "fork",
+   "cat": "kitchen",
+   "p": "dinner fork, stainless steel",
+   "size": 0.19,
+   "faces": 1500
+  },
+  {
+   "id": "table_knife",
+   "cat": "kitchen",
+   "p": "table knife, stainless steel",
+   "size": 0.215,
+   "faces": 1500
+  },
+  {
+   "id": "spoon",
+   "cat": "kitchen",
+   "p": "spoon, stainless steel",
+   "size": 0.19,
+   "faces": 2500
+  },
+  {
+   "id": "teaspoon",
+   "cat": "kitchen",
+   "p": "teaspoon, stainless steel",
+   "size": 0.135,
+   "faces": 2500
+  },
+  {
+   "id": "chopsticks",
+   "cat": "kitchen",
+   "p": "chopsticks on a rest: red lacquer, gold bands, a little white fish rest",
+   "size": 0.24,
+   "faces": 3500
+  },
+  {
+   "id": "cutlery_tray",
+   "cat": "kitchen",
+   "p": "cutlery tray: forks, knives, spoons, teaspoons and chopsticks in a beech organiser",
+   "size": 0.37,
+   "faces": 24000
+  },
+  {
+   "id": "tea_towel",
+   "cat": "kitchen",
+   "p": "folded tea towel, red and white stripes",
+   "size": 0.22,
+   "faces": 1500
   }
  ]
 }

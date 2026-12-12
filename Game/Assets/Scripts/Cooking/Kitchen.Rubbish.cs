@@ -111,6 +111,7 @@ namespace Together.Cooking
                 {
                     var s = Of(k);
                     string to = (string)a["to"];
+                    if (DrinkVessel(k, out var dv)) { TipDrink(k, s, dv, to, by, who); break; }
                     Sink sink = Sink.All.FirstOrDefault(x => x != null && x.Key == to);
                     if (sink != null)
                     {

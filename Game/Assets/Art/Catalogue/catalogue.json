@@ -11537,14 +11537,12 @@
     0.1,
     0.239
    ],
-   "tris": 4805,
+   "tris": 4585,
    "materials": {
     "fabric_leather_brown": "#5A3620",
     "wood_cuia_gourd": "#6E4024",
     "wood_cuia_light": "#9A6236",
     "metal_silver": "#C9CCCF",
-    "plant_erva_mate": "#6E9B32",
-    "plant_erva_wet": "#4A6E24",
     "metal_gold": "#D4AA45",
     "metal_steel_brushed": "#A9ADB0",
     "plastic_black": "#1E1E1E",
@@ -11554,6 +11552,26 @@
    "fbx": "Assets/Art/Catalogue/kitchen/chimarrao.fbx",
    "thumb": "Art/catalogue/final/kitchen/chimarrao.png",
    "set": "brazil"
+  },
+  {
+   "id": "chopsticks",
+   "cat": "kitchen",
+   "name": "chopsticks on a rest: red lacquer, gold bands, a little white fish rest",
+   "size": [
+    0.24,
+    0.053,
+    0.014
+   ],
+   "tris": 1540,
+   "materials": {
+    "ceramic_rest_white": "#FBF8F2",
+    "ceramic_rest_blue": "#4B6FB3",
+    "wood_chopstick_red": "#B8333B",
+    "metal_chopstick_gold": "#D9B45E",
+    "wood_chopstick_bare": "#E8D2A8"
+   },
+   "fbx": "Assets/Art/Catalogue/kitchen/chopsticks.fbx",
+   "thumb": "Art/catalogue/final/kitchen/chopsticks.png"
   },
   {
    "id": "chugunok",
@@ -11624,7 +11642,7 @@
     0.181,
     0.312
    ],
-   "tris": 4498,
+   "tris": 4474,
    "materials": {
     "wood_stand_light": "#B9895A",
     "metal_wire": "#9A9EA2",
@@ -11632,7 +11650,6 @@
     "fabric_coador_clean": "#EDE3CF",
     "metal_enamel_white": "#F1EFEA",
     "metal_enamel_blue": "#2D4E8C",
-    "paint_coffee": "#3A2214",
     "metal_tin_red": "#B8282A",
     "metal_tin_gold": "#C9A040"
    },
@@ -12074,6 +12091,27 @@
    ]
   },
   {
+   "id": "cutlery_tray",
+   "cat": "kitchen",
+   "name": "cutlery tray: forks, knives, spoons, teaspoons and chopsticks in a beech organiser",
+   "size": [
+    0.33,
+    0.37,
+    0.048
+   ],
+   "tris": 24000,
+   "materials": {
+    "wood_tray_beech": "#E2BC8A",
+    "wood_tray_endgrain": "#CDA273",
+    "metal_cutlery_steel": "#D3D7DC",
+    "wood_chopstick_red": "#B8333B",
+    "metal_chopstick_gold": "#D9B45E",
+    "wood_chopstick_bare": "#E8D2A8"
+   },
+   "fbx": "Assets/Art/Catalogue/kitchen/cutlery_tray.fbx",
+   "thumb": "Art/catalogue/final/kitchen/cutlery_tray.png"
+  },
+  {
    "id": "delivery_crate",
    "cat": "kitchen",
    "name": "wooden crate that shopping is delivered in",
@@ -12240,6 +12278,22 @@
      ]
     }
    ]
+  },
+  {
+   "id": "fork",
+   "cat": "kitchen",
+   "name": "dinner fork, stainless steel",
+   "size": [
+    0.19,
+    0.027,
+    0.009
+   ],
+   "tris": 1372,
+   "materials": {
+    "metal_cutlery_steel": "#D3D7DC"
+   },
+   "fbx": "Assets/Art/Catalogue/kitchen/fork.fbx",
+   "thumb": "Art/catalogue/final/kitchen/fork.png"
   },
   {
    "id": "fridge_retro",
@@ -12450,20 +12504,51 @@
     0.324,
     0.291
    ],
-   "tris": 4412,
+   "tris": 4364,
    "materials": {
     "metal_steel_tray": "#B9BDC0",
     "plastic_thermos_red": "#B8262A",
     "metal_chrome": "#C8CCD0",
     "plastic_white": "#F1EFEA",
     "glass_cup": "#D9E7E4",
-    "paint_coffee": "#3A2214",
     "ceramic_sugar_bowl": "#F4F1EA",
     "paint_sugar": "#FBFAF4"
    },
    "fbx": "Assets/Art/Catalogue/kitchen/garrafa_termica.fbx",
    "thumb": "Art/catalogue/final/kitchen/garrafa_termica.png",
    "set": "brazil"
+  },
+  {
+   "id": "glass_tall",
+   "cat": "kitchen",
+   "name": "tall drinking glass",
+   "size": [
+    0.065,
+    0.065,
+    0.15
+   ],
+   "tris": 2500,
+   "materials": {
+    "glass_tall_clear": "#E3EFF2"
+   },
+   "fbx": "Assets/Art/Catalogue/kitchen/glass_tall.fbx",
+   "thumb": "Art/catalogue/final/kitchen/glass_tall.png"
+  },
+  {
+   "id": "glass_tumbler",
+   "cat": "kitchen",
+   "name": "drinking glass, a tumbler",
+   "size": [
+    0.07,
+    0.07,
+    0.098
+   ],
+   "tris": 2500,
+   "materials": {
+    "glass_tumbler_clear": "#E6F1F3"
+   },
+   "fbx": "Assets/Art/Catalogue/kitchen/glass_tumbler.fbx",
+   "thumb": "Art/catalogue/final/kitchen/glass_tumbler.png"
   },
   {
    "id": "gongfu_tea_tray",
@@ -12474,13 +12559,12 @@
     0.32,
     0.21
    ],
-   "tris": 8924,
+   "tris": 8756,
    "materials": {
     "wood_ebony_tray": "#3A2518",
     "wood_tray_slat": "#4E3322",
     "ceramic_yixing_clay": "#7A3B2A",
     "ceramic_celadon_cup": "#C9DCC4",
-    "paint_tea_amber": "#B5651D",
     "glass_pitcher": "#D9E7E4",
     "wood_bamboo": "#C9A66B",
     "ceramic_toad_gold": "#C9962F"
@@ -13511,6 +13595,58 @@
    "set": "brazil"
   },
   {
+   "id": "mug",
+   "cat": "kitchen",
+   "name": "mug, cream with a pink band",
+   "size": [
+    0.112,
+    0.083,
+    0.097
+   ],
+   "tris": 5000,
+   "materials": {
+    "ceramic_mug_cream": "#FBF3E4",
+    "ceramic_mug_inside": "#FFFAF2",
+    "ceramic_mug_pink": "#F3A9BD"
+   },
+   "fbx": "Assets/Art/Catalogue/kitchen/mug.fbx",
+   "thumb": "Art/catalogue/final/kitchen/mug.png"
+  },
+  {
+   "id": "mug_hearts",
+   "cat": "kitchen",
+   "name": "mug, pink with little white hearts",
+   "size": [
+    0.113,
+    0.086,
+    0.093
+   ],
+   "tris": 7000,
+   "materials": {
+    "ceramic_mug_rose": "#F6B3C6",
+    "ceramic_mug_white": "#FFFDF8"
+   },
+   "fbx": "Assets/Art/Catalogue/kitchen/mug_hearts.fbx",
+   "thumb": "Art/catalogue/final/kitchen/mug_hearts.png"
+  },
+  {
+   "id": "mug_tall",
+   "cat": "kitchen",
+   "name": "tall latte mug, mint with a cream rim",
+   "size": [
+    0.109,
+    0.081,
+    0.123
+   ],
+   "tris": 5000,
+   "materials": {
+    "ceramic_mug_mint": "#BDE3D3",
+    "ceramic_mug_rim": "#FBF4E6"
+   },
+   "fbx": "Assets/Art/Catalogue/kitchen/mug_tall.fbx",
+   "thumb": "Art/catalogue/final/kitchen/mug_tall.png"
+  },
+  {
    "id": "panela_barro",
    "cat": "kitchen",
    "name": "Panela de barro: black clay cooking pot with its lid",
@@ -13734,17 +13870,14 @@
     0.214,
     0.158
    ],
-   "tris": 3452,
+   "tris": 3212,
    "materials": {
     "ceramic_porcelain_white": "#F4F2EC",
     "paint_sugar": "#FBFAF4",
     "metal_nickel_silver": "#C5C3B8",
     "metal_nickel_shadow": "#7E7C74",
     "paint_star_red": "#B8202A",
-    "glass_faceted": "#E3EEF0",
-    "paint_tea_amber": "#9A4E14",
-    "plant_lemon_rind": "#E8C42A",
-    "plant_lemon_slice": "#F4E06A"
+    "glass_faceted": "#E3EEF0"
    },
    "fbx": "Assets/Art/Catalogue/kitchen/podstakannik.fbx",
    "thumb": "Art/catalogue/final/kitchen/podstakannik.png",
@@ -13909,6 +14042,22 @@
    "thumb": "Art/catalogue/final/kitchen/spice_rack.png"
   },
   {
+   "id": "spoon",
+   "cat": "kitchen",
+   "name": "spoon, stainless steel",
+   "size": [
+    0.184,
+    0.042,
+    0.011
+   ],
+   "tris": 1700,
+   "materials": {
+    "metal_cutlery_steel": "#D3D7DC"
+   },
+   "fbx": "Assets/Art/Catalogue/kitchen/spoon.fbx",
+   "thumb": "Art/catalogue/final/kitchen/spoon.png"
+  },
+  {
    "id": "stand_mixer",
    "cat": "kitchen",
    "name": "stand mixer, pastel pink",
@@ -14001,6 +14150,22 @@
    "recolour": true
   },
   {
+   "id": "table_knife",
+   "cat": "kitchen",
+   "name": "table knife, stainless steel",
+   "size": [
+    0.217,
+    0.021,
+    0.012
+   ],
+   "tris": 988,
+   "materials": {
+    "metal_cutlery_steel": "#D3D7DC"
+   },
+   "fbx": "Assets/Art/Catalogue/kitchen/table_knife.fbx",
+   "thumb": "Art/catalogue/final/kitchen/table_knife.png"
+  },
+  {
    "id": "tea_set_01",
    "cat": "kitchen",
    "name": "Tea Set 1",
@@ -14025,6 +14190,42 @@
    "recolour": true
   },
   {
+   "id": "tea_towel",
+   "cat": "kitchen",
+   "name": "folded tea towel, red and white stripes",
+   "size": [
+    0.22,
+    0.151,
+    0.015
+   ],
+   "tris": 540,
+   "materials": {
+    "fabric_towel_white": "#FAF6EE",
+    "fabric_towel_red": "#D9505A"
+   },
+   "fbx": "Assets/Art/Catalogue/kitchen/tea_towel.fbx",
+   "thumb": "Art/catalogue/final/kitchen/tea_towel.png"
+  },
+  {
+   "id": "teacup",
+   "cat": "kitchen",
+   "name": "teacup and saucer: white porcelain, gold rims, little pink flowers",
+   "size": [
+    0.151,
+    0.151,
+    0.064
+   ],
+   "tris": 13000,
+   "materials": {
+    "ceramic_teacup_white": "#FDFBF6",
+    "metal_teacup_gold": "#D8B262",
+    "ceramic_teacup_leaf": "#8FC59A",
+    "ceramic_teacup_rose": "#F19AB3"
+   },
+   "fbx": "Assets/Art/Catalogue/kitchen/teacup.fbx",
+   "thumb": "Art/catalogue/final/kitchen/teacup.png"
+  },
+  {
    "id": "teapot_set",
    "cat": "kitchen",
    "name": "teapot with two cups",
@@ -14038,11 +14239,26 @@
     "wood_pale": "#E8C9A8",
     "ceramic_pink": "#FFD9DE",
     "metal_brass": "#D9B36A",
-    "ceramic_cream": "#F6F0E8",
-    "tea": "#C97B4A"
+    "ceramic_cream": "#F6F0E8"
    },
    "fbx": "Assets/Art/Catalogue/kitchen/teapot_set.fbx",
    "thumb": "Art/catalogue/final/kitchen/teapot_set.png"
+  },
+  {
+   "id": "teaspoon",
+   "cat": "kitchen",
+   "name": "teaspoon, stainless steel",
+   "size": [
+    0.13,
+    0.03,
+    0.009
+   ],
+   "tris": 1700,
+   "materials": {
+    "metal_cutlery_steel": "#D3D7DC"
+   },
+   "fbx": "Assets/Art/Catalogue/kitchen/teaspoon.fbx",
+   "thumb": "Art/catalogue/final/kitchen/teaspoon.png"
   },
   {
    "id": "toaster",

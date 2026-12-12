@@ -1,0 +1,19 @@
+{
+ "id": "chopsticks",
+ "cat": "kitchen",
+ "size": [
+  0.24,
+  0.053,
+  0.014
+ ],
+ "tris": 1540,
+ "tris_modelled": 1540,
+ "materials": {
+  "ceramic_rest_white": "#FBF8F2",
+  "ceramic_rest_blue": "#4B6FB3",
+  "wood_chopstick_red": "#B8333B",
+  "metal_chopstick_gold": "#D9B45E",
+  "wood_chopstick_bare": "#E8D2A8"
+ },
+ "marks": {}
+}

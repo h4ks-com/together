@@ -1,0 +1,26 @@
+{
+ "id": "glass_tall",
+ "cat": "kitchen",
+ "size": [
+  0.065,
+  0.065,
+  0.15
+ ],
+ "tris": 2500,
+ "tris_modelled": 3936,
+ "materials": {
+  "glass_tall_clear": "#E3EFF2"
+ },
+ "marks": {
+  "floor": [
+   0.5,
+   0.087,
+   0.5
+  ],
+  "rim": [
+   0.963,
+   0.951,
+   0.5
+  ]
+ }
+}

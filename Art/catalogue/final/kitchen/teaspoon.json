@@ -1,0 +1,15 @@
+{
+ "id": "teaspoon",
+ "cat": "kitchen",
+ "size": [
+  0.13,
+  0.03,
+  0.009
+ ],
+ "tris": 1700,
+ "tris_modelled": 1700,
+ "materials": {
+  "metal_cutlery_steel": "#D3D7DC"
+ },
+ "marks": {}
+}

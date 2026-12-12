@@ -34,9 +34,6 @@ for k in range(16):
     a = 2 * math.pi * k / 16
     cu.append(W.on_turned('band', gr, (0, 0, 0), a, 0.118, [('rect', 0, 0, 0.012, 0.008, silver), ('disc', 0, 0, 0.003, 0.003, gourd)]))
 # erva heaped to one side, a wet hollow on the other
-ev = [tk.blob('erva', (0.01, 0.0, 0.13), (0.035, 0.036, 0.014), erva, c, segs=14, rings=8)]
-ev.append(W.flat('erva_wet', (-0.016, 0.0, 0.1335), (1, 0, 0), (0, 1, 0), [('disc', 0, 0, 0.017, 0.022, erva_dk)], c))
-cu += ev
 # bomba
 cu.append(tk.rod('bomba', (-0.018, 0.0, 0.08), (-0.04, 0.0, 0.25), 0.0035, silver, c, segs=8))
 cu.append(tk.lathe('bomba_filter', [(0.0, 0.0), (0.009, 0.004), (0.01, 0.02), (0.004, 0.03), (0.0, 0.03)], (-0.018, 0.0, 0.07), silver, c, segs=12, resample=2))
@@ -55,4 +52,6 @@ pk.append(W.flat('pack_label', (-0.12, -0.0305, 0.09), (1, 0, 0), (0, 0, 1), [('
 pk.append(W.glyphs('pack_txt', 'ERVA MATE', (-0.12, -0.031, 0.065), (1, 0, 0), (0, 0, 1), 0.009, pack, depth=0.0, font='sans'))
 K.piece('erva_pack', pk)
 tk.join(parts, 'chimarrao')
+K.mark('floor', (0.0, 0.0, 0.104))
+K.mark('rim', (0.038, 0.0, 0.134))
 K.finish()

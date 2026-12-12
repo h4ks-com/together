@@ -36,10 +36,9 @@ for k in range(6):
     a = math.radians(-60 + k * 24)
     x, y = 0.06 + math.cos(a) * 0.1, math.sin(a) * 0.1
     parts.append(tk.lathe('cup', [(0.0, 0.0), (0.012, 0.0), (0.014, 0.004), (0.02, 0.025), (0.022, 0.03), (0.019, 0.03), (0.0, 0.006)], (x, y, T), cup, c, segs=18, resample=3))
-    parts.append(W.flat('tea', (x, y, T + 0.024), (1, 0, 0), (0, 1, 0), [('disc', 0, 0, 0.017, 0.017, tea)], c))
+    K.mark('cup_%d' % (k + 1), (x, y, T + 0.006))
 # fairness pitcher
 parts.append(tk.lathe('pitcher', [(0.0, 0.0), (0.03, 0.0), (0.034, 0.04), (0.03, 0.08), (0.036, 0.09), (0.0, 0.086)], (0.02, 0.1, T), glass, c, segs=20, resample=3))
-parts.append(W.flat('pitcher_tea', (0.02, 0.1, T + 0.04), (1, 0, 0), (0, 1, 0), [('disc', 0, 0, 0.032, 0.032, tea)], c))
 # gaiwan
 gw = (-0.19, -0.09, T)
 parts.append(tk.lathe('saucer', [(0.0, 0.0), (0.04, 0.0), (0.045, 0.008), (0.0, 0.004)], gw, cup, c, segs=22, resample=2))
@@ -55,4 +54,7 @@ parts.append(tk.blob('toad_head', (-0.03, -0.128, T + 0.026), (0.02, 0.014, 0.01
 for sx in (-1, 1):
     parts.append(tk.blob('toad_eye', (-0.03 + sx * 0.012, -0.13, T + 0.036), (0.005, 0.005, 0.005), gold, c, segs=6, rings=4))
 tk.join(parts, 'gongfu_tea_tray')
+K.mark('floor', (pot[0], pot[1], pot[2] + 0.004))
+K.mark('rim', (pot[0] + 0.028, pot[1], pot[2] + 0.064))
+K.mark('cuprim', (0.06 + 0.1 * math.cos(math.radians(-60)) + 0.02, 0.1 * math.sin(math.radians(-60)), T + 0.028))
 K.finish()

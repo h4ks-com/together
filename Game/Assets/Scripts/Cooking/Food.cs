@@ -28,6 +28,9 @@ namespace Together.Cooking
         public bool Drink => flags.IndexOf('d') >= 0;
         public bool Snack => flags.IndexOf('e') >= 0;
         public bool Christmassy => flags.IndexOf('x') >= 0;
+        /// <summary>Tea, coffee, maté, cocoa: made into a drink with hot water (in a cup, a teapot, the coffee machine),
+        /// never drunk or eaten as it is.</summary>
+        public bool Brews => flags.IndexOf('b') >= 0;
         /// <summary>What it is called in a dish's name ("chicken" for breasts and thighs, "beef" for strips and mince).</summary>
         public string tag;
     }
@@ -125,7 +128,7 @@ namespace Together.Cooking
         }
 
         /// <summary>The name of what is in a pan, a dish, a bowl or on a plate.</summary>
-        public static string DishName(VesselState s) => Dishes.Name(s);
+        public static string DishName(VesselState s) => s.cup != null ? Drinks.Name(s, s.cup) : Dishes.Name(s);
 
         /// <summary>How well cooked through counts for, before what makes a dish better (seasoning, a proper mix,
         /// cooled rice for frying, a basted roast, gravy from the roast's juices): those lift it to "Perfect!".</summary>
@@ -135,6 +138,7 @@ namespace Together.Cooking
         /// seasoning, rice boiled and cooled before it was fried, a basted and rested roast make it "Perfect!".</summary>
         public static float Quality(VesselState s)
         {
+            if (s.cup != null) return Drinks.Quality(s, s.cup);
             if (s.portions != null && s.portions.Count > 1) return Dishes.PlateQuality(s);
             var body = Body(s).ToList();
             if (body.Count == 0) body = s.bits.ToList();         // (a sauce, gravy, tea: all of it counts)
@@ -231,6 +235,7 @@ namespace Together.Cooking
         public bool carvedEarly;       // carved before it had rested
         public bool carved;
         public List<Portion> portions = new List<Portion>();      // plates: the helpings on it
+        public string cup;             // a cup, a glass, a teapot, the coffee filter, the gourd: its catalogue id (what is in it is a drink, named by Drinks)
 
         public VesselState Copy()
         {
