@@ -13524,9 +13524,9 @@
    "materials": {
     "paint_pink": "#FFC4D6",
     "plastic_cream": "#FFF6EE",
-    "glass_smoked": "#3E3A44",
     "plastic_black": "#2B2730",
     "paint_pink_dark": "#F2A7BE",
+    "glass_smoked": "#3E3A44",
     "metal_chrome": "#DDE2E6"
    },
    "fbx": "Assets/Art/Catalogue/kitchen/microwave.fbx",
@@ -13826,12 +13826,11 @@
     0.329,
     1.412
    ],
-   "tris": 3352,
+   "tris": 3328,
    "materials": {
     "wood_pilao": "#8A6440",
     "wood_pilao_adze": "#6E4C2E",
-    "wood_pilao_worn": "#A98A66",
-    "wood_pilao_inside": "#3A2818"
+    "wood_pilao_worn": "#A98A66"
    },
    "fbx": "Assets/Art/Catalogue/kitchen/pilao.fbx",
    "thumb": "Art/catalogue/final/kitchen/pilao.png",
@@ -13955,20 +13954,28 @@
    "cat": "kitchen",
    "name": "cute rice cooker",
    "size": [
-    0.279,
-    0.3,
+    0.29,
+    0.299,
     0.286
    ],
    "tris": 3000,
    "materials": {
     "paint_pink": "#FFC4D6",
-    "paint_cream": "#F6E7CF",
+    "metal_chrome": "#DDE2E6",
     "plastic_black": "#2B2730",
+    "paint_cream": "#F6E7CF",
     "glass_smoked": "#3E3A44",
     "plastic_cream": "#FFF6EE"
    },
    "fbx": "Assets/Art/Catalogue/kitchen/rice_cooker.fbx",
-   "thumb": "Art/catalogue/final/kitchen/rice_cooker.png"
+   "thumb": "Art/catalogue/final/kitchen/rice_cooker.png",
+   "parts": [
+    {
+     "name": "lid",
+     "kind": "lid"
+    }
+   ],
+   "insides": []
   },
   {
    "id": "russian_food_cans_01",
@@ -14265,11 +14272,11 @@
    "cat": "kitchen",
    "name": "retro toaster",
    "size": [
-    0.3,
+    0.302,
     0.214,
     0.176
    ],
-   "tris": 1084,
+   "tris": 1272,
    "materials": {
     "paint_red": "#F4A09A",
     "metal_chrome": "#DDE2E6",

@@ -223,7 +223,7 @@ namespace Together.Cooking
 
         void Start() { _p = GetComponent<Placed>(); if (_p != null) _p.label = "paper crown"; }
 
-        public string Word(FirstPersonController me) => _head == null ? "put it on" : null;
+        public string Word(FirstPersonController me) => _head == null ? "wear" : null;
 
         public void Use(FirstPersonController by)
         {

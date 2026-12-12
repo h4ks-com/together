@@ -27,9 +27,13 @@ parts.append(tk.blob('dial', (0.112, 0.02, 0.24), (0.008, 0.018, 0.018), dark, c
 # steel bowl on the base platform, turned with a rolled rim
 parts.append(tk.lathe('bowl', [(0.0, 0.0), (0.07, 0.0), (0.09, 0.02), (0.108, 0.09), (0.115, 0.12), (0.1, 0.122),
                                (0.096, 0.1), (0.08, 0.035), (0.0, 0.03)], (0.0, -0.02, 0.12), steel, c, segs=40))
-# beater: a rod and a teardrop head
-parts.append(tk.rod('beater_shaft', (0.0, -0.02, 0.3), (0.0, -0.02, 0.1), 0.01, steel, c, segs=8))
-parts.append(tk.blob('beater', (0.0, -0.02, 0.095), (0.035, 0.035, 0.05), steel, c, segs=14, rings=10))
+# beater: a rod and a teardrop head, hanging from the head into the bowl (it turns while the mixer runs)
+K.piece('beater', [tk.rod('beater_shaft', (0.0, -0.02, 0.3), (0.0, -0.02, 0.16), 0.01, steel, c, segs=8),
+                   tk.blob('beater', (0.0, -0.02, 0.2), (0.035, 0.035, 0.045), steel, c, segs=14, rings=10)],
+        origin=(0.0, -0.02, 0.3))
+# the bowl's floor and rim (the game shows what is in it)
+K.mark('floor', (0.0, -0.02, 0.152))
+K.mark('rim', (0.098, -0.02, 0.238))
 # cream recipe card holder on the back
 parts.append(tk.box('card_holder', -0.04, 0.128, 0.12, 0.04, 0.14, 0.2, cream, c, bevel=0.005, segs=2))
 

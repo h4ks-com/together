@@ -306,6 +306,39 @@ namespace Together.Cooking
             "bake | baked {fruit} | #fruit",
             "bake | baked eggs | egg",
 
+            // ---- mixed (in the stand mixer)
+            "mix | chocolate buttercream | butter icing_sugar cocoa|chocolate !@flour",
+            "mix | buttercream | butter icing_sugar !@flour",
+            "mix | Chantilly cream | double_cream icing_sugar|sugar|vanilla !@flour !egg",
+            "mix | whipped cream | double_cream !@flour !egg",
+            "mix | {fruit }fool | #fruit double_cream|yoghurt|custard !@flour",
+            "mix | meringue | egg @sweet !@flour !butter !milk",
+            "mix | mashed potato | potato^B",
+            "mix | brigadeiro mixture | condensed_milk cocoa|chocolate|hot_chocolate",
+            "mix | pão de queijo dough | tapioca_starch @cheese|egg",
+            "mix | bolo de fubá batter | fuba egg",
+            "mix | gingerbread dough | @flour ginger|cinnamon golden_syrup|honey|brown_sugar",
+            "mix | carrot cake batter | carrot @flour egg",
+            "mix | chocolate cake batter | @flour egg @sweet chocolate|cocoa",
+            "mix | banana bread batter | @flour egg @sweet banana",
+            "mix | {fruit }cake batter | @flour egg @sweet #fruit",
+            "mix | cake batter | @flour egg @sweet",
+            "mix | Yorkshire pudding batter | @flour egg milk !@sweet",
+            "mix | pancake batter | @flour egg|milk|kefir",
+            "mix | bread dough | @flour yeast",
+            "mix | biscuit dough | @flour @sweet butter",
+            "mix | crumble topping | @flour|oats butter",
+            "mix | pastry | @flour butter|suet",
+            "mix | scone dough | @flour @cheese",
+
+            // ---- pounded (in the pilão)
+            "pound | paçoca de carne seca | carne_seca cassava_flour",
+            "pound | paçoca de amendoim | peanut_butter|pacoca cassava_flour|@sweet",
+            "pound | alho socado | garlic salt !#meat",
+            "pound | tempero | garlic onion|spring_onion|parsley|coriander|chilli !#meat",
+            "pound | pounded {meat} | #meat",
+            "pound | crushed spices | 2#spice",
+
             // ---- put together cold
             "raw | Romeu e Julieta | guava_paste @cheese",
             "raw | strawberries and cream | strawberry double_cream",
@@ -433,8 +466,12 @@ namespace Together.Cooking
             return name.Trim();
         }
 
+        /// <summary>Is this ingredient one of a group ("bread": bread, rye bread, rolls, a baguette, pão francês)?</summary>
+        public static bool InGroup(string group, string id) => id != null && Groups.TryGetValue(group, out var g) && System.Array.IndexOf(g, id) >= 0;
+
         static string Way(VesselState s)
         {
+            if (s.method == "mix" || s.method == "pound") return s.method;      // (what the mixer or the pilão made, until it is cooked)
             if (Food.Doneness(s) < 0) return "raw";
             switch (s.method)
             {
@@ -452,14 +489,18 @@ namespace Together.Cooking
             string way = Way(s);
             string name = null;
             if (s.juice > 0.05f && way == "boil" && Meets(GravyFromJuices, all, s)) name = "proper gravy";
-            if (name == null)
+            // (what the mixer or the pilão made, if it isn't one of theirs, may be something put together cold: a fruit salad)
+            foreach (string w in way == "mix" || way == "pound" ? new[] { way, "raw" } : new[] { way })
+            {
+                if (name != null) break;
                 foreach (var r in Rules())
                 {
-                    if (r.way != way) continue;
+                    if (r.way != w) continue;
                     if (!Meets(r, all, s)) continue;
                     name = Fill(r.name, all, r);
                     break;
                 }
+            }
             if (name == null)
             {
                 // nothing in the table: named after what is in it
@@ -473,10 +514,13 @@ namespace Together.Cooking
                     case "bake": name = "baked " + what; break;
                     case "steam": name = "steamed " + what; break;
                     case "soak": name = "soaked " + what; break;
+                    case "mix": name = body.Count == 1 ? "whisked " + what : "a mix of " + Join(all.Select(x => x.i.tag).Distinct().Take(4).ToList()); break;
+                    case "pound": name = "pounded " + Join(all.Select(x => x.i.tag).Distinct().Take(3).ToList()); break;
                     default: name = body.Count == 1 ? what : what + " platter"; break;
                 }
             }
             name = Season(name, all, way);
+            if (way == "mix" || way == "pound") return name;
             int done = Food.Doneness(s);
             if (done == 2) return "burnt " + name;
             if (done == 0) return "half-cooked " + name;
@@ -486,7 +530,7 @@ namespace Together.Cooking
         /// <summary>A little more in the name for what it was seasoned with ("spicy", "garlicky").</summary>
         static string Season(string name, List<(Bit b, Ingredient i)> all, string way)
         {
-            if (way == "raw" || way == "soak") return name;
+            if (way == "raw" || way == "soak" || way == "mix" || way == "pound") return name;
             bool Has(params string[] ids) => all.Any(x => ids.Contains(x.i.id));
             string lower = name.ToLowerInvariant();
             if (Has("chilli", "dried_chillies", "chilli_oil", "chilli_bean_paste") && !lower.Contains("kung pao") && !lower.Contains("mapo") && !lower.Contains("dan dan") && !lower.Contains("chilli") && !lower.Contains("curry"))
@@ -577,6 +621,19 @@ namespace Together.Cooking
                 if (top.Count > 0) return "blini with " + Join(top);
             }
             if (Named("toast", out _) && s.bits.Any(b => b.id == "baked_beans")) return "beans on toast";
+            if (Named("toast", out int toastAt) && !Lower(toastAt).Contains("french") && !Lower(toastAt).Contains("cheese on"))
+            {
+                // toast with something on it
+                bool Has(string id) => s.bits.Any(b => b.id == id);
+                if (s.bits.Any(b => b.id == "egg")) return "egg on toast";
+                if (s.bits.Any(b => Groups["cheese"].Contains(b.id))) return "cheese on toast";
+                if (Has("peanut_butter")) return "peanut butter on toast";
+                var spread = s.bits.Select(b => Food.Get(b.id)).FirstOrDefault(i => i != null && Groups["jam"].Contains(i.id));
+                if (spread != null) return (Has("butter") ? "toast with butter and " : "toast and ") + spread.tag;
+                if (Has("butter")) return "buttered toast";
+                if (Has("red_caviar")) return "buterbrod with red caviar";
+                if (Has("smetana")) return "toast with smetana";
+            }
             bool egg = s.bits.Any(b => b.id == "egg"), bacon = s.bits.Any(b => b.id == "bacon"), sausage = s.bits.Any(b => b.id == "sausage" || b.id == "chipolatas");
             if (egg && bacon && sausage && s.bits.Any(b => b.id == "baked_beans" || b.id == "tomato" || b.id == "mushroom")) return "full breakfast";
             if (Named("fish", out _) && Named("chips", out _)) return "fish and chips";
@@ -600,6 +657,25 @@ namespace Together.Cooking
             else if (name.StartsWith("roast ") && name.Contains("dinner")) q += 0.05f;
             else if (name != s.portions[0].dish + " with " + string.Join(", ", s.portions.Skip(1).Select(p => p.dish))) q += 0.03f;      // a known plate
             return Mathf.Clamp01(q);
+        }
+
+        /// <summary>How good something just out of the mixer or the pilão is, eaten as it is: whipped cream, buttercream,
+        /// paçoca are good; a batter or a dough is raw (licking the bowl); raw meat pounded is not something to eat.</summary>
+        public static float BlendQuality(VesselState s)
+        {
+            var all = s.bits.Select(b => (b, i: Food.Get(b.id))).Where(x => x.i != null).ToList();
+            if (all.Count == 0) return 0;
+            string name = Name(s);
+            bool known = !name.StartsWith("a mix of") && !name.StartsWith("pounded ") && !name.StartsWith("whisked ");
+            float q = known ? 0.88f : 0.6f;
+            foreach (var (b, i) in all)
+            {
+                bool cooked = b.HadHeat || (!string.IsNullOrEmpty(b.m) && b.cook >= 0.6f);
+                if (cooked || i.rawOk || i.Seasoning) continue;
+                if (i.kind == "meat" || i.kind == "fish") q = Mathf.Min(q, 0.15f);                                // raw meat
+                else if (i.form == "powder" && i.kind == "carb" || name.Contains("batter") || name.Contains("dough")) q = Mathf.Min(q, 0.4f);      // raw flour, a batter
+            }
+            return Mathf.Clamp01(q + SeasoningBonus(s) * 0.5f);
         }
 
         /// <summary>For tests and talk: how many dishes the table knows by name.</summary>

@@ -90,7 +90,7 @@ namespace Together.AI
                 }
                 if (s.bits.Count == 0) return s.dirty ? "It is dirty: it wants washing at the sink. " : s.water > 0.05f ? "There is water in it. " : "It is empty and clean. ";
                 string what = s.dish ?? Food.DishName(s);
-                return v.Cooks ? $"In it: {what} ({HowItIs(s)}{(v.Hot ? ", on the heat" : "")}{made}). " : $"On it: {what}{made}. It can be eaten (the eat tool). ";
+                return v.Cooks || v.Prepares ? $"In it: {what} ({HowItIs(s)}{(v.Hot ? ", on the heat" : "")}{made}). " : $"On it: {what}{made}. It can be eaten (the eat tool). ";
             }
             var f = p.GetComponent<FoodItem>();
             if (f != null && f.Ing != null) return f.Ing.rawOk ? "It is food, and can be eaten as it is (the eat tool). " : "It is food, but needs cooking before anyone would eat it. ";
@@ -111,7 +111,7 @@ namespace Together.AI
                 if (s.bits.Count == 0) { lines.Add($"a dirty {name} in the {room}"); continue; }
                 string what = s.dish ?? Food.DishName(s);
                 if (v.ForDrink) { lines.Add($"a {name} of {Food.DishName(s)} in the {room}"); continue; }
-                lines.Add(v.Cooks ? $"a {name} in the {room} with {what} in it ({HowItIs(s)}{(v.Hot ? ", on the heat" : "")})" : $"a {name} of {what} in the {room}, ready to eat");
+                lines.Add(v.Cooks || v.Prepares ? $"a {name} in the {room} with {what} in it ({HowItIs(s)}{(v.Hot ? ", on the heat" : "")})" : $"a {name} of {what} in the {room}, ready to eat");
             }
             var loose = Placed.All.Values.Where(p => p != null && p.gameObject.activeInHierarchy && p.GetComponent<FoodItem>() != null && Openable.Holding(p.Bounds.center) == null)
                 .GroupBy(p => Kitchen.Label(p.catalogueId) ?? "food").Select(g => g.Count() > 1 ? $"{g.Count()} x {g.Key}" : g.Key).Take(14).ToList();
@@ -140,7 +140,7 @@ namespace Together.AI
                 if (target == null || (target.GetComponent<Vessel>() == null && target.GetComponent<FoodItem>() == null))
                 {
                     string low = what.ToLowerInvariant();
-                    var byDish = Vessel.All.Where(v => v != null && v.Key != null && v.gameObject.activeInHierarchy && !v.Cooks && v.S.bits.Count > 0 && (v.S.dish ?? Food.DishName(v.S)).ToLowerInvariant().Contains(low.Replace("the ", "").Trim()))
+                    var byDish = Vessel.All.Where(v => v != null && v.Key != null && v.gameObject.activeInHierarchy && !v.Cooks && !v.Prepares && v.S.bits.Count > 0 && (v.S.dish ?? Food.DishName(v.S)).ToLowerInvariant().Contains(low.Replace("the ", "").Trim()))
                         .OrderBy(v => (v.transform.position - _me.transform.position).sqrMagnitude).FirstOrDefault();
                     if (byDish != null) target = byDish.GetComponent<Placed>();
                     else if (target == null || target.GetComponent<Vessel>() == null) return $"there is nothing to eat called \"{what}\"";
@@ -148,7 +148,7 @@ namespace Together.AI
             }
             if (target == null)
             {
-                var near = Vessel.All.Where(v => v != null && v.Key != null && v.gameObject.activeInHierarchy && !v.Cooks && v.S.bits.Count > 0)
+                var near = Vessel.All.Where(v => v != null && v.Key != null && v.gameObject.activeInHierarchy && !v.Cooks && !v.Prepares && v.S.bits.Count > 0)
                     .OrderBy(v => (v.transform.position - _me.transform.position).sqrMagnitude).FirstOrDefault();
                 if (near == null) return "nothing has been served. (Fruit, bread, cheese and chocolate can be eaten as they are: name one.)";
                 target = near.GetComponent<Placed>();
@@ -157,6 +157,7 @@ namespace Together.AI
             var food = target.GetComponent<FoodItem>();
             if (vessel != null && vessel.S.bits.Count == 0) return "that is empty";
             if (vessel != null && vessel.Cooks && vessel.Hot) return "that is still on the heat: it has to be served onto a plate first";
+            if (vessel != null && vessel.Prepares) return "that is still in the " + (Kitchen.Label(target.catalogueId) ?? "bowl") + ": it has to be served onto a plate first";
             if (food != null && (food.Ing == null || !food.Ing.rawOk)) return $"nobody would eat {(food.Ing != null ? food.Ing.name : "that")} as it is: it needs cooking";
 
             var col = target.GetComponentInChildren<Collider>();

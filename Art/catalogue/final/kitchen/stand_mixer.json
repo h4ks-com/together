@@ -15,5 +15,17 @@
   "plastic_black": "#2B2730",
   "metal_steel": "#C9CCD2",
   "paint_cream": "#F6E7CF"
+ },
+ "marks": {
+  "floor": [
+   0.5,
+   0.507,
+   0.581
+  ],
+  "rim": [
+   0.838,
+   0.793,
+   0.581
+  ]
  }
 }

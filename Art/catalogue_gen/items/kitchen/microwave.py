@@ -21,7 +21,8 @@ hole = tk.box('hole', -0.225, -0.23, 0.035, 0.075, 0.175, 0.265, btn, c)
 tk.cut(body, hole)
 parts.append(body)
 # the glass plate on its ring
-parts.append(tk.lathe('plate', [(0.0, 0.0), (0.12, 0.0), (0.128, 0.004), (0.13, 0.009), (0.0, 0.006)], (-0.075, -0.01, 0.04), glass, c, segs=36, resample=0))
+K.piece('turntable', [tk.lathe('plate', [(0.0, 0.0), (0.12, 0.0), (0.128, 0.004), (0.13, 0.009), (0.0, 0.006)], (-0.075, -0.01, 0.04), glass, c, segs=36, resample=0)],
+        origin=(-0.075, -0.01, 0.04))
 parts.append(tk.lathe('plate_ring', [(0.07, 0.0), (0.078, 0.0), (0.078, 0.005), (0.07, 0.005)], (-0.075, -0.01, 0.035), btn, c, segs=24, resample=0, closed=True))
 D_ = []
 # top vent slats

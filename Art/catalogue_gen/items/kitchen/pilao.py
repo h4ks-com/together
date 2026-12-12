@@ -22,7 +22,9 @@ for k in range(36):
     for z in (0.08, 0.18, 0.4, 0.5):
         parts.append(W.on_turned('adze', r_at, (0, 0, 0), a + 0.05 * z * 20, z, [('rect', 0, 0, 0.012, 0.05, adze)]))
 parts.append(tk.arc('rim_worn', (0, 0, 0.56), 0.128, 0, 360, 0.027, wood_w, c, plane='xy', steps=36, segs=6))
-parts.append(W.flat('hollow', (0, 0, 0.5), (1, 0, 0), (0, 1, 0), [('disc', 0, 0, 0.09, 0.09, dark)], c))
+# (the hollow is open down to its floor: what is pounded in it shows there)
+K.mark('floor', (0.0, 0.0, 0.47))
+K.mark('rim', (0.06, 0.0, 0.56))
 # pestle standing in the mortar, leaning a touch
 ps = [tk.lathe('pestle', [(0.0, 0.0), (0.045, 0.0), (0.05, 0.03), (0.045, 0.2), (0.03, 0.28), (0.028, 0.6), (0.03, 0.68), (0.045, 0.76), (0.05, 0.92), (0.045, 0.95), (0.0, 0.95)], (0, 0, 0.46), wood_w, c, segs=16, resample=3)]
 for o in ps:

@@ -54,5 +54,11 @@ cb.append(tk.lathe('server_lid', [(0.0, Z + 0.058), (0.056, Z + 0.04), (0.054, Z
 for k in range(8):
     cb.append(W.on_turned('server_flower', W.radius_fn([(0.03, 0.0), (0.05, 0.02), (0.055, 0.04)]), (0, 0, Z), 2 * math.pi * k / 8, 0.022, W.flower_flat(0, 0, 0.008, cobalt, cobalt, n=5)))
 parts += cb
+# a meal served onto the set shows in each of the four bowls; something let go over the tray goes in
+K.mark('floor', (0.0, 0.0, Z + 0.016))
+K.mark('rim', (0.155, 0.0, Z + 0.06))
+for k, (x, y) in enumerate(((-0.09, -0.09), (0.09, -0.09), (-0.09, 0.09), (0.09, 0.09))):
+    K.mark('cup_%d' % (k + 1), (x, y, Z + 0.0155))
+K.mark('cuprim', (-0.09 + 0.05, -0.09, Z + 0.056))
 tk.join(parts, 'rice_bowls_set')
 K.finish()

@@ -89,7 +89,7 @@ namespace Together.Cooking
             string into = Kitchen.Label(v.GetComponent<Placed>().catalogueId) ?? "pan";
             string prep = v.kind == Vessel.Kind.Plate ? " on the " : " in the ";
             if (ing.id == "egg" && !Chopped) return "crack";
-            if (ing.Seasoning) return ing.form == "sauce" ? "splash" : ing.form == "herb" ? "sprinkle" : "add a spoonful";
+            if (ing.Seasoning) return ing.form == "sauce" ? "splash" : ing.form == "herb" ? "sprinkle" : "add";
             if (ing.form == "liquid" || ing.form == "powder" || ing.form == "strand" || ing.form == "grain" || ing.form == "pea") return "pour";
             return "add";
         }
@@ -98,7 +98,7 @@ namespace Together.Cooking
         {
             var ing = Ing;
             if (ing == null) return null;
-            if (ing.id == "crackers") return "take a cracker";
+            if (ing.id == "crackers") return "take";
             if (!Chopped && ing.chops && BoardUnder() != null) return "chop";
             if (ing.id == "coffee" && CoffeeMachine.Near(transform.position, 0.6f) != null) return "add";
             var v = VesselNear();
@@ -513,8 +513,8 @@ namespace Together.Cooking
             var v = HeldWet(out bool food);
             if (v != null && v.ForDrink && (food || v.S.water > 0.02f)) return "empty";
             if (v != null && v.kind == Vessel.Kind.Cup && v.Id != Drinks.Gourd && !v.S.dirty) return "fill";
-            if (v != null && v.S.water > 0.02f) return food ? "drain" : "pour away";
-            if (v != null && food) return "food goes in the bin";
+            if (v != null && v.S.water > 0.02f) return food ? "drain" : "empty";
+            if (v != null && food) return null;      // (Use says the food goes in the bin)
             return Running ? "off" : "run";
         }
 
@@ -539,7 +539,7 @@ namespace Together.Cooking
             foreach (var v in Vessel.All)
             {
                 if (v == null || v.Key == null || !v.gameObject.activeInHierarchy) continue;
-                if (v.kind != Vessel.Kind.Pot && v.kind != Vessel.Kind.Pan && v.kind != Vessel.Kind.Bowl && v.kind != Vessel.Kind.Cup) continue;
+                if (v.kind != Vessel.Kind.Pot && v.kind != Vessel.Kind.Pan && v.kind != Vessel.Kind.Bowl && v.kind != Vessel.Kind.Cup && v.kind != Vessel.Kind.RiceCooker) continue;
                 if (!Near(v.transform.position)) continue;
                 var s = v.S;
                 if (s.water >= 1f) continue;

@@ -2,16 +2,38 @@
  "id": "toaster",
  "cat": "kitchen",
  "size": [
-  0.3,
+  0.302,
   0.214,
   0.176
  ],
- "tris": 1084,
- "tris_modelled": 1084,
+ "tris": 1272,
+ "tris_modelled": 1272,
  "materials": {
   "paint_red": "#F4A09A",
   "metal_chrome": "#DDE2E6",
   "metal_dark": "#6E6A74",
   "plastic_black": "#2B2730"
+ },
+ "marks": {
+  "slot_1": [
+   0.321,
+   0.977,
+   0.477
+  ],
+  "slot_2": [
+   0.619,
+   0.977,
+   0.477
+  ],
+  "floor": [
+   0.47,
+   0.977,
+   0.477
+  ],
+  "rim": [
+   0.868,
+   1.011,
+   0.477
+  ]
  }
 }

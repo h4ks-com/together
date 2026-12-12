@@ -413,13 +413,13 @@ namespace Together.Cooking
             if (held != null)
             {
                 var v = held.GetComponent<Vessel>();
-                if (v != null) return v.S.bits.Count > 0 ? "tip in" : null;
-                if (held.GetComponent<FoodItem>() != null) return "throw away";
-                if (Kitchen.IsThrowaway(held.catalogueId)) return Kitchen.Binnable(held, out _) ? "throw away" : "take the shopping out first";
-                if (Kitchen.IsBag(held.catalogueId)) return Wheelie ? "put the bag in" : null;
+                if (v != null) return v.S.bits.Count > 0 ? "tip" : null;
+                if (held.GetComponent<FoodItem>() != null) return "bin";
+                if (Kitchen.IsThrowaway(held.catalogueId)) return Kitchen.Binnable(held, out _) ? "bin" : null;
+                if (Kitchen.IsBag(held.catalogueId)) return Wheelie ? "bin" : null;
                 return null;
             }
-            if (!Wheelie && Kitchen.FillOf(Key) > 0) return Kitchen.Full(_p) ? "full: take the bag out" : "take the bag out";
+            if (!Wheelie && Kitchen.FillOf(Key) > 0) return "empty";
             var lid = Lid(out var o);
             return lid != null ? (lid.open ? "shut" : "open") : null;
         }

@@ -2,17 +2,37 @@
  "id": "rice_cooker",
  "cat": "kitchen",
  "size": [
-  0.279,
-  0.3,
+  0.29,
+  0.299,
   0.286
  ],
  "tris": 3000,
- "tris_modelled": 5760,
+ "tris_modelled": 10548,
  "materials": {
   "paint_pink": "#FFC4D6",
-  "paint_cream": "#F6E7CF",
+  "metal_chrome": "#DDE2E6",
   "plastic_black": "#2B2730",
+  "paint_cream": "#F6E7CF",
   "glass_smoked": "#3E3A44",
   "plastic_cream": "#FFF6EE"
- }
+ },
+ "marks": {
+  "floor": [
+   0.5,
+   0.156,
+   0.463
+  ],
+  "rim": [
+   0.858,
+   0.625,
+   0.463
+  ]
+ },
+ "parts": [
+  {
+   "name": "lid",
+   "kind": "lid"
+  }
+ ],
+ "insides": []
 }

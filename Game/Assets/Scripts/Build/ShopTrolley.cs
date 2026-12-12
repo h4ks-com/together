@@ -13,7 +13,7 @@ namespace Together.Build
     {
         public int index;
 
-        public string Word(FirstPersonController me) => ShopTrolley.Mine != null ? null : "take a trolley";
+        public string Word(FirstPersonController me) => ShopTrolley.Mine != null ? null : "take";
 
         public void Use(FirstPersonController by)
         {
@@ -77,7 +77,7 @@ namespace Together.Build
         /// <summary>Where the shopping goes in (the middle of the basket floor).</summary>
         public Vector3 BagSpot => transform.TransformPoint(new Vector3(_basket.center.x, _basket.min.y + 0.01f, _basket.center.z));
 
-        public string Word(FirstPersonController me) => Mine == this ? "let go of the trolley" : Mine != null ? null : "push the trolley";
+        public string Word(FirstPersonController me) => Mine == this ? "release" : Mine != null ? null : "push";
 
         public void Use(FirstPersonController by)
         {

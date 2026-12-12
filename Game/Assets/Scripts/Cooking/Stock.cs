@@ -21,6 +21,45 @@ namespace Together.Cooking
             if (net != null) Wallet.Daily(net.playerName);
             Basics();
             if (Kitchen.Stocked) Tableware();
+            if (Kitchen.Stocked) Appliances();
+        }
+
+        /// <summary>A toaster by the kettle and a microwave at the other end of the worktop, for a kitchen that has
+        /// neither (once per house; one moved away or sold afterwards isn't put back).</summary>
+        static void Appliances()
+        {
+            if (Kitchen.StockedAppliances) return;
+            var run = Find("kitchen_run_long");
+            if (run == null) return;
+            Vector3 anchor = run.transform.position;
+            bool Has(string id) => Placed.All.Values.Any(p => p != null && p.gameObject.activeInHierarchy && p.catalogueId == id
+                && (p.transform.position - anchor).sqrMagnitude < 8f * 8f && Mathf.Abs(p.transform.position.y - anchor.y) < 2.5f);
+            var sink = Sink.All.Where(s => s != null && s.isActiveAndEnabled).OrderBy(s => (s.transform.position - anchor).sqrMagnitude).FirstOrDefault();
+            Vector3 sinkAt = sink != null ? sink.Spout : anchor;
+            var kettle = Placed.All.Values.Where(p => p != null && p.gameObject.activeInHierarchy && (p.catalogueId == "kettle" || p.catalogueId == "samovar")
+                && (p.transform.position - anchor).sqrMagnitude < 8f * 8f).OrderBy(p => (p.transform.position - sinkAt).sqrMagnitude).FirstOrDefault();
+            int n = 0;
+            if (!Has("toaster"))
+            {
+                Physics.SyncTransforms();
+                Vector3 near = kettle != null ? kettle.transform.position : sinkAt;
+                if (kettle != null && BesideOnWorktop(kettle, "toaster", out var at)) { Put("toaster", at, run.transform.rotation); n++; }
+                else foreach (var counter in Counters(run, near))
+                    if (FreeWorktopSpot(counter, "toaster", near, out at)) { Put("toaster", at, counter.transform.rotation); n++; break; }
+            }
+            if (!Has("microwave"))
+            {
+                Physics.SyncTransforms();
+                // as far along the run from the sink as there's room (the corner end, away from the water)
+                var b = Bounds(run.gameObject);
+                Vector3 along = b.size.x > b.size.z ? Vector3.right : Vector3.forward;
+                Vector3 far = Vector3.Dot(sinkAt - b.center, along) > 0 ? b.center - along * (b.size.x > b.size.z ? b.extents.x : b.extents.z) : b.center + along * (b.size.x > b.size.z ? b.extents.x : b.extents.z);
+                foreach (var counter in Counters(run, far))
+                    if (FreeWorktopSpot(counter, "microwave", far, out var at)) { Put("microwave", at, counter.transform.rotation); n++; break; }
+            }
+            Kitchen.StockedAppliances = true;
+            Kitchen.SaveSoon();
+            Debug.Log($"[Cook] a toaster and a microwave for the worktop: {n} put out");
         }
 
         static void Basics()
@@ -114,6 +153,18 @@ namespace Together.Cooking
             Debug.Log($"[Cook] mugs, cups, glasses and cutlery put in the kitchen: {n} things ({out_} out by the kettle)");
         }
 
+        /// <summary>The kitchen's counters (the run first, then the other runs, base units and islands of the same kitchen,
+        /// nearest a point first): where an appliance could stand when the run's worktop is full.</summary>
+        static List<Openable> Counters(Openable run, Vector3 near)
+        {
+            var list = Openable.All.Where(o => o != null && o != run && o.gameObject.activeInHierarchy && o.Model != null
+                    && (o.Model.StartsWith("kitchen_run") || o.Model.StartsWith("kitchen_base") || o.Model.StartsWith("kitchen_island"))
+                    && (o.transform.position - run.transform.position).sqrMagnitude < 9f * 9f && Mathf.Abs(o.transform.position.y - run.transform.position.y) < 1f)
+                .OrderBy(o => (Bounds(o.gameObject).ClosestPoint(near) - near).sqrMagnitude).ToList();
+            list.Insert(0, run);
+            return list;
+        }
+
         /// <summary>A free spot on the worktop beside this thing, for a mug: on the same surface, with nothing in the way.</summary>
         static bool BesideOnWorktop(Placed by, string id, out Vector3 at)
         {
@@ -156,19 +207,28 @@ namespace Together.Cooking
                         heights.Add(Mathf.Round(h.point.y * 100f) / 100f);
             if (heights.Count == 0) return false;
             float top = heights.GroupBy(y => y).OrderByDescending(g => g.Count()).First().Key;
+            int low = 0, notTop = 0, onHob = 0, bySink = 0, inWay = 0;
+            var blockers = new Dictionary<string, int>();
             for (float x = b.min.x + 0.1f; x < b.max.x - 0.1f; x += 0.08f)
                 for (float z = b.min.z + 0.1f; z < b.max.z - 0.1f; z += 0.08f)
                 {
                     if (!Physics.Raycast(new Vector3(x, b.max.y + 0.02f, z), Vector3.down, out var hit, b.size.y + 0.02f, ~0, QueryTriggerInteraction.Ignore)) continue;
-                    if (Mathf.Abs(hit.point.y - top) > 0.02f) continue;                           // the worktop, not down in the sink
-                    if (!Worktop(hit.collider)) continue;
-                    if (Cooker.All.Any(c => c != null && c.RingNear(hit.point, 0.3f) >= 0)) continue;      // not on the hob
-                    if (Sink.All.Any(s => s != null && s.isActiveAndEnabled && new Vector2(s.Basin.x - hit.point.x, s.Basin.z - hit.point.z).magnitude < 0.5f)) continue;      // nor on the drainer
-                    if (Physics.CheckBox(hit.point + Vector3.up * (size.y * 0.5f + 0.012f), new Vector3(size.x * 0.5f + 0.02f, size.y * 0.5f, size.z * 0.5f + 0.02f), run.transform.rotation, ~0, QueryTriggerInteraction.Ignore)) continue;
+                    if (Mathf.Abs(hit.point.y - top) > 0.02f) { low++; continue; }                // the worktop, not down in the sink
+                    if (!Worktop(hit.collider)) { notTop++; continue; }
+                    if (Cooker.All.Any(c => c != null && c.RingNear(hit.point, 0.3f) >= 0)) { onHob++; continue; }      // not on the hob
+                    if (Sink.All.Any(s => s != null && s.isActiveAndEnabled && new Vector2(s.Basin.x - hit.point.x, s.Basin.z - hit.point.z).magnitude < 0.5f)) { bySink++; continue; }      // nor on the drainer
+                    var hits = Physics.OverlapBox(hit.point + Vector3.up * (size.y * 0.5f + 0.012f), new Vector3(size.x * 0.5f + 0.02f, size.y * 0.5f, size.z * 0.5f + 0.02f), run.transform.rotation, ~0, QueryTriggerInteraction.Ignore);
+                    if (hits.Length > 0)
+                    {
+                        inWay++;
+                        foreach (var h in hits.Take(2)) { string n = h.GetComponentInParent<Placed>()?.catalogueId; if (string.IsNullOrEmpty(n)) n = h.name.StartsWith("Win_") || h.transform.parent == null ? h.name : h.transform.parent.name + "/" + h.name; blockers[n] = blockers.GetValueOrDefault(n) + 1; }
+                        continue;
+                    }
                     float d = (hit.point - near).sqrMagnitude;
                     if (d < best) { best = d; at = hit.point; found = true; }
                 }
-            if (!found) Debug.Log($"[Cook] no free spot on the worktop for a {id} (worktop at {top:0.00} m, {heights.Count} points looked at)");
+            if (!found) Debug.Log($"[Cook] no free spot on the worktop for a {id} (worktop at {top:0.00} m, {heights.Count} points: {low} lower, {notTop} not the worktop, {onHob} on the hob, {bySink} by the sink, {inWay} with something in the way: "
+                + string.Join(", ", blockers.OrderByDescending(kv => kv.Value).Take(6).Select(kv => kv.Key + " " + kv.Value)) + ")");
             return found;
         }
 
@@ -190,7 +250,7 @@ namespace Together.Cooking
         }
 
         /// <summary>The house's own piece of this sort if it has one (the fitted fridge), else any.</summary>
-        static Openable Find(string model)
+        internal static Openable Find(string model)
         {
             Openable any = null;
             foreach (var o in Openable.All)
@@ -223,7 +283,7 @@ namespace Together.Cooking
                 if (prefab == null) { Debug.LogWarning("[Cook] nothing in the catalogue called " + id); continue; }
                 var box = prefab.GetComponent<BoxCollider>();
                 Vector3 size = box != null ? box.size : Vector3.one * 0.1f;
-                for (int tries = 0; tries < spaces.Count * 2 + 1; tries++)
+                for (int tries = 0; tries < spaces.Count * 80 + 1; tries++)
                 {
                     var sp = spaces[si % spaces.Count];
                     var b = sp.box;
@@ -245,6 +305,12 @@ namespace Together.Cooking
                         if (hit.collider.transform.IsChildOf(o.transform) && hit.collider.GetComponentInParent<Placed>() == o.GetComponentInParent<Placed>())
                             top = Mathf.Max(top, hit.point.y);
                     if (top > world.y) world.y = top + 0.001f;
+                    // not into something already on this shelf (the plates put in before the cups): a little further along
+                    Physics.SyncTransforms();
+                    var own = o.GetComponentInParent<Placed>();
+                    bool taken = Physics.OverlapBox(world + o.transform.up * (size.y * 0.5f + 0.006f), size * 0.48f, o.transform.rotation, ~0, QueryTriggerInteraction.Ignore)
+                        .Any(c => c.GetComponentInParent<Placed>() is Placed p && p != own && !c.transform.IsChildOf(o.transform));
+                    if (taken) { x += 0.03f; continue; }
                     Put(id, world, o.transform.rotation);
                     x += size.x + 0.015f;
                     rowDepth = Mathf.Max(rowDepth, size.z);

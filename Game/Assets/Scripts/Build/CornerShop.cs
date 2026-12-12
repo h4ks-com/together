@@ -816,7 +816,7 @@ namespace Together.Build
     /// <summary>The baskets by the door: Use puts everything in yours back on the shelves.</summary>
     public class ShopBaskets : MonoBehaviour, IUsable, IWorded
     {
-        public string Word(FirstPersonController me) => ShopBasket.Things.Count == 0 ? null : "put it all back";
+        public string Word(FirstPersonController me) => ShopBasket.Things.Count == 0 ? null : "return";
         public void Use(FirstPersonController by) => ShopBasket.Empty("Everything is back on the shelves.");
     }
 

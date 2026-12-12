@@ -70,6 +70,7 @@ namespace Together.Cooking
             if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-tg-cooktest") >= 0) gameObject.AddComponent<KitchenTest>();
             if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-tg-sinktest") >= 0) gameObject.AddComponent<SinkTest>();
             if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-tg-drinktest") >= 0) gameObject.AddComponent<DrinksTest>();
+            if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-tg-appliancetest") >= 0) gameObject.AddComponent<AppliancesTest>();
         }
 
         public static VesselState Of(string key)
@@ -87,13 +88,15 @@ namespace Together.Cooking
             if (id == null) return;
             if (id.StartsWith("food_")) { if (go.GetComponent<FoodItem>() == null) go.AddComponent<FoodItem>(); return; }
             Vessel.Kind? kind = id == "cook_pan" || id == "wok" ? Vessel.Kind.Pan : id == "cook_pot" || id == "panela_barro" || id == "chugunok" || id == "cuscuzeira" ? Vessel.Kind.Pot : id == "cook_dish" ? Vessel.Kind.Dish
-                : id == "cook_plate" || id == "cook_platter" ? Vessel.Kind.Plate : id == "cook_bowl" || id == "cook_gravy_boat" || id == "cook_jug" ? Vessel.Kind.Bowl
+                : id == "cook_plate" || id == "cook_platter" ? Vessel.Kind.Plate : id == "cook_bowl" || id == "cook_gravy_boat" || id == "cook_jug" || id == "rice_bowls_set" || id == "khokhloma_set" ? Vessel.Kind.Bowl
                 : id == "cook_roasting_tin" ? Vessel.Kind.Tin : id == "bamboo_steamer" ? Vessel.Kind.Steamer
+                : id == "toaster" ? Vessel.Kind.Toaster : id == "rice_cooker" ? Vessel.Kind.RiceCooker : id == "stand_mixer" ? Vessel.Kind.Mixer : id == "pilao" ? Vessel.Kind.Mortar
                 : Drinks.Cups.Contains(id) ? Vessel.Kind.Cup : Drinks.Brewers.Contains(id) ? Vessel.Kind.Brewer : (Vessel.Kind?)null;
             if (kind != null) { var v = go.GetComponent<Vessel>() ?? go.AddComponent<Vessel>(); v.kind = kind.Value; return; }
             if (id == "cook_board") { if (go.GetComponent<ChopBoard>() == null) go.AddComponent<ChopBoard>(); return; }
             if (id == "kettle" || id == "samovar") { if (go.GetComponent<Kettle>() == null) go.AddComponent<Kettle>(); return; }
             if (id == "coffee_machine") { if (go.GetComponent<CoffeeMachine>() == null) go.AddComponent<CoffeeMachine>(); return; }
+            if (id == "microwave") { if (go.GetComponent<Microwave>() == null) go.AddComponent<Microwave>(); return; }
             if (id == "cracker") { if (go.GetComponent<Cracker>() == null) go.AddComponent<Cracker>(); return; }
             if (id == "paper_crown") { if (go.GetComponent<Crown>() == null) go.AddComponent<Crown>(); return; }
             if (id == "sm_trolley") { if (go.GetComponent<Together.Build.ShopTrolley>() == null) go.AddComponent<Together.Build.ShopTrolley>(); return; }
@@ -131,6 +134,13 @@ namespace Together.Cooking
                 case "kettle": return "kettle";
                 case "samovar": return "samovar";
                 case "coffee_machine": return "coffee machine";
+                case "toaster": return "toaster";
+                case "microwave": return "microwave";
+                case "rice_cooker": return "rice cooker";
+                case "stand_mixer": return "mixer";
+                case "pilao": return "pilão";
+                case "rice_bowls_set": return "rice bowls";
+                case "khokhloma_set": return "Khokhloma bowl";
                 case "mug": case "mug_hearts": case "mug_tall": return "mug";
                 case "teacup": return "teacup";
                 case "glass_tumbler": case "glass_tall": return "glass";
@@ -280,6 +290,11 @@ namespace Together.Cooking
                 }
                 case "pourin": PourIn(k, (string)a["to"], by, who); break;
                 case "coffee": CoffeeDo(a, by, who); break;
+                case "toast": ToastDo(a, by, who); break;
+                case "ricecook": RiceDo(k, by, who); break;
+                case "mix": MixDo(k, by, who); break;
+                case "pound": PoundDo(k, by, who); break;
+                case "micro": MicroDo(a, by, who); break;
                 case "pull": Cracker.Pull(a, by, who); break;
                 case "cracker":
                 {
@@ -330,10 +345,17 @@ namespace Together.Cooking
             if (ing == null || v == null) return;
             if (v.ForDrink) { AddToDrink(food, ing, vp, v, by, who); return; }
             var s = Of(k);
+            if (v.kind == Vessel.Kind.Toaster)
+            {
+                if (!Vessel.Toasts(ing)) { Fx("hint", k, "Only bread goes in the toaster.", by); return; }
+                if (_toastLeft.ContainsKey(k)) { Fx("hint", k, "It's toasting.", by); return; }
+            }
+            if (v.kind == Vessel.Kind.Mixer && _mixLeft.ContainsKey(k)) return;
             if (!ing.Seasoning && v.Full >= v.Room) { Fx("full", k, null, by); return; }
             if (ing.Seasoning && s.bits.Count(b => Food.Get(b.id)?.Seasoning == true) >= 10) { Fx("full", k, null, by); return; }
             var bit = new Bit { id = ing.id, cut = Food.IsChopped(food.catalogueId) || !ing.chops || ing.uses > 1 };
-            if (!v.Cooks && s.bits.Count > 0)
+            if (v.kind == Vessel.Kind.RiceCooker && Used.Remove("rice:" + k)) OthersChanged();      // (more in it: it starts again)
+            if (v.Dishware && s.bits.Count > 0)
             {
                 // a plate that has something on it: this is a helping of its own (cranberry sauce, a dollop of smetana)
                 if (s.portions == null) s.portions = new List<Portion>();
@@ -411,7 +433,7 @@ namespace Together.Cooking
             if (s.bitesOf == 0) { s.bitesOf = Mathf.Clamp((Food.Body(s).Count() + 1) / 2, 1, 4); if (s.bits.Any(b => Food.Get(b.id)?.Joint == true)) s.bitesOf = Mathf.Max(s.bitesOf, Food.Get(s.bits.First(b => Food.Get(b.id)?.Joint == true).id).uses); s.bites = s.bitesOf; }
             string dish = Food.DishName(s);
             float quality = Food.Quality(s);
-            string method = Food.Doneness(s) < 0 ? "raw" : s.method;
+            string method = s.method == "mix" || s.method == "pound" ? s.method : Food.Doneness(s) < 0 ? "raw" : s.method;      // (whipped cream is still whipped cream in the bowl)
             if (p.portions == null) p.portions = new List<Portion>();
             if (p.bits.Count == 0 || p.dirty)
             {
@@ -440,10 +462,11 @@ namespace Together.Cooking
                 p.quality = Food.Quality(p);
             }
             p.bites = p.bitesOf = Mathf.Clamp(3 + p.portions.Count, 4, 8);
+            if (Thing(to, out var setP) && setP.GetComponent<Vessel>() is Vessel set && set.Hollows > 1) p.bites = p.bitesOf = Mathf.Min(16, p.bitesOf * 2);      // (served into each bowl of a set)
             p.dirty = false; p.scrubs = 0;
             p.cookId = s.cookId; p.cookName = s.cookName;
             s.bites--;
-            if (s.bites <= 0) { float juice = s.juice; Empty(s); s.juice = juice; }
+            if (s.bites <= 0) { float juice = s.juice; Empty(s); s.juice = juice; if (Crumbless(k)) s.dirty = false; }
             Changed(k); Changed(to);
             Fx("serve", to, p.dish, by);
             Happened?.Invoke("serve", to, who + " served " + dish + (p.portions.Count > 1 ? " (" + p.dish + ")" : ""));
@@ -471,13 +494,14 @@ namespace Together.Cooking
                 var c = b.Copy(); c.p = 0;
                 d.bits.Add(c); moved++;
             }
-            if (target.Cooks) { d.water = Mathf.Min(1f, d.water + s.water); d.warm = Mathf.Max(d.warm, s.warm); }
+            if (target.Cooks || target.Prepares) { d.water = Mathf.Min(1f, d.water + s.water); d.warm = Mathf.Max(d.warm, s.warm); }
             d.juice = Mathf.Min(1f, d.juice + s.juice);
+            if (moved == d.bits.Count && (s.method == "mix" || s.method == "pound")) d.method = s.method;      // (a batter poured into an empty tin is still a batter until it's baked)
             if (s.carved) d.carved = true;
             d.dish = null; d.bites = d.bitesOf = 0; d.rang = false; d.dirty = false; d.scrubs = 0;
             d.cookId = by; d.cookName = who;
             s.bits = keep;
-            if (keep.Count == 0) { Empty(s); s.dirty = true; }
+            if (keep.Count == 0) { Empty(s); s.dirty = !Crumbless(from); }
             s.water = 0; s.juice = 0; s.warm = 0;
             Changed(from); Changed(to);
             Fx("tipin", to, keep.Count > 0 ? "Not everything fitted." : null, by);
@@ -649,6 +673,7 @@ namespace Together.Cooking
                     OthersChanged();
                 }
             DrinksTick();
+            AppliancesTick(dt);
         }
 
         /// <summary>The kettle: fill it at the tap, switch it on, pour the water where it is wanted.</summary>
@@ -809,7 +834,23 @@ namespace Together.Cooking
                 case "drank": Games.Sounds.Play("sip", at, 0.5f, 0.9f); if (mine && text != null) Games.GamesHub.Hint("That was " + text, 4f); break;
                 case "coffee": Games.Sounds.Play(text == "on" ? "hiss" : text == "done" ? "click" : text == "fill" ? "wash" : "plop", at, 0.4f); if (text == "on") CoffeeMachine.Started(k); break;
                 case "bang": Games.Sounds.Play("pop", at, 1f, 0.7f); Games.Sounds.Play("burst", at, 0.6f, 1.6f); Cracker.Heard(k, text); break;
+                case "toast": if (text == "on") Games.Sounds.Play("clink", at, 0.35f, 0.6f); else Games.Sounds.Play("pop", at, 0.3f, 1.5f); break;
+                case "rice": Games.Sounds.Play("click", at, 0.35f, text == "done" ? 0.8f : 1.1f); break;
+                case "mix": Games.Sounds.Play("whirr", at, 0.35f, 1.2f); break;
+                case "mixed": case "pounded": if (mine && text != null) Games.GamesHub.Hint(text, 3f); break;
+                case "pound": Games.Sounds.Play("thud", at, 0.6f, 0.8f); if (vessel != null) vessel.PoundShow(); break;
+                case "micro":
+                    if (text == "spark") { Games.Sounds.Play("burst", at, 0.4f, 2.2f); Microwave.ByKey(k)?.Spark(); }
+                    else if (text == "done" && Instance != null) Instance.StartCoroutine(Beeps(at));
+                    else Games.Sounds.Play(text == "stop" ? "click" : "tock", at, 0.3f, 1.3f);
+                    break;
             }
+        }
+
+        /// <summary>The microwave's three beeps when its time is up.</summary>
+        static System.Collections.IEnumerator Beeps(Vector3 at)
+        {
+            for (int i = 0; i < 3; i++) { Games.Sounds.Play("ding", at, 0.35f, 1.9f); yield return new WaitForSeconds(0.32f); }
         }
 
         /// <summary>The cooker found a pan just done, or just starting to burn (the game that decides calls this).</summary>
@@ -823,11 +864,13 @@ namespace Together.Cooking
 
         [System.Serializable] class SavedVessel { public string key; public VesselState state; }
         [System.Serializable] class SavedUse { public string key; public int n; }
-        [System.Serializable] class Saved { public List<SavedVessel> vessels = new List<SavedVessel>(); public List<SavedUse> used = new List<SavedUse>(); public bool stocked, tableware; }
+        [System.Serializable] class Saved { public List<SavedVessel> vessels = new List<SavedVessel>(); public List<SavedUse> used = new List<SavedUse>(); public bool stocked, tableware, appliances; }
 
         public static bool Stocked;
         /// <summary>The mugs, cups, glasses and cutlery have been put in this house's kitchen (once: a kitchen stocked before they existed gets them too).</summary>
         public static bool StockedTable;
+        /// <summary>A toaster and a microwave have been put on this house's worktop (once: a kitchen without them gets them).</summary>
+        public static bool StockedAppliances;
 
         static void Save()
         {
@@ -836,7 +879,7 @@ namespace Together.Cooking
             if (net != null && net.InRoom && !net.IsHost) return;
             try
             {
-                var s = new Saved { stocked = Stocked, tableware = StockedTable };
+                var s = new Saved { stocked = Stocked, tableware = StockedTable, appliances = StockedAppliances };
                 foreach (var kv in States) if (kv.Value.bits.Count > 0 || kv.Value.dirty || kv.Value.water > 0) s.vessels.Add(new SavedVessel { key = kv.Key, state = kv.Value });
                 foreach (var kv in Used) s.used.Add(new SavedUse { key = kv.Key, n = kv.Value });
                 File.WriteAllText(FilePath, JsonUtility.ToJson(s, true));
@@ -849,14 +892,14 @@ namespace Together.Cooking
         static void LoadMine()
         {
             ReadAll(null);
-            Stocked = false; StockedTable = false;
+            Stocked = false; StockedTable = false; StockedAppliances = false;
             if (!HouseLayout.SaveEnabled || !File.Exists(FilePath)) return;
             try
             {
                 var s = JsonUtility.FromJson<Saved>(File.ReadAllText(FilePath));
                 foreach (var v in s.vessels) if (v.key != null && v.state != null) States[v.key] = v.state;
                 foreach (var u in s.used) Used[u.key] = u.n;
-                Stocked = s.stocked; StockedTable = s.tableware;
+                Stocked = s.stocked; StockedTable = s.tableware; StockedAppliances = s.appliances;
             }
             catch (System.Exception e) { Debug.LogWarning("[Cook] couldn't read the saved kitchen: " + e.Message); }
         }

@@ -16,13 +16,21 @@ parts.append(tk.box('body', -0.14, -0.1, 0.012, 0.14, 0.1, 0.17, red, c, bevel=0
 # chrome band top and bottom
 parts.append(tk.box('band_top', -0.142, -0.102, 0.16, 0.142, 0.102, 0.17, chrome, c, bevel=0.005, segs=2))
 parts.append(tk.box('tray', -0.13, -0.09, 0.0, 0.13, 0.09, 0.014, chrome, c, bevel=0.004, segs=2))
-# two slots, dark interior with chrome lips
-for x0 in (-0.1, 0.02):
-    parts.append(tk.box('slot', x0, -0.05, 0.168, x0 + 0.08, 0.05, 0.172, inner, c, bevel=0.0, segs=1))
-    parts.append(tk.box('lip', x0 - 0.006, -0.058, 0.166, x0 + 0.086, -0.05, 0.176, chrome, c, bevel=0.002, segs=1))
-    parts.append(tk.box('lip', x0 - 0.006, 0.05, 0.166, x0 + 0.086, 0.058, 0.176, chrome, c, bevel=0.002, segs=1))
-# side lever
-parts.append(tk.box('lever', 0.14, -0.02, 0.06, 0.158, 0.02, 0.1, dark, c, bevel=0.006, segs=2))
+# two slots for a slice each, running front to back: dark inside, a chrome lip all round
+for xc in (-0.045, 0.045):
+    parts.append(tk.box('slot', xc - 0.016, -0.066, 0.168, xc + 0.016, 0.066, 0.1725, inner, c, bevel=0.0, segs=1))
+    parts.append(tk.box('lip', xc - 0.022, -0.072, 0.166, xc - 0.016, 0.072, 0.176, chrome, c, bevel=0.002, segs=1))
+    parts.append(tk.box('lip', xc + 0.016, -0.072, 0.166, xc + 0.022, 0.072, 0.176, chrome, c, bevel=0.002, segs=1))
+    parts.append(tk.box('lip', xc - 0.016, -0.072, 0.166, xc + 0.016, -0.066, 0.176, chrome, c, bevel=0.002, segs=1))
+    parts.append(tk.box('lip', xc - 0.016, 0.066, 0.166, xc + 0.016, 0.072, 0.176, chrome, c, bevel=0.002, segs=1))
+    # where a slice stands (the game shows the bread in the slot, down while it toasts and up when it pops)
+    K.mark('slot_%d' % (1 if xc < 0 else 2), (xc, 0.0, 0.172))
+# the side lever runs in a groove: up when it's off, pressed down to toast (the game moves it)
+parts.append(tk.box('groove', 0.1395, -0.006, 0.035, 0.1415, 0.006, 0.15, inner, c, bevel=0.0, segs=1))
+K.piece('lever', [tk.box('lever', 0.14, -0.02, 0.115, 0.16, 0.02, 0.145, dark, c, bevel=0.006, segs=2)])
+# (a slice dropped over the top goes in)
+K.mark('floor', (0.0, 0.0, 0.172))
+K.mark('rim', (0.12, 0.0, 0.178))
 # front browning dial and two crumb-dial knobs
 parts.append(tk.lathe('dial', [(0.0, 0.0), (0.02, 0.0), (0.022, -0.006), (0.016, -0.012), (0.0, -0.012)],
                       (0.0, -0.1, 0.11), dark, c, segs=20, resample=0, axis='y'))

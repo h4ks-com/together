@@ -36,7 +36,7 @@ namespace Together.Build
             }
             foreach (var v in Vessel.All)
             {
-                if (v == null || v.Key == null || !v.gameObject.activeInHierarchy || v.Cooks) continue;
+                if (v == null || v.Key == null || !v.gameObject.activeInHierarchy || v.Cooks || v.Prepares) continue;
                 var s = v.S;
                 if (s == null || s.bits.Count == 0) continue;
                 float d = Vector3.Distance(v.transform.position, _pos);

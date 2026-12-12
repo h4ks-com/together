@@ -11,9 +11,9 @@
  "materials": {
   "paint_pink": "#FFC4D6",
   "plastic_cream": "#FFF6EE",
-  "glass_smoked": "#3E3A44",
   "plastic_black": "#2B2730",
   "paint_pink_dark": "#F2A7BE",
+  "glass_smoked": "#3E3A44",
   "metal_chrome": "#DDE2E6"
  },
  "marks": {},

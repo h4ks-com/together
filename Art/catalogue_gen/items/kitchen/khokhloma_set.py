@@ -48,5 +48,8 @@ def spoon(name, base, ang, lie=True, tilt=0):
     return out
 for k, (x, y, a) in enumerate(((0.05, -0.15, 0.1), (0.07, -0.19, -0.1), (0.04, 0.15, 0.3))):
     K.piece('spoon_%d' % (k + 1), spoon('spoon', (x, y, 0.0), a))
+# the bowl's gold floor and rim: what is served into it shows there
+K.mark('floor', (0.0, 0.0, 0.022))
+K.mark('rim', (0.104, 0.0, 0.085))
 tk.join([W.floor_anchor('anchor', black)], 'khokhloma_set')
 K.finish()

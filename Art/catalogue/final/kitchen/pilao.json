@@ -6,13 +6,23 @@
   0.329,
   1.412
  ],
- "tris": 3352,
- "tris_modelled": 3352,
+ "tris": 3328,
+ "tris_modelled": 3328,
  "materials": {
   "wood_pilao": "#8A6440",
   "wood_pilao_adze": "#6E4C2E",
-  "wood_pilao_worn": "#A98A66",
-  "wood_pilao_inside": "#3A2818"
+  "wood_pilao_worn": "#A98A66"
  },
- "marks": {}
+ "marks": {
+  "floor": [
+   0.5,
+   0.334,
+   0.5
+  ],
+  "rim": [
+   0.682,
+   0.398,
+   0.5
+  ]
+ }
 }

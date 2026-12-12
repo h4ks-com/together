@@ -122,7 +122,7 @@ namespace Together.Cooking
             if (body.Count == 0) return -1;
             float mean = body.Average(b => b.cook);
             if (body.Count(b => b.cook >= 1.6f) * 2 >= body.Count && body.Max(b => b.cook) >= 1.6f) return 2;
-            if (mean < 0.15f && body.All(b => string.IsNullOrEmpty(b.how))) return -1;
+            if (mean < 0.15f && body.All(b => !b.HadHeat)) return -1;
             if (mean < 0.8f) return 0;
             return 1;
         }
@@ -140,6 +140,7 @@ namespace Together.Cooking
         {
             if (s.cup != null) return Drinks.Quality(s, s.cup);
             if (s.portions != null && s.portions.Count > 1) return Dishes.PlateQuality(s);
+            if (s.method == "mix" || s.method == "pound") return Dishes.BlendQuality(s);
             var body = Body(s).ToList();
             if (body.Count == 0) body = s.bits.ToList();         // (a sauce, gravy, tea: all of it counts)
             if (body.Count == 0) return 0;
@@ -164,6 +165,7 @@ namespace Together.Cooking
             if (kinds >= 3) quality += 0.05f;                                                       // a proper meal
             quality += Dishes.SeasoningBonus(s);
             if (s.method == "fry" && body.Any(b => b.Had('B') && b.rest > 90f && Get(b.id)?.form == "grain")) quality += 0.08f;      // yesterday's rice fries best
+            if (s.method == "bake" && s.bits.Any(b => b.how != null && b.how.IndexOf('X') >= 0 && Get(b.id)?.form == "powder")) quality += 0.06f;      // a batter beaten in the mixer bakes light
             if (body.Any(b => Get(b.id)?.Joint == true))
             {
                 if (s.bastes >= 2) quality += 0.06f;
@@ -193,12 +195,16 @@ namespace Together.Cooking
         public string id;      // the ingredient ("tomato")
         public bool cut;
         public float cook;     // 0 raw .. 1 done .. 1.6 burnt, under the way it is being cooked now
-        public string how = "";  // the ways it was cooked before this one, in order: B boiled, F fried, R roasted/baked, S steamed, K soaked
+        public string how = "";  // the ways it was cooked before this one, in order: B boiled, F fried, R roasted/baked, S steamed, K soaked (and, not heat: X mixed in the mixer, P pounded in the pilão)
         public string m = "";    // the way it is being cooked now (the same letters)
         public float rest;     // seconds since it last had heat
         public int p;          // on a plate: which helping it came with
 
         public bool Had(char way) => (how != null && how.IndexOf(way) >= 0) || (m == way.ToString() && cook >= 0.8f);
+        /// <summary>Was it cooked one way before the way it is cooked now (mixed or pounded doesn't count)?</summary>
+        public bool HadHeat => how != null && how.Any(c => c != 'X' && c != 'P');
+        /// <summary>Mixed in the mixer or pounded in the pilão.</summary>
+        public bool Blended => how != null && (how.IndexOf('X') >= 0 || how.IndexOf('P') >= 0);
         public Bit Copy() => new Bit { id = id, cut = cut, cook = cook, how = how, m = m, rest = rest, p = p };
     }
 

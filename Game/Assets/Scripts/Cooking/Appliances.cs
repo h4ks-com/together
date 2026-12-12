@@ -121,4 +121,111 @@ namespace Together.Cooking
             if (Time.time > _soundAt) { _soundAt = Time.time + 1.15f; Games.Sounds.Play("hiss", b.center, 0.3f); }
         }
     }
+
+    /// <summary>
+    /// The microwave: a mug, a bowl or a plate goes in on its turntable (open the door: point at it), the door is shut,
+    /// and Use runs it for thirty seconds (again while it runs: thirty more). It lights up, turns and hums, and beeps
+    /// three times when it's done. Milk comes up hot, cold tea is hot again, porridge cooks, leftovers warm through
+    /// without turning into something else. Opening the door stops it. Metal in it sparks, and it stops.
+    /// </summary>
+    public class Microwave : MonoBehaviour, IUsable, IWorded
+    {
+        public static readonly List<Microwave> All = new List<Microwave>();
+        Placed _p;
+        Openable _open;
+        Transform _turntable;
+        Quaternion _turnRest = Quaternion.identity;
+        Light _light;
+        float _humAt, _angle, _sparkUntil;
+
+        public string Key => _p != null ? _p.key : null;
+        public bool Running => Key != null && Kitchen.Used.ContainsKey("micro:" + Key);
+        Openable.Part Door => _open != null ? _open.Parts.Find(p => p.kind == "door" || p.kind == "flap") : null;
+        public bool DoorOpen { get { var d = Door; return d != null && (d.open || d.at > 0.05f); } }
+
+        public static Microwave ByKey(string key) => key == null ? null : All.Find(m => m != null && m.Key == key);
+
+        void Awake() { All.Add(this); }
+        void OnDestroy() { All.Remove(this); }
+
+        void Start()
+        {
+            _p = GetComponent<Placed>();
+            if (_p != null) _p.label = "microwave";
+            _open = GetComponent<Openable>();
+            foreach (var t in GetComponentsInChildren<Transform>(true)) if (t.name.EndsWith("__turntable")) _turntable = t;
+            if (_turntable != null) _turnRest = _turntable.localRotation;
+        }
+
+        /// <summary>Is this point inside it (on the turntable, behind the door)?</summary>
+        public bool Holds(Vector3 world) => _open != null && _open.Holds(world);
+
+        public IEnumerable<Vessel> VesselsInside()
+        {
+            foreach (var v in Vessel.All)
+                if (v != null && v.Key != null && v.gameObject.activeInHierarchy && Holds(v.FloorPoint + Vector3.up * 0.02f)) yield return v;
+        }
+
+        /// <summary>What metal is in it, by name (null: none).</summary>
+        public string MetalInside()
+        {
+            foreach (var p in Placed.All.Values)
+            {
+                if (p == null || p == _p || !p.gameObject.activeInHierarchy || !Kitchen.Metal(p.catalogueId)) continue;
+                if (Holds(p.Bounds.center)) return Kitchen.Label(p.catalogueId) ?? p.label ?? "metal thing";
+            }
+            return null;
+        }
+
+        public void Spark() { _sparkUntil = Time.time + 1.1f; }
+
+        public string Word(FirstPersonController me)
+        {
+            if (Hands.Instance != null && Hands.Instance.Held != null) return null;
+            if (Running) return "stop";
+            return DoorOpen ? null : "start";
+        }
+
+        public void Use(FirstPersonController by)
+        {
+            if (Key == null) return;
+            if (Running) { Kitchen.Do("micro", new JObject { ["k"] = Key, ["do"] = "stop" }); return; }
+            if (DoorOpen) { Games.GamesHub.Hint("Shut the door first.", 2.5f); return; }
+            if (!VesselsInside().Any())
+            {
+                bool loose = Placed.All.Values.Any(p => p != null && p.gameObject.activeInHierarchy && p.GetComponent<FoodItem>() != null && Holds(p.Bounds.center));
+                Games.GamesHub.Hint(loose ? "Put it on a plate or in a bowl first." : "Put a mug, a bowl or a plate in it first (point at the door to open it).", 3.5f);
+                return;
+            }
+            Kitchen.Do("micro", new JObject { ["k"] = Key, ["do"] = "start" });
+        }
+
+        void Update()
+        {
+            if (NetGame.Headless || Key == null) return;
+            bool on = Running, spark = Time.time < _sparkUntil;
+            // the light inside (blue flashes when it sparks), the turntable going round, the hum
+            if ((on || spark) && _light == null && _open != null && _open.Insides.Count > 0)
+            {
+                var box = _open.Insides[0];
+                var go = new GameObject("Microwave light");
+                go.transform.SetParent(transform, false);
+                go.transform.localPosition = new Vector3(box.center.x, box.max.y - 0.02f, box.center.z);
+                _light = go.AddComponent<Light>();
+                _light.type = LightType.Point; _light.range = 0.45f; _light.shadows = LightShadows.None;
+            }
+            if (_light != null)
+            {
+                _light.enabled = on || spark;
+                _light.color = spark ? new Color(0.75f, 0.85f, 1f) : new Color(1f, 0.92f, 0.7f);
+                _light.intensity = spark ? (Random.value > 0.5f ? 3f : 0.2f) : 0.9f;
+            }
+            if (on)
+            {
+                _angle += Time.deltaTime * 36f;
+                if (_turntable != null) _turntable.localRotation = Quaternion.AngleAxis(_angle, _turntable.parent.InverseTransformDirection(transform.up)) * _turnRest;
+                if (Time.time > _humAt) { _humAt = Time.time + 1.1f; Games.Sounds.Play("whirr", transform.position, 0.12f, 0.6f); }
+            }
+        }
+    }
 }
