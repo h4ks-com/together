@@ -275,11 +275,11 @@ namespace Together.UI
                     Toggle("SPEAK MY TYPING", () => a.voiceMyTyping, v => { a.voiceMyTyping = v; a.Save(); });
                     if (a.voiceMyTyping)
                     {
-                        Choice("VOICE SERVICE", () => a.ttsKind == Accessibility.TtsKind.Custom ? "Other" : a.ttsKind.ToString(),
+                        Choice("VOICE SERVICE", () => Accessibility.TtsName(a.ttsKind),
                             () => { StepTts(-1); }, () => { StepTts(1); }, () => StepTts(1));
                         Edit("SPEECH ADDRESS", () => a.ttsUrl, v => { a.ttsUrl = v.Trim(); a.Save(); });
                         Edit("VOICE", () => a.ttsVoice, v => { a.ttsVoice = v.Trim().Trim('"'); a.Save(); });
-                        if (a.ttsKind == Accessibility.TtsKind.Chatterbox)
+                        if (a.TtsCopiesVoice)
                             Button("CHOOSE A RECORDING", () =>
                             {
                                 // Chatterbox copies a voice from a recording; the full path always finds it (a bare name only
@@ -288,8 +288,11 @@ namespace Together.UI
                                 var f = Together.Platform.PickFile("A recording of your voice", "Sound (*.wav)\0*.wav\0\0", "wav", start);
                                 if (!string.IsNullOrEmpty(f)) { a.ttsVoice = f.Trim(); a.Save(); }
                                 Show("access");
-                            }, () => string.IsNullOrEmpty(a.ttsVoice) ? "Chatterbox's usual voice" : Path.GetFileName(a.ttsVoice));
-                        if (a.ttsKind != Accessibility.TtsKind.Chatterbox) Edit("SERVICE KEY", () => a.ttsKey, v => { a.ttsKey = v.Trim(); a.Save(); }, secret: true);
+                            }, () => string.IsNullOrEmpty(a.ttsVoice) ? Accessibility.TtsName(a.ttsKind) + "'s usual voice" : Path.GetFileName(a.ttsVoice));
+                        if (a.ttsKind == Accessibility.TtsKind.Drama3)
+                            Button("ACTING TAGS", () => Say("Type a tag where it should happen and Drama 3 acts it out: [laughs], [sighs], [whispers], [excited], [sad], [shouting]."),
+                                () => "[laughs] [sighs] [whispers]");
+                        if (!a.TtsCopiesVoice) Edit("SERVICE KEY", () => a.ttsKey, v => { a.ttsKey = v.Trim(); a.Save(); }, secret: true);
                         if (a.ttsKind == Accessibility.TtsKind.Custom) Edit("MODEL", () => a.ttsModel, v => { a.ttsModel = v.Trim(); a.Save(); });
                     }
                     Divider();
@@ -850,9 +853,11 @@ namespace Together.UI
         void StepTts(int dir)
         {
             var a = Accessibility.Instance;
-            int k = ((int)a.ttsKind + dir + 3) % 3;
-            if (k == 2) a.ttsKind = Accessibility.TtsKind.Custom;
-            else a.ChooseTts((Accessibility.TtsKind)k);
+            var order = Accessibility.TtsOrder;
+            int at = Mathf.Max(0, System.Array.IndexOf(order, a.ttsKind));
+            var k = order[(at + dir + order.Length) % order.Length];
+            if (k == Accessibility.TtsKind.Custom) a.ttsKind = k;
+            else a.ChooseTts(k);
             a.Save();
             Show("access");
         }
