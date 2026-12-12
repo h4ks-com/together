@@ -145,6 +145,15 @@ namespace Together.Build
                     Say(rid.Count == 3 && rid.All(r => r.p.transform.IsChildOf(bagP.transform)), $"picking up the paper bag takes the {rid.Count} things in it along");
                     foreach (var (r, parent) in rid) if (r != null) r.transform.SetParent(parent, true);
                     foreach (var c in offs) if (c != null) c.enabled = true;
+                    // the bin: a bag with shopping in it is unpacked first; an empty one goes in
+                    bool fullOk = Together.Cooking.Kitchen.Binnable(bagP, out var whyNot);
+                    string ek = HouseLayout.NewKey();
+                    HouseLayout.Apply(new HouseLayout.State { key = ek, id = "paper_bag", present = true, pos = floor.door - floor.inward * 6f, rot = Quaternion.identity }, true);
+                    yield return null;
+                    Placed.All.TryGetValue(ek, out var empty);
+                    bool emptyOk = Together.Cooking.Kitchen.Binnable(empty, out _);
+                    Say(!fullOk && whyNot != null && emptyOk, $"the bin: a paper bag with shopping in it {(fullOk ? "WOULD GO IN" : "is refused (" + whyNot + ")")}; an empty one {(emptyOk ? "goes in" : "is REFUSED")}");
+                    HouseLayout.Apply(new HouseLayout.State { key = ek, id = "paper_bag", present = false }, true);
                 }
                 int restocked = floor != null ? floor.Restock() : 0;
                 Say(gaps == 3 && restocked == 3 && floor.GapCount == 0, $"taking them left {gaps} gaps on the shelves; filling the shelves put {restocked} back");
@@ -154,18 +163,39 @@ namespace Together.Build
                 {
                     // (trolleys left out by an earlier day are saved where they were: count only this one)
                     var outBefore = ShopTrolley.All.Where(x => x != null && x.gameObject.activeInHierarchy).ToList();
+                    var standAt = stand.transform.position;
                     stand.Use(null);
                     yield return null;
                     var mine = ShopTrolley.Mine;
                     Say(mine != null && ShopBasket.Max == 60, $"took a trolley from the row: {(mine != null ? "pushing it, room for " + ShopBasket.Max : "NOT pushing one")}");
                     if (mine != null)
                     {
+                        mine.transform.position = standAt;      // (nobody really pushes it here: let go of it back by its row)
                         mine.LetGo();
                         yield return new WaitForSeconds(1f);
                         var outs = ShopTrolley.All.Where(x => x != null && x.gameObject.activeInHierarchy && !outBefore.Contains(x)).ToList();
                         string which = string.Join("; ", outs.Select(x => { var pl = x.GetComponent<Placed>(); return $"{(pl != null ? pl.key : x.name)} at {x.transform.position}"; }));
                         Say(ShopTrolley.Mine == null && mine == null && outs.Count == 0, $"let go of it by the bay: {(mine == null ? "back in the row" : "STILL OUT")}{(outs.Count > 0 ? "; out besides: " + which : "")} ({outBefore.Count} left out before, not counted)");
                     }
+                }
+                // a trolley left by the bay with a bag in it stays; the bag taken out, it goes back in the row by itself
+                if (floor != null)
+                {
+                    string tk = HouseLayout.NewKey(), bk = HouseLayout.NewKey();
+                    HouseLayout.Apply(new HouseLayout.State { key = tk, id = "sm_trolley", present = true, pos = floor.trolleyBay, rot = Quaternion.LookRotation(floor.inward) }, true);
+                    yield return null;
+                    Placed.All.TryGetValue(tk, out var tp);
+                    var tt = tp != null ? (tp.GetComponent<ShopTrolley>() ?? tp.gameObject.AddComponent<ShopTrolley>()) : null;
+                    bool made = tt != null;      // (asked now: once it is back in the row it is gone)
+                    if (tt != null) HouseLayout.Apply(new HouseLayout.State { key = bk, id = "paper_bag", present = true, pos = tt.BagSpot, rot = tt.transform.rotation }, true);
+                    float wait = ShopTrolley.ParkSeconds + 2.5f;
+                    yield return new WaitForSeconds(wait);
+                    bool stayed = tp != null && tp.gameObject.activeInHierarchy;
+                    HouseLayout.Apply(new HouseLayout.State { key = bk, id = "paper_bag", present = false }, true);
+                    yield return new WaitForSeconds(wait);
+                    bool back = tp == null || !tp.gameObject.activeInHierarchy;
+                    Say(made && stayed && back, $"a trolley by the bay with a bag in it {(stayed ? "stays" : "WENT BACK with the bag in it")}; the bag taken out, {(back ? "it goes back in the row by itself" : "it is STILL OUT")}");
+                    if (!back && tp != null) HouseLayout.Apply(new HouseLayout.State { key = tk, id = "sm_trolley", present = false }, true);
                 }
                 Debug.Log("[StreetTest] the shop's guide:\n" + floor?.Guide());
             }

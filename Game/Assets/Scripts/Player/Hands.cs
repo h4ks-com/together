@@ -700,20 +700,31 @@ namespace Together.Player
         public static void TakeContents(Placed p, List<(Placed p, Transform parent)> riders, List<Collider> off)
         {
             if (p == null || p.GetComponent<Together.Cooking.Vessel>() != null) return;
-            var spaces = CornerShop.Spaces(p.gameObject);
-            if (spaces.Count == 0) return;
-            foreach (var other in Placed.All.Values)
+            foreach (var other in Inside(p))
             {
-                if (other == null || other == p || !other.gameObject.activeInHierarchy || other.transform.IsChildOf(p.transform)) continue;
-                var l = p.transform.InverseTransformPoint(other.Bounds.center);
-                bool inside = false;
-                foreach (var s in spaces) { var b = s.box; b.Expand(0.03f); if (b.Contains(l)) { inside = true; break; } }
-                if (!inside) continue;
+                if (other.transform.IsChildOf(p.transform)) continue;
                 riders.Add((other, other.transform.parent));
                 other.transform.SetParent(p.transform, true);
                 foreach (var c in other.GetComponentsInChildren<Collider>()) if (c.enabled) { c.enabled = false; off.Add(c); }
             }
             if (riders.Count > 0) Debug.Log($"[Hands] {riders.Count} thing(s) inside {p.key} ({p.label}) go with it");
+        }
+
+        /// <summary>What is in a thing that holds things (in one of its spaces, or riding in it in a hand).</summary>
+        public static List<Placed> Inside(Placed p)
+        {
+            var list = new List<Placed>();
+            if (p == null) return list;
+            var spaces = CornerShop.Spaces(p.gameObject);
+            foreach (var other in Placed.All.Values)
+            {
+                if (other == null || other == p || !other.gameObject.activeInHierarchy) continue;
+                if (other.transform.IsChildOf(p.transform)) { list.Add(other); continue; }
+                if (spaces.Count == 0) continue;
+                var l = p.transform.InverseTransformPoint(other.Bounds.center);
+                foreach (var s in spaces) { var b = s.box; b.Expand(0.03f); if (b.Contains(l)) { list.Add(other); break; } }
+            }
+            return list;
         }
 
         /// <summary>Lets riders go where they now are; commit: tell everyone where each one is now.</summary>

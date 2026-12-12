@@ -30,6 +30,20 @@ namespace Together.Cooking
         public static bool IsWheelie(string id) => id == "wheelie_bin";
         public static bool IsBag(string id) => id == "bin_bag";
         public static bool IsBin(string id) => IsKitchenBin(id) || IsWheelie(id);
+        /// <summary>Paper rubbish that isn't food but is thrown away like it: an empty paper shopping bag, a pulled
+        /// cracker's halves, a paper crown. (Anything else is kept: letting go of it over a bin doesn't bin it.)</summary>
+        public static bool IsThrowaway(string id) => id == "paper_bag" || id == "cracker_half" || id == "paper_crown";
+        /// <summary>Can this go in a bin just now? Food can; paper rubbish can when nothing is in it (a bag with shopping
+        /// in it is unpacked first). why: what to say when it can't.</summary>
+        public static bool Binnable(Placed p, out string why)
+        {
+            why = null;
+            if (p == null) return false;
+            if (p.GetComponent<FoodItem>() != null) return true;
+            if (!IsThrowaway(p.catalogueId)) return false;
+            if (Player.Hands.Inside(p).Count > 0) { why = "Take the shopping out of the bag first."; return false; }
+            return true;
+        }
 
         /// <summary>How full a bin is, in measures (a wheelie bin counts a full bag as BinFull).</summary>
         public static int FillOf(string key) { Used.TryGetValue("bin:" + key, out int n); return n; }
@@ -192,7 +206,11 @@ namespace Together.Cooking
                 StartCoroutine(Later(() => Rubbish("bagin", new JObject { ["g"] = g, ["b"] = b }, LastBy, LastWho)));
                 return true;
             }
-            if (p.GetComponent<FoodItem>() == null) return false;     // only food is rubbish (anything else is kept)
+            if (!Binnable(p, out var why))      // only food and paper rubbish are thrown away (anything else is kept)
+            {
+                if (why != null) Fx("hint", bin.key, why, LastBy);
+                return false;
+            }
             string f = st.key, bk = bin.key;
             StartCoroutine(Later(() => Rubbish("binin", new JObject { ["f"] = f, ["b"] = bk }, LastBy, LastWho)));
             return true;
@@ -396,6 +414,7 @@ namespace Together.Cooking
                 var v = held.GetComponent<Vessel>();
                 if (v != null) return v.S.bits.Count > 0 ? "tip in" : null;
                 if (held.GetComponent<FoodItem>() != null) return "throw away";
+                if (Kitchen.IsThrowaway(held.catalogueId)) return Kitchen.Binnable(held, out _) ? "throw away" : "take the shopping out first";
                 if (Kitchen.IsBag(held.catalogueId)) return Wheelie ? "put the bag in" : null;
                 return null;
             }
@@ -419,6 +438,13 @@ namespace Together.Cooking
                 var v = held.GetComponent<Vessel>();
                 if (v != null) { Kitchen.Do("tip", new JObject { ["k"] = v.Key, ["to"] = Key }); return; }
                 if (held.GetComponent<FoodItem>() != null) { var f = Player.Hands.Instance.LetGoOver(Mouth); if (f != null) Kitchen.Do("binin", new JObject { ["f"] = f.key, ["b"] = Key }); return; }
+                if (Kitchen.IsThrowaway(held.catalogueId))
+                {
+                    if (!Kitchen.Binnable(held, out var why)) { Games.GamesHub.Hint(why ?? "That isn't rubbish.", 3f); return; }
+                    var f = Player.Hands.Instance.LetGoOver(Mouth);
+                    if (f != null) Kitchen.Do("binin", new JObject { ["f"] = f.key, ["b"] = Key });
+                    return;
+                }
                 if (Kitchen.IsBag(held.catalogueId))
                 {
                     if (Wheelie) { var g = Player.Hands.Instance.LetGoOver(Mouth); if (g != null) Kitchen.Do("bagin", new JObject { ["g"] = g.key, ["b"] = Key }); }

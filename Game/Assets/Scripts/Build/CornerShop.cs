@@ -935,6 +935,16 @@ namespace Together.Build
             return string.Join("\n", lines);
         }
 
+        /// <summary>Is this where trolleys are put back: the bay out front, just inside the door, or beside any of the
+        /// rows of them (the ones kept inside too)?</summary>
+        public bool ByTrolleys(Vector3 at)
+        {
+            float F(Vector3 d) { d.y = 0; return d.magnitude; }
+            if (F(at - trolleyBay) < 3f || F(at - door) < 2.5f) return true;
+            foreach (var s in trolleys) if (s != null && F(at - s.transform.position) < 2f) return true;
+            return false;
+        }
+
         public bool Inside(Vector3 p)
         {
             if (corners == null || corners.Length < 2) return (p - centre).sqrMagnitude < 18f * 18f;

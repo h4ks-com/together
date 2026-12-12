@@ -210,7 +210,8 @@ namespace Together.AI
             var bin = NearestBin(wheelie);
             if (bin == null) return wheelie ? "there is no wheelie bin" : "there is no kitchen bin";
             var vessel = held.GetComponent<Vessel>();
-            if (vessel == null && held.GetComponent<FoodItem>() == null && !bag) return "only food is thrown away: the " + Nice(hands.HeldLabel) + " is something to keep";
+            if (vessel == null && held.GetComponent<FoodItem>() == null && !bag && !Kitchen.IsThrowaway(held.catalogueId)) return "only food and paper rubbish are thrown away: the " + Nice(hands.HeldLabel) + " is something to keep";
+            if (Kitchen.IsThrowaway(held.catalogueId) && !Kitchen.Binnable(held, out _)) return "there is shopping in the " + Nice(hands.HeldLabel) + ": take it out and put it away first";
             if (bag && !wheelie) return "a tied bag goes in the wheelie bin, not back in the kitchen bin";
             if (Kitchen.Full(bin)) return wheelie ? "the wheelie bin is full: it is emptied on bin day if it is out by the front gate" : "the kitchen bin is full: take the rubbish out first (take_out_rubbish)";
             string binName = wheelie ? "wheelie bin" : "bin";

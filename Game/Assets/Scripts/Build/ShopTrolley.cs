@@ -36,7 +36,9 @@ namespace Together.Build
     /// A shop trolley that is out (a placed thing, so everyone sees it where it is): Use to push it, Use again to let go.
     /// While you push it, it rolls in front of you; what is in its basket (paid-for bags) goes with it. What you take
     /// off the shelves goes into it (up to 60 things), and paying at a till packs the bags straight into it. Let go of
-    /// it by the trolley bay (or just inside the door) and it goes back in the row: the shopkeeper likes that.
+    /// it by the trolley bay (or just inside the door) and it goes back in the row: the shopkeeper likes that. One with
+    /// shopping in it stays where it was let go of; once it is empty and left standing by the bay with nobody beside
+    /// it, it goes back in the row by itself.
     /// </summary>
     public class ShopTrolley : MonoBehaviour, IUsable, IWorded
     {
@@ -47,7 +49,10 @@ namespace Together.Build
         Placed _placed;
         Bounds _basket;
         bool _hasBasket;
-        float _ownYaw, _sendAt, _gatherAt, _gatherUntil;
+        float _ownYaw, _sendAt, _gatherAt, _gatherUntil, _parkedSince, _parkCheckAt;
+        Vector3 _parkedAt;
+        /// <summary>How long an empty trolley stands by the bay, nobody beside it, before it goes back in the row.</summary>
+        public static float ParkSeconds = 4f;
         readonly List<(Placed p, Vector3 pos, Quaternion rot)> _riders = new List<(Placed, Vector3, Quaternion)>();
         readonly List<GameObject> _unpaid = new List<GameObject>();
         readonly List<Collider> _off = new List<Collider>();
@@ -103,7 +108,8 @@ namespace Together.Build
             if (ShopBasket.Things.Count > 0) ClearUnpaid();
             // back in the row: at the bay, or just inside the door, and empty
             var floor = ShopFloor.Current;
-            bool atBay = floor != null && (Flat(transform.position - floor.trolleyBay) < 3f || Flat(transform.position - floor.door) < 2.5f);
+            bool atBay = floor != null && floor.ByTrolleys(transform.position);
+            Debug.Log($"[Shop] let go of a trolley at {transform.position}: {(atBay ? "by the trolleys" : "away from the trolleys")}, {_riders.Count(r => r.p != null)} thing(s) riding in it{(_riders.Count(r => r.p != null) > 0 ? " (" + string.Join(", ", _riders.Where(r => r.p != null).Select(r => r.p.label)) + ")" : "")}, {ShopBasket.Things.Count} unpaid");
             if (atBay && _riders.All(r => r.p == null) && _placed != null && ShopBasket.Things.Count == 0)
             {
                 Shop.TrolleyBack(_placed.key);
@@ -111,7 +117,39 @@ namespace Together.Build
                 Shopkeeper.Instance?.Tell("trolley back");
                 return;
             }
+            if (atBay && _riders.Any(r => r.p != null))
+                UI.Toasts.Say("coin", $"The trolley stays here with your shopping in it. Take your bags out ({Controls.Describe(Controls.Get("take")[0])}) and it goes back in the row by itself.", "shop");
             _riders.Clear();
+            _parkedSince = Time.time;
+        }
+
+        void Update()
+        {
+            // an empty trolley left standing by the bay (or just inside the door), with nobody beside it, goes back in
+            // the row by itself (the game that decides does it, for everyone)
+            if (Mine == this || !Kitchen.Decides || Time.time < _parkCheckAt) return;
+            _parkCheckAt = Time.time + 0.5f;
+            var floor = ShopFloor.Current;
+            if (floor == null || _placed == null) return;
+            var at = transform.position;
+            bool byBay = floor.ByTrolleys(at);
+            var net = NetGame.Instance;
+            bool busy = !byBay || (at - _parkedAt).sqrMagnitude > 0.0025f || PeopleNear(at, 1.8f) || ShopWork.Riding(this)
+                        || (net != null && net.HeldByOther(_placed.key));
+            if (busy) { _parkedAt = at; _parkedSince = Time.time; return; }
+            if (Time.time - _parkedSince < ParkSeconds) return;
+            Debug.Log($"[Shop] an empty trolley left by the bay went back in the row ({_placed.key})");
+            Shop.TrolleyBack(_placed.key);
+        }
+
+        /// <summary>Is anybody (a player, a companion, the shop's staff) standing within r of this spot?</summary>
+        static bool PeopleNear(Vector3 at, float r)
+        {
+            var me = Together.Media.Radio.LocalPlayer();
+            if (me != null && Flat(me.transform.position - at) < r) return true;
+            foreach (var a in Together.Avatars.AvatarBody.All)
+                if (a != null && a.gameObject.activeInHierarchy && Flat(a.transform.position - at) < r) return true;
+            return false;
         }
 
         static float Flat(Vector3 d) { d.y = 0; return d.magnitude; }

@@ -788,7 +788,7 @@ namespace Together.Build
                 var at = t.transform.position;
                 if (!_still.TryGetValue(t, out var s) || (s.at - at).sqrMagnitude > 0.01f) { _still[t] = (at, Time.time); continue; }
                 if (Time.time - s.since < 20f / Shopkeeper.Hurry) continue;
-                if (Flat(at - floor.trolleyBay) < 3f || Flat(at - floor.door) < 2.5f) continue;
+                if (floor.ByTrolleys(at)) continue;      // (left by a row of them: it goes back by itself)
                 if (Flat(at - floor.door) > 45f || Shopkeeper.InSomeonesHouse(at)) continue;
                 if (people.Any(c => c.at.HasValue && Flat(c.at.Value - at) < 2.5f)) continue;
                 if (ShopWork.Riding(t)) continue;
@@ -802,7 +802,7 @@ namespace Together.Build
         }
 
         /// <summary>Is someone's shopping in it (bags, food)?</summary>
-        static bool Riding(ShopTrolley t)
+        public static bool Riding(ShopTrolley t)
         {
             var spot = t.BagSpot;
             foreach (var p in Placed.All.Values)
