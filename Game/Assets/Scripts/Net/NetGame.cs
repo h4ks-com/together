@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using LiteNetLib;
 using LiteNetLib.Utils;
 using Together.Player;
@@ -573,30 +574,72 @@ namespace Together.Net
             GUI.matrix = Matrix4x4.TRS(Vector3.zero, Quaternion.identity, new Vector3(s, s, 1));
             float w = Screen.width / s;
 
-            // chat lines, bottom left
-            float y = 720 - 70;
-            for (int i = _chat.Count - 1; i >= 0; i--)
+            // chat lines, bottom left, on a soft dark panel (white text alone was lost against light walls and sky)
+            _faintStyle ??= new GUIStyle(GUI.skin.label);
+            _faintStyle.fontSize = Mathf.Max(8, Mathf.RoundToInt((GUI.skin.label.fontSize > 0 ? GUI.skin.label.fontSize : 13) * 0.72f));
+            var shown = new List<(string text, bool faint, float alpha, float width)>();
+            float panelAlpha = 0, widest = 0;
+            for (int i = _chat.Count - 1; i >= 0 && shown.Count < 12; i--)
             {
-                if (_chat[i].until < Time.unscaledTime && !_typing) continue;
-                if (_chat[i].faint)
-                {
-                    // only just heard: small and pale
-                    _faintStyle ??= new GUIStyle(GUI.skin.label);
-                    _faintStyle.fontSize = Mathf.Max(8, Mathf.RoundToInt((GUI.skin.label.fontSize > 0 ? GUI.skin.label.fontSize : 13) * 0.72f));
-                    var was = GUI.color; GUI.color = new Color(was.r, was.g, was.b, was.a * 0.6f);
-                    GUI.Label(new Rect(22, y + 4, 700, 20), _chat[i].text, _faintStyle);
-                    GUI.color = was;
-                    y -= 17;
-                    continue;
-                }
-                GUI.Label(new Rect(22, y, 700, 24), _chat[i].text);
-                y -= 22;
+                float left = _chat[i].until - Time.unscaledTime;
+                if (left < 0 && !_typing) continue;
+                float a = _typing ? 1f : Mathf.Clamp01(left / 1f);      // the last second fades out
+                var style = _chat[i].faint ? _faintStyle : GUI.skin.label;
+                float wd = Mathf.Min(680f, style.CalcSize(new GUIContent(_chat[i].text)).x);
+                shown.Add((_chat[i].text, _chat[i].faint, a, wd));
+                panelAlpha = Mathf.Max(panelAlpha, a);
+                widest = Mathf.Max(widest, wd);
+            }
+            float y = 720 - 70;
+            if (shown.Count > 0)
+            {
+                float h = shown.Sum(l => l.faint ? 17f : 22f);
+                var was = GUI.color;
+                GUI.color = new Color(1, 1, 1, panelAlpha);
+                GUI.Box(new Rect(12, y + 24 - h - 8, widest + 22, h + 12), GUIContent.none, ChatPanel);
+                GUI.color = was;
+            }
+            foreach (var l in shown)
+            {
+                var style = l.faint ? _faintStyle : GUI.skin.label;
+                var r = l.faint ? new Rect(22, y + 4, 700, 20) : new Rect(22, y, 700, 24);
+                var was = GUI.color;
+                // a slight shadow under each line, then the line (only-just-heard lines smaller and paler)
+                GUI.color = new Color(0, 0, 0, l.alpha * 0.55f);
+                GUI.Label(new Rect(r.x + 1, r.y + 1, r.width, r.height), l.text, style);
+                GUI.color = new Color(1, 1, 1, l.alpha * (l.faint ? 0.7f : 1f));
+                GUI.Label(r, l.text, style);
+                GUI.color = was;
+                y -= l.faint ? 17 : 22;
             }
             if (_typing)
             {
+                GUI.Box(new Rect(14, 720 - 48, 532, 34), GUIContent.none, ChatPanel);
                 GUI.SetNextControlName("chat");
                 _chatLine = GUI.TextField(new Rect(20, 720 - 44, 520, 26), _chatLine, 300);
                 GUI.FocusControl("chat");
+            }
+        }
+
+        GUIStyle _chatPanel;
+        /// <summary>A rounded, see-through dark panel (made once: a small rounded square, stretched by its corners).</summary>
+        GUIStyle ChatPanel
+        {
+            get
+            {
+                if (_chatPanel != null) return _chatPanel;
+                const int n = 32, rad = 10;
+                var t = new Texture2D(n, n, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear };
+                for (int py = 0; py < n; py++)
+                    for (int px = 0; px < n; px++)
+                    {
+                        float dx = Mathf.Max(0, Mathf.Max(rad - px - 0.5f, px + 0.5f - (n - rad))), dy = Mathf.Max(0, Mathf.Max(rad - py - 0.5f, py + 0.5f - (n - rad)));
+                        float edge = Mathf.Clamp01(rad - Mathf.Sqrt(dx * dx + dy * dy) + 0.5f);
+                        t.SetPixel(px, py, new Color(0.07f, 0.06f, 0.1f, 0.62f * edge));
+                    }
+                t.Apply();
+                _chatPanel = new GUIStyle { normal = { background = t }, border = new RectOffset(rad, rad, rad, rad) };
+                return _chatPanel;
             }
         }
 
