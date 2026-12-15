@@ -74,6 +74,7 @@ namespace Together.AI
             foreach (var t in PhoneTools()) _tools.Add(t);
             foreach (var t in GameTools()) _tools.Add(t);
             foreach (var t in FoodTools()) _tools.Add(t);       // eating, and seeing what's cooking
+            foreach (var t in MoveTools()) _tools.Add(t);      // hugs, flips, kicks
             foreach (var t in RideTools()) _tools.Add(t);       // bicycles, boards, scooters
             foreach (var t in StorageTools()) _tools.Add(t);    // things that open, putting away, rubbish
             FoodStart();       // pool, chess, paint and confetti, washing
@@ -1166,7 +1167,7 @@ RIGHT NOW (" + DateTime.Now.ToString("dddd HH:mm") + @")
                 }
                 else _pitch = Mathf.MoveTowards(_pitch, 0f, 40f * Time.deltaTime);
             }
-            _me.SetLook(_yaw, _pitch);
+            if (_me.Hugging != null) _yaw = _me.Yaw; else _me.SetLook(_yaw, _pitch);      // (in a hug she faces who she is hugging)
             if (_me.Seated) _yaw = _me.Yaw;      // seated, the body keeps facing out of the seat
         }
     }

@@ -220,6 +220,7 @@ namespace Together.Talk
         bool _own;
         char _c;
         float _start;
+        EmojiBurst _before;     // the one ahead of it in the line: the wait is counted from when that really began
         bool _going;
         Vector3 _origin;
         Bit[] _bits;
@@ -235,11 +236,13 @@ namespace Together.Talk
         {
             float at = Mathf.Max(Time.time, notBefore);
             int n = 0;
+            EmojiBurst last = null;
             foreach (char c in Emoji.In(text))
             {
                 if (n++ >= MostAtOnce) break;
                 var b = new GameObject("Emoji burst").AddComponent<EmojiBurst>();
                 b._from = from; b._own = own; b._c = c; b._start = at; b._sound = sound;
+                b._before = last; last = b;
                 at += Apart;
             }
             return at;
@@ -300,7 +303,14 @@ namespace Together.Talk
             if (!_going)
             {
                 if (_from == null) { Destroy(gameObject); return; }
+                if (_before != null)
+                {
+                    if (!_before._going) return;
+                    _start = Mathf.Max(_start, _before._start + Apart);
+                }
                 if (Time.time < _start) return;
+                _start = Time.time;
+                _before = null;
                 Begin();
             }
             float age = Time.time - _start, dt = Mathf.Min(Time.deltaTime, 0.05f);

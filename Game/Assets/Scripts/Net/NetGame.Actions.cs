@@ -65,6 +65,7 @@ namespace Together.Net
         public void Emote(string id)
         {
             if (string.IsNullOrEmpty(id)) return;
+            if (id == "jump" && _me != null) { _me.JumpNow(); return; }      // a real one: everyone sees it because it happens
             if (_myBody != null) _myBody.PlayEmote(id);
             if (!InRoom) return;
             _w.Reset();

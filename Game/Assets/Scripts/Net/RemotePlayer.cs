@@ -137,6 +137,15 @@ namespace Together.Net
         [System.NonSerialized] public byte rideBell;
         public bool HandsOut => _rightOn || _leftOn;
         public float LookPitch => _targetPitch;
+        /// <summary>Off the ground, and how they are turned in the air; their feet when they kick.</summary>
+        [System.NonSerialized] public bool airborne, footL, footR;
+        [System.NonSerialized] public Quaternion tumble = Quaternion.identity;
+        [System.NonSerialized] public float tuck;
+        [System.NonSerialized] public Vector2 footLAt, footRAt;
+
+        /// <summary>They have got up: straight to where they now stand (the body eases up from where it lay).</summary>
+        public void HereNow() { if (_hasTarget) transform.position = _targetPos; }
+
         bool _rightOn, _leftOn;
         Vector3 _rightLocal, _leftLocal;
         float _grip;
@@ -157,6 +166,14 @@ namespace Together.Net
                 body.leftHand.on = _leftOn; body.leftHand.local = _leftLocal; body.leftHand.grip = _grip;
             }
             if (!_hasTarget) return;
+            if (body != null && body.Flopped) return;      // (lying where they fell: nothing moves them but the fall)
+            if (body != null)
+            {
+                body.airborne = airborne; body.tuck = tuck; body.easeFeet = true;
+                body.tumble = Quaternion.Slerp(body.tumble, tumble, 1f - Mathf.Exp(-24f * Time.deltaTime));
+                body.leftFoot.on = footL; body.leftFoot.swing = footLAt.x; body.leftFoot.side = footLAt.y;
+                body.rightFoot.on = footR; body.rightFoot.swing = footRAt.x; body.rightFoot.side = footRAt.y;
+            }
             float k = 1f - Mathf.Exp(-14f * Time.deltaTime);
             var before = transform.position;
             transform.position = Vector3.Lerp(transform.position, _targetPos, k);

@@ -138,6 +138,10 @@ namespace Together.Net
                 _myBody.pitch = _me.head != null ? Mathf.DeltaAngle(0, _me.head.localEulerAngles.x) : 0f;
                 _myBody.seated = _me.Seated;
                 _myBody.walk = MyWalk;
+                _myBody.airborne = _me.Airborne;
+                _myBody.tumble = _me.Tumble;
+                _myBody.tuck = _me.Tuck;
+                _myBody.viewTumbles = Together.UI.Settings.FlipView;
                 _myBody.ownerCamera = !_me.ThirdPerson ? _me.head : null;
                 _myBody.hideHeadForOwner = !_me.ThirdPerson;      // behind the head you see your own face
             }

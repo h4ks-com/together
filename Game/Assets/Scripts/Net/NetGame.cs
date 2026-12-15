@@ -312,6 +312,7 @@ namespace Together.Net
                 _w.Put((byte)((_me.Seated ? 1 : 0) | (MyWalk << 1)));      // sitting, and the way I walk
                 PutHands();
                 PutRide();
+                PutMoves();
                 _client.SendToOthers(_w, DeliveryMethod.Sequenced);
             }
 
@@ -412,7 +413,7 @@ namespace Together.Net
             if (r.AvailableBytes < 1) return;
             byte type = r.GetByte();
             if (IdData(type, from, r)) return;
-            if (AvatarData(type, from, r) || VoiceData(type, from, r) || DoorData(type, from, r) || ActionData(type, from, r) || TvData(type, from, r) || YtData(type, from, r) || RadioData(type, from, r) || BuildData(type, from, r) || HandsData(type, from, r) || TvScreenData(type, r) || AiData(type, from, r) || PhoneNetData(type, from, r)) return;
+            if (AvatarData(type, from, r) || VoiceData(type, from, r) || DoorData(type, from, r) || ActionData(type, from, r) || TvData(type, from, r) || YtData(type, from, r) || RadioData(type, from, r) || BuildData(type, from, r) || HandsData(type, from, r) || TvScreenData(type, r) || AiData(type, from, r) || PhoneNetData(type, from, r) || MovesData(type, from, r)) return;
             switch (type)
             {
                 case MsgState:
@@ -428,6 +429,7 @@ namespace Together.Net
                     p.Walk = sbits >> 1;
                     ReadHands(p, r);
                     ReadRide(p, r);
+                    ReadMoves(p, r);
                     break;
                 }
                 case MsgMood:

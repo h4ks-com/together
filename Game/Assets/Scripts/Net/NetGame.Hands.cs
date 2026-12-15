@@ -146,7 +146,7 @@ namespace Together.Net
 
         // ------------------------------------------------------------------ slaps
 
-        public void Slap(byte target, Vector3 handVelocity)
+        public void Slap(byte target, Vector3 handVelocity, bool foot = false)
         {
             SlapHere(target, handVelocity);
             if (target == Together.Build.Shopkeeper.Id) Together.Build.Shopkeeper.Slapped((byte)MyId, handVelocity.magnitude);
@@ -155,8 +155,9 @@ namespace Together.Net
             _w.Put(MsgSlap);
             _w.Put(target);
             _w.Put(handVelocity.x); _w.Put(handVelocity.z);
+            _w.Put(foot);
             _client.SendToOthers(_w, DeliveryMethod.ReliableOrdered);
-            Debug.Log($"[Hands] slapped {target}");
+            Debug.Log($"[Hands] {(foot ? "kicked" : "slapped")} {target}");
         }
 
         void SlapHere(byte target, Vector3 dir)
@@ -230,7 +231,8 @@ namespace Together.Net
                     byte target = r.GetByte();
                     var dir = new Vector3(r.GetFloat(), 0, r.GetFloat());
                     SlapHere(target, dir);
-                    if (target == MyId) AiSaw(from, "slapped you", 3);
+                    bool kick = r.AvailableBytes > 0 && r.GetBool();
+                    if (target == MyId) AiSaw(from, kick ? "kicked you" : "slapped you", 3);
                     if (target == Together.Build.Shopkeeper.Id) Together.Build.Shopkeeper.Slapped(from, dir.magnitude);
                     return true;
                 }

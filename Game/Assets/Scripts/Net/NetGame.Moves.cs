@@ -1,0 +1,189 @@
+using LiteNetLib;
+using LiteNetLib.Utils;
+using Together.Avatars;
+using UnityEngine;
+
+namespace Together.Net
+{
+    /// <summary>What bodies do to themselves and each other, for everyone to see: turning over in the air and kicking go
+    /// with the movement updates; going down in a heap, getting up, a trick landed and hugs are sent once each.</summary>
+    public partial class NetGame
+    {
+        const byte MsgMoves = 39;
+        const byte MoveFlop = 1, MoveUp = 2, MoveLanded = 3, MoveHug = 4, MoveLeap = 5;
+
+        // ------------------------------------------------------------------ in the movement update
+
+        void PutMoves()
+        {
+            var h = Together.Player.Hands.Instance;
+            var (lon, lswing, lside) = h != null ? h.FootNow(false) : default;
+            var (ron, rswing, rside) = h != null ? h.FootNow(true) : default;
+            bool turned = Quaternion.Angle(_me.Tumble, Quaternion.identity) > 0.2f;
+            _w.Put((byte)((_me.Airborne ? 1 : 0) | (turned ? 2 : 0) | (lon ? 4 : 0) | (ron ? 8 : 0)));
+            if (_me.Airborne) _w.Put((byte)Mathf.RoundToInt(_me.Tuck * 255));
+            if (turned) { var q = _me.Tumble; foreach (float f in new[] { q.x, q.y, q.z, q.w }) _w.Put((short)Mathf.RoundToInt(f * 32000)); }
+            if (lon) { _w.Put((sbyte)Mathf.RoundToInt(lswing)); _w.Put((sbyte)Mathf.RoundToInt(lside)); }
+            if (ron) { _w.Put((sbyte)Mathf.RoundToInt(rswing)); _w.Put((sbyte)Mathf.RoundToInt(rside)); }
+        }
+
+        void ReadMoves(RemotePlayer p, NetDataReader r)
+        {
+            byte bits = r.AvailableBytes > 0 ? r.GetByte() : (byte)0;      // (nothing more: someone on an older version)
+            p.airborne = (bits & 1) != 0;
+            p.tuck = p.airborne ? r.GetByte() / 255f : 0f;
+            p.tumble = Quaternion.identity;
+            if ((bits & 2) != 0)
+            {
+                var q = new Quaternion(r.GetShort(), r.GetShort(), r.GetShort(), r.GetShort());
+                if (q.x * q.x + q.y * q.y + q.z * q.z + q.w * q.w > 1f) p.tumble = q.normalized;
+            }
+            p.footL = (bits & 4) != 0; if (p.footL) p.footLAt = new Vector2(r.GetSByte(), r.GetSByte());
+            p.footR = (bits & 8) != 0; if (p.footR) p.footRAt = new Vector2(r.GetSByte(), r.GetSByte());
+        }
+
+        // ------------------------------------------------------------------ things that happen once
+
+        bool Begin(byte what)
+        {
+            if (!InRoom) return false;
+            _w.Reset();
+            _w.Put(MsgMoves);
+            _w.Put(what);
+            return true;
+        }
+
+        public void Leapt() { if (Begin(MoveLeap)) _client.SendToOthers(_w, DeliveryMethod.ReliableOrdered); }
+
+        public void Flopped(Vector3 v, Vector3 spin, string trick)
+        {
+            Heap(_me.transform.position, v.magnitude);
+            if (_myBody != null) _myBody.SetFace("surprised", 2.5f);
+            if (!Begin(MoveFlop)) return;
+            _w.Put(v.x); _w.Put(v.y); _w.Put(v.z); _w.Put(spin.x); _w.Put(spin.y); _w.Put(spin.z);
+            var at = _me.transform.position; _w.Put(at.x); _w.Put(at.y); _w.Put(at.z);
+            _w.Put(trick ?? "");
+            _client.SendToOthers(_w, DeliveryMethod.ReliableOrdered);
+        }
+
+        public void GotUp() { if (Begin(MoveUp)) _client.SendToOthers(_w, DeliveryMethod.ReliableOrdered); }
+
+        public void LandedWell(float impact, string trick, bool barely)
+        {
+            Feet(_me.transform.position, impact);
+            if (trick != null)
+            {
+                if (_myBody != null) _myBody.SetFace("happy", 4f);
+                if (!Headless) Together.UI.Toasts.Say("star", char.ToUpper(trick[0]) + trick.Substring(1) + (barely ? ". Just about." : "!"), "flip");
+            }
+            if (!Begin(MoveLanded)) return;
+            _w.Put(impact); _w.Put(trick ?? "");
+            _client.SendToOthers(_w, DeliveryMethod.ReliableOrdered);
+        }
+
+        static void Feet(Vector3 at, float impact) => Together.Games.Sounds.Play("soft", at, Mathf.Clamp01(impact / 9f) * 0.5f, 0.8f);
+        static void Heap(Vector3 at, float speed)
+        {
+            Together.Games.Sounds.Play("thud", at, Mathf.Clamp01(0.35f + speed / 14f), 0.85f);
+            Together.Games.Sounds.Play("soft", at, 0.5f, 0.6f);
+        }
+
+        // ------------------------------------------------------------------ hugs
+
+        readonly System.Collections.Generic.Dictionary<byte, (byte who, float until)> _hugs = new System.Collections.Generic.Dictionary<byte, (byte, float)>();
+
+        /// <summary>Is this person hugging me?</summary>
+        public bool HuggingMe(byte id) => _hugs.TryGetValue(id, out var h) && h.who == MyId && Time.time < h.until;
+
+        public void HugNow(byte who, bool on)
+        {
+            if (_myBody != null) _myBody.hugging = on ? BodyOfPlayer(who) : null;
+            if (on) HugBoth((byte)MyId, who);
+            if (!Begin(MoveHug)) return;
+            _w.Put(who); _w.Put(on);
+            _client.SendToOthers(_w, DeliveryMethod.ReliableOrdered);
+        }
+
+        // the second pair of arms closing: hearts
+        void HugBoth(byte a, byte b)
+        {
+            _hugs[a] = (b, Time.time + 60f);
+            if (!_hugs.TryGetValue(b, out var back) || back.who != a || Time.time > back.until || Headless) return;
+            foreach (var id in new[] { a, b })
+            {
+                var body = BodyOfPlayer(id);
+                var head = body != null && body.Animator != null ? body.Animator.GetBoneTransform(HumanBodyBones.Head) : null;
+                if (head != null && HearingOf(head.position) > 0f) Together.Talk.EmojiBurst.Play(head, id == a ? "\U0001F495" : "\U0001F496", false, 0f, null);
+            }
+        }
+
+        // ------------------------------------------------------------------ for the test
+
+        public byte[] MyAvatarBytes => _myAvatar;
+        public RemotePlayer TestPerson(string name) { _names[77] = name; return _players[77] = RemotePlayer.Create(77, name); }
+
+        /// <summary>What is written into a movement update is what is read out of it.</summary>
+        public bool TestMoves(out string note)
+        {
+            var p = _players[77];
+            Together.Player.Hands.Instance.Kick(false, 0f);
+            _w.Reset(); PutMoves();
+            var r = new NetDataReader(_w.CopyData());
+            ReadMoves(p, r);
+            bool ok = p.footL && !p.footR && !p.airborne && r.AvailableBytes == 0;
+            note = $"a kick goes over the network: left foot {p.footL} at {p.footLAt}, nothing left over";
+            p.footL = false;
+            return ok;
+        }
+
+        bool MovesData(byte type, byte from, NetDataReader r)
+        {
+            if (type != MsgMoves) return false;
+            byte what = r.GetByte();
+            _players.TryGetValue(from, out var p);
+            var body = p != null ? p.body : null;
+            switch (what)
+            {
+                case MoveFlop:
+                {
+                    var v = new Vector3(r.GetFloat(), r.GetFloat(), r.GetFloat());
+                    var spin = new Vector3(r.GetFloat(), r.GetFloat(), r.GetFloat());
+                    var at = new Vector3(r.GetFloat(), r.GetFloat(), r.GetFloat());
+                    string trick = r.GetString(60);
+                    if (p == null) break;
+                    if ((p.transform.position - at).magnitude < 4f) p.transform.position = at;
+                    if (body != null) { body.Flop(Vector3.ClampMagnitude(v, 15f), Vector3.ClampMagnitude(spin, 20f)); body.SetFace("surprised", 2.5f); }
+                    Heap(at, v.magnitude);
+                    AiSaw(from, trick.Length > 0 ? $"tried a {trick} and went down in a heap" : "jumped about, came down badly and went down in a heap", 2);
+                    break;
+                }
+                case MoveUp:
+                    if (p != null && body != null && body.Flopped) { p.HereNow(); body.GetUp(); }
+                    break;
+                case MoveLanded:
+                {
+                    float impact = r.GetFloat();
+                    string trick = r.GetString(60);
+                    if (p != null) Feet(p.transform.position, impact);
+                    if (trick.Length > 0) { if (body != null) body.SetFace("happy", 4f); AiSaw(from, $"did a {trick} and landed on their feet", 2); }
+                    break;
+                }
+                case MoveHug:
+                {
+                    byte who = r.GetByte(); bool on = r.GetBool();
+                    if (body != null) body.hugging = on ? BodyOfPlayer(who) : null;
+                    if (!on) { _hugs.Remove(from); break; }
+                    bool mine = who == MyId && _me != null && _me.Hugging != null && _me.Hugging.id == from;
+                    HugBoth(from, who);
+                    if (who == MyId)
+                    {
+                        AiSaw(from, mine ? "hugged you back" : "put their arms round you and is hugging you", 3);
+                        if (!mine && !Headless) Together.UI.Toasts.Tell("heart", _names.TryGetValue(from, out var n) ? n : "Someone", $"is hugging you. Look at them and press {Together.Player.Controls.Describe(Together.Player.Controls.Get("use")[0])} to hug back.", "hug");
+                    }
+                    break;
+                }
+            }
+            return true;
+        }
+    }
+}

@@ -171,6 +171,7 @@ namespace Together.UI
         {
             hands = false;
             if (me.Seated) return "";
+            if (me.PersonAhead() != null) return "hug";
             var held = Holder.Current;
             const string letGo = "release";
             bool pushing = Together.Build.ShopTrolley.Mine != null;      // (Use on anything without its own use lets go)

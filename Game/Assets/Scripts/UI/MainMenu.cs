@@ -325,6 +325,7 @@ namespace Together.UI
                     Choice("WALK", () => Together.Avatars.AvatarBody.Walks[Settings.Walk], () => Settings.Walk = Settings.Walk - 1, () => Settings.Walk = Settings.Walk + 1, () => Settings.Walk = Settings.Walk + 1);
                     Choice("CAMERA VIEW", () => _me != null && _me.ThirdPerson ? "Behind the head" : "First person",
                         ToggleCamera, ToggleCamera, ToggleCamera);
+                    Choice("VIEW WHEN YOU FLIP", () => Settings.FlipView ? "Turns over with you" : "Stays level", FlipFlips, FlipFlips, FlipFlips);
                     Choice("MICROPHONE", () => n.openMic ? "Open" : "Hold " + Controls.Describe(Controls.Get("talk")[0]), () => SetMic(!n.openMic), () => SetMic(!n.openMic), () => SetMic(!n.openMic));
                     Button("ACCESSIBILITY", () => Show("access"), () => (a.captions ? "Captions on" : "Captions off") + (a.voiceMyTyping ? ", typing spoken" : ""));
                     Button("MY OWN ACTIONS", () => { _customFrom = "player"; Show("custom"); }, () => Controls.CustomActions.Count == 0 ? "None yet" : Controls.CustomActions.Count.ToString());
@@ -1426,6 +1427,8 @@ namespace Together.UI
             else if (_shot == 2 && _shotClock > 16f) { ScreenCapture.CaptureScreenshot(path.Replace(".png", "_settings.png")); _shot = 3; }
         }
 
+        static void FlipFlips() => Settings.FlipView = !Settings.FlipView;
+
         void Move(int dir)
         {
             int n = _rows.Count;
@@ -1446,6 +1449,13 @@ namespace Together.UI
         {
             get => Mathf.Clamp(PlayerPrefs.GetInt("tg.walk", 0), 0, Together.Avatars.AvatarBody.Walks.Length - 1);
             set => PlayerPrefs.SetInt("tg.walk", (value + Together.Avatars.AvatarBody.Walks.Length) % Together.Avatars.AvatarBody.Walks.Length);
+        }
+
+        /// <summary>First person: the view turns over with me in a flip and when I fall (off: it stays level, for anyone it makes queasy).</summary>
+        public static bool FlipView
+        {
+            get => PlayerPrefs.GetInt("tg.flipview", 1) == 1;
+            set => PlayerPrefs.SetInt("tg.flipview", value ? 1 : 0);
         }
 
         public static float Volume

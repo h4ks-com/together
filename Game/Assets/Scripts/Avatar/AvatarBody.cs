@@ -167,6 +167,7 @@ namespace Together.Avatars
                     if (head != null) body.EyeHeight = head.position.y - vrm.transform.position.y + 0.07f;
                     body.RememberRest();
                     body.RememberFeet();
+                    body.RememberLimp();
                     // the face: by the model's own expressions, by shapes it has under telling names, or made from its geometry
                     body.Face = AvatarFace.Build(vrm, head, body._eyesMove);
                     if (!body._eyesMove && body.Face.CanLook) { body._eyesMove = true; body._lookByFace = true; body._eyeNote += "; the pupils slide across the eyes (made from the model's geometry)"; }
@@ -209,7 +210,7 @@ namespace Together.Avatars
         /// the rest are animations. Lasting ones (dancing, crouching, fainting) end when the player moves.</summary>
         public void PlayEmote(string name)
         {
-            if (seated || string.IsNullOrEmpty(name)) return;
+            if (seated || Flopped || string.IsNullOrEmpty(name)) return;
             string id = name.Replace(' ', '_');
             if (id == "wave" || id == "nod" || id == "shake_head") { _gesture = id; _gestureT = 0; return; }
             if (Animator == null || Animator.runtimeAnimatorController == null) return;
@@ -394,6 +395,7 @@ namespace Together.Avatars
         {
             Faces();
             if (Animator == null || Animator.runtimeAnimatorController == null) return;
+            if (Flopped) return;
             if (_lasting != null && (speed > 0.4f || seated))
             {
                 Animator.CrossFadeInFixedTime("Move", 0.25f);
@@ -483,6 +485,8 @@ namespace Together.Avatars
             public Vector3? along;
             /// <summary>Don't bend over or crouch to reach (carrying something at your side while walking).</summary>
             public bool noBend;
+            /// <summary>Going round somebody: the elbow out to the side rather than down.</summary>
+            public bool around;
             internal float weight, gripNow;
             internal Vector3 world;
             internal bool started;
@@ -585,6 +589,7 @@ namespace Together.Avatars
                     // still short after bending as far as a back goes: the knees do the rest (down to the floor)
                     if (nearest < float.MaxValue && nearest > reach) wantCrouch = Mathf.Max(wantCrouch, (nearest - reach) * 1.2f * Mathf.SmoothStep(0, 1, c.weight));
                 }
+            if (_dipFor > 0) wantCrouch = Mathf.Max(wantCrouch, _dip);      // (the knees give on landing)
             Crouch(wantCrouch, owner);
             _bend = Mathf.Lerp(_bend, want, 1f - Mathf.Exp(-8f * Time.deltaTime));
             if (_bend > 0.1f && !seated)
@@ -687,7 +692,7 @@ namespace Together.Avatars
             float d = Mathf.Clamp(toT.magnitude, Mathf.Abs(a - b) + 0.01f, a + b - 0.005f);
             var dir = toT.sqrMagnitude > 1e-8f ? toT.normalized : owner.forward;
             var side = right ? owner.right : -owner.right;
-            var bend = Vector3.ProjectOnPlane(-owner.up + side * 0.6f - owner.forward * 0.25f, dir);
+            var bend = Vector3.ProjectOnPlane(c.around ? side * 1.5f - owner.up * 0.35f : -owner.up + side * 0.6f - owner.forward * 0.25f, dir);
             if (bend.sqrMagnitude < 1e-6f) bend = Vector3.ProjectOnPlane(-owner.up, dir);
             bend.Normalize();
             float cosA = Mathf.Clamp((a * a + d * d - b * b) / (2f * a * d), -1f, 1f);
@@ -814,6 +819,9 @@ namespace Together.Avatars
 
         void LateUpdate()
         {
+            if (Flopped) { LimpView(1f); OwnersView(); return; }      // limp: the limbs are where they have fallen
+            Untumble();
+            Rise();
             // Sitting: whoever owns this body puts it at the seat's surface, but the sitting animation is made for a
             // figure standing on the floor in front of a chair. Lower the model so its hips rest on the seat (feet
             // then reach down to the floor, as they would).
@@ -844,7 +852,10 @@ namespace Together.Avatars
                 _head.rotation = Quaternion.AngleAxis(_turnYaw * 0.6f, up) * Quaternion.AngleAxis(p * 0.6f, axis) * _head.rotation;
             }
             Gesture();
+            Hug();
             ArmsAndHands();
+            AirPose();
+            Feet();
             Flinching();
             Eyes();
             // First person: the view sits where the face is and turns as a head does, about the joint at the base of the
@@ -872,6 +883,13 @@ namespace Together.Avatars
                 ownerCamera.position = owner.TransformPoint(_eyeLocal);
             }
             else { _lean = 0f; _hasEye = false; }
+            if (Rising) LimpView(1f - Mathf.SmoothStep(0, 1, _rise));
+            Tumble();
+            OwnersView();
+        }
+
+        void OwnersView()
+        {
             // The owner looks out from inside the head, so their own view must never draw it. The body is in two copies
             // (SplitForOwner): one without the head for the owner's own view, the whole one for mirrors, photos and
             // looking from behind; which the main view gets is set here, in the same breath as everything else.

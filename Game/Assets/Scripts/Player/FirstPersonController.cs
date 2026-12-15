@@ -125,18 +125,20 @@ namespace Together.Player
             else if (active)
             {
                 // using your hands: the mouse moves the hand instead of the view, and E picks a hand instead of using things
-                bool hands = Controls.Held("hands") && !Together.Build.BuildMode.Active && !pointer && Together.Games.Holder.Current == null;     // (a cue or gun in hand keeps the hand busy)
+                bool hands = Controls.Held("hands") && !Down && !Together.Build.BuildMode.Active && !pointer && Together.Games.Holder.Current == null;     // (a cue or gun in hand keeps the hand busy)
                 HandsHeld = hands;
                 // holding Run (Shift) or Alt as well gives the mouse back to the view, so you can turn round with something in your hands
                 var kb = Keyboard.current;
                 bool alt = kb != null && (kb.leftAltKey.isPressed || kb.rightAltKey.isPressed);
                 HandsTurning = hands && (Controls.Held("run") || alt);
                 Vector2 look = (hands && !HandsTurning) || (pointer && !PointerTurning) ? Vector2.zero : mouse.delta.ReadValue() * lookSensitivity;
-                if (LookFrozen) look = Vector2.zero;
+                if (LookFrozen || (Hands.Instance != null && Hands.Instance.FootHeld)) look = Vector2.zero;      // (a foot held by its key has the mouse, as a hand does)
+                JumpKeys(true, ref look, mouse.delta.ReadValue());
+                if (_hugFor > 0f || Down) look.x = 0f;
                 if (LookLocked) look = new Vector2(look.x * 0.12f, 0);      // drawing a cue: the mouse's up and down is the stroke; side to side fine-tunes the aim
                 _yaw += look.x;
                 _pitch = Mathf.Clamp(_pitch - look.y, -85f, 85f);
-                if (!hands && Controls.Down("use")) ToggleSeat();
+                if (!hands && !Down && Controls.Down("use")) ToggleSeat();
                 if (Controls.Down("lock")) ToggleLock();
                 if (Controls.Down("camera")) SetThirdPerson(!ThirdPerson);
                 if (Controls.Down("hang"))      // hang my jacket back up
@@ -152,7 +154,12 @@ namespace Together.Player
                 }
             }
 
+            if (aiDriven || !active) { var none = Vector2.zero; JumpKeys(false, ref none, Vector2.zero); }
+            if (Seated || OnRide) { if (Airborne || Tumble != Quaternion.identity) StopTumbling(); }
+            else Straighten();
+            if (DownStep(active)) return;
             if (RideStep(active)) return;
+            if (HugStep(wish)) return;
 
             // sitting: the body faces out from the seat and stays put; only the head turns (as far as a neck goes)
             float headTurn = 0;
@@ -174,8 +181,10 @@ namespace Together.Player
             }
 
             // ease in and out so stopping doesn't feel like hitting a wall
-            _velocity = Vector3.Lerp(_velocity, transform.TransformDirection(wish), 1f - Mathf.Exp(-12f * Time.deltaTime));
-            _fall = _cc.isGrounded ? -1f : _fall - 9.81f * Time.deltaTime;
+            // (in the air you go on the way you were going, more or less)
+            _velocity = Vector3.Lerp(_velocity, transform.TransformDirection(wish), 1f - Mathf.Exp(-(Airborne ? 1.6f : 12f) * Time.deltaTime));
+            JumpStep();
+            if (Down) return;
             if (_cc.isGrounded) _lastSafe = transform.position;
             if (transform.position.y < FallBelow)     // fell out of the world somehow (well below the basement floor): put them back where they last stood
             {
@@ -184,8 +193,10 @@ namespace Together.Player
                 _cc.enabled = true;
                 _fall = 0;
                 _velocity = Vector3.zero;
+                StopTumbling();
             }
-            _cc.Move((_velocity + Vector3.up * _fall) * Time.deltaTime);
+            var hit = _cc.Move((_velocity + Vector3.up * _fall) * Time.deltaTime);
+            if ((hit & CollisionFlags.Above) != 0) Bumped();
         }
 
         /// <summary>The camera: at my eyes, turned this far from the way my body faces, or behind my head.</summary>
@@ -241,6 +252,9 @@ namespace Together.Player
         {
             if (Seated) { StandUp(); return; }
             if (Riding != null) { UseRide(); return; }
+            if (_hugFor > 0f) { StopHugging(); return; }
+            var person = PersonAhead();
+            if (person != null) { HugSomeone(person); return; }
             // pushing a trolley: Use on something with its own use (goods on a shelf, a till, a door) does that; on
             // anything else (the floor, a wall, nothing) it lets go. (The trolley itself can't be pointed at while it is
             // pushed: it gives up its colliders so it doesn't trip you.)
@@ -264,6 +278,7 @@ namespace Together.Player
         {
             if (Seated) return;
             if (Riding != null) GetOff();
+            StopTumbling();
             _cc.enabled = false;
             transform.position = to;
             _cc.enabled = true;

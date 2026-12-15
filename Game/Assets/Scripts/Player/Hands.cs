@@ -170,7 +170,9 @@ namespace Together.Player
             }
             Fly();
             _slapCooldown -= Time.deltaTime;
-            if (_hadHand && _slapCooldown <= 0f && _held == null && _handVelocity.magnitude > 2.2f) TrySlap(hand);
+            if (_hadHand && _slapCooldown <= 0f && _held == null && _handVelocity.magnitude > 2.2f) TrySlap(hand, _handVelocity, false);
+            HandsPush(body, using_);
+            FeetUpdate(body);
         }
 
         static void Set(Together.Avatars.AvatarBody.HandControl c, bool on, Vector3 local, float g)
@@ -581,17 +583,26 @@ namespace Together.Player
                 // what it is made of decides the sound: a cushion whumps, a pan clangs, a plate clinks
                 Stuff.Thud(by.GetComponent<Placed>(), c.collider.GetComponentInParent<Placed>(), c.contactCount > 0 ? c.GetContact(0).point : by.transform.position, speed);
             }
-            if (speed < 1.2f || _knocked.Count >= 12) return;
+            if (speed < 1.2f) return;
             var other = c.collider.GetComponentInParent<Placed>();
             var mine = by.GetComponent<Placed>();
-            if (other == null || other == mine || other == _held || other.GetComponent<Rigidbody>() != null) return;
-            var ob = other.Bounds;
-            if (IsHeavy(ob) || (other.catalogueId ?? "").StartsWith("chess_") || !CanTake(other)) return;
-            if (other.GetComponent<Together.Games.Tool>() != null && Together.Games.Holder.CurrentPlaced == other) return;
-            // fixed to a wall or a ceiling (a picture, a wall shelf, a lamp overhead): nothing under it within a hand's width, so it stays
-            if (!Physics.Raycast(ob.center, Vector3.down, ob.extents.y + 0.12f, ~0, QueryTriggerInteraction.Ignore)) return;
             var flyer = by.GetComponent<Rigidbody>();
-            if (flyer == null) return;
+            if (other == null || other == mine || flyer == null) return;
+            var k = Knock(other, Vector3.zero, mine != null ? mine.key : "?");
+            // it takes its share of the blow
+            if (k != null) k.rb.linearVelocity = flyer.linearVelocity * (flyer.mass / (flyer.mass + k.rb.mass)) * 0.9f;
+        }
+
+        /// <summary>Sets a light thing loose, moving this fast: it falls, slides and rolls, and where it comes to rest is
+        /// where it now is. Null: it stays where it is (too big, fixed to a wall, or somebody has it).</summary>
+        Knocked Knock(Placed other, Vector3 velocity, string by)
+        {
+            if (_knocked.Count >= 12 || other == null || other == _held || other.GetComponent<Rigidbody>() != null || !other.isActiveAndEnabled) return null;
+            var ob = other.Bounds;
+            if (IsHeavy(ob) || (other.catalogueId ?? "").StartsWith("chess_") || !CanTake(other)) return null;
+            if (Together.Games.Holder.CurrentPlaced == other || Together.Build.Ride.ByKey(other.key) != null) return null;
+            // fixed to a wall or a ceiling (a picture, a wall shelf, a lamp overhead): nothing under it within a hand's width, so it stays
+            if (!Physics.Raycast(ob.center, Vector3.down, ob.extents.y + 0.12f, ~0, QueryTriggerInteraction.Ignore)) return null;
 
             var k = new Knocked { p = other, from = other.transform.position, fromRot = other.transform.rotation };
             foreach (var col in other.GetComponentsInChildren<Collider>()) if (col.enabled) { col.enabled = false; k.off.Add(col); }
@@ -605,12 +616,12 @@ namespace Together.Player
             Stuff.Give(other, k.rb, k.box, ob);
             k.rb.interpolation = RigidbodyInterpolation.Interpolate;
             k.rb.collisionDetectionMode = CollisionDetectionMode.ContinuousDynamic;
-            // it takes its share of the blow
-            k.rb.linearVelocity = flyer.linearVelocity * (flyer.mass / (flyer.mass + k.rb.mass)) * 0.9f;
+            k.rb.linearVelocity = velocity;
             k.knocker = other.gameObject.AddComponent<Knocker>(); k.knocker.hands = this;
             _knocked.Add(k);
             KnockedCount++;
-            Debug.Log($"[Hands] {mine?.key} knocked {other.key} ({other.label}) at {speed:0.0} m/s");
+            Debug.Log($"[Hands] {by} knocked {other.key} ({other.label})");
+            return k;
         }
 
         void KnockedSettle()
@@ -628,7 +639,7 @@ namespace Together.Player
                 foreach (var col in k.off) if (col != null) col.enabled = true;
                 if (lost) k.p.transform.SetPositionAndRotation(k.from, k.fromRot);
                 else if (Together.Build.Flush.Unbury(k.p)) Debug.Log($"[Hands] {k.p.key} had gone into the floor: brought back up");
-                var carried = Carried;
+                var carried = Carried == k.p ? null : Carried;
                 Commit(k.p);
                 DropRiders(k.riders, true);      // (a thrown bag's shopping lands with it)
                 Carried = carried;      // (what is in the hand, or still in the air, is still that)
@@ -742,7 +753,7 @@ namespace Together.Player
 
         // ------------------------------------------------------------------ slaps
 
-        void TrySlap(Vector3 hand)
+        void TrySlap(Vector3 hand, Vector3 velocity, bool foot)
         {
             var net = Together.Net.NetGame.Instance;
             if (net == null) return;
@@ -755,12 +766,13 @@ namespace Together.Player
                 // the head, or anywhere on the body (a line from the hips to the neck)
                 var hips = feet + Vector3.up * 0.9f;
                 var neck = new Vector3(feet.x, head.y - 0.15f, feet.z);
+                if (foot) hips = feet + Vector3.up * 0.25f;      // (a kick lands lower: the legs count)
                 var nearest = hips + Vector3.Project(hand - hips, neck - hips);
                 float t = Vector3.Dot(nearest - hips, neck - hips) / Mathf.Max((neck - hips).sqrMagnitude, 1e-4f);
                 if (t < 0 || t > 1) nearest = t < 0 ? hips : neck;
                 if ((hand - head).magnitude > 0.2f && (hand - nearest).magnitude > 0.24f) continue;
                 _slapCooldown = 0.45f;
-                net.Slap(id, _handVelocity);
+                net.Slap(id, velocity, foot);
                 return;
             }
         }
