@@ -15,7 +15,9 @@ Only a wave swats (Hands.Feet.cs, HandsPush): a hand reaching, just raised, or c
 A host running the moves test with a real guest joined: no errors on either side; whether the guest SEES them right is for Valerie's eyes.
 
 ## Left to do, in order
-1. Helpers' pieces, one at a time (they share one Unity project): app-store.md, hedge-maze.md, restaurant.md, blender-plugin.md.
+App store: done, committed, in Build/ (test_apps.sh 43 ok, test_phone.sh 35 ok, every store button clicked in a browser).
+1. Helpers' pieces, one at a time (they share one Unity project): hedge-maze.md (being finished now), restaurant.md, blender-plugin.md.
+   For a build without the hedges: WorkLog/park.sh out, build, park.sh back. A test page inside the project folder reloads in Prism's browser on every file change: keep test data in a temp folder.
 2. Offered, waiting for her answer: stumbling into furniture, flopping onto seats, pushing each other over, being knocked down by
    thrown things or hard kicks; the host reopening its room by itself after a relay drop.
 
