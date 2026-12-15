@@ -693,6 +693,8 @@ namespace Together.Build
                 if (p.kind.StartsWith("street_tree")) Slim(go, 0.22f, 2.4f);
                 else if (p.kind.StartsWith("street_lamp")) { Slim(go, 0.13f, 3.2f); go.AddComponent<StreetLamp>(); }
             }
+            try { HedgeBuilder.Build(d, land, root.transform); }
+            catch (Exception e) { Debug.LogError("[Street] hedges: " + e); }
             Debug.Log($"[Street] built in {(Time.realtimeSinceStartup - t0) * 1000:0} ms: {d.roads.Count} roads ({d.roads.Sum(r => r.Length):0} m), {d.plots.Count} plots, {d.props.Count} things; land {land.ext.x1 - land.ext.x0:0} x {land.ext.y1 - land.ext.y0:0} m");
             Together.UI.StartupClock.Mark("the street is built");
             return root;

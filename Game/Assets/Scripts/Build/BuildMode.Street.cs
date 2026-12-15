@@ -35,6 +35,8 @@ namespace Together.Build
             ("move", "Choose and move", "Click a plot, a road or a thing to choose it; drag it to move it. Drag a plot's edge to resize it, a road's points to bend it. Delete removes what is chosen."),
             ("road", "Road", "Click along where the road should run, then press Enter (or double-click) to finish. Start on the end of a road to carry it on, or on a road to branch off it. A dead end gets a turning circle."),
             ("plot", "Plot of land", "Drag out a plot beside a road. It gets a fence, a gate towards the road and a postbox; choose it to put a house on it."),
+            ("hedge", "Hedges", "Drag along the grid to lay hedge; take it away, put in arches and gates, choose its height (panel)."),
+            ("maze", "Hedge maze", "Drag out a rectangle of free land and it fills with a hedge maze you can always walk through."),
             ("street_tree_maple", "Maple", "Click to plant a maple."),
             ("street_tree_cherry", "Cherry tree", "Click to plant a cherry in blossom."),
             ("street_tree_birch", "Birch", "Click to plant a birch."),
@@ -272,6 +274,7 @@ namespace Together.Build
             {
                 if (press) { _sBase = _street.ToJson(); _sFrom = Half(m); _sDrag = "newplot"; _sMoved = false; _sProblem = null; }
             }
+            else if (_sTool == "hedge" || _sTool == "maze") HedgeTool(kb, mouse, m, press, shift, ref tip);
             else if (press)
             {
                 // a thing to stand
@@ -528,7 +531,8 @@ namespace Together.Build
         {
             if (_street == null) return;
             var plot = SPlot; var road = SRoad; var prop = SProp;
-            if (plot != null)
+            if (_sTool == "hedge" || _sTool == "maze") FillHedgeTabs();
+            else if (plot != null)
             {
                 string id = plot.id;
                 StreetDoc.Plot P(StreetDoc d) => d.plots.First(x => x.id == id);
@@ -624,7 +628,8 @@ namespace Together.Build
                 art.sizeDelta = new Vector2(-14, 100); art.anchoredPosition = new Vector2(0, 8);
                 tile.gameObject.AddComponent<UnityEngine.UI.Button>().onClick.AddListener(() =>
                 {
-                    _sTool = id; _sDraw = null;
+                    _sTool = id; _sDraw = null; _hDown = false; _hRect = false;
+                    FillTabs();
                     float keep = _tiles.anchoredPosition.x;
                     FillTiles();
                     _tiles.anchoredPosition = new Vector2(keep, _tiles.anchoredPosition.y);

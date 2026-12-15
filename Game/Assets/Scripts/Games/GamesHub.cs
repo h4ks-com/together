@@ -42,6 +42,7 @@ namespace Together.Games
             if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-tg-drawertest") >= 0) StartCoroutine(DrawerTest());
             if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-tg-mahjongtest") >= 0) gameObject.AddComponent<MahjongTest>();
             if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-tg-streettest") >= 0) gameObject.AddComponent<Together.Build.StreetTest>();
+            if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-tg-hedgetest") >= 0) gameObject.AddComponent<Together.Build.HedgeTest>();
             if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-tg-jackettest") >= 0) gameObject.AddComponent<Together.World.JacketTest>();
             if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-tg-flickertest") >= 0) gameObject.AddComponent<Together.Build.FlickerTest>();
             if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-tg-opentest") >= 0) gameObject.AddComponent<Together.Build.OpenTest>();

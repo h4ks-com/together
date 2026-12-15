@@ -100,6 +100,7 @@ namespace Together.Build
         public string lamp = "street_lamp_lantern";
         public float lampGap = 15f;
         public bool drains = true;
+        public HedgeDoc hedges = new HedgeDoc();
         public int next = 1;
         public string NewId(string prefix) => prefix + (next++);
 
@@ -208,6 +209,7 @@ namespace Together.Build
                 return o;
             }).ToArray());
             j["props"] = new JArray(props.Select(p => new JObject { ["id"] = p.id, ["kind"] = p.kind, ["x"] = p.x, ["y"] = p.y, ["rot"] = p.rot }).ToArray());
+            if (!hedges.Empty) j["hedges"] = hedges.ToJson();
             return j.ToString(Newtonsoft.Json.Formatting.None);
         }
 
@@ -234,6 +236,7 @@ namespace Together.Build
             }
             foreach (var p in j["props"] as JArray ?? new JArray())
                 d.props.Add(new Prop { id = (string)p["id"], kind = (string)p["kind"], x = (float)p["x"], y = (float)p["y"], rot = (float?)p["rot"] ?? 0 });
+            d.hedges = HedgeDoc.FromJson(j["hedges"]);
             foreach (var p in d.plots.Where(x => x.shop)) d.Deepen(p, ShopDeep);
             return d;
         }

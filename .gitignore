@@ -82,3 +82,8 @@ storetest/
 /appstest/
 /Build_apps/
 /Build_test/
+/hedgetest/
+/Build_hedge/
+/Build_rest/
+/Build_blender/
+/phonetest/
