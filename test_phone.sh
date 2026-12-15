@@ -12,12 +12,12 @@ RELAY=$!
 sleep 2
 GAME="Build/Together.exe"
 COMMON="-batchmode -nographics -tg-relay 127.0.0.1 -tg-port $PORT -tg-key $KEY -tg-autotest -tg-nojacket -tg-avatar none"
-"$GAME" $COMMON -tg-name Hostess -tg-host -logFile "$OUT/host.log" &
+"$GAME" $COMMON -tg-name Hostess -tg-host -tg-appsdir "$(cygpath -w "$PWD")\\$OUT\\hostapps" -logFile "$OUT/host.log" &
 HOST=$!
 CODE=""
 for i in $(seq 1 60); do CODE=$(grep -o "\[Net\] room code [A-Z0-9]*" $OUT/host.log 2>/dev/null | head -1 | awk '{print $4}'); [ -n "$CODE" ] && break; sleep 1; done
 [ -z "$CODE" ] && { echo "FAIL: no room"; kill $HOST $RELAY; exit 1; }
-"$GAME" $COMMON -tg-name Guest -tg-cantdraw -tg-join $CODE -logFile "$OUT/guest.log" &
+"$GAME" $COMMON -tg-name Guest -tg-cantdraw -tg-join $CODE -tg-appsdir "$(cygpath -w "$PWD")\\$OUT\\guestapps" -logFile "$OUT/guest.log" &
 GUEST=$!
 for i in $(seq 1 60); do grep -q "joined as" $OUT/guest.log 2>/dev/null && grep -q "test key" $OUT/guest.log && break; sleep 1; done
 sleep 3
