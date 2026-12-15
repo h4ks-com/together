@@ -137,6 +137,39 @@ function applyLook() {
   const wall = $('#wall');
   if (WALLPAPERS[wp]) { wall.style.background = WALLPAPERS[wp]; wall.style.backgroundImage = ''; }
   else { wall.style.background = ''; wall.style.backgroundImage = `url('/media/${encodeURIComponent(wp)}?t=${T}')`; wall.style.backgroundSize = 'cover'; wall.style.backgroundPosition = 'center'; }
+  readBehind(wp, st.theme || 'sleek');
+}
+
+// The lock screen's clock is dark on a light wallpaper and light on a dark one: what is behind it (and only there) is
+// drawn small, with the shade the theme lays over it, and its brightness measured.
+let behindFor = '';
+function readBehind(wp, theme) {
+  const key = wp + '|' + theme;
+  if (behindFor === key) return;
+  behindFor = key;
+  const W = 72, H = Math.max(72, Math.round(72 * innerHeight / Math.max(1, innerWidth)));
+  const img = new Image();
+  img.onload = () => {
+    if (behindFor !== key) return;
+    const c = document.createElement('canvas'); c.width = W; c.height = H;
+    const g = c.getContext('2d', { willReadFrequently: true });
+    const k = Math.max(W / img.width, H / img.height), w = img.width * k, h = img.height * k;      // (as 'cover' lays it out)
+    g.fillStyle = getComputedStyle($('#phone')).backgroundColor; g.fillRect(0, 0, W, H);
+    g.drawImage(img, (W - w) / 2, (H - h) / 2, w, h);
+    const top = Math.round(H * 150 / innerHeight), tall = Math.max(4, Math.round(H * 250 / innerHeight));
+    const d = g.getImageData(Math.round(W * .14), top, Math.round(W * .72), tall).data;
+    let sum = 0;
+    const lin = v => { v /= 255; return v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; };
+    for (let i = 0; i < d.length; i += 4) sum += .2126 * lin(d[i]) + .7152 * lin(d[i + 1]) + .0722 * lin(d[i + 2]);
+    let light = sum / (d.length / 4);
+    if (theme !== 'light' && theme !== 'cute') light *= .82;      // (the other themes shade the top of the wallpaper)
+    // whichever of near-black and white stands out more against it
+    $('#phone').dataset.behind = (light + .05) / .06 > 1.05 / (light + .05) ? 'light' : 'dark';
+  };
+  img.onerror = () => { if (behindFor === key) behindFor = ''; };
+  img.src = WALLPAPERS[wp]
+    ? 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${W * 4}" height="${H * 4}"><foreignObject width="100%" height="100%"><div xmlns="http://www.w3.org/1999/xhtml" style="width:${W * 4}px;height:${H * 4}px;background:${WALLPAPERS[wp].replace(/"/g, "'")}"></div></foreignObject></svg>`)
+    : `/media/${encodeURIComponent(wp)}?t=${T}`;
 }
 
 // ------------------------------------------------------------------ messages
