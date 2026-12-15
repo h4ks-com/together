@@ -6,71 +6,105 @@
 <style>
   * { box-sizing: border-box; }
   html, body { margin: 0; height: 100%; overflow: hidden; font-family: "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif; background: #0e1220; color: #eef1f8; }
-  #top { height: 62px; display: flex; align-items: center; gap: 10px; padding: 0 14px; background: linear-gradient(180deg, #1c2236, #151a2b); border-bottom: 1px solid #2a3150; }
+  #top { height: 58px; display: flex; align-items: center; gap: 8px; padding: 0 12px; background: linear-gradient(180deg, #1c2236, #151a2b); border-bottom: 1px solid #2a3150; }
   button { height: 40px; min-width: 40px; border-radius: 10px; border: none; background: #262d47; color: #eef1f8; font: 600 15px inherit; cursor: pointer; padding: 0 12px; }
   button:hover { background: #333c5f; }
-  #addr { flex: 1; height: 40px; border-radius: 20px; border: 1px solid #2f3758; background: #0e1220; color: #eef1f8; padding: 0 18px; font: 16px inherit; outline: none; }
-  #addr:focus { border-color: #7aa2ff; }
-  #tabs { display: flex; gap: 6px; padding: 8px 14px 0; background: #121729; }
-  .tab { padding: 8px 16px; border-radius: 10px 10px 0 0; background: #1b2136; font-size: 14px; cursor: pointer; max-width: 220px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .tab.on { background: #262d47; }
-  iframe { width: 100%; height: calc(100% - 62px - 37px); border: none; background: #fff; display: block; }
-  .brand { font-weight: 800; letter-spacing: .5px; color: #7aa2ff; margin-right: 6px; }
+  .brand { font-weight: 800; letter-spacing: .5px; color: #7aa2ff; margin: 0 8px 0 4px; white-space: nowrap; }
+  #tabs { flex: 1; display: flex; gap: 6px; overflow: hidden; }
+  .tab { display: flex; align-items: center; gap: 8px; padding: 0 12px; height: 40px; border-radius: 10px; background: #1b2136; font-size: 14px; cursor: pointer; max-width: 220px; white-space: nowrap; overflow: hidden; }
+  .tab.on { background: #2f3858; }
+  .tab .x { opacity: .6; padding: 0 2px; }
+  .tab .x:hover { opacity: 1; }
+  .ic { border-radius: 30%; display: grid; place-items: center; flex: none; color: #fff; overflow: hidden; }
+  .ic img { width: 55%; height: 55%; }
+  .tab .ic { width: 24px; height: 24px; font-size: 14px; }
+  #main { position: relative; height: calc(100% - 58px); }
+  iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: none; background: #fff; display: none; }
+  iframe.on { display: block; }
+  #launcher { position: absolute; inset: 0; overflow-y: auto; padding: 46px 60px; background: radial-gradient(120% 90% at 20% 0%, #26306a 0%, transparent 60%), radial-gradient(90% 70% at 100% 100%, #4a2a6e 0%, transparent 60%), #0e1220; }
+  #launcher h1 { font-size: 30px; font-weight: 700; margin: 0 0 6px; }
+  #launcher p { color: #aab3cc; margin: 0 0 30px; font-size: 16px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 30px 18px; }
+  .app { display: flex; flex-direction: column; align-items: center; gap: 10px; cursor: pointer; text-align: center; font-size: 15px; font-weight: 600; position: relative; }
+  .app .ic { width: 86px; height: 86px; font-size: 44px; box-shadow: 0 8px 20px rgba(0,0,0,.35); transition: transform .15s; }
+  .app:hover .ic { transform: translateY(-3px); }
+  .badge { position: absolute; top: -6px; right: calc(50% - 52px); min-width: 26px; height: 26px; border-radius: 13px; background: #ff5d73; font-size: 14px; font-weight: 700; display: grid; place-items: center; padding: 0 7px; }
+  .empty { color: #aab3cc; font-size: 17px; padding: 40px 0; }
+  .lock { max-width: 640px; margin: 60px auto; text-align: center; color: #c9d0e4; font-size: 17px; line-height: 1.5; }
+  .lock b { display: block; font-size: 26px; color: #fff; margin-bottom: 10px; }
 </style>
 </head>
 <body>
-<div id="tabs"></div>
 <div id="top">
   <span class="brand">◐ Glimmer</span>
-  <button id="back" title="Back">◀</button><button id="fwd" title="Forward">▶</button><button id="reload" title="Reload">⟳</button><button id="home" title="Home">⌂</button>
-  <input id="addr" spellcheck="false" placeholder="Search or type a site">
-  <button id="newtab" title="New tab">＋</button><button id="tv" title="Put this page on the TV">⧉ TV</button>
+  <button id="apps" title="Your apps">▦ Apps</button>
+  <div id="tabs"></div>
+  <button id="back" title="Back">◀</button><button id="reload" title="Reload">⟳</button><button id="tv" title="Put this page on the TV">⧉ TV</button>
 </div>
-<iframe id="frame" sandbox="allow-scripts allow-forms allow-same-origin allow-modals"></iframe>
+<div id="main"><div id="launcher"></div></div>
 <script>
+// The house computers: the apps you have on your phone, each in its own tab (no addresses: the house's apps are the web
+// here). Apps come from the in-game app address, boxed in; this page holds the computer's key and never shows it to them.
 const T = new URLSearchParams(location.search).get('t') || '';
-let SITES = '';
-const tabs = [{ url: '', title: 'Search' }];
-let cur = 0;
 const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+let SITES = '', LIST = null, STATE = null;
+const tabs = [];      // { id, name, frame, url }
+let cur = -1;          // -1: the apps
 async function api(op, body) {
   const r = await fetch('/bridge/' + op, { method: body ? 'POST' : 'GET', headers: { 'X-Phone': T, 'Content-Type': 'application/json' }, body: body ? JSON.stringify(body) : undefined });
   return r.json();
 }
+function safeBg(s) { return typeof s === 'string' && s.length < 160 && /^[#a-z0-9(),.%\s-]+$/i.test(s) && !/url|expression|var|image|element/i.test(s) ? s : 'linear-gradient(145deg,#7aa2ff,#8c6bff)'; }
+function ic(a) { return `<div class="ic" style="background:${safeBg(a.colour)}">${a.iconFile ? `<img alt="" src="/appicon/${encodeURIComponent(a.id)}?t=${T}&b=${esc(a.build)}">` : esc(a.icon || (a.name || '?')[0])}</div>`; }
 function drawTabs() {
-  $('#tabs').innerHTML = tabs.map((t, i) => `<div class="tab ${i === cur ? 'on' : ''}" data-i="${i}">${(t.title || 'New tab').replace(/</g, '&lt;')} ${tabs.length > 1 ? '<span data-x="' + i + '"> ✕</span>' : ''}</div>`).join('');
+  $('#tabs').innerHTML = tabs.map((t, i) => `<div class="tab ${i === cur ? 'on' : ''}" data-i="${i}">${ic(t.app)}<span>${esc(t.app.name)}</span><span class="x" data-x="${i}">✕</span></div>`).join('');
   document.querySelectorAll('.tab').forEach(el => el.onclick = e => {
-    if (e.target.dataset.x !== undefined) { tabs.splice(+e.target.dataset.x, 1); cur = Math.min(cur, tabs.length - 1); open(tabs[cur].url); return; }
-    cur = +el.dataset.i; open(tabs[cur].url);
+    if (e.target.dataset.x !== undefined) { const i = +e.target.dataset.x; tabs[i].frame.remove(); tabs.splice(i, 1); show(Math.min(cur, tabs.length - 1)); return; }
+    show(+el.dataset.i);
   });
 }
-function open(url) {
-  url = (url || '').trim();
-  if (!url) url = SITES + '/search/';
-  else if (!/^https?:/.test(url)) {
-    if (url.startsWith('/')) url = SITES + url;
-    else if (/^[a-z0-9_-]+(\/.*)?$/i.test(url) && !url.includes(' ')) url = SITES + '/' + url + (url.includes('/') ? '' : '/');
-    else url = SITES + '/search/?q=' + encodeURIComponent(url);
-  }
-  if (!url.startsWith(SITES)) return;
-  tabs[cur].url = url;
-  $('#frame').src = url;
-  $('#addr').value = url.replace(SITES + '/', '');
+function show(i) {
+  cur = i;
+  tabs.forEach((t, k) => t.frame.classList.toggle('on', k === i));
+  $('#launcher').style.display = i < 0 ? '' : 'none';
+  if (i < 0) drawLauncher();
   drawTabs();
 }
-$('#addr').onkeydown = e => { if (e.key === 'Enter') open($('#addr').value); };
-$('#back').onclick = () => $('#frame').contentWindow.postMessage({ kit: 'back' }, '*');
-$('#fwd').onclick = () => $('#frame').contentWindow.postMessage({ kit: 'forward' }, '*');
-$('#reload').onclick = () => open(tabs[cur].url);
-$('#home').onclick = () => open('');
-$('#newtab').onclick = () => { tabs.push({ url: '', title: 'New tab' }); cur = tabs.length - 1; open(''); };
-$('#tv').onclick = () => api('tvweb', { url: tabs[cur].url });
-// typing: when a text box has the cursor (here, or on the site in the frame), the game sends the keyboard to this computer
+function open(id, path) {
+  const a = LIST && LIST.apps.find(x => x.id === id);
+  if (!a || !STATE || !STATE.webSafe) return;
+  const url = SITES + (path && path.startsWith('/' + id + '/') ? path : '/' + id + '/');
+  let i = tabs.findIndex(t => t.id === id);
+  if (i < 0) {
+    const f = document.createElement('iframe');
+    f.setAttribute('sandbox', 'allow-scripts allow-forms allow-same-origin allow-modals');
+    f.setAttribute('referrerpolicy', 'same-origin');
+    f.src = url;
+    $('#main').appendChild(f);
+    tabs.push({ id, app: a, frame: f, url });
+    i = tabs.length - 1;
+  } else if (path) { tabs[i].frame.src = url; tabs[i].url = url; }
+  api('appsopened', { id }).catch(() => {});
+  show(i);
+}
+function drawLauncher() {
+  if (!STATE) return;
+  if (!STATE.webSafe) { $('#launcher').innerHTML = `<div class="lock"><b>🔒 The web safety lock is off</b>${esc(STATE.webWhy)} Add it from the App Store on your phone.</div>`; return; }
+  const mine = LIST ? LIST.apps.filter(a => a.installed) : [];
+  $('#launcher').innerHTML = `<h1>Your apps</h1><p>The apps you have on your phone. Get more from the App Store on your phone.</p>` +
+    (mine.length ? `<div class="grid">${mine.map(a => `<div class="app" data-id="${esc(a.id)}">${ic(a)}<span>${esc(a.name)}</span>${a.badge > 0 ? `<div class="badge">${a.badge}</div>` : ''}</div>`).join('')}</div>` : `<div class="empty">${LIST ? 'You have no apps yet.' : 'Opening…'}</div>`);
+  document.querySelectorAll('.app').forEach(el => el.onclick = () => open(el.dataset.id));
+}
+$('#apps').onclick = () => { load(); show(-1); };
+$('#back').onclick = () => cur >= 0 && tabs[cur].frame.contentWindow.postMessage({ kit: 'back' }, '*');
+$('#reload').onclick = () => { if (cur >= 0) tabs[cur].frame.src = tabs[cur].url; };
+$('#tv').onclick = () => cur >= 0 && api('tvweb', { url: tabs[cur].url });
+// typing: when a text box has the cursor (in an app), the game sends the keyboard to this computer
 let frameTyping = false, keyboardSaid = null;
-function isTextBox(el) { return !!el && (el.tagName === 'TEXTAREA' || el.isContentEditable || (el.tagName === 'INPUT' && !/^(checkbox|radio|button|submit|reset|range|file|color|image)$/i.test(el.type))); }
 function tellKeyboard() {
   const el = document.activeElement;
-  const on = isTextBox(el) || (el === $('#frame') && frameTyping);
+  const on = !!el && el.tagName === 'IFRAME' && frameTyping;
   if (on !== keyboardSaid) { keyboardSaid = on; api('keyboard', { screen: 'computer', on }).catch(() => { keyboardSaid = null; }); }
 }
 document.addEventListener('focusin', tellKeyboard);
@@ -78,12 +112,20 @@ document.addEventListener('focusout', () => setTimeout(tellKeyboard, 0));
 window.addEventListener('message', async e => {
   if (e.origin !== SITES) return;
   const d = e.data || {};
+  const t = tabs.find(x => x.frame.contentWindow === e.source);
   if (d.kit === 'typing') { frameTyping = !!d.on; tellKeyboard(); }
-  if (d.kit === 'nav') { tabs[cur].url = d.url; tabs[cur].title = d.title || d.url; if (document.activeElement !== $('#addr')) $('#addr').value = d.url.replace(SITES + '/', ''); drawTabs(); }
+  if (d.kit === 'nav' && t) t.url = d.url;
+  if (d.kit === 'open' && typeof d.path === 'string' && /^\/[A-Za-z0-9_-]+(\/|$)/.test(d.path)) open(d.path.split('/')[1], d.path);
   if (d.kit === 'tv') api('tvweb', { url: SITES + d.path });
   if (d.kit === 'castvideo') api('castsite', { path: d.path });
 });
-api('state').then(s => { SITES = s.sites; open(''); });
+async function load() {
+  // (the phone's state is asked for once: asking takes the phone's new notifications, which are the phone's to show)
+  try { if (!STATE) { STATE = await api('state'); SITES = STATE.sites; } LIST = await api('apps'); } catch (e) { }
+  if (cur < 0) drawLauncher();
+}
+load();
+setInterval(() => { if (cur < 0) load(); }, 20000);
 </script>
 </body>
 </html>

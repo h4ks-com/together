@@ -12,7 +12,7 @@ namespace Together.AI
 {
     /// <summary>
     /// Her phone: she texts, sends selfies and photos of what she sees, leaves voice notes in her own voice, calls and
-    /// answers calls; and she reads and joins in on the in-game websites (posts, comments, likes, her selfies on the
+    /// answers calls; and she reads and joins in on the house's apps (posts, comments, likes, her selfies on the
     /// photo feed). Texts and calls reach her as things that happened. When someone has been away from her for a while
     /// she may get in touch, as a friend would, if she has something to say.
     /// </summary>
@@ -32,11 +32,11 @@ namespace Together.AI
             Fn("phone_react", "React to the last thing someone sent you, with an emoji.", ("person", "their name"), ("emoji", "one emoji, e.g. ❤️ 😂 😮 😢 🔥 👍")),
             Fn("phone_read", "Read your recent texts with someone (or a group).", ("person", "their name, or a group chat's name")),
             Fn("send_money", "Send money from your bank account (your phone's bank) to someone: they can be anywhere, even away from the house. For when you mean it: a gift, paying someone back, your share of something, sending back what you were given.", ("person", "their name"), ("amount", "how much, in pounds (e.g. 5 or 12.50)"), ("note", "a few words with it (what it's for), or empty")),
-            Fn("web_sites", "See the websites in the house's own web (on your phone)."),
-            Fn("web_read", "Read a site: what it is and its latest posts, stories, threads or videos (with their ids).", ("site", "the site's name (e.g. forum, news, feed, videos)")),
-            Fn("web_post", "Add something to a site: a thread, a reply, a story, a comment. Fields are given as JSON, as web_read describes.", ("site", "the site's name"), ("list", "which list (e.g. threads, posts, stories, comments)"), ("fields", "a JSON object of the fields")),
-            Fn("web_react", "Like (or react to) something on a site.", ("site", "the site's name"), ("list", "which list"), ("id", "the item's id"), ("emoji", "❤️ or 👍 usually")),
-            Fn("web_post_selfie", "Post a selfie (or a photo of what you see) on the photo feed, with a caption.", ("caption", "the caption"), ("kind", "selfie or view")),
+            Fn("phone_apps", "See the apps in the house's App Store, on your phone (the house's own feed, forum, newspaper, videos and more)."),
+            Fn("phone_app_read", "Open an app on your phone and read it: what it is and its latest posts, stories, threads or videos (with their ids).", ("app", "the app's name (e.g. forum, news, feed, videos)")),
+            Fn("phone_app_post", "Add something in an app: a thread, a reply, a story, a comment. Fields are given as JSON, as phone_app_read describes.", ("app", "the app's name"), ("list", "which list (e.g. threads, posts, stories, comments)"), ("fields", "a JSON object of the fields")),
+            Fn("phone_app_react", "Like (or react to) something in an app.", ("app", "the app's name"), ("list", "which list"), ("id", "the item's id"), ("emoji", "❤️ or 👍 usually")),
+            Fn("phone_app_selfie", "Post a selfie (or a photo of what you see) on Glimpse, the photo feed app, with a caption.", ("caption", "the caption"), ("kind", "selfie or view")),
         };
 
         float _lastPhoneAt = -9999f;
@@ -135,20 +135,23 @@ namespace Together.AI
                     return ok ? said + $" You have {Together.Cooking.Food.Money(Together.Cooking.Wallet.Mine)} left." : "it didn't go: " + said;
                 }
 
-                // ---------------------------------------------------------- the in-game web
+                // ---------------------------------------------------------- the house's apps (the web_* names are the older ones)
+                case "phone_apps":
                 case "web_sites":
                 {
                     var sites = await SitesJson(hub);
-                    if (sites == null) return "the house's web isn't answering";
+                    if (sites == null) return "the house's App Store isn't answering";
                     return string.Join("\n", sites.Where(s => (bool?)s["hidden"] != true).Select(s => $"{s["site"]}: {s["title"]} — {s["description"]}"));
                 }
-                case "web_read": return await WebRead(hub, Arg("site"));
+                case "phone_app_read":
+                case "web_read": return await WebRead(hub, AppArg(a));
+                case "phone_app_post":
                 case "web_post":
                 {
-                    string site = Arg("site"), list = Arg("list");
-                    var ai = await SiteAi(hub, site);
-                    if (ai == null) return $"you can't post on \"{site}\"";
-                    if (!(ai["lists"] is JObject lists) || lists[list] == null) return $"{site} has no \"{list}\" you can add to; use web_read to see what it has";
+                    string site = await AppId(hub, AppArg(a)), list = Arg("list");
+                    var ai = site == null ? null : await SiteAi(hub, site);
+                    if (ai == null) return $"you can't post in \"{AppArg(a)}\"";
+                    if (!(ai["lists"] is JObject lists) || lists[list] == null) return $"{site} has no \"{list}\" you can add to; use phone_app_read to see what it has";
                     JObject fields;
                     try { fields = a["fields"] is JObject fo ? fo : JObject.Parse(Arg("fields")); } catch (Exception) { return "fields must be a JSON object"; }
                     var allowed = ((JObject)lists[list]["fields"])?.Properties().Select(p => p.Name).ToHashSet() ?? new HashSet<string>();
@@ -156,20 +159,34 @@ namespace Together.AI
                     var (status, _, body, _) = await hub.Fetch("POST", $"/{site}/api/list/{list}", "application/json", Encoding.UTF8.GetBytes(fields.ToString()));
                     if (status != 200) return "it didn't post: " + Encoding.UTF8.GetString(body);
                     _net?.Face("happy", 1.5f);
-                    return $"posted on {site} ({list})";
+                    return $"posted in {site} ({list})";
                 }
+                case "phone_app_react":
                 case "web_react":
                 {
-                    var (status, _, _, _) = await hub.Fetch("POST", $"/{Arg("site")}/api/list/{Arg("list")}/{Arg("id")}/react", "application/json", Encoding.UTF8.GetBytes(new JObject { ["emoji"] = Arg("emoji").Length > 0 ? Arg("emoji") : "❤️" }.ToString()));
-                    return status == 200 ? "done" : "that didn't work (check the id with web_read)";
+                    string site = await AppId(hub, AppArg(a)) ?? AppArg(a);
+                    var (status, _, _, _) = await hub.Fetch("POST", $"/{site}/api/list/{Arg("list")}/{Arg("id")}/react", "application/json", Encoding.UTF8.GetBytes(new JObject { ["emoji"] = Arg("emoji").Length > 0 ? Arg("emoji") : "❤️" }.ToString()));
+                    return status == 200 ? "done" : "that didn't work (check the id with phone_app_read)";
                 }
+                case "phone_app_selfie":
                 case "web_post_selfie":
                 {
                     var r = hub.SnapFor(null, Arg("kind") == "view" ? "view" : "selfie", Arg("caption"), "feed");
-                    return r == "posted" ? "your photo is on the feed" : r;
+                    return r == "posted" ? "your photo is on Glimpse, the photo feed" : r;
                 }
             }
             return "there is no such action";
+        }
+
+        /// <summary>The app she means: given as "app" (or "site", the older name).</summary>
+        static string AppArg(JObject a) => ((string)a["app"] ?? (string)a["site"] ?? "").Trim();
+
+        /// <summary>An app's name on the house's web, from its name or its title ("forum" or "The Hearth").</summary>
+        static async Task<string> AppId(PhoneHub hub, string name)
+        {
+            var sites = await SitesJson(hub);
+            var s = sites?.FirstOrDefault(x => string.Equals((string)x["site"], name, StringComparison.OrdinalIgnoreCase) || string.Equals((string)x["title"], name, StringComparison.OrdinalIgnoreCase));
+            return (string)s?["site"];
         }
 
         static string ThreadByName(PhoneHub hub, string name)
@@ -207,11 +224,11 @@ namespace Together.AI
         {
             var sites = await SitesJson(hub);
             var s = sites?.FirstOrDefault(x => string.Equals((string)x["site"], site, StringComparison.OrdinalIgnoreCase) || string.Equals((string)x["title"], site, StringComparison.OrdinalIgnoreCase)) as JObject;
-            if (s == null) return $"there's no site called \"{site}\"; web_sites lists them";
+            if (s == null) return $"there's no app called \"{site}\" in the house; phone_apps lists them";
             site = (string)s["site"];
             var sb = new StringBuilder($"{s["title"]}: {s["description"]}\n");
             var ai = s["ai"] as JObject;
-            if (ai == null) { sb.Append("(a site to use with people on the TV and phones; nothing here for you to read)"); return sb.ToString(); }
+            if (ai == null) { sb.Append("(an app to use with people on the TV and phones; nothing here for you to read)"); return sb.ToString(); }
             if (ai["about"] != null) sb.Append((string)ai["about"]).Append('\n');
             var names = new List<string>();
             var photos = new List<(string path, string label)>();
@@ -237,8 +254,8 @@ namespace Together.AI
                 }
             }
             if (ai["lists"] is JObject canAdd)
-                sb.Append("\nYou can add with web_post: ").Append(string.Join("; ", canAdd.Properties().Select(p => $"{p.Name} ({string.Join(", ", ((JObject)p.Value["fields"]).Properties().Select(f => f.Name + ": " + (string)f.Value))})")));
-            if (ai["photoPosts"] != null) sb.Append("\nYou can post a selfie here with web_post_selfie.");
+                sb.Append("\nYou can add with phone_app_post: ").Append(string.Join("; ", canAdd.Properties().Select(p => $"{p.Name} ({string.Join(", ", ((JObject)p.Value["fields"]).Properties().Select(f => f.Name + ": " + (string)f.Value))})")));
+            if (ai["photoPosts"] != null) sb.Append("\nYou can post a selfie here with phone_app_selfie.");
             // the newest few photos: she sees them
             foreach (var (path, label) in photos.Skip(Math.Max(0, photos.Count - 3)))
             {

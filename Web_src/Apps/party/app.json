@@ -1,0 +1,12 @@
+{
+  "name": "Party Night",
+  "description": "Party games on the TV with your phones as controllers: trivia and draw-and-guess",
+  "about": "Party Night puts a game on the house's TV and turns everyone's phone into a controller. Play trivia against each other, or take turns drawing on your phone while the others guess on theirs.",
+  "category": "Games",
+  "author": "Together",
+  "version": "1.1",
+  "icon": "icon.svg",
+  "colour": "linear-gradient(145deg,#ff7ad9,#7a5cff)",
+  "keywords": ["party", "games", "trivia", "quiz", "drawing", "guess", "pictionary", "play", "tv"],
+  "badge": []
+}

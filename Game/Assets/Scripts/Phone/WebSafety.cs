@@ -44,10 +44,10 @@ namespace Together.Phone
                 {
                     case State.Safe: return "The web is locked to this computer.";
                     case State.Checking: return "Checking the web safety lock…";
-                    case State.FirewallOff: return "Windows Firewall is turned off, so the web safety lock can't work. Turn the firewall on to use in-game sites.";
-                    case State.NotWindows: return "The web safety lock only works on Windows so far, so in-game sites are off on this computer.";
+                    case State.FirewallOff: return "Windows Firewall is turned off, so the web safety lock can't work. Turn the firewall on to use the house's apps.";
+                    case State.NotWindows: return "The web safety lock only works on Windows so far, so the house's apps are off on this computer.";
                     case State.Failed: return "The web safety lock wasn't added (the Windows prompt was declined or failed).";
-                    default: return "In-game sites need the web safety lock: a Windows Firewall rule that keeps the game's browser from reaching anything but this computer.";
+                    default: return "The house's apps need the web safety lock: a Windows Firewall rule that keeps the game's browser from reaching anything but this computer.";
                 }
             }
         }

@@ -56,7 +56,9 @@ function go(name, push = true) {
   if (name === 'gallery') drawGallery();
   if (name === 'voice') drawVoice();
   if (name === 'store') drawStore();
-  if (name === 'browser' && !$('#frame').src) browse(S ? S.sites + '/search/' : '');
+  if (leaving === 'appview') appLeft();
+  if (name === 'appstore') drawAppStore(true);
+  if (name === 'appinfo') drawAppInfo();
   draw();
 }
 function back() { const p = stack.pop(); go(p || 'home', false); }
@@ -70,21 +72,23 @@ $('#sheet').addEventListener('click', e => { if (e.target.classList.contains('gr
 // ------------------------------------------------------------------ apps on the home screen
 const APPS = [
   ['messages', 'Messages'], ['phoneapp', 'Phone', 'phone'], ['camera', 'Camera'], ['gallery', 'Photos'],
-  ['voice', 'Voice notes'], ['browser', 'Browser'], ['profile', 'Profile'], ['music', 'Music'],
+  ['voice', 'Voice notes'], ['appstore', 'App Store'], ['profile', 'Profile'], ['music', 'Music'],
   ['house', 'Smart home'], ['shop', 'Groceries'], ['store', 'Home store'], ['wallet', 'Bank', 'bank'], ['admin', 'Room'], ['settings', 'Settings'],
 ];
-const DOCK = ['phoneapp', 'messages', 'browser', 'camera'];
+const DOCK = ['phoneapp', 'messages', 'appstore', 'camera'];
 function iconHtml(id, label, icon) {
   const key = icon || id;
   let badge = id === 'messages' && S && S.unread ? `<div class="badge">${S.unread}</div>` : '';
+  if (id === 'appstore' && appStoreBadge()) badge = `<div class="badge">${appStoreBadge()}</div>`;      // updates waiting
   if (id === 'wallet' && S && S.wallet) badge = `<div class="badge money">${money(S.wallet.balance)}</div>`;   // what she has, without opening it
   return `<div class="appicon" data-app="${id}"><div class="ic" style="background:${APP_COLOURS[key]}">${I[key]}</div><div class="nm">${label}</div>${badge}</div>`;
 }
 function drawHome() {
   const apps = APPS.filter(a => !DOCK.includes(a[0]) && (a[0] !== 'admin' || (S && S.host && S.inRoom)));
-  $('#apps').innerHTML = apps.map(a => iconHtml(...a)).join('');
+  $('#apps').innerHTML = apps.map(a => iconHtml(...a)).join('') + appIconsHtml();      // (then the house's apps you have)
   $('#dock').innerHTML = DOCK.map(id => iconHtml(...APPS.find(a => a[0] === id))).join('');
   $$('#home [data-app]').forEach(el => el.onclick = () => go(el.dataset.app));
+  $$('#home [data-open]').forEach(el => el.onclick = () => openApp(el.dataset.open));
   drawWidgets();
 }
 const MOOD_INFO = { day: ['Sunny', I.sun], dusk: ['Golden hour', I.sun], night: ['Starry night', I.moon], eerie: ['Something\'s off', I.moon] };
@@ -123,10 +127,12 @@ function drawChrome() {
 }
 let lockNotes = [];
 function noteArrived(n) {
+  if (n.kind === 'apps' || n.kind === 'app') appsStale();      // (the house's apps changed, or one has news: look again)
+  if (n.kind === 'apps') return;
   if (S && S.settings.doNotDisturb && n.kind !== 'call') return;
   lockNotes.unshift(n); lockNotes = lockNotes.slice(0, 4);
   $('#lockNotes').innerHTML = lockNotes.map(x => `<div class="note">${avatar(x.title, 'small')}<div style="flex:1"><b>${esc(x.title)}</b><span>${esc(x.body)}</span></div></div>`).join('');
-  if (screen !== 'lock' && !(screen === 'chat' && n.thread === chatId)) toast(n.title, n.body, () => n.thread ? openChat(n.thread) : null);
+  if (screen !== 'lock' && !(screen === 'chat' && n.thread === chatId) && !(screen === 'appview' && n.app === openAppId)) toast(n.title, n.body, () => n.thread ? openChat(n.thread) : n.app ? openApp(n.app) : null);
 }
 
 // ------------------------------------------------------------------ theme and wallpaper
@@ -493,63 +499,23 @@ async function drawVoice() {
   r.onclick = async () => { if (S.recording.voice) { await api('voicestop', {}); } else await api('voicestart', {}); setTimeout(drawVoice, 200); };
 }
 
-// ------------------------------------------------------------------ browser
-let browserUrl = '';
-function browse(url) {
-  if (!S) return;
-  url = (url || '').trim();
-  if (!url) url = S.sites + '/search/';
-  else if (!/^https?:/.test(url)) {
-    // a site name, a path, or words to search for
-    if (url.startsWith('/')) url = S.sites + url;
-    else if (/^[a-z0-9_-]+(\/.*)?$/i.test(url) && !url.includes(' ')) url = S.sites + '/' + url + (url.includes('/') ? '' : '/');
-    else url = S.sites + '/search/?q=' + encodeURIComponent(url);
-  }
-  if (!url.startsWith(S.sites + '/')) { toast('Browser', 'Only in-game sites open here.'); return; }
-  if (!S.webSafe) { drawWebLock(); return; }
-  browserUrl = url;
-  $('#frame').src = url;
-  $('#addr').value = url.replace(S.sites + '/', '');
-}
-// without the web safety lock, the browser shows the lock and a way to add it, and never opens a site
-let lockAsked = false;
-function drawWebLock() {
-  const locked = !S || !S.webSafe;
-  $('#webLock').hidden = !locked;
-  $('#frame').style.display = locked ? 'none' : '';
-  $('#webWhy').textContent = S ? S.webWhy : '';
-  const btn = $('#webLockAdd');
-  const canAdd = S && (S.webState === 'Missing' || S.webState === 'Failed');
-  btn.style.display = canAdd ? '' : 'none';
-  btn.disabled = lockAsked;
-  btn.textContent = lockAsked ? 'Waiting for Windows…' : 'Add the lock';
-  if (locked && $('#frame').getAttribute('src')) { $('#frame').src = 'about:blank'; $('#frame').removeAttribute('src'); }
-  if (!locked) { lockAsked = false; if (!$('#frame').getAttribute('src') && screen === 'browser') browse(S.sites + '/search/'); }
-}
-$('#webLockAdd').onclick = async () => { lockAsked = true; drawWebLock(); await api('weblock', { add: true }); setTimeout(() => { lockAsked = false; refresh(); }, 15000); };
-$('#addr').onkeydown = e => { if (e.key === 'Enter') { browse($('#addr').value); $('#addr').blur(); } };
-$('#navBack').innerHTML = I.back; $('#navFwd').innerHTML = I.fwd; $('#navHome').innerHTML = I.home; $('#navReload').innerHTML = I.reload; $('#tvBtn').innerHTML = I.cast;
-$('#navBack').onclick = () => $('#frame').contentWindow.postMessage({ kit: 'back' }, '*');
-$('#navFwd').onclick = () => $('#frame').contentWindow.postMessage({ kit: 'forward' }, '*');
-$('#navHome').onclick = () => browse(S.sites + '/search/');
-$('#navReload').onclick = () => { $('#frame').src = browserUrl; };
-$('#tvBtn').onclick = async () => said(await api('tvweb', { url: browserUrl }));
-// typing: when a text box has the cursor (here, or on a site in the browser), the game sends the keyboard to the phone
+// ------------------------------------------------------------------ the house's apps (apps.js: the App Store, an app full screen)
+// typing: when a text box has the cursor (here, or in an app), the game sends the keyboard to the phone
 let frameTyping = false, keyboardSaid = null;
 function isTextBox(el) { return !!el && (el.tagName === 'TEXTAREA' || el.isContentEditable || (el.tagName === 'INPUT' && !/^(checkbox|radio|button|submit|reset|range|file|color|image)$/i.test(el.type))); }
 function tellKeyboard() {
   const el = document.activeElement;
-  const on = isTextBox(el) || (el === $('#frame') && frameTyping);
+  const on = isTextBox(el) || (!!el && el.tagName === 'IFRAME' && frameTyping);
   if (on !== keyboardSaid) { keyboardSaid = on; api('keyboard', { screen: 'phone', on }).catch(() => { keyboardSaid = null; }); }
 }
 document.addEventListener('focusin', tellKeyboard);
 document.addEventListener('focusout', () => setTimeout(tellKeyboard, 0));
-// in-game pages tell the phone where they are, and ask it for things (only these few)
+// apps ask the phone for things (only these few)
 window.addEventListener('message', async e => {
   if (!S || e.origin !== S.sites) return;
   const d = e.data || {};
   if (d.kit === 'typing') { frameTyping = !!d.on; tellKeyboard(); }
-  if (d.kit === 'nav') { browserUrl = d.url; if (document.activeElement !== $('#addr')) $('#addr').value = d.url.replace(S.sites + '/', ''); }
+  if (d.kit === 'open') appOpenPath(d.path);
   if (d.kit === 'tv') said(await api('tvweb', { url: S.sites + d.path }));
   if (d.kit === 'castvideo') said(await api('castsite', { path: d.path }));
   if (d.kit === 'pick') {
@@ -992,7 +958,8 @@ function draw() {
   if (screen === 'admin') drawAdmin();
   if (screen === 'settings') drawSettings();
   if (screen === 'camera') drawCameraControls();
-  if (screen === 'browser' || (S && !S.webSafe)) drawWebLock();
+  if (screen === 'appview' || (S && !S.webSafe)) drawWebLock();
+  if (screen === 'appstore') { loadApps(); drawAppStore(); }
   drawCall();
 }
 async function refresh() {
@@ -1005,6 +972,7 @@ async function refresh() {
       if (S.call.state === 'idle' || !at.thread) {
         if (at.thread) { stack = ['home', 'messages']; openChat(at.thread); }
         else if (at.screen) { stack = ['home']; go(at.screen, false); }
+        else if (at.app) { stack = ['home']; loadApps().then(() => openApp(at.app)); }
       }
     }
     draw();

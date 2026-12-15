@@ -1,0 +1,20 @@
+{
+  "name": "Pinboard",
+  "description": "Notes for the whole house, pinned up for everyone to see",
+  "about": "Pin a note for everyone in the house (a shopping reminder, a message, a plan for tonight). Tick it off when it's done, or take it down. Everyone with the app hears when a new note goes up.",
+  "category": "Utilities",
+  "author": "Together",
+  "version": "1.0",
+  "icon": "icon.svg",
+  "colour": "linear-gradient(145deg,#ffd36a,#f08a24)",
+  "keywords": ["notes", "pinboard", "reminders", "list"],
+  "badge": ["notes"],
+  "notify": [
+    { "list": "notes", "to": "everyone", "say": "{by} pinned a note: {text}" },
+    { "react": "notes", "say": "{by} {emoji} your note" }
+  ],
+  "ai": {
+    "about": "A pinboard of short notes for the whole house. A note has some text; people tick notes off when done and react with 👍.",
+    "lists": { "notes": { "about": "notes on the board", "fields": { "text": "the note, a sentence or two" } } }
+  }
+}

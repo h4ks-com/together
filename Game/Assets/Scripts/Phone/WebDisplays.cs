@@ -59,7 +59,7 @@ namespace Together.Phone
             if (!WebSafety.Safe)
             {
                 Debug.Log("[Web] a web page for the TV wasn't shown: the web safety lock is off");
-                NetGame.Instance?.Notice("The host put a web page on the TV, but it can't show here: " + WebSafety.Why + " The phone's Browser app can add it.");
+                NetGame.Instance?.Notice("The host put a web page on the TV, but it can't show here: " + WebSafety.Why + " The App Store on the phone can add it.");
                 return;
             }
             // the TV shows the game's own frame page, which holds the site in a boxed-in frame
@@ -139,7 +139,7 @@ namespace Together.Phone
         {
             var hub = PhoneHub.Instance;
             if (hub == null) return;
-            if (!WebSafety.Safe) { NetGame.Instance?.Notice(WebSafety.Why + " The phone's Browser app can add it."); return; }
+            if (!WebSafety.Safe) { NetGame.Instance?.Notice(WebSafety.Why + " The App Store on the phone can add it."); return; }
             string desk = $"http://127.0.0.1:{hub.OsPort}/os/pc.html?t={hub.Token}";
             // the desktop is the game's own page; sites only ever open inside its boxed-in frame
             if (_pc == null) _pc = WebScreen.Create("computer", 1440, 900, desk, $"http://127.0.0.1:{hub.OsPort}/os/");

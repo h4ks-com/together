@@ -31,7 +31,7 @@
 
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 html, body { margin: 0; height: 100%; overflow: hidden; background: #000; font-family: var(--font); color: var(--text); user-select: none; }
-#phone { position: fixed; inset: 0; background: var(--bg); overflow: hidden; border-radius: 48px; }
+#phone { position: fixed; inset: 0; background: var(--bg); color: var(--text); overflow: hidden; border-radius: 48px; }
 #wall { position: absolute; inset: 0; background-size: cover; background-position: center; transition: opacity .4s; }
 #wall::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,.15), rgba(0,0,0,0) 30%, rgba(0,0,0,.25)); }
 [data-theme="light"] #wall::after, [data-theme="cute"] #wall::after { background: none; }

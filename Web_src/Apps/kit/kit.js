@@ -1,5 +1,6 @@
-// The in-game sites' little toolkit. Every page loads it with <script src="/kit/kit.js"></script>.
-//   Kit.site            this site's name (from the address)
+// The house apps' little toolkit. Every page loads it with <script src="/kit/kit.js"></script>.
+// (See How to make an app.md for the whole story, and the example app.)
+//   Kit.app             this app's name on the house's web (its folder's name); Kit.site is the same
 //   await Kit.me()       { name, host, players }
 //   await Kit.list(name, since)            { seq, items: [{ id, seq, by, time, reactions, ...your fields }] }
 //   await Kit.add(name, fields)            the new item
@@ -7,12 +8,16 @@
 //   await Kit.remove(name, id)
 //   await Kit.react(name, id, emoji)       toggles your reaction
 //   await Kit.get(key) / Kit.set(key, value)   a shared value
-//   Kit.live(fn)         calls fn() now and whenever anything on this site changes (for anyone)
+//   Kit.live(fn)         calls fn() now and whenever anything in this app changes (for anyone)
 //   await Kit.upload(blob)                 { url }
 //   await Kit.pick({ kinds: ['photo'], verb: 'Post' })   photos/videos from the phone, uploaded: [{ url, type }]
-//   Kit.tv(path)         asks for a page of this site on the TV (for everyone)
-//   Kit.castVideo(path)  plays a video file of this site on the TV for everyone, in sync
+//   await Kit.notify(text, ['Sam'])        a notification on their phones (leave out the names: everyone here);
+//                                          only people who have the app get it, never yourself
+//   Kit.open(path)       opens another app (or a page of one), e.g. Kit.open('/forum/?t=abc')
+//   Kit.tv(path)         asks for a page of this app on the TV (for everyone)
+//   Kit.castVideo(path)  plays a video file of this app on the TV for everyone, in sync
 //   Kit.esc(text), Kit.ago(time)
+// A link to another app's page (<a href="/news/">) opens that app, as Kit.open does.
 (function () {
   const site = location.pathname.split('/')[1] || 'search';
   const base = '/' + site + '/api/';
@@ -23,7 +28,10 @@
   }
   const Kit = {
     site,
+    app: site,
     me: () => j('GET', 'me'),
+    notify: (text, to) => j('POST', 'notify', to ? { text, to } : { text }),
+    open: path => parent !== window ? parent.postMessage({ kit: 'open', path }, '*') : (location.href = path),
     list: (name, since = -1, limit = 500) => j('GET', `list/${name}?since=${since}&limit=${limit}`),
     add: (name, fields) => j('POST', `list/${name}`, fields),
     update: (name, id, fields) => j('POST', `list/${name}/${id}/update`, fields),
@@ -83,6 +91,16 @@
   const tellTyping = () => parent !== window && parent.postMessage({ kit: 'typing', on: typingNow() }, '*');
   addEventListener('focusin', tellTyping);
   addEventListener('focusout', () => setTimeout(tellTyping, 0));
+  // a link to another app opens that app (in its own frame), not inside this one
+  addEventListener('click', e => {
+    const a = e.target.closest && e.target.closest('a[href]');
+    if (!a || e.defaultPrevented || parent === window) return;
+    const u = new URL(a.getAttribute('href'), location.href);
+    const other = u.pathname.split('/')[1];
+    if (u.origin !== location.origin || !other || other === site) return;
+    e.preventDefault();
+    Kit.open(u.pathname + u.search + u.hash);
+  });
   addEventListener('message', e => {
     if (e.source !== parent) return;
     if ((e.data || {}).kit === 'back') history.back();

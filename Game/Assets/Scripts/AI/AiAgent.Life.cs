@@ -395,7 +395,7 @@ namespace Together.AI
             PhoneHook();
             var phoneIdea = PhoneInitiative(people);
             if (phoneIdea != null) ideas.Add(phoneIdea);
-            if (UnityEngine.Random.value < 0.25f) ideas.Add("look at what's new on the house's websites (web_read: forum, news, feed, videos) and join in if something catches your eye");
+            if (UnityEngine.Random.value < 0.25f) ideas.Add("look at what's new in the house's apps on your phone (phone_app_read: forum, news, feed, videos) and join in if something catches your eye");
             var radio = AllThings().Where(t => t.kind == "radio" && Mathf.Abs(t.point.y - me.y) < 2.4f).OrderBy(t => t.dist).FirstOrDefault();
             if (radio != null)
             {

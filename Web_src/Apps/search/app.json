@@ -1,0 +1,12 @@
+{
+  "name": "Lantern",
+  "description": "Search everything in the house's apps",
+  "about": "Lantern finds things in every app the house has: threads, stories, pages and the apps themselves. Type a word or two and tap a result to open it in its app.",
+  "category": "Utilities",
+  "author": "Together",
+  "version": "1.1",
+  "icon": "icon.svg",
+  "colour": "linear-gradient(145deg,#ffcf6b,#ff6a88)",
+  "keywords": ["search", "find", "apps", "directory"],
+  "badge": []
+}

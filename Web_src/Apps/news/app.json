@@ -1,8 +1,17 @@
 {
-  "title": "The Daily Together",
+  "name": "The Daily Together",
   "description": "The house newspaper: stories, gossip, food and opinion written by everyone here",
-  "icon": "📰",
+  "about": "The Daily Together is a newspaper anyone in the house can write for. Read the front page or a section, write a story with a headline, a standfirst and a photo, and hear when someone publishes a new one.",
+  "category": "News",
+  "author": "Together",
+  "version": "1.1",
+  "icon": "icon.svg",
+  "colour": "linear-gradient(145deg,#8a94a8,#3b4252)",
   "keywords": ["news", "newspaper", "stories", "gossip", "articles", "write"],
+  "badge": ["stories"],
+  "notify": [
+    { "list": "stories", "to": "everyone", "say": "{by} wrote “{title}”" }
+  ],
   "ai": {
     "about": "A newspaper anyone can write for. A story has a title, a standfirst (one enticing line), a section (House, Gossip, Food, Sport, Arts, Opinion) and a body (paragraphs separated by blank lines).",
     "lists": {

@@ -69,6 +69,7 @@ namespace Together.Phone
             _sites.Start();
             _os = new HttpServer("phone screens", OsRequest);
             _os.Start();
+            AppsStart();
             if (!WebSafety.NoBrowser) { WebSafety.Changed += Changed; WebSafety.Check(); }      // is the web safety lock on? (no prompt)
             if (_net != null)
             {
@@ -157,7 +158,7 @@ namespace Together.Phone
             HttpResponse res;
             bool host = _net == null || !_net.InRoom || _net.IsHost;
             if (host) res = await _store.Handle(req, Me, true, () => RoomNames());
-            else res = await AskHost(req);      // (a guest's own copy of an app it has, first)
+            else res = ServeCached(req) ?? await AskHost(req);      // (a guest's own copy of an app it has, first)
             // these rules come from this computer, whatever the host sent: pages may only load from here
             res.Headers["Content-Security-Policy"] = Csp + $"; frame-ancestors 'self' http://127.0.0.1:{OsPort}";
             res.Headers["X-Content-Type-Options"] = "nosniff";
@@ -273,6 +274,7 @@ namespace Together.Phone
                 case "lookreq": StartCoroutine(LookRequested(from, h)); break;
                 case "lookpic": _lookWait?.TrySetResult(data); break;
                 case "tvweb": if (_net.IsHost) _net.SetTvWeb(header); break;
+                case "appnote": case "appschanged": AppEnvelope(kind, h); break;
                 case "kick": break;
             }
         }
@@ -1039,6 +1041,7 @@ namespace Together.Phone
                 return p == null ? HttpResponse.NotFound() : HttpResponse.Bytes(File.ReadAllBytes(p), HttpServer.MimeOf(p));
             }
             if (req.Path.StartsWith("/bridge/")) return await PhoneBridge.Handle(this, req.Path.Substring(8), req);
+            if (req.Path.StartsWith("/appicon/")) return await AppIcon(req.Path.Substring(9));
             if (req.Path.StartsWith("/thumb/"))
             {
                 // a catalogue thing's picture, for the Home store (made readable on the main thread, then kept)

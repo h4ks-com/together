@@ -49,19 +49,32 @@ house's store; friends install from there).
 - AiAgent.Phone.cs: tools phone_apps / phone_app_read / phone_app_post / phone_app_react / phone_app_selfie (routed by
   the existing "phone_" prefix, so AiAgent.Skills.cs is untouched); old web_* names still work as aliases.
 
-## Half done right now
-Stopped on the coordinator's word (usage limit). Nothing half-written; NOTHING HAS BEEN COMPILED YET.
+- Built into Build_apps: compiles clean (no error CS anywhere).
+- Web_src/AppKit/GUIDE.md (copied into the house's apps folder as "How to make an app.md") and
+  Web_src/AppKit/example/ (Pinboard: app.json, index.html, icon.svg) as the template for "Make a new app".
+- test_apps.sh (host + guest, silent, both with -tg-appsdir under appstest/): 43 of 43 ok. It found one bug, fixed:
+  a guest never knows the host's computer print, so Get failed ("the host's game isn't answering"); the host now
+  sends its print with the list ("house") and the guest keys its copies by that.
+- test_phone.sh rerun on Build_apps (a temporary copy pointing at Build_apps, with -tg-appsdir so it didn't post into
+  Valerie's forum): 35 of 35 ok.
+- AiAgent.Life.cs line 398 reworded to the apps (phone_app_read).
+- Not committed: the coordinator commits. Files: see the report (AppCatalog.cs(+meta), PhoneHub.Apps.cs(+meta),
+  SiteStore.cs, PhoneHub.cs, PhoneBridge.cs, WebDisplays.cs, WebSafety.cs, AiAgent.Phone.cs, AiAgent.Life.cs,
+  Web_src/Apps/** (staged renames + app.json edits + icon.svg), Web_src/AppKit/**, Web_src/PhoneOS/{apps.js,apps.css,
+  index.html,os.js,icons.js,pc.html}, test_apps.sh, WorkLog/app-store.md).
 
-## Left to do (next, in order)
-1. Build into Build_apps (README command) and fix any `error CS` in my files.
-2. Web_src/AppKit/GUIDE.md and Web_src/AppKit/example/ (app.json, index.html, icon.svg): AppCatalog.NewApp and
-   EnsureHouseFolder expect them; "Make a new app" fails ("the example app is missing") until they exist.
-3. test_apps.sh (style of test_phone.sh, host + guest, both with `-tg-appsdir <own test folder>`): list, guest Get
-   (package -> cache, served from cache), Update after a host file change, remove, notify rule (forum reply -> appnote
-   in the thread author's log), badge counts, host-only bridge ops refused for the guest, drop/restore, /api/sites.
-4. Commit by file names (incl. the staged git mv of Web_src/Sites -> Web_src/Apps).
-5. AiAgent.Life.cs ~398 still says "web_read: forum, news..." (works via alias); reword when that file is clean.
+## Half done right now
+Nothing.
+
+## Left to do
+Valerie's look at the phone's App Store, an app open full screen, the house computer desktop, and the starter app icons.
+
+## Not tested / known wrong (see below too)
+- The phone and computer screens themselves (apps.js, apps.css, pc.html) were only syntax-checked and served; no
+  clicks were driven in a real browser (no screenshots allowed). The toasts on the game's screen weren't seen.
+- The companions' renamed tools weren't run with a real AI.
+- All apps share one address (one origin), so one app's page could read another's data through the API as the
+  player. Every app comes from the host anyway, so this is no new trust, but it's worth knowing.
+- AiAgent.Life.cs edit was not rebuilt after (a one-string change).
 AiAgent.Life.cs line ~398 mentions web_read: someone else has that file modified; update the wording only once it's clean.
 
-## Not tested / known wrong
-Nothing built yet.

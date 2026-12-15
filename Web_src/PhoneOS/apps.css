@@ -1,0 +1,47 @@
+/* The phone's apps: icons from the house's apps, the App Store, and an app open full screen. */
+.appicon .ic img { width: 62px; height: 62px; display: block; }
+.ic .emo { font-size: 62px; line-height: 1; }
+.badge.dotb { min-width: 24px; width: 24px; height: 24px; padding: 0; top: -4px; right: 20px; background: var(--accent); }
+
+/* an app, full screen in its own frame (no address bar); the status bar and the home bar have their own strips */
+#appview { padding: 64px 0 34px; background: var(--bg); }
+#appFrames { flex: 1; position: relative; overflow: hidden; border-radius: 26px 26px 30px 30px; background: #fff; }
+#appFrames iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: none; background: #fff; display: none; }
+#appFrames iframe.on { display: block; }
+
+/* the App Store */
+#appstore .scroll, #appinfo .scroll { padding: 0 22px; }
+#appFind { margin: 4px 0 14px; font-size: 26px; padding: 16px 22px; }
+.appcats { padding: 0 4px 6px; }
+.appcats .pill { padding: 10px 22px; font-size: 22px; }
+.approw { gap: 20px; }
+.approw .ic, .apphead .ic { border-radius: 30%; display: grid; place-items: center; flex: none; color: #fff; box-shadow: var(--icon-shadow); }
+.approw .ic { width: 104px; height: 104px; }
+.approw .ic img { width: 52px; height: 52px; }
+.approw .ic .emo { font-size: 52px; }
+.approw .meta span.by, .row .meta span.by { font-size: 20px; opacity: .85; }
+.pill.get { min-width: 132px; justify-content: center; flex: none; }
+.section.secbtn { display: flex; justify-content: space-between; align-items: center; }
+.section.secbtn .pill { text-transform: none; letter-spacing: 0; font-size: 21px; padding: 10px 20px; }
+.empty.small { padding: 30px 20px; font-size: 23px; }
+.card.locknote { display: flex; flex-direction: column; gap: 10px; align-items: flex-start; }
+.card.locknote b { font-size: 27px; }
+.card.locknote span { font-size: 23px; color: var(--muted); line-height: 1.4; }
+
+/* one app's page in the store */
+.apphead { display: flex; gap: 30px; align-items: center; padding: 10px 4px 26px; }
+.apphead .ic { width: 200px; height: 200px; }
+.apphead .ic img { width: 100px; height: 100px; }
+.apphead .ic .emo { font-size: 100px; }
+.apphead .meta { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+.apphead .meta b { font-size: 42px; font-weight: 720; line-height: 1.1; }
+.apphead .meta span { font-size: 24px; color: var(--muted); }
+.apphead .pills { margin-top: 12px; }
+.card .desc { font-size: 27px; font-weight: 600; margin: 0 0 10px; line-height: 1.35; }
+.card .about, .sheetp { font-size: 24px; color: var(--muted); margin: 0 0 14px; line-height: 1.45; }
+.card.newnote { font-size: 24px; font-weight: 650; color: var(--accent); }
+.card.info > div { display: flex; justify-content: space-between; gap: 20px; padding: 14px 4px; border-bottom: 1px solid var(--line); font-size: 24px; }
+.card.info > div:last-child { border-bottom: none; }
+.card.info span { color: var(--muted); }
+.card.info b { font-weight: 620; text-align: right; }
+.hosttools .pills .pill { font-size: 22px; }

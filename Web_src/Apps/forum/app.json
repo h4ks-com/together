@@ -1,8 +1,17 @@
 {
-  "title": "The Hearth",
+  "name": "The Hearth",
   "description": "The house forum: threads about anything, with replies",
-  "icon": "🪵",
+  "about": "The Hearth is the house's forum. Start a thread on a board (General, House plans, Recipes, Games, Music & shows, Silly) and reply to other people's. You hear about replies to your threads, and to threads you've joined in.",
+  "category": "Social",
+  "author": "Together",
+  "version": "1.1",
+  "icon": "icon.svg",
+  "colour": "linear-gradient(145deg,#ffb067,#d9543a)",
   "keywords": ["forum", "threads", "chat", "discussion", "board", "recipes", "games"],
+  "badge": ["threads", "posts"],
+  "notify": [
+    { "list": "posts", "to": "threads", "field": "thread", "others": true, "say": "{by} replied in “{parent.title}”: {body}" }
+  ],
   "ai": {
     "about": "A forum. Threads have a title, a board (General, House plans, Recipes, Games, Music & shows, Silly) and a body; replies are posts with the thread's id and a body.",
     "lists": {

@@ -32,7 +32,8 @@
   .sites { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 16px; }
   .site { background: #fff; border-radius: 20px; padding: 20px; text-decoration: none; color: var(--ink); box-shadow: 0 6px 22px rgba(60,40,20,.07); transition: transform .15s, box-shadow .15s; display: flex; flex-direction: column; gap: 8px; }
   .site:hover { transform: translateY(-3px); box-shadow: 0 12px 30px rgba(60,40,20,.13); }
-  .site .em { font-size: 38px; }
+  .site .em { font-size: 38px; width: 64px; height: 64px; border-radius: 30%; display: grid; place-items: center; box-shadow: 0 4px 12px rgba(60,40,20,.15); }
+  .site .em img { width: 36px; height: 36px; }
   .site b { font-size: 19px; }
   .site span { color: var(--soft); font-size: 14px; line-height: 1.4; }
   footer { text-align: center; color: var(--soft); font-size: 13px; padding: 30px; }
@@ -41,11 +42,11 @@
 <body>
 <div class="hero">
   <div class="logo" id="logo"><span class="flame"></span>Lantern</div>
-  <div class="tag">Light up anything in the house's own web</div>
-  <form id="f"><input id="q" name="q" placeholder="Search the in-game web" autocomplete="off"><button>➜</button></form>
+  <div class="tag">Light up anything in the house's apps</div>
+  <form id="f"><input id="q" name="q" placeholder="Search the house's apps" autocomplete="off"><button>➜</button></form>
 </div>
 <main id="out"></main>
-<footer>Lantern only searches sites in this house. Nothing here reaches the outside world.</footer>
+<footer>Lantern only searches the apps in this house. Nothing here reaches the outside world.</footer>
 <script src="/kit/kit.js"></script>
 <script>
 let sites = [];
@@ -60,7 +61,7 @@ function snippet(text, ws) {
 }
 function directory() {
   const visible = sites.filter(s => !s.hidden && s.site !== 'search');
-  out.innerHTML = `<h2>Sites in the house</h2><div class="sites">${visible.map(s => `<a class="site" href="/${s.site}/"><div class="em">${Kit.esc(s.icon || '🌐')}</div><b>${Kit.esc(s.title)}</b><span>${Kit.esc(s.description || '')}</span></a>`).join('') || '<p>No sites yet.</p>'}</div>`;
+  out.innerHTML = `<h2>Apps in the house</h2><div class="sites">${visible.map(s => `<a class="site" href="/${s.site}/">${s.iconFile ? `<div class="em" style="background:${Kit.esc(s.colour || "#ffb23e")}"><img alt="" src="/${s.site}/${Kit.esc(s.iconFile)}"></div>` : `<div class="em">${Kit.esc(s.icon || "✨")}</div>`}<b>${Kit.esc(s.title)}</b><span>${Kit.esc(s.description || '')}</span></a>`).join('') || '<p>No apps yet.</p>'}</div>`;
 }
 function search(q) {
   const ws = words(q);
@@ -78,7 +79,7 @@ function search(q) {
   }
   results.sort((a, b) => b.score - a.score);
   out.innerHTML = `<div class="count">${results.length} result${results.length === 1 ? '' : 's'} for “${Kit.esc(q)}”</div>` +
-    (results.map(r => `<div class="result"><a class="t" href="${r.url}">${mark(r.title, ws)}</a><div class="u">${Kit.esc(r.url)}</div><p>${mark(snippet(r.text, ws), ws)}</p></div>`).join('') || `<p>Nothing found. Try another word, or <a href="/search/">see every site</a>.</p>`);
+    (results.map(r => `<div class="result"><a class="t" href="${r.url}">${mark(r.title, ws)}</a><div class="u">${Kit.esc(r.url)}</div><p>${mark(snippet(r.text, ws), ws)}</p></div>`).join('') || `<p>Nothing found. Try another word, or <a href="/search/">see every app</a>.</p>`);
 }
 document.getElementById('f').onsubmit = e => { e.preventDefault(); const q = document.getElementById('q').value; history.pushState(null, '', '?q=' + encodeURIComponent(q)); search(q); };
 fetch('/api/sites').then(r => r.json()).then(s => {

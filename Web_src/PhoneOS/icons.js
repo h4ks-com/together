@@ -15,6 +15,7 @@ const I = (() => {
     settings: s('<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 0 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 0 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 0 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 0 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>'),
     bank: s('<path d="M3.5 9.5 12 4l8.5 5.5"/><path d="M4.5 9.5h15"/><path d="M6.5 12.5v5M10.2 12.5v5M13.8 12.5v5M17.5 12.5v5"/><path d="M4 20h16"/>'),
     wallet: s('<path d="M4 7.5A2.5 2.5 0 0 1 6.5 5H17a2 2 0 0 1 2 2v1.5"/><rect x="4" y="8.5" width="16.5" height="11" rx="2.5"/><path d="M20.5 12.5H17a1.75 1.75 0 0 0 0 3.5h3.5"/>'),
+    appstore: s('<rect x="4" y="4" width="6.5" height="6.5" rx="2"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="2"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="2"/><path d="M16.75 13.5v6.5M13.5 16.75h6.5"/>'),
     store: s('<path d="M4 13.5V11a2.5 2.5 0 0 1 2.5-2.5h11A2.5 2.5 0 0 1 20 11v2.5"/><path d="M3.5 13.5h17v4h-17zM5.5 17.5V20M18.5 17.5V20M7 8.5V6.5A1.5 1.5 0 0 1 8.5 5h7A1.5 1.5 0 0 1 17 6.5v2"/>'),
     shop: s('<path d="M5 9.5h14l-1.3 9a2 2 0 0 1-2 1.7H8.3a2 2 0 0 1-2-1.7z"/><path d="M8.5 9.5 11 4M15.5 9.5 13 4M9.5 13v4M12 13v4M14.5 13v4"/>'),
     back: s('<path d="M15 5l-7 7 7 7"/>'),
@@ -61,7 +62,7 @@ const APP_COLOURS = {
   voice: 'linear-gradient(145deg,#ff6b81,#e2344f)', browser: 'linear-gradient(145deg,#64b7ff,#2e6bff)',
   profile: 'linear-gradient(145deg,#a98bff,#6d4dff)', music: 'linear-gradient(145deg,#ff7aa8,#ff3d6e)',
   house: 'linear-gradient(145deg,#ffb45c,#ff7f2a)', admin: 'linear-gradient(145deg,#5b6577,#2b3240)',
-  settings: 'linear-gradient(145deg,#9aa3b5,#5d6678)',
+  settings: 'linear-gradient(145deg,#9aa3b5,#5d6678)', appstore: 'linear-gradient(145deg,#5fd0e6,#2e6bff)',
   wallet: 'linear-gradient(145deg,#ffd76a,#f2a21c)', bank: 'linear-gradient(145deg,#3fd6a4,#0f8f7a)', shop: 'linear-gradient(145deg,#8fe0a6,#2fae6a)', store: 'linear-gradient(145deg,#ffb3c7,#e2577f)',
 };
 

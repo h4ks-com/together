@@ -1,0 +1,23 @@
+{
+  "name": "Reel Room",
+  "description": "Videos filmed in the house; watch them together on the TV",
+  "about": "Reel Room keeps the videos people film in the house. Upload one from your phone, comment and give it a thumbs up, and put it on the TV to watch together, in step, as a watch party.",
+  "category": "Photo and video",
+  "author": "Together",
+  "version": "1.1",
+  "icon": "icon.svg",
+  "colour": "linear-gradient(145deg,#ff6b6b,#b3122e)",
+  "keywords": ["videos", "watch", "movies", "clips", "tv", "watch party", "film"],
+  "badge": ["videos", "comments"],
+  "notify": [
+    { "list": "comments", "to": "videos", "field": "video", "say": "{by} commented on your video: {text}" },
+    { "react": "videos", "say": "{by} gave your video a {emoji}" }
+  ],
+  "ai": {
+    "about": "A video site. Videos have a title and a description; people like them with 👍 and comment.",
+    "lists": {
+      "comments": { "about": "comments on videos", "fields": { "video": "the id of the video", "text": "the comment" } }
+    },
+    "readOnly": ["videos"]
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "name": "Glimpse",
+  "description": "Share photos and videos with everyone in the house, like and comment",
+  "about": "Glimpse is the house's photo feed. Post photos and videos straight from your phone's Photos, with a caption, and see everyone else's as they come in. Like a post with a tap, leave a comment, and put a video on the TV for everyone.",
+  "category": "Social",
+  "author": "Together",
+  "version": "1.1",
+  "icon": "icon.svg",
+  "colour": "linear-gradient(145deg,#ffcf5c,#ff7c6b 55%,#c86bff)",
+  "keywords": ["photos", "social", "feed", "posts", "likes", "comments", "pictures", "videos"],
+  "badge": ["posts", "comments"],
+  "notify": [
+    { "list": "comments", "to": "posts", "field": "post", "say": "{by} commented on your post: {text}" },
+    { "react": "posts", "say": "{by} liked your post {emoji}" }
+  ],
+  "ai": {
+    "about": "A photo feed. A post has a caption and (usually) a photo; people like posts with the ❤️ reaction and comment on them.",
+    "photoPosts": "posts",
+    "lists": {
+      "posts": { "about": "photo posts", "fields": { "caption": "what you say about the photo" } },
+      "comments": { "about": "comments on posts", "fields": { "post": "the id of the post", "text": "the comment" } }
+    }
+  }
+}

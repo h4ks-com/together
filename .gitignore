@@ -79,3 +79,6 @@ storetest/
 /handtest/
 /gametest_out.txt
 /walks_check.txt
+/appstest/
+/Build_apps/
+/Build_test/

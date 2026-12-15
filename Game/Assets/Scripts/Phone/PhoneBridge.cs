@@ -28,6 +28,8 @@ namespace Together.Phone
             try { a = req.Body.Length == 0 ? new JObject() : JObject.Parse(req.Text); } catch (Exception) { return HttpResponse.Text("Not JSON", 400); }
             try
             {
+                // the App Store (its list comes from the host's game, so it waits for it)
+                if (op.StartsWith("apps")) return await hub.AppsBridge(op, a);
                 if (op == "sendmoney")
                 {
                     // money to someone: a guest's game waits for the host's books to answer

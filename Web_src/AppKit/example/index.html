@@ -1,0 +1,61 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pinboard</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Segoe UI", system-ui, sans-serif; background: #f6efe2; color: #2c2418; min-height: 100vh; }
+  header { padding: 22px 20px 10px; font-size: 28px; font-weight: 750; }
+  form { display: flex; gap: 10px; padding: 0 20px 16px; }
+  input { flex: 1; font: 18px inherit; padding: 14px 16px; border-radius: 14px; border: 2px solid #e5d8bf; background: #fff; outline: none; }
+  input:focus { border-color: #f08a24; }
+  button { font: 600 17px inherit; padding: 0 18px; border-radius: 14px; border: none; background: #f08a24; color: #fff; cursor: pointer; }
+  #board { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 14px; padding: 6px 20px 40px; }
+  .note { background: #fff7c2; border-radius: 6px; padding: 16px 14px 12px; box-shadow: 0 6px 14px rgba(80,60,20,.15); transform: rotate(var(--r)); position: relative; }
+  .note.done { opacity: .5; }
+  .note.done .text { text-decoration: line-through; }
+  .note .text { font-size: 18px; line-height: 1.35; white-space: pre-wrap; word-wrap: break-word; }
+  .note .by { font-size: 13px; color: #7a6a4a; margin-top: 10px; }
+  .note .tools { display: flex; gap: 6px; margin-top: 8px; }
+  .note .tools button { background: #f3e6b0; color: #5a4a20; font-size: 14px; padding: 6px 10px; border-radius: 10px; }
+  .empty { padding: 40px 20px; color: #7a6a4a; font-size: 18px; }
+</style>
+</head>
+<body>
+<header>📌 Pinboard</header>
+<form id="f"><input id="t" maxlength="200" placeholder="Pin a note for everyone" autocomplete="off"><button>Pin it</button></form>
+<div id="board"></div>
+<!-- the house apps' toolkit: Kit.list, Kit.add, Kit.update, Kit.remove, Kit.react, Kit.live, Kit.me... -->
+<script src="/kit/kit.js"></script>
+<script>
+let me = null;
+async function draw() {
+  const notes = (await Kit.list('notes')).items.reverse();      // newest first
+  const board = document.getElementById('board');
+  board.innerHTML = notes.map((n, i) => `<div class="note ${n.done ? 'done' : ''}" style="--r:${(i % 5 - 2) * 0.8}deg" data-id="${n.id}">
+      <div class="text">${Kit.esc(n.text)}</div>
+      <div class="by">${Kit.esc(n.by)} · ${Kit.ago(n.time)}${Object.keys(n.reactions).length ? ' · ' + Object.entries(n.reactions).map(([e, who]) => e + who.length).join(' ') : ''}</div>
+      <div class="tools"><button data-do="like">👍</button>${n.by === me.name || me.host ? `<button data-do="done">${n.done ? "Not done" : "Done"}</button><button data-do="take">Take down</button>` : ""}</div>
+    </div>`).join('') || '<div class="empty">Nothing pinned yet.</div>';
+  board.querySelectorAll('.note').forEach(el => {
+    const n = notes.find(x => x.id === el.dataset.id);
+    const done = el.querySelector('[data-do=done]');      // (only its author, or the host, can change a note)
+    if (done) done.onclick = () => Kit.update('notes', n.id, { done: !n.done });
+    el.querySelector('[data-do=like]').onclick = () => Kit.react('notes', n.id, '👍');
+    const take = el.querySelector('[data-do=take]');
+    if (take) take.onclick = () => Kit.remove('notes', n.id);
+  });
+}
+document.getElementById('f').onsubmit = async e => {
+  e.preventDefault();
+  const t = document.getElementById('t');
+  if (!t.value.trim()) return;
+  await Kit.add('notes', { text: t.value.trim() });      // (the app.json's "notify" tells everyone)
+  t.value = '';
+};
+Kit.me().then(m => { me = m; Kit.live(draw); });        // draw now, and again whenever anyone changes anything
+</script>
+</body>
+</html>
