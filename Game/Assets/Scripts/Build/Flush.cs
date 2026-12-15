@@ -34,7 +34,7 @@ namespace Together.Build
                 if (!Unbury(p)) continue;
                 var s = new HouseLayout.State { key = p.key, id = p.catalogueId, present = true, pos = p.transform.position, rot = p.transform.rotation };
                 var net = Together.Net.NetGame.Instance;
-                if (net != null) net.SendHandPlace(s); else HouseLayout.Apply(s, true);
+                if (net != null) net.SendHandPlace(s, false); else HouseLayout.Apply(s, true);
                 Debug.Log($"[Flush] {p.label ?? p.key} ({p.key}) had sunk into the floor at {was}: brought up to {s.pos}");
             }
         }

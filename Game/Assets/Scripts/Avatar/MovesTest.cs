@@ -132,6 +132,24 @@ namespace Together.Avatars
             Say(other.body != null && other.body.Flop(Vector3.up * 2f, Vector3.right * 8f), "somebody else goes limp here too");
             yield return new WaitForSeconds(1.5f);
             if (other.body != null) { Limbs(other.body, size, "they lie"); other.body.GetUp(); yield return new WaitForSeconds(1.2f); Say(!other.body.Flopped && Upright(other.body) < 2f, "and get up"); }
+            if (other.body != null)
+            {
+                // several falls arriving in one go (a game that stood still a moment), and the news of getting up lost
+                var b = other.body;
+                bool one = b.Flop(Vector3.up, Vector3.right * 4f); b.GetUp();
+                bool two = b.Flop(Vector3.up, Vector3.right * 4f); b.GetUp();
+                Say(one && two && !b.Flopped, "falls twice in the same moment and is up again");
+                yield return new WaitForSeconds(1.2f);
+                b.Flop(Vector3.up, Vector3.right * 4f);
+                other.down = true;
+                var gone = other.transform.position + new Vector3(0, 0, 15f);
+                other.SetTarget(gone, 0, 0, false);
+                yield return new WaitForSeconds(2f);
+                Say(b.Flopped, "stays down as long as they say they are down");
+                other.down = false;
+                yield return new WaitForSeconds(2.5f);
+                Say(!b.Flopped && (other.transform.position - gone).magnitude < 0.3f, $"up again by itself, where they really are ({(other.transform.position - gone).magnitude:0.00} m off)");
+            }
             Debug.Log(_bad == 0 ? "[MovesTest] done: everything right" : $"[MovesTest] done: {_bad} wrong");
         }
 

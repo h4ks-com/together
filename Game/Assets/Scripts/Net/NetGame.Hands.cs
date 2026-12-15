@@ -131,9 +131,10 @@ namespace Together.Net
 
         /// <summary>Where something I moved by hand came to rest. Alone, it is saved straight away; in a room it goes to
         /// everyone, and the host's game saves it into the arrangement (and tells anyone who arrives later).</summary>
-        public void SendHandPlace(HouseLayout.State s)
+        /// <summary>byMe: false when it is the game's doing, not the person's (so nobody is told they moved it).</summary>
+        public void SendHandPlace(HouseLayout.State s, bool byMe = true)
         {
-            HouseLayout.Apply(s, !InRoom || IsHost);
+            HouseLayout.ApplyBy(byMe ? (byte)MyId : HouseLayout.Nobody, s, !InRoom || IsHost);
             if (!InRoom) return;
             _w.Reset();
             _w.Put(MsgHandPlace);
@@ -141,6 +142,7 @@ namespace Together.Net
             _w.Put(s.id ?? "");
             _w.Put(s.pos.x); _w.Put(s.pos.y); _w.Put(s.pos.z);
             _w.Put(s.rot.x); _w.Put(s.rot.y); _w.Put(s.rot.z); _w.Put(s.rot.w);
+            _w.Put(byMe);
             _client.SendToOthers(_w, DeliveryMethod.ReliableOrdered);
         }
 
@@ -268,7 +270,8 @@ namespace Together.Net
                         _remoteRiders.Remove(s.key);
                     }
                     _heldBy.Remove(s.key);
-                    HouseLayout.Apply(s, IsHost);      // the host keeps it in the arrangement and passes it on
+                    bool theirs = r.AvailableBytes < 1 || r.GetBool();
+                    HouseLayout.ApplyBy(theirs ? from : HouseLayout.Nobody, s, IsHost);      // the host keeps it in the arrangement and passes it on
                     return true;
                 }
             }

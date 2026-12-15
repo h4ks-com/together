@@ -146,6 +146,10 @@ namespace Together.Net
         /// <summary>They have got up: straight to where they now stand (the body eases up from where it lay).</summary>
         public void HereNow() { if (_hasTarget) transform.position = _targetPos; }
 
+        /// <summary>They say they are lying in a heap (in every movement update).</summary>
+        [System.NonSerialized] public bool down;
+        float _upFor;
+
         bool _rightOn, _leftOn;
         Vector3 _rightLocal, _leftLocal;
         float _grip;
@@ -166,7 +170,17 @@ namespace Together.Net
                 body.leftHand.on = _leftOn; body.leftHand.local = _leftLocal; body.leftHand.grip = _grip;
             }
             if (!_hasTarget) return;
-            if (body != null && body.Flopped) return;      // (lying where they fell: nothing moves them but the fall)
+            if (body != null && body.Flopped)
+            {
+                // lying where they fell: nothing moves them but the fall. But if they have been up for a while in their
+                // own game, the news that they got up went missing: up they get, where they really are
+                _upFor = down ? 0f : _upFor + Time.deltaTime;
+                if (_upFor < 1.5f) return;
+                Debug.Log($"[Net] {playerName} is up again in their own game: got them up here too ({(transform.position - _targetPos).magnitude:0.0} m away)");
+                HereNow();
+                body.GetUp();
+            }
+            _upFor = 0f;
             if (body != null)
             {
                 body.airborne = airborne; body.tuck = tuck; body.easeFeet = true;

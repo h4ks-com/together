@@ -95,7 +95,7 @@ namespace Together.Net
         // ------------------------------------------------------------------ typing
 
         /// <summary>This player pressed Enter on a line.</summary>
-        void SendTyped(string text)
+        void SendTyped(string text, int turn = 0)
         {
             text = Emoji.ForSending(text, 300).Trim();
             if (text.Length == 0) return;
@@ -106,15 +106,51 @@ namespace Together.Net
             var a = Accessibility.Instance;
             if (a != null && a.voiceMyTyping && System.Linq.Enumerable.Any(aloud, char.IsLetterOrDigit))
             {
+                if (!Headless) SendAhead(text);
+                Voicing++;
                 a.Speak(aloud, samples =>
                 {
+                    Voicing--;
                     if (samples == null) { SendChat(text, 0f); Say(a.Status); return; }
                     foreach (var s in samples) _ttsOut.Enqueue(s);
                     HearMyself(samples);
                     SendChat(text, samples.Length / (float)VoiceRate);
-                });
+                }, turn);
             }
             else SendChat(text, 0f);
+        }
+
+        const byte MsgAhead = 40;
+        readonly Dictionary<byte, List<string>> _ahead = new Dictionary<byte, List<string>>();
+
+        /// <summary>How many of my lines are still waiting for their voice.</summary>
+        public int Voicing { get; private set; }
+
+        /// <summary>A voice can take many seconds to make. The companions are told what a person typed straight away, so
+        /// they are thinking of their answer meanwhile; people get the words with the voice, as ever.</summary>
+        void SendAhead(string text)
+        {
+            if (!InRoom) return;
+            _w.Reset();
+            _w.Put(MsgAhead);
+            _w.Put(text, 300);
+            _client.SendToOthers(_w, DeliveryMethod.ReliableOrdered);
+        }
+
+        bool AheadData(byte type, byte from, NetDataReader r)
+        {
+            if (type != MsgAhead) return false;
+            string text = r.GetString(300);
+            if (!Headless || !_players.TryGetValue(from, out var p) || p == null) return true;
+            // as far as the voice will carry and no further (not near enough now: it may still be heard when it is spoken)
+            float level = HearingOf(p.HeadAnchor.position);
+            if (level < Together.Media.Hearing.Faint) return true;
+            if (!_ahead.TryGetValue(from, out var list)) _ahead[from] = list = new List<string>();
+            list.Add(text);
+            if (list.Count > 8) list.RemoveAt(0);
+            Debug.Log($"[Talk] {from} is about to say \"{text}\"; heard here at {level:0.00}");
+            AiHeard(from, text, true);
+            return true;
         }
 
         void SendChat(string text, float voicedSeconds)
@@ -156,7 +192,7 @@ namespace Together.Net
             if (voiced > 0)      // their voice is about to say this line: don't caption it a second time
                 _typedVoiceUntil[from] = Time.unscaledTime + voiced + 1.5f;
             Debug.Log($"[Talk] {from} typed \"{text}\"{(voiced > 0 ? $" (voiced, {voiced:0.0}s)" : "")}; heard here at {level:0.00}{(level < Together.Media.Hearing.Faint ? " (not heard: not shown)" : level < Together.Media.Hearing.Clear ? " (faint)" : "")}");
-            AiHeard(from, text, true);
+            if (!_ahead.TryGetValue(from, out var known) || !known.Remove(text)) AiHeard(from, text, true);      // (she has it already)
             Spoke?.Invoke(from, text, true);
         }
 

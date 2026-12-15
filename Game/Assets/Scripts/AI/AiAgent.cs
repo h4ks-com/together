@@ -109,7 +109,7 @@ namespace Together.AI
             string forWhom = MeantFor(who, from, text, named, onPhone);
             if (level < Together.Media.Hearing.Clear && !onPhone) text = text.Trim() + " [only just heard, faint and muffled: you may have caught it wrong]";
             // another companion: two of them left alone would chat for ever, so after a few turns each lets it rest
-            bool fromAi = AiSpawner.Names().Any(x => string.Equals((x ?? "").Trim(), who, StringComparison.OrdinalIgnoreCase));
+            bool fromAi = IsCompanion(who);
             if (!fromAi || Time.time - _aiTurnAt > 120f) _aiTurns = 0;
             if (forWhom == null && fromAi && !named)
             {
@@ -159,9 +159,30 @@ namespace Together.AI
             if (_energy < 0.4f && Regex.IsMatch(low, @"\b(go to (bed|sleep)|bedtime|get (in|into) bed|time for bed)\b")) did += " (You are sleepy: the sleep tool takes you to your bed and to sleep.)";
             Note($"{who} ({where}) {how}: \"{text.Trim()}\"{did}");
             _speechWaiting = true;
+            if (!fromAi) { _personSpoke = who; Interrupted(who); }
             _lastHeardAt = Time.time;
             _lonely = Mathf.Max(0f, _lonely - 0.3f);
             if (near && from != null && _corners == null) _lookAt = from;      // turn to whoever is talking
+        }
+
+        bool _quietIsSpeech, _offToBed;
+        string _personSpoke;      // a person (not another companion) is waiting for an answer
+        bool _forPerson;          // the turn under way is an answer to a person
+        string _doing;            // the tool she is in the middle of
+
+        /// <summary>A person speaks while she is busy with a thought of her own, a chat with another companion or a long
+        /// job: she drops the thought and listens now. Her legs and hands carry on with what they were at until she
+        /// decides otherwise. (An answer to a person that is still being thought out is let finish: it comes first, and
+        /// somebody talking on and on would otherwise never be answered.)</summary>
+        void Interrupted(string who)
+        {
+            if (_quietIsSpeech) _quietUntil = Mathf.Min(_quietUntil, Time.time);      // (no waiting for her own last line to end)
+            if (!_thinking || (_forPerson && _doing == null) || _offToBed) return;
+            Debug.Log($"[AI] {who} spoke: {(_doing != null ? "listening while still at " + _doing : "dropped what she was thinking about")}");
+            if (_doing != null) _history.Add(new JObject { ["role"] = "tool", ["tool_name"] = _doing, ["content"] = $"(you are still at it; {who} spoke to you meanwhile)" });
+            _doing = null;
+            _thinkGen++;
+            _thinking = false;
         }
 
         int _aiTurns; float _aiTurnAt = -999f;
@@ -173,6 +194,7 @@ namespace Together.AI
         string MeantFor(string who, Transform from, string text, bool named, bool onPhone)
         {
             if (named || onPhone || from == null) return null;
+            if (Regex.IsMatch(text, @"\b(guys|everyone|everybody|you two|you both|both of you|you all|all of you|you lot|folks|girls|ladies)\b", RegexOptions.IgnoreCase)) return null;      // said to all of us
             var others = People().Where(x => x.transform != from && x.name != who
                 && Vector3.Distance(x.transform.position, from.position) < 12f && Mathf.Abs(x.transform.position.y - from.position.y) < 2.6f).ToList();
             if (others.Count == 0) return null;       // just the two of us
@@ -194,8 +216,16 @@ namespace Together.AI
             if (mine < 30f && mine + 15f < theirs) return null;
             if (theirs < 35f && theirs + 15f < mine) return facing.name;
             if (withThem) return _lastOtherSpoke;
+            // a person with only companions round them is talking to the companions: whoever stands nearest answers
+            if (!IsCompanion(who) && others.All(o => IsCompanion(o.name)))
+            {
+                float md = Vector3.Distance(_me.transform.position, from.position);
+                if (others.All(o => { float od = Vector3.Distance(o.transform.position, from.position); return md < od - 0.05f || (md < od + 0.05f && string.CompareOrdinal(Name, o.name) < 0); })) return null;
+            }
             return "";
         }
+
+        static bool IsCompanion(string who) => AiSpawner.Names().Any(x => string.Equals((x ?? "").Trim(), who, StringComparison.OrdinalIgnoreCase));
 
         public void Notice(string what) => Observe(what, 2);
 
@@ -287,11 +317,16 @@ namespace Together.AI
             _events.Clear();
             _selfTurn = !_speechWaiting;
             _speechWaiting = false;
+            string person = _personSpoke;
+            _personSpoke = null;
+            _forPerson = person != null;
+            _doing = null;
             if (_selfTurn) _askedToDo = false;
             _urgency = 0;
             try
             {
-                if (!_selfTurn) happened += "\n(Someone spoke to you: answer them or do what they asked, before anything else.)";
+                if (person != null) happened += $"\n({person} spoke to you: answer them or do what they asked now, before anything else. It comes before any game or chat with another companion.)";
+                else if (!_selfTurn) happened += "\n(Someone spoke to you: answer them or do what they asked, before anything else.)";
                 SeeTheCall();      // on a video call: how the other side looks right now
                 _history.Add(WithPictures(new JObject { ["role"] = "user", ["content"] = happened }));
                 // what this moment brings back from everything she has ever kept
@@ -317,7 +352,7 @@ namespace Together.AI
                         if (this == null) return;
                         Debug.LogWarning("[AI] " + e.Message);
                         if (e.worthRetrying && !retried) { retried = true; continue; }      // (now and then a tool call comes back garbled: once more)
-                        _quietUntil = Time.time + 6f;
+                        _quietUntil = Time.time + 6f; _quietIsSpeech = false;
                         break;
                     }
                     if (this == null) return;
@@ -362,7 +397,18 @@ namespace Together.AI
                         if (timesNow >= 2) { result = "enough of that for now"; stop = true; }
                         else if (again >= 2 && name != "say" && name != "use" && name != "gesture" && name != "face") result = "you have just done that twice already: do something different, or tell them what's wrong";
                         else
-                        try { result = await Do(name, a); if (gen != _thinkGen) return; }
+                        try
+                        {
+                            _doing = name;
+                            result = await Do(name, a);
+                            if (gen != _thinkGen)
+                            {
+                                // someone spoke meanwhile and she is past this turn: what came of it is told to her as news
+                                if (this != null && !result.StartsWith("you stopped")) Observe($"What you were doing ({name}) is done: {result}", 2);
+                                return;
+                            }
+                            _doing = null;
+                        }
                         catch (Exception e) { result = "that didn't work (" + e.Message + ")"; }
                         if (this == null) return;
                         Debug.Log($"[AI] {name}: {result}");
@@ -396,7 +442,7 @@ namespace Together.AI
             catch (Exception e)
             {
                 Debug.LogWarning("[AI] couldn't think (" + (_mind == "claude" ? "Claude Code" : "is Ollama running at " + _url + "?") + "): " + e.Message);
-                _quietUntil = Time.time + 15f;
+                _quietUntil = Time.time + 15f; _quietIsSpeech = false;
             }
             finally
             {
@@ -475,13 +521,16 @@ RIGHT NOW (" + DateTime.Now.ToString("dddd HH:mm") + @")
             if (listeners.Count == 0) { Debug.Log($"[AI] (to herself, nobody near) \"{text}\""); return "nobody is near enough to hear, so you kept it to yourself. Don't talk to empty rooms: go and find someone if you want to talk."; }
             if (_selfTurn && Time.time - _lastUnpromptedSay < 50f) return "you spoke not long ago; no need to say more yet. Do something instead, or nothing.";
             if (_lastSaid.Any(x => Similar(x, text))) return "you have already said that";
+            // chatter never piles up: voices are made one at a time, and a queue of small talk would hold up everyone's words
+            if (!_forPerson && _net.Voicing > 0) return "you haven't finished saying your last line yet: say no more for now";
             _lastSaid.Add(text);
             if (_lastSaid.Count > 5) _lastSaid.RemoveAt(0);
             if (text.Length > 280) text = text.Substring(0, 280);
             if (_selfTurn) _lastUnpromptedSay = Time.time;
-            _net.SpeakAloud(text);
+            _net.SpeakAloud(text, _forPerson ? 1 : 2);
             _spokeAt = Time.time;       // (what comes straight back is most likely an answer to her)
             if (!_selfTurn) _talkingUntil = Time.time + 30f;
+            _quietIsSpeech = true;
             _quietUntil = Time.time + 1.5f + text.Length * 0.055f;      // let her finish before she thinks again
             _lonely = Mathf.Max(0f, _lonely - 0.2f);
             Debug.Log($"[AI] says: \"{text}\"");
@@ -976,6 +1025,7 @@ RIGHT NOW (" + DateTime.Now.ToString("dddd HH:mm") + @")
             {
                 if (!PlaceNavMap()) return;
                 int added = 0;
+                var mine = _me.GetComponent<CharacterController>();
                 foreach (var p in Placed.All.Values)
                 {
                     if (p == null) continue;
@@ -983,7 +1033,9 @@ RIGHT NOW (" + DateTime.Now.ToString("dddd HH:mm") + @")
                     {
                         if (c == null || c.isTrigger || c.GetComponent<NavMeshObstacle>() != null) continue;
                         var wb = c.bounds;
-                        if (Mathf.Max(wb.size.x, wb.size.z) < 0.45f) continue;      // too small to walk round (a mug, a radio, a dumbbell): feet go past it
+                        var chessman = c.GetComponentInParent<Together.Games.ChessPiece>();
+                        if (chessman != null && mine != null) Physics.IgnoreCollision(mine, c);      // (she goes round them; caught among them, she never shoves one)
+                        if (chessman == null && Mathf.Max(wb.size.x, wb.size.z) < 0.45f) continue;      // too small to walk round (a mug, a radio, a dumbbell): feet go past it
                         var o = c.gameObject.AddComponent<NavMeshObstacle>();
                         o.shape = NavMeshObstacleShape.Box;
                         if (c is BoxCollider bc) { o.center = bc.center; o.size = bc.size; }

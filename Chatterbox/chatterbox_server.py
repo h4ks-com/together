@@ -30,7 +30,35 @@ from chatterbox.tts import ChatterboxTTS
 
 ARGS = None
 MODEL = None
-LOCK = threading.Lock()
+
+
+class Turns:
+    """One line is voiced at a time. Among those waiting, the lowest turn goes first (0 a person's own words, 1 an
+    answer to a person, 2 companions chatting), and within a turn, whoever asked first."""
+
+    def __init__(self):
+        self.cond = threading.Condition()
+        self.waiting = []
+        self.count = 0
+        self.busy = False
+
+    def take(self, turn):
+        with self.cond:
+            self.count += 1
+            me = (turn, self.count)
+            self.waiting.append(me)
+            while self.busy or min(self.waiting) != me:
+                self.cond.wait()
+            self.waiting.remove(me)
+            self.busy = True
+
+    def give(self):
+        with self.cond:
+            self.busy = False
+            self.cond.notify_all()
+
+
+TURNS = Turns()
 CURRENT = None  # (reference, exaggeration) the model is conditioned on
 READY = {}      # (reference, exaggeration) -> the model's conditioning for that voice, kept once made
 
@@ -53,10 +81,13 @@ def resolve_voice(name):
     return os.path.abspath(ARGS.voice), True
 
 
-def speak(text, voice, exaggeration):
+def speak(text, voice, exaggeration, turn=1):
     global CURRENT
     ref, found = resolve_voice(voice)
-    with LOCK:
+    asked = time.perf_counter()
+    TURNS.take(turn)
+    waited = time.perf_counter() - asked
+    try:
         if CURRENT != (ref, exaggeration):
             # two voices taking turns (a player's and the AI companion's): each is worked out once, then swapped in
             key = (ref, exaggeration, os.path.getmtime(ref))
@@ -68,6 +99,8 @@ def speak(text, voice, exaggeration):
             CURRENT = (ref, exaggeration)
         with torch.inference_mode():
             wav = MODEL.generate(text, audio_prompt_path=None, exaggeration=exaggeration, cfg_weight=ARGS.cfg)
+    finally:
+        TURNS.give()
     samples = np.clip(wav.squeeze(0).detach().cpu().numpy(), -1.0, 1.0)
     pcm = (samples * 32767.0).astype("<i2").tobytes()
     out = io.BytesIO()
@@ -76,7 +109,7 @@ def speak(text, voice, exaggeration):
         w.setsampwidth(2)
         w.setframerate(MODEL.sr)
         w.writeframes(pcm)
-    return out.getvalue(), len(samples) / MODEL.sr, ref, found
+    return out.getvalue(), len(samples) / MODEL.sr, ref, found, waited
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -106,8 +139,8 @@ class Handler(BaseHTTPRequestHandler):
                 self._send(400, b'{"error":"no input text"}')
                 return
             t0 = time.perf_counter()
-            data, seconds, ref, found = speak(text[:600], req.get("voice"), float(req.get("exaggeration", ARGS.exaggeration)))
-            log(f"spoke {len(text)} chars as {seconds:.1f}s of audio in {time.perf_counter() - t0:.1f}s ({os.path.basename(ref)})")
+            data, seconds, ref, found, waited = speak(text[:600], req.get("voice"), float(req.get("exaggeration", ARGS.exaggeration)), int(req.get("turn", 1)))
+            log(f"spoke {len(text)} chars as {seconds:.1f}s of audio in {time.perf_counter() - t0 - waited:.1f}s, after waiting {waited:.1f}s ({os.path.basename(ref)})")
             self._send(200, data, "audio/wav", {"X-Voice-Used": os.path.basename(ref), "X-Voice-Found": "yes" if found else "no"})
         except Exception as e:  # report and keep serving
             log(f"failed: {type(e).__name__}: {e}")

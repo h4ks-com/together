@@ -268,7 +268,8 @@ namespace Together.AI
             foreach (var rp in _net.Others) if (rp != null && rp.carrying == s.key) return;                               // carried by hand: seen as that
             _layoutSaid[s.key] = Time.time;
             _navDirtyAt = Time.time + 3f;
-            string host = _net.NameOf(RelayProtocol.HostId) ?? "Someone";
+            byte by = HouseLayout.By;
+            if (by == MyNetId) { _knownKeys.Add(s.key); return; }      // her own doing
             Placed.All.TryGetValue(s.key, out var p);
             string label = p != null ? Nice(p.label ?? p.catalogueId ?? "thing") : Nice((s.id ?? "thing").Replace("clone:F:", ""));
             string room = RoomOf(s.pos);
@@ -277,8 +278,8 @@ namespace Together.AI
             _knownKeys.Add(s.key);
             // gathered up and told in one go once the rearranging pauses (moving a room's worth of things is one
             // piece of news, not twenty)
-            if (!s.present) { if (here) Gather($"took the {label} away"); return; }
-            if (here) Gather(isNew ? $"put a {label} in the {room}" : $"moved the {label}");
+            if (!s.present) { if (here) Gather(by, $"took the {label} away", $"the {label} has gone"); return; }
+            if (here) Gather(by, isNew ? $"put a {label} in the {room}" : $"moved the {label}", isNew ? $"there is now a {label} in the {room}" : $"the {label} has moved");
             else if (isNew)
             {
                 string c = $"a new {label} in the {room}";
@@ -286,12 +287,14 @@ namespace Together.AI
             }
         }
 
-        readonly List<string> _layoutNews = new List<string>();
+        readonly List<(byte by, string what)> _layoutNews = new List<(byte, string)>();
         float _layoutTellAt = -1f;
 
-        void Gather(string what)
+        /// <summary>News of something changed near her, and whose doing it was. Nobody's: told as it is, without a name.</summary>
+        void Gather(byte by, string what, string byNobody)
         {
-            if (!_layoutNews.Contains(what)) _layoutNews.Add(what);
+            var news = (by, by == HouseLayout.Nobody ? byNobody : what);
+            if (!_layoutNews.Contains(news)) _layoutNews.Add(news);
             _layoutTellAt = Time.time + 8f;
         }
 
@@ -300,10 +303,12 @@ namespace Together.AI
             if (_layoutTellAt < 0 || Time.time < _layoutTellAt) return;
             _layoutTellAt = -1f;
             if (_layoutNews.Count == 0) return;
-            string host = _net.NameOf(RelayProtocol.HostId) ?? "Someone";
-            var shown = _layoutNews.Take(4).ToList();
-            string more = _layoutNews.Count > 4 ? $" and {_layoutNews.Count - 4} more things" : "";
-            Observe($"{host} has been rearranging near you: {string.Join(", ", shown)}{more}", 1);
+            foreach (var g in _layoutNews.GroupBy(x => x.by))
+            {
+                var all = g.Select(x => x.what).ToList();
+                string list = string.Join(", ", all.Take(4)) + (all.Count > 4 ? $" and {all.Count - 4} more things" : "");
+                Observe(g.Key == HouseLayout.Nobody ? $"Near you, {list} (you didn't see anyone do it: don't blame anybody)" : $"{_net.NameOf(g.Key) ?? "Someone"}, near you, {list}", 1);
+            }
             _layoutNews.Clear();
         }
 
@@ -445,7 +450,7 @@ namespace Together.AI
 
         async void TakeHerselfToBed()
         {
-            _thinking = true;
+            _thinking = _offToBed = true;
             try
             {
                 Debug.Log("[AI] too tired to stay up: going to bed");
@@ -457,7 +462,7 @@ namespace Together.AI
                 if (!_asleep) _energy = 0.12f;      // no bed to be had: struggle on a while
             }
             catch (Exception e) { Debug.LogWarning("[AI] couldn't get to bed: " + e.Message); _energy = 0.12f; }
-            finally { _thinking = false; _lastThinkEnd = Time.time; }
+            finally { _thinking = _offToBed = false; _lastThinkEnd = Time.time; }
         }
 
         void Sleep()

@@ -151,6 +151,31 @@ namespace Together.Avatars
         /// <summary>Goes limp, moving this fast and turning this fast (radians a second, in the world). False: this model can't.</summary>
         public bool Flop(Vector3 velocity, Vector3 turning)
         {
+            try { return GoLimp(velocity, turning); }
+            catch (System.Exception e)
+            {
+                // half limp is worse than not limp: such a body is never moved again
+                Debug.LogWarning("[Body] couldn't go limp: " + e.Message);
+                if (_limbs != null) { LoseLimbs(); Animator.enabled = true; _rise = 1f; }
+                return false;
+            }
+        }
+
+        /// <summary>Takes the limp body's physics off again, at once: they may fall again this very moment (several
+        /// falls can arrive together after a pause), and a limb still waiting to lose its old physics can't be given new.</summary>
+        void LoseLimbs()
+        {
+            foreach (var l in _limbs) if (l.joint != null) DestroyImmediate(l.joint);
+            foreach (var l in _limbs)
+            {
+                if (l.col != null) DestroyImmediate(l.col.gameObject);
+                if (l.rb != null) DestroyImmediate(l.rb);
+            }
+            _limbs = null;
+        }
+
+        bool GoLimp(Vector3 velocity, Vector3 turning)
+        {
             if (Flopped || seated || Animator == null || !Animator.isHuman || _hips == null || _restLocal.Count == 0) return false;
             // how they are this moment, turned over as they are
             var owner = transform.parent != null ? transform.parent : transform;
@@ -264,16 +289,7 @@ namespace Together.Avatars
             _fellAs.Clear();
             foreach (var (t, _) in _restLocal) _fellAs[t] = t.localRotation;
             _fellHips = _hips.position; _fellHipsRot = _hips.rotation;
-            foreach (var l in _limbs)
-            {
-                if (l.joint != null) Destroy(l.joint);
-                l.rb.isKinematic = true;
-                l.rb.interpolation = RigidbodyInterpolation.None;
-                l.col.enabled = false;
-                Destroy(l.rb);
-                Destroy(l.col.gameObject);
-            }
-            _limbs = null;
+            LoseLimbs();
             Animator.enabled = true;
             int kneel = Animator.StringToHash("Emote_kneel");
             _kneeling = Animator.HasState(0, kneel);

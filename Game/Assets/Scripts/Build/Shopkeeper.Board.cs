@@ -632,7 +632,7 @@ namespace Together.Build
             if (p == null) return;
             var s = new HouseLayout.State { key = p.key, id = p.catalogueId, present = true, pos = tr.transform.position, rot = tr.transform.rotation };
             var net = NetGame.Instance;
-            if (net != null) net.SendHandPlace(s); else HouseLayout.Apply(s, true);
+            if (net != null) net.SendHandPlace(s, false); else HouseLayout.Apply(s, true);
         }
 
         /// <summary>The work, a step at a time (several times a second, in the game that decides).</summary>

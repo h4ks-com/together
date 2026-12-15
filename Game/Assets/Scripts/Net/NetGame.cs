@@ -408,11 +408,18 @@ namespace Together.Net
 
         // ------------------------------------------------------------------ messages
 
+        /// <summary>One message that goes wrong is one message lost, not everything that arrived along with it.</summary>
         void OnData(byte from, NetDataReader r)
+        {
+            try { Received(from, r); }
+            catch (System.Exception e) { Debug.LogException(e); }
+        }
+
+        void Received(byte from, NetDataReader r)
         {
             if (r.AvailableBytes < 1) return;
             byte type = r.GetByte();
-            if (IdData(type, from, r)) return;
+            if (IdData(type, from, r) || AheadData(type, from, r)) return;
             if (AvatarData(type, from, r) || VoiceData(type, from, r) || DoorData(type, from, r) || ActionData(type, from, r) || TvData(type, from, r) || YtData(type, from, r) || RadioData(type, from, r) || BuildData(type, from, r) || HandsData(type, from, r) || TvScreenData(type, r) || AiData(type, from, r) || PhoneNetData(type, from, r) || MovesData(type, from, r)) return;
             switch (type)
             {

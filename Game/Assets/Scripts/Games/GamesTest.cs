@@ -24,6 +24,7 @@ namespace Together.Games
 
         IEnumerator Start()
         {
+            HouseLayout.Applied += st => { if (st.present) Log($"moved: {st.key} by {HouseLayout.By}"); };      // (whose doing each game thinks it was)
             // the table itself, before anything else (no network needed)
             SimTests();
             while (NetGame.Instance == null || Hands.Instance == null) yield return null;
@@ -479,6 +480,30 @@ namespace Together.Games
                     board.Use(_me); board.Use(_me);
                     yield return new WaitForSeconds(1f);
                     Check("chess: E twice on the board puts every piece back", (knight.transform.position - from).sqrMagnitude < 0.001f);
+                    // a captured piece leaves the board round the others, and nothing else moves; a queen comes out past her pawns
+                    if (_net.IsHost)
+                    {
+                        foreach (var (code, to) in new[] { ("b11", "off"), ("w3", "d5"), ("b0", "off") })
+                        {
+                            var p = pieces.First(x => x.placed.key.EndsWith("/" + code));
+                            var rest = pieces.Where(x => x != p).Select(x => (x, at: x.transform.position)).ToList();
+                            var goal = to == "off" ? board.Beside(p, 4) : board.SquareCentre(to);
+                            var way = board.Route(p, goal);
+                            foreach (var w in way)
+                                for (float t = 0; t < 12f; t += Time.deltaTime)
+                                {
+                                    var d = w - p.transform.position; d.y = 0;
+                                    if (d.magnitude < 0.04f) break;
+                                    p.Push(d, Mathf.Min(1.6f, Mathf.Max(d.magnitude * 5f, 0.4f)), (byte)_net.MyId);
+                                    yield return null;
+                                }
+                            var left = goal - p.transform.position; left.y = 0;
+                            int nudged = rest.Count(x => (x.x.transform.position - x.at).magnitude > 0.02f);
+                            Check($"chess: the {p.Name} goes {(to == "off" ? "off the board" : "to " + to)} in {way.Count} turns, {left.magnitude:0.00} m short, {nudged} others nudged", left.magnitude < 0.06f && nudged == 0);
+                        }
+                        yield return new WaitForSeconds(1f);
+                        board.SetUp(true);
+                    }
                 }
             }
             var disco = discoP != null ? discoP.GetComponent<DiscoBall>() : null;

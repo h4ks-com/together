@@ -209,19 +209,20 @@ namespace Together.Talk
         // ------------------------------------------------------------------ voicing my typing (text to speech)
 
         /// <summary>Speaks this player's typed line. Calls back with 16 kHz mono samples, or null if it failed.</summary>
-        public void Speak(string text, Action<float[]> done)
+        /// <summary>turn: whose voice is made first when several are waiting (0 a person's, 1 an answer to a person, 2 the rest).</summary>
+        public void Speak(string text, Action<float[]> done, int turn = 0)
         {
-            StartCoroutine(SpeakRoutine(text, done, null));
+            StartCoroutine(SpeakRoutine(text, done, null, turn));
         }
 
         /// <summary>Speaks a line in someone else's voice (the shopkeeper's): a recording for the service to copy, or
         /// empty for the service's usual voice. Never this player's own chosen voice.</summary>
         public void SpeakAs(string text, string voice, Action<float[]> done)
         {
-            StartCoroutine(SpeakRoutine(text, done, voice ?? ""));
+            StartCoroutine(SpeakRoutine(text, done, voice ?? "", 1));
         }
 
-        IEnumerator SpeakRoutine(string text, Action<float[]> done, string otherVoice)
+        IEnumerator SpeakRoutine(string text, Action<float[]> done, string otherVoice, int turn)
         {
             string ttsVoice = otherVoice ?? this.ttsVoice;
             int ttsWarmth = otherVoice != null ? 0 : this.ttsWarmth;
@@ -237,6 +238,7 @@ namespace Together.Talk
             var sb = new StringBuilder();
             sb.Append("{\"model\":").Append(Json(ttsModel)).Append(",\"input\":").Append(Json(text)).Append(",\"response_format\":\"wav\"");
             if (!string.IsNullOrWhiteSpace(ttsVoice)) sb.Append(",\"voice\":").Append(Json(ttsVoice));
+            if (TtsCopiesVoice) sb.Append(",\"turn\":").Append(turn);      // (our own speech servers; others may refuse what they don't know)
             sb.Append('}');
             using (var req = new UnityWebRequest(ttsUrl, "POST"))
             {

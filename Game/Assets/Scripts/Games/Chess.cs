@@ -99,7 +99,87 @@ namespace Together.Games
             _confirmUntil = 0;
             var net = NetGame.Instance;
             SetUp(net == null || !net.InRoom || net.IsHost);
+            NewGame();
+        }
+
+        /// <summary>Set up afresh: nobody is playing, in anybody's game.</summary>
+        public void NewGame()
+        {
             MovedBy.Clear();
+            var net = NetGame.Instance;
+            if (net != null && net.InRoom) net.SendEnvelope(NetGame.Everyone, "chess", new JObject { ["reset"] = Key }.ToString(Newtonsoft.Json.Formatting.None));
+        }
+
+        /// <summary>This person moved a piece standing here: they are playing on that board.</summary>
+        public static void Played(Vector3 at, byte who)
+        {
+            foreach (var b in All)
+                if (b.SquareAt(at) != null || (b.transform.position - at).sqrMagnitude < 50f) { b.LastMoveAt = Time.time; b.MovedBy.Add(who); }
+        }
+
+        /// <summary>The way for a piece to slide to a spot without touching the others: straight there if it is clear,
+        /// else out between the rows (two pieces on their squares leave room for a third between them). If there is no
+        /// clear way, the one that touches fewest.</summary>
+        public List<Vector3> Route(ChessPiece piece, Vector3 to)
+        {
+            Vector3 L(Vector3 w) { var l = transform.InverseTransformPoint(w); l.y = 0; return l; }
+            var a = L(piece.transform.position); var z = L(to);
+            var others = new List<(Vector3 at, float min)>();
+            foreach (var p in Pieces()) if (p != piece) others.Add((L(p.transform.position), piece.radius + p.radius + 0.01f));
+            int Touches(List<Vector3> way)
+            {
+                int n = 0;
+                foreach (var (at, min) in others)
+                {
+                    float near = float.MaxValue;
+                    for (int i = 1; i < way.Count; i++)
+                    {
+                        var d = way[i] - way[i - 1];
+                        float t = d.sqrMagnitude < 1e-8f ? 0f : Mathf.Clamp01(Vector3.Dot(at - way[i - 1], d) / d.sqrMagnitude);
+                        near = Mathf.Min(near, (way[i - 1] + d * t - at).magnitude);
+                    }
+                    if (near < min) n++;
+                }
+                return n;
+            }
+            float Length(List<Vector3> way) { float s = 0; for (int i = 1; i < way.Count; i++) s += (way[i] - way[i - 1]).magnitude; return s; }
+            var best = new List<Vector3> { a, z };
+            int least = Touches(best);
+            if (least > 0)
+            {
+                // the corners where four squares meet, round a spot
+                IEnumerable<Vector3> Corners(Vector3 s)
+                {
+                    float fx = Mathf.Floor(s.x / Square) * Square, fz = Mathf.Floor(s.z / Square) * Square;
+                    foreach (float x in new[] { fx, fx + Square }) foreach (float y in new[] { fz, fz + Square }) yield return new Vector3(x, 0, y);
+                }
+                float length = float.MaxValue;
+                foreach (var c in Corners(a))
+                    foreach (var e in Corners(z))
+                        foreach (var turn in new[] { new Vector3(c.x, 0, e.z), new Vector3(e.x, 0, c.z) })
+                        {
+                            var way = new List<Vector3> { a, c, turn, e, z };
+                            int n = Touches(way); float len = Length(way);
+                            if (n < least || (n == least && n == 0 && len < length)) { best = way; least = n; length = len; }
+                        }
+            }
+            var world = new List<Vector3>();
+            for (int i = 1; i < best.Count; i++)
+                if (i == best.Count - 1 || (best[i] - best[i - 1]).sqrMagnitude > 1e-4f) world.Add(i == best.Count - 1 ? to : transform.TransformPoint(new Vector3(best[i].x, _top, best[i].z)));
+            return world;
+        }
+
+        /// <summary>A clear spot beside the board for a captured piece, level with this rank (0 to 7).</summary>
+        public Vector3 Beside(ChessPiece piece, int rank)
+        {
+            for (int k = 0; k < 16; k++)
+            {
+                var at = transform.TransformPoint(new Vector3(Square * (4.6f + 0.5f * (k / 2)) * (k % 2 == 0 ? 1 : -1), 0, (rank - 3.5f) * Square));
+                bool free = true;
+                foreach (var p in Pieces()) if (p != piece) { var d = p.transform.position - at; d.y = 0; if (d.magnitude < p.radius + piece.radius + 0.04f) { free = false; break; } }
+                if (free) return at;
+            }
+            return transform.TransformPoint(new Vector3(Square * 4.6f, 0, (rank - 3.5f) * Square));
         }
 
         /// <summary>Which square (file a-h, rank 1-8) a point is on, or null if it's off the board.</summary>
@@ -183,8 +263,7 @@ namespace Together.Games
             Move(step, 0);
             _pushedAt = Time.time;
             _moving = true;
-            foreach (var b in ChessBoard.All)
-                if (b.SquareAt(transform.position) != null || (b.transform.position - transform.position).sqrMagnitude < 50f) { b.LastMoveAt = Time.time; b.MovedBy.Add(by); }
+            ChessBoard.Played(transform.position, by);
         }
 
         /// <summary>Slides by this much, pushing any piece in the way along too (a few deep at most), and settles on whatever is underneath.</summary>
@@ -236,7 +315,7 @@ namespace Together.Games
                 {
                     _sentAt = Time.time;
                     var p = transform.position;
-                    net.SendEnvelope(NetGame.Everyone, "chess", new JObject { ["k"] = placed.key, ["x"] = p.x, ["y"] = p.y, ["z"] = p.z }.ToString(Newtonsoft.Json.Formatting.None));
+                    net.SendEnvelope(NetGame.Everyone, "chess", new JObject { ["k"] = placed.key, ["x"] = p.x, ["y"] = p.y, ["z"] = p.z, ["by"] = 1 }.ToString(Newtonsoft.Json.Formatting.None));
                 }
                 if (Time.time - _pushedAt > 0.4f)
                 {
@@ -273,6 +352,7 @@ namespace Together.Games
         {
             var piece = hit.collider.GetComponentInParent<ChessPiece>();
             if (piece == null || hit.moveDirection.y < -0.9f) return;      // (standing on top of it isn't pushing)
+            if (Together.AI.AiAgent.Instance != null) return;      // a companion only moves a piece when she means to (AiAgent.Games.cs), never by walking past
             var v = _cc != null ? _cc.velocity : hit.moveDirection;
             v.y = 0;
             float speed = Mathf.Max(v.magnitude, 0.8f);

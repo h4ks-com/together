@@ -185,7 +185,7 @@ namespace Together.Build
                     if (!Wallet.Spend(name, price, "the builder: " + (Wares.NameOf(model) ?? model))) no = $"Not enough money: the {Wares.NameOf(model)} is {Food.Money(price)}.";
                 }
             }
-            if (no == null) { HouseLayout.Apply(s, true); Debug.Log($"[Property] {name} {(s.present ? "put" : "took away")} {s.id} ({s.key})"); return; }
+            if (no == null) { HouseLayout.ApplyBy(from, s, true); Debug.Log($"[Property] {name} {(s.present ? "put" : "took away")} {s.id} ({s.key})"); return; }
             // not allowed: put it back as it is, for them
             net.SendBuildTo(exists ? HouseLayout.Current(s.key) : new HouseLayout.State { key = s.key, id = s.id, present = false }, from);
             net.SendEnvelope(from, "wallet", new JObject { ["said"] = no }.ToString(Formatting.None));

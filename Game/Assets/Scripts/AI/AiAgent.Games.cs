@@ -60,7 +60,7 @@ namespace Together.AI
         {
             var others = b.MovedBy.Where(id => id != MyNetId).ToList();
             if (others.Count > 0 && Time.time - b.LastMoveAt < 600f && !b.MovedBy.Contains(MyNetId) && !invited)
-                return $"{string.Join(" and ", others.Select(GamesHub.NameOf))} {(others.Count == 1 ? "is" : "are")} playing chess on that board. Don't move their pieces: watch, or ask to play.";
+                return $"{string.Join(" and ", others.Select(GamesHub.NameOf))} {(others.Count == 1 ? "is" : "are")} playing chess on that board. Don't move their pieces: watch, or ask to play (if they have asked you to play, say invited: yes).";
             return null;
         }
 
@@ -179,7 +179,7 @@ namespace Together.AI
                     var busy = ChessBusyFor(b, invited);
                     if (busy != null) return busy;
                     b.SetUp(_net == null || !_net.InRoom || _net.IsHost);
-                    b.MovedBy.Clear();
+                    b.NewGame();
                     return "every piece is back on its square";
                 }
                 case "chess_move":
@@ -199,10 +199,9 @@ namespace Together.AI
                     if (taken != null)
                     {
                         // the captured piece goes off the board, beside it
-                        var off = b.transform.TransformPoint(new Vector3(ChessBoard.Square * 4.6f, 0, (to[1] - '1' - 3.5f) * ChessBoard.Square));
-                        await PushPiece(taken, off);
+                        await PushPiece(b, taken, b.Beside(taken, to[1] - '1'));
                     }
-                    await PushPiece(piece, b.SquareCentre(to));
+                    await PushPiece(b, piece, b.SquareCentre(to));
                     return $"you pushed the {piece.Name} from {from} to {to}{(taken != null ? $", and the {taken.Name} that was there off the board" : "")}";
                 }
                 case "mahjong_look":
@@ -341,17 +340,23 @@ namespace Together.AI
             return Holder.Current == tool ? null : $"you couldn't take the {what}";
         }
 
-        /// <summary>Pushes a chess piece to a spot, walking along behind it (it glides there over a couple of seconds).</summary>
-        async Task PushPiece(ChessPiece p, Vector3 to)
+        /// <summary>Slides a chess piece to a spot, round the other pieces (so a captured one leaves the board without
+        /// sweeping its whole row along).</summary>
+        async Task PushPiece(ChessBoard b, ChessPiece p, Vector3 to)
         {
-            for (float s = 0; s < 8f; s += Time.deltaTime)
+            var way = b.Route(p, to);
+            for (int i = 0; i < way.Count; i++)
             {
-                var d = to - p.transform.position; d.y = 0;
-                if (d.magnitude < 0.04f) break;
-                p.Push(d, Mathf.Min(1.2f, d.magnitude * 5f), MyNetId);
-                _me.aiMove = Vector3.zero;
-                _lookPoint = p.transform.position;
-                await Wait(0f);
+                bool last = i == way.Count - 1;
+                for (float s = 0; s < 12f; s += Time.deltaTime)
+                {
+                    var d = way[i] - p.transform.position; d.y = 0;
+                    if (d.magnitude < 0.04f) break;
+                    p.Push(d, Mathf.Min(last ? 1.2f : 1.6f, Mathf.Max(d.magnitude * 5f, 0.4f)), MyNetId);
+                    if (_corners == null) _me.aiMove = Vector3.zero;
+                    _lookPoint = p.transform.position;
+                    await Wait(0f);
+                }
             }
             await Wait(0.6f);
         }

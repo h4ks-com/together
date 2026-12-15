@@ -20,7 +20,7 @@ namespace Together.Net
             var (lon, lswing, lside) = h != null ? h.FootNow(false) : default;
             var (ron, rswing, rside) = h != null ? h.FootNow(true) : default;
             bool turned = Quaternion.Angle(_me.Tumble, Quaternion.identity) > 0.2f;
-            _w.Put((byte)((_me.Airborne ? 1 : 0) | (turned ? 2 : 0) | (lon ? 4 : 0) | (ron ? 8 : 0)));
+            _w.Put((byte)((_me.Airborne ? 1 : 0) | (turned ? 2 : 0) | (lon ? 4 : 0) | (ron ? 8 : 0) | (_me.Down ? 16 : 0)));
             if (_me.Airborne) _w.Put((byte)Mathf.RoundToInt(_me.Tuck * 255));
             if (turned) { var q = _me.Tumble; foreach (float f in new[] { q.x, q.y, q.z, q.w }) _w.Put((short)Mathf.RoundToInt(f * 32000)); }
             if (lon) { _w.Put((sbyte)Mathf.RoundToInt(lswing)); _w.Put((sbyte)Mathf.RoundToInt(lside)); }
@@ -31,6 +31,7 @@ namespace Together.Net
         {
             byte bits = r.AvailableBytes > 0 ? r.GetByte() : (byte)0;      // (nothing more: someone on an older version)
             p.airborne = (bits & 1) != 0;
+            p.down = (bits & 16) != 0;
             p.tuck = p.airborne ? r.GetByte() / 255f : 0f;
             p.tumble = Quaternion.identity;
             if ((bits & 2) != 0)

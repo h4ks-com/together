@@ -164,8 +164,10 @@ namespace Together.Games
                 case "chess":
                 {
                     var h = JObject.Parse(header);
+                    if ((string)h["reset"] != null) { foreach (var b in ChessBoard.All) if (b.Key == (string)h["reset"]) b.MovedBy.Clear(); break; }
                     if (Placed.All.TryGetValue((string)h["k"] ?? "", out var p) && p != null)
                     {
+                        if (h["by"] != null) ChessBoard.Played(p.transform.position, from);      // (everyone knows who is playing)
                         var cp = p.GetComponent<ChessPiece>();
                         var at = new Vector3((float)h["x"], (float)h["y"], (float)h["z"]);
                         if (cp != null && (at - p.transform.position).sqrMagnitude < 400f) cp.Remote(at);

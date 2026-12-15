@@ -32,6 +32,19 @@ namespace Together.Build
         /// <summary>Every change as it is applied in this game (whoever made it): placed, moved or removed.</summary>
         public static event Action<State> Applied;
 
+        /// <summary>Nobody in particular: the game itself put it there.</summary>
+        public const byte Nobody = 255;
+        /// <summary>While a change is being applied: the id of whoever made it (Nobody: not a person's doing).</summary>
+        public static byte By { get; private set; } = Nobody;
+
+        /// <summary>Applies a change that this person made.</summary>
+        public static void ApplyBy(byte who, State s, bool share)
+        {
+            byte was = By;
+            By = who;
+            try { Apply(s, share); } finally { By = was; }
+        }
+
         static string FilePath => Path.Combine(Application.persistentDataPath, "house_layout.json");
 
         public static string NewKey() => "P:" + (_next++) + "_" + UnityEngine.Random.Range(1000, 9999);
@@ -213,8 +226,10 @@ namespace Together.Build
             if (_undo.Count > 200) _undo.RemoveAt(0);
             _redo.Clear();
             if (Property.AskHost(after)) return;      // an owner, in their own rooms: the host checks and shares it
-            Apply(after, true);
+            ApplyBy(Me, after, true);
         }
+
+        static byte Me => Together.Net.NetGame.Instance != null ? (byte)Together.Net.NetGame.Instance.MyId : Nobody;
 
         public static bool Undo()
         {

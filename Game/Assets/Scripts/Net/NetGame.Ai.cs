@@ -152,6 +152,7 @@ namespace Together.Net
         public static Func<byte, bool> VoiceWanted;
 
         /// <summary>The AI says a line: it floats beside her, and is voiced and sent as her voice.</summary>
-        public void SpeakAloud(string text) => SendTyped(text);
+        /// <summary>turn: 1 answering a person, 2 anything else (a voice for a person's own words is made before either).</summary>
+        public void SpeakAloud(string text, int turn = 1) => SendTyped(text, turn);
     }
 }

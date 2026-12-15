@@ -201,6 +201,8 @@ namespace Together.Net
             _w.Put(s.present);
             _w.Put(s.pos.x); _w.Put(s.pos.y); _w.Put(s.pos.z);
             _w.Put(s.rot.x); _w.Put(s.rot.y); _w.Put(s.rot.z); _w.Put(s.rot.w);
+            // whose doing it is (the host's, when they are building: undoing, or moving a whole room's worth)
+            _w.Put(HouseLayout.By != HouseLayout.Nobody || !BuildMode.Active ? HouseLayout.By : (byte)MyId);
             _client.SendToPeer(to, _w, DeliveryMethod.ReliableOrdered);
         }
 
@@ -240,7 +242,7 @@ namespace Together.Net
                 pos = new Vector3(r.GetFloat(), r.GetFloat(), r.GetFloat()),
                 rot = new Quaternion(r.GetFloat(), r.GetFloat(), r.GetFloat(), r.GetFloat()),
             };
-            HouseLayout.Apply(s, false);
+            HouseLayout.ApplyBy(r.AvailableBytes > 0 ? r.GetByte() : HouseLayout.Nobody, s, false);
             return true;
         }
     }
