@@ -75,7 +75,7 @@ namespace Together.Talk
             int w = Array.IndexOf(args, "-tg-whisperport");
             if (w >= 0 && w + 1 < args.Length) whisperUrl = "http://127.0.0.1:" + args[w + 1];
             int tk = Array.IndexOf(args, "-tg-ttskind");      // this run's voice service (chatterbox, drama3, openai), not saved
-            if (tk >= 0 && tk + 1 < args.Length && Enum.TryParse(args[tk + 1], true, out TtsKind kind)) ChooseTts(kind);
+            if (tk >= 0 && tk + 1 < args.Length && Enum.TryParse(args[tk + 1], true, out TtsKind kind)) { ChooseTts(kind); if (u >= 0 && u + 1 < args.Length) ttsUrl = args[u + 1]; }      // (that kind of service, at the address given)
             // test: -tg-ttstest asks the voice service for a few lines (nothing is played) and says what came back
             if (Array.IndexOf(args, "-tg-ttstest") >= 0) StartCoroutine(TtsTest());
         }
@@ -210,9 +210,24 @@ namespace Together.Talk
 
         /// <summary>Speaks this player's typed line. Calls back with 16 kHz mono samples, or null if it failed.</summary>
         /// <summary>turn: whose voice is made first when several are waiting (0 a person's, 1 an answer to a person, 2 the rest).</summary>
-        public void Speak(string text, Action<float[]> done, int turn = 0)
+        public void Speak(string text, Action<float[]> done, int turn = 0, string id = null)
         {
-            StartCoroutine(SpeakRoutine(text, done, null, turn));
+            StartCoroutine(SpeakRoutine(text, done, null, turn, id));
+        }
+
+        /// <summary>A line asked for with this id isn't wanted after all: if its turn hasn't come yet, the server skips it.</summary>
+        public void ForgetLine(string id) { if (ttsKind == TtsKind.Chatterbox) StartCoroutine(ForgetRoutine(id)); }
+
+        IEnumerator ForgetRoutine(string id)
+        {
+            using (var req = new UnityWebRequest(ttsUrl.TrimEnd('/') + "/cancel", "POST"))
+            {
+                req.uploadHandler = new UploadHandlerRaw(Encoding.UTF8.GetBytes("{\"id\":" + Json(id) + "}"));
+                req.downloadHandler = new DownloadHandlerBuffer();
+                req.SetRequestHeader("Content-Type", "application/json");
+                req.timeout = 10;
+                yield return req.SendWebRequest();      // (a server from before this was made doesn't know it: the line is made for nothing, and not said)
+            }
         }
 
         /// <summary>Speaks a line in someone else's voice (the shopkeeper's): a recording for the service to copy, or
@@ -222,7 +237,7 @@ namespace Together.Talk
             StartCoroutine(SpeakRoutine(text, done, voice ?? "", 1));
         }
 
-        IEnumerator SpeakRoutine(string text, Action<float[]> done, string otherVoice, int turn)
+        IEnumerator SpeakRoutine(string text, Action<float[]> done, string otherVoice, int turn, string id = null)
         {
             string ttsVoice = otherVoice ?? this.ttsVoice;
             int ttsWarmth = otherVoice != null ? 0 : this.ttsWarmth;
@@ -238,6 +253,7 @@ namespace Together.Talk
             var sb = new StringBuilder();
             sb.Append("{\"model\":").Append(Json(ttsModel)).Append(",\"input\":").Append(Json(text)).Append(",\"response_format\":\"wav\"");
             if (!string.IsNullOrWhiteSpace(ttsVoice)) sb.Append(",\"voice\":").Append(Json(ttsVoice));
+            if (TtsCopiesVoice && id != null) sb.Append(",\"id\":").Append(Json(id));
             if (TtsCopiesVoice) sb.Append(",\"turn\":").Append(turn);      // (our own speech servers; others may refuse what they don't know)
             sb.Append('}');
             using (var req = new UnityWebRequest(ttsUrl, "POST"))

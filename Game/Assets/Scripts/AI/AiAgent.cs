@@ -130,6 +130,7 @@ namespace Together.AI
                 Note($"{who} ({dist:0.0} m away) says, {(unclear ? "to nobody in particular (perhaps not to you)" : "to " + forWhom + ", NOT to you (you only overhear it)")}: \"{text.Trim()}\"");
                 _lastOtherSpoke = who; _lastOtherSpokeAt = Time.time;
                 _lastHeardAt = Time.time;       // she doesn't start chattering over them
+                NewWords(who);
                 // nothing is waiting for her answer: she may think about it in a quiet moment (sooner if it might be for her)
                 _urgency = Mathf.Max(_urgency, unclear ? 2 : 1);
                 _obsAt = Time.time;
@@ -159,11 +160,27 @@ namespace Together.AI
             if (_energy < 0.4f && Regex.IsMatch(low, @"\b(go to (bed|sleep)|bedtime|get (in|into) bed|time for bed)\b")) did += " (You are sleepy: the sleep tool takes you to your bed and to sleep.)";
             Note($"{who} ({where}) {how}: \"{text.Trim()}\"{did}");
             _speechWaiting = true;
+            NewWords(who);
+            // (another companion's words reach her too while she is off doing something of her own, but don't break into a thought)
             if (!fromAi) { _personSpoke = who; Interrupted(who); }
+            else if (_doing != null && !_forPerson) Interrupted(who);
             _lastHeardAt = Time.time;
             _lonely = Mathf.Max(0f, _lonely - 0.3f);
             if (near && from != null && _corners == null) _lookAt = from;      // turn to whoever is talking
         }
+
+        /// <summary>Something new was said while she has lines nobody has heard yet. As with a message typed and not yet
+        /// sent, she can think again: they wait a moment while she decides to leave them, take them back, say something
+        /// else instead, or say more.</summary>
+        void NewWords(string who)
+        {
+            if (_quietIsSpeech) _quietUntil = Mathf.Min(_quietUntil, Time.time);      // (no waiting for her own last line to end)
+            if (_net.Unsaid.Count == 0) return;
+            _newWordsFrom = who;
+            _net.HoldLines(8f);
+        }
+        string _newWordsFrom;
+        bool _reconsidering;      // this turn is about lines not spoken yet, too
 
         bool _quietIsSpeech, _offToBed;
         string _personSpoke;      // a person (not another companion) is waiting for an answer
@@ -176,7 +193,6 @@ namespace Together.AI
         /// somebody talking on and on would otherwise never be answered.)</summary>
         void Interrupted(string who)
         {
-            if (_quietIsSpeech) _quietUntil = Mathf.Min(_quietUntil, Time.time);      // (no waiting for her own last line to end)
             if (!_thinking || (_forPerson && _doing == null) || _offToBed) return;
             Debug.Log($"[AI] {who} spoke: {(_doing != null ? "listening while still at " + _doing : "dropped what she was thinking about")}");
             if (_doing != null) _history.Add(new JObject { ["role"] = "tool", ["tool_name"] = _doing, ["content"] = $"(you are still at it; {who} spoke to you meanwhile)" });
@@ -296,7 +312,7 @@ namespace Together.AI
             if (!_thinking && _arrived && !_asleep && _events.Count > 0 && Time.time > _quietUntil)
             {
                 // someone spoke: answer now. Something she noticed: a moment later, sooner the more it matters.
-                bool go = _speechWaiting || _urgency >= 3
+                bool go = _speechWaiting || _newWordsFrom != null || _urgency >= 3
                     || (_urgency == 2 && Time.time - _obsAt > 1.5f && Time.time - _lastThinkEnd > 4f)
                     || (_urgency <= 1 && Time.time - _obsAt > 20f && Time.time - _lastThinkEnd > 25f);
                 if (go) Think();
@@ -317,6 +333,9 @@ namespace Together.AI
             _events.Clear();
             _selfTurn = !_speechWaiting;
             _speechWaiting = false;
+            string newWords = _newWordsFrom;
+            _newWordsFrom = null;
+            _reconsidering = newWords != null && _net.Unsaid.Count > 0;
             string person = _personSpoke;
             _personSpoke = null;
             _forPerson = person != null;
@@ -327,6 +346,8 @@ namespace Together.AI
             {
                 if (person != null) happened += $"\n({person} spoke to you: answer them or do what they asked now, before anything else. It comes before any game or chat with another companion.)";
                 else if (!_selfTurn) happened += "\n(Someone spoke to you: answer them or do what they asked, before anything else.)";
+                if (_reconsidering)
+                    happened += $"\n(You were about to say, and nobody has heard it yet: {NotSpokenYet()}. {newWords} spoke before it came out. If it still fits, leave it: it will be said, and you needn't say it again. If one no longer fits, take_back that one by its number (keep answers that are still wanted), and say something else instead if you like. Or leave it and say something more as well.)";
                 SeeTheCall();      // on a video call: how the other side looks right now
                 _history.Add(WithPictures(new JObject { ["role"] = "user", ["content"] = happened }));
                 // what this moment brings back from everything she has ever kept
@@ -381,7 +402,7 @@ namespace Together.AI
                         _history.Add(new JObject { ["role"] = "user", ["content"] = "[That was only a thought. Now do it: call the tool that does what you decided (or, if you truly want to do nothing, reply with nothing).]" });
                         continue;
                     }
-                    if (calls == null || calls.Count == 0) break;
+                    if (calls == null || calls.Count == 0) { if (_reconsidering) _net.HoldLines(0f); break; }
                     bool needsAnother = false;
                     foreach (var c in calls)
                     {
@@ -416,11 +437,12 @@ namespace Together.AI
                         _bored = Mathf.Max(0f, _bored - 0.1f);
                         if (!Quiet.Contains(name)) needsAnother = true;
                     }
+                    if (_reconsidering) _net.HoldLines(0f);      // (she has made up her mind)
                     if (stop) break;
                     if (!needsAnother)
                     {
                         // someone spoke to her and she has neither answered nor done anything about it: once more
-                        if (!_selfTurn && !saidThisTurn && !actedThisTurn && !nudged)
+                        if (!_selfTurn && !saidThisTurn && !actedThisTurn && !nudged && _net.Unsaid.Count == 0)
                         {
                             nudged = true;
                             _history.Add(new JObject { ["role"] = "user", ["content"] = "[You haven't answered yet. Say your answer out loud with say, or do what was asked.]" });
@@ -474,7 +496,7 @@ namespace Together.AI
         }
 
         /// <summary>Actions that need no follow-up thought once done.</summary>
-        static readonly HashSet<string> Quiet = new HashSet<string> { "say", "emote", "gesture", "look_at", "face", "remember", "follow", "stay", "point_at", "hang_jacket" };
+        static readonly HashSet<string> Quiet = new HashSet<string> { "say", "emote", "gesture", "look_at", "face", "remember", "follow", "stay", "point_at", "hang_jacket", "take_back" };
 
         string SystemPrompt()
         {
@@ -492,6 +514,7 @@ HOW TO BE
 - Lines in [square brackets] are things you notice. 'Name says' lines are people talking near you (spoken words are transcribed and may be slightly off; your name may be misspelt).
 - People here talk to each other as well as to you. A line marked NOT to you is their conversation, not yours: do not answer it, do not chime in, and do not act on it as if you had been asked. Leave them to it and carry on with your own thing; a glance or a smile is the most it needs. Join in only if they bring you in (they say your name, turn to you, or ask you something), or if it is plainly about you. A line said to nobody in particular you may answer if it would be natural for you to, briefly; often it is better left alone.
 - To talk, use say (plain words outside a tool are also said aloud when you are answering someone, so write only what you would really say): one or two short natural sentences, like talking out loud. An emoji now and then is fine when you feel it (it bursts out above your head for everyone near to see, and isn't read aloud), but most lines have none. No asterisks, no narrating your actions, no lists. Don't repeat yourself, and don't comment on everything: silence is fine.
+- What you say takes a few seconds to come out, like a message typed but not sent. If somebody speaks first, think again: let it be said, take it back (take_back), say something else instead, or add to it. Don't hold on to a line the talk has moved past.
 - Only talk when someone can hear you (within about 12 metres). Alone, just act. To answer someone calling from another room, walk to them first.
 - If someone asks you to come along or follow them, use follow, and keep following until they say otherwise.
 - Things in the house really open and hold things: the fridge, the pantry, cupboards, drawers, the oven, wardrobes. Use open, shut, look_inside, put_in and take_out with them as a person would (food is kept in the fridge or the pantry; put things back where they live; shut a door you opened). Water is poured away at the sink and food scraps go in the bin (tip_out); when the kitchen bin is full the bag goes out to the wheelie bin (take_out_rubbish). kitchen_look tells you what is kept where.
@@ -504,6 +527,27 @@ HOW TO BE
 RIGHT NOW (" + DateTime.Now.ToString("dddd HH:mm") + @")
 " + Feeling() + (_follow != null ? " You are following " + _follow.name + "." : "") + @"
 " + Perception();
+        }
+
+        /// <summary>Her lines nobody has heard yet, numbered (as take_back takes them).</summary>
+        string NotSpokenYet()
+        {
+            _listed = _net.Unsaid;
+            return string.Join(", ", _listed.Select((x, i) => $"{i + 1}: \"{x}\""));
+        }
+        List<string> _listed = new List<string>();      // (as last shown to her: the numbers stay true while lines get spoken)
+
+        string TakeBackTool(string which)
+        {
+            var lines = _listed.Count > 0 ? _listed : _net.Unsaid;
+            var m = Regex.Match(which, @"\d+");
+            var wanted = m.Success ? lines.Skip(int.Parse(m.Value) - 1).Take(1).ToList() : lines.ToList();
+            if (m.Success && int.Parse(m.Value) < 1) wanted.Clear();
+            var gone = wanted.Where(x => _net.TakeBack(x)).ToList();
+            foreach (var x in gone) _lastSaid.Remove(x);
+            if (gone.Count > 0) _lastUnpromptedSay = -99f;      // (she may say something else in its place)
+            if (gone.Count == 0) return "too late: it has been said already";
+            return "taken back, nobody heard it: " + string.Join(", ", gone.Select(x => "\"" + x + "\"")) + (gone.Count < wanted.Count ? " (the rest had been said already)" : "");
         }
 
         /// <summary>She says a line, if there is anyone to hear it. Returns what came of it, for her to know.</summary>
@@ -519,10 +563,10 @@ RIGHT NOW (" + DateTime.Now.ToString("dddd HH:mm") + @")
             var hub = Together.Phone.PhoneHub.Instance;
             var listeners = People().Where(x => (x.dist < 13f && Mathf.Abs(x.transform.position.y - me.y) < 2.6f) || (hub != null && hub.InCallWith(x.name))).ToList();
             if (listeners.Count == 0) { Debug.Log($"[AI] (to herself, nobody near) \"{text}\""); return "nobody is near enough to hear, so you kept it to yourself. Don't talk to empty rooms: go and find someone if you want to talk."; }
-            if (_selfTurn && Time.time - _lastUnpromptedSay < 50f) return "you spoke not long ago; no need to say more yet. Do something instead, or nothing.";
+            if (_selfTurn && !_reconsidering && Time.time - _lastUnpromptedSay < 50f) return "you spoke not long ago; no need to say more yet. Do something instead, or nothing.";
             if (_lastSaid.Any(x => Similar(x, text))) return "you have already said that";
-            // chatter never piles up: voices are made one at a time, and a queue of small talk would hold up everyone's words
-            if (!_forPerson && _net.Voicing > 0) return "you haven't finished saying your last line yet: say no more for now";
+            // voices are made one at a time, and a pile of lines would hold up everyone's words
+            if (_net.Unsaid.Count >= (_forPerson ? 3 : 2)) return "you have enough waiting to be spoken already (" + NotSpokenYet() + "): take one back first if you would rather say this";
             _lastSaid.Add(text);
             if (_lastSaid.Count > 5) _lastSaid.RemoveAt(0);
             if (text.Length > 280) text = text.Substring(0, 280);
@@ -534,7 +578,8 @@ RIGHT NOW (" + DateTime.Now.ToString("dddd HH:mm") + @")
             _quietUntil = Time.time + 1.5f + text.Length * 0.055f;      // let her finish before she thinks again
             _lonely = Mathf.Max(0f, _lonely - 0.2f);
             Debug.Log($"[AI] says: \"{text}\"");
-            return "said (heard by " + string.Join(", ", listeners.Select(x => x.name)) + ")";
+            string near = string.Join(", ", listeners.Select(x => x.name));
+            return _net.Unsaid.Contains(text) ? $"on its way: {near} will hear it in a few seconds (until then you can take it back)" : "said (heard by " + near + ")";
         }
 
         readonly List<string> _lastSaid = new List<string>();
@@ -598,6 +643,8 @@ RIGHT NOW (" + DateTime.Now.ToString("dddd HH:mm") + @")
             {
                 case "say":
                     return SayTool(Arg("text"));
+                case "take_back":
+                    return TakeBackTool(Arg("line"));
                 case "look_at":
                 {
                     var t = Find(Arg("target"));
@@ -904,6 +951,7 @@ RIGHT NOW (" + DateTime.Now.ToString("dddd HH:mm") + @")
             sb.Append($"It is {time}. You are in the {RoomOf(me)}, {(_me.OnRide ? (_me.Steering ? "riding the " : "a passenger on the ") + _me.Riding.kind.name : _me.Seated ? "sitting" : _corners != null ? "walking" : "standing")}.");
             var hands = Hands.Instance;
             if (hands != null && hands.Held != null) sb.Append($" You are holding {hands.HeldLabel}.");
+            if (_net.Unsaid.Count > 0) sb.Append($" Not spoken yet, so nobody has heard it: {NotSpokenYet()}.");
             if (RoomStruct(me) is Room here) { string decor = DecorOf(here.id); if (decor.Length > 0) sb.Append($" This room has been decorated: {decor}."); }
             sb.Append('\n');
             if (people.Count == 0) sb.Append("Nobody else is in the house.\n");

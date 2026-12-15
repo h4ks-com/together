@@ -106,11 +106,17 @@ namespace Together.Net
             var a = Accessibility.Instance;
             if (a != null && a.voiceMyTyping && System.Linq.Enumerable.Any(aloud, char.IsLetterOrDigit))
             {
-                if (!Headless) SendAhead(text);
-                Voicing++;
+                if (Headless)
+                {
+                    // a companion's line can still be taken back until it is spoken
+                    var line = new Unspoken { text = text, id = Guid.NewGuid().ToString("N") };
+                    _unsaid.Add(line);
+                    a.Speak(aloud, samples => { if (!line.dropped) StartCoroutine(SayWhenReady(line, samples)); }, turn, line.id);
+                    return;
+                }
+                SendAhead(text);
                 a.Speak(aloud, samples =>
                 {
-                    Voicing--;
                     if (samples == null) { SendChat(text, 0f); Say(a.Status); return; }
                     foreach (var s in samples) _ttsOut.Enqueue(s);
                     HearMyself(samples);
@@ -123,8 +129,40 @@ namespace Together.Net
         const byte MsgAhead = 40;
         readonly Dictionary<byte, List<string>> _ahead = new Dictionary<byte, List<string>>();
 
-        /// <summary>How many of my lines are still waiting for their voice.</summary>
-        public int Voicing { get; private set; }
+        class Unspoken { public string text, id; public bool ready, dropped; }
+        readonly List<Unspoken> _unsaid = new List<Unspoken>();
+        float _holdLinesUntil;
+
+        /// <summary>My lines that nobody has heard yet (their voice is being made, or another line is being spoken).</summary>
+        public List<string> Unsaid => _unsaid.ConvertAll(x => x.text);
+
+        /// <summary>Holds lines that are ready a moment, while their speaker decides whether they still want to say them.</summary>
+        public void HoldLines(float seconds) => _holdLinesUntil = seconds <= 0f ? 0f : Time.time + seconds;
+
+        /// <summary>Takes back a line nobody has heard yet. False: it has been said already.</summary>
+        public bool TakeBack(string text)
+        {
+            var line = _unsaid.Find(x => x.text == text);
+            if (line == null) return false;
+            line.dropped = true;
+            _unsaid.Remove(line);
+            if (!line.ready) Accessibility.Instance?.ForgetLine(line.id);      // (its voice needn't be made any more)
+            Debug.Log($"[Talk] taken back before it was spoken: \"{text}\"");
+            return true;
+        }
+
+        System.Collections.IEnumerator SayWhenReady(Unspoken line, float[] samples)
+        {
+            line.ready = true;
+            // one at a time, in the order they were thought of, and not while she is making up her mind about them
+            float since = Time.time;
+            while (!line.dropped && ((Time.time < _holdLinesUntil && Time.time - since < 10f) || _ttsOut.Count > 0 || _unsaid.Find(x => x.ready) != line)) yield return null;
+            if (line.dropped) yield break;
+            _unsaid.Remove(line);
+            if (samples == null) { SendChat(line.text, 0f); Say(Accessibility.Instance != null ? Accessibility.Instance.Status : ""); yield break; }
+            foreach (var s in samples) _ttsOut.Enqueue(s);
+            SendChat(line.text, samples.Length / (float)VoiceRate);
+        }
 
         /// <summary>A voice can take many seconds to make. The companions are told what a person typed straight away, so
         /// they are thinking of their answer meanwhile; people get the words with the voice, as ever.</summary>

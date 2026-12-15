@@ -32,6 +32,10 @@ ARGS = None
 MODEL = None
 
 
+class Cancelled(Exception):
+    """The line was taken back before its turn came."""
+
+
 class Turns:
     """One line is voiced at a time. Among those waiting, the lowest turn goes first (0 a person's own words, 1 an
     answer to a person, 2 companions chatting), and within a turn, whoever asked first."""
@@ -41,16 +45,38 @@ class Turns:
         self.waiting = []
         self.count = 0
         self.busy = False
+        self.ids = {}         # line id -> its place among those waiting
+        self.dropped = set()
 
-    def take(self, turn):
+    def take(self, turn, line=None):
         with self.cond:
             self.count += 1
             me = (turn, self.count)
             self.waiting.append(me)
-            while self.busy or min(self.waiting) != me:
-                self.cond.wait()
-            self.waiting.remove(me)
-            self.busy = True
+            if line:
+                self.ids[line] = me
+            try:
+                while True:
+                    if me in self.dropped:
+                        raise Cancelled()
+                    if not self.busy and min(self.waiting) == me:
+                        break
+                    self.cond.wait()
+                self.busy = True
+            finally:
+                self.waiting.remove(me)
+                self.dropped.discard(me)
+                self.ids.pop(line, None)
+                self.cond.notify_all()
+
+    def cancel(self, line):
+        with self.cond:
+            me = self.ids.get(line)
+            if me is None:
+                return False
+            self.dropped.add(me)
+            self.cond.notify_all()
+            return True
 
     def give(self):
         with self.cond:
@@ -81,11 +107,11 @@ def resolve_voice(name):
     return os.path.abspath(ARGS.voice), True
 
 
-def speak(text, voice, exaggeration, turn=1):
+def speak(text, voice, exaggeration, turn=1, line=None):
     global CURRENT
     ref, found = resolve_voice(voice)
     asked = time.perf_counter()
-    TURNS.take(turn)
+    TURNS.take(turn, line)
     waited = time.perf_counter() - asked
     try:
         if CURRENT != (ref, exaggeration):
@@ -129,6 +155,13 @@ class Handler(BaseHTTPRequestHandler):
         self._send(200, json.dumps({"ok": True, "default_voice": os.path.basename(ARGS.voice), "device": ARGS.device}).encode())
 
     def do_POST(self):
+        if self.path.rstrip("/").endswith("/audio/speech/cancel"):
+            try:
+                line = json.loads(self.rfile.read(int(self.headers.get("Content-Length", "0"))) or b"{}").get("id")
+                self._send(200, json.dumps({"cancelled": TURNS.cancel(line)}).encode())
+            except Exception as e:
+                self._send(400, json.dumps({"error": f"{type(e).__name__}: {e}"}).encode())
+            return
         if not self.path.rstrip("/").endswith("/audio/speech"):
             self._send(404, b'{"error":"use POST /v1/audio/speech"}')
             return
@@ -139,9 +172,12 @@ class Handler(BaseHTTPRequestHandler):
                 self._send(400, b'{"error":"no input text"}')
                 return
             t0 = time.perf_counter()
-            data, seconds, ref, found, waited = speak(text[:600], req.get("voice"), float(req.get("exaggeration", ARGS.exaggeration)), int(req.get("turn", 1)))
+            data, seconds, ref, found, waited = speak(text[:600], req.get("voice"), float(req.get("exaggeration", ARGS.exaggeration)), int(req.get("turn", 1)), req.get("id"))
             log(f"spoke {len(text)} chars as {seconds:.1f}s of audio in {time.perf_counter() - t0 - waited:.1f}s, after waiting {waited:.1f}s ({os.path.basename(ref)})")
             self._send(200, data, "audio/wav", {"X-Voice-Used": os.path.basename(ref), "X-Voice-Found": "yes" if found else "no"})
+        except Cancelled:
+            log(f"taken back before its turn: {len(text)} chars")
+            self._send(409, b'{"error":"taken back"}')
         except Exception as e:  # report and keep serving
             log(f"failed: {type(e).__name__}: {e}")
             self._send(500, json.dumps({"error": f"{type(e).__name__}: {e}"}).encode())

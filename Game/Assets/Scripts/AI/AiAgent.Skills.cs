@@ -25,6 +25,7 @@ namespace Together.AI
         static JArray Tools() => new JArray
         {
             Fn("say", "Say something out loud to whoever is near.", ("text", "what you say")),
+            Fn("take_back", "Take back something you were going to say that nobody has heard yet (it is listed as not spoken yet). It will not be said. Then say something else instead, or nothing.", ("line", "its number in the list (all: only if none of them fit any more)")),
             Fn("walk_to", "Walk to a person, a room, or a thing. Arriving in a room tells you what is in it.", ("target", "a person's, room's or thing's name")),
             Fn("follow", "Follow a person wherever they go, until you stay or go somewhere else.", ("person", "their name")),
             Fn("stay", "Stop following or walking; stay where you are."),
