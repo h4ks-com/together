@@ -329,7 +329,16 @@ namespace Together.AI
             bool company = people.Any(p => p.dist < 8f && Mathf.Abs(p.transform.position.y - _me.transform.position.y) < 2.4f);
             string mood = _net.MoodNow;
             bool night = mood == "night" || mood == "eerie";
-            if (_asleep) _energy = Mathf.Min(1f, _energy + dt / 240f);
+            // tiredness is only for a house with nobody at home: while any person is at their game she is wide awake
+            bool quiet = !SomebodyUp(out var up);
+            if (quiet != _quiet)
+            {
+                _quiet = quiet; _saidNight = false;
+                Debug.Log(quiet ? "[AI] nobody is at their game: she may get sleepy now" : $"[AI] {up} is here: wide awake");
+                if (quiet && _testEnergy >= 0f) _energy = _testEnergy;
+            }
+            if (!quiet) _energy = 1f;
+            else if (_asleep) _energy = Mathf.Min(1f, _energy + dt / 240f);
             else _energy = Mathf.Max(0f, _energy - dt / (_me.Seated ? 4200f : 1800f) * (night ? 4f : 1f));
             if (_corners != null) _lastWalkedAt = Time.time;
             var holding = Hands.Instance != null ? Hands.Instance.Held : null;
@@ -358,13 +367,15 @@ namespace Together.AI
 
             if (_asleep)
             {
-                if (_energy >= 1f && !night) Wake("You have slept enough and wake up, rested.");
+                // asleep because nobody was about: up again when somebody is. Sent to bed by someone: she has her sleep out.
+                if (!quiet && !_sentToBed) Wake($"{up} is about again, and you wake up, wide awake.");
+                else if (!quiet && !night && Time.time - _sleptAt > 240f) Wake("You have slept enough and wake up, rested.");
                 if (!_me.Seated) _asleep = false;
                 if (Time.time > _sleepFaceAt) { _sleepFaceAt = Time.time + 20f; _net.Face("sleep", 30f); }
                 return;
             }
             // too tired to stay up: she takes herself to bed, whatever she was saying about not being sleepy
-            if (_energy < 0.07f && !_thinking && _arrived && !_busy && Time.time - _lastHeardAt > 12f && Time.time > _quietUntil) { TakeHerselfToBed(); return; }
+            if (quiet && _energy < 0.07f && !_thinking && _arrived && !_busy && Time.time - _lastHeardAt > 12f && Time.time > _quietUntil) { TakeHerselfToBed(); return; }
             // time to herself: when nothing is asking for her attention, she decides what to do
             if (!_thinking && _arrived && _events.Count == 0 && Time.time > _nextInitiative && Time.time > _quietUntil && Time.time - _lastHeardAt > 10f)
             {
@@ -373,6 +384,24 @@ namespace Together.AI
                 _urgency = 2;
                 _obsAt = Time.time - 10f;
             }
+        }
+
+        bool _quiet, _sentToBed, _saidNight;
+        float _sleptAt, _bedAskedAt = -999f, _testEnergy = -1f;
+
+        /// <summary>Is any person (not a companion) here and at their game?</summary>
+        bool SomebodyUp(out string who)
+        {
+            who = null;
+            foreach (var p in _net.Others)
+            {
+                if (p == null || _net.IsAway(p.id)) continue;
+                string name = _net.NameOf(p.id) ?? p.playerName;
+                if (name == null || IsCompanion(name)) continue;
+                who = name;
+                return true;
+            }
+            return false;
         }
 
         float _sleepFaceAt, _lastHeardAt = -99f;
@@ -454,20 +483,23 @@ namespace Together.AI
             try
             {
                 Debug.Log("[AI] too tired to stay up: going to bed");
-                if (People().Any(x => x.dist < 10f)) SayTool("I can't keep my eyes open. I'm going to bed. Night!");
+                if (!_saidNight && People().Any(x => x.dist < 10f)) SayTool("It's gone quiet. I'm going to bed. Night!");
+                _saidNight = true;
                 _net.Face("relaxed", 6f);
                 var result = await Do("sleep", new JObject());
                 Debug.Log("[AI] sleep: " + result);
-                _history.Add(new JObject { ["role"] = "user", ["content"] = "[You were too tired to stay up, and took yourself off to bed: " + result + "]" });
-                if (!_asleep) _energy = 0.12f;      // no bed to be had: struggle on a while
+                _history.Add(new JObject { ["role"] = "user", ["content"] = "[Nobody was about and it had got late for you, so you took yourself off to bed: " + result + "]" });
+                if (!_asleep) _energy = 0.4f;      // no bed to be had: try again in a good while
             }
-            catch (Exception e) { Debug.LogWarning("[AI] couldn't get to bed: " + e.Message); _energy = 0.12f; }
+            catch (Exception e) { Debug.LogWarning("[AI] couldn't get to bed: " + e.Message); _energy = 0.4f; }
             finally { _thinking = _offToBed = false; _lastThinkEnd = Time.time; }
         }
 
         void Sleep()
         {
             _asleep = true;
+            _sentToBed = !_quiet;
+            _sleptAt = Time.time;
             _follow = null;
             _sleepFaceAt = 0;
             Debug.Log("[AI] asleep");

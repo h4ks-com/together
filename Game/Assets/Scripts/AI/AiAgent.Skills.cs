@@ -48,7 +48,7 @@ namespace Together.AI
             Fn("put_on", "Set what you hold down on a table, shelf, counter or other surface.", ("surface", "the surface's name")),
             Fn("exercise", "Lift a weight up and down a few times (picks one up first if you hold none).", ("reps", "how many times, 3 to 12")),
             Fn("slap", "Give someone a playful slap (walks up to them first).", ("person", "their name")),
-            Fn("sleep", "Go to your bed and sleep. You wake when someone talks near you, or when rested."),
+            Fn("sleep", "Go to your bed and sleep. Only when somebody asks you to go to bed, or when nobody is about and you feel sleepy."),
             Fn("remember", "Keep something in memory for good (it will still be there another day).", ("note", "what to remember, as one sentence")),
             Fn("recall", "Search everything you have ever kept in memory or lived through, by what it was about.", ("about", "what you are trying to remember")),
         };
@@ -277,6 +277,7 @@ namespace Together.AI
                 }
                 case "sleep":
                 {
+                    if (!_quiet && Time.time - _bedAskedAt > 180f) return "you are wide awake and people are about: you don't need your bed. Do something else, and don't talk about being tired";
                     string mine = RoomNameWithStorey(OwnRoom);
                     var beds = AllThings().Where(x => x.kind == "seat" && x.col != null && (x.name.Contains("bed") || x.name.Contains("futon"))).ToList();
                     var bed = beds.Where(x => RoomOf(x.point) == mine).OrderBy(x => x.dist).FirstOrDefault()
@@ -285,9 +286,16 @@ namespace Together.AI
                            ?? AllThings().Where(x => x.kind == "seat" && x.col != null && (x.name.Contains("sofa") || x.name.Contains("armchair"))).OrderBy(x => x.dist).FirstOrDefault();
                     if (bed == null) return "there is no bed or anything soft to sleep on";
                     var sat = await Do("sit_on", new JObject { ["seat"] = bed.name });
+                    // her own bed can't be got to (a locked door, something in the way): any other she can
+                    foreach (var other in beds.Where(x => x != bed).OrderBy(x => x.dist).Take(3))
+                    {
+                        if (_me.Seated || (!_quiet && Time.time - _bedAskedAt > 400f)) break;
+                        sat = await Do("sit_on", new JObject { ["seat"] = other.name });
+                        if (_me.Seated) bed = other;
+                    }
                     if (!_me.Seated) return "you couldn't get into the " + bed.name + " (" + sat + ")";
                     Sleep();
-                    return $"you are in the {bed.name} in the {RoomOf(bed.point)}, falling asleep. You will wake when someone talks near you or when you are rested.";
+                    return $"you are in the {bed.name} in the {RoomOf(bed.point)}, falling asleep. You will wake when someone talks near you.";
                 }
                 case "remember":
                     return Remember(Arg("note"));

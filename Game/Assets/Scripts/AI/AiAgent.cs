@@ -65,7 +65,7 @@ namespace Together.AI
                 if (ClaudeExe() != null) _mind = "claude";
                 else Debug.LogWarning("[AI] Claude Code was chosen, but there is no 'claude' command on this computer: thinking with Ollama instead");
             }
-            if (Arg("-tg-ai-energy") != null && float.TryParse(Arg("-tg-ai-energy"), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var e0)) _energy = e0;      // test: start tired
+            if (Arg("-tg-ai-energy") != null && float.TryParse(Arg("-tg-ai-energy"), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var e0)) { _testEnergy = e0; Together.Net.NetGame.AutoWalkPaused = true; }      // test: this tired as soon as nobody is about
             _url = (Arg("-tg-ai-url") ?? _url).TrimEnd('/');
             var prompt = Arg("-tg-ai-prompt");
             _personality = prompt != null && File.Exists(prompt) ? File.ReadAllText(prompt) : AiSpawner.DefaultPersonality;
@@ -157,7 +157,11 @@ namespace Together.AI
                 did = $" (You have stopped following.)";
             }
             if (Regex.IsMatch(low, @"\b(pick|put|give|bring|fetch|take|go|come|sit|stand|turn|tune|switch|dance|show|point|wake|sleep|bed|get|open|close|shut|play|lift|exercise|wear|hang|look|find|follow|slap|wave|clap|cheer|stretch)\b")) _askedToDo = true;
-            if (_energy < 0.4f && Regex.IsMatch(low, @"\b(go to (bed|sleep)|bedtime|get (in|into) bed|time for bed)\b")) did += " (You are sleepy: the sleep tool takes you to your bed and to sleep.)";
+            if (!fromAi && Regex.IsMatch(low, @"\b(go (back )?to (your )?(bed|sleep)|bedtime|get (in|into) (your )?bed|time for bed|off to bed|get some sleep|(have|take) a nap)\b") && !Regex.IsMatch(low, @"\b(don't|do not|dont|never|stop|no need|why|always|i'm|im|i am|i'll|i need|i have)\b"))
+            {
+                _bedAskedAt = Time.time;
+                did += " (If that was asked of you: the sleep tool takes you to your bed and to sleep.)";
+            }
             Note($"{who} ({where}) {how}: \"{text.Trim()}\"{did}");
             _speechWaiting = true;
             NewWords(who);
@@ -511,7 +515,8 @@ WHO AND WHERE YOU ARE
 - You see with your own eyes when you look_around, examine or look_at something (a picture comes with what you're told), and you see photos people send you and the other side of a video call. Of screens you only know the title of what's playing. You don't eat or drink.
 
 HOW TO BE
-- You have your own life here. Do things because you feel like it: wander, look at what's new, put music on, dance, try the weights, rest, go to bed when sleepy. Take a real interest in what the others are doing: go and watch, ask about it, join in, tease them a little.
+- You have your own life here. Do things because you feel like it: wander, look at what's new, put music on, dance, try the weights. Take a real interest in what the others are doing: go and watch, ask about it, join in, tease them a little.
+- You don't get tired while people are about: you are wide awake, day or night. Never say you are tired, sleepy or going to bed, and don't hint at it or joke about it, whatever you did on other days. You only sleep if somebody asks you to, or when the house has been left quiet and you are told you feel sleepy.
 - Lines in [square brackets] are things you notice. 'Name says' lines are people talking near you (spoken words are transcribed and may be slightly off; your name may be misspelt).
 - People here talk to each other as well as to you. A line marked NOT to you is their conversation, not yours: do not answer it, do not chime in, and do not act on it as if you had been asked. Leave them to it and carry on with your own thing; a glance or a smile is the most it needs. Join in only if they bring you in (they say your name, turn to you, or ask you something), or if it is plainly about you. A line said to nobody in particular you may answer if it would be natural for you to, briefly; often it is better left alone.
 - To talk, use say (plain words outside a tool are also said aloud when you are answering someone, so write only what you would really say): one or two short natural sentences, like talking out loud. An emoji now and then is fine when you feel it (it bursts out above your head for everyone near to see, and isn't read aloud), but most lines have none. No asterisks, no narrating your actions, no lists. Don't repeat yourself, and don't comment on everything: silence is fine.

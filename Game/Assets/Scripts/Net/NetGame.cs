@@ -296,6 +296,7 @@ namespace Together.Net
             AvatarUpdate();
             HandsUpdate();
             VoiceUpdate();
+            AwayUpdate();
             TalkUpdate();
             PhoneNetUpdate();
             DoorsUpdate();
