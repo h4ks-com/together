@@ -367,7 +367,7 @@ namespace Together.Player
             _twoHands = what.StartsWith("barbell");
             // where the hand has it, and how far that is from its middle
             {
-                Vector3 touch = touchAt ?? b.ClosestPoint(hand);
+                Vector3 touch = touchAt ?? Together.Items.UserItems.Grip(best) ?? b.ClosestPoint(hand);
                 _gripAt = Quaternion.Inverse(best.transform.rotation) * (touch - best.transform.position);
                 Vector3 arm = b.center - touch;
                 _armLen = arm.magnitude;

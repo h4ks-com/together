@@ -178,7 +178,7 @@ namespace Together.Build
             else if (!exists && s.present)
             {
                 string model = Model(s.id);
-                if (s.id.StartsWith("clone:") || !Wares.Sold(model)) no = "That isn't for sale.";
+                if (s.id.StartsWith("clone:") || (!Wares.Sold(model) && !Together.Items.UserItems.Is(model))) no = "That isn't for sale.";      // (things made in Blender are free)
                 else
                 {
                     float price = Wares.PriceOf(model);

@@ -100,6 +100,8 @@ namespace Together.Build
                 var copied = go.GetComponent<Placed>();
                 if (copied != null) UnityEngine.Object.DestroyImmediate(copied);
             }
+            else if (Together.Items.UserItems.Is(catalogueId))
+                go = Together.Items.UserItems.Make(catalogueId);      // made in Blender with the Together add-on (Items/UserItems.cs)
             else
             {
                 // "sofa_02@mint": the sofa, recoloured mint; "fancy_picture_frame#photo=ab12": a frame with a printed photo
@@ -118,6 +120,7 @@ namespace Together.Build
             var p = go.GetComponent<Placed>() ?? go.AddComponent<Placed>();
             p.catalogueId = catalogueId;
             p.label = catalogueId.StartsWith("clone:") && Placed.All.TryGetValue(catalogueId.Substring(6), out var o) ? o.label
+                : Together.Items.UserItems.Is(catalogueId) ? Together.Items.UserItems.Label(catalogueId)
                 : catalogueId.Contains("#photo=") ? "printed photo"
                 : catalogueId.Replace('_', ' ').Replace("@", ", ");
             p.Register(key);

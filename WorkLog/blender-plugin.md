@@ -26,7 +26,7 @@ received files treated as untrusted. Silent test test_items.sh (-tg-itemstest).
   move and scale; face marks are materials. A viewport overlay labels every mark.
 - Export always works on copies (modifiers applied, transforms baked), turns the item so its front is -Y (catalogue
   convention), and puts the origin at the bottom centre. The user's scene is never changed by exporting.
-- Game: ids are `item:<24 hex of SHA-1 of the file>` (+ `@colour`, `#photo=` as usual). Files only ever stored under
+- Game: ids are `item:<first 40 hex digits of SHA-256 of the file>` (+ `@colour`, `#photo=` as usual). Files only ever stored under
   their hash; names inside files are shown as text only. Items folder beside the game (`Items/`), received ones cached
   in persistentDataPath/items. Loaded with UniGLTF (ImporterContext, invertAxis X so Blender's -Y front comes in as +z
   like the catalogue), materials rebuilt with the game's Together/Painted shader.
@@ -49,20 +49,38 @@ received files treated as untrusted. Silent test test_items.sh (-tg-itemstest).
 - Headless test script written (not yet run): `Art/items_addon_test/test_addon.py`.
 - No C# written yet; no shared files touched.
 
+- 2026-12-15 (second session): add-on test run headless: 85 ok, 0 wrong (fixed: templates now stand at the origin;
+  marking faces of an object with no material no longer marked every face). Zip built with
+  `blender --command extension build` -> `Tools_src/blender_addon/together_items-1.0.0.zip`; installed into a
+  throwaway profile (BLENDER_USER_RESOURCES = temp dir, deleted after) and it registers as
+  bl_ext.user_default.together_items with its prefs, template operator and three panels. GUIDE.md written.
+  Coordinator commits; I don't.
+
+- Game side written (third session, not yet compiled): Items/GlbCheck.cs, UserItems.cs, ItemShare.cs,
+  BuildMode.Items.cs, ItemsTest.cs; test_items.sh (host + guest over a local relay, port 47971, real add-on files).
+  Shared hooks (one or two lines each): HouseLayout.Spawn (item: ids, label), BuildMode.cs (MergeUserItems +
+  "Add your own…" button in FillTabs, Thumb() in tiles/swatch, Hangs* read the file's placement), BuildMode.Drawer.cs
+  (Thumb()), Seats.cs (CanSitOn, '__at_seat' in OnPlaced), Glow.cs (AttachLight, Key finds Placed late), Hands.cs
+  (grip from '__at_grip'), Property.cs (a guest may place made things in their own rooms, free).
+- Decided: guests who own rooms may place things they made (the host then fetches the file from them).
+
+- Compiled into Build_blender (Quick build OK, no errors). test_items.sh: host 69 ok / 0 wrong, guest 6 ok / 0 wrong,
+  summary all ok (real guest over a local relay: cabinet sent in 6 pieces, lamp in 4; the guest's own file fetched
+  by the host). Two test fixes on the way: the guest records stand-ins as they appear (files arrived before the
+  test looked); without graphics a shader has no properties, so the photo check proves the slot was taken, not the
+  picture. GUIDE updated for the "Add your own…" button.
+
 ## Half done right now
-Stopped on the coordinator's word (usage limit). Next step: run
-`"C:/Program Files/Blender Foundation/Blender 5.1/blender.exe" --background --factory-startup --python Art/items_addon_test/test_addon.py -- Art/items_addon_test/out`
-and fix what it finds; then `blender --command extension build --source-dir Tools_src/blender_addon/together_items --output-dir Tools_src/blender_addon`; write GUIDE.md; commit the add-on.
+Nothing. Waiting for the coordinator to read and commit.
 
 ## Left to do
-- Game side (Game/Assets/Scripts/Items): GLB checker (limits above), UniGLTF load (ImporterContext, Axes.X, materials
-  rebuilt as Together/Painted named by role: tv_screen, mirror, photo_slot, lamp_*), item library (Items folder beside
-  the game + persistentDataPath/items cache, polled), stand-in crate, thumbnails rendered in game, envelopes
-  item.want/item.file, BuildMode.Items.cs partial (catalogue entries, thumbs).
-- Small shared hooks planned: HouseLayout.Spawn (item: ids -> UserItems.Make, label), BuildMode thumbnails
-  (Resources.Load -> ThumbOf in Drawer/Swatch), HangsOnWalls/HangsFromCeiling(+Id), Seats.CanSitOn + "__at_seat" in
-  OnPlaced, Glow: public attach with a custom light, Hands.Take: grip from "__at_grip".
-- ItemsTest.cs (-tg-itemstest) + test_items.sh; guest path tested in one copy.
+- Valerie to look at it in the real game (with graphics): see "Not tested".
 
 ## Not tested / known wrong
-Nothing run yet: the add-on has never been loaded in Blender.
+- The add-on's panels were never drawn (background Blender has no UI); every operator was run.
+- With graphics only, never run: thumbnails in the drawer, mirror reflecting, the photo actually showing in the frame,
+  how the things look (Painted shader, textures), the drawer refreshing while open.
+- A guest placing their own made thing in their own rooms (Property.cs change) is not run in a test.
+- Grip mark ('__at_grip') has no template and no game test.
+- Ids use 40 hex characters (160 bits) of SHA-256 (changed before release; no longer a weakness): someone could deliberately make two files with the same id (a
+  birthday attack on 96 bits is costly but possible); harm is only that the wrong one of their own two models shows.

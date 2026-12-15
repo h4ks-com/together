@@ -313,7 +313,7 @@ namespace Together.Build
                 tile.color = new Color(0.97f, 0.93f, 0.95f, 1f);
                 var pic = new GameObject("Picture").AddComponent<RawImage>();
                 pic.transform.SetParent(tile.transform, false);
-                pic.texture = Resources.Load<Texture2D>("CatalogueThumbs/" + id);
+                pic.texture = Thumb(id);
                 pic.raycastTarget = false;
                 var prt = pic.rectTransform;
                 prt.anchorMin = new Vector2(0, 1); prt.anchorMax = new Vector2(1, 1); prt.pivot = new Vector2(0.5f, 1);

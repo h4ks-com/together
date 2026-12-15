@@ -389,12 +389,16 @@ namespace Together.Build
                     if (side) SideButton(g, "Tab_" + g, pick); else Button(_tabs, g, pick).name = "Tab_" + g;
                 }
             else
+            {
+                MergeUserItems();      // things people made in Blender (Items/BuildMode.Items.cs)
                 foreach (var c in _catalogue.Select(x => x.cat).Distinct())
                 {
                     var cat = c;
                     System.Action pick = () => { _category = cat; if (_search.text != "") _search.text = ""; FillTiles(); _drawerScroll.verticalNormalizedPosition = 1; };
                     if (side) SideButton(CatLabel(c), "Tab_" + c, pick); else Button(_tabs, CatLabel(c), pick).name = "Tab_" + c;
                 }
+                if (side) UserItemsButton();
+            }
             // what plan and street put in the list gets a height there (and its words fit the drawer's width)
             if (side)
                 foreach (Transform t in _tabs)
@@ -655,7 +659,7 @@ namespace Together.Build
                 // "as it comes": the thing's own little picture inside the dot
                 var pic = new GameObject("Picture").AddComponent<RawImage>();
                 pic.transform.SetParent(fill.transform, false);
-                pic.texture = Resources.Load<Texture2D>("CatalogueThumbs/" + model);
+                pic.texture = Thumb(model);
                 pic.raycastTarget = false;
                 var prt = pic.rectTransform;
                 prt.anchorMin = Vector2.zero; prt.anchorMax = Vector2.one;
@@ -767,14 +771,15 @@ namespace Together.Build
 
         static readonly string[] CeilingThings = { "disco_ball", "lantern_red_silk", "lantern_palace", "samambaia", "zybka", "bandeirinhas" };
 
-        bool HangsFromCeiling(Placed p) => CeilingThings.Any((p.catalogueId ?? "").StartsWith);
+        bool HangsFromCeiling(Placed p) => HangsFromCeilingId(p.catalogueId);
 
-        public static bool HangsOnWallId(string id) => WallThings.Any((id ?? "").StartsWith);
-        public static bool HangsFromCeilingId(string id) => CeilingThings.Any((id ?? "").StartsWith);
+        public static bool HangsOnWallId(string id) => WallThings.Any((id ?? "").StartsWith) || (Together.Items.UserItems.Is(id) && Together.Items.UserItems.Placement(id) == "wall");
+        public static bool HangsFromCeilingId(string id) => CeilingThings.Any((id ?? "").StartsWith) || (Together.Items.UserItems.Is(id) && Together.Items.UserItems.Placement(id) == "ceiling");
 
         bool HangsOnWalls(Placed p)
         {
             string id = p.catalogueId ?? "";
+            if (Together.Items.UserItems.Is(id)) return HangsOnWallId(id);
             return WallThings.Any(id.StartsWith) || (p.label ?? "").StartsWith("Frame") || (p.label ?? "").StartsWith("Art");
         }
 
@@ -1029,7 +1034,7 @@ namespace Together.Build
                 tile.color = new Color(0.97f, 0.93f, 0.95f, 1f);
                 var pic = new GameObject("Picture").AddComponent<RawImage>();
                 pic.transform.SetParent(tile.transform, false);
-                pic.texture = Resources.Load<Texture2D>("CatalogueThumbs/" + id);
+                pic.texture = Thumb(id);
                 pic.raycastTarget = false;
                 var prt = pic.rectTransform;
                 prt.anchorMin = new Vector2(0, 1); prt.anchorMax = new Vector2(1, 1); prt.pivot = new Vector2(0.5f, 1);

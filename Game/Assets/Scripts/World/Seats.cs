@@ -50,6 +50,7 @@ namespace Together.World
         public static bool CanSitOn(string catalogueId)
         {
             if (string.IsNullOrEmpty(catalogueId) || catalogueId.StartsWith("clone:")) return false;
+            if (Together.Items.UserItems.Is(catalogueId)) return Together.Items.UserItems.IsSeat(catalogueId);      // (made in Blender: its maker says)
             int at = catalogueId.IndexOf('@');
             string id = at < 0 ? catalogueId : catalogueId.Substring(0, at);
             if (_categories == null)
@@ -285,6 +286,7 @@ namespace Together.World
             point = looked;
             yaw = playerYaw;
             if (!string.IsNullOrEmpty(placed.catalogueId) && placed.catalogueId.StartsWith("hot_tub") && InTub(t, looked, out point, out yaw)) return true;
+            if (Together.Items.UserItems.SeatMark(placed, looked, out point, out yaw)) return true;      // its maker marked where to sit
             var sh = Read(t);
             if (!sh.ok)
             {

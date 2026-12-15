@@ -1,0 +1,24 @@
+schema_version = "1.0.0"
+
+id = "together_items"
+version = "1.0.0"
+name = "Together items"
+tagline = "Make your own things for the game Together"
+maintainer = "Together"
+type = "add-on"
+
+blender_version_min = "4.2.0"
+
+license = [
+  "SPDX:GPL-3.0-or-later",
+]
+
+[permissions]
+files = "Export items and copy them into the game's Items folder"
+
+[build]
+paths_exclude_pattern = [
+  "__pycache__/",
+  "/.git/",
+  "/*.zip",
+]

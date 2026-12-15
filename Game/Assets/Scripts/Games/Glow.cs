@@ -38,6 +38,13 @@ namespace Together.Games
             go.AddComponent<Glow>()._kind = Kinds[id];
         }
 
+        /// <summary>A light its maker described (things made in Blender: Items/UserItems.cs), shining from its '__at_light'.</summary>
+        public static void AttachLight(GameObject go, Color colour, float range, float intensity, float flicker, string what)
+        {
+            if (go.GetComponent<Glow>() != null) return;
+            go.AddComponent<Glow>()._kind = new Kind { mark = "light", colour = colour, range = range, intensity = intensity, flicker = flicker, what = what };
+        }
+
         Kind _kind;
         Placed _placed;
         Light _light;
@@ -45,7 +52,7 @@ namespace Together.Games
         bool _shown = true;
         float _seed;
 
-        public string Key => _placed != null ? _placed.key : name;
+        public string Key => (_placed != null || (_placed = GetComponent<Placed>()) != null) ? _placed.key : name;
         public bool Lit => !States.TryGetValue(Key, out var off) || !off;
         public string What => _kind.what;
 
