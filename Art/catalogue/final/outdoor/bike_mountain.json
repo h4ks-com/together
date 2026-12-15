@@ -1,0 +1,47 @@
+{
+ "id": "bike_mountain",
+ "cat": "outdoor",
+ "size": [
+  1.864,
+  0.768,
+  1.071
+ ],
+ "tris": 19908,
+ "tris_modelled": 19908,
+ "materials": {
+  "paint_ride_frame": "#2F6E8E",
+  "paint_ride_accent": "#F28C28",
+  "metal_ride_chrome": "#D3D7DF",
+  "metal_ride_dark": "#34333B",
+  "rubber_ride_black": "#2B2A30",
+  "rubber_ride_tyre": "#2C2B31",
+  "glass_ride_lens": "#F6F1DC"
+ },
+ "marks": {
+  "seat": [
+   0.311,
+   0.897,
+   0.5
+  ],
+  "grip_l": [
+   0.59,
+   0.981,
+   0.091
+  ],
+  "grip_r": [
+   0.59,
+   0.981,
+   0.909
+  ],
+  "head_top": [
+   0.623,
+   0.844,
+   0.5
+  ],
+  "head_bot": [
+   0.651,
+   0.728,
+   0.5
+  ]
+ }
+}

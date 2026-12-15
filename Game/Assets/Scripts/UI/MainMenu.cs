@@ -1309,7 +1309,7 @@ namespace Together.UI
             bool menuKey = (kb != null && kb.escapeKey.wasPressedThisFrame) || Controls.DownAlways("menu");
             if (menuKey && !(IsOpen && _rows.Any(r => r.input != null && r.input.isFocused)))
             {
-                if (!IsOpen) { if (_inGameAllowed() && !Together.Build.BuildMode.Active) Open(true); }
+                if (!IsOpen) { if (_inGameAllowed() && !Together.Build.BuildMode.Active && !FramePicker.IsOpen) Open(true); }
                 else if (_page != "main") Show(Parent(_page));
                 else if (_inGame) Close();
             }
@@ -1512,6 +1512,11 @@ namespace Together.UI
         [DllImport("comdlg32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
         static extern bool GetOpenFileName([In, Out] OpenFileName ofn);
 
+        [DllImport("user32.dll")] static extern IntPtr GetActiveWindow();
+        /// <summary>The game's own window (asked on the main thread): a dialog that belongs to it opens in front of it.</summary>
+        public static IntPtr GameWindow() { try { return GetActiveWindow(); } catch (Exception) { return IntPtr.Zero; } }
+        public static IntPtr Owner = IntPtr.Zero;
+
         public static string Open(string title, string filter, string startIn)
         {
             try
@@ -1519,6 +1524,7 @@ namespace Together.UI
                 Directory.CreateDirectory(startIn);
                 var ofn = new OpenFileName
                 {
+                    dlgOwner = Owner,
                     filter = filter,
                     file = new string('\0', 1024),
                     maxFile = 1024,

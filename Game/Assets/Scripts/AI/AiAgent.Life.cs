@@ -236,7 +236,9 @@ namespace Together.AI
         string Activity(RemotePlayer rp)
         {
             var parts = new List<string>();
-            if (rp.Seated) parts.Add("sitting" + SeatUnder(rp.transform.position));
+            var rides = RidingWords(rp);
+            if (rides != null) parts.Add(rides);
+            else if (rp.Seated) parts.Add("sitting" + SeatUnder(rp.transform.position));
             else parts.Add("standing");
             if (!string.IsNullOrEmpty(rp.carrying)) parts.Add((IsWeight(rp.carrying) ? "lifting " : "holding ") + LabelOf(rp.carrying));
             else if (rp.HandsOut) parts.Add("doing something with their hands");
@@ -387,6 +389,8 @@ namespace Together.AI
                 var someone = people.OrderBy(p => p.dist).First();
                 ideas.Add($"you haven't seen anyone for a while: {someone.name} is in the {RoomOf(someone.transform.position)}; you could go and find them");
             }
+            var rideIdea = RideIdea(people);
+            if (rideIdea != null) ideas.Add(rideIdea);
             if (_curious.Count > 0) ideas.Add("go and look at " + _curious[0]);
             PhoneHook();
             var phoneIdea = PhoneInitiative(people);
@@ -426,10 +430,11 @@ namespace Together.AI
             float d = Vector3.Distance(Flat(them), Flat(me));
             bool otherFloor = Mathf.Abs(them.y - me.y) > 1.4f;
             if (_corners != null) return;      // on her way
-            if (d < 2.4f && !otherFloor) { _lookAt = _follow.transform; return; }
+            if (d < (_me.OnRide ? 4f : 2.4f) && !otherFloor) { _lookAt = _follow.transform; return; }
             if (_me.Seated) { if (d < 4.5f && !otherFloor) return; _me.StandUp(); }
             _followPlanAt = Time.time + 0.6f;
-            if (Plan(_follow, 1.7f) != null)
+            if (_me.OnRide && !_me.Steering) { _lookAt = _follow.transform; return; }      // (on behind them already)
+            if (Plan(_follow, _me.OnRide ? 3f : 1.7f) != null)
             {
                 if (++_followFails >= 4) { Observe($"You have lost track of {_follow.name} and stopped following", 1); _follow = null; _followFails = 0; }
             }

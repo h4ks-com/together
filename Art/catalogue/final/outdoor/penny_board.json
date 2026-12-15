@@ -1,0 +1,30 @@
+{
+ "id": "penny_board",
+ "cat": "outdoor",
+ "size": [
+  0.574,
+  0.176,
+  0.142
+ ],
+ "tris": 12552,
+ "tris_modelled": 12552,
+ "materials": {
+  "paint_ride_deck": "#49C5C0",
+  "metal_ride_chrome": "#D3D7DF",
+  "metal_ride_dark": "#34333B",
+  "plastic_ride_red": "#C9343A",
+  "rubber_ride_wheel": "#F58FB0"
+ },
+ "marks": {
+  "foot_f": [
+   0.723,
+   0.719,
+   0.5
+  ],
+  "foot_b": [
+   0.209,
+   0.719,
+   0.5
+  ]
+ }
+}

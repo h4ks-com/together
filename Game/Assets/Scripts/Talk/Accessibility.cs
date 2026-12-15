@@ -225,6 +225,8 @@ namespace Together.Talk
         {
             string ttsVoice = otherVoice ?? this.ttsVoice;
             int ttsWarmth = otherVoice != null ? 0 : this.ttsWarmth;
+            text = Emoji.Without(text);
+            if (text.Length == 0) { done?.Invoke(null); yield break; }
             // Drama 3 acts out [laughs], [sighs] and the like; any other service would read the tag out, so it goes
             if (ttsKind != TtsKind.Drama3)
             {

@@ -12,7 +12,7 @@ namespace Together.Avatars
     /// built (VRoid, VRM 0.x, VRM 1.0, models facing either way), so every avatar moves correctly.
     /// The head and neck then turn to look where the owner looks.
     /// </summary>
-    public class AvatarBody : MonoBehaviour
+    public partial class AvatarBody : MonoBehaviour
     {
         public Vrm10Instance Vrm { get; private set; }
         public Animator Animator { get; private set; }
@@ -166,6 +166,7 @@ namespace Together.Avatars
                             }
                     if (head != null) body.EyeHeight = head.position.y - vrm.transform.position.y + 0.07f;
                     body.RememberRest();
+                    body.RememberFeet();
                     // the face: by the model's own expressions, by shapes it has under telling names, or made from its geometry
                     body.Face = AvatarFace.Build(vrm, head, body._eyesMove);
                     if (!body._eyesMove && body.Face.CanLook) { body._eyesMove = true; body._lookByFace = true; body._eyeNote += "; the pupils slide across the eyes (made from the model's geometry)"; }
@@ -832,6 +833,7 @@ namespace Together.Avatars
             // look up and down: turn the neck and head about the body's own left-right axis, after the animation,
             // so it works the same on every skeleton
             Straighten();
+            RidePose();
             Gaze();
             if (_head != null && (Mathf.Abs(pitch) > 0.01f || Mathf.Abs(_turnYaw) > 0.1f || Mathf.Abs(_turnPitch) > 0.1f))
             {
@@ -850,7 +852,7 @@ namespace Together.Avatars
             // when the back bends to reach low the view goes with the head and leans too.
             if (ownerCamera != null && _head != null)
             {
-                float target = seated ? 0f : Mathf.Clamp01(_bend / 6f);
+                float target = seated || riding != null ? 0f : Mathf.Clamp01(_bend / 6f);
                 _lean = Mathf.MoveTowards(_lean, target, Time.deltaTime * 6f);
                 if (_lean > 0.001f)
                 {

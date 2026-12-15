@@ -19,7 +19,7 @@ namespace Together.Phone
     /// phone's traffic through the room: texts, photos, videos, voice notes, reactions, calls, video frames, website
     /// requests, printed photos. The phone's screen (a web page) and the AI companion both use it through the same calls.
     /// </summary>
-    public class PhoneHub : MonoBehaviour
+    public partial class PhoneHub : MonoBehaviour
     {
         public static PhoneHub Instance { get; private set; }
         /// <summary>The phone's screen has the keyboard (typing in it): the game's keys stand aside.</summary>
@@ -157,7 +157,7 @@ namespace Together.Phone
             HttpResponse res;
             bool host = _net == null || !_net.InRoom || _net.IsHost;
             if (host) res = await _store.Handle(req, Me, true, () => RoomNames());
-            else res = await AskHost(req);
+            else res = await AskHost(req);      // (a guest's own copy of an app it has, first)
             // these rules come from this computer, whatever the host sent: pages may only load from here
             res.Headers["Content-Security-Policy"] = Csp + $"; frame-ancestors 'self' http://127.0.0.1:{OsPort}";
             res.Headers["X-Content-Type-Options"] = "nosniff";
@@ -268,6 +268,7 @@ namespace Together.Phone
                 case "call": ReceiveCall(from, who, h); break;
                 case "vframe": if (Call.with == who && data != null) { _remoteFrame = data; _remoteFrameAt = Time.unscaledTime; } break;
                 case "print": PrintArrived(from, who, h, data); break;
+                case "frame": PhotoFrame.Arrived(from, who, h, data); break;
                 case "snapreq": StartCoroutine(SnapRequested(from, who, h)); break;
                 case "lookreq": StartCoroutine(LookRequested(from, h)); break;
                 case "lookpic": _lookWait?.TrySetResult(data); break;
@@ -933,7 +934,8 @@ namespace Together.Phone
         {
             var p = Data.MediaPath(file);
             if (p == null || KindOf(file) != "photo") return "that isn't a photo on your phone";
-            var jpg = PhotoPrints.PrepareForPrint(File.ReadAllBytes(p));
+            var jpg = PhotoPrints.Prepare(File.ReadAllBytes(p));      // (the frame crops it to its own shape)
+            if (jpg == null) return "that photo wouldn't open";
             string hash = PhotoPrints.Hash(jpg);
             PhotoPrints.Store(hash, jpg);
             if (!Where(out var pos, out var rot)) return "there's nowhere to put it here";
@@ -992,9 +994,13 @@ namespace Together.Phone
             foreach (var s in Together.Build.HouseLayout.All())
             {
                 if (!s.present || s.id == null) continue;
-                PhotoPrints.Split(s.id, out var hash);
-                var bytes = hash != null ? PhotoPrints.Bytes(hash) : null;
-                if (bytes != null) _net.SendEnvelope(id, "print", new JObject { ["hash"] = hash }.ToString(Formatting.None), bytes);
+                PhotoPrints.Split(s.id, out var hashes);
+                if (hashes == null) continue;
+                foreach (var hash in hashes.Split(','))
+                {
+                    var bytes = PhotoPrints.Bytes(hash);
+                    if (bytes != null) _net.SendEnvelope(id, "print", new JObject { ["hash"] = hash }.ToString(Formatting.None), bytes);
+                }
             }
         }
 

@@ -56,6 +56,25 @@ namespace Together.Net
             }
         }
 
+        /// <summary>What I am riding, where on it, and how often I have rung its bell.</summary>
+        void PutRide()
+        {
+            var ride = _me != null ? _me.Riding : null;
+            _w.Put(ride != null && ride.placed != null ? ride.placed.key : "");
+            if (ride == null || ride.placed == null) return;
+            _w.Put((byte)_me.RideSeat);
+            _w.Put(_me.BellCount);
+        }
+
+        void ReadRide(RemotePlayer p, NetDataReader r)
+        {
+            string key = r.AvailableBytes > 0 ? r.GetString() : "";      // (nothing more: someone on an older version)
+            if (string.IsNullOrEmpty(key)) { p.rideKey = null; return; }
+            byte seat = r.GetByte(), bell = r.GetByte();
+            if (p.rideKey == key && p.rideBell != bell) Ride.ByKey(key)?.Bell();
+            p.rideKey = key; p.rideSeat = seat; p.rideBell = bell;
+        }
+
         void PutLocal(Vector3 v)
         {
             _w.Put((short)Mathf.Clamp(Mathf.RoundToInt(v.x * 1000), short.MinValue, short.MaxValue));

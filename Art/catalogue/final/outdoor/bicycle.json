@@ -2,18 +2,51 @@
  "id": "bicycle",
  "cat": "outdoor",
  "size": [
-  1.708,
-  0.448,
-  1.106
+  1.818,
+  0.613,
+  1.156
  ],
- "tris": 3576,
- "tris_modelled": 3576,
+ "tris": 34308,
+ "tris_modelled": 34308,
  "materials": {
-  "rubber_bike_tyre": "#2E2E36",
-  "metal_bike_chrome": "#D8DCE6",
-  "paint_bike_mint": "#A8E6CF",
-  "plastic_bike_saddle": "#F2C6DE",
-  "rubber_bike_grip": "#5E4A5C",
-  "wood_bike_basket": "#D9B98A"
+  "paint_ride_frame": "#8CC9B5",
+  "metal_ride_chrome": "#D3D7DF",
+  "metal_ride_dark": "#34333B",
+  "leather_ride_saddle": "#7A4F37",
+  "plastic_ride_red": "#C9343A",
+  "rubber_ride_tyre": "#2C2B31",
+  "rubber_ride_cream": "#EFE3CB",
+  "rubber_ride_black": "#2B2A30",
+  "glass_ride_lens": "#F6F1DC",
+  "leather_ride_grip": "#7A4F37",
+  "wood_ride_wicker_dark": "#A97B49",
+  "wood_ride_wicker": "#C99A63"
+ },
+ "marks": {
+  "seat": [
+   0.332,
+   0.822,
+   0.496
+  ],
+  "grip_l": [
+   0.51,
+   0.975,
+   0.042
+  ],
+  "grip_r": [
+   0.51,
+   0.975,
+   0.951
+  ],
+  "head_top": [
+   0.676,
+   0.722,
+   0.496
+  ],
+  "head_bot": [
+   0.7,
+   0.583,
+   0.496
+  ]
  }
 }

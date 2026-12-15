@@ -70,6 +70,13 @@ namespace Together.Build
                 if (p == null && !string.IsNullOrEmpty(s.id)) p = Spawn(s.id, s.key);
                 if (p != null)
                 {
+                    // the same frame with another photo in it (or none)
+                    if (!string.IsNullOrEmpty(s.id) && p.catalogueId != s.id && (s.id.Contains("#photo=") || (p.catalogueId ?? "").Contains("#photo="))
+                        && Together.Phone.PhotoPrints.Split(p.catalogueId ?? "", out _) == Together.Phone.PhotoPrints.Split(s.id, out string photo))
+                    {
+                        p.catalogueId = s.id;
+                        Together.Phone.PhotoPrints.Apply(p.gameObject, photo ?? "");
+                    }
                     p.gameObject.SetActive(true);
                     p.transform.SetPositionAndRotation(s.pos, s.rot);
                     if (p.IsHouseFurniture && (s.pos != p.homePosition || s.rot != p.homeRotation)) p.LightWhereItIs();
@@ -105,7 +112,7 @@ namespace Together.Build
                 if (prefab == null && model != Together.Cooking.Flatpack.Box) { Debug.LogWarning("[Build] nothing in the catalogue called " + catalogueId); return null; }
                 go = model == Together.Cooking.Flatpack.Box ? Together.Cooking.Flatpack.Make(catalogueId) : UnityEngine.Object.Instantiate(prefab);
                 if (at >= 0) Colours.Apply(go, withoutPhoto.Substring(at + 1));
-                if (photo != null) Together.Phone.PhotoPrints.Apply(go, photo);
+                Together.Phone.PhotoPrints.Apply(go, photo, withoutPhoto);      // (any frame can be given a photo: point at it and press Use)
             }
             go.name = (catalogueId.StartsWith("radio_") ? "Radio_P_" : "Placed_") + key.Substring(2);
             var p = go.GetComponent<Placed>() ?? go.AddComponent<Placed>();
@@ -120,6 +127,7 @@ namespace Together.Build
             if (catalogueId.StartsWith("radio_") && go.GetComponent<Media.Radio>() == null) go.AddComponent<Media.Radio>().label = "Radio";
             if (!catalogueId.StartsWith("clone:")) Together.Games.GamesHub.Attach(go, catalogueId);      // pool tables, cues, guns, racks, chess, mirror balls, baths
             if (!catalogueId.StartsWith("clone:")) Together.Cooking.Kitchen.Attach(go, Together.Phone.PhotoPrints.Split(catalogueId, out _).Split('@')[0]);      // food, pans, plates, cookers
+            if (!catalogueId.StartsWith("clone:")) Ride.Attach(go, catalogueId);      // bicycles, boards and scooters
             if (!catalogueId.StartsWith("clone:")) Openable.Attach(go, Together.Phone.PhotoPrints.Split(catalogueId, out _).Split('@')[0]);      // doors, drawers and lids that open
             if (!catalogueId.StartsWith("clone:")) OpenShapes.Fit(go, Together.Phone.PhotoPrints.Split(catalogueId, out _).Split('@')[0]);      // shelves, tables: things go in and under them
             return p;

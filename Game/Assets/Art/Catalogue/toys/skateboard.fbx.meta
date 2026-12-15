@@ -7,8 +7,33 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: metal_ride_chrome
+    second: {fileID: 2100000, guid: b364816d8152b664d9fbe32a7fd36675, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: metal_ride_dark
+    second: {fileID: 2100000, guid: 24c022c8e4fd11f448251105862db5eb, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: metal_skate_truck
     second: {fileID: 2100000, guid: 3b012834cad034d48825dabc63636332, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: paint_ride_accent
+    second: {fileID: 2100000, guid: b5412a4322e78b343930a6b48fff0c7b, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: paint_ride_deck
+    second: {fileID: 2100000, guid: d65ef3265e8acc744a4a430c96e6658e, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: paint_ride_print
+    second: {fileID: 2100000, guid: 3b9e8592dd26cb941a3acff7109a5fe6, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
@@ -27,6 +52,21 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: plastic_ride_red
+    second: {fileID: 2100000, guid: c6333fbb94906714fa2448abbfb9fbb0, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: rubber_ride_griptape
+    second: {fileID: 2100000, guid: aa98ac148fe2b824ca80aa6db22fa707, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: rubber_ride_wheel
+    second: {fileID: 2100000, guid: 5a2e9a106e2fa854c819c8a516fb3098, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: rubber_skate_grip
     second: {fileID: 2100000, guid: 93a96792cbc47104488e7b831de7f94e, type: 2}
   - first:
@@ -34,6 +74,11 @@ ModelImporter:
       assembly: UnityEngine.CoreModule
       name: rubber_skate_wheel
     second: {fileID: 2100000, guid: ad0b26b2a9c0ba941be799ea3bde51ea, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: wood_ride_maple
+    second: {fileID: 2100000, guid: 53ae251c4006e334a8678b91fda162cf, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule

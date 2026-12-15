@@ -31,6 +31,7 @@ namespace Together.Talk
 
         const float LetterHeight = 0.065f, MaxWidth = 1.0f, LettersPerSecond = 32f, Hold = 1.5f, Gap = 0.35f;
         const float ReadableFrom = 1.6f;      // metres: the distance the writing is sized for
+        const float EmojiWide = 1.15f;        // an emoji's width, in letter heights
         const int MaxChars = 44;      // one row; longer speech is split into parts shown one after another
 
         Transform _anchor;       // what the line floats beside (a head), or the camera for the local player
@@ -39,13 +40,13 @@ namespace Together.Talk
         Style _style;
         readonly Queue<(string text, bool faint)> _queue = new Queue<(string, bool)>();
         Line _current;
-        float _wait;
+        float _wait, _nextBurst;
         AudioSource _pop;
 
         class Letter
         {
             public Transform t;
-            public TextMesh mesh;
+            public TextMesh mesh;      // none for an emoji, which is a picture
             public float born;
             public Vector3 home, velocity;
             public bool falling;
@@ -86,7 +87,8 @@ namespace Together.Talk
         /// <summary>faint: only just heard, so written small.</summary>
         public void Say(string text, bool faint = false)
         {
-            foreach (var part in Split(text)) _queue.Enqueue((part, faint));
+            foreach (var part in Split(Emoji.ForShowing(text))) _queue.Enqueue((part, faint));
+            _nextBurst = EmojiBurst.Play(_anchor, text, _own, _nextBurst, _pop);
         }
 
         static IEnumerable<string> Split(string text)
@@ -155,6 +157,7 @@ namespace Together.Talk
             Font.RequestCharactersInTexture(text, 64);
             for (int i = 0; i < text.Length; i++)
             {
+                if (Emoji.Is(text[i])) { widths[i] = LetterHeight * EmojiWide; total += widths[i]; continue; }
                 Font.GetCharacterInfo(text[i], out var info, 64);
                 widths[i] = info.advance / 64f * 0.1f * scale * 1.04f;
                 total += widths[i];
@@ -163,6 +166,23 @@ namespace Together.Talk
             float x = -total * fit / 2f;
             for (int i = 0; i < text.Length; i++)
             {
+                if (Emoji.Is(text[i]))
+                {
+                    var eg = new GameObject("emoji");
+                    eg.transform.SetParent(line.root.transform, false);
+                    eg.transform.localPosition = new Vector3(x, -0.02f, 0);
+                    var pic = new GameObject("picture");
+                    pic.transform.SetParent(eg.transform, false);
+                    pic.transform.localScale = Vector3.one * (LetterHeight * EmojiWide * 0.94f * fit);
+                    pic.AddComponent<MeshFilter>().sharedMesh = Emoji.Quad(text[i]);
+                    var er = pic.AddComponent<MeshRenderer>();
+                    er.sharedMaterial = Emoji.Over;
+                    er.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                    eg.SetActive(false);
+                    line.letters.Add(new Letter { t = eg.transform, home = new Vector3(x, 0, 0) });
+                    x += widths[i] * fit;
+                    continue;
+                }
                 float t = text.Length > 1 ? i / (text.Length - 1f) : 0f;
                 var go = new GameObject(text[i].ToString());
                 go.transform.SetParent(line.root.transform, false);
@@ -267,6 +287,7 @@ namespace Together.Talk
         {
             readonly List<(Transform t, TextMesh m, Vector3 v, float spin, float delay)> _items = new List<(Transform, TextMesh, Vector3, float, float)>();
             float _age;
+            MaterialPropertyBlock _fade;
 
             public void Add(Transform t, TextMesh m)
             {
@@ -292,6 +313,12 @@ namespace Together.Talk
                         var c = tm.color;
                         c.a = Mathf.Min(c.a, fade);
                         tm.color = c;
+                    }
+                    if (it.m == null && it.t.GetComponentInChildren<MeshRenderer>() is MeshRenderer pic)
+                    {
+                        _fade ??= new MaterialPropertyBlock();
+                        _fade.SetColor("_Color", new Color(1, 1, 1, fade));
+                        pic.SetPropertyBlock(_fade);
                     }
                 }
                 if (_age > 1.2f) Destroy(gameObject);

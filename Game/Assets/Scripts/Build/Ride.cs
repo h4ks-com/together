@@ -1,0 +1,556 @@
+using System.Collections.Generic;
+using System.Linq;
+using Together.Avatars;
+using Together.Cooking;
+using Together.Net;
+using Together.Player;
+using UnityEngine;
+
+namespace Together.Build
+{
+    /// <summary>
+    /// Something to ride: a bicycle, a board or a scooter. Out of doors, Use gets on; indoors, Use takes it by the
+    /// handlebars and you wheel it (a board is picked up like any small thing). Whoever is on it is told to everyone in
+    /// their movement, and each game puts the ride under its rider: wheels roll with the road, the front one turns,
+    /// pedals go round while they pedal and stay level, it leans into bends, its stand folds up, and the rider's body
+    /// sits (or stands) on it. Its moving pieces and where a rider sits, holds and puts their feet come with the model
+    /// (Art/catalogue_gen/rides.py). The tandem and the cargo bike take a second person.
+    /// </summary>
+    [DefaultExecutionOrder(-50)]      // (after everybody has moved, before their bodies are posed)
+    public class Ride : MonoBehaviour, IUsable, IWorded
+    {
+        public class Kind
+        {
+            public string id, name;
+            public float top = 7.4f;           // metres a second, flat out (walking is 2.4)
+            public float lean = 14f;            // how far the rider's back leans forward
+            public float gear = 0.42f;          // turns of the pedals for one of the wheels
+            public char bar = 'b';              // how the hands hold: b straight bars, s swept back, d the road bike's hoods
+            public bool board, scooter, bell;
+            public bool Foot => board || scooter;
+        }
+
+        static readonly Dictionary<string, Kind> Kinds = new[]
+        {
+            new Kind { id = "bicycle", name = "city bike", top = 7.4f, lean = 6f, bar = 's', bell = true },
+            new Kind { id = "bike_road", name = "road bike", top = 9.4f, lean = 38f, gear = 0.36f, bar = 'd' },
+            new Kind { id = "bike_mountain", name = "mountain bike", top = 8f, lean = 24f },
+            new Kind { id = "bike_bmx", name = "BMX", top = 7.4f, lean = 16f, gear = 0.4f },
+            new Kind { id = "bike_kids", name = "children's bike", top = 7.2f, lean = 10f, gear = 0.3f, bar = 's', bell = true },
+            new Kind { id = "bike_tandem", name = "tandem", top = 8.4f, lean = 10f, bar = 's', bell = true },
+            new Kind { id = "bike_cargo", name = "cargo bike", top = 7.2f, lean = 6f, bar = 's', bell = true },
+            new Kind { id = "skateboard", name = "skateboard", top = 7.4f, board = true },
+            new Kind { id = "longboard", name = "longboard", top = 8f, board = true },
+            new Kind { id = "penny_board", name = "penny board", top = 7.2f, board = true },
+            new Kind { id = "scooter_kick", name = "scooter", top = 7.2f, scooter = true, lean = 8f },
+        }.ToDictionary(k => k.id);
+
+        public static Kind KindOf(string catalogueId)
+        {
+            if (string.IsNullOrEmpty(catalogueId)) return null;
+            int cut = catalogueId.IndexOfAny(new[] { '@', '#', '~' });
+            return Kinds.TryGetValue(cut < 0 ? catalogueId : catalogueId.Substring(0, cut), out var k) ? k : null;
+        }
+
+        public static void Attach(GameObject go, string catalogueId)
+        {
+            var k = KindOf(catalogueId);
+            if (k != null && go.GetComponent<Ride>() == null) go.AddComponent<Ride>().Set(k);
+        }
+
+        public static readonly List<Ride> All = new List<Ride>();
+        /// <summary>The places on a ride, as they are sent: the rider, the one behind (or in the box), and somebody on
+        /// foot wheeling it along beside them.</summary>
+        public const int Rider = 0, Passenger = 1, Wheeled = 2;
+
+        public static Ride ByKey(string key) => key != null && Placed.All.TryGetValue(key, out var p) && p != null ? p.GetComponent<Ride>() : null;
+
+        /// <summary>Under the open sky: not in any room of any house, or the shop. (A garden or a patio is outside.)</summary>
+        public static bool Outside(Vector3 at)
+        {
+            var room = HousePlan.At(at + Vector3.up * 0.1f);
+            return room == null || room.kind == "outdoor";
+        }
+
+        public Kind kind { get; private set; }
+        public Placed placed { get; private set; }
+        public bool HasSecond { get; private set; }
+
+        class Piece { public Transform t; public Vector3 at; public Quaternion rot; }
+        readonly Dictionary<string, Piece> _pieces = new Dictionary<string, Piece>();
+        readonly Dictionary<string, Vector3> _marks = new Dictionary<string, Vector3>();
+        Vector3 _fwd, _right, _headTop, _headAxis, _head2Top, _head2Axis;
+        float _front, _back, _base;
+        bool _steers, _forked;
+
+        // how it is going, worked out from where its rider is (the same for my own and everyone else's)
+        float _speed, _steer, _roll, _pitch, _rolled, _crank, _push = 9f, _accel, _stand;
+        float _lastYaw, _yawRate, _lastSpeed;
+        Vector3 _lastAt, _from;
+        bool _going, _parked = true;
+        float _alone;
+        AudioSource _noise;
+        readonly List<Collider> _off = new List<Collider>();
+        readonly List<(Placed p, Transform parent)> _load = new List<(Placed, Transform)>();
+        readonly AvatarBody[] _posed = new AvatarBody[3];
+        readonly AvatarBody.RidingPose[] _poses = { new AvatarBody.RidingPose(), new AvatarBody.RidingPose() };
+
+        void Set(Kind k)
+        {
+            kind = k;
+            placed = GetComponent<Placed>();
+            foreach (var t in GetComponentsInChildren<Transform>(true))
+            {
+                int cut = t.name.IndexOf("__", System.StringComparison.Ordinal);
+                if (cut < 0) continue;
+                string n = t.name.Substring(cut + 2);
+                var at = transform.InverseTransformPoint(t.position);
+                if (n.StartsWith("at_")) _marks[n.Substring(3)] = at;
+                else if (t.GetComponent<MeshFilter>() != null) _pieces[n] = new Piece { t = t, at = at, rot = Quaternion.Inverse(transform.rotation) * t.rotation };
+            }
+            if (!_pieces.ContainsKey("wheel_f") || !_pieces.ContainsKey("wheel_b")) { Debug.LogWarning("[Ride] " + k.id + " has no wheels to turn"); kind = null; return; }
+            Vector3 f = _pieces["wheel_f"].at, b = _pieces["wheel_b"].at;
+            var d = f - b; d.y = 0;
+            _base = d.magnitude; _fwd = d.normalized; _right = Vector3.Cross(Vector3.up, _fwd);
+            _front = Vector3.Dot(f, _fwd) + f.y; _back = -Vector3.Dot(b, _fwd) + b.y;      // (a wheel reaches its own radius past its middle)
+            _steers = _marks.TryGetValue("head_top", out _headTop) && _marks.TryGetValue("head_bot", out var hb);
+            if (_steers) _headAxis = (_headTop - _marks["head_bot"]).normalized;
+            _forked = _marks.TryGetValue("head2_top", out _head2Top) && _marks.ContainsKey("head2_bot");
+            if (_forked) _head2Axis = (_head2Top - _marks["head2_bot"]).normalized;
+            HasSecond = _marks.ContainsKey("seat2") || _marks.ContainsKey("ride");
+        }
+
+        void OnEnable() { if (!All.Contains(this)) All.Add(this); }
+        void OnDisable() { All.Remove(this); LetBodiesGo(); if (Me != null && Me.Riding == this) Me.GetOff(); }
+
+        static FirstPersonController Me => Media.Radio.LocalPlayer();
+
+        // ------------------------------------------------------------------ who is on it
+
+        /// <summary>Who is in this place (their number, their figure), or false.</summary>
+        public bool Who(int seat, out Transform root, out AvatarBody body, out bool mine)
+        {
+            root = null; body = null; mine = false;
+            var net = NetGame.Instance;
+            var me = Me;
+            if (me != null && me.Riding == this && me.RideSeat == seat) { root = me.transform; body = net != null ? net.MyBody : null; mine = true; return true; }
+            if (net != null && placed != null)
+                foreach (var o in net.Others)
+                    if (o != null && o.rideKey == placed.key && o.rideSeat == seat) { root = o.transform; body = o.body; return true; }
+            return false;
+        }
+        public bool Taken(int seat) => Who(seat, out _, out _, out _);
+
+        public string Word(FirstPersonController me)
+        {
+            if (kind == null || me == null || me.Riding != null) return null;
+            if (Taken(Wheeled)) return null;
+            if (Taken(Rider)) return HasSecond && !Taken(Passenger) ? "hop on" : null;
+            if (Outside(me.transform.position)) return "ride";
+            return kind.board ? null : "wheel";
+        }
+
+        public void Use(FirstPersonController by)
+        {
+            if (kind == null || by == null || by.Riding != null || Taken(Wheeled)) return;
+            var net = NetGame.Instance;
+            if (net != null && placed != null && net.HeldByOther(placed.key) && !Taken(Rider)) return;      // somebody has it in their hands
+            if (Taken(Rider))
+            {
+                if (!HasSecond || Taken(Passenger)) { UI.Toasts.Say("coin", $"There's no room for you on the {kind.name}.", "ride"); return; }
+                by.GetOn(this, Passenger);
+                return;
+            }
+            if (Outside(by.transform.position)) { by.GetOn(this, Rider); return; }
+            if (kind.board) UI.Toasts.Say("coin", $"The {kind.name} is for outside. Pick it up ({Key("take")}) and take it out.", "ride");
+            else by.GetOn(this, Wheeled);
+        }
+
+        static string Key(string action) => Controls.Describe(Controls.Get(action)[0]);
+
+        /// <summary>My own game has just put me on it (or I have just got off).</summary>
+        public void Took(FirstPersonController me, int seat)
+        {
+            if (seat != Passenger)
+            {
+                _load.Clear();
+                if (seat == Rider || !kind.board) Hands.TakeRiders(placed, _load);      // what is in the basket comes too
+                _off.Clear();
+                foreach (var c in GetComponentsInChildren<Collider>()) if (c.enabled) { c.enabled = false; _off.Add(c); }
+                NetGame.Instance?.SendHandGrab(placed.key, true);
+            }
+            if (me.aiDriven) return;
+            string use = Key("use");
+            if (seat == Wheeled) UI.Toasts.Say("coin", $"You're wheeling the {kind.name}. Outside, {use} gets on; in here, {use} lets go of it.", "ride");
+            else if (seat == Passenger) UI.Toasts.Say("coin", $"You're on the {kind.name} with {RiderName()}. {use} gets off.", "ride");
+            else UI.Toasts.Say("coin", $"{Key("forward")} to go, {Key("back")} to brake, look where you want to turn{(kind.bell ? $", {Key("fire")} for the bell" : "")}. {use} or Space gets off.", "ride");
+        }
+
+        string RiderName()
+        {
+            var net = NetGame.Instance;
+            if (net != null) foreach (var o in net.Others) if (o != null && o.rideKey == placed.key && o.rideSeat == Rider) return o.playerName;
+            return "them";
+        }
+
+        /// <summary>I am off it: it stands where it is, upright, and everyone is told where.</summary>
+        public void Left(int seat)
+        {
+            if (seat == Passenger) return;
+            Park();
+            foreach (var c in _off) if (c != null) c.enabled = true;
+            _off.Clear();
+            Commit(placed);
+            foreach (var (p, parent) in _load) if (p != null) { p.transform.SetParent(parent, true); Commit(p); }
+            _load.Clear();
+        }
+
+        static void Commit(Placed p)
+        {
+            if (p == null) return;
+            var s = new HouseLayout.State { key = p.key, id = p.catalogueId, present = true, pos = p.transform.position, rot = p.transform.rotation };
+            var net = NetGame.Instance;
+            if (net != null) net.SendHandPlace(s); else HouseLayout.Apply(s, true);
+        }
+
+        /// <summary>Standing still on its own: upright, its pieces as they were made.</summary>
+        void Park()
+        {
+            var f = transform.rotation * _fwd; f.y = 0;
+            if (f.sqrMagnitude > 1e-4f) transform.rotation = Facing(f);
+            transform.position = OnGround(transform.position);
+            foreach (var p in _pieces.Values) p.t.SetPositionAndRotation(transform.TransformPoint(p.at), transform.rotation * p.rot);
+            _speed = _steer = _roll = _pitch = _accel = _stand = _yawRate = _lastSpeed = 0; _push = 9f;
+            _going = false; _parked = true;
+            if (_noise != null) _noise.Stop();
+            LetBodiesGo();
+        }
+
+        Quaternion Facing(Vector3 f) => Quaternion.LookRotation(f, Vector3.up) * Quaternion.Inverse(Quaternion.LookRotation(_fwd, Vector3.up));
+
+        void LetBodiesGo() { for (int i = 0; i < _posed.Length; i++) Free(i); }
+        void Free(int seat)
+        {
+            var b = _posed[seat];
+            _posed[seat] = null;
+            if (b == null) return;
+            if (seat < 2 && b.riding == _poses[seat]) b.riding = null;
+            foreach (var h in new[] { b.leftHand, b.rightHand }) { h.on = false; h.worldTarget = null; h.along = null; h.noBend = false; }
+        }
+
+        // ------------------------------------------------------------------ every frame
+
+        bool Ignored(Collider c) => c.transform.IsChildOf(transform) || c is CharacterController || c.GetComponentInParent<FirstPersonController>() != null || c.GetComponentInParent<RemotePlayer>() != null;
+
+        static readonly RaycastHit[] _hits = new RaycastHit[24];
+        Vector3 OnGround(Vector3 at)
+        {
+            int n = Physics.RaycastNonAlloc(at + Vector3.up * 0.7f, Vector3.down, _hits, 1.6f, ~0, QueryTriggerInteraction.Ignore);
+            float best = float.MaxValue; float y = at.y;
+            for (int i = 0; i < n; i++) if (_hits[i].distance < best && !Ignored(_hits[i].collider)) { best = _hits[i].distance; y = _hits[i].point.y; }
+            at.y = y;
+            return at;
+        }
+
+        void LateUpdate()
+        {
+            if (kind == null || placed == null) return;
+            float dt = Mathf.Max(Time.deltaTime, 1e-4f);
+            bool wheeled = false;
+            bool on = Who(Rider, out var root, out var body, out bool mine);
+            if (!on) on = wheeled = Who(Wheeled, out root, out body, out mine);
+            if (!on)
+            {
+                if (_parked) return;
+                // whoever had it is gone (their game closed): it stays where it was, and the host keeps that
+                if (!_going) return;
+                Free(Rider); Free(Wheeled);
+                _alone += dt;
+                var now = HouseLayout.Current(placed.key);
+                if ((now.pos - _from).sqrMagnitude > 1e-6f) { transform.SetPositionAndRotation(now.pos, now.rot); Park(); return; }      // they said where they left it
+                if (_alone < 1.5f) return;
+                Park();
+                if (Kitchen.Decides && (now.pos - transform.position).sqrMagnitude > 0.01f) Commit(placed);
+                return;
+            }
+            _alone = 0;
+            var f = root.forward; f.y = 0; f.Normalize();
+            var r = Vector3.Cross(Vector3.up, f);
+            var at = root.position;
+            if (wheeled) at += r * 0.46f + f * 0.2f;
+            if (!_going)
+            {
+                _going = true; _parked = false;
+                _from = HouseLayout.Current(placed.key).pos;
+                _lastAt = at; _lastYaw = root.eulerAngles.y; _speed = _lastSpeed = 0;
+            }
+
+            // how fast, which way it is turning
+            var step = at - _lastAt; _lastAt = at;
+            float moved = Vector3.Dot(step, f);
+            if (Mathf.Abs(moved) > 2f) moved = 0;      // (jumped from one place to another)
+            float yaw = root.eulerAngles.y;
+            float turned = Mathf.DeltaAngle(_lastYaw, yaw); _lastYaw = yaw;
+            float k = 1f - Mathf.Exp(-10f * dt);
+            _speed = Mathf.Lerp(_speed, moved / dt, k);
+            _yawRate = Mathf.Lerp(_yawRate, turned / dt, k);
+            _accel = Mathf.Lerp(_accel, (_speed - _lastSpeed) / dt, 1f - Mathf.Exp(-5f * dt)); _lastSpeed = _speed;
+            _rolled += moved;
+            float wantSteer = Mathf.Clamp(Mathf.Atan2(_base * _yawRate * Mathf.Deg2Rad, Mathf.Max(Mathf.Abs(_speed), 0.6f)) * Mathf.Rad2Deg * 1.3f, -38f, 38f);
+            _steer = Mathf.Lerp(_steer, wantSteer, k);
+            float wantRoll = wheeled ? 0 : Mathf.Clamp(-Mathf.Atan(_speed * _yawRate * Mathf.Deg2Rad / 9.81f) * Mathf.Rad2Deg * 0.85f, -30f, 30f) * (kind.board ? 0.4f : 1f);
+            _roll = Mathf.Lerp(_roll, wantRoll, 1f - Mathf.Exp(-7f * dt));
+            bool rolling = Mathf.Abs(_speed) > 0.35f;
+            _stand = Mathf.MoveTowards(_stand, 1f, dt * 3f);
+
+            // on the road: both wheels on the ground
+            Vector3 gf = OnGround(at + f * _base * 0.5f), gb = OnGround(at - f * _base * 0.5f);
+            float wantPitch = Mathf.Clamp(-Mathf.Atan2(gf.y - gb.y, _base) * Mathf.Rad2Deg, -24f, 24f);
+            _pitch = Mathf.Lerp(_pitch, wantPitch, 1f - Mathf.Exp(-12f * dt));
+            float groundY = (gf.y + gb.y) * 0.5f;
+            at.y = Mathf.Abs(groundY - at.y) < 0.45f ? groundY : at.y;
+            var level = Quaternion.LookRotation(f, Vector3.up) * Quaternion.Euler(_pitch, 0, 0);      // the way it faces, along the ground
+            var frame = level * Quaternion.Euler(0, 0, _roll);
+            var own = Quaternion.Inverse(Quaternion.LookRotation(_fwd, Vector3.up));
+            transform.SetPositionAndRotation(at, frame * own);
+
+            // wheels, cranks, pedals, bars, stand
+            var flat = level * own;      // (a board leans on its trucks: its wheels stay flat on the ground)
+            var steer = _steers ? Quaternion.AngleAxis(_steer, _headAxis) : Quaternion.identity;
+            var steer2 = _forked ? Quaternion.AngleAxis(_steer, _head2Axis) : Quaternion.identity;
+            bool pedalling = !wheeled && !kind.Foot && _speed > 0.3f && _accel > -0.7f;
+            float wheelR = Mathf.Max(0.02f, _pieces["wheel_b"].at.y);
+            if (pedalling) _crank += moved / wheelR * Mathf.Rad2Deg * kind.gear;
+            foreach (var kv in _pieces)
+            {
+                var p = kv.Value; Vector3 lp = p.at; Quaternion lr = p.rot;
+                switch (kv.Key)
+                {
+                    case "wheel_f":
+                    case "wheel_b":
+                        lr = Quaternion.AngleAxis(_rolled / Mathf.Max(0.02f, p.at.y) * Mathf.Rad2Deg % 360f, _right) * lr;
+                        if (kv.Key == "wheel_f" && _forked) { lp = _head2Top + steer2 * (lp - _head2Top); lr = steer2 * lr; }
+                        else if (kv.Key == "wheel_f" && _steers) { lp = _headTop + steer * (lp - _headTop); lr = steer * lr; }
+                        if (kind.board) { p.t.SetPositionAndRotation(at + flat * lp, flat * lr); continue; }
+                        break;
+                    case "fork": lp = _head2Top + steer2 * (lp - _head2Top); lr = steer2 * lr; break;
+                    case "steer": lp = _headTop + steer * (lp - _headTop); lr = steer * lr; break;
+                    case "crank": case "crank2": lr = Quaternion.AngleAxis(_crank, _right) * lr; break;
+                    case "pedal_l": case "pedal_r": lp = OnCrank("crank", lp); break;
+                    case "pedal2_l": case "pedal2_r": lp = OnCrank("crank2", lp); break;
+                    case "stand": lr = Quaternion.AngleAxis(_stand * 82f, _right) * lr; break;
+                }
+                p.t.SetPositionAndRotation(transform.TransformPoint(lp), transform.rotation * lr);
+            }
+
+            // the people
+            if (wheeled) Wheel(body, frame, steer);
+            else
+            {
+                Pose(Rider, body, frame, level, steer, rolling, dt);
+                if (HasSecond && Who(Passenger, out var root2, out var body2, out bool mine2))
+                {
+                    // (they go where the ride goes: not where their own game last said they were)
+                    root2.SetPositionAndRotation(at, Quaternion.LookRotation(f, Vector3.up));
+                    Pose(Passenger, body2, frame, level, steer, rolling, dt);
+                }
+                else Free(Passenger);
+            }
+            Noise(rolling, pedalling);
+        }
+
+        Vector3 OnCrank(string crank, Vector3 lp)
+        {
+            if (!_pieces.TryGetValue(crank, out var c)) return lp;
+            var mid = c.at;
+            return mid + Quaternion.AngleAxis(_crank, _right) * (lp - mid);
+        }
+
+        Vector3 Mark(string name, Quaternion steer, bool turns)
+        {
+            if (!_marks.TryGetValue(name, out var m)) return transform.position;
+            if (turns && _steers) m = _headTop + steer * (m - _headTop);
+            return transform.TransformPoint(m);
+        }
+
+        void Hand(AvatarBody.HandControl c, Vector3 at, Vector3 along, float grip)
+        {
+            c.on = true; c.worldTarget = at; c.along = along; c.grip = grip; c.noBend = true;
+        }
+
+        void Wheel(AvatarBody body, Quaternion frame, Quaternion steer)
+        {
+            if (_posed[Wheeled] != body) { Free(Wheeled); _posed[Wheeled] = body; }
+            if (body == null || kind.board) return;
+            Hand(body.rightHand, Mark("grip_l", steer, true), frame * Vector3.forward, 0.8f);      // (the bike is on their right: its near handlebar)
+        }
+
+        void Pose(int seat, AvatarBody body, Quaternion frame, Quaternion level, Quaternion steer, bool rolling, float dt)
+        {
+            if (_posed[seat] != body) { Free(seat); _posed[seat] = body; }
+            if (body == null) return;
+            var pose = _poses[seat];
+            body.riding = pose;
+            Vector3 fw = frame * Vector3.forward, rt = frame * Vector3.right, up = frame * Vector3.up;
+            pose.frame = frame; pose.turn = 0; pose.standing = false; pose.lean = kind.lean; pose.reach = true;
+            pose.leftToe = pose.rightToe = 0; pose.leftFrame = pose.rightFrame = frame;
+
+            if (kind.Foot) { Standing(pose, body, frame, level, steer, rolling, dt); return; }
+
+            if (seat == Passenger && _marks.ContainsKey("ride"))      // sitting in the box of the cargo bike
+            {
+                pose.seat = Mark("ride", steer, false); pose.lean = 2f; pose.reach = false;
+                var feet = Mark("ride_feet", steer, false);
+                pose.left = feet - rt * 0.1f; pose.right = feet + rt * 0.1f;
+                float size = body.HipHeight / 0.85f;
+                Hand(body.leftHand, pose.seat + fw * 0.34f * size - rt * 0.13f + up * 0.2f * size, rt, 0.12f);
+                Hand(body.rightHand, pose.seat + fw * 0.34f * size + rt * 0.13f + up * 0.2f * size, -rt, 0.12f);
+                return;
+            }
+            bool second = seat == Passenger;
+            pose.seat = Mark(second ? "seat2" : "seat", steer, false);
+            string ped = second ? "pedal2_" : "pedal_";
+            pose.left = _pieces[ped + "l"].t.position + up * 0.014f;
+            pose.right = _pieces[ped + "r"].t.position + up * 0.014f;
+            // (standing still, the rider's left foot is on the ground)
+            if (!rolling && !second)
+            {
+                var l = OnGround(pose.seat - rt * 0.28f + fw * 0.1f);
+                if (pose.seat.y - l.y < body.HipHeight * 1.12f) { pose.left = l; pose.leftFrame = level; }
+            }
+            string g = second ? "grip2_" : "grip_";
+            Vector3 gl = Mark(g + "l", steer, !second), gr = Mark(g + "r", steer, !second);
+            Vector3 al = kind.bar == 's' ? (fw * 0.8f + rt * 0.6f).normalized : kind.bar == 'd' ? (fw + up * 0.5f).normalized : rt;
+            Vector3 ar = kind.bar == 's' ? (fw * 0.8f - rt * 0.6f).normalized : kind.bar == 'd' ? (fw + up * 0.5f).normalized : -rt;
+            Hand(body.leftHand, gl, al, 0.8f);
+            Hand(body.rightHand, gr, ar, 0.8f);
+        }
+
+        /// <summary>On a board (sideways, arms out for balance) or a scooter (facing the way they go, holding the bars),
+        /// pushing off with the back foot now and then while they are going.</summary>
+        void Standing(AvatarBody.RidingPose pose, AvatarBody body, Quaternion frame, Quaternion level, Quaternion steer, bool rolling, float dt)
+        {
+            Vector3 fw = frame * Vector3.forward, rt = frame * Vector3.right, up = frame * Vector3.up;
+            float size = body.HipHeight / 0.85f;
+            // a push lasts most of a second; they come quicker while gathering speed, and stop when slowing down
+            bool going = _speed > 0.25f && _accel > -0.6f;
+            float gap = _accel > 0.5f ? 0.95f : 2.6f;
+            _push += dt;
+            if (going && _push > gap) _push = 0;
+            float q = Mathf.Clamp01(_push / 0.8f);
+            float off = Mathf.SmoothStep(0, 1, Mathf.Clamp01(q / 0.22f)) * Mathf.SmoothStep(0, 1, Mathf.Clamp01((1f - q) / 0.25f));      // how far the foot is off the board
+            pose.standing = true; pose.reach = kind.scooter;
+            pose.turn = kind.scooter ? 12f : Mathf.Lerp(72f, 18f, off);
+            pose.lean = kind.scooter ? 8f + off * 8f : 6f + off * 12f;
+            pose.bend = 0.06f + off * 0.06f + Mathf.Abs(_roll) * 0.004f;
+            Vector3 front = Mark("foot_f", steer, false), back = Mark("foot_b", steer, false);
+            var turned = frame * Quaternion.Euler(0, kind.scooter ? 8f : Mathf.Lerp(62f, 12f, off), 0);
+            var side = rt * (kind.scooter ? 0.17f : 0.2f);
+            var ground = OnGround((front + back) * 0.5f + side);
+            float sweep = Mathf.Clamp01((q - 0.18f) / 0.55f);
+            var down = ground + fw * Mathf.Lerp(0.26f, -0.42f, sweep) + Vector3.up * (Mathf.Max(0, sweep - 0.85f) * 0.5f);
+            pose.left = front; pose.leftFrame = turned;
+            pose.right = Vector3.Lerp(back, down, off) + up * (Mathf.Sin(off * Mathf.PI) * 0.06f);
+            pose.rightFrame = Quaternion.Slerp(frame * Quaternion.Euler(0, kind.scooter ? 10f : 80f, 0), level, off);
+            pose.rightToe = off * Mathf.Lerp(0f, 30f, sweep);
+            if (!rolling && !going)      // standing still: one foot down beside it
+            {
+                pose.right = ground; pose.rightFrame = level; pose.rightToe = 0; pose.turn = 10f; pose.leftFrame = frame * Quaternion.Euler(0, 10f, 0);
+            }
+            if (kind.scooter)
+            {
+                Hand(body.leftHand, Mark("grip_l", steer, true), rt, 0.8f);
+                Hand(body.rightHand, Mark("grip_r", steer, true), -rt, 0.8f);
+                return;
+            }
+            var mid = (front + back) * 0.5f + up * (body.HipHeight * 1.12f);
+            float sway = Mathf.Sin(Time.time * 1.7f) * 0.03f;
+            Hand(body.leftHand, mid + (fw * 0.36f + rt * 0.1f) * size + up * (0.06f + sway - _roll * 0.006f), up, 0.1f);
+            Hand(body.rightHand, mid + (-fw * 0.33f + rt * 0.14f) * size + up * (0.02f - sway + _roll * 0.006f), up, 0.1f);
+        }
+
+        /// <summary>Where my eyes are above the ground while I ride (until my own model says better).</summary>
+        public float EyeAbove(float eyeHeight, int seat)
+        {
+            if (kind.Foot) return eyeHeight + 0.06f;
+            string m = seat == Passenger ? (_marks.ContainsKey("ride") ? "ride" : "seat2") : "seat";
+            return _marks.TryGetValue(m, out var s) ? s.y + eyeHeight * 0.46f : eyeHeight;
+        }
+
+        /// <summary>How far ahead of its middle it reaches.</summary>
+        public float Front => _front;
+        public float HeadingNow { get { var f = transform.rotation * _fwd; return Mathf.Atan2(f.x, f.z) * Mathf.Rad2Deg; } }
+
+        /// <summary>For checking: how far the back wheel is off the road (its middle should be its own radius above it).</summary>
+        public float WheelOff => kind == null ? 0 : Mathf.Abs(Vector3.Dot(_pieces["wheel_b"].t.position - transform.position, transform.up) - _pieces["wheel_b"].at.y) + Mathf.Abs(OnGround(transform.position).y - transform.position.y);
+
+        /// <summary>For checking: what its pieces and rider are doing.</summary>
+        public string Report()
+        {
+            var b = _posed[0];
+            string feet = "no body";
+            if (b != null && b.Animator != null && b.Animator.isHuman)
+            {
+                var pose = _poses[0];
+                Vector3 hip = b.Animator.GetBoneTransform(HumanBodyBones.Hips).position;
+                feet = $"hips {(hip - pose.seat).magnitude:0.00} m from the saddle, feet miss by {b.RideMiss.x:0.00} and {b.RideMiss.y:0.00}, hands by {b.leftHand.miss:0.00} and {b.rightHand.miss:0.00}, back leans {b.RideLean:0}";
+            }
+            return $"{kind.id}: {_speed:0.0} m/s, steer {_steer:0}, roll {_roll:0}, crank {_crank:0}, rolled {_rolled:0.0} m; {feet}";
+        }
+
+        // ------------------------------------------------------------------ its sound
+
+        static AudioClip _tick, _rumble;
+        void Noise(bool rolling, bool pedalling)
+        {
+            if (!rolling) { if (_noise != null && _noise.isPlaying) _noise.volume = Mathf.MoveTowards(_noise.volume, 0, Time.deltaTime * 2f); return; }
+            if (_noise == null)
+            {
+                _noise = gameObject.AddComponent<AudioSource>();
+                _noise.clip = kind.Foot ? _rumble != null ? _rumble : _rumble = Rumble() : _tick != null ? _tick : _tick = Ticks();
+                _noise.loop = true; _noise.spatialBlend = 1f; _noise.minDistance = 1.2f; _noise.maxDistance = 22f; _noise.rolloffMode = AudioRolloffMode.Linear; _noise.volume = 0;
+            }
+            if (!_noise.isPlaying) _noise.Play();
+            float v = Mathf.Clamp01(Mathf.Abs(_speed) / kind.top);
+            _noise.pitch = Mathf.Lerp(0.6f, 1.5f, v);
+            float want = kind.Foot ? 0.1f + v * 0.3f : pedalling ? 0.03f : 0.05f + v * 0.12f;      // (a freewheel ticks when you stop pedalling)
+            _noise.volume = Mathf.MoveTowards(_noise.volume, want, Time.deltaTime);
+        }
+
+        /// <summary>A freewheel: small metal clicks, evenly, over the soft hiss of tyres.</summary>
+        static AudioClip Ticks()
+        {
+            const int rate = 44100; int n = rate; var d = new float[n]; var rng = new System.Random(3); float low = 0;
+            for (int i = 0; i < n; i++)
+            {
+                low += ((float)rng.NextDouble() * 2 - 1 - low) * 0.15f;
+                float t = i % (rate / 18) / (float)rate;
+                d[i] = low * 0.12f + Mathf.Sin(2 * Mathf.PI * 3900f * t) * Mathf.Exp(-t * 900f) * 0.5f + Mathf.Sin(2 * Mathf.PI * 2300f * t) * Mathf.Exp(-t * 600f) * 0.25f;
+            }
+            return Clip("freewheel", d, rate);
+        }
+
+        /// <summary>Hard little wheels on tarmac: a low rumble with a grain to it.</summary>
+        static AudioClip Rumble()
+        {
+            const int rate = 44100; int n = rate * 2; var d = new float[n]; var rng = new System.Random(5); float a = 0, b = 0;
+            for (int i = 0; i < n + 4000; i++)
+            {
+                float w = (float)rng.NextDouble() * 2 - 1;
+                a += (w - a) * 0.03f; b += (w - b) * 0.2f;
+                float s = a * 2.4f + (b - a) * 0.35f;
+                if (i < n) d[i] += s * Mathf.Min(1f, i / 4000f); else d[i - n] += s * (1f - (i - n) / 4000f);      // (its end runs into its start)
+            }
+            return Clip("wheels", d, rate);
+        }
+
+        static AudioClip Clip(string name, float[] d, int rate)
+        {
+            var c = AudioClip.Create(name, d.Length, 1, rate, false);
+            c.SetData(d, 0);
+            return c;
+        }
+
+        public void Bell() { if (kind != null && kind.bell) { Games.Sounds.Play("ding", transform.position + Vector3.up, 0.5f, 1.9f); Games.Sounds.Play("ding", transform.position + Vector3.up, 0.35f, 1.92f); } }
+    }
+}

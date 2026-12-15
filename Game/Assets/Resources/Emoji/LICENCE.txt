@@ -1,0 +1,2 @@
+Emoji pictures: Google's Noto Emoji (Apache License 2.0), as one sheet by emoji-datasource-google 16.0.0
+(github.com/iamcal/emoji-data, MIT License, (c) 2013 Cal Henderson).

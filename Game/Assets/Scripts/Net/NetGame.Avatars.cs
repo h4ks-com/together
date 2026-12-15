@@ -133,6 +133,7 @@ namespace Together.Net
                 var p = _me.transform.position;
                 float v = new Vector2(p.x - _lastPos.x, p.z - _lastPos.z).magnitude / Mathf.Max(Time.deltaTime, 1e-4f);
                 _lastPos = p;
+                if (_me.OnRide) v = 0;
                 _myBody.speed = Mathf.Lerp(_myBody.speed, v, 1f - Mathf.Exp(-10f * Time.deltaTime));
                 _myBody.pitch = _me.head != null ? Mathf.DeltaAngle(0, _me.head.localEulerAngles.x) : 0f;
                 _myBody.seated = _me.Seated;

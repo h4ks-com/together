@@ -1,0 +1,34 @@
+{
+ "id": "longboard",
+ "cat": "outdoor",
+ "size": [
+  1.042,
+  0.242,
+  0.15
+ ],
+ "tris": 8672,
+ "tris_modelled": 8672,
+ "materials": {
+  "wood_ride_maple": "#D9AE78",
+  "paint_ride_deck": "#2C7A6B",
+  "rubber_ride_griptape": "#35343A",
+  "metal_ride_chrome": "#D3D7DF",
+  "metal_ride_dark": "#34333B",
+  "plastic_ride_red": "#C9343A",
+  "paint_ride_accent": "#F4E3C1",
+  "paint_ride_print": "#E9A23B",
+  "rubber_ride_wheel": "#E2703A"
+ },
+ "marks": {
+  "foot_f": [
+   0.745,
+   0.833,
+   0.5
+  ],
+  "foot_b": [
+   0.178,
+   0.833,
+   0.5
+  ]
+ }
+}

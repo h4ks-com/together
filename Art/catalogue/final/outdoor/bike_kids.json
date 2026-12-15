@@ -1,0 +1,50 @@
+{
+ "id": "bike_kids",
+ "cat": "outdoor",
+ "size": [
+  1.179,
+  0.617,
+  0.731
+ ],
+ "tris": 24060,
+ "tris_modelled": 24060,
+ "materials": {
+  "paint_ride_frame": "#E86A92",
+  "metal_ride_chrome": "#D3D7DF",
+  "metal_ride_dark": "#34333B",
+  "leather_ride_saddle": "#F4F1EA",
+  "paint_ride_accent": "#5CB8B2",
+  "rubber_ride_tyre": "#F4F1EA",
+  "rubber_ride_black": "#2B2A30",
+  "glass_ride_lens": "#F6F1DC",
+  "leather_ride_grip": "#5CB8B2",
+  "plastic_ride_yellow": "#F7C948"
+ },
+ "marks": {
+  "seat": [
+   0.339,
+   0.747,
+   0.504
+  ],
+  "grip_l": [
+   0.598,
+   0.975,
+   0.144
+  ],
+  "grip_r": [
+   0.598,
+   0.975,
+   0.863
+  ],
+  "head_top": [
+   0.678,
+   0.746,
+   0.504
+  ],
+  "head_bot": [
+   0.703,
+   0.616,
+   0.504
+  ]
+ }
+}

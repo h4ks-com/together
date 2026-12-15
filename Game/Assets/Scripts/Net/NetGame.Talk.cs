@@ -97,15 +97,16 @@ namespace Together.Net
         /// <summary>This player pressed Enter on a line.</summary>
         void SendTyped(string text)
         {
-            text = text.Trim();
+            text = Emoji.ForSending(text, 300).Trim();
             if (text.Length == 0) return;
+            string aloud = Emoji.Without(text);      // a voice says the words, not the pictures
             Say($"{playerName}: {text}");
             MySpeech()?.Say(text);
             Spoke?.Invoke((byte)MyId, text, true);
             var a = Accessibility.Instance;
-            if (a != null && a.voiceMyTyping)
+            if (a != null && a.voiceMyTyping && System.Linq.Enumerable.Any(aloud, char.IsLetterOrDigit))
             {
-                a.Speak(text, samples =>
+                a.Speak(aloud, samples =>
                 {
                     if (samples == null) { SendChat(text, 0f); Say(a.Status); return; }
                     foreach (var s in samples) _ttsOut.Enqueue(s);

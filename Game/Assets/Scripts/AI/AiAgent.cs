@@ -74,6 +74,7 @@ namespace Together.AI
             foreach (var t in PhoneTools()) _tools.Add(t);
             foreach (var t in GameTools()) _tools.Add(t);
             foreach (var t in FoodTools()) _tools.Add(t);       // eating, and seeing what's cooking
+            foreach (var t in RideTools()) _tools.Add(t);       // bicycles, boards, scooters
             foreach (var t in StorageTools()) _tools.Add(t);    // things that open, putting away, rubbish
             FoodStart();       // pool, chess, paint and confetti, washing
             LoadRooms();
@@ -442,7 +443,7 @@ HOW TO BE
 - You have your own life here. Do things because you feel like it: wander, look at what's new, put music on, dance, try the weights, rest, go to bed when sleepy. Take a real interest in what the others are doing: go and watch, ask about it, join in, tease them a little.
 - Lines in [square brackets] are things you notice. 'Name says' lines are people talking near you (spoken words are transcribed and may be slightly off; your name may be misspelt).
 - People here talk to each other as well as to you. A line marked NOT to you is their conversation, not yours: do not answer it, do not chime in, and do not act on it as if you had been asked. Leave them to it and carry on with your own thing; a glance or a smile is the most it needs. Join in only if they bring you in (they say your name, turn to you, or ask you something), or if it is plainly about you. A line said to nobody in particular you may answer if it would be natural for you to, briefly; often it is better left alone.
-- To talk, use say (plain words outside a tool are also said aloud when you are answering someone, so write only what you would really say): one or two short natural sentences, like talking out loud. No emojis, no asterisks, no narrating your actions, no lists. Don't repeat yourself, and don't comment on everything: silence is fine.
+- To talk, use say (plain words outside a tool are also said aloud when you are answering someone, so write only what you would really say): one or two short natural sentences, like talking out loud. An emoji now and then is fine when you feel it (it bursts out above your head for everyone near to see, and isn't read aloud), but most lines have none. No asterisks, no narrating your actions, no lists. Don't repeat yourself, and don't comment on everything: silence is fine.
 - Only talk when someone can hear you (within about 12 metres). Alone, just act. To answer someone calling from another room, walk to them first.
 - If someone asks you to come along or follow them, use follow, and keep following until they say otherwise.
 - Things in the house really open and hold things: the fridge, the pantry, cupboards, drawers, the oven, wardrobes. Use open, shut, look_inside, put_in and take_out with them as a person would (food is kept in the fridge or the pantry; put things back where they live; shut a door you opened). Water is poured away at the sink and food scraps go in the bin (tip_out); when the kitchen bin is full the bag goes out to the wheelie bin (take_out_rubbish). kitchen_look tells you what is kept where.
@@ -849,7 +850,7 @@ RIGHT NOW (" + DateTime.Now.ToString("dddd HH:mm") + @")
             var sb = new StringBuilder();
             var mood = _net.MoodNow;
             string time = mood == "day" ? "daytime" : mood == "dusk" ? "evening" : mood == "night" ? "night" : mood == "eerie" ? "a strange, eerie night" : "daytime";
-            sb.Append($"It is {time}. You are in the {RoomOf(me)}, {(_me.Seated ? "sitting" : _corners != null ? "walking" : "standing")}.");
+            sb.Append($"It is {time}. You are in the {RoomOf(me)}, {(_me.OnRide ? (_me.Steering ? "riding the " : "a passenger on the ") + _me.Riding.kind.name : _me.Seated ? "sitting" : _corners != null ? "walking" : "standing")}.");
             var hands = Hands.Instance;
             if (hands != null && hands.Held != null) sb.Append($" You are holding {hands.HeldLabel}.");
             if (RoomStruct(me) is Room here) { string decor = DecorOf(here.id); if (decor.Length > 0) sb.Append($" This room has been decorated: {decor}."); }
@@ -1082,6 +1083,7 @@ RIGHT NOW (" + DateTime.Now.ToString("dddd HH:mm") + @")
             if (t != null) { _lookAt = t.transform; _lookPoint = t.point; }
             // (let go of this walk before reporting it: whatever she does next may start a new walk straight away, and
             // clearing it after would wipe that one out and leave her waiting on it for ever)
+            if (_me.Steering && _follow == null && !Ride.Outside(_me.transform.position)) StopRiding();
             var w = _walk;
             _walk = null;
             w?.TrySetResult(how);
@@ -1103,6 +1105,8 @@ RIGHT NOW (" + DateTime.Now.ToString("dddd HH:mm") + @")
                 Finish("you are at " + (_walkTarget != null ? _walkTarget.name : "the place"));
                 return;
             }
+            if (_me.OnRide && RideSteer(pos)) return;
+            if (_corners == null) return;
             if (ClimbLadder(pos)) return;
             while (_corner < _corners.Length - 1 && Vector3.Distance(Flat(_corners[_corner]), Flat(pos)) < 0.35f && Mathf.Abs(_corners[_corner].y - pos.y) < 1.2f) _corner++;
             var to = Flat(_corners[Mathf.Min(_corner, _corners.Length - 1)] - pos);

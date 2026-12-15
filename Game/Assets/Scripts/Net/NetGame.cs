@@ -311,6 +311,7 @@ namespace Together.Net
                 _w.Put(_me.head != null ? Mathf.DeltaAngle(0, _me.head.localEulerAngles.x) : 0f);      // signed: + is looking down
                 _w.Put((byte)((_me.Seated ? 1 : 0) | (MyWalk << 1)));      // sitting, and the way I walk
                 PutHands();
+                PutRide();
                 _client.SendToOthers(_w, DeliveryMethod.Sequenced);
             }
 
@@ -426,6 +427,7 @@ namespace Together.Net
                     p.SetTarget(pos, syaw, spitch, (sbits & 1) != 0);
                     p.Walk = sbits >> 1;
                     ReadHands(p, r);
+                    ReadRide(p, r);
                     break;
                 }
                 case MsgMood:
@@ -553,7 +555,7 @@ namespace Together.Net
         {
             var kb = Keyboard.current;
             if (kb == null) return;
-            if (Controls.DownAlways("chat") && !_menu && !Together.Phone.PhoneHub.KeyboardTaken)
+            if (Controls.DownAlways("chat") && !_menu && !Together.UI.FramePicker.IsOpen && !Together.Phone.PhoneHub.KeyboardTaken)
             {
                 if (_typing)
                 {
@@ -577,7 +579,7 @@ namespace Together.Net
             // chat lines, bottom left, on a soft dark panel (white text alone was lost against light walls and sky)
             _faintStyle ??= new GUIStyle(GUI.skin.label);
             _faintStyle.fontSize = Mathf.Max(8, Mathf.RoundToInt((GUI.skin.label.fontSize > 0 ? GUI.skin.label.fontSize : 13) * 0.72f));
-            var shown = new List<(string text, bool faint, float alpha, float width)>();
+            var shown = new List<(string text, bool faint, float alpha)>();
             float panelAlpha = 0, widest = 0;
             for (int i = _chat.Count - 1; i >= 0 && shown.Count < 12; i--)
             {
@@ -585,10 +587,13 @@ namespace Together.Net
                 if (left < 0 && !_typing) continue;
                 float a = _typing ? 1f : Mathf.Clamp01(left / 1f);      // the last second fades out
                 var style = _chat[i].faint ? _faintStyle : GUI.skin.label;
-                float wd = Mathf.Min(680f, style.CalcSize(new GUIContent(_chat[i].text)).x);
-                shown.Add((_chat[i].text, _chat[i].faint, a, wd));
+                var rows = ChatRows(_chat[i].text, _chat[i].faint, style);
+                for (int k = rows.Count - 1; k >= 0 && shown.Count < 12; k--)
+                {
+                    shown.Add((rows[k], _chat[i].faint, a));
+                    widest = Mathf.Max(widest, ChatWidth(rows[k], style));
+                }
                 panelAlpha = Mathf.Max(panelAlpha, a);
-                widest = Mathf.Max(widest, wd);
             }
             float y = 720 - 70;
             if (shown.Count > 0)
@@ -605,19 +610,15 @@ namespace Together.Net
                 var r = l.faint ? new Rect(22, y + 4, 700, 20) : new Rect(22, y, 700, 24);
                 var was = GUI.color;
                 // a slight shadow under each line, then the line (only-just-heard lines smaller and paler)
-                GUI.color = new Color(0, 0, 0, l.alpha * 0.55f);
-                GUI.Label(new Rect(r.x + 1, r.y + 1, r.width, r.height), l.text, style);
-                GUI.color = new Color(1, 1, 1, l.alpha * (l.faint ? 0.7f : 1f));
-                GUI.Label(r, l.text, style);
+                DrawChat(new Rect(r.x + 1, r.y + 1, r.width, r.height), l.text, style, new Color(0, 0, 0, l.alpha * 0.55f), true);
+                DrawChat(r, l.text, style, new Color(1, 1, 1, l.alpha * (l.faint ? 0.7f : 1f)), false);
                 GUI.color = was;
                 y -= l.faint ? 17 : 22;
             }
             if (_typing)
             {
                 GUI.Box(new Rect(14, 720 - 48, 532, 34), GUIContent.none, ChatPanel);
-                GUI.SetNextControlName("chat");
-                _chatLine = GUI.TextField(new Rect(20, 720 - 44, 520, 26), _chatLine, 300);
-                GUI.FocusControl("chat");
+                ChatField(new Rect(20, 720 - 44, 520, 26));
             }
         }
 

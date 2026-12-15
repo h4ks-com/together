@@ -131,6 +131,10 @@ namespace Together.Net
 
         /// <summary>The key of what they are carrying in their hand (null: nothing).</summary>
         [System.NonSerialized] public string carrying;
+        /// <summary>What they are riding (or wheeling), and their place on it.</summary>
+        [System.NonSerialized] public string rideKey;
+        [System.NonSerialized] public int rideSeat;
+        [System.NonSerialized] public byte rideBell;
         public bool HandsOut => _rightOn || _leftOn;
         public float LookPitch => _targetPitch;
         bool _rightOn, _leftOn;
@@ -159,6 +163,7 @@ namespace Together.Net
             if (body != null)
             {
                 float v = new Vector2(transform.position.x - before.x, transform.position.z - before.z).magnitude / Mathf.Max(Time.deltaTime, 1e-4f);
+                if (rideKey != null && rideSeat != Together.Build.Ride.Wheeled) v = 0;      // (carried along: their legs aren't walking)
                 body.speed = Mathf.Lerp(body.speed, v, 1f - Mathf.Exp(-10f * Time.deltaTime));
                 body.pitch = Mathf.DeltaAngle(0, _targetPitch);
                 body.seated = Seated;

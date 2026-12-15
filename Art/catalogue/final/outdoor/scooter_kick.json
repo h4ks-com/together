@@ -1,0 +1,51 @@
+{
+ "id": "scooter_kick",
+ "cat": "outdoor",
+ "size": [
+  1.02,
+  0.413,
+  0.989
+ ],
+ "tris": 10288,
+ "tris_modelled": 10288,
+ "materials": {
+  "paint_ride_frame": "#3FA7A0",
+  "rubber_ride_griptape": "#35343A",
+  "metal_ride_chrome": "#D3D7DF",
+  "metal_ride_dark": "#34333B",
+  "rubber_ride_wheel": "#F0EEE8",
+  "rubber_ride_black": "#2B2A30"
+ },
+ "marks": {
+  "grip_l": [
+   0.61,
+   0.978,
+   0.142
+  ],
+  "grip_r": [
+   0.61,
+   0.978,
+   0.858
+  ],
+  "head_top": [
+   0.755,
+   0.364,
+   0.5
+  ],
+  "head_bot": [
+   0.789,
+   0.223,
+   0.5
+  ],
+  "foot_f": [
+   0.559,
+   0.099,
+   0.5
+  ],
+  "foot_b": [
+   0.324,
+   0.099,
+   0.5
+  ]
+ }
+}

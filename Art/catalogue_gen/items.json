@@ -1277,13 +1277,6 @@
    "faces": 4000
   },
   {
-   "id": "skateboard",
-   "cat": "toys",
-   "p": "skateboard with stickers",
-   "size": 0.8,
-   "faces": 3000
-  },
-  {
    "id": "yoga_mat",
    "cat": "toys",
    "p": "rolled yoga mat",
@@ -1366,13 +1359,6 @@
    "p": "metal watering can",
    "size": 0.4,
    "faces": 3000
-  },
-  {
-   "id": "bicycle",
-   "cat": "outdoor",
-   "p": "pastel city bicycle with basket",
-   "size": 1.7,
-   "faces": 10000
   },
   {
    "id": "mailbox",
@@ -4872,7 +4858,7 @@
    "id": "sm_fascia",
    "cat": "street",
    "p": "shop-front name board with a lit trough over it, blank face for the name",
-   "size": 9.0,
+   "size": 9,
    "faces": 8000
   },
   {
@@ -5049,6 +5035,83 @@
    "p": "folded tea towel, red and white stripes",
    "size": 0.22,
    "faces": 1500
+  },
+  {
+   "id": "bicycle",
+   "cat": "outdoor",
+   "p": "city bicycle with a basket",
+   "size": 1.75,
+   "faces": 90000
+  },
+  {
+   "id": "bike_road",
+   "cat": "outdoor",
+   "p": "road bike",
+   "size": 1.66,
+   "faces": 90000
+  },
+  {
+   "id": "bike_mountain",
+   "cat": "outdoor",
+   "p": "mountain bike",
+   "size": 1.78,
+   "faces": 90000
+  },
+  {
+   "id": "bike_bmx",
+   "cat": "outdoor",
+   "p": "BMX bike",
+   "size": 1.42,
+   "faces": 90000
+  },
+  {
+   "id": "bike_kids",
+   "cat": "outdoor",
+   "p": "children's bike with stabilisers",
+   "size": 1.12,
+   "faces": 90000
+  },
+  {
+   "id": "bike_tandem",
+   "cat": "outdoor",
+   "p": "tandem bicycle for two",
+   "size": 2.45,
+   "faces": 90000
+  },
+  {
+   "id": "bike_cargo",
+   "cat": "outdoor",
+   "p": "cargo bike with a seat in the box",
+   "size": 2.5,
+   "faces": 90000
+  },
+  {
+   "id": "skateboard",
+   "cat": "toys",
+   "p": "skateboard",
+   "size": 0.8,
+   "faces": 90000
+  },
+  {
+   "id": "longboard",
+   "cat": "outdoor",
+   "p": "longboard",
+   "size": 1.05,
+   "faces": 90000
+  },
+  {
+   "id": "penny_board",
+   "cat": "outdoor",
+   "p": "penny board",
+   "size": 0.57,
+   "faces": 90000
+  },
+  {
+   "id": "scooter_kick",
+   "cat": "outdoor",
+   "p": "kick scooter",
+   "size": 0.98,
+   "faces": 90000
   }
  ]
 }

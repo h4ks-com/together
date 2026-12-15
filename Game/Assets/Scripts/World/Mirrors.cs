@@ -8,7 +8,7 @@ namespace Together.World
 {
     /// <summary>
     /// Mirrors that really reflect. Every piece of mirror glass in the house and on placed furniture (anything drawn
-    /// with the "mirror" material) is found, and each frame the nearest two that I can actually see are filmed from
+    /// with the "mirror" material) is found, and each frame the nearest three that I can actually see are filmed from
     /// behind the glass and shown in it: the room, the others, and me (my own head is shown whole while a mirror has me
     /// in it). The rest keep their soft stand-in shine until I get closer. Other cameras (phone photos, Cappie's eyes,
     /// the reflections themselves) see the stand-in.
@@ -16,7 +16,7 @@ namespace Together.World
     [DefaultExecutionOrder(11500)]      // after bodies have put the eyes where they are this frame, and after the models have turned their eyes and settled their hair
     public class Mirrors : MonoBehaviour
     {
-        public const int Live = 2;
+        public const int Live = 3;
         const float Reach = 16f;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
@@ -36,6 +36,19 @@ namespace Together.World
             public Material mat;
             public float dist;
             public int slot = -1;
+            /// <summary>Glass with two faces (a thin slab): half its thickness. It reflects from whichever side it is looked at.</summary>
+            public float half;
+            /// <summary>The thing it is part of: its own frame, stand or basin never counts as standing in the way.</summary>
+            public Transform own;
+
+            public void Face(Vector3 eye, out Vector3 p, out Vector3 n)
+            {
+                var t = r.transform;
+                p = t.TransformPoint(centre); n = t.TransformDirection(normal).normalized;
+                if (half <= 0) return;
+                if (Vector3.Dot(eye - p, n) < 0) n = -n;
+                p += n * half;
+            }
         }
 
         static Mirrors _i;
@@ -93,27 +106,61 @@ namespace Together.World
             var mats = r.sharedMaterials;
             int sub = -1;
             for (int i = 0; i < mats.Length; i++) if (IsMirror(mats[i])) { sub = i; break; }
-            if (sub < 0) return;
+            if (sub < 0) { Glaze(r); return; }
             if (_shader == null) _shader = Resources.Load<Shader>("Shaders/Mirror") ?? Shader.Find("Together/Mirror");
             if (_shader == null) return;
             Known.Add(r);
-            if (!Plane(r, sub, out var centre, out var normal)) return;
-            var g = new Glass { r = r, centre = centre, normal = normal, plain = mats, mat = new Material(_shader) { name = "mirror live" } };
+            if (!Plane(r, sub, out var centre, out var normal, out float half)) return;
+            var g = new Glass { r = r, centre = centre, normal = normal, half = half, own = Own(r.transform), plain = mats, mat = new Material(_shader) { name = "mirror live" } };
             g.live = (Material[])mats.Clone();
             for (int i = 0; i < mats.Length; i++) if (IsMirror(mats[i])) g.live[i] = g.mat;
             All.Add(g);
             Debug.Log($"[Mirrors] {r.name}: glass at {r.transform.TransformPoint(centre):0.00}, facing {r.transform.TransformDirection(normal).normalized:0.00}");
         }
 
-        /// <summary>Where the glass is and which way it faces, in the renderer's own space. A flat sheet says so itself;
-        /// a thin slab (two faces and an edge) is flat across its thinnest way, facing whichever side has the room.</summary>
-        static bool Plane(Renderer r, int sub, out Vector3 centre, out Vector3 normal)
+        static Transform Own(Transform t)
         {
-            centre = Vector3.zero; normal = Vector3.forward;
+            var p = t.GetComponentInParent<Together.Build.Placed>();
+            if (p != null) return p.transform;
+            var c = t.GetComponentInParent<Collider>();      // (one standing in the shop, or in a neighbour's house)
+            return c != null ? c.transform : t;
+        }
+
+        /// <summary>The ornate mirror came with its glass painted on: it gets a real sheet of it.</summary>
+        void Glaze(Renderer r)
+        {
+            bool ornate = false;
+            foreach (var m in r.sharedMaterials) if (m != null && m.name.StartsWith("cc0_ornate_mirror")) ornate = true;
+            if (!ornate || r.transform.Find("Glass") != null) return;
+            Known.Add(r);
+            const float w = 0.207f, lo = 0.035f, hi = 0.557f, z = -0.0045f;
+            var mesh = new Mesh { name = "mirror glass" };
+            mesh.vertices = new[] { new Vector3(-w, lo, z), new Vector3(w, lo, z), new Vector3(w, hi, z), new Vector3(-w, hi, z) };
+            mesh.triangles = new[] { 0, 1, 2, 0, 2, 3 };
+            mesh.normals = new[] { Vector3.forward, Vector3.forward, Vector3.forward, Vector3.forward };
+            mesh.RecalculateBounds();
+            var go = new GameObject("Glass") { layer = r.gameObject.layer };
+            go.transform.SetParent(r.transform, false);
+            var own = Own(r.transform);      // (the sheet is laid out in the mirror's own space: up is up, its front is +z)
+            go.transform.SetPositionAndRotation(own.position, own.rotation);
+            go.AddComponent<MeshFilter>().sharedMesh = mesh;
+            var mr = go.AddComponent<MeshRenderer>();
+            var plain = new Material(Shader.Find("Together/Painted") ?? Shader.Find("Universal Render Pipeline/Lit")) { name = "mirror" };
+            plain.SetColor("_BaseColor", new Color(0.8f, 0.86f, 0.9f));
+            mr.sharedMaterial = plain;
+            Consider(mr);
+        }
+
+        /// <summary>Where the glass is and which way it faces, in the renderer's own space. A flat sheet says so itself;
+        /// a thin slab (two faces and an edge) is flat across its thinnest way, and faces whoever is looking (half: half
+        /// its thickness).</summary>
+        static bool Plane(Renderer r, int sub, out Vector3 centre, out Vector3 normal, out float half)
+        {
+            centre = Vector3.zero; normal = Vector3.forward; half = 0;
             var t = r.transform;
             var mf = r.GetComponent<MeshFilter>();
             var mesh = mf != null ? mf.sharedMesh : null;
-            Vector3 wc, wn; bool sure = false;
+            Vector3 wc, wn;
             if (mesh != null && mesh.isReadable && sub < mesh.subMeshCount && !r.isPartOfStaticBatch)
             {
                 var v = mesh.vertices; var tris = mesh.GetTriangles(sub);
@@ -137,34 +184,17 @@ namespace Together.World
                 var size = hi - lo;
                 Vector3 axis = size.x <= size.y && size.x <= size.z ? Vector3.right : size.y <= size.z ? Vector3.up : Vector3.forward;
                 wc = t.TransformPoint((lo + hi) / 2); wn = t.TransformDirection(axis).normalized;
-                float half = Vector3.Dot(Vector3.Scale(size, axis), Vector3.one) * 0.5f * t.lossyScale.x;
-                Side(ref wc, ref wn, half);
-                sure = true;
+                half = Mathf.Max(1e-4f, Vector3.Dot(Vector3.Scale(size, axis), Vector3.one) * 0.5f * t.lossyScale.x);
             }
             else
             {
                 var b = r.bounds; var size = b.size;
                 Vector3 axis = size.x <= size.y && size.x <= size.z ? Vector3.right : size.y <= size.z ? Vector3.up : Vector3.forward;
                 wc = b.center; wn = axis;
-                Side(ref wc, ref wn, Vector3.Dot(size, axis) * 0.5f);
-                sure = true;
+                half = Mathf.Max(1e-4f, Vector3.Dot(size, axis) * 0.5f);
             }
-            if (!sure) return false;
             centre = t.InverseTransformPoint(wc); normal = t.InverseTransformDirection(wn).normalized;
             return true;
-        }
-
-        /// <summary>Turns the normal toward the side with the most open room in front of it, and moves the centre to that face.</summary>
-        static void Side(ref Vector3 c, ref Vector3 n, float half)
-        {
-            Vector3 at = c;
-            float Open(Vector3 dir)
-            {
-                var from = at + dir * (half + 0.03f);
-                return Physics.Raycast(from, dir, out var hit, 8f, ~0, QueryTriggerInteraction.Ignore) ? hit.distance : 8f;
-            }
-            if (Open(-n) > Open(n)) n = -n;
-            c += n * half;
         }
 
         // ------------------------------------------------------------------ each frame
@@ -188,14 +218,13 @@ namespace Together.World
             {
                 g.slot = -1;
                 if (g.r == null || !g.r.enabled || !g.r.gameObject.activeInHierarchy) continue;
-                var t = g.r.transform;
-                Vector3 p = t.TransformPoint(g.centre), n = t.TransformDirection(g.normal).normalized;
+                g.Face(eye, out var p, out var n);
                 float front = Vector3.Dot(eye - p, n);
                 g.dist = Vector3.Distance(eye, p);
                 if (front < 0.03f || g.dist > Reach) continue;
                 var b = g.r.bounds;
                 if (!GeometryUtility.TestPlanesAABB(planes, b)) continue;
-                if (!InSight(eye, p + n * 0.04f, b, n)) continue;
+                if (!InSight(eye, p + n * 0.04f, b, n, g.own)) continue;
                 seen.Add(g);
             }
             seen.Sort((a, b) => a.dist.CompareTo(b.dist));
@@ -223,8 +252,7 @@ namespace Together.World
             foreach (var g in All)
             {
                 if (g.r == null || !g.r.enabled || !g.r.gameObject.activeInHierarchy) continue;
-                var t = g.r.transform;
-                Vector3 p = t.TransformPoint(g.centre), n = t.TransformDirection(g.normal).normalized;
+                g.Face(eyes, out var p, out var n);
                 float front = Vector3.Dot(eyes - p, n);
                 if (front < 0.15f || front > 5f) continue;
                 var foot = eyes - n * front;      // their face appears here on the glass
@@ -237,19 +265,31 @@ namespace Together.World
             return any;
         }
 
-        static bool InSight(Vector3 eye, Vector3 p, Bounds b, Vector3 n)
+        static bool InSight(Vector3 eye, Vector3 p, Bounds b, Vector3 n, Transform own)
         {
             // the middle, or failing that a point toward each end of it
             Vector3 e = b.extents * 0.7f;
             Vector3 a = Vector3.ProjectOnPlane(new Vector3(e.x, e.y, e.z), n), c = Vector3.ProjectOnPlane(new Vector3(-e.x, e.y, e.z), n);
-            return Clear(eye, p) || Clear(eye, p + a) || Clear(eye, p - a) || Clear(eye, p + c) || Clear(eye, p - c);
+            return Clear(eye, p, own) || Clear(eye, p + a, own) || Clear(eye, p - a, own) || Clear(eye, p + c, own) || Clear(eye, p - c, own);
         }
 
-        static bool Clear(Vector3 eye, Vector3 p)
+        static readonly RaycastHit[] _between = new RaycastHit[32];
+
+        /// <summary>Nothing between: the mirror's own frame, basin or stand doesn't count, nor my own body or what I hold.</summary>
+        static bool Clear(Vector3 eye, Vector3 p, Transform own)
         {
             var d = p - eye; float len = d.magnitude;
             if (len < 0.3f) return true;
-            return !Physics.Raycast(eye, d / len, len - 0.2f, ~0, QueryTriggerInteraction.Ignore);
+            int n = Physics.RaycastNonAlloc(eye, d / len, _between, len - 0.2f, ~0, QueryTriggerInteraction.Ignore);
+            for (int i = 0; i < n; i++)
+            {
+                var c = _between[i].collider;
+                if (c is CharacterController || own != null && c.transform.IsChildOf(own)) continue;
+                var part = c.bounds.size;
+                if (part.x * part.y * part.z < 0.03f) continue;      // (a tap, a bottle on the shelf in front of it)
+                return false;
+            }
+            return true;
         }
 
         void Ready(Camera main)
@@ -271,9 +311,8 @@ namespace Together.World
 
         void Film(Camera main, Glass g, int slot)
         {
-            var t = g.r.transform;
-            Vector3 p = t.TransformPoint(g.centre), n = t.TransformDirection(g.normal).normalized;
             var mt = main.transform;
+            g.Face(mt.position, out var p, out var n);
             // the camera goes where my reflection's eyes are, looking back out through the glass (a true turn, not a
             // mirror image: the shader turns the picture over, which comes to the same and keeps every face the right way out)
             Vector3 eye = mt.position - 2f * Vector3.Dot(mt.position - p, n) * n;

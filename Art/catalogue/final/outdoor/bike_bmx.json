@@ -1,0 +1,48 @@
+{
+ "id": "bike_bmx",
+ "cat": "outdoor",
+ "size": [
+  1.44,
+  0.733,
+  0.925
+ ],
+ "tris": 15548,
+ "tris_modelled": 15548,
+ "materials": {
+  "paint_ride_frame": "#F2C230",
+  "metal_ride_chrome": "#D3D7DF",
+  "metal_ride_dark": "#34333B",
+  "rubber_ride_black": "#2B2A30",
+  "rubber_ride_tyre": "#2C2B31",
+  "paint_ride_accent": "#2A292F",
+  "glass_ride_lens": "#F6F1DC",
+  "leather_ride_grip": "#D8473F"
+ },
+ "marks": {
+  "seat": [
+   0.333,
+   0.726,
+   0.5
+  ],
+  "grip_l": [
+   0.654,
+   0.976,
+   0.079
+  ],
+  "grip_r": [
+   0.654,
+   0.976,
+   0.921
+  ],
+  "head_top": [
+   0.656,
+   0.681,
+   0.5
+  ],
+  "head_bot": [
+   0.681,
+   0.562,
+   0.5
+  ]
+ }
+}

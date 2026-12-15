@@ -16,7 +16,7 @@ namespace Together.Player
     /// stand. E on a door opens or shuts it; E on a jacket puts it on.
     /// </summary>
     [RequireComponent(typeof(CharacterController))]
-    public class FirstPersonController : MonoBehaviour
+    public partial class FirstPersonController : MonoBehaviour
     {
         public Transform head;
         public float walkSpeed = 2.4f;
@@ -52,6 +52,7 @@ namespace Together.Player
         void Awake()
         {
             _cc = GetComponent<CharacterController>();
+            _cc.minMoveDistance = 0f;      // (or at a very high frame rate the small steps of setting off are thrown away)
             _lastSafe = transform.position;
             _yaw = transform.eulerAngles.y;
             _eye = eyeHeight;
@@ -120,7 +121,7 @@ namespace Together.Player
             if (!aiDriven) Controls.Suspended = !active;
             if (!active || aiDriven) HandsHeld = HandsTurning = false;
             Vector3 wish = Vector3.zero;
-            if (aiDriven) { if (!Seated) wish = Vector3.ClampMagnitude(aiMove, runSpeed); }
+            if (aiDriven) { if (!Seated && !OnRide) wish = Vector3.ClampMagnitude(aiMove, runSpeed); }
             else if (active)
             {
                 // using your hands: the mouse moves the hand instead of the view, and E picks a hand instead of using things
@@ -143,13 +144,15 @@ namespace Together.Player
                     if (Together.Net.NetGame.Instance != null) Together.Net.NetGame.Instance.RequestWear(null);
                     else if (Wardrobe.Instance != null) Wardrobe.Instance.TakeOff(playerId);
                 }
-                if (!Seated)
+                if (!Seated && !OnRide)
                 {
                     float x = (Controls.Held("right") ? 1 : 0) - (Controls.Held("left") ? 1 : 0);
                     float z = (Controls.Held("forward") ? 1 : 0) - (Controls.Held("back") ? 1 : 0);
                     wish = Vector3.ClampMagnitude(new Vector3(x, 0, z), 1f) * (Controls.Held("run") ? runSpeed : walkSpeed);
                 }
             }
+
+            if (RideStep(active)) return;
 
             // sitting: the body faces out from the seat and stays put; only the head turns (as far as a neck goes)
             float headTurn = 0;
@@ -160,24 +163,7 @@ namespace Together.Player
             }
             transform.rotation = Quaternion.Euler(0, Seated ? _seatYaw : _yaw, 0);
             _eye = Mathf.Lerp(_eye, Seated ? seatedEyeHeight : eyeHeight, 1f - Mathf.Exp(-9f * Time.deltaTime));
-            if (head != null)
-            {
-                head.localPosition = new Vector3(0, _eye, 0);
-                head.localRotation = Quaternion.Euler(_pitch, headTurn, 0);
-                if (ThirdPerson)
-                {
-                    // behind and a little above the head, pulled in when a wall or ceiling is in the way
-                    var pivot = transform.position + Vector3.up * (_eye + 0.12f);
-                    var back = -(head.rotation * Vector3.forward);
-                    const float want = 2.6f;
-                    float dist = want;
-                    if (Physics.SphereCast(pivot, 0.2f, back, out var hitBack, want, ~0, QueryTriggerInteraction.Ignore) && !hitBack.collider.transform.IsChildOf(transform))
-                        dist = Mathf.Max(0.35f, hitBack.distance - 0.05f);
-                    _camDist = dist < _camDist ? dist : Mathf.Lerp(_camDist, dist, 1f - Mathf.Exp(-6f * Time.deltaTime));
-                    head.position = pivot + back * _camDist + Vector3.up * 0.15f;
-                }
-                else _camDist = 0;
-            }
+            PlaceHead(headTurn);
 
             if (Seated)
             {
@@ -200,6 +186,24 @@ namespace Together.Player
                 _velocity = Vector3.zero;
             }
             _cc.Move((_velocity + Vector3.up * _fall) * Time.deltaTime);
+        }
+
+        /// <summary>The camera: at my eyes, turned this far from the way my body faces, or behind my head.</summary>
+        void PlaceHead(float headTurn)
+        {
+            if (head == null) return;
+            head.localPosition = new Vector3(0, _eye, 0);
+            head.localRotation = Quaternion.Euler(_pitch, headTurn, 0);
+            if (!ThirdPerson) { _camDist = 0; return; }
+            // behind and a little above the head, pulled in when a wall or ceiling is in the way
+            var pivot = transform.position + Vector3.up * (_eye + 0.12f);
+            var back = -(head.rotation * Vector3.forward);
+            float want = OnRide ? 3.4f : 2.6f;
+            float dist = want;
+            if (Physics.SphereCast(pivot, 0.2f, back, out var hitBack, want, ~0, QueryTriggerInteraction.Ignore) && !hitBack.collider.transform.IsChildOf(transform))
+                dist = Mathf.Max(0.35f, hitBack.distance - 0.05f);
+            _camDist = dist < _camDist ? dist : Mathf.Lerp(_camDist, dist, 1f - Mathf.Exp(-6f * Time.deltaTime));
+            head.position = pivot + back * _camDist + Vector3.up * 0.15f;
         }
 
         /// <summary>The first thing in my line of sight, within reach, that isn't me.</summary>
@@ -236,6 +240,7 @@ namespace Together.Player
         void ToggleSeat()
         {
             if (Seated) { StandUp(); return; }
+            if (Riding != null) { UseRide(); return; }
             // pushing a trolley: Use on something with its own use (goods on a shelf, a till, a door) does that; on
             // anything else (the floor, a wall, nothing) it lets go. (The trolley itself can't be pointed at while it is
             // pushed: it gives up its colliders so it doesn't trip you.)
@@ -258,6 +263,7 @@ namespace Together.Player
         public void Warp(Vector3 to)
         {
             if (Seated) return;
+            if (Riding != null) GetOff();
             _cc.enabled = false;
             transform.position = to;
             _cc.enabled = true;

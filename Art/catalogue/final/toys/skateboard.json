@@ -2,19 +2,33 @@
  "id": "skateboard",
  "cat": "toys",
  "size": [
-  0.8,
-  0.2,
-  0.105
+  0.805,
+  0.208,
+  0.154
  ],
- "tris": 1634,
- "tris_modelled": 1634,
+ "tris": 8672,
+ "tris_modelled": 8672,
  "materials": {
-  "wood_skate_deck": "#E9C896",
-  "rubber_skate_grip": "#3E3A44",
-  "paint_skate_star": "#FFE27A",
-  "paint_skate_mint": "#9FE3CF",
-  "paint_skate_blue": "#8EC7F2",
-  "metal_skate_truck": "#C8CCD6",
-  "rubber_skate_wheel": "#F7A3C0"
+  "wood_ride_maple": "#D9AE78",
+  "paint_ride_deck": "#2F6FB0",
+  "rubber_ride_griptape": "#35343A",
+  "metal_ride_chrome": "#D3D7DF",
+  "metal_ride_dark": "#34333B",
+  "plastic_ride_red": "#C9343A",
+  "paint_ride_accent": "#F2B632",
+  "paint_ride_print": "#E4572E",
+  "rubber_ride_wheel": "#F4F1E8"
+ },
+ "marks": {
+  "foot_f": [
+   0.714,
+   0.682,
+   0.5
+  ],
+  "foot_b": [
+   0.217,
+   0.682,
+   0.5
+  ]
  }
 }

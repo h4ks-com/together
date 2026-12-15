@@ -38,7 +38,7 @@ namespace Together.Cooking
             string cat = Wares.Category(cid);
             float big = Mathf.Max(s.x, s.y, s.z);
             if (s.y < 0.05f && Mathf.Max(s.x, s.z) > 0.6f) { kind = "roll"; return new Vector3(Mathf.Min(s.x, s.z) + 0.06f, 0.24f, 0.24f); }
-            if (big <= 0.6f || Shaped.Contains(cat)) { kind = "parcel"; return s + Vector3.one * 0.06f; }
+            if (big <= 0.6f || Shaped.Contains(cat) || Ride.KindOf(cid) is Ride.Kind wheels && wheels.Foot) { kind = "parcel"; return s + Vector3.one * 0.06f; }
             kind = "flat";
             var d = new[] { s.x, s.y, s.z }.OrderByDescending(v => v).ToArray();
             float L = Mathf.Min(d[0], 2.1f) + 0.04f, W = Mathf.Min(d[1], 0.78f) + 0.04f;

@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using System.Security.Cryptography;
 using UnityEngine;
 
@@ -30,11 +31,14 @@ namespace Together.Phone
             int at = catalogueId.IndexOf("#photo=", StringComparison.Ordinal);
             if (at < 0) return catalogueId;
             photo = catalogueId.Substring(at + 7);
-            if (photo.Length == 0 || photo.Length > 64) photo = null;
+            if (photo.Length == 0 || photo.Length > 1000) photo = null;
             return catalogueId.Substring(0, at);
         }
 
-        public static bool Have(string hash) => File.Exists(PathOf(hash));
+        /// <summary>A photo's name as this game makes them (it becomes a file name, so nothing else will do).</summary>
+        public static bool Good(string hash) => hash != null && hash.Length == 24 && hash.All(c => (c >= '0' && c <= '9') || (c >= 'a' && c <= 'f'));
+
+        public static bool Have(string hash) => Good(hash) && File.Exists(PathOf(hash));
         public static string PathOf(string hash) => Path.Combine(Folder, hash + ".jpg");
 
         public static byte[] Bytes(string hash) => Have(hash) ? File.ReadAllBytes(PathOf(hash)) : null;
@@ -42,7 +46,7 @@ namespace Together.Phone
         /// <summary>Keeps a photo that has arrived, and puts it on every frame that was waiting for it.</summary>
         public static void Store(string hash, byte[] jpg)
         {
-            if (string.IsNullOrEmpty(hash) || jpg == null || jpg.Length == 0) return;
+            if (!Good(hash) || jpg == null || jpg.Length == 0) return;
             try
             {
                 Directory.CreateDirectory(Folder);
@@ -52,21 +56,32 @@ namespace Together.Phone
             if (Waiting.TryGetValue(hash, out var list))
             {
                 Waiting.Remove(hash);
-                foreach (var go in list) if (go != null) Apply(go, hash);
+                foreach (var go in list)
+                {
+                    if (go == null) continue;
+                    var f = go.GetComponent<PhotoFrame>();
+                    if (f != null) f.Set(f.Photos); else Apply(go, hash);
+                }
             }
         }
 
-        /// <summary>Puts the photo on a frame's picture (or waits for it to arrive).</summary>
-        public static void Apply(GameObject frame, string hash)
+        public static void WaitFor(string hash, GameObject frame)
         {
-            if (frame == null || string.IsNullOrEmpty(hash)) return;
+            if (!Waiting.TryGetValue(hash, out var list)) Waiting[hash] = list = new List<GameObject>();
+            if (!list.Contains(frame)) list.Add(frame);
+        }
+
+        /// <summary>Puts the photo (or photos, with commas between) on a frame's picture, or waits for it to arrive.</summary>
+        public static void Apply(GameObject frame, string hash, string catalogueId = null)
+        {
+            if (frame == null) return;
+            var own = PhotoFrame.On(frame, catalogueId);
+            if (own != null) { own.Set(hash); return; }
+            if (string.IsNullOrEmpty(hash)) return;
+            hash = hash.Split(',')[0];
+            if (!Good(hash)) return;
             var tex = Texture(hash);
-            if (tex == null)
-            {
-                if (!Waiting.TryGetValue(hash, out var list)) Waiting[hash] = list = new List<GameObject>();
-                list.Add(frame);
-                return;
-            }
+            if (tex == null) { WaitFor(hash, frame); return; }
             bool any = false;
             foreach (var r in frame.GetComponentsInChildren<Renderer>(true))
             {
@@ -119,7 +134,7 @@ namespace Together.Phone
             r.materials = mats;
         }
 
-        static Texture2D Texture(string hash)
+        public static Texture2D Texture(string hash)
         {
             if (Loaded.TryGetValue(hash, out var t) && t != null) return t;
             var bytes = Bytes(hash);
@@ -130,27 +145,42 @@ namespace Together.Phone
             return t;
         }
 
-        /// <summary>A photo cropped to the frame's usual shape (4:5 portrait) and sized for printing, as JPEG.</summary>
-        public static byte[] PrepareForPrint(byte[] photo)
+        /// <summary>A picture made ready to go in a frame, as JPEG: its own shape, no bigger than it need be. Null: not a picture.</summary>
+        public static byte[] Prepare(byte[] picture)
         {
-            var src = new Texture2D(2, 2);
-            if (!src.LoadImage(photo)) return photo;
-            float want = 4f / 5f;
-            int w = src.width, h = src.height;
-            int cw = w, ch = h;
-            if ((float)w / h > want) cw = Mathf.RoundToInt(h * want); else ch = Mathf.RoundToInt(w / want);
-            var rt = RenderTexture.GetTemporary(800, 1000, 0);
-            Graphics.Blit(src, rt, new Vector2((float)cw / w, (float)ch / h), new Vector2((w - cw) / 2f / w, (h - ch) / 2f / h));
-            var prev = RenderTexture.active;
-            RenderTexture.active = rt;
-            var outTex = new Texture2D(800, 1000, TextureFormat.RGB24, false);
-            outTex.ReadPixels(new Rect(0, 0, 800, 1000), 0, 0);
-            outTex.Apply();
-            RenderTexture.active = prev;
-            RenderTexture.ReleaseTemporary(rt);
-            var jpg = outTex.EncodeToJPG(88);
+            const int Most = 1600;
+            var src = new Texture2D(2, 2, TextureFormat.RGBA32, false);
+            if (picture == null || picture.Length < 16 || !src.LoadImage(picture) || src.width < 4 || src.height < 4) { UnityEngine.Object.Destroy(src); return null; }
+            float k = Mathf.Min(1f, (float)Most / Mathf.Max(src.width, src.height));
+            int w = Mathf.Max(4, Mathf.RoundToInt(src.width * k)), h = Mathf.Max(4, Mathf.RoundToInt(src.height * k));
+            byte[] jpg;
+            if (k >= 1f && picture[0] == 0xFF && picture[1] == 0xD8 && picture.Length < 1200000) jpg = picture;
+            else if (SystemInfo.graphicsDeviceType == UnityEngine.Rendering.GraphicsDeviceType.Null) jpg = src.EncodeToJPG(86);
+            else
+            {
+                // halved until it is nearly there, so fine detail doesn't turn to speckle
+                var from = RenderTexture.GetTemporary(src.width, src.height, 0);
+                Graphics.Blit(src, from);
+                while (from.width / 2 >= w && from.height / 2 >= h)
+                {
+                    var half = RenderTexture.GetTemporary(from.width / 2, from.height / 2, 0);
+                    Graphics.Blit(from, half);
+                    RenderTexture.ReleaseTemporary(from);
+                    from = half;
+                }
+                var rt = RenderTexture.GetTemporary(w, h, 0);
+                Graphics.Blit(from, rt);
+                RenderTexture.ReleaseTemporary(from);
+                var prev = RenderTexture.active;
+                RenderTexture.active = rt;
+                var small = new Texture2D(w, h, TextureFormat.RGB24, false);
+                small.ReadPixels(new Rect(0, 0, w, h), 0, 0);
+                RenderTexture.active = prev;
+                RenderTexture.ReleaseTemporary(rt);
+                jpg = small.EncodeToJPG(86);
+                UnityEngine.Object.Destroy(small);
+            }
             UnityEngine.Object.Destroy(src);
-            UnityEngine.Object.Destroy(outTex);
             return jpg;
         }
     }
