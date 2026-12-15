@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Security.Cryptography;
+using System.Threading;
 using System.Threading.Tasks;
 using Together.Build;
 using UnityEngine;
@@ -65,7 +66,16 @@ namespace Together.Items
             Folder = Arg("-tg-items") ?? Path.Combine(Together.Platform.GameFolder, "Items");
             CacheFolder = Arg("-tg-itemscache") ?? Path.Combine(Application.persistentDataPath, "items");
             if (Array.IndexOf(Environment.GetCommandLineArgs(), "-tg-itemstest") >= 0) go.AddComponent<ItemsTest>();
+            SayWhereIAm();
             Scan();
+        }
+
+        /// <summary>Leaves a note of where this game is, so the Blender add-on finds it without being told (test copies don't).</summary>
+        static void SayWhereIAm()
+        {
+            if (Application.isEditor || Environment.GetCommandLineArgs().Any(a => a.StartsWith("-tg-", StringComparison.Ordinal))) return;
+            try { File.WriteAllText(Path.Combine(Application.persistentDataPath, "game_folder.txt"), Path.GetFullPath(Together.Platform.GameFolder)); }
+            catch (Exception e) { Debug.LogWarning("[Items] couldn't leave a note of where the game is: " + e.Message); }
         }
 
         static string Arg(string name)
@@ -175,6 +185,88 @@ namespace Together.Items
         {
             try { Directory.CreateDirectory(Folder); } catch (Exception) { }
             Application.OpenURL("file:///" + Folder.Replace('\\', '/'));
+        }
+
+        // ---------------------------------------------------------------- adding one by choosing its file
+
+        static bool _picking;
+
+        /// <summary>Asks for a .glb file with the computer's own "open" window and adds it. added: called once the thing
+        /// is loaded and can be placed. What went wrong, if anything did, is said on a card.</summary>
+        public static void Pick(Action<Entry> added)
+        {
+            if (_picking || _i == null) return;
+            _i.StartCoroutine(_i.Picking(added));
+        }
+
+        System.Collections.IEnumerator Picking(Action<Entry> added)
+        {
+            _picking = true;
+            string start = PlayerPrefs.GetString("items.from", "");
+            if (start == "" || !Directory.Exists(start)) start = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
+            Together.UI.FilePicker.Owner = Together.Platform.IsMac ? IntPtr.Zero : Together.UI.FilePicker.GameWindow();
+            string picked = null;
+            bool done = false;
+            // on its own thread: the game (and everyone's connection) carries on behind it
+            var th = new Thread(() =>
+            {
+                string got = null;
+                try { got = Together.Platform.PickFile("Choose a thing to add to the game", "3D models (.glb)\0*.glb\0\0", "glb", start); }
+                catch (Exception) { }
+                picked = got; Volatile.Write(ref done, true);
+            }) { IsBackground = true };
+            if (!Together.Platform.IsMac) th.SetApartmentState(ApartmentState.STA);
+            th.Start();
+            while (!Volatile.Read(ref done)) yield return null;
+            _picking = false;
+            if (string.IsNullOrEmpty(picked)) yield break;
+            string from = null;
+            try { from = Path.GetDirectoryName(picked); } catch (Exception) { }
+            if (!string.IsNullOrEmpty(from)) PlayerPrefs.SetString("items.from", from);
+            yield return Adding(picked, added);
+        }
+
+        /// <summary>Adds a file and waits for it to load, then says how it went.</summary>
+        public static System.Collections.IEnumerator Adding(string path, Action<Entry> added)
+        {
+            string name = GlbCheck.Clean(Path.GetFileName(path), 80);
+            if (!Add(path, out var e, out string why)) { Together.UI.Toasts.Tell("box", "Can't use " + name, char.ToUpper(why[0]) + why.Substring(1) + ".", "items", 10f); yield break; }
+            float until = Time.unscaledTime + 30f;
+            while (e.template == null && !e.failed && Time.unscaledTime < until) yield return null;
+            if (e.template == null) { Together.UI.Toasts.Tell("box", "Can't use " + name, "The model didn't load.", "items", 10f); yield break; }
+            string cat = CategoryOf(e);
+            Together.UI.Toasts.Tell("box", e.facts.name + " is in the game", "Click to set it down. It is under Your own" + (cat != OwnCategory ? " and " + char.ToUpper(cat[0]) + cat.Substring(1) : "") + " from now on.", "items", 8f);
+            added?.Invoke(e);
+        }
+
+        /// <summary>Copies a file into the Items folder, if the game can use it. A file already there is never written
+        /// over: the same thing again is the one already there, a different one by the same name gets a number.</summary>
+        public static bool Add(string path, out Entry entry, out string why)
+        {
+            entry = null;
+            byte[] bytes;
+            try
+            {
+                if (new FileInfo(path).Length > GlbCheck.MaxBytes) { why = $"it is {new FileInfo(path).Length / (1024 * 1024)} MB (at most {GlbCheck.MaxBytes / (1024 * 1024)} MB)"; return false; }
+                bytes = File.ReadAllBytes(path);
+            }
+            catch (Exception e) { why = "the file wouldn't open (" + GlbCheck.Clean(e.Message, 120) + ")"; return false; }
+            if (!GlbCheck.Check(bytes, out _, out why)) return false;
+            string hash = Hash(bytes);
+            if (!(ByHash.TryGetValue(hash, out var known) && known.own && File.Exists(known.path)))
+                try
+                {
+                    Directory.CreateDirectory(Folder);
+                    string stem = Path.GetFileNameWithoutExtension(path), to = Path.Combine(Folder, stem + ".glb");
+                    for (int n = 2; File.Exists(to) && Hash(File.ReadAllBytes(to)) != hash; n++) to = Path.Combine(Folder, stem + " " + n + ".glb");
+                    if (!File.Exists(to)) File.WriteAllBytes(to, bytes);
+                    File.SetLastWriteTimeUtc(to, DateTime.UtcNow.AddSeconds(-5));      // (whole already: the next look needn't wait for it)
+                }
+                catch (Exception e) { why = "it couldn't be copied into the Items folder (" + GlbCheck.Clean(e.Message, 120) + ")"; return false; }
+            Scan();
+            if (ByHash.TryGetValue(hash, out entry) && !entry.failed) { why = null; return true; }
+            why = "the model didn't load";
+            return false;
         }
 
         // ---------------------------------------------------------------- the folders

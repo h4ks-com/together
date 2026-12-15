@@ -6,9 +6,9 @@ mirror that reflects, a cupboard whose door opens and holds things, a frame that
 
 ## Install it (once)
 1. In Blender: **Edit > Preferences > Get Extensions**, then the arrow at the top right: **Install from Disk...**
-2. Choose `together_items-1.0.0.zip` (it is in the game's `Tools/blender_addon` folder).
-3. Still in Preferences, under **Add-ons**, open **Together items** and set **Game folder** to the folder
-   `Together.exe` is in. (Only needed for "Export and send to the game".)
+2. Choose `together_items-1.1.0.zip` (it is in the game's `Tools/blender_addon` folder).
+3. Start the game once. It leaves a note of where it is, and the add-on finds it. (To use another copy of the game,
+   set **Game folder** in Preferences, **Add-ons**, **Together items**.)
 
 ## Make a thing
 1. In the 3D view press **N** and open the **Together** tab.
@@ -44,11 +44,13 @@ from the selection** takes off everything on what is selected.
 1. **Check** lists anything that would go wrong in the game, in plain words: its size in metres, too many triangles,
    not standing on the ground, no front, scale that isn't applied, missing or oversized pictures. Most have a
    **Fix** button; **Fix everything it can** does them all.
-2. **Export** writes one `.glb` file (beside your .blend, or in the folder you choose). **Export and send to the game**
-   also copies it into the game's `Items` folder.
-3. In the game, open build mode (B): it is in the drawer under its category, with its picture, while the game runs.
-   You can also drop `.glb` files into the `Items` folder yourself: in build mode, the **Add your own…** button under
-   the categories opens it. Things appear under the category you chose (or **Your own**) within a couple of seconds.
+2. **Put it in the game** writes one `.glb` file (beside your .blend, or in the folder you choose) and copies it into
+   the game's `Items` folder. **Only save the file** just writes it. A box under the buttons says which happened.
+3. In the game, open build mode (B): it is in the drawer under **Your own** and under its category, with its picture,
+   within a couple of seconds, while the game runs.
+
+Any `.glb` file can also be added from inside the game: in build mode, **Add your own…** under the categories asks
+for the file, copies it in and puts the thing in your hand. **Items folder** opens the folder they are kept in.
 
 Friends in your room get your things automatically, in pieces, the first time one is placed; until it arrives they
 see a plain crate of its size. Limits: 24 MB a file, 150 000 triangles, 32 pictures of at most 4096 pixels a side.

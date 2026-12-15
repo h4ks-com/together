@@ -3,13 +3,13 @@
 Model a thing (or start from a template), say what it is and which way its front faces, mark what its parts do
 (a screen, a seat, a lamp's glow, a mirror, a door or drawer that opens, room on or in it, where a hand holds it,
 where a photo goes, which colours can be changed), check it, and export it as one .glb file. Put the file in the
-game's Items folder (Export and send does that) and it is in build mode's drawer while the game runs.
+game's Items folder ("Put it in the game" does that) and it is in build mode's drawer while the game runs.
 """
 
 bl_info = {
     "name": "Together items",
     "author": "Together",
-    "version": (1, 0, 0),
+    "version": (1, 1, 0),
     "blender": (4, 2, 0),
     "location": "3D View > Sidebar (N) > Together",
     "description": "Make your own things for the game Together: screens, seats, lamps, mirrors and doors that work",

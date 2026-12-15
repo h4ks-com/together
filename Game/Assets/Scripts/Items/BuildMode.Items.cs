@@ -6,8 +6,9 @@ namespace Together.Build
 {
     /// <summary>
     /// Build mode's drawer and the things people make themselves (Items/UserItems.cs): each is listed under its
-    /// category with its picture, as soon as its file is in the Items folder; "Your own" also has a button that opens
-    /// the folder to drop files in.
+    /// category with its picture, as soon as its file is in the Items folder; "Your own" lists them all together. "Add your own…"
+    /// asks for a .glb file, copies it into the Items folder and puts the thing in your hand, ready to set down; files
+    /// can also be dropped in the folder itself.
     /// </summary>
     public partial class BuildMode
     {
@@ -40,14 +41,34 @@ namespace Together.Build
         /// <summary>A thing's picture for the drawer: the catalogue's own, or one drawn for a thing someone made.</summary>
         static Texture Thumb(string id) => UserItems.Is(id) ? UserItems.Thumb(id) : Resources.Load<Texture2D>("CatalogueThumbs/" + id);
 
-        /// <summary>Under the categories: the Items folder, to add things of your own.</summary>
+        /// <summary>Under the categories: everything of your own, a way to add to it, and the folder it is kept in.</summary>
         void UserItemsButton()
         {
-            SideButton("Add your own…", "Items_folder", () =>
+            if (UserItems.Listed.Any()) SideButton(CatLabel(UserItems.OwnCategory), "Tab_" + UserItems.OwnCategory, () => OpenCategory(UserItems.OwnCategory));
+            SideButton("Add your own…", "Items_add", () => UserItems.Pick(Added));
+            SideButton("Items folder", "Items_folder", () =>
             {
                 UserItems.OpenFolder();
-                Say("Put .glb files made with the Together items add-on for Blender (in the game's Tools folder) into this folder: they appear here, under their category.");
+                Say("Your things are kept in this folder. A .glb file put in it appears here by itself.");
             });
+        }
+
+        void OpenCategory(string cat)
+        {
+            _category = cat;
+            if (_search != null && _search.text != "") _search.text = "";
+            FillTiles();
+            if (_drawerScroll != null) _drawerScroll.verticalNormalizedPosition = 1;
+        }
+
+        /// <summary>A file was chosen and is in: its thing is shown under "Your own" and put in the hand.</summary>
+        void Added(UserItems.Entry e)
+        {
+            if (this == null || !_active) return;
+            if (_mode != "things") SetMode("things");
+            FillTabs();
+            OpenCategory(UserItems.OwnCategory);
+            StartPlacing(e.Id);
         }
 
         public bool IsCarrying(Placed p) => p != null && _carrying == p;

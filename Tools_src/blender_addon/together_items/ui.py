@@ -5,7 +5,7 @@ import bpy
 from bpy.props import BoolProperty
 
 from . import check, common as C, export
-from .props import CATEGORIES
+from .props import CATEGORIES, prefs
 
 
 class TOGETHER_OT_export(bpy.types.Operator):
@@ -38,9 +38,15 @@ class TOGETHER_OT_export(bpy.types.Operator):
                 said += " It is in the game's Items folder: the game picks it up while it runs (build mode, %s)." % \
                         dict((k, n) for k, n, _ in CATEGORIES)[meta["category"]]
                 it.last_said = to
+                it.last_sent = True
             except (ValueError, OSError) as e:
-                self.report({'WARNING'}, said + " Not sent to the game: " + str(e))
+                it.last_sent = False
+                it.last_said = str(e)
+                self.report({'ERROR'}, "It is NOT in the game. " + str(e) + " The file was saved as " + path)
                 return {'FINISHED'}
+        else:
+            it.last_sent = False
+            it.last_said = ""
         self.report({'INFO'}, said)
         return {'FINISHED'}
 
@@ -190,11 +196,31 @@ class TOGETHER_PT_check(bpy.types.Panel):
         lay.separator()
         lay.prop(it, "export_dir")
         lay.label(text="File: " + export.file_name(context))
-        row = lay.row(align=True)
-        row.operator("together.export", text="Export", icon='EXPORT').send = False
-        row.operator("together.export", text="Export and send to the game", icon='PLAY').send = True
+        # where the game is: found by itself once the game has run, or chosen here
+        game = export.game_folder(context)
+        p = prefs(context)
+        if game and os.path.isdir(game):
+            lay.label(text="Game: " + game, icon='CHECKMARK')
+        else:
+            b = lay.box()
+            b.label(text="Where is the game?", icon='ERROR')
+            b.label(text="Start it once, or choose the folder Together.exe is in:")
+            if p:
+                b.prop(p, "game_folder", text="")
+        row = lay.row()
+        row.scale_y = 1.5
+        row.operator("together.export", text="Put it in the game", icon='PLAY').send = True
+        lay.operator("together.export", text="Only save the file", icon='EXPORT').send = False
         if it.last_export:
-            lay.label(text="Last: " + it.last_export, icon='FILE')
+            b = lay.box()
+            if it.last_sent:
+                b.label(text="It is in the game: build mode (B), Your own", icon='CHECKMARK')
+            else:
+                b.label(text="Saved, but not in the game yet", icon='INFO')
+                if it.last_said:
+                    b.label(text=it.last_said)
+                b.label(text="In the game: build mode (B), Add your own...")
+            b.label(text=it.last_export, icon='FILE')
 
 
 CLASSES = (TOGETHER_OT_export, TOGETHER_PT_item, TOGETHER_PT_marks, TOGETHER_PT_check)

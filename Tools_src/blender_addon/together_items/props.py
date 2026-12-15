@@ -99,6 +99,7 @@ class TG_Item(bpy.types.PropertyGroup):
     checked: BoolProperty(default=False)
     last_export: StringProperty(default="")
     last_said: StringProperty(default="")
+    last_sent: BoolProperty(default=False)
 
 
 class TG_Object(bpy.types.PropertyGroup):
@@ -125,8 +126,9 @@ class TG_Prefs(bpy.types.AddonPreferences):
     bl_idname = __package__
 
     game_folder: StringProperty(name="Game folder", subtype='DIR_PATH', default="",
-                                description="The folder Together.exe is in: exported things are copied into its Items "
-                                            "folder, and the game picks them up while it runs")
+                                description="The folder Together.exe is in (empty: wherever the game last ran from). "
+                                            "Exported things are copied into its Items folder, and the game picks "
+                                            "them up while it runs")
 
     def draw(self, context):
         self.layout.prop(self, "game_folder")

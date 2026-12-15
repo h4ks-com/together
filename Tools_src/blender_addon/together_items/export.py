@@ -14,13 +14,14 @@ import json
 import math
 import os
 import shutil
+import sys
 
 import bpy
 from mathutils import Matrix, Vector
 
 from . import common as C
 
-VERSION = "1.0.0"
+VERSION = "1.1.0"
 MAX_TRIS = 150000
 
 
@@ -307,14 +308,39 @@ def export(context, path):
         bpy.data.collections.remove(coll)
 
 
-def send_to_game(context, path):
-    """Copies the exported file into the game's Items folder. Returns where it went."""
+def _note():
+    """Where the game writes down the folder it is in, each time it starts."""
+    home = os.path.expanduser("~")
+    if sys.platform == "win32":
+        return os.path.join(home, "AppData", "LocalLow", "Together", "Together", "game_folder.txt")
+    if sys.platform == "darwin":
+        return os.path.join(home, "Library", "Application Support", "Together", "Together", "game_folder.txt")
+    return os.path.join(home, ".config", "unity3d", "Together", "Together", "game_folder.txt")
+
+
+def game_folder(context):
+    """The folder the game is in: the one set in the preferences, or else where it last ran from ("" if neither)."""
     from .props import prefs
     p = prefs(context)
-    folder = bpy.path.abspath(p.game_folder) if p and p.game_folder else os.environ.get("TOGETHER_GAME_FOLDER", "")
+    if p and p.game_folder:
+        return bpy.path.abspath(p.game_folder)
+    told = os.environ.get("TOGETHER_GAME_FOLDER", "")
+    if told:
+        return told
+    try:
+        with open(_note(), encoding="utf-8-sig") as f:
+            folder = f.read().strip()
+    except (OSError, UnicodeError):
+        return ""
+    return folder if os.path.isdir(folder) else ""
+
+
+def send_to_game(context, path):
+    """Copies the exported file into the game's Items folder. Returns where it went."""
+    folder = game_folder(context)
     if not folder:
-        raise ValueError("Say where the game is first: Edit > Preferences > Add-ons > Together items > Game folder "
-                         "(the folder Together.exe is in).")
+        raise ValueError("Blender doesn't know where the game is. Start the game once, or choose its folder in the "
+                         "Together tab.")
     if not os.path.isdir(folder):
         raise ValueError("The game folder isn't there: " + folder)
     items = os.path.join(folder, "Items")

@@ -362,8 +362,36 @@ namespace Together.Items
             Say(!ok && why != null && why.Contains(expect), $"bad file refused: {what} ({bytes.Length} bytes): \"{why}\"");
         }
 
+        /// <summary>"Add your own…" once a file is chosen: copied in, loaded, and handed over ready to place.</summary>
+        IEnumerator AddChosen()
+        {
+            string from = Path.Combine(Path.GetDirectoryName(UserItems.Folder), "elsewhere");
+            Directory.CreateDirectory(from);
+            string file = Path.Combine(from, "chosen thing.glb");
+            var j = Triangle(out var bin);
+            File.WriteAllBytes(file, Glb(j, bin));
+            UserItems.Entry got = null;
+            yield return UserItems.Adding(file, e => got = e);
+            Say(got != null && got.template != null && File.Exists(Path.Combine(UserItems.Folder, "chosen thing.glb")) && UserItems.Listed.Contains(got), $"a chosen file is copied into the Items folder, loaded and handed over ({got?.Id})");
+            int n = Directory.GetFiles(UserItems.Folder).Length;
+            UserItems.Entry again = null;
+            yield return UserItems.Adding(file, e => again = e);
+            Say(again != null && again == got && Directory.GetFiles(UserItems.Folder).Length == n, "choosing it again gives the same one, with no second copy");
+            string first = UserItems.Hash(File.ReadAllBytes(Path.Combine(UserItems.Folder, "chosen thing.glb")));
+            var j2 = Triangle(out var bin2); j2["asset"]["generator"] = "another";
+            File.WriteAllBytes(file, Glb(j2, bin2));
+            UserItems.Entry other = null;
+            yield return UserItems.Adding(file, e => other = e);
+            Say(other != null && other != got && File.Exists(Path.Combine(UserItems.Folder, "chosen thing 2.glb")) && UserItems.Hash(File.ReadAllBytes(Path.Combine(UserItems.Folder, "chosen thing.glb"))) == first, "a different one by the same name is kept beside the first, which is untouched");
+            File.WriteAllBytes(Path.Combine(from, "not a model.glb"), new byte[200]);
+            UserItems.Entry bad = null;
+            yield return UserItems.Adding(Path.Combine(from, "not a model.glb"), e => bad = e);
+            Say(bad == null && !File.Exists(Path.Combine(UserItems.Folder, "not a model.glb")), "a file that isn't a model is not copied in");
+        }
+
         IEnumerator BadFiles()
         {
+            yield return AddChosen();
             var j = Triangle(out var bin);
             var good = Glb(j, bin);
             Say(GlbCheck.Check(good, out var gf, out string gw), $"a small file made by hand is accepted (\"{gf?.name}\", {gf?.tris} triangle){(gw != null ? ": " + gw : "")}");

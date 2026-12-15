@@ -393,6 +393,7 @@ namespace Together.Build
                 MergeUserItems();      // things people made in Blender (Items/BuildMode.Items.cs)
                 foreach (var c in _catalogue.Select(x => x.cat).Distinct())
                 {
+                    if (side && c == Together.Items.UserItems.OwnCategory) continue;      // (its button is with the others of your own, below)
                     var cat = c;
                     System.Action pick = () => { _category = cat; if (_search.text != "") _search.text = ""; FillTiles(); _drawerScroll.verticalNormalizedPosition = 1; };
                     if (side) SideButton(CatLabel(c), "Tab_" + c, pick); else Button(_tabs, CatLabel(c), pick).name = "Tab_" + c;

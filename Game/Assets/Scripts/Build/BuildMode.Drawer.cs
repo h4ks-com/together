@@ -299,7 +299,7 @@ namespace Together.Build
             }
             else
             {
-                items = _catalogue.Where(it => it.cat == _category);
+                items = _catalogue.Where(it => it.cat == _category || (_category == Together.Items.UserItems.OwnCategory && Together.Items.UserItems.Is(it.id)));
                 what = "in " + CatLabel(_category);
             }
             var list = items.ToList();
