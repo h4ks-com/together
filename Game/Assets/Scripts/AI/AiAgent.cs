@@ -557,6 +557,7 @@ RIGHT NOW (" + DateTime.Now.ToString("dddd HH:mm") + @")
             // (nobody goes out or comes back in this world, whatever habit says)
             text = Regex.Replace(text, @"\bwelcome (back|home)\b[,!. ]*", "Hi! ", RegexOptions.IgnoreCase);
             text = Regex.Replace(text, @"\b(you're|you are|you've got|you have got|glad you're|good to have you) back( already| again| home)?[,!. ]*", "", RegexOptions.IgnoreCase).Trim();
+            text = Together.Talk.Emoji.ForSending(text, 280).Trim();      // (exactly as it will be sent: emoji whole, never cut in half)
             if (text.Length == 0) return "you said nothing";
             var me = _me.transform.position;
             // whoever she's on a call with hears her in their ear, wherever they are
@@ -569,7 +570,6 @@ RIGHT NOW (" + DateTime.Now.ToString("dddd HH:mm") + @")
             if (_net.Unsaid.Count >= (_forPerson ? 3 : 2)) return "you have enough waiting to be spoken already (" + NotSpokenYet() + "): take one back first if you would rather say this";
             _lastSaid.Add(text);
             if (_lastSaid.Count > 5) _lastSaid.RemoveAt(0);
-            if (text.Length > 280) text = text.Substring(0, 280);
             if (_selfTurn) _lastUnpromptedSay = Time.time;
             _net.SpeakAloud(text, _forPerson ? 1 : 2);
             _spokeAt = Time.time;       // (what comes straight back is most likely an answer to her)
@@ -599,7 +599,6 @@ RIGHT NOW (" + DateTime.Now.ToString("dddd HH:mm") + @")
         {
             s = Regex.Replace(s ?? "", @"<think>[\s\S]*?</think>", "");
             s = Regex.Replace(s, @"\*[^*\n]{0,80}\*", " ");
-            s = Regex.Replace(s, @"[\uD800-\uDFFF☀-➿]", "");
             s = Regex.Replace(s, @"\s+", " ").Trim();
             return s.Trim('"').Trim();
         }

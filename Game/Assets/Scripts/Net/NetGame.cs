@@ -110,6 +110,7 @@ namespace Together.Net
             // automated runs never make a sound on the computer (after the saved volume is applied, or it would win)
             if (_autoTest) AudioListener.volume = 0f;
             AiStart();
+            if (Array.IndexOf(args, "-tg-emojitype") >= 0) StartCoroutine(EmojiTypeTest());
             if (!_autoTest && !InRoom && Array.IndexOf(args, "-tg-host") < 0 && Arg("-tg-join") == null) Together.UI.MainMenu.Instance.Open(false);
         }
 
@@ -563,13 +564,15 @@ namespace Together.Net
         void HandleKeys()
         {
             var kb = Keyboard.current;
+            ListenForPictures(kb);
             if (kb == null) return;
             if (Controls.DownAlways("chat") && !_menu && !Together.UI.FramePicker.IsOpen && !Together.Phone.PhoneHub.KeyboardTaken)
             {
                 if (_typing)
                 {
-                    SendTyped(_chatLine);
+                    SendTyped(Together.Talk.Emoji.Unpack(_chatLine));      // (the box holds each emoji as one private character: sent as ordinary writing)
                     _chatLine = "";
+                    _caretAt = _caretFrom = 0; _setCaret = -1; _half = '\0';
                     _typing = false;
                 }
                 else _typing = true;

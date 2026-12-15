@@ -76,6 +76,16 @@ namespace Together.Talk
             _longest = Mathf.Max(_longest, s.Length);
         }
 
+        /// <summary>Is this character (or half of one) a piece of an emoji, as a keyboard types it?</summary>
+        public static bool PieceOf(char c)
+        {
+            Load();
+            return char.IsSurrogate(c) || c == '\uFE0F' || c == '\u200D' || (c >= 0x2300 && c < First && _starts.Contains(c));
+        }
+
+        /// <summary>One packed character as it is ordinarily written.</summary>
+        public static string Plain(char c) => Is(c) ? _plain[c - First] : c.ToString();
+
         public static bool Is(char c) => c >= First && c < First + _plain.Count;
 
         /// <summary>Each emoji (and each :name: of one) becomes one private character. Half-characters are left alone.</summary>
@@ -253,6 +263,7 @@ namespace Together.Talk
             _going = true;
             if (Began.Count > 100) Began.Clear();
             Began.Add((_c, Time.time));
+            Debug.Log($"[Emoji] {Emoji.Plain(_c)} bursts out of {(_own ? "me" : _from.name)} at {_from.position}");
             if (_own)
             {
                 // their own: out in front and low, so they drift up through the view

@@ -119,6 +119,16 @@ namespace Together.Net
                 _typeInk = new GUIStyle(GUI.skin.label) { font = _typeStyle.font, fontSize = _typeStyle.fontSize, padding = new RectOffset(), margin = new RectOffset(), wordWrap = false, clipping = TextClipping.Overflow };
                 _typeInk.normal.textColor = _typeInk.hover.textColor = Color.white;
             }
+            // Unity's field throws away every character its font hasn't got, which is every emoji: those are put in by
+            // PictureTyped, straight from the keyboard, and kept from the field. (Blanked, not used up: a used event has no
+            // control ids, so the field would lose its place and then take the whole line as selected)
+            if (Event.current.type == EventType.KeyDown && Emoji.PieceOf(Event.current.character)) Event.current.character = '\0';
+            if (_setCaret >= 0 && GUIUtility.keyboardControl != 0 && GUIUtility.GetStateObject(typeof(TextEditor), GUIUtility.keyboardControl) is TextEditor was)
+            {
+                was.text = _chatLine;
+                was.cursorIndex = was.selectIndex = Mathf.Min(_setCaret, _chatLine.Length);
+                _setCaret = -1;
+            }
             GUI.SetNextControlName("chat");
             string now = GUI.TextField(at, _chatLine, 300, _typeStyle);
             GUI.FocusControl("chat");
@@ -132,6 +142,7 @@ namespace Together.Net
                 ed.cursorIndex = ed.selectIndex = Mathf.Min(caret, packed.Length);
             }
             _chatLine = packed;
+            if (ed != null && _setCaret < 0) { _caretAt = ed.cursorIndex; _caretFrom = ed.selectIndex; }
             if (Event.current.type != EventType.Repaint) return;
             var content = new GUIContent(packed);
             var pad = _typeStyle.padding;
@@ -154,6 +165,61 @@ namespace Together.Net
                 c += r.Length;
             }
             GUI.EndClip();
+        }
+
+        int _caretAt, _caretFrom, _setCaret = -1;
+        char _half;      // the first half of a character that comes in two
+        UnityEngine.InputSystem.Keyboard _hearing;
+
+        /// <summary>Listens to what is typed on this keyboard (Windows key and full stop, an on-screen keyboard, a phone's).</summary>
+        void ListenForPictures(UnityEngine.InputSystem.Keyboard kb)
+        {
+            if (kb == _hearing) return;
+            if (_hearing != null) _hearing.onTextInput -= PictureTyped;
+            _hearing = kb;
+            if (kb != null) kb.onTextInput += PictureTyped;
+        }
+
+        void PictureTyped(char c)
+        {
+            if (!_typing || !Emoji.PieceOf(c)) return;
+            string add = c.ToString();
+            if (char.IsHighSurrogate(c)) { _half = c; return; }
+            if (char.IsLowSurrogate(c)) { if (_half == 0) return; add = _half.ToString() + c; }
+            _half = '\0';
+            // in place of what is selected, at the caret
+            int at = _setCaret >= 0 ? _setCaret : _caretAt, from = _setCaret >= 0 ? _setCaret : _caretFrom;
+            int a = Mathf.Clamp(Mathf.Min(at, from), 0, _chatLine.Length), b = Mathf.Clamp(Mathf.Max(at, from), 0, _chatLine.Length);
+            string before = Repack(_chatLine.Substring(0, a) + add);
+            if (before.Length + _chatLine.Length - b > 300) return;
+            _chatLine = before + _chatLine.Substring(b);
+            _setCaret = before.Length;
+        }
+
+        /// <summary>Test (-tg-emojitype): opens the box and says what gets into it. Typed here as a keyboard types it, or
+        /// (with a window) by whoever sends the window characters.</summary>
+        System.Collections.IEnumerator EmojiTypeTest()
+        {
+            yield return new WaitForSeconds(8f);
+            var kb = UnityEngine.InputSystem.Keyboard.current ?? UnityEngine.InputSystem.InputSystem.AddDevice<UnityEngine.InputSystem.Keyboard>();
+            yield return null;
+            _typing = true;
+            string want = "\U0001F602\u2764\uFE0F\U0001F469\u200D\U0001F4BB";      // a laugh, a heart, a woman at a computer (two pictures joined)
+            foreach (char c in want) UnityEngine.InputSystem.InputSystem.QueueTextEvent(kb, c);
+            yield return null; yield return null; yield return null;
+            Debug.Log($"[EmojiType] {(Emoji.Unpack(_chatLine) == want && _chatLine.Length == 3 ? "ok" : "WRONG")}: typed \"{want}\", the box has \"{Emoji.Unpack(_chatLine)}\" ({_chatLine.Length} emoji)");
+            int before = EmojiBurst.Began.Count;
+            SendTyped(Emoji.Unpack(_chatLine));      // (the box holds each emoji as one private character: sent as ordinary writing)
+            _chatLine = ""; _setCaret = 0;
+            yield return new WaitForSeconds(2f);
+            Debug.Log($"[EmojiType] {(EmojiBurst.Began.Count - before == 3 ? "ok" : "WRONG")}: {EmojiBurst.Began.Count - before} of 3 burst out of me");
+            Debug.Log("[EmojiType] box open");
+            string had = "";
+            for (float t = 0; t < 40f; t += Time.deltaTime)
+            {
+                if (_chatLine != had) { had = _chatLine; Debug.Log($"[EmojiType] the box has \"{Emoji.Unpack(had)}\" ({had.Length}), caret {_caretAt}"); }
+                yield return null;
+            }
         }
 
         // what is already an emoji is opened up first: the next piece typed may belong to it (a skin tone, a joined picture)
