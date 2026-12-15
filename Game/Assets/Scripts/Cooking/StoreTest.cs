@@ -54,6 +54,13 @@ namespace Together.Cooking
             foreach (var b in boxes)
             {
                 string cid = Flatpack.Inside(b.catalogueId);
+                if (BuildMode.HangsOnWallId(cid))
+                {
+                    // (delivered further out than a wall is looked for, 1.8 m: carried up beside the first box, near the house)
+                    var near = b.transform.position; near.z = boxes.Max(x => x != null ? x.transform.position.z : near.z); near.z = Mathf.Max(near.z, door.z > near.z ? near.z + 1f : near.z);
+                    HouseLayout.Apply(new HouseLayout.State { key = b.key, id = b.catalogueId, present = true, pos = near, rot = b.transform.rotation }, true);
+                    yield return null;
+                }
                 var at = b.transform.position;
                 string key = b.key;
                 Kitchen.Do("build", new JObject { ["k"] = key, ["me"] = Flatpack.V(at + Vector3.forward * 1.5f) });
