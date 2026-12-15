@@ -111,6 +111,7 @@ namespace Together.Net
             if (_autoTest) AudioListener.volume = 0f;
             AiStart();
             if (Array.IndexOf(args, "-tg-emojitype") >= 0) StartCoroutine(EmojiTypeTest());
+            if (Array.IndexOf(args, "-tg-emojipick") >= 0) StartCoroutine(EmojiPickTest());
             if (!_autoTest && !InRoom && Array.IndexOf(args, "-tg-host") < 0 && Arg("-tg-join") == null) Together.UI.MainMenu.Instance.Open(false);
         }
 
@@ -566,17 +567,20 @@ namespace Together.Net
             var kb = Keyboard.current;
             ListenForPictures(kb);
             if (kb == null) return;
+            if (_typing && !_menu && kb.escapeKey.wasPressedThisFrame) { ChatEsc(); return; }
+            if (_typing) LookForMatches();
             if (Controls.DownAlways("chat") && !_menu && !Together.UI.FramePicker.IsOpen && !Together.Phone.PhoneHub.KeyboardTaken)
             {
                 if (_typing)
                 {
+                    if (ChatEnterTakes()) return;
+                    Together.Talk.EmojiList.Sent(Together.Talk.Emoji.Unpack(_chatLine));
                     SendTyped(Together.Talk.Emoji.Unpack(_chatLine));      // (the box holds each emoji as one private character: sent as ordinary writing)
                     _chatLine = "";
                     _caretAt = _caretFrom = 0; _setCaret = -1; _half = '\0';
-                    _typing = false;
+                    CloseChat();
                 }
-                else _typing = true;
-                if (_me != null) _me.inputCaptured = _menu || _typing;
+                else OpenChat();
             }
         }
 
@@ -607,7 +611,7 @@ namespace Together.Net
                 }
                 panelAlpha = Mathf.Max(panelAlpha, a);
             }
-            float y = 720 - 70;
+            float y = 720 - 70 - PickerHeight;
             if (shown.Count > 0)
             {
                 float h = shown.Sum(l => l.faint ? 17f : 22f);
@@ -627,10 +631,18 @@ namespace Together.Net
                 GUI.color = was;
                 y -= l.faint ? 17 : 22;
             }
-            if (_typing)
+            if (_typing && !PickerKeys())
             {
                 GUI.Box(new Rect(14, 720 - 48, 532, 34), GUIContent.none, ChatPanel);
                 ChatField(new Rect(20, 720 - 44, 520, 26));
+                if (_autoTest && Event.current.type == EventType.Repaint)
+                {
+                    var clock = System.Diagnostics.Stopwatch.StartNew();
+                    DrawPicker();
+                    if (_full) { _pickMs += clock.Elapsed.TotalMilliseconds; _pickDraws++; }
+                    TestEvents();
+                }
+                else DrawPicker();
             }
         }
 

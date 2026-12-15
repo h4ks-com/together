@@ -225,6 +225,7 @@ namespace Together.Build
             var kb = Keyboard.current;
             var mouse = Mouse.current;
             if (kb == null || mouse == null) return;
+            if (Net.NetGame.ChatHasKeys) return;      // (typing a line to say: the keys and the mouse are the chat box's)
             // typing in the catalogue's search box: the keys are letters (Esc leaves the box, clearing it first)
             if (Typing)
             {

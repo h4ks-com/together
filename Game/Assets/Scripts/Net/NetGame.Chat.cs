@@ -130,9 +130,22 @@ namespace Together.Net
                 _setCaret = -1;
             }
             GUI.SetNextControlName("chat");
+            var caretInk = GUI.skin.settings.cursorColor;
+            if (_searching) GUI.skin.settings.cursorColor = Color.clear;      // (the keys are the picker's search's for now)
             string now = GUI.TextField(at, _chatLine, 300, _typeStyle);
+            GUI.skin.settings.cursorColor = caretInk;
             GUI.FocusControl("chat");
             var ed = GUIUtility.GetStateObject(typeof(TextEditor), GUIUtility.keyboardControl) as TextEditor;
+            // Unity's field selects all of its line as it gets the keys, and the next letter would wipe a line kept from before
+            if (_caretHold > 0 && ed != null)
+            {
+                if (now != _chatLine) _caretHold = 0;
+                else
+                {
+                    ed.cursorIndex = ed.selectIndex = now.Length;
+                    if (Event.current.type == EventType.Repaint) _caretHold--;
+                }
+            }
             string packed = Repack(now);
             if (packed != now && ed != null)
             {
@@ -167,7 +180,7 @@ namespace Together.Net
             GUI.EndClip();
         }
 
-        int _caretAt, _caretFrom, _setCaret = -1;
+        int _caretAt, _caretFrom, _setCaret = -1, _caretHold;
         char _half;      // the first half of a character that comes in two
         UnityEngine.InputSystem.Keyboard _hearing;
 
@@ -203,7 +216,7 @@ namespace Together.Net
             yield return new WaitForSeconds(8f);
             var kb = UnityEngine.InputSystem.Keyboard.current ?? UnityEngine.InputSystem.InputSystem.AddDevice<UnityEngine.InputSystem.Keyboard>();
             yield return null;
-            _typing = true;
+            OpenChat();
             string want = "\U0001F602\u2764\uFE0F\U0001F469\u200D\U0001F4BB";      // a laugh, a heart, a woman at a computer (two pictures joined)
             foreach (char c in want) UnityEngine.InputSystem.InputSystem.QueueTextEvent(kb, c);
             yield return null; yield return null; yield return null;

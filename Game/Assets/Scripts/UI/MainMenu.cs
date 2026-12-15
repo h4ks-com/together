@@ -1308,6 +1308,7 @@ namespace Together.UI
             var kb = Keyboard.current;
             if (IsOpen && Capturing) { UpdateCapture(); return; }
             bool menuKey = (kb != null && kb.escapeKey.wasPressedThisFrame) || Controls.DownAlways("menu");
+            if (menuKey && !IsOpen && Together.Net.NetGame.ChatHasKeys) menuKey = false;      // (Esc puts the chat box away; a letter is a letter)
             if (menuKey && !(IsOpen && _rows.Any(r => r.input != null && r.input.isFocused)))
             {
                 if (!IsOpen) { if (_inGameAllowed() && !Together.Build.BuildMode.Active && !FramePicker.IsOpen) Open(true); }

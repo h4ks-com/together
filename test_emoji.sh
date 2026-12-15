@@ -18,4 +18,13 @@ for i in $(seq 1 90); do grep -aq "EmojiType\] box open" "$LOG" 2>/dev/null && b
 $PS -Type; sleep 2
 powershell.exe -NoProfile -Command "Get-CimInstance Win32_Process -Filter \"Name='Together.exe'\" | Where-Object { \$_.CommandLine -match 'emojiwin' } | ForEach-Object { Stop-Process -Id \$_.ProcessId -Force }" > /dev/null 2>&1
 grep -a "^\[EmojiType\] the box\|Exception" "$LOG"
-grep -a "^\[EmojiType\] the box" "$LOG" | tail -n 1 | grep -q '"hi 🎉❤️ yo"'
+grep -a "^\[EmojiType\] the box" "$LOG" | tail -n 1 | grep -q '"hi 🎉❤️ yo"' || exit 1
+# the picker: pressed, searched, scrolled; then a line put away unsent is typed on with the caret at its end
+LOG="$(mktemp)"
+"$GAME/Together.exe" -screen-fullscreen 0 -screen-width 960 -screen-height 540 -tg-autotest -tg-name T -tg-avatar none -tg-relay 127.0.0.1 -tg-port 47999 -tg-key emojiwin -tg-emojipick -logFile "$(cygpath -w "$LOG")" > /dev/null 2>&1 &
+$PS
+for i in $(seq 1 120); do grep -aq "EmojiType\] box open" "$LOG" 2>/dev/null && break; sleep 1; done; sleep 1
+$PS -Type; sleep 2
+powershell.exe -NoProfile -Command "Get-CimInstance Win32_Process -Filter \"Name='Together.exe'\" | Where-Object { \$_.CommandLine -match 'emojiwin' } | ForEach-Object { Stop-Process -Id \$_.ProcessId -Force }" > /dev/null 2>&1
+grep -a "^\[EmojiPick\]\|Exception" "$LOG"; grep -a "^\[EmojiType\] the box" "$LOG" | tail -n 1
+grep -aq "^\[EmojiPick\] done: 0 wrong" "$LOG" && grep -a "^\[EmojiType\] the box" "$LOG" | tail -n 1 | grep -q '"kept hi 🎉❤️ yo"'
