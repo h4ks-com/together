@@ -5112,6 +5112,34 @@
    "p": "kick scooter",
    "size": 0.98,
    "faces": 90000
+  },
+  {
+   "id": "rest_open_sign",
+   "cat": "decor",
+   "p": "restaurant Open sign: a painted board on chains in a turned wooden frame, Rush and Relaxed plaques hanging under it",
+   "size": 1.55,
+   "faces": 16000
+  },
+  {
+   "id": "rest_pass",
+   "cat": "kitchen",
+   "p": "restaurant pass: steel counter with an undershelf, heat-lamp gantry and a service bell",
+   "size": 1.83,
+   "faces": 16000
+  },
+  {
+   "id": "rest_ticket_rail",
+   "cat": "kitchen",
+   "p": "kitchen ticket rail: aluminium channel with steel balls, for order tickets",
+   "size": 0.93,
+   "faces": 6000
+  },
+  {
+   "id": "rest_fascia",
+   "cat": "decor",
+   "p": "restaurant name board: painted panel in a moulded frame with a cornice and two swan-neck lamps",
+   "size": 2.3,
+   "faces": 12000
   }
  ]
 }

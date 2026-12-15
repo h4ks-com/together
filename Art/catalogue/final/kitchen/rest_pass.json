@@ -1,0 +1,22 @@
+{
+ "id": "rest_pass",
+ "cat": "kitchen",
+ "size": [
+  1.8,
+  0.532,
+  1.503
+ ],
+ "tris": 6688,
+ "tris_modelled": 6688,
+ "materials": {
+  "metal_pass_steel": "#C9CED3",
+  "metal_pass_steel_dark": "#9AA1A8",
+  "rubber_pass_foot": "#3E3A40",
+  "ceramic_pass_plate": "#FBF6EC",
+  "lamp_bulb": "#FFC877",
+  "metal_pass_brass": "#D6AE62",
+  "wood_pass_base": "#7A5A44",
+  "paper_pass_ticket": "#F7F1E2"
+ },
+ "marks": {}
+}

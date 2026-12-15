@@ -308,6 +308,7 @@ namespace Together.AI
             if (MoveToolNames.Contains(name)) return await DoMove(name, a);
             if (StorageToolNames.Contains(name)) return await DoStorage(name, a);
             if (GameToolNames.Contains(name)) return await DoGames(name, a);
+            if (RestaurantToolNames.Contains(name)) return await DoRestaurant(name, a);
             // a gesture or a feeling asked for by its own name
             string n = name.ToLowerInvariant().Replace(' ', '_');
             if (Emotes.Contains(n) || Poses.Contains(n)) return await DoMore("gesture", new JObject { ["kind"] = n });

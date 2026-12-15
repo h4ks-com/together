@@ -1,0 +1,36 @@
+{
+ "id": "rest_open_sign",
+ "cat": "decor",
+ "size": [
+  0.8,
+  0.402,
+  1.569
+ ],
+ "tris": 9988,
+ "tris_modelled": 9988,
+ "materials": {
+  "wood_sign_oak": "#B98552",
+  "wood_sign_oak_dark": "#8E5F38",
+  "rubber_sign_foot": "#4A3F45",
+  "metal_sign_brass": "#D6AE62",
+  "paint_sign_board": "#34584F",
+  "paint_sign_plaque": "#F4E4C6"
+ },
+ "marks": {
+  "board": [
+   0.5,
+   0.716,
+   0.537
+  ],
+  "rush": [
+   0.3,
+   0.512,
+   0.527
+  ],
+  "relaxed": [
+   0.7,
+   0.512,
+   0.527
+  ]
+ }
+}

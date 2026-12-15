@@ -1,0 +1,25 @@
+{
+ "id": "rest_fascia",
+ "cat": "decor",
+ "size": [
+  2.3,
+  0.396,
+  0.587
+ ],
+ "tris": 4796,
+ "tris_modelled": 4796,
+ "materials": {
+  "paint_fascia_cream": "#F2E5CF",
+  "paint_fascia_plum": "#5A3550",
+  "metal_fascia_gilt": "#D8B15F",
+  "metal_fascia_iron": "#3D3A42",
+  "lamp_bulb": "#FFE2A8"
+ },
+ "marks": {
+  "words": [
+   0.5,
+   0.358,
+   0.164
+  ]
+ }
+}

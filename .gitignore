@@ -76,6 +76,7 @@ storetest/
 /movetest/
 /ridetest/
 /taketest/
+/restauranttest/
 /handtest/
 /gametest_out.txt
 /walks_check.txt
@@ -87,3 +88,4 @@ storetest/
 /Build_rest/
 /Build_blender/
 /phonetest/
+/itemstest/

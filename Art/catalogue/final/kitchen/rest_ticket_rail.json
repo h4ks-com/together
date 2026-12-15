@@ -1,0 +1,19 @@
+{
+ "id": "rest_ticket_rail",
+ "cat": "kitchen",
+ "size": [
+  0.9,
+  0.046,
+  0.07
+ ],
+ "tris": 4106,
+ "tris_modelled": 4106,
+ "materials": {
+  "metal_rail_alu": "#D3D7DC",
+  "metal_rail_alu_dark": "#A4AAB1",
+  "metal_rail_balls": "#EEF1F4",
+  "plastic_rail_cap": "#3C3640",
+  "metal_rail_screw": "#B9A27A"
+ },
+ "marks": {}
+}

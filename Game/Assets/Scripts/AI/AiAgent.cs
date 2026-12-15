@@ -77,6 +77,7 @@ namespace Together.AI
             foreach (var t in MoveTools()) _tools.Add(t);      // hugs, flips, kicks
             foreach (var t in RideTools()) _tools.Add(t);       // bicycles, boards, scooters
             foreach (var t in StorageTools()) _tools.Add(t);    // things that open, putting away, rubbish
+            foreach (var t in RestaurantTools()) _tools.Add(t); RestaurantStart();      // orders and serving in the restaurant
             FoodStart();       // pool, chess, paint and confetti, washing
             LoadRooms();
             _startedAt = Time.time;

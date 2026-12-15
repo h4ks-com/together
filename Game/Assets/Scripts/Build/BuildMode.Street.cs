@@ -26,7 +26,7 @@ namespace Together.Build
         string _sExtend; bool _sExtendStart;             // ... onto the end of this road
         float _sLastClick;
 
-        class StreetStep { public string json; public List<(string key, Vector3 by)> moved; public List<(HouseLayout.State was, HouseLayout.State now)> things; }
+        class StreetStep { public string json; public List<(string key, Vector3 by)> moved; public List<(HouseLayout.State was, HouseLayout.State now)> things; public string starter; }      // (starter: the plot this step put a furnished restaurant on)
         readonly List<StreetStep> _sUndo = new List<StreetStep>();
         readonly List<StreetStep> _sRedo = new List<StreetStep>();
 
@@ -156,12 +156,19 @@ namespace Together.Build
             if (from.Count == 0) return false;
             var step = from[from.Count - 1]; from.RemoveAt(from.Count - 1);
             var back = step.moved?.Select(h => (h.key, -h.by)).ToList();
-            to.Add(new StreetStep { json = _street.ToJson(), moved = back, things = step.things });
-            if (redo && step.things != null) foreach (var (_, now) in step.things) HouseLayout.Apply(now, true);
+            var things = step.things;
+            bool starter = step.starter != null;
+            if (starter && !redo)      // its furniture goes with it, as it stands now
+            {
+                var sp = _street.plots.FirstOrDefault(p => p.id == step.starter);
+                things = sp != null ? YourHouse.TakeOut(ThingsIn(sp)) : null;
+            }
+            to.Add(new StreetStep { json = _street.ToJson(), moved = back, things = things, starter = step.starter });
+            if (redo && !starter && step.things != null) foreach (var (_, now) in step.things) HouseLayout.Apply(now, true);
             _street = StreetDoc.FromJson(step.json);
             if (back != null) foreach (var (key, by) in back) MoveThing(key, by);
             Street.Commit(StreetDoc.FromJson(step.json));
-            if (!redo && step.things != null) foreach (var (was, _) in step.things) HouseLayout.Apply(was, true);
+            if (redo == starter && step.things != null) foreach (var (was, _) in step.things) HouseLayout.Apply(was, true);
             RestoreCutaway();
             if (_sKind == "plot" && _street.plots.All(p => p.id != _sSel) || _sKind == "road" && _street.roads.All(r => r.id != _sSel) || _sKind == "prop" && _street.props.All(p => p.id != _sSel)) { _sKind = null; _sSel = null; }
             FillTabs();
@@ -169,7 +176,39 @@ namespace Together.Build
         }
 
         /// <summary>The things standing in the house on a plot.</summary>
-        static List<Placed> ThingsIn(StreetDoc.Plot p) => p.Doc == null ? new List<Placed>() : YourHouse.ThingsLost(p.Doc, new PlanDoc());
+        static List<Placed> ThingsIn(StreetDoc.Plot p)
+        {
+            if (p.Doc == null) return new List<Placed>();
+            var l = YourHouse.ThingsLost(p.Doc, new PlanDoc());
+            // a restaurant's things outside its rooms go with it: the name board over the door, the menu board by it
+            foreach (var t in Placed.All.Values)
+                if (t != null && t.key != null && t.gameObject.activeInHierarchy && ((t.catalogueId ?? "").StartsWith("rest_") || Together.Restaurant.Starter.Things.Contains(t.key)) && p.Contains(PlanDoc.Plan(t.transform.position)) && !l.Contains(t)) l.Add(t);
+            return l;
+        }
+
+        void StarterHere(string id)
+        {
+            string no = Together.Restaurant.Starter.Fits(_street.plots.FirstOrDefault(p => p.id == id));
+            if (no != null) { Say(no); return; }
+            StreetChange("A starter restaurant, furnished and ready: turn its Open sign to Rush or Relaxed. Change anything in build mode.", d => Together.Restaurant.Starter.Plan(d.plots.First(p => p.id == id), d));
+            if (Street.Doc?.plots.FirstOrDefault(p => p.id == id)?.house == null) return;      // (refused: only the host can)
+            _sUndo[_sUndo.Count - 1].starter = id;
+            Together.Restaurant.Starter.Furnish(id);
+        }
+
+        /// <summary>For tests: the street editor, and its own ways of putting a restaurant on a plot and taking a house away.</summary>
+        public void TestStarter(string id) { if (!_active) Toggle(); SetMode("street"); StarterHere(id); }
+        public void TestHouseOut(string id)
+        {
+            if (!_active) Toggle();
+            SetMode("street");
+            string before = _street.ToJson();
+            var p = _street.plots.First(x => x.id == id);
+            var gone = ThingsIn(p);
+            p.house = null;
+            StreetCommit(before, "", null, gone);
+        }
+        public bool TestStreetUndo(bool redo) => StreetUndo(redo);
 
         // ------------------------------------------------------------------ every frame
 
@@ -539,6 +578,7 @@ namespace Together.Build
                 if (!plot.shop)
                 {
                     if (plot.house == null) Button(_tabs, "Put a cottage here", () => StreetChange("A cottage, empty and yours to furnish. \"Design this house\" changes its rooms.", d => { var p = P(d); p.house = StreetDoc.Cottage(p, d.plots.IndexOf(p) % 2 == 1).ToJson(); })).name = "Tab_cottage";
+                    if (plot.house == null) Button(_tabs, "Put a starter restaurant here", () => StarterHere(id)).name = "Tab_restaurant";
                     Button(_tabs, plot.house == null ? "Design a house" : "Design this house", () => PlanSite(id)).name = "Tab_design";
                     if (plot.house != null) Button(_tabs, "Take the house away", () => StreetAskHouseOut(SPlot, false)).name = "Tab_nohouse";
                 }

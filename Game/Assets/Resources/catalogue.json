@@ -2124,6 +2124,47 @@
    "set": "russia"
   },
   {
+   "id": "rest_fascia",
+   "cat": "decor",
+   "name": "restaurant name board: painted panel in a moulded frame with a cornice and two swan-neck lamps",
+   "size": [
+    2.3,
+    0.396,
+    0.587
+   ],
+   "tris": 4796,
+   "materials": {
+    "paint_fascia_cream": "#F2E5CF",
+    "paint_fascia_plum": "#5A3550",
+    "metal_fascia_gilt": "#D8B15F",
+    "metal_fascia_iron": "#3D3A42",
+    "lamp_bulb": "#FFE2A8"
+   },
+   "fbx": "Assets/Art/Catalogue/decor/rest_fascia.fbx",
+   "thumb": "Art/catalogue/final/decor/rest_fascia.png"
+  },
+  {
+   "id": "rest_open_sign",
+   "cat": "decor",
+   "name": "restaurant Open sign: a painted board on chains in a turned wooden frame, Rush and Relaxed plaques hanging under it",
+   "size": [
+    0.8,
+    0.402,
+    1.569
+   ],
+   "tris": 9988,
+   "materials": {
+    "wood_sign_oak": "#B98552",
+    "wood_sign_oak_dark": "#8E5F38",
+    "rubber_sign_foot": "#4A3F45",
+    "metal_sign_brass": "#D6AE62",
+    "paint_sign_board": "#34584F",
+    "paint_sign_plaque": "#F4E4C6"
+   },
+   "fbx": "Assets/Art/Catalogue/decor/rest_open_sign.fbx",
+   "thumb": "Art/catalogue/final/decor/rest_open_sign.png"
+  },
+  {
    "id": "rug_rect",
    "cat": "decor",
    "name": "patterned rectangular rug",
@@ -13927,6 +13968,49 @@
    },
    "fbx": "Assets/Art/Catalogue/kitchen/pot_plant_herbs.fbx",
    "thumb": "Art/catalogue/final/kitchen/pot_plant_herbs.png"
+  },
+  {
+   "id": "rest_pass",
+   "cat": "kitchen",
+   "name": "restaurant pass: steel counter with an undershelf, heat-lamp gantry and a service bell",
+   "size": [
+    1.8,
+    0.532,
+    1.503
+   ],
+   "tris": 6688,
+   "materials": {
+    "metal_pass_steel": "#C9CED3",
+    "metal_pass_steel_dark": "#9AA1A8",
+    "rubber_pass_foot": "#3E3A40",
+    "ceramic_pass_plate": "#FBF6EC",
+    "lamp_bulb": "#FFC877",
+    "metal_pass_brass": "#D6AE62",
+    "wood_pass_base": "#7A5A44",
+    "paper_pass_ticket": "#F7F1E2"
+   },
+   "fbx": "Assets/Art/Catalogue/kitchen/rest_pass.fbx",
+   "thumb": "Art/catalogue/final/kitchen/rest_pass.png"
+  },
+  {
+   "id": "rest_ticket_rail",
+   "cat": "kitchen",
+   "name": "kitchen ticket rail: aluminium channel with steel balls, for order tickets",
+   "size": [
+    0.9,
+    0.046,
+    0.07
+   ],
+   "tris": 4106,
+   "materials": {
+    "metal_rail_alu": "#D3D7DC",
+    "metal_rail_alu_dark": "#A4AAB1",
+    "metal_rail_balls": "#EEF1F4",
+    "plastic_rail_cap": "#3C3640",
+    "metal_rail_screw": "#B9A27A"
+   },
+   "fbx": "Assets/Art/Catalogue/kitchen/rest_ticket_rail.fbx",
+   "thumb": "Art/catalogue/final/kitchen/rest_ticket_rail.png"
   },
   {
    "id": "rice_bowls_set",
