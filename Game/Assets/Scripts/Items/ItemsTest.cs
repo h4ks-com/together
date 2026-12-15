@@ -151,7 +151,7 @@ namespace Together.Items
             var px = new Color[64];
             for (int i = 0; i < 64; i++) px[i] = new Color((i % 8) / 7f, (i / 8) / 7f, 0.5f);
             tex.SetPixels(px); tex.Apply();
-            string hash = "17e5c0ffee0000000000beef0123456789abcdef";
+            string hash = "17e5c0ffee0000000000beef";
             var loaded = (Dictionary<string, Texture2D>)typeof(Together.Phone.PhotoPrints).GetField("Loaded", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static).GetValue(null);
             loaded[hash] = tex;
             return hash;
