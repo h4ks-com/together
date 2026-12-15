@@ -89,3 +89,9 @@ storetest/
 /Build_blender/
 /phonetest/
 /itemstest/
+
+# ---- things people bring into their own game (Items folder beside the game, or beside the project in the editor)
+/Game/Items/
+/Game/Items.meta
+/Items/
+/Build*/
