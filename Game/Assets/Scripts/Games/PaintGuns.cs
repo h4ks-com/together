@@ -216,7 +216,7 @@ namespace Together.Games
                 var b = new Ball { pos = from, vel = d * g.speed, colour = colour, splat = g.splat, by = by, mine = mine, grenade = g.grenade, seed = rng.Next() };
                 b.life = g.grenade ? 1.8f : 4f;
                 b.view = View(colour, g.grenade ? 0.075f : g.id == "paint_hose" ? 0.022f : 0.017f);
-                b.view.position = from;
+                if (b.view != null) b.view.position = from;      // (a companion's game draws nothing)
                 _balls.Add(b);
             }
         }

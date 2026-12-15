@@ -331,10 +331,13 @@ namespace Together.AI
             if (Holder.Current != null) Holder.PutDownAhead(_me, null);
             var tool = Placed.All.Values.Select(p => p != null && p.gameObject.activeInHierarchy ? p.GetComponent<Tool>() : null)
                 .Where(x => x != null && fits(x) && !_net.HeldByOther(x.placed.key))
-                .OrderBy(x => (x.transform.position - _me.transform.position).sqrMagnitude).FirstOrDefault();
+                // (one she can get to before one shut away in a locked room)
+                .OrderBy(x => InShutRoom(x.placed.Bounds.center) ? 1 : 0).ThenBy(x => (x.transform.position - _me.transform.position).sqrMagnitude).FirstOrDefault();
             if (tool == null) return $"there's no {what} free in the house";
-            var went = await WalkTo(new Target { name = tool.placed.label ?? what, kind = "thing", transform = tool.transform, point = tool.placed.Bounds.center }, 0.9f);
+            var it = new Target { name = tool.placed.label ?? what, kind = "thing", transform = tool.transform, point = tool.placed.Bounds.center, placed = tool.placed };
+            var went = await WalkTo(it, 0.9f);
             if (!went.StartsWith("you are")) return went;
+            if (Walled(EyesAt(_me.transform.position), it)) return OutOfReach(it);
             Holder.Take(tool);
             await Wait(0.4f);
             return Holder.Current == tool ? null : $"you couldn't take the {what}";

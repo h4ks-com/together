@@ -275,6 +275,7 @@ namespace Together.AI
                 _navDirtyAt = -1;
                 BuildNavMap();
                 if (!_arrived) StartCoroutine(ReachableRooms());
+                if (!_arrived && Environment.GetCommandLineArgs().Contains("-tg-ai-wallprobe")) StartCoroutine(WallProbe());
                 if (!_arrived)
                 {
                     _arrived = true;
@@ -797,7 +798,7 @@ RIGHT NOW (" + DateTime.Now.ToString("dddd HH:mm") + @")
                 var n = t.col != null ? t.col.ClosestPointOnBounds(body + Vector3.up * 0.9f) : t.point;
                 float across = Vector3.Distance(Flat(n), Flat(body));
                 if (across > reach && say) Debug.Log($"[AI] {t.name} is {across:0.00} m from her across the floor; she needs {reach:0.00}");
-                return across <= reach;
+                return across <= reach && !Walled(EyesAt(body), t);
             }
             // measured from the eyes, as a player's own reach is
             var eye = _me.head != null ? _me.head.position : _me.transform.position + Vector3.up * 1.45f;
@@ -805,6 +806,7 @@ RIGHT NOW (" + DateTime.Now.ToString("dddd HH:mm") + @")
             float d = Vector3.Distance(nearest, eye);
             if (d > reach && say) Debug.Log($"[AI] (its collider: {(t.col != null ? t.col.name + " " + t.col.GetType().Name + " centre " + t.col.bounds.center + " size " + t.col.bounds.size : "none")}; its picture's middle {t.point}; she is at {_me.transform.position}, eyes {eye})");
             if (d > reach && say) Debug.Log($"[AI] {t.name} is {d:0.00} m from her eyes ({Vector3.Distance(Flat(nearest), Flat(eye)):0.00} across, {nearest.y - eye.y:0.00} up); reach {reach:0.0}");
+            if (d <= reach && Walled(eye, t)) { if (say) Debug.Log($"[AI] {t.name} is near enough, but there is a wall between"); return false; }
             return d <= reach;
         }
 
@@ -968,6 +970,7 @@ RIGHT NOW (" + DateTime.Now.ToString("dddd HH:mm") + @")
                 sb.Append("Things near you:\n");
                 foreach (var t in things)
                 {
+                    if (InShutRoom(t.point)) continue;      // (she can't see into a locked room)
                     string extra = "";
                     var radio = t.kind == "radio" && t.transform != null ? t.transform.GetComponentInChildren<Together.Media.Radio>() : null;
                     if (radio != null) extra = radio.Station >= 0 && radio.Station < _net.Stations.Count ? ", playing " + _net.Stations[radio.Station].name : ", off";
@@ -1119,7 +1122,7 @@ RIGHT NOW (" + DateTime.Now.ToString("dddd HH:mm") + @")
             if (_me.Seated) _me.StandUp();
             var from = _me.transform.position;
             var dest = t.kind == "person" && t.transform != null ? t.transform.position : t.point;
-            if (Vector3.Distance(Flat(dest), Flat(from)) < within + 0.3f && Mathf.Abs(dest.y - from.y) < 1.5f) return Task.FromResult("you are at " + t.name);
+            if (Vector3.Distance(Flat(dest), Flat(from)) < within + 0.3f && Mathf.Abs(dest.y - from.y) < 1.5f && !(NeedsReach(t) && Walled(EyesAt(from), t))) return Task.FromResult("you are at " + t.name);
             var problem = Plan(t, within);
             if (problem != null) return Task.FromResult(problem);
             _walk = new TaskCompletionSource<string>(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -1138,6 +1141,8 @@ RIGHT NOW (" + DateTime.Now.ToString("dddd HH:mm") + @")
                 // are well above the floor, and the tops of some furniture look like floor to the map but lead nowhere)
                 float best = float.MaxValue;
                 var path = new NavMeshPath();
+                bool reach = NeedsReach(t), behindWall = false;
+                int tries = 0;
                 // look in rings round it, on each floor height it might stand above, for floor she can walk to from here
                 var heights = new List<float> { dest.y, dest.y - 0.8f, dest.y - 1.6f, dest.y - 2.4f };
                 if (Mathf.Abs(dest.y - from.y) < 2.5f) heights.Insert(0, from.y);
@@ -1145,15 +1150,19 @@ RIGHT NOW (" + DateTime.Now.ToString("dddd HH:mm") + @")
                     for (float ring = 0.4f; ring <= 2.6f && corners == null; ring += 0.45f)
                         for (int k = 0; k < 12; k++)
                         {
+                            if (tries++ > 320) break;
                             float ang = k * 30f * Mathf.Deg2Rad;
                             var probe = new Vector3(dest.x + Mathf.Sin(ang) * ring, heights[hi], dest.z + Mathf.Cos(ang) * ring);
                             if (!NavMesh.SamplePosition(probe, out var z, 0.4f, NavMesh.AllAreas)) continue;
                             if (!NavMesh.CalculatePath(a.position, z.position, NavMesh.AllAreas, path) || path.status != NavMeshPathStatus.PathComplete || path.corners.Length == 0) continue;
                             float miss = Vector3.Distance(path.corners[path.corners.Length - 1], dest);
-                            if (miss < best) { best = miss; _bestCorners = path.corners; }
+                            if (miss >= best) continue;
+                            // (a spot on the other side of a wall from it is no use, however near)
+                            if (reach && Walled(EyesAt(z.position), t)) { behindWall = true; continue; }
+                            best = miss; _bestCorners = path.corners; corners = _bestCorners;
                         }
-                corners = _bestCorners;
                 _bestCorners = null;
+                if (corners == null && behindWall) { Debug.Log($"[AI] {t.name} ({RoomOf(dest)}) is behind a wall from everywhere she can stand"); return OutOfReach(t); }
                 if (corners == null) Debug.Log($"[AI] no way found from {a.position} to {t.name} at {dest}");
                 else Debug.Log($"[AI] way to {t.name} at {dest} ({RoomOf(dest)}): {corners.Length} turns, ending {best:0.00} m from it at {corners[corners.Length - 1]} ({RoomOf(corners[corners.Length - 1])})");
             }

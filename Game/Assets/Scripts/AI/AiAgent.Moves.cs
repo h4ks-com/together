@@ -44,6 +44,7 @@ namespace Together.AI
                         var went = await WalkTo(t, 1.1f);
                         if (!went.StartsWith("you are")) return went;
                     }
+                    if (Walled(EyesAt(_me.transform.position), t)) return $"there is a wall between you and {t.name}";
                     bool back = _net.HuggingMe(rp.id);
                     if (!_me.HugSomeone(rp)) return $"you can't hug {t.name} just now";
                     _net.Face("happy", 5f);
