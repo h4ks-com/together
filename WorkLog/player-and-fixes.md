@@ -16,8 +16,10 @@ A host running the moves test with a real guest joined: no errors on either side
 
 ## Left to do, in order
 App store: done, committed, in Build/ (test_apps.sh 43 ok, test_phone.sh 35 ok, every store button clicked in a browser).
-1. Helpers' pieces, one at a time (they share one Unity project): hedge-maze.md (being finished now), restaurant.md, blender-plugin.md.
-   For a build without the hedges: WorkLog/park.sh out, build, park.sh back. A test page inside the project folder reloads in Prism's browser on every file change: keep test data in a temp folder.
+Hedges and mazes: done, committed, in Build/ (test_hedges.sh 63 ok). park.sh is no longer needed.
+1. Helpers' pieces, one at a time: restaurant.md (being finished now), then blender-plugin.md.
+   Waiting for Valerie: how the restaurant's customers look (Avatars/Diners is empty; her own avatar files are not used, they would be sent to guests).
+   A test page inside the project folder reloads in Prism's browser on every file change: keep test data in a temp folder.
 2. Offered, waiting for her answer: stumbling into furniture, flopping onto seats, pushing each other over, being knocked down by
    thrown things or hard kicks; the host reopening its room by itself after a relay drop.
 
