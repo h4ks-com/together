@@ -11,6 +11,7 @@ NEW = [
     ('city_oar', 'wooden oar', 2.9, 1500, 0),
     ('city_cablecar', 'hanging cable car cabin with benches, big windows and doorways', 3.9, 14000, 1),
     ('city_pylon', 'cable car pylon with pulley arms', 12.0, 8000, 1),
+    ('city_cable_station', 'cable car station with a vaulted roof, bullwheel, platform and benches', 12.8, 24000, 1),
     ('city_tram_stop', 'tram stop shelter with seats and a lamp', 4.0, 6000, 1),
     ('city_landing', 'wooden boat landing', 6.0, 8000, 0),
     ('city_lighthouse', 'striped lighthouse with lantern gallery', 24.0, 18000, 1),

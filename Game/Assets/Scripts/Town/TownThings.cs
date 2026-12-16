@@ -19,7 +19,7 @@ namespace Together.Town
         public void Begin(Town t, Material m) { _town = t; _mat = m; _root = new GameObject("Things").transform; _root.SetParent(transform, false); foreach (var p in t.Plan.props) Put(p); }
 
         /// <summary>The turn that points a model's front (its +z) along a direction on the map; long things lie along it instead.</summary>
-        static Quaternion Turn(TownPlan.Prop p)
+        public static Quaternion Turn(TownPlan.Prop p)
         {
             float r = p.rot * Mathf.Deg2Rad; var d = new Vector3(-Mathf.Cos(r), 0, -Mathf.Sin(r)); var q = Quaternion.LookRotation(d);
             return p.kind == "city_footbridge_span" || p.kind == "city_bridge_arch" || p.kind == "city_lamp_prom" ? q * Quaternion.Euler(0, 90, 0) : q;      // (their x runs along the way)
@@ -45,7 +45,8 @@ namespace Together.Town
         {
             var prefab = StreetBuilder.Prefab(i.k.id); if (prefab == null) return;
             i.real = Instantiate(prefab, i.at, i.q, _root); i.real.name = i.k.id; var t = i.real.AddComponent<TownThing>(); t.p = i.p; t.id = i.k.id;
-            if (i.k.solid) { foreach (var c in i.real.GetComponentsInChildren<Collider>()) if (!(c is MeshCollider)) { c.enabled = false; Destroy(c); } foreach (var mf in i.real.GetComponentsInChildren<MeshFilter>()) if (mf.GetComponent<Collider>() == null) mf.gameObject.AddComponent<MeshCollider>(); foreach (var r in i.real.GetComponentsInChildren<Renderer>()) r.enabled = false; }
+            if (i.k.solid) { foreach (var c in i.real.GetComponentsInChildren<Collider>()) { c.enabled = false; Destroy(c); } foreach (var mf in i.real.GetComponentsInChildren<MeshFilter>()) mf.gameObject.AddComponent<MeshCollider>().sharedMesh = mf.sharedMesh;      // (its real shape: one walks over a bridge and boats go under)
+                 foreach (var r in i.real.GetComponentsInChildren<Renderer>()) r.enabled = false; }
             else if (i.k.id.Contains("tree") || i.k.id.Contains("palm") || i.k.id == "city_pine" || i.k.id == "city_cypress") StreetBuilder.Slim(i.real, 0.24f, 2.4f);
             else if (i.k.id.Contains("lamp")) StreetBuilder.Slim(i.real, 0.13f, 3.2f);
             if (i.k.id.Contains("lamp") && !Town.Blind) i.real.AddComponent<StreetLamp>();

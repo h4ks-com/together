@@ -1,0 +1,18 @@
+{
+ "id": "city_cable_station_far",
+ "cat": "city",
+ "size": [
+  11.9,
+  10.429,
+  9.9
+ ],
+ "tris": 150,
+ "tris_modelled": 172,
+ "materials": {
+  "stone_city_cream": "#E6DCC6",
+  "paint_city_coral": "#E8917F",
+  "paint_city_sage": "#8FBFB0",
+  "paint_city_butter": "#F2D98B"
+ },
+ "marks": {}
+}

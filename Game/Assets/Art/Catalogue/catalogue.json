@@ -667,7 +667,7 @@
     3.0,
     7.25
    ],
-   "tris": 3120,
+   "tris": 2736,
    "materials": {
     "stone_city_cream": "#E6DCC6",
     "stone_city_grey": "#B9B5AE",
@@ -685,15 +685,71 @@
    "size": [
     10.0,
     2.8,
-    4.7
+    5.416
    ],
-   "tris": 88,
+   "tris": 84,
    "materials": {
-    "stone_city_cream": "#E6DCC6",
-    "stone_city_grey": "#B9B5AE"
+    "stone_city_cream": "#E6DCC6"
    },
    "fbx": "Assets/Art/Catalogue/city/city_bridge_arch_far.fbx",
    "thumb": "Art/catalogue/final/city/city_bridge_arch_far.png"
+  },
+  {
+   "id": "city_cable_station",
+   "cat": "city",
+   "name": "cable car station with a vaulted roof, bullwheel, platform and benches",
+   "size": [
+    12.81,
+    10.58,
+    9.935
+   ],
+   "tris": 20696,
+   "materials": {
+    "stone_city_cream": "#E6DCC6",
+    "stone_city_grey": "#B9B5AE",
+    "paint_city_butter": "#F2D98B",
+    "metal_city_brass": "#CFA95C",
+    "paint_city_sage": "#8FBFB0",
+    "paint_city_cream": "#F2E8CF",
+    "paint_city_coral": "#E8917F",
+    "glass_clear": "#CFE6EE",
+    "metal_city_iron": "#3B3F4A",
+    "paint_city_sky": "#8DB8DE",
+    "metal_city_steel": "#8E96A3",
+    "paint_city_mint": "#B5DEC6",
+    "wood_city_teak": "#C28F57",
+    "wood_city_oak": "#A9764A",
+    "plant_city_leaf_deep": "#4F8F5E",
+    "paint_city_pink": "#EDB7C4",
+    "plant_city_leaf": "#7DB36E",
+    "paint_city_red": "#D9544F",
+    "paint_city_navy": "#3F5878",
+    "metal_city_chrome": "#D5DAE0",
+    "wood_city_dark": "#6B4A36",
+    "paint_city_white": "#F7F4EC",
+    "lamp_bulb": "#FFF1C2"
+   },
+   "fbx": "Assets/Art/Catalogue/city/city_cable_station.fbx",
+   "thumb": "Art/catalogue/final/city/city_cable_station.png"
+  },
+  {
+   "id": "city_cable_station_far",
+   "cat": "city",
+   "name": "cable car station with a vaulted roof, bullwheel, platform and benches (far version)",
+   "size": [
+    11.9,
+    10.429,
+    9.9
+   ],
+   "tris": 150,
+   "materials": {
+    "stone_city_cream": "#E6DCC6",
+    "paint_city_coral": "#E8917F",
+    "paint_city_sage": "#8FBFB0",
+    "paint_city_butter": "#F2D98B"
+   },
+   "fbx": "Assets/Art/Catalogue/city/city_cable_station_far.fbx",
+   "thumb": "Art/catalogue/final/city/city_cable_station_far.png"
   },
   {
    "id": "city_cablecar",
@@ -1505,11 +1561,11 @@
    "cat": "city",
    "name": "cable car pylon with pulley arms",
    "size": [
-    5.0,
-    4.8,
-    12.05
+    2.7,
+    4.3,
+    12.95
    ],
-   "tris": 3820,
+   "tris": 4200,
    "materials": {
     "stone_city_grey": "#B9B5AE",
     "stone_city_cream": "#E6DCC6",

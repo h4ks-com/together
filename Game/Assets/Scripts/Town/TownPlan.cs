@@ -39,7 +39,11 @@ namespace Together.Town
         }
         public class Prop { public string id, kind; public float x, y, rot; public float up; public bool afloat; public Vector2 P => new Vector2(x, y); public Prop Copy() => (Prop)MemberwiseClone(); }
         public struct Strip { public Vector2 a, b; public float w; public Cover cover; }
-        public class Line { public string id, kind, name; public List<Vector2> pts = new List<Vector2>(); public bool loop; public List<(string name, float s)> stops = new List<(string, float)>(); }
+        public class Line { public string id, kind, name; public List<Vector2> pts = new List<Vector2>(); public bool loop; public List<(string name, float s)> stops = new List<(string, float)>(); /* boats: how far aside they draw in at each stop, and over what length */ public List<(Vector2 side, float off, float len)> quays = new List<(Vector2, float, float)>(); }
+        /// <summary>Ground made level (under the cable car's stations).</summary>
+        public readonly List<(Vector2 p, float r, float z)> flats = new List<(Vector2, float, float)>();
+        /// <summary>The cable car's pylons: where, and along which line.</summary>
+        public readonly List<(Vector2 p, Vector2 dir, string line)> pylons = new List<(Vector2, Vector2, string)>();
         public class Place { public string name, alias; public Vector2 at; }
         public class Bridge { public Vector2 a, b; public float w = 1.9f, deck; public bool arch; }
 
@@ -166,12 +170,15 @@ namespace Together.Town
         static string Tree(System.Random r, params string[] k) => k[r.Next(k.Length)];
 
         // a footbridge of six metre spans, from bank to bank
-        void Span(Vector2 a, Vector2 b, string name)
+        void Span(Vector2 a, Vector2 b, string name, params float[] gates)
         {
             int n = Mathf.CeilToInt((b - a).magnitude / 6f); var d = (b - a).normalized; float deck = Street + 0.42f;
-            for (int i = 0; i < n; i++) props.Add(new Prop { id = "p" + props.Count, kind = "city_footbridge_span", x = a.x + d.x * (i * 6 + 3), y = a.y + d.y * (i * 6 + 3), rot = Ang(d), up = Street, afloat = true });
-            bridges.Add(new Bridge { a = a, b = a + d * n * 6, deck = deck });
-            for (float s = 0; s <= n * 6; s += 36) props.Add(new Prop { id = "p" + props.Count, kind = "city_lamp_prom", x = a.x + d.x * s - d.y * 0.82f, y = a.y + d.y * s + d.x * 0.82f, rot = Ang(d), up = deck - 0.02f, afloat = true });
+            // (a stone arch, ten metres long, where boats go under)
+            float at = 0, all = (b - a).magnitude; var arches = new List<float>();
+            void Flat(float to) { if (to - at < 1) return; float from = at; for (; at < to - 1; at += 6) props.Add(new Prop { id = "p" + props.Count, kind = "city_footbridge_span", x = a.x + d.x * (at + 3), y = a.y + d.y * (at + 3), rot = Ang(d), up = Street, afloat = true }); bridges.Add(new Bridge { a = a + d * from, b = a + d * at, deck = deck }); }
+            foreach (float g in gates) { Flat(g - 5); var c = a + d * (at + 5); arches.Add(at + 5); props.Add(new Prop { id = "p" + props.Count, kind = "city_bridge_arch", x = c.x, y = c.y, rot = Ang(d), up = deck, afloat = true }); bridges.Add(new Bridge { a = c - d * 5, b = c + d * 5, w = 2.4f, deck = deck + 2.5f, arch = true }); at += 10; }
+            Flat(all);
+            for (float s = 0; s <= at; s += 36) if (!arches.Exists(g => Mathf.Abs(g - s) < 6)) props.Add(new Prop { id = "p" + props.Count, kind = "city_lamp_prom", x = a.x + d.x * s - d.y * 0.82f, y = a.y + d.y * s + d.x * 0.82f, rot = Ang(d), up = deck - 0.02f, afloat = true });
             places.Add(new Place { name = name, alias = "bridge footbridge", at = a + d * 2 });
         }
 
@@ -191,9 +198,16 @@ namespace Together.Town
             lines.Add(tram);
             foreach (var (n, p) in new[] { ("Old Town Foot", new Vector2(-1010, 1600)), ("Market Street", new Vector2(-860, 1320)), ("Lagoon Side", new Vector2(-860, 960)), ("Harbour Gate", new Vector2(-1010, 560)), ("West Gardens", new Vector2(-1160, 840)), ("Towers", new Vector2(-1160, 1220)) }) tram.stops.Add((n, Along(tram, p)));
             var cable = new Line { id = "cable", kind = "cable", name = "the cable car" };
-            cable.pts.AddRange(new[] { new Vector2(-1010, 1735), new Vector2(-1230, 2060), new Vector2(-250, 1960) });
+            cable.pts.AddRange(new[] { new Vector2(-1010, 1735), new Vector2(-1230, 2060) });
             lines.Add(cable);
-            for (int i = 1; i < cable.pts.Count; i++) _free.Add((cable.pts[i - 1], cable.pts[i], 6f));
+            var cable2 = new Line { id = "cable2", kind = "cable", name = "the lagoon cable car" }; cable2.pts.AddRange(new[] { new Vector2(-1208, 2084), new Vector2(-250, 1960) });
+            foreach (var l in new[] { cable, cable2 })
+            {
+                Vector2 a = l.pts[0], b = l.pts[1], d = (b - a).normalized; float len = (b - a).magnitude; _free.Add((a, b, 6f));
+                foreach (var e in new[] { a, b }) flats.Add((e, 12f, Mathf.Max(Street, Wild(e))));
+                // the first pylon a little way out, then one every seventy metres or so; none in deep water
+                float s = 26; while (s < len - 24) { var p = a + d * s; if (Shore(p) > 4) pylons.Add((p, d, l.id)); s += len - 26 - s < 40 ? 1e6f : Mathf.Min(70, len - 26 - s); }
+            }
             for (int i = 0; i < tram.pts.Count; i++) _free.Add((tram.pts[i], tram.pts[(i + 1) % tram.pts.Count], 5f));
             // the canals: 8 m wide, on the 4 m grid
             for (int k = 0; k <= 6; k++) cuts.Add(new PlanDoc.Rect4(-304 + 72 * k, 744, -296 + 72 * k, 1328));
@@ -201,13 +215,34 @@ namespace Together.Town
             cuts.Add(new PlanDoc.Rect4(-420, 744, -296, 752));
             var boat = new Line { id = "boat", kind = "boat", name = "the canal boat", loop = true };
             Rounded(boat.pts, 4, new Vector2(-300, 748), new Vector2(60, 748), new Vector2(60, 1324), new Vector2(-300, 1324));
-            foreach (var (n, p) in new[] { ("Lily Quay", new Vector2(-300, 900)), ("South Lock", new Vector2(-120, 748)), ("Baker's Bend", new Vector2(60, 1180)), ("North Lock", new Vector2(-120, 1324)) }) boat.stops.Add((n, Along(boat, p)));
+            foreach (var (n, p) in new[] { ("Lily Quay", new Vector2(-300, 956)), ("South Lock", new Vector2(-120, 748)), ("Baker's Bend", new Vector2(60, 1115)), ("North Lock", new Vector2(-120, 1324)) }) { float s = Along(boat, p); boat.stops.Add((n, s)); At(boat, s, out var d); boat.quays.Add((new Vector2(-d.y, d.x), 2.58f, 15f)); }
             lines.Add(boat);
             // the harbour's basins, open to the channel
             cuts.Add(new PlanDoc.Rect4(-880, 100, -584, 180)); cuts.Add(new PlanDoc.Rect4(-880, 320, -584, 400));
             var ferry = new Line { id = "ferry", kind = "boat", name = "the lagoon boat", loop = true };
-            Rounded(ferry.pts, 30, new Vector2(-640, 420), new Vector2(-480, 420), new Vector2(-470, 1180), new Vector2(-520, 1780), new Vector2(-600, 1780), new Vector2(-650, 1180));
-            lines.Add(ferry);
+            // up the beach's side and down the town's, straight through the arches in the two long footbridges
+            bool Open(float y) { for (float x = -660; x <= -456; x += 12) if (Shore(new Vector2(x, y)) > -9) return false; return true; }
+            float y0 = 440, y1 = 1960; while (y0 < 640 && !Open(y0)) y0 += 4; while (y1 > 1500 && !Open(y1)) y1 -= 4;
+            Rounded(ferry.pts, 34, new Vector2(FerryW, y0), new Vector2(FerryE, y0), new Vector2(FerryE, y1), new Vector2(FerryW, y1));
+            Pier(ferry, "Beach Landing", FerryE, Mathf.Min(1720, y1 - 90), 1); Pier(ferry, "Old Town Landing", FerryW, 1500, -1); Pier(ferry, "Harbour Landing", FerryW, Mathf.Max(800, y0 + 90), -1); Pier(ferry, "Long Bridge Landing", FerryE, 1090, 1);
+            ferry.stops.Sort((a, b) => a.s.CompareTo(b.s)); ferry.quays.Clear(); foreach (var (n, _) in ferry.stops) ferry.quays.Add(_pier[n]);
+            lines.Add(ferry); lines.Add(cable2);
+        }
+
+        public const float FerryW = -647, FerryE = -469;
+        readonly Dictionary<string, (Vector2 side, float off, float len)> _pier = new Dictionary<string, (Vector2, float, float)>();
+        // a wooden pier out from the shore to where a boat floats, with a landing at its end
+        void Pier(Line l, string name, float x, float y, int side)
+        {
+            float k = 0; while (k < 150 && Wild(new Vector2(x + side * k, y)) < Street - 0.1f) k += 0.5f;
+            int n = 1; float At(int m) => k + 1 - m * 6 - 1.42f;
+            while (n < 8 && (Wild(new Vector2(x + side * (At(n) - 2.9f), y)) > Sea - 0.75f || Wild(new Vector2(x + side * (At(n) - 1.4f), y)) > Sea - 0.75f)) n++;
+            float c = Mathf.Max(3f, At(n)), up = Street - 0.4f;
+            props.Add(new Prop { id = "p" + props.Count, kind = "city_landing", x = x + side * c, y = y, rot = side > 0 ? 180 : 0, up = up, afloat = true });
+            for (int i = 0; i < n; i++) props.Add(new Prop { id = "p" + props.Count, kind = "city_footbridge_span", x = x + side * (c + 1.42f + 3 + i * 6), y = y, rot = 0, up = up, afloat = true });
+            bridges.Add(new Bridge { a = new Vector2(x + side * (c - 1.3f), y), b = new Vector2(x + side * (c + 1.42f + n * 6), y), deck = Street });
+            places.Add(new Place { name = name, alias = "ferry lagoon boat landing pier", at = new Vector2(x + side * (c + 1.42f + n * 6 + 1.5f), y) });
+            l.stops.Add((name, Along(l, new Vector2(x, y)))); float off = c - 1.5f - 1.26f - 0.12f; _pier[name] = (new Vector2(side, 0), off, Mathf.Max(26, off * 2.4f));
         }
 
         static void Rounded(List<Vector2> into, float r, params Vector2[] c)
@@ -358,6 +393,17 @@ namespace Together.Town
             dir = Vector2.right; return l.pts[0];
         }
 
+        // nothing in the way of what goes round
+        void Clear()
+        {
+            foreach (var f in flats) { buildings.RemoveAll(b => (b.Centre - f.p).magnitude < b.Reach + 19); props.RemoveAll(p => !p.afloat && (p.P - f.p).magnitude < 10.5f); strips.Add(new Strip { a = f.p, b = f.p + Vector2.right * 0.1f, w = 22, cover = Cover.Cobble }); }
+            foreach (var (p, d, _) in pylons) { buildings.RemoveAll(b => (b.Centre - p).magnitude < b.Reach + 3.5f); props.RemoveAll(q => !q.afloat && (q.P - p).magnitude < 3.6f); }
+            bool Tall(string k) => k.Contains("tree") || k.Contains("palm") || k == "city_pine" || k == "city_cypress" || k.Contains("lamp") || k == "city_statue";
+            foreach (var l in lines) if (l.kind == "cable") props.RemoveAll(q => !q.afloat && Tall(q.kind) && Seg(q.P, l.pts[0], l.pts[1]) < 5.5f);
+            var tram = lines[0]; for (int i = 0; i < tram.pts.Count; i++) { Vector2 a = tram.pts[i], b = tram.pts[(i + 1) % tram.pts.Count]; props.RemoveAll(q => !q.afloat && Seg(q.P, a, b) < (q.kind.Contains("tree") ? 3.4f : 2.4f)); }
+            Reindex();
+        }
+
         void OldTown()
         {
             var top = new Vector2(-1230, 2060);
@@ -436,8 +482,8 @@ namespace Together.Town
             Path(Cover.Sand, 3.4f, new Vector2(120, -18), new Vector2(230, 10), new Vector2(250, 250), new Vector2(140, 470), new Vector2(-84, 600));
             Path(Cover.Sand, 3f, new Vector2(230, 10), new Vector2(270, -160), new Vector2(120, -280), new Vector2(-100, -300));
             Span(new Vector2(-506, -18), new Vector2(-632, -18), "the channel bridge");
-            Span(new Vector2(-374, 1190), new Vector2(-752, 1190), "the long bridge"); Path(Cover.Cobble, 6, new Vector2(-300, 1190), new Vector2(-376, 1190)); Path(Cover.Flag, 6, new Vector2(-752, 1190), new Vector2(-860, 1190));
-            Span(new Vector2(-392, 700), new Vector2(-724, 700), "the south bridge"); Path(Cover.Sand, 4, new Vector2(-84, 600), new Vector2(-392, 700)); Path(Cover.Flag, 6, new Vector2(-724, 700), new Vector2(-860, 700));
+            Span(new Vector2(-374, 1190), new Vector2(-752, 1190), "the long bridge", 95, 273); Path(Cover.Cobble, 6, new Vector2(-300, 1190), new Vector2(-376, 1190)); Path(Cover.Flag, 6, new Vector2(-752, 1190), new Vector2(-860, 1190));
+            Span(new Vector2(-392, 700), new Vector2(-724, 700), "the south bridge", 77, 255); Path(Cover.Sand, 4, new Vector2(-84, 600), new Vector2(-392, 700)); Path(Cover.Flag, 6, new Vector2(-724, 700), new Vector2(-860, 700));
             field = new Vector2(70, 330); strips.Add(new Strip { a = field - Vector2.right * 8, b = field + Vector2.right * 8, w = 12, cover = Cover.Sand });
             places.Add(new Place { name = "the balloon field", alias = "balloons hot air balloon meadow", at = field + new Vector2(0, -9) });
             for (int k = 0; k < 900; k++)
@@ -467,7 +513,9 @@ namespace Together.Town
             foreach (var (n, s) in tram.stops) { var p = At(tram, s, out var d); var o = new Vector2(d.y, -d.x); Add("city_tram_stop", p + o * 4.6f, Ang(-o)); places.Add(new Place { name = n, alias = "tram stop", at = p + o * 3.2f + d * 3 }); }
             var cable = lines[1];
             places.Add(new Place { name = "the cable car station", alias = "cable car", at = cable.pts[0] + new Vector2(0, -7) });
-            foreach (var l in lines) if (l.id == "ferry") foreach (var (n, p) in new[] { ("Harbour Landing", new Vector2(-640, 420)), ("Long Bridge Landing", new Vector2(-455, 1180)), ("Beach Landing", new Vector2(-520, 1780)) }) l.stops.Add((n, Along(l, p)));
+            places.Add(new Place { name = "the hilltop", alias = "hill top view cable car station", at = cable.pts[1] + (cable.pts[1] - cable.pts[0]).normalized * 9 });
+            foreach (var l in lines) if (l.id == "boat") for (int k = 0; k < l.stops.Count; k++) { var p = At(l, l.stops[k].s, out var d); var o = l.quays[k].side; Add("city_bollard", p + o * 4.5f + d * 4.6f); Add("city_bollard", p + o * 4.5f - d * 4.6f); Add("city_lamp_old", p + o * 5f + d * 2.6f, Ang(-o)); Add("city_bench_prom", p + o * 6.4f - d * 2.2f, Ang(-o)); }
+            Clear();
         }
     }
 }

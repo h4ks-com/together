@@ -83,18 +83,21 @@ namespace Together.Fly
         }
         protected bool Own(Collider c) => c.transform.IsChildOf(transform) || c is CharacterController || c.GetComponentInParent<RemotePlayer>() != null;
 
+        /// <summary>How far past where one can walk aboard the ground outside begins.</summary>
+        protected virtual float Reach => 0.75f;
         /// <summary>Somewhere to step off to, nearest where I stand and look.</summary>
         public virtual Vector3? Off(Vector3 local, float yaw)
         {
             var fwd = Quaternion.Euler(0, yaw, 0) * Vector3.forward; var here = transform.TransformPoint(local);
             Vector3? best = null; float score = float.MaxValue;
-            float hx = deck.width / 2 + 0.75f, hz = deck.height / 2 + 0.75f;
+            float hx = deck.width / 2 + Reach, hz = deck.height / 2 + Reach;
             for (int k = 0; k < 16; k++)
             {
                 var d = new Vector3(Mathf.Cos(k * Mathf.PI / 8), 0, Mathf.Sin(k * Mathf.PI / 8));
                 float s = Mathf.Min(Mathf.Abs(d.x) > 0.01f ? hx / Mathf.Abs(d.x) : 99, Mathf.Abs(d.z) > 0.01f ? hz / Mathf.Abs(d.z) : 99);
                 var w = transform.TransformPoint(new Vector3(deck.center.x, floor, deck.center.y) + d * s);
-                if (!Ground(w + Vector3.up * 1.2f, 2.6f, out var g)) continue;
+                bool dry = Ground(w + Vector3.up * 1.2f, 2.6f, out var g); if (!dry && World.Water.Over(w, out float deep, out _)) { g.y = deep - 1.1f; dry = true; }      // (over the side, and swim)
+                if (!dry) continue;
                 bool wet = World.Water.Over(g + Vector3.up * 0.3f, out float top, out _) && top > g.y + 0.9f;
                 bool free = true;
                 foreach (var c in Physics.OverlapCapsule(g + Vector3.up * 0.45f, g + Vector3.up * 1.4f, 0.24f, ~0, QueryTriggerInteraction.Ignore)) if (!Own(c)) { free = false; break; }
@@ -107,14 +110,19 @@ namespace Together.Fly
 
         // ------------------------------------------------------------------ using it
 
-        static string Key(string a) => Controls.Describe(Controls.Get(a)[0]);
+        /// <summary>The place somebody gets in at (-1: just standing in it).</summary>
+        public virtual int First(Vector3 from) => -1;
+        /// <summary>Where it is on its way and where it goes next, in words (null: nothing to say).</summary>
+        public virtual string Whereabouts() => null;
+
+        protected static string Key(string a) => Controls.Describe(Controls.Get(a)[0]);
         public virtual string Word(FirstPersonController me) => me.Aboard != null ? null : "get in";
         public virtual void Use(FirstPersonController by)
         {
             if (by.Aboard != null) return;
             string no = NotIn();
             if (no != null) { Tell(by, no); return; }
-            by.Board(this, helmFirst && !Steered ? HelmSpot : -1);
+            by.Board(this, helmFirst && !Steered ? HelmSpot : First(by.transform.position));
         }
         public static void Tell(FirstPersonController me, string s) { if (me != null && !me.aiDriven && !NetGame.Headless) UI.Toasts.Say("star", s, "craft"); }
         /// <summary>What the keys do, told to whoever takes this place.</summary>

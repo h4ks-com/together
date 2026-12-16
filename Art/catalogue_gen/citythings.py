@@ -614,7 +614,7 @@ def city_pylon(tk_):
             (x0, y0), (x1, y1) = corners[k], corners[(k + 1) % 4]
             rod(V((x0 * r, y0 * r, z)), V((x1 * r, y1 * r, z)), 0.026, sage, 6)
     # maintenance platform with a rail, ladder up one face
-    zp = 7.0
+    zp = 6.0
     r = at(zp) + 0.12
     hbox('plat', -r - 0.35, -r - 0.35, zp - 0.04, r + 0.35, r + 0.35, zp + 0.02, p['iron'])
     for k in range(4):
@@ -626,25 +626,30 @@ def city_pylon(tk_):
             rod(V(q.x, q.y, zp + 0.02), q, 0.012, p['chrome'], 5)
     for sy in (-1, 1):
         rod(V((sy * 0.2, -at(1.0) - 0.06, 0.45)), V((sy * 0.2, -at(zp) - 0.06, zp)), 0.017, steel, 6)
-    for k in range(18):
+    for k in range(14):
         z = 0.7 + k * 0.38
         rod(V((-0.2, -at(z) - 0.06, z)), V((0.2, -at(z) - 0.06, z)), 0.01, steel, 5)
-    # head: the cross arm along y with a pulley train at each end, the ropes along x
+    # head: the cross arm along y above the ropes, a pulley train hanging from each end, the ropes along x under the
+    # pulleys (so a cabin's hanger goes by with nothing below the rope in its way)
     zt = ztop
-    hbox('head', -0.45, -0.45, zt, 0.45, 0.45, zt + 0.35, sage, bevel=0.03)
-    hbox('arm', -0.28, -2.4, zt + 0.35, 0.28, 2.4, zt + 0.6, sage, bevel=0.04)
+    zr = zt + 0.92
+    hbox('head', -0.4, -0.4, zt, 0.4, 0.4, zt + 0.3, sage, bevel=0.03)
+    for sx, sy in corners:
+        rod(V((sx * 0.3, sy * 0.3, zt + 0.25)), V((sx * 0.2, sy * 0.2, zr + 0.5)), 0.05, sage, 8)
+    hbox('cap', -0.34, -0.34, zr + 0.42, 0.34, 0.34, zr + 0.78, sage, bevel=0.03)
+    hbox('arm', -0.2, -2.15, zr + 0.48, 0.2, 2.15, zr + 0.7, sage, bevel=0.04)
     for sy in (1, -1):
-        rod(V((0, sy * 0.45, zt + 0.2)), V((0, sy * 1.55, zt + 0.55)), 0.045, steel, 6)
+        rod(V((0, sy * 0.3, zt + 0.35)), V((0, sy * 1.25, zr + 0.5)), 0.045, steel, 6)
         yy = sy * 1.8
-        hbox('cheek', -0.9, yy - 0.2, zt + 0.5, 0.9, yy - 0.16, zt + 0.95, p['iron'], bevel=0.015)
-        hbox('cheek', -0.9, yy + 0.16, zt + 0.5, 0.9, yy + 0.2, zt + 0.95, p['iron'], bevel=0.015)
-        for xi in (-0.6, 0.0, 0.6):
-            lathe([(0.0, -0.1), (0.16, -0.1), (0.17, -0.06), (0.12, -0.03), (0.12, 0.03), (0.17, 0.06), (0.16, 0.1), (0.0, 0.1)], (xi, yy - 0.0, zt + 0.74), p['rubber'], axis='y', segs=16)
-            lathe([(0.0, -0.17), (0.03, -0.17), (0.03, 0.17), (0.0, 0.17)], (xi, yy, zt + 0.74), p['steel'], axis='y', segs=6)
-        rod(V((-2.5, yy, zt + 0.92)), V((2.5, yy, zt + 0.92)), 0.028, p['iron'], 6)
-        hbox('bal', -0.95, yy - 0.28, zt + 0.6, 0.95, yy + 0.28, zt + 0.62, p['iron'])
+        hbox('drop', -0.12, yy - 0.2, zr + 0.2, 0.12, yy - 0.15, zr + 0.5, p['iron'], bevel=0.01)
+        hbox('drop', -0.12, yy + 0.15, zr + 0.2, 0.12, yy + 0.2, zr + 0.5, p['iron'], bevel=0.01)
+        for e in (-0.17, 0.17):
+            extrude('cheek', [(-0.95, zr + 0.1), (-0.8, zr + 0.05), (0.8, zr + 0.05), (0.95, zr + 0.1), (0.95, zr + 0.2), (0.3, zr + 0.34), (-0.3, zr + 0.34), (-0.95, zr + 0.2)], 'y', yy + e - 0.015, yy + e + 0.015, p['iron'], 30)
+        for xi in (-0.75, -0.25, 0.25, 0.75):
+            lathe([(0.0, -0.1), (0.16, -0.1), (0.17, -0.06), (0.12, -0.03), (0.12, 0.03), (0.17, 0.06), (0.16, 0.1), (0.0, 0.1)], (xi, yy, zr + 0.148), p['rubber'], axis='y', segs=14)
+            lathe([(0.0, -0.18), (0.03, -0.18), (0.03, 0.18), (0.0, 0.18)], (xi, yy, zr + 0.148), p['steel'], axis='y', segs=6)
     # a lamp for aircraft, and a plate
-    blob(V((0, 0, zt + 0.7)), V(0.08, 0.08, 0.08), p['red'], 8, 5)
+    blob(V((0, 0, zr + 0.85)), V(0.08, 0.08, 0.08), p['red'], 8, 5)
     K.mark('rope_a', (0, 1.8, zt + 0.92)); K.mark('rope_b', (0, -1.8, zt + 0.92))
 
 
@@ -1845,7 +1850,15 @@ def city_bridge_arch(tk_):
     arch = [(A * math.cos(math.radians(a)), zc + Bz * math.sin(math.radians(a))) for a in range(0, 181, 10)]
     poly = line + [(X0, zb), (A, zb)] + arch + [(-A, zb), (-X0, zb)]
     # the main body, as one solid across the width
-    extrude('body', poly, 'y', -1.4, 1.4, st, 30)
+    # (in upright slices: one outline with all its steps is too much for the triangulator, which walled the arch up)
+    cuts = sorted(set([round(x, 4) for x in xs] + [round(a, 4) for a, b in arch]))
+
+    def under(x, inner):
+        return zb if abs(x) > A - 1e-4 and not inner else zc + Bz * math.sqrt(max(0.0, 1 - min(1.0, (x / A) ** 2)))
+    for xa, xb in zip(cuts[:-1], cuts[1:]):
+        inside = abs((xa + xb) / 2) < A
+        h = top(xs[max(0, min(len(xs) - 1, int(((xa + xb) / 2 + X0) / 0.4)))])
+        extrude('body', [(xa, under(xa, inside)), (xb, under(xb, inside)), (xb, h), (xa, h)], 'y', -1.4, 1.4, st, 30)
     # voussoirs: wedges round the arch on both faces, standing a little proud, keystone larger
     for sy in (1, -1):
         for k in range(18):
@@ -1859,10 +1872,14 @@ def city_bridge_arch(tk_):
             extrude('vou', wedge, 'y', sy * 1.4 if sy > 0 else -1.46, 1.46 if sy > 0 else -1.4, st3 if k % 2 else st2, 0)
     # parapets: a wall along each edge following the steps, with a rounded coping
     for sy in (1, -1):
-        wall = [(x, z) for x, z in line] + [(x, z + 0.75) for x, z in reversed(line)]
-        extrude('par', wall, 'y', min(sy * 1.1, sy * 1.4), max(sy * 1.1, sy * 1.4), st, 20)
-        cap = [(x, z + 0.75) for x, z in line] + [(x, z + 0.84) for x, z in reversed(line)]
-        extrude('cop', cap, 'y', min(sy * 1.04, sy * 1.46), max(sy * 1.04, sy * 1.46), st2, 20)
+        # a smooth rise over the steps, in short straight lengths
+        def rise(x):
+            return 2.5 * max(math.cos(math.pi * x / (2 * X0)), 0) ** 1.1
+        pts_ = [-X0 + 0.5 * i for i in range(21)]
+        for xa, xb in zip(pts_[:-1], pts_[1:]):
+            lo = min(top(xs[max(0, min(len(xs) - 1, int((x + X0 - 1e-3) / 0.4)))]) for x in (xa, (xa + xb) / 2, xb))
+            extrude('par', [(xa, min(lo, rise(xa))), (xb, min(lo, rise(xb))), (xb, rise(xb) + 0.8), (xa, rise(xa) + 0.8)], 'y', min(sy * 1.1, sy * 1.4), max(sy * 1.1, sy * 1.4), st, 20)
+            extrude('cop', [(xa, rise(xa) + 0.8), (xb, rise(xb) + 0.8), (xb, rise(xb) + 0.89), (xa, rise(xa) + 0.89)], 'y', min(sy * 1.04, sy * 1.46), max(sy * 1.04, sy * 1.46), st2, 20)
         for k in range(10):
             x = -X0 + 0.5 + k * 1.0
             hbox('pil', x - 0.06, sy * 1.25 - 0.03, top(x) + 0.0, x + 0.06, sy * 1.25 + 0.03, top(x) + 0.75, st2) if False else None
@@ -1883,18 +1900,16 @@ def city_bridge_arch(tk_):
 def city_bridge_arch_far(tk_):
     K.keep_origin()
     p = pal()
-    zc, A, Bz = -1.2, 4.0, 2.9
-    arch = [(A * math.cos(math.radians(a)), zc + Bz * math.sin(math.radians(a))) for a in range(0, 181, 30)]
-    poly = [(-5.0, 0.0), (-3.0, 1.6), (-1.0, 2.5), (1.0, 2.5), (3.0, 1.6), (5.0, 0.0), (5.0, -2.2), (A, -2.2)] + arch + [(-A, -2.2), (-5.0, -2.2)]
-    extrude('f_body', poly, 'y', -1.4, 1.4, p['stone'], 0)
-    for sy in (1, -1):
-        hbox('f_par', -5.0, sy * 1.1 - 0.15 if sy > 0 else -1.4, 0.0, 5.0, 1.4 if sy > 0 else -1.1 + 0.15, 0.8, p['stone2'])
 
+    def rise(x):
+        return 2.5 * max(math.cos(math.pi * x / 10.0), 0) ** 1.1
+    xs = [-5.0, -4.0, -2.6, -1.0, 1.0, 2.6, 4.0, 5.0]
+    for xa, xb in zip(xs[:-1], xs[1:]):
+        inside = abs((xa + xb) / 2) < 4.0
 
-# ---------------------------------------------------------------- the big wheel: axle along y, wheel in the x-z plane, hub 15.4 m up
-FERRIS_R = 14.0
-FERRIS_ZA = 15.4
-FERRIS_N = 24
+        def under(x):
+            return -1.2 + 2.9 * math.sqrt(max(0.0, 1 - (x / 4.0) ** 2)) if inside else -2.2
+        extrude('body', [(xa, under(xa)), (xb, under(xb)), (xb, rise(xb) + 0.85), (xa, rise(xa) + 0.85)], 'y', -1.4, 1.4, p['stone'], 30)
 
 
 def city_ferris(tk_):
@@ -2083,3 +2098,150 @@ def city_ferris_cabin(tk_):
         r = math.radians(a)
         K.mark('seat_%d' % i, (math.cos(r) * 0.72, math.sin(r) * 0.72, zf + 0.5))
     K.mark('pivot', (0, 0, 0)); K.mark('door', (0, -1.08, zf + 0.04))
+
+
+# ---------------------------------------------------------------- the cable car's station
+def city_cable_station(tk_):
+    """One end of a cable car line. The line leaves towards +x; the cable turns round a bullwheel at x = y = 0, z = 4.15,
+    so ropes are at y = +-1.8. Platform top z = 0.5 (level with a cabin's floor), on three sides of the cabins' lane."""
+    K.keep_origin()
+    p = pal()
+    st, st2 = p['stone'], p['stone2']
+    # the body: a horseshoe of stone, deep footings so it can stand on a slope, the lane lower between its arms
+    def rounded(x0, y0, x1, y1, r):
+        q = []
+        for cx, cy, a in ((x1 - r, y1 - r, 0), (x0 + r, y1 - r, 90), (x0 + r, y0 + r, 180), (x1 - r, y0 + r, 270)):
+            for k in range(6):
+                t = math.radians(a + 18 * k)
+                q.append((cx + r * math.cos(t), cy + r * math.sin(t)))
+        return q
+    arc = [(-3.25 * math.cos(math.radians(a)), 3.25 * math.sin(math.radians(a))) for a in range(-90, 91, 10)]
+    shoe = [(4.4, -5.0), (4.4, -3.25)] + arc + [(4.4, 3.25), (4.4, 5.0), (-6.2, 5.0), (-6.6, 4.6), (-6.6, -4.6), (-6.2, -5.0)]
+    extrude('body', shoe, 'z', -2.6, 0.42, st, 30)
+    extrude('deck', [(x * 1.004, y * 1.004) if abs(y) < 3.3 and x > -3.4 else (x + (0.06 if x > 4 else -0.06), y * 1.012) for x, y in shoe], 'z', 0.42, 0.5, st2, 30)
+    extrude('lane', rounded(-3.3, -3.3, 4.4, 3.3, 0.5), 'z', -2.6, 0.04, st2, 30)
+    # a band of studs along the lane's edge
+    for a in range(-84, 85, 6):
+        t = math.radians(a)
+        blob(V((-3.5 * math.cos(t), 3.5 * math.sin(t), 0.5)), V(0.07, 0.07, 0.02), p['butter'], 8, 3)
+    for s in (1, -1):
+        for k in range(12):
+            blob(V((0.3 + k * 0.35, s * 3.5, 0.5)), V(0.07, 0.07, 0.02), p['butter'], 8, 3)
+    # steps up at the back, with cheeks and a hand rail
+    for k in range(3):
+        hbox('step', -6.6 - 0.34 * (3 - k), -1.5, -1.2, -6.5, 1.5, 0.5 - 0.17 * (3 - k) + 0.17 - 0.17 + 0.0 + 0.0, st2, bevel=0.015)
+    for s in (1, -1):
+        hbox('cheek', -7.75, s * 1.66 - 0.16, -1.2, -6.6, s * 1.66 + 0.16, 0.62, st, bevel=0.03)
+        tube([V(-7.65, s * 1.66, 0.62), V(-7.65, s * 1.66, 1.3), V(-7.45, s * 1.66, 1.42), V(-6.7, s * 1.66, 1.55), V(-6.55, s * 1.66, 1.45), V(-6.55, s * 1.66, 0.5)], 0.028, p['brass'], 8)
+    # six turned columns, brackets, and the roof they carry: a long vault with ribs and a scalloped edge
+    cols = [(-5.9, 4.5), (-1.0, 4.6), (3.9, 4.6)]
+    for x, y in cols:
+        for s in (1, -1):
+            lathe([(0.0, 0), (0.2, 0), (0.2, 0.12), (0.14, 0.18), (0.11, 0.5), (0.095, 2.2), (0.085, 4.35), (0.13, 4.45), (0.16, 4.6), (0.0, 4.6)], (x, s * y, 0.5), p['sage'], segs=14)
+            for d in (1, -1):
+                pts = [V(x + d * 0.08, s * y, 4.0)] + [V(x + d * (0.08 + 0.75 * math.sin(math.radians(a))), s * y, 4.0 + 0.95 * (1 - math.cos(math.radians(a)))) for a in range(15, 91, 15)]
+                tube(pts, 0.028, p['sage'], 6)
+    for s in (1, -1):
+        hbox('plate', -6.5, s * 4.6 - 0.09, 5.05, 4.6, s * 4.6 + 0.09, 5.25, p['cream'], bevel=0.02)
+    R0 = [(5.25 * math.sin(math.radians(a)) / math.sin(math.radians(60)), 5.2 + 2.1 * (math.cos(math.radians(a)) - 0.5) / 0.5) for a in range(-60, 61, 6)]
+    vault = R0 + [(y * 0.985, z - 0.09) for y, z in reversed(R0)]
+    extrude('roof', vault, 'x', -6.9, 5.0, p['coral'], 60)
+    for x in (-6.9, -4.5, -2.1, 0.3, 2.7, 5.0):
+        rib = [(y * 1.006, z + 0.035) for y, z in R0] + [(y * 0.97, z - 0.16) for y, z in reversed(R0)]
+        extrude('rib', rib, 'x', x - 0.06, x + 0.06, p['cream'], 60)
+    for s in (1, -1):
+        for k in range(40):
+            blob(V((-6.75 + k * 0.298, s * 5.26, 5.12)), V(0.15, 0.03, 0.1), p['cream'], 8, 4)
+    # the ends of the vault: a fan of glass with glazing bars (the line's end is open below it)
+    for x, sg in ((-6.75, 1), (4.85, 1)):
+        fan = [(y * 0.95, z - 0.12) for y, z in R0] + [(4.6, 5.22), (-4.6, 5.22)][:0]
+        extrude('fan', fan, 'x', x - 0.012, x + 0.012, p['glass'], 0)
+        for a in range(-48, 49, 16):
+            y = 5.25 * math.sin(math.radians(a)) / math.sin(math.radians(60)); z = 5.2 + 2.1 * (math.cos(math.radians(a)) - 0.5) / 0.5
+            rod(V((x, y * 0.25, 5.2)), V((x, y * 0.96, z - 0.1)), 0.022, p['cream'], 6)
+        hbox('tie', x - 0.06, -4.6, 5.1, x + 0.06, 4.6, 5.24, p['cream'], bevel=0.02)
+    # the bullwheel: grooved rim, eight spokes, hub, shaft, and the beam and motor that hold it
+    zc = 4.15
+    lathe([(1.5, -0.1), (1.82, -0.13), (1.86, -0.1), (1.76, -0.02), (1.76, 0.02), (1.86, 0.1), (1.82, 0.13), (1.5, 0.1), (1.5, -0.1)], (0, 0, zc), p['butter'], segs=48)
+    for k in range(8):
+        a = k * math.pi / 4
+        extrude('spoke', [(0.2 * math.cos(a) - 0.09 * math.sin(a), 0.2 * math.sin(a) + 0.09 * math.cos(a)), (1.54 * math.cos(a) - 0.05 * math.sin(a), 1.54 * math.sin(a) + 0.05 * math.cos(a)), (1.54 * math.cos(a) + 0.05 * math.sin(a), 1.54 * math.sin(a) - 0.05 * math.cos(a)), (0.2 * math.cos(a) + 0.09 * math.sin(a), 0.2 * math.sin(a) - 0.09 * math.cos(a))], 'z', zc - 0.05, zc + 0.05, p['butter'], 30)
+    lathe([(0.0, -0.2), (0.26, -0.2), (0.3, -0.12), (0.3, 0.12), (0.2, 0.2), (0.11, 0.25), (0.11, 1.0), (0.0, 1.0)], (0, 0, zc), p['iron'], segs=20)
+    hbox('beam', -0.2, -4.6, 5.0, 0.2, 4.6, 5.3, p['iron'], bevel=0.03)
+    hbox('beam2', -5.9, -0.14, 5.04, 3.9, 0.14, 5.26, p['iron'], bevel=0.02)
+    hbox('motor', -1.5, -0.42, 5.28, -0.3, 0.42, 5.95, p['sky'], bevel=0.05)
+    lathe([(0.0, 0), (0.3, 0), (0.34, 0.06), (0.34, 0.5), (0.3, 0.56), (0.0, 0.56)], (-2.0, 0, 5.62), p['steel'], axis='x', segs=18)
+    for k in range(5):
+        hbox('fin', -1.4 + k * 0.22, -0.45, 5.4, -1.34 + k * 0.22, 0.45, 5.85, p['steel'])
+    # the back wall: panelled below, glazed above, the way in through the middle
+    for s in (1, -1):
+        hbox('panel', -6.42, s * 1.3, 0.5, -6.3, s * 4.45, 1.45, p['sage'], bevel=0.02)
+        for k in range(4):
+            hbox('inset', -6.46, s * (1.48 + k * 0.76), 0.66, -6.26, s * (2.06 + k * 0.76), 1.3, p['mint'], bevel=0.015)
+        hbox('glass', -6.37, s * 1.3, 1.5, -6.35, s * 4.45, 3.55, p['glass'])
+        hbox('sill', -6.46, s * 1.25, 1.45, -6.26, s * 4.5, 1.54, p['cream'], bevel=0.015)
+        hbox('head', -6.44, s * 1.25, 3.5, -6.28, s * 4.5, 3.62, p['cream'], bevel=0.015)
+        for k in range(5):
+            hbox('mull', -6.4, s * (1.3 + k * 0.78) - 0.03, 1.5, -6.32, s * (1.3 + k * 0.78) + 0.03, 3.55, p['cream'], bevel=0.008)
+        # benches with curled iron ends, backs to the glass
+        for q in range(5):
+            hbox('slat', -6.1 + q * 0.09, s * 1.7, 0.95, -6.03 + q * 0.09, s * 4.0, 0.98, p['teak'], bevel=0.006)
+        for q in range(3):
+            hbox('bslat', -6.16 - q * 0.02, s * 1.7, 1.1 + q * 0.12, -6.13 - q * 0.02, s * 4.0, 1.2 + q * 0.12, p['teak'], bevel=0.006)
+        for y in (1.85, 2.85, 3.85):
+            tube([V(-5.72, s * y, 0.5), V(-5.7, s * y, 0.8), V(-5.74, s * y, 0.93), V(-6.1, s * y, 0.93), V(-6.2, s * y, 1.45)], 0.024, p['iron'], 6)
+        # flower boxes outside, on the panels
+        hbox('box', -6.72, s * 1.6, 1.2, -6.46, s * 4.2, 1.44, p['wood'], bevel=0.015)
+        for k in range(14):
+            blob(V((-6.6 + 0.05 * math.sin(k * 2.1), s * (1.72 + k * 0.18), 1.5 + 0.04 * math.sin(k * 1.3))), V(0.12, 0.12, 0.1), p['leaf'] if k % 3 else p['leaf2'], 7, 5)
+            blob(V((-6.66 + 0.06 * math.sin(k * 3.3), s * (1.76 + k * 0.18), 1.6 + 0.03 * math.cos(k * 1.7))), V(0.05, 0.05, 0.045), (p['pink'], p['butter'], p['red'])[k % 3], 7, 5)
+    # railings round the platform's outer sides
+    for s in (1, -1):
+        for x0, x1 in ((-5.7, -1.2), (-0.8, 3.7)):
+            for z in (0.62, 1.42):
+                rod(V((x0, s * 4.75, z)), V((x1, s * 4.75, z)), 0.028, p['cream'], 8)
+            n = int((x1 - x0) / 0.15)
+            for k in range(n + 1):
+                rod(V((x0 + (x1 - x0) * k / n, s * 4.75, 0.62)), V((x0 + (x1 - x0) * k / n, s * 4.75, 1.42)), 0.012, p['cream'], 5)
+        for x in (0.2, 2.6):      # a gate rail at the open mouth of each arm
+            pass
+        rod(V((4.2, s * 3.45, 1.4)), V((4.2, s * 4.7, 1.4)), 0.028, p['cream'], 8)
+        rod(V((4.2, s * 3.45, 0.95)), V((4.2, s * 4.7, 0.95)), 0.02, p['cream'], 8)
+        lathe([(0.0, 0), (0.05, 0), (0.035, 0.06), (0.035, 0.95), (0.06, 1.0), (0.0, 1.05)], (4.2, s * 3.45, 0.5), p['sage'], segs=10)
+    # the attendant's desk: levers, a bell and dials
+    hbox('desk', -4.9, 3.0, 0.5, -4.3, 4.0, 1.35, p['navy'], bevel=0.03)
+    extrude('top', [(-4.95, 1.35), (-4.25, 1.35), (-4.25, 1.43), (-4.95, 1.6)], 'y', 2.95, 4.05, p['wood'], 30)
+    for k, y in enumerate((3.2, 3.42)):
+        rod(V((-4.5, y, 1.4)), V((-4.42 - 0.14 * k, y, 1.85)), 0.014, p['chrome'], 8)
+        blob(V((-4.42 - 0.14 * k, y, 1.88)), V(0.035, 0.035, 0.035), p['red'] if k else p['dark'], 10, 6)
+    for k in range(2):
+        lathe([(0.0, 0), (0.09, 0), (0.1, 0.02), (0.085, 0.035), (0.0, 0.03)], (-4.7, 3.65 + 0.24 * k, 1.55), p['brass'], segs=16)
+    lathe([(0.0, 0.0), (0.09, 0.0), (0.085, 0.04), (0.05, 0.08), (0.0, 0.09)], (-4.45, 3.85, 1.42), p['brass'], segs=16)
+    # the sign over the way in, a clock, and lamps under the roof
+    hbox('sign', -6.62, -1.5, 3.75, -6.5, 1.5, 4.35, p['navy'], bevel=0.03)
+    hbox('signp', -6.66, -1.4, 3.83, -6.6, 1.4, 4.27, p['butter'], bevel=0.01)
+    hbox('signc', -6.68, -0.75, 3.98, -6.64, 0.75, 4.02, p['navy'])      # (a little cabin on its rope)
+    hbox('signb', -6.69, -0.2, 3.86, -6.64, 0.2, 3.97, p['coral'], bevel=0.005)
+    lathe([(0.0, -0.06), (0.36, -0.06), (0.4, 0.0), (0.36, 0.06), (0.0, 0.06)], (-6.5, 0, 4.72), p['brass'], axis='x', segs=28)
+    lathe([(0.0, -0.08), (0.32, -0.08), (0.32, 0.08), (0.0, 0.08)], (-6.5, 0, 4.72), p['white'], axis='x', segs=28)
+    for x in (-4.6, 2.4):
+        for s in (1, -1):
+            rod(V((x, s * 3.4, 6.1)), V((x, s * 3.4, 4.5)), 0.012, p['iron'], 6)
+            lathe([(0.0, 0.0), (0.16, 0.06), (0.2, 0.18), (0.14, 0.34), (0.0, 0.36)], (x, s * 3.4, 4.15), p['lamp'], segs=14)
+            lathe([(0.24, 0.0), (0.1, 0.14), (0.03, 0.2), (0.0, 0.2)], (x, s * 3.4, 4.42), p['sage'], segs=16)
+    for i, y in enumerate((-3.4, -2.3, 2.3, 3.4)):
+        K.mark('seat_%d' % i, (-5.85, y, 0.98))
+    K.mark('front', (-7.9, 0, 0)); K.mark('wheel', (0, 0, zc)); K.mark('desk', (-4.0, 3.5, 0.5)); K.mark('light', (-1.0, 0, 4.4))
+
+
+def city_cable_station_far(tk_):
+    K.keep_origin()
+    p = pal()
+    hbox('body', -6.6, -5.0, -2.6, 4.4, 5.0, 0.5, p['stone'])
+    R0 = [(5.25 * math.sin(math.radians(a)) / math.sin(math.radians(60)), 5.2 + 2.1 * (math.cos(math.radians(a)) - 0.5) / 0.5) for a in range(-60, 61, 20)]
+    extrude('roof', R0 + [(y * 0.98, z - 0.1) for y, z in reversed(R0)], 'x', -6.9, 5.0, p['coral'], 60)
+    for x in (-5.9, 3.9):
+        for s in (1, -1):
+            hbox('col', x - 0.11, s * 4.55 - 0.11, 0.5, x + 0.11, s * 4.55 + 0.11, 5.2, p['sage'])
+    hbox('wall', -6.44, -4.45, 0.5, -6.3, 4.45, 1.5, p['sage'])
+    lathe([(0.0, 0.1), (1.82, 0.1), (1.82, -0.1), (0.0, -0.1)], (0, 0, 4.15), p['butter'], segs=12)
