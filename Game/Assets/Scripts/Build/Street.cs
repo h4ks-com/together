@@ -203,6 +203,7 @@ namespace Together.Build
             _one = new GameObject("Street keeper").AddComponent<StreetKeeper>();
             DontDestroyOnLoad(_one.gameObject);
             Clouds.Ensure();
+            Together.Town.Town.Ensure();
         }
 
         void Update()

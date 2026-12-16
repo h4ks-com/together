@@ -128,6 +128,7 @@ namespace Together.Build
         }
 
         public static Material Flagstones { get { Materials(); return _flag; } }
+        public static Material Cobbles { get { Materials(); return _cobble; } }
         public static Material Stone { get { Materials(); return _stone; } }
 
         // ------------------------------------------------------------------ the lie of the land
@@ -627,7 +628,7 @@ namespace Together.Build
         }
 
         /// <summary>A standing thing is solid only as far as its post or trunk, not the whole box round its top.</summary>
-        static void Slim(GameObject go, float radius, float height)
+        public static void Slim(GameObject go, float radius, float height)
         {
             foreach (var c in go.GetComponents<Collider>()) UnityEngine.Object.Destroy(c);
             var cap = go.AddComponent<CapsuleCollider>();
@@ -667,7 +668,7 @@ namespace Together.Build
             var holes = new List<PlanDoc.Rect4> { StreetDoc.Home };
             if (houses != null) holes.AddRange(houses);
             Ground(land, root.transform, holes);
-            Beyond(land, root.transform);
+            if (!Together.Town.Town.Ready) Beyond(land, root.transform);      // (hills only until the island stands round it)
             foreach (var p in d.plots)
             {
                 try { Edging(land, p, root.transform); }

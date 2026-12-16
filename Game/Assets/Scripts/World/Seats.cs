@@ -315,6 +315,17 @@ namespace Together.World
             return true;
         }
 
+        static bool OnTown(Transform t, Vector3 looked, float playerYaw, out Vector3 point, out float yaw)
+        {
+            point = looked; yaw = playerYaw;
+            var sh = Read(t); if (!sh.ok) return false;
+            var spot = sh.seat; var local = t.InverseTransformPoint(looked); var side = new Vector3(Mathf.Abs(sh.front.z), 0, Mathf.Abs(sh.front.x));
+            if (sh.halfWidth > 0.6f) spot += side * Mathf.Clamp(Vector3.Dot(local - sh.seat, side), -(sh.halfWidth - 0.38f), sh.halfWidth - 0.38f);
+            if (sh.hasBack) { var wf = t.TransformDirection(sh.front); yaw = Mathf.Atan2(wf.x, wf.z) * Mathf.Rad2Deg; }
+            point = t.TransformPoint(spot);
+            return true;
+        }
+
         /// <summary>True if what was looked at can be sat on. point = where the seat's surface is under the sitter;
         /// yaw = the way they face.</summary>
         public static bool TryFind(RaycastHit hit, Vector3 playerPos, float playerYaw, out Vector3 point, out float yaw)
@@ -324,6 +335,8 @@ namespace Together.World
             string n = hit.collider.name;
             var placed = hit.collider.GetComponentInParent<Together.Build.Placed>();
             if (placed != null && CanSitOn(placed.catalogueId)) return OnPlaced(placed, hit.point, playerYaw, out point, out yaw);
+            var town = hit.collider.GetComponentInParent<Together.Town.TownThing>();      // a bench on one of the town's streets
+            if (town != null && CanSitOn(town.id)) return OnTown(town.transform, hit.point, playerYaw, out point, out yaw);
             // the house's own chairs and stools (several pieces grouped as one thing): the same, if their shapes can be read
             if (placed != null && placed.IsHouseFurniture && HouseSeat.IsMatch(placed.name) && Read(placed.transform).ok) return OnPlaced(placed, hit.point, playerYaw, out point, out yaw);
             if (n.StartsWith("Sofa_") || n.StartsWith("ThrowPillow")) return Sofa(hit.point, out point, out yaw);
