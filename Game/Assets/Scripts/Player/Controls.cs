@@ -46,6 +46,7 @@ namespace Together.Player
             A("right", "STEP RIGHT", "", Bind.K(Key.D), Bind.K(Key.RightArrow)),
             A("run", "RUN (HOLD)", "", Bind.K(Key.LeftShift), Bind.K(Key.RightShift)),
             A("jump", "JUMP (HOLD TO FLIP)", "Hold it and the mouse turns you over in the air: forwards, backwards, sideways; step left or right twists. Land near your feet or go down in a heap", Bind.K(Key.Space)),
+            A("dive", "SWIM DOWN (HOLD)", "In the water: sink. Jump rises; looking down and swimming dives too", Bind.K(Key.LeftCtrl)),
             A("foot_left", "LEFT FOOT (HOLD)", "Tap to kick where you look; hold, and the mouse swings the foot", Bind.K(Key.Z)),
             A("foot_right", "RIGHT FOOT (HOLD)", "Tap to kick where you look; hold, and the mouse swings the foot", Bind.K(Key.X)),
             A("use", "USE", "Sit, hug someone, stand up, open or shut a door, put on a jacket, switch a radio's station", Bind.K(Key.E)),

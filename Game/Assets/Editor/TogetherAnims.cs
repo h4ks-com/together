@@ -177,6 +177,19 @@ public static class TogetherAnims
         if (up != null) { T(seated, up, false); T(up, move, false, onExit: true); }
         else T(seated, move, false);
 
+        // swimming: treading water, then the stroke, by how fast they go through it
+        var tread = Clip("Swim_Idle_Loop"); var stroke = Clip("Swim_Fwd_Loop");
+        if (tread != null && stroke != null)
+        {
+            ctl.AddParameter("SwimSpeed", AnimatorControllerParameterType.Float);
+            var st = new BlendTree { name = "Swim", blendParameter = "SwimSpeed", blendType = BlendTreeType.Simple1D, useAutomaticThresholds = false };
+            AssetDatabase.AddObjectToAsset(st, ctl);
+            st.AddChild(tread, 0.15f); st.AddChild(stroke, 1.1f); st.AddChild(stroke, 2.7f);
+            var sc = st.children; sc[2].timeScale = 1.6f; st.children = sc;
+            sm.AddState("Swim").motion = st;
+        }
+        else Debug.LogWarning("[Together] no swimming clips in the library");
+
         // emotes: the game cross-fades straight into these by name. The ones that last (dancing, crouching, fainting)
         // stay until the player moves; the rest play once and go back to standing.
         (string id, string clip, bool lasts)[] emotes =

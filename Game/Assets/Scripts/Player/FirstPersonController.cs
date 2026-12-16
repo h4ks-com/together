@@ -160,6 +160,7 @@ namespace Together.Player
             if (DownStep(active)) return;
             if (RideStep(active)) return;
             if (HugStep(wish)) return;
+            if (SwimStep(ref wish, active)) return;
 
             // sitting: the body faces out from the seat and stays put; only the head turns (as far as a neck goes)
             float headTurn = 0;
@@ -278,6 +279,7 @@ namespace Together.Player
         {
             if (Seated) return;
             if (Riding != null) GetOff();
+            StopSwim(); _climbT = 0;
             StopTumbling();
             _cc.enabled = false;
             transform.position = to;

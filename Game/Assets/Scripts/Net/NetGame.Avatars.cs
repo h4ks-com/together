@@ -139,6 +139,8 @@ namespace Together.Net
                 _myBody.seated = _me.Seated;
                 _myBody.walk = MyWalk;
                 _myBody.airborne = _me.Airborne;
+                _myBody.swimming = _me.Swimming;
+                _myBody.swimSpeed = _me.SwimSpeed;
                 _myBody.tumble = _me.Tumble;
                 _myBody.tuck = _me.Tuck;
                 _myBody.viewTumbles = Together.UI.Settings.FlipView;

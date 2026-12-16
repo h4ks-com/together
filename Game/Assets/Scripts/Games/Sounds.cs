@@ -110,6 +110,12 @@ namespace Together.Games
                     len = 1.2f; f = t => { float n = Noise(); lp += (n - lp) * 0.7f; return ((n - lp) * 0.35f + Mathf.Sin(2 * Mathf.PI * 50 * t) * 0.12f * (0.6f + 0.4f * Mathf.Sin(t * 90f))) * Mathf.Sin(Mathf.PI * t / 1.2f); }; break;
                 case "whirr":       // a motor: the mixer, the microwave's turntable
                     len = 1.0f; f = t => (Mathf.Sin(2 * Mathf.PI * 118 * t) * 0.3f + Mathf.Sin(2 * Mathf.PI * 236 * t) * 0.14f + Noise() * 0.05f) * Mathf.Clamp01(t / 0.05f) * Mathf.Clamp01((1f - t) / 0.05f); break;
+                case "splash":      // somebody going in: a slap, a deep gulp, then the water falling back
+                    len = 1.3f; f = t => { float n = Noise(); lp += (n - lp) * (0.12f + 0.35f * Mathf.Exp(-t * 6f)); float gulp = Mathf.Sin(2 * Mathf.PI * (70f + 60f * Mathf.Exp(-t * 14f)) * t) * Mathf.Exp(-t * 9f) * 0.6f; float fall = (n - lp) * 0.16f * Mathf.Clamp01((t - 0.12f) * 5f) * Mathf.Exp(-(t - 0.12f) * 3.4f); return lp * 1.9f * Mathf.Exp(-t * 5f) + gulp + fall; }; break;
+                case "plash":       // a hand or a foot through the surface
+                    len = 0.5f; f = t => { float n = Noise(); lp += (n - lp) * 0.22f; return lp * 1.5f * Mathf.Clamp01(t * 40f) * Mathf.Exp(-t * 11f) + Mathf.Sin(2 * Mathf.PI * (420f + 900f * t) * t) * 0.12f * Mathf.Exp(-Mathf.Abs(t - 0.12f) * 40f); }; break;
+                case "board":       // a diving board let go: a thump and a shudder
+                    len = 0.7f; f = t => { float shake = Mathf.Sin(2 * Mathf.PI * 26f * t); return (Mathf.Sin(2 * Mathf.PI * 120 * t) * 0.5f + Noise() * 0.08f) * Mathf.Exp(-t * 18f) + Mathf.Sin(2 * Mathf.PI * 88 * t) * 0.4f * Mathf.Abs(shake) * Mathf.Exp(-t * 6f); }; break;
                 default: return null;
             }
             int n = Mathf.CeilToInt(len * Rate);

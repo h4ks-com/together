@@ -39,7 +39,7 @@ namespace Together.Player
         /// moving this much a second.</summary>
         public void JumpNow(float hold = 0.12f, Vector2 mouse = default)
         {
-            if (Seated || OnRide || Down) return;
+            if (Seated || OnRide || Down || Swimming) return;
             _jumpAsked = Time.time;
             _scriptHold = hold; _scriptMouse = mouse;
         }
@@ -79,7 +79,7 @@ namespace Together.Player
             if (Time.time - _jumpAsked < 0.14f && Time.time - _groundAt < 0.1f && !Down && _upFor <= 0f)
             {
                 _jumpAsked = -9f; _groundAt = -9f;
-                _fall = JumpSpeed;
+                _fall = JumpSpeed * Bounce();
                 _jumped = _boosting = true; ground = false;
                 Airborne = true; _airFor = 0;
                 if (_stepOffset < 0) { _stepOffset = _cc.stepOffset; _cc.stepOffset = 0.03f; }

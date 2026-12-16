@@ -156,6 +156,7 @@ namespace Together.Build
             BuildPanel();
             if (_mode == "plan") PlanEnter();
             if (_mode == "street") StreetEnter();
+            if (_mode == "pools") PoolsEnter();
             Cursor.lockState = CursorLockMode.None;
             Cursor.visible = true;
             Debug.Log("[Build] build mode on");
@@ -166,6 +167,7 @@ namespace Together.Build
             CancelCarry();
             PlanLeave();
             StreetLeave();
+            if (_mode == "pools") PoolsLeave();
             if (YourHouse.Site != null) { YourHouse.Work(null); _plan = null; _storeys = HousePlan.Storeys; _storey = Mathf.Clamp(_storey, 0, _storeys.Count - 1); }
             _plan = null;
             _active = false;
@@ -237,6 +239,7 @@ namespace Together.Build
             bool ctrl = kb.leftCtrlKey.isPressed || kb.rightCtrlKey.isPressed;
             if (_mode == "plan" && (_drag != null || _ask != null || !kb.escapeKey.wasPressedThisFrame)) { PlanUpdate(kb, mouse, overPanel, ctrl); return; }
             if (_mode == "street" && (_sDrag != null || _sDraw != null || _ask != null || !kb.escapeKey.wasPressedThisFrame)) { StreetUpdate(kb, mouse, overPanel, ctrl); return; }
+            if (_mode == "pools" && (PoolsBusy || !kb.escapeKey.wasPressedThisFrame)) { PoolsUpdate(kb, mouse, overPanel, ctrl); return; }
             if (kb.escapeKey.wasPressedThisFrame) { if (_carrying != null) CancelCarry(); else Leave(); return; }
 
             MoveCamera(kb, mouse);
@@ -348,7 +351,7 @@ namespace Together.Build
         {
             if (_mode == mode) return;
             var nm = Net.NetGame.Instance;
-            if ((mode == "plan" || mode == "street") && nm != null && nm.InRoom && !nm.IsHost) { nm.Notice("Only the host can change the size and shape of the house and street."); return; }
+            if ((mode == "plan" || mode == "street" || mode == "pools") && nm != null && nm.InRoom && !nm.IsHost) { nm.Notice("Only the host can change the size and shape of the house, the street and the pools."); return; }
             CancelCarry();
             if (_mode == "plan")
             {
@@ -356,9 +359,11 @@ namespace Together.Build
                 if (YourHouse.Site != null) { YourHouse.Work(null); _storeys = HousePlan.Storeys; _storey = Mathf.Clamp(_storey, 0, _storeys.Count - 1); Cutaway(); }
             }
             if (_mode == "street") StreetLeave();
+            if (_mode == "pools") PoolsLeave();
             _mode = mode;
             if (_mode == "plan") PlanEnter();
             if (_mode == "street") StreetEnter();
+            if (_mode == "pools") PoolsEnter();
             _box.positionCount = 0;
             ShowSwatches(null);
             if (_search != null && _search.text != "") _search.text = "";
@@ -381,6 +386,11 @@ namespace Together.Build
             {
                 if (side) SideHeading(_street == null ? "The street" : SPlot != null ? SPlot.name : SRoad != null ? "This road" : SProp != null ? "This one" : "The whole street");
                 FillStreetTabs();
+            }
+            else if (_mode == "pools")
+            {
+                if (side) SideHeading(OPool != null ? "This pool" : _oTool == "draw" ? "The next pool" : "Pools");
+                FillPoolTabs();
             }
             else if (_mode == "paint")
                 foreach (var g in Coverings.Groups)
@@ -535,6 +545,7 @@ namespace Together.Build
             foreach (var h in Physics.RaycastAll(ray, 200f, ~0, QueryTriggerInteraction.Ignore).OrderBy(h => h.distance))
             {
                 var p = h.collider.GetComponentInParent<Placed>();
+                if (p != null && PoolSpec.Is(p.catalogueId)) return null;      // (pools are changed with the Pools tools)
                 if (p != null && p != _carrying) return p;
                 if (h.collider.GetComponent<CharacterController>() != null) continue;
                 return null;        // a wall or floor is in front
@@ -945,7 +956,7 @@ namespace Together.Build
             mrow.childControlWidth = true; mrow.childControlHeight = true; mrow.childForceExpandWidth = false; mrow.childForceExpandHeight = false;
             var mfit = modes.gameObject.AddComponent<ContentSizeFitter>();
             mfit.horizontalFit = mfit.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
-            foreach (var (id, label) in new[] { ("things", "Furnish"), ("paint", "Decorate"), ("plan", "Floor plan"), ("street", "Street") })
+            foreach (var (id, label) in new[] { ("things", "Furnish"), ("paint", "Decorate"), ("plan", "Floor plan"), ("street", "Street"), ("pools", "Pools") })
             {
                 var mode = id;
                 var b = Button(_modes, label, () => SetMode(mode));
@@ -1013,6 +1024,7 @@ namespace Together.Build
                 int n; string what;
                 if (_mode == "plan") { n = FillPlanTiles(); what = n == 1 ? "tool for the floor plan" : "tools for the floor plan"; }
                 else if (_mode == "street") { n = FillStreetTiles(); what = n == 1 ? "tool for the street" : "tools for the street"; }
+                else if (_mode == "pools") { n = FillPoolTiles(); what = _oShow == "tiles" ? "tiles to choose from" : "ways to make a pool"; }
                 else if (_mode == "paint") { n = FillCoverTiles(); what = Query != "" ? "found" : "in " + _paintGroup; }
                 else { FillDrawer(); LightTabs(); return; }
                 if (Query != "" && what != "found") what += " found";
@@ -1022,6 +1034,7 @@ namespace Together.Build
             }
             if (_mode == "plan") FillPlanTiles();
             else if (_mode == "street") FillStreetTiles();
+            else if (_mode == "pools") FillPoolTiles();
             else if (_mode == "paint") FillCoverTiles();
             else foreach (var it in _catalogue.Where(c => c.cat == _category))
             {

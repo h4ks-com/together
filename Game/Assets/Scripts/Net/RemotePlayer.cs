@@ -138,7 +138,23 @@ namespace Together.Net
         public bool HandsOut => _rightOn || _leftOn;
         public float LookPitch => _targetPitch;
         /// <summary>Off the ground, and how they are turned in the air; their feet when they kick.</summary>
-        [System.NonSerialized] public bool airborne, footL, footR;
+        bool _swam; float _strokeAt;
+        /// <summary>Their splashes, made here from what they do (going in, strokes, climbing out).</summary>
+        void SplashAbout(Vector3 before)
+        {
+            if (!swimming && !_swam) return;
+            var v = (transform.position - before) / Mathf.Max(Time.deltaTime, 1e-4f);
+            if (body != null) body.swimSpeed = Mathf.Lerp(body.swimSpeed, Mathf.Min(v.magnitude, 4f), 1f - Mathf.Exp(-8f * Time.deltaTime));
+            bool turn = swimming != _swam; _swam = swimming;
+            if (!Together.World.Water.Over(transform.position + Vector3.up, out float top, out _)) return;
+            var at = new Vector3(transform.position.x, top, transform.position.z);
+            float flat = new Vector2(v.x, v.z).magnitude;
+            if (turn) { _strokeAt = Time.time; Together.World.Water.Splash(at, swimming ? Mathf.Clamp01(0.12f + Mathf.Max(0, -v.y) / 6f) : 0.25f); }
+            else if (flat > 0.5f && top - transform.position.y < (body != null ? body.EyeHeight : 1.5f) + 0.3f && Time.time - _strokeAt > Mathf.Lerp(1.15f, 0.62f, flat / 2.7f))
+            { _strokeAt = Time.time; Together.World.Water.Splash(at + transform.forward * 0.4f, Mathf.Lerp(0.06f, 0.2f, flat / 2.7f)); }
+        }
+
+        [System.NonSerialized] public bool airborne, footL, footR, swimming;
         [System.NonSerialized] public Quaternion tumble = Quaternion.identity;
         [System.NonSerialized] public float tuck;
         [System.NonSerialized] public Vector2 footLAt, footRAt;
@@ -183,6 +199,7 @@ namespace Together.Net
             _upFor = 0f;
             if (body != null)
             {
+                body.swimming = swimming;
                 body.airborne = airborne; body.tuck = tuck; body.easeFeet = true;
                 body.tumble = Quaternion.Slerp(body.tumble, tumble, 1f - Mathf.Exp(-24f * Time.deltaTime));
                 body.leftFoot.on = footL; body.leftFoot.swing = footLAt.x; body.leftFoot.side = footLAt.y;
@@ -191,6 +208,7 @@ namespace Together.Net
             float k = 1f - Mathf.Exp(-14f * Time.deltaTime);
             var before = transform.position;
             transform.position = Vector3.Lerp(transform.position, _targetPos, k);
+            SplashAbout(before);
             if (body != null)
             {
                 float v = new Vector2(transform.position.x - before.x, transform.position.z - before.z).magnitude / Mathf.Max(Time.deltaTime, 1e-4f);

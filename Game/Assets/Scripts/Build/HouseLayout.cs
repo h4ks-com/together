@@ -90,6 +90,10 @@ namespace Together.Build
                         p.catalogueId = s.id;
                         Together.Phone.PhotoPrints.Apply(p.gameObject, photo ?? "");
                     }
+                    p.transform.SetPositionAndRotation(s.pos, s.rot);
+                    // the same pool, made over
+                    if (PoolSpec.Is(s.id) && p.catalogueId != s.id && PoolSpec.Read(s.id) is PoolSpec design && p.TryGetComponent<Pool>(out var pool)) { p.catalogueId = s.id; pool.Set(design); }
+                    else if (PoolSpec.Is(s.id)) PoolDigger.Dirty();
                     p.gameObject.SetActive(true);
                     p.transform.SetPositionAndRotation(s.pos, s.rot);
                     if (p.IsHouseFurniture && (s.pos != p.homePosition || s.rot != p.homeRotation)) p.LightWhereItIs();
@@ -104,6 +108,17 @@ namespace Together.Build
         public static Placed Spawn(string catalogueId, string key)
         {
             GameObject go;
+            if (PoolSpec.Is(catalogueId))      // a swimming pool (Build/Pools.cs)
+            {
+                go = Pool.Make(catalogueId);
+                if (go == null) return null;
+                go.name = "Pool_" + key.Substring(2);
+                var dug = go.AddComponent<Placed>();
+                dug.catalogueId = catalogueId;
+                dug.label = "swimming pool";
+                dug.Register(key);
+                return dug;
+            }
             if (catalogueId.StartsWith("clone:"))
             {
                 // a copy of one of the house's own pieces of furniture

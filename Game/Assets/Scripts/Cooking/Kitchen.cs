@@ -73,6 +73,7 @@ namespace Together.Cooking
             if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-tg-appliancetest") >= 0) gameObject.AddComponent<AppliancesTest>();
             if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-tg-storetest") >= 0) gameObject.AddComponent<StoreTest>();
             if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-tg-ridetest") >= 0) gameObject.AddComponent<RideTest>();
+            if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-tg-pooltest") >= 0) gameObject.AddComponent<PoolTest>();
             if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-tg-movetest") >= 0) gameObject.AddComponent<Together.Avatars.MovesTest>();
         }
 

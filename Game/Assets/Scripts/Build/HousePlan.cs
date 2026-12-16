@@ -206,6 +206,9 @@ namespace Together.Build
             _also[key] = list;
         }
 
+        /// <summary>Every room of every house.</summary>
+        public static IEnumerable<Room> Every => Everywhere();
+
         static IEnumerable<Room> Everywhere()
         {
             foreach (var r in Rooms) yield return r;

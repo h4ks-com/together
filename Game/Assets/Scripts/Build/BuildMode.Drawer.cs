@@ -236,7 +236,7 @@ namespace Together.Build
         void SetGrid()
         {
             if (_drawerLayout == null) return;
-            bool cards = _mode == "plan" || _mode == "street";
+            bool cards = _mode == "plan" || _mode == "street" || _mode == "pools";
             _drawerLayout.constraintCount = cards ? 2 : 3;
             _drawerLayout.cellSize = cards ? new Vector2(211, 176) : _mode == "paint" ? new Vector2(138, 176) : new Vector2(138, 166);
         }

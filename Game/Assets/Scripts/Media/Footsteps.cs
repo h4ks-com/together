@@ -39,7 +39,7 @@ namespace Together.Media
         void LateUpdate()
         {
             if (_body == null || Time.deltaTime <= 0f) return;
-            bool walking = _body.speed > 0.45f && !_body.seated && !_body.Flopped;
+            bool walking = _body.speed > 0.45f && !_body.seated && !_body.Flopped && !_body.swimming;
             for (int i = 0; i < 2; i++)
             {
                 var foot = i == 0 ? _left : _right;
@@ -101,7 +101,7 @@ namespace Together.Media
         /// <summary>Is this point in shallow water (the sea's edge, a pool's steps)? Set by whatever has water.</summary>
         public static System.Func<Vector3, bool> Wet;
 
-        static Material MaterialAt(RaycastHit hit)
+        public static Material MaterialAt(RaycastHit hit)
         {
             var r = hit.collider.GetComponent<Renderer>();
             if (r == null) r = hit.collider.GetComponentInChildren<Renderer>();
