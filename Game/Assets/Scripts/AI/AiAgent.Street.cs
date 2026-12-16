@@ -98,6 +98,7 @@ namespace Together.AI
                 if (plot.shop) return inside != null ? "in " + name : "outside " + name;
                 return inside != null ? "inside " + name + " (someone else's home)" : "by " + name;
             }
+            var town = TownWhere(world); if (town != null) return town;
             var big = StreetDoc.Home;
             var m = PlanDoc.Plan(world);
             if (m.x >= Mathf.Min(big.x0, big.x1) && m.x <= Mathf.Max(big.x0, big.x1) && m.y >= Mathf.Min(big.y0, big.y1) && m.y <= Mathf.Max(big.y0, big.y1)) return "in the garden of the house, outside";

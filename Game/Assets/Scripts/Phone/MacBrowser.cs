@@ -43,6 +43,9 @@ namespace Together.Phone
             "without the sandbox, everything in one program (no helpers at all)",
         };
         static readonly string[] ModeFlags = { "", "", "-disable-gpu -disable-gpu-compositing -in-process-gpu", "-single-process" };
+        /// <summary>Where the list is gone down: a Mac, and Linux (some keep programs from making sandboxes of their own).</summary>
+        static bool Ladder => Application.platform == RuntimePlatform.OSXPlayer || Application.platform == RuntimePlatform.LinuxPlayer;
+        static string Which => Application.platform == RuntimePlatform.LinuxPlayer ? "Linux" : "Mac";
         static int _mode = -1;
         /// <summary>Test (-tg-web-laddertest, any computer): the first way is taken as failed, so the next is tried.</summary>
         public static readonly bool LadderTest = Array.IndexOf(Environment.GetCommandLineArgs(), "-tg-web-laddertest") >= 0;
@@ -55,7 +58,7 @@ namespace Together.Phone
             {
                 if (_mode >= 0) return _mode;
                 _mode = 0;
-                if (Application.platform != RuntimePlatform.OSXPlayer) return 0;
+                if (!Ladder) return 0;
                 try
                 {
                     var args = Environment.GetCommandLineArgs();
@@ -64,7 +67,7 @@ namespace Together.Phone
                     else if (File.Exists(ModeFile) && int.TryParse(File.ReadAllText(ModeFile).Trim(), out int saved)) _mode = Mathf.Clamp(saved, 0, ModeNames.Length - 1);
                 }
                 catch (Exception) { }
-                if (_mode > 0) Debug.Log("[Web] Mac: the browser is started " + ModeNames[_mode] + " (the way that worked before)");
+                if (_mode > 0) Debug.Log("[Web] " + Which + ": the browser is started " + ModeNames[_mode] + " (the way that worked before)");
                 return _mode;
             }
         }
@@ -72,7 +75,7 @@ namespace Together.Phone
         /// <summary>A screen's browser did not come up in this way: the next one to try, or -1 when there are no more.</summary>
         public static int Next(int failed)
         {
-            if ((Application.platform != RuntimePlatform.OSXPlayer && !LadderTest) || failed + 1 >= ModeNames.Length) return -1;
+            if ((!Ladder && !LadderTest) || failed + 1 >= ModeNames.Length) return -1;
             if (_mode < failed + 1) _mode = failed + 1;
             return failed + 1;
         }
@@ -80,9 +83,9 @@ namespace Together.Phone
         /// <summary>A screen's browser came up and stayed up in this way: remembered for the next start.</summary>
         public static void Worked(int mode)
         {
-            if (Application.platform != RuntimePlatform.OSXPlayer) return;
+            if (!Ladder) return;
             _mode = mode;
-            Debug.Log("[Web] Mac: the browser works " + ModeNames[mode]);
+            Debug.Log("[Web] " + Which + ": the browser works " + ModeNames[mode]);
             try { File.WriteAllText(ModeFile, mode.ToString()); } catch (Exception) { }
         }
 
@@ -92,10 +95,10 @@ namespace Together.Phone
         /// <summary>The engine to hand the browser for this way: the real one, or the real one behind a script that adds switches.</summary>
         public static VoltstroStudios.UnityWebBrowser.Core.Engines.Engine EngineFor(VoltstroStudios.UnityWebBrowser.Core.Engines.Engine real, int mode)
         {
-            if (Application.platform != RuntimePlatform.OSXPlayer || mode <= 0 || mode >= ModeFlags.Length || ModeFlags[mode].Length == 0 || real == null) return real;
+            if (!Ladder || mode <= 0 || mode >= ModeFlags.Length || ModeFlags[mode].Length == 0 || real == null) return real;
             try
             {
-                string main = Path.Combine(EngineApp, "Contents", "MacOS", "UnityWebBrowser.Engine.Cef");
+                string main = Application.platform == RuntimePlatform.LinuxPlayer ? LinuxEngine : Path.Combine(EngineApp, "Contents", "MacOS", "UnityWebBrowser.Engine.Cef");
                 string script = Path.Combine(Application.persistentDataPath, "browser-start-" + mode + ".sh");
                 File.WriteAllText(script, "#!/bin/sh\nexec \"" + main.Replace("\"", "\\\"") + "\" \"$@\" " + ModeFlags[mode] + "\n");
                 Sh("/bin/chmod", "755 " + Q(script), out _);
@@ -111,6 +114,14 @@ namespace Together.Phone
             }
         }
 
+        static string LinuxEngine => Path.Combine(Application.dataPath, "UWB", "UnityWebBrowser.Engine.Cef");
+        static bool _linuxDone;
+        /// <summary>Linux: its programs may have lost the mark that lets them be run, on the way here. Before the first browser.</summary>
+        public static void ReadyLinux()
+        {
+            if (_linuxDone || Application.platform != RuntimePlatform.LinuxPlayer) return; _linuxDone = true;
+            foreach (var f in new[] { LinuxEngine, Path.Combine(Application.dataPath, "UWB", "chrome-sandbox") }) if (File.Exists(f)) Platform.Runnable(f);
+        }
         static string EngineApp => Path.Combine(Application.dataPath, "Frameworks", "UnityWebBrowser.Engine.Cef.app");
 
         public static void Prepare()

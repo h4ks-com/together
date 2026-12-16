@@ -347,6 +347,17 @@ namespace Together.AI
                     if (c != null && c.enabled && !c.isTrigger && c.bounds.size.x < 200f && c.bounds.size.z < 200f) { if (!any) { b = c.bounds; any = true; } else b.Encapsulate(c.bounds); }
                 Debug.Log($"[AI] the garden round the house: {sources.Count - before} shapes");
             }
+            // the terrace's railing (jumped over, not walked through: see FindHops): its collider's own shape, or its three sides if that can't be read
+            foreach (var c in FindObjectsByType<Collider>(FindObjectsSortMode.None))
+            {
+                if (c.name != "Balcony_Railing" || !c.enabled || c.isTrigger) continue;
+                if (c is MeshCollider rm && rm.sharedMesh != null && rm.sharedMesh.isReadable) { sources.Add(new NavMeshBuildSource { shape = NavMeshBuildSourceShape.Mesh, sourceObject = rm.sharedMesh, transform = c.transform.localToWorldMatrix, area = 0 }); Debug.Log("[AI] in the map too: " + c.name); continue; }
+                var r = c.bounds; void Side(Vector3 at, Vector3 size) => sources.Add(new NavMeshBuildSource { shape = NavMeshBuildSourceShape.Box, size = size, transform = Matrix4x4.Translate(at), area = 0 });
+                if (c.name != "Balcony_Railing") { Side(r.center, r.size); continue; }      // (the sliding door's glass)
+                Side(new Vector3(r.center.x, r.center.y, r.min.z + 0.05f), new Vector3(r.size.x, r.size.y, 0.1f));      // (the house is on the +z side)
+                Side(new Vector3(r.min.x + 0.05f, r.center.y, r.center.z), new Vector3(0.1f, r.size.y, r.size.z)); Side(new Vector3(r.max.x - 0.05f, r.center.y, r.center.z), new Vector3(0.1f, r.size.y, r.size.z));
+                Debug.Log("[AI] the terrace's railing is in the map, as three sides");
+            }
             if (Street.Root != null && Street.Doc != null)
             {
                 Take(Street.Root);

@@ -44,12 +44,16 @@ namespace Together.Player
             _scriptHold = hold; _scriptMouse = mouse;
         }
 
+        float _rollAt = -1f; const float RollFor = 0.82f;
+        /// <summary>A jump head over heels, judged to come round to the feet again: a dive over something (companions).</summary>
+        public void DiveNow() { JumpNow(0.28f); _rollAt = 0f; }
+
         /// <summary>A quick step (into a kick), this far along the ground.</summary>
         public void StepIn(Vector3 by) { if (!Airborne && !Down && !Seated && !OnRide) _velocity += Vector3.ClampMagnitude(new Vector3(by.x, 0, by.z), 0.8f) * 12f; }
 
         void StopTumbling()
         {
-            Airborne = _jumped = _boosting = false;
+            Airborne = _jumped = _boosting = false; _rollAt = -1f;
             Tumble = Quaternion.identity; _spin = _turned = Vector3.zero; Tuck = 0; _airFor = 0;
             if (_stepOffset >= 0) { _cc.stepOffset = _stepOffset; _stepOffset = -1f; }
         }
@@ -76,7 +80,7 @@ namespace Together.Player
             float dt = Time.deltaTime;
             bool ground = _cc.isGrounded && _fall <= 0f;
             if (ground) _groundAt = Time.time;
-            if (Time.time - _jumpAsked < 0.14f && Time.time - _groundAt < 0.1f && !Down && _upFor <= 0f)
+            if (Time.time - _jumpAsked < Mathf.Max(0.14f, dt * 1.5f) && Time.time - _groundAt < 0.1f && !Down && _upFor <= 0f)
             {
                 _jumpAsked = -9f; _groundAt = -9f;
                 _fall = JumpSpeed * Bounce();
@@ -98,6 +102,11 @@ namespace Together.Player
             if (!Airborne && _fall < -3.4f) { Airborne = true; if (_stepOffset < 0) { _stepOffset = _cc.stepOffset; _cc.stepOffset = 0.03f; } }
             if (!Airborne) return;
             _airFor += dt;
+            if (_rollAt >= 0f && _jumped)
+            {
+                float u = Mathf.Clamp01((_airFor - 0.1f) / RollFor), a = 360f * u * u * (3f - 2f * u);
+                _spin = Vector3.zero; _turned = new Vector3(a, 0, 0); Tumble = Quaternion.AngleAxis(a, Vector3.right); Tuck = Mathf.Sin(u * Mathf.PI); return;
+            }
 
             Tuck = Mathf.MoveTowards(Tuck, _spaceHeld && _spin.magnitude > 70f ? 1f : 0f, dt * 6f);
             _spin *= Mathf.Exp(-0.25f * dt);
@@ -118,6 +127,7 @@ namespace Together.Player
         void Land(float impact)
         {
             float tilt = Vector3.Angle(Vector3.up, Tumble * Vector3.up), rate = _spin.magnitude;
+            _rollAt = -1f;
             string trick = Trick(out int turns);
             bool feet = tilt < OnFeet && rate < 720f && impact < 9.5f;
             var body = NetGame.Instance != null ? NetGame.Instance.MyBody : null;

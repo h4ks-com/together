@@ -44,6 +44,7 @@
     "dev.voltstro.unitywebbrowser": "2.2.8",
     "dev.voltstro.unitywebbrowser.engine.cef": "2.2.8",
     "dev.voltstro.unitywebbrowser.engine.cef.win.x64": "2.2.8",
+    "dev.voltstro.unitywebbrowser.engine.cef.linux.x64": "2.2.8",
     "dev.voltstro.unitywebbrowser.engine.cef.macos.x64": "2.2.8",
     "dev.voltstro.unitywebbrowser.engine.cef.macos.arm64": "2.2.8"
   },

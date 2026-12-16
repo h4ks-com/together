@@ -155,7 +155,7 @@ namespace Together.UI
             if (_picking) return;
             _picking = true; _pickDone = false;
             _note.text = "Choose a picture in the window that opens (jpg or png).";
-            FilePicker.Owner = Platform.IsMac ? IntPtr.Zero : FilePicker.GameWindow();
+            FilePicker.Owner = !Platform.IsWindows ? IntPtr.Zero : FilePicker.GameWindow();
             string start = Environment.GetFolderPath(Environment.SpecialFolder.MyPictures);
             var th = new Thread(() =>
             {
@@ -164,7 +164,7 @@ namespace Together.UI
                 catch (Exception) { }
                 _picked = got; _pickDone = true;
             }) { IsBackground = true };
-            if (!Platform.IsMac) th.SetApartmentState(ApartmentState.STA);
+            if (Platform.IsWindows) th.SetApartmentState(ApartmentState.STA);
             th.Start();
         }
 

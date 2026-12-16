@@ -216,6 +216,15 @@
       },
       "url": "https://upr.voltstro.dev"
     },
+    "dev.voltstro.unitywebbrowser.engine.cef.linux.x64": {
+      "version": "2.2.8",
+      "depth": 0,
+      "source": "registry",
+      "dependencies": {
+        "dev.voltstro.unitywebbrowser.engine.cef": "2.2.8"
+      },
+      "url": "https://upr.voltstro.dev"
+    },
     "dev.voltstro.unitywebbrowser.engine.cef.macos.arm64": {
       "version": "2.2.8",
       "depth": 0,

@@ -944,6 +944,7 @@ RIGHT NOW (" + DateTime.Now.ToString("dddd HH:mm") + @")
                 all.Add(new Target { name = r.name, kind = "room", point = ToWorld((r.x0 + r.x1) / 2, (r.y0 + r.y1) / 2, floor) });
             }
             all.AddRange(CraftTargets(me));
+            all.AddRange(TownTargets());
             all.AddRange(StreetPlaces());      // (out of doors: the street, the shop, the neighbours' gates)
             return all;
         }
@@ -959,6 +960,7 @@ RIGHT NOW (" + DateTime.Now.ToString("dddd HH:mm") + @")
             string time = mood == "day" ? "daytime" : mood == "dusk" ? "evening" : mood == "night" ? "night" : mood == "eerie" ? "a strange, eerie night" : "daytime";
             sb.Append($"It is {time}. You are {(_me.Aboard != null ? AboardWords() : "in the " + RoomOf(me))}, {(_me.OnRide ? (_me.Steering ? "riding the " : "a passenger on the ") + _me.Riding.kind.name : _me.Seated || _me.AboardSeated ? "sitting" : _corners != null ? "walking" : "standing")}.");
             var hands = Hands.Instance;
+            sb.Append(HopWords());
             if (hands != null && hands.Held != null) sb.Append($" You are holding {hands.HeldLabel}.");
             if (_net.Unsaid.Count > 0) sb.Append($" Not spoken yet, so nobody has heard it: {NotSpokenYet()}.");
             if (RoomStruct(me) is Room here) { string decor = DecorOf(here.id); if (decor.Length > 0) sb.Append($" This room has been decorated: {decor}."); }
@@ -992,6 +994,7 @@ RIGHT NOW (" + DateTime.Now.ToString("dddd HH:mm") + @")
             if (_net.YtNow != null) sb.Append($"On the screen: a YouTube video{(_ytTitle != null ? ", " + _ytTitle : "")} (put on by {_net.YtFrom})\n");
             var worn = Wardrobe.Instance != null ? Wardrobe.Instance.WornBy(_net.MyId) : null;
             sb.Append(SwimLine());
+            sb.Append(TownLine());
             sb.Append(Together.Fly.Drone.About(_me.transform.position));
             if (worn != null) sb.Append($"You are wearing the {Nice(worn.id)}.\n");
             sb.Append($"Your bank account (on your phone): {Together.Cooking.Food.Money(Together.Cooking.Wallet.Mine)}.\n");
@@ -1072,6 +1075,7 @@ RIGHT NOW (" + DateTime.Now.ToString("dddd HH:mm") + @")
                 bool found = NavMesh.SamplePosition(pl.point, out var z2, 2.5f, NavMesh.AllAreas) && NavMesh.CalculatePath(a.position, z2.position, NavMesh.AllAreas, path) && path.status == NavMeshPathStatus.PathComplete;
                 (found ? outOk : outNo).Add(pl.name);
             }
+            if (Environment.GetCommandLineArgs().Contains("-tg-ai-townprobe")) StartCoroutine(TownProbe());
             if (Environment.GetCommandLineArgs().Contains("-tg-ai-doorprobe")) StartCoroutine(DoorProbe());
             if (outOk.Count + outNo.Count > 0) Debug.Log($"[AI] places out of doors she can walk to: {string.Join(", ", outOk)}; not: {string.Join(", ", outNo)}");
             if (ok.Count == 0 && _rooms.Count > 0) Rescue();
@@ -1123,6 +1127,7 @@ RIGHT NOW (" + DateTime.Now.ToString("dddd HH:mm") + @")
                 }
             }
             catch (Exception e) { Debug.LogWarning("[AI] couldn't map the house: " + e.Message); }
+            FindHops();
         }
 
         Task<string> WalkTo(Target t, float within) => InWater && PoolOf(_me.transform.position) != null ? OutThenWalk(t, within) : Walk(t, within);
@@ -1139,6 +1144,8 @@ RIGHT NOW (" + DateTime.Now.ToString("dddd HH:mm") + @")
             if (Vector3.Distance(Flat(dest), Flat(from)) < within + 0.3f && Mathf.Abs(dest.y - from.y) < 1.5f && !(NeedsReach(t) && Walled(EyesAt(from), t))) return Task.FromResult("you are at " + t.name);
             var problem = Plan(t, within);
             if (problem != null) return Task.FromResult(problem);
+            _longWalk = null;
+            if (_walkLimit > 75f && _wayLong > 70f && t.kind != "person") { _longWalk = t.name; _walk = null; return Task.FromResult($"you have set off for {t.name}: {_wayLong:0} metres, about {Mathf.CeilToInt(_wayLong / 230f)} minutes. You keep going by yourself and will be told when you are there"); }
             _walk = new TaskCompletionSource<string>(TaskCreationOptions.RunContinuationsAsynchronously);
             return _walk.Task;
         }
@@ -1149,7 +1156,8 @@ RIGHT NOW (" + DateTime.Now.ToString("dddd HH:mm") + @")
             var from = _me.transform.position;
             var dest = t.kind == "person" && t.transform != null ? t.transform.position : t.point;
             Vector3[] corners = null;
-            if (_navBuilt && NavMesh.SamplePosition(from, out var a, 2f, NavMesh.AllAreas))
+            if (TownPlanned(from, dest, t, out corners, out var lost)) { if (lost != null) return lost; }
+            else if (_navBuilt && NavMesh.SamplePosition(from, out var a, 2f, NavMesh.AllAreas))
             {
                 // somewhere on the floor beside it that she can really walk to from here (things on shelves and counters
                 // are well above the floor, and the tops of some furniture look like floor to the map but lead nowhere)
@@ -1211,16 +1219,18 @@ RIGHT NOW (" + DateTime.Now.ToString("dddd HH:mm") + @")
             var w = _walk;
             _walk = null;
             w?.TrySetResult(how);
+            if (_longWalk != null) { _longWalk = null; how = char.ToUpper(how[0]) + how.Substring(1); Observe(how.StartsWith("You are at") ? how.Replace("You are at", "You have arrived at") + ". " + OutsideText() : how, 2); }
         }
 
         void Steer()
         {
             if (SwimSteer()) return;
             if (CraftSteer()) return;
+            if (HopSteer()) return;
             if (_corners == null) { if (!_steppingIn) _me.aiMove = Vector3.zero; return; }
             var pos = _me.transform.position;
             // following a person: the goal moves with them
-            if (_walkTarget != null && _walkTarget.kind == "person" && _walkTarget.transform != null && Vector3.Distance(_walkTarget.transform.position, _goal) > 1.5f && Time.time - _walkStarted > 1f)
+            if (_walkTarget != null && _walkTarget.kind == "person" && _walkTarget.transform != null && Vector3.Distance(_walkTarget.transform.position, _goal) > (InTown(pos) ? Mathf.Max(1.5f, Vector3.Distance(_goal, pos) * 0.25f) : 1.5f) && Time.time - _walkStarted > 1f)
             {
                 if (Plan(_walkTarget, _arrive) != null) Finish("you lost the way to " + _walkTarget.name);      // re-planned to where they are now
                 return;
@@ -1231,6 +1241,7 @@ RIGHT NOW (" + DateTime.Now.ToString("dddd HH:mm") + @")
                 Finish("you are at " + (_walkTarget != null ? _walkTarget.name : "the place"));
                 return;
             }
+            if (HopWalk(pos)) return;
             if (_me.OnRide && RideSteer(pos)) return;
             if (_corners == null) return;
             if (ClimbLadder(pos)) return;
@@ -1238,9 +1249,10 @@ RIGHT NOW (" + DateTime.Now.ToString("dddd HH:mm") + @")
             var to = Flat(_corners[Mathf.Min(_corner, _corners.Length - 1)] - pos);
             if (_corner >= _corners.Length - 1 && to.magnitude < 0.3f) { Finish("you are as near to " + (_walkTarget != null ? _walkTarget.name : "it") + " as you can get"); return; }
             float want = Mathf.Atan2(to.x, to.z) * Mathf.Rad2Deg;
+            float pace = TownStep(pos, to, ref want);
             _yaw = Mathf.MoveTowardsAngle(_yaw, want, 300f * Time.deltaTime);
             float off = Mathf.Abs(Mathf.DeltaAngle(_yaw, want));
-            _me.aiMove = new Vector3(0, 0, off < 50f ? _me.walkSpeed * Mathf.Lerp(1f, 0.5f, off / 50f) : 0f);
+            _me.aiMove = new Vector3(0, 0, off < 50f ? pace * Mathf.Lerp(1f, 0.5f, off / 50f) : 0f);
             _pitch = Mathf.MoveTowards(_pitch, 8f, 60f * Time.deltaTime);
 
             // a shut door in the way: open it
@@ -1257,6 +1269,7 @@ RIGHT NOW (" + DateTime.Now.ToString("dddd HH:mm") + @")
                     if (door.State == 0) { _net.RequestDoor(door, door.StateWanted(pos)); if (door.secret) Debug.Log("[AI] opened a secret door she knows: " + door.name); }
                 }
             }
+            if (_stuckFor > 1f && _stuckFor - Time.deltaTime <= 1f && HopOut(pos, to)) return;
             // stuck: give it a moment, then give up
             if ((pos - _lastPos).magnitude > 0.25f) { _lastPos = pos; _stuckFor = 0; }
             else _stuckFor += Time.deltaTime;
@@ -1272,8 +1285,13 @@ RIGHT NOW (" + DateTime.Now.ToString("dddd HH:mm") + @")
                     if (!d.locked && d.State == 0) { _net.RequestDoor(d, d.StateWanted(pos)); if (d.secret) Debug.Log("[AI] opened a secret door she knows: " + d.name); break; }
                 }
             }
+            if (_stuckFor > 6f && _probing)
+            {
+                string hits = string.Join("; ", Physics.OverlapSphere(pos + Vector3.up * 0.8f, 0.9f, ~0, QueryTriggerInteraction.Ignore).Select(c => (c.transform.parent != null ? c.transform.parent.name + "/" : "") + c.name + " " + c.bounds.ToString("0.0")));
+                Debug.Log($"[TownAi] stuck at {PlanDoc.Plan(pos)} {pos.y:0.00}, corner {_corner} of {_corners.Length}: " + string.Join(" ", _corners.Skip(Mathf.Max(0, _corner - 2)).Take(7).Select(q => $"({PlanDoc.Plan(q).x:0.0},{PlanDoc.Plan(q).y:0.0},{q.y:0.0})")) + " beside " + hits);
+            }
             if (_stuckFor > 6f) Finish("you got stuck on the way to " + (_walkTarget != null ? _walkTarget.name : "it"));
-            else if (Time.time - _walkStarted > 75f) Finish("it was taking too long, so you stopped");
+            else if (Time.time - _walkStarted > _walkLimit) Finish("it was taking too long, so you stopped");
         }
 
         void Look()

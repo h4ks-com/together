@@ -15,20 +15,25 @@ namespace Together.AI
         static IEnumerable<JObject> CraftTools() => new[]
         {
             Fn("get_aboard", "Get into something that carries people and is standing near you: a hot air balloon, a tram, a boat, a cable car. The first one into a balloon or a rowing boat steers it.", ("what", "which (balloon, tram, boat, cable car), or the name of a person who is already in one")),
-            Fn("get_out", "Get out of the balloon, tram, boat or cable car you are in (it has to have landed or stopped)."),
+            Fn("get_out", "Get out of the balloon, tram, boat or cable car you are in. A tram, boat or cable car that is going: say at which stop and you get off there by yourself.", ("at", "the stop to get off at, or 'next'; empty: right now")),
+            Fn("steer", "Take the controls of the tram, canal boat, ferry or cable car you are in, or row the rowing boat.", ("do", "go, back, stop, ring the bell, or let go"), ("towards", "rowing only: a place, a person, or north / south / east / west"), ("seconds", "how long to keep going, 3 to 90")),
             Fn("fly_balloon", "When you are the one at the balloon's burner: go up, down, along. Say how high to go and which way.", ("height", "metres above the ground to rise or sink to; 0 lands"), ("towards", "a person, a place, or north / south / east / west; empty stays over the same spot"), ("seconds", "how long to keep going that way, 5 to 60")),
         };
-        static readonly HashSet<string> CraftToolNames = new HashSet<string> { "get_aboard", "get_out", "fly_balloon" };
+        static readonly HashSet<string> CraftToolNames = new HashSet<string> { "get_aboard", "get_out", "fly_balloon", "steer" };
 
         float _helmHigh = -1; Vector3 _helmWay; float _helmUntil;
 
-        static float FlatTo(Craft c, Vector3 p) => new Vector2(c.transform.position.x - p.x, c.transform.position.z - p.z).magnitude;
+        static float FlatTo(Craft c, Vector3 p) => HullTo(c, p);
 
         async Task<string> DoCraft(string name, JObject a)
         {
+            if (name == "steer") return await DoSteer(a);
             if (name == "get_out")
             {
                 if (_me.Aboard == null) return "you aren't in anything";
+                if (((string)a["at"] ?? "").Trim().Length > 0 && _me.Aboard is Together.Town.Round) return GetOffAt((string)a["at"]);
+                if (_me.Aboard is Together.Town.Round && _me.Aboard.NotOff() != null) return GetOffAt("next");
+                _offAt = -1;
                 string was = _me.Aboard.label;
                 if (!_me.Disembark(out var why)) return why;
                 _yaw = _me.Yaw; _helmHigh = -1;
@@ -60,6 +65,7 @@ namespace Together.AI
             {
                 var near = Craft.ByKey.Values.Where(x => x != null && FlatTo(x, me) < 120f && Mathf.Abs(x.transform.position.y - me.y) < 12f).OrderBy(x => FlatTo(x, me)).ToList();
                 c = near.FirstOrDefault(x => want.Length > 0 && (want.Contains(x.label) || x.label.Contains(want) || x.label.Split(' ').Any(w => w.Length > 3 && want.Contains(w)))) ?? (want.Length == 0 ? near.FirstOrDefault() : null);
+                if (c == null && want.Length > 0) c = Craft.ByKey.Values.Where(x => x is Together.Town.Round || x is Together.Town.WheelCabin).FirstOrDefault(x => want.Contains(x.label) || x.label.Contains(want) || x.label.Split(' ').Any(w => w.Length > 3 && want.Contains(w)));      // (not here now, but one will come by its stop)
                 if (c == null) return $"there is no {(want.Length > 0 ? want : "balloon, tram or boat")} near you";
             }
             return await GetAboard(c);
@@ -68,16 +74,17 @@ namespace Together.AI
         async Task<string> GetAboard(Craft c)
         {
             var keep = _follow;
-            if (FlatTo(c, _me.transform.position) > 3.2f)
+            var (one, none) = await WaitForOne(c); if (one == null) return none; c = one;
+            if (!(c is Together.Town.WheelCabin) && FlatTo(c, _me.transform.position) > 3.2f)
             {
                 var went = await WalkTo(new Target { name = "the " + c.label, kind = "thing", transform = c.transform, point = Grounded(c.transform.position), col = c.GetComponentInChildren<Collider>() }, 2.2f);
                 if (!went.StartsWith("you are")) return went;
             }
             string no = c.NotIn(); if (no != null) return no;
             if (_me.Seated) _me.StandUp();
-            if (!_me.Board(c, c.helmFirst && !c.Steered ? c.HelmSpot : -1)) return $"you couldn't get into the {c.label}";
+            if (!_me.Board(c, c.helmFirst && !c.Steered ? c.HelmSpot : c.First(_me.transform.position))) return $"you couldn't get into the {c.label}";
             _follow = keep; _helmHigh = -1;
-            return _me.AtHelm ? $"you are in the {c.label}, at the {(c is Balloon ? "burner: fly_balloon takes it up and along" : "controls")}" : $"you are in the {c.label}";
+            return _me.AtHelm ? $"you are in the {c.label}, at the {(c is Balloon ? "burner: fly_balloon takes it up and along" : "oars: steer rows it")}" : $"you are in the {c.label}" + (c.Whereabouts() != null ? ", " + c.Whereabouts() : "") + (c is Together.Town.Round ? ". get_out says where to get off" : "");
         }
 
         /// <summary>Each frame: at the burner, what it takes to get where she said. True while she is aboard.</summary>
@@ -90,7 +97,9 @@ namespace Together.AI
                 return false;
             }
             _me.aiMove = Vector3.zero; _me.aiHelm = Vector3.zero;
-            if (!_me.AtHelm) return true;
+            if (c is Together.Town.Round rd) RoundTick(rd);
+            if (!_me.AtHelm || _me.Aboard == null) return true;
+            if (!(c is Balloon)) SteerTick(c);
             if (c is Balloon b)
             {
                 if (_helmHigh < 0) return true;
@@ -115,11 +124,12 @@ namespace Together.AI
                 return true;
             }
             if (theirs == null) return false;
+            if (theirs.NotIn() != null && theirs.Velocity.magnitude > 1.2f) { _lookAt = _follow.transform; return true; }      // (gone without her: she waits where she is till they get off)
             if (FlatTo(theirs, _me.transform.position) > 5f) return false;      // (walk there first)
             _followPlanAt = Time.time + 0.8f;
             if (theirs.NotIn() != null) return true;
             if (_me.Seated) _me.StandUp();
-            if (_me.Board(theirs, -1)) Observe($"You got into the {theirs.label} with {_follow.name}", 1);
+            if (_me.Board(theirs, theirs.First(_me.transform.position))) Observe($"You got into the {theirs.label} with {_follow.name}", 1);
             return true;
         }
 
@@ -128,6 +138,7 @@ namespace Together.AI
             var c = _me.Aboard;
             string s = $"in the {c.label}" + (_me.AtHelm ? (c is Balloon ? ", at the burner, flying it" : ", steering it") : "");
             if (c is Balloon b) { float h = b.Height(), y = b.transform.position.y; s += b.Landed ? ", on the ground" : y > World.Clouds.Top ? $", {h:0} m up, above the clouds" : World.Clouds.Thick(b.transform.position) > 0 ? ", inside a cloud, everything white" : $", {h:0} m up in the air"; }
+            else if (c.Whereabouts() is string at) s += ", " + at;
             else if (c.Velocity.magnitude > 0.5f) s += ", going along";
             var with = c.Aboard().Where(x => x.name != null).Select(x => x.name).ToList();
             return with.Count > 0 ? s + ", with " + string.Join(" and ", with) : s;

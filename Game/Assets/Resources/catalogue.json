@@ -667,7 +667,7 @@
     3.0,
     7.25
    ],
-   "tris": 2736,
+   "tris": 2208,
    "materials": {
     "stone_city_cream": "#E6DCC6",
     "stone_city_grey": "#B9B5AE",
@@ -685,9 +685,9 @@
    "size": [
     10.0,
     2.8,
-    5.416
+    5.57
    ],
-   "tris": 84,
+   "tris": 96,
    "materials": {
     "stone_city_cream": "#E6DCC6"
    },

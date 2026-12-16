@@ -1838,17 +1838,16 @@ def city_bridge_arch(tk_):
     A, Bz, zc = 4.0, 2.9, -1.2           # arch half span, rise, centre height (springing line is z = -1.2)
     zb = -2.2                              # foot of the walls (in the canal)
 
+    # fourteen even steps of 18 cm up to the crest, with treads a foot fits on (34 degrees: steeper, and nobody gets up it)
+    TREAD = 3.7 / 14
+
+    def rise(x):
+        return 2.52 * max(0.0, min(1.0, (X0 - abs(x)) / 3.7))
+
     def top(x):
-        h = 2.5 * max(math.cos(math.pi * x / (2 * X0)), 0) ** 1.1
-        return round(h / 0.18) * 0.18 if abs(x) > 1.2 else 2.52
-    xs = [-X0 + 0.4 * i for i in range(int(2 * X0 / 0.4) + 1)]
-    line = []
-    for x in xs:
-        line.append((x - 0.0, top(x))); line.append((x + 0.4 if x < X0 else x, top(x)))
-    line = [pt for i, pt in enumerate(line) if i == 0 or pt != line[i - 1]]
-    line = [(max(-X0, min(X0, a)), b) for a, b in line]
+        return 0.18 * min(14, int((X0 - abs(x)) / TREAD + 1e-6) + 1)
+    xs = [-X0 + TREAD * i for i in range(15)] + [X0 - TREAD * i for i in range(15)]
     arch = [(A * math.cos(math.radians(a)), zc + Bz * math.sin(math.radians(a))) for a in range(0, 181, 10)]
-    poly = line + [(X0, zb), (A, zb)] + arch + [(-A, zb), (-X0, zb)]
     # the main body, as one solid across the width
     # (in upright slices: one outline with all its steps is too much for the triangulator, which walled the arch up)
     cuts = sorted(set([round(x, 4) for x in xs] + [round(a, 4) for a, b in arch]))
@@ -1857,7 +1856,7 @@ def city_bridge_arch(tk_):
         return zb if abs(x) > A - 1e-4 and not inner else zc + Bz * math.sqrt(max(0.0, 1 - min(1.0, (x / A) ** 2)))
     for xa, xb in zip(cuts[:-1], cuts[1:]):
         inside = abs((xa + xb) / 2) < A
-        h = top(xs[max(0, min(len(xs) - 1, int(((xa + xb) / 2 + X0) / 0.4)))])
+        h = top((xa + xb) / 2)
         extrude('body', [(xa, under(xa, inside)), (xb, under(xb, inside)), (xb, h), (xa, h)], 'y', -1.4, 1.4, st, 30)
     # voussoirs: wedges round the arch on both faces, standing a little proud, keystone larger
     for sy in (1, -1):
@@ -1873,12 +1872,10 @@ def city_bridge_arch(tk_):
     # parapets: a wall along each edge following the steps, with a rounded coping
     for sy in (1, -1):
         # a smooth rise over the steps, in short straight lengths
-        def rise(x):
-            return 2.5 * max(math.cos(math.pi * x / (2 * X0)), 0) ** 1.1
-        pts_ = [-X0 + 0.5 * i for i in range(21)]
+        pts_ = [-X0, -3.8, -2.5, -1.3, 0.0, 1.3, 2.5, 3.8, X0]
         for xa, xb in zip(pts_[:-1], pts_[1:]):
-            lo = min(top(xs[max(0, min(len(xs) - 1, int((x + X0 - 1e-3) / 0.4)))]) for x in (xa, (xa + xb) / 2, xb))
-            extrude('par', [(xa, min(lo, rise(xa))), (xb, min(lo, rise(xb))), (xb, rise(xb) + 0.8), (xa, rise(xa) + 0.8)], 'y', min(sy * 1.1, sy * 1.4), max(sy * 1.1, sy * 1.4), st, 20)
+            lo = max(0.0, min(rise(xa), rise(xb)) - 0.1)
+            extrude('par', [(xa, lo), (xb, lo), (xb, rise(xb) + 0.8), (xa, rise(xa) + 0.8)], 'y', min(sy * 1.1, sy * 1.4), max(sy * 1.1, sy * 1.4), st, 20)
             extrude('cop', [(xa, rise(xa) + 0.8), (xb, rise(xb) + 0.8), (xb, rise(xb) + 0.89), (xa, rise(xa) + 0.89)], 'y', min(sy * 1.04, sy * 1.46), max(sy * 1.04, sy * 1.46), st2, 20)
         for k in range(10):
             x = -X0 + 0.5 + k * 1.0
@@ -1902,8 +1899,8 @@ def city_bridge_arch_far(tk_):
     p = pal()
 
     def rise(x):
-        return 2.5 * max(math.cos(math.pi * x / 10.0), 0) ** 1.1
-    xs = [-5.0, -4.0, -2.6, -1.0, 1.0, 2.6, 4.0, 5.0]
+        return 2.52 * max(0.0, min(1.0, (5.0 - abs(x)) / 3.7))
+    xs = [-5.0, -4.0, -2.6, -1.3, 0.0, 1.3, 2.6, 4.0, 5.0]
     for xa, xb in zip(xs[:-1], xs[1:]):
         inside = abs((xa + xb) / 2) < 4.0
 

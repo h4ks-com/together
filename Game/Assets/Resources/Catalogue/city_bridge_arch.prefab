@@ -1,6 +1,6 @@
 %YAML 1.1
 %TAG !u! tag:unity3d.com,2011:
---- !u!1 &2383820862005887576
+--- !u!1 &1017026935474552235
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -8,9 +8,9 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 762479549803996943}
-  - component: {fileID: 6003010971277522591}
-  - component: {fileID: 6990901655612835444}
+  - component: {fileID: 6058086813067889966}
+  - component: {fileID: 1746701443297852092}
+  - component: {fileID: 1230451470843298982}
   m_Layer: 0
   m_Name: city_bridge_arch
   m_TagString: Untagged
@@ -18,13 +18,13 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!4 &762479549803996943
+--- !u!4 &6058086813067889966
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2383820862005887576}
+  m_GameObject: {fileID: 1017026935474552235}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: -0, y: 0, z: 0}
@@ -33,21 +33,21 @@ Transform:
   m_Children: []
   m_Father: {fileID: 2764336041472429170}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!33 &6003010971277522591
+--- !u!33 &1746701443297852092
 MeshFilter:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2383820862005887576}
+  m_GameObject: {fileID: 1017026935474552235}
   m_Mesh: {fileID: 5146807679421840213, guid: 185469c90e41b91409359446ec9ac639, type: 3}
---- !u!23 &6990901655612835444
+--- !u!23 &1230451470843298982
 MeshRenderer:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2383820862005887576}
+  m_GameObject: {fileID: 1017026935474552235}
   m_Enabled: 1
   m_CastShadows: 1
   m_ReceiveShadows: 1
@@ -185,7 +185,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
-  - {fileID: 762479549803996943}
+  - {fileID: 6058086813067889966}
   - {fileID: 8655999665011452292}
   - {fileID: 8937689080021839505}
   - {fileID: 1231459767835529463}

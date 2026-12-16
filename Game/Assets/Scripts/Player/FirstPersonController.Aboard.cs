@@ -98,7 +98,7 @@ namespace Together.Player
             float speed = 0;
             if (AtHelm)
             {
-                if (aiDriven) { c.Want = new Vector3(aiHelm.x, 0, aiHelm.z); c.Lift = aiHelm.y; c.Fast = aiHelmFast; c.Keys = new Vector2(0, c.Want.magnitude); }
+                if (aiDriven) { c.Want = new Vector3(aiHelm.x, 0, aiHelm.z); c.Lift = aiHelm.y; c.Fast = aiHelmFast; c.Keys = new Vector2(0, c is Together.Town.Round ? Vector3.Dot(c.Want, c.transform.forward) : c.Want.magnitude); }
                 else
                 {
                     float H(string id) => active && Controls.Held(id) ? 1f : 0f;

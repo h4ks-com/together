@@ -4,10 +4,10 @@
  "size": [
   10.0,
   2.8,
-  5.416
+  5.57
  ],
- "tris": 84,
- "tris_modelled": 84,
+ "tris": 96,
+ "tris_modelled": 96,
  "materials": {
   "stone_city_cream": "#E6DCC6"
  },

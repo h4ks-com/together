@@ -33,6 +33,8 @@ namespace Together.Build
 
         public static void Make()
         {
+            // (the string lights are nothing to bump your head on when you jump the railing)
+            foreach (var c in Object.FindObjectsByType<Collider>(FindObjectsInactive.Include, FindObjectsSortMode.None)) if (c.name.StartsWith("Balcony_Lights")) c.enabled = false;
             if (_done) return;
             _done = true;
             var byName = new Dictionary<string, Transform>();

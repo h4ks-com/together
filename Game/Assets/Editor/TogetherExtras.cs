@@ -175,6 +175,48 @@ public static partial class TogetherExtras
         }
     }
 
+    public const string LinuxBuildDir = "../Build_Linux/Together";
+
+    /// <summary>The Linux version (x64: Mint, Ubuntu and the like), in Build_Linux/Together, whole: the browser, ffmpeg, Node
+    /// and Whisper beside it (tools/fetch_linux.sh gets those), and a script that starts it.</summary>
+    [MenuItem("Together/7. Build the game (Linux)")]
+    public static void BuildLinux()
+    {
+        try
+        {
+            var root = Path.GetFullPath(Path.Combine(Application.dataPath, "..", "..")); var dir = Path.GetFullPath(Path.Combine(Application.dataPath, "..", LinuxBuildDir)); Directory.CreateDirectory(dir);
+            foreach (var need in new[] { "ffmpeg/ffmpeg", "node/node", "whisper/whisper-server" }) if (!File.Exists(Path.Combine(root, "Tools_linux", need))) throw new System.Exception("run tools/fetch_linux.sh first: no " + need);
+            PlayerSettings.productName = "Together"; PlayerSettings.companyName = "Together"; PlayerSettings.fullScreenMode = FullScreenMode.Windowed; PlayerSettings.defaultScreenWidth = 1600; PlayerSettings.defaultScreenHeight = 900; PlayerSettings.resizableWindow = true;
+            PlayerSettings.SetScriptingBackend(UnityEditor.Build.NamedBuildTarget.Standalone, ScriptingImplementation.Mono2x);
+            var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions { scenes = new[] { "Assets/Scenes/Apartment.unity" }, locationPathName = Path.Combine(dir, "Together.x86_64"), target = BuildTarget.StandaloneLinux64, options = BuildOptions.None });
+            if (report.summary.result != BuildResult.Succeeded) throw new System.Exception("Linux build failed: " + report.summary.result + ", errors: " + report.summary.totalErrors);
+            int CopyAll(string src, string to)
+            {
+                int n = 0; foreach (var file in Directory.GetFiles(src, "*", SearchOption.AllDirectories)) { var t = Path.Combine(to, file.Substring(src.Length + 1)); Directory.CreateDirectory(Path.GetDirectoryName(t)); if (File.Exists(t) && new FileInfo(t).Length == new FileInfo(file).Length) continue; File.Copy(file, t, true); n++; }
+                return n;
+            }
+            var engine = UnityEditor.PackageManager.PackageInfo.FindForAssetPath("Packages/dev.voltstro.unitywebbrowser.engine.cef.linux.x64"); if (engine == null) throw new System.Exception("the browser's Linux package isn't installed");
+            var uwb = Path.Combine(dir, "Together_Data", "UWB"); int put = CopyAll(Path.Combine(engine.resolvedPath, "Engine~"), uwb);
+            foreach (var need in new[] { "icudtl.dat", "resources.pak", "libcef.so", "UnityWebBrowser.Engine.Cef", "locales/en-US.pak" }) if (!File.Exists(Path.Combine(uwb, need))) throw new System.Exception("the browser beside the game is missing " + need);
+            CopyAll(Path.Combine(root, "Tools_linux", "ffmpeg"), Path.Combine(dir, "Tools", "ffmpeg")); CopyAll(Path.Combine(root, "Tools_linux", "node"), Path.Combine(dir, "Tools", "node"));
+            foreach (var d in new[] { "ytcast", "blender_addon" }) if (Directory.Exists(Path.Combine(root, "Tools_src", d))) CopyAll(Path.Combine(root, "Tools_src", d), Path.Combine(dir, "Tools", d));
+            CopyAll(Path.Combine(root, "Tools_linux", "whisper"), Path.Combine(dir, "Accessibility", "whisper")); var model = Path.Combine(root, "Accessibility_src", "whisper", "ggml-base.bin"); if (File.Exists(model)) File.Copy(model, Path.Combine(dir, "Accessibility", "whisper", "ggml-base.bin"), true);
+            CopyWeb(dir); Directory.CreateDirectory(Path.Combine(dir, "Avatars")); if (File.Exists(Path.Combine(root, "THIRD_PARTY.md"))) File.Copy(Path.Combine(root, "THIRD_PARTY.md"), Path.Combine(dir, "THIRD_PARTY.md"), true);
+            File.WriteAllText(Path.Combine(dir, "play.sh"), "#!/bin/sh\n# Starts Together.\ncd \"$(dirname \"$(readlink -f \"$0\")\")\" || exit 1\nchmod u+x Together.x86_64 Together_Data/UWB/UnityWebBrowser.Engine.Cef Tools/ffmpeg/ffmpeg Tools/node/node Accessibility/whisper/whisper-server 2>/dev/null\nexec ./Together.x86_64 \"$@\"\n");
+            File.WriteAllText(Path.Combine(dir, "READ ME FIRST.txt"),
+                "Together for Linux (64-bit: Mint, Ubuntu, Debian, Fedora and the like)\n\n" +
+                "1. Unpack the whole folder somewhere in your home folder.\n" +
+                "2. Open that folder, then double-click play.sh and choose Run. Or in a terminal there:  ./play.sh\n" +
+                "3. Put your .vrm avatars in the Avatars folder.\n\n" +
+                "Everything it needs is in the folder: captions, the TV, the radios, casting. Choosing a file (your avatar, a\n" +
+                "photo) uses zenity, which Mint has already; if no window opens:  sudo apt install zenity\n\n" +
+                "Your graphics card needs its usual driver. On Mint with an NVIDIA card: Driver Manager, the recommended one.\n\n" +
+                "If something doesn't work, please send this file:\n      ~/.config/unity3d/Together/Together/Player.log\n");
+            Debug.Log($"[Together] Linux game built: {dir} ({report.summary.totalSize / (1024 * 1024)} MB; {put} browser files put in)");
+        }
+        catch (System.Exception e) { Debug.LogError("[Together] Linux build FAILED: " + e); EditorApplication.Exit(1); }
+    }
+
     public const string MacBuildDir = "../Build_Mac";
 
     /// <summary>The Mac version: one Together.app that runs on both Intel and Apple-silicon Macs, in Build_Mac, with an

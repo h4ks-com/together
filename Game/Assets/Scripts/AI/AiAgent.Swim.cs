@@ -14,12 +14,12 @@ namespace Together.AI
     {
         static IEnumerable<JObject> SwimTools() => new[]
         {
-            Fn("swim", "Go for a swim: walk to the swimming pool, get in and swim. Already in the water: swim some more, or dive.", ("how", "'get in' (swim a little, then float), 'lengths' (up and down), 'dive' (down to the bottom and up), 'jump in'")),
-            Fn("get_out_of_water", "Climb out of the pool."),
+            Fn("swim", "Go for a swim: at home walk to the swimming pool, get in and swim; out in the town swim in the sea, the lagoon or a canal near you. Already in the water: swim some more, or dive.", ("how", "'get in' (swim a little, then float), 'lengths' (up and down), 'dive' (down to the bottom and up), 'jump in'")),
+            Fn("get_out_of_water", "Climb out of the pool, or swim to the shore and get out."),
         };
         static readonly HashSet<string> SwimToolNames = new HashSet<string> { "swim", "get_out_of_water" };
 
-        class Stroke { public Vector3 to; public bool dive, leap; }
+        class Stroke { public Vector3 to; public bool dive, leap, climb; }
         Queue<Stroke> _strokes;      // where she is swimming to, one after another (null: not swimming anywhere)
         float _strokeFor;
         Pool _inPool;
@@ -31,10 +31,11 @@ namespace Together.AI
             if (name == "get_out_of_water")
             {
                 if (!_me.Swimming && !InWater) return "you aren't in the water";
-                return await OutOfWater() ? "you climbed out of the pool, dripping" : "you couldn't find a way out of the water just then";
+                return await OutOfWater() ? "you climbed out of the water, dripping" : "you couldn't find a way out of the water just then";
             }
             string how = ((string)a["how"] ?? "").ToLowerInvariant();
             var pool = PoolOf(_me.transform.position);
+            if (pool == null && Isle != null && (how.Contains("sea") || how.Contains("lagoon") || how.Contains("canal") || AtSea || InTown(_me.transform.position))) return await SeaSwim(how);
             if (pool == null)
             {
                 var me = _me.transform.position;
@@ -97,7 +98,7 @@ namespace Together.AI
         async Task<bool> OutOfWater()
         {
             var pool = PoolOf(_me.transform.position);
-            if (pool == null) return !_me.Swimming;
+            if (pool == null) return await OutOfSea();
             var s = pool.spec; var l = pool.Local(_me.transform.position);
             // the nearest edges first; one with no room to stand beyond it is passed over
             var grown = PoolSpec.Grow(s.Outline, 0.9f);
@@ -130,7 +131,7 @@ namespace Together.AI
             _yaw = Mathf.MoveTowardsAngle(_yaw, want, 220f * Time.deltaTime);
             float off = Mathf.Abs(Mathf.DeltaAngle(_yaw, want));
             bool diving = s.dive && _me.Swimming;
-            _me.aiDive = diving;
+            _me.aiDive = diving; _me.aiRise = s.climb ? 1 : 0;
             _pitch = Mathf.MoveTowards(_pitch, diving && _inPool != null && pos.y + _me.eyeHeight > _inPool.transform.position.y - _inPool.spec.Depth(_inPool.Local(pos)) + 0.6f ? 48f : 4f, 90f * Time.deltaTime);
             _me.aiMove = new Vector3(0, 0, off < 60f ? (s.leap && !_me.Swimming ? _me.runSpeed * 0.8f : _me.walkSpeed) : 0.3f);
             if (s.leap && !_me.Swimming && _inPool != null && off < 20f && (_inPool.spec.Inside(_inPool.Local(pos + to.normalized * 0.45f)))) { s.leap = false; _me.JumpNow(0.15f); }
@@ -140,6 +141,8 @@ namespace Together.AI
         /// <summary>For her picture of things: that she is in the water, what pools there are.</summary>
         string SwimLine()
         {
+            if (AtSea) return (_me.Swimming ? "You are swimming, out of your depth, " : "You are standing in the water, ") + (Quarter(PlanDoc.Plan(_me.transform.position))) + " (swim, get_out_of_water).\n";
+            if (SeaNear(60)) return "There is open water near you: you can swim in it.\n";
             if (InWater) return _me.Swimming ? "You are in the swimming pool, out of your depth, treading water (swim, get_out_of_water).\n" : "You are standing in the swimming pool (swim, get_out_of_water).\n";
             if (Pool.All.Count == 0) return "";
             var near = Pool.All.Where(p => p != null).OrderBy(p => (p.transform.position - _me.transform.position).sqrMagnitude).First();
@@ -151,7 +154,7 @@ namespace Together.AI
         {
             if (rp == null || !Water.At(rp.transform.position, out float top, out _)) return null;
             if (rp.swimming) return top - (rp.transform.position.y + 1.5f) > 0.3f ? "swimming under water" : "swimming";
-            return top - rp.transform.position.y > 0.3f ? "standing in the pool" : null;
+            return top - rp.transform.position.y > 0.3f ? PoolOf(rp.transform.position) != null ? "standing in the pool" : "standing in the water" : null;
         }
 
         string SwimIdea(List<Target> people)

@@ -204,7 +204,7 @@ namespace Together.Items
             _picking = true;
             string start = PlayerPrefs.GetString("items.from", "");
             if (start == "" || !Directory.Exists(start)) start = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
-            Together.UI.FilePicker.Owner = Together.Platform.IsMac ? IntPtr.Zero : Together.UI.FilePicker.GameWindow();
+            Together.UI.FilePicker.Owner = !Together.Platform.IsWindows ? IntPtr.Zero : Together.UI.FilePicker.GameWindow();
             string picked = null;
             bool done = false;
             // on its own thread: the game (and everyone's connection) carries on behind it
@@ -215,7 +215,7 @@ namespace Together.Items
                 catch (Exception) { }
                 picked = got; Volatile.Write(ref done, true);
             }) { IsBackground = true };
-            if (!Together.Platform.IsMac) th.SetApartmentState(ApartmentState.STA);
+            if (Together.Platform.IsWindows) th.SetApartmentState(ApartmentState.STA);
             th.Start();
             while (!Volatile.Read(ref done)) yield return null;
             _picking = false;

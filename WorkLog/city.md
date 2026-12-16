@@ -42,3 +42,22 @@ Folder `Scripts/Town/`. Map units as the street's (x east, y north, metres; `Pla
 - TownPlan (pure data, made from a seed on a worker thread; her edits kept apart as added/changed/removed ids in town.json), TownLand (grid, ground tiles, paving
   drawn from a distance map in a shader), TownKit (kit parts baked to vertex-coloured meshes: near, mid, plus an always-there box and roof per building), Town (runtime, LOD, props, sea).
 - Trams, boats, cable cars: Craft subclasses on the plan's lines. Companions: A* over the same grid. Street's ring of hills (`Beyond`) is replaced by the island.
+
+## Rides on it (done, committed)
+Town/TownRoute.cs (line and timetable), Round.cs (tram, canal boat, ferry, cable car: a `Craft` that keeps its round by the shared clock), RowBoat.cs (rowing boats, big wheel), TownRounds.cs
+(rails, ropes, stations, pylons, sounds, lighthouse beam). `./test_lines.sh Build_Test`.
+
+## Editing it (done, committed)
+Build/BuildMode.Town.cs + Town/TownEdits.cs: only changes are kept (town.json), matched by kind and place (`Settle`), sent to friends, undone like the rest. Not editable: shoreline, hills, canals,
+tram/boat/cable routes, stations, pylons. Her roads and plots stay inside her own quarter. `./test_town.sh Build_Test` covers it.
+
+## Companions in it (AI/AiAgent.Town.cs)
+Walks by `TownLand.Route`, joined to her house map; trams (wait, get off where asked), boats, sea and canals. `./test_town_ai.sh Build_Test` (about 12 minutes).
+
+## Jumping over things (AI/AiAgent.Jump.cs, Valerie's word 2026-12-16)
+Railings, low walls, hedges, benches up to 1.09 m, with the same jump players have. `HopFrom` judges one spot; `FindHops` puts the outdoor ones in her map as links (cost 12: only when it's the only way or saves
+a long one); tool `jump` (up, over, onto, dive over); the surroundings text says what is low enough. The terrace railing is 1.04 m from the terrace but 1.27 m from the garden: out, not back in.
+
+## Linux version
+`tools/fetch_linux.sh` (ffmpeg, Node, whisper built static; needs Docker), then `./run_unity.sh TogetherExtras.BuildLinux` -> Build_Linux/Together. Needs Unity's Linux Build Support (Mono) module.
+File choosing through zenity/kdialog (Platform.PickLinux); the browser goes down MacBrowser's list of ways on Linux too.

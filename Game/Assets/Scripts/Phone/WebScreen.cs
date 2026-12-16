@@ -72,6 +72,7 @@ namespace Together.Phone
 
         void Configure()
         {
+            MacBrowser.ReadyLinux();
             browserClient.engine = MacBrowser.EngineFor(Resources.Load<Engine>("Cef Engine Configuration"), _mode);
             var tcp = ScriptableObject.CreateInstance<TCPCommunicationLayer>();
             tcp.inPort = FreePort();
@@ -91,7 +92,7 @@ namespace Together.Phone
             browserClient.ignoreSslErrors = false;
             browserClient.jsMethodManager.jsMethodsEnable = false; // pages can't call into the game
             browserClient.localStorage = true;
-            browserClient.engineStartupTimeout = Platform.IsMac ? 20000 : 30000;
+            browserClient.engineStartupTimeout = Platform.IsMac || Platform.IsLinux ? 20000 : 30000;
             browserClient.initialUrl = Home;
             // the size is set before the browser starts (changing it later can upset the browser)
             var f = typeof(WebBrowserClient).GetField("resolution", BindingFlags.NonPublic | BindingFlags.Instance);
@@ -139,13 +140,13 @@ namespace Together.Phone
                 }
                 if (up)
                 {
-                    Debug.Log($"[Web] {Kind}: the browser is up" + (Platform.IsMac ? " (" + MacBrowser.ModeNames[_mode] + ")" : ""));
+                    Debug.Log($"[Web] {Kind}: the browser is up" + (!Platform.IsWindows ? " (" + MacBrowser.ModeNames[_mode] + ")" : ""));
                     MacBrowser.Worked(_mode);
                     yield break;
                 }
                 if (!stopped) stopped = EngineStopped(out code);
                 Debug.LogError($"[Web] {Kind}: the browser did not come up ({(stopped ? "its program stopped, exit code " + code : browserClient.ReadySignalReceived ? "it answered but no page loaded" : "no answer from its program")})"
-                    + (Platform.IsMac ? ", started " + MacBrowser.ModeNames[_mode] : ""));
+                    + (!Platform.IsWindows ? ", started " + MacBrowser.ModeNames[_mode] : ""));
                 MacBrowser.Diagnose(Kind + ", started " + MacBrowser.ModeNames[_mode], stopped, code);
                 int next = MacBrowser.Next(_mode);
                 if (next < 0) break;
