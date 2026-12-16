@@ -624,6 +624,334 @@
    "set": "russia"
   },
   {
+   "id": "city_cablecar",
+   "cat": "city",
+   "name": "hanging cable car cabin with benches, big windows and doorways",
+   "size": [
+    2.9,
+    2.4,
+    4.276
+   ],
+   "tris": 5160,
+   "materials": {
+    "metal_city_iron": "#3B3F4A",
+    "metal_city_steel": "#8E96A3",
+    "paint_city_coral": "#E8917F",
+    "paint_city_cream": "#F2E8CF",
+    "paint_city_sage": "#8FBFB0",
+    "glass_clear": "#CFE6EE",
+    "wood_city_dark": "#6B4A36",
+    "paint_city_sky": "#8DB8DE",
+    "metal_city_chrome": "#D5DAE0",
+    "lamp_bulb": "#FFF1C2",
+    "paint_city_navy": "#3F5878"
+   },
+   "fbx": "Assets/Art/Catalogue/city/city_cablecar.fbx",
+   "thumb": "Art/catalogue/final/city/city_cablecar.png"
+  },
+  {
+   "id": "city_cablecar_far",
+   "cat": "city",
+   "name": "hanging cable car cabin with benches, big windows and doorways (far version)",
+   "size": [
+    2.9,
+    2.4,
+    4.12
+   ],
+   "tris": 84,
+   "materials": {
+    "metal_city_iron": "#3B3F4A",
+    "metal_city_steel": "#8E96A3",
+    "paint_city_coral": "#E8917F",
+    "glass_clear": "#CFE6EE",
+    "paint_city_sage": "#8FBFB0",
+    "paint_city_cream": "#F2E8CF"
+   },
+   "fbx": "Assets/Art/Catalogue/city/city_cablecar_far.fbx",
+   "thumb": "Art/catalogue/final/city/city_cablecar_far.png"
+  },
+  {
+   "id": "city_canalboat",
+   "cat": "city",
+   "name": "long open canal passenger launch with awning and benches",
+   "size": [
+    9.0,
+    2.52,
+    2.73
+   ],
+   "tris": 10464,
+   "materials": {
+    "paint_city_coral": "#E8917F",
+    "wood_city_pale": "#D9B98A",
+    "paint_city_cream": "#F2E8CF",
+    "paint_city_navy": "#3F5878",
+    "wood_city_dark": "#6B4A36",
+    "wood_city_teak": "#C28F57",
+    "paint_city_sky": "#8DB8DE",
+    "paint_city_butter": "#F2D98B",
+    "fabric_city_canvas": "#F4EEDC",
+    "metal_city_brass": "#CFA95C",
+    "lamp_bulb": "#FFF1C2",
+    "metal_city_chrome": "#D5DAE0",
+    "fabric_city_rope": "#D8C9A0"
+   },
+   "fbx": "Assets/Art/Catalogue/city/city_canalboat.fbx",
+   "thumb": "Art/catalogue/final/city/city_canalboat.png"
+  },
+  {
+   "id": "city_landing",
+   "cat": "city",
+   "name": "wooden boat landing",
+   "size": [
+    6.1,
+    2.84,
+    4.24
+   ],
+   "tris": 4244,
+   "materials": {
+    "wood_city_pale": "#D9B98A",
+    "wood_city_teak": "#C28F57",
+    "wood_city_dark": "#6B4A36",
+    "wood_city_bark": "#7A5A44",
+    "fabric_city_rope": "#D8C9A0",
+    "metal_city_iron": "#3B3F4A",
+    "metal_city_chrome": "#D5DAE0",
+    "rubber_city_black": "#2B2A30",
+    "lamp_bulb": "#FFF1C2"
+   },
+   "fbx": "Assets/Art/Catalogue/city/city_landing.fbx",
+   "thumb": "Art/catalogue/final/city/city_landing.png"
+  },
+  {
+   "id": "city_lighthouse",
+   "cat": "city",
+   "name": "striped lighthouse with lantern gallery",
+   "size": [
+    9.3,
+    8.4,
+    25.98
+   ],
+   "tris": 4212,
+   "materials": {
+    "stone_city_grey": "#B9B5AE",
+    "paint_city_cream": "#F2E8CF",
+    "paint_city_white": "#F7F4EC",
+    "paint_city_coral": "#E8917F",
+    "paint_city_navy": "#3F5878",
+    "stone_city_cream": "#E6DCC6",
+    "glass_clear": "#CFE6EE",
+    "metal_city_iron": "#3B3F4A",
+    "metal_city_steel": "#8E96A3",
+    "lamp_bulb": "#FFF1C2",
+    "paint_city_sage": "#8FBFB0",
+    "metal_city_brass": "#CFA95C"
+   },
+   "fbx": "Assets/Art/Catalogue/city/city_lighthouse.fbx",
+   "thumb": "Art/catalogue/final/city/city_lighthouse.png"
+  },
+  {
+   "id": "city_lighthouse_far",
+   "cat": "city",
+   "name": "striped lighthouse with lantern gallery (far version)",
+   "size": [
+    9.277,
+    7.456,
+    25.2
+   ],
+   "tris": 150,
+   "materials": {
+    "stone_city_grey": "#B9B5AE",
+    "paint_city_cream": "#F2E8CF",
+    "paint_city_coral": "#E8917F",
+    "metal_city_iron": "#3B3F4A",
+    "glass_clear": "#CFE6EE",
+    "paint_city_sage": "#8FBFB0"
+   },
+   "fbx": "Assets/Art/Catalogue/city/city_lighthouse_far.fbx",
+   "thumb": "Art/catalogue/final/city/city_lighthouse_far.png"
+  },
+  {
+   "id": "city_oar",
+   "cat": "city",
+   "name": "wooden oar",
+   "size": [
+    2.86,
+    0.19,
+    0.072
+   ],
+   "tris": 540,
+   "materials": {
+    "wood_city_teak": "#C28F57",
+    "leather_city_tan": "#B97B4E",
+    "wood_city_pale": "#D9B98A"
+   },
+   "fbx": "Assets/Art/Catalogue/city/city_oar.fbx",
+   "thumb": "Art/catalogue/final/city/city_oar.png"
+  },
+  {
+   "id": "city_pylon",
+   "cat": "city",
+   "name": "cable car pylon with pulley arms",
+   "size": [
+    5.0,
+    4.8,
+    12.05
+   ],
+   "tris": 3820,
+   "materials": {
+    "stone_city_grey": "#B9B5AE",
+    "stone_city_cream": "#E6DCC6",
+    "paint_city_sage": "#8FBFB0",
+    "metal_city_steel": "#8E96A3",
+    "metal_city_iron": "#3B3F4A",
+    "metal_city_chrome": "#D5DAE0",
+    "rubber_city_black": "#2B2A30",
+    "paint_city_red": "#D9544F"
+   },
+   "fbx": "Assets/Art/Catalogue/city/city_pylon.fbx",
+   "thumb": "Art/catalogue/final/city/city_pylon.png"
+  },
+  {
+   "id": "city_pylon_far",
+   "cat": "city",
+   "name": "cable car pylon with pulley arms (far version)",
+   "size": [
+    2.8,
+    4.8,
+    11.95
+   ],
+   "tris": 80,
+   "materials": {
+    "paint_city_sage": "#8FBFB0",
+    "metal_city_iron": "#3B3F4A"
+   },
+   "fbx": "Assets/Art/Catalogue/city/city_pylon_far.fbx",
+   "thumb": "Art/catalogue/final/city/city_pylon_far.png"
+  },
+  {
+   "id": "city_rowboat",
+   "cat": "city",
+   "name": "wooden rowing boat with thwarts",
+   "size": [
+    3.46,
+    1.384,
+    0.92
+   ],
+   "tris": 3172,
+   "materials": {
+    "paint_city_sky": "#8DB8DE",
+    "wood_city_pale": "#D9B98A",
+    "wood_city_dark": "#6B4A36",
+    "wood_city_teak": "#C28F57",
+    "metal_city_brass": "#CFA95C",
+    "paint_city_cream": "#F2E8CF"
+   },
+   "fbx": "Assets/Art/Catalogue/city/city_rowboat.fbx",
+   "thumb": "Art/catalogue/final/city/city_rowboat.png"
+  },
+  {
+   "id": "city_tram",
+   "cat": "city",
+   "name": "vintage-modern two-car tram, hollow, with benches, poles, doorways and a driver's stand at each end",
+   "size": [
+    14.24,
+    2.48,
+    3.274
+   ],
+   "tris": 12680,
+   "materials": {
+    "metal_city_iron": "#3B3F4A",
+    "wood_city_dark": "#6B4A36",
+    "wood_city_teak": "#C28F57",
+    "paint_city_sage": "#8FBFB0",
+    "metal_city_brass": "#CFA95C",
+    "paint_city_cream": "#F2E8CF",
+    "glass_clear": "#CFE6EE",
+    "metal_city_chrome": "#D5DAE0",
+    "lamp_bulb": "#FFF1C2",
+    "paint_city_navy": "#3F5878",
+    "paint_city_butter": "#F2D98B",
+    "rubber_city_black": "#2B2A30",
+    "metal_city_steel": "#8E96A3",
+    "paint_city_sky": "#8DB8DE",
+    "paint_city_white": "#F7F4EC",
+    "leather_city_tan": "#B97B4E",
+    "wood_city_pale": "#D9B98A",
+    "paint_city_red": "#D9544F"
+   },
+   "fbx": "Assets/Art/Catalogue/city/city_tram.fbx",
+   "thumb": "Art/catalogue/final/city/city_tram.png"
+  },
+  {
+   "id": "city_tram_far",
+   "cat": "city",
+   "name": "vintage-modern two-car tram, hollow, with benches, poles, doorways and a driver's stand at each end (far version)",
+   "size": [
+    14.24,
+    2.44,
+    2.81
+   ],
+   "tris": 92,
+   "materials": {
+    "paint_city_sage": "#8FBFB0",
+    "glass_clear": "#CFE6EE",
+    "paint_city_cream": "#F2E8CF",
+    "paint_city_sky": "#8DB8DE",
+    "metal_city_iron": "#3B3F4A"
+   },
+   "fbx": "Assets/Art/Catalogue/city/city_tram_far.fbx",
+   "thumb": "Art/catalogue/final/city/city_tram_far.png"
+  },
+  {
+   "id": "city_tram_stop",
+   "cat": "city",
+   "name": "tram stop shelter with seats and a lamp",
+   "size": [
+    4.55,
+    2.43,
+    3.45
+   ],
+   "tris": 2404,
+   "materials": {
+    "stone_city_cream": "#E6DCC6",
+    "stone_city_grey": "#B9B5AE",
+    "paint_city_butter": "#F2D98B",
+    "paint_city_sage": "#8FBFB0",
+    "paint_city_coral": "#E8917F",
+    "paint_city_cream": "#F2E8CF",
+    "metal_city_brass": "#CFA95C",
+    "glass_clear": "#CFE6EE",
+    "wood_city_teak": "#C28F57",
+    "metal_city_iron": "#3B3F4A",
+    "paint_city_navy": "#3F5878",
+    "fabric_city_canvas": "#F4EEDC",
+    "lamp_bulb": "#FFF1C2",
+    "paint_city_mint": "#B5DEC6"
+   },
+   "fbx": "Assets/Art/Catalogue/city/city_tram_stop.fbx",
+   "thumb": "Art/catalogue/final/city/city_tram_stop.png"
+  },
+  {
+   "id": "city_tram_stop_far",
+   "cat": "city",
+   "name": "tram stop shelter with seats and a lamp (far version)",
+   "size": [
+    4.5,
+    2.4,
+    2.95
+   ],
+   "tris": 112,
+   "materials": {
+    "stone_city_cream": "#E6DCC6",
+    "paint_city_sage": "#8FBFB0",
+    "paint_city_coral": "#E8917F",
+    "glass_clear": "#CFE6EE",
+    "wood_city_teak": "#C28F57"
+   },
+   "fbx": "Assets/Art/Catalogue/city/city_tram_stop_far.fbx",
+   "thumb": "Art/catalogue/final/city/city_tram_stop_far.png"
+  },
+  {
    "id": "alarm_clock_01",
    "cat": "decor",
    "name": "Alarm Clock 1",

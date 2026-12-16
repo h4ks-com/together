@@ -16,6 +16,10 @@ models (category `city`), in the order given there. Models only, no C#.
 - city_canalboat 9.0 x 2.52 x 2.73 (keel to -0.45), 10464
 - city_rowboat 3.46 x 1.38 x 0.92, 3172; city_oar 2.86 x 0.19 x 0.07, 540 (lies along x, blade at +x, origin at the button, loom end at x=-0.7)
 - city_cablecar 2.9 x 2.4 x 4.28 (z from +0.3 to -3.95), 5160; city_cablecar_far 84
+- city_pylon 5.0 x 4.8 x 12.05, 3820 (cable runs along x; ropes at y=+-1.8, z=11.82 above the arm: marks rope_a, rope_b; ladder on the -y face); city_pylon_far 80
+- city_tram_stop 4.55 x 2.43 x 3.45, 2404 (open side towards -y; bench seats at (-0.7, 0.2), (0, 0.2), (0.7, 0.2), z=0.53); city_tram_stop_far 112
+- city_landing 6.1 x 2.84 x 4.24 (deck top z=0.4, piles down to -1.4, open edge with ladder on -y; stand mark (0,0,0.4)), 4244
+- city_lighthouse 9.3 x 8.4 x 25.98 (door towards -y, keeper's hut at +x, lamp mark z=22.4), 4212; city_lighthouse_far 150
 
 ## Seats and stands (model space)
 - Tram: driver stands at (6.35, 0, 0.92) front and (-6.35, 0, 0.92) rear (marks driver_front, driver_rear), facing outwards; controller at x=+-6.72, y=0.1.
@@ -25,7 +29,7 @@ models (category `city`), in the order given there. Models only, no C#.
 - Cable car: seats along both long sides at y=+-0.85, x = -0.8, 0, 0.8, z=-3.14 (marks seat_0..5); doorways at x=+-1.35 (door_a, door_b), floor at z=-3.65.
 
 ## Half done right now
-Next: city_pylon, city_tram_stop, city_landing, city_lighthouse, trees, lamps, ... (see order in the brief).
+Next: palms, pine, cypress, lamps, railing, fountain, kiosk, stall, cafe set, ... (brief order, after city_lighthouse).
 
 ## Left to do
 Everything after the cable car, in the brief's order, each with `_far` where taller than 2.5 m.

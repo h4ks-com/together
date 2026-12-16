@@ -1,0 +1,16 @@
+{
+ "id": "city_pylon_far",
+ "cat": "city",
+ "size": [
+  2.8,
+  4.8,
+  11.95
+ ],
+ "tris": 80,
+ "tris_modelled": 80,
+ "materials": {
+  "paint_city_sage": "#8FBFB0",
+  "metal_city_iron": "#3B3F4A"
+ },
+ "marks": {}
+}

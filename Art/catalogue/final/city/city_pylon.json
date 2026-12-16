@@ -1,0 +1,33 @@
+{
+ "id": "city_pylon",
+ "cat": "city",
+ "size": [
+  5.0,
+  4.8,
+  12.05
+ ],
+ "tris": 3820,
+ "tris_modelled": 3820,
+ "materials": {
+  "stone_city_grey": "#B9B5AE",
+  "stone_city_cream": "#E6DCC6",
+  "paint_city_sage": "#8FBFB0",
+  "metal_city_steel": "#8E96A3",
+  "metal_city_iron": "#3B3F4A",
+  "metal_city_chrome": "#D5DAE0",
+  "rubber_city_black": "#2B2A30",
+  "paint_city_red": "#D9544F"
+ },
+ "marks": {
+  "rope_a": [
+   0.5,
+   0.998,
+   0.125
+  ],
+  "rope_b": [
+   0.5,
+   0.998,
+   0.875
+  ]
+ }
+}

@@ -1,0 +1,20 @@
+{
+ "id": "city_lighthouse_far",
+ "cat": "city",
+ "size": [
+  9.277,
+  7.456,
+  25.2
+ ],
+ "tris": 150,
+ "tris_modelled": 198,
+ "materials": {
+  "stone_city_grey": "#B9B5AE",
+  "paint_city_cream": "#F2E8CF",
+  "paint_city_coral": "#E8917F",
+  "metal_city_iron": "#3B3F4A",
+  "glass_clear": "#CFE6EE",
+  "paint_city_sage": "#8FBFB0"
+ },
+ "marks": {}
+}

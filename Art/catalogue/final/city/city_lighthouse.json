@@ -1,0 +1,42 @@
+{
+ "id": "city_lighthouse",
+ "cat": "city",
+ "size": [
+  9.3,
+  8.4,
+  25.98
+ ],
+ "tris": 4212,
+ "tris_modelled": 4212,
+ "materials": {
+  "stone_city_grey": "#B9B5AE",
+  "paint_city_cream": "#F2E8CF",
+  "paint_city_white": "#F7F4EC",
+  "paint_city_coral": "#E8917F",
+  "paint_city_navy": "#3F5878",
+  "stone_city_cream": "#E6DCC6",
+  "glass_clear": "#CFE6EE",
+  "metal_city_iron": "#3B3F4A",
+  "metal_city_steel": "#8E96A3",
+  "lamp_bulb": "#FFF1C2",
+  "paint_city_sage": "#8FBFB0",
+  "metal_city_brass": "#CFA95C"
+ },
+ "marks": {
+  "lamp": [
+   0.452,
+   0.856,
+   0.5
+  ],
+  "front": [
+   0.452,
+   0.0,
+   0.881
+  ],
+  "gallery": [
+   0.452,
+   0.8,
+   0.5
+  ]
+ }
+}

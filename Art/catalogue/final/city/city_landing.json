@@ -1,0 +1,44 @@
+{
+ "id": "city_landing",
+ "cat": "city",
+ "size": [
+  6.1,
+  2.84,
+  4.24
+ ],
+ "tris": 4244,
+ "tris_modelled": 4244,
+ "materials": {
+  "wood_city_pale": "#D9B98A",
+  "wood_city_teak": "#C28F57",
+  "wood_city_dark": "#6B4A36",
+  "wood_city_bark": "#7A5A44",
+  "fabric_city_rope": "#D8C9A0",
+  "metal_city_iron": "#3B3F4A",
+  "metal_city_chrome": "#D5DAE0",
+  "rubber_city_black": "#2B2A30",
+  "lamp_bulb": "#FFF1C2"
+ },
+ "marks": {
+  "front": [
+   0.5,
+   0.425,
+   0.912
+  ],
+  "moor_l": [
+   0.057,
+   0.425,
+   0.824
+  ],
+  "moor_r": [
+   0.943,
+   0.425,
+   0.824
+  ],
+  "stand": [
+   0.5,
+   0.425,
+   0.472
+  ]
+ }
+}

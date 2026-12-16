@@ -1,0 +1,19 @@
+{
+ "id": "city_tram_stop_far",
+ "cat": "city",
+ "size": [
+  4.5,
+  2.4,
+  2.95
+ ],
+ "tris": 112,
+ "tris_modelled": 112,
+ "materials": {
+  "stone_city_cream": "#E6DCC6",
+  "paint_city_sage": "#8FBFB0",
+  "paint_city_coral": "#E8917F",
+  "glass_clear": "#CFE6EE",
+  "wood_city_teak": "#C28F57"
+ },
+ "marks": {}
+}

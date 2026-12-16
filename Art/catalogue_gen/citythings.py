@@ -582,3 +582,274 @@ def city_cablecar_far(tk_):
     hbox('f_glass', -1.35, -1.1, -2.8, 1.35, 1.1, -1.55, p['glass'])
     hbox('f_skirt', -1.35, -1.1, -3.7, 1.35, 1.1, -2.8, p['sage'])
     hbox('f_floor', -1.4, -1.15, -3.82, 1.4, 1.15, -3.7, p['cream'])
+
+
+# ---------------------------------------------------------------- cable car pylon (cable runs along x; two ropes at y = +-1.8)
+def city_pylon(tk_):
+    p = pal()
+    H = 12.0
+    steel, sage, cream = p['steel'], p['sage'], p['cream']
+    hbox('foot', -1.35, -1.35, 0.0, 1.35, 1.35, 0.3, p['stone2'], bevel=0.03)
+    hbox('plinth', -1.1, -1.1, 0.3, 1.1, 1.1, 0.42, p['stone'], bevel=0.02)
+
+    def at(z, f=None):
+        r = 0.8 - (0.8 - 0.3) * (z - 0.42) / (H - 0.9 - 0.42)
+        return r
+    ztop = H - 0.9
+    corners = [(1, 1), (-1, 1), (-1, -1), (1, -1)]
+    for sx, sy in corners:
+        rod(V((sx * 0.8, sy * 0.8, 0.42)), V((sx * 0.3, sy * 0.3, ztop)), 0.055, sage, 8)
+    levels = [0.42 + (ztop - 0.42) * k / 7.0 for k in range(8)]
+    for a, b in zip(levels[:-1], levels[1:]):
+        ra, rb = at(a), at(b)
+        for k in range(4):
+            (x0, y0), (x1, y1) = corners[k], corners[(k + 1) % 4]
+            pa, pb = V((x0 * ra, y0 * ra, a)), V((x1 * ra, y1 * ra, a))
+            qa, qb = V((x0 * rb, y0 * rb, b)), V((x1 * rb, y1 * rb, b))
+            rod(pa, qb if k % 2 == 0 else qa, 0.016, steel, 5)
+            rod(pb, qa if k % 2 == 0 else qb, 0.016, steel, 5)
+    for z in levels:
+        r = at(z)
+        for k in range(4):
+            (x0, y0), (x1, y1) = corners[k], corners[(k + 1) % 4]
+            rod(V((x0 * r, y0 * r, z)), V((x1 * r, y1 * r, z)), 0.026, sage, 6)
+    # maintenance platform with a rail, ladder up one face
+    zp = 7.0
+    r = at(zp) + 0.12
+    hbox('plat', -r - 0.35, -r - 0.35, zp - 0.04, r + 0.35, r + 0.35, zp + 0.02, p['iron'])
+    for k in range(4):
+        (x0, y0), (x1, y1) = corners[k], corners[(k + 1) % 4]
+        a = V((x0 * (r + 0.35), y0 * (r + 0.35), zp + 1.0)); b = V((x1 * (r + 0.35), y1 * (r + 0.35), zp + 1.0))
+        rod(a, b, 0.015, p['chrome'], 6)
+        for t in (0.0, 0.5):
+            q = a.lerp(b, t)
+            rod(V(q.x, q.y, zp + 0.02), q, 0.012, p['chrome'], 5)
+    for sy in (-1, 1):
+        rod(V((sy * 0.2, -at(1.0) - 0.06, 0.45)), V((sy * 0.2, -at(zp) - 0.06, zp)), 0.017, steel, 6)
+    for k in range(18):
+        z = 0.7 + k * 0.38
+        rod(V((-0.2, -at(z) - 0.06, z)), V((0.2, -at(z) - 0.06, z)), 0.01, steel, 5)
+    # head: the cross arm along y with a pulley train at each end, the ropes along x
+    zt = ztop
+    hbox('head', -0.45, -0.45, zt, 0.45, 0.45, zt + 0.35, sage, bevel=0.03)
+    hbox('arm', -0.28, -2.4, zt + 0.35, 0.28, 2.4, zt + 0.6, sage, bevel=0.04)
+    for sy in (1, -1):
+        rod(V((0, sy * 0.45, zt + 0.2)), V((0, sy * 1.55, zt + 0.55)), 0.045, steel, 6)
+        yy = sy * 1.8
+        hbox('cheek', -0.9, yy - 0.2, zt + 0.5, 0.9, yy - 0.16, zt + 0.95, p['iron'], bevel=0.015)
+        hbox('cheek', -0.9, yy + 0.16, zt + 0.5, 0.9, yy + 0.2, zt + 0.95, p['iron'], bevel=0.015)
+        for xi in (-0.6, 0.0, 0.6):
+            lathe([(0.0, -0.1), (0.16, -0.1), (0.17, -0.06), (0.12, -0.03), (0.12, 0.03), (0.17, 0.06), (0.16, 0.1), (0.0, 0.1)], (xi, yy - 0.0, zt + 0.74), p['rubber'], axis='y', segs=16)
+            lathe([(0.0, -0.17), (0.03, -0.17), (0.03, 0.17), (0.0, 0.17)], (xi, yy, zt + 0.74), p['steel'], axis='y', segs=6)
+        rod(V((-2.5, yy, zt + 0.92)), V((2.5, yy, zt + 0.92)), 0.028, p['iron'], 6)
+        hbox('bal', -0.95, yy - 0.28, zt + 0.6, 0.95, yy + 0.28, zt + 0.62, p['iron'])
+    # a lamp for aircraft, and a plate
+    blob(V((0, 0, zt + 0.7)), V(0.08, 0.08, 0.08), p['red'], 8, 5)
+    K.mark('rope_a', (0, 1.8, zt + 0.92)); K.mark('rope_b', (0, -1.8, zt + 0.92))
+
+
+def city_pylon_far(tk_):
+    p = pal()
+    H = 12.0
+    lathe([(0.0, 0.0), (1.4, 0.0), (1.3, 0.35), (0.7, 0.4), (0.4, 11.1), (0.0, 11.1)], (0, 0, 0), p['sage'], segs=4)
+    hbox('f_head', -0.45, -0.45, 11.1, 0.45, 0.45, 11.45, p['sage'])
+    hbox('f_arm', -0.28, -2.4, 11.45, 0.28, 2.4, 11.7, p['sage'])
+    for sy in (1, -1):
+        hbox('f_pul', -0.9, sy * 1.8 - 0.2, 11.5, 0.9, sy * 1.8 + 0.2, 11.95, p['iron'])
+
+
+# ---------------------------------------------------------------- tram stop shelter, front towards -y
+def city_tram_stop(tk_):
+    p = pal()
+    W, D = 4.0, 1.7
+    hbox('apron', -W / 2 - 0.2, -D / 2 - 0.35, 0.0, W / 2 + 0.2, D / 2 + 0.1, 0.12, p['stone'], bevel=0.02)
+    hbox('kerb', -W / 2 - 0.2, -D / 2 - 0.38, 0.0, W / 2 + 0.2, -D / 2 - 0.32, 0.14, p['stone2'], bevel=0.01)
+    # tactile strip at the kerb
+    for k in range(-9, 10):
+        hbox('stud', k * 0.2 - 0.05, -D / 2 - 0.26, 0.12, k * 0.2 + 0.05, -D / 2 - 0.2, 0.135, p['butter'])
+    # posts and roof
+    for sx in (1, -1):
+        for sy in (1, -1):
+            lathe([(0.0, 0), (0.09, 0), (0.09, 0.04), (0.05, 0.08), (0.05, 2.5), (0.07, 2.55), (0.0, 2.55)], (sx * (W / 2 - 0.15), sy * (D / 2 - 0.12), 0.12), p['sage'], segs=12)
+    arch = [(-D / 2 - 0.35, 2.62), (-D / 2 - 0.1, 2.8), (0, 2.95), (D / 2 + 0.1, 2.8), (D / 2 + 0.35, 2.62), (D / 2 + 0.3, 2.57), (D / 2 + 0.08, 2.74), (0, 2.88), (-D / 2 - 0.1, 2.74), (-D / 2 - 0.3, 2.57)]
+    extrude('roof', arch, 'x', -W / 2 - 0.25, W / 2 + 0.25, p['coral'], 50)
+    hbox('fascia', -W / 2 - 0.25, -D / 2 - 0.37, 2.55, W / 2 + 0.25, -D / 2 - 0.3, 2.63, p['cream'], bevel=0.01)
+    for k in range(-9, 10):
+        blob(V((k * 0.222, -D / 2 - 0.35, 2.52)), V(0.11, 0.025, 0.07), p['cream'], 8, 4)
+    rod(V((-W / 2 - 0.2, 0, 2.57)), V((W / 2 + 0.2, 0, 2.57)), 0.02, p['brass'], 6)
+    # glass back and sides, with frames
+    hbox('backglass', -W / 2 + 0.2, D / 2 - 0.1, 0.5, W / 2 - 0.2, D / 2 - 0.08, 2.5, p['glass'])
+    hbox('backsill', -W / 2 + 0.15, D / 2 - 0.14, 0.12, W / 2 - 0.15, D / 2 - 0.06, 0.5, p['sage'], bevel=0.01)
+    for k in range(-2, 3):
+        hbox('mull', k * 0.8 - 0.02, D / 2 - 0.13, 0.5, k * 0.8 + 0.02, D / 2 - 0.05, 2.5, p['cream'])
+    for sx in (1, -1):
+        hbox('sideglass', sx * (W / 2 - 0.2) - 0.01, -D / 2 + 0.3, 0.5, sx * (W / 2 - 0.2) + 0.01, D / 2 - 0.1, 2.5, p['glass'])
+    # bench with slats, arm rests, tip-up seat
+    for q in range(5):
+        hbox('slat', -1.4, -0.1 + q * 0.09, 0.5, 1.2, -0.03 + q * 0.09, 0.53, p['teak'], bevel=0.005)
+    for sx in (-1.35, -0.05, 1.15):
+        hbox('bleg', sx - 0.03, -0.1, 0.12, sx + 0.03, 0.34, 0.5, p['iron'])
+    for q in range(3):
+        hbox('back', -1.4, D / 2 - 0.24, 0.78 + q * 0.12, 1.2, D / 2 - 0.2, 0.88 + q * 0.12, p['teak'], bevel=0.005)
+    # timetable board and a name sign
+    hbox('board', 1.55, D / 2 - 0.12, 1.1, 1.95, D / 2 - 0.08, 1.9, p['navy'], bevel=0.01)
+    hbox('boardp', 1.6, D / 2 - 0.085, 1.2, 1.9, D / 2 - 0.075, 1.8, p['canvas'])
+    hbox('sign', -0.6, -D / 2 - 0.365, 2.1, 0.6, -D / 2 - 0.335, 2.5, p['navy'], bevel=0.01)
+    lathe([(0.0, 0), (0.12, 0), (0.12, 0.03), (0.0, 0.03)], (0.0, -D / 2 - 0.34, 2.3), p['butter'], axis='y', segs=14)
+    # lamp on a hook under the roof
+    rod(V((0, 0, 2.62)), V((0, 0, 2.38)), 0.008, p['iron'], 5)
+    lathe([(0.0, 0.0), (0.12, 0.05), (0.14, 0.12), (0.1, 0.24), (0.0, 0.26)], (0, 0, 2.15), p['lamp'], segs=12)
+    # a tall stop pole with a round sign at one end, and a bin
+    lathe([(0.0, 0), (0.07, 0), (0.05, 0.1), (0.04, 3.2), (0.0, 3.25)], (W / 2 + 0.05, -D / 2 - 0.05, 0.12), p['iron'], segs=10)
+    lathe([(0.0, 0.0), (0.3, 0.0), (0.3, 0.04), (0.0, 0.04)], (W / 2 + 0.05, -D / 2 - 0.05, 3.1), p['coral'], axis='y', segs=18) if False else None
+    hbox('stopsign', W / 2 - 0.2, -D / 2 - 0.09, 2.95, W / 2 + 0.3, -D / 2 - 0.05, 3.45, p['coral'], bevel=0.03)
+    lathe([(0.0, 0), (0.18, 0), (0.2, 0.9), (0.0, 0.9)], (-W / 2 + 0.1, D / 2 - 0.4, 0.12), p['mint'], segs=10)
+    K.mark('seat_0', (-0.7, 0.2, 0.53)); K.mark('seat_1', (0.0, 0.2, 0.53)); K.mark('seat_2', (0.7, 0.2, 0.53)); K.mark('front', (0, -1.2, 0))
+
+
+def city_tram_stop_far(tk_):
+    p = pal()
+    W, D = 4.0, 1.7
+    hbox('f_apron', -2.2, -1.2, 0.0, 2.2, 0.95, 0.12, p['stone'])
+    for sx in (1, -1):
+        for sy in (1, -1):
+            hbox('f_post', sx * 1.85 - 0.05, sy * 0.73 - 0.05, 0.12, sx * 1.85 + 0.05, sy * 0.73 + 0.05, 2.62, p['sage'])
+    extrude('f_roof', [(-1.2, 2.62), (-0.95, 2.8), (0, 2.95), (0.95, 2.8), (1.2, 2.62), (0.95, 2.74), (0, 2.88), (-0.95, 2.74)], 'x', -2.25, 2.25, p['coral'], 0)
+    hbox('f_glass', -1.8, 0.75, 0.5, 1.8, 0.77, 2.5, p['glass'])
+    hbox('f_bench', -1.4, -0.1, 0.12, 1.2, 0.34, 0.53, p['teak'])
+
+
+# ---------------------------------------------------------------- the wooden boat landing: deck at z = 0.4 above the waterline, piles below
+def city_landing(tk_):
+    K.keep_origin()
+    p = pal()
+    L, D = 6.0, 2.5
+    zd = 0.4
+    nb = int(D / 0.2)
+    # deck boards running along x? across y: laid along y so the long edge shows ends
+    for k in range(int(L / 0.18)):
+        x = -L / 2 + 0.09 + k * 0.18
+        hbox('plank', x - 0.082, -D / 2, zd - 0.05, x + 0.082, D / 2, zd, p['teak'] if k % 3 else p['pale'], bevel=0.01)
+    # stringers and edge beams
+    for y in (-D / 2 + 0.12, -0.4, 0.4, D / 2 - 0.12):
+        hbox('string', -L / 2, y - 0.07, zd - 0.25, L / 2, y + 0.07, zd - 0.05, p['dark'], bevel=0.01)
+    for sy in (1, -1):
+        hbox('edge', -L / 2 - 0.05, sy * (D / 2 + 0.02) - 0.05, zd - 0.28, L / 2 + 0.05, sy * (D / 2 + 0.02) + 0.05, zd + 0.06, p['dark'], bevel=0.015)
+    # piles with caps and rope wraps
+    for x in (-2.7, -0.9, 0.9, 2.7):
+        for sy in (1, -1):
+            y = sy * (D / 2 - 0.08)
+            lathe([(0.0, -1.4), (0.13, -1.4), (0.14, -0.9), (0.15, 0.0), (0.14, 0.45), (0.1, 0.52), (0.0, 0.54)], (x, y, 0.0), p['bark'], segs=12)
+            lathe([(0.15, 0.0), (0.17, 0.0), (0.17, 0.06), (0.15, 0.06)], (x, y, 0.2), p['rope'], segs=12)
+            lathe([(0.15, 0.0), (0.17, 0.0), (0.17, 0.06), (0.15, 0.06)], (x, y, 0.28), p['rope'], segs=12)
+    # bollards at the corners, a ladder over the open (-y) edge, tyres as fenders, a lantern post
+    for x in (-L / 2 + 0.3, L / 2 - 0.3):
+        for sy in (1, -1):
+            lathe([(0.0, 0), (0.11, 0), (0.1, 0.1), (0.075, 0.18), (0.11, 0.22), (0.11, 0.26), (0.0, 0.27)], (x, sy * (D / 2 - 0.25), zd), p['iron'], segs=12)
+    for sx in (1, -1):
+        rod(V((sx * 0.22, -D / 2 - 0.02, zd + 0.28)), V((sx * 0.22, -D / 2 - 0.02, zd - 0.9)), 0.022, p['chrome'], 6)
+        tk.arc('rail', (sx * 0.22, -D / 2 - 0.1, zd + 0.28), 0.1, 0, 180, 0.022, p['chrome'], C(), plane='yz', steps=5, segs=5) if False else None
+    for k in range(5):
+        rod(V((-0.22, -D / 2 - 0.02, zd - 0.1 - k * 0.2)), V((0.22, -D / 2 - 0.02, zd - 0.1 - k * 0.2)), 0.015, p['chrome'], 5)
+    for x in (-1.8, 0.0, 1.8):
+        lathe([(0.12, 0.0), (0.2, 0.0), (0.2, 0.05), (0.12, 0.05)], (x, -D / 2 - 0.1, zd - 0.45), p['rubber'], segs=12, axis='y') if False else None
+        blob(V((x, -D / 2 - 0.15, zd - 0.3)), V(0.2, 0.1, 0.1), p['rubber'], 10, 6)
+    rod(V((L / 2 - 0.45, D / 2 - 0.3, zd)), V((L / 2 - 0.45, D / 2 - 0.3, zd + 2.2)), 0.04, p['iron'], 8)
+    lathe([(0.0, 0.0), (0.1, 0.04), (0.14, 0.2), (0.0, 0.3)], (L / 2 - 0.45, D / 2 - 0.3, zd + 2.1), p['lamp'], segs=10)
+    hbox('lcap', L / 2 - 0.62, D / 2 - 0.47, zd + 2.4, L / 2 - 0.28, D / 2 - 0.13, zd + 2.44, p['iron'])
+    # coiled rope and a crate for the look of use
+    lathe([(0.12, 0.0), (0.26, 0.0), (0.26, 0.12), (0.12, 0.12)], (-1.2, D / 2 - 0.5, zd), p['rope'], segs=14)
+    hbox('crate', -2.4, D / 2 - 0.7, zd, -1.9, D / 2 - 0.2, zd + 0.4, p['pale'], bevel=0.015)
+    # a rope handrail on posts along the land side
+    for x in (-L / 2 + 0.2, -1.5, 1.5):
+        rod(V((x, D / 2 - 0.1, zd)), V((x, D / 2 - 0.1, zd + 0.85)), 0.035, p['dark'], 8)
+    K.mark('front', (0, -D / 2, zd)); K.mark('moor_l', (-L / 2 + 0.3, -D / 2 + 0.25, zd)); K.mark('moor_r', (L / 2 - 0.3, -D / 2 + 0.25, zd))
+    K.mark('stand', (0, 0, zd))
+
+
+# ---------------------------------------------------------------- the lighthouse, 24 m, door towards -y
+def city_lighthouse(tk_):
+    p = pal()
+    # stone base and plinth (octagonal)
+    lathe([(0.0, 0.0), (4.2, 0.0), (4.2, 0.6), (3.7, 1.0), (3.5, 1.4), (0.0, 1.4)], (0, 0, 0), p['stone2'], segs=16)
+    for k in range(3):
+        lathe([(3.5 - k * 0.0, 0), (3.78, 0.0), (3.78, 0.1), (3.5, 0.1)], (0, 0, 0.0 + 1.05 - 0.0), p['stone'], segs=16) if False else None
+    # the tower: five painted stripes of a tapering cylinder, radius 2.7 at the foot to 1.7 at the gallery
+    z0, z1 = 1.4, 20.6
+
+    def rr(z):
+        return 2.7 - (2.7 - 1.75) * (z - z0) / (z1 - z0)
+    bands = [(z0, 5.5, p['cream']), (5.5, 9.5, p['coral']), (9.5, 13.5, p['cream']), (13.5, 17.5, p['coral']), (17.5, z1, p['cream'])]
+    for a, b, m in bands:
+        lathe([(0.0, a), (rr(a), a), (rr(b), b), (0.0, b)], (0, 0, 0), m, segs=20)
+        # a slim moulding where each stripe starts
+        lathe([(rr(a) - 0.02, a - 0.03), (rr(a) + 0.07, a - 0.03), (rr(a) + 0.07, a + 0.07), (rr(a) - 0.02, a + 0.07)], (0, 0, 0), p['white'], segs=20)
+    # door and windows round the tower
+    hbox('door', -0.55, -2.74, 1.4, 0.55, -2.6, 3.3, p['navy'], bevel=0.03)
+    hbox('doorfr', -0.7, -2.78, 1.4, 0.7, -2.7, 3.45, p['stone'], bevel=0.03)
+    hbox('step', -0.9, -3.2, 0.0, 0.9, -2.7, 1.4, p['stone'], bevel=0.02)
+    for k, z in enumerate((6.0, 8.0, 10.5, 12.5, 15.0, 17.0, 19.0)):
+        a = math.radians(-90 + 70 * (k % 3 - 1) + 40 * k)
+        r = rr(z)
+        x, y = math.cos(a) * r, math.sin(a) * r
+        # built facing +x at the origin, then turned and moved to its place on the wall
+        w = [hbox('win', r - 0.12, -0.18, 0.0, r + 0.02, 0.18, 0.9, p['glass']),
+             hbox('wsill', r - 0.1, -0.28, -0.08, r + 0.12, 0.28, 0.0, p['white'], bevel=0.015),
+             hbox('wtop', r - 0.1, -0.26, 0.9, r + 0.1, 0.26, 0.98, p['white'], bevel=0.015),
+             hbox('wl', r - 0.1, -0.26, 0.0, r + 0.08, -0.18, 0.9, p['white']),
+             hbox('wr', r - 0.1, 0.18, 0.0, r + 0.08, 0.26, 0.9, p['white'])]
+        for o in w:
+            tk.rot(o, 0, 0, math.degrees(a), pivot=(0, 0, 0))
+            for v in o.data.vertices:
+                v.co.z += z
+    # gallery: slab, brackets, balustrade
+    lathe([(0.0, z1), (2.7, z1), (2.7, z1 + 0.12), (2.55, z1 + 0.18), (0.0, z1 + 0.18)], (0, 0, 0), p['iron'], segs=24)
+    lathe([(2.0, z1 - 0.5), (2.2, z1 - 0.5), (2.7, z1), (2.0, z1)], (0, 0, 0), p['stone'], segs=24)
+    for k in range(24):
+        a = 2 * math.pi * k / 24
+        rod(V((math.cos(a) * 2.55, math.sin(a) * 2.55, z1 + 0.18)), V((math.cos(a) * 2.55, math.sin(a) * 2.55, z1 + 1.15)), 0.025, p['white'], 5)
+    tk.arc('rail', (0, 0, z1 + 1.15), 2.55, 0, 360, 0.04, p['white'], C(), plane='xy', steps=36, segs=6)
+    tk.arc('rail2', (0, 0, z1 + 0.6), 2.55, 0, 360, 0.02, p['white'], C(), plane='xy', steps=36, segs=5)
+    # lantern room: glass drum with eight mullions, lamp inside, copper-green dome
+    zl = z1 + 0.18
+    lathe([(0.0, zl), (1.5, zl), (1.5, zl + 0.5), (1.4, zl + 0.5), (0.0, zl + 0.5)], (0, 0, 0), p['iron'], segs=16)
+    lathe([(1.4, zl + 0.5), (1.4, zl + 2.7)], (0, 0, 0), p['glass'], segs=16) if False else None
+    for k in range(16):
+        a0, a1 = 2 * math.pi * k / 16, 2 * math.pi * (k + 1) / 16
+        x0, y0, x1, y1 = math.cos(a0) * 1.4, math.sin(a0) * 1.4, math.cos(a1) * 1.4, math.sin(a1) * 1.4
+        bm = bmesh.new()
+        qs = ((x0, y0, zl + 0.5), (x1, y1, zl + 0.5), (x1, y1, zl + 2.7), (x0, y0, zl + 2.7))
+        bm.faces.new([bm.verts.new(V(q)) for q in qs])
+        bm.faces.new([bm.verts.new(V(q)) for q in reversed(qs)])
+        mesh('pane', bm, p['glass'], 0)
+    for k in range(8):
+        a = 2 * math.pi * k / 8
+        rod(V((math.cos(a) * 1.4, math.sin(a) * 1.4, zl + 0.5)), V((math.cos(a) * 1.4, math.sin(a) * 1.4, zl + 2.7)), 0.04, p['iron'], 6)
+    lathe([(1.5, zl + 2.7), (1.5, zl + 2.85), (1.4, zl + 2.85), (1.4, zl + 2.7)], (0, 0, 0), p['iron'], segs=16)
+    lathe([(0.0, zl + 0.5), (0.5, zl + 0.5), (0.5, zl + 0.8), (0.18, zl + 0.9), (0.18, zl + 2.0), (0.0, zl + 2.0)], (0, 0, 0), p['steel'], segs=12)
+    lathe([(0.0, zl + 1.0), (0.4, zl + 1.0), (0.4, zl + 1.9), (0.0, zl + 1.9)], (0, 0, 0), p['lamp'], segs=12)
+    lathe([(0.0, zl + 2.85), (1.55, zl + 2.85), (1.4, zl + 3.2), (0.9, zl + 3.75), (0.35, zl + 4.1), (0.12, zl + 4.2), (0.0, zl + 4.45)], (0, 0, 0), p['sage'], segs=16)
+    rod(V((0, 0, zl + 4.3)), V((0, 0, zl + 5.2)), 0.04, p['brass'], 6)
+    blob(V((0, 0, zl + 4.25)), V(0.15, 0.15, 0.15), p['brass'], 8, 5)
+    # a keeper's hut at the foot (stone, pitched roof)
+    hbox('hut', 2.6, -1.2, 0.0, 5.0, 1.2, 2.4, p['cream'], bevel=0.03)
+    extrude('hutroof', [(-1.5, 2.35), (0, 3.4), (1.5, 2.35)], 'y', 2.5, 5.1, p['coral'], 40) if False else None
+    extrude('hutroof', [(2.5, 2.35), (3.8, 3.5), (5.1, 2.35)], 'y', -1.35, 1.35, p['coral'], 40)
+    hbox('hutdoor', 2.55, -0.4, 0.0, 2.62, 0.4, 1.7, p['navy'])
+    hbox('hutwin', 3.2, -1.23, 1.0, 4.3, -1.19, 1.8, p['glass'])
+    K.mark('lamp', (0, 0, zl + 1.45)); K.mark('front', (0, -3.2, 0)); K.mark('gallery', (0, 0, z1 + 0.18))
+
+
+def city_lighthouse_far(tk_):
+    p = pal()
+    lathe([(4.2, 0.0), (4.2, 0.6), (3.5, 1.4), (0.0, 1.4)], (0, 0, 0), p['stone2'], segs=6)
+    z0, z1 = 1.4, 20.6
+
+    def rr(z):
+        return 2.7 - 0.95 * (z - z0) / (z1 - z0)
+    for a, b, m in [(z0, 5.5, p['cream']), (5.5, 9.5, p['coral']), (9.5, 13.5, p['cream']), (13.5, 17.5, p['coral']), (17.5, z1, p['cream'])]:
+        lathe([(rr(a), a), (rr(b), b)], (0, 0, 0), m, segs=6)
+    lathe([(2.7, z1), (2.7, z1 + 0.2), (0.0, z1 + 0.2)], (0, 0, 0), p['iron'], segs=6)
+    lathe([(1.4, z1 + 0.2), (1.4, z1 + 2.9)], (0, 0, 0), p['glass'], segs=6)
+    lathe([(1.55, z1 + 2.9), (0.0, z1 + 4.6)], (0, 0, 0), p['sage'], segs=6)
+    hbox('f_hut', 2.6, -1.2, 0.0, 5.0, 1.2, 2.4, p['cream'])

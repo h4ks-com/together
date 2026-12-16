@@ -1,0 +1,49 @@
+{
+ "id": "city_tram_stop",
+ "cat": "city",
+ "size": [
+  4.55,
+  2.43,
+  3.45
+ ],
+ "tris": 2404,
+ "tris_modelled": 2404,
+ "materials": {
+  "stone_city_cream": "#E6DCC6",
+  "stone_city_grey": "#B9B5AE",
+  "paint_city_butter": "#F2D98B",
+  "paint_city_sage": "#8FBFB0",
+  "paint_city_coral": "#E8917F",
+  "paint_city_cream": "#F2E8CF",
+  "metal_city_brass": "#CFA95C",
+  "glass_clear": "#CFE6EE",
+  "wood_city_teak": "#C28F57",
+  "metal_city_iron": "#3B3F4A",
+  "paint_city_navy": "#3F5878",
+  "fabric_city_canvas": "#F4EEDC",
+  "lamp_bulb": "#FFF1C2",
+  "paint_city_mint": "#B5DEC6"
+ },
+ "marks": {
+  "seat_0": [
+   0.341,
+   0.154,
+   0.412
+  ],
+  "seat_1": [
+   0.495,
+   0.154,
+   0.412
+  ],
+  "seat_2": [
+   0.648,
+   0.154,
+   0.412
+  ],
+  "front": [
+   0.495,
+   0.0,
+   0.988
+  ]
+ }
+}

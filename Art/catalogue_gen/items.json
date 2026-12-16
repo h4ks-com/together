@@ -5210,6 +5210,860 @@
    "p": "drone camera ball, origin at its pivot",
    "size": 0.05,
    "faces": 2000
+  },
+  {
+   "id": "balloon_basket",
+   "cat": "fly",
+   "p": "hot-air balloon wicker basket with leather rim, gas bottles and uprights",
+   "size": 2.2,
+   "faces": 14000
+  },
+  {
+   "id": "city_pylon",
+   "cat": "city",
+   "p": "cable car pylon with pulley arms",
+   "size": 12.0,
+   "faces": 8000
+  },
+  {
+   "id": "city_pylon_far",
+   "cat": "city",
+   "p": "cable car pylon with pulley arms (far version)",
+   "size": 12.0,
+   "faces": 150
+  },
+  {
+   "id": "city_tram_stop",
+   "cat": "city",
+   "p": "tram stop shelter with seats and a lamp",
+   "size": 4.0,
+   "faces": 6000
+  },
+  {
+   "id": "city_tram_stop_far",
+   "cat": "city",
+   "p": "tram stop shelter with seats and a lamp (far version)",
+   "size": 4.0,
+   "faces": 150
+  },
+  {
+   "id": "city_landing",
+   "cat": "city",
+   "p": "wooden boat landing",
+   "size": 6.0,
+   "faces": 8000
+  },
+  {
+   "id": "city_lighthouse",
+   "cat": "city",
+   "p": "striped lighthouse with lantern gallery",
+   "size": 24.0,
+   "faces": 18000
+  },
+  {
+   "id": "city_lighthouse_far",
+   "cat": "city",
+   "p": "striped lighthouse with lantern gallery (far version)",
+   "size": 24.0,
+   "faces": 150
+  },
+  {
+   "id": "balloon_burner",
+   "cat": "fly",
+   "p": "hot-air balloon burner frame with a double burner",
+   "size": 2.1,
+   "faces": 6000
+  },
+  {
+   "id": "balloon_envelope",
+   "cat": "fly",
+   "p": "hot-air balloon envelope with gores, mouth and ropes",
+   "size": 20.0,
+   "faces": 9000
+  },
+  {
+   "id": "balloon_envelope_far",
+   "cat": "fly",
+   "p": "far version of the balloon envelope",
+   "size": 20.0,
+   "faces": 400
+  },
+  {
+   "id": "city_old_g_door",
+   "cat": "citykit",
+   "p": "old town: ground floor wall with the front door",
+   "size": 4.0,
+   "faces": 2500
+  },
+  {
+   "id": "city_old_g_door_far",
+   "cat": "citykit",
+   "p": "old town: ground floor wall with the front door (far)",
+   "size": 4.0,
+   "faces": 60
+  },
+  {
+   "id": "city_old_g_shop",
+   "cat": "citykit",
+   "p": "old town: ground floor wall with a shopfront",
+   "size": 4.0,
+   "faces": 2500
+  },
+  {
+   "id": "city_old_g_shop_far",
+   "cat": "citykit",
+   "p": "old town: ground floor wall with a shopfront (far)",
+   "size": 4.0,
+   "faces": 60
+  },
+  {
+   "id": "city_old_g_window",
+   "cat": "citykit",
+   "p": "old town: ground floor wall with a window",
+   "size": 4.0,
+   "faces": 1200
+  },
+  {
+   "id": "city_old_g_window_far",
+   "cat": "citykit",
+   "p": "old town: ground floor wall with a window (far)",
+   "size": 4.0,
+   "faces": 60
+  },
+  {
+   "id": "city_old_u_window",
+   "cat": "citykit",
+   "p": "old town: upper floor wall with a window",
+   "size": 3.2,
+   "faces": 1200
+  },
+  {
+   "id": "city_old_u_window_far",
+   "cat": "citykit",
+   "p": "old town: upper floor wall with a window (far)",
+   "size": 3.2,
+   "faces": 60
+  },
+  {
+   "id": "city_old_u_window2",
+   "cat": "citykit",
+   "p": "old town: upper floor wall, second window pattern",
+   "size": 3.2,
+   "faces": 1200
+  },
+  {
+   "id": "city_old_u_window2_far",
+   "cat": "citykit",
+   "p": "old town: upper floor wall, second window pattern (far)",
+   "size": 3.2,
+   "faces": 60
+  },
+  {
+   "id": "city_old_u_balcony",
+   "cat": "citykit",
+   "p": "old town: upper floor wall with a balcony",
+   "size": 3.2,
+   "faces": 2500
+  },
+  {
+   "id": "city_old_u_balcony_far",
+   "cat": "citykit",
+   "p": "old town: upper floor wall with a balcony (far)",
+   "size": 3.2,
+   "faces": 60
+  },
+  {
+   "id": "city_old_g_corner",
+   "cat": "citykit",
+   "p": "old town: outside corner, ground floor",
+   "size": 4.0,
+   "faces": 300
+  },
+  {
+   "id": "city_old_g_corner_far",
+   "cat": "citykit",
+   "p": "old town: outside corner, ground floor (far)",
+   "size": 4.0,
+   "faces": 60
+  },
+  {
+   "id": "city_old_u_corner",
+   "cat": "citykit",
+   "p": "old town: outside corner, upper floor",
+   "size": 3.2,
+   "faces": 300
+  },
+  {
+   "id": "city_old_u_corner_far",
+   "cat": "citykit",
+   "p": "old town: outside corner, upper floor (far)",
+   "size": 3.2,
+   "faces": 60
+  },
+  {
+   "id": "city_old_top",
+   "cat": "citykit",
+   "p": "old town: cornice, parapet or eaves (3 m)",
+   "size": 3.0,
+   "faces": 800
+  },
+  {
+   "id": "city_old_top_far",
+   "cat": "citykit",
+   "p": "old town: cornice, parapet or eaves (3 m) (far)",
+   "size": 3.0,
+   "faces": 60
+  },
+  {
+   "id": "city_old_top_corner",
+   "cat": "citykit",
+   "p": "old town: cornice, parapet or eaves round the corner",
+   "size": 1.0,
+   "faces": 800
+  },
+  {
+   "id": "city_old_top_corner_far",
+   "cat": "citykit",
+   "p": "old town: cornice, parapet or eaves round the corner (far)",
+   "size": 1.0,
+   "faces": 60
+  },
+  {
+   "id": "city_old_roof_a",
+   "cat": "citykit",
+   "p": "old town: on the roof (first)",
+   "size": 2.0,
+   "faces": 3000
+  },
+  {
+   "id": "city_old_roof_b",
+   "cat": "citykit",
+   "p": "old town: on the roof (second)",
+   "size": 2.0,
+   "faces": 3000
+  },
+  {
+   "id": "city_deco_g_door",
+   "cat": "citykit",
+   "p": "art deco beach hotel: ground floor wall with the front door",
+   "size": 4.0,
+   "faces": 2500
+  },
+  {
+   "id": "city_deco_g_door_far",
+   "cat": "citykit",
+   "p": "art deco beach hotel: ground floor wall with the front door (far)",
+   "size": 4.0,
+   "faces": 60
+  },
+  {
+   "id": "city_deco_g_shop",
+   "cat": "citykit",
+   "p": "art deco beach hotel: ground floor wall with a shopfront",
+   "size": 4.0,
+   "faces": 2500
+  },
+  {
+   "id": "city_deco_g_shop_far",
+   "cat": "citykit",
+   "p": "art deco beach hotel: ground floor wall with a shopfront (far)",
+   "size": 4.0,
+   "faces": 60
+  },
+  {
+   "id": "city_deco_g_window",
+   "cat": "citykit",
+   "p": "art deco beach hotel: ground floor wall with a window",
+   "size": 4.0,
+   "faces": 1200
+  },
+  {
+   "id": "city_deco_g_window_far",
+   "cat": "citykit",
+   "p": "art deco beach hotel: ground floor wall with a window (far)",
+   "size": 4.0,
+   "faces": 60
+  },
+  {
+   "id": "city_deco_u_window",
+   "cat": "citykit",
+   "p": "art deco beach hotel: upper floor wall with a window",
+   "size": 3.2,
+   "faces": 1200
+  },
+  {
+   "id": "city_deco_u_window_far",
+   "cat": "citykit",
+   "p": "art deco beach hotel: upper floor wall with a window (far)",
+   "size": 3.2,
+   "faces": 60
+  },
+  {
+   "id": "city_deco_u_window2",
+   "cat": "citykit",
+   "p": "art deco beach hotel: upper floor wall, second window pattern",
+   "size": 3.2,
+   "faces": 1200
+  },
+  {
+   "id": "city_deco_u_window2_far",
+   "cat": "citykit",
+   "p": "art deco beach hotel: upper floor wall, second window pattern (far)",
+   "size": 3.2,
+   "faces": 60
+  },
+  {
+   "id": "city_deco_u_balcony",
+   "cat": "citykit",
+   "p": "art deco beach hotel: upper floor wall with a balcony",
+   "size": 3.2,
+   "faces": 2500
+  },
+  {
+   "id": "city_deco_u_balcony_far",
+   "cat": "citykit",
+   "p": "art deco beach hotel: upper floor wall with a balcony (far)",
+   "size": 3.2,
+   "faces": 60
+  },
+  {
+   "id": "city_deco_g_corner",
+   "cat": "citykit",
+   "p": "art deco beach hotel: outside corner, ground floor",
+   "size": 4.0,
+   "faces": 300
+  },
+  {
+   "id": "city_deco_g_corner_far",
+   "cat": "citykit",
+   "p": "art deco beach hotel: outside corner, ground floor (far)",
+   "size": 4.0,
+   "faces": 60
+  },
+  {
+   "id": "city_deco_u_corner",
+   "cat": "citykit",
+   "p": "art deco beach hotel: outside corner, upper floor",
+   "size": 3.2,
+   "faces": 300
+  },
+  {
+   "id": "city_deco_u_corner_far",
+   "cat": "citykit",
+   "p": "art deco beach hotel: outside corner, upper floor (far)",
+   "size": 3.2,
+   "faces": 60
+  },
+  {
+   "id": "city_deco_top",
+   "cat": "citykit",
+   "p": "art deco beach hotel: cornice, parapet or eaves (3 m)",
+   "size": 3.0,
+   "faces": 800
+  },
+  {
+   "id": "city_deco_top_far",
+   "cat": "citykit",
+   "p": "art deco beach hotel: cornice, parapet or eaves (3 m) (far)",
+   "size": 3.0,
+   "faces": 60
+  },
+  {
+   "id": "city_deco_top_corner",
+   "cat": "citykit",
+   "p": "art deco beach hotel: cornice, parapet or eaves round the corner",
+   "size": 1.0,
+   "faces": 800
+  },
+  {
+   "id": "city_deco_top_corner_far",
+   "cat": "citykit",
+   "p": "art deco beach hotel: cornice, parapet or eaves round the corner (far)",
+   "size": 1.0,
+   "faces": 60
+  },
+  {
+   "id": "city_deco_roof_a",
+   "cat": "citykit",
+   "p": "art deco beach hotel: on the roof (first)",
+   "size": 2.0,
+   "faces": 3000
+  },
+  {
+   "id": "city_deco_roof_b",
+   "cat": "citykit",
+   "p": "art deco beach hotel: on the roof (second)",
+   "size": 2.0,
+   "faces": 3000
+  },
+  {
+   "id": "city_canal_g_door",
+   "cat": "citykit",
+   "p": "canal house: ground floor wall with the front door",
+   "size": 4.0,
+   "faces": 2500
+  },
+  {
+   "id": "city_canal_g_door_far",
+   "cat": "citykit",
+   "p": "canal house: ground floor wall with the front door (far)",
+   "size": 4.0,
+   "faces": 60
+  },
+  {
+   "id": "city_canal_g_shop",
+   "cat": "citykit",
+   "p": "canal house: ground floor wall with a shopfront",
+   "size": 4.0,
+   "faces": 2500
+  },
+  {
+   "id": "city_canal_g_shop_far",
+   "cat": "citykit",
+   "p": "canal house: ground floor wall with a shopfront (far)",
+   "size": 4.0,
+   "faces": 60
+  },
+  {
+   "id": "city_canal_g_window",
+   "cat": "citykit",
+   "p": "canal house: ground floor wall with a window",
+   "size": 4.0,
+   "faces": 1200
+  },
+  {
+   "id": "city_canal_g_window_far",
+   "cat": "citykit",
+   "p": "canal house: ground floor wall with a window (far)",
+   "size": 4.0,
+   "faces": 60
+  },
+  {
+   "id": "city_canal_u_window",
+   "cat": "citykit",
+   "p": "canal house: upper floor wall with a window",
+   "size": 3.2,
+   "faces": 1200
+  },
+  {
+   "id": "city_canal_u_window_far",
+   "cat": "citykit",
+   "p": "canal house: upper floor wall with a window (far)",
+   "size": 3.2,
+   "faces": 60
+  },
+  {
+   "id": "city_canal_u_window2",
+   "cat": "citykit",
+   "p": "canal house: upper floor wall, second window pattern",
+   "size": 3.2,
+   "faces": 1200
+  },
+  {
+   "id": "city_canal_u_window2_far",
+   "cat": "citykit",
+   "p": "canal house: upper floor wall, second window pattern (far)",
+   "size": 3.2,
+   "faces": 60
+  },
+  {
+   "id": "city_canal_u_balcony",
+   "cat": "citykit",
+   "p": "canal house: upper floor wall with a balcony",
+   "size": 3.2,
+   "faces": 2500
+  },
+  {
+   "id": "city_canal_u_balcony_far",
+   "cat": "citykit",
+   "p": "canal house: upper floor wall with a balcony (far)",
+   "size": 3.2,
+   "faces": 60
+  },
+  {
+   "id": "city_canal_g_corner",
+   "cat": "citykit",
+   "p": "canal house: outside corner, ground floor",
+   "size": 4.0,
+   "faces": 300
+  },
+  {
+   "id": "city_canal_g_corner_far",
+   "cat": "citykit",
+   "p": "canal house: outside corner, ground floor (far)",
+   "size": 4.0,
+   "faces": 60
+  },
+  {
+   "id": "city_canal_u_corner",
+   "cat": "citykit",
+   "p": "canal house: outside corner, upper floor",
+   "size": 3.2,
+   "faces": 300
+  },
+  {
+   "id": "city_canal_u_corner_far",
+   "cat": "citykit",
+   "p": "canal house: outside corner, upper floor (far)",
+   "size": 3.2,
+   "faces": 60
+  },
+  {
+   "id": "city_canal_top",
+   "cat": "citykit",
+   "p": "canal house: cornice, parapet or eaves (3 m)",
+   "size": 3.0,
+   "faces": 800
+  },
+  {
+   "id": "city_canal_top_far",
+   "cat": "citykit",
+   "p": "canal house: cornice, parapet or eaves (3 m) (far)",
+   "size": 3.0,
+   "faces": 60
+  },
+  {
+   "id": "city_canal_top_corner",
+   "cat": "citykit",
+   "p": "canal house: cornice, parapet or eaves round the corner",
+   "size": 1.0,
+   "faces": 800
+  },
+  {
+   "id": "city_canal_top_corner_far",
+   "cat": "citykit",
+   "p": "canal house: cornice, parapet or eaves round the corner (far)",
+   "size": 1.0,
+   "faces": 60
+  },
+  {
+   "id": "city_canal_roof_a",
+   "cat": "citykit",
+   "p": "canal house: on the roof (first)",
+   "size": 2.0,
+   "faces": 3000
+  },
+  {
+   "id": "city_canal_roof_b",
+   "cat": "citykit",
+   "p": "canal house: on the roof (second)",
+   "size": 2.0,
+   "faces": 3000
+  },
+  {
+   "id": "city_port_g_door",
+   "cat": "citykit",
+   "p": "harbour warehouse: ground floor wall with the front door",
+   "size": 4.0,
+   "faces": 2500
+  },
+  {
+   "id": "city_port_g_door_far",
+   "cat": "citykit",
+   "p": "harbour warehouse: ground floor wall with the front door (far)",
+   "size": 4.0,
+   "faces": 60
+  },
+  {
+   "id": "city_port_g_shop",
+   "cat": "citykit",
+   "p": "harbour warehouse: ground floor wall with a shopfront",
+   "size": 4.0,
+   "faces": 2500
+  },
+  {
+   "id": "city_port_g_shop_far",
+   "cat": "citykit",
+   "p": "harbour warehouse: ground floor wall with a shopfront (far)",
+   "size": 4.0,
+   "faces": 60
+  },
+  {
+   "id": "city_port_g_window",
+   "cat": "citykit",
+   "p": "harbour warehouse: ground floor wall with a window",
+   "size": 4.0,
+   "faces": 1200
+  },
+  {
+   "id": "city_port_g_window_far",
+   "cat": "citykit",
+   "p": "harbour warehouse: ground floor wall with a window (far)",
+   "size": 4.0,
+   "faces": 60
+  },
+  {
+   "id": "city_port_u_window",
+   "cat": "citykit",
+   "p": "harbour warehouse: upper floor wall with a window",
+   "size": 3.2,
+   "faces": 1200
+  },
+  {
+   "id": "city_port_u_window_far",
+   "cat": "citykit",
+   "p": "harbour warehouse: upper floor wall with a window (far)",
+   "size": 3.2,
+   "faces": 60
+  },
+  {
+   "id": "city_port_u_window2",
+   "cat": "citykit",
+   "p": "harbour warehouse: upper floor wall, second window pattern",
+   "size": 3.2,
+   "faces": 1200
+  },
+  {
+   "id": "city_port_u_window2_far",
+   "cat": "citykit",
+   "p": "harbour warehouse: upper floor wall, second window pattern (far)",
+   "size": 3.2,
+   "faces": 60
+  },
+  {
+   "id": "city_port_u_balcony",
+   "cat": "citykit",
+   "p": "harbour warehouse: upper floor wall with a balcony",
+   "size": 3.2,
+   "faces": 2500
+  },
+  {
+   "id": "city_port_u_balcony_far",
+   "cat": "citykit",
+   "p": "harbour warehouse: upper floor wall with a balcony (far)",
+   "size": 3.2,
+   "faces": 60
+  },
+  {
+   "id": "city_port_g_corner",
+   "cat": "citykit",
+   "p": "harbour warehouse: outside corner, ground floor",
+   "size": 4.0,
+   "faces": 300
+  },
+  {
+   "id": "city_port_g_corner_far",
+   "cat": "citykit",
+   "p": "harbour warehouse: outside corner, ground floor (far)",
+   "size": 4.0,
+   "faces": 60
+  },
+  {
+   "id": "city_port_u_corner",
+   "cat": "citykit",
+   "p": "harbour warehouse: outside corner, upper floor",
+   "size": 3.2,
+   "faces": 300
+  },
+  {
+   "id": "city_port_u_corner_far",
+   "cat": "citykit",
+   "p": "harbour warehouse: outside corner, upper floor (far)",
+   "size": 3.2,
+   "faces": 60
+  },
+  {
+   "id": "city_port_top",
+   "cat": "citykit",
+   "p": "harbour warehouse: cornice, parapet or eaves (3 m)",
+   "size": 3.0,
+   "faces": 800
+  },
+  {
+   "id": "city_port_top_far",
+   "cat": "citykit",
+   "p": "harbour warehouse: cornice, parapet or eaves (3 m) (far)",
+   "size": 3.0,
+   "faces": 60
+  },
+  {
+   "id": "city_port_top_corner",
+   "cat": "citykit",
+   "p": "harbour warehouse: cornice, parapet or eaves round the corner",
+   "size": 1.0,
+   "faces": 800
+  },
+  {
+   "id": "city_port_top_corner_far",
+   "cat": "citykit",
+   "p": "harbour warehouse: cornice, parapet or eaves round the corner (far)",
+   "size": 1.0,
+   "faces": 60
+  },
+  {
+   "id": "city_port_roof_a",
+   "cat": "citykit",
+   "p": "harbour warehouse: on the roof (first)",
+   "size": 2.0,
+   "faces": 3000
+  },
+  {
+   "id": "city_port_roof_b",
+   "cat": "citykit",
+   "p": "harbour warehouse: on the roof (second)",
+   "size": 2.0,
+   "faces": 3000
+  },
+  {
+   "id": "city_tall_g_door",
+   "cat": "citykit",
+   "p": "centre tower: ground floor wall with the front door",
+   "size": 4.0,
+   "faces": 2500
+  },
+  {
+   "id": "city_tall_g_door_far",
+   "cat": "citykit",
+   "p": "centre tower: ground floor wall with the front door (far)",
+   "size": 4.0,
+   "faces": 60
+  },
+  {
+   "id": "city_tall_g_shop",
+   "cat": "citykit",
+   "p": "centre tower: ground floor wall with a shopfront",
+   "size": 4.0,
+   "faces": 2500
+  },
+  {
+   "id": "city_tall_g_shop_far",
+   "cat": "citykit",
+   "p": "centre tower: ground floor wall with a shopfront (far)",
+   "size": 4.0,
+   "faces": 60
+  },
+  {
+   "id": "city_tall_g_window",
+   "cat": "citykit",
+   "p": "centre tower: ground floor wall with a window",
+   "size": 4.0,
+   "faces": 1200
+  },
+  {
+   "id": "city_tall_g_window_far",
+   "cat": "citykit",
+   "p": "centre tower: ground floor wall with a window (far)",
+   "size": 4.0,
+   "faces": 60
+  },
+  {
+   "id": "city_tall_u_window",
+   "cat": "citykit",
+   "p": "centre tower: upper floor wall with a window",
+   "size": 3.2,
+   "faces": 1200
+  },
+  {
+   "id": "city_tall_u_window_far",
+   "cat": "citykit",
+   "p": "centre tower: upper floor wall with a window (far)",
+   "size": 3.2,
+   "faces": 60
+  },
+  {
+   "id": "city_tall_u_window2",
+   "cat": "citykit",
+   "p": "centre tower: upper floor wall, second window pattern",
+   "size": 3.2,
+   "faces": 1200
+  },
+  {
+   "id": "city_tall_u_window2_far",
+   "cat": "citykit",
+   "p": "centre tower: upper floor wall, second window pattern (far)",
+   "size": 3.2,
+   "faces": 60
+  },
+  {
+   "id": "city_tall_u_balcony",
+   "cat": "citykit",
+   "p": "centre tower: upper floor wall with a balcony",
+   "size": 3.2,
+   "faces": 2500
+  },
+  {
+   "id": "city_tall_u_balcony_far",
+   "cat": "citykit",
+   "p": "centre tower: upper floor wall with a balcony (far)",
+   "size": 3.2,
+   "faces": 60
+  },
+  {
+   "id": "city_tall_g_corner",
+   "cat": "citykit",
+   "p": "centre tower: outside corner, ground floor",
+   "size": 4.0,
+   "faces": 300
+  },
+  {
+   "id": "city_tall_g_corner_far",
+   "cat": "citykit",
+   "p": "centre tower: outside corner, ground floor (far)",
+   "size": 4.0,
+   "faces": 60
+  },
+  {
+   "id": "city_tall_u_corner",
+   "cat": "citykit",
+   "p": "centre tower: outside corner, upper floor",
+   "size": 3.2,
+   "faces": 300
+  },
+  {
+   "id": "city_tall_u_corner_far",
+   "cat": "citykit",
+   "p": "centre tower: outside corner, upper floor (far)",
+   "size": 3.2,
+   "faces": 60
+  },
+  {
+   "id": "city_tall_top",
+   "cat": "citykit",
+   "p": "centre tower: cornice, parapet or eaves (3 m)",
+   "size": 3.0,
+   "faces": 800
+  },
+  {
+   "id": "city_tall_top_far",
+   "cat": "citykit",
+   "p": "centre tower: cornice, parapet or eaves (3 m) (far)",
+   "size": 3.0,
+   "faces": 60
+  },
+  {
+   "id": "city_tall_top_corner",
+   "cat": "citykit",
+   "p": "centre tower: cornice, parapet or eaves round the corner",
+   "size": 1.0,
+   "faces": 800
+  },
+  {
+   "id": "city_tall_top_corner_far",
+   "cat": "citykit",
+   "p": "centre tower: cornice, parapet or eaves round the corner (far)",
+   "size": 1.0,
+   "faces": 60
+  },
+  {
+   "id": "city_tall_roof_a",
+   "cat": "citykit",
+   "p": "centre tower: on the roof (first)",
+   "size": 2.0,
+   "faces": 3000
+  },
+  {
+   "id": "city_tall_roof_b",
+   "cat": "citykit",
+   "p": "centre tower: on the roof (second)",
+   "size": 2.0,
+   "faces": 3000
+  },
+  {
+   "id": "balloon_pegs",
+   "cat": "fly",
+   "p": "balloon launch pad: round mat, pegs and coiled ropes",
+   "size": 5.0,
+   "faces": 4000
   }
  ]
 }
