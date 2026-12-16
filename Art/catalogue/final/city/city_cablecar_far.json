@@ -1,0 +1,20 @@
+{
+ "id": "city_cablecar_far",
+ "cat": "city",
+ "size": [
+  2.9,
+  2.4,
+  4.12
+ ],
+ "tris": 84,
+ "tris_modelled": 84,
+ "materials": {
+  "metal_city_iron": "#3B3F4A",
+  "metal_city_steel": "#8E96A3",
+  "paint_city_coral": "#E8917F",
+  "glass_clear": "#CFE6EE",
+  "paint_city_sage": "#8FBFB0",
+  "paint_city_cream": "#F2E8CF"
+ },
+ "marks": {}
+}

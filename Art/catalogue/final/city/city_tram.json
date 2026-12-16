@@ -1,0 +1,108 @@
+{
+ "id": "city_tram",
+ "cat": "city",
+ "size": [
+  14.24,
+  2.48,
+  3.274
+ ],
+ "tris": 12680,
+ "tris_modelled": 12680,
+ "materials": {
+  "metal_city_iron": "#3B3F4A",
+  "wood_city_dark": "#6B4A36",
+  "wood_city_teak": "#C28F57",
+  "paint_city_sage": "#8FBFB0",
+  "metal_city_brass": "#CFA95C",
+  "paint_city_cream": "#F2E8CF",
+  "glass_clear": "#CFE6EE",
+  "metal_city_chrome": "#D5DAE0",
+  "lamp_bulb": "#FFF1C2",
+  "paint_city_navy": "#3F5878",
+  "paint_city_butter": "#F2D98B",
+  "rubber_city_black": "#2B2A30",
+  "metal_city_steel": "#8E96A3",
+  "paint_city_sky": "#8DB8DE",
+  "paint_city_white": "#F7F4EC",
+  "leather_city_tan": "#B97B4E",
+  "wood_city_pale": "#D9B98A",
+  "paint_city_red": "#D9544F"
+ },
+ "marks": {
+  "driver_front": [
+   0.946,
+   0.281,
+   0.5
+  ],
+  "driver_rear": [
+   0.054,
+   0.281,
+   0.5
+  ],
+  "seat_0": [
+   0.24,
+   0.403,
+   0.125
+  ],
+  "seat_1": [
+   0.24,
+   0.403,
+   0.875
+  ],
+  "seat_2": [
+   0.43,
+   0.403,
+   0.125
+  ],
+  "seat_3": [
+   0.43,
+   0.403,
+   0.875
+  ],
+  "seat_4": [
+   0.57,
+   0.403,
+   0.125
+  ],
+  "seat_5": [
+   0.57,
+   0.403,
+   0.875
+  ],
+  "seat_6": [
+   0.76,
+   0.403,
+   0.125
+  ],
+  "seat_7": [
+   0.76,
+   0.403,
+   0.875
+  ],
+  "door_0": [
+   0.128,
+   0.281,
+   0.5
+  ],
+  "door_1": [
+   0.353,
+   0.281,
+   0.5
+  ],
+  "door_2": [
+   0.647,
+   0.281,
+   0.5
+  ],
+  "door_3": [
+   0.872,
+   0.281,
+   0.5
+  ],
+  "front": [
+   0.978,
+   0.0,
+   0.5
+  ]
+ }
+}

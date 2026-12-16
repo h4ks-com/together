@@ -1,0 +1,88 @@
+{
+ "id": "city_canalboat",
+ "cat": "city",
+ "size": [
+  9.0,
+  2.52,
+  2.73
+ ],
+ "tris": 10464,
+ "tris_modelled": 10464,
+ "materials": {
+  "paint_city_coral": "#E8917F",
+  "wood_city_pale": "#D9B98A",
+  "paint_city_cream": "#F2E8CF",
+  "paint_city_navy": "#3F5878",
+  "wood_city_dark": "#6B4A36",
+  "wood_city_teak": "#C28F57",
+  "paint_city_sky": "#8DB8DE",
+  "paint_city_butter": "#F2D98B",
+  "fabric_city_canvas": "#F4EEDC",
+  "metal_city_brass": "#CFA95C",
+  "lamp_bulb": "#FFF1C2",
+  "metal_city_chrome": "#D5DAE0",
+  "fabric_city_rope": "#D8C9A0"
+ },
+ "marks": {
+  "front": [
+   1.0,
+   0.311,
+   0.5
+  ],
+  "seat_0_l": [
+   0.211,
+   0.311,
+   0.321
+  ],
+  "seat_0_r": [
+   0.211,
+   0.311,
+   0.679
+  ],
+  "seat_1_l": [
+   0.367,
+   0.311,
+   0.321
+  ],
+  "seat_1_r": [
+   0.367,
+   0.311,
+   0.679
+  ],
+  "seat_2_l": [
+   0.522,
+   0.311,
+   0.321
+  ],
+  "seat_2_r": [
+   0.522,
+   0.311,
+   0.679
+  ],
+  "seat_3_l": [
+   0.678,
+   0.311,
+   0.321
+  ],
+  "seat_3_r": [
+   0.678,
+   0.311,
+   0.679
+  ],
+  "seat_4_l": [
+   0.833,
+   0.311,
+   0.321
+  ],
+  "seat_4_r": [
+   0.833,
+   0.311,
+   0.679
+  ],
+  "helm": [
+   0.067,
+   0.201,
+   0.5
+  ]
+ }
+}

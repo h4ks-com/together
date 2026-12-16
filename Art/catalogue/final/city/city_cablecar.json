@@ -1,0 +1,71 @@
+{
+ "id": "city_cablecar",
+ "cat": "city",
+ "size": [
+  2.9,
+  2.4,
+  4.276
+ ],
+ "tris": 5160,
+ "tris_modelled": 5160,
+ "materials": {
+  "metal_city_iron": "#3B3F4A",
+  "metal_city_steel": "#8E96A3",
+  "paint_city_coral": "#E8917F",
+  "paint_city_cream": "#F2E8CF",
+  "paint_city_sage": "#8FBFB0",
+  "glass_clear": "#CFE6EE",
+  "wood_city_dark": "#6B4A36",
+  "paint_city_sky": "#8DB8DE",
+  "metal_city_chrome": "#D5DAE0",
+  "lamp_bulb": "#FFF1C2",
+  "paint_city_navy": "#3F5878"
+ },
+ "marks": {
+  "seat_0": [
+   0.224,
+   0.178,
+   0.146
+  ],
+  "seat_1": [
+   0.5,
+   0.178,
+   0.146
+  ],
+  "seat_2": [
+   0.776,
+   0.178,
+   0.146
+  ],
+  "seat_3": [
+   0.224,
+   0.178,
+   0.854
+  ],
+  "seat_4": [
+   0.5,
+   0.178,
+   0.854
+  ],
+  "seat_5": [
+   0.776,
+   0.178,
+   0.854
+  ],
+  "door_a": [
+   0.966,
+   0.058,
+   0.5
+  ],
+  "door_b": [
+   0.034,
+   0.058,
+   0.5
+  ],
+  "grip": [
+   0.5,
+   0.912,
+   0.5
+  ]
+ }
+}

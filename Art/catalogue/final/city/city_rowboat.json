@@ -1,0 +1,41 @@
+{
+ "id": "city_rowboat",
+ "cat": "city",
+ "size": [
+  3.46,
+  1.384,
+  0.92
+ ],
+ "tris": 3172,
+ "tris_modelled": 3172,
+ "materials": {
+  "paint_city_sky": "#8DB8DE",
+  "wood_city_pale": "#D9B98A",
+  "wood_city_dark": "#6B4A36",
+  "wood_city_teak": "#C28F57",
+  "metal_city_brass": "#CFA95C",
+  "paint_city_cream": "#F2E8CF"
+ },
+ "marks": {
+  "seat": [
+   0.491,
+   0.457,
+   0.5
+  ],
+  "oarlock_l": [
+   0.491,
+   0.793,
+   0.009
+  ],
+  "oarlock_r": [
+   0.491,
+   0.793,
+   0.991
+  ],
+  "front": [
+   0.983,
+   0.739,
+   0.5
+  ]
+ }
+}
