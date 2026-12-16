@@ -1,0 +1,19 @@
+{
+ "id": "city_old_g_shop_far",
+ "cat": "citykit",
+ "size": [
+  3.0,
+  1.0,
+  4.0
+ ],
+ "tris": 44,
+ "tris_modelled": 44,
+ "materials": {
+  "city_wall": "#F3EEE7",
+  "city_glass": "#8DB4CC",
+  "wood_city": "#9C6E52",
+  "city_accent": "#E8897C",
+  "city_trim": "#FCFAF6"
+ },
+ "marks": {}
+}

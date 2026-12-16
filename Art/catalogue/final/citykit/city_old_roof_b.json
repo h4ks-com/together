@@ -1,0 +1,20 @@
+{
+ "id": "city_old_roof_b",
+ "cat": "citykit",
+ "size": [
+  1.74,
+  1.63,
+  1.922
+ ],
+ "tris": 646,
+ "tris_modelled": 646,
+ "materials": {
+  "city_wall": "#F3EEE7",
+  "city_trim": "#FCFAF6",
+  "city_glass": "#8DB4CC",
+  "paint_city_shutter": "#7DB39A",
+  "ceramic_city_roof": "#D0806A",
+  "wood_city": "#9C6E52"
+ },
+ "marks": {}
+}

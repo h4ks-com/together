@@ -1,0 +1,19 @@
+{
+ "id": "city_old_g_door",
+ "cat": "citykit",
+ "size": [
+  3.0,
+  0.634,
+  4.0
+ ],
+ "tris": 782,
+ "tris_modelled": 782,
+ "materials": {
+  "city_wall": "#F3EEE7",
+  "stone_city": "#DDD2C0",
+  "city_trim": "#FCFAF6",
+  "paint_city_door": "#4F8C93",
+  "metal_city": "#454B57"
+ },
+ "marks": {}
+}

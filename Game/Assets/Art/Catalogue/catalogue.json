@@ -952,6 +952,433 @@
    "thumb": "Art/catalogue/final/city/city_tram_stop_far.png"
   },
   {
+   "id": "city_old_g_corner",
+   "cat": "citykit",
+   "name": "old town: outside corner, ground floor",
+   "size": [
+    0.4,
+    0.4,
+    4.0
+   ],
+   "tris": 260,
+   "materials": {
+    "city_wall": "#F3EEE7",
+    "stone_city": "#DDD2C0"
+   },
+   "fbx": "Assets/Art/Catalogue/citykit/city_old_g_corner.fbx",
+   "thumb": "Art/catalogue/final/citykit/city_old_g_corner.png"
+  },
+  {
+   "id": "city_old_g_corner_far",
+   "cat": "citykit",
+   "name": "old town: outside corner, ground floor (far)",
+   "size": [
+    0.37,
+    0.37,
+    4.0
+   ],
+   "tris": 20,
+   "materials": {
+    "stone_city": "#DDD2C0"
+   },
+   "fbx": "Assets/Art/Catalogue/citykit/city_old_g_corner_far.fbx",
+   "thumb": "Art/catalogue/final/citykit/city_old_g_corner_far.png"
+  },
+  {
+   "id": "city_old_g_door",
+   "cat": "citykit",
+   "name": "old town: ground floor wall with the front door",
+   "size": [
+    3.0,
+    0.634,
+    4.0
+   ],
+   "tris": 782,
+   "materials": {
+    "city_wall": "#F3EEE7",
+    "stone_city": "#DDD2C0",
+    "city_trim": "#FCFAF6",
+    "paint_city_door": "#4F8C93",
+    "metal_city": "#454B57"
+   },
+   "fbx": "Assets/Art/Catalogue/citykit/city_old_g_door.fbx",
+   "thumb": "Art/catalogue/final/citykit/city_old_g_door.png"
+  },
+  {
+   "id": "city_old_g_door_far",
+   "cat": "citykit",
+   "name": "old town: ground floor wall with the front door (far)",
+   "size": [
+    3.0,
+    0.35,
+    4.0
+   ],
+   "tris": 46,
+   "materials": {
+    "city_wall": "#F3EEE7",
+    "stone_city": "#DDD2C0",
+    "paint_city_door": "#4F8C93",
+    "city_trim": "#FCFAF6"
+   },
+   "fbx": "Assets/Art/Catalogue/citykit/city_old_g_door_far.fbx",
+   "thumb": "Art/catalogue/final/citykit/city_old_g_door_far.png"
+  },
+  {
+   "id": "city_old_g_shop",
+   "cat": "citykit",
+   "name": "old town: ground floor wall with a shopfront",
+   "size": [
+    3.0,
+    1.232,
+    4.0
+   ],
+   "tris": 828,
+   "materials": {
+    "city_wall": "#F3EEE7",
+    "stone_city": "#DDD2C0",
+    "city_trim": "#FCFAF6",
+    "wood_city": "#9C6E52",
+    "city_glass": "#8DB4CC",
+    "paint_city_door": "#4F8C93",
+    "metal_city": "#454B57",
+    "city_accent": "#E8897C"
+   },
+   "fbx": "Assets/Art/Catalogue/citykit/city_old_g_shop.fbx",
+   "thumb": "Art/catalogue/final/citykit/city_old_g_shop.png"
+  },
+  {
+   "id": "city_old_g_shop_far",
+   "cat": "citykit",
+   "name": "old town: ground floor wall with a shopfront (far)",
+   "size": [
+    3.0,
+    1.0,
+    4.0
+   ],
+   "tris": 44,
+   "materials": {
+    "city_wall": "#F3EEE7",
+    "city_glass": "#8DB4CC",
+    "wood_city": "#9C6E52",
+    "city_accent": "#E8897C",
+    "city_trim": "#FCFAF6"
+   },
+   "fbx": "Assets/Art/Catalogue/citykit/city_old_g_shop_far.fbx",
+   "thumb": "Art/catalogue/final/citykit/city_old_g_shop_far.png"
+  },
+  {
+   "id": "city_old_g_window",
+   "cat": "citykit",
+   "name": "old town: ground floor wall with a window",
+   "size": [
+    3.0,
+    0.301,
+    4.0
+   ],
+   "tris": 896,
+   "materials": {
+    "city_wall": "#F3EEE7",
+    "stone_city": "#DDD2C0",
+    "city_trim": "#FCFAF6",
+    "city_glass": "#8DB4CC",
+    "paint_city_shutter": "#7DB39A",
+    "metal_city": "#454B57"
+   },
+   "fbx": "Assets/Art/Catalogue/citykit/city_old_g_window.fbx",
+   "thumb": "Art/catalogue/final/citykit/city_old_g_window.png"
+  },
+  {
+   "id": "city_old_g_window_far",
+   "cat": "citykit",
+   "name": "old town: ground floor wall with a window (far)",
+   "size": [
+    3.0,
+    0.1,
+    4.0
+   ],
+   "tris": 40,
+   "materials": {
+    "city_wall": "#F3EEE7",
+    "city_trim": "#FCFAF6",
+    "city_glass": "#8DB4CC",
+    "paint_city_shutter": "#7DB39A",
+    "stone_city": "#DDD2C0"
+   },
+   "fbx": "Assets/Art/Catalogue/citykit/city_old_g_window_far.fbx",
+   "thumb": "Art/catalogue/final/citykit/city_old_g_window_far.png"
+  },
+  {
+   "id": "city_old_roof_a",
+   "cat": "citykit",
+   "name": "old town: on the roof (first)",
+   "size": [
+    1.995,
+    0.72,
+    1.98
+   ],
+   "tris": 928,
+   "materials": {
+    "city_wall": "#F3EEE7",
+    "city_trim": "#FCFAF6",
+    "stone_city": "#DDD2C0",
+    "ceramic_city_roof": "#D0806A"
+   },
+   "fbx": "Assets/Art/Catalogue/citykit/city_old_roof_a.fbx",
+   "thumb": "Art/catalogue/final/citykit/city_old_roof_a.png"
+  },
+  {
+   "id": "city_old_roof_b",
+   "cat": "citykit",
+   "name": "old town: on the roof (second)",
+   "size": [
+    1.74,
+    1.63,
+    1.922
+   ],
+   "tris": 646,
+   "materials": {
+    "city_wall": "#F3EEE7",
+    "city_trim": "#FCFAF6",
+    "city_glass": "#8DB4CC",
+    "paint_city_shutter": "#7DB39A",
+    "ceramic_city_roof": "#D0806A",
+    "wood_city": "#9C6E52"
+   },
+   "fbx": "Assets/Art/Catalogue/citykit/city_old_roof_b.fbx",
+   "thumb": "Art/catalogue/final/citykit/city_old_roof_b.png"
+  },
+  {
+   "id": "city_old_top",
+   "cat": "citykit",
+   "name": "old town: cornice, parapet or eaves (3 m)",
+   "size": [
+    3.0,
+    0.775,
+    0.745
+   ],
+   "tris": 432,
+   "materials": {
+    "city_trim": "#FCFAF6",
+    "wood_city": "#9C6E52",
+    "ceramic_city_roof": "#D0806A"
+   },
+   "fbx": "Assets/Art/Catalogue/citykit/city_old_top.fbx",
+   "thumb": "Art/catalogue/final/citykit/city_old_top.png"
+  },
+  {
+   "id": "city_old_top_corner",
+   "cat": "citykit",
+   "name": "old town: cornice, parapet or eaves round the corner",
+   "size": [
+    0.603,
+    0.589,
+    0.665
+   ],
+   "tris": 186,
+   "materials": {
+    "city_trim": "#FCFAF6",
+    "wood_city": "#9C6E52",
+    "ceramic_city_roof": "#D0806A"
+   },
+   "fbx": "Assets/Art/Catalogue/citykit/city_old_top_corner.fbx",
+   "thumb": "Art/catalogue/final/citykit/city_old_top_corner.png"
+  },
+  {
+   "id": "city_old_top_corner_far",
+   "cat": "citykit",
+   "name": "old town: cornice, parapet or eaves round the corner (far)",
+   "size": [
+    0.42,
+    0.42,
+    0.52
+   ],
+   "tris": 14,
+   "materials": {
+    "city_trim": "#FCFAF6",
+    "ceramic_city_roof": "#D0806A"
+   },
+   "fbx": "Assets/Art/Catalogue/citykit/city_old_top_corner_far.fbx",
+   "thumb": "Art/catalogue/final/citykit/city_old_top_corner_far.png"
+  },
+  {
+   "id": "city_old_top_far",
+   "cat": "citykit",
+   "name": "old town: cornice, parapet or eaves (3 m) (far)",
+   "size": [
+    3.0,
+    0.67,
+    0.66
+   ],
+   "tris": 12,
+   "materials": {
+    "city_trim": "#FCFAF6",
+    "ceramic_city_roof": "#D0806A"
+   },
+   "fbx": "Assets/Art/Catalogue/citykit/city_old_top_far.fbx",
+   "thumb": "Art/catalogue/final/citykit/city_old_top_far.png"
+  },
+  {
+   "id": "city_old_u_balcony",
+   "cat": "citykit",
+   "name": "old town: upper floor wall with a balcony",
+   "size": [
+    3.0,
+    1.151,
+    3.2
+   ],
+   "tris": 1810,
+   "materials": {
+    "city_wall": "#F3EEE7",
+    "city_trim": "#FCFAF6",
+    "city_glass": "#8DB4CC",
+    "paint_city_shutter": "#7DB39A",
+    "stone_city": "#DDD2C0",
+    "metal_city": "#454B57",
+    "ceramic_city_roof": "#D0806A",
+    "plant_city_leaf": "#6BA862",
+    "plant_city_flower": "#F193B3"
+   },
+   "fbx": "Assets/Art/Catalogue/citykit/city_old_u_balcony.fbx",
+   "thumb": "Art/catalogue/final/citykit/city_old_u_balcony.png"
+  },
+  {
+   "id": "city_old_u_balcony_far",
+   "cat": "citykit",
+   "name": "old town: upper floor wall with a balcony (far)",
+   "size": [
+    3.0,
+    0.95,
+    3.2
+   ],
+   "tris": 40,
+   "materials": {
+    "city_wall": "#F3EEE7",
+    "city_trim": "#FCFAF6",
+    "city_glass": "#8DB4CC",
+    "paint_city_shutter": "#7DB39A",
+    "stone_city": "#DDD2C0",
+    "metal_city": "#454B57"
+   },
+   "fbx": "Assets/Art/Catalogue/citykit/city_old_u_balcony_far.fbx",
+   "thumb": "Art/catalogue/final/citykit/city_old_u_balcony_far.png"
+  },
+  {
+   "id": "city_old_u_corner",
+   "cat": "citykit",
+   "name": "old town: outside corner, upper floor",
+   "size": [
+    0.4,
+    0.4,
+    3.2
+   ],
+   "tris": 220,
+   "materials": {
+    "city_wall": "#F3EEE7",
+    "stone_city": "#DDD2C0"
+   },
+   "fbx": "Assets/Art/Catalogue/citykit/city_old_u_corner.fbx",
+   "thumb": "Art/catalogue/final/citykit/city_old_u_corner.png"
+  },
+  {
+   "id": "city_old_u_corner_far",
+   "cat": "citykit",
+   "name": "old town: outside corner, upper floor (far)",
+   "size": [
+    0.37,
+    0.37,
+    3.2
+   ],
+   "tris": 20,
+   "materials": {
+    "stone_city": "#DDD2C0"
+   },
+   "fbx": "Assets/Art/Catalogue/citykit/city_old_u_corner_far.fbx",
+   "thumb": "Art/catalogue/final/citykit/city_old_u_corner_far.png"
+  },
+  {
+   "id": "city_old_u_window",
+   "cat": "citykit",
+   "name": "old town: upper floor wall with a window",
+   "size": [
+    3.0,
+    0.504,
+    3.2
+   ],
+   "tris": 986,
+   "materials": {
+    "city_wall": "#F3EEE7",
+    "city_trim": "#FCFAF6",
+    "city_glass": "#8DB4CC",
+    "paint_city_shutter": "#7DB39A",
+    "wood_city": "#9C6E52",
+    "plant_city_leaf": "#6BA862",
+    "plant_city_flower": "#F193B3",
+    "plant_city_flower2": "#F7D56E"
+   },
+   "fbx": "Assets/Art/Catalogue/citykit/city_old_u_window.fbx",
+   "thumb": "Art/catalogue/final/citykit/city_old_u_window.png"
+  },
+  {
+   "id": "city_old_u_window2",
+   "cat": "citykit",
+   "name": "old town: upper floor wall, second window pattern",
+   "size": [
+    3.0,
+    0.421,
+    3.2
+   ],
+   "tris": 1200,
+   "materials": {
+    "city_wall": "#F3EEE7",
+    "city_trim": "#FCFAF6",
+    "paint_city_shutter": "#7DB39A",
+    "city_glass": "#8DB4CC",
+    "metal_city": "#454B57"
+   },
+   "fbx": "Assets/Art/Catalogue/citykit/city_old_u_window2.fbx",
+   "thumb": "Art/catalogue/final/citykit/city_old_u_window2.png"
+  },
+  {
+   "id": "city_old_u_window2_far",
+   "cat": "citykit",
+   "name": "old town: upper floor wall, second window pattern (far)",
+   "size": [
+    3.0,
+    0.2,
+    3.2
+   ],
+   "tris": 30,
+   "materials": {
+    "city_wall": "#F3EEE7",
+    "city_trim": "#FCFAF6",
+    "paint_city_shutter": "#7DB39A",
+    "city_glass": "#8DB4CC",
+    "metal_city": "#454B57"
+   },
+   "fbx": "Assets/Art/Catalogue/citykit/city_old_u_window2_far.fbx",
+   "thumb": "Art/catalogue/final/citykit/city_old_u_window2_far.png"
+  },
+  {
+   "id": "city_old_u_window_far",
+   "cat": "citykit",
+   "name": "old town: upper floor wall with a window (far)",
+   "size": [
+    3.0,
+    0.32,
+    3.2
+   ],
+   "tris": 30,
+   "materials": {
+    "city_wall": "#F3EEE7",
+    "city_trim": "#FCFAF6",
+    "city_glass": "#8DB4CC",
+    "paint_city_shutter": "#7DB39A",
+    "plant_city_leaf": "#6BA862"
+   },
+   "fbx": "Assets/Art/Catalogue/citykit/city_old_u_window_far.fbx",
+   "thumb": "Art/catalogue/final/citykit/city_old_u_window_far.png"
+  },
+  {
    "id": "alarm_clock_01",
    "cat": "decor",
    "name": "Alarm Clock 1",
@@ -4150,6 +4577,171 @@
    },
    "fbx": "Assets/Art/Catalogue/fitness/weight_plate.fbx",
    "thumb": "Art/catalogue/final/fitness/weight_plate.png"
+  },
+  {
+   "id": "balloon_basket",
+   "cat": "fly",
+   "name": "hot-air balloon wicker basket with leather rim, gas bottles and uprights",
+   "size": [
+    2.092,
+    1.712,
+    2.1
+   ],
+   "tris": 13999,
+   "materials": {
+    "wicker_balloon": "#C99A62",
+    "wicker_balloon_in": "#B88650",
+    "wood_balloon_floor": "#9B7550",
+    "leather_balloon_rim": "#B9714F",
+    "rope_balloon": "#E1CFA6",
+    "metal_balloon_steel": "#C8CCD4",
+    "metal_balloon_dark": "#3C3A47",
+    "metal_balloon_bottle": "#EBD99A",
+    "metal_balloon_brass": "#D8B36A",
+    "plastic_balloon_red": "#D9566A"
+   },
+   "fbx": "Assets/Art/Catalogue/fly/balloon_basket.fbx",
+   "thumb": "Art/catalogue/final/fly/balloon_basket.png"
+  },
+  {
+   "id": "balloon_burner",
+   "cat": "fly",
+   "name": "hot-air balloon burner frame with a double burner",
+   "size": [
+    1.967,
+    1.47,
+    1.8
+   ],
+   "tris": 4520,
+   "materials": {
+    "metal_balloon_steel": "#C8CCD4",
+    "metal_balloon_dark": "#3C3A47",
+    "metal_balloon_brass": "#D8B36A",
+    "plastic_balloon_red": "#D9566A",
+    "rubber_balloon_hose": "#E0895D"
+   },
+   "fbx": "Assets/Art/Catalogue/fly/balloon_burner.fbx",
+   "thumb": "Art/catalogue/final/fly/balloon_burner.png"
+  },
+  {
+   "id": "balloon_envelope",
+   "cat": "fly",
+   "name": "hot-air balloon envelope with gores, mouth and ropes",
+   "size": [
+    15.259,
+    15.259,
+    17.764
+   ],
+   "tris": 7336,
+   "materials": {
+    "balloon_a": "#F29AA8",
+    "balloon_b": "#FFE29A",
+    "balloon_c": "#8FCBE8",
+    "fabric_balloon_tape": "#FBF4E4",
+    "metal_balloon_steel": "#C8CCD4",
+    "rope_balloon": "#E1CFA6"
+   },
+   "fbx": "Assets/Art/Catalogue/fly/balloon_envelope.fbx",
+   "thumb": "Art/catalogue/final/fly/balloon_envelope.png"
+  },
+  {
+   "id": "balloon_envelope_far",
+   "cat": "fly",
+   "name": "far version of the balloon envelope",
+   "size": [
+    15.18,
+    15.18,
+    16.85
+   ],
+   "tris": 360,
+   "materials": {
+    "balloon_a": "#F29AA8",
+    "balloon_b": "#FFE29A",
+    "balloon_c": "#8FCBE8"
+   },
+   "fbx": "Assets/Art/Catalogue/fly/balloon_envelope_far.fbx",
+   "thumb": "Art/catalogue/final/fly/balloon_envelope_far.png"
+  },
+  {
+   "id": "balloon_pegs",
+   "cat": "fly",
+   "name": "balloon launch pad: round mat, pegs and coiled ropes",
+   "size": [
+    5.493,
+    5.496,
+    0.135
+   ],
+   "tris": 4000,
+   "materials": {
+    "fabric_balloon_mat": "#E8D9B5",
+    "rope_balloon": "#E1CFA6",
+    "fabric_balloon_mat_a": "#F29AA8",
+    "fabric_balloon_mat_b": "#8FCBE8",
+    "metal_balloon_steel": "#C8CCD4",
+    "metal_balloon_dark": "#3C3A47"
+   },
+   "fbx": "Assets/Art/Catalogue/fly/balloon_pegs.fbx",
+   "thumb": "Art/catalogue/final/fly/balloon_pegs.png"
+  },
+  {
+   "id": "drone_body",
+   "cat": "fly",
+   "name": "camera drone body with folding arms and four motors, no propellers",
+   "size": [
+    0.326,
+    0.317,
+    0.11
+   ],
+   "tris": 6500,
+   "materials": {
+    "plastic_drone_body": "#E9E3F1",
+    "plastic_drone_dark": "#3B3848",
+    "plastic_drone_accent": "#9FD8C8",
+    "glass_drone_lens": "#2A3350",
+    "plastic_drone_led": "#BFFFE9",
+    "metal_drone_motor": "#C9CDD6",
+    "rubber_drone_black": "#2B2A31",
+    "plastic_drone_red": "#E56A7E"
+   },
+   "fbx": "Assets/Art/Catalogue/fly/drone_body.fbx",
+   "thumb": "Art/catalogue/final/fly/drone_body.png"
+  },
+  {
+   "id": "drone_gimbal",
+   "cat": "fly",
+   "name": "drone camera ball, origin at its pivot",
+   "size": [
+    0.055,
+    0.058,
+    0.049
+   ],
+   "tris": 1328,
+   "materials": {
+    "plastic_drone_dark": "#3B3848",
+    "metal_drone_motor": "#C9CDD6",
+    "glass_drone_lens": "#2A3350",
+    "plastic_drone_led": "#BFFFE9"
+   },
+   "fbx": "Assets/Art/Catalogue/fly/drone_gimbal.fbx",
+   "thumb": "Art/catalogue/final/fly/drone_gimbal.png"
+  },
+  {
+   "id": "drone_prop",
+   "cat": "fly",
+   "name": "one two-bladed drone propeller about its axis",
+   "size": [
+    0.23,
+    0.03,
+    0.024
+   ],
+   "tris": 596,
+   "materials": {
+    "plastic_drone_prop": "#F3EEF8",
+    "plastic_drone_proptip": "#9FD8C8",
+    "metal_drone_motor": "#C9CDD6"
+   },
+   "fbx": "Assets/Art/Catalogue/fly/drone_prop.fbx",
+   "thumb": "Art/catalogue/final/fly/drone_prop.png"
   },
   {
    "id": "food_acai",

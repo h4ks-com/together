@@ -1,0 +1,22 @@
+{
+ "id": "city_old_u_window",
+ "cat": "citykit",
+ "size": [
+  3.0,
+  0.504,
+  3.2
+ ],
+ "tris": 986,
+ "tris_modelled": 986,
+ "materials": {
+  "city_wall": "#F3EEE7",
+  "city_trim": "#FCFAF6",
+  "city_glass": "#8DB4CC",
+  "paint_city_shutter": "#7DB39A",
+  "wood_city": "#9C6E52",
+  "plant_city_leaf": "#6BA862",
+  "plant_city_flower": "#F193B3",
+  "plant_city_flower2": "#F7D56E"
+ },
+ "marks": {}
+}

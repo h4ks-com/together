@@ -1,0 +1,8 @@
+import os, sys
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'))
+os.environ['KIT_NOSCALE'] = '1'
+import cat_kit as K
+import citykit
+tk = K.start('city_deco_top_far')
+citykit.build('city_deco_top_far')
+K.finish()

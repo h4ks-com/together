@@ -1,0 +1,23 @@
+{
+ "id": "city_old_u_balcony",
+ "cat": "citykit",
+ "size": [
+  3.0,
+  1.151,
+  3.2
+ ],
+ "tris": 1810,
+ "tris_modelled": 1810,
+ "materials": {
+  "city_wall": "#F3EEE7",
+  "city_trim": "#FCFAF6",
+  "city_glass": "#8DB4CC",
+  "paint_city_shutter": "#7DB39A",
+  "stone_city": "#DDD2C0",
+  "metal_city": "#454B57",
+  "ceramic_city_roof": "#D0806A",
+  "plant_city_leaf": "#6BA862",
+  "plant_city_flower": "#F193B3"
+ },
+ "marks": {}
+}

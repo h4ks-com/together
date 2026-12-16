@@ -1,0 +1,16 @@
+{
+ "id": "city_old_top_corner_far",
+ "cat": "citykit",
+ "size": [
+  0.42,
+  0.42,
+  0.52
+ ],
+ "tris": 14,
+ "tris_modelled": 14,
+ "materials": {
+  "city_trim": "#FCFAF6",
+  "ceramic_city_roof": "#D0806A"
+ },
+ "marks": {}
+}

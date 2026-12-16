@@ -5194,7 +5194,7 @@
    "id": "drone_body",
    "cat": "fly",
    "p": "camera drone body with folding arms and four motors, no propellers",
-   "size": 0.33,
+   "size": 0.326,
    "faces": 6500
   },
   {
@@ -5208,14 +5208,14 @@
    "id": "drone_gimbal",
    "cat": "fly",
    "p": "drone camera ball, origin at its pivot",
-   "size": 0.05,
+   "size": 0.058,
    "faces": 2000
   },
   {
    "id": "balloon_basket",
    "cat": "fly",
    "p": "hot-air balloon wicker basket with leather rim, gas bottles and uprights",
-   "size": 2.2,
+   "size": 2.1,
    "faces": 14000
   },
   {
@@ -5271,21 +5271,21 @@
    "id": "balloon_burner",
    "cat": "fly",
    "p": "hot-air balloon burner frame with a double burner",
-   "size": 2.1,
+   "size": 1.967,
    "faces": 6000
   },
   {
    "id": "balloon_envelope",
    "cat": "fly",
    "p": "hot-air balloon envelope with gores, mouth and ropes",
-   "size": 20.0,
+   "size": 17.764,
    "faces": 9000
   },
   {
    "id": "balloon_envelope_far",
    "cat": "fly",
    "p": "far version of the balloon envelope",
-   "size": 20.0,
+   "size": 16.85,
    "faces": 400
   },
   {
@@ -6062,7 +6062,7 @@
    "id": "balloon_pegs",
    "cat": "fly",
    "p": "balloon launch pad: round mat, pegs and coiled ropes",
-   "size": 5.0,
+   "size": 5.496,
    "faces": 4000
   }
  ]

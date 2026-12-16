@@ -1,0 +1,755 @@
+"""Building kit for the island city: facade parts in five styles (old, deco, canal, port, tall), assembled in the game.
+
+Wall parts are exactly 3.00 m wide (x -1.5..1.5), wall face at y = 0, things stand out to -y (balconies to -1.3 at most),
+openings recessed into +y with real reveals; no back. Ground parts 4.00 m high, upper ones 3.20 m. Corners stand at the
+origin and cover where two walls meet (faces towards -y and -x, at most 0.35 m along each wall). Tops: 3 m of cornice /
+parapet / eaves, foot at z = 0. Roofs: things standing on a roof. Every wall, corner and top also has '<id>_far' (<= 60 tris).
+Materials: city_wall, city_trim (near white: the game tints them per building), city_glass, city_accent, and a few shared.
+build(id) models one id into the current scene (cat_kit.start has emptied it); cat_kit.finish() exports it.
+"""
+import bpy, bmesh, math
+from mathutils import Vector
+import cat_kit as K
+
+tk = K.tk
+W = 1.5
+HG, HU = 4.0, 3.2
+
+MATS = {'city_wall': '#F3EEE7', 'city_trim': '#FCFAF6', 'city_glass': '#8DB4CC', 'city_accent': '#E8897C',
+        'wood_city': '#9C6E52', 'paint_city_shutter': '#7DB39A', 'paint_city_door': '#4F8C93', 'metal_city': '#454B57',
+        'ceramic_city_roof': '#D0806A', 'stone_city': '#DDD2C0', 'plant_city_leaf': '#6BA862',
+        'plant_city_flower': '#F193B3', 'plant_city_flower2': '#F7D56E'}
+
+
+def M(name):
+    return tk.mat(name, MATS[name], rough=0.25 if name == 'city_glass' else 0.9, paint=0.0 if name == 'city_glass' else 0.05)
+
+
+# ---------------------------------------------------------------- mesh helpers (each makes one object, one material)
+
+def _ob(bm, mat, name='p'):
+    me = bpy.data.meshes.new(name)
+    bm.to_mesh(me)
+    bm.free()
+    me.materials.append(M(mat))
+    ob = bpy.data.objects.new(name, me)
+    bpy.context.scene.collection.objects.link(ob)
+    return ob
+
+
+def poly(pts, mat, face=(0, -1, 0)):
+    """One flat face through 3D points, turned to face `face`."""
+    bm = bmesh.new()
+    f = bm.faces.new([bm.verts.new(p) for p in pts])
+    bm.normal_update()
+    if f.normal.dot(Vector(face)) < 0:
+        f.normal_flip()
+    return _ob(bm, mat)
+
+
+def panel(x0, x1, z0, z1, mat, y=-0.02):
+    return poly([(x0, y, z0), (x1, y, z0), (x1, y, z1), (x0, y, z1)], mat)
+
+
+def prism(outline, a0, a1, mat, axis='y'):
+    """A closed outline extruded: axis 'y' outline in (x, z); 'z' outline in (x, y); 'x' outline in (y, z)."""
+    bm = bmesh.new()
+    P = {'y': lambda u, v, a: (u, a, v), 'z': lambda u, v, a: (u, v, a), 'x': lambda u, v, a: (a, u, v)}[axis]
+    lo = [bm.verts.new(P(u, v, a0)) for u, v in outline]
+    hi = [bm.verts.new(P(u, v, a1)) for u, v in outline]
+    n = len(outline)
+    bm.faces.new(lo)
+    bm.faces.new(hi[::-1])
+    for i in range(n):
+        j = (i + 1) % n
+        bm.faces.new((lo[i], lo[j], hi[j], hi[i]))
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
+    return _ob(bm, mat)
+
+
+def box(x0, y0, z0, x1, y1, z1, mat, bev=0.0):
+    if bev > 0:
+        return tk.box('b', x0, y0, z0, x1, y1, z1, material=M(mat), bevel=bev, segs=1)
+    return prism([(x0, y0), (x1, y0), (x1, y1), (x0, y1)], z0, z1, mat, 'z')
+
+
+def rod(a, b, r, mat, segs=6):
+    return tk.rod('r', a, b, r, material=M(mat), segs=segs)
+
+
+def cyl(x, y, z0, z1, r0, r1, mat, segs=10):
+    return tk.cyl('c', x, y, z0, z1, r0, r1, material=M(mat), segs=segs)
+
+
+def lump(c, r, mat, sub=0):
+    """A low ball (leaves, flowers): an icosahedron squashed a little."""
+    bm = bmesh.new()
+    bmesh.ops.create_icosphere(bm, subdivisions=sub, radius=1.0)
+    rx, ry, rz = (r, r, r * 0.8) if isinstance(r, (int, float)) else r
+    for v in bm.verts:
+        v.co = Vector((c[0] + v.co.x * rx, c[1] + v.co.y * ry, c[2] + v.co.z * rz))
+    return _ob(bm, mat)
+
+
+def sweep(path, prof, mat, closed=False, y0=0.0, caps=True):
+    """A moulding: closed profile [(u, d)] swept along a path of (x, z) points on the wall plane y = y0.
+    u = across, to the right of the direction of travel (outwards for a path round an opening, anticlockwise as seen
+    from the front); d = out from the wall (towards -y). Mitred at the corners."""
+    pts = [Vector(p) for p in path]
+    n = len(pts)
+    rings = []
+    bm = bmesh.new()
+    for i in range(n):
+        p = pts[i]
+        if closed or 0 < i < n - 1:
+            t1 = (p - pts[i - 1]).normalized()
+            t2 = (pts[(i + 1) % n] - p).normalized()
+            n1, n2 = Vector((t1.y, -t1.x)), Vector((t2.y, -t2.x))
+            m = (n1 + n2)
+            m = m.normalized() if m.length > 1e-6 else n1
+            s = 1.0 / max(0.25, m.dot(n1))
+        else:
+            t = (pts[1] - p).normalized() if i == 0 else (p - pts[i - 1]).normalized()
+            m, s = Vector((t.y, -t.x)), 1.0
+        rings.append([bm.verts.new((p.x + m.x * u * s, y0 - d, p.y + m.y * u * s)) for u, d in prof])
+    k = len(prof)
+    for i in range(n if closed else n - 1):
+        a, b = rings[i], rings[(i + 1) % n]
+        for j in range(k):
+            jj = (j + 1) % k
+            bm.faces.new((a[j], a[jj], b[jj], b[j]))
+    if caps and not closed:
+        bm.faces.new(rings[0])
+        bm.faces.new(rings[-1][::-1])
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
+    return _ob(bm, mat)
+
+
+def hrun(x0, x1, z, prof, mat, caps=False, y0=0.0):
+    """A horizontal moulding along x at height z; profile (up, out)."""
+    return sweep([(x1, z), (x0, z)], prof, mat, y0=y0, caps=caps)
+
+
+def rings_sweep(rings, mat, caps=True):
+    """Faces between given rings of 3D points (same count each)."""
+    bm = bmesh.new()
+    rs = [[bm.verts.new(p) for p in r] for r in rings]
+    k = len(rings[0])
+    for a, b in zip(rs, rs[1:]):
+        for j in range(k):
+            jj = (j + 1) % k
+            bm.faces.new((a[j], a[jj], b[jj], b[j]))
+    if caps:
+        bm.faces.new(rs[0])
+        bm.faces.new(rs[-1][::-1])
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
+    return _ob(bm, mat)
+
+
+def corner_run(prof, z, mat, caps=True):
+    """A horizontal moulding turned round the outside corner at the origin: profile (up, out) runs along the front
+    (y = 0 face) from x = 0 to the mitre, and along the side (x = 0 face) back to y = 0."""
+    r1 = [(0.0, -d, z + u) for u, d in prof]
+    r2 = [(-d, -d, z + u) for u, d in prof]
+    r3 = [(-d, 0.0, z + u) for u, d in prof]
+    return rings_sweep([r1, r2, r3], mat, caps)
+
+
+def mirror_x(ob):
+    """A copy mirrored about x = 0 (normals kept outward)."""
+    me = ob.data.copy()
+    for v in me.vertices:
+        v.co.x = -v.co.x
+    me.flip_normals()
+    o2 = bpy.data.objects.new('m', me)
+    bpy.context.scene.collection.objects.link(o2)
+    return o2
+
+
+def turn_corner(ob):
+    """A copy of something on the front face (y <= 0) turned onto the side face (x <= 0) at the corner: (x, y) -> (y, x)."""
+    me = ob.data.copy()
+    for v in me.vertices:
+        v.co.x, v.co.y = v.co.y, v.co.x
+    me.flip_normals()
+    o2 = bpy.data.objects.new('t', me)
+    bpy.context.scene.collection.objects.link(o2)
+    return o2
+
+
+# ---------------------------------------------------------------- openings in the wall
+
+def op(x0, x1, z0, z1, rise=0.0, d=0.2):
+    """An opening: x0..x1, sill z0 to the top (apex) z1; rise = height of the arched head (0 square); d = recess."""
+    return dict(x0=x0, x1=x1, z0=z0, z1=z1, rise=rise, d=d)
+
+
+def arcpts(o, n=None):
+    x0, x1, z1, r = o['x0'], o['x1'], o['z1'], o['rise']
+    hw, xc, zs = (x1 - x0) / 2, (x0 + x1) / 2, z1 - r
+    R = (hw * hw + r * r) / (2 * r)
+    cz = z1 - R
+    a = math.atan2(zs - cz, hw)
+    if n is None:
+        n = max(3, int(round(9 * (math.pi - 2 * a) / math.pi)))
+    return [(xc + R * math.cos(a + (math.pi - 2 * a) * i / n), cz + R * math.sin(a + (math.pi - 2 * a) * i / n)) for i in range(n + 1)]
+
+
+def outline(o, n=None):
+    """Anticlockwise (seen from the front) outline of the opening, (x, z)."""
+    if o['rise'] <= 1e-6:
+        return [(o['x0'], o['z0']), (o['x1'], o['z0']), (o['x1'], o['z1']), (o['x0'], o['z1'])]
+    return [(o['x0'], o['z0'])] + [(o['x1'], o['z0'])] + arcpts(o, n)
+
+
+def head_path(o, n=None):
+    """Open path up the right side, over the head and down the left (for surrounds of doors)."""
+    ol = outline(o, n)
+    return ol[1:] + [ol[0]]
+
+
+def top_at(o, x):
+    """Height of the opening's head at x."""
+    if o['rise'] <= 1e-6:
+        return o['z1']
+    hw, xc, r = (o['x1'] - o['x0']) / 2, (o['x0'] + o['x1']) / 2, o['rise']
+    R = (hw * hw + r * r) / (2 * r)
+    return o['z1'] - R + math.sqrt(max(0.0, R * R - (x - xc) ** 2))
+
+
+def objs():
+    return set(bpy.context.scene.objects)
+
+
+def shift_new(before, dx=0.0, dy=0.0, dz=0.0):
+    """Move everything made since `before` (a set from objs())."""
+    for o in objs() - before:
+        if o.type == 'MESH':
+            for v in o.data.vertices:
+                v.co.x += dx
+                v.co.y += dy
+                v.co.z += dz
+
+
+def shell(h, ops, reveal=True, hw=W):
+    """The wall face (city_wall) 2 hw wide and h high with the openings cut, and their reveals going back to each
+    opening's depth. Faces -y; no back."""
+    bm = bmesh.new()
+    cache = {}
+
+    def V(x, z, y=0.0):
+        k = (round(x, 4), round(y, 4), round(z, 4))
+        if k not in cache:
+            cache[k] = bm.verts.new((x, y, z))
+        return cache[k]
+
+    def face(vs, want):
+        vs2 = []
+        for v in vs:
+            if not vs2 or vs2[-1] is not v:
+                vs2.append(v)
+        if vs2[0] is vs2[-1]:
+            vs2.pop()
+        if len(vs2) < 3:
+            return
+        f = bm.faces.new(vs2)
+        f.normal_update()
+        if f.normal.dot(want) < 0:
+            f.normal_flip()
+
+    xs = sorted({-hw, hw} | {o['x0'] for o in ops} | {o['x1'] for o in ops})
+    zs = sorted({0.0, h} | {o['z0'] for o in ops} | {o['z1'] for o in ops} | {o['z1'] - o['rise'] for o in ops})
+    front = Vector((0, -1, 0))
+    for i in range(len(xs) - 1):
+        for j in range(len(zs) - 1):
+            cx, cz = (xs[i] + xs[i + 1]) / 2, (zs[j] + zs[j + 1]) / 2
+            if any(o['x0'] < cx < o['x1'] and o['z0'] < cz < o['z1'] for o in ops):
+                continue
+            face([V(xs[i], zs[j]), V(xs[i + 1], zs[j]), V(xs[i + 1], zs[j + 1]), V(xs[i], zs[j + 1])], front)
+    for o in ops:
+        if o['rise'] > 1e-6:
+            ap = arcpts(o)
+            for (ax, az), (bx, bz) in zip(ap, ap[1:]):
+                face([V(ax, az), V(bx, bz), V(bx, o['z1']), V(ax, o['z1'])], front)
+        if reveal:
+            ol = outline(o)
+            c = Vector((sum(p[0] for p in ol) / len(ol), 0, sum(p[1] for p in ol) / len(ol)))
+            for (ax, az), (bx, bz) in zip(ol, ol[1:] + ol[:1]):
+                mid = Vector(((ax + bx) / 2, 0, (az + bz) / 2))
+                face([V(ax, az), V(bx, bz), V(bx, bz, o['d']), V(ax, az, o['d'])], c - mid)
+    return _ob(bm, 'city_wall', 'shell')
+
+
+def glass(o, y=None, mat='city_glass'):
+    y = o['d'] if y is None else y
+    return poly([(x, y, z) for x, z in outline(o)], mat)
+
+
+def frame(o, w=0.06, dep=0.05, mat='city_trim'):
+    """Window frame round the back of the reveal."""
+    return sweep(outline(o), [(0, 0), (0, dep), (-w, dep), (-w, 0)], mat, closed=True, y0=o['d'] + 0.001)
+
+
+def bars(o, xs=(), zs=(), w=0.035, dep=0.035, mat='city_trim', y=None):
+    """Glazing bars (or mullions) inside the opening at the frame: vertical at xs, horizontal at zs."""
+    y = o['d'] - 0.002 if y is None else y
+    out = []
+    for x in xs:
+        out.append(box(x - w / 2, y - dep, o['z0'], x + w / 2, y, top_at(o, x), mat))
+    for z in zs:
+        out.append(box(o['x0'], y - dep, z - w / 2, o['x1'], y, z + w / 2, mat))
+    return out
+
+
+def surround(o, w, dep, mat='city_trim', closed=True, prof=None, n=None):
+    """A band round the opening on the wall face (architrave)."""
+    prof = prof or [(0, 0), (0, dep), (w * 0.85, dep), (w, dep * 0.5), (w, 0)]
+    if closed:
+        return sweep(outline(o, n), prof, mat, closed=True)
+    return sweep(head_path(o, n), prof, mat, caps=True)
+
+
+def louvres(x0, x1, z0, z1, y0, mat, n=None, frame_w=0.05):
+    """A louvred shutter leaf lying on the wall (front at y0 - 0.045): stiles, rails and sloping slats."""
+    out = [box(x0, y0 - 0.045, z0, x0 + frame_w, y0, z1, mat), box(x1 - frame_w, y0 - 0.045, z0, x1, y0, z1, mat),
+           box(x0 + frame_w, y0 - 0.045, z0, x1 - frame_w, y0, z0 + frame_w * 1.6, mat),
+           box(x0 + frame_w, y0 - 0.045, z1 - frame_w * 1.6, x1 - frame_w, y0, z1, mat)]
+    a, b = z0 + frame_w * 1.6, z1 - frame_w * 1.6
+    n = n or max(4, int((b - a) / 0.085))
+    step = (b - a) / n
+    ol = [(y0 - 0.005, a)]
+    for i in range(n):
+        z = a + i * step
+        ol += [(y0 - 0.04, z + step * 0.15), (y0 - 0.04, z + step * 0.55), (y0 - 0.005, z + step)]
+    ol += [(y0, b), (y0, a)]
+    out.append(prism([(y, z) for y, z in ol], x0 + frame_w, x1 - frame_w, mat, 'x'))
+    return out
+
+
+def flowers(x0, x1, z, y, n=4):
+    """Leaves and blooms spilling from a box top at height z, centre line y."""
+    out = []
+    step = (x1 - x0) / n
+    for i in range(n):
+        cx = x0 + step * (i + 0.5)
+        out.append(lump((cx, y, z + 0.06), (step * 0.62, 0.13, 0.12), 'plant_city_leaf'))
+        out.append(lump((cx + step * 0.2, y - 0.07, z + 0.15), 0.05, 'plant_city_flower' if i % 2 == 0 else 'plant_city_flower2'))
+        out.append(lump((cx - step * 0.22, y - 0.03, z + 0.17), 0.045, 'plant_city_flower2' if i % 2 == 0 else 'plant_city_flower'))
+    return out
+
+
+def awning(x0, x1, ztop, out, drop, n=8, scallop=True):
+    """A striped shop awning: from the wall at ztop sloping out to y = -out, `drop` lower; stripes city_accent and
+    city_trim; a scalloped valance hangs from the front edge; two iron arms."""
+    res = []
+    zf = ztop - drop
+    sw = (x1 - x0) / n
+    for i in range(n):
+        a, b = x0 + i * sw, x0 + (i + 1) * sw
+        m = 'city_accent' if i % 2 == 0 else 'city_trim'
+        res.append(prism([(0.0, ztop), (-out, zf), (-out, zf - 0.025), (0.0, ztop - 0.025)], a, b, m, 'x'))
+        # valance: a flap with a rounded lower edge
+        ol = [(a, zf), (b, zf), (b, zf - 0.16)]
+        if scallop:
+            for k in range(1, 4):
+                t = k / 4
+                ol.append((b - sw * t, zf - 0.16 - 0.06 * math.sin(math.pi * t)))
+        ol.append((a, zf - 0.16))
+        res.append(prism(ol, -out - 0.012, -out + 0.004, m, 'y'))
+    for x in (x0 + 0.12, x1 - 0.12):
+        res.append(rod((x, -0.02, zf - 0.55), (x, -out + 0.06, zf + 0.02), 0.014, 'metal_city'))
+        res.append(cyl(x, -0.02, zf - 0.6, zf - 0.5, 0.03, 0.03, 'metal_city', 6))
+    return res
+
+
+def railing(pts, z0, z1, mat='metal_city', gap=0.13, r=0.011, top=0.025):
+    """Iron railing along a polyline of (x, y) points at floor z0: balusters, bottom bar, flat top rail."""
+    out = []
+    for (ax, ay), (bx, by) in zip(pts, pts[1:]):
+        L = math.hypot(bx - ax, by - ay)
+        k = max(1, int(round(L / gap)))
+        for i in range(k + 1) if (ax, ay) == pts[0] else range(1, k + 1):
+            t = i / k
+            x, y = ax + (bx - ax) * t, ay + (by - ay) * t
+            out.append(rod((x, y, z0), (x, y, z1), r, mat, 5))
+        out.append(rod((ax, ay, z0 + 0.1), (bx, by, z0 + 0.1), r * 1.2, mat, 5))
+        out.append(rod((ax, ay, z1), (bx, by, z1), top, mat, 6))
+    return out
+
+
+def plant_pot(x, y, z=0.0, h=0.35, r=0.16):
+    return [tk.lathe('pot', [(0.0, 0.0), (r * 0.7, 0.0), (r * 0.8, h * 0.1), (r, h * 0.85), (r * 1.1, h * 0.9), (r * 1.1, h), (r * 0.9, h)],
+                     (x, y, z), material=M('ceramic_city_roof'), segs=8, resample=0),
+            lump((x, y, z + h + 0.05), (r * 1.2, r * 1.2, r), 'plant_city_leaf'),
+            lump((x + r * 0.4, y - r * 0.5, z + h + 0.14), 0.05, 'plant_city_flower')]
+
+
+def lantern(x, y, z):
+    """A wall lantern on a bracket, its back on the wall at (x, 0), lamp centre at y, z."""
+    return [rod((x, 0.0, z + 0.25), (x, y, z + 0.25), 0.015, 'metal_city', 5),
+            rod((x, 0.0, z), (x, y * 0.6, z + 0.25), 0.01, 'metal_city', 4),
+            tk.lathe('lamp', [(0.0, -0.18), (0.05, -0.18), (0.09, -0.12), (0.1, 0.06), (0.12, 0.08), (0.03, 0.18), (0.0, 0.22)],
+                     (x, y, z + 0.0), material=M('metal_city'), segs=6, resample=0)]
+
+
+# ---------------------------------------------------------------- far versions (<= 60 triangles)
+
+def far_wall(h, items):
+    """Plain wall quad and flat panels: items = [(x0, x1, z0, z1, mat, y)] or boxes (x0, y0, z0, x1, y1, z1, mat)."""
+    panel(-W, W, 0, h, 'city_wall', 0.0)
+    for it in items:
+        if len(it) == 6:
+            panel(*it)
+        else:
+            far_box(*it)
+
+
+def far_box(x0, y0, z0, x1, y1, z1, mat):
+    """Box with no back (y1 is the wall side): 10 triangles."""
+    bm = bmesh.new()
+    v = [bm.verts.new(p) for p in [(x0, y0, z0), (x1, y0, z0), (x1, y0, z1), (x0, y0, z1),
+                                    (x0, y1, z0), (x1, y1, z0), (x1, y1, z1), (x0, y1, z1)]]
+    for q in ((0, 1, 2, 3), (3, 2, 6, 7), (0, 4, 5, 1), (0, 3, 7, 4), (1, 5, 6, 2)):
+        bm.faces.new([v[i] for i in q])
+    c = Vector(((x0 + x1) / 2, y1 + 1.0, (z0 + z1) / 2))
+    for f in bm.faces:
+        f.normal_update()
+        if f.normal.dot(f.calc_center_median() - c) < 0:
+            f.normal_flip()
+    return _ob(bm, mat)
+
+
+def far_run(prof, mat, z=0.0):
+    """A moulding 3 m long, open ends (neighbours close them)."""
+    return hrun(-W, W, z, prof, mat)
+
+
+def far_corner(h, t, a, mat='city_trim'):
+    prism([(-t, -t), (a, -t), (a, 0), (0, 0), (0, a), (-t, a)], 0, h, mat, 'z')
+
+
+# ---------------------------------------------------------------- the style registry
+
+STYLES = {}
+
+
+def style(name):
+    def deco(cls):
+        STYLES[name] = cls()
+        return cls
+    return deco
+
+
+def build(iid):
+    """Models city_<style>_<part>[_far]."""
+    _, st, part = iid.split('_', 2)
+    far = part.endswith('_far')
+    if far:
+        part = part[:-4]
+    K.centre(0, 0)                 # keep the origin where the part says (wall centre, corner point)
+    getattr(STYLES[st], part)(far)
+
+
+# ================================================================ OLD TOWN: plaster, shutters, timber, flower boxes, arched doors
+
+PLINTH = [(0, 0), (0, 0.045), (0.4, 0.045), (0.45, 0.02), (0.45, 0)]
+
+
+@style('old')
+class Old:
+    def bands(self, h, ground, gaps=()):
+        """Ground floors stand on a stone plinth; every floor has a plaster band at its top."""
+        if ground:
+            xs = [-W] + [g for ab in gaps for g in ab] + [W]
+            for a, b in zip(xs[::2], xs[1::2]):
+                if b - a > 0.01:
+                    hrun(a, b, 0.0, PLINTH, 'stone_city', caps=bool(gaps))
+        hrun(-W, W, h - 0.2, [(0, 0), (0, 0.03), (0.06, 0.05), (0.14, 0.05), (0.2, 0.035), (0.2, 0)], 'city_trim')
+
+    def window(self, o, shutters=True, box_=True, hood=True, sw=None):
+        frame(o)
+        glass(o)
+        xc = (o['x0'] + o['x1']) / 2
+        bars(o, xs=[xc], zs=[o['z0'] + (o['z1'] - o['rise'] - o['z0']) * 0.62])
+        bars(o, zs=[o['z0'] + (o['z1'] - o['rise'] - o['z0']) * 0.31], w=0.025, dep=0.025)
+        surround(o, 0.14, 0.03)
+        box(o['x0'] - 0.16, -0.1, o['z0'] - 0.08, o['x1'] + 0.16, 0.0, o['z0'] + 0.0, 'city_trim', bev=0.015)
+        if hood:
+            hrun(o['x0'] - 0.2, o['x1'] + 0.2, o['z1'] + 0.17, [(0, 0), (0, 0.05), (0.06, 0.09), (0.1, 0.09), (0.12, 0.0)], 'city_trim', caps=True)
+        if shutters:
+            sw = sw or (o['x1'] - o['x0']) / 2
+            louvres(o['x0'] - 0.16 - sw, o['x0'] - 0.16, o['z0'], o['z1'] - o['rise'], -0.012, 'paint_city_shutter')
+            louvres(o['x1'] + 0.16, o['x1'] + 0.16 + sw, o['z0'], o['z1'] - o['rise'], -0.012, 'paint_city_shutter')
+        if box_:
+            box(o['x0'] - 0.05, -0.32, o['z0'] - 0.3, o['x1'] + 0.05, -0.1, o['z0'] - 0.08, 'wood_city', bev=0.015)
+            flowers(o['x0'] - 0.02, o['x1'] + 0.02, o['z0'] - 0.1, -0.21)
+
+    def far_window(self, o, shutters=True, sw=None, box_=True):
+        r = [(o['x0'] - 0.1, o['x1'] + 0.1, o['z0'] - 0.05, o['z1'] + 0.1, 'city_trim', -0.015),
+             (o['x0'], o['x1'], o['z0'], o['z1'], 'city_glass', -0.025)]
+        if shutters:
+            sw = sw or (o['x1'] - o['x0']) / 2
+            r += [(o['x0'] - 0.16 - sw, o['x0'] - 0.16, o['z0'], o['z1'], 'paint_city_shutter', -0.03),
+                  (o['x1'] + 0.16, o['x1'] + 0.16 + sw, o['z0'], o['z1'], 'paint_city_shutter', -0.03)]
+        if box_:
+            r.append((o['x0'] - 0.05, -0.32, o['z0'] - 0.3, o['x1'] + 0.05, 0.0, o['z0'] + 0.08, 'plant_city_leaf'))
+        else:
+            r.append((o['x0'] - 0.16, -0.1, o['z0'] - 0.08, o['x1'] + 0.16, 0.0, o['z0'], 'city_trim'))
+        return r
+
+    # -- walls
+    def u_window(self, far):
+        o = op(-0.48, 0.48, 0.9, 2.5, 0.0, 0.18)
+        if far:
+            return far_wall(HU, self.far_window(o) + [(-W, -0.05, HU - 0.2, W, 0.0, HU, 'city_trim')])
+        shell(HU, [o])
+        self.bands(HU, False)
+        self.window(o)
+
+    def u_window2(self, far):
+        a = op(-1.12, -0.36, 0.9, 2.45, 0.12, 0.18)
+        b = op(0.36, 1.12, 0.9, 2.45, 0.12, 0.18)
+        if far:
+            return far_wall(HU, [(a['x0'] - 0.1, a['x1'] + 0.1, 0.85, 2.55, 'city_trim', -0.015),
+                                 (a['x0'], a['x1'], 0.9, 2.45, 'paint_city_shutter', -0.025),
+                                 (b['x0'] - 0.1, b['x1'] + 0.1, 0.85, 2.55, 'city_trim', -0.015),
+                                 (b['x0'], b['x1'], 0.9, 2.45, 'city_glass', -0.025),
+                                 (b['x0'], -0.2, 0.85, b['x1'], 0.0, 1.8, 'metal_city'),
+                                 (-W, -0.05, HU - 0.2, W, 0.0, HU, 'city_trim')])
+        shell(HU, [a, b])
+        self.bands(HU, False)
+        for o in (a, b):
+            surround(o, 0.13, 0.03)
+            box(o['x0'] - 0.14, -0.09, o['z0'] - 0.07, o['x1'] + 0.14, 0.0, o['z0'], 'city_trim', bev=0.012)
+            box((o['x0'] + o['x1']) / 2 - 0.07, -0.06, o['z1'] - 0.06, (o['x0'] + o['x1']) / 2 + 0.07, 0.0, o['z1'] + 0.16, 'city_trim', bev=0.01)
+        # the left one is shut: its louvred shutters closed inside the reveal
+        xc = (a['x0'] + a['x1']) / 2
+        louvres(a['x0'], xc, a['z0'], a['z1'] - a['rise'], a['d'] - 0.01, 'paint_city_shutter', n=10)
+        louvres(xc, a['x1'], a['z0'], a['z1'] - a['rise'], a['d'] - 0.01, 'paint_city_shutter', n=10)
+        sweep([(x, z) for x, z in arcpts(a)], [(0, 0), (0, 0.045), (-0.06, 0.045), (-0.06, 0)], 'paint_city_shutter', y0=a['d'] - 0.01)
+        poly([(x, a['d'], z) for x, z in arcpts(a)], 'paint_city_shutter')
+        # the right one open, glazed, with a little iron balconette
+        frame(b)
+        glass(b)
+        bars(b, xs=[(b['x0'] + b['x1']) / 2], zs=[1.55, 2.0])
+        railing([(b['x0'] - 0.05, -0.02), (b['x0'] - 0.05, -0.2), (b['x1'] + 0.05, -0.2), (b['x1'] + 0.05, -0.02)], 0.86, 1.8, gap=0.12)
+        box(b['x0'] - 0.1, -0.24, 0.82, b['x1'] + 0.1, 0.0, 0.86, 'metal_city')
+
+    def u_balcony(self, far):
+        o = op(-0.6, 0.6, 0.16, 2.6, 0.0, 0.2)
+        if far:
+            return far_wall(HU, [(-0.74, 0.74, 0.16, 2.74, 'city_trim', -0.015), (-0.6, 0.6, 0.16, 2.6, 'city_glass', -0.025),
+                                 (-1.36, -0.76, 0.16, 2.6, 'paint_city_shutter', -0.03), (0.76, 1.36, 0.16, 2.6, 'paint_city_shutter', -0.03),
+                                 (-1.1, -0.95, 0.0, 1.1, 0.0, 0.16, 'stone_city'),
+                                 (-1.1, -0.95, 0.16, 1.1, -0.9, 1.1, 'metal_city'),
+                                 (-W, -0.05, HU - 0.2, W, 0.0, HU, 'city_trim')])
+        shell(HU, [o])
+        self.bands(HU, False)
+        frame(o)
+        glass(o)
+        bars(o, xs=[0.0], w=0.07)
+        bars(o, xs=[-0.3, 0.3], zs=[0.95, 1.55, 2.15], w=0.028, dep=0.028)
+        bars(o, zs=[0.5], w=0.3, dep=0.04, mat='paint_city_shutter')
+        surround(o, 0.14, 0.03, closed=False)
+        hrun(-0.8, 0.8, o['z1'] + 0.16, [(0, 0), (0, 0.05), (0.06, 0.09), (0.1, 0.09), (0.12, 0.0)], 'city_trim', caps=True)
+        louvres(-1.36, -0.76, 0.16, 2.6, -0.012, 'paint_city_shutter')
+        louvres(0.76, 1.36, 0.16, 2.6, -0.012, 'paint_city_shutter')
+        # the slab with a rounded nosing, iron railing, pots
+        box(-1.1, -0.95, 0.0, 1.1, 0.0, 0.16, 'stone_city', bev=0.03)
+        railing([(-1.05, 0.0), (-1.05, -0.9), (1.05, -0.9), (1.05, 0.0)], 0.16, 1.1, gap=0.14)
+        plant_pot(-0.82, -0.62, 0.16)
+        plant_pot(0.82, -0.62, 0.16, 0.3, 0.14)
+
+    def g_window(self, far):
+        o = op(-0.55, 0.55, 1.05, 2.85, 0.0, 0.2)
+        if far:
+            return far_wall(HG, self.far_window(o, sw=0.52, box_=False) + [(-W, -0.045, 0, W, 0, 0.45, 'stone_city'),
+                                                                            (-W, -0.05, HG - 0.2, W, 0.0, HG, 'city_trim')])
+        shell(HG, [o])
+        self.bands(HG, True)
+        self.window(o, box_=False, sw=0.52)
+        # an iron grille in the reveal
+        for i in range(5):
+            x = o['x0'] + (o['x1'] - o['x0']) * (i + 0.5) / 5
+            rod((x, 0.06, o['z0']), (x, 0.06, o['z1']), 0.012, 'metal_city', 5)
+        for z in (1.6, 2.3):
+            rod((o['x0'], 0.06, z), (o['x1'], 0.06, z), 0.012, 'metal_city', 5)
+
+    def g_door(self, far):
+        o = op(-0.68, 0.68, 0.0, 3.0, 0.68, 0.25)
+        if far:
+            return far_wall(HG, [(-0.92, 0.92, 0.0, 3.2, 'stone_city', -0.02), (-0.68, 0.68, 0.0, 2.85, 'paint_city_door', -0.03),
+                                 (-0.9, -0.35, 0.0, 0.9, 0.0, 0.15, 'stone_city'),
+                                 (-W, -0.045, 0, -0.92, 0, 0.45, 'stone_city'), (0.92, -0.045, 0, W, 0, 0.45, 'stone_city'),
+                                 (-W, -0.05, HG - 0.2, W, 0.0, HG, 'city_trim')])
+        shell(HG, [o])
+        self.bands(HG, True, gaps=[(-0.92, 0.92)])
+        surround(o, 0.24, 0.05, 'stone_city', closed=False, prof=[(0, 0), (0, 0.05), (0.2, 0.05), (0.24, 0.02), (0.24, 0)])
+        box(-0.1, -0.08, 2.86, 0.1, 0.0, 3.3, 'stone_city', bev=0.015)      # keystone
+        # the door: two planked leaves under the arch, studded straps, ring knocker, a step
+        d = o['d']
+        prism(outline(o, 10), d - 0.06, d, 'paint_city_door', 'y')
+        for x in (-0.45, -0.22, 0.22, 0.45):
+            box(x - 0.012, d - 0.075, 0.05, x + 0.012, d - 0.06, top_at(o, x) - 0.06, 'paint_city_door')
+        box(-0.02, d - 0.085, 0.0, 0.02, d - 0.06, 3.0, 'paint_city_door')
+        sweep(outline(o, 10), [(0, 0), (0, 0.03), (-0.08, 0.03), (-0.08, 0)], 'paint_city_door', closed=True, y0=d - 0.06)
+        for z in (0.45, 1.6):
+            box(-0.66, d - 0.08, z, -0.1, d - 0.06, z + 0.06, 'metal_city')
+            box(0.1, d - 0.08, z, 0.66, d - 0.06, z + 0.06, 'metal_city')
+        tk.arc('ring', (-0.12, d - 0.1, 1.15), 0.06, 0, 360, 0.008, material=M('metal_city'), steps=8, segs=4)
+        tk.arc('ring', (0.12, d - 0.1, 1.15), 0.06, 0, 360, 0.008, material=M('metal_city'), steps=8, segs=4)
+        box(-0.9, -0.35, 0.0, 0.9, 0.0, 0.15, 'stone_city', bev=0.02)
+        poly([(-0.68, 0.0, 0.15), (0.68, 0.0, 0.15), (0.68, d - 0.06, 0.15), (-0.68, d - 0.06, 0.15)], 'stone_city', (0, 0, 1))
+        lantern(1.15, -0.28, 2.3)
+
+    def g_shop(self, far):
+        o = op(-1.25, 1.25, 0.0, 2.85, 0.0, 0.22)
+        if far:
+            return far_wall(HG, [(-1.25, 1.25, 0.0, 2.85, 'city_glass', -0.025), (-1.25, -0.04, 0.0, 0.25, 0.0, 0.6, 'wood_city'),
+                                 (-1.32, -0.08, 3.0, 1.32, 0.0, 3.55, 'city_accent'),
+                                 (-1.3, -1.0, 2.25, 1.3, 0.0, 2.95, 'city_accent'),
+                                 (-W, -0.05, HG - 0.2, W, 0.0, HG, 'city_trim')])
+        shell(HG, [o])
+        self.bands(HG, True, gaps=[(-1.25, 1.25)])
+        d = o['d']
+        # shopfront: timber stallriser and frames, the door at the right, a transom light over all
+        sweep(outline(o), [(0, 0), (0, 0.06), (-0.09, 0.06), (-0.09, 0)], 'wood_city', closed=True, y0=d)
+        box(-1.25, d - 0.08, 0.0, 0.3, d, 0.6, 'wood_city', bev=0.015)
+        box(-1.18, d - 0.1, 0.08, -0.5, d - 0.08, 0.52, 'wood_city', bev=0.01)
+        box(-0.42, d - 0.1, 0.08, 0.24, d - 0.08, 0.52, 'wood_city', bev=0.01)
+        box(-1.25, d - 0.08, 0.6, 0.3, d - 0.02, 0.66, 'wood_city')
+        box(0.3, d - 0.08, 0.0, 0.4, d, 2.85, 'wood_city')
+        box(-1.25, d - 0.08, 2.3, 1.25, d, 2.38, 'wood_city')
+        bars(o, xs=[-0.48], w=0.05, dep=0.06, mat='wood_city')
+        glass(o)
+        # the door: lower panel, glazed upper
+        box(0.4, d - 0.1, 0.0, 1.16, d - 0.03, 0.9, 'paint_city_door', bev=0.012)
+        sweep([(0.4, 0.9), (1.16, 0.9), (1.16, 2.3), (0.4, 2.3)], [(0, 0), (0, 0.05), (-0.07, 0.05), (-0.07, 0)], 'paint_city_door', closed=True, y0=d - 0.04)
+        rod((1.06, d - 0.11, 1.0), (1.06, d - 0.11, 1.3), 0.012, 'metal_city', 5)
+        # fascia: a sign board with a moulded frame (no words), and the striped awning under it
+        box(-1.32, -0.06, 2.98, 1.32, 0.0, 3.58, 'city_accent', bev=0.012)
+        sweep([(-1.32, 2.98), (1.32, 2.98), (1.32, 3.58), (-1.32, 3.58)], [(0, 0), (0, 0.035), (0.04, 0.035), (0.05, 0)], 'city_trim', closed=True, y0=-0.06)
+        hrun(-1.42, 1.42, 3.58, [(0, 0), (0, 0.1), (0.05, 0.12), (0.08, 0.06), (0.08, 0.0)], 'city_trim', caps=True)
+        awning(-1.3, 1.3, 2.95, 1.0, 0.7)
+
+    # -- corners: stone quoins, alternately long and short
+    def _quoins(self, h, far):
+        t = 0.07
+        if far:
+            return far_corner(h, t, 0.3, 'stone_city')
+        prism([(-t + 0.012, -t + 0.012), (0.2, -t + 0.012), (0.2, 0), (0, 0), (0, 0.2), (-t + 0.012, 0.2)], 0, h, 'city_wall', 'z')
+        n = int(round(h / 0.333))
+        ch = h / n
+        for i in range(n):
+            a, b = (0.33, 0.2) if i % 2 == 0 else (0.2, 0.33)
+            z0, z1 = i * ch + 0.012, (i + 1) * ch - 0.012
+            prism([(-t, -t), (a, -t), (a, 0), (0, 0), (0, b), (-t, b)], z0, z1, 'stone_city', 'z')
+
+    def g_corner(self, far):
+        self._quoins(HG, far)
+
+    def u_corner(self, far):
+        self._quoins(HU, far)
+
+    # -- eaves: plaster cornice, rafter tails, deck and barrel tiles
+    CORN = [(0, 0), (0, 0.04), (0.08, 0.06), (0.16, 0.14), (0.24, 0.14), (0.24, 0.0)]
+
+    def _tile(self, x, y0, z0, y1, z1, r=0.085, n=5):
+        """One barrel tile lying on the slope from (y0, z0) up to (y1, z1)."""
+        ol = [(x - r * math.cos(math.pi * i / n), r * 0.8 * math.sin(math.pi * i / n)) for i in range(n + 1)]
+        ob = prism(ol[::-1], 0.0, math.hypot(y1 - y0, z1 - z0), 'ceramic_city_roof', 'y')
+        ang = math.degrees(math.atan2(z1 - z0, y1 - y0))
+        tk.rot(ob, rx=ang, pivot=(0, 0, 0))
+        for v in ob.data.vertices:
+            v.co.y += y0
+            v.co.z += z0
+        return ob
+
+    def top(self, far):
+        if far:
+            far_run([(0, 0), (0, 0.06), (0.24, 0.14), (0.36, 0.42), (0.62, -0.2)], 'city_trim')
+            return poly([(-W, -0.42, 0.36), (W, -0.42, 0.36), (W, 0.25, 0.66), (-W, 0.25, 0.66)], 'ceramic_city_roof', (0, -0.4, 1))
+        hrun(-W, W, 0.0, self.CORN, 'city_trim')
+        for i in range(6):
+            x = -1.25 + i * 0.5
+            prism([(0.0, 0.24), (-0.38, 0.24), (-0.42, 0.29), (-0.42, 0.33), (0.0, 0.33)], x - 0.045, x + 0.045, 'wood_city', 'x')
+        prism([(-0.46, 0.33), (0.25, 0.63), (0.25, 0.67), (-0.46, 0.37)], -W, W, 'wood_city', 'x')
+        box(-W, -0.5, 0.27, W, -0.45, 0.38, 'wood_city')
+        for i in range(15):
+            self._tile(-W + 0.1 + i * 0.2, -0.5, 0.37, 0.25, 0.685)
+
+    def top_corner(self, far):
+        if far:
+            prism([(-0.3, -0.3), (0, -0.3), (0, 0), (-0.3, 0)], 0, 0.3, 'city_trim', 'z')
+            poly([(-0.42, -0.42, 0.36), (0, -0.42, 0.36), (0, 0, 0.52)], 'ceramic_city_roof', (0, -0.4, 1))
+            poly([(-0.42, -0.42, 0.36), (-0.42, 0, 0.36), (0, 0, 0.52)], 'ceramic_city_roof', (-0.4, 0, 1))
+            return
+        corner_run(self.CORN, 0.0, 'city_trim')
+        # hip rafter on the diagonal, fascia boards both ways, deck as a hip
+        rod((0, 0, 0.3), (-0.42, -0.42, 0.3), 0.045, 'wood_city', 4)
+        box(-0.5, -0.5, 0.27, 0.0, -0.45, 0.38, 'wood_city')
+        box(-0.5, -0.45, 0.27, -0.45, 0.0, 0.38, 'wood_city')
+        k = (0.67 - 0.37) / 0.75
+        e = 0.37
+        poly([(-0.5, -0.5, e), (0, -0.5, e), (0, 0, e + 0.5 * k)], 'wood_city', (0, -0.4, 1))
+        poly([(-0.5, -0.5, e), (-0.5, 0, e), (0, 0, e + 0.5 * k)], 'wood_city', (-0.4, 0, 1))
+        for x in (-0.1, -0.3):          # each tile runs up from the eave to the hip line (y = x), and the same on the side
+            turn_corner(self._tile(x, -0.5, e, x, e + (x + 0.5) * k, n=4))
+            self._tile(x, -0.5, e, x, e + (x + 0.5) * k, n=4)
+        # ridge tile up the hip
+        rod((-0.5, -0.5, e + 0.03), (0.0, 0.0, e + 0.5 * k + 0.03), 0.07, 'ceramic_city_roof', 6)
+
+    # -- on the roof
+    def roof_a(self, far):
+        """A plastered chimney stack with a stone cap and three clay pots, and a smaller one beside it."""
+        for (x, w, d, h, pots) in ((0.0, 1.1, 0.6, 1.5, 3), (1.05, 0.55, 0.5, 1.15, 1)):
+            box(x - w / 2, -d / 2, 0, x + w / 2, d / 2, h, 'city_wall', bev=0.02)
+            box(x - w / 2 - 0.03, -d / 2 - 0.03, h - 0.28, x + w / 2 + 0.03, d / 2 + 0.03, h - 0.2, 'city_trim', bev=0.015)
+            box(x - w / 2 - 0.06, -d / 2 - 0.06, h, x + w / 2 + 0.06, d / 2 + 0.06, h + 0.08, 'stone_city', bev=0.02)
+            box(x - w / 2 - 0.02, -d / 2 - 0.02, 0, x + w / 2 + 0.02, d / 2 + 0.02, 0.12, 'stone_city')
+            for i in range(pots):
+                px = x + (i - (pots - 1) / 2) * (w / pots)
+                tk.lathe('pot', [(0.0, 0.0), (0.1, 0.0), (0.11, 0.05), (0.085, 0.2), (0.07, 0.34), (0.09, 0.36), (0.09, 0.4), (0.06, 0.4), (0.05, 0.1), (0.0, 0.1)],
+                         (px, 0, h + 0.08), material=M('ceramic_city_roof'), segs=10, resample=0)
+
+    def roof_b(self, far):
+        """A dormer: plastered cheeks, a small shuttered casement, a tiled little hipped roof."""
+        w, d, h = 1.3, 1.2, 1.3
+        o = op(-0.3, 0.3, 0.3, 1.1, 0.0, 0.14)
+        # front wall with its window, its face at y = -d/2; the body behind the window's depth; cheeks close the sides
+        before = objs()
+        shell(h, [o], hw=w / 2)
+        frame(o)
+        glass(o)
+        bars(o, xs=[0.0], zs=[0.75])
+        surround(o, 0.08, 0.025)
+        box(-0.4, -0.09, 0.22, 0.4, 0.0, 0.3, 'city_trim', bev=0.012)
+        louvres(-0.66, -0.4, 0.3, 1.1, -0.01, 'paint_city_shutter', n=8)
+        louvres(0.4, 0.66, 0.3, 1.1, -0.01, 'paint_city_shutter', n=8)
+        shift_new(before, dy=-d / 2)
+        prism([(-w / 2, -d / 2 + 0.15), (w / 2, -d / 2 + 0.15), (w / 2, d / 2), (-w / 2, d / 2)], 0, h, 'city_wall', 'z')
+        for x in (-w / 2, w / 2 - 0.02):
+            box(x, -d / 2, 0, x + 0.02, -d / 2 + 0.16, h, 'city_wall')
+        box(-w / 2, -d / 2, h - 0.02, w / 2, -d / 2 + 0.16, h, 'city_wall')
+        # hipped roof: four slopes from the eaves to a short ridge
+        e, ov, rh = h, 0.18, 0.55
+        a = [(-w / 2 - ov, -d / 2 - ov, e), (w / 2 + ov, -d / 2 - ov, e), (w / 2 + ov, d / 2 + ov, e), (-w / 2 - ov, d / 2 + ov, e)]
+        r0, r1 = (-0.15, 0, e + rh), (0.15, 0, e + rh)
+        bm = bmesh.new()
+        vs = [bm.verts.new(p) for p in a]
+        q0, q1 = bm.verts.new(r0), bm.verts.new(r1)
+        lo = [bm.verts.new((x, y, z - 0.06)) for x, y, z in a]
+        bm.faces.new((vs[0], vs[1], q1, q0))
+        bm.faces.new((vs[1], vs[2], q1))
+        bm.faces.new((vs[2], vs[3], q0, q1))
+        bm.faces.new((vs[3], vs[0], q0))
+        for i in range(4):
+            j = (i + 1) % 4
+            bm.faces.new((lo[i], lo[j], vs[j], vs[i]))
+        bm.faces.new(lo[::-1])
+        bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
+        _ob(bm, 'ceramic_city_roof')
+        for p, q in ((a[0], r0), (a[1], r1), (a[2], r1), (a[3], r0)):
+            rod((p[0], p[1], p[2] + 0.02), (q[0], q[1], q[2] + 0.02), 0.05, 'ceramic_city_roof', 6)
+        rod((r0[0] - 0.05, 0, r0[2] + 0.02), (r1[0] + 0.05, 0, r1[2] + 0.02), 0.06, 'ceramic_city_roof', 6)
+        box(-w / 2 - ov, -d / 2 - ov, e - 0.12, w / 2 + ov, -d / 2 - ov + 0.04, e - 0.04, 'wood_city')

@@ -1,0 +1,16 @@
+{
+ "id": "city_old_u_corner",
+ "cat": "citykit",
+ "size": [
+  0.4,
+  0.4,
+  3.2
+ ],
+ "tris": 220,
+ "tris_modelled": 220,
+ "materials": {
+  "city_wall": "#F3EEE7",
+  "stone_city": "#DDD2C0"
+ },
+ "marks": {}
+}
