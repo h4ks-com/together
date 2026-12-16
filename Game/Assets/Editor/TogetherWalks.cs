@@ -18,14 +18,14 @@ public static class TogetherWalks
 
     class Look
     {
-        public float stride = 1, legIn, cross, sway, roll, twist, bounce, armSwing = 1, armUp, elbow, wrist, headTilt, toesIn, chin;
+        public float stride = 1, legIn, cross, sway, roll, twist, bounce, armSwing = 1, armUp, elbow, wrist, headTilt, toesIn, chin, hips = 6f;      // (hips: how far they go from side to side in all, cm)
     }
 
     static readonly Dictionary<string, Look> Walks = new Dictionary<string, Look>
     {
         ["soft"] = new Look { stride = 0.92f, legIn = 4f, cross = 2f, sway = 0.018f, roll = 4f, twist = 3f, bounce = 0.004f, armSwing = 0.7f, armUp = -2f, elbow = 12f, wrist = 18f },
         ["bouncy"] = new Look { stride = 0.85f, legIn = 3f, sway = 0.012f, roll = 3f, twist = 2f, bounce = 0.02f, armSwing = 0.45f, armUp = 14f, elbow = 28f, wrist = 45f, headTilt = 5f, toesIn = 8f },
-        ["strut"] = new Look { stride = 1.08f, legIn = 4f, cross = 2.5f, sway = 0.03f, roll = 8f, twist = 9f, armSwing = 1f, armUp = -3f, elbow = 4f, wrist = 8f, chin = 4f },
+        ["strut"] = new Look { stride = 1.08f, legIn = 4f, cross = 2.5f, sway = 0.03f, roll = 8f, twist = 9f, armSwing = 1f, armUp = -3f, elbow = 4f, wrist = 8f, chin = 4f, hips = 9f },
     };
     /// <summary>How fast each set's walk plays, so shorter steps come quicker and the feet still match the ground.</summary>
     public static float TimeScale(string set) => set == "soft" ? 1.08f : set == "bouncy" ? 1.17f : set == "strut" ? 0.93f : 1f;
@@ -322,8 +322,50 @@ public static class TogetherWalks
                 c.Turn(side + " Hand Down-Up", i, w.wrist);
             }
         }
+        Plant(c, name, w.hips * (running < 1f ? 0.7f : 1f), 0f);
         var clip = Save(c, name);
         Ground(c, clip, name);
+    }
+
+    /// <summary>Feet that stay on their lines. The sway and the tipped hips used to carry the feet along: they slid 12 to
+    /// 25 cm from side to side under a still head, and the whole body looked hung from the top and swinging. Here the
+    /// hips go from side to side by so many centimetres in all, about the middle, and each leg is turned at the hip
+    /// until its foot is on its own line all the way through (half apart: 0 keeps the distance the clip had).</summary>
+    static void Plant(Clip c, string name, float hipsSwing, float half)
+    {
+        float[] hips = null, left = null, right = null, head = null;
+        void Look()
+        {
+            var clip = Save(c, name);
+            hips = new float[c.frames]; left = new float[c.frames]; right = new float[c.frames]; head = new float[c.frames];
+            for (int i = 0; i < c.frames; i++)
+            {
+                Still(); clip.SampleAnimation(_model, Mathf.Min(c.T(i), c.length - 0.0005f));
+                float X(HumanBodyBones b) => _model.transform.InverseTransformPoint(At(b)).x;
+                hips[i] = X(HumanBodyBones.Hips); left[i] = X(HumanBodyBones.LeftFoot); right[i] = X(HumanBodyBones.RightFoot); head[i] = X(HumanBodyBones.Head);
+            }
+        }
+        Look();
+        var rx = c.Get("RootT.x");
+        float mean = hips.Average(), swing = hips.Max() - hips.Min();
+        float k = hipsSwing > 0f && swing > 1e-4f ? Mathf.Min(1f, hipsSwing / 100f / swing) : 1f;
+        for (int i = 0; i <= c.frames; i++) rx[i] += (mean + (hips[i % c.frames] - mean) * k - hips[i % c.frames] - mean) / _anim.humanScale;
+        if (half <= 0f) half = Mathf.Max(0.015f, (right.Average() - left.Average()) / 2f);
+        float leg = (At(HumanBodyBones.LeftUpperLeg) - At(HumanBodyBones.LeftFoot)).magnitude, off = 0f;
+        for (int pass = 0; pass < 7; pass++)
+        {
+            Look();
+            // (the middle between the feet is under the head, on the whole)
+            float mid = head.Average(); off = 0f;
+            for (int i = 0; i <= c.frames; i++)
+            {
+                float l = mid - half - left[i % c.frames], rr = mid + half - right[i % c.frames];
+                off = Mathf.Max(off, Mathf.Abs(l), Mathf.Abs(rr));
+                c.Turn("Left Upper Leg In-Out", i, l / leg * Mathf.Rad2Deg * 0.9f);
+                c.Turn("Right Upper Leg In-Out", i, -rr / leg * Mathf.Rad2Deg * 0.9f);
+            }
+        }
+        Report.AppendLine($"clip {name}: feet planted {half * 200:0.0} cm apart, off their lines by {off * 100:0.0} cm at most; hips swing {swing * k * 100:0.0} cm");
     }
 
     /// <summary>Keeps the feet on the floor: wherever the reshaped body's lower foot ends up higher or lower than it
@@ -418,6 +460,8 @@ public static class TogetherWalks
             }
         }
         Level(c, name, set == "strut" ? 8f : 0f);      // (soft stood with its hips tipped 5 degrees: on Cappie, who always walks this way, it read as leaning)
+        // the feet stand still, either side of the head: nobody leans
+        Plant(c, name, 0f, set == "soft" ? 0.085f : set == "bouncy" ? 0.075f : 0.08f);
         var clip = Save(c, name);
         Ground(c, clip, name);
     }
