@@ -96,9 +96,19 @@ namespace Together.Phone
                 case "camera":
                 {
                     string mode = S("mode");
+                    if (mode != "selfie" && mode != "rear" && PhoneCamera.FromDrone) return Ok();      // (the phone is lowered, the drone films on)
                     PhoneCamera.Use(mode == "selfie" ? PhoneCamera.Mode.Selfie : mode == "rear" ? PhoneCamera.Mode.Rear : PhoneCamera.Mode.Off, "preview");
                     return Ok();
                 }
+                case "drone":
+                {
+                    string saidDrone = Together.Fly.Drone.Do(S("act"), S("what"));
+                    hub.Changed();
+                    return new JObject { ["ok"] = true, ["said"] = saidDrone, ["drone"] = Together.Fly.Drone.Mine?.ToJson() };
+                }
+                case "dronenow":
+                    if (Together.Fly.Drone.Mine != null && Together.Fly.Drone.Mine.State != Together.Fly.Drone.Doing.Off) PhoneCamera.Use(PhoneCamera.Mode.Drone, "preview");
+                    return Together.Fly.Drone.Mine?.ToJson() ?? new JObject { ["up"] = false };
                 case "photo": return new JObject { ["file"] = hub.TakePhoto(B("selfie")) };
                 case "videostart": hub.StartVideo(B("selfie")); hub.Changed(); return Ok();
                 case "voicestart": hub.StartVoiceNote(); return Ok();
@@ -377,6 +387,7 @@ namespace Together.Phone
                 ["tv"] = new JObject { ["playing"] = net != null && net.TvPlaying, ["status"] = net?.TvStatus, ["web"] = net?.TvWebUrl, ["volume"] = net != null ? Mathf.Round(net.TvVolume * 100f) / 100f : 0.6f, ["near"] = Together.Media.Radio.NearATv(mePos) },
                 ["sites"] = hub.SitesBase, ["token"] = hub.Token,
                 ["webSafe"] = WebSafety.Safe, ["webState"] = WebSafety.Now.ToString(), ["webWhy"] = WebSafety.Why,
+                ["drone"] = Together.Fly.Drone.Mine?.ToJson(),
                 ["recording"] = new JObject { ["video"] = PhoneCamera.Recording, ["voice"] = VoiceNotes.Recording, ["voiceSeconds"] = VoiceNotes.Seconds },
                 ["banned"] = new JArray(net != null ? net.Banned.ToArray() : new string[0]),
                 ["known"] = net == null || !net.InRoom || net.IsHost ? KnownPeople(net) : new JArray(),

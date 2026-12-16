@@ -181,6 +181,25 @@ input.field:focus, textarea.field:focus { border-color: var(--accent); }
 .thumb { width: 96px; height: 96px; border-radius: 22px; background: #222 center/cover; border: 3px solid #fff; cursor: pointer; }
 .timer { position: absolute; top: 20px; left: 50%; transform: translateX(-50%); background: #ff3b4e; padding: 6px 18px; border-radius: 10px; font-size: 24px; font-weight: 700; }
 
+/* drone */
+#drone { background: #0d1320; color: #fff; padding-top: 70px; }
+#drone .view { flex: 1; min-height: 0; position: relative; overflow: hidden; border-radius: 30px; margin: 0 10px; background: linear-gradient(#25406e, #101828); }
+#drone .view img { width: 100%; height: 100%; object-fit: cover; }
+#drone .view img[hidden] { display: none; }
+#drone .flash { position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; transition: opacity .3s; }
+#drone .say { position: absolute; left: 0; right: 0; top: 0; padding: 20px 24px 34px; font-size: 25px; font-weight: 600; text-align: center; background: linear-gradient(rgba(0,0,0,.6), transparent); }
+#drone .rest { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 26px; text-align: center; padding: 50px; font-size: 28px; line-height: 1.35; }
+#drone .rest svg { width: 170px; height: 170px; color: #8fd2ff; }
+#drone .keys { padding: 18px 30px 4px; font-size: 23px; line-height: 1.35; text-align: center; color: #c9d6ee; }
+#drone .acts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; padding: 14px 24px; }
+#drone .acts button { min-height: 84px; border-radius: 24px; border: 0; background: #22304a; color: #fff; font: inherit; font-size: 24px; font-weight: 600; cursor: pointer; }
+#drone .acts button.on { background: #bfe3ff; color: #10233f; }
+#drone .acts button.go { grid-column: span 3; background: #2f7dff; min-height: 100px; font-size: 30px; }
+#drone .shoot { display: flex; justify-content: space-around; align-items: center; padding: 6px 40px 64px; }
+#drone .shoot .pillbtn { min-width: 130px; min-height: 84px; border-radius: 42px; border: 3px solid #fff; background: transparent; color: #fff; font: inherit; font-size: 24px; font-weight: 700; cursor: pointer; }
+#drone .shoot .pillbtn.on { background: #ff3b4e; border-color: #ff3b4e; }
+#drone .shoot .shutter { width: 124px; height: 124px; }
+
 /* gallery */
 .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 0 4px 140px; }
 .tile { aspect-ratio: 1; background: var(--panel) center/cover; position: relative; cursor: pointer; overflow: hidden; }

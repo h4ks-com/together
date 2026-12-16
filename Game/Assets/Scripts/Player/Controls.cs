@@ -61,6 +61,7 @@ namespace Together.Player
             A("hand_left", "LEFT HAND", "While using your hands; with the right hand's key held, both", Bind.K(Key.Q)),
             A("hand_right", "RIGHT HAND", "While using your hands; with the left hand's key held, both", Bind.K(Key.E)),
             A("phone", "PHONE", "Raise or lower your phone; while it's up, the mouse uses its screen", Bind.K(Key.P)),
+            A("drone_view", "DRONE: FILL THE SCREEN", "While your camera drone is up: its picture over the whole screen, and back to the phone", Bind.K(Key.Y)),
             A("lock", "LOCK / UNLOCK DOOR", "Host only", Bind.K(Key.L)),
             A("camera", "CAMERA VIEW", "First person, or behind your head", Bind.K(Key.C)),
             A("build", "BUILD MODE", "Host only: rearrange the house, add furniture", Bind.K(Key.B)),
@@ -180,8 +181,13 @@ namespace Together.Player
 
         static bool Virtual(string id) => _virtual.TryGetValue(id, out var f) && f == Time.frameCount;
 
-        public static bool Down(string id) => !Suspended && (Virtual(id) || Get(id).Any(BindDown));
-        public static bool Held(string id) => !Suspended && (Virtual(id) || Get(id).Any(BindHeld));
+        public static bool Down(string id) => !Suspended && !Stilled(id) && (Virtual(id) || Get(id).Any(BindDown));
+        public static bool Held(string id) => !Suspended && !Stilled(id) && (Virtual(id) || Get(id).Any(BindHeld));
+        /// <summary>The drone has the keys: everything but talking, the chat and the menu keeps still.</summary>
+        public static bool DroneHasThem;
+        static bool Stilled(string id) => DroneHasThem && id != "talk" && id != "mic" && id != "chat" && id != "menu" && id != "phone";
+        public static bool HeldFlying(string id) => !Suspended && (Virtual(id) || Get(id).Any(BindHeld));
+        public static string Name(string id) => Describe(Get(id).FirstOrDefault(b => b.kind != Kind.None)) is var n && !string.IsNullOrEmpty(n) ? n : "(no key)";
         public static bool HeldEvenInMenu(string id) => Get(id).Any(BindHeld);
         /// <summary>Pressed, even while typing or in the menu (for the controls that open and close those).</summary>
         public static bool DownAlways(string id) => Virtual(id) || Get(id).Any(BindDown);

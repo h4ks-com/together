@@ -10,7 +10,7 @@ namespace Together.Net
     public partial class NetGame
     {
         const byte MsgMoves = 39;
-        const byte MoveFlop = 1, MoveUp = 2, MoveLanded = 3, MoveHug = 4, MoveLeap = 5;
+        const byte MoveFlop = 1, MoveUp = 2, MoveLanded = 3, MoveHug = 4, MoveLeap = 5, MoveDrone = 6;
 
         // ------------------------------------------------------------------ in the movement update
 
@@ -66,6 +66,16 @@ namespace Together.Net
             var at = _me.transform.position; _w.Put(at.x); _w.Put(at.y); _w.Put(at.z);
             _w.Put(trick ?? "");
             _client.SendToOthers(_w, DeliveryMethod.ReliableOrdered);
+        }
+
+        /// <summary>Where my camera drone is (0: put away).</summary>
+        public void DroneAt(byte state, Vector3 at, Quaternion q, float look, float yaw)
+        {
+            if (!Begin(MoveDrone)) return;
+            _w.Put(state); _w.Put(at.x); _w.Put(at.y); _w.Put(at.z);
+            foreach (float f in new[] { q.x, q.y, q.z, q.w }) _w.Put((short)Mathf.RoundToInt(f * 32000));
+            _w.Put((sbyte)Mathf.RoundToInt(look)); _w.Put((short)Mathf.RoundToInt(Mathf.DeltaAngle(0, yaw) * 100));
+            _client.SendToOthers(_w, state == 0 ? DeliveryMethod.ReliableOrdered : DeliveryMethod.Unreliable);
         }
 
         public void GotUp() { if (Begin(MoveUp)) _client.SendToOthers(_w, DeliveryMethod.ReliableOrdered); }
@@ -157,6 +167,16 @@ namespace Together.Net
                     if (body != null) { body.Flop(Vector3.ClampMagnitude(v, 15f), Vector3.ClampMagnitude(spin, 20f)); body.SetFace("surprised", 2.5f); }
                     Heap(at, v.magnitude);
                     AiSaw(from, trick.Length > 0 ? $"tried a {trick} and went down in a heap" : "jumped about, came down badly and went down in a heap", 2);
+                    break;
+                }
+                case MoveDrone:
+                {
+                    byte state = r.GetByte();
+                    var at = new Vector3(r.GetFloat(), r.GetFloat(), r.GetFloat());
+                    var q = new Quaternion(r.GetShort(), r.GetShort(), r.GetShort(), r.GetShort());
+                    if (q.x * q.x + q.y * q.y + q.z * q.z + q.w * q.w < 1f) q = Quaternion.identity;
+                    float look = r.GetSByte(), yaw = r.GetShort() / 100f;
+                    Together.Fly.Drone.Hear(from, _names.TryGetValue(from, out var whose) ? whose : "somebody", state, at, q.normalized, look, yaw);
                     break;
                 }
                 case MoveUp:

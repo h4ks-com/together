@@ -101,7 +101,7 @@ namespace Together.Player
             if (mouse == null && !aiDriven) return;
 
             // the phone is up: the mouse is a pointer for its screen; holding the right button (or Alt) turns the view
-            bool pointer = PointerMode && !aiDriven;
+            bool pointer = PointerMode && !aiDriven && !Together.Fly.Drone.Full;
             if (pointer)
             {
                 var kbp = Keyboard.current;
@@ -119,10 +119,13 @@ namespace Together.Player
 
             bool active = aiDriven || ((Cursor.lockState == CursorLockMode.Locked || pointer) && !inputCaptured);
             if (!aiDriven) Controls.Suspended = !active;
+            bool flying = !aiDriven && active && Together.Fly.Drone.Steering;      // (my camera drone has the keys; I stand where I am)
+            if (!aiDriven) Controls.DroneHasThem = flying;
+            if (flying) Together.Fly.DroneHands.Fly(mouse.delta.ReadValue() * lookSensitivity, !pointer || PointerTurning);
             if (!active || aiDriven) HandsHeld = HandsTurning = false;
             Vector3 wish = Vector3.zero;
             if (aiDriven) { if (!Seated && !OnRide) wish = Vector3.ClampMagnitude(aiMove, runSpeed); }
-            else if (active)
+            else if (active && !flying)
             {
                 // using your hands: the mouse moves the hand instead of the view, and E picks a hand instead of using things
                 bool hands = Controls.Held("hands") && !Down && !Together.Build.BuildMode.Active && !pointer && Together.Games.Holder.Current == null;     // (a cue or gun in hand keeps the hand busy)

@@ -25,3 +25,9 @@ after it's built; fix videos; footstep sounds; pools that can actually be swum i
 
 ## Done
 - Phone videos and live TV (df: test_video.sh), walks (feet planted), bookcase flicker, footsteps (test_steps.sh).
+
+## Pools and swimming (done, committed)
+World/Water.cs, Build/Pools.cs, PoolToys.cs, BuildMode.Pools.cs, FirstPersonController.Swim.cs; `./test_pool.sh <vrm> Build_Test [ai]` passes. Not looked at by her yet.
+
+## Camera drone (done, committed)
+Fly/Drone.cs, Fly/DroneHands.cs, phone's Drone app; `./test_drone.sh <vrm> Build_Test` passes. Two-player sync not run with two real copies.

@@ -210,8 +210,8 @@ namespace Together.Build
             _next = Time.unscaledTime + 0.4f;
             var cam = Camera.main;
             if (cam == null) return;
-            if (cam.farClipPlane < 700f) cam.farClipPlane = 700f;
-            Street.Cull(cam.transform.position);
+            if (cam.farClipPlane < 700f && !Together.Fly.Drone.Full) cam.farClipPlane = 700f;
+            Street.Cull(Together.Fly.Drone.Eye);
         }
     }
 }

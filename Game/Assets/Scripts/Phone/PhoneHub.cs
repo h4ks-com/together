@@ -928,9 +928,10 @@ namespace Together.Phone
         {
             if (_net == null) return "no TV";
             if (!on) { _net.StopTv(); PhoneCamera.Use(PhoneCamera.Mode.Off, "live"); return "stopped"; }
-            PhoneCamera.Use(PhoneCamera.Mode.Rear, "live");
-            _net.PlayOnTv($"http://127.0.0.1:{OsPort}/live.mjpg?t={Token}", Me + "'s camera, live");
-            return "your camera is live on the TV";
+            bool drone = PhoneCamera.FromDrone;
+            PhoneCamera.Use(drone ? PhoneCamera.Mode.Drone : PhoneCamera.Mode.Rear, "live");
+            _net.PlayOnTv($"http://127.0.0.1:{OsPort}/live.mjpg?t={Token}", Me + (drone ? "'s drone, live" : "'s camera, live"));
+            return drone ? "the drone's picture is live on the TV" : "your camera is live on the TV";
         }
 
         // ================================================================== printing a photo into a frame

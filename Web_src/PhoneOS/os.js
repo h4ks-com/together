@@ -53,6 +53,8 @@ function go(name, push = true) {
   screen = name;
   if (leaving === 'camera') api('camera', { mode: 'off' }).catch(() => {});
   if (name === 'camera') openCamera();
+  if (leaving === 'drone') clearInterval(drTick);
+  if (name === 'drone') openDrone();
   if (name === 'gallery') drawGallery();
   if (name === 'voice') drawVoice();
   if (name === 'store') drawStore();
@@ -71,7 +73,7 @@ $('#sheet').addEventListener('click', e => { if (e.target.classList.contains('gr
 
 // ------------------------------------------------------------------ apps on the home screen
 const APPS = [
-  ['messages', 'Messages'], ['phoneapp', 'Phone', 'phone'], ['camera', 'Camera'], ['gallery', 'Photos'],
+  ['messages', 'Messages'], ['phoneapp', 'Phone', 'phone'], ['camera', 'Camera'], ['drone', 'Drone'], ['gallery', 'Photos'],
   ['voice', 'Voice notes'], ['appstore', 'App Store'], ['profile', 'Profile'], ['music', 'Music'],
   ['house', 'Smart home'], ['shop', 'Groceries'], ['store', 'Home store'], ['wallet', 'Bank', 'bank'], ['admin', 'Room'], ['settings', 'Settings'],
 ];
@@ -381,6 +383,55 @@ function drawCall() {
   on('cAnswer', () => api('answer', {})); on('cDecline', () => api('decline', {})); on('cEnd', () => api('hangup', {}));
   on('cMute', () => api('mute', { on: !c.muted })); on('cFlip', () => api('callflip', { rear: !c.rear })); on('cVid', () => api('callvideo', { on: !c.video }));
   on('cMsg', () => openChat(c.with));
+}
+
+// ------------------------------------------------------------------ the camera drone
+let drTick = 0, drFollow = false, drPic = false, drWas = '';
+function openDrone() {
+  drPic = false; drWas = ''; drawDrone();
+  clearInterval(drTick);
+  drTick = setInterval(async () => { if (screen !== 'drone' || !S) return; S.drone = await api('dronenow').catch(() => S.drone); drawDrone(); }, 500);
+}
+async function droneDo(act, what) {
+  const r = await api('drone', { act, what: what === undefined ? '' : String(what) });
+  if (r && r.drone) S.drone = r.drone;
+  drWas = ''; drawDrone();
+  if (r && r.said) toast('Drone', r.said[0].toUpperCase() + r.said.slice(1));
+}
+function drawDrone() {
+  const d = (S && S.drone) || { up: false }, rec = S && S.recording.video, live = S && S.tv.playing;
+  const img = $('#drImg');
+  if (d.up !== drPic || !img.getAttribute('src')) { drPic = d.up; img.hidden = !d.up; if (d.up) img.src = `/preview.mjpg?t=${T}&n=${Date.now()}`; else img.removeAttribute('src'); }
+  const doing = { flying: d.sport ? 'Sport' : 'Steady', returning: 'Coming back', following: 'Following ' + (d.follows || 'you'), landing: 'Landing', crashed: 'Crashed!' }[d.doing] || '';
+  $('#drSay').textContent = d.up ? `${doing} · ${d.height} m up · ${d.away} m away` : '';
+  const now = JSON.stringify([d.up, d.doing, d.sport, d.steer, d.follows, rec, live, drFollow, S && S.players.length]);      // (the buttons are only made again when one of them changes: a press must not land on nothing)
+  if (now === drWas) return;
+  drWas = now;
+  $('#drView .rest')?.remove();
+  if (!d.up) $('#drView').insertAdjacentHTML('beforeend', `<div class="rest">${I.drone}<div>Your camera drone flies from here. It stops before walls, comes back when you call it, and its photos and films go to your Photos.</div></div>`);
+  $('#drKeys').innerHTML = !d.up ? '' : !d.steer ? 'It hovers. Take the sticks to fly it.' : d.sport ? 'Sport: best with the full picture. Mouse tips and rolls it, W and S are power, A and D turn.' : 'W A S D fly it · Space up, Ctrl down · Shift faster · hold the right mouse button to turn and tilt';
+  const b = (act, label, on, what) => `<button data-act="${act}" data-what="${esc(what === undefined ? '' : String(what))}" class="${on ? 'on' : ''}">${label}</button>`;
+  let html = '';
+  if (!d.up) html = '<button class="go" data-act="launch" data-what="">Send it up</button>';
+  else if (drFollow) {
+    const people = (S.players || []).filter(p => !p.me).map(p => p.name);
+    html = b('follow', 'Follow me', d.doing === 'following' && !d.follows, '') + people.map(n => b('follow', esc(n), d.follows === n, n)).join('') + '<button data-act="nofollow">Back</button>';
+  } else html = b('steer', d.steer ? 'Let go of the sticks' : 'Take the sticks', d.steer, d.steer ? 0 : 1) + b('full', 'Fill the screen', false, 1) + b('sport', 'Sport mode', d.sport, d.sport ? 0 : 1)
+    + `<button data-act="who" class="${d.doing === 'following' ? 'on' : ''}">Follow…</button>` + b('return', 'Come back', d.doing === 'returning') + b('land', 'Land here', d.doing === 'landing');
+  $('#drActs').innerHTML = html;
+  $$('#drActs button').forEach(x => x.onclick = () => {
+    const act = x.dataset.act;
+    if (act === 'who') { drFollow = true; drWas = ''; return drawDrone(); }
+    if (act === 'nofollow') { drFollow = false; drWas = ''; return drawDrone(); }
+    if (act === 'follow') drFollow = false;
+    if (act === 'follow' && d.doing === 'following' && (d.follows || '') === x.dataset.what) return droneDo('stop');
+    droneDo(act, x.dataset.what);
+  });
+  $('#drShoot').innerHTML = !d.up ? '' : `<button class="pillbtn ${rec ? 'on' : ''}" id="drFilm">${rec ? 'Stop' : 'Film'}</button><button class="shutter" id="drShot" aria-label="Take a photo"></button><button class="pillbtn ${live ? 'on' : ''}" id="drLive">${live ? 'Off the TV' : 'On the TV'}</button>`;
+  if (!d.up) return;
+  $('#drShot').onclick = async () => { const f = $('#drFlash'); f.style.opacity = .8; setTimeout(() => f.style.opacity = 0, 120); await api('photo', { selfie: false }); toast('Drone', 'In your Photos'); };
+  $('#drFilm').onclick = async () => { if (S.recording.video) { await api('videostop', {}); toast('Drone', 'The film is in your Photos'); } else await api('videostart', { selfie: false }); };
+  $('#drLive').onclick = async () => said(await api('live', { on: !S.tv.playing }));
 }
 
 // ------------------------------------------------------------------ camera
@@ -958,6 +1009,7 @@ function draw() {
   if (screen === 'admin') drawAdmin();
   if (screen === 'settings') drawSettings();
   if (screen === 'camera') drawCameraControls();
+  if (screen === 'drone') drawDrone();
   if (screen === 'appview' || (S && !S.webSafe)) drawWebLock();
   if (screen === 'appstore') { loadApps(); drawAppStore(); }
   drawCall();

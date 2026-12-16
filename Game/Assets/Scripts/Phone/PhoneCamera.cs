@@ -20,7 +20,7 @@ namespace Together.Phone
     /// </summary>
     public class PhoneCamera : MonoBehaviour
     {
-        public enum Mode { Off, Rear, Selfie }
+        public enum Mode { Off, Rear, Selfie, Drone }      // (Drone: seen from my camera drone, Fly/Drone.cs)
         public const int PhoneLayer = 30;      // the phone itself: never in its own pictures (31 is the menu's preview layer, hidden from every other camera)
 
         static PhoneCamera _i;
@@ -73,10 +73,16 @@ namespace Together.Phone
             else I._users[user] = mode;
         }
 
+        /// <summary>Lets go of one use, if it was this mode's.</summary>
+        public static void Drop(Mode mode, string user) { if (_i != null && _i._users.TryGetValue(user, out var m) && m == mode) _i._users.Remove(user); }
+
+        /// <summary>The camera in use is the drone's.</summary>
+        public static bool FromDrone => _i != null && _i.Wanted() == Mode.Drone;
+
         Mode Wanted()
         {
             Mode m = Mode.Off;
-            foreach (var kv in _users) if (kv.Value == Mode.Selfie) return Mode.Selfie; else if (kv.Value == Mode.Rear) m = Mode.Rear;
+            foreach (var kv in _users) if (kv.Value == Mode.Selfie) return Mode.Selfie; else if (kv.Value == Mode.Drone) m = Mode.Drone; else if (m == Mode.Off) m = kv.Value;
             return m;
         }
 
@@ -86,6 +92,14 @@ namespace Together.Phone
         {
             var phone = PhoneDevice.Local != null ? PhoneDevice.Local.transform : null;
             var main = Camera.main;
+            _cam.farClipPlane = 120f;
+            if (!selfie && Wanted() == Mode.Drone && Together.Fly.Drone.Mine != null)
+            {
+                Together.Fly.Drone.Mine.Lens(out var lens, out var way);
+                transform.SetPositionAndRotation(lens, way);
+                _cam.farClipPlane = 2500f;      // (from up there you see a long way)
+                return true;
+            }
             if (phone != null && PhoneDevice.Local.Up)
             {
                 // the phone's screen faces the holder (its -forward); the back camera looks the other way
@@ -314,7 +328,7 @@ namespace Together.Phone
             if (c._rec != null || !Ffmpeg.Available) return;
             c._recFile = Path.Combine(Application.temporaryCachePath, "phone-video-" + Guid.NewGuid().ToString("N").Substring(0, 8) + ".webm");
             c._recSelfie = selfie;
-            Use(selfie ? Mode.Selfie : Mode.Rear, "record");
+            Use(selfie ? Mode.Selfie : FromDrone ? Mode.Drone : Mode.Rear, "record");
             try
             {
                 c._rec = Process.Start(new ProcessStartInfo
