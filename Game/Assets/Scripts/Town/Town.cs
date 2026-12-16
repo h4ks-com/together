@@ -42,8 +42,10 @@ namespace Together.Town
         readonly Dictionary<string, House> _houses = new Dictionary<string, House>(); List<House> _list = new List<House>();
         readonly Dictionary<(int, int), GameObject> _far = new Dictionary<(int, int), GameObject>();
         const float FarTile = 256f;
-        public static float NearAt = 46f, MidAt = 230f;
+        public static float NearAt = 130f, MidAt = 560f;
 
+        /// <summary>Where the street's own lawn is: next to it the island's grass is that very grass (TownGround.shader).</summary>
+        void HomeLand() => Shader.SetGlobalVector("_TgHomeLand", new Vector4(_hole.x0, _hole.y0, _hole.x1, _hole.y1));
         static PlanDoc.Rect4 StreetGround() => StreetBuilder.LastLand != null ? StreetBuilder.LastLand.ext : new PlanDoc.Rect4(-72, -96, 120, 72);
         static Matrix4x4 Where(TownPlan.Building b) { var o = b.Out; return Matrix4x4.TRS(PlanDoc.World(b.x, b.y, b.z), Quaternion.LookRotation(new Vector3(-o.x, 0, -o.y)), Vector3.one); }
         static (int, int) FarOf(TownPlan.Building b) => (Mathf.FloorToInt(b.x / FarTile), Mathf.FloorToInt(b.y / FarTile));
@@ -60,7 +62,7 @@ namespace Together.Town
             while (Street.Root == null) yield return null;
             if (!Blind) { Materials(); yield return null; foreach (var id in TownKit.Ids()) { TownKit.Read(id); if (clock.ElapsedMilliseconds % 12 > 9) yield return null; } }
             _groundRoot = new GameObject("Ground").transform; _groundRoot.SetParent(transform, false); _bodies = new GameObject("Buildings").transform; _bodies.SetParent(transform, false);
-            _hole = StreetGround();
+            _hole = StreetGround(); HomeLand();
             yield return LayGround(null);
             foreach (var b in Plan.buildings) Stand(b);
             for (int i = 0; i < _list.Count; i++) { Solid(_list[i]); if (i % 120 == 119) yield return null; }
@@ -178,7 +180,7 @@ namespace Together.Town
         void StreetMoved()
         {
             ClearHills(); var now = StreetGround(); if (now.x0 == _hole.x0 && now.x1 == _hole.x1 && now.y0 == _hole.y0 && now.y1 == _hole.y1) return;
-            var was = _hole; _hole = now; var only = new HashSet<(int, int)>(); float T = TownLand.Tile * TownLand.C;
+            var was = _hole; _hole = now; HomeLand(); var only = new HashSet<(int, int)>(); float T = TownLand.Tile * TownLand.C;
             foreach (var r in new[] { was, now }) for (float x = r.x0 - 1; x <= r.x1 + T; x += T) for (float y = r.y0 - 1; y <= r.y1 + T; y += T) only.Add((Mathf.Clamp(Mathf.FloorToInt((Mathf.Min(x, r.x1) - TownPlan.X0) / T), 0, Land.TX - 1), Mathf.Clamp(Mathf.FloorToInt((Mathf.Min(y, r.y1) - TownPlan.Y0) / T), 0, Land.TY - 1)));
             var e = LayGround(only); while (e.MoveNext()) { }
         }
@@ -197,8 +199,8 @@ namespace Together.Town
                 {
                     float d = Distance(h, eye); bool near = d < NearAt, mid = d < MidAt;
                     if (mid) h.seen = Time.unscaledTime;
-                    if (near && h.near == null && !h.nearAsked && _making < 6) Ask(h, true);
-                    if (mid && h.mid == null && !h.midAsked && _making < 12) Ask(h, false);
+                    if (near && h.near == null && !h.nearAsked && _making < (d < 60 ? 14 : 8)) Ask(h, true);
+                    if (mid && h.mid == null && !h.midAsked && _making < 24) Ask(h, false);
                     var want = near && h.near != null ? h.near : mid ? h.mid : null; if (want == null && near) want = h.near;
                     if (h.mf != null && h.mf.sharedMesh != want) h.mf.sharedMesh = want; if (h.mr != null && h.mr.enabled != (want != null)) h.mr.enabled = want != null;
                     if (d > NearAt + 30 && h.near != null) { Destroy(h.near); h.near = null; }
@@ -214,11 +216,23 @@ namespace Together.Town
                 if (j.near) { if (j.h.near != null) Destroy(j.h.near); j.h.near = me; } else { if (j.h.mid != null) Destroy(j.h.mid); j.h.mid = me; } _next = 0;
             }
         }
+        /// <summary>How far up each side (front, left as you face it, back, right) a joined neighbour hides it.</summary>
+        float[] Hidden(TownPlan.Building b)
+        {
+            var hid = new float[4]; Vector2 o = b.Out, s = b.Side;
+            for (int k = 0; k < 4; k++)
+            {
+                Vector2 v = k == 0 ? o : k == 1 ? -s : k == 2 ? -o : s, along = k % 2 == 0 ? s : o; float far = (k % 2 == 0 ? b.D : b.W) / 2 + 0.5f, len = k % 2 == 0 ? b.W : b.D, low = 1e6f;
+                foreach (float t in new[] { -0.45f, -0.15f, 0.15f, 0.45f }) { var q = Plan.At(b.Centre + v * far + along * (t * len)); low = q == null || q == b ? 0 : Mathf.Min(low, q.z + q.Height - b.z); if (low <= 0) break; }
+                hid[k] = low;
+            }
+            return hid;
+        }
         static float Distance(House h, Vector3 eye) { var d = eye - h.at; float flat = Mathf.Max(0, Mathf.Sqrt(d.x * d.x + d.z * d.z) - h.b.Reach), up = Mathf.Max(0, d.y - h.b.Height); return Mathf.Sqrt(flat * flat + up * up); }
         void Ask(House h, bool near)
         {
-            _making++; if (near) h.nearAsked = true; else h.midAsked = true; var b = h.b;
-            Task.Run(() => { TownMesh m = null; try { m = TownKit.Walls(b, near); } catch (Exception e) { Debug.LogWarning("[Town] " + b.id + ": " + e.Message); } lock (_gate) _done.Enqueue((h, near, m)); });
+            _making++; if (near) h.nearAsked = true; else h.midAsked = true; var b = h.b; var hid = Hidden(b);
+            Task.Run(() => { TownMesh m = null; try { m = TownKit.Walls(b, near, hid); } catch (Exception e) { Debug.LogWarning("[Town] " + b.id + ": " + e.Message); } lock (_gate) _done.Enqueue((h, near, m)); });
         }
 
         /// <summary>For the test: how many buildings are drawn at each level, and their triangles.</summary>

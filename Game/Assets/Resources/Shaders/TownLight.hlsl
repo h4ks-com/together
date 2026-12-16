@@ -5,6 +5,21 @@
 #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
 half4 _TgAmbient, _TgTownFar, _TgTownGlow;      // the mood's fill; the colour distance goes; lit windows and lamps
 float _TgTownHaze, _TgTownLit;                  // how thick the air is (per metre); what share of windows are lit
+// a colour written the way a screen shows it, as light (every colour typed in or painted on a corner of a mesh needs this)
+half3 srgb(half3 c) { return c * (c * (c * 0.305306011 + 0.682171111) + 0.012522878); }
+// the same brushwork as the rest of the game (Painted.shader), so the two meet without a line
+float tg_hash(float3 p) { p = frac(p * 0.3183099 + 0.1); p *= 17.0; return frac(p.x * p.y * p.z * (p.x + p.y + p.z)); }
+float tg_noise(float3 x)
+{
+    float3 i = floor(x), f = frac(x); f = f * f * (3.0 - 2.0 * f);
+    return lerp(lerp(lerp(tg_hash(i), tg_hash(i + float3(1, 0, 0)), f.x), lerp(tg_hash(i + float3(0, 1, 0)), tg_hash(i + float3(1, 1, 0)), f.x), f.y),
+                lerp(lerp(tg_hash(i + float3(0, 0, 1)), tg_hash(i + float3(1, 0, 1)), f.x), lerp(tg_hash(i + float3(0, 1, 1)), tg_hash(i + float3(1, 1, 1)), f.x), f.y), f.z);
+}
+float townBrush(float3 p, float scale, float paint)
+{
+    float n = tg_noise(p * scale) * 0.6 + tg_noise(p * scale * 2.7 + 11.3) * 0.4;
+    return lerp(1.0 - paint * 1.2, 1.0 + paint, (smoothstep(0.36, 0.42, n) + smoothstep(0.58, 0.64, n)) * 0.5);
+}
 float th2(float2 p) { p = frac(p * float2(0.1031, 0.1030)); p += dot(p, p.yx + 33.33); return frac((p.x + p.y) * p.y); }
 float tn2(float2 p) { float2 i = floor(p), f = frac(p); f = f * f * (3 - 2 * f); return lerp(lerp(th2(i), th2(i + float2(1, 0)), f.x), lerp(th2(i + float2(0, 1)), th2(i + float2(1, 1)), f.x), f.y); }
 half3 townDiffuse(Light l, half3 n) { return l.color * (l.distanceAttenuation * l.shadowAttenuation * saturate((dot(n, l.direction) + 0.45) / 1.45)); }

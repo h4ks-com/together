@@ -1830,83 +1830,170 @@ def city_footbridge_span(tk_):
     K.mark('front', (0, -1.2, 0)); K.mark('end_a', (-L / 2, 0, zd)); K.mark('end_b', (L / 2, 0, zd))
 
 
+# the humpback bridge: fifteen metres over an eight metre canal, smooth enough to ride over, flush with the ground at
+# both ends. The game walks and measures by the same curve (TownPlan.ArchHeight).
+ARCH_HALF, ARCH_RISE = 7.6, 1.72
+
+
+def arch_deck(x):
+    """Height of the roadway at x metres from the middle: rounded at the foot and the crest, 15.5 degrees between."""
+    s, d = ARCH_RISE / 6.2, ARCH_HALF - abs(x)
+    if d <= 0:
+        return 0.0
+    if d < 1.2:
+        return s * d * d / 2.4
+    if d < 6.0:
+        return s * (d - 0.6)
+    e = d - 6.0
+    return s * (5.4 + e - e * e / 3.2)
+
+
+def arch_under(x):
+    """The underside: a full, nearly square-shouldered arch, so a boat's roof clears it at the edges too."""
+    q = min(1.0, abs(x) / 4.0)
+    return -1.15 + 2.65 * max(0.0, 1 - q ** 2.6) ** (1 / 2.6)
+
+
 def city_bridge_arch(tk_):
     K.keep_origin()
     p = pal()
-    st, st2, st3 = p['stone'], p['stone2'], p['butter']
-    X0 = 5.0
-    A, Bz, zc = 4.0, 2.9, -1.2           # arch half span, rise, centre height (springing line is z = -1.2)
-    zb = -2.2                              # foot of the walls (in the canal)
-
-    # fourteen even steps of 18 cm up to the crest, with treads a foot fits on (34 degrees: steeper, and nobody gets up it)
-    TREAD = 3.7 / 14
-
-    def rise(x):
-        return 2.52 * max(0.0, min(1.0, (X0 - abs(x)) / 3.7))
-
-    def top(x):
-        return 0.18 * min(14, int((X0 - abs(x)) / TREAD + 1e-6) + 1)
-    xs = [-X0 + TREAD * i for i in range(15)] + [X0 - TREAD * i for i in range(15)]
-    arch = [(A * math.cos(math.radians(a)), zc + Bz * math.sin(math.radians(a))) for a in range(0, 181, 10)]
-    # the main body, as one solid across the width
-    # (in upright slices: one outline with all its steps is too much for the triangulator, which walled the arch up)
-    cuts = sorted(set([round(x, 4) for x in xs] + [round(a, 4) for a, b in arch]))
-
-    def under(x, inner):
-        return zb if abs(x) > A - 1e-4 and not inner else zc + Bz * math.sqrt(max(0.0, 1 - min(1.0, (x / A) ** 2)))
+    st, st2, iron = p['stone'], p['stone2'], p['iron']
+    brick = M('stone_city_brick', '#A8593F', rough=0.9, scale=6)
+    sett = M('stone_city_setts', '#9C948F', rough=0.9, scale=5)
+    X0, WI, WO = ARCH_HALF, 1.48, 1.72      # half length; the roadway's half width; to the outside of the walls
+    under = [4.0 * math.sin(math.radians(a)) for a in range(-90, 91, 6)]
+    cuts = sorted(set([round(-X0 + X0 * 2 * i / 44, 4) for i in range(45)] + [round(x, 4) for x in under]))
+    # the walls, the filling and the underside: upright slices across the whole width
     for xa, xb in zip(cuts[:-1], cuts[1:]):
-        inside = abs((xa + xb) / 2) < A
-        h = top((xa + xb) / 2)
-        extrude('body', [(xa, under(xa, inside)), (xb, under(xb, inside)), (xb, h), (xa, h)], 'y', -1.4, 1.4, st, 30)
-    # voussoirs: wedges round the arch on both faces, standing a little proud, keystone larger
+        inside = abs((xa + xb) / 2) < 4.0
+        ua, ub = (arch_under(xa), arch_under(xb)) if inside else (-0.35, -0.35)
+        ha, hb = arch_deck(xa) - 0.02, arch_deck(xb) - 0.02
+        if min(ha - ua, hb - ub) < 0.02:
+            continue
+        extrude('body', [(xa, ua), (xb, ub), (xb, hb), (xa, ha)], 'y', -WO + 0.04, WO - 0.04, brick, 60)
+    # the roadway: one smooth skin, with a gutter course of smooth stone along each side
+    bm = bmesh.new()
+    n = 60
+    rows = []
+    for i in range(n + 1):
+        x = -X0 + 2 * X0 * i / n
+        z = arch_deck(x) + 0.012
+        rows.append([bm.verts.new((x, y, z + 0.025 * (1 - (y / 1.2) ** 2) * min(1.0, (X0 - abs(x)) / 1.5))) for y in (-1.2, -0.6, 0.0, 0.6, 1.2)])
+    for r0, r1 in zip(rows[:-1], rows[1:]):
+        for k in range(4):
+            bm.faces.new((r0[k], r1[k], r1[k + 1], r0[k + 1]))
+    mesh('road', bm, sett, 80)
+    bm = bmesh.new()
     for sy in (1, -1):
-        for k in range(18):
-            a0, a1 = 10 * k, 10 * (k + 1)
-            q = []
-            for rr in ((1.0,), ):
-                pass
-            def pt(a, o):
-                return (( A + o) * math.cos(math.radians(a)), zc + (Bz + o) * math.sin(math.radians(a)))
-            wedge = [pt(a0 + 0.6, 0.0), pt(a1 - 0.6, 0.0), pt(a1 - 0.6, 0.38 if k != 8 and k != 9 else 0.5), pt(a0 + 0.6, 0.38 if k != 8 and k != 9 else 0.5)]
-            extrude('vou', wedge, 'y', sy * 1.4 if sy > 0 else -1.46, 1.46 if sy > 0 else -1.4, st3 if k % 2 else st2, 0)
-    # parapets: a wall along each edge following the steps, with a rounded coping
+        rows = []
+        for i in range(n + 1):
+            x = -X0 + 2 * X0 * i / n
+            z = arch_deck(x) + 0.012
+            rows.append([bm.verts.new((x, sy * y, z)) for y in (1.2, WI)])
+        for r0, r1 in zip(rows[:-1], rows[1:]):
+            bm.faces.new((r0[0], r1[0], r1[1], r0[1]) if sy < 0 else (r0[0], r0[1], r1[1], r1[0]))
+    mesh('gutter', bm, st2, 80)
+    # a stone kerb each side that carries the railing, in lengths with fine joints
+    m = 20
     for sy in (1, -1):
-        # a smooth rise over the steps, in short straight lengths
-        pts_ = [-X0, -3.8, -2.5, -1.3, 0.0, 1.3, 2.5, 3.8, X0]
-        for xa, xb in zip(pts_[:-1], pts_[1:]):
-            lo = max(0.0, min(rise(xa), rise(xb)) - 0.1)
-            extrude('par', [(xa, lo), (xb, lo), (xb, rise(xb) + 0.8), (xa, rise(xa) + 0.8)], 'y', min(sy * 1.1, sy * 1.4), max(sy * 1.1, sy * 1.4), st, 20)
-            extrude('cop', [(xa, rise(xa) + 0.8), (xb, rise(xb) + 0.8), (xb, rise(xb) + 0.89), (xa, rise(xa) + 0.89)], 'y', min(sy * 1.04, sy * 1.46), max(sy * 1.04, sy * 1.46), st2, 20)
-        for k in range(10):
-            x = -X0 + 0.5 + k * 1.0
-            hbox('pil', x - 0.06, sy * 1.25 - 0.03, top(x) + 0.0, x + 0.06, sy * 1.25 + 0.03, top(x) + 0.75, st2) if False else None
-    # round the end piers: a post with a ball cap at each end of each parapet
+        for i in range(m):
+            xa, xb = -X0 + 2 * X0 * i / m + 0.004, -X0 + 2 * X0 * (i + 1) / m - 0.004
+            za, zb = arch_deck(xa), arch_deck(xb)
+            lo = -0.06
+            extrude('kerb', [(xa, za + lo), (xb, zb + lo), (xb, zb + 0.17), (xa, za + 0.17)], 'y', min(sy * WI, sy * (WO + 0.02)), max(sy * WI, sy * (WO + 0.02)), st, 40)
+        # a string course under it, standing proud of the brick
+        for i in range(m):
+            xa, xb = -X0 + 2 * X0 * i / m, -X0 + 2 * X0 * (i + 1) / m
+            za, zb = arch_deck(xa), arch_deck(xb)
+            if min(za, zb) < 0.28:
+                continue
+            extrude('string', [(xa, za - 0.15), (xb, zb - 0.15), (xb, zb - 0.06), (xa, za - 0.06)], 'y', min(sy * (WO - 0.05), sy * (WO + 0.05)), max(sy * (WO - 0.05), sy * (WO + 0.05)), st2, 40)
+    # the ring of cut stones round the arch, on both faces, with a taller keystone
+    q = [(x, arch_under(x)) for x in [4.0 * math.sin(math.radians(a)) for a in range(-90, 91, 2)]]
+    run = [0.0]
+    for (xa, za), (xb, zb) in zip(q[:-1], q[1:]):
+        run.append(run[-1] + math.hypot(xb - xa, zb - za))
+
+    def along(s):
+        for k in range(len(run) - 1):
+            if s <= run[k + 1] or k == len(run) - 2:
+                f = (s - run[k]) / max(1e-6, run[k + 1] - run[k])
+                (xa, za), (xb, zb) = q[k], q[k + 1]
+                dx, dz = xb - xa, zb - za
+                l = math.hypot(dx, dz)
+                return xa + dx * f, za + dz * f, -dz / l, dx / l
+    count = 27
+    for sy in (1, -1):
+        for k in range(count):
+            s0, s1 = run[-1] * k / count + 0.006, run[-1] * (k + 1) / count - 0.006
+            key = k == count // 2
+            deep = 0.36 if key else 0.27 if k % 2 else 0.23
+            xa, za, nxa, nza = along(s0)
+            xb, zb, nxb, nzb = along(s1)
+            if max(za, zb) < -1.02:
+                continue
+            o = WO + (0.06 if key else 0.03)
+            poly = [(xa, za), (xb, zb), (xb + nxb * deep, zb + nzb * deep), (xa + nxa * deep, za + nza * deep)]
+            extrude('ring', poly, 'y', min(sy * (WO - 0.06), sy * o), max(sy * (WO - 0.06), sy * o), st if k % 2 or key else st2, 20)
+    # iron railings following the rise: standards with balls, two rails, bars with a ring in every other space
+    yr = (WI + WO) / 2 + 0.01
+    for sy in (1, -1):
+        y = sy * yr
+        pts = [-X0 + 0.3 + (2 * X0 - 0.6) * i / 48 for i in range(49)]
+        tube([V((x, y, arch_deck(x) + 1.12)) for x in pts], 0.026, iron, 8)
+        tube([V((x, y, arch_deck(x) + 0.96)) for x in pts], 0.012, iron, 6)
+        tube([V((x, y, arch_deck(x) + 0.28)) for x in pts], 0.014, iron, 6)
+        for i in range(11):
+            x = -X0 + 0.3 + (2 * X0 - 0.6) * i / 10
+            if i in (0, 5, 10):
+                continue
+            lathe([(0.0, 0.0), (0.045, 0.0), (0.045, 0.03), (0.026, 0.07), (0.022, 0.5), (0.032, 0.53), (0.022, 0.56), (0.022, 0.93), (0.036, 0.97), (0.0, 1.0)], (x, y, arch_deck(x) + 0.17), iron, segs=10)
+            blob(V((x, y, arch_deck(x) + 1.2)), V(0.042, 0.042, 0.042), p['brass'], 10, 7)
+        bars = 112
+        for i in range(bars):
+            x = -X0 + 0.42 + (2 * X0 - 0.84) * i / (bars - 1)
+            rod(V((x, y, arch_deck(x) + 0.17)), V((x, y, arch_deck(x) + 0.96)), 0.0075, iron, 6)
+            if i % 2 == 0 and i < bars - 1:
+                xm = x + (2 * X0 - 0.84) / (bars - 1) / 2
+                ring = [V((xm + 0.05 * math.cos(math.radians(a)), y, arch_deck(xm) + 1.035 + 0.05 * math.sin(math.radians(a)))) for a in range(0, 361, 45)]
+                tube(ring, 0.006, iron, 5)
+    # stone posts at the four feet
     for sx in (-1, 1):
         for sy in (1, -1):
-            hbox('pier', sx * (X0 - 0.2) - 0.2, sy * 1.25 - 0.2, 0.0, sx * (X0 - 0.2) + 0.2, sy * 1.25 + 0.2, 1.05, st, bevel=0.02)
-            hbox('piercap', sx * (X0 - 0.2) - 0.25, sy * 1.25 - 0.25, 1.05, sx * (X0 - 0.2) + 0.25, sy * 1.25 + 0.25, 1.13, st2, bevel=0.02)
-            blob(V((sx * (X0 - 0.2), sy * 1.25, 1.27)), V(0.15, 0.15, 0.15), st, 10, 6)
-    # a string course under the parapet and a lamp at the crest
-    hbox('course', -A - 0.5, -1.46, 1.2, A + 0.5, -1.42, 1.28, st2, bevel=0.01) if False else None
+            x, y = sx * (X0 - 0.12), sy * yr
+            hbox('post', x - 0.2, y - 0.2, -0.05, x + 0.2, y + 0.2, 0.92, st, bevel=0.018)
+            hbox('plinth', x - 0.24, y - 0.24, -0.05, x + 0.24, y + 0.24, 0.2, st2, bevel=0.015)
+            hbox('cap', x - 0.25, y - 0.25, 0.92, x + 0.25, y + 0.25, 1.0, st2, bevel=0.018)
+            lathe([(0.0, 0.0), (0.12, 0.0), (0.1, 0.03), (0.06, 0.05), (0.07, 0.08), (0.15, 0.15), (0.17, 0.24), (0.14, 0.33), (0.07, 0.39), (0.03, 0.42), (0.0, 0.43)], (x, y, 1.0), st, segs=20)
+    # a lantern on a post at the crest, both sides
     for sy in (1, -1):
-        lathe([(0.0, 0.0), (0.07, 0.0), (0.05, 0.1), (0.04, 1.3), (0.06, 1.4), (0.0, 1.42)], (0.0, sy * 1.25, 3.35), p['iron'], segs=8)
-        lathe([(0.0, 0.0), (0.12, 0.05), (0.14, 0.2), (0.0, 0.3)], (0.0, sy * 1.25, 4.75), p['lamp'], segs=8)
-    K.mark('crest', (0, 0, 2.52)); K.mark('front', (0, -2.2, 0)); K.mark('end_a', (-X0, 0, 0)); K.mark('end_b', (X0, 0, 0))
+        y = sy * yr
+        z = arch_deck(0) + 0.17
+        lathe([(0.0, 0.0), (0.1, 0.0), (0.1, 0.06), (0.06, 0.12), (0.045, 0.3), (0.055, 0.34), (0.035, 0.4), (0.03, 2.1), (0.05, 2.14), (0.03, 2.2), (0.06, 2.3), (0.0, 2.32)], (0.0, y, z), iron, segs=14)
+        lathe([(0.0, 0.0), (0.075, 0.0), (0.12, 0.3), (0.0, 0.3)], (0.0, y, z + 2.32), p['lamp'], segs=6)
+        for k in range(6):
+            a = math.radians(60 * k)
+            rod(V((0.077 * math.cos(a), y + 0.077 * math.sin(a), z + 2.32)), V((0.123 * math.cos(a), y + 0.123 * math.sin(a), z + 2.62)), 0.007, iron, 5)
+        lathe([(0.0, 0.0), (0.15, 0.0), (0.13, 0.03), (0.06, 0.12), (0.03, 0.15), (0.035, 0.18), (0.0, 0.22)], (0.0, y, z + 2.62), iron, segs=12)
+    K.mark('crest', (0, 0, ARCH_RISE)); K.mark('front', (0, -2.4, 0)); K.mark('end_a', (-X0, 0, 0)); K.mark('end_b', (X0, 0, 0))
 
 
 def city_bridge_arch_far(tk_):
     K.keep_origin()
     p = pal()
-
-    def rise(x):
-        return 2.52 * max(0.0, min(1.0, (5.0 - abs(x)) / 3.7))
-    xs = [-5.0, -4.0, -2.6, -1.3, 0.0, 1.3, 2.6, 4.0, 5.0]
+    brick = M('stone_city_brick', '#A8593F', rough=0.9, scale=6)
+    sett = M('stone_city_setts', '#9C948F', rough=0.9, scale=5)
+    xs = [-7.6, -6.4, -5.2, -4.0, -3.8, -3.2, -2.2, -1.1, 0.0, 1.1, 2.2, 3.2, 3.8, 4.0, 5.2, 6.4, 7.6]
     for xa, xb in zip(xs[:-1], xs[1:]):
         inside = abs((xa + xb) / 2) < 4.0
-
-        def under(x):
-            return -1.2 + 2.9 * math.sqrt(max(0.0, 1 - (x / 4.0) ** 2)) if inside else -2.2
-        extrude('body', [(xa, under(xa)), (xb, under(xb)), (xb, rise(xb) + 0.85), (xa, rise(xa) + 0.85)], 'y', -1.4, 1.4, p['stone'], 30)
+        ua, ub = (arch_under(xa), arch_under(xb)) if inside else (-0.35, -0.35)
+        ha, hb = arch_deck(xa), arch_deck(xb)
+        extrude('body', [(xa, ua), (xb, ub), (xb, hb), (xa, ha)], 'y', -1.68, 1.68, brick, 30)
+        extrude('road', [(xa, ha), (xb, hb), (xb, hb + 0.03), (xa, ha + 0.03)], 'y', -1.48, 1.48, sett, 30)
+        for sy in (1, -1):
+            extrude('kerb', [(xa, ha - 0.06), (xb, hb - 0.06), (xb, hb + 0.17), (xa, ha + 0.17)], 'y', min(sy * 1.48, sy * 1.74), max(sy * 1.48, sy * 1.74), p['stone'], 30)
+            extrude('rail', [(xa, ha + 1.09), (xb, hb + 1.09), (xb, hb + 1.15), (xa, ha + 1.15)], 'y', sy * 1.61 - 0.025, sy * 1.61 + 0.025, p['iron'], 0)
+            hbox('bar', xa - 0.02, sy * 1.61 - 0.02, ha + 0.1, xa + 0.02, sy * 1.61 + 0.02, ha + 1.1, p['iron'])
 
 
 def city_ferris(tk_):

@@ -23,7 +23,7 @@ Shader "Together/Town"
             #include "TownLight.hlsl"
             struct A { float4 p : POSITION; float3 n : NORMAL; float2 uv : TEXCOORD0; half4 c : COLOR; UNITY_VERTEX_INPUT_INSTANCE_ID };
             struct V { float4 cs : SV_POSITION; float3 ws : TEXCOORD0; half3 n : TEXCOORD1; float2 uv : TEXCOORD2; half4 c : COLOR; };
-            V vert(A i) { V o; UNITY_SETUP_INSTANCE_ID(i); o.ws = TransformObjectToWorld(i.p.xyz); o.cs = TransformWorldToHClip(o.ws); o.n = TransformObjectToWorldNormal(i.n); o.uv = i.uv; o.c = i.c; return o; }
+            V vert(A i) { V o; UNITY_SETUP_INSTANCE_ID(i); o.ws = TransformObjectToWorld(i.p.xyz); o.cs = TransformWorldToHClip(o.ws); o.n = TransformObjectToWorldNormal(i.n); o.uv = i.uv; o.c = half4(srgb(i.c.rgb), i.c.a); return o; }
             half4 frag(V i) : SV_Target
             {
                 half3 n = normalize(i.n); half3 base = i.c.rgb; half code = i.c.a * 255.0; half glow = 0;
@@ -38,7 +38,7 @@ Shader "Together/Town"
                     float2 e = smoothstep(0.0, 0.02 + fw, f - float2(0.27, 0.28)) * smoothstep(0.0, 0.02 + fw, float2(0.73, 0.82) - f);
                     half w = e.x * e.y * soft + (1 - soft) * 0.24;
                     half r = th2(cell + 0.5);
-                    base = lerp(base, half3(0.50, 0.60, 0.70), w * 0.85);
+                    base = lerp(base, srgb(half3(0.50, 0.60, 0.70)), w * 0.85);
                     glow = w * lerp(_TgTownLit, step(1 - _TgTownLit, r) * (0.6 + 0.5 * frac(r * 37.0)), soft);
                 }
                 else if (i.uv.x < -1.5)

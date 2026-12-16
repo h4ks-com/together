@@ -23,6 +23,9 @@ namespace Together.Town
             foreach (var b in p.buildings) Level(b);
             foreach (var f in p.flats)
                 for (int j = 0; j <= ny; j++) for (int i = 0; i <= nx; i++) { float d = (P(i, j) - f.p).magnitude; if (d > f.r + 12) continue; int k = j * (nx + 1) + i; z[k] = Mathf.Lerp(f.z, z[k], Mathf.SmoothStep(0, 1, (d - f.r) / 12f)); }
+            // at a footbridge's feet the ground comes up to the path, so the planks start level with it
+            foreach (var (at, r) in p.level)
+                for (int j = 0; j <= ny; j++) for (int i = 0; i <= nx; i++) { float d = (P(i, j) - at).magnitude; if (d > r + 5) continue; int k = j * (nx + 1) + i; z[k] = Mathf.Lerp(TownPlan.Street, z[k], Mathf.SmoothStep(0, 1, (d - r) / 5f)); }
             foreach (var q in p.cuts)
             {
                 int i0 = Mathf.RoundToInt((q.x0 - TownPlan.X0) / C), i1 = Mathf.RoundToInt((q.x1 - TownPlan.X0) / C), j0 = Mathf.RoundToInt((q.y0 - TownPlan.Y0) / C), j1 = Mathf.RoundToInt((q.y1 - TownPlan.Y0) / C);

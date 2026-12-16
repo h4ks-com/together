@@ -107,7 +107,7 @@ namespace Together.Build
             FillTabs(); return true;
         }
 
-        TownPlan.Prop Thing(string kind, Vector2 at) { bool w = TownPlan.OnWater(kind); float g = kind == "city_footbridge_span" ? 2 : 4; return new TownPlan.Prop { id = TownEdits.NewId(), kind = kind, x = Mathf.Round(at.x * g) / g, y = Mathf.Round(at.y * g) / g, rot = !_tTurned && (kind.Contains("tree") || kind.Contains("palm") || kind.Contains("bush")) ? UnityEngine.Random.Range(0, 360) : _tAng, afloat = w, up = kind == "city_landing" ? TownPlan.Street - 0.4f : w ? TownPlan.Street : 0 }; }
+        TownPlan.Prop Thing(string kind, Vector2 at) { bool w = TownPlan.OnWater(kind); float g = kind == "city_footbridge_span" ? 2 : 4; return new TownPlan.Prop { id = TownEdits.NewId(), kind = kind, x = Mathf.Round(at.x * g) / g, y = Mathf.Round(at.y * g) / g, rot = !_tTurned && (kind.Contains("tree") || kind.Contains("palm") || kind.Contains("bush")) ? UnityEngine.Random.Range(0, 360) : _tAng, afloat = w, up = kind == "city_landing" || kind == "city_footbridge_span" ? TownPlan.Street - TownPlan.Sunk : w ? TownPlan.Street : 0 }; }
         static TownPlan.Building Fresh(TownPlan.Style s) { var b = new TownPlan.Building { style = s }; (b.w, b.d, b.floors) = s switch { TownPlan.Style.deco => (6, 4, 4), TownPlan.Style.canal => (2, 4, 4), TownPlan.Style.port => (6, 4, 2), TownPlan.Style.tall => (7, 6, 14), _ => (3, 3, 3) }; b.shop = s == TownPlan.Style.tall; return b; }
 
         void TownDrag(Keyboard kb, Mouse mouse, Vector2 m, float turn, ref string tip)

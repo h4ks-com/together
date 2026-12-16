@@ -299,7 +299,7 @@ namespace Together.AI
                     {
                         if (kv.Key == null || kv.Value == null) continue;
                         // (and a secret door she hasn't been shown is a wall until someone opens it)
-                        bool wall = kv.Key.Target.locked || (kv.Key.secret && kv.Key.State == 0 && !KnowsSecret(kv.Key));
+                        bool wall = IsWall(kv.Key);
                         if (kv.Value.enabled != wall) kv.Value.enabled = wall;
                     }
             }
@@ -1122,13 +1122,17 @@ RIGHT NOW (" + DateTime.Now.ToString("dddd HH:mm") + @")
                     else { o.center = d.transform.InverseTransformPoint(c.bounds.center); o.size = c.bounds.size; }
                     o.carving = true;
                     o.carveOnlyStationary = false;
-                    o.enabled = d.Target.locked || (d.secret && d.State == 0 && !KnowsSecret(d));
+                    o.enabled = IsWall(d);
                     _doorWalls[d] = o;
                 }
             }
             catch (Exception e) { Debug.LogWarning("[AI] couldn't map the house: " + e.Message); }
             FindHops();
         }
+
+        /// <summary>A door nobody can walk through now: locked, secret and not shown to her, or the half of the sliding
+        /// terrace door that is always glass (the way out is the other half).</summary>
+        bool IsWall(Door d) => d.worksAnother != null || d.Target.locked || (d.secret && d.State == 0 && !KnowsSecret(d));
 
         Task<string> WalkTo(Target t, float within) => InWater && PoolOf(_me.transform.position) != null ? OutThenWalk(t, within) : Walk(t, within);
         /// <summary>In the pool: out of it first.</summary>
@@ -1289,6 +1293,8 @@ RIGHT NOW (" + DateTime.Now.ToString("dddd HH:mm") + @")
             {
                 string hits = string.Join("; ", Physics.OverlapSphere(pos + Vector3.up * 0.8f, 0.9f, ~0, QueryTriggerInteraction.Ignore).Select(c => (c.transform.parent != null ? c.transform.parent.name + "/" : "") + c.name + " " + c.bounds.ToString("0.0")));
                 Debug.Log($"[TownAi] stuck at {PlanDoc.Plan(pos)} {pos.y:0.00}, corner {_corner} of {_corners.Length}: " + string.Join(" ", _corners.Skip(Mathf.Max(0, _corner - 2)).Take(7).Select(q => $"({PlanDoc.Plan(q).x:0.0},{PlanDoc.Plan(q).y:0.0},{q.y:0.0})")) + " beside " + hits);
+                var cc = _me.GetComponent<CharacterController>(); var go = to.normalized;
+                Debug.Log($"[TownAi] her feet: steps up to {cc.stepOffset:0.00} m, {(cc.isGrounded ? "on the ground" : "in the air")}{(_me.Airborne ? ", jumping" : "")}{(_me.Down ? ", lying down" : "")}, moving {_me.aiMove}; ahead at each height: " + string.Join(" ", new[] { 0.03f, 0.08f, 0.13f, 0.18f, 0.23f, 0.28f, 0.4f, 0.8f, 1.3f }.Select(h => $"{h:0.00}:" + (Physics.Raycast(pos + Vector3.up * h - go * 0.3f, go, out var q, 2f, ~0, QueryTriggerInteraction.Ignore) ? $"{q.distance - 0.3f:0.00}" : "-"))) + (Physics.Raycast(pos + Vector3.up * 1f, Vector3.down, out var und, 3f, ~0, QueryTriggerInteraction.Ignore) ? $"; under her {und.collider.name} at {und.point.y:0.00}" : "; nothing under her"));
             }
             if (_stuckFor > 6f) Finish("you got stuck on the way to " + (_walkTarget != null ? _walkTarget.name : "it"));
             else if (Time.time - _walkStarted > _walkLimit) Finish("it was taking too long, so you stopped");

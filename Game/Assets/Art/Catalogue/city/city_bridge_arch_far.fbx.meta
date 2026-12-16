@@ -7,6 +7,16 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: metal_city_iron
+    second: {fileID: 2100000, guid: 34b13ae005e1900468daab70e1855608, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: stone_city_brick
+    second: {fileID: 2100000, guid: fdc8d060111a33644858925c17186969, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: stone_city_cream
     second: {fileID: 2100000, guid: 425439fbef1ec494ab838b4f8c024da1, type: 2}
   - first:
@@ -14,6 +24,11 @@ ModelImporter:
       assembly: UnityEngine.CoreModule
       name: stone_city_grey
     second: {fileID: 2100000, guid: e4a5baa272a46054d8dff60518c90117, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: stone_city_setts
+    second: {fileID: 2100000, guid: 68d401e93a5980f4c8adaad0672b9e5c, type: 2}
   materials:
     materialImportMode: 1
     materialName: 0

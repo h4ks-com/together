@@ -663,16 +663,18 @@
    "cat": "city",
    "name": "stone arch bridge over an eight metre canal",
    "size": [
-    10.1,
-    3.0,
-    7.25
+    15.46,
+    3.72,
+    5.88
    ],
-   "tris": 2208,
+   "tris": 15000,
    "materials": {
-    "stone_city_cream": "#E6DCC6",
+    "stone_city_brick": "#A8593F",
+    "stone_city_setts": "#9C948F",
     "stone_city_grey": "#B9B5AE",
-    "paint_city_butter": "#F2D98B",
+    "stone_city_cream": "#E6DCC6",
     "metal_city_iron": "#3B3F4A",
+    "metal_city_brass": "#CFA95C",
     "lamp_bulb": "#FFF1C2"
    },
    "fbx": "Assets/Art/Catalogue/city/city_bridge_arch.fbx",
@@ -683,13 +685,16 @@
    "cat": "city",
    "name": "stone arch bridge over an eight metre canal (far version)",
    "size": [
-    10.0,
-    2.8,
-    5.57
+    15.231,
+    3.48,
+    4.02
    ],
-   "tris": 96,
+   "tris": 256,
    "materials": {
-    "stone_city_cream": "#E6DCC6"
+    "stone_city_brick": "#A8593F",
+    "stone_city_setts": "#9C948F",
+    "stone_city_cream": "#E6DCC6",
+    "metal_city_iron": "#3B3F4A"
    },
    "fbx": "Assets/Art/Catalogue/city/city_bridge_arch_far.fbx",
    "thumb": "Art/catalogue/final/city/city_bridge_arch_far.png"

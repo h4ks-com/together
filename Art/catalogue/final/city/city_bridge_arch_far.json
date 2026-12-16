@@ -2,14 +2,17 @@
  "id": "city_bridge_arch_far",
  "cat": "city",
  "size": [
-  10.0,
-  2.8,
-  5.57
+  15.231,
+  3.48,
+  4.02
  ],
- "tris": 96,
- "tris_modelled": 96,
+ "tris": 256,
+ "tris_modelled": 1536,
  "materials": {
-  "stone_city_cream": "#E6DCC6"
+  "stone_city_brick": "#A8593F",
+  "stone_city_setts": "#9C948F",
+  "stone_city_cream": "#E6DCC6",
+  "metal_city_iron": "#3B3F4A"
  },
  "marks": {}
 }

@@ -125,31 +125,32 @@ namespace Together.Town
 
         /// <summary>The walls of a building, all its pieces: in its own space (z out of the front door, the doorstep at 0).
         /// near: every moulding on the lower floors; else the plain versions.</summary>
-        public static TownMesh Walls(TownPlan.Building b, bool near)
+        public static TownMesh Walls(TownPlan.Building b, bool near, float[] hid = null)
         {
+            hid = hid ?? new float[4]; bool Gone(int side, float upTo) => hid[side & 3] >= upTo - 0.05f;      // (a neighbour stands against it)
             var m = new TownMesh(); var paint = PaintOf(b); string st = "city_" + b.style + "_";
             int front = b.w > 3 && b.seed % 3 != 0 ? b.w / 2 : b.seed % b.w, bal = 2 + b.seed % 3;
             for (int f = 0; f < b.floors; f++)
             {
-                float y = f == 0 ? 0 : 4f + (f - 1) * 3.2f; string far = near && f < 6 ? "" : "_far";
+                float y = f == 0 ? 0 : 4f + (f - 1) * 3.2f; string far = near && f < 10 ? "" : "_far"; float up = y + (f == 0 ? 4f : 3.2f);
                 for (int side = 0; side < 4; side++)
                 {
                     int n = side % 2 == 0 ? b.w : b.d; float half = n * 1.5f, o = (side % 2 == 0 ? b.D : b.W) / 2;
-                    for (int k = 0; k < n; k++)
+                    if (!Gone(side, up)) for (int k = 0; k < n; k++)
                     {
                         uint h = Hash(b.seed + side * 31, k, f); string id;
                         if (f == 0) id = side == 0 ? (k == front ? "g_door" : b.shop ? "g_shop" : "g_window") : side == 2 && k == n / 2 ? "g_door" : "g_window";
                         else { bool stack = (k + b.seed) % bal == 0; id = side == 0 && stack && (f + b.seed) % 2 == 0 ? "u_balcony" : (Hash(b.seed, k, side) & 3) == 0 ? "u_window2" : "u_window"; }
                         Add(m, Get(st + id + far), Turn(new Vector3(half - 1.5f - k * 3, y, o), side), side, paint, (byte)(1 + h % 199));
                     }
-                    Add(m, Get(st + (f == 0 ? "g_corner" : "u_corner") + far), Turn(new Vector3(half, y, o), side), side, paint, 0);
+                    if (!Gone(side, up) || !Gone(side + 1, up)) Add(m, Get(st + (f == 0 ? "g_corner" : "u_corner") + far), Turn(new Vector3(half, y, o), side), side, paint, 0);
                 }
             }
-            float top = b.Height; string tf = near && b.floors <= 7 ? "" : "_far";
+            float top = b.Height; string tf = near && b.floors <= 10 ? "" : "_far";
             for (int side = 0; side < 4; side++)
             {
                 int n = side % 2 == 0 ? b.w : b.d; float half = n * 1.5f, o = (side % 2 == 0 ? b.D : b.W) / 2;
-                for (int k = 0; k < n; k++) Add(m, Get(st + "top" + tf), Turn(new Vector3(half - 1.5f - k * 3, top, o), side), side, paint, 0);
+                if (!Gone(side, top + 1)) for (int k = 0; k < n; k++) Add(m, Get(st + "top" + tf), Turn(new Vector3(half - 1.5f - k * 3, top, o), side), side, paint, 0);
                 Add(m, Get(st + "top_corner" + tf), Turn(new Vector3(half, top, o), side), side, paint, 0);
             }
             if (b.style == TownPlan.Style.canal) Add(m, Get(st + (b.seed % 3 == 0 ? "roof_b" : "roof_a")), new Vector3(0, top + 0.4f, b.D / 2), 0, paint, (byte)(1 + b.seed % 199));

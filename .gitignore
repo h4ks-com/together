@@ -101,3 +101,6 @@ storetest/
 /Items/
 /Build*/
 /Tools_linux/
+
+# ---- the town surfaces, painted by Art/town/skins.js
+/Art/town/skins/

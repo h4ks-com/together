@@ -210,7 +210,8 @@ public static partial class TogetherExtras
                 "3. Put your .vrm avatars in the Avatars folder.\n\n" +
                 "Everything it needs is in the folder: captions, the TV, the radios, casting. Choosing a file (your avatar, a\n" +
                 "photo) uses zenity, which Mint has already; if no window opens:  sudo apt install zenity\n\n" +
-                "Your graphics card needs its usual driver. On Mint with an NVIDIA card: Driver Manager, the recommended one.\n\n" +
+                "Your graphics card needs its usual driver. On Mint with an NVIDIA card: Driver Manager, the recommended one.\n" +
+                "If the picture stays black or the game closes straight away, start it the older way, in a terminal:\n      ./play.sh -force-glcore\n\n" +
                 "If something doesn't work, please send this file:\n      ~/.config/unity3d/Together/Together/Player.log\n");
             Debug.Log($"[Together] Linux game built: {dir} ({report.summary.totalSize / (1024 * 1024)} MB; {put} browser files put in)");
         }

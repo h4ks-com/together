@@ -43,9 +43,21 @@ namespace Together.Town
         public class Line { public string id, kind, name; public List<Vector2> pts = new List<Vector2>(); public bool loop; public List<(string name, float s)> stops = new List<(string, float)>(); /* boats: how far aside they draw in at each stop, and over what length */ public List<(Vector2 side, float off, float len)> quays = new List<(Vector2, float, float)>(); }
         /// <summary>Ground made level (under the cable car's stations).</summary>
         public readonly List<(Vector2 p, float r, float z)> flats = new List<(Vector2, float, float)>();
+        /// <summary>Ground brought to the height of the paths, at the feet of the long footbridges.</summary>
+        public readonly List<(Vector2 p, float r)> level = new List<(Vector2, float)>();
         /// <summary>The cable car's pylons: where, and along which line.</summary>
         public readonly List<(Vector2 p, Vector2 dir, string line)> pylons = new List<(Vector2, Vector2, string)>();
         public class Place { public string name, alias; public Vector2 at; }
+        /// <summary>A humpback bridge: half its length, how high its crest stands over its feet, and its curve between
+        /// (the same one its model is made by: citythings.py).</summary>
+        public const float ArchHalf = 7.6f, ArchRise = 1.72f;
+        public static float ArchHeight(float x)
+        {
+            float s = ArchRise / 6.2f, d = ArchHalf - Mathf.Abs(x), e = d - 6f;
+            return d <= 0 ? 0 : d < 1.2f ? s * d * d / 2.4f : d < 6f ? s * (d - 0.6f) : s * (5.4f + e - e * e / 3.2f);
+        }
+        /// <summary>A footbridge is laid this far into the ground, so its planks are level with the path: nothing to step over.</summary>
+        public const float Sunk = 0.40f;
         public class Bridge { public Vector2 a, b; public float w = 1.9f, deck; public bool arch; }
 
         public readonly List<Building> buildings = new List<Building>();
@@ -148,13 +160,13 @@ namespace Together.Town
         }
         static Vector2 Way(Prop q) => Dir(q.rot);
         /// <summary>A piece of bridge put down by hand can be walked over; one taken away can't any more.</summary>
-        public void Bridged(Prop q) { if (q.kind != "city_bridge_arch" && q.kind != "city_footbridge_span") return; bool a = q.kind == "city_bridge_arch"; var d = Way(q) * (a ? 5 : 3); bridges.Add(new Bridge { a = q.P - d, b = q.P + d, w = a ? 2.4f : 1.9f, deck = q.up + (a ? 2.5f : 0.42f), arch = a }); }
+        public void Bridged(Prop q) { if (q.kind != "city_bridge_arch" && q.kind != "city_footbridge_span") return; bool a = q.kind == "city_bridge_arch"; var d = Way(q) * (a ? ArchHalf : 3); bridges.Add(new Bridge { a = q.P - d, b = q.P + d, w = a ? 2.6f : 1.9f, deck = q.up + (a ? ArchRise : 0.42f), arch = a }); }
         public void Unbridge(Prop q)
         {
-            if (q.kind != "city_bridge_arch" && q.kind != "city_footbridge_span") return; float h = q.kind == "city_bridge_arch" ? 5 : 3;
+            if (q.kind != "city_bridge_arch" && q.kind != "city_footbridge_span") return; float h = q.kind == "city_bridge_arch" ? ArchHalf : 3;
             for (int i = bridges.Count - 1; i >= 0; i--)
             {
-                var r = bridges[i]; var d = (r.b - r.a).normalized; float len = (r.b - r.a).magnitude, t = Vector2.Dot(q.P - r.a, d); if (t < 0 || t > len || (r.a + d * t - q.P).magnitude > 0.6f || r.arch != (h == 5)) continue;
+                var r = bridges[i]; var d = (r.b - r.a).normalized; float len = (r.b - r.a).magnitude, t = Vector2.Dot(q.P - r.a, d); if (t < 0 || t > len || (r.a + d * t - q.P).magnitude > 0.6f || r.arch != (h > 5)) continue;
                 bridges.RemoveAt(i); if (t - h > 1) bridges.Add(new Bridge { a = r.a, b = r.a + d * (t - h), w = r.w, deck = r.deck }); if (len - t - h > 1) bridges.Add(new Bridge { a = r.a + d * (t + h), b = r.b, w = r.w, deck = r.deck }); return;
             }
         }
@@ -196,13 +208,13 @@ namespace Together.Town
         // a footbridge of six metre spans, from bank to bank
         void Span(Vector2 a, Vector2 b, string name, params float[] gates)
         {
-            int n = Mathf.CeilToInt((b - a).magnitude / 6f); var d = (b - a).normalized; float deck = Street + 0.42f;
-            // (a stone arch, ten metres long, where boats go under)
-            float at = 0, all = (b - a).magnitude; var arches = new List<float>();
-            void Flat(float to) { if (to - at < 1) return; float from = at; for (; at < to - 1; at += 6) props.Add(new Prop { id = "p" + props.Count, kind = "city_footbridge_span", x = a.x + d.x * (at + 3), y = a.y + d.y * (at + 3), rot = Ang(d), up = Street, afloat = true }); bridges.Add(new Bridge { a = a + d * from, b = a + d * at, deck = deck }); }
-            foreach (float g in gates) { Flat(g - 5); var c = a + d * (at + 5); arches.Add(at + 5); props.Add(new Prop { id = "p" + props.Count, kind = "city_bridge_arch", x = c.x, y = c.y, rot = Ang(d), up = deck, afloat = true }); bridges.Add(new Bridge { a = c - d * 5, b = c + d * 5, w = 2.4f, deck = deck + 2.5f, arch = true }); at += 10; }
-            Flat(all);
-            for (float s = 0; s <= at; s += 36) if (!arches.Exists(g => Mathf.Abs(g - s) < 6)) props.Add(new Prop { id = "p" + props.Count, kind = "city_lamp_prom", x = a.x + d.x * s - d.y * 0.82f, y = a.y + d.y * s + d.x * 0.82f, rot = Ang(d), up = deck - 0.02f, afloat = true });
+            int n = Mathf.CeilToInt((b - a).magnitude / 6f); var d = (b - a).normalized; float deck = Street + 0.42f - Sunk;
+            // (a humpback arch where boats go under; the first length starts as far back on the land as puts it over them)
+            float at = gates.Length > 0 ? -Mathf.Repeat(6 - Mathf.Repeat(gates[0] - ArchHalf, 6), 6) : 0, all = (b - a).magnitude; var arches = new List<float>();
+            void Flat(float to) { if (to - at < 1) return; float from = at; for (; at < to - 1; at += 6) props.Add(new Prop { id = "p" + props.Count, kind = "city_footbridge_span", x = a.x + d.x * (at + 3), y = a.y + d.y * (at + 3), rot = Ang(d), up = Street - Sunk, afloat = true }); bridges.Add(new Bridge { a = a + d * from, b = a + d * at, deck = deck }); }
+            foreach (float g in gates) { Flat(g - ArchHalf); var c = a + d * (at + ArchHalf); arches.Add(at + ArchHalf); props.Add(new Prop { id = "p" + props.Count, kind = "city_bridge_arch", x = c.x, y = c.y, rot = Ang(d), up = deck, afloat = true }); bridges.Add(new Bridge { a = c - d * ArchHalf, b = c + d * ArchHalf, w = 2.6f, deck = deck + ArchRise, arch = true }); at += 2 * ArchHalf; }
+            Flat(all); foreach (float e in new[] { -3.5f, all + 3.5f }) level.Add((a + d * e, 5.5f));
+            for (float s = 0; s <= at; s += 36) if (!arches.Exists(g => Mathf.Abs(g - s) < ArchHalf + 1)) props.Add(new Prop { id = "p" + props.Count, kind = "city_lamp_prom", x = a.x + d.x * s - d.y * 0.82f, y = a.y + d.y * s + d.x * 0.82f, rot = Ang(d), up = deck - 0.02f, afloat = true });
             places.Add(new Place { name = name, alias = "bridge footbridge", at = a + d * 2 });
         }
 
@@ -406,7 +418,7 @@ namespace Together.Town
         {
             foreach (var b in bridges) if (b.arch && ((b.a + b.b) / 2 - c).magnitude < 3) return;
             var d = Dir(rot); props.Add(new Prop { id = "p" + props.Count, kind = "city_bridge_arch", x = c.x, y = c.y, rot = rot, up = Street, afloat = true });
-            bridges.Add(new Bridge { a = c - d * 5, b = c + d * 5, w = 2.4f, deck = Street + 2.5f, arch = true });
+            bridges.Add(new Bridge { a = c - d * ArchHalf, b = c + d * ArchHalf, w = 2.6f, deck = Street + ArchRise, arch = true });
         }
 
         public static Vector2 At(Line l, float s, out Vector2 dir)
@@ -425,7 +437,15 @@ namespace Together.Town
             bool Tall(string k) => k.Contains("tree") || k.Contains("palm") || k == "city_pine" || k == "city_cypress" || k.Contains("lamp") || k == "city_statue";
             foreach (var l in lines) if (l.kind == "cable") props.RemoveAll(q => !q.afloat && Tall(q.kind) && Seg(q.P, l.pts[0], l.pts[1]) < 5.5f);
             var tram = lines[0]; for (int i = 0; i < tram.pts.Count; i++) { Vector2 a = tram.pts[i], b = tram.pts[(i + 1) % tram.pts.Count]; props.RemoveAll(q => !q.afloat && Seg(q.P, a, b) < (q.kind.Contains("tree") ? 3.4f : 2.4f)); }
-            Reindex();
+            // nothing stands on a bridge, or in the way onto one
+            foreach (var b in bridges) if (b.arch) { var d = (b.b - b.a).normalized; float l = (b.b - b.a).magnitude; props.RemoveAll(q => { if (q.afloat || q.kind == "city_bridge_arch") return false; float t = Vector2.Dot(q.P - b.a, d); return t > -1.6f && t < l + 1.6f && Mathf.Abs(Vector2.Dot(q.P - b.a, new Vector2(-d.y, d.x))) < 2.3f; }); }
+            Reindex(); Name();
+        }
+        // every building and thing is called after where it stands, so changes saved by name still fit after the plan grows
+        void Name()
+        {
+            var had = new HashSet<string>(); string Of(char c, float x, float y) { string s = c + Mathf.RoundToInt(x * 2) .ToString() + "." + Mathf.RoundToInt(y * 2); while (!had.Add(s)) s += "+"; return s; }
+            foreach (var b in buildings) b.id = Of('b', b.x, b.y); foreach (var q in props) q.id = Of('p', q.x, q.y);
         }
 
         void OldTown()

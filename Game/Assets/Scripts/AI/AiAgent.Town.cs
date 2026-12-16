@@ -196,6 +196,17 @@ namespace Together.AI
             IEnumerator Try(string name, JObject a, float limit, System.Action<string> done) { var job = Do(name, a); float b = Time.time; while (!job.IsCompleted && Time.time - b < limit) yield return null; string r = job.IsCompleted ? job.IsFaulted ? "FAULT " + job.Exception.InnerException : job.Result : "(still busy)"; b = Time.time; while (_corners != null && Time.time - b < limit) yield return null; done(r); }
             float hb = Time.time; while ((_hopFinding != null || _hopLinks.Count == 0) && Time.time - hb < 120) yield return null;
             string said = ""; void Keep(string s) => said = s; var sw = new System.Diagnostics.Stopwatch();
+            // only the canal bridge (a quick look): over its steps, and once more straight after a jump
+            if (System.Environment.GetCommandLineArgs().Contains("-tg-ai-bridge"))
+            {
+                for (int go = 0; go < 4; go++)
+                {
+                    Time.timeScale = go % 2 == 0 ? 1 : 3; _me.Warp(PlanDoc.World(-312, 738, 0.1f)); yield return new WaitForSeconds(1); if (go > 1) { _me.JumpNow(); yield return new WaitForSeconds(1.5f); }
+                    var cc = _me.GetComponent<CharacterController>(); string was = $"steps up to {cc.stepOffset:0.00} m, {(cc.isGrounded ? "on the ground" : "in the air")}"; yield return Try("walk_to", new JObject { ["target"] = "Lily Quay" }, 40, Keep); var e = PlanDoc.Plan(_me.transform.position);
+                    Say(e.y > 755, $"over the bridge (time x{Time.timeScale:0}{(go > 1 ? ", after a jump" : "")}): at {e} {_me.transform.position.y:0.00}, {was}"); if (_walk != null) { var w = _walk; _walk = null; _corners = null; _me.aiMove = Vector3.zero; w.TrySetResult("the test goes on"); } yield return new WaitForSeconds(0.5f);
+                }
+                Time.timeScale = 1; Debug.Log("[TownAi] done: " + (bad == 0 ? "everything as it should be" : bad + " wrong")); yield break;
+            }
             foreach (var (to, limit) in new[] { ("Lily Quay", 700f), ("the front gate", 700f) })
             {
                 sw.Restart(); var t = Find(to); long ms = sw.ElapsedMilliseconds; var at = _me.transform.position; float b = Time.time; yield return Try("walk_to", new JObject { ["target"] = to }, limit, Keep); float far = t == null ? -1 : Flat(_me.transform.position - t.point).magnitude; Say(t != null && far < 3f, $"walked to {to}: \"{said}\", {_wayLong:0} m in {Time.time - b:0} s, ended {far:0.0} m from it, {StreetWhere(_me.transform.position)}, stuck {_stuckFor:0.0} ({ms} ms to find)");
