@@ -1,0 +1,43 @@
+{
+ "id": "city_ferris",
+ "cat": "city",
+ "size": [
+  14.0,
+  10.1,
+  15.85
+ ],
+ "tris": 1836,
+ "tris_modelled": 1836,
+ "materials": {
+  "paint_city_sage": "#8FBFB0",
+  "stone_city_grey": "#B9B5AE",
+  "metal_city_iron": "#3B3F4A",
+  "stone_city_cream": "#E6DCC6",
+  "wood_city_teak": "#C28F57",
+  "paint_city_white": "#F7F4EC",
+  "paint_city_pink": "#EDB7C4",
+  "glass_clear": "#CFE6EE",
+  "wood_city_pale": "#D9B98A",
+  "paint_city_coral": "#E8917F",
+  "paint_city_navy": "#3F5878",
+  "paint_city_butter": "#F2D98B",
+  "lamp_bulb": "#FFF1C2"
+ },
+ "marks": {
+  "axle": [
+   0.5,
+   0.972,
+   0.228
+  ],
+  "board": [
+   0.5,
+   0.049,
+   0.624
+  ],
+  "front": [
+   0.5,
+   0.0,
+   1.02
+  ]
+ }
+}

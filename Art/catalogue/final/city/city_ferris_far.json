@@ -1,0 +1,18 @@
+{
+ "id": "city_ferris_far",
+ "cat": "city",
+ "size": [
+  13.201,
+  8.15,
+  15.5
+ ],
+ "tris": 64,
+ "tris_modelled": 64,
+ "materials": {
+  "paint_city_sage": "#8FBFB0",
+  "metal_city_iron": "#3B3F4A",
+  "stone_city_cream": "#E6DCC6",
+  "paint_city_pink": "#EDB7C4"
+ },
+ "marks": {}
+}

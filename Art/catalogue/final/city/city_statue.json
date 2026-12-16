@@ -1,0 +1,34 @@
+{
+ "id": "city_statue",
+ "cat": "city",
+ "size": [
+  2.6,
+  2.6,
+  4.62
+ ],
+ "tris": 2444,
+ "tris_modelled": 2444,
+ "materials": {
+  "stone_city_grey": "#B9B5AE",
+  "stone_city_cream": "#E6DCC6",
+  "paint_city_butter": "#F2D98B",
+  "paint_city_mint": "#B5DEC6",
+  "paint_city_sage": "#8FBFB0",
+  "metal_city_brass": "#CFA95C",
+  "lamp_bulb": "#FFF1C2",
+  "paint_city_cream": "#F2E8CF",
+  "fabric_city_rope": "#D8C9A0"
+ },
+ "marks": {
+  "light": [
+   0.362,
+   0.974,
+   0.596
+  ],
+  "front": [
+   0.5,
+   0.0,
+   1.115
+  ]
+ }
+}

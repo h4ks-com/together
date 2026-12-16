@@ -1,0 +1,16 @@
+{
+ "id": "city_bridge_arch_far",
+ "cat": "city",
+ "size": [
+  10.0,
+  2.8,
+  4.7
+ ],
+ "tris": 88,
+ "tris_modelled": 88,
+ "materials": {
+  "stone_city_cream": "#E6DCC6",
+  "stone_city_grey": "#B9B5AE"
+ },
+ "marks": {}
+}

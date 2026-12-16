@@ -1,0 +1,23 @@
+{
+ "id": "city_bollard",
+ "cat": "city",
+ "size": [
+  0.4,
+  0.4,
+  0.6
+ ],
+ "tris": 852,
+ "tris_modelled": 852,
+ "materials": {
+  "metal_city_iron": "#3B3F4A",
+  "metal_city_brass": "#CFA95C",
+  "fabric_city_rope": "#D8C9A0"
+ },
+ "marks": {
+  "front": [
+   0.5,
+   0.0,
+   1.5
+  ]
+ }
+}

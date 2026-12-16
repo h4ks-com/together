@@ -1,0 +1,55 @@
+{
+ "id": "city_ferris_cabin",
+ "cat": "city",
+ "size": [
+  2.6,
+  2.6,
+  2.79
+ ],
+ "tris": 1816,
+ "tris_modelled": 1816,
+ "materials": {
+  "paint_city_sage": "#8FBFB0",
+  "wood_city_teak": "#C28F57",
+  "paint_city_coral": "#E8917F",
+  "glass_clear": "#CFE6EE",
+  "paint_city_cream": "#F2E8CF",
+  "metal_city_chrome": "#D5DAE0",
+  "paint_city_sky": "#8DB8DE",
+  "metal_city_iron": "#3B3F4A",
+  "metal_city_brass": "#CFA95C",
+  "lamp_bulb": "#FFF1C2"
+ },
+ "marks": {
+  "seat_0": [
+   0.76,
+   0.222,
+   0.405
+  ],
+  "seat_1": [
+   0.595,
+   0.222,
+   0.24
+  ],
+  "seat_2": [
+   0.362,
+   0.222,
+   0.26
+  ],
+  "seat_3": [
+   0.227,
+   0.222,
+   0.452
+  ],
+  "pivot": [
+   0.5,
+   0.957,
+   0.5
+  ],
+  "door": [
+   0.5,
+   0.057,
+   0.915
+  ]
+ }
+}

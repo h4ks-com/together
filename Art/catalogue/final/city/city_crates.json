@@ -1,0 +1,29 @@
+{
+ "id": "city_crates",
+ "cat": "city",
+ "size": [
+  1.834,
+  1.191,
+  1.11
+ ],
+ "tris": 2260,
+ "tris_modelled": 2260,
+ "materials": {
+  "wood_city_teak": "#C28F57",
+  "wood_city_pale": "#D9B98A",
+  "paint_city_coral": "#E8917F",
+  "paint_city_sky": "#8DB8DE",
+  "paint_city_butter": "#F2D98B",
+  "paint_city_mint": "#B5DEC6",
+  "paint_city_pink": "#EDB7C4",
+  "fabric_city_canvas": "#F4EEDC",
+  "fabric_city_rope": "#D8C9A0"
+ },
+ "marks": {
+  "front": [
+   0.55,
+   0.0,
+   1.294
+  ]
+ }
+}

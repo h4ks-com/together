@@ -1,0 +1,41 @@
+{
+ "id": "city_crane",
+ "cat": "city",
+ "size": [
+  3.1,
+  8.842,
+  9.114
+ ],
+ "tris": 3516,
+ "tris_modelled": 3516,
+ "materials": {
+  "stone_city_grey": "#B9B5AE",
+  "metal_city_iron": "#3B3F4A",
+  "metal_city_brass": "#CFA95C",
+  "paint_city_sage": "#8FBFB0",
+  "paint_city_coral": "#E8917F",
+  "wood_city_dark": "#6B4A36",
+  "glass_clear": "#CFE6EE",
+  "paint_city_cream": "#F2E8CF",
+  "paint_city_navy": "#3F5878",
+  "fabric_city_rope": "#D8C9A0",
+  "paint_city_red": "#D9544F"
+ },
+ "marks": {
+  "hook": [
+   0.5,
+   0.461,
+   0.984
+  ],
+  "front": [
+   0.5,
+   0.0,
+   0.667
+  ],
+  "operator": [
+   0.5,
+   0.287,
+   0.26
+  ]
+ }
+}

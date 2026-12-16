@@ -1,0 +1,16 @@
+{
+ "id": "city_ferris_wheel_far",
+ "cat": "city",
+ "size": [
+  28.346,
+  2.0,
+  28.346
+ ],
+ "tris": 128,
+ "tris_modelled": 128,
+ "materials": {
+  "paint_city_white": "#F7F4EC",
+  "metal_city_iron": "#3B3F4A"
+ },
+ "marks": {}
+}

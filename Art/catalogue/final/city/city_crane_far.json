@@ -1,0 +1,19 @@
+{
+ "id": "city_crane_far",
+ "cat": "city",
+ "size": [
+  3.1,
+  8.726,
+  9.006
+ ],
+ "tris": 88,
+ "tris_modelled": 88,
+ "materials": {
+  "stone_city_grey": "#B9B5AE",
+  "paint_city_sage": "#8FBFB0",
+  "paint_city_coral": "#E8917F",
+  "fabric_city_rope": "#D8C9A0",
+  "metal_city_iron": "#3B3F4A"
+ },
+ "marks": {}
+}

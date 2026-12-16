@@ -1,0 +1,17 @@
+{
+ "id": "city_statue_far",
+ "cat": "city",
+ "size": [
+  2.6,
+  2.6,
+  4.1
+ ],
+ "tris": 72,
+ "tris_modelled": 72,
+ "materials": {
+  "stone_city_grey": "#B9B5AE",
+  "stone_city_cream": "#E6DCC6",
+  "paint_city_mint": "#B5DEC6"
+ },
+ "marks": {}
+}
