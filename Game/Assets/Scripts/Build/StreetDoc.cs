@@ -165,10 +165,13 @@ namespace Together.Build
         }
 
         /// <summary>What is wrong with the map, in words (null: nothing).</summary>
+        const string Far = "The town begins there: roads and plots stay in your own quarter.";
+        static bool InQuarter(Vector2 p) => Together.Town.Town.One == null || Together.Town.TownPlan.Ours(p, 6);
         public string Problem(Plot p)
         {
             if (p.W < 6 || p.D < 6) return "A plot needs to be at least 6 m each way.";
             if (p.Rect.Overlaps(Home)) return "That is the first house's garden.";
+            if (!InQuarter(new Vector2(p.x0, p.y0)) || !InQuarter(new Vector2(p.x1, p.y1))) return Far;
             foreach (var o in plots) if (o != p && o.Rect.Overlaps(p.Rect)) return "Another plot is there.";
             foreach (var c in new[] { new Vector2(p.x0, p.y0), new Vector2(p.x1, p.y0), new Vector2(p.x0, p.y1), new Vector2(p.x1, p.y1), p.Centre,
                                       new Vector2((p.x0 + p.x1) / 2, p.y0), new Vector2((p.x0 + p.x1) / 2, p.y1), new Vector2(p.x0, (p.y0 + p.y1) / 2), new Vector2(p.x1, (p.y0 + p.y1) / 2) })
@@ -179,6 +182,7 @@ namespace Together.Build
         public string Problem(Road r)
         {
             if (r.pts.Count < 2 || r.Length < 4) return "A road needs some length.";
+            if (r.pts.Exists(q => !InQuarter(q))) return Far;
             for (int i = 1; i < r.pts.Count; i++)
             {
                 int n = Mathf.CeilToInt(Vector2.Distance(r.pts[i - 1], r.pts[i]) / 1f);

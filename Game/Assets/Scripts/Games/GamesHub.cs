@@ -226,6 +226,10 @@ namespace Together.Games
                     if (from != RelayProtocol.HostId) break;      // and the street
                     Together.Build.Street.Heard(header, data);
                     break;
+                case "town":
+                    if (from != RelayProtocol.HostId) break;      // and what is changed on the island
+                    Together.Town.TownEdits.Heard(data);
+                    break;
                 case "gamesall":
                     if (from != RelayProtocol.HostId) break;
                     ReadExtras(JObject.Parse(header));
@@ -252,6 +256,7 @@ namespace Together.Games
             Debug.Log($"[Games] telling {id} how the games stand ({Mess.PaintMarks} splashes, {PoolTable.All.Count} pool tables)");
             Together.Build.YourHouse.SendTo(id);
             Together.Build.Street.SendTo(id);
+            Together.Town.TownEdits.SendTo(id);
             _net.SendEnvelope(id, "gamesall", Extras().ToString(Newtonsoft.Json.Formatting.None), Mess.Pack(true));
             foreach (var t in PoolTable.All) t.SendStateTo(id);
             foreach (var m in MahjongTable.All) m.SendStateTo(id);
@@ -342,6 +347,7 @@ namespace Together.Games
         {
             Together.Build.YourHouse.LoadMine();
             Together.Build.Street.LoadMine();
+            Together.Town.TownEdits.LoadMine();
             if (!HouseLayout.SaveEnabled) { Mess.Unpack(null, false); return; }
             try
             {

@@ -19,7 +19,7 @@ namespace Together.Town
         public static readonly PlanDoc.Rect4 Keep = new PlanDoc.Rect4(-150, -180, 200, 140);
 
         public enum Style { old, deco, canal, port, tall }
-        public enum Cover { Flag, Cobble, Sand, Grass }
+        public enum Cover { Flag, Cobble, Sand, Grass, None }
 
         public class Building
         {
@@ -38,7 +38,8 @@ namespace Together.Town
             public Building Copy() => (Building)MemberwiseClone();
         }
         public class Prop { public string id, kind; public float x, y, rot; public float up; public bool afloat; public Vector2 P => new Vector2(x, y); public Prop Copy() => (Prop)MemberwiseClone(); }
-        public struct Strip { public Vector2 a, b; public float w; public Cover cover; }
+        /// <summary>Paving from a to b. On top: laid by hand, over whatever was there.</summary>
+        public struct Strip { public float ax, ay, bx, by, w; public Cover cover; public bool top; [Newtonsoft.Json.JsonIgnore] public Vector2 a { get => new Vector2(ax, ay); set { ax = value.x; ay = value.y; } } [Newtonsoft.Json.JsonIgnore] public Vector2 b { get => new Vector2(bx, by); set { bx = value.x; by = value.y; } } public bool Same(Strip o) => ax == o.ax && ay == o.ay && bx == o.bx && by == o.by && w == o.w && cover == o.cover && top == o.top; }
         public class Line { public string id, kind, name; public List<Vector2> pts = new List<Vector2>(); public bool loop; public List<(string name, float s)> stops = new List<(string, float)>(); /* boats: how far aside they draw in at each stop, and over what length */ public List<(Vector2 side, float off, float len)> quays = new List<(Vector2, float, float)>(); }
         /// <summary>Ground made level (under the cable car's stations).</summary>
         public readonly List<(Vector2 p, float r, float z)> flats = new List<(Vector2, float, float)>();
@@ -133,6 +134,29 @@ namespace Together.Town
             var (cx, cy) = Cell(b.Centre);
             for (int i = -1; i <= 1; i++) for (int j = -1; j <= 1; j++) if (_near.TryGetValue((cx + i, cy + j), out var l)) foreach (var o in l) if (o != not && o.id != b.id && Overlap(b, o)) return "Another building is there.";
             return null;
+        }
+        /// <summary>The building at a spot on the map.</summary>
+        public Building At(Vector2 p, float m = 0) { var (cx, cy) = Cell(p); for (int i = -1; i <= 1; i++) for (int j = -1; j <= 1; j++) if (_near.TryGetValue((cx + i, cy + j), out var l)) foreach (var b in l) if (b.Contains(p, m)) return b; return null; }
+        public static bool OnWater(string kind) => kind == "city_bridge_arch" || kind == "city_footbridge_span" || kind == "city_landing";
+        public static bool Ours(Vector2 p, float m = 0) => p.x > Keep.x0 + m && p.x < Keep.x1 - m && p.y > Keep.y0 + m && p.y < Keep.y1 - m;
+        /// <summary>May a thing stand here? Null: yes; else why not.</summary>
+        public string Problem(Prop q)
+        {
+            if (OnWater(q.kind)) return null; if (Ours(q.P)) return "That belongs to the street: use its own things there.";
+            if (Shore(q.P) < 0.5f) return "That's in the water."; foreach (var c in cuts) if (q.x > c.x0 && q.x < c.x1 && q.y > c.y0 && q.y < c.y1) return "That's in a canal.";
+            var tram = lines[0]; for (int i = 0; i < tram.pts.Count; i++) if (Seg(q.P, tram.pts[i], tram.pts[(i + 1) % tram.pts.Count]) < 1.9f) return "The tram runs there."; return null;
+        }
+        static Vector2 Way(Prop q) => Dir(q.rot);
+        /// <summary>A piece of bridge put down by hand can be walked over; one taken away can't any more.</summary>
+        public void Bridged(Prop q) { if (q.kind != "city_bridge_arch" && q.kind != "city_footbridge_span") return; bool a = q.kind == "city_bridge_arch"; var d = Way(q) * (a ? 5 : 3); bridges.Add(new Bridge { a = q.P - d, b = q.P + d, w = a ? 2.4f : 1.9f, deck = q.up + (a ? 2.5f : 0.42f), arch = a }); }
+        public void Unbridge(Prop q)
+        {
+            if (q.kind != "city_bridge_arch" && q.kind != "city_footbridge_span") return; float h = q.kind == "city_bridge_arch" ? 5 : 3;
+            for (int i = bridges.Count - 1; i >= 0; i--)
+            {
+                var r = bridges[i]; var d = (r.b - r.a).normalized; float len = (r.b - r.a).magnitude, t = Vector2.Dot(q.P - r.a, d); if (t < 0 || t > len || (r.a + d * t - q.P).magnitude > 0.6f || r.arch != (h == 5)) continue;
+                bridges.RemoveAt(i); if (t - h > 1) bridges.Add(new Bridge { a = r.a, b = r.a + d * (t - h), w = r.w, deck = r.deck }); if (len - t - h > 1) bridges.Add(new Bridge { a = r.a + d * (t + h), b = r.b, w = r.w, deck = r.deck }); return;
+            }
         }
         void Index(Building b) { var c = Cell(b.Centre); if (!_near.TryGetValue(c, out var l)) _near[c] = l = new List<Building>(); l.Add(b); }
         public void Reindex() { _near.Clear(); foreach (var b in buildings) Index(b); }

@@ -26,7 +26,7 @@ namespace Together.Build
         string _sExtend; bool _sExtendStart;             // ... onto the end of this road
         float _sLastClick;
 
-        class StreetStep { public string json; public List<(string key, Vector3 by)> moved; public List<(HouseLayout.State was, HouseLayout.State now)> things; public string starter; }      // (starter: the plot this step put a furnished restaurant on)
+        class StreetStep { public string json; public List<(string key, Vector3 by)> moved; public List<(HouseLayout.State was, HouseLayout.State now)> things; public string starter; public Together.Town.TownEdits.Doc town; }      // (starter: the plot this step put a furnished restaurant on)
         readonly List<StreetStep> _sUndo = new List<StreetStep>();
         readonly List<StreetStep> _sRedo = new List<StreetStep>();
 
@@ -71,7 +71,7 @@ namespace Together.Build
         void StreetLeave()
         {
             if (_street == null) return;
-            _street = null; _sDrag = null; _sDraw = null;
+            _street = null; _sDrag = null; _sDraw = null; _tDrag = null; Together.Town.Town.Map = false;
             AskClose(false);
             if (_planCanvas != null) _planCanvas.gameObject.SetActive(false);
             if (_cam != null) _cam.orthographic = _wasOrtho;
@@ -158,6 +158,11 @@ namespace Together.Build
             var back = step.moved?.Select(h => (h.key, -h.by)).ToList();
             var things = step.things;
             bool starter = step.starter != null;
+            if (step.town != null)
+            {
+                to.Add(new StreetStep { json = step.json, town = Together.Town.TownEdits.Now }); Together.Town.TownEdits.Commit(step.town);
+                if (_sKind == "tb" && TB == null || _sKind == "tp" && TP == null) { _sKind = null; _sSel = null; } FillTabs(); return true;
+            }
             if (starter && !redo)      // its furniture goes with it, as it stands now
             {
                 var sp = _street.plots.FirstOrDefault(p => p.id == step.starter);
@@ -229,7 +234,7 @@ namespace Together.Build
                 if (kb.dKey.isPressed) _pivot.x -= speed;
             }
             float wheel = mouse.scroll.ReadValue().y;
-            if (!overPanel && !asking && Mathf.Abs(wheel) > 0.1f) _sOrtho = Mathf.Clamp(_sOrtho * (wheel > 0 ? 0.88f : 1.13f), 6f, 110f);
+            if (!overPanel && !asking && Mathf.Abs(wheel) > 0.1f) _sOrtho = Mathf.Clamp(_sOrtho * (wheel > 0 ? 0.88f : 1.13f), 6f, Together.Town.Town.Ready ? 1700f : 110f);
             _cam.transform.SetPositionAndRotation(new Vector3(_pivot.x, 160f, _pivot.z), Quaternion.LookRotation(Vector3.down, Vector3.back));
 
             if (_sDrag == null && _sDraw == null && !asking)
@@ -242,7 +247,7 @@ namespace Together.Build
             bool press = mouse.leftButton.wasPressedThisFrame && !overPanel && !asking;
             bool shift = kb.leftShiftKey.isPressed || kb.rightShiftKey.isPressed;
             float grab = Mathf.Max(0.5f, 9 * MetresPerPixel);
-            _pUsed = 0; _tUsed = 0;
+            _pUsed = 0; _tUsed = 0; Together.Town.Town.Map = true;
 
             // ---- what the mouse is over
             StreetDoc.Prop hProp = null; StreetDoc.Road hRoad = null; int hPt = -1; StreetDoc.Plot hPlot = null; char hSide = '\0';
@@ -288,8 +293,9 @@ namespace Together.Build
                 PDot(new Vector2(p.x, p.y), sel ? 14 : 8, sel ? PHot : hProp == p && _sTool == "move" ? new Color(1f, 0.6f, 0.85f) : new Color(0.2f, 0.5f, 0.3f));
             }
 
-            string tip = StreetTools.First(t => t.id == _sTool).about;
+            string tip = (AllTools.FirstOrDefault(t => t.id == _sTool).about ?? "");
             if (asking) { tip = ""; if (kb.escapeKey.wasPressedThisFrame) AskClose(false); }
+            else if (TownUpdate(kb, mouse, m, press, shift, grab, ref tip)) { }
             else if (_sDrag != null) StreetDrag(kb, mouse, m, ref tip);
             else if (_sTool == "move")
             {
@@ -570,7 +576,8 @@ namespace Together.Build
         {
             if (_street == null) return;
             var plot = SPlot; var road = SRoad; var prop = SProp;
-            if (_sTool == "hedge" || _sTool == "maze") FillHedgeTabs();
+            if (FillTownTabs()) { }
+            else if (_sTool == "hedge" || _sTool == "maze") FillHedgeTabs();
             else if (plot != null)
             {
                 string id = plot.id;
@@ -641,7 +648,7 @@ namespace Together.Build
         int FillStreetTiles()
         {
             int n = 0;
-            foreach (var tool in StreetTools)
+            foreach (var tool in AllTools)
             {
                 if (!Found(tool.name, tool.about, tool.id.Replace("_", " "))) continue;
                 n++;
@@ -668,7 +675,7 @@ namespace Together.Build
                 art.sizeDelta = new Vector2(-14, 100); art.anchoredPosition = new Vector2(0, 8);
                 tile.gameObject.AddComponent<UnityEngine.UI.Button>().onClick.AddListener(() =>
                 {
-                    _sTool = id; _sDraw = null; _hDown = false; _hRect = false;
+                    _sTool = id; _sDraw = null; _tTurned = false; _tDrag = null; if (id != "move") { _sKind = null; _sSel = null; } _hDown = false; _hRect = false;
                     FillTabs();
                     float keep = _tiles.anchoredPosition.x;
                     FillTiles();

@@ -26,6 +26,8 @@ namespace Together.Town
         public TownPlan Plan { get; private set; }
         public TownLand Land { get; private set; }
         public const float Swell = 0.11f;
+        /// <summary>It is being looked at as a map, from straight above: no haze.</summary>
+        public static bool Map;
 
         public static void Ensure()
         {
@@ -50,7 +52,7 @@ namespace Together.Town
 
         IEnumerator Start()
         {
-            TownKit.Colours(); var clock = System.Diagnostics.Stopwatch.StartNew();
+            TownEdits.Path(); TownKit.Colours(); var clock = System.Diagnostics.Stopwatch.StartNew();
             var think = Task.Run(() => { var p = TownPlan.Make(); TownEdits.Apply(p); var l = new TownLand(p); l.Walks(); return (p, l); });
             while (!think.IsCompleted) yield return null;
             if (think.IsFaulted) { Debug.LogError("[Town] couldn't be thought out: " + think.Exception.InnerException); yield break; }
@@ -65,7 +67,7 @@ namespace Together.Town
             if (!Blind) { foreach (var g in Plan.buildings.GroupBy(FarOf).ToList()) { var job = Task.Run(() => FarMesh(g.ToList())); while (!job.IsCompleted) yield return null; SetFar(g.Key, job.Result); } Sea(); }
             Deep();
             things = gameObject.AddComponent<TownThings>(); things.Begin(this, _town);
-            Water.Bodies.Add(this); Street.Changed += StreetMoved; Ready = true; ClearHills();
+            Water.Bodies.Add(this); Street.Changed += StreetMoved; Ready = true; TownEdits.Ready(); ClearHills();
             Shader.SetGlobalFloat("_TgIsland", 1);
             gameObject.AddComponent<TownRounds>().Begin(this);
             Debug.Log($"[Town] the island stands: {Plan.buildings.Count} buildings, {Plan.props.Count} things; thought out in {thought} ms, up after {clock.ElapsedMilliseconds} ms");
@@ -226,25 +228,34 @@ namespace Together.Town
         static void Air()
         {
             var sky = RenderSettings.skybox; if (sky == null || !sky.HasProperty("_Horizon")) return;
-            float lit = sky.GetFloat("_WindowLit"); Shader.SetGlobalColor("_TgTownFar", sky.GetColor("_Horizon")); Shader.SetGlobalFloat("_TgTownHaze", 0.00033f); Shader.SetGlobalFloat("_TgTownLit", lit * 0.75f); Shader.SetGlobalColor("_TgTownGlow", lit > 0.01f ? new Color(1.25f, 0.88f, 0.46f) : Color.black);
+            float lit = sky.GetFloat("_WindowLit"); Shader.SetGlobalColor("_TgTownFar", sky.GetColor("_Horizon")); Shader.SetGlobalFloat("_TgTownHaze", Map ? 0 : 0.00033f); Shader.SetGlobalFloat("_TgTownLit", lit * 0.75f); Shader.SetGlobalColor("_TgTownGlow", lit > 0.01f ? new Color(1.25f, 0.88f, 0.46f) : Color.black);
         }
 
         // ------------------------------------------------------------------ changing it
 
         /// <summary>One building put up, changed (same id) or taken down (null).</summary>
-        public void SetBuilding(string id, TownPlan.Building b)
+        public void SetBuilding(string id, TownPlan.Building b) => SetBuildings(new[] { (id, b) });
+        public void SetBuildings(IEnumerable<(string id, TownPlan.Building b)> all)
         {
             var tiles = new HashSet<(int, int)>(); float T = TownLand.Tile * TownLand.C; var fars = new HashSet<(int, int)>();
             void Touch(TownPlan.Building q) { fars.Add(FarOf(q)); for (int i = -1; i <= 1; i++) for (int j = -1; j <= 1; j++) tiles.Add((Mathf.Clamp(Mathf.FloorToInt((q.x + i * (q.Reach + 8) - TownPlan.X0) / T), 0, Land.TX - 1), Mathf.Clamp(Mathf.FloorToInt((q.y + j * (q.Reach + 8) - TownPlan.Y0) / T), 0, Land.TY - 1))); }
+            foreach (var (id, b) in all)
+            {
             if (_houses.TryGetValue(id, out var h)) { Touch(h.b); Plan.buildings.Remove(h.b); _houses.Remove(id); _list.Remove(h); if (h.go != null) Destroy(h.go); if (h.near != null) Destroy(h.near); if (h.mid != null) Destroy(h.mid); }
             if (b != null) { Plan.buildings.Add(b); Land.Level(b); Touch(b); Solid(Stand(b)); }
+            }
             Plan.Reindex();
             var e = LayGround(tiles); while (e.MoveNext()) { }
             if (!Blind) foreach (var f in fars) SetFar(f, FarMesh(Plan.buildings.Where(q => FarOf(q) == f).ToList()));
             _walksAt = Time.unscaledTime + 2f; _next = 0;
         }
+        public void WalksChanged() => _walksAt = Time.unscaledTime + 2f;
+        Task _paving; bool _paveAgain;
+        /// <summary>The paving changed: one strip more, or (null) all of it thought out again.</summary>
+        public void Pave(TownPlan.Strip? one) { if (one != null && _paving == null) { Land.Lay(one.Value); Repaint(); } else if (_paving != null) _paveAgain = true; else _paving = Task.Run(() => Land.Paint()); _walksAt = Time.unscaledTime + 2f; }
         float _walksAt = -1;
-        void LateUpdate() { if (_walksAt > 0 && Time.unscaledTime > _walksAt) { _walksAt = -1; Task.Run(() => Land.Walks()); } }
+        void LateUpdate() { if (_paving != null && _paving.IsCompleted) { _paving = null; if (_paveAgain) { _paveAgain = false; Pave(null); } else Repaint(); }
+             if (_walksAt > 0 && Time.unscaledTime > _walksAt) { _walksAt = -1; Task.Run(() => Land.Walks()); } }
         public TownPlan.Building Building(string id) => _houses.TryGetValue(id, out var h) ? h.b : null;
         void OnDestroy() { Water.Bodies.Remove(this); Street.Changed -= StreetMoved; }
     }

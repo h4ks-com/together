@@ -66,7 +66,7 @@ namespace Together.Town
         const float Range = 8f;
         static byte Enc(float inside) => (byte)Mathf.Clamp(Mathf.RoundToInt((0.5f + inside / (2 * Range)) * 255), 0, 255);
         public static Vector2 MapScale => new Vector2((TownPlan.X1 - TownPlan.X0) / MW, (TownPlan.Y1 - TownPlan.Y0) / MH);
-        void Paint()
+        public void Paint()
         {
             float sx = MapScale.x, sy = MapScale.y;
             var row = new Color32[0];
@@ -76,7 +76,12 @@ namespace Together.Town
                 float s = TownPlan.Shore(p), wide = TownPlan.Beach(p) > 0.5f ? 44f : 11f;
                 map[y * MW + x] = new Color32(0, 0, Enc(wide - s), 0);
             }
-            foreach (var q in plan.strips)
+            foreach (var q in plan.strips) Lay(q);
+        }
+        /// <summary>One strip of paving put into the picture.</summary>
+        public void Lay(TownPlan.Strip q)
+        {
+            float sx = MapScale.x, sy = MapScale.y;
             {
                 float h = q.w / 2, m = h + Range; int x0 = Mathf.Max(0, (int)((Mathf.Min(q.a.x, q.b.x) - m - TownPlan.X0) / sx)), x1 = Mathf.Min(MW - 1, (int)((Mathf.Max(q.a.x, q.b.x) + m - TownPlan.X0) / sx)), y0 = Mathf.Max(0, (int)((Mathf.Min(q.a.y, q.b.y) - m - TownPlan.Y0) / sy)), y1 = Mathf.Min(MH - 1, (int)((Mathf.Max(q.a.y, q.b.y) + m - TownPlan.Y0) / sy));
                 var ab = q.b - q.a; float l2 = Mathf.Max(1e-6f, ab.sqrMagnitude); bool square = q.w > 30;      // (a whole court: square ends)
@@ -86,6 +91,7 @@ namespace Together.Town
                     if (square && l2 > 1) { float len = Mathf.Sqrt(l2); d = Mathf.Min(h - (p - q.a - ab * t).magnitude, Mathf.Min(t, 1 - t) * len); } else d = h - (p - q.a - ab * Mathf.Clamp01(t)).magnitude;
                     if (d < -Range) continue;
                     byte e = Enc(d); ref var c = ref map[y * MW + x];
+                    if (q.top) { byte n = (byte)(255 - e); if (q.cover != TownPlan.Cover.Flag && c.r > n) c.r = n; if (q.cover != TownPlan.Cover.Cobble && c.g > n) c.g = n; if (q.cover != TownPlan.Cover.Sand && c.b > n) c.b = n; if (c.a > n) c.a = n; if (q.cover == TownPlan.Cover.None || q.cover == TownPlan.Cover.Grass) continue; }      // (grass is what lies under everything)
                     switch (q.cover) { case TownPlan.Cover.Flag: if (e > c.r) c.r = e; break; case TownPlan.Cover.Cobble: if (e > c.g) c.g = e; break; case TownPlan.Cover.Sand: if (e > c.b) c.b = e; break; default: if (e > c.a) c.a = e; break; }
                 }
             }
