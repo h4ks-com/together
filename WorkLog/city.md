@@ -1,0 +1,27 @@
+# The island city, drone, balloons, pools (batch of 2026-12-16)
+
+## What was asked
+"mobile phone operated camera drone; hot air balloons that really go up in the sky; a much bigger (probably culled at
+runtime) city rather than this tiny street. this city should have NO cars or motor vehicles but other things may be on the
+table as long as it doesn't need a road, on an island surrounded by ocean, to GTA vice city proportions. we'll populate
+after it's built; fix videos; footstep sounds; pools that can actually be swum in; Cappie's lean; bookcase flicker."
+
+## Decided (Valerie's answers)
+- Map: **two halves and a lagoon**, about 3 km north to south. West half, north to south: OLD TOWN on hills, CENTRE (towers,
+  trams), HARBOUR. East half, north to south: BEACH (hotels, promenade), CANAL QUARTER, and her own house and street,
+  unchanged. Calm lagoon between, footbridges and boats across it. Sea all round.
+- Districts differ; between buildings: canals, tram avenues in grass, lanes and stairs, cable cars up the hills.
+- Buildings: finished outsides now, shut doors; opened one by one later. Everything editable in build mode from the map.
+- Trams, canal boats, cable cars run themselves and anyone may take the controls; rowing boats are the player's to steer.
+- Drone: phone app, picture on the phone, one key fills the screen; steady (hovers, stops before walls, return to me, follow)
+  plus a sport mode that flips and can crash. Photos and videos to the gallery, live to the TV.
+- Balloons steered freely with the movement keys; burner by hand; room for friends and companions; above the clouds.
+- Pools: ready-made and drawn by hand, any depth, tiles, edging, steps, ladders, lights, diving board. The sea swims the same.
+
+## Who does what
+- Lead (Fable): all C#, the map, the runtime. This file.
+- Helper A, `city-buildings.md`: the building kit. Helper B, `city-things.md`: what stands and moves in the city.
+  Helper C, `flying-models.md`: drone, balloon, pool fittings.
+
+## Done
+- Phone videos and live TV (df: test_video.sh), walks (feet planted), bookcase flicker, footsteps (test_steps.sh).
