@@ -1,0 +1,15 @@
+{
+ "id": "city_deco_u_corner_far",
+ "cat": "citykit",
+ "size": [
+  0.42,
+  0.42,
+  3.2
+ ],
+ "tris": 28,
+ "tris_modelled": 28,
+ "materials": {
+  "city_trim": "#FCFAF6"
+ },
+ "marks": {}
+}

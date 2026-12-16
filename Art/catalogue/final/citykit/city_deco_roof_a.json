@@ -1,0 +1,17 @@
+{
+ "id": "city_deco_roof_a",
+ "cat": "citykit",
+ "size": [
+  2.6,
+  1.25,
+  2.6
+ ],
+ "tris": 712,
+ "tris_modelled": 712,
+ "materials": {
+  "metal_city": "#454B57",
+  "city_wall": "#F3EEE7",
+  "city_accent": "#E8897C"
+ },
+ "marks": {}
+}

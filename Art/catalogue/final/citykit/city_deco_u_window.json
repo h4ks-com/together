@@ -1,0 +1,17 @@
+{
+ "id": "city_deco_u_window",
+ "cat": "citykit",
+ "size": [
+  3.0,
+  0.471,
+  3.2
+ ],
+ "tris": 320,
+ "tris_modelled": 320,
+ "materials": {
+  "city_wall": "#F3EEE7",
+  "city_trim": "#FCFAF6",
+  "city_glass": "#8DB4CC"
+ },
+ "marks": {}
+}

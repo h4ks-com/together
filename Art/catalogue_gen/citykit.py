@@ -287,7 +287,7 @@ def glass(o, y=None, mat='city_glass'):
 
 def frame(o, w=0.06, dep=0.05, mat='city_trim'):
     """Window frame round the back of the reveal."""
-    return sweep(outline(o), [(0, 0), (0, dep), (-w, dep), (-w, 0)], mat, closed=True, y0=o['d'] + 0.001)
+    return sweep(outline(o), [(0, 0), (0, dep), (-w, dep), (-w, 0)], mat, closed=True, y0=o['d'])
 
 
 def bars(o, xs=(), zs=(), w=0.035, dep=0.035, mat='city_trim', y=None):
@@ -753,3 +753,329 @@ class Old:
             rod((p[0], p[1], p[2] + 0.02), (q[0], q[1], q[2] + 0.02), 0.05, 'ceramic_city_roof', 6)
         rod((r0[0] - 0.05, 0, r0[2] + 0.02), (r1[0] + 0.05, 0, r1[2] + 0.02), 0.06, 'ceramic_city_roof', 6)
         box(-w / 2 - ov, -d / 2 - ov, e - 0.12, w / 2 + ov, -d / 2 - ov + 0.04, e - 0.04, 'wood_city')
+
+
+# ================================================================ helpers for the later styles
+
+def ring(cx, cz, ri, ro, dep, mat, n=16, y0=0.0):
+    """A round frame standing on the wall (porthole surround): inner radius ri, outer ro, stands out dep."""
+    prof = [(ri, 0.0), (ri, dep * 0.8), (ri + (ro - ri) * 0.35, dep), (ro, dep * 0.35), (ro, 0.0)]
+    bm = bmesh.new()
+    rs = []
+    for i in range(n):
+        a = 2 * math.pi * i / n
+        rs.append([bm.verts.new((cx + r * math.cos(a), y0 - d, cz + r * math.sin(a))) for r, d in prof])
+    k = len(prof)
+    for i in range(n):
+        A, B = rs[i], rs[(i + 1) % n]
+        for j in range(k):
+            jj = (j + 1) % k
+            bm.faces.new((A[j], A[jj], B[jj], B[j]))
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
+    return _ob(bm, mat)
+
+
+def disc(cx, cz, r, y, mat, n=16):
+    return poly([(cx + r * math.cos(2 * math.pi * i / n), y, cz + r * math.sin(2 * math.pi * i / n)) for i in range(n)], mat)
+
+
+def stadium(xh, dep, r, n=5, xc=0.0):
+    """Plan outline (x, y) of something standing out from the wall with rounded front corners: from (-xh, 0) out and
+    round to (xh, 0)."""
+    pts = [(xc - xh, 0.0)]
+    for i in range(n + 1):
+        a = math.pi + (math.pi / 2) * i / n
+        pts.append((xc - xh + r + r * math.cos(a), -(dep - r) + r * math.sin(a)))
+    for i in range(n + 1):
+        a = 1.5 * math.pi + (math.pi / 2) * i / n
+        pts.append((xc + xh - r + r * math.cos(a), -(dep - r) + r * math.sin(a)))
+    pts.append((xc + xh, 0.0))
+    return pts
+
+
+def slab(xh, dep, r, z0, z1, mat, n=5, xc=0.0, back=0.0):
+    pts = stadium(xh, dep, r, n, xc)
+    pts = [(pts[0][0], back)] + pts[1:-1] + [(pts[-1][0], back)]
+    return prism(pts, z0, z1, mat, 'z')
+
+
+def flutes(x0, x1, z0, z1, dep, k, mat, back=0.0):
+    """A fluted pilaster on the wall: k concave flutes across its face."""
+    fw = (x1 - x0) / k
+    pts = [(x0, back)]
+    for i in range(k):
+        a = x0 + i * fw
+        pts += [(a, -dep), (a + fw * 0.2, -dep + 0.018), (a + fw * 0.8, -dep + 0.018)]
+    pts += [(x1, -dep), (x1, back)]
+    return prism(pts, z0, z1, mat, 'z')
+
+
+def rounded_l(t, a, r, n=4):
+    """Plan of a corner pier: along the front from x = a to the corner, rounded round it (radius r <= t), back along the
+    side to y = a."""
+    pts = [(a, 0.0), (a, -t)]
+    for i in range(n + 1):
+        ang = 1.5 * math.pi - (math.pi / 2) * i / n
+        pts.append((-t + r + r * math.cos(ang), -t + r + r * math.sin(ang)))
+    pts += [(-t, a), (0.0, a), (0.0, 0.0)]
+    return pts
+
+
+def tube(pts, r, mat, segs=6):
+    return tk.tube_path('t', pts, r, material=M(mat), segs=segs)
+
+
+# ================================================================ ART DECO beach hotels: eyebrows, fluting, portholes, ziggurats
+
+DRIB = [(0, 0), (0, 0.025), (0.035, 0.025), (0.035, 0)]
+
+
+@style('deco')
+class Deco:
+    def ribs(self, zs, x0=-W, x1=W):
+        for z in zs:
+            hrun(x0, x1, z, DRIB, 'city_trim')
+
+    def floor_band(self, h):
+        hrun(-W, W, 0.0, [(0, 0), (0, 0.04), (0.14, 0.04), (0.16, 0.02), (0.16, 0)], 'city_trim')
+
+    def eyebrow(self, x0, x1, z, proj=0.32, th=0.07):
+        xc, xh = (x0 + x1) / 2, (x1 - x0) / 2
+        slab(xh, proj, min(proj * 0.8, xh), z, z + th, 'city_trim', n=4, xc=xc)
+        hrun(x0 + 0.05, x1 - 0.05, z + th, [(0, 0), (0, 0.03), (0.03, 0.03), (0.03, 0)], 'city_trim', caps=True)
+
+    def win(self, o, vx=(), hz=()):
+        frame(o, 0.05, 0.04)
+        glass(o)
+        bars(o, xs=vx, zs=hz, w=0.03, dep=0.03)
+        box(o['x0'] - 0.06, -0.06, o['z0'] - 0.06, o['x1'] + 0.06, 0.0, o['z0'], 'city_trim', bev=0.01)
+
+    def porthole(self, cx, cz, r, d=0.15):
+        s = r * 1.42
+        o = op(cx - s / 2, cx + s / 2, cz - s / 2, cz + s / 2, 0.0, d)
+        return o
+
+    def porthole_parts(self, cx, cz, r, d=0.15):
+        ring(cx, cz, r, r * 1.05 + 0.08, 0.07, 'city_trim', n=16)
+        disc(cx, cz, r * 1.02 + 0.06, d, 'city_glass', 12)
+        ring(cx, cz, r * 0.92, r * 1.02 + 0.06, 0.04, 'city_trim', n=12, y0=d)
+        rod((cx - r, d - 0.03, cz), (cx + r, d - 0.03, cz), 0.015, 'city_trim', 4)
+
+    # -- walls
+    def u_window(self, far):
+        o = op(-0.8, 0.8, 0.9, 2.3, 0.0, 0.15)
+        if far:
+            return far_wall(HU, [(-0.8, 0.8, 0.9, 2.3, 'city_glass', -0.02), (-0.95, -0.32, 2.42, 0.95, 0.0, 2.49, 'city_trim'),
+                                 (-W, W, 2.75, 2.98, 'city_trim', -0.015), (-W, W, 0.0, 0.16, 'city_trim', -0.02)])
+        shell(HU, [o])
+        self.floor_band(HU)
+        self.win(o, vx=[-0.4, 0.4], hz=[1.35, 1.85])
+        flutes(-0.6, 0.6, 0.3, 0.78, 0.03, 6, 'city_trim')
+        self.eyebrow(-0.95, 0.95, 2.42)
+        self.ribs([2.75, 2.86, 2.97])
+
+    def u_window2(self, far):
+        L = op(-1.2, -0.8, 0.85, 2.45, 0.0, 0.15)
+        R = op(0.8, 1.2, 0.85, 2.45, 0.0, 0.15)
+        P = self.porthole(0.0, 1.65, 0.36)
+        if far:
+            n = 6
+            disc_ = [(0.36 * math.cos(2 * math.pi * i / n), -0.03, 1.65 + 0.36 * math.sin(2 * math.pi * i / n)) for i in range(n)]
+            far_wall(HU, [(-1.2, -0.8, 0.85, 2.45, 'city_glass', -0.02), (0.8, 1.2, 0.85, 2.45, 'city_glass', -0.02),
+                          (-0.55, 0.55, 1.1, 2.2, 'city_trim', -0.015), (-W, W, 2.75, 2.98, 'city_trim', -0.015),
+                          (-W, W, 0.0, 0.16, 'city_trim', -0.02)])
+            return poly(disc_, 'city_glass')
+        shell(HU, [L, R, P])
+        self.floor_band(HU)
+        for o in (L, R):
+            self.win(o, hz=[1.25, 1.65, 2.05])
+            self.eyebrow(o['x0'] - 0.1, o['x1'] + 0.1, 2.55, 0.24, 0.06)
+        self.porthole_parts(0.0, 1.65, 0.36)
+        # a fluted panel either side of the porthole
+        flutes(-0.62, -0.5, 0.9, 2.4, 0.04, 2, 'city_trim')
+        flutes(0.5, 0.62, 0.9, 2.4, 0.04, 2, 'city_trim')
+        self.ribs([2.75, 2.86, 2.97])
+
+    def u_balcony(self, far):
+        o = op(-0.55, 0.55, 0.15, 2.4, 0.0, 0.18)
+        if far:
+            return far_wall(HU, [(-0.55, 0.55, 0.15, 2.4, 'city_glass', -0.02), (-0.7, -0.3, 2.52, 0.7, 0.0, 2.58, 'city_trim'),
+                                 (-1.25, -1.0, 0.0, 1.25, 0.0, 0.65, 'city_trim'), (-W, W, 2.75, 2.98, 'city_trim', -0.015)])
+        shell(HU, [o])
+        self.win(o, vx=[0.0], hz=[0.9, 1.6])
+        self.eyebrow(-0.7, 0.7, 2.52, 0.3, 0.06)
+        self.ribs([2.75, 2.86, 2.97])
+        # rounded balcony: slab with a nosing, a solid curved parapet, three tubular rails above
+        slab(1.25, 1.0, 0.5, 0.0, 0.15, 'city_trim', n=6)
+        out = stadium(1.25, 1.0, 0.5, 6)
+        inn = stadium(1.17, 0.92, 0.42, 6)
+        prism(out + inn[::-1], 0.15, 0.62, 'city_wall', 'z')
+        prism(stadium(1.27, 1.02, 0.52, 6) + stadium(1.15, 0.9, 0.4, 6)[::-1], 0.62, 0.67, 'city_trim', 'z')
+        rail = stadium(1.21, 0.96, 0.46, 6)
+        for z in (0.82, 0.94, 1.06):
+            tube([(x, y, z) for x, y in rail], 0.018, 'city_trim', 6)
+        for x, y in rail[2:-2:3]:
+            rod((x, y, 0.67), (x, y, 1.06), 0.014, 'city_trim', 5)
+        plant_pot(-0.8, -0.45, 0.15, 0.4, 0.16)
+
+    def g_window(self, far):
+        o = op(-1.0, 1.0, 0.9, 2.9, 0.0, 0.18)
+        if far:
+            return far_wall(HG, [(-1.0, 1.0, 0.9, 2.9, 'city_glass', -0.02), (-1.15, -0.34, 3.05, 1.15, 0.0, 3.13, 'city_trim'),
+                                 (-W, W, 0.0, 0.5, 'city_trim', -0.02), (-W, W, 3.4, 3.62, 'city_trim', -0.015),
+                                 (-1.42, -1.2, 0.5, 3.3, 'city_trim', -0.03), (1.2, 1.42, 0.5, 3.3, 'city_trim', -0.03)])
+        shell(HG, [o])
+        hrun(-W, W, 0.0, [(0, 0), (0, 0.05), (0.42, 0.05), (0.5, 0.025), (0.5, 0)], 'city_trim')
+        self.win(o, vx=[-0.5, 0.0, 0.5], hz=[2.1, 2.5])
+        self.eyebrow(-1.15, 1.15, 3.05, 0.34, 0.08)
+        self.ribs([3.4, 3.51, 3.62])
+        for x in (-1.31, 1.31):
+            flutes(x - 0.11, x + 0.11, 0.5, 3.3, 0.05, 3, 'city_trim')
+
+    def g_door(self, far):
+        o = op(-0.7, 0.7, 0.0, 2.6, 0.0, 0.25)
+        L = op(-1.3, -1.0, 0.5, 2.3, 0.0, 0.12)
+        R = op(1.0, 1.3, 0.5, 2.3, 0.0, 0.12)
+        if far:
+            return far_wall(HG, [(-0.7, 0.7, 0.0, 2.6, 'city_glass', -0.02), (-0.95, 0.95, 2.6, 3.75, 'city_trim', -0.03),
+                                 (-1.3, -1.0, 0.5, 2.3, 'city_glass', -0.02), (1.0, 1.3, 0.5, 2.3, 'city_glass', -0.02),
+                                 (-1.05, -0.95, 2.7, 1.05, 0.0, 2.82, 'city_trim'), (-W, W, 0.0, 0.5, 'city_trim', -0.02)])
+        shell(HG, [o, L, R])
+        hrun(-W, -0.94, 0.0, [(0, 0), (0, 0.05), (0.42, 0.05), (0.5, 0.025), (0.5, 0)], 'city_trim', caps=True)
+        hrun(0.94, W, 0.0, [(0, 0), (0, 0.05), (0.42, 0.05), (0.5, 0.025), (0.5, 0)], 'city_trim', caps=True)
+        # stepped surround, a ziggurat panel with fluting above, a rounded canopy
+        surround(o, 0.24, 0.12, closed=False, prof=[(0, 0), (0, 0.12), (0.08, 0.12), (0.08, 0.08), (0.16, 0.08), (0.16, 0.04), (0.24, 0.04), (0.24, 0)])
+        zig = [(-0.94, 2.84), (0.94, 2.84), (0.94, 3.2), (0.7, 3.2), (0.7, 3.45), (0.45, 3.45), (0.45, 3.7), (-0.45, 3.7), (-0.45, 3.45), (-0.7, 3.45), (-0.7, 3.2), (-0.94, 3.2)]
+        prism(zig, -0.05, 0.0, 'city_trim', 'y')
+        for x in (-0.3, -0.15, 0.0, 0.15, 0.3):
+            box(x - 0.035, -0.09, 2.95, x + 0.035, -0.05, 3.6, 'city_trim', bev=0.012)
+        slab(1.05, 0.95, 0.45, 2.7, 2.82, 'city_trim', n=6)
+        hrun(-0.6, 0.6, 2.82, [(0, 0), (0, 0.03), (0.04, 0.03), (0.04, 0)], 'city_accent', caps=True, y0=-0.9)
+        # double glass doors with chrome bars, glass-block side lights
+        d = o['d']
+        frame(o, 0.07, 0.06)
+        glass(o)
+        bars(o, xs=[0.0], w=0.08, dep=0.05)
+        for x in (-0.35, 0.35):
+            for z in (0.9, 1.0, 1.1):
+                box(x - 0.22, d - 0.08, z, x + 0.22, d - 0.05, z + 0.025, 'city_trim')
+            box(x - 0.3, d - 0.07, 0.0, x + 0.3, d - 0.04, 0.3, 'city_trim')
+        for s in (L, R):
+            frame(s, 0.03, 0.03)
+            glass(s)
+            bars(s, xs=[s['x0'] + 0.1, s['x0'] + 0.2], zs=[0.5 + 0.2 * i for i in range(1, 9)], w=0.02, dep=0.02)
+        box(-0.95, -0.45, 0.0, 0.95, 0.0, 0.12, 'city_trim', bev=0.02)
+
+    def g_shop(self, far):
+        o = op(-1.3, 1.3, 0.0, 2.65, 0.0, 0.22)
+        if far:
+            return far_wall(HG, [(-1.3, 1.3, 0.0, 2.65, 'city_glass', -0.02), (-W, -0.08, 2.85, W, 0.0, 3.45, 'city_accent'),
+                                 (-W, -0.85, 2.7, W, 0.0, 2.82, 'city_trim'), (-1.3, -0.04, 0.0, 1.3, 0.0, 0.45, 'city_trim')])
+        shell(HG, [o])
+        d = o['d']
+        frame(o, 0.06, 0.06)
+        glass(o)
+        box(-1.3, d - 0.08, 0.0, -0.45, d, 0.45, 'city_trim', bev=0.012)
+        box(0.45, d - 0.08, 0.0, 1.3, d, 0.45, 'city_trim', bev=0.012)
+        bars(o, xs=[-0.45, 0.45], zs=[2.15], w=0.05, dep=0.06)
+        for x in (-0.22, 0.22):
+            box(x - 0.2, d - 0.09, 1.0, x + 0.2, d - 0.06, 1.04, 'city_trim')
+        rod((-0.05, d - 0.1, 0.95), (-0.05, d - 0.1, 1.35), 0.012, 'city_trim', 5)
+        rod((0.05, d - 0.1, 0.95), (0.05, d - 0.1, 1.35), 0.012, 'city_trim', 5)
+        # a straight canopy that runs on from shop to shop, the sign band above it with chrome speed lines
+        hrun(-W, W, 2.7, [(0, 0), (0, 0.85), (0.07, 0.85), (0.12, 0.8), (0.12, 0)], 'city_trim')
+        box(-W, -0.07, 2.85, W, 0.0, 3.45, 'city_accent')
+        for z in (2.95, 3.35):
+            hrun(-W, W, z, [(0, 0), (0, 0.09), (0.03, 0.09), (0.03, 0)], 'city_trim')
+        self.ribs([3.6, 3.71, 3.82])
+        for x in (-1.41, 1.41):
+            flutes(x - 0.07, x + 0.07, 0.0, 2.7, 0.04, 2, 'city_trim')
+        ring(0.0, 2.42, 0.13, 0.19, 0.05, 'city_trim', n=12, y0=o['d'] - 0.06)
+
+    # -- corners: a rounded pier with speed-line grooves
+    def _corner(self, h, far):
+        if far:
+            return prism(rounded_l(0.12, 0.3, 0.1, 2), 0, h, 'city_trim', 'z')
+        prism(rounded_l(0.1, 0.28, 0.09, 3), 0, h, 'city_wall', 'z')
+        cuts = [h - 0.45, h - 0.34, h - 0.23]
+        zs = [0.0] + [c for z in cuts for c in (z, z + 0.035)] + [h]
+        for a, b in zip(zs[::2], zs[1::2]):
+            prism(rounded_l(0.12, 0.3, 0.1, 4), a, b, 'city_trim', 'z')
+
+    def g_corner(self, far):
+        self._corner(HG, far)
+
+    def u_corner(self, far):
+        self._corner(HU, far)
+
+    # -- the parapet: stepped like a ziggurat in the middle of each 3 m
+    ZIG = [(-W, 0.2), (W, 0.2), (W, 0.8), (0.62, 0.8), (0.62, 0.98), (0.42, 0.98), (0.42, 1.16), (0.22, 1.16), (0.22, 1.34),
+           (-0.22, 1.34), (-0.22, 1.16), (-0.42, 1.16), (-0.42, 0.98), (-0.62, 0.98), (-0.62, 0.8), (-W, 0.8)]
+
+    def top(self, far):
+        if far:
+            prism([(-W, 0.2), (W, 0.2), (W, 0.8), (0.5, 0.8), (0.5, 1.1), (0.22, 1.1), (0.22, 1.34), (-0.22, 1.34), (-0.22, 1.1),
+                   (-0.5, 1.1), (-0.5, 0.8), (-W, 0.8)], -0.04, 0.2, 'city_wall', 'y')
+            return far_run([(0, 0), (0, 0.1), (0.2, 0.1), (0.2, 0)], 'city_trim')
+        hrun(-W, W, 0.0, [(0, 0), (0, 0.05), (0.08, 0.1), (0.2, 0.1), (0.2, 0)], 'city_trim')
+        prism(self.ZIG, -0.04, 0.2, 'city_wall', 'y')
+        sweep(self.ZIG[2:] + [self.ZIG[0]][:0], [(0, 0), (0, 0.025), (0.05, 0.025), (0.05, -0.27), (0, -0.27)], 'city_trim', y0=-0.04)
+        for x in (-0.1, 0.0, 0.1):
+            box(x - 0.025, -0.08, 0.45, x + 0.025, -0.04, 1.22, 'city_trim', bev=0.01)
+        for z in (0.36, 0.48, 0.6):
+            hrun(-W, W, z, DRIB, 'city_trim', y0=-0.04)
+
+    def top_corner(self, far):
+        if far:
+            return prism(rounded_l(0.16, 0.3, 0.12, 2), 0, 1.0, 'city_trim', 'z')
+        corner_run([(0, 0), (0, 0.05), (0.08, 0.1), (0.2, 0.1), (0.2, 0)], 0.0, 'city_trim')
+        prism(rounded_l(0.14, 0.3, 0.12, 4), 0.2, 0.95, 'city_wall', 'z')
+        prism(rounded_l(0.18, 0.33, 0.15, 4), 0.95, 1.03, 'city_trim', 'z')
+        prism(rounded_l(0.1, 0.22, 0.08, 4), 1.03, 1.2, 'city_trim', 'z')
+        for z in (0.36, 0.48, 0.6):
+            corner_run([(0, 0.0), (0, 0.17), (0.035, 0.17), (0.035, 0.0)], z, 'city_trim')
+
+    # -- on the roof
+    def roof_a(self, far):
+        """A rooftop sign frame in the neon manner (no words): a stepped steel frame on raking struts, lined with tubes."""
+        w, h0, h1 = 2.6, 0.6, 2.6
+        for x in (-1.1, 1.1):
+            box(x - 0.05, -0.05, 0.0, x + 0.05, 0.05, h1, 'metal_city')
+            rod((x, 0.05, h1 * 0.6), (x, 1.0, 0.06), 0.03, 'metal_city', 5)
+            box(x - 0.15, -0.15, 0.0, x + 0.15, 1.1, 0.06, 'metal_city')
+        outline_ = [(-1.3, h0), (1.3, h0), (1.3, 2.0), (0.9, 2.0), (0.9, 2.3), (0.45, 2.3), (0.45, 2.6), (-0.45, 2.6), (-0.45, 2.3),
+                    (-0.9, 2.3), (-0.9, 2.0), (-1.3, 2.0)]
+        sweep(outline_, [(0, 0), (0, 0.06), (-0.12, 0.06), (-0.12, 0)], 'metal_city', closed=True, y0=0.03)
+        poly([(x, 0.02, z) for x, z in outline_], 'city_wall')
+        poly([(x, 0.025, z) for x, z in outline_], 'city_wall', (0, 1, 0))
+        # the tube: an inset loop, and three speed lines and a star burst
+        inner = [(x * 0.9, h0 + (z - h0) * 0.88 + 0.08) for x, z in outline_]
+        tube([(x, -0.06, z) for x, z in inner + inner[:1]], 0.03, 'city_accent', 6)
+        for z in (1.0, 1.2, 1.4):
+            tube([(-0.95, -0.06, z), (0.95, -0.06, z)], 0.025, 'city_accent', 6)
+        for i in range(7):
+            a = math.pi * (0.1 + 0.8 * i / 6)
+            tube([(0.0, -0.06, 1.75), (0.38 * math.cos(a), -0.06, 1.75 + 0.38 * math.sin(a))], 0.018, 'city_accent', 5)
+        for x, z in inner:
+            cyl(x, -0.03, z - 0.02, z + 0.02, 0.025, 0.025, 'metal_city', 5)
+            
+    def roof_b(self, far):
+        """A round stair tower: rendered drum with portholes, a band, an overhanging round roof and a flagpole."""
+        R, H = 1.05, 2.5
+        tk.lathe('drum', [(0.0, 0.0), (R + 0.05, 0.0), (R + 0.05, 0.25), (R, 0.27), (R, H - 0.3), (R + 0.06, H - 0.28), (R + 0.06, H - 0.12),
+                          (R + 0.3, H - 0.1), (R + 0.3, H), (R * 0.5, H + 0.08), (0.0, H + 0.08)], (0, 0, 0), material=M('city_wall'), segs=24, resample=0)
+        for z in (H - 0.5, H - 0.6, H - 0.7):
+            tk.lathe('rib', [(R - 0.01, z), (R + 0.025, z), (R + 0.025, z + 0.03), (R - 0.01, z + 0.03)], (0, 0, 0),
+                     material=M('city_trim'), segs=24, resample=0, closed=True)
+        for a in (-90, -30, -150):
+            t = math.radians(a)
+            phi = t + math.pi / 2
+            c = Vector(((R - 0.02) * math.cos(t), (R - 0.02) * math.sin(t), 1.35))
+            for o in (ring(0, 0, 0.2, 0.3, 0.07, 'city_trim', n=12), disc(0, 0, 0.21, -0.03, 'city_glass', 10)):
+                for v in o.data.vertices:
+                    x, y, z = v.co
+                    v.co = Vector((c.x + x * math.cos(phi) - y * math.sin(phi), c.y + x * math.sin(phi) + y * math.cos(phi), c.z + z))
+        # a door at the back would face the roof; a flagpole with a pennant on top
+        rod((0, 0, H + 0.08), (0, 0, H + 2.2), 0.03, 'metal_city', 6)
+        lump((0, 0, H + 2.22), 0.05, 'metal_city')
+        prism([(0.03, H + 2.1), (0.75, H + 1.92), (0.03, H + 1.72)], -0.006, 0.006, 'city_accent', 'y')

@@ -1,0 +1,20 @@
+{
+ "id": "city_deco_u_balcony",
+ "cat": "citykit",
+ "size": [
+  3.0,
+  1.201,
+  3.2
+ ],
+ "tris": 1288,
+ "tris_modelled": 1288,
+ "materials": {
+  "city_wall": "#F3EEE7",
+  "city_trim": "#FCFAF6",
+  "city_glass": "#8DB4CC",
+  "ceramic_city_roof": "#D0806A",
+  "plant_city_leaf": "#6BA862",
+  "plant_city_flower": "#F193B3"
+ },
+ "marks": {}
+}
