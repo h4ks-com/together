@@ -35,3 +35,10 @@ Fly/Drone.cs, Fly/DroneHands.cs, phone's Drone app; `./test_drone.sh <vrm> Build
 ## Balloons and what carries people (done, committed)
 Fly/Craft.cs (base for everything people ride in: places, walking about aboard, who steers, sync `MoveCraft`, shared clock `Craft.Now`), Fly/Balloon.cs (`Balloon.Make(key, at, yaw, livery, parent)` for the island's own; the catalogue's basket becomes one too), Player/FirstPersonController.Aboard.cs, AI/AiAgent.Craft.cs (get_aboard, get_out, fly_balloon, follows aboard), World/Clouds.cs. `./test_balloon.sh <vrm> Build_Test` passes. Trams, boats, cable cars: subclass Craft.
 Sky shader globals: `_TgAloft`, `_TgIsland` (1 = no painted skyline; set it when the island is up).
+
+## The island: how it is being built (lead's design, 2026-12-16; Windows Update restarted the computer 04:14, nothing lost)
+Folder `Scripts/Town/`. Map units as the street's (x east, y north, metres; `PlanDoc.World`). Island centre (-600, 1050), about 2.1 x 3 km; her house stays at
+(13, 11) in the south-east. Sea level y -1.0 (`TownPlan.Sea`), streets at -0.2. One 4 m height grid is the truth for ground, water, walking and buildings.
+- TownPlan (pure data, made from a seed on a worker thread; her edits kept apart as added/changed/removed ids in town.json), TownLand (grid, ground tiles, paving
+  drawn from a distance map in a shader), TownKit (kit parts baked to vertex-coloured meshes: near, mid, plus an always-there box and roof per building), Town (runtime, LOD, props, sea).
+- Trams, boats, cable cars: Craft subclasses on the plan's lines. Companions: A* over the same grid. Street's ring of hills (`Beyond`) is replaced by the island.
