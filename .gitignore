@@ -104,3 +104,8 @@ storetest/
 
 # ---- the town surfaces, painted by Art/town/skins.js
 /Art/town/skins/
+
+# made from them by TogetherTown.Ensure when the game is built
+/Game/Assets/Resources/Town/
+/Game/Assets/Resources/Town.meta
+/WorkLog/rooms/

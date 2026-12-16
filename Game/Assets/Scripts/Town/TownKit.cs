@@ -196,6 +196,6 @@ namespace Together.Town
             }
             else m.Quad(P(-W + 0.1f, top + 0.12f, Dp - 0.1f), P(W - 0.1f, top + 0.12f, Dp - 0.1f), P(W - 0.1f, top + 0.12f, -Dp + 0.1f), P(-W + 0.1f, top + 0.12f, -Dp + 0.1f), roof, D(0, 1, 0));
         }
-        public static float RoofHigh(TownPlan.Building b) => b.Height + (b.style == TownPlan.Style.old ? 1.6f : b.style == TownPlan.Style.canal ? 1.8f : 0.9f);
+        public static float RoofHigh(TownPlan.Building b) => b.style == TownPlan.Style.canal ? CanalHouse.High(b) - 2.2f : b.Height + (b.style == TownPlan.Style.old ? 1.6f : b.style == TownPlan.Style.canal ? 1.8f : 0.9f);
     }
 }

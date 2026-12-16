@@ -17,7 +17,7 @@ namespace Together.Town
     /// on, mouldings, lamps that light the street), what is further is plainer, and what is furthest is its shape with its
     /// windows drawn on.
     /// </summary>
-    public class Town : MonoBehaviour, Water.IBody
+    public partial class Town : MonoBehaviour, Water.IBody
     {
         public static Town One { get; private set; }
         public static bool Ready { get; private set; }
@@ -38,7 +38,7 @@ namespace Together.Town
 
         Material _town, _ground, _quay, _sea; PlanDoc.Rect4 _hole; Transform _groundRoot, _bodies;
         readonly Dictionary<(int, int), GameObject> _tiles = new Dictionary<(int, int), GameObject>();
-        class House { public TownPlan.Building b; public GameObject go; public BoxCollider box; public MeshFilter mf; public MeshRenderer mr; public Mesh mid, near; public bool midAsked, nearAsked, hidden; public Vector3 at; public float seen; }
+        class House { public TownPlan.Building b; public GameObject go; public BoxCollider box; public MeshFilter mf; public MeshRenderer mr; public Mesh mid, near; public bool midAsked, nearAsked, hidden; public Vector3 at; public float seen; public Mesh[] lod; public bool[] ask; public List<Spot> spots; public GameObject extras; }
         readonly Dictionary<string, House> _houses = new Dictionary<string, House>(); List<House> _list = new List<House>();
         readonly Dictionary<(int, int), GameObject> _far = new Dictionary<(int, int), GameObject>();
         const float FarTile = 256f;
@@ -64,8 +64,8 @@ namespace Together.Town
             _groundRoot = new GameObject("Ground").transform; _groundRoot.SetParent(transform, false); _bodies = new GameObject("Buildings").transform; _bodies.SetParent(transform, false);
             _hole = StreetGround(); HomeLand();
             yield return LayGround(null);
-            foreach (var b in Plan.buildings) Stand(b);
-            for (int i = 0; i < _list.Count; i++) { Solid(_list[i]); if (i % 120 == 119) yield return null; }
+            foreach (var b in Plan.buildings) Stand(b); var steps = new Dictionary<string, List<Spot>>(); var walk = Task.Run(() => { var got = new List<Spot>[Plan.buildings.Count]; var list = Plan.buildings.ToArray(); Parallel.For(0, list.Length, i => { if (Built(list[i])) got[i] = StepsOf(list[i]); }); for (int i = 0; i < list.Length; i++) if (got[i] != null) steps[list[i].id] = got[i]; }); while (!walk.IsCompleted) yield return null;
+            for (int i = 0; i < _list.Count; i++) { Solid(_list[i], steps.TryGetValue(_list[i].b.id, out var st) ? st : null); if (i % 120 == 119) yield return null; }
             if (!Blind) { foreach (var g in Plan.buildings.GroupBy(FarOf).ToList()) { var job = Task.Run(() => FarMesh(g.ToList())); while (!job.IsCompleted) yield return null; SetFar(g.Key, job.Result); } Sea(); }
             Deep();
             things = gameObject.AddComponent<TownThings>(); things.Begin(this, _town);
@@ -79,7 +79,7 @@ namespace Together.Town
 
         void Materials()
         {
-            _town = new Material(Resources.Load<Shader>("Shaders/Town")) { enableInstancing = true };
+            _town = new Material(Resources.Load<Shader>("Shaders/Town")) { enableInstancing = true }; HouseMaterials();
             var sh = Resources.Load<Shader>("Shaders/TownGround"); _ground = new Material(sh);
             var t = new Texture2D(TownLand.MW, TownLand.MH, TextureFormat.RGBA32, false, true) { wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear, name = "where the paving is" };
             t.SetPixels32(Land.map); t.Apply(false, false); _ctl = t;
@@ -107,7 +107,7 @@ namespace Together.Town
             }
         }
 
-        static TownMesh FarMesh(List<TownPlan.Building> bs) { var m = new TownMesh(); foreach (var b in bs) TownKit.Body(m, b, Where(b)); return m; }
+        static TownMesh FarMesh(List<TownPlan.Building> bs) { var m = new TownMesh(); foreach (var b in bs) if (!Built(b)) TownKit.Body(m, b, Where(b)); return m; }
         void SetFar((int, int) k, TownMesh m)
         {
             if (!_far.TryGetValue(k, out var go)) { go = new GameObject($"Far {k}"); go.transform.SetParent(_bodies, false); go.AddComponent<MeshFilter>(); var r = go.AddComponent<MeshRenderer>(); r.sharedMaterial = _town; r.shadowCastingMode = ShadowCastingMode.Off; _far[k] = go; }
@@ -118,12 +118,12 @@ namespace Together.Town
         {
             var h = new House { b = b, at = PlanDoc.World(b.x, b.y, b.z) }; _houses[b.id] = h; _list.Add(h); return h;
         }
-        void Solid(House h)
+        void Solid(House h, List<Spot> steps = null)
         {
             var b = h.b; var go = new GameObject("Building " + b.id); go.transform.SetParent(_bodies, false); var m = Where(b); go.transform.SetPositionAndRotation(m.GetPosition(), m.rotation); h.go = go;
-            h.box = go.AddComponent<BoxCollider>(); float top = TownKit.RoofHigh(b); h.box.center = new Vector3(0, top / 2 - 2, 0); h.box.size = new Vector3(b.W, top + 4, b.D); go.AddComponent<TownHouse>().b = b;
+            h.box = go.AddComponent<BoxCollider>(); float top = TownKit.RoofHigh(b); h.box.center = new Vector3(0, top / 2 - 2, 0); h.box.size = new Vector3(b.W, top + 4, b.D); go.AddComponent<TownHouse>().b = b; bool built = Built(b); if (built) Solids(go, steps ?? StepsOf(b));
             if (Blind) return;
-            h.mf = go.AddComponent<MeshFilter>(); h.mr = go.AddComponent<MeshRenderer>(); h.mr.sharedMaterial = _town; h.mr.shadowCastingMode = ShadowCastingMode.Off; h.mr.enabled = false;
+            h.mf = go.AddComponent<MeshFilter>(); h.mr = go.AddComponent<MeshRenderer>(); h.mr.sharedMaterial = built ? _house : _town; h.mr.shadowCastingMode = ShadowCastingMode.Off; h.mr.enabled = false; if (built) { h.lod = new Mesh[4]; h.ask = new bool[4]; }
         }
 
         // ------------------------------------------------------------------ the sea
@@ -197,7 +197,7 @@ namespace Together.Town
                 _next = Time.unscaledTime + 0.2f;
                 foreach (var h in _list)
                 {
-                    float d = Distance(h, eye); bool near = d < NearAt, mid = d < MidAt;
+                    float d = Distance(h, eye); if (h.lod != null) { House4(h, d); continue; } bool near = d < NearAt, mid = d < MidAt;
                     if (mid) h.seen = Time.unscaledTime;
                     if (near && h.near == null && !h.nearAsked && _making < (d < 60 ? 14 : 8)) Ask(h, true);
                     if (mid && h.mid == null && !h.midAsked && _making < 24) Ask(h, false);
@@ -207,7 +207,7 @@ namespace Together.Town
                     if (h.mid != null && Time.unscaledTime - h.seen > 25) { Destroy(h.mid); h.mid = null; }
                 }
             }
-            float t0 = Time.realtimeSinceStartup;
+            float t0 = Time.realtimeSinceStartup; TakeHouses(t0 + 0.003f); t0 = Time.realtimeSinceStartup;
             while (Time.realtimeSinceStartup - t0 < 0.002f)
             {
                 (House h, bool near, TownMesh m) j; lock (_gate) { if (_done.Count == 0) break; j = _done.Dequeue(); }
@@ -236,13 +236,13 @@ namespace Together.Town
         }
 
         /// <summary>For the test: how many buildings are drawn at each level, and their triangles.</summary>
-        public string Shown() { int n = 0, m = 0; long t = 0; foreach (var h in _list) if (h.mf != null && h.mf.sharedMesh != null) { if (h.mf.sharedMesh == h.near) n++; else m++; t += h.mf.sharedMesh.GetIndexCount(0) / 3; } long f = 0; foreach (var g in _far.Values) f += g.GetComponent<MeshFilter>().sharedMesh.GetIndexCount(0) / 3; return $"{n} whole, {m} plain ({t / 1000}k triangles), shapes {f / 1000}k, waiting {_making}"; }
+        public string Shown() { int n = 0, m = 0; long t = 0; foreach (var h in _list) if (h.mf != null && h.mf.sharedMesh != null) { if (h.mf.sharedMesh == h.near || h.lod != null && (h.mf.sharedMesh == h.lod[3] || h.mf.sharedMesh == h.lod[2])) n++; else m++; t += h.mf.sharedMesh.GetIndexCount(0) / 3; } long f = 0; foreach (var g in _far.Values) f += g.GetComponent<MeshFilter>().sharedMesh.GetIndexCount(0) / 3; return $"{n} whole, {m} plain ({t / 1000}k triangles), shapes {f / 1000}k, waiting {_making + _building}"; }
 
         // the air, and how many windows are lit, go with the sky of the moment
         static void Air()
         {
             var sky = RenderSettings.skybox; if (sky == null || !sky.HasProperty("_Horizon")) return;
-            float lit = sky.GetFloat("_WindowLit"); Shader.SetGlobalColor("_TgTownFar", sky.GetColor("_Horizon")); Shader.SetGlobalFloat("_TgTownHaze", Map ? 0 : 0.00033f); Shader.SetGlobalFloat("_TgTownLit", lit * 0.75f); Shader.SetGlobalColor("_TgTownGlow", lit > 0.01f ? new Color(1.25f, 0.88f, 0.46f) : Color.black);
+            float lit = sky.GetFloat("_WindowLit"); Shader.SetGlobalColor("_TgTownFar", sky.GetColor("_Horizon")); Shader.SetGlobalColor("_TgTownSky", sky.GetColor("_Zenith")); Shader.SetGlobalFloat("_TgTownHaze", Map ? 0 : 0.00033f); Shader.SetGlobalFloat("_TgTownLit", lit * 0.75f); Shader.SetGlobalColor("_TgTownGlow", lit > 0.01f ? new Color(1.25f, 0.88f, 0.46f) : Color.black);
         }
 
         // ------------------------------------------------------------------ changing it
@@ -255,7 +255,7 @@ namespace Together.Town
             void Touch(TownPlan.Building q) { fars.Add(FarOf(q)); for (int i = -1; i <= 1; i++) for (int j = -1; j <= 1; j++) tiles.Add((Mathf.Clamp(Mathf.FloorToInt((q.x + i * (q.Reach + 8) - TownPlan.X0) / T), 0, Land.TX - 1), Mathf.Clamp(Mathf.FloorToInt((q.y + j * (q.Reach + 8) - TownPlan.Y0) / T), 0, Land.TY - 1))); }
             foreach (var (id, b) in all)
             {
-            if (_houses.TryGetValue(id, out var h)) { Touch(h.b); Plan.buildings.Remove(h.b); _houses.Remove(id); _list.Remove(h); if (h.go != null) Destroy(h.go); if (h.near != null) Destroy(h.near); if (h.mid != null) Destroy(h.mid); }
+            if (_houses.TryGetValue(id, out var h)) { Touch(h.b); Plan.buildings.Remove(h.b); _houses.Remove(id); _list.Remove(h); if (h.go != null) Destroy(h.go); if (h.near != null) Destroy(h.near); if (h.mid != null) Destroy(h.mid); if (h.lod != null) foreach (var q in h.lod) if (q != null) Destroy(q); }
             if (b != null) { Plan.buildings.Add(b); Land.Level(b); Touch(b); Solid(Stand(b)); }
             }
             Plan.Reindex();

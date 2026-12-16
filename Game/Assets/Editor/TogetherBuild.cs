@@ -174,7 +174,7 @@ public static class TogetherBuild
         }
         asset.supportsHDR = true;
         asset.msaaSampleCount = 4;
-        asset.shadowDistance = 30;
+        asset.shadowDistance = 170;      // (TogetherTown.Shadows: four steps)
         asset.supportsCameraDepthTexture = true;
         asset.supportsCameraOpaqueTexture = false;
         var aso = new SerializedObject(asset);

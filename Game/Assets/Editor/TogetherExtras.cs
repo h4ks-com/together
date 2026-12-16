@@ -118,6 +118,7 @@ public static partial class TogetherExtras
     [MenuItem("Together/5. Build the game (Windows)")]
     public static void BuildGame()
     {
+        TogetherTown.Ensure();      // (the town's surfaces and rooms)
         // TG_BUILD_DIR builds somewhere else (a test copy), leaving the main build alone
         var dir = Path.GetFullPath(System.Environment.GetEnvironmentVariable("TG_BUILD_DIR") ?? Path.Combine(Application.dataPath, "..", BuildDir));
         Directory.CreateDirectory(dir);
@@ -183,7 +184,7 @@ public static partial class TogetherExtras
     public static void BuildLinux()
     {
         try
-        {
+        { TogetherTown.Ensure();
             var root = Path.GetFullPath(Path.Combine(Application.dataPath, "..", "..")); var dir = Path.GetFullPath(Path.Combine(Application.dataPath, "..", LinuxBuildDir)); Directory.CreateDirectory(dir);
             foreach (var need in new[] { "ffmpeg/ffmpeg", "node/node", "whisper/whisper-server" }) if (!File.Exists(Path.Combine(root, "Tools_linux", need))) throw new System.Exception("run tools/fetch_linux.sh first: no " + need);
             PlayerSettings.productName = "Together"; PlayerSettings.companyName = "Together"; PlayerSettings.fullScreenMode = FullScreenMode.Windowed; PlayerSettings.defaultScreenWidth = 1600; PlayerSettings.defaultScreenHeight = 900; PlayerSettings.resizableWindow = true;

@@ -1,0 +1,76 @@
+using System;
+using System.Collections.Generic;
+using System.Threading.Tasks;
+using Together.Build;
+using UnityEngine;
+using UnityEngine.Rendering;
+
+namespace Together.Town
+{
+    /// <summary>The houses that are built stone by stone (CanalHouse): four versions each, from everything to the bare shape, and
+    /// what stands in them that is real: goods in the shop windows, the shops' names, the steps one can walk up.</summary>
+    public partial class Town
+    {
+        Material _house, _pane; Material[] _both;
+        public static float FullAt = 55f, GoodAt = 185f, PlainAt = 620f;
+        static bool Built(TownPlan.Building b) => b.style == TownPlan.Style.canal;
+        void HouseMaterials()
+        {
+            _house = new Material(Resources.Load<Shader>("Shaders/TownHouse")); _house.SetTexture("_SkinA", Resources.Load<Texture2DArray>("Town/skins_a")); _house.SetTexture("_SkinB", Resources.Load<Texture2DArray>("Town/skins_b")); _house.SetTexture("_Rooms", Resources.Load<Texture2DArray>("Town/rooms"));
+            _pane = new Material(Resources.Load<Shader>("Shaders/TownPane")); _both = new[] { _house, _pane };
+        }
+        class Made { public House h; public int det; public Mason m; public List<Spot> spots; }
+        readonly Queue<Made> _built = new Queue<Made>(); readonly object _builtGate = new object(); int _building;
+
+        void AskHouse(House h, int det)
+        {
+            h.ask[det] = true; _building++; var b = h.b; var hid = Hidden(b);
+            Task.Run(() => { var r = new Made { h = h, det = det }; try { var m = new Mason(); r.spots = CanalHouse.Make(b, det, hid, m).spots; r.m = m; } catch (Exception e) { Debug.LogWarning("[Town] " + b.id + ": " + e); } lock (_builtGate) _built.Enqueue(r); });
+        }
+        void House4(House h, float d)
+        {
+            int want = d < FullAt ? 3 : d < GoodAt ? 2 : d < PlainAt ? 1 : 0; if (h.lod[want] == null && !h.ask[want] && _building < (want == 3 ? 20 : 14)) AskHouse(h, want); if (h.lod[0] == null && !h.ask[0] && _building < 30) AskHouse(h, 0);
+            int show = -1; for (int i = want; i >= 0 && show < 0; i--) if (h.lod[i] != null) show = i; for (int i = want + 1; i < 4 && show < 0; i++) if (h.lod[i] != null) show = i; var me = show < 0 ? null : h.lod[show];
+            if (h.mf.sharedMesh != me) { h.mf.sharedMesh = me; if (me != null) { if (me.subMeshCount > 1) h.mr.sharedMaterials = _both; else h.mr.sharedMaterial = _house; h.mr.shadowCastingMode = show > 0 ? ShadowCastingMode.On : ShadowCastingMode.Off; } } if (h.mr.enabled != (me != null)) h.mr.enabled = me != null;
+            void Drop(int i) { if (h.lod[i] != null && i != show) { Destroy(h.lod[i]); h.lod[i] = null; } } if (d > FullAt + 25) Drop(3); if (d > GoodAt + 50 || d < FullAt - 30) Drop(2); if (d > PlainAt + 80 || d < GoodAt - 90) Drop(1);
+            if (show == 3 && h.extras == null && h.spots != null) Extras(h); else if (h.extras != null && d > FullAt + 12) { Destroy(h.extras); h.extras = null; }
+        }
+        void TakeHouses(float until)
+        {
+            while (Time.realtimeSinceStartup < until)
+            {
+                Made r; lock (_builtGate) { if (_built.Count == 0) return; r = _built.Dequeue(); } _building--; r.h.ask[r.det] = false; if (r.m == null || r.h.go == null) continue; if (r.h.lod[r.det] != null) Destroy(r.h.lod[r.det]); r.h.lod[r.det] = r.m.Make("house"); if (r.det == 3) r.h.spots = r.spots; _next = 0;
+            }
+        }
+        /// <summary>The steps and landings of a house, as solid blocks.</summary>
+        static void Solids(GameObject go, List<Spot> spots) { foreach (var s in spots) if (s.what == Spot.Is.Solid) { var c = go.AddComponent<BoxCollider>(); c.center = s.at; c.size = s.size; } }
+        static List<Spot> StepsOf(TownPlan.Building b) { try { return CanalHouse.Make(b, 1, null, new Mason(), true).spots; } catch (Exception e) { Debug.LogWarning("[Town] steps of " + b.id + ": " + e.Message); return new List<Spot>(); } }
+
+        void Extras(House h)
+        {
+            var root = new GameObject("In the windows"); root.transform.SetParent(h.go.transform, false); h.extras = root;
+            foreach (var s in h.spots)
+            {
+                if (s.what == Spot.Is.Words) { var q = Quaternion.LookRotation(h.go.transform.TransformDirection(Vector3.back)); CornerShop.Words(root.transform, s.text, h.go.transform.TransformPoint(s.at), q, s.n == 1 ? 0.045f : Mathf.Min(0.26f, s.size.x / Mathf.Max(4, s.text.Length) * 1.5f), s.c); }
+                else if (s.what == Spot.Is.Goods) Goods(h, root.transform, s);
+            }
+        }
+        static readonly Dictionary<string, Bounds> _sizes = new Dictionary<string, Bounds>();
+        static Bounds SizeOf(GameObject prefab)
+        {
+            if (_sizes.TryGetValue(prefab.name, out var got)) return got; var b = new Bounds(); bool any = false; var w = prefab.transform.worldToLocalMatrix;
+            foreach (var mf in prefab.GetComponentsInChildren<MeshFilter>()) { if (mf.sharedMesh == null) continue; var m = w * mf.transform.localToWorldMatrix; var q = mf.sharedMesh.bounds; for (int i = 0; i < 8; i++) { var p = m.MultiplyPoint3x4(q.center + Vector3.Scale(q.extents, new Vector3((i & 1) * 2 - 1, (i & 2) - 1, (i & 4) / 2 - 1))); if (any) b.Encapsulate(p); else { b = new Bounds(p, Vector3.zero); any = true; } } }
+            return _sizes[prefab.name] = b;
+        }
+        /// <summary>Sets a shelf of a shop window out with real things from its trade, side by side, what fits.</summary>
+        void Goods(House h, Transform root, Spot s)
+        {
+            Fitter.Trade t = null; foreach (var q in Fitter.Trades) if (q.id == s.text) t = q; if (t == null) return; float x = -s.size.x / 2, end = s.size.x / 2; var d = new Dice(h.b.seed + s.n * 31); int at = s.n * 2 + d.I(3);
+            for (int i = 0; i < 14 && x < end - 0.08f; i++)
+            {
+                var p = StreetBuilder.Prefab(t.goods[(at + i) % t.goods.Length]); if (p == null) continue; var b = SizeOf(p); if (b.size.y > s.size.y || b.size.z > s.size.z * 2.1f || x + b.size.x > end) continue; var go = Instantiate(p, root); foreach (var c in go.GetComponentsInChildren<Collider>()) Destroy(c); foreach (var r in go.GetComponentsInChildren<Renderer>()) r.shadowCastingMode = ShadowCastingMode.Off;
+                go.transform.localRotation = p.transform.localRotation; go.transform.localPosition = new Vector3(s.at.x + x + b.size.x / 2 - b.center.x, s.at.y - b.min.y, s.at.z - b.center.z); x += b.size.x + d.R(0.07f, 0.20f);
+            }
+        }
+    }
+}
