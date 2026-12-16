@@ -7,7 +7,7 @@ namespace Together.Town
     /// <summary>A place at a house for something that isn't masonry: goods in a shop window, a sign's words, a light, a solid step.</summary>
     public struct Spot
     {
-        public enum Is : byte { Goods, Words, Light, Solid }
+        public enum Is : byte { Goods, Words, Light, Solid, Clock, Thing }
         public Is what; public Vector3 at, size; public float yaw; public string text; public int n; public Color32 c;
     }
 

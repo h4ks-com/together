@@ -19,6 +19,7 @@ namespace Together.Build
             ("tb:canal", "Canal house", "Click to build a tall, narrow canal house with a stepped gable."),
             ("tb:deco", "Beach hotel", "Click to build a pastel hotel like those on the beach."),
             ("tb:port", "Warehouse", "Click to build a harbour warehouse."),
+            ("tb:church", "Church", "Click to build a church with a clock tower and bells. It needs a lot of room; R turns it."),
             ("tb:tall", "Tower", "Click to build a tower; choose it to make it taller."),
             ("pave:Flag", "Flagstones", "Drag to lay a path or a square of flagstones. The panel sets how wide."),
             ("pave:Cobble", "Cobbles", "Drag to lay cobbles."),
@@ -35,7 +36,7 @@ namespace Together.Build
         static (string id, string name, string about)[] _allTools;
         static (string id, string name, string about)[] AllTools => _allTools ??= StreetTools.Concat(TownTools).ToArray();
         static string ThingName(string kind) { foreach (var t in AllTools) if (t.id == kind) return t.name; return kind == "city_ferris" ? "Big wheel" : kind == "city_lighthouse" ? "Lighthouse" : kind.Replace("city_", "").Replace("street_", "").Replace("_", " "); }
-        static readonly string[] StyleNames = { "old town house", "hotel", "canal house", "warehouse", "tower" };
+        static readonly string[] StyleNames = { "old town house", "hotel", "canal house", "warehouse", "tower", "church" };
         static readonly (string name, Vector2 at, float ortho)[] Sights = { ("The whole island", new Vector2(-600, 1030), 1650), ("My street", new Vector2(13, -10), 38), ("The canals", new Vector2(-120, 1036), 120), ("The beach", new Vector2(150, 1640), 160), ("The towers", new Vector2(-1060, 1200), 170), ("The old town", new Vector2(-1150, 1850), 150), ("The harbour", new Vector2(-860, 250), 170) };
 
         string _tDrag; TownPlan.Building _tb, _tWas; TownPlan.Prop _tp, _tpWas; Vector2 _tGrab, _tAt; bool _tMoved; string _tNo; float _tAng, _tWide = 6; bool _tTurned; TownPlan.Building _tCopy;
@@ -108,7 +109,7 @@ namespace Together.Build
         }
 
         TownPlan.Prop Thing(string kind, Vector2 at) { bool w = TownPlan.OnWater(kind); float g = kind == "city_footbridge_span" ? 2 : 4; return new TownPlan.Prop { id = TownEdits.NewId(), kind = kind, x = Mathf.Round(at.x * g) / g, y = Mathf.Round(at.y * g) / g, rot = !_tTurned && (kind.Contains("tree") || kind.Contains("palm") || kind.Contains("bush")) ? UnityEngine.Random.Range(0, 360) : _tAng, afloat = w, up = kind == "city_landing" || kind == "city_footbridge_span" ? TownPlan.Street - TownPlan.Sunk : w ? TownPlan.Street : 0 }; }
-        static TownPlan.Building Fresh(TownPlan.Style s) { var b = new TownPlan.Building { style = s }; (b.w, b.d, b.floors) = s switch { TownPlan.Style.deco => (6, 4, 4), TownPlan.Style.canal => (2, 4, 4), TownPlan.Style.port => (6, 4, 2), TownPlan.Style.tall => (7, 6, 14), _ => (3, 3, 3) }; b.shop = s == TownPlan.Style.tall; return b; }
+        static TownPlan.Building Fresh(TownPlan.Style s) { var b = new TownPlan.Building { style = s }; (b.w, b.d, b.floors) = s switch { TownPlan.Style.deco => (6, 4, 4), TownPlan.Style.canal => (2, 4, 4), TownPlan.Style.port => (6, 4, 2), TownPlan.Style.tall => (7, 6, 14), TownPlan.Style.church => (4, 10, 4), _ => (3, 3, 3) }; b.shop = s == TownPlan.Style.tall; return b; }
 
         void TownDrag(Keyboard kb, Mouse mouse, Vector2 m, float turn, ref string tip)
         {
@@ -157,7 +158,7 @@ namespace Together.Build
             }
             if (b != null)
             {
-                Button(_tabs, "Style: " + StyleNames[(int)b.style], () => TownBuild("Rebuilt.", x => x.style = (TownPlan.Style)(((int)x.style + 1) % 5))).name = "Tab_style";
+                if (b.style != TownPlan.Style.church) Button(_tabs, "Style: " + StyleNames[(int)b.style], () => TownBuild("Rebuilt.", x => x.style = (TownPlan.Style)(((int)x.style + 1) % 5))).name = "Tab_style";
                 Button(_tabs, $"Taller ({b.floors})", () => TownBuild("A storey more.", x => x.floors++)).name = "Tab_taller"; Button(_tabs, "Lower", () => TownBuild("A storey less.", x => x.floors--)).name = "Tab_lower";
                 Button(_tabs, $"Wider ({b.W:0} m)", () => TownBuild("Wider.", x => x.w++)).name = "Tab_wider"; Button(_tabs, "Narrower", () => TownBuild("Narrower.", x => x.w--)).name = "Tab_narrower";
                 Button(_tabs, $"Deeper ({b.D:0} m)", () => TownBuild("Deeper.", x => x.d++)).name = "Tab_deeper"; Button(_tabs, "Shallower", () => TownBuild("Shallower.", x => x.d--)).name = "Tab_shallower";

@@ -37,7 +37,7 @@ namespace Together.Town
         static readonly Dictionary<string, Part> Parts = new Dictionary<string, Part>();
         public static Part Get(string id) => Parts.TryGetValue(id, out var p) ? p : null;
         static readonly string[] Names = { "g_door", "g_shop", "g_window", "u_window", "u_window2", "u_balcony", "g_corner", "u_corner", "top", "top_corner", "roof_a", "roof_b" };
-        public static IEnumerable<string> Ids() { foreach (TownPlan.Style s in System.Enum.GetValues(typeof(TownPlan.Style))) foreach (var n in Names) { yield return $"city_{s}_{n}"; if (!n.StartsWith("roof")) yield return $"city_{s}_{n}_far"; } }
+        public static IEnumerable<string> Ids() { foreach (TownPlan.Style s in System.Enum.GetValues(typeof(TownPlan.Style))) if (s != TownPlan.Style.church) foreach (var n in Names) { yield return $"city_{s}_{n}"; if (!n.StartsWith("roof")) yield return $"city_{s}_{n}_far"; } }
 
         static Slot SlotOf(string m) => m.StartsWith("city_wall") ? Slot.Wall : m.StartsWith("city_trim") ? Slot.Trim : m.StartsWith("city_accent") ? Slot.Accent : m.StartsWith("city_glass") ? Slot.Glass : m.StartsWith("paint_city_door") ? Slot.Door : m.StartsWith("paint_city_shutter") ? Slot.Shutter : m.StartsWith("ceramic_city_roof") ? Slot.Roof : m.StartsWith("lamp") ? Slot.Lamp : Slot.Fixed;
 

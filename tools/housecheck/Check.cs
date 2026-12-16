@@ -4,7 +4,7 @@
 using System; using System.Collections.Generic; using System.Linq; using Together.Town; using UnityEngine;
 namespace Together.Town
 {
-    public class TownPlan { public enum Style { old, deco, canal, port, tall } public class Building { public string id; public Style style; public float x, y, ang; public int w = 3, d = 3, floors = 3, wall, accent, seed; public bool shop; public float W => w * 3f; public float D => d * 3f; public float Height => 4f + (floors - 1) * 3.2f; } }
+    public class TownPlan { public enum Style { old, deco, canal, port, tall, church } public class Building { public string id; public Style style; public float x, y, ang; public int w = 3, d = 3, floors = 3, wall, accent, seed; public bool shop; public float W => w * 3f; public float D => d * 3f; public float Height => 4f + (floors - 1) * 3.2f; } }
 }
 static class Check
 {
@@ -15,11 +15,11 @@ static class Check
         for (int i = from; i < from + n; i++) for (int det = 3; det >= 0; det--)
         {
             var r = new System.Random(i * 7919); var b = new TownPlan.Building { id = "t" + i, style = TownPlan.Style.canal, w = 2 + i % 3, d = 3, floors = 3 + r.Next(3), wall = r.Next(9), accent = r.Next(64), seed = r.Next(100000), shop = i % 4 == 1 }; var hid = new float[4];
-            var m = new Mason(); var sw = System.Diagnostics.Stopwatch.StartNew(); CanalHouse h; try { h = CanalHouse.Make(b, det, hid, m, true); } catch (Exception e) { Console.WriteLine($"{i} det {det}: {e}"); continue; } ms[det] += sw.Elapsed.TotalMilliseconds; sums[det] += m.Triangles; max[det] = Math.Max(max[det], m.Triangles);
-            if (det == 3) foreach (var f in CanalHouse.Fronts(b)) gables[f.gable.ToString()] = gables.TryGetValue(f.gable.ToString(), out int q) ? q + 1 : 1; string tag = $"#{i} {string.Join("+", CanalHouse.Fronts(b).Select(f => f.gable))} det {det}"; if (only >= 0 && only != det) continue;
+            if (Kirk) { b.style = TownPlan.Style.church; b.w = 4; b.d = 10; b.floors = 4; b.shop = false; } var m = new Mason(); var sw = System.Diagnostics.Stopwatch.StartNew(); try { if (Kirk) Church.Make(b, det, m, true); else CanalHouse.Make(b, det, hid, m, true); } catch (Exception e) { Console.WriteLine($"{i} det {det}: {e}"); continue; } ms[det] += sw.Elapsed.TotalMilliseconds; sums[det] += m.Triangles; max[det] = Math.Max(max[det], m.Triangles);
+            if (det == 3 && !Kirk) foreach (var f in CanalHouse.Fronts(b)) gables[f.gable.ToString()] = gables.TryGetValue(f.gable.ToString(), out int q) ? q + 1 : 1; string tag = Kirk ? "church det " + det : $"#{i} {string.Join("+", CanalHouse.Fronts(b).Select(f => f.gable))} det {det}"; if (only >= 0 && only != det) continue;
             void Say(string k, int c, string e) { if (c <= 0) return; if (!worst.TryGetValue(k, out var w) || w.c < c) worst[k] = (c, tag + " " + e); counts[k] = counts.TryGetValue(k, out int z) ? z + c : c; }
             // numbers, facing
-            int nan = 0, flip = 0, thin = 0; string fe = "", ne = ""; for (int v = 0; v < m.nv; v++) { var p = m.v[v].p; if (float.IsNaN(p.x + p.y + p.z) || float.IsInfinity(p.x + p.y + p.z) || Mathf.Abs(p.x) > 40 || Mathf.Abs(p.y) > 40 || Mathf.Abs(p.z) > 40) { nan++; ne = $"skin {m.v[v].k.r} {m.v[v].c.r:X2}{m.v[v].c.g:X2}{m.v[v].c.b:X2} {p} after {(v > 0 ? m.v[v - 1].p.ToString() : "")}"; } }
+            int nan = 0, flip = 0, thin = 0; string fe = "", ne = ""; for (int v = 0; v < m.nv; v++) { var p = m.v[v].p; if (float.IsNaN(p.x + p.y + p.z) || float.IsInfinity(p.x + p.y + p.z) || Mathf.Abs(p.x) > 40 || Mathf.Abs(p.y) > 70 || Mathf.Abs(p.z) > 40) { nan++; ne = $"skin {m.v[v].k.r} {m.v[v].c.r:X2}{m.v[v].c.g:X2}{m.v[v].c.b:X2} {p} after {(v > 0 ? m.v[v - 1].p.ToString() : "")}"; } }
             var twin = new HashSet<(int, int, int)>(); for (int t = 0; t < m.nt; t += 3) twin.Add(Key(m.t[t], m.t[t + 1], m.t[t + 2])); if (det == Tal) { for (int t = 0; t < m.nt; t += 3) { var q = m.v[m.t[t]]; string k = $"{q.k.r}:{q.c.r:X2}{q.c.g:X2}{q.c.b:X2}"; tally[k] = tally.TryGetValue(k, out int z) ? z + 1 : 1; } tally["clear"] = tally.TryGetValue("clear", out int cl) ? cl + m.nt2 / 3 : m.nt2 / 3; }
             for (int t = 0; t < m.nt; t += 3) { var A = m.v[m.t[t]]; var B = m.v[m.t[t + 1]]; var C = m.v[m.t[t + 2]]; if (A.k.r == Stuff.Leaf || A.k.r == Stuff.Veil || twin.Contains(Key(m.t[t], m.t[t + 2], m.t[t + 1]))) continue; var g = Vector3.Cross(B.p - A.p, C.p - A.p); if (g.sqrMagnitude < 1e-12f) { thin++; continue; } var nn = new Vector3(A.nx + B.nx + C.nx, A.ny + B.ny + C.ny, A.nz + B.nz + C.nz); if (Vector3.Dot(g, nn) < 0) { flip++; string k = $"skin {A.k.r} {A.c.r:X2}{A.c.g:X2}{A.c.b:X2}"; flips[k] = flips.TryGetValue(k, out var o) ? (o.Item1 + 1, o.Item2) : (1, $"{tag} {A.p} {B.p} {C.p}"); } }
             Say("numbers out of range", nan, ne); Say("facing the wrong way", flip, fe); Say("nothing-sized pieces", thin, "");
@@ -29,6 +29,7 @@ static class Check
         for (int d = 3; d >= 0; d--) Console.WriteLine($"detail {d}: {sums[d] / n} triangles on average, {max[d]} at most, {ms[d] / n:0.0} ms"); Console.WriteLine(string.Join(", ", gables.Select(g => g.Key + " " + g.Value)));
         foreach (var w in worst.OrderByDescending(x => x.Value.c)) Console.WriteLine($"{w.Key}: {counts[w.Key]} in all, most: {w.Value.c} in {w.Value.e}"); foreach (var w in flips.OrderByDescending(x => x.Value.Item1).Take(8)) Console.WriteLine($"  flipped {w.Key}: {w.Value.Item1}, e.g. {w.Value.Item2}"); Console.WriteLine("made of (per house, detail " + Tal + "): " + string.Join(", ", tally.OrderByDescending(x => x.Value).Take(18).Select(x => x.Key + " " + x.Value / n))); if (worst.Count == 0) Console.WriteLine("nothing wrong found");
     }
+    static readonly bool Kirk = Environment.GetEnvironmentVariable("KIRK") == "1";
     static readonly int Tal = int.Parse(Environment.GetEnvironmentVariable("TALLY") ?? "3");
     static (int, int, int) Key(int a, int b, int c) => a < b && a < c ? (a, b, c) : b < c ? (b, c, a) : (c, a, b);
     static readonly Dictionary<string, int> tally = new Dictionary<string, int>();

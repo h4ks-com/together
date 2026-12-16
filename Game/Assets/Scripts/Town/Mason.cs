@@ -316,13 +316,17 @@ namespace Together.Town
 
         // ------------------------------------------------------------------ the mesh
 
+        ushort[] _small; Bounds? _box;
+        /// <summary>Everything about the mesh that another thread can work out beforehand.</summary>
+        public Mason Pack() { int all = nt + nt2; if (nv < 65500) { var s = new ushort[all]; for (int i = 0; i < nt; i++) s[i] = (ushort)t[i]; for (int i = 0; i < nt2; i++) s[nt + i] = (ushort)t2[i]; _small = s; } _box = Bounds(); return this; }
         public Mesh Make(string name, bool keep = false)
         {
+            if (_box == null) Pack();
             var me = new Mesh { name = name }; const MeshUpdateFlags Fast = MeshUpdateFlags.DontRecalculateBounds | MeshUpdateFlags.DontValidateIndices | MeshUpdateFlags.DontNotifyMeshUsers;
             me.SetVertexBufferParams(nv, Layout); me.SetVertexBufferData(v, 0, 0, nv, 0, Fast);
-            int all = nt + nt2; if (nv < 65500) { var s = new ushort[all]; for (int i = 0; i < nt; i++) s[i] = (ushort)t[i]; for (int i = 0; i < nt2; i++) s[nt + i] = (ushort)t2[i]; me.SetIndexBufferParams(all, IndexFormat.UInt16); me.SetIndexBufferData(s, 0, 0, all, Fast); }
+            int all = nt + nt2; if (_small != null) { me.SetIndexBufferParams(all, IndexFormat.UInt16); me.SetIndexBufferData(_small, 0, 0, all, Fast); }
             else { me.SetIndexBufferParams(all, IndexFormat.UInt32); me.SetIndexBufferData(t, 0, 0, nt, Fast); if (nt2 > 0) me.SetIndexBufferData(t2, 0, nt, nt2, Fast); }
-            me.subMeshCount = nt2 > 0 ? 2 : 1; me.SetSubMesh(0, new SubMeshDescriptor(0, nt), Fast); if (nt2 > 0) me.SetSubMesh(1, new SubMeshDescriptor(nt, nt2), Fast); me.bounds = Bounds(); if (!keep) me.UploadMeshData(true); return me;
+            me.subMeshCount = nt2 > 0 ? 2 : 1; me.SetSubMesh(0, new SubMeshDescriptor(0, nt), Fast); if (nt2 > 0) me.SetSubMesh(1, new SubMeshDescriptor(nt, nt2), Fast); me.bounds = _box.Value; if (!keep) me.UploadMeshData(true); return me;
         }
         public Bounds Bounds() { if (nv == 0) return new Bounds(); Vector3 a = v[0].p, b = a; for (int i = 1; i < nv; i++) { a = Vector3.Min(a, v[i].p); b = Vector3.Max(b, v[i].p); } var q = new Bounds(); q.SetMinMax(a, b); return q; }
         /// <summary>Everything in another, moved to where it stands (for the far-off shapes, many to a mesh).</summary>

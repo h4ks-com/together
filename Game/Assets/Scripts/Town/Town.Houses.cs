@@ -12,8 +12,9 @@ namespace Together.Town
     public partial class Town
     {
         Material _house, _pane; Material[] _both;
-        public static float FullAt = 55f, GoodAt = 185f, PlainAt = 620f;
-        static bool Built(TownPlan.Building b) => b.style == TownPlan.Style.canal;
+        public static float FullAt = 55f, GoodAt = 135f, PlainAt = 620f;
+        static bool Built(TownPlan.Building b) => b.style == TownPlan.Style.canal || b.style == TownPlan.Style.church;
+        static List<Spot> BuildOne(TownPlan.Building b, int det, float[] hid, Mason m, bool solid = false) => b.style == TownPlan.Style.church ? Church.Make(b, det, m, solid).spots : CanalHouse.Make(b, det, hid, m, solid).spots;
         void HouseMaterials()
         {
             _house = new Material(Resources.Load<Shader>("Shaders/TownHouse")); _house.SetTexture("_SkinA", Resources.Load<Texture2DArray>("Town/skins_a")); _house.SetTexture("_SkinB", Resources.Load<Texture2DArray>("Town/skins_b")); _house.SetTexture("_Rooms", Resources.Load<Texture2DArray>("Town/rooms"));
@@ -25,14 +26,17 @@ namespace Together.Town
         void AskHouse(House h, int det)
         {
             h.ask[det] = true; _building++; var b = h.b; var hid = Hidden(b);
-            Task.Run(() => { var r = new Made { h = h, det = det }; try { var m = new Mason(); r.spots = CanalHouse.Make(b, det, hid, m).spots; r.m = m; } catch (Exception e) { Debug.LogWarning("[Town] " + b.id + ": " + e); } lock (_builtGate) _built.Enqueue(r); });
+            Task.Run(() => { var r = new Made { h = h, det = det }; try { var m = new Mason(); r.spots = BuildOne(b, det, hid, m); r.m = m.Pack(); } catch (Exception e) { Debug.LogWarning("[Town] " + b.id + ": " + e); } lock (_builtGate) _built.Enqueue(r); });
         }
         void House4(House h, float d)
         {
-            int want = d < FullAt ? 3 : d < GoodAt ? 2 : d < PlainAt ? 1 : 0; if (h.lod[want] == null && !h.ask[want] && _building < (want == 3 ? 20 : 14)) AskHouse(h, want); if (h.lod[0] == null && !h.ask[0] && _building < 30) AskHouse(h, 0);
+            if (h.b.style == TownPlan.Style.church) d *= 0.42f; int want = d < FullAt ? 3 : d < GoodAt ? 2 : d < PlainAt ? 1 : 0; if (h.lod[want] == null && !h.ask[want] && _building < (want == 3 ? 20 : 14)) AskHouse(h, want); if (h.lod[0] == null && !h.ask[0] && _building < 30) AskHouse(h, 0);
             int show = -1; for (int i = want; i >= 0 && show < 0; i--) if (h.lod[i] != null) show = i; for (int i = want + 1; i < 4 && show < 0; i++) if (h.lod[i] != null) show = i; var me = show < 0 ? null : h.lod[show];
             if (h.mf.sharedMesh != me) { h.mf.sharedMesh = me; if (me != null) { if (me.subMeshCount > 1) h.mr.sharedMaterials = _both; else h.mr.sharedMaterial = _house; h.mr.shadowCastingMode = show > 0 ? ShadowCastingMode.On : ShadowCastingMode.Off; } } if (h.mr.enabled != (me != null)) h.mr.enabled = me != null;
-            void Drop(int i) { if (h.lod[i] != null && i != show) { Destroy(h.lod[i]); h.lod[i] = null; } } if (d > FullAt + 25) Drop(3); if (d > GoodAt + 50 || d < FullAt - 30) Drop(2); if (d > PlainAt + 80 || d < GoodAt - 90) Drop(1);
+            // close by, the next plainer version throws the shadow: the same shape to the sun, a quarter of the work
+            bool own = show == 3 && h.lod[2] != null; if (own && h.shade == null) { var g = new GameObject("Its shadow"); g.transform.SetParent(h.go.transform, false); h.shade = g.AddComponent<MeshFilter>(); var r = g.AddComponent<MeshRenderer>(); r.sharedMaterial = _house; r.shadowCastingMode = ShadowCastingMode.ShadowsOnly; } if (h.shade != null) { var sm = own ? h.lod[2] : null; if (h.shade.sharedMesh != sm) { h.shade.sharedMesh = sm; h.mr.shadowCastingMode = own || show <= 0 ? ShadowCastingMode.Off : ShadowCastingMode.On; } }
+            if (want == 3 && h.lod[3] != null && h.lod[2] == null && !h.ask[2] && _building < 14) AskHouse(h, 2);
+            void Drop(int i) { if (h.lod[i] != null && i != show) { Destroy(h.lod[i]); h.lod[i] = null; } } if (d > FullAt + 25) Drop(3); if (d > GoodAt + 50) Drop(2); if (d > PlainAt + 80 || d < GoodAt - 90) Drop(1);
             if (show == 3 && h.extras == null && h.spots != null) Extras(h); else if (h.extras != null && d > FullAt + 12) { Destroy(h.extras); h.extras = null; }
         }
         void TakeHouses(float until)
@@ -42,16 +46,20 @@ namespace Together.Town
                 Made r; lock (_builtGate) { if (_built.Count == 0) return; r = _built.Dequeue(); } _building--; r.h.ask[r.det] = false; if (r.m == null || r.h.go == null) continue; if (r.h.lod[r.det] != null) Destroy(r.h.lod[r.det]); r.h.lod[r.det] = r.m.Make("house"); if (r.det == 3) r.h.spots = r.spots; _next = 0;
             }
         }
+        /// <summary>For the test: how many are drawn at a level, what is still being built, what stands in the windows.</summary>
+        public int HouseCount(int det) { int n = 0; foreach (var h in _list) if (h.lod != null && h.lod[det] != null && h.mf.sharedMesh == h.lod[det]) n++; return n; }
+        public int Waiting => _building + _making;
+        public string InWindows() { int n = 0, goods = 0, words = 0, shelves = 0, empty = 0; foreach (var h in _list) if (h.extras != null) { n++; foreach (var s in h.spots) if (s.what == Spot.Is.Goods) shelves++; foreach (Transform c in h.extras.transform) if (c.GetComponentInChildren<TextMesh>() != null) words++; else goods++; if (h.extras.transform.childCount == 0 && h.spots.Exists(s => s.what == Spot.Is.Goods)) empty++; } return $"{n} houses with their things in: {goods} goods on {shelves} shelves, {words} signs, {empty} shops empty"; }
         /// <summary>The steps and landings of a house, as solid blocks.</summary>
         static void Solids(GameObject go, List<Spot> spots) { foreach (var s in spots) if (s.what == Spot.Is.Solid) { var c = go.AddComponent<BoxCollider>(); c.center = s.at; c.size = s.size; } }
-        static List<Spot> StepsOf(TownPlan.Building b) { try { return CanalHouse.Make(b, 1, null, new Mason(), true).spots; } catch (Exception e) { Debug.LogWarning("[Town] steps of " + b.id + ": " + e.Message); return new List<Spot>(); } }
+        static List<Spot> StepsOf(TownPlan.Building b) { try { return BuildOne(b, b.style == TownPlan.Style.church ? 1 : 2, null, new Mason(), true); } catch (Exception e) { Debug.LogWarning("[Town] steps of " + b.id + ": " + e.Message); return new List<Spot>(); } }
 
         void Extras(House h)
         {
             var root = new GameObject("In the windows"); root.transform.SetParent(h.go.transform, false); h.extras = root;
             foreach (var s in h.spots)
             {
-                if (s.what == Spot.Is.Words) { var q = Quaternion.LookRotation(h.go.transform.TransformDirection(Vector3.back)); CornerShop.Words(root.transform, s.text, h.go.transform.TransformPoint(s.at), q, s.n == 1 ? 0.045f : Mathf.Min(0.26f, s.size.x / Mathf.Max(4, s.text.Length) * 1.5f), s.c); }
+                if (s.what == Spot.Is.Words) { var q = Quaternion.LookRotation(h.go.transform.TransformDirection(Vector3.back)); CornerShop.Words(root.transform, s.text, h.go.transform.TransformPoint(s.at), q, s.n == 1 ? 0.045f : s.n == 2 ? Mathf.Min(0.085f, 0.62f / Mathf.Max(4, s.text.Length)) : Mathf.Min(0.26f, s.size.x / Mathf.Max(4, s.text.Length) * 1.5f), s.c); }
                 else if (s.what == Spot.Is.Goods) Goods(h, root.transform, s);
             }
         }

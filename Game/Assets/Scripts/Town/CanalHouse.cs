@@ -81,8 +81,8 @@ namespace Together.Town
                 int g0 = a / per * per, g1 = Mathf.Min(f.axes, g0 + per) - 1; var room = new Hole(Ax(g0) - pitch / 2, Ax(g1) + pitch / 2, f.lv[Mathf.Min(i, f.n - 1)], f.lv[Mathf.Min(i, f.n - 1)] + 2.9f); if (i >= f.n) room = new Hole(-1.6f, 1.6f, h.y0 - 0.5f, h.y0 + 2.2f); var kk = k; if (i == 0 && k.top != 0 && f.gable != Gable.Step) kk.top = 2; if (h.H < 1.5f && !k.casement) { kk.up = Mathf.Min(2, k.up); kk.down = Mathf.Min(1, k.down); }
                 var dd = new Dice(f.seed + i * 71 + a * 17); Window(h, kk, r.id, room, r.pic, r.veil, dd.P(0.36f) ? dd.I(17) switch { 0 => 4, 1 or 2 or 3 => 2, 4 or 5 or 6 => 3, 7 or 8 => 5, 9 or 10 => 6, _ => 1 } : 0);
             }
-            deep = 0.32f; if (hasDoor) Entrance(f, door, c, k, ref p); else { float at = Shopfront(-hw + 0.34f, hw - 0.34f, f.lv[1] - 0.17f, trade, f.seed, (byte)(1 + f.seed % 249)); if (det > 0) foreach (float s in new[] { -1f, 1f }) { float x = s * (hw - 0.17f); m.Box(x - 0.17f, x + 0.17f, 0, f.lv[1], -0.01f, 0.012f, c.wall, 0, Mason.L | Mason.R); } m.Wall(-hw, hw, 0, f.lv[1], det > 1 ? -0.9f : -0.02f, null, c.foot.Dark(0.5f)); }
-            Dress(f, c, k, holes, wins, Ax, pitch, ww, old, ref p); Top(f, c, k, line, nw, tall, loft, ref p); f.hr = Ridge(f, line); Roof(f, c, ref p); Sides(f, c, hidL, hidR, ref p); Behind(f, c, k, ref p);
+            deep = 0.32f; if (hasDoor) Entrance(f, door, c, k, ref p); else { float at = _shopDoor = Shopfront(-hw + 0.34f, hw - 0.34f, f.lv[1] - 0.17f, trade, f.seed, (byte)(1 + f.seed % 249)); if (det > 0) foreach (float s in new[] { -1f, 1f }) { float x = s * (hw - 0.17f); m.Box(x - 0.17f, x + 0.17f, 0, f.lv[1], -0.01f, 0.012f, c.wall, 0, Mason.L | Mason.R); } m.Wall(-hw, hw, 0, f.lv[1], det > 1 ? -0.9f : -0.02f, null, c.foot.Dark(0.5f)); }
+            if (det > 0) Street(f, hasDoor, trade); Dress(f, c, k, holes, wins, Ax, pitch, ww, old, ref p); Top(f, c, k, line, nw, tall, loft, ref p); f.hr = Ridge(f, line); Roof(f, c, ref p); Sides(f, c, hidL, hidR, ref p); Behind(f, c, k, ref p);
         }
         static readonly int[] Down = { 0, 1, 2, 4, 0, 3 }, Upst = { 5, 1, 4, 6, 0, 5, 2 }, VeilDown = { 0, 1, 0, 2, 1, 0, 4 }, VeilUp = { 1, 2, 3, 1, 0, 4, 2, 3 };
 
@@ -157,13 +157,13 @@ namespace Together.Town
             if (det == 0 && !solids) { if (way > 0) m.Box(x - 0.9f, x + 0.9f, 0, hb - 0.03f, 0, 1.0f, st, 0, Mason.L | Mason.R | Mason.Up); }
             else if (way == 0)
             {
-                float land = 0.55f, go = 0.27f; int n = Mathf.Max(1, Mathf.RoundToInt((hb - 0.02f) / 0.175f)); Steps(x, wide, hb - 0.02f, land, st, go); if (n > 2) for (int s = -1; s <= 1; s += 2) { float rx = x + s * (wide / 2 - 0.05f), rh = (hb - 0.02f) / n; Rail(new[] { new Vector3(rx, hb - 0.02f, 0.05f), new Vector3(rx, hb - 0.02f, land - 0.04f), new Vector3(rx, rh, land + (n - 2) * go + 0.1f) }, 0.86f, rs, knob); }
+                _steps.Add((x - wide / 2 - 0.5f, x + wide / 2 + 0.5f)); float land = 0.55f, go = 0.27f; int n = Mathf.Max(1, Mathf.RoundToInt((hb - 0.02f) / 0.175f)); Steps(x, wide, hb - 0.02f, land, st, go); if (n > 2) for (int s = -1; s <= 1; s += 2) { float rx = x + s * (wide / 2 - 0.05f), rh = (hb - 0.02f) / n; Rail(new[] { new Vector3(rx, hb - 0.02f, 0.05f), new Vector3(rx, hb - 0.02f, land - 0.04f), new Vector3(rx, rh, land + (n - 2) * go + 0.1f) }, 0.86f, rs, knob); }
             }
             else
             {
                 // a landing along the front, steps down one side or both
                 float deep = 1.12f, y = hb - 0.02f, go = 0.265f; int n = Mathf.RoundToInt(y / 0.175f); float rh = y / n, run = (n - 1) * go; int dir = x > 0 ? -1 : 1; float a = x - wide / 2, e = x + wide / 2; bool bench = way == 1 && p.P(0.5f) && hw + (dir > 0 ? x : -x) > wide / 2 + 1.12f;
-                Step(a, e, 0, y, 0, deep, st, Mason.L | Mason.R); for (int s = -1; s <= 1; s += 2) { if (way == 1 && s != dir) continue; for (int i = 1; i < n; i++) { float q0 = run - (i - 1) * go, q1 = q0 - go; float xa = s > 0 ? e + q1 : a - q0, xb = s > 0 ? e + q0 : a - q1; Step(xa, xb, 0, i * rh, 0, deep, st, s > 0 ? Mason.R : Mason.L); } }
+                _steps.Add((a - (way == 2 || dir < 0 ? run : 0) - (bench && dir > 0 ? 1.1f : 0.1f), e + (way == 2 || dir > 0 ? run : 0) + (bench && dir < 0 ? 1.1f : 0.1f))); Step(a, e, 0, y, 0, deep, st, Mason.L | Mason.R); for (int s = -1; s <= 1; s += 2) { if (way == 1 && s != dir) continue; for (int i = 1; i < n; i++) { float q0 = run - (i - 1) * go, q1 = q0 - go; float xa = s > 0 ? e + q1 : a - q0, xb = s > 0 ? e + q0 : a - q1; Step(xa, xb, 0, i * rh, 0, deep, st, s > 0 ? Mason.R : Mason.L); } }
                 if (det > 1) { var arch = new Hole(x - 0.34f, x + 0.34f, 0.08f, y - 0.22f, 0.2f); if (y > 0.75f) { float z = deep - 0.018f; m.Band(arch.Edge(Seg, 0, z), 0.07f, 0.02f, st.Dark(0.9f), 0.006f); var pl = arch.Edge(Seg, 0, 0); var pts = new List<Vector2>(); foreach (var q in pl) pts.Add(q); m.Plate(pts, z - 0.01f, z + 0.004f, S("3A3530", Stuff.Boards)); for (int q = -1; q <= 1; q++) m.Bar(new Vector3(x + q * 0.16f, arch.y0, z + 0.016f), new Vector3(x + q * 0.16f, arch.TopAt(x + q * 0.16f), z + 0.016f), 0.008f, 4, Iron); } }
                 float zr = deep - 0.05f; Vector3 F(float q, int s) { float h = y - q / go * rh; return new Vector3(s > 0 ? e + q : a - q, Mathf.Max(rh, h), zr); }
                 if (way == 2) { Rail(new[] { F(run - 0.1f, -1), new Vector3(a + 0.03f, y, zr), new Vector3(e - 0.03f, y, zr), F(run - 0.1f, 1) }, 0.9f, rs, knob); }
@@ -174,6 +174,12 @@ namespace Together.Town
             if (det < 2) return; float side = x > 0 ? -1 : 1; float lx = x + side * (d.W / 2 + (sur == 1 ? 0.42f : 0.36f)); bool room = pitchOk(f, lx, side); if (room && p.P(0.75f)) Lantern(new Vector3(lx, hb + 2.02f, 0.27f), 1.15f, true); Number(new Vector3(lx, hb + 1.62f, 0), num);
             if (det == 3) { var was = m.Here; m.Onto(new Vector3(lx, hb + 1.32f, 0), Rt, Out); m.Turned(Vector3.zero, Mason.Cut(0.036f, 0, 0.033f, 0.008f, 0.014f, 0.012f, 0.014f, 0.02f, 0, 0.023f), 10, Brass); m.Here = was; }
             if (way == 0 && p.P(0.45f)) for (int s = -1; s <= 1; s += 2) { float px = x + s * (wide / 2 + 0.24f); if (Mathf.Abs(px) < hw - 0.15f) Pot(new Vector3(px, 0, 0.24f), 0.17f, 0.32f, 2, 34, S("3E5A52", Stuff.Metal)); }
+        }
+        float _shopDoor; readonly List<(float a, float b)> _steps = new List<(float, float)>();
+        // what stands on the pavement, where nothing else is
+        void Street(Front f, bool hasDoor, int trade)
+        {
+            float hw = f.w / 2 - 0.12f; if (!hasDoor) _steps.Add((_shopDoor - 0.75f, _shopDoor + 0.75f)); _steps.Sort((p, q) => p.a.CompareTo(q.a)); var free = new List<(float, float)>(); float x = -hw; foreach (var (a, b) in _steps) { if (a > x) free.Add((x, Mathf.Min(a, hw))); x = Mathf.Max(x, b); } if (x < hw) free.Add((x, hw)); _steps.Clear(); Pavement(free, !hasDoor, trade % Trades.Length, _shopDoor, f.seed);
         }
         static bool pitchOk(Front f, float x, float side) => Mathf.Abs(x) < f.w / 2 - 0.12f;
         void Pilaster(float x0, float x1, float y0, float y1, float t, in Stuff s)

@@ -18,7 +18,7 @@ namespace Together.Town
         /// <summary>Nothing of the town comes in here: our street and its fields.</summary>
         public static readonly PlanDoc.Rect4 Keep = new PlanDoc.Rect4(-150, -180, 200, 140);
 
-        public enum Style { old, deco, canal, port, tall }
+        public enum Style { old, deco, canal, port, tall, church }
         public enum Cover { Flag, Cobble, Sand, Grass, None }
 
         public class Building
@@ -30,7 +30,7 @@ namespace Together.Town
             public Vector2 Out => new Vector2(Mathf.Cos(ang * Mathf.Deg2Rad), Mathf.Sin(ang * Mathf.Deg2Rad));
             /// <summary>Along the front, to the left as you stand in the door looking out.</summary>
             public Vector2 Side { get { var o = Out; return new Vector2(-o.y, o.x); } }
-            public float Height => 4f + (floors - 1) * 3.2f;
+            public float Height => style == Style.church ? Church.High(this) : 4f + (floors - 1) * 3.2f;
             public Vector2 Local(Vector2 p) { p -= Centre; return new Vector2(Vector2.Dot(p, Side), Vector2.Dot(p, Out)); }
             public bool Contains(Vector2 p, float m = 0) { var l = Local(p); return Mathf.Abs(l.x) < W / 2 + m && Mathf.Abs(l.y) < D / 2 + m; }
             public float Reach => Mathf.Sqrt(W * W + D * D) / 2;
@@ -196,6 +196,28 @@ namespace Together.Town
             }
         }
 
+        /// <summary>The canal quarter's church on its square: across the humpback bridge from the canal boat's stop, trees and lamps round it,
+        /// a flower market before the door.</summary>
+        void Kirk()
+        {
+            var c = new Vector2(-119.4f, 890); const float x0 = -136f, x1 = -94f, y0 = 867f, y1 = 913f; buildings.RemoveAll(b => b.x + b.D / 2 > x0 && b.x - b.D / 2 < x1 && b.y + b.W / 2 > y0 && b.y - b.W / 2 < y1 && b.style == Style.canal); Reindex();
+            buildings.Add(new Building { id = "church", style = Style.church, x = c.x, y = c.y, ang = 0, w = 4, d = 10, floors = 4, seed = 41 }); Index(buildings[buildings.Count - 1]);
+            strips.Add(new Strip { a = new Vector2(-99.5f, y0 + 1), b = new Vector2(-99.5f, y1 - 1), w = 11, cover = Cover.Flag }); foreach (float y in new[] { 880.2f, 899.8f }) strips.Add(new Strip { a = new Vector2(-104, y), b = new Vector2(-135.6f, y), w = 2.4f, cover = Cover.Flag }); strips.Add(new Strip { a = new Vector2(-135.6f, 880.2f), b = new Vector2(-135.6f, 899.8f), w = 2.2f, cover = Cover.Flag });
+            foreach (int s in new[] { -1, 1 })
+            {
+                for (int i = 0; i < 4; i++) { Add(i % 2 == 0 ? "street_tree_maple" : "street_tree_cherry", new Vector2(-109 - i * 7.5f, 890 + s * 17.5f), i * 80); if (i < 3) Add("city_bench_prom", new Vector2(-112.7f - i * 7.5f, 890 + s * 12.4f), s * 90); if (i < 3) Add("street_flowerbed", new Vector2(-112.7f - i * 7.5f, 890 + s * 15.6f), 90); }
+                Add("city_lamp_old", new Vector2(-105.2f, 890 + s * 8.4f), 0); Add("city_lamp_old", new Vector2(-122, 890 + s * 12.2f), s * 90); for (int i = 0; i < 3; i++) Add("city_stall", new Vector2(-98.2f, 890 + s * (8.5f + i * 5f)), 0); Add("city_planter", new Vector2(-103.4f, 890 + s * 5.2f), 0); Add("city_cafe_set", new Vector2(-103, 890 + s * 18.5f), 20);
+            }
+            places.Add(new Place { name = "the church", alias = "canal church clock tower bells flower market square", at = new Vector2(-96.5f, 890) });
+        }
+        /// <summary>No canal house has the gable or the colour of the one beside it.</summary>
+        void Unlike()
+        {
+            var left = new Dictionary<Building, Building>(); foreach (var b in buildings) if (b.style == Style.canal) { var q = At(b.Centre - b.Side * (b.W / 2 + 0.5f)); if (q != null && q != b && q.style == Style.canal && Mathf.Abs(Mathf.DeltaAngle(q.ang, b.ang)) < 1) left[b] = q; }
+            var right = new Dictionary<Building, Building>(); foreach (var k in left) right[k.Value] = k.Key; bool Alike(Building a, Building b) { if (a == null || b == null) return false; var x = CanalHouse.Fronts(a); var y = CanalHouse.Fronts(b); return x[x.Count - 1].gable == y[0].gable || x[x.Count - 1].tint == y[0].tint; }
+            for (int pass = 0; pass < 3; pass++) foreach (var b in buildings) if (b.style == Style.canal) { left.TryGetValue(b, out var l); right.TryGetValue(b, out var r); for (int i = 0; i < 40 && (Alike(b, l) || Alike(r, b)); i++) { b.seed = (b.seed + 613) % 10000; b.wall = (b.wall + 5) % 64; } }
+        }
+
         void Path(Cover c, float w, params Vector2[] p) { for (int i = 1; i < p.Length; i++) strips.Add(new Strip { a = p[i - 1], b = p[i], w = w, cover = c }); }
         bool Dry(Vector2 p, float m = 6) { if (Shore(p) < m) return false; foreach (var q in cuts) if (p.x > q.x0 - 0.8f && p.x < q.x1 + 0.8f && p.y > q.y0 - 0.8f && p.y < q.y1 + 0.8f) return false; return true; }
         Prop Add(string kind, Vector2 p, float rot = 0, float up = 0, bool afloat = false)
@@ -221,7 +243,7 @@ namespace Together.Town
         public static TownPlan Make()
         {
             var t = new TownPlan { _rnd = new System.Random(20261216) };
-            t.Ways(); t.Centre(); t.Harbour(); t.Canals(); t.OldTown(); t.Coast(); t.CountrySide(); t.Dress();
+            t.Ways(); t.Centre(); t.Harbour(); t.Canals(); t.OldTown(); t.Coast(); t.CountrySide(); t.Dress(); t.Unlike();
             return t;
         }
 
@@ -559,7 +581,7 @@ namespace Together.Town
             places.Add(new Place { name = "the cable car station", alias = "cable car", at = cable.pts[0] + new Vector2(0, -7) });
             places.Add(new Place { name = "the hilltop", alias = "hill top view cable car station", at = cable.pts[1] + (cable.pts[1] - cable.pts[0]).normalized * 9 });
             foreach (var l in lines) if (l.id == "boat") for (int k = 0; k < l.stops.Count; k++) { var p = At(l, l.stops[k].s, out var d); var o = l.quays[k].side; Add("city_bollard", p + o * 4.5f + d * 4.6f); Add("city_bollard", p + o * 4.5f - d * 4.6f); Add("city_lamp_old", p + o * 5f + d * 2.6f, Ang(-o)); Add("city_bench_prom", p + o * 6.4f - d * 2.2f, Ang(-o)); }
-            Clear();
+            Kirk(); Clear();
         }
     }
 }

@@ -38,11 +38,11 @@ namespace Together.Town
 
         Material _town, _ground, _quay, _sea; PlanDoc.Rect4 _hole; Transform _groundRoot, _bodies;
         readonly Dictionary<(int, int), GameObject> _tiles = new Dictionary<(int, int), GameObject>();
-        class House { public TownPlan.Building b; public GameObject go; public BoxCollider box; public MeshFilter mf; public MeshRenderer mr; public Mesh mid, near; public bool midAsked, nearAsked, hidden; public Vector3 at; public float seen; public Mesh[] lod; public bool[] ask; public List<Spot> spots; public GameObject extras; }
+        class House { public TownPlan.Building b; public GameObject go; public BoxCollider box; public MeshFilter mf; public MeshRenderer mr; public Mesh mid, near; public bool midAsked, nearAsked, hidden; public Vector3 at; public float seen; public Mesh[] lod; public bool[] ask; public List<Spot> spots; public GameObject extras; public MeshFilter shade; }
         readonly Dictionary<string, House> _houses = new Dictionary<string, House>(); List<House> _list = new List<House>();
         readonly Dictionary<(int, int), GameObject> _far = new Dictionary<(int, int), GameObject>();
         const float FarTile = 256f;
-        public static float NearAt = 130f, MidAt = 560f;
+        public static float NearAt = 130f, MidAt = 560f, ShadowAt = 230f;      // (high things throw long shadows: from further off than they are cast on)
 
         /// <summary>Where the street's own lawn is: next to it the island's grass is that very grass (TownGround.shader).</summary>
         void HomeLand() => Shader.SetGlobalVector("_TgHomeLand", new Vector4(_hole.x0, _hole.y0, _hole.x1, _hole.y1));
@@ -121,9 +121,9 @@ namespace Together.Town
         void Solid(House h, List<Spot> steps = null)
         {
             var b = h.b; var go = new GameObject("Building " + b.id); go.transform.SetParent(_bodies, false); var m = Where(b); go.transform.SetPositionAndRotation(m.GetPosition(), m.rotation); h.go = go;
-            h.box = go.AddComponent<BoxCollider>(); float top = TownKit.RoofHigh(b); h.box.center = new Vector3(0, top / 2 - 2, 0); h.box.size = new Vector3(b.W, top + 4, b.D); go.AddComponent<TownHouse>().b = b; bool built = Built(b); if (built) Solids(go, steps ?? StepsOf(b));
+            h.box = go.AddComponent<BoxCollider>(); float top = TownKit.RoofHigh(b); h.box.center = new Vector3(0, top / 2 - 2, 0); h.box.size = new Vector3(b.W, top + 4, b.D); go.AddComponent<TownHouse>().b = b; bool built = Built(b); if (built) { steps ??= StepsOf(b); Solids(go, steps); } bool kirk = b.style == TownPlan.Style.church; if (kirk) { h.box.center = new Vector3(0, b.Height / 2 - 6, Church.TowerAt(b)); h.box.size = new Vector3(3.6f, b.Height - 8, 3.6f); }
             if (Blind) return;
-            h.mf = go.AddComponent<MeshFilter>(); h.mr = go.AddComponent<MeshRenderer>(); h.mr.sharedMaterial = built ? _house : _town; h.mr.shadowCastingMode = ShadowCastingMode.Off; h.mr.enabled = false; if (built) { h.lod = new Mesh[4]; h.ask = new bool[4]; }
+            h.mf = go.AddComponent<MeshFilter>(); h.mr = go.AddComponent<MeshRenderer>(); h.mr.sharedMaterial = built ? _house : _town; h.mr.shadowCastingMode = ShadowCastingMode.Off; h.mr.enabled = false; if (built) { h.lod = new Mesh[4]; h.ask = new bool[4]; } if (kirk) go.AddComponent<ChurchBells>().Begin(steps, _house);
         }
 
         // ------------------------------------------------------------------ the sea
@@ -202,7 +202,7 @@ namespace Together.Town
                     if (near && h.near == null && !h.nearAsked && _making < (d < 60 ? 14 : 8)) Ask(h, true);
                     if (mid && h.mid == null && !h.midAsked && _making < 24) Ask(h, false);
                     var want = near && h.near != null ? h.near : mid ? h.mid : null; if (want == null && near) want = h.near;
-                    if (h.mf != null && h.mf.sharedMesh != want) h.mf.sharedMesh = want; if (h.mr != null && h.mr.enabled != (want != null)) h.mr.enabled = want != null;
+                    if (h.mf != null && h.mf.sharedMesh != want) h.mf.sharedMesh = want; if (h.mr != null) { if (h.mr.enabled != (want != null)) h.mr.enabled = want != null; var sh = d < ShadowAt ? ShadowCastingMode.On : ShadowCastingMode.Off; if (h.mr.shadowCastingMode != sh) h.mr.shadowCastingMode = sh; }
                     if (d > NearAt + 30 && h.near != null) { Destroy(h.near); h.near = null; }
                     if (h.mid != null && Time.unscaledTime - h.seen > 25) { Destroy(h.mid); h.mid = null; }
                 }
