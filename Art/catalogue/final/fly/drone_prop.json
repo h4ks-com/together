@@ -1,0 +1,17 @@
+{
+ "id": "drone_prop",
+ "cat": "fly",
+ "size": [
+  0.23,
+  0.03,
+  0.024
+ ],
+ "tris": 596,
+ "tris_modelled": 596,
+ "materials": {
+  "plastic_drone_prop": "#F3EEF8",
+  "plastic_drone_proptip": "#9FD8C8",
+  "metal_drone_motor": "#C9CDD6"
+ },
+ "marks": {}
+}

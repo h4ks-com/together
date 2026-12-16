@@ -56,7 +56,7 @@
    "cat": "seating",
    "p": "square floor cushion with tassels",
    "size": 0.6,
-   "faces": 5000
+   "faces": 6500
   },
   {
    "id": "pouf_knitted",
@@ -154,7 +154,7 @@
    "cat": "tables",
    "p": "tulip side table, white",
    "size": 0.55,
-   "faces": 5000
+   "faces": 6500
   },
   {
    "id": "side_table_stack",
@@ -364,7 +364,7 @@
    "cat": "storage",
    "p": "woven storage basket",
    "size": 0.45,
-   "faces": 5000
+   "faces": 6500
   },
   {
    "id": "toy_chest",
@@ -385,7 +385,7 @@
    "cat": "storage",
    "p": "small pastel filing cabinet",
    "size": 0.7,
-   "faces": 5000
+   "faces": 6500
   },
   {
    "id": "lamp_floor_arc",
@@ -413,7 +413,7 @@
    "cat": "lights",
    "p": "ceramic table lamp with pleated shade",
    "size": 0.5,
-   "faces": 5000
+   "faces": 6500
   },
   {
    "id": "lamp_desk",
@@ -525,7 +525,7 @@
    "cat": "electronics",
    "p": "Smart speaker",
    "size": 0.17,
-   "faces": 5000
+   "faces": 6500
   },
   {
    "id": "robot_vacuum",
@@ -553,14 +553,14 @@
    "cat": "fitness",
    "p": "Dumbbell, 10 kg",
    "size": 0.34,
-   "faces": 5000
+   "faces": 6500
   },
   {
    "id": "kettlebell",
    "cat": "fitness",
    "p": "Kettlebell, 12 kg",
    "size": 0.27,
-   "faces": 5000
+   "faces": 6500
   },
   {
    "id": "barbell",
@@ -581,7 +581,7 @@
    "cat": "fitness",
    "p": "Weight bench",
    "size": 1.25,
-   "faces": 5000
+   "faces": 6500
   },
   {
    "id": "dumbbell_rack",
@@ -602,7 +602,7 @@
    "cat": "electronics",
    "p": "retro crt television, cream",
    "size": 0.6,
-   "faces": 5000
+   "faces": 6500
   },
   {
    "id": "radio_retro",
@@ -616,7 +616,7 @@
    "cat": "electronics",
    "p": "pastel boombox stereo",
    "size": 0.5,
-   "faces": 5000
+   "faces": 6500
   },
   {
    "id": "radio_kitchen",
@@ -637,7 +637,7 @@
    "cat": "electronics",
    "p": "record player turntable, wood",
    "size": 0.45,
-   "faces": 5000
+   "faces": 6500
   },
   {
    "id": "game_console",
@@ -693,7 +693,7 @@
    "cat": "electronics",
    "p": "retro standing fan",
    "size": 1.2,
-   "faces": 5000
+   "faces": 6500
   },
   {
    "id": "router_plant",
@@ -798,21 +798,21 @@
    "cat": "kitchen",
    "p": "herb pots on a tray",
    "size": 0.4,
-   "faces": 5000
+   "faces": 6500
   },
   {
    "id": "dish_rack",
    "cat": "kitchen",
    "p": "dish rack with plates",
    "size": 0.45,
-   "faces": 5000
+   "faces": 6500
   },
   {
    "id": "spice_rack",
    "cat": "kitchen",
    "p": "spice rack with jars",
    "size": 0.4,
-   "faces": 5000
+   "faces": 6500
   },
   {
    "id": "trash_can",
@@ -833,7 +833,7 @@
    "cat": "bathroom",
    "p": "toilet, white porcelain",
    "size": 0.75,
-   "faces": 5000
+   "faces": 6500
   },
   {
    "id": "sink_pedestal",
@@ -847,7 +847,7 @@
    "cat": "bathroom",
    "p": "glass shower cubicle",
    "size": 2.1,
-   "faces": 5000
+   "faces": 6500
   },
   {
    "id": "towel_rack",
@@ -861,7 +861,7 @@
    "cat": "bathroom",
    "p": "laundry basket with clothes",
    "size": 0.5,
-   "faces": 5000
+   "faces": 6500
   },
   {
    "id": "bath_mat",
@@ -882,7 +882,7 @@
    "cat": "bathroom",
    "p": "front loading washing machine",
    "size": 0.85,
-   "faces": 5000
+   "faces": 6500
   },
   {
    "id": "frame_wall_landscape",
@@ -952,7 +952,7 @@
    "cat": "frames",
    "p": "sunburst wall mirror",
    "size": 0.8,
-   "faces": 5000
+   "faces": 6500
   },
   {
    "id": "plant_monstera",
@@ -1288,14 +1288,14 @@
    "cat": "toys",
    "p": "art easel with painting",
    "size": 1.6,
-   "faces": 5000
+   "faces": 6500
   },
   {
    "id": "sewing_machine",
    "cat": "toys",
    "p": "retro sewing machine",
    "size": 0.45,
-   "faces": 5000
+   "faces": 6500
   },
   {
    "id": "garden_bench",
@@ -1309,7 +1309,7 @@
    "cat": "outdoor",
    "p": "striped deck chair",
    "size": 1,
-   "faces": 5000
+   "faces": 6500
   },
   {
    "id": "patio_set",
@@ -1323,14 +1323,14 @@
    "cat": "outdoor",
    "p": "kettle barbecue grill",
    "size": 1,
-   "faces": 5000
+   "faces": 6500
   },
   {
    "id": "parasol",
    "cat": "outdoor",
    "p": "garden parasol umbrella",
    "size": 2.4,
-   "faces": 5000
+   "faces": 6500
   },
   {
    "id": "hammock_stand",
@@ -1351,7 +1351,7 @@
    "cat": "outdoor",
    "p": "stone bird bath",
    "size": 0.8,
-   "faces": 5000
+   "faces": 6500
   },
   {
    "id": "watering_can",
@@ -1372,7 +1372,7 @@
    "cat": "outdoor",
    "p": "outdoor fire pit",
    "size": 0.9,
-   "faces": 5000
+   "faces": 6500
   },
   {
    "id": "garden_gnome",
@@ -1393,7 +1393,7 @@
    "cat": "seasonal",
    "p": "snowman with scarf",
    "size": 1.4,
-   "faces": 5000
+   "faces": 6500
   },
   {
    "id": "christmas_tree",
@@ -2379,7 +2379,7 @@
    "cat": "kitchen",
    "p": "Chinese cleaver on a round wooden chopping block",
    "size": 0.38,
-   "faces": 5000,
+   "faces": 6500,
    "set": "china"
   },
   {
@@ -2835,7 +2835,7 @@
    "cat": "seating",
    "p": "Lavka: long plank wall bench",
    "size": 2,
-   "faces": 5000,
+   "faces": 6500,
    "set": "russia"
   },
   {
@@ -2923,7 +2923,7 @@
    "cat": "kitchen",
    "p": "Chugunok: cast-iron pot for the stove",
    "size": 0.25,
-   "faces": 5000,
+   "faces": 6500,
    "set": "russia"
   },
   {
@@ -4929,7 +4929,7 @@
    "cat": "kitchen",
    "p": "a Christmas cracker, red and gold, ready to pull",
    "size": 0.32,
-   "faces": 5000
+   "faces": 6500
   },
   {
    "id": "paper_crown",
@@ -4950,7 +4950,7 @@
    "cat": "kitchen",
    "p": "mug, cream with a pink band",
    "size": 0.11,
-   "faces": 5000
+   "faces": 6500
   },
   {
    "id": "mug_hearts",
@@ -4964,7 +4964,7 @@
    "cat": "kitchen",
    "p": "tall latte mug, mint with a cream rim",
    "size": 0.125,
-   "faces": 5000
+   "faces": 6500
   },
   {
    "id": "teacup",
@@ -5140,6 +5140,76 @@
    "p": "restaurant name board: painted panel in a moulded frame with a cornice and two swan-neck lamps",
    "size": 2.3,
    "faces": 12000
+  },
+  {
+   "id": "city_tram",
+   "cat": "city",
+   "p": "vintage-modern two-car tram, hollow, with benches, poles, doorways and a driver's stand at each end",
+   "size": 14.3,
+   "faces": 14000
+  },
+  {
+   "id": "city_tram_far",
+   "cat": "city",
+   "p": "vintage-modern two-car tram, hollow, with benches, poles, doorways and a driver's stand at each end (far version)",
+   "size": 14.3,
+   "faces": 150
+  },
+  {
+   "id": "city_canalboat",
+   "cat": "city",
+   "p": "long open canal passenger launch with awning and benches",
+   "size": 9.2,
+   "faces": 14000
+  },
+  {
+   "id": "city_rowboat",
+   "cat": "city",
+   "p": "wooden rowing boat with thwarts",
+   "size": 3.4,
+   "faces": 8000
+  },
+  {
+   "id": "city_oar",
+   "cat": "city",
+   "p": "wooden oar",
+   "size": 2.9,
+   "faces": 1500
+  },
+  {
+   "id": "city_cablecar",
+   "cat": "city",
+   "p": "hanging cable car cabin with benches, big windows and doorways",
+   "size": 3.9,
+   "faces": 14000
+  },
+  {
+   "id": "city_cablecar_far",
+   "cat": "city",
+   "p": "hanging cable car cabin with benches, big windows and doorways (far version)",
+   "size": 3.9,
+   "faces": 150
+  },
+  {
+   "id": "drone_body",
+   "cat": "fly",
+   "p": "camera drone body with folding arms and four motors, no propellers",
+   "size": 0.33,
+   "faces": 6500
+  },
+  {
+   "id": "drone_prop",
+   "cat": "fly",
+   "p": "one two-bladed drone propeller about its axis",
+   "size": 0.23,
+   "faces": 1500
+  },
+  {
+   "id": "drone_gimbal",
+   "cat": "fly",
+   "p": "drone camera ball, origin at its pivot",
+   "size": 0.05,
+   "faces": 2000
   }
  ]
 }

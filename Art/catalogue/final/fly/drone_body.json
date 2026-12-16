@@ -1,0 +1,48 @@
+{
+ "id": "drone_body",
+ "cat": "fly",
+ "size": [
+  0.326,
+  0.317,
+  0.11
+ ],
+ "tris": 6500,
+ "tris_modelled": 8548,
+ "materials": {
+  "plastic_drone_body": "#E9E3F1",
+  "plastic_drone_dark": "#3B3848",
+  "plastic_drone_accent": "#9FD8C8",
+  "glass_drone_lens": "#2A3350",
+  "plastic_drone_led": "#BFFFE9",
+  "metal_drone_motor": "#C9CDD6",
+  "rubber_drone_black": "#2B2A31",
+  "plastic_drone_red": "#E56A7E"
+ },
+ "marks": {
+  "motor_fl": [
+   0.056,
+   0.977,
+   0.942
+  ],
+  "motor_fr": [
+   0.944,
+   0.977,
+   0.942
+  ],
+  "motor_bl": [
+   0.056,
+   0.977,
+   0.058
+  ],
+  "motor_br": [
+   0.944,
+   0.977,
+   0.058
+  ],
+  "gimbal": [
+   0.5,
+   0.416,
+   0.778
+  ]
+ }
+}

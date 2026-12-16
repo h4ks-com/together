@@ -1,0 +1,18 @@
+{
+ "id": "drone_gimbal",
+ "cat": "fly",
+ "size": [
+  0.055,
+  0.058,
+  0.049
+ ],
+ "tris": 1328,
+ "tris_modelled": 1328,
+ "materials": {
+  "plastic_drone_dark": "#3B3848",
+  "metal_drone_motor": "#C9CDD6",
+  "glass_drone_lens": "#2A3350",
+  "plastic_drone_led": "#BFFFE9"
+ },
+ "marks": {}
+}

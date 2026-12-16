@@ -144,6 +144,13 @@ def part(name, obs, kind='door', hinge=None, axis='z', angle=105, slide=None, si
 
 _PIECES = []
 _CENTRE = [None]
+_KEEP = [False]
+
+
+def keep_origin():
+    """Leave the origin where it was modelled (a propeller's axis, a ball's pivot, a basket's floor) instead of moving it
+    to the bottom centre of the box."""
+    _KEEP[0] = True
 
 
 def piece(name, obs, origin=None, rest=None, rest_rot=None):
@@ -277,6 +284,8 @@ def finish():
     shift = Vector(((lo.x + hi.x) / 2, (lo.y + hi.y) / 2, lo.z))
     if _CENTRE[0] is not None:
         shift.x, shift.y = _CENTRE[0].x, _CENTRE[0].y
+    if _KEEP[0]:
+        shift = Vector((0, 0, 0))
     for o in everything:
         for v in o.data.vertices:
             v.co -= shift
