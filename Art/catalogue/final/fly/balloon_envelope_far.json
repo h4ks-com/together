@@ -1,0 +1,17 @@
+{
+ "id": "balloon_envelope_far",
+ "cat": "fly",
+ "size": [
+  15.18,
+  15.18,
+  16.85
+ ],
+ "tris": 360,
+ "tris_modelled": 360,
+ "materials": {
+  "balloon_a": "#F29AA8",
+  "balloon_b": "#FFE29A",
+  "balloon_c": "#8FCBE8"
+ },
+ "marks": {}
+}

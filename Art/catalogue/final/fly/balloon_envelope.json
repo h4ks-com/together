@@ -1,0 +1,31 @@
+{
+ "id": "balloon_envelope",
+ "cat": "fly",
+ "size": [
+  15.259,
+  15.259,
+  17.764
+ ],
+ "tris": 7336,
+ "tris_modelled": 7336,
+ "materials": {
+  "balloon_a": "#F29AA8",
+  "balloon_b": "#FFE29A",
+  "balloon_c": "#8FCBE8",
+  "fabric_balloon_tape": "#FBF4E4",
+  "metal_balloon_steel": "#C8CCD4",
+  "rope_balloon": "#E1CFA6"
+ },
+ "marks": {
+  "mouth": [
+   0.5,
+   0.049,
+   0.5
+  ],
+  "crown": [
+   0.5,
+   0.994,
+   0.5
+  ]
+ }
+}

@@ -22,7 +22,19 @@ Part C of WorkLog/city-models-brief.md: `drone_body`, `drone_prop`, `drone_gimba
 Nothing.
 
 ## Left to do
-balloon_basket, balloon_burner, balloon_envelope, balloon_envelope_far, balloon_pegs, then pool_*; then to_unity + `./run_unity.sh TogetherCatalogueBatch.ImportNewer`.
+pool_* (ladder, board, slide, light, lounger, ring, lilo, ball, steps, shower, parasol); then to_unity and the Unity import.
 
 ## Not tested / known wrong
 Nothing looked at (no renders by rule). Drone body was decimated from 8548 to 6500 tris by the kit.
+
+## Update: balloon done (all fbx written to Game/Assets/Art/Catalogue/fly, catalogue.json updated)
+All balloon pieces share one origin: middle of the basket footprint at its underside; z 0 = basket bottom, floor inside 0.12, rim top 1.10.
+- balloon_basket: 2.092 x 1.712 x 2.10 (body 2.0 x 1.5, corners r 0.22; posts and handles stand outside), 13999 tris. Floor top z 0.12. Rim (leather) top z 1.10.
+  Four steel uprights outside the corners at (+-0.953, +-0.703), up to z 2.10 (marks post_0..3). Gas bottles at (+-0.76, +-0.51), valves at z 0.92 (marks valve_0..3).
+- balloon_burner: 1.967 x 1.47 x 1.8, 4520 tris. Frame on the post heads at z 2.10 to 2.14; two burners at x +-0.2, heads about z 2.75; hoses down to the two front bottles (-y).
+- balloon_envelope: 15.26 wide, z 2.14 (ropes) to 19.9, 7336 tris. Hoop (mouth) at z 3.0, r 1.30; crown at z 19.8. 24 gores, materials balloon_a/b (alternate) and balloon_c (skirt, belly band, crown); outer and inner surfaces.
+- balloon_envelope_far: 360 tris, same silhouette, outside only.
+- balloon_pegs: 5.49 x 5.50 x 0.135, 4000 tris, origin at the middle of the mat, on the ground.
+
+## Half done right now
+Unity import (`./run_unity.sh TogetherCatalogueBatch.ImportNewer`) was blocked 2026-12-16 by somebody else's compile errors in Assets/Scripts/Build/Pools.cs; run it again later. Models are converted to FBX already.

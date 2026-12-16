@@ -1,0 +1,75 @@
+{
+ "id": "balloon_basket",
+ "cat": "fly",
+ "size": [
+  2.092,
+  1.712,
+  2.1
+ ],
+ "tris": 13999,
+ "tris_modelled": 15176,
+ "materials": {
+  "wicker_balloon": "#C99A62",
+  "wicker_balloon_in": "#B88650",
+  "wood_balloon_floor": "#9B7550",
+  "leather_balloon_rim": "#B9714F",
+  "rope_balloon": "#E1CFA6",
+  "metal_balloon_steel": "#C8CCD4",
+  "metal_balloon_dark": "#3C3A47",
+  "metal_balloon_bottle": "#EBD99A",
+  "metal_balloon_brass": "#D8B36A",
+  "plastic_balloon_red": "#D9566A"
+ },
+ "marks": {
+  "floor": [
+   0.5,
+   0.057,
+   0.5
+  ],
+  "rim": [
+   0.5,
+   0.524,
+   0.938
+  ],
+  "post_0": [
+   0.044,
+   1.0,
+   0.911
+  ],
+  "post_1": [
+   0.044,
+   1.0,
+   0.089
+  ],
+  "post_2": [
+   0.956,
+   1.0,
+   0.911
+  ],
+  "post_3": [
+   0.956,
+   1.0,
+   0.089
+  ],
+  "valve_0": [
+   0.137,
+   0.438,
+   0.798
+  ],
+  "valve_1": [
+   0.137,
+   0.438,
+   0.202
+  ],
+  "valve_2": [
+   0.863,
+   0.438,
+   0.798
+  ],
+  "valve_3": [
+   0.863,
+   0.438,
+   0.202
+  ]
+ }
+}

@@ -1,0 +1,20 @@
+{
+ "id": "balloon_pegs",
+ "cat": "fly",
+ "size": [
+  5.493,
+  5.496,
+  0.135
+ ],
+ "tris": 4000,
+ "tris_modelled": 5076,
+ "materials": {
+  "fabric_balloon_mat": "#E8D9B5",
+  "rope_balloon": "#E1CFA6",
+  "fabric_balloon_mat_a": "#F29AA8",
+  "fabric_balloon_mat_b": "#8FCBE8",
+  "metal_balloon_steel": "#C8CCD4",
+  "metal_balloon_dark": "#3C3A47"
+ },
+ "marks": {}
+}

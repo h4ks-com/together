@@ -1,0 +1,45 @@
+{
+ "id": "balloon_burner",
+ "cat": "fly",
+ "size": [
+  1.967,
+  1.47,
+  1.8
+ ],
+ "tris": 4520,
+ "tris_modelled": 4520,
+ "materials": {
+  "metal_balloon_steel": "#C8CCD4",
+  "metal_balloon_dark": "#3C3A47",
+  "metal_balloon_brass": "#D8B36A",
+  "plastic_balloon_red": "#D9566A",
+  "rubber_balloon_hose": "#E0895D"
+ },
+ "marks": {
+  "frame_ne": [
+   0.985,
+   0.672,
+   0.022
+  ],
+  "frame_nw": [
+   0.015,
+   0.672,
+   0.022
+  ],
+  "frame_se": [
+   0.985,
+   0.672,
+   0.978
+  ],
+  "frame_sw": [
+   0.015,
+   0.672,
+   0.978
+  ],
+  "burner_head": [
+   0.602,
+   0.997,
+   0.5
+  ]
+ }
+}
