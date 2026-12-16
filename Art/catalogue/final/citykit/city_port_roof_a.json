@@ -1,0 +1,18 @@
+{
+ "id": "city_port_roof_a",
+ "cat": "citykit",
+ "size": [
+  1.84,
+  2.65,
+  2.55
+ ],
+ "tris": 476,
+ "tris_modelled": 476,
+ "materials": {
+  "wood_city": "#9C6E52",
+  "paint_city_door": "#4F8C93",
+  "ceramic_city_roof": "#D0806A",
+  "metal_city": "#454B57"
+ },
+ "marks": {}
+}

@@ -1495,7 +1495,7 @@
    "name": "canal house: ground floor wall with the front door",
    "size": [
     3.0,
-    1.514,
+    1.49,
     4.0
    ],
    "tris": 1220,
@@ -2675,6 +2675,411 @@
    },
    "fbx": "Assets/Art/Catalogue/citykit/city_old_u_window_far.fbx",
    "thumb": "Art/catalogue/final/citykit/city_old_u_window_far.png"
+  },
+  {
+   "id": "city_port_g_corner",
+   "cat": "citykit",
+   "name": "harbour warehouse: outside corner, ground floor",
+   "size": [
+    0.55,
+    0.55,
+    4.0
+   ],
+   "tris": 68,
+   "materials": {
+    "city_wall": "#F3EEE7",
+    "stone_city": "#DDD2C0"
+   },
+   "fbx": "Assets/Art/Catalogue/citykit/city_port_g_corner.fbx",
+   "thumb": "Art/catalogue/final/citykit/city_port_g_corner.png"
+  },
+  {
+   "id": "city_port_g_corner_far",
+   "cat": "citykit",
+   "name": "harbour warehouse: outside corner, ground floor (far)",
+   "size": [
+    0.44,
+    0.44,
+    4.0
+   ],
+   "tris": 20,
+   "materials": {
+    "city_wall": "#F3EEE7"
+   },
+   "fbx": "Assets/Art/Catalogue/citykit/city_port_g_corner_far.fbx",
+   "thumb": "Art/catalogue/final/citykit/city_port_g_corner_far.png"
+  },
+  {
+   "id": "city_port_g_door",
+   "cat": "citykit",
+   "name": "harbour warehouse: ground floor wall with the front door",
+   "size": [
+    3.0,
+    0.654,
+    4.0
+   ],
+   "tris": 746,
+   "materials": {
+    "city_wall": "#F3EEE7",
+    "stone_city": "#DDD2C0",
+    "paint_city_door": "#4F8C93",
+    "wood_city": "#9C6E52",
+    "metal_city": "#454B57",
+    "city_trim": "#FCFAF6"
+   },
+   "fbx": "Assets/Art/Catalogue/citykit/city_port_g_door.fbx",
+   "thumb": "Art/catalogue/final/citykit/city_port_g_door.png"
+  },
+  {
+   "id": "city_port_g_door_far",
+   "cat": "citykit",
+   "name": "harbour warehouse: ground floor wall with the front door (far)",
+   "size": [
+    3.0,
+    0.08,
+    4.0
+   ],
+   "tris": 28,
+   "materials": {
+    "city_wall": "#F3EEE7",
+    "city_trim": "#FCFAF6",
+    "paint_city_door": "#4F8C93",
+    "stone_city": "#DDD2C0"
+   },
+   "fbx": "Assets/Art/Catalogue/citykit/city_port_g_door_far.fbx",
+   "thumb": "Art/catalogue/final/citykit/city_port_g_door_far.png"
+  },
+  {
+   "id": "city_port_g_shop",
+   "cat": "citykit",
+   "name": "harbour warehouse: ground floor wall with a shopfront",
+   "size": [
+    3.0,
+    1.17,
+    4.0
+   ],
+   "tris": 663,
+   "materials": {
+    "city_wall": "#F3EEE7",
+    "stone_city": "#DDD2C0",
+    "wood_city": "#9C6E52",
+    "city_glass": "#8DB4CC",
+    "paint_city_door": "#4F8C93",
+    "city_trim": "#FCFAF6",
+    "metal_city": "#454B57",
+    "city_accent": "#E8897C"
+   },
+   "fbx": "Assets/Art/Catalogue/citykit/city_port_g_shop.fbx",
+   "thumb": "Art/catalogue/final/citykit/city_port_g_shop.png"
+  },
+  {
+   "id": "city_port_g_shop_far",
+   "cat": "citykit",
+   "name": "harbour warehouse: ground floor wall with a shopfront (far)",
+   "size": [
+    3.0,
+    0.9,
+    4.0
+   ],
+   "tris": 48,
+   "materials": {
+    "city_wall": "#F3EEE7",
+    "city_trim": "#FCFAF6",
+    "city_glass": "#8DB4CC",
+    "stone_city": "#DDD2C0",
+    "wood_city": "#9C6E52",
+    "city_accent": "#E8897C"
+   },
+   "fbx": "Assets/Art/Catalogue/citykit/city_port_g_shop_far.fbx",
+   "thumb": "Art/catalogue/final/citykit/city_port_g_shop_far.png"
+  },
+  {
+   "id": "city_port_g_window",
+   "cat": "citykit",
+   "name": "harbour warehouse: ground floor wall with a window",
+   "size": [
+    3.0,
+    0.34,
+    4.0
+   ],
+   "tris": 473,
+   "materials": {
+    "city_wall": "#F3EEE7",
+    "stone_city": "#DDD2C0",
+    "metal_city": "#454B57",
+    "city_glass": "#8DB4CC",
+    "city_trim": "#FCFAF6"
+   },
+   "fbx": "Assets/Art/Catalogue/citykit/city_port_g_window.fbx",
+   "thumb": "Art/catalogue/final/citykit/city_port_g_window.png"
+  },
+  {
+   "id": "city_port_g_window_far",
+   "cat": "citykit",
+   "name": "harbour warehouse: ground floor wall with a window (far)",
+   "size": [
+    3.0,
+    0.08,
+    4.0
+   ],
+   "tris": 28,
+   "materials": {
+    "city_wall": "#F3EEE7",
+    "city_trim": "#FCFAF6",
+    "city_glass": "#8DB4CC",
+    "stone_city": "#DDD2C0"
+   },
+   "fbx": "Assets/Art/Catalogue/citykit/city_port_g_window_far.fbx",
+   "thumb": "Art/catalogue/final/citykit/city_port_g_window_far.png"
+  },
+  {
+   "id": "city_port_roof_a",
+   "cat": "citykit",
+   "name": "harbour warehouse: on the roof (first)",
+   "size": [
+    1.84,
+    2.65,
+    2.55
+   ],
+   "tris": 476,
+   "materials": {
+    "wood_city": "#9C6E52",
+    "paint_city_door": "#4F8C93",
+    "ceramic_city_roof": "#D0806A",
+    "metal_city": "#454B57"
+   },
+   "fbx": "Assets/Art/Catalogue/citykit/city_port_roof_a.fbx",
+   "thumb": "Art/catalogue/final/citykit/city_port_roof_a.png"
+  },
+  {
+   "id": "city_port_roof_b",
+   "cat": "citykit",
+   "name": "harbour warehouse: on the roof (second)",
+   "size": [
+    1.88,
+    1.935,
+    2.95
+   ],
+   "tris": 1020,
+   "materials": {
+    "metal_city": "#454B57",
+    "paint_city_shutter": "#7DB39A"
+   },
+   "fbx": "Assets/Art/Catalogue/citykit/city_port_roof_b.fbx",
+   "thumb": "Art/catalogue/final/citykit/city_port_roof_b.png"
+  },
+  {
+   "id": "city_port_top",
+   "cat": "citykit",
+   "name": "harbour warehouse: cornice, parapet or eaves (3 m)",
+   "size": [
+    3.0,
+    0.48,
+    1.12
+   ],
+   "tris": 388,
+   "materials": {
+    "city_wall": "#F3EEE7",
+    "stone_city": "#DDD2C0"
+   },
+   "fbx": "Assets/Art/Catalogue/citykit/city_port_top.fbx",
+   "thumb": "Art/catalogue/final/citykit/city_port_top.png"
+  },
+  {
+   "id": "city_port_top_corner",
+   "cat": "citykit",
+   "name": "harbour warehouse: cornice, parapet or eaves round the corner",
+   "size": [
+    0.61,
+    0.61,
+    1.38
+   ],
+   "tris": 80,
+   "materials": {
+    "city_wall": "#F3EEE7",
+    "stone_city": "#DDD2C0"
+   },
+   "fbx": "Assets/Art/Catalogue/citykit/city_port_top_corner.fbx",
+   "thumb": "Art/catalogue/final/citykit/city_port_top_corner.png"
+  },
+  {
+   "id": "city_port_top_corner_far",
+   "cat": "citykit",
+   "name": "harbour warehouse: cornice, parapet or eaves round the corner (far)",
+   "size": [
+    0.22,
+    0.22,
+    1.1
+   ],
+   "tris": 26,
+   "materials": {
+    "city_wall": "#F3EEE7"
+   },
+   "fbx": "Assets/Art/Catalogue/citykit/city_port_top_corner_far.fbx",
+   "thumb": "Art/catalogue/final/citykit/city_port_top_corner_far.png"
+  },
+  {
+   "id": "city_port_top_far",
+   "cat": "citykit",
+   "name": "harbour warehouse: cornice, parapet or eaves (3 m) (far)",
+   "size": [
+    3.0,
+    0.47,
+    1.1
+   ],
+   "tris": 12,
+   "materials": {
+    "city_wall": "#F3EEE7"
+   },
+   "fbx": "Assets/Art/Catalogue/citykit/city_port_top_far.fbx",
+   "thumb": "Art/catalogue/final/citykit/city_port_top_far.png"
+  },
+  {
+   "id": "city_port_u_balcony",
+   "cat": "citykit",
+   "name": "harbour warehouse: upper floor wall with a balcony",
+   "size": [
+    3.0,
+    1.3,
+    3.2
+   ],
+   "tris": 654,
+   "materials": {
+    "city_wall": "#F3EEE7",
+    "metal_city": "#454B57",
+    "paint_city_door": "#4F8C93",
+    "wood_city": "#9C6E52",
+    "city_trim": "#FCFAF6"
+   },
+   "fbx": "Assets/Art/Catalogue/citykit/city_port_u_balcony.fbx",
+   "thumb": "Art/catalogue/final/citykit/city_port_u_balcony.png"
+  },
+  {
+   "id": "city_port_u_balcony_far",
+   "cat": "citykit",
+   "name": "harbour warehouse: upper floor wall with a balcony (far)",
+   "size": [
+    3.0,
+    1.1,
+    3.2
+   ],
+   "tris": 46,
+   "materials": {
+    "city_wall": "#F3EEE7",
+    "city_trim": "#FCFAF6",
+    "metal_city": "#454B57"
+   },
+   "fbx": "Assets/Art/Catalogue/citykit/city_port_u_balcony_far.fbx",
+   "thumb": "Art/catalogue/final/citykit/city_port_u_balcony_far.png"
+  },
+  {
+   "id": "city_port_u_corner",
+   "cat": "citykit",
+   "name": "harbour warehouse: outside corner, upper floor",
+   "size": [
+    0.54,
+    0.54,
+    3.2
+   ],
+   "tris": 72,
+   "materials": {
+    "city_wall": "#F3EEE7"
+   },
+   "fbx": "Assets/Art/Catalogue/citykit/city_port_u_corner.fbx",
+   "thumb": "Art/catalogue/final/citykit/city_port_u_corner.png"
+  },
+  {
+   "id": "city_port_u_corner_far",
+   "cat": "citykit",
+   "name": "harbour warehouse: outside corner, upper floor (far)",
+   "size": [
+    0.44,
+    0.44,
+    3.2
+   ],
+   "tris": 20,
+   "materials": {
+    "city_wall": "#F3EEE7"
+   },
+   "fbx": "Assets/Art/Catalogue/citykit/city_port_u_corner_far.fbx",
+   "thumb": "Art/catalogue/final/citykit/city_port_u_corner_far.png"
+  },
+  {
+   "id": "city_port_u_window",
+   "cat": "citykit",
+   "name": "harbour warehouse: upper floor wall with a window",
+   "size": [
+    3.0,
+    0.29,
+    3.2
+   ],
+   "tris": 337,
+   "materials": {
+    "city_wall": "#F3EEE7",
+    "metal_city": "#454B57",
+    "city_glass": "#8DB4CC",
+    "city_trim": "#FCFAF6",
+    "stone_city": "#DDD2C0"
+   },
+   "fbx": "Assets/Art/Catalogue/citykit/city_port_u_window.fbx",
+   "thumb": "Art/catalogue/final/citykit/city_port_u_window.png"
+  },
+  {
+   "id": "city_port_u_window2",
+   "cat": "citykit",
+   "name": "harbour warehouse: upper floor wall, second window pattern",
+   "size": [
+    3.0,
+    1.08,
+    3.2
+   ],
+   "tris": 732,
+   "materials": {
+    "city_wall": "#F3EEE7",
+    "paint_city_door": "#4F8C93",
+    "wood_city": "#9C6E52",
+    "metal_city": "#454B57",
+    "city_trim": "#FCFAF6",
+    "stone_city": "#DDD2C0"
+   },
+   "fbx": "Assets/Art/Catalogue/citykit/city_port_u_window2.fbx",
+   "thumb": "Art/catalogue/final/citykit/city_port_u_window2.png"
+  },
+  {
+   "id": "city_port_u_window2_far",
+   "cat": "citykit",
+   "name": "harbour warehouse: upper floor wall, second window pattern (far)",
+   "size": [
+    3.0,
+    0.85,
+    3.2
+   ],
+   "tris": 36,
+   "materials": {
+    "city_wall": "#F3EEE7",
+    "city_trim": "#FCFAF6",
+    "wood_city": "#9C6E52"
+   },
+   "fbx": "Assets/Art/Catalogue/citykit/city_port_u_window2_far.fbx",
+   "thumb": "Art/catalogue/final/citykit/city_port_u_window2_far.png"
+  },
+  {
+   "id": "city_port_u_window_far",
+   "cat": "citykit",
+   "name": "harbour warehouse: upper floor wall with a window (far)",
+   "size": [
+    3.0,
+    0.08,
+    3.2
+   ],
+   "tris": 26,
+   "materials": {
+    "city_wall": "#F3EEE7",
+    "city_trim": "#FCFAF6",
+    "city_glass": "#8DB4CC"
+   },
+   "fbx": "Assets/Art/Catalogue/citykit/city_port_u_window_far.fbx",
+   "thumb": "Art/catalogue/final/citykit/city_port_u_window_far.png"
   },
   {
    "id": "alarm_clock_01",

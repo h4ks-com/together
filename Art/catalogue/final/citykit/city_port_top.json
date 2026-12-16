@@ -1,0 +1,16 @@
+{
+ "id": "city_port_top",
+ "cat": "citykit",
+ "size": [
+  3.0,
+  0.48,
+  1.12
+ ],
+ "tris": 388,
+ "tris_modelled": 388,
+ "materials": {
+  "city_wall": "#F3EEE7",
+  "stone_city": "#DDD2C0"
+ },
+ "marks": {}
+}

@@ -1221,14 +1221,14 @@ class Canal:
         # the stoop: landing and four steps out from the wall, iron railings with a curl at the foot
         box(-0.75, -0.55, 0.0, 0.75, 0.0, 0.9, 'city_trim', bev=0.015)
         for i in range(4):
-            box(-0.65, -0.55 - 0.19 * (i + 1), 0.0, 0.65, -0.55 - 0.19 * i, 0.9 - 0.18 * (i + 1), 'city_trim', bev=0.012)
+            box(-0.65, -0.55 - 0.185 * (i + 1), 0.0, 0.65, -0.55 - 0.185 * i, 0.9 - 0.18 * (i + 1), 'city_trim', bev=0.012)
         for x in (-0.7, 0.7):
             pts = [(x, -0.03, 1.85), (x, -0.55, 1.85), (x, -1.22, 1.05), (x, -1.26, 0.85)]
             tube(pts, 0.022, 'metal_city', 6)
             for t in range(6):
                 y = -0.1 - t * 0.2
                 ztop = 1.85 if y > -0.55 else 1.85 - (-0.55 - y) * (0.8 / 0.7)
-                zf = 0.9 if y > -0.55 else 0.9 - 0.18 * math.ceil((-0.55 - y) / 0.19)
+                zf = 0.9 if y > -0.55 else 0.9 - 0.18 * math.ceil((-0.55 - y) / 0.185)
                 rod((x, y, zf), (x, y, ztop), 0.012, 'metal_city', 4)
             tk.arc('c', (x, -1.15, 0.72), 0.1, 0, 300, 0.015, material=M('metal_city'), plane='yz', steps=8, segs=4)
         frame(bw, 0.04, 0.03)
@@ -1348,3 +1348,270 @@ class Canal:
         box(-0.07, -0.95, 2.2, 0.07, 0.3, 2.36, 'wood_city', bev=0.015)
         cyl(0.0, -0.88, 2.0, 2.2, 0.012, 0.012, 'metal_city', 5)
         tk.arc('hook', (0.0, -0.88, 1.95), 0.05, 180, 450, 0.012, material=M('metal_city'), plane='yz', steps=8, segs=4)
+
+
+# ================================================================ PORT: brick warehouses, loading doors, hoists, arched windows
+
+def planks(x0, x1, z0, z1, y, mat, n, brace=True):
+    """A planked timber leaf on the plane y (front at y - 0.06): boards with grooves, ledges and a Z brace."""
+    out = [box(x0, y - 0.05, z0, x1, y, z1, mat)]
+    for i in range(1, n):
+        x = x0 + (x1 - x0) * i / n
+        out.append(box(x - 0.008, y - 0.055, z0 + 0.02, x + 0.008, y - 0.05, z1 - 0.02, 'wood_city'))
+    for z in (z0 + 0.25, z1 - 0.25):
+        out.append(box(x0 + 0.04, y - 0.085, z - 0.06, x1 - 0.04, y - 0.05, z + 0.06, mat))
+    if brace:
+        out.append(rod((x0 + 0.12, y - 0.068, z0 + 0.3), (x1 - 0.12, y - 0.068, z1 - 0.3), 0.035, mat, 4))
+    return out
+
+
+@style('port')
+class Port:
+    def piers(self, h, ground):
+        """Half brick piers at both edges (neighbours make them whole), on stone bases."""
+        for s in (-1, 1):
+            a, b = (-W, -W + 0.2) if s < 0 else (W - 0.2, W)
+            box(a, -0.08, 0.0, b, 0.0, h, 'city_wall')
+            if ground:
+                box(a, -0.12, 0.0, b, 0.0, 0.5, 'stone_city', bev=0.0)
+        if ground:
+            hrun(-W + 0.2, W - 0.2, 0.0, [(0, 0), (0, 0.05), (0.45, 0.05), (0.5, 0.02), (0.5, 0)], 'stone_city', caps=True)
+
+    def arch_window(self, o, cols, rows):
+        """Iron window of many small panes under a segmental brick arch with a stone keystone and sill."""
+        frame(o, 0.06, 0.05, 'metal_city')
+        glass(o)
+        zs = o['z1'] - o['rise']
+        xs = [o['x0'] + (o['x1'] - o['x0']) * k / cols for k in range(1, cols)]
+        hz = [o['z0'] + (zs - o['z0']) * k / rows for k in range(1, rows)]
+        bars(o, xs=xs, zs=hz, w=0.025, dep=0.03, mat='metal_city')
+        sweep(arcpts(o, 7), [(0, 0), (0, 0.035), (0.2, 0.035), (0.2, 0)], 'city_trim')
+        xc = (o['x0'] + o['x1']) / 2
+        prism([(xc - 0.07, o['z1'] - 0.02), (xc + 0.07, o['z1'] - 0.02), (xc + 0.1, o['z1'] + 0.24), (xc - 0.1, o['z1'] + 0.24)], -0.06, 0.0, 'stone_city', 'y')
+        box(o['x0'] - 0.1, -0.09, o['z0'] - 0.1, o['x1'] + 0.1, 0.0, o['z0'], 'stone_city', bev=0.015)
+
+    def far(self, h, ops_, extra=(), ground=False):
+        it = [(-W, -0.08, 0.0, -W + 0.2, 0.0, h, 'city_wall'), (W - 0.2, -0.08, 0.0, W, 0.0, h, 'city_wall')]
+        for o in ops_:
+            it.append((o['x0'] - 0.12, o['x1'] + 0.12, o['z0'], o['z1'] + 0.15, 'city_trim', -0.012))
+            it.append((o['x0'], o['x1'], o['z0'], o['z1'] - o['rise'] * 0.4, o.get('m', 'city_glass'), -0.022))
+        if ground:
+            it.append((-W + 0.2, W - 0.2, 0.0, 0.5, 'stone_city', -0.02))
+        return far_wall(h, it + list(extra))
+
+    # -- walls
+    def u_window(self, far):
+        o = op(-0.75, 0.75, 0.8, 2.75, 0.25, 0.2)
+        if far:
+            return self.far(HU, [o])
+        shell(HU, [o])
+        self.piers(HU, False)
+        self.arch_window(o, 5, 5)
+
+    def u_window2(self, far):
+        """A loading door: planked double doors, a chain across, the hoist beam with its pulley above."""
+        o = op(-0.7, 0.7, 0.1, 2.55, 0.2, 0.18)
+        if far:
+            return self.far(HU, [dict(o, m='wood_city')], [(-0.07, -0.85, 2.85, 0.07, 0.0, 3.05, 'wood_city')])
+        shell(HU, [o])
+        self.piers(HU, False)
+        d = o['d']
+        zs = o['z1'] - o['rise']
+        planks(-0.7, -0.01, 0.1, zs, d, 'paint_city_door', 4)
+        planks(0.01, 0.7, 0.1, zs, d, 'paint_city_door', 4, brace=True)
+        poly([(x, d, z) for x, z in arcpts(o, 7)], 'wood_city')
+        for x in (-0.66, 0.66):
+            for z in (0.5, 2.0):
+                box(min(x, x * 0.55), d - 0.095, z, max(x, x * 0.55), d - 0.075, z + 0.05, 'metal_city')
+        sweep(arcpts(o, 7), [(0, 0), (0, 0.035), (0.2, 0.035), (0.2, 0)], 'city_trim')
+        box(-0.82, -0.1, 0.0, 0.82, 0.0, 0.1, 'stone_city', bev=0.015)
+        for x in (-0.76, 0.76):
+            cyl(x, -0.04, 0.95, 1.05, 0.025, 0.025, 'metal_city', 6)
+        tube([(-0.76, -0.06, 1.0)] + [(-0.76 + 1.52 * t / 8, -0.08, 1.0 - 0.18 * math.sin(math.pi * t / 8)) for t in range(1, 8)] + [(0.76, -0.06, 1.0)], 0.014, 'metal_city', 4)
+        # hoist beam and pulley
+        box(-0.08, -0.9, 2.85, 0.08, 0.0, 3.05, 'wood_city', bev=0.015)
+        box(-0.12, -0.04, 2.75, 0.12, 0.0, 3.12, 'metal_city')
+        tk.lathe('pulley', [(0.0, -0.03), (0.1, -0.03), (0.08, 0.0), (0.1, 0.03), (0.0, 0.03)], (0, -0.75, 2.72), material=M('metal_city'), segs=12, axis='x', resample=0)
+        rod((-0.05, -0.75, 2.85), (-0.05, -0.75, 2.72), 0.012, 'metal_city', 4)
+        rod((0.05, -0.75, 2.85), (0.05, -0.75, 2.72), 0.012, 'metal_city', 4)
+        tube([(0.0, -0.65, 2.72), (0.0, -0.65, 1.6)], 0.012, 'wood_city', 5)
+        tk.arc('hook', (0.0, -0.65, 1.52), 0.06, 180, 440, 0.014, material=M('metal_city'), plane='yz', steps=8, segs=4)
+
+    def u_balcony(self, far):
+        """A loading gallery: open loading doors, a steel platform hung on tie rods, pipe railings."""
+        o = op(-0.65, 0.65, 0.12, 2.5, 0.2, 0.2)
+        if far:
+            return self.far(HU, [dict(o, m='metal_city')], [(-1.25, -1.1, 0.0, 1.25, 0.0, 0.12, 'metal_city'),
+                                                             (-1.25, -1.1, 0.12, 1.25, -1.08, 1.05, 'metal_city')])
+        shell(HU, [o])
+        self.piers(HU, False)
+        d = o['d']
+        poly([(x, d, z) for x, z in outline(o)], 'metal_city')            # the dark warehouse inside
+        planks(-1.27, -0.73, 0.15, 2.3, -0.005, 'paint_city_door', 3, brace=False)    # the leaves swung open flat on the wall
+        planks(0.73, 1.27, 0.15, 2.3, -0.005, 'paint_city_door', 3, brace=False)
+        sweep(arcpts(o, 7), [(0, 0), (0, 0.035), (0.2, 0.035), (0.2, 0)], 'city_trim')
+        # platform: chequer plate on an angle frame, tie rods up to the wall
+        box(-1.25, -1.1, 0.0, 1.25, 0.0, 0.12, 'metal_city')
+        box(-1.25, -1.1, 0.12, 1.25, 0.0, 0.135, 'metal_city')
+        for x in (-1.2, 1.2):
+            rod((x, -1.08, 0.13), (x * 0.9, 0.0, 2.75), 0.016, 'metal_city', 5)
+            box(x * 0.9 - 0.06, -0.02, 2.7, x * 0.9 + 0.06, 0.0, 2.82, 'metal_city')
+        for x in (-1.22, 1.22):
+            for y in (-0.05, -1.07):
+                rod((x, y, 0.13), (x, y, 1.05), 0.022, 'metal_city', 6)
+        rod((-1.22, -1.07, 1.05), (1.22, -1.07, 1.05), 0.024, 'metal_city', 6)
+        rod((-1.22, -1.07, 0.6), (1.22, -1.07, 0.6), 0.018, 'metal_city', 6)
+        for x in (-1.22, 1.22):
+            rod((x, -0.05, 1.05), (x, -1.07, 1.05), 0.024, 'metal_city', 6)
+            rod((x, -0.05, 0.6), (x, -1.07, 0.6), 0.018, 'metal_city', 6)
+        for x in (-0.4, 0.4):
+            rod((x, -1.07, 0.13), (x, -1.07, 1.05), 0.018, 'metal_city', 6)
+        box(-1.0, -0.6, 0.135, -0.5, -0.1, 0.5, 'wood_city', bev=0.02)        # a crate waiting
+        box(-0.95, -0.65, 0.5, -0.55, -0.15, 0.8, 'wood_city', bev=0.02)
+
+    def g_window(self, far):
+        o = op(-0.75, 0.75, 1.0, 3.25, 0.28, 0.22)
+        if far:
+            return self.far(HG, [o], ground=True)
+        shell(HG, [o])
+        self.piers(HG, True)
+        self.arch_window(o, 5, 6)
+        for i in range(6):
+            x = -0.75 + 1.5 * (i + 0.5) / 6
+            rod((x, 0.04, 1.0), (x, 0.04, 2.1), 0.013, 'metal_city', 4)
+        rod((-0.75, 0.04, 1.9), (0.75, 0.04, 1.9), 0.013, 'metal_city', 4)
+
+    def g_door(self, far):
+        """Cart entrance: a big segmental arch, planked doors with iron straps and a wicket door, guard stones."""
+        o = op(-1.05, 1.05, 0.0, 3.35, 0.4, 0.25)
+        if far:
+            return self.far(HG, [dict(o, m='paint_city_door')], ground=True)
+        shell(HG, [o])
+        self.piers(HG, True)
+        d = o['d']
+        zs = o['z1'] - o['rise']
+        prism(outline(o, 9), d - 0.05, d, 'paint_city_door', 'y')
+        for i in range(1, 8):
+            x = -1.05 + 2.1 * i / 8
+            box(x - 0.008, d - 0.06, 0.02, x + 0.008, d - 0.05, top_at(o, x) - 0.02, 'wood_city')
+        box(-0.012, d - 0.09, 0.0, 0.012, d - 0.05, 3.35, 'metal_city')
+        for z in (0.35, 1.5, 2.65):
+            box(-1.0, d - 0.075, z, -0.06, d - 0.05, z + 0.07, 'metal_city')
+            box(0.06, d - 0.075, z, 1.0, d - 0.05, z + 0.07, 'metal_city')
+        sweep([(0.2, 0.05), (0.8, 0.05), (0.8, 1.95), (0.2, 1.95)], [(0, 0), (0, 0.025), (-0.04, 0.025), (-0.04, 0)], 'paint_city_door', closed=True, y0=d - 0.05)
+        lump((0.28, d - 0.1, 1.0), 0.03, 'metal_city')
+        sweep(arcpts(o, 9), [(0, 0), (0, 0.04), (0.26, 0.04), (0.26, 0)], 'city_trim')
+        for s in (-1, 1):
+            box(min(s * 1.05, s * 1.27), -0.05, zs - 0.25, max(s * 1.05, s * 1.27), 0.0, zs, 'stone_city', bev=0.01)
+            tk.lathe('guard', [(0.0, 0.0), (0.16, 0.0), (0.15, 0.4), (0.1, 0.6), (0.0, 0.65)], (s * 1.12, -0.12, 0.0), material=M('stone_city'), segs=10, resample=0)
+        prism([(-0.1, o['z1'] - 0.02), (0.1, o['z1'] - 0.02), (0.13, o['z1'] + 0.3), (-0.13, o['z1'] + 0.3)], -0.07, 0.0, 'stone_city', 'y')
+        lantern(0.0, -0.3, 3.55)
+
+    def g_shop(self, far):
+        """A ship chandler's: arched timber shopfront with small panes, a door to one side, a hanging sign."""
+        o = op(-1.1, 1.1, 0.0, 3.3, 0.4, 0.22)
+        if far:
+            return self.far(HG, [o], [(-1.1, -0.05, 0.0, 1.1, 0.0, 0.6, 'wood_city'), (1.2, -0.9, 2.4, 1.24, -0.2, 2.9, 'city_accent')], ground=True)
+        shell(HG, [o])
+        self.piers(HG, True)
+        d = o['d']
+        sweep(outline(o, 9), [(0, 0), (0, 0.06), (-0.08, 0.06), (-0.08, 0)], 'wood_city', closed=True, y0=d)
+        glass(o)
+        box(-1.1, d - 0.08, 0.0, 0.25, d, 0.6, 'wood_city', bev=0.015)
+        box(0.25, d - 0.08, 0.0, 0.35, d, 2.9, 'wood_city')
+        box(-1.1, d - 0.08, 2.4, 1.1, d, 2.48, 'wood_city')
+        for k in range(1, 4):
+            x = -1.1 + 1.35 * k / 4
+            box(x - 0.015, d - 0.05, 0.6, x + 0.015, d - 0.01, 2.4, 'wood_city')
+        box(-1.1, d - 0.05, 1.5, 0.25, d - 0.01, 1.53, 'wood_city')
+        for k in range(1, 6):
+            x = -1.1 + 2.2 * k / 6
+            box(x - 0.012, d - 0.05, 2.48, x + 0.012, d - 0.01, top_at(o, x), 'wood_city')
+        box(0.35, d - 0.1, 0.0, 1.1, d - 0.03, 1.0, 'paint_city_door', bev=0.012)
+        sweep([(0.35, 1.0), (1.1, 1.0), (1.1, 2.4), (0.35, 2.4)], [(0, 0), (0, 0.05), (-0.07, 0.05), (-0.07, 0)], 'paint_city_door', closed=True, y0=d - 0.04)
+        sweep(arcpts(o, 9), [(0, 0), (0, 0.04), (0.22, 0.04), (0.22, 0)], 'city_trim')
+        # hanging sign on a scrolled iron bracket from the pier
+        rod((1.3, -0.08, 3.0), (1.3, -0.95, 3.0), 0.018, 'metal_city', 5)
+        tk.arc('br', (1.3, -0.3, 2.78), 0.22, 90, 200, 0.012, material=M('metal_city'), plane='yz', steps=6, segs=4)
+        for y in (-0.3, -0.85):
+            rod((1.3, y, 3.0), (1.3, y, 2.9), 0.006, 'metal_city', 4)
+        box(1.27, -0.9, 2.35, 1.33, -0.25, 2.9, 'city_accent', bev=0.015)
+
+    # -- corners: a heavier brick pier on a stone base, a corbel near the top
+    def _corner(self, h, far, ground):
+        if far:
+            return far_corner(h, 0.14, 0.3, 'city_wall')
+        prism(rounded_l(0.14, 0.3, 0.02, 1), 0.5 if ground else 0.0, h, 'city_wall', 'z')
+        if ground:
+            prism(rounded_l(0.18, 0.33, 0.03, 1), 0.0, 0.5, 'stone_city', 'z')
+            corner_run([(0, 0), (0, 0.22), (0.06, 0.2), (0.06, 0)], 0.5, 'stone_city')
+        else:
+            prism(rounded_l(0.17, 0.33, 0.02, 1), h - 0.3, h - 0.18, 'city_wall', 'z')
+            prism(rounded_l(0.2, 0.34, 0.02, 1), h - 0.18, h, 'city_wall', 'z')
+
+    def g_corner(self, far):
+        self._corner(HG, far, True)
+
+    def u_corner(self, far):
+        self._corner(HU, far, False)
+
+    # -- corbelled brick cornice and a parapet with stone coping
+    def top(self, far):
+        if far:
+            return far_run([(0, 0), (0, 0.1), (0.4, 0.22), (1.1, 0.2), (1.1, -0.25), (0, -0.25)], 'city_wall')
+        for i in range(10):
+            x = -1.35 + i * 0.3
+            for k, (a, b) in enumerate(((0.0, 0.08), (0.08, 0.16), (0.16, 0.24))):
+                box(x - 0.06 - 0.01 * k, -0.06 - 0.05 * k, a, x + 0.06 + 0.01 * k, 0.0, b, 'city_wall')
+        hrun(-W, W, 0.24, [(0, 0), (0, 0.2), (0.12, 0.2), (0.12, 0)], 'city_wall')
+        hrun(-W, W, 0.36, [(0, 0), (0, 0.14), (0.66, 0.14), (0.66, -0.25), (0, -0.25)], 'city_wall')
+        hrun(-W, W, 1.02, [(0, -0.28), (0, 0.18), (0.05, 0.18), (0.1, 0.12), (0.1, -0.28)], 'stone_city')
+
+    def top_corner(self, far):
+        if far:
+            return corner_run([(0, 0), (0, 0.1), (0.4, 0.22), (1.1, 0.2), (1.1, 0)], 0.0, 'city_wall')
+        prism(rounded_l(0.24, 0.3, 0.02, 1), 0.0, 1.12, 'city_wall', 'z')
+        prism(rounded_l(0.28, 0.33, 0.03, 1), 1.12, 1.22, 'stone_city', 'z')
+        prism(rounded_l(0.2, 0.2, 0.06, 3), 1.22, 1.38, 'stone_city', 'z')
+
+    # -- on the roof
+    def roof_a(self, far):
+        """A lucam: a timber hoist housing with a pitched roof standing out over the street, its beam and pulley."""
+        w, d0, d1, h = 1.6, -1.0, 0.8, 1.8
+        box(-w / 2, d0, 0.0, w / 2, d1, h, 'wood_city', bev=0.02)
+        for i in range(1, 8):
+            x = -w / 2 + w * i / 8
+            box(x - 0.01, d0 - 0.012, 0.05, x + 0.01, d0, h - 0.05, 'wood_city')
+        planks(-0.5, 0.5, 0.15, 1.5, d0, 'paint_city_door', 4)
+        # pitched roof: two slopes and a ridge, gable to the front
+        rh = 0.7
+        for s in (-1, 1):
+            prism([(0.0, h + rh), (s * (w / 2 + 0.12), h - 0.06), (s * (w / 2 + 0.12), h - 0.12), (0.0, h + rh - 0.06)], d0 - 0.15, d1 + 0.1, 'ceramic_city_roof', 'y')
+        rod((0, d0 - 0.15, h + rh), (0, d1 + 0.1, h + rh), 0.05, 'ceramic_city_roof', 6)
+        prism([(-w / 2, h), (w / 2, h), (0.0, h + rh - 0.05)], d0 - 0.01, d0 + 0.03, 'wood_city', 'y')
+        box(-0.08, d0 - 0.75, h - 0.05, 0.08, d1, h + 0.12, 'wood_city', bev=0.015)
+        tk.lathe('pulley', [(0.0, -0.03), (0.12, -0.03), (0.09, 0.0), (0.12, 0.03), (0.0, 0.03)], (0, d0 - 0.6, h - 0.2), material=M('metal_city'), segs=12, axis='x', resample=0)
+        rod((0, d0 - 0.6, h - 0.05), (0, d0 - 0.6, h - 0.2), 0.012, 'metal_city', 4)
+        tube([(0.0, d0 - 0.48, h - 0.2), (0.0, d0 - 0.48, 0.45)], 0.012, 'wood_city', 5)
+        tk.arc('hook', (0.0, d0 - 0.48, 0.38), 0.06, 180, 440, 0.014, material=M('metal_city'), plane='yz', steps=8, segs=4)
+
+    def roof_b(self, far):
+        """A riveted iron water tank on a braced steel stand."""
+        R, z0, H = 0.9, 1.3, 1.4
+        for x in (-0.7, 0.7):
+            for y in (-0.7, 0.7):
+                box(x - 0.05, y - 0.05, 0.0, x + 0.05, y + 0.05, z0, 'metal_city')
+                box(x - 0.12, y - 0.12, 0.0, x + 0.12, y + 0.12, 0.06, 'metal_city')
+        for a, b in (((-0.7, -0.7), (0.7, -0.7)), ((0.7, -0.7), (0.7, 0.7)), ((0.7, 0.7), (-0.7, 0.7)), ((-0.7, 0.7), (-0.7, -0.7))):
+            rod((a[0], a[1], 0.1), (b[0], b[1], z0 - 0.1), 0.015, 'metal_city', 4)
+            rod((b[0], b[1], 0.1), (a[0], a[1], z0 - 0.1), 0.015, 'metal_city', 4)
+            rod((a[0], a[1], z0), (b[0], b[1], z0), 0.04, 'metal_city', 4)
+        tk.lathe('tank', [(0.0, z0), (R, z0), (R, z0 + H), (R + 0.04, z0 + H + 0.02), (R * 0.2, z0 + H + 0.25), (0.0, z0 + H + 0.25)], (0, 0, 0),
+                 material=M('paint_city_shutter'), segs=20, resample=0)
+        for z in (z0 + 0.35, z0 + 0.7, z0 + 1.05):
+            tk.lathe('band', [(R - 0.01, z), (R + 0.02, z), (R + 0.02, z + 0.04), (R - 0.01, z + 0.04)], (0, 0, 0), material=M('metal_city'), segs=20, resample=0, closed=True)
+        for i in range(9):
+            z = z0 + 0.12 + i * 0.15
+            rod((-0.18, -R - 0.08, z), (0.18, -R - 0.08, z), 0.012, 'metal_city', 4)
+        for x in (-0.18, 0.18):
+            rod((x, -R - 0.08, 0.2), (x, -R - 0.08, z0 + H + 0.1), 0.018, 'metal_city', 5)

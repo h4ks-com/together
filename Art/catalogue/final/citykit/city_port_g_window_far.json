@@ -1,0 +1,18 @@
+{
+ "id": "city_port_g_window_far",
+ "cat": "citykit",
+ "size": [
+  3.0,
+  0.08,
+  4.0
+ ],
+ "tris": 28,
+ "tris_modelled": 28,
+ "materials": {
+  "city_wall": "#F3EEE7",
+  "city_trim": "#FCFAF6",
+  "city_glass": "#8DB4CC",
+  "stone_city": "#DDD2C0"
+ },
+ "marks": {}
+}

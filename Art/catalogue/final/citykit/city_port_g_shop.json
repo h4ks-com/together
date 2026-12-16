@@ -1,0 +1,22 @@
+{
+ "id": "city_port_g_shop",
+ "cat": "citykit",
+ "size": [
+  3.0,
+  1.17,
+  4.0
+ ],
+ "tris": 663,
+ "tris_modelled": 663,
+ "materials": {
+  "city_wall": "#F3EEE7",
+  "stone_city": "#DDD2C0",
+  "wood_city": "#9C6E52",
+  "city_glass": "#8DB4CC",
+  "paint_city_door": "#4F8C93",
+  "city_trim": "#FCFAF6",
+  "metal_city": "#454B57",
+  "city_accent": "#E8897C"
+ },
+ "marks": {}
+}

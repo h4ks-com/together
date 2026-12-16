@@ -1,0 +1,17 @@
+{
+ "id": "city_port_u_balcony_far",
+ "cat": "citykit",
+ "size": [
+  3.0,
+  1.1,
+  3.2
+ ],
+ "tris": 46,
+ "tris_modelled": 46,
+ "materials": {
+  "city_wall": "#F3EEE7",
+  "city_trim": "#FCFAF6",
+  "metal_city": "#454B57"
+ },
+ "marks": {}
+}

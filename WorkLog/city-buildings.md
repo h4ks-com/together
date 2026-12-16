@@ -12,16 +12,15 @@ Shared materials: city_wall, city_trim, city_glass, city_accent, wood_city, pain
 ceramic_city_roof, stone_city, plant_city_leaf, plant_city_flower, plant_city_flower2.
 
 ## Progress
-- old, deco, canal: all 22 each built and converted (to_unity); ImportNewer not yet run.
-- Known: canal g_door railing curl 1.5 cm past y = -1.3 (fixed in code, rebuilt with the port batch).
-- next: port, tall; then ImportNewer.
+- old, deco, canal, port: all 22 each built and converted (to_unity); ImportNewer not yet run.
+- next: tall; then ImportNewer.
 
 ## Measured table
 | id | size x, y, z (m) | tris | materials |
 |---|---|---|---|
 | city_canal_g_corner | 0.35, 0.35, 4.00 | 124 | city_trim city_wall stone_city |
 | city_canal_g_corner_far | 0.31, 0.31, 4.00 | 20 | city_wall |
-| city_canal_g_door | 3.00, 1.51, 4.00 | 1220 | city_glass city_trim city_wall metal_city paint_city_door |
+| city_canal_g_door | 3.00, 1.49, 4.00 | 1220 | city_glass city_trim city_wall metal_city paint_city_door |
 | city_canal_g_door_far | 3.00, 1.30, 4.00 | 22 | city_glass city_trim city_wall paint_city_door |
 | city_canal_g_shop | 3.00, 0.60, 4.00 | 636 | city_accent city_glass city_trim city_wall metal_city paint_city_door |
 | city_canal_g_shop_far | 3.00, 0.08, 4.00 | 26 | city_accent city_glass city_trim city_wall |
@@ -85,3 +84,25 @@ ceramic_city_roof, stone_city, plant_city_leaf, plant_city_flower, plant_city_fl
 | city_old_u_window2 | 3.00, 0.42, 3.20 | 1200 | city_glass city_trim city_wall metal_city paint_city_shutter |
 | city_old_u_window2_far | 3.00, 0.20, 3.20 | 30 | city_glass city_trim city_wall metal_city paint_city_shutter |
 | city_old_u_window_far | 3.00, 0.32, 3.20 | 30 | city_glass city_trim city_wall paint_city_shutter plant_city_leaf |
+| city_port_g_corner | 0.55, 0.55, 4.00 | 68 | city_wall stone_city |
+| city_port_g_corner_far | 0.44, 0.44, 4.00 | 20 | city_wall |
+| city_port_g_door | 3.00, 0.65, 4.00 | 746 | city_trim city_wall metal_city paint_city_door stone_city wood_city |
+| city_port_g_door_far | 3.00, 0.08, 4.00 | 28 | city_trim city_wall paint_city_door stone_city |
+| city_port_g_shop | 3.00, 1.17, 4.00 | 663 | city_accent city_glass city_trim city_wall metal_city paint_city_door stone_city wood_city |
+| city_port_g_shop_far | 3.00, 0.90, 4.00 | 48 | city_accent city_glass city_trim city_wall stone_city wood_city |
+| city_port_g_window | 3.00, 0.34, 4.00 | 473 | city_glass city_trim city_wall metal_city stone_city |
+| city_port_g_window_far | 3.00, 0.08, 4.00 | 28 | city_glass city_trim city_wall stone_city |
+| city_port_roof_a | 1.84, 2.65, 2.55 | 476 | ceramic_city_roof metal_city paint_city_door wood_city |
+| city_port_roof_b | 1.88, 1.94, 2.95 | 1020 | metal_city paint_city_shutter |
+| city_port_top | 3.00, 0.48, 1.12 | 388 | city_wall stone_city |
+| city_port_top_corner | 0.61, 0.61, 1.38 | 80 | city_wall stone_city |
+| city_port_top_corner_far | 0.22, 0.22, 1.10 | 26 | city_wall |
+| city_port_top_far | 3.00, 0.47, 1.10 | 12 | city_wall |
+| city_port_u_balcony | 3.00, 1.30, 3.20 | 654 | city_trim city_wall metal_city paint_city_door wood_city |
+| city_port_u_balcony_far | 3.00, 1.10, 3.20 | 46 | city_trim city_wall metal_city |
+| city_port_u_corner | 0.54, 0.54, 3.20 | 72 | city_wall |
+| city_port_u_corner_far | 0.44, 0.44, 3.20 | 20 | city_wall |
+| city_port_u_window | 3.00, 0.29, 3.20 | 337 | city_glass city_trim city_wall metal_city stone_city |
+| city_port_u_window2 | 3.00, 1.08, 3.20 | 732 | city_trim city_wall metal_city paint_city_door stone_city wood_city |
+| city_port_u_window2_far | 3.00, 0.85, 3.20 | 36 | city_trim city_wall wood_city |
+| city_port_u_window_far | 3.00, 0.08, 3.20 | 26 | city_glass city_trim city_wall |

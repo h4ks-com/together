@@ -1,0 +1,15 @@
+{
+ "id": "city_port_top_corner_far",
+ "cat": "citykit",
+ "size": [
+  0.22,
+  0.22,
+  1.1
+ ],
+ "tris": 26,
+ "tris_modelled": 26,
+ "materials": {
+  "city_wall": "#F3EEE7"
+ },
+ "marks": {}
+}
