@@ -18,13 +18,21 @@ namespace Together.Player
         public float RideSpeed { get; private set; }
         /// <summary>How many times I have rung the bell (it goes out with my movement, and the others' games ring it).</summary>
         public byte BellCount { get; private set; }
+        /// <summary>Up in the air on the flying bicycle, and whether I am pedalling there.</summary>
+        public bool Flying { get; private set; }
+        public bool FlyPedalling { get; private set; }
+        /// <summary>For companions: how fast to climb (or, below 0, to come down), metres a second.</summary>
+        [System.NonSerialized] public float aiClimb;
+        /// <summary>For companions: wings out, off the ground.</summary>
+        [System.NonSerialized] public bool aiFly;
+        float _flyV;
         float _rideYaw, _rideTurn, _rideAlone, _rideToldAt, _rideDoorAt;
 
         public void GetOn(Ride ride, int seat)
         {
             if (ride == null || ride.kind == null || Seated || Aboard != null || ride.Taken(seat)) return;
             if (Riding != null) GetOff();
-            RideSpeed = 0; _rideTurn = 0; _rideAlone = 0; _velocity = Vector3.zero; _fall = 0;
+            RideSpeed = 0; _rideTurn = 0; _rideAlone = 0; Flying = FlyPedalling = aiFly = false; _flyV = 0; aiClimb = 0; _velocity = Vector3.zero; _fall = 0;
             _rideYaw = ride.HeadingNow;
             if (seat != Ride.Wheeled)
             {
@@ -36,23 +44,23 @@ namespace Together.Player
             Riding = ride; RideSeat = seat;
             ride.Took(this, seat);
             if (seat != Ride.Wheeled) transform.rotation = Quaternion.Euler(0, _rideYaw, 0);
-            Debug.Log($"[Ride] {(seat == Ride.Rider ? "riding" : seat == Ride.Passenger ? "passenger on" : "wheeling")} {ride.kind.id} at {transform.position}");
+            Debug.Log($"[Ride] {(seat == Ride.Rider ? "riding" : Ride.Carried(seat) ? "passenger on" : "wheeling")} {ride.kind.id} at {transform.position}");
         }
 
         public void GetOff()
         {
             if (Riding == null) return;
             var ride = Riding; int seat = RideSeat;
-            Riding = null; RideSeat = 0; RideSpeed = 0;
+            Riding = null; RideSeat = 0; RideSpeed = 0; Flying = FlyPedalling = aiFly = false; _flyV = 0; aiClimb = 0;
             _cc.enabled = false;
             if (seat != Ride.Wheeled)
             {
                 // off to the side there is room on (the left first, as people do)
                 var rot = Quaternion.Euler(0, _rideYaw, 0);
                 var from = transform.position;
-                float behind = seat == Ride.Passenger ? -0.5f : 0f;
+                float behind = seat == Ride.Passenger ? ride.kind.fly ? -1.2f : -0.5f : seat == Ride.Third ? 0.4f : 0f, out_ = ride.kind.fly ? 0.8f : 0.62f;
                 var best = from;
-                foreach (var d in new[] { new Vector3(-0.62f, 0, behind), new Vector3(0.62f, 0, behind), new Vector3(0, 0, -1.4f), new Vector3(0, 0, 1.5f) })
+                foreach (var d in new[] { new Vector3(-out_, 0, behind), new Vector3(out_, 0, behind), new Vector3(0, 0, ride.kind.fly ? -2.5f : -1.4f), new Vector3(0, 0, ride.kind.fly ? 2f : 1.5f) })
                 {
                     var p = from + rot * d;
                     if (Room(p, ride)) { best = p; break; }
@@ -76,9 +84,17 @@ namespace Together.Player
         void UseRide()
         {
             var ride = Riding;
+            if (ride.InAir && ride.Gap > 0.9f && RideSeat != Ride.Wheeled)
+            {
+                if (!aiDriven && Time.time > _rideToldAt) { _rideToldAt = Time.time + 3f; UI.Toasts.Say("coin", $"You're {ride.Gap:0} metres up. {(RideSeat == Ride.Rider ? "Stop pedalling and it glides down." : "You can get off when it lands.")}", "ride"); }
+                return;
+            }
             if (RideSeat == Ride.Wheeled && Ride.Outside(transform.position) && Ride.Outside(ride.transform.position)) { GetOff(); GetOn(ride, Ride.Rider); return; }
             GetOff();
         }
+
+        /// <summary>For checking: as if I pressed Use.</summary>
+        public void ToggleRideForTest() => UseRide();
 
         /// <summary>A frame on wheels. True if it has moved me (walking is left out).</summary>
         bool RideStep(bool active)
@@ -87,12 +103,13 @@ namespace Together.Player
             if (!Riding.gameObject.activeInHierarchy) { GetOff(); return false; }
             if (RideSeat == Ride.Wheeled) return false;
             float dt = Time.deltaTime;
-            if (RideSeat == Ride.Passenger)
+            if (Ride.Carried(RideSeat))
             {
                 _rideYaw = Riding.HeadingNow;
                 _rideAlone = Riding.Taken(Ride.Rider) ? 0 : _rideAlone + dt;
+                if (_rideAlone > 0.4f && Riding.Gap > 0.9f) { var left = Riding; GetOff(); GetOn(left, Ride.Rider); Flying = true; return true; }      // (up in the air: I take the handlebars)
                 if (_rideAlone > 0.4f) { GetOff(); return false; }      // whoever was riding got off: so do I
-                if (active && !aiDriven && SpacePressed) { GetOff(); return false; }
+                if (active && !aiDriven && SpacePressed) { UseRide(); if (Riding == null) return false; }
                 RideView();
                 return true;
             }
@@ -102,13 +119,14 @@ namespace Together.Player
             if (aiDriven) { want = Mathf.Clamp(aiMove.z, 0, top); brake = want < RideSpeed - 0.5f; }
             else if (active)
             {
-                if (SpacePressed) { GetOff(); return false; }
+                if (SpacePressed && !Riding.kind.fly) { GetOff(); return false; }
                 if (Controls.Down("fire") && Riding.kind.bell) { BellCount++; Riding.Bell(); }
                 if (Controls.Held("back")) { brake = RideSpeed > 0.1f; want = brake ? 0 : -1f; }
                 else if (Controls.Held("forward")) want = top;
             }
             float rate = want > RideSpeed ? Mathf.Lerp(4.2f, 1.6f, Mathf.Clamp01(RideSpeed / top)) : brake ? 8.5f : 1.5f;
             if (want < 0) rate = 3f;
+            if (Riding.kind.fly) FlyStep(active, ref want, ref rate, dt);
             RideSpeed = Mathf.MoveTowards(RideSpeed, want, rate * dt);
 
             // towards where I look: wider the faster (as much as tyres hold)
@@ -123,7 +141,7 @@ namespace Together.Player
             transform.rotation = rot;
 
             if (RideSpeed > 0.01f) Ahead(fwd, dt);
-            _fall = _cc.isGrounded ? -2f : _fall - 9.81f * dt;
+            _fall = Flying ? _flyV : _cc.isGrounded ? -2f : _fall - 9.81f * dt;
             if (_cc.isGrounded) _lastSafe = transform.position;
             if (transform.position.y < FallBelow)
             {
@@ -137,6 +155,40 @@ namespace Together.Player
             _velocity = Vector3.zero;
             RideView();
             return true;
+        }
+
+        /// <summary>Wings: pedalling takes it forward, and up the more I look up; not pedalling, it glides and sinks gently,
+        /// slower still just over the ground. It never drops: rolled off an edge the wings come out by themselves, and over
+        /// water it keeps above it.</summary>
+        void FlyStep(bool active, ref float want, ref float rate, float dt)
+        {
+            const float Ceiling = 100f;
+            bool mine = active && !aiDriven, space = mine && Keyboard.current != null && Keyboard.current.spaceKey.isPressed;
+            float gap = Riding.Gap;
+            if (!Flying)
+            {
+                FlyPedalling = false;
+                if (mine && SpacePressed || aiDriven && aiFly) { Flying = true; _flyV = 2.6f; Debug.Log($"[Ride] takes off at {transform.position}"); }
+                else if (!_cc.isGrounded && _fall < -3.5f && gap > 0.8f) { Flying = true; _flyV = _fall; }
+                else return;
+            }
+            bool go = aiDriven ? aiMove.z > 0.2f || aiClimb > 0.1f : mine && Controls.Held("forward");
+            bool back = mine && Controls.Held("back");
+            FlyPedalling = go || space;
+            float up;
+            if (aiDriven) up = aiClimb;
+            else if (FlyPedalling) up = space ? 3.2f : Mathf.Clamp(0.55f - _pitch * 0.085f, -3.6f, 3.6f);
+            else up = -1.15f - Mathf.Max(0, _pitch - 12f) * 0.04f;
+            if (gap > Ceiling - 8f) up = Mathf.Min(up, (Ceiling - gap) * 0.45f);
+            if (up < 0) up = Mathf.Max(up, -(0.45f + gap * 0.55f));                   // (it sets itself down softly)
+            if (World.Water.Over(transform.position, out float surface, out _) && gap < 4f && Mathf.Abs(transform.position.y - gap - surface) < 0.3f) up = Mathf.Max(up, (0.7f - gap) * 2.5f);
+            _flyV = Mathf.Lerp(_flyV, up, 1f - Mathf.Exp(-2.6f * dt));
+            float top = 9.5f;
+            if (aiDriven) { want = Mathf.Clamp(aiMove.z, 0, top); rate = want > RideSpeed ? 2.6f : 3.5f; }
+            else if (back) { want = 0; rate = 4f; }
+            else if (go) { want = top; rate = 2.6f; }
+            else { want = Mathf.Min(RideSpeed, 4f); rate = 0.8f; }                     // (a glide keeps some of its way)
+            if (_cc.isGrounded && _flyV <= 0.05f && !space) { Flying = FlyPedalling = false; aiFly = false; _flyV = 0; Debug.Log($"[Ride] lands at {transform.position}, {RideSpeed:0.0} m/s"); }
         }
 
         static bool SpacePressed => Keyboard.current != null && Keyboard.current.spaceKey.wasPressedThisFrame;

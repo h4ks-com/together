@@ -42,7 +42,7 @@ namespace Together.Build
             }
             Debug.Log($"[RideTest] the way along is {heading:0}, clear for {far:0} m");
 
-            foreach (var id in new[] { "bicycle", "bike_road", "bike_mountain", "bike_bmx", "bike_kids", "bike_tandem", "bike_cargo", "skateboard", "longboard", "penny_board", "scooter_kick" })
+            foreach (var id in new[] { "bicycle", "bike_road", "bike_mountain", "bike_bmx", "bike_kids", "bike_tandem", "bike_cargo", "bike_swallow", "skateboard", "longboard", "penny_board", "scooter_kick" })
             {
                 var ware = Wares.Get(Wares.Home + id);
                 Flatpack.BoxSize(id, out var how);
@@ -86,6 +86,37 @@ namespace Together.Build
                 for (float t = 0; t < 0.8f; t += Time.deltaTime) { me.SetLook(me.transform.eulerAngles.y + 60f, 0); yield return null; roll = Mathf.Max(roll, Vector3.Angle(ride.transform.up, Vector3.up)); }
                 float turned = Mathf.DeltaAngle(y0, me.transform.eulerAngles.y);
                 Say(turned > 15f, $"turned {turned:0} degrees right in 0.8 s, leaning {roll:0}");
+                if (ride.kind.fly)
+                {
+                    Debug.Log("[RideTest]   folded: " + ride.WingReport());
+                    Say(ride.RoomFor(ride.transform.position) > 0 && ride.HasSecond && ride.HasThird, "room behind and in the basket");
+                    float y1 = me.transform.position.y;
+                    me.aiFly = true; me.aiClimb = 3f; me.aiMove = new Vector3(0, 0, 6f);
+                    float w1 = 0, w2 = 0, hi = 0, lo = 99; float slow = 0; var sw = new System.Diagnostics.Stopwatch();
+                    for (float t = 0; t < 9f; t += Time.deltaTime)
+                    {
+                        me.SetLook(me.transform.eulerAngles.y + 12f, 0);      // (round and round over the street)
+                        yield return new WaitForEndOfFrame();
+                        if (t < 2f) continue;
+                        if (net.MyBody != null) { w1 = Mathf.Max(w1, net.MyBody.RideMiss.x, net.MyBody.RideMiss.y); w2 = Mathf.Max(w2, net.MyBody.leftHand.miss, net.MyBody.rightHand.miss); }
+                        if (((int)(t * 10)) % 2 == 0) { var m = System.Text.RegularExpressions.Regex.Match(ride.WingReport(), @"up (-?[\d.]+), low (-?[\d.]+)"); if (m.Success) { hi = Mathf.Max(hi, float.Parse(m.Groups[1].Value, System.Globalization.CultureInfo.InvariantCulture)); lo = Mathf.Min(lo, float.Parse(m.Groups[2].Value, System.Globalization.CultureInfo.InvariantCulture)); } }
+                        slow = Mathf.Max(slow, Time.deltaTime);
+                    }
+                    float up = me.transform.position.y - y1;
+                    Debug.Log("[RideTest]   flying: " + ride.WingReport() + $"; wingtips between {lo:0.00} and {hi:0.00} m");
+                    Say(me.Flying && up > 14f, $"climbed {up:0.0} m in 9 s");
+                    Say(Mathf.Abs(ride.NeedleAt - ride.Gap) < 2f, $"the needle says {ride.NeedleAt:0.0} m, it is {ride.Gap:0.0} m up");
+                    Say(w1 < 0.05f && w2 < 0.08f, $"in the air feet miss by {w1:0.000}, hands by {w2:0.000} m");
+                    me.ToggleRideForTest(); yield return null;
+                    Say(me.Riding == ride, "can't get off up there");
+                    me.aiMove = Vector3.zero; me.aiClimb = 0; float sink = 0, t2 = 0, yb = me.transform.position.y;
+                    me.aiClimb = -1.15f;
+                    for (; t2 < 60f && me.Flying; t2 += Time.deltaTime) { sink = Mathf.Max(sink, me.Riding != null ? (yb - me.transform.position.y) / Mathf.Max(Time.deltaTime, 0.001f) : 0); yb = me.transform.position.y; yield return null; }
+                    Say(!me.Flying && Mathf.Abs(me.transform.position.y - y1) < 1.5f, $"glided down in {t2:0} s, never faster than {sink:0.0} m/s");
+                    yield return new WaitForSeconds(1.4f);
+                    Debug.Log("[RideTest]   landed: " + ride.WingReport());
+                    Say(ride.WingsOut == 0 && ride.WheelOff < 0.06f, $"wings folded, wheels within {ride.WheelOff:0.000} m of the ground");
+                }
                 me.aiMove = Vector3.zero;
                 yield return new WaitForSeconds(1.2f);
                 Say(Mathf.Abs(me.RideSpeed) < 0.1f, "stopped");

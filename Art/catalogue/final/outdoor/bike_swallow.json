@@ -1,0 +1,136 @@
+{
+ "id": "bike_swallow",
+ "cat": "outdoor",
+ "size": [
+  3.958,
+  0.912,
+  1.633
+ ],
+ "tris": 92020,
+ "tris_modelled": 92020,
+ "materials": {
+  "paint_ride_frame": "#CB7B5A",
+  "metal_ride_chrome": "#E0AE55",
+  "metal_ride_dark": "#8A5A34",
+  "rubber_ride_black": "#2B2A30",
+  "wood_ride_wicker_dark": "#A97B49",
+  "wood_ride_wicker": "#C99A63",
+  "wood_ride_ply": "#D2A672",
+  "fabric_ride_cushion_teal": "#4F9C96",
+  "leather_ride_saddle": "#8B4F3C",
+  "leather_ride_light": "#A7654C",
+  "paint_ride_accent": "#4F9C96",
+  "plastic_ride_red": "#C9343A",
+  "leather_ride_grip": "#8B4F3C",
+  "rubber_ride_tyre": "#463B57",
+  "rubber_ride_cream": "#EFE3CB",
+  "glass_ride_lens": "#F6F1DC",
+  "fabric_ride_wing_cream": "#F6E6CB",
+  "fabric_ride_wing_rose": "#E9A5A4",
+  "fabric_ride_wing_hem": "#4F9C96",
+  "paint_ride_dial": "#FBF2DF",
+  "paint_ride_ink": "#3A2C4E"
+ },
+ "marks": {
+  "peg2_r": [
+   0.405,
+   0.219,
+   0.664
+  ],
+  "peg2_l": [
+   0.405,
+   0.219,
+   0.336
+  ],
+  "ride": [
+   0.71,
+   0.301,
+   0.5
+  ],
+  "ride_feet": [
+   0.794,
+   0.17,
+   0.5
+  ],
+  "seat": [
+   0.485,
+   0.586,
+   0.5
+  ],
+  "seat2": [
+   0.344,
+   0.58,
+   0.5
+  ],
+  "grip2_l": [
+   0.423,
+   0.636,
+   0.312
+  ],
+  "grip2_r": [
+   0.423,
+   0.636,
+   0.688
+  ],
+  "chain_a": [
+   0.542,
+   0.181,
+   0.553
+  ],
+  "chain_b": [
+   0.36,
+   0.218,
+   0.553
+  ],
+  "chain2_a": [
+   0.542,
+   0.181,
+   0.447
+  ],
+  "chain2_b": [
+   0.39,
+   0.472,
+   0.447
+  ],
+  "head2_top": [
+   0.876,
+   0.371,
+   0.5
+  ],
+  "head2_bot": [
+   0.888,
+   0.279,
+   0.5
+  ],
+  "grip_l": [
+   0.562,
+   0.691,
+   0.198
+  ],
+  "grip_r": [
+   0.562,
+   0.691,
+   0.802
+  ],
+  "dial": [
+   0.616,
+   0.687,
+   0.5
+  ],
+  "dial_out": [
+   0.576,
+   0.76,
+   0.5
+  ],
+  "head_top": [
+   0.633,
+   0.531,
+   0.5
+  ],
+  "head_bot": [
+   0.641,
+   0.445,
+   0.5
+  ]
+ }
+}

@@ -14,10 +14,10 @@ namespace Together.Build
     /// their movement, and each game puts the ride under its rider: wheels roll with the road, the front one turns,
     /// pedals go round while they pedal and stay level, it leans into bends, its stand folds up, and the rider's body
     /// sits (or stands) on it. Its moving pieces and where a rider sits, holds and puts their feet come with the model
-    /// (Art/catalogue_gen/rides.py). The tandem and the cargo bike take a second person.
+    /// (Art/catalogue_gen/rides.py). The tandem and the cargo bike take a second person, the flying bicycle a third too.
     /// </summary>
     [DefaultExecutionOrder(-50)]      // (after everybody has moved, before their bodies are posed)
-    public class Ride : MonoBehaviour, IUsable, IWorded
+    public partial class Ride : MonoBehaviour, IUsable, IWorded
     {
         public class Kind
         {
@@ -26,7 +26,7 @@ namespace Together.Build
             public float lean = 14f;            // how far the rider's back leans forward
             public float gear = 0.42f;          // turns of the pedals for one of the wheels
             public char bar = 'b';              // how the hands hold: b straight bars, s swept back, d the road bike's hoods
-            public bool board, scooter, bell;
+            public bool board, scooter, bell, fly;
             public bool Foot => board || scooter;
         }
 
@@ -39,6 +39,7 @@ namespace Together.Build
             new Kind { id = "bike_kids", name = "children's bike", top = 7.2f, lean = 10f, gear = 0.3f, bar = 's', bell = true },
             new Kind { id = "bike_tandem", name = "tandem", top = 8.4f, lean = 10f, bar = 's', bell = true },
             new Kind { id = "bike_cargo", name = "cargo bike", top = 7.2f, lean = 6f, bar = 's', bell = true },
+            new Kind { id = "bike_swallow", name = "flying bicycle", top = 7.6f, lean = 6f, bar = 's', bell = true, fly = true },
             new Kind { id = "skateboard", name = "skateboard", top = 7.4f, board = true },
             new Kind { id = "longboard", name = "longboard", top = 8f, board = true },
             new Kind { id = "penny_board", name = "penny board", top = 7.2f, board = true },
@@ -60,8 +61,24 @@ namespace Together.Build
 
         public static readonly List<Ride> All = new List<Ride>();
         /// <summary>The places on a ride, as they are sent: the rider, the one behind (or in the box), and somebody on
-        /// foot wheeling it along beside them.</summary>
-        public const int Rider = 0, Passenger = 1, Wheeled = 2;
+        /// foot wheeling it along beside them; on the flying bicycle the one behind, and a third in the basket.</summary>
+        public const int Rider = 0, Passenger = 1, Wheeled = 2, Third = 3;
+        /// <summary>Being carried: sitting behind, or in the box or basket.</summary>
+        public static bool Carried(int seat) => seat == Passenger || seat == Third;
+        /// <summary>The place for one more nearest to somebody standing here, or 0 when there is none.</summary>
+        public int RoomFor(Vector3 from)
+        {
+            int best = 0; float near = float.MaxValue;
+            foreach (int s in new[] { Passenger, Third })
+            {
+                if (!(s == Third ? HasThird : HasSecond) || Taken(s)) continue;
+                float d = (transform.TransformPoint(_marks[SeatMark(s)]) - from).sqrMagnitude;
+                if (d < near) { near = d; best = s; }
+            }
+            return best;
+        }
+        string SeatMark(int seat) => seat == Rider ? "seat" : seat == Third || !_marks.ContainsKey("seat2") ? "ride" : "seat2";
+        static int PoseOf(int seat) => seat == Third ? 2 : seat;
 
         public static Ride ByKey(string key) => key != null && Placed.All.TryGetValue(key, out var p) && p != null ? p.GetComponent<Ride>() : null;
 
@@ -75,6 +92,7 @@ namespace Together.Build
         public Kind kind { get; private set; }
         public Placed placed { get; private set; }
         public bool HasSecond { get; private set; }
+        public bool HasThird { get; private set; }
 
         class Piece { public Transform t; public Vector3 at; public Quaternion rot; }
         readonly Dictionary<string, Piece> _pieces = new Dictionary<string, Piece>();
@@ -92,8 +110,8 @@ namespace Together.Build
         AudioSource _noise;
         readonly List<Collider> _off = new List<Collider>();
         readonly List<(Placed p, Transform parent)> _load = new List<(Placed, Transform)>();
-        readonly AvatarBody[] _posed = new AvatarBody[3];
-        readonly AvatarBody.RidingPose[] _poses = { new AvatarBody.RidingPose(), new AvatarBody.RidingPose() };
+        readonly AvatarBody[] _posed = new AvatarBody[4];
+        readonly AvatarBody.RidingPose[] _poses = { new AvatarBody.RidingPose(), new AvatarBody.RidingPose(), new AvatarBody.RidingPose() };
 
         void Set(Kind k)
         {
@@ -118,6 +136,8 @@ namespace Together.Build
             _forked = _marks.TryGetValue("head2_top", out _head2Top) && _marks.ContainsKey("head2_bot");
             if (_forked) _head2Axis = (_head2Top - _marks["head2_bot"]).normalized;
             HasSecond = _marks.ContainsKey("seat2") || _marks.ContainsKey("ride");
+            HasThird = _marks.ContainsKey("seat2") && _marks.ContainsKey("ride");
+            SetFly();
         }
 
         void OnEnable() { if (!All.Contains(this)) All.Add(this); }
@@ -145,7 +165,7 @@ namespace Together.Build
         {
             if (kind == null || me == null || me.Riding != null) return null;
             if (Taken(Wheeled)) return null;
-            if (Taken(Rider)) return HasSecond && !Taken(Passenger) ? "hop on" : null;
+            if (Taken(Rider)) return RoomFor(me.transform.position) > 0 && Gap < 0.6f ? "hop on" : null;
             if (Outside(me.transform.position)) return "ride";
             return kind.board ? null : "wheel";
         }
@@ -157,8 +177,9 @@ namespace Together.Build
             if (net != null && placed != null && net.HeldByOther(placed.key) && !Taken(Rider)) return;      // somebody has it in their hands
             if (Taken(Rider))
             {
-                if (!HasSecond || Taken(Passenger)) { UI.Toasts.Say("coin", $"There's no room for you on the {kind.name}.", "ride"); return; }
-                by.GetOn(this, Passenger);
+                int room = RoomFor(by.transform.position);
+                if (room == 0) { UI.Toasts.Say("coin", $"There's no room for you on the {kind.name}.", "ride"); return; }
+                if (Gap < 0.6f) by.GetOn(this, room);
                 return;
             }
             if (Outside(by.transform.position)) { by.GetOn(this, Rider); return; }
@@ -171,7 +192,7 @@ namespace Together.Build
         /// <summary>My own game has just put me on it (or I have just got off).</summary>
         public void Took(FirstPersonController me, int seat)
         {
-            if (seat != Passenger)
+            if (!Carried(seat))
             {
                 _load.Clear();
                 if (seat == Rider || !kind.board) Hands.TakeRiders(placed, _load);      // what is in the basket comes too
@@ -182,7 +203,8 @@ namespace Together.Build
             if (me.aiDriven) return;
             string use = Key("use");
             if (seat == Wheeled) UI.Toasts.Say("coin", $"You're wheeling the {kind.name}. Outside, {use} gets on; in here, {use} lets go of it.", "ride");
-            else if (seat == Passenger) UI.Toasts.Say("coin", $"You're on the {kind.name} with {RiderName()}. {use} gets off.", "ride");
+            else if (Carried(seat)) UI.Toasts.Say("coin", $"You're on the {kind.name} with {RiderName()}. {use} gets off.", "ride");
+            else if (kind.fly) UI.Toasts.Say("coin", $"{Key("forward")} to pedal, look where you want to go. Space spreads the wings and takes off; in the air, pedal and look up to climb, let go to glide down. {use} gets off on the ground.", "ride");
             else UI.Toasts.Say("coin", $"{Key("forward")} to go, {Key("back")} to brake, look where you want to turn{(kind.bell ? $", {Key("fire")} for the bell" : "")}. {use} or Space gets off.", "ride");
         }
 
@@ -196,7 +218,7 @@ namespace Together.Build
         /// <summary>I am off it: it stands where it is, upright, and everyone is told where.</summary>
         public void Left(int seat)
         {
-            if (seat == Passenger) return;
+            if (Carried(seat)) return;
             Park();
             foreach (var c in _off) if (c != null) c.enabled = true;
             _off.Clear();
@@ -218,7 +240,8 @@ namespace Together.Build
         {
             var f = transform.rotation * _fwd; f.y = 0;
             if (f.sqrMagnitude > 1e-4f) transform.rotation = Facing(f);
-            transform.position = OnGround(transform.position);
+            transform.position = kind.fly ? Down(transform.position) : OnGround(transform.position);
+            FlyPark();
             foreach (var p in _pieces.Values) p.t.SetPositionAndRotation(transform.TransformPoint(p.at), transform.rotation * p.rot);
             _speed = _steer = _roll = _pitch = _accel = _stand = _yawRate = _lastSpeed = 0; _push = 9f;
             _going = false; _parked = true;
@@ -234,7 +257,7 @@ namespace Together.Build
             var b = _posed[seat];
             _posed[seat] = null;
             if (b == null) return;
-            if (seat < 2 && b.riding == _poses[seat]) b.riding = null;
+            if (seat != Wheeled && b.riding == _poses[PoseOf(seat)]) b.riding = null;
             foreach (var h in new[] { b.leftHand, b.rightHand }) { h.on = false; h.worldTarget = null; h.along = null; h.noBend = false; }
         }
 
@@ -277,7 +300,7 @@ namespace Together.Build
             var f = root.forward; f.y = 0; f.Normalize();
             var r = Vector3.Cross(Vector3.up, f);
             var at = root.position;
-            if (wheeled) at += r * 0.46f + f * 0.2f;
+            if (wheeled) at += r * (kind.fly ? 0.68f : 0.46f) + f * 0.2f;
             if (!_going)
             {
                 _going = true; _parked = false;
@@ -295,7 +318,9 @@ namespace Together.Build
             _speed = Mathf.Lerp(_speed, moved / dt, k);
             _yawRate = Mathf.Lerp(_yawRate, turned / dt, k);
             _accel = Mathf.Lerp(_accel, (_speed - _lastSpeed) / dt, 1f - Mathf.Exp(-5f * dt)); _lastSpeed = _speed;
-            _rolled += moved;
+            if (kind.fly) FlyFirst(at, Mathf.Abs(step.y) > 3f ? 0 : step.y / dt, mine, wheeled, dt);
+            bool air = InAir;
+            _rolled += air ? moved * 0.15f : moved;
             float wantSteer = Mathf.Clamp(Mathf.Atan2(_base * _yawRate * Mathf.Deg2Rad, Mathf.Max(Mathf.Abs(_speed), 0.6f)) * Mathf.Rad2Deg * 1.3f, -38f, 38f);
             _steer = Mathf.Lerp(_steer, wantSteer, k);
             float wantRoll = wheeled ? 0 : Mathf.Clamp(-Mathf.Atan(_speed * _yawRate * Mathf.Deg2Rad / 9.81f) * Mathf.Rad2Deg * 0.85f, -30f, 30f) * (kind.board ? 0.4f : 1f);
@@ -304,11 +329,15 @@ namespace Together.Build
             _stand = Mathf.MoveTowards(_stand, 1f, dt * 3f);
 
             // on the road: both wheels on the ground
-            Vector3 gf = OnGround(at + f * _base * 0.5f), gb = OnGround(at - f * _base * 0.5f);
-            float wantPitch = Mathf.Clamp(-Mathf.Atan2(gf.y - gb.y, _base) * Mathf.Rad2Deg, -24f, 24f);
-            _pitch = Mathf.Lerp(_pitch, wantPitch, 1f - Mathf.Exp(-12f * dt));
-            float groundY = (gf.y + gb.y) * 0.5f;
-            at.y = Mathf.Abs(groundY - at.y) < 0.45f ? groundY : at.y;
+            if (air) _pitch = Mathf.Lerp(_pitch, Mathf.Clamp(-Mathf.Atan2(_vy, Mathf.Max(_speed, 3f)) * Mathf.Rad2Deg * 0.6f, -20f, 16f), 1f - Mathf.Exp(-3f * dt));
+            else
+            {
+                Vector3 gf = OnGround(at + f * _base * 0.5f), gb = OnGround(at - f * _base * 0.5f);
+                float wantPitch = Mathf.Clamp(-Mathf.Atan2(gf.y - gb.y, _base) * Mathf.Rad2Deg, -24f, 24f);
+                _pitch = Mathf.Lerp(_pitch, wantPitch, 1f - Mathf.Exp(-12f * dt));
+                float groundY = (gf.y + gb.y) * 0.5f;
+                at.y = Mathf.Abs(groundY - at.y) < 0.45f ? groundY : at.y;
+            }
             var level = Quaternion.LookRotation(f, Vector3.up) * Quaternion.Euler(_pitch, 0, 0);      // the way it faces, along the ground
             var frame = level * Quaternion.Euler(0, 0, _roll);
             var own = Quaternion.Inverse(Quaternion.LookRotation(_fwd, Vector3.up));
@@ -320,7 +349,8 @@ namespace Together.Build
             var steer2 = _forked ? Quaternion.AngleAxis(_steer, _head2Axis) : Quaternion.identity;
             bool pedalling = !wheeled && !kind.Foot && _speed > 0.3f && _accel > -0.7f;
             float wheelR = Mathf.Max(0.02f, _pieces["wheel_b"].at.y);
-            if (pedalling) _crank += moved / wheelR * Mathf.Rad2Deg * kind.gear;
+            if (air) pedalling = _pedalling;
+            else if (pedalling) _crank += moved / wheelR * Mathf.Rad2Deg * kind.gear;
             foreach (var kv in _pieces)
             {
                 var p = kv.Value; Vector3 lp = p.at; Quaternion lr = p.rot;
@@ -338,26 +368,35 @@ namespace Together.Build
                     case "crank": case "crank2": lr = Quaternion.AngleAxis(_crank, _right) * lr; break;
                     case "pedal_l": case "pedal_r": lp = OnCrank("crank", lp); break;
                     case "pedal2_l": case "pedal2_r": lp = OnCrank("crank2", lp); break;
+                    case "needle": lp = _headTop + steer * (lp - _headTop); lr = steer * Needle(dt) * lr; break;
+                    case "shaft": lr = Quaternion.AngleAxis(_crank * 1.4f, _right) * lr; break;
+                    case "gear_l": case "gear_r": lr = Quaternion.AngleAxis(-_crank * 1.4f * 22f / 15f, _right) * lr; break;
                     case "stand": lr = Quaternion.AngleAxis(_stand * 82f, _right) * lr; break;
                 }
                 p.t.SetPositionAndRotation(transform.TransformPoint(lp), transform.rotation * lr);
             }
 
+            if (kind.fly) FlyPieces(wheeled);
+
             // the people
             if (wheeled) Wheel(body, frame, steer);
             else
             {
-                Pose(Rider, body, frame, level, steer, rolling, dt);
-                if (HasSecond && Who(Passenger, out var root2, out var body2, out bool mine2))
+                Pose(Rider, body, frame, level, steer, rolling || air, dt);
+                foreach (int seat in Places)
+                if ((seat == Third ? HasThird : HasSecond) && Who(seat, out var root2, out var body2, out _))
                 {
                     // (they go where the ride goes: not where their own game last said they were)
                     root2.SetPositionAndRotation(at, Quaternion.LookRotation(f, Vector3.up));
-                    Pose(Passenger, body2, frame, level, steer, rolling, dt);
+                    Pose(seat, body2, frame, level, steer, rolling || air, dt);
                 }
-                else Free(Passenger);
+                else Free(seat);
             }
-            Noise(rolling, pedalling);
+            Noise(rolling && !air || air && pedalling, pedalling);
         }
+        static readonly int[] Places = { Passenger, Third };
+
+        Vector3 Down(Vector3 at) { at.y = Under(at); return at; }
 
         Vector3 OnCrank(string crank, Vector3 lp)
         {
@@ -389,7 +428,7 @@ namespace Together.Build
         {
             if (_posed[seat] != body) { Free(seat); _posed[seat] = body; }
             if (body == null) return;
-            var pose = _poses[seat];
+            var pose = _poses[PoseOf(seat)];
             body.riding = pose;
             Vector3 fw = frame * Vector3.forward, rt = frame * Vector3.right, up = frame * Vector3.up;
             pose.frame = frame; pose.turn = 0; pose.standing = false; pose.lean = kind.lean; pose.reach = true;
@@ -397,7 +436,7 @@ namespace Together.Build
 
             if (kind.Foot) { Standing(pose, body, frame, level, steer, rolling, dt); return; }
 
-            if (seat == Passenger && _marks.ContainsKey("ride"))      // sitting in the box of the cargo bike
+            if (Carried(seat) && SeatMark(seat) == "ride")      // sitting in the box of the cargo bike, or the basket
             {
                 pose.seat = Mark("ride", steer, false); pose.lean = 2f; pose.reach = false;
                 var feet = Mark("ride_feet", steer, false);
@@ -410,8 +449,9 @@ namespace Together.Build
             bool second = seat == Passenger;
             pose.seat = Mark(second ? "seat2" : "seat", steer, false);
             string ped = second ? "pedal2_" : "pedal_";
-            pose.left = _pieces[ped + "l"].t.position + up * 0.014f;
-            pose.right = _pieces[ped + "r"].t.position + up * 0.014f;
+            bool pegs = second && !_pieces.ContainsKey(ped + "l");      // (no pedals of their own: feet on the pegs)
+            pose.left = pegs ? Mark("peg2_l", steer, false) : _pieces[ped + "l"].t.position + up * 0.014f;
+            pose.right = pegs ? Mark("peg2_r", steer, false) : _pieces[ped + "r"].t.position + up * 0.014f;
             // (standing still, the rider's left foot is on the ground)
             if (!rolling && !second)
             {
@@ -473,8 +513,7 @@ namespace Together.Build
         public float EyeAbove(float eyeHeight, int seat)
         {
             if (kind.Foot) return eyeHeight + 0.06f;
-            string m = seat == Passenger ? (_marks.ContainsKey("ride") ? "ride" : "seat2") : "seat";
-            return _marks.TryGetValue(m, out var s) ? s.y + eyeHeight * 0.46f : eyeHeight;
+            return _marks.TryGetValue(SeatMark(seat), out var s) ? s.y + eyeHeight * 0.46f : eyeHeight;
         }
 
         /// <summary>How far ahead of its middle it reaches.</summary>

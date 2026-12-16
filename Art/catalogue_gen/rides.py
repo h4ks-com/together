@@ -316,7 +316,177 @@ def scooter():
     k.steer(s, top, bot); K.mark('foot_f', (0.07, 0, 0.098)); K.mark('foot_b', (-0.17, 0, 0.098))
 
 
-ITEMS = dict(bicycle=city, bike_road=road, bike_mountain=mountain, bike_bmx=bmx, bike_kids=kids, bike_tandem=tandem, bike_cargo=cargo, scooter_kick=scooter,
+def toothed(k, at, r, half, m, teeth=20, spokes=5, rim=0.16, hub=0.2):
+    """A gear on the y axis: a rim with square-cut teeth, spokes and a hub."""
+    x, y, z = at
+    ob = [k.tk.lathe('gear', [(r * (1 - rim), -half), (r * 0.93, -half), (r * 0.93, half), (r * (1 - rim), half), (r * (1 - rim), -half)], at, m, k.c, segs=teeth * 2, axis='y', resample=0), k.disc(at, r * hub, half * 1.5, m, segs=18)]
+    for i in range(teeth):
+        a = i * 2 * math.pi / teeth; p = (x + math.cos(a) * r * 0.97, y, z + math.sin(a) * r * 0.97); w = math.pi * r / teeth * 0.46
+        b = k.tk.box('tooth', p[0] - r * 0.07, y - half, p[2] - w, p[0] + r * 0.07, y + half, p[2] + w, m, k.c, bevel=0.0012, segs=1); k.tk.rot(b, ry=-math.degrees(a), pivot=p); ob.append(b)
+    for i in range(spokes):
+        a = i * 2 * math.pi / spokes + 0.2; d = V((math.cos(a), 0, math.sin(a)))
+        ob.append(K.sweep('web', [V(at) + d * r * hub * 0.8, V(at) + d * r * 0.5, V(at) + d * r * (1 - rim * 0.8)], [r * 0.1, r * 0.06, r * 0.1], [half * 0.7] * 3, m, k.c, n=10, side=(-d.z, 0, d.x)))
+    return ob
+
+
+# A folding fan of ribs and cloth, modelled shut. The game opens it (Ride.Fly.cs reads each point back as: how far round
+# the fan, how far out, how far off it), so the two must agree: ribs FAN_STEP degrees apart and FAN_GAP metres one above the other.
+FAN_STEP, FAN_GAP = 3.0, 0.02
+
+
+def fan(k, name, root, D, S, N, lens, mats, r0=0.2, rib=0.0085, per=8, out=12, pleat=0.02):
+    import flykit as F
+    D, S, N, root = V(D).normalized(), V(S).normalized(), V(N).normalized(), V(root); n = len(lens); mid = (n - 1) / 2
+    def at(u, r, off):
+        a = math.radians((u - mid) * FAN_STEP)
+        return root + (D * math.cos(a) + S * math.sin(a)) * r + N * ((u - mid) * FAN_GAP + off)
+    def edge(u):
+        i = min(int(u), n - 2); q = u - i
+        return (lens[i] * (1 - q) + lens[i + 1] * q) * (1 - 0.12 * 4 * q * (1 - q)) - 0.02
+    us = [i / per for i in range((n - 1) * per + 1)]
+    def puff(u, r): i = min(int(u), n - 2); return (1 if i % 2 else -1) * pleat * math.sin(math.pi * (u - i)) * (r / max(lens))
+    ts = [0.0, 0.1, 0.2, 0.32, 0.44, 0.56, 0.68, 0.78, 0.87, 0.94, 0.965, 1.0]
+    rows = []
+    for t in ts:
+        row = []
+        for s, seq in ((1, us), (-1, list(reversed(us)))):
+            for u in seq: r = r0 + (edge(u) - r0) * t; row.append(at(u, r, puff(u, r) + s * 0.0016))
+        rows.append(row)
+    m = len(us)
+    def which(i, j):
+        if i >= len(ts) - 3: return 2                       # the hem, bound in another cloth
+        jj = j if j < m - 1 else (2 * m - 2 - j); return (max(0, min(m - 2, jj)) // per) % 2
+    a, b, c = rows[0][0], rows[0][1], rows[1][0]
+    top = (c - a).cross(b - a).dot(N)                          # (which way the quads of the upper side face)
+    ob = [F.sheet('cloth', rows, mats, c=k.c, mat_of=which, loop=True, flip=top < 0)]
+    for i, L in enumerate(lens):
+        pts = [at(i, 0.03 + (L - 0.03) * q / 10, 0) for q in range(11)]
+        ob.append(k.tk.tube_path('rib', pts, [rib * (1.15 - 0.55 * q / 10) for q in range(11)], k.chrome, k.c, segs=8))
+        ob.append(k.tk.lathe('tip', [(0, -0.013), (0.009, -0.009), (0.013, 0), (0.009, 0.009), (0, 0.013)], tuple(at(i, L, 0)), k.chrome, k.c, segs=10, resample=0))
+    K.piece(name, ob, origin=root)
+
+
+def swallow():
+    """The flying bicycle: a long copper bicycle with a seat behind, a basket in front, and wings that fold."""
+    k = Maker('bike_swallow', paint='#CB7B5A', tyre='#463B57', trim='#E0AE55', dark='#8A5A34', saddle='#8B4F3C', grip='#8B4F3C', accent='#4F9C96')
+    tk, c = k.tk, k.c
+    cream = tk.mat('rubber_ride_cream', '#EFE3CB', rough=0.8, paint=0.02); face = tk.mat('paint_ride_dial', '#FBF2DF', rough=0.5, paint=0.0); ink = tk.mat('paint_ride_ink', '#3A2C4E', rough=0.5, paint=0.0)
+    c1 = tk.mat('fabric_ride_wing_cream', '#F6E6CB', rough=0.95, paint=0.05, scale=7); c2 = tk.mat('fabric_ride_wing_rose', '#E9A5A4', rough=0.95, paint=0.05, scale=7); hem = tk.mat('fabric_ride_wing_hem', '#4F9C96', rough=0.95, paint=0.04, scale=8)
+    cush = tk.mat('fabric_ride_cushion_teal', '#4F9C96', rough=0.95, paint=0.05, scale=8); light = tk.mat('leather_ride_light', '#A7654C', rough=0.55, paint=0.05, scale=12)
+    R, t, Rf = 0.35, 0.022, 0.25
+    ra, fa, bb = (-1.18, 0, R), (1.08, 0, Rf), (-0.46, 0, 0.29); top, bot = (-0.1, 0, 0.86), (-0.068, 0, 0.72); st = (-0.645, 0, 0.78)
+    k.wheel('wheel_b', ra[0], R, t, spokes=36, wall=cream, cog=True); k.wheel('wheel_f', fa[0], Rf, t, spokes=28, wall=cream)
+    # frame
+    k.rod(bb, st, 0.0165, k.paint, 16); k.tube([(-0.075, 0, 0.75), (-0.18, 0, 0.55), (-0.33, 0, 0.36), (bb[0], 0, bb[2])], 0.0195, k.paint, 18); k.tube([(-0.095, 0, 0.82), (-0.22, 0, 0.66), (-0.4, 0, 0.56), (-0.57, 0, 0.6)], 0.0145, k.paint, 14)
+    k.rod((bb[0], -0.04, bb[2]), (bb[0], 0.04, bb[2]), 0.025, k.paint, 20); head(k, top, bot, 0.021); k.collar(st, V(st) - V(bb))
+    ax = V(ra); sa = V((-0.605, 0, 0.675))
+    for q in (-1, 1):
+        e = ax + V((0, q * 0.06, 0))
+        k.tube([V(bb) + V((-0.01, q * 0.022, 0)), V(bb).lerp(ax, 0.3) + V((0, q * 0.034, 0)), V(bb).lerp(ax, 0.48) + V((0, q * 0.046, 0)), e], 0.0105, k.paint, 10)
+        k.tube([sa + V((0, q * 0.016, 0)), sa.lerp(ax, 0.4) + V((0, q * 0.03, 0)), sa.lerp(ax, 0.55) + V((0, q * 0.046, 0)), e], 0.0085, k.paint, 10)
+        tk.box('dropout', ax.x - 0.014, e.y - 0.003, ax.z - 0.014, ax.x + 0.02, e.y + 0.003, ax.z + 0.014, k.paint, c, bevel=0.003, segs=1); k.rod(e, e + V((0, q * 0.016, 0)), 0.012, k.dark, 6)
+        # the rails the second seat and the tail stand on, down to the axle behind
+        k.tube([(-0.625, q * 0.022, 0.735), (-0.72, q * 0.05, 0.775), (-0.9, q * 0.066, 0.805), (-1.3, q * 0.066, 0.812), (-1.5, q * 0.05, 0.82), (-1.61, q * 0.016, 0.835)], 0.0092, k.paint, 12)
+        k.rod((-1.45, q * 0.06, 0.818), e + V((-0.004, q * 0.008, 0)), 0.0062, k.chrome, 8)
+        # what carries the wing, and the peg for the second rider's foot
+        k.tube([(-1.06, q * 0.066, 0.809), (-1.065, q * 0.16, 0.765), (-1.06, q * 0.3, 0.765)], 0.0085, k.paint, 10, smooth=4)
+        k.rod((-1.075, q * 0.295, 0.765), (-1.17, q * 0.078, 0.37), 0.0075, k.paint, 10)
+        k.rod((-1.06, q * 0.286, 0.765), (-1.06, q * 0.312, 0.765), 0.026, k.chrome, 20)
+        k.rod((-1.18, q * 0.074, 0.35), (-1.0, q * 0.09, 0.34), 0.0075, k.paint, 10); k.rod((-1.0, q * 0.085, 0.34), (-1.0, q * 0.2, 0.34), 0.008, k.chrome, 10)
+        k.tk.tube_path('peg', [(-1.0, q * (0.1 + 0.01 * i), 0.34) for i in range(11)], [0.0135 if i % 2 else 0.0115 for i in range(11)], k.rubber, c, segs=12)
+        K.mark('peg2_l' if q > 0 else 'peg2_r', (-1.0, q * 0.15, 0.352))
+    for x in (-0.95, -1.35): k.rod((x, -0.066, 0.808), (x, 0.066, 0.808), 0.0075, k.paint, 10)
+    k.rod((-1.235, -0.066, 0.811), (-1.235, 0.066, 0.811), 0.011, k.paint, 12)
+    for p in ((-0.18, 0.0195, 0.552), (-0.3, 0.0195, 0.395), (-0.5, 0.0165, 0.395), (-0.58, 0.0165, 0.61), (-0.8, 0.066, 0.806), (-1.12, 0.075, 0.818), (-1.4, 0.07, 0.824)):
+        for q in (-1, 1): tk.lathe('rivet', [(0, 0.004), (0.003, 0.0034), (0.0052, 0.0)], (p[0], q * p[1], p[2]), k.chrome, c, segs=8, axis='y' , resample=0)
+    # the long low frame under the basket, to the far wheel
+    ht, hb = (0.865, 0, 0.6), (0.91, 0, 0.45)
+    k.tube([(-0.068, 0, 0.72), (-0.03, 0, 0.5), (0.02, 0, 0.26), (0.14, 0, 0.2), (0.6, 0, 0.2), (0.76, 0, 0.27), (0.89, 0, 0.5)], 0.0235, k.paint, 18); k.tube([(bb[0], 0, bb[2]), (-0.25, 0, 0.225), (0.0, 0, 0.21), (0.15, 0, 0.205)], 0.0195, k.paint, 16); head(k, ht, hb, 0.021)
+    for x in (0.12, 0.45): k.rod((x, -0.2, 0.232), (x, 0.2, 0.232), 0.012, k.paint, 12)
+    # the basket: woven willow on a wooden floor, higher behind, rimmed in copper, with a seat for one
+    wk = tk.mat('wood_ride_wicker', '#C99A63', rough=0.85, paint=0.08, scale=14); wd = tk.mat('wood_ride_wicker_dark', '#A97B49', rough=0.85, paint=0.08, scale=14); ply = tk.mat('wood_ride_ply', '#D2A672', rough=0.5, paint=0.07, scale=5)
+    zb, n = 0.262, 72
+    def wall(i, f):
+        h = i * 2 * math.pi / n; cc, q = math.cos(h), math.sin(h); m = (abs(cc) ** 6 + abs(q) ** 6) ** (-1 / 6)
+        x = 0.385 + cc * m * (0.335 + 0.04 * f); y = q * m * (0.222 + 0.05 * f)
+        back = max(0.0, min(1.0, (0.45 - x) / 0.42)); rim = 0.57 + 0.185 * back * back * (3 - 2 * back)
+        return V((x, y, zb + (rim - zb) * f))
+    for j in range(19):
+        f = j / 18; pts = []
+        for i in range(n):
+            p = wall(i, f); o = V((p.x - 0.385, p.y * 1.4, 0)).normalized() * (0.0034 if (i // 2 + j) % 2 else -0.0034); pts.append(tuple(p + o))
+        tk.tube_path('weave', pts, 0.0105, wk if j % 4 else wd, c, segs=6, closed=True)
+    for i in range(0, n, 2): tk.tube_path('stake', [tuple(wall(i, f / 4)) for f in range(5)], 0.0042, wd, c, segs=5)
+    tk.tube_path('rim', [tuple(wall(i, 1.02)) for i in range(n)], 0.0145, k.paint, c, segs=12, closed=True); tk.tube_path('foot', [tuple(wall(i, 0.0)) for i in range(n)], 0.0125, wd, c, segs=10, closed=True)
+    tk.box('floor', 0.06, -0.212, zb - 0.012, 0.71, 0.212, zb + 0.006, ply, c, bevel=0.004, segs=2)
+    tk.box('bench', 0.068, -0.225, 0.415, 0.31, 0.225, 0.43, ply, c, bevel=0.003, segs=2); tk.soft('cushion', 0.07, -0.222, 0.43, 0.315, 0.222, 0.485, cush, c, r=0.025, puff=0.012); tk.soft('backrest', 0.048, -0.222, 0.5, 0.092, 0.222, 0.71, cush, c, r=0.02, puff=0.01)
+    K.mark('ride', (0.205, 0, 0.485)); K.mark('ride_feet', (0.54, 0, zb + 0.01))
+    for q in (-1, 1):                                             # two leather straps holding it to the frame
+        for x in (0.2, 0.56): k.tk.box('strap', x - 0.014, q * 0.244 - 0.004, 0.22, x + 0.014, q * 0.244 + 0.004, 0.36, k.saddle_m, c, bevel=0.002, segs=1); k.tk.box('buckle', x - 0.019, q * 0.249 - 0.004, 0.305, x + 0.019, q * 0.249 + 0.004, 0.335, k.chrome, c, bevel=0.003, segs=2)
+    # a satchel on the basket's right side, a copper flask on its left
+    tk.soft('satchel', 0.27, -0.335, 0.345, 0.5, -0.27, 0.52, k.saddle_m, c, r=0.022, puff=0.008); tk.soft('flap', 0.264, -0.345, 0.425, 0.506, -0.268, 0.53, light, c, r=0.016, puff=0.005)
+    for x in (0.325, 0.445): tk.box('clasp', x - 0.009, -0.352, 0.395, x + 0.009, -0.34, 0.445, k.chrome, c, bevel=0.003, segs=2); k.tube([(x, -0.275, 0.525), (x, -0.275, 0.585), (x, -0.25, 0.6)], 0.006, k.saddle_m, 8, smooth=3)
+    tk.lathe('flask', [(0, -0.1), (0.032, -0.1), (0.038, -0.092), (0.038, 0.06), (0.03, 0.08), (0.014, 0.088), (0.014, 0.1), (0.019, 0.102), (0.019, 0.118), (0, 0.12)], (0.38, 0.3, 0.43), k.paint, c, segs=24, resample=0)
+    for z in (0.375, 0.465): k.tk.arc('band', (0.38, 0.3, z), 0.0385, 0, 360, 0.0035, k.chrome, c, plane='xy', steps=24, segs=6)
+    # two saddles, the drive, guards
+    k.saddle((-0.685, 0, 0.935), st, wide=0.095, long=0.265, springs=True); k.saddle((-1.24, 0, 0.925), (-1.235, 0, 0.812), wide=0.1, long=0.265, springs=True, mark='seat2')
+    k.drive((bb[0], bb[2]), (ra[0], R), ring=0.082, chain=False); k.mudguard(ra[0], R, 12, 172, k.accent); k.tail_light((-1.6, 0, 0.79))
+    k.off = V((0, 0, 0))                                        # the bar the second rider holds, behind the first one's saddle
+    k.rod((-0.8, 0, 0.792), (-0.8, 0, 0.8), 0.0092, k.chrome, 12)
+    for q in (-1, 1): k.tube([(-0.83, q * 0.06, 0.8), (-0.885, q * 0.075, 0.9), (-0.9, q * 0.09, 0.995), (-0.915, q * 0.125, 1.03), (-0.94, q * 0.2, 1.035)], 0.0095, k.chrome, 12)
+    k.rod((-0.9, -0.089, 0.993), (-0.9, 0.089, 0.993), 0.0085, k.chrome, 12)
+    for q, m in ((1, 'grip2_l'), (-1, 'grip2_r')): k.grips([((-0.915, q * 0.125, 1.03), (-0.942, q * 0.212, 1.035))], marks=(m,), length=0.085)
+    # the chains: links the game carries round (front circle, back circle, side)
+    def chain(name, a, ra_, b, rb_, y):
+        a, b = V((a[0], 0, a[1])), V((b[0], 0, b[1])); d = b - a; L = d.length; a0 = math.atan2(d.z, d.x); off = math.acos((ra_ - rb_) / L)
+        run = math.sqrt(L * L - (ra_ - rb_) ** 2); arc_b = 2 * off; arc_a = 2 * math.pi - 2 * off; total = 2 * run + arc_a * ra_ + arc_b * rb_
+        def on(s):
+            s %= total
+            if s < arc_a * ra_: h = a0 + off + s / ra_; return a + V((math.cos(h), 0, math.sin(h))) * ra_, h + math.pi / 2
+            s -= arc_a * ra_; h1 = a0 - off
+            if s < run: h = h1; p = a + V((math.cos(h), 0, math.sin(h))) * ra_; e = b + V((math.cos(h), 0, math.sin(h))) * rb_; return p.lerp(e, s / run), math.atan2(e.z - p.z, e.x - p.x)
+            s -= run
+            if s < arc_b * rb_: h = h1 + s / rb_; return b + V((math.cos(h), 0, math.sin(h))) * rb_, h + math.pi / 2
+            s -= arc_b * rb_; h = a0 + off; p = b + V((math.cos(h), 0, math.sin(h))) * rb_; e = a + V((math.cos(h), 0, math.sin(h))) * ra_; return p.lerp(e, s / run), math.atan2(e.z - p.z, e.x - p.x)
+        cnt = int(round(total / 0.0254)) * 2; ob = []
+        for i in range(cnt):
+            p, h = on(total * i / cnt); w = 0.0034 if i % 2 else 0.0018
+            for q in (-1, 1):
+                l = tk.box('link', p.x - 0.0078, y + q * w - 0.0008, p.z - 0.0036, p.x + 0.0078, y + q * w + 0.0008, p.z + 0.0036, k.dark if i % 2 else k.chrome, c); tk.rot(l, ry=-math.degrees(h), pivot=(p.x, y, p.z)); ob.append(l)
+        K.piece(name, ob, origin=(a.x, y, a.z)); K.mark(name + '_a', (a.x, y, a.z)); K.mark(name + '_b', (b.x, y, b.z)); print('[swallow]', name, 'links', cnt, 'radii', ra_, rb_, 'length %.4f' % total)
+    sh = (-1.06, 0.765)
+    chain('chain', (bb[0], bb[2]), 0.082, (ra[0], R), 0.034, -0.048); chain('chain2', (bb[0], bb[2]), 0.07, sh, 0.05, 0.048)
+    # the sprocket the wings' chain runs on turns with the pedals; the shaft it drives carries a gear at each wing
+    K._PIECES[[p['name'] for p in K._PIECES].index('crank')]['ob'] = tk.join([K._PIECES[[p['name'] for p in K._PIECES].index('crank')]['ob']] + toothed(k, (bb[0], 0.048, bb[2]), 0.071, 0.0028, k.chrome, teeth=24), 'piece_crank')
+    K.piece('shaft', [k.rod((sh[0], -0.335, sh[1]), (sh[0], 0.335, sh[1]), 0.0105, k.chrome, 14)] + toothed(k, (sh[0], 0.048, sh[1]), 0.051, 0.0028, k.chrome, teeth=18) + [o for q in (-1, 1) for o in toothed(k, (sh[0], q * 0.327, sh[1]), 0.078, 0.006, k.chrome, teeth=22)], origin=(sh[0], 0, sh[1]))
+    for q, tag in ((1, 'l'), (-1, 'r')):
+        g = V((sh[0], 0, sh[1])) + V((-0.234, 0, -0.972)).normalized() * 0.1275
+        K.piece('gear_' + tag, toothed(k, (g.x, q * 0.327, g.z), 0.0525, 0.006, k.paint, teeth=15) + [k.rod((g.x, q * 0.262, g.z), (g.x, q * 0.338, g.z), 0.0075, k.chrome, 12)], origin=(g.x, q * 0.327, g.z))
+    # wings and tail, folded
+    a = math.radians(35)
+    for q, tag in ((1, 'l'), (-1, 'r')):
+        fan(k, 'wing_' + tag, (sh[0], q * 0.39, sh[1]), (-math.cos(a), 0, math.sin(a)), (-math.sin(a), 0, -math.cos(a)), (0, q, 0), [0.95, 1.1, 1.3, 1.5, 1.75], [c1, c2, hem])
+        k.rod((sh[0], q * 0.335, sh[1]), (sh[0], q * 0.448, sh[1]), 0.022, k.chrome, 20); k.rod((sh[0], q * 0.446, sh[1]), (sh[0], q * 0.456, sh[1]), 0.013, k.paint, 6)
+    a = math.radians(22)
+    fan(k, 'tail', (-1.63, 0, 0.85), (-math.cos(a), 0, math.sin(a)), (0, 1, 0), (math.sin(a), 0, math.cos(a)), [0.82, 0.68, 0.56, 0.68, 0.82], [c2, c1, hem], r0=0.14, rib=0.0065, per=6)
+    k.rod((-1.63, 0, 0.795), (-1.63, 0, 0.905), 0.018, k.chrome, 18)
+    # the stand, far fork, bars, and the height gauge between them
+    K.piece('stand', [k.tube([(0.2, 0.17, 0.2), (0.17, 0.19, 0.02), (0.1, 0.19, 0.012), (0.1, -0.19, 0.012), (0.17, -0.19, 0.02), (0.2, -0.17, 0.2)], 0.011, k.dark, 10, smooth=4)], origin=(0.2, 0, 0.2))
+    K.piece('fork', k.fork((0.925, 0, 0.44), fa, gap=0.05, rake=0.0, m=k.chrome) + k.mudguard(fa[0], Rf, -20, 150, k.accent) + k.lamp((1.03, 0, 0.6), r=0.045) + [k.rod((0.9, 0, 0.56), (1.0, 0, 0.6), 0.007, k.chrome, 8)], origin=ht); K.mark('head2_top', ht); K.mark('head2_bot', hb)
+    k.off = V((-0.08, 0, 0.085)); s = [k.tube([top, (-0.125, 0, 0.965), V((-0.128, 0, 0.965)) + k.off], 0.0125, k.chrome, 14)]
+    half = [(-0.125, 0, 0.975), (-0.09, 0.07, 0.995), (-0.14, 0.2, 1.04), (-0.26, 0.272, 1.045), (-0.36, 0.282, 1.03)]
+    s.append(bars(k, half)); e = ends((-0.245, 0.27, 1.045), (-0.36, 0.282, 1.03)); s += k.grips(e) + k.levers(e, (0.02, -0.03, -0.04)) + k.bell((-0.11, 0.13, 1.035))
+    g = V((-0.165, 0, 1.115)); ga = V((-0.8, 0, 0.6)).normalized(); rt = V((0, -1, 0)); gu = rt.cross(-ga).normalized(); gu = gu if gu.z > 0 else -gu      # it faces the rider
+    s += [k.rod(g - ga * 0.03, g, 0.05, k.chrome, 32), k.rod(g - ga * 0.001, g + ga * 0.003, 0.0445, face, 32), k.rod(g - ga * 0.06, g - ga * 0.028, 0.015, k.chrome, 14)]
+    s.append(tk.tube_path('bezel', [tuple(g + ga * 0.004 + (rt * math.cos(i * math.pi / 16) + gu * math.sin(i * math.pi / 16)) * 0.0475) for i in range(32)], 0.0055, k.chrome, c, segs=8, closed=True))
+    for i in range(11):
+        h = math.radians(225 - 27 * i); d = rt * math.cos(h) + gu * math.sin(h); s.append(k.rod(g + ga * 0.004 + d * (0.03 if i % 5 == 0 else 0.034), g + ga * 0.004 + d * 0.04, 0.0014 if i % 5 == 0 else 0.0009, ink if i < 9 else k.red, 5))
+    d = rt * math.cos(math.radians(225)) + gu * math.sin(math.radians(225))
+    K.piece('needle', [k.rod(g + ga * 0.0075 - d * 0.009, g + ga * 0.0075 + d * 0.034, 0.0016, k.red, 6), k.rod(g + ga * 0.004, g + ga * 0.0105, 0.0045, k.chrome, 12)], origin=tuple(g)); K.mark('dial', tuple(g)); K.mark('dial_out', tuple(g + ga * 0.2))
+    k.steer(s, top, bot)
+
+
+ITEMS = dict(bike_swallow=swallow, bicycle=city, bike_road=road, bike_mountain=mountain, bike_bmx=bmx, bike_kids=kids, bike_tandem=tandem, bike_cargo=cargo, scooter_kick=scooter,
              skateboard=lambda: board('skateboard', 0.8, 0.205, 0.098, 0.027, 0.034, 0.083, (0.05, 0.045), ('#2F6FB0', '#F2B632', '#F4F1E8', '#E4572E')),
              longboard=lambda: board('longboard', 1.04, 0.235, 0.118, 0.035, 0.048, 0.093, (0.012, 0.026), ('#2C7A6B', '#F4E3C1', '#E2703A', '#E9A23B'), taper=0.2, wb=0.68),
              penny_board=lambda: board('penny_board', 0.57, 0.15, 0.095, 0.0295, 0.044, 0.062, (0.012, 0.04), ('#49C5C0', '#FFFFFF', '#F58FB0', '#FFFFFF'), plastic=True, wb=0.62))

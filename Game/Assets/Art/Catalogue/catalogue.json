@@ -19291,6 +19291,42 @@
    "thumb": "Art/catalogue/final/outdoor/bike_road.png"
   },
   {
+   "id": "bike_swallow",
+   "cat": "outdoor",
+   "name": "flying bicycle with cloth wings, a seat behind and a basket in front",
+   "size": [
+    3.958,
+    0.912,
+    1.633
+   ],
+   "tris": 92020,
+   "materials": {
+    "paint_ride_frame": "#CB7B5A",
+    "metal_ride_chrome": "#E0AE55",
+    "metal_ride_dark": "#8A5A34",
+    "rubber_ride_black": "#2B2A30",
+    "wood_ride_wicker_dark": "#A97B49",
+    "wood_ride_wicker": "#C99A63",
+    "wood_ride_ply": "#D2A672",
+    "fabric_ride_cushion_teal": "#4F9C96",
+    "leather_ride_saddle": "#8B4F3C",
+    "leather_ride_light": "#A7654C",
+    "paint_ride_accent": "#4F9C96",
+    "plastic_ride_red": "#C9343A",
+    "leather_ride_grip": "#8B4F3C",
+    "rubber_ride_tyre": "#463B57",
+    "rubber_ride_cream": "#EFE3CB",
+    "glass_ride_lens": "#F6F1DC",
+    "fabric_ride_wing_cream": "#F6E6CB",
+    "fabric_ride_wing_rose": "#E9A5A4",
+    "fabric_ride_wing_hem": "#4F9C96",
+    "paint_ride_dial": "#FBF2DF",
+    "paint_ride_ink": "#3A2C4E"
+   },
+   "fbx": "Assets/Art/Catalogue/outdoor/bike_swallow.fbx",
+   "thumb": "Art/catalogue/final/outdoor/bike_swallow.png"
+  },
+  {
    "id": "bike_tandem",
    "cat": "outdoor",
    "name": "tandem bicycle for two",

@@ -5086,6 +5086,13 @@
    "faces": 90000
   },
   {
+   "id": "bike_swallow",
+   "cat": "outdoor",
+   "p": "flying bicycle with cloth wings, a seat behind and a basket in front",
+   "size": 3.85,
+   "faces": 130000
+  },
+  {
    "id": "skateboard",
    "cat": "toys",
    "p": "skateboard",

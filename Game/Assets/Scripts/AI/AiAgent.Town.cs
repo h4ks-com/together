@@ -207,6 +207,22 @@ namespace Together.AI
                 }
                 Time.timeScale = 1; Debug.Log("[TownAi] done: " + (bad == 0 ? "everything as it should be" : bad + " wrong")); yield break;
             }
+            // only the flying bicycle: there and back through the air
+            if (System.Environment.GetCommandLineArgs().Contains("-tg-ai-swallow"))
+            {
+                Time.timeScale = 1; var gate = Find("the front gate"); _me.Warp(gate.point + Vector3.up * 0.2f); yield return new WaitForSeconds(2);
+                var put = _me.transform.position + _me.transform.right * 2f; if (Physics.Raycast(put + Vector3.up * 3, Vector3.down, out var gh, 9f, ~0, QueryTriggerInteraction.Ignore)) put = gh.point;
+                string key = HouseLayout.NewKey(); HouseLayout.Apply(new HouseLayout.State { key = key, id = "bike_swallow", present = true, pos = put, rot = Quaternion.identity }, true); yield return new WaitForSeconds(1);
+                foreach (var to in new[] { "Lily Quay", "the front gate" })
+                {
+                    yield return Try("ride", new JObject { ["thing"] = "flying bicycle" }, 40, Keep); Debug.Log($"[TownAi] \"{said}\""); var ride = _me.Riding; if (ride == null) { Say(false, "not on it"); break; }
+                    var t = Find(to); var from = _me.transform.position; float b = Time.time, high = 0, n = 0, air = 0; var job = Do("walk_to", new JObject { ["target"] = to });
+                    while ((!job.IsCompleted || _corners != null) && Time.time - b < 220) { if (ride != null) { high = Mathf.Max(high, ride.Gap); n++; if (ride.InAir) air++; } yield return null; }
+                    float far = Flat(_me.transform.position - t.point).magnitude; Say(far < 4f && high > 12f && !_me.Flying, $"to {to}, {Flat(t.point - from).magnitude:0} m off, in {Time.time - b:0} s: \"{(job.IsCompleted ? job.Result : "(still going)")}\", ended {far:0.0} m from it, up to {high:0} m high, {100 * air / Mathf.Max(1, n):0}% of the way in the air");
+                    yield return Try("get_off", new JObject(), 80, Keep); Say(_me.Riding == null && ride.Gap < 0.3f, $"\"{said}\", it stands {ride.Gap:0.00} m over the ground");
+                }
+                Debug.Log("[TownAi] done: " + (bad == 0 ? "everything as it should be" : bad + " wrong")); yield break;
+            }
             foreach (var (to, limit) in new[] { ("Lily Quay", 700f), ("the front gate", 700f) })
             {
                 sw.Restart(); var t = Find(to); long ms = sw.ElapsedMilliseconds; var at = _me.transform.position; float b = Time.time; yield return Try("walk_to", new JObject { ["target"] = to }, limit, Keep); float far = t == null ? -1 : Flat(_me.transform.position - t.point).magnitude; Say(t != null && far < 3f, $"walked to {to}: \"{said}\", {_wayLong:0} m in {Time.time - b:0} s, ended {far:0.0} m from it, {StreetWhere(_me.transform.position)}, stuck {_stuckFor:0.0} ({ms} ms to find)");
