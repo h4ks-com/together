@@ -1,0 +1,17 @@
+{
+ "id": "city_canal_u_window_far",
+ "cat": "citykit",
+ "size": [
+  3.0,
+  0.025,
+  3.2
+ ],
+ "tris": 8,
+ "tris_modelled": 8,
+ "materials": {
+  "city_wall": "#F3EEE7",
+  "city_trim": "#FCFAF6",
+  "city_glass": "#8DB4CC"
+ },
+ "marks": {}
+}

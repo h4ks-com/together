@@ -1,0 +1,15 @@
+{
+ "id": "city_canal_top_corner_far",
+ "cat": "citykit",
+ "size": [
+  0.24,
+  0.24,
+  0.42
+ ],
+ "tris": 26,
+ "tris_modelled": 26,
+ "materials": {
+  "city_trim": "#FCFAF6"
+ },
+ "marks": {}
+}

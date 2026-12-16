@@ -1079,3 +1079,272 @@ class Deco:
         rod((0, 0, H + 0.08), (0, 0, H + 2.2), 0.03, 'metal_city', 6)
         lump((0, 0, H + 2.22), 0.05, 'metal_city')
         prism([(0.03, H + 2.1), (0.75, H + 1.92), (0.03, H + 1.72)], -0.006, 0.006, 'city_accent', 'y')
+
+
+# ================================================================ CANAL HOUSES: tall sashes, stoops, stepped and bell gables
+
+def sash(o, cols=3, rows=2):
+    """A sliding sash window: painted box frame, upper sash in front, lower sash behind, glazing bars (cols x rows panes
+    in each sash), meeting rails."""
+    d, x0, x1, z0, z1 = o['d'], o['x0'], o['x1'], o['z0'], o['z1']
+    frame(o, 0.07, 0.05)
+    glass(o)
+    zm = (z0 + z1) / 2
+    rect = lambda a, b: [(x0 + 0.07, a), (x1 - 0.07, a), (x1 - 0.07, b), (x0 + 0.07, b)]
+    pr = [(0, 0), (0, 0.04), (-0.05, 0.04), (-0.05, 0)]
+    sweep(rect(zm - 0.02, z1 - 0.07), pr, 'city_trim', closed=True, y0=d - 0.035)
+    sweep(rect(z0 + 0.07, zm + 0.02), pr, 'city_trim', closed=True, y0=d - 0.002)
+    iw = (x1 - x0 - 0.24)
+    for k in range(1, cols):
+        x = x0 + 0.12 + iw * k / cols
+        box(x - 0.012, d - 0.065, zm, x + 0.012, d - 0.04, z1 - 0.12, 'city_trim')
+        box(x - 0.012, d - 0.032, z0 + 0.12, x + 0.012, d - 0.006, zm, 'city_trim')
+    for k in range(1, rows):
+        za = zm + (z1 - 0.12 - zm) * k / rows
+        zb = z0 + 0.12 + (zm - z0 - 0.12) * k / rows
+        box(x0 + 0.12, d - 0.065, za - 0.012, x1 - 0.12, d - 0.04, za + 0.012, 'city_trim')
+        box(x0 + 0.12, d - 0.032, zb - 0.012, x1 - 0.12, d - 0.006, zb + 0.012, 'city_trim')
+
+
+def wall_anchor(x, z):
+    """A wrought-iron wall anchor: an S on a little plate."""
+    box(x - 0.04, -0.015, z - 0.04, x + 0.04, 0.0, z + 0.04, 'metal_city')
+    tk.arc('s', (x, -0.025, z + 0.1), 0.1, -90, 180, 0.014, material=M('metal_city'), steps=8, segs=5)
+    tk.arc('s', (x, -0.025, z - 0.1), 0.1, 90, 360, 0.014, material=M('metal_city'), steps=8, segs=5)
+
+
+@style('canal')
+class Canal:
+    BAND = [(0, 0), (0, 0.03), (0.1, 0.03), (0.1, 0)]
+
+    def lintel(self, o, arch=True):
+        """White stone lintel with a keystone; a shallow brick relieving arch over it."""
+        x0, x1, z1 = o['x0'], o['x1'], o['z1']
+        box(x0 - 0.1, -0.035, z1, x1 + 0.1, 0.0, z1 + 0.16, 'city_trim', bev=0.01)
+        box((x0 + x1) / 2 - 0.08, -0.05, z1 - 0.02, (x0 + x1) / 2 + 0.08, 0.0, z1 + 0.22, 'city_trim', bev=0.01)
+        if arch:
+            a = op(x0 - 0.1, x1 + 0.1, 0, z1 + 0.3, 0.14)
+            sweep(arcpts(a, 6), [(0, 0), (0, 0.018), (0.12, 0.018), (0.12, 0)], 'city_wall')
+        box(x0 - 0.08, -0.07, o['z0'] - 0.07, x1 + 0.08, 0.0, o['z0'], 'city_trim', bev=0.012)
+
+    def far(self, h, wins, extra=()):
+        it = []
+        for o in wins:
+            it += [(o['x0'] - 0.06, o['x1'] + 0.06, o['z0'] - 0.04, o['z1'] + 0.16, 'city_trim', -0.015),
+                   (o['x0'] + 0.05, o['x1'] - 0.05, o['z0'] + 0.05, o['z1'] - 0.05, 'city_glass', -0.025)]
+        return far_wall(h, it + list(extra))
+
+    # -- walls
+    def u_window(self, far):
+        o = op(-0.5, 0.5, 0.7, 2.75, 0.0, 0.14)
+        if far:
+            return self.far(HU, [o], [(-W, W, 0.0, 0.1, 'city_trim', -0.02)])
+        shell(HU, [o])
+        hrun(-W, W, 0.0, self.BAND, 'city_trim')
+        sash(o)
+        self.lintel(o)
+        wall_anchor(-1.15, 1.9)
+        wall_anchor(1.15, 1.9)
+
+    def u_window2(self, far):
+        a = op(-1.15, -0.35, 0.75, 2.7, 0.0, 0.14)
+        b = op(0.35, 1.15, 0.75, 2.7, 0.0, 0.14)
+        if far:
+            return self.far(HU, [a, b], [(-W, W, 0.0, 0.1, 'city_trim', -0.02)])
+        shell(HU, [a, b])
+        hrun(-W, W, 0.0, self.BAND, 'city_trim')
+        for o in (a, b):
+            sash(o, 2, 2)
+            self.lintel(o)
+
+    def u_balcony(self, far):
+        o = op(-0.62, 0.62, 0.1, 2.68, 0.0, 0.16)
+        if far:
+            return self.far(HU, [o], [(-0.85, -0.6, 0.0, 0.85, 0.0, 1.05, 'metal_city'), (-W, W, 0.0, 0.1, 'city_trim', -0.02)])
+        shell(HU, [o])
+        hrun(-W, W, 0.0, self.BAND, 'city_trim')
+        d = o['d']
+        frame(o, 0.07, 0.05)
+        glass(o)
+        bars(o, xs=[0.0], zs=[2.2], w=0.07, dep=0.05)
+        bars(o, xs=[-0.31, 0.31], zs=[0.9, 1.55, 2.5], w=0.022, dep=0.025)
+        bars(o, zs=[0.4], w=0.5, dep=0.04, mat='paint_city_door')
+        self.lintel(o)
+        # a shallow cast-iron balconette on a stone slab
+        box(-0.85, -0.6, 0.0, 0.85, 0.0, 0.08, 'city_trim', bev=0.015)
+        railing([(-0.8, 0.0), (-0.8, -0.55), (0.8, -0.55), (0.8, 0.0)], 0.08, 1.05, gap=0.11)
+        for x in (-0.4, 0.0, 0.4):
+            tk.arc('c', (x, -0.55, 0.62), 0.14, 0, 360, 0.01, material=M('metal_city'), steps=10, segs=4)
+        plant_pot(-0.55, -0.32, 0.08, 0.3, 0.13)
+
+    def g_window(self, far):
+        o = op(-0.6, 0.6, 1.1, 3.35, 0.0, 0.14)
+        bw = op(-0.45, 0.45, 0.2, 0.7, 0.0, 0.1)
+        if far:
+            return self.far(HG, [o, bw], [(-W, W, 0.0, 0.18, 'city_trim', -0.02)])
+        shell(HG, [o, bw])
+        hrun(-W, W, 0.0, [(0, 0), (0, 0.04), (0.16, 0.04), (0.18, 0.02), (0.18, 0)], 'city_trim')
+        sash(o, 3, 3)
+        self.lintel(o)
+        # basement window with a grille
+        frame(bw, 0.05, 0.04)
+        glass(bw)
+        for i in range(6):
+            x = -0.45 + 0.9 * (i + 0.5) / 6
+            rod((x, -0.02, 0.2), (x, -0.02, 0.7), 0.01, 'metal_city', 4)
+        box(-0.52, -0.05, 0.7, 0.52, 0.0, 0.8, 'city_trim', bev=0.01)
+
+    def g_door(self, far):
+        o = op(-0.55, 0.55, 0.9, 3.3, 0.0, 0.2)
+        bw = op(0.85, 1.3, 0.25, 0.7, 0.0, 0.1)
+        if far:
+            return self.far(HG, [bw], [(-0.55, 0.55, 0.9, 3.3, 'paint_city_door', -0.025), (-0.8, 0.8, 3.3, 3.55, 'city_trim', -0.03),
+                                       (-0.75, -1.3, 0.0, 0.75, 0.0, 0.9, 'city_trim'), (-W, W, 0.0, 0.18, 'city_trim', -0.02)])
+        shell(HG, [o, bw])
+        hrun(-W, W, 0.0, [(0, 0), (0, 0.04), (0.16, 0.04), (0.18, 0.02), (0.18, 0)], 'city_trim')
+        d = o['d']
+        # panelled door, a fanlight over it with radiating bars, a doorcase: pilasters and a cornice
+        prism([(-0.55, 0.9), (0.55, 0.9), (0.55, 2.95), (-0.55, 2.95)], d - 0.06, d, 'paint_city_door', 'y')
+        for x0, x1 in ((-0.45, -0.04), (0.04, 0.45)):
+            for z0, z1 in ((1.0, 1.75), (1.85, 2.85)):
+                box(x0, d - 0.085, z0, x1, d - 0.06, z1, 'paint_city_door', bev=0.012)
+        lump((0.0, d - 0.1, 1.9), 0.035, 'metal_city')
+        box(-0.55, d - 0.06, 2.95, 0.55, d, 3.0, 'city_trim')
+        poly([(-0.55, d, 3.0), (0.55, d, 3.0), (0.55, d, 3.3), (-0.55, d, 3.3)], 'city_glass')
+        for i in range(5):
+            a = math.pi * (i + 1) / 6
+            rod((0.0, d - 0.02, 3.0), (0.5 * math.cos(a), d - 0.02, 3.0 + 0.28 * math.sin(a)), 0.01, 'city_trim', 4)
+        for x in (-0.72, 0.72):
+            box(x - 0.1, -0.06, 0.9, x + 0.1, 0.0, 3.3, 'city_trim', bev=0.012)
+            box(x - 0.12, -0.08, 0.9, x + 0.12, 0.0, 1.05, 'city_trim', bev=0.01)
+        hrun(-0.9, 0.9, 3.3, [(0, 0), (0, 0.06), (0.08, 0.08), (0.14, 0.14), (0.2, 0.14), (0.2, 0)], 'city_trim', caps=True)
+        # the stoop: landing and four steps out from the wall, iron railings with a curl at the foot
+        box(-0.75, -0.55, 0.0, 0.75, 0.0, 0.9, 'city_trim', bev=0.015)
+        for i in range(4):
+            box(-0.65, -0.55 - 0.19 * (i + 1), 0.0, 0.65, -0.55 - 0.19 * i, 0.9 - 0.18 * (i + 1), 'city_trim', bev=0.012)
+        for x in (-0.7, 0.7):
+            pts = [(x, -0.03, 1.85), (x, -0.55, 1.85), (x, -1.22, 1.05), (x, -1.26, 0.85)]
+            tube(pts, 0.022, 'metal_city', 6)
+            for t in range(6):
+                y = -0.1 - t * 0.2
+                ztop = 1.85 if y > -0.55 else 1.85 - (-0.55 - y) * (0.8 / 0.7)
+                zf = 0.9 if y > -0.55 else 0.9 - 0.18 * math.ceil((-0.55 - y) / 0.19)
+                rod((x, y, zf), (x, y, ztop), 0.012, 'metal_city', 4)
+            tk.arc('c', (x, -1.15, 0.72), 0.1, 0, 300, 0.015, material=M('metal_city'), plane='yz', steps=8, segs=4)
+        frame(bw, 0.04, 0.03)
+        glass(bw)
+        for i in range(4):
+            x = 0.85 + 0.45 * (i + 0.5) / 4
+            rod((x, -0.02, 0.25), (x, -0.02, 0.7), 0.01, 'metal_city', 4)
+
+    def g_shop(self, far):
+        o = op(-1.25, 1.25, 0.0, 3.0, 0.0, 0.2)
+        if far:
+            return far_wall(HG, [(-1.25, 1.25, 0.0, 3.0, 'city_glass', -0.02), (-1.25, -0.04, 0.0, 0.3, 0.0, 0.55, 'city_trim'),
+                                 (-1.38, -0.08, 3.05, 1.38, 0.0, 3.6, 'city_accent'), (-W, W, 0.0, 0.18, 'city_trim', -0.02)])
+        shell(HG, [o])
+        d = o['d']
+        sweep(outline(o), [(0, 0), (0, 0.06), (-0.08, 0.06), (-0.08, 0)], 'city_trim', closed=True, y0=d)
+        box(-1.25, d - 0.08, 0.0, 0.3, d, 0.55, 'city_trim', bev=0.015)
+        for x0, x1 in ((-1.15, -0.5), (-0.4, 0.2)):
+            box(x0, d - 0.1, 0.08, x1, d - 0.08, 0.47, 'city_trim', bev=0.01)
+        box(0.3, d - 0.08, 0.0, 0.4, d, 3.0, 'city_trim')
+        glass(o)
+        # small-paned upper lights over the window and door
+        box(-1.25, d - 0.08, 2.35, 1.25, d, 2.42, 'city_trim')
+        bars(o, xs=[-0.45], w=0.05, dep=0.06)
+        for k in range(1, 6):
+            x = -1.25 + 2.5 * k / 6
+            box(x - 0.012, d - 0.05, 2.42, x + 0.012, d - 0.01, 2.95, 'city_trim')
+        box(-1.25, d - 0.05, 2.67, 1.25, d - 0.01, 2.69, 'city_trim')
+        box(0.4, d - 0.1, 0.0, 1.17, d - 0.03, 0.95, 'paint_city_door', bev=0.012)
+        sweep([(0.4, 0.95), (1.17, 0.95), (1.17, 2.35), (0.4, 2.35)], [(0, 0), (0, 0.05), (-0.07, 0.05), (-0.07, 0)], 'paint_city_door', closed=True, y0=d - 0.04)
+        # fascia with a sign board (no words) and pilasters with consoles
+        box(-1.38, -0.07, 3.05, 1.38, 0.0, 3.6, 'city_accent', bev=0.012)
+        hrun(-1.45, 1.45, 3.6, [(0, 0), (0, 0.1), (0.06, 0.12), (0.12, 0.06), (0.12, 0)], 'city_trim', caps=True)
+        for x in (-1.38, 1.38):
+            box(x - 0.1, -0.06, 0.0, x + 0.1, 0.0, 3.05, 'city_trim', bev=0.012)
+            prism([(-0.1, 3.0), (-0.1, 3.4), (-0.02, 3.6), (0.0, 3.6), (0.0, 3.0)], x - 0.08, x + 0.08, 'city_trim', 'x')
+        lantern(0.0, -0.3, 3.65)
+
+    # -- corners: plain brick pier with white bands
+    def _corner(self, h, far, ground):
+        if far:
+            return far_corner(h, 0.06, 0.25, 'city_wall')
+        prism(rounded_l(0.06, 0.25, 0.015, 1), 0, h, 'city_wall', 'z')
+        corner_run([(0, 0), (0, 0.1), (0.18 if ground else 0.1, 0.1), (0.18 if ground else 0.1, 0)], 0.0, 'city_trim')
+        for z in ((0.8, 1.6, 2.4, 3.2) if ground else (0.8, 1.6, 2.4)):
+            corner_run([(0, 0), (0, 0.08), (0.24, 0.08), (0.24, 0)], z - 0.12, 'stone_city')
+
+    def g_corner(self, far):
+        self._corner(HG, far, True)
+
+    def u_corner(self, far):
+        self._corner(HU, far, False)
+
+    # -- cornice with dentils
+    CORN = [(0, 0), (0, 0.03), (0.1, 0.03), (0.12, 0.08), (0.3, 0.08), (0.34, 0.22), (0.42, 0.24), (0.42, 0)]
+
+    def top(self, far):
+        if far:
+            return far_run([(0, 0), (0, 0.06), (0.3, 0.1), (0.42, 0.24), (0.42, 0)], 'city_trim')
+        hrun(-W, W, 0.0, self.CORN, 'city_trim')
+        for i in range(20):
+            x = -W + 0.075 + i * 0.15
+            box(x - 0.035, -0.14, 0.22, x + 0.035, -0.08, 0.3, 'city_trim')
+        hrun(-W, W, 0.42, [(0, 0), (0, 0.24), (0.04, 0.24), (0.04, 0)], 'city_trim')
+
+    def top_corner(self, far):
+        if far:
+            return corner_run([(0, 0), (0, 0.06), (0.3, 0.1), (0.42, 0.24), (0.42, 0)], 0.0, 'city_trim')
+        corner_run(self.CORN, 0.0, 'city_trim')
+        corner_run([(0, 0), (0, 0.24), (0.04, 0.24), (0.04, 0)], 0.42, 'city_trim')
+        for x in (-0.075, -0.075 - 0.15 * 0):
+            box(-0.14, -0.14, 0.22, -0.08, -0.08, 0.3, 'city_trim')
+
+    # -- gables
+    def _gable(self, outline_, coping_path, window_z):
+        """A gable end: brick wall 0.3 thick on its foot at z = 0, white stone coping along its edge, an attic window."""
+        prism(outline_, -0.0, 0.3, 'city_wall', 'y')
+        sweep(coping_path, [(0, 0.03), (0.07, 0.04), (0.07, -0.33), (0, -0.33)], 'city_trim', y0=0.0)
+        o = op(-0.35, 0.35, window_z, window_z + 1.1, 0.0, 0.1)
+        before = objs()
+        sash(o, 2, 1)
+        shift_new(before, dy=-0.12)
+        box(-0.43, -0.07, window_z - 0.07, 0.43, 0.0, window_z, 'city_trim', bev=0.01)
+        box(-0.43, -0.04, window_z + 1.1, 0.43, 0.0, window_z + 1.22, 'city_trim', bev=0.01)
+        hrun(-W, W, 0.0, [(0, 0), (0, 0.03), (0.08, 0.03), (0.08, 0)], 'city_trim', caps=True)
+
+    def roof_a(self, far):
+        """Stepped gable: five steps a side, each with its coping and a ball finial at the top."""
+        pts = [(-W, 0.0), (W, 0.0)]
+        steps = [(1.5, 0.75), (1.15, 1.35), (0.8, 1.95), (0.45, 2.55)]
+        right = []
+        for x, z in steps:
+            right += [(x, z), (x - 0.35, z)] if x > 0.45 else [(x, z)]
+        right = [(1.5, 0.75), (1.15, 0.75), (1.15, 1.35), (0.8, 1.35), (0.8, 1.95), (0.45, 1.95), (0.45, 2.55)]
+        outl = pts + right + [(-x, z) for x, z in right[::-1]]
+        self._gable(outl, outl[2:], 1.0)
+        for x in (-0.0,):
+            lump((0, -0.03, 2.72), 0.12, 'city_trim', 1)
+            cyl(0, 0.0, 2.6, 2.66, 0.08, 0.06, 'city_trim', 8)
+        for x, z in right[0:-1:2]:
+            lump((x - 0.1, 0.12, z + 0.14), 0.07, 'city_trim')
+            lump((-x + 0.1, 0.12, z + 0.14), 0.07, 'city_trim')
+
+    def roof_b(self, far):
+        """Bell gable: S-curved sides with scrolls at the foot, a small pediment on top, and a hoist beam with its hook."""
+        right = [(1.42, 0.35), (1.25, 0.45), (1.0, 0.6)]
+        for i in range(1, 9):
+            t = i / 8
+            right.append((1.0 - 0.45 * t, 0.6 + 2.0 * t - 0.18 * math.sin(2 * math.pi * t)))
+        right += [(0.55, 2.7), (0.45, 2.85)]
+        top = [(0.45, 3.0), (0.0, 3.3)]
+        outl = [(-W, 0.0), (W, 0.0)] + right + top + [(-x, z) for x, z in top[:-1][::-1]] + [(-x, z) for x, z in right[::-1]]
+        self._gable(outl, outl[2:], 0.9)
+        for s in (1, -1):
+            tk.arc('scroll', (s * 1.28, -0.06, 0.38), 0.12, 0, 330, 0.035, material=M('city_trim'), steps=10, segs=6)
+        # hoist beam with a pulley hook, above the window
+        box(-0.07, -0.95, 2.2, 0.07, 0.3, 2.36, 'wood_city', bev=0.015)
+        cyl(0.0, -0.88, 2.0, 2.2, 0.012, 0.012, 'metal_city', 5)
+        tk.arc('hook', (0.0, -0.88, 1.95), 0.05, 180, 450, 0.012, material=M('metal_city'), plane='yz', steps=8, segs=4)

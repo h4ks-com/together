@@ -1,0 +1,17 @@
+{
+ "id": "city_canal_g_corner",
+ "cat": "citykit",
+ "size": [
+  0.35,
+  0.35,
+  4.0
+ ],
+ "tris": 124,
+ "tris_modelled": 124,
+ "materials": {
+  "city_wall": "#F3EEE7",
+  "city_trim": "#FCFAF6",
+  "stone_city": "#DDD2C0"
+ },
+ "marks": {}
+}

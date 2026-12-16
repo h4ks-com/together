@@ -12,13 +12,35 @@ Shared materials: city_wall, city_trim, city_glass, city_accent, wood_city, pain
 ceramic_city_roof, stone_city, plant_city_leaf, plant_city_flower, plant_city_flower2.
 
 ## Progress
-- old: all 22 built and converted (to_unity); ImportNewer not yet run.
-- deco: all 22 built and converted. Known: deco g_door frame 1 mm past y = 0.25 (fixed in code, rebuilt with the canal batch).
-- next: canal, port, tall; then ImportNewer.
+- old, deco, canal: all 22 each built and converted (to_unity); ImportNewer not yet run.
+- Known: canal g_door railing curl 1.5 cm past y = -1.3 (fixed in code, rebuilt with the port batch).
+- next: port, tall; then ImportNewer.
 
 ## Measured table
 | id | size x, y, z (m) | tris | materials |
 |---|---|---|---|
+| city_canal_g_corner | 0.35, 0.35, 4.00 | 124 | city_trim city_wall stone_city |
+| city_canal_g_corner_far | 0.31, 0.31, 4.00 | 20 | city_wall |
+| city_canal_g_door | 3.00, 1.51, 4.00 | 1220 | city_glass city_trim city_wall metal_city paint_city_door |
+| city_canal_g_door_far | 3.00, 1.30, 4.00 | 22 | city_glass city_trim city_wall paint_city_door |
+| city_canal_g_shop | 3.00, 0.60, 4.00 | 636 | city_accent city_glass city_trim city_wall metal_city paint_city_door |
+| city_canal_g_shop_far | 3.00, 0.08, 4.00 | 26 | city_accent city_glass city_trim city_wall |
+| city_canal_g_window | 3.00, 0.21, 4.00 | 596 | city_glass city_trim city_wall metal_city |
+| city_canal_g_window_far | 3.00, 0.03, 4.00 | 12 | city_glass city_trim city_wall |
+| city_canal_roof_a | 3.00, 0.46, 2.82 | 558 | city_glass city_trim city_wall |
+| city_canal_roof_b | 3.00, 1.28, 3.38 | 954 | city_glass city_trim city_wall metal_city wood_city |
+| city_canal_top | 3.00, 0.24, 0.46 | 264 | city_trim |
+| city_canal_top_corner | 0.24, 0.24, 0.46 | 88 | city_trim |
+| city_canal_top_corner_far | 0.24, 0.24, 0.42 | 26 | city_trim |
+| city_canal_top_far | 3.00, 0.24, 0.42 | 10 | city_trim |
+| city_canal_u_balcony | 3.00, 0.76, 3.20 | 1288 | ceramic_city_roof city_glass city_trim city_wall metal_city paint_city_door plant_city_flower plant_city_leaf |
+| city_canal_u_balcony_far | 3.00, 0.60, 3.20 | 18 | city_glass city_trim city_wall metal_city |
+| city_canal_u_corner | 0.35, 0.35, 3.20 | 104 | city_trim city_wall stone_city |
+| city_canal_u_corner_far | 0.31, 0.31, 3.20 | 20 | city_wall |
+| city_canal_u_window | 3.00, 0.21, 3.20 | 754 | city_glass city_trim city_wall metal_city |
+| city_canal_u_window2 | 3.00, 0.21, 3.20 | 710 | city_glass city_trim city_wall |
+| city_canal_u_window2_far | 3.00, 0.03, 3.20 | 12 | city_glass city_trim city_wall |
+| city_canal_u_window_far | 3.00, 0.03, 3.20 | 8 | city_glass city_trim city_wall |
 | city_deco_g_corner | 0.42, 0.42, 4.00 | 176 | city_trim city_wall |
 | city_deco_g_corner_far | 0.42, 0.42, 4.00 | 28 | city_trim |
 | city_deco_g_door | 3.00, 1.20, 4.00 | 992 | city_accent city_glass city_trim city_wall |

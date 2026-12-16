@@ -1,0 +1,18 @@
+{
+ "id": "city_canal_g_door_far",
+ "cat": "citykit",
+ "size": [
+  3.0,
+  1.3,
+  4.0
+ ],
+ "tris": 22,
+ "tris_modelled": 22,
+ "materials": {
+  "city_wall": "#F3EEE7",
+  "city_trim": "#FCFAF6",
+  "city_glass": "#8DB4CC",
+  "paint_city_door": "#4F8C93"
+ },
+ "marks": {}
+}

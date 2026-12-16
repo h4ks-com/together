@@ -1,0 +1,15 @@
+{
+ "id": "city_canal_g_corner_far",
+ "cat": "citykit",
+ "size": [
+  0.31,
+  0.31,
+  4.0
+ ],
+ "tris": 20,
+ "tris_modelled": 20,
+ "materials": {
+  "city_wall": "#F3EEE7"
+ },
+ "marks": {}
+}

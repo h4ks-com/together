@@ -1,0 +1,19 @@
+{
+ "id": "city_canal_roof_b",
+ "cat": "citykit",
+ "size": [
+  3.0,
+  1.28,
+  3.384
+ ],
+ "tris": 954,
+ "tris_modelled": 954,
+ "materials": {
+  "city_wall": "#F3EEE7",
+  "city_trim": "#FCFAF6",
+  "city_glass": "#8DB4CC",
+  "wood_city": "#9C6E52",
+  "metal_city": "#454B57"
+ },
+ "marks": {}
+}

@@ -1,0 +1,19 @@
+{
+ "id": "city_canal_g_door",
+ "cat": "citykit",
+ "size": [
+  3.0,
+  1.514,
+  4.0
+ ],
+ "tris": 1220,
+ "tris_modelled": 1220,
+ "materials": {
+  "city_wall": "#F3EEE7",
+  "city_trim": "#FCFAF6",
+  "paint_city_door": "#4F8C93",
+  "metal_city": "#454B57",
+  "city_glass": "#8DB4CC"
+ },
+ "marks": {}
+}
