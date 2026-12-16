@@ -136,7 +136,7 @@ namespace Together.Net
                 if (_me.OnRide) v = 0;
                 _myBody.speed = Mathf.Lerp(_myBody.speed, v, 1f - Mathf.Exp(-10f * Time.deltaTime));
                 _myBody.pitch = _me.head != null ? Mathf.DeltaAngle(0, _me.head.localEulerAngles.x) : 0f;
-                _myBody.seated = _me.Seated;
+                _myBody.seated = _me.Seated || _me.Sliding;
                 _myBody.walk = MyWalk;
                 _myBody.airborne = _me.Airborne;
                 _myBody.swimming = _me.Swimming;

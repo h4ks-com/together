@@ -85,6 +85,8 @@ namespace Together.Build
                 Say(Mathf.Abs(after - lawn) < 0.005f && Pool.All.Count == 0, $"{r.name}: undone, the ground is whole again ({lawn:0.000} then {after:0.000})");
             }
 
+            var mind = me.GetComponent<AI.AiAgent>() ?? FindFirstObjectByType<AI.AiAgent>();
+            if (mind != null) { yield return Companion(mind, me, key); yield break; }
             // swimming, in the family pool made deeper
             s = PoolSpec.Ready[0].spec; s.deep = 2.6f; s = s.Copy();
             // (with room to walk round it: the garden's hedge is solid)
@@ -153,11 +155,53 @@ namespace Together.Build
                 Say(Pool.All.Count == 1 && Mathf.Abs(d - 1.6f) < 0.03f, $"made over: 1.6 m deep now ({d:0.00})");
             }
             else Say(false, "nowhere to swim");
+            // the slide, and a ring afloat
+            s = PoolSpec.Ready[0].spec; s = s.Copy();
+            HouseLayout.Do(new HouseLayout.State { key = key, id = s.Id, present = true, pos = new Vector3(at.x, rim, at.z) });
+            string ring = HouseLayout.NewKey(), slide = HouseLayout.NewKey();
+            HouseLayout.Do(new HouseLayout.State { key = ring, id = "pool_ring", present = true, pos = new Vector3(at.x + 1, rim - 0.9f, at.z) });
+            HouseLayout.Do(new HouseLayout.State { key = slide, id = "pool_slide", present = true, pos = new Vector3(at.x, rim + 0.04f, at.z - 2.6f), rot = Quaternion.Euler(0, 0, 0) });
+            yield return new WaitForSeconds(1f);
+            if (Placed.All.TryGetValue(ring, out var rp)) Say(Mathf.Abs(rp.transform.position.y - (rim + s.Level)) < 0.08f, $"the ring floats ({rp.transform.position.y - rim - s.Level:0.00} m from the surface)");
+            else Say(false, "no ring");
+            if (Placed.All.TryGetValue(slide, out var sp) && sp.GetComponent<PoolSlide>() != null)
+            {
+                var b0 = sp.Bounds; Debug.Log($"[PoolTest] the slide stands {b0.min} to {b0.max}");
+                me.Warp(new Vector3(at.x + 1.2f, rim + 0.1f, at.z - 3.6f)); yield return null;
+                sp.GetComponent<PoolSlide>().Use(me);
+                float t1 = Time.time, high = 0; bool sat = false, inIt = false;
+                while (Time.time - t1 < 7f && !inIt) { high = Mathf.Max(high, me.transform.position.y - rim); sat |= me.Sliding; inIt = me.Swimming || (Time.time - t1 > 2f && Water.At(me.transform.position, out _, out _)); yield return null; }
+                Say(sat && inIt && high > 1.7f, $"down the slide: up to {high:0.0} m, sat, and in the water after {Time.time - t1:0.0} s at {me.transform.position - at}");
+                foreach (var h in new[] { 0.1f, -1.0f, -2.2f, -3.0f }) { float y = Down(sp.transform.TransformPoint(new Vector3(0, 2.6f, -h)), 3f); Debug.Log($"[PoolTest] the chute {-h:0.0} m along is at {y - rim - 0.04f:0.00}"); }
+            }
+            else Say(false, "no slide");
+            me.aiMove = Vector3.zero;
+            HouseLayout.Undo(); HouseLayout.Undo();
+            yield return null;
             // the builder's own page
             var build = FindFirstObjectByType<BuildMode>();
             if (build != null) Say(build.TestPools(out string told), "the Pools page: " + told);
             var bumps = me.GetComponent<Bumps>();
             Say(bumps.ground == 0, $"ran into nothing in the water but the pool itself ({bumps.ground})");
+            Debug.Log(_bad == 0 ? "[PoolTest] done: everything as it should be" : $"[PoolTest] done: {_bad} wrong");
+        }
+
+        IEnumerator Companion(AI.AiAgent mind, FirstPersonController me, string key)
+        {
+            var s = PoolSpec.Ready[0].spec; s.deep = 2.4f; s = s.Copy();
+            var room = s.Copy(); for (int i = 0; i < room.points.Count; i++) room.points[i] = new Vector2(room.points[i].x * 1.45f, room.points[i].y * 1.5f);
+            if (!FindSpot(room.Copy(), out var at, out float rim, out _)) { Say(false, "nowhere for the companion to swim"); yield break; }
+            HouseLayout.Do(new HouseLayout.State { key = key, id = s.Id, present = true, pos = new Vector3(at.x, rim, at.z) });
+            yield return new WaitForSeconds(14f);      // (its map of where it can walk is drawn again)
+            me.Warp(at + new Vector3(1.5f, 0.1f, 3f));      // (from the garden: the way out of the built house is another test's business)
+            foreach (var (name, how) in new[] { ("swim", "get in"), ("swim", "lengths"), ("swim", "dive"), ("get_out_of_water", ""), ("swim", "jump in"), ("get_out_of_water", "") })
+            {
+                var t = mind.SwimForTest(name, how); float t0 = Time.time, low = 9, far = 0; var was = me.transform.position;
+                while (!t.IsCompleted && Time.time - t0 < 90f) { low = Mathf.Min(low, me.transform.position.y + me.eyeHeight - rim); far = Mathf.Max(far, (me.transform.position - was).magnitude); yield return null; }
+                string told = t.IsCompleted ? (t.IsFaulted ? t.Exception.InnerException?.Message : t.Result) : "never finished";
+                bool wet = Water.At(me.transform.position, out _, out _);
+                Say(t.IsCompleted && !t.IsFaulted && wet == (name == "swim") && (how != "dive" || low < -0.9f), $"companion, {name} {how}: {told} ({Time.time - t0:0} s, {far:0.0} m, lowest eyes {low:0.0}) at {me.transform.position - at}, by {string.Join(", ", Physics.OverlapSphere(me.transform.position + Vector3.up * 0.8f, 0.55f, ~0, QueryTriggerInteraction.Ignore).Select(c => c.name))}");
+            }
             Debug.Log(_bad == 0 ? "[PoolTest] done: everything as it should be" : $"[PoolTest] done: {_bad} wrong");
         }
 

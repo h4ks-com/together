@@ -236,7 +236,7 @@ namespace Together.AI
         string Activity(RemotePlayer rp)
         {
             var parts = new List<string>();
-            var rides = RidingWords(rp);
+            var rides = RidingWords(rp) ?? SwimmingWords(rp);
             if (rides != null) parts.Add(rides);
             else if (rp.Seated) parts.Add("sitting" + SeatUnder(rp.transform.position));
             else parts.Add("standing");
@@ -425,6 +425,8 @@ namespace Together.AI
             }
             var rideIdea = RideIdea(people);
             if (rideIdea != null) ideas.Add(rideIdea);
+            var swimIdea = SwimIdea(people);
+            if (swimIdea != null) ideas.Add(swimIdea);
             if (_curious.Count > 0) ideas.Add("go and look at " + _curious[0]);
             PhoneHook();
             var phoneIdea = PhoneInitiative(people);

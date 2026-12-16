@@ -62,6 +62,7 @@ namespace Together.Player
         bool SwimStep(ref Vector3 wish, bool active)
         {
             float dt = Time.deltaTime;
+            if (ChuteStep(dt)) return true;
             if (_climbT > 0f) { ClimbStep(dt); return true; }
             if (Seated || OnRide) { StopSwim(); return false; }
             bool wet = Water.At(transform.position, out float surface, out float bed);
@@ -181,6 +182,54 @@ namespace Together.Player
             _cc.enabled = true;
             _velocity = Vector3.zero; _fall = -1f; _lastFall = 0;
         }
+
+        Vector3[] _chute; float _chuteAt;
+        /// <summary>Down a slide: up onto its top, then along it faster and faster and off its end.</summary>
+        public void SlideDown(Vector3[] way)
+        {
+            if (Seated || OnRide || Down || way == null || way.Length < 3) return;
+            StopSwim(); StopTumbling();
+            _cc.enabled = false; _chute = way; _chuteAt = 0; _swimV = Vector3.zero;
+            _climbFrom = transform.position;
+        }
+
+        bool ChuteStep(float dt)
+        {
+            if (_chute == null) return false;
+            transform.rotation = Quaternion.Euler(0, _yaw, 0);
+            if (_chuteAt < 1f)      // up the steps
+            {
+                _chuteAt = Mathf.Min(1f, _chuteAt + dt / 1.4f);
+                float k = Mathf.SmoothStep(0, 1, _chuteAt);
+                var at = Vector3.Lerp(_climbFrom, _chute[0], k); at.y = Mathf.Lerp(_climbFrom.y, _chute[0].y, Mathf.Sqrt(k));
+                transform.position = at;
+                var d = _chute[2] - _chute[0]; _yaw = Mathf.LerpAngle(_yaw, Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg, 1f - Mathf.Exp(-6f * dt));
+                _eye = Mathf.Lerp(_eye, eyeHeight, 1f - Mathf.Exp(-9f * dt));
+                PlaceHead(0);
+                return true;
+            }
+            _swimV.x = Mathf.Min(4.2f, _swimV.x + (2f + (_chuteAt > 2f ? 3.2f : 0f)) * dt);      // (x: how fast along it)
+            _chuteAt = Mathf.Min(_chuteAt, _chute.Length);
+            int i = Mathf.Clamp(Mathf.FloorToInt(_chuteAt) - 1, 0, _chute.Length - 2);
+            float len = Mathf.Max(0.1f, (_chute[i + 1] - _chute[i]).magnitude);
+            _chuteAt += Mathf.Max(0.8f, _swimV.x) * dt / len;
+            i = Mathf.FloorToInt(_chuteAt) - 1;
+            if (i >= _chute.Length - 1)
+            {
+                var off = (_chute[_chute.Length - 1] - _chute[_chute.Length - 2]).normalized * Mathf.Clamp(_swimV.x * 0.5f, 1.2f, 2f);
+                transform.position = _chute[_chute.Length - 1] + Vector3.up * 0.05f;
+                _chute = null; _cc.enabled = true; _velocity = new Vector3(off.x, 0, off.z); _fall = 0.4f; _groundAt = -9f;
+                Airborne = true; _airFor = 0; if (_stepOffset < 0) { _stepOffset = _cc.stepOffset; _cc.stepOffset = 0.03f; }
+                return false;
+            }
+            // (sitting: the body goes down by the length of its legs)
+            transform.position = Vector3.Lerp(_chute[i], _chute[i + 1], _chuteAt - 1 - i);
+            _eye = Mathf.Lerp(_eye, seatedEyeHeight, 1f - Mathf.Exp(-7f * dt));
+            PlaceHead(0);
+            return true;
+        }
+        /// <summary>Sitting on a slide, on the way down.</summary>
+        public bool Sliding => _chute != null && _chuteAt >= 1f;
 
         /// <summary>What I stand on throws me higher: a diving board.</summary>
         float Bounce()

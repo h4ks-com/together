@@ -313,6 +313,7 @@ namespace Together.AI
             if (name.StartsWith("phone_") || name.StartsWith("web_") || name == "send_money") return await DoPhone(name, a);
             if (name == "eat") return await Eat(Arg("food"));
             if (name == "kitchen_look") return KitchenLook();
+            if (SwimToolNames.Contains(name)) return await DoSwim(name, a);
             if (RideToolNames.Contains(name)) return await DoRide(name, a);
             if (MoveToolNames.Contains(name)) return await DoMove(name, a);
             if (StorageToolNames.Contains(name)) return await DoStorage(name, a);

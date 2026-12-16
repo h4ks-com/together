@@ -158,6 +158,7 @@ namespace Together.Build
             if (catalogueId.StartsWith("radio_") && go.GetComponent<Media.Radio>() == null) go.AddComponent<Media.Radio>().label = "Radio";
             if (!catalogueId.StartsWith("clone:")) Together.Games.GamesHub.Attach(go, catalogueId);      // pool tables, cues, guns, racks, chess, mirror balls, baths
             if (!catalogueId.StartsWith("clone:")) Together.Cooking.Kitchen.Attach(go, Together.Phone.PhotoPrints.Split(catalogueId, out _).Split('@')[0]);      // food, pans, plates, cookers
+            if (!catalogueId.StartsWith("clone:")) Floater.Attach(go, catalogueId);      // lilos, rings, the pool slide
             if (!catalogueId.StartsWith("clone:")) Ride.Attach(go, catalogueId);      // bicycles, boards and scooters
             if (!catalogueId.StartsWith("clone:")) Openable.Attach(go, Together.Phone.PhotoPrints.Split(catalogueId, out _).Split('@')[0]);      // doors, drawers and lids that open
             if (!catalogueId.StartsWith("clone:")) OpenShapes.Fit(go, Together.Phone.PhotoPrints.Split(catalogueId, out _).Split('@')[0]);      // shelves, tables: things go in and under them

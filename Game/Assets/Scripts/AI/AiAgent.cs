@@ -75,6 +75,7 @@ namespace Together.AI
             foreach (var t in GameTools()) _tools.Add(t);
             foreach (var t in FoodTools()) _tools.Add(t);       // eating, and seeing what's cooking
             foreach (var t in MoveTools()) _tools.Add(t);      // hugs, flips, kicks
+            foreach (var t in SwimTools()) _tools.Add(t);
             foreach (var t in RideTools()) _tools.Add(t);       // bicycles, boards, scooters
             foreach (var t in StorageTools()) _tools.Add(t);    // things that open, putting away, rubbish
             foreach (var t in RestaurantTools()) _tools.Add(t); RestaurantStart();      // orders and serving in the restaurant
@@ -988,6 +989,7 @@ RIGHT NOW (" + DateTime.Now.ToString("dddd HH:mm") + @")
             if (!string.IsNullOrEmpty(_net.TvStatus)) sb.Append(_net.TvStatus).Append('\n');
             if (_net.YtNow != null) sb.Append($"On the screen: a YouTube video{(_ytTitle != null ? ", " + _ytTitle : "")} (put on by {_net.YtFrom})\n");
             var worn = Wardrobe.Instance != null ? Wardrobe.Instance.WornBy(_net.MyId) : null;
+            sb.Append(SwimLine());
             if (worn != null) sb.Append($"You are wearing the {Nice(worn.id)}.\n");
             sb.Append($"Your bank account (on your phone): {Together.Cooking.Food.Money(Together.Cooking.Wallet.Mine)}.\n");
             return sb.ToString();
@@ -1120,7 +1122,11 @@ RIGHT NOW (" + DateTime.Now.ToString("dddd HH:mm") + @")
             catch (Exception e) { Debug.LogWarning("[AI] couldn't map the house: " + e.Message); }
         }
 
-        Task<string> WalkTo(Target t, float within)
+        Task<string> WalkTo(Target t, float within) => InWater && PoolOf(_me.transform.position) != null ? OutThenWalk(t, within) : Walk(t, within);
+        /// <summary>In the pool: out of it first.</summary>
+        async Task<string> OutThenWalk(Target t, float within) => await OutOfWater() ? await Walk(t, within) : "you couldn't get out of the pool";
+
+        Task<string> Walk(Target t, float within)
         {
             _walk?.TrySetResult("you stopped to do something else");
             _walk = null;
@@ -1206,6 +1212,7 @@ RIGHT NOW (" + DateTime.Now.ToString("dddd HH:mm") + @")
 
         void Steer()
         {
+            if (SwimSteer()) return;
             if (_corners == null) { if (!_steppingIn) _me.aiMove = Vector3.zero; return; }
             var pos = _me.transform.position;
             // following a person: the goal moves with them
@@ -1267,7 +1274,7 @@ RIGHT NOW (" + DateTime.Now.ToString("dddd HH:mm") + @")
 
         void Look()
         {
-            if (_corners == null)
+            if (_corners == null && _strokes == null)
             {
                 Vector3? at = _lookAt != null ? (Vector3?)(_lookAt.GetComponent<RemotePlayer>() is RemotePlayer rp ? (rp.body != null ? rp.body.EyesWorld : rp.HeadAnchor.position) : _lookAt.position) : null;
                 if (at == null && _lookPoint != Vector3.zero) at = _lookPoint;

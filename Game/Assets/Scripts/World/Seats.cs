@@ -43,7 +43,7 @@ namespace Together.World
 
         static Dictionary<string, string> _categories;
         static readonly System.Text.RegularExpressions.Regex Sittable = new System.Text.RegularExpressions.Regex(
-            "toilet|bench|chair|sofa|stool|swing_seat|day_?bed|futon|hammock|ottoman|pouf|beanbag|cushion|^bed_|bed_frame|gothicbed|patio_set|picnic|street_seating|hot_tub|luohan_bed|canopy_bed|pechka");
+            "toilet|bench|chair|sofa|stool|swing_seat|day_?bed|futon|hammock|ottoman|pouf|beanbag|cushion|^bed_|bed_frame|gothicbed|patio_set|picnic|lounger|lilo|street_seating|hot_tub|luohan_bed|canopy_bed|pechka");
 
         /// <summary>Whether this catalogue thing is something to sit on: everything under Seating, and toilets, benches,
         /// beds and the like from the other categories.</summary>
