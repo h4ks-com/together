@@ -1,0 +1,16 @@
+{
+ "id": "city_tall_roof_a",
+ "cat": "citykit",
+ "size": [
+  2.145,
+  2.187,
+  4.056
+ ],
+ "tris": 1216,
+ "tris_modelled": 1216,
+ "materials": {
+  "metal_city": "#454B57",
+  "wood_city": "#9C6E52"
+ },
+ "marks": {}
+}

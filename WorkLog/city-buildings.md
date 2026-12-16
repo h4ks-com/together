@@ -12,8 +12,9 @@ Shared materials: city_wall, city_trim, city_glass, city_accent, wood_city, pain
 ceramic_city_roof, stone_city, plant_city_leaf, plant_city_flower, plant_city_flower2.
 
 ## Progress
-- old, deco, canal, port: all 22 each built and converted (to_unity); ImportNewer not yet run.
-- next: tall; then ImportNewer.
+- All 110 ids built (5 styles x 12 parts + 50 far versions), every CHECK ok, all within budget (old u_window2 exactly 1200),
+  converted with to_unity, sizes synced into items.json (mk_citykit.py sizes).
+- Unity import: see below.
 
 ## Measured table
 | id | size x, y, z (m) | tris | materials |
@@ -106,3 +107,25 @@ ceramic_city_roof, stone_city, plant_city_leaf, plant_city_flower, plant_city_fl
 | city_port_u_window2 | 3.00, 1.08, 3.20 | 732 | city_trim city_wall metal_city paint_city_door stone_city wood_city |
 | city_port_u_window2_far | 3.00, 0.85, 3.20 | 36 | city_trim city_wall wood_city |
 | city_port_u_window_far | 3.00, 0.08, 3.20 | 26 | city_glass city_trim city_wall |
+| city_tall_g_corner | 0.52, 0.52, 4.00 | 176 | city_trim city_wall |
+| city_tall_g_corner_far | 0.54, 0.54, 4.00 | 24 | city_trim |
+| city_tall_g_door | 3.00, 1.29, 4.00 | 824 | city_accent city_glass city_trim city_wall metal_city stone_city |
+| city_tall_g_door_far | 3.00, 1.00, 4.00 | 34 | city_accent city_glass city_trim city_wall |
+| city_tall_g_shop | 3.00, 0.42, 4.00 | 364 | city_accent city_glass city_trim city_wall metal_city stone_city |
+| city_tall_g_shop_far | 3.00, 0.22, 4.00 | 36 | city_accent city_glass city_trim city_wall stone_city |
+| city_tall_g_window | 3.00, 0.40, 4.00 | 746 | city_glass city_trim city_wall metal_city |
+| city_tall_g_window_far | 3.00, 0.22, 4.00 | 26 | city_glass city_trim city_wall |
+| city_tall_roof_a | 2.15, 2.19, 4.06 | 1216 | metal_city wood_city |
+| city_tall_roof_b | 2.70, 2.70, 5.58 | 596 | city_accent city_glass city_trim |
+| city_tall_top | 3.00, 0.48, 1.38 | 294 | city_trim city_wall |
+| city_tall_top_corner | 0.52, 0.52, 1.40 | 98 | city_trim |
+| city_tall_top_corner_far | 0.54, 0.54, 1.30 | 24 | city_trim |
+| city_tall_top_far | 3.00, 0.32, 1.30 | 44 | city_trim |
+| city_tall_u_balcony | 3.00, 0.79, 3.20 | 2038 | city_glass city_trim city_wall metal_city |
+| city_tall_u_balcony_far | 3.00, 0.65, 3.20 | 34 | city_glass city_trim city_wall |
+| city_tall_u_corner | 0.52, 0.52, 3.20 | 36 | city_trim |
+| city_tall_u_corner_far | 0.54, 0.54, 3.20 | 24 | city_trim |
+| city_tall_u_window | 3.00, 0.34, 3.20 | 426 | city_glass city_trim city_wall metal_city |
+| city_tall_u_window2 | 3.00, 0.34, 3.20 | 574 | city_glass city_trim city_wall metal_city |
+| city_tall_u_window2_far | 3.00, 0.22, 3.20 | 48 | city_glass city_trim city_wall |
+| city_tall_u_window_far | 3.00, 0.22, 3.20 | 36 | city_glass city_trim city_wall |

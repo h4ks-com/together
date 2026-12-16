@@ -1,0 +1,15 @@
+{
+ "id": "city_tall_g_corner_far",
+ "cat": "citykit",
+ "size": [
+  0.54,
+  0.54,
+  4.0
+ ],
+ "tris": 24,
+ "tris_modelled": 24,
+ "materials": {
+  "city_trim": "#FCFAF6"
+ },
+ "marks": {}
+}

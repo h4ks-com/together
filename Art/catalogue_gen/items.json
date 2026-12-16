@@ -5145,49 +5145,49 @@
    "id": "city_tram",
    "cat": "city",
    "p": "vintage-modern two-car tram, hollow, with benches, poles, doorways and a driver's stand at each end",
-   "size": 14.3,
+   "size": 14.24,
    "faces": 14000
   },
   {
    "id": "city_tram_far",
    "cat": "city",
    "p": "vintage-modern two-car tram, hollow, with benches, poles, doorways and a driver's stand at each end (far version)",
-   "size": 14.3,
+   "size": 14.24,
    "faces": 150
   },
   {
    "id": "city_canalboat",
    "cat": "city",
    "p": "long open canal passenger launch with awning and benches",
-   "size": 9.2,
+   "size": 9.0,
    "faces": 14000
   },
   {
    "id": "city_rowboat",
    "cat": "city",
    "p": "wooden rowing boat with thwarts",
-   "size": 3.4,
+   "size": 3.46,
    "faces": 8000
   },
   {
    "id": "city_oar",
    "cat": "city",
    "p": "wooden oar",
-   "size": 2.9,
+   "size": 2.86,
    "faces": 1500
   },
   {
    "id": "city_cablecar",
    "cat": "city",
    "p": "hanging cable car cabin with benches, big windows and doorways",
-   "size": 3.9,
+   "size": 4.276,
    "faces": 14000
   },
   {
    "id": "city_cablecar_far",
    "cat": "city",
    "p": "hanging cable car cabin with benches, big windows and doorways (far version)",
-   "size": 3.9,
+   "size": 4.12,
    "faces": 150
   },
   {
@@ -5222,49 +5222,49 @@
    "id": "city_pylon",
    "cat": "city",
    "p": "cable car pylon with pulley arms",
-   "size": 12.0,
+   "size": 12.05,
    "faces": 8000
   },
   {
    "id": "city_pylon_far",
    "cat": "city",
    "p": "cable car pylon with pulley arms (far version)",
-   "size": 12.0,
+   "size": 11.95,
    "faces": 150
   },
   {
    "id": "city_tram_stop",
    "cat": "city",
    "p": "tram stop shelter with seats and a lamp",
-   "size": 4.0,
+   "size": 4.55,
    "faces": 6000
   },
   {
    "id": "city_tram_stop_far",
    "cat": "city",
    "p": "tram stop shelter with seats and a lamp (far version)",
-   "size": 4.0,
+   "size": 4.5,
    "faces": 150
   },
   {
    "id": "city_landing",
    "cat": "city",
    "p": "wooden boat landing",
-   "size": 6.0,
+   "size": 6.1,
    "faces": 8000
   },
   {
    "id": "city_lighthouse",
    "cat": "city",
    "p": "striped lighthouse with lantern gallery",
-   "size": 24.0,
+   "size": 25.98,
    "faces": 18000
   },
   {
    "id": "city_lighthouse_far",
    "cat": "city",
    "p": "striped lighthouse with lantern gallery (far version)",
-   "size": 24.0,
+   "size": 25.2,
    "faces": 150
   },
   {
@@ -5418,28 +5418,28 @@
    "id": "city_old_top_corner",
    "cat": "citykit",
    "p": "old town: cornice, parapet or eaves round the corner",
-   "size": 1.0,
+   "size": 0.665,
    "faces": 800
   },
   {
    "id": "city_old_top_corner_far",
    "cat": "citykit",
    "p": "old town: cornice, parapet or eaves round the corner (far)",
-   "size": 1.0,
+   "size": 0.52,
    "faces": 60
   },
   {
    "id": "city_old_roof_a",
    "cat": "citykit",
    "p": "old town: on the roof (first)",
-   "size": 2.0,
+   "size": 1.995,
    "faces": 3000
   },
   {
    "id": "city_old_roof_b",
    "cat": "citykit",
    "p": "old town: on the roof (second)",
-   "size": 2.0,
+   "size": 1.922,
    "faces": 3000
   },
   {
@@ -5572,7 +5572,7 @@
    "id": "city_deco_top_corner",
    "cat": "citykit",
    "p": "art deco beach hotel: cornice, parapet or eaves round the corner",
-   "size": 1.0,
+   "size": 1.2,
    "faces": 800
   },
   {
@@ -5586,14 +5586,14 @@
    "id": "city_deco_roof_a",
    "cat": "citykit",
    "p": "art deco beach hotel: on the roof (first)",
-   "size": 2.0,
+   "size": 2.6,
    "faces": 3000
   },
   {
    "id": "city_deco_roof_b",
    "cat": "citykit",
    "p": "art deco beach hotel: on the roof (second)",
-   "size": 2.0,
+   "size": 4.76,
    "faces": 3000
   },
   {
@@ -5726,28 +5726,28 @@
    "id": "city_canal_top_corner",
    "cat": "citykit",
    "p": "canal house: cornice, parapet or eaves round the corner",
-   "size": 1.0,
+   "size": 0.46,
    "faces": 800
   },
   {
    "id": "city_canal_top_corner_far",
    "cat": "citykit",
    "p": "canal house: cornice, parapet or eaves round the corner (far)",
-   "size": 1.0,
+   "size": 0.42,
    "faces": 60
   },
   {
    "id": "city_canal_roof_a",
    "cat": "citykit",
    "p": "canal house: on the roof (first)",
-   "size": 2.0,
+   "size": 3.0,
    "faces": 3000
   },
   {
    "id": "city_canal_roof_b",
    "cat": "citykit",
    "p": "canal house: on the roof (second)",
-   "size": 2.0,
+   "size": 3.384,
    "faces": 3000
   },
   {
@@ -5880,28 +5880,28 @@
    "id": "city_port_top_corner",
    "cat": "citykit",
    "p": "harbour warehouse: cornice, parapet or eaves round the corner",
-   "size": 1.0,
+   "size": 1.38,
    "faces": 800
   },
   {
    "id": "city_port_top_corner_far",
    "cat": "citykit",
    "p": "harbour warehouse: cornice, parapet or eaves round the corner (far)",
-   "size": 1.0,
+   "size": 1.1,
    "faces": 60
   },
   {
    "id": "city_port_roof_a",
    "cat": "citykit",
    "p": "harbour warehouse: on the roof (first)",
-   "size": 2.0,
+   "size": 2.65,
    "faces": 3000
   },
   {
    "id": "city_port_roof_b",
    "cat": "citykit",
    "p": "harbour warehouse: on the roof (second)",
-   "size": 2.0,
+   "size": 2.95,
    "faces": 3000
   },
   {
@@ -6034,28 +6034,28 @@
    "id": "city_tall_top_corner",
    "cat": "citykit",
    "p": "centre tower: cornice, parapet or eaves round the corner",
-   "size": 1.0,
+   "size": 1.4,
    "faces": 800
   },
   {
    "id": "city_tall_top_corner_far",
    "cat": "citykit",
    "p": "centre tower: cornice, parapet or eaves round the corner (far)",
-   "size": 1.0,
+   "size": 1.3,
    "faces": 60
   },
   {
    "id": "city_tall_roof_a",
    "cat": "citykit",
    "p": "centre tower: on the roof (first)",
-   "size": 2.0,
+   "size": 4.056,
    "faces": 3000
   },
   {
    "id": "city_tall_roof_b",
    "cat": "citykit",
    "p": "centre tower: on the roof (second)",
-   "size": 2.0,
+   "size": 5.58,
    "faces": 3000
   },
   {
@@ -6069,63 +6069,63 @@
    "id": "city_palm_a",
    "cat": "city",
    "p": "tall coconut palm",
-   "size": 9.0,
+   "size": 9.721,
    "faces": 3000
   },
   {
    "id": "city_palm_a_far",
    "cat": "city",
    "p": "tall coconut palm (far version)",
-   "size": 9.0,
+   "size": 9.1,
    "faces": 150
   },
   {
    "id": "city_palm_b",
    "cat": "city",
    "p": "fan palm",
-   "size": 6.0,
+   "size": 5.576,
    "faces": 3000
   },
   {
    "id": "city_palm_b_far",
    "cat": "city",
    "p": "fan palm (far version)",
-   "size": 6.0,
+   "size": 5.1,
    "faces": 150
   },
   {
    "id": "city_pine",
    "cat": "city",
    "p": "umbrella pine",
-   "size": 9.0,
+   "size": 8.978,
    "faces": 3000
   },
   {
    "id": "city_pine_far",
    "cat": "city",
    "p": "umbrella pine (far version)",
-   "size": 9.0,
+   "size": 8.3,
    "faces": 150
   },
   {
    "id": "city_cypress",
    "cat": "city",
    "p": "tall slim cypress",
-   "size": 10.0,
+   "size": 10.1,
    "faces": 3000
   },
   {
    "id": "city_cypress_far",
    "cat": "city",
    "p": "tall slim cypress (far version)",
-   "size": 10.0,
+   "size": 10.1,
    "faces": 150
   },
   {
    "id": "city_lamp_prom",
    "cat": "city",
    "p": "promenade lamp",
-   "size": 4.2,
+   "size": 4.22,
    "faces": 3000
   },
   {
@@ -6139,7 +6139,7 @@
    "id": "city_lamp_old",
    "cat": "city",
    "p": "old lantern on a short post",
-   "size": 2.4,
+   "size": 2.083,
    "faces": 3000
   },
   {
@@ -6230,42 +6230,42 @@
    "id": "city_fountain",
    "cat": "city",
    "p": "tiered stone fountain",
-   "size": 3.2,
+   "size": 3.66,
    "faces": 6000
   },
   {
    "id": "city_fountain_far",
    "cat": "city",
    "p": "tiered stone fountain (far version)",
-   "size": 3.2,
+   "size": 3.6,
    "faces": 150
   },
   {
    "id": "city_kiosk",
    "cat": "city",
    "p": "small round kiosk",
-   "size": 3.0,
+   "size": 3.74,
    "faces": 8000
   },
   {
    "id": "city_kiosk_far",
    "cat": "city",
    "p": "small round kiosk (far version)",
-   "size": 3.0,
+   "size": 3.56,
    "faces": 150
   },
   {
    "id": "city_stall",
    "cat": "city",
    "p": "market stall with striped awning",
-   "size": 2.6,
+   "size": 2.74,
    "faces": 6000
   },
   {
    "id": "city_cafe_set",
    "cat": "city",
    "p": "cafe table, two chairs and a parasol",
-   "size": 2.6,
+   "size": 2.8,
    "faces": 5000
   },
   {
@@ -6279,35 +6279,35 @@
    "id": "city_parasol_beach",
    "cat": "city",
    "p": "beach parasol with two loungers",
-   "size": 2.8,
+   "size": 3.2,
    "faces": 5000
   },
   {
    "id": "city_parasol_beach_far",
    "cat": "city",
    "p": "beach parasol with two loungers (far version)",
-   "size": 2.8,
+   "size": 3.2,
    "faces": 150
   },
   {
    "id": "city_lifeguard",
    "cat": "city",
    "p": "pastel beach lifeguard hut on stilts",
-   "size": 3.6,
+   "size": 4.125,
    "faces": 8000
   },
   {
    "id": "city_lifeguard_far",
    "cat": "city",
    "p": "pastel beach lifeguard hut on stilts (far version)",
-   "size": 3.6,
+   "size": 4.1,
    "faces": 150
   },
   {
    "id": "city_bench_prom",
    "cat": "city",
    "p": "promenade bench",
-   "size": 1.9,
+   "size": 1.76,
    "faces": 3000
   },
   {
@@ -6316,6 +6316,104 @@
    "p": "stone planter with flowers",
    "size": 1.2,
    "faces": 3000
+  },
+  {
+   "id": "city_crane",
+   "cat": "city",
+   "p": "old harbour crane",
+   "size": 9.114,
+   "faces": 12000
+  },
+  {
+   "id": "city_crane_far",
+   "cat": "city",
+   "p": "old harbour crane (far version)",
+   "size": 9.006,
+   "faces": 150
+  },
+  {
+   "id": "city_crates",
+   "cat": "city",
+   "p": "stack of harbour crates",
+   "size": 1.834,
+   "faces": 4000
+  },
+  {
+   "id": "city_bollard",
+   "cat": "city",
+   "p": "mooring bollard",
+   "size": 0.6,
+   "faces": 1500
+  },
+  {
+   "id": "city_statue",
+   "cat": "city",
+   "p": "statue on a stone plinth",
+   "size": 4.62,
+   "faces": 8000
+  },
+  {
+   "id": "city_statue_far",
+   "cat": "city",
+   "p": "statue on a stone plinth (far version)",
+   "size": 4.1,
+   "faces": 150
+  },
+  {
+   "id": "city_footbridge_span",
+   "cat": "city",
+   "p": "six metres of white footbridge deck with railings",
+   "size": 6.019,
+   "faces": 8000
+  },
+  {
+   "id": "city_bridge_arch",
+   "cat": "city",
+   "p": "stone arch bridge over an eight metre canal",
+   "size": 10.1,
+   "faces": 15000
+  },
+  {
+   "id": "city_bridge_arch_far",
+   "cat": "city",
+   "p": "stone arch bridge over an eight metre canal (far version)",
+   "size": 10.0,
+   "faces": 150
+  },
+  {
+   "id": "city_ferris",
+   "cat": "city",
+   "p": "ferris wheel stand",
+   "size": 15.85,
+   "faces": 15000
+  },
+  {
+   "id": "city_ferris_far",
+   "cat": "city",
+   "p": "ferris wheel stand (far version)",
+   "size": 15.5,
+   "faces": 150
+  },
+  {
+   "id": "city_ferris_wheel",
+   "cat": "city",
+   "p": "ferris wheel rim and spokes",
+   "size": 28.449,
+   "faces": 15000
+  },
+  {
+   "id": "city_ferris_wheel_far",
+   "cat": "city",
+   "p": "ferris wheel rim and spokes (far version)",
+   "size": 28.346,
+   "faces": 150
+  },
+  {
+   "id": "city_ferris_cabin",
+   "cat": "city",
+   "p": "ferris wheel hanging cabin",
+   "size": 2.79,
+   "faces": 4000
   }
  ]
 }

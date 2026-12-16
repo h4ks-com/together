@@ -1,0 +1,19 @@
+{
+ "id": "city_tall_g_shop_far",
+ "cat": "citykit",
+ "size": [
+  3.0,
+  0.22,
+  4.0
+ ],
+ "tris": 36,
+ "tris_modelled": 36,
+ "materials": {
+  "city_wall": "#F3EEE7",
+  "city_trim": "#FCFAF6",
+  "city_glass": "#8DB4CC",
+  "city_accent": "#E8897C",
+  "stone_city": "#DDD2C0"
+ },
+ "marks": {}
+}

@@ -1,0 +1,15 @@
+{
+ "id": "city_tall_u_corner",
+ "cat": "citykit",
+ "size": [
+  0.52,
+  0.52,
+  3.2
+ ],
+ "tris": 36,
+ "tris_modelled": 36,
+ "materials": {
+  "city_trim": "#FCFAF6"
+ },
+ "marks": {}
+}

@@ -1,0 +1,18 @@
+{
+ "id": "city_tall_g_door_far",
+ "cat": "citykit",
+ "size": [
+  3.0,
+  1.0,
+  4.0
+ ],
+ "tris": 34,
+ "tris_modelled": 34,
+ "materials": {
+  "city_wall": "#F3EEE7",
+  "city_trim": "#FCFAF6",
+  "city_glass": "#8DB4CC",
+  "city_accent": "#E8897C"
+ },
+ "marks": {}
+}

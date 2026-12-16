@@ -1,0 +1,18 @@
+{
+ "id": "city_tall_u_window2",
+ "cat": "citykit",
+ "size": [
+  3.0,
+  0.34,
+  3.2
+ ],
+ "tris": 574,
+ "tris_modelled": 574,
+ "materials": {
+  "city_wall": "#F3EEE7",
+  "city_trim": "#FCFAF6",
+  "metal_city": "#454B57",
+  "city_glass": "#8DB4CC"
+ },
+ "marks": {}
+}

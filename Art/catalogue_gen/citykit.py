@@ -1615,3 +1615,254 @@ class Port:
             rod((-0.18, -R - 0.08, z), (0.18, -R - 0.08, z), 0.012, 'metal_city', 4)
         for x in (-0.18, 0.18):
             rod((x, -R - 0.08, 0.2), (x, -R - 0.08, z0 + H + 0.1), 0.018, 'metal_city', 5)
+
+
+# ================================================================ TALL: slender towers of the centre: fins, tall windows, setbacks
+
+RUST = [(0, 0), (0.03, 0.025), (0.45, 0.025), (0.48, 0)]
+
+
+def chevrons(x0, x1, z0, z1, n, mat='city_trim', y=0.0):
+    """A relief of zig-zags on a spandrel panel."""
+    w = (x1 - x0) / n
+    top = [(x0 + w * i / 2, z1 if i % 2 == 0 else z1 - (z1 - z0) * 0.55) for i in range(2 * n + 1)]
+    bot = [(x, z - (z1 - z0) * 0.45) for x, z in top]
+    return prism(bot + top[::-1], y - 0.025, y, mat, 'y')
+
+
+@style('tall')
+class Tall:
+    def fins(self, h, mid=(0.0,), dep=0.22, w=0.24):
+        """Piers rising the full height: half ones at both edges (neighbours complete them), whole ones at mid."""
+        for x in mid:
+            prism([(x - w / 2, 0.0), (x - w / 2, -dep + 0.04), (x - w / 2 + 0.04, -dep), (x + w / 2 - 0.04, -dep), (x + w / 2, -dep + 0.04), (x + w / 2, 0.0)], 0, h, 'city_trim', 'z')
+        for s in (-1, 1):
+            a = s * W
+            b = s * (W - w / 2)
+            prism([(min(a, b), 0.0), (min(a, b), -dep), (max(a, b), -dep), (max(a, b), 0.0)], 0, h, 'city_trim', 'z')
+
+    def win(self, o, transom=True, cols=1):
+        frame(o, 0.05, 0.04, 'metal_city')
+        glass(o)
+        zs = [o['z1'] - 0.45] if transom else []
+        xs = [o['x0'] + (o['x1'] - o['x0']) * k / (cols + 1) for k in range(1, cols + 1)]
+        bars(o, xs=xs, zs=zs, w=0.035, dep=0.035, mat='metal_city')
+
+    def far(self, h, wins, mid=(0.0,), extra=()):
+        it = [(-W, -0.22, 0.0, -W + 0.12, 0.0, h, 'city_trim'), (W - 0.12, -0.22, 0.0, W, 0.0, h, 'city_trim')]
+        for x in mid:
+            it.append((x - 0.12, -0.22, 0.0, x + 0.12, 0.0, h, 'city_trim'))
+        for o in wins:
+            it.append((o['x0'], o['x1'], o['z0'], o['z1'], 'city_glass', -0.02))
+        return far_wall(h, it + list(extra))
+
+    def rust(self, ranges, top=3.5):
+        for x0, x1 in ranges:
+            z = 0.0
+            while z < top - 0.01:
+                hrun(x0, x1, z, RUST, 'city_wall', caps=True)
+                z += 0.5
+        hrun(-W, W, 3.55, [(0, 0), (0, 0.04), (0.2, 0.06), (0.3, 0.14), (0.45, 0.14), (0.45, 0)], 'city_trim')
+
+    # -- walls
+    def u_window(self, far):
+        a = op(-1.22, -0.26, 0.55, 2.95, 0.0, 0.12)
+        b = op(0.26, 1.22, 0.55, 2.95, 0.0, 0.12)
+        if far:
+            return self.far(HU, [a, b])
+        shell(HU, [a, b])
+        self.fins(HU)
+        for o in (a, b):
+            self.win(o)
+            chevrons(o['x0'] + 0.08, o['x1'] - 0.08, 0.12, 0.42, 4)
+            box(o['x0'], -0.05, 0.45, o['x1'], 0.0, 0.55, 'city_trim', bev=0.01)
+
+    def u_window2(self, far):
+        ws = [op(-1.28, -0.58, 0.5, 2.95, 0.0, 0.12), op(-0.35, 0.35, 0.5, 2.95, 0.0, 0.12), op(0.58, 1.28, 0.5, 2.95, 0.0, 0.12)]
+        if far:
+            return self.far(HU, ws, mid=(-0.465, 0.465))
+        shell(HU, ws)
+        self.fins(HU, mid=())
+        for x in (-0.465, 0.465):
+            flutes(x - 0.11, x + 0.11, 0.0, HU, 0.16, 3, 'city_trim')
+        for o in ws:
+            self.win(o, cols=0)
+            box(o['x0'], -0.04, 0.4, o['x1'], 0.0, 0.5, 'city_trim', bev=0.01)
+            box(o['x0'] + 0.06, -0.02, 0.1, o['x1'] - 0.06, 0.0, 0.34, 'city_trim', bev=0.008)
+
+    def u_balcony(self, far):
+        o = op(-0.55, 0.55, 0.18, 2.9, 0.0, 0.14)
+        if far:
+            return self.far(HU, [o], mid=(), extra=[(-1.05, -0.65, 0.0, 1.05, 0.0, 1.05, 'city_trim')])
+        shell(HU, [o])
+        self.fins(HU, mid=())
+        self.win(o, cols=1)
+        surround(o, 0.16, 0.05, closed=False)
+        hrun(-0.8, 0.8, 3.0, [(0, 0), (0, 0.06), (0.06, 0.1), (0.12, 0.1), (0.12, 0)], 'city_trim', caps=True)
+        # a stone balcony with turned balusters
+        box(-1.05, -0.65, 0.0, 1.05, 0.0, 0.18, 'city_trim', bev=0.03)
+        box(-1.05, -0.65, 0.95, 1.05, -0.47, 1.05, 'city_trim', bev=0.015)
+        for s in (-1, 1):
+            box(s * 1.05 - (0.18 if s > 0 else 0), -0.65, 0.95, s * 1.05 + (0.18 if s < 0 else 0), 0.0, 1.05, 'city_trim', bev=0.015)
+            box(s * 0.97 - 0.08, -0.65, 0.18, s * 0.97 + 0.08, -0.47, 0.95, 'city_trim')
+        prof = [(0.0, 0.0), (0.055, 0.0), (0.055, 0.06), (0.035, 0.1), (0.07, 0.35), (0.03, 0.6), (0.045, 0.66), (0.045, 0.77), (0.0, 0.77)]
+        for i in range(11):
+            x = -0.78 + 1.56 * i / 10
+            tk.lathe('bal', prof, (x, -0.56, 0.18), material=M('city_trim'), segs=8, resample=0)
+        for y in (-0.33, -0.12):
+            for s in (-1, 1):
+                tk.lathe('bal', prof, (s * 0.97, y, 0.18), material=M('city_trim'), segs=8, resample=0)
+
+    def g_window(self, far):
+        o = op(-0.72, 0.72, 0.65, 3.25, 0.0, 0.18)
+        if far:
+            return self.far(HG, [o], mid=(), extra=[(-W, W, 3.55, 3.8, 'city_trim', -0.03)])
+        shell(HG, [o])
+        self.fins(HG, mid=())
+        self.rust([(-W + 0.12, -0.9), (0.9, W - 0.12)])
+        self.win(o, cols=1)
+        surround(o, 0.18, 0.06)
+        prism([(-0.12, 3.2), (0.12, 3.2), (0.17, 3.55), (-0.17, 3.55)], -0.09, 0.0, 'city_trim', 'y')
+        for i in range(7):
+            x = -0.72 + 1.44 * (i + 0.5) / 7
+            rod((x, 0.04, 0.65), (x, 0.04, 1.5), 0.012, 'metal_city', 4)
+        rod((-0.72, 0.04, 1.45), (0.72, 0.04, 1.45), 0.02, 'metal_city', 4)
+        for i in range(6):
+            x = -0.72 + 1.44 * (i + 0.5) / 6
+            tk.arc('g', (x, 0.04, 1.45), 0.11, 0, 180, 0.009, material=M('metal_city'), steps=6, segs=4)
+
+    def g_door(self, far):
+        o = op(-0.8, 0.8, 0.0, 3.3, 0.0, 0.25)
+        if far:
+            return self.far(HG, [o], mid=(), extra=[(-1.2, -1.0, 3.38, 1.2, 0.0, 3.55, 'city_accent')])
+        shell(HG, [o])
+        self.fins(HG, mid=())
+        self.rust([(-W + 0.12, -1.12), (1.12, W - 0.12)])
+        d = o['d']
+        # fluted stone jambs, a stepped lintel
+        for s in (-1, 1):
+            flutes(min(s * 0.8, s * 1.1), max(s * 0.8, s * 1.1), 0.0, 3.3, 0.08, 3, 'city_trim')
+        prism([(-1.12, 3.3), (1.12, 3.3), (1.12, 3.5), (0.6, 3.5), (0.6, 3.6), (0.3, 3.6), (0.3, 3.7), (-0.3, 3.7), (-0.3, 3.6), (-0.6, 3.6), (-0.6, 3.5), (-1.12, 3.5)], -0.1, 0.0, 'city_trim', 'y')
+        # bronze doors with glass, a sunburst grille in the transom
+        frame(o, 0.06, 0.05, 'metal_city')
+        glass(o)
+        bars(o, xs=[0.0], zs=[2.5], w=0.07, dep=0.05, mat='metal_city')
+        for x0, x1 in ((-0.74, -0.04), (0.04, 0.74)):
+            box(x0, d - 0.07, 0.0, x1, d - 0.03, 0.35, 'metal_city', bev=0.01)
+            box(x0 + 0.05, d - 0.08, 1.1, x1 - 0.05, d - 0.06, 1.16, 'metal_city')
+        for i in range(9):
+            a = math.pi * (i + 0.5) / 9
+            rod((0.0, d - 0.03, 2.55), (0.74 * math.cos(a), d - 0.03, 2.55 + 0.7 * math.sin(a)), 0.011, 'metal_city', 4)
+        tk.arc('sun', (0.0, d - 0.03, 2.55), 0.22, 0, 180, 0.018, material=M('metal_city'), steps=8, segs=4)
+        # the marquee: a thin canopy on chains, with an accent edge
+        box(-1.2, -1.0, 3.38, 1.2, 0.0, 3.5, 'city_trim', bev=0.02)
+        hrun(-1.2, 1.2, 3.39, [(0, 0), (0, 0.04), (0.1, 0.04), (0.1, 0)], 'city_accent', caps=True, y0=-1.0)
+        for x in (-1.0, 1.0):
+            rod((x, -0.9, 3.5), (x * 0.9, 0.0, 3.85), 0.012, 'metal_city', 4)
+        box(-1.0, -0.4, 0.0, 1.0, 0.0, 0.1, 'stone_city', bev=0.015)
+
+    def g_shop(self, far):
+        o = op(-1.1, 1.1, 0.0, 2.9, 0.0, 0.2)
+        if far:
+            return self.far(HG, [o], mid=(), extra=[(-1.3, -0.06, 3.0, 1.3, 0.0, 3.45, 'city_accent'), (-1.28, 1.28, 0.0, 3.0, 'stone_city', -0.01)])
+        shell(HG, [o])
+        self.fins(HG, mid=())
+        d = o['d']
+        sweep(head_path(o), [(0, 0), (0, 0.06), (0.16, 0.06), (0.18, 0.03), (0.18, 0)], 'stone_city')
+        frame(o, 0.05, 0.05, 'metal_city')
+        glass(o)
+        bars(o, xs=[-0.35, 0.35], zs=[2.35], w=0.05, dep=0.05, mat='metal_city')
+        box(-1.1, d - 0.07, 0.0, -0.35, d, 0.5, 'stone_city', bev=0.012)
+        box(0.35, d - 0.07, 0.0, 1.1, d, 0.5, 'stone_city', bev=0.012)
+        box(-0.33, d - 0.08, 1.05, 0.33, d - 0.05, 1.1, 'metal_city')
+        box(-1.3, -0.07, 3.02, 1.3, 0.0, 3.45, 'city_accent', bev=0.012)
+        for x in (-1.0, -0.5, 0.0, 0.5, 1.0):
+            box(x - 0.05, -0.1, 3.1, x + 0.05, -0.07, 3.37, 'metal_city')
+        self.rust([], 0.0)
+
+    # -- corners: a chamfered pier with a slim fin on its nose
+    def _corner(self, h, far, ground):
+        if far:
+            return prism(rounded_l(0.24, 0.3, 0.12, 1), 0, h, 'city_trim', 'z')
+        prism(rounded_l(0.22, 0.3, 0.12, 1), 0, h, 'city_trim', 'z')
+        f = [(-0.12, -0.1), (-0.21, -0.19), (-0.19, -0.21), (-0.1, -0.12)]
+        prism(f, 0, h, 'city_trim', 'z')
+        if ground:
+            z = 0.0
+            while z < 3.49:
+                corner_run(RUST, z, 'city_wall')
+                z += 0.5
+
+    def g_corner(self, far):
+        self._corner(HG, far, True)
+
+    def u_corner(self, far):
+        self._corner(HU, far, False)
+
+    # -- setback crown: fins rise above the parapet with stepped heads
+    def top(self, far):
+        if far:
+            prism([(-W, 0.0), (W, 0.0), (W, 1.3), (W - 0.12, 1.3), (W - 0.12, 0.85), (0.12, 0.85), (0.12, 1.3), (-0.12, 1.3), (-0.12, 0.85),
+                   (-W + 0.12, 0.85), (-W + 0.12, 1.3), (-W, 1.3)], -0.12, 0.2, 'city_trim', 'y')
+            return
+        hrun(-W, W, 0.0, [(0, 0), (0, 0.05), (0.1, 0.12), (0.2, 0.12), (0.2, 0)], 'city_trim')
+        prism([(-W, 0.2), (W, 0.2), (W, 0.85), (-W, 0.85)], -0.02, 0.2, 'city_wall', 'y')
+        hrun(-W, W, 0.85, [(0, -0.22), (0, 0.06), (0.06, 0.06), (0.06, -0.22)], 'city_trim')
+        for x in (-0.75, 0.75):
+            chevrons(x - 0.5, x + 0.5, 0.35, 0.7, 4, y=-0.02)
+        for x, w in ((0.0, 0.24), (-W + 0.06, 0.12), (W - 0.06, 0.12)):
+            a, b = x - w / 2, x + w / 2
+            prism([(a, 0.0), (b, 0.0), (b, 1.15), (b - w * 0.2, 1.15), (b - w * 0.2, 1.28), (a + w * 0.2, 1.28), (a + w * 0.2, 1.15), (a, 1.15)], -0.22, 0.0, 'city_trim', 'y')
+            if w > 0.2:
+                box(a + 0.07, -0.26, 1.28, b - 0.07, -0.08, 1.38, 'city_trim', bev=0.01)
+
+    def top_corner(self, far):
+        if far:
+            return prism(rounded_l(0.24, 0.3, 0.12, 1), 0, 1.3, 'city_trim', 'z')
+        corner_run([(0, 0), (0, 0.05), (0.1, 0.12), (0.2, 0.12), (0.2, 0)], 0.0, 'city_trim')
+        prism(rounded_l(0.22, 0.3, 0.12, 1), 0, 1.15, 'city_trim', 'z')
+        prism(rounded_l(0.16, 0.22, 0.09, 1), 1.15, 1.28, 'city_trim', 'z')
+        prism(rounded_l(0.1, 0.14, 0.05, 1), 1.28, 1.4, 'city_trim', 'z')
+
+    # -- on the roof
+    def roof_a(self, far):
+        """A timber water tank: staves, iron hoops, a conical cap, on a steel stand with a ladder."""
+        R, z0, H = 1.0, 1.5, 1.7
+        for x in (-0.75, 0.0, 0.75):
+            box(x - 0.06, -0.9, z0 - 0.2, x + 0.06, 0.9, z0, 'metal_city')
+        for x in (-0.75, 0.75):
+            for y in (-0.75, 0.75):
+                box(x - 0.06, y - 0.06, 0.0, x + 0.06, y + 0.06, z0 - 0.2, 'metal_city')
+                box(x - 0.14, y - 0.14, 0.0, x + 0.14, y + 0.14, 0.08, 'metal_city')
+            rod((x, -0.75, 0.15), (x, 0.75, z0 - 0.3), 0.015, 'metal_city', 4)
+            rod((x, 0.75, 0.15), (x, -0.75, z0 - 0.3), 0.015, 'metal_city', 4)
+        tk.lathe('tank', [(0.0, z0), (R * 0.97, z0), (R, z0 + 0.1), (R * 1.0, z0 + H), (R + 0.06, z0 + H + 0.05), (0.08, z0 + H + 0.75), (0.0, z0 + H + 0.75)],
+                 (0, 0, 0), material=M('wood_city'), segs=20, resample=0, pleats=(20, 0.012))
+        for z in (z0 + 0.2, z0 + 0.6, z0 + 1.0, z0 + 1.4):
+            tk.lathe('hoop', [(R - 0.01, z), (R + 0.02, z), (R + 0.02, z + 0.035), (R - 0.01, z + 0.035)], (0, 0, 0), material=M('metal_city'), segs=20, resample=0, closed=True)
+        lump((0, 0, z0 + H + 0.8), 0.07, 'metal_city')
+        for i in range(12):
+            z = 0.3 + i * 0.25
+            rod((-0.2, -R - 0.1, z), (0.2, -R - 0.1, z), 0.012, 'metal_city', 4)
+        for x in (-0.2, 0.2):
+            rod((x, -R - 0.1, 0.1), (x, -R - 0.1, z0 + H + 0.2), 0.018, 'metal_city', 5)
+
+    def roof_b(self, far):
+        """A crown: three stepped octagonal tiers with tall windows and corner fins, a spire and a ball."""
+        tiers = [(1.25, 0.0, 1.3), (0.9, 1.45, 1.05), (0.58, 2.65, 0.8)]
+        for R, z, h in tiers:
+            tk.lathe('tier', [(0.0, z), (R, z), (R, z + h), (R + 0.1, z + h), (R + 0.1, z + h + 0.15), (0.0, z + h + 0.15)], (0, 0, 0),
+                     material=M('city_trim'), segs=8, resample=0)
+            ap = R * math.cos(math.pi / 8)
+            for i in range(8):
+                a = 2 * math.pi * (i + 0.5) / 8
+                c, s = math.cos(a), math.sin(a)
+                tx, ty = -s, c
+                hw = R * math.sin(math.pi / 8) * 0.55
+                p = [(c * (ap + 0.004) + tx * u, s * (ap + 0.004) + ty * u, zz) for u, zz in ((-hw, z + 0.2), (hw, z + 0.2), (hw, z + h - 0.15), (-hw, z + h - 0.15))]
+                poly(p, 'city_glass', (c, s, 0))
+                a2 = 2 * math.pi * i / 8
+                c2, s2 = math.cos(a2), math.sin(a2)
+                rod((c2 * R, s2 * R, z), (c2 * R, s2 * R, z + h + 0.3), 0.05, 'city_trim', 4)
+        tk.lathe('spire', [(0.0, 3.6), (0.3, 3.6), (0.22, 3.9), (0.04, 5.4), (0.0, 5.45)], (0, 0, 0), material=M('city_trim'), segs=8, resample=0)
+        lump((0, 0, 5.5), 0.1, 'city_accent', 1)

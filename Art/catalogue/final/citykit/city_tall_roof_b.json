@@ -1,0 +1,17 @@
+{
+ "id": "city_tall_roof_b",
+ "cat": "citykit",
+ "size": [
+  2.7,
+  2.7,
+  5.58
+ ],
+ "tris": 596,
+ "tris_modelled": 596,
+ "materials": {
+  "city_trim": "#FCFAF6",
+  "city_glass": "#8DB4CC",
+  "city_accent": "#E8897C"
+ },
+ "marks": {}
+}
