@@ -1,0 +1,19 @@
+{
+ "id": "pool_steps",
+ "cat": "pool",
+ "size": [
+  2.26,
+  2.06,
+  2.251
+ ],
+ "tris": 4000,
+ "tris_modelled": 4496,
+ "materials": {
+  "ceramic_pool_grout": "#DDE6E8",
+  "ceramic_pool_tile": "#9FD9E6",
+  "paint_pool_white": "#F4F1EA",
+  "plastic_pool_grip": "#8FD6C4",
+  "metal_pool_chrome": "#DFE4EC"
+ },
+ "marks": {}
+}

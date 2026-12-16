@@ -1,0 +1,18 @@
+{
+ "id": "pool_lounger",
+ "cat": "pool",
+ "size": [
+  0.698,
+  2.11,
+  0.883
+ ],
+ "tris": 2776,
+ "tris_modelled": 2776,
+ "materials": {
+  "paint_pool_white": "#F4F1EA",
+  "rubber_pool_dark": "#34333F",
+  "plastic_pool_blue": "#8CC9EA",
+  "fabric_pool_cream": "#F6EAD2"
+ },
+ "marks": {}
+}

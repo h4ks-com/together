@@ -680,3 +680,459 @@ def balloon_pegs(tk_):
         parts.append(tk.tube_path('coil', pts, 0.014, rope, c, segs=6))
     fin(parts, 'balloon_pegs')
     K.centre(0, 0)
+
+
+# ====================================================================== the pool
+def _pool_mats():
+    return dict(
+        chrome=M('metal_pool_chrome', '#DFE4EC', rough=0.14, paint=0.02),
+        white=M('paint_pool_white', '#F4F1EA', rough=0.4, paint=0.03),
+        dark=M('rubber_pool_dark', '#34333F', rough=0.7, paint=0.02),
+        grip=M('plastic_pool_grip', '#8FD6C4', rough=0.6, paint=0.03),
+        tile=M('ceramic_pool_tile', '#9FD9E6', rough=0.3, paint=0.04, scale=10),
+        grout=M('ceramic_pool_grout', '#DDE6E8', rough=0.8, paint=0.02),
+        blue=M('plastic_pool_blue', '#8CC9EA', rough=0.3, paint=0.03),
+        pink=M('plastic_pool_pink', '#F59DB1', rough=0.35, paint=0.02),
+        cream=M('fabric_pool_cream', '#F6EAD2', rough=0.8, paint=0.04, scale=14),
+        yellow=M('plastic_pool_yellow', '#FFD97A', rough=0.35, paint=0.02),
+        wood=M('wood_pool_deck', '#C99D66', rough=0.7, paint=0.05, scale=8),
+        glass=M('glass_pool_lens', '#FFF6D9', rough=0.1, paint=0.0, emit='#FFF0C0', emit_strength=3.0))
+
+
+def _pts(l, n=3):
+    return [tuple(p) for p in tk.densify(l, n)]
+
+
+def pool_ladder(tk_):
+    c = _c()
+    m = _pool_mats()
+    parts = []
+    rail = [(-0.03, -1.05), (-0.20, -1.10), (-0.22, -0.95), (-0.22, 0.55), (-0.18, 0.80), (-0.02, 0.93), (0.16, 0.87), (0.30, 0.68), (0.34, 0.32), (0.34, 0.03)]
+    for sx in (-1, 1):
+        x = sx * 0.25
+        parts.append(tk.tube_path('rail', _pts([(x, y, z) for (y, z) in rail], 4), 0.0185, m['chrome'], c, segs=10))
+        # the wall bracket at the foot and the flange where the rail meets the deck
+        parts.append(tk.cyl('flange', x, 0.34, 0.0, 0.014, 0.05, 0.05, m['chrome'], c, segs=14, bevel=0.003))
+        parts.append(tk.cyl('flange_cap', x, 0.34, 0.014, 0.034, 0.03, 0.025, m['chrome'], c, segs=12))
+        parts.append(tk.box('bracket', x - 0.03, -0.02, -1.14, x + 0.03, 0.0, -0.98, m['chrome'], c, bevel=0.004, segs=1))
+        parts.append(tk.box('bracket_top', x - 0.03, -0.04, 0.0, x + 0.03, -0.0, 0.07, m['chrome'], c, bevel=0.004, segs=1))
+        parts.append(tk.rod('wall_arm', (x, -0.01, -1.06), (x, -0.20, -1.09), 0.012, m['chrome'], c, segs=8))
+    # treads: three, white plastic with grip ribs, held between the rails by brackets
+    for z in (-0.38, -0.72, -1.02):
+        parts.append(tk.box('tread', -0.236, -0.31, z, 0.236, -0.15, z + 0.03, m['white'], c, bevel=0.007, segs=1))
+        for k_ in range(5):
+            parts.append(tk.box('rib', -0.215, -0.29 + k_ * 0.03, z + 0.03, 0.215, -0.275 + k_ * 0.03, z + 0.036, m['grip'], c, bevel=0.0, segs=1))
+        for sx in (-1, 1):
+            parts.append(tk.box('tread_bracket', sx * 0.25 - 0.012, -0.25, z - 0.02, sx * 0.25 + 0.012, -0.19, z + 0.03, m['chrome'], c, bevel=0.003, segs=1))
+    # handrail grips: two rubber sleeves on the arch
+    for sx in (-1, 1):
+        parts.append(tk.tube_path('grip', _pts([(sx * 0.25, -0.12, 0.88), (sx * 0.25, 0.0, 0.92), (sx * 0.25, 0.16, 0.87)], 4), 0.0235, m['grip'], c, segs=10))
+    fin(parts, 'pool_ladder')
+    K.keep_origin()
+
+
+def pool_board(tk_):
+    c = _c()
+    m = _pool_mats()
+    parts = []
+    # base plinth on the deck
+    parts.append(tk.box('plinth', -0.46, 0.05, 0.0, 0.46, 1.25, 0.04, m['white'], c, bevel=0.01, segs=2))
+    for sx in (-1, 1):
+        for y in (0.12, 1.18):
+            parts.append(tk.cyl('bolt', sx * 0.40, y, 0.04, 0.052, 0.018, 0.018, m['chrome'], c, segs=8))
+    # the board: a long soft rounded slab, rising a little to the tip; the hinge end rests at 0.80
+    def zc(y):                      # centre line of the board
+        t = max(0.0, -y) / 1.6
+        return 0.7675 + 0.05 * t * t
+    ys = [1.0, 0.7, 0.4, 0.1, -0.3, -0.7, -1.1, -1.4, -1.6]
+    path = [(0, y, zc(y)) for y in ys]
+    prof = []
+    hw, hh, rr = 0.25, 0.0325, 0.02
+    for corner, (cx, cz, a0) in enumerate(((hw - rr, hh - rr, 0), (-(hw - rr), hh - rr, 90), (-(hw - rr), -(hh - rr), 180), (hw - rr, -(hh - rr), 270))):
+        for k_ in range(4):
+            a = math.radians(a0 + 90 * k_ / 3)
+            prof.append((cx + rr * math.cos(a), cz + rr * math.sin(a)))
+    parts.append(sweep('board', _pts(path, 3), prof, m['white'], c, caps=True, angle=40))
+    # non-slip top: thin ribs across, and a coloured tip pad
+    for k_ in range(46):
+        y = 0.92 - k_ * 0.055
+        parts.append(tk.box('grip', -0.215, y - 0.012, zc(y) + hh - 0.002, 0.215, y + 0.012, zc(y) + hh + 0.004, m['grip'], c, bevel=0.0, segs=1))
+    # hinge: two cheek plates and a pin at the back; the fulcrum: two A-frame legs and a wheel the board rides on
+    for sx in (-1, 1):
+        parts.append(tk.box('cheek', sx * 0.21 - 0.012, 0.80, 0.50, sx * 0.21 + 0.012, 1.02, 0.745, m['chrome'], c, bevel=0.004, segs=1))
+        parts.append(tk.rod('hinge_pin', (sx * 0.17, 0.92, 0.71), (sx * 0.25, 0.92, 0.71), 0.016, m['chrome'], c, segs=10))
+        parts.append(tk.rod('hinge_post', (sx * 0.21, 0.92, 0.04), (sx * 0.21, 0.92, 0.56), 0.03, m['chrome'], c, segs=10))
+        parts.append(tk.rod('leg_f', (sx * 0.34, 0.45, 0.04), (sx * 0.30, 0.05, 0.62), 0.028, m['chrome'], c, segs=10))
+        parts.append(tk.rod('leg_b', (sx * 0.34, 0.75, 0.04), (sx * 0.30, 0.05, 0.62), 0.028, m['chrome'], c, segs=10))
+        parts.append(tk.rod('slide', (sx * 0.30, -0.55, 0.64), (sx * 0.30, 0.50, 0.64), 0.016, m['chrome'], c, segs=8))
+        parts.append(tk.cyl('foot', sx * 0.34, 0.60, 0.0, 0.04, 0.05, 0.05, m['white'], c, segs=10))
+    wheel = tk.lathe('fulcrum', [(0.0, -0.34), (0.045, -0.34), (0.06, -0.30), (0.06, 0.30), (0.045, 0.34), (0.0, 0.34)], (0, 0.05, 0.685), m['dark'], c, segs=16, axis='x', resample=0)
+    parts.append(wheel)
+    parts.append(tk.rod('axle', (-0.36, 0.05, 0.685), (0.36, 0.05, 0.685), 0.018, m['chrome'], c, segs=8))
+    parts.append(tk.rod('stay', (-0.34, 0.45, 0.04), (0.34, 0.45, 0.04), 0.0, m['chrome'], c, segs=3)) if False else None
+    # cross braces between the legs and a hand wheel for the fulcrum
+    parts.append(tk.rod('brace', (-0.33, 0.45, 0.30), (0.33, 0.45, 0.30), 0.016, m['chrome'], c, segs=8))
+    parts.append(tk.rod('brace2', (-0.31, 0.75, 0.30), (0.31, 0.75, 0.30), 0.016, m['chrome'], c, segs=8))
+    parts.append(tk.cyl('hand_wheel', 0.0, 0.32, 0.64, 0.66, 0.045, 0.045, m['grip'], c, segs=14, bevel=0.004))
+    fin([p for p in parts if p], 'pool_board')
+    K.centre(0, 0)
+
+
+def pool_slide(tk_):
+    c = _c()
+    m = _pool_mats()
+    parts = []
+    # chute centre line (x, y, z): from the platform lip out over the water, bending to the right, flattening out
+    cl = [(0.0, 0.35, 2.00), (0.0, -0.10, 1.99), (0.04, -0.60, 1.88), (0.12, -1.10, 1.58), (0.22, -1.60, 1.15), (0.30, -2.10, 0.78),
+          (0.33, -2.60, 0.52), (0.31, -3.05, 0.40), (0.29, -3.45, 0.37)]
+    W, D = 0.30, 0.13
+    prof = [(-W, 0.06), (-W, 0.0)]
+    for k_ in range(1, 8):
+        a = math.pi + math.pi * k_ / 8
+        prof.append((W * math.cos(a), D * math.sin(a)))
+    prof += [(W, 0.0), (W, 0.06), (W - 0.014, 0.06)]
+    for k_ in range(7, 0, -1):
+        a = math.pi + math.pi * k_ / 8
+        prof.append(((W - 0.014) * math.cos(a), (D - 0.014) * math.sin(a)))
+    prof += [(-(W - 0.014), 0.0), (-(W - 0.014), 0.06)]
+    parts.append(sweep('chute', _pts(cl, 4), prof, m['blue'], c, caps=True, angle=50))
+    # the rim: a rolled white edge along both sides
+    for sx in (-1, 1):
+        edge = [(x + sx * (W + 0.004), y, z + 0.06) for (x, y, z) in _pts(cl, 4)]
+        parts.append(tk.tube_path('edge', edge, 0.012, m['white'], c, segs=6))
+    # platform with rails and the legs
+    parts.append(tk.box('deck', -0.50, 0.15, 1.92, 0.50, 1.00, 2.0, m['grip'], c, bevel=0.006, segs=1))
+    for sx in (-1, 1):
+        for y in (0.22, 0.92):
+            parts.append(tk.rod('leg', (sx * 0.45, y, 0.0), (sx * 0.45, y, 1.93), 0.035, m['chrome'], c, segs=10))
+            parts.append(tk.cyl('foot', sx * 0.45, y, 0.0, 0.025, 0.07, 0.07, m['white'], c, segs=10))
+        parts.append(tk.rod('rail_top', (sx * 0.45, 0.22, 2.62), (sx * 0.45, 0.92, 2.62), 0.022, m['chrome'], c, segs=8))
+        parts.append(tk.rod('rail_post_f', (sx * 0.45, 0.22, 2.0), (sx * 0.45, 0.22, 2.62), 0.02, m['chrome'], c, segs=8))
+        parts.append(tk.rod('rail_post_b', (sx * 0.45, 0.92, 2.0), (sx * 0.45, 0.92, 2.62), 0.02, m['chrome'], c, segs=8))
+        parts.append(tk.rod('rail_mid', (sx * 0.45, 0.22, 2.30), (sx * 0.45, 0.92, 2.30), 0.016, m['chrome'], c, segs=8))
+        parts.append(tk.rod('brace_a', (sx * 0.45, 0.22, 0.9), (sx * 0.45, 0.92, 1.5), 0.016, m['chrome'], c, segs=6))
+    parts.append(tk.rod('cross_a', (-0.45, 0.22, 1.0), (0.45, 0.22, 1.0), 0.018, m['chrome'], c, segs=8))
+    parts.append(tk.rod('cross_b', (-0.45, 0.92, 1.0), (0.45, 0.92, 1.0), 0.018, m['chrome'], c, segs=8))
+    parts.append(tk.rod('back_rail', (-0.45, 0.95, 2.45), (0.45, 0.95, 2.45), 0.018, m['chrome'], c, segs=8))
+    # braces from the platform legs out under the chute
+    for sx in (-1, 1):
+        parts.append(tk.tube_path('under', _pts([(sx * 0.40, 0.25, 1.30), (sx * 0.38, -0.5, 1.5), (sx * 0.34, -1.2, 1.48)], 4), 0.02, m['chrome'], c, segs=8))
+    # ladder on the back: rails, rungs, and the grab handles
+    for sx in (-1, 1):
+        parts.append(tk.rod('ladder_rail', (sx * 0.27, 1.45, 0.0), (sx * 0.27, 1.05, 2.0), 0.025, m['chrome'], c, segs=10))
+        parts.append(tk.rod('handle', (sx * 0.27, 1.07, 2.0), (sx * 0.27, 1.03, 2.62), 0.02, m['chrome'], c, segs=8))
+        parts.append(tk.cyl('ladder_foot', sx * 0.27, 1.45, 0.0, 0.02, 0.05, 0.05, m['white'], c, segs=8))
+    for k_ in range(8):
+        t = (k_ + 0.6) / 8.6
+        y = 1.45 - 0.40 * t
+        parts.append(tk.box('rung', -0.27, y - 0.045, 2.0 * t - 0.012, 0.27, y + 0.045, 2.0 * t + 0.014, m['grip'], c, bevel=0.005, segs=1))
+    # splash pad: a flat mat under the exit
+    fin(parts, 'pool_slide')
+    K.centre(0, 0)
+
+
+def _lens_lathe(prof, axis_pos, mat, c, segs=24):
+    return tk.lathe('ring', prof, axis_pos, mat, c, segs=segs, axis='y', resample=1, smooth_angle=45)
+
+
+def pool_light(tk_):
+    c = _c()
+    m = _pool_mats()
+    parts = []
+    # the wall is the plane y = 0; the lamp stands out to -y
+    parts.append(_lens_lathe([(0.0, -0.004), (0.12, -0.004), (0.12, -0.016), (0.112, -0.020), (0.0, -0.020)], (0, 0, 0), m['chrome'], c))
+    parts.append(_lens_lathe([(0.108, -0.018), (0.108, -0.050), (0.098, -0.056), (0.092, -0.056), (0.092, -0.026)], (0, 0, 0), m['chrome'], c))
+    parts.append(tk.lathe('lens', [(0.0, -0.062), (0.040, -0.0605), (0.075, -0.054), (0.090, -0.045), (0.090, -0.025), (0.0, -0.025)], (0, 0, 0), m['glass'], c, segs=24, axis='y', resample=1, smooth_angle=45))
+    for k_ in range(6):
+        a = TAU * k_ / 6 + 0.3
+        x, z = 0.1 * math.cos(a), 0.1 * math.sin(a)
+        parts.append(tk.rod('screw', (x, -0.016, z), (x, -0.025, z), 0.0045, m['dark'], c, segs=6))
+    parts.append(tk.cyl('gland', 0.0, 0.0, 0.1, 0.132, 0.016, 0.016, m['dark'], c, segs=10))
+    parts.append(tk.box('gland_nut', -0.02, -0.02, 0.092, 0.02, 0.02, 0.104, m['chrome'], c, bevel=0.003, segs=1))
+    fin(parts, 'pool_light')
+    K.keep_origin()
+
+
+def pool_lounger(tk_):
+    c = _c()
+    m = _pool_mats()
+    parts = []
+    fr, cu, st = m['white'], m['cream'], m['blue']
+    zr = 0.30
+    rake = math.radians(28)
+    bl = 0.80
+    top_y, top_z = 0.20 + bl * math.cos(rake), zr + bl * math.sin(rake)
+    for sx in (-1, 1):
+        x = sx * 0.29
+        parts.append(tk.tube_path('rail', _pts([(x, -1.0, zr + 0.02), (x, -0.9, zr), (x, 0.2, zr), (x, 0.2 + 0.05, zr + 0.01), (x, top_y, top_z), (x, top_y + 0.01, top_z + 0.01)], 3), 0.017, fr, c, segs=8))
+        parts.append(tk.tube_path('leg_f', _pts([(x, -0.93, zr), (x * 1.08, -0.97, 0.14), (x * 1.1, -1.0, 0.0)], 3), 0.016, fr, c, segs=8))
+        parts.append(tk.tube_path('leg_m', _pts([(x, 0.2, zr), (x * 1.08, 0.24, 0.14), (x * 1.1, 0.26, 0.0)], 3), 0.016, fr, c, segs=8))
+        p0 = V((x, 0.2 + 0.55 * math.cos(rake), zr + 0.55 * math.sin(rake)))
+        parts.append(tk.tube_path('stay', _pts([tuple(p0), (x * 1.04, 0.95, 0.30), (x * 1.1, 1.05, 0.0)], 3), 0.014, fr, c, segs=8))
+        parts.append(tk.cyl('foot_f', x * 1.1, -1.0, 0.0, 0.014, 0.03, 0.03, m['dark'], c, segs=8))
+        parts.append(tk.cyl('foot_m', x * 1.1, 0.26, 0.0, 0.014, 0.03, 0.03, m['dark'], c, segs=8))
+        parts.append(tk.cyl('foot_b', x * 1.1, 1.05, 0.0, 0.014, 0.03, 0.03, m['dark'], c, segs=8))
+        # two small wheels at the foot end
+        parts.append(tk.lathe('wheel', [(0.0, -0.012), (0.04, -0.012), (0.044, 0.0), (0.04, 0.012), (0.0, 0.012)], (x * 1.12 + sx * 0.012, -0.88, 0.044), m['dark'], c, segs=12, axis='x', resample=0))
+    parts.append(tk.rod('cross_f', (-0.29, -0.96, zr), (0.29, -0.96, zr), 0.014, fr, c, segs=8))
+    parts.append(tk.rod('cross_m', (-0.29, 0.2, zr), (0.29, 0.2, zr), 0.014, fr, c, segs=8))
+    parts.append(tk.rod('cross_b', (-0.29 * 1.1, 1.05, 0.04), (0.29 * 1.1, 1.05, 0.04), 0.014, fr, c, segs=8))
+    parts.append(tk.rod('cross_top', (-0.29, top_y + 0.01, top_z + 0.01), (0.29, top_y + 0.01, top_z + 0.01), 0.014, fr, c, segs=8))
+    # seat cushion (three sections) and the tilted back cushion with a rolled head pillow
+    for i, (y0, y1) in enumerate(((-0.99, -0.34), (-0.33, 0.22))):
+        parts.append(tk.soft('seat', -0.31, y0, zr + 0.018, 0.31, y1, zr + 0.088, st if i == 0 else cu, c, r=0.03, puff=0.012, cuts=4))
+    back = tk.soft('back', -0.31, 0.215, zr + 0.018, 0.31, 0.215 + bl + 0.04, zr + 0.088, cu, c, r=0.03, puff=0.012, cuts=4)
+    tk.rot(back, rx=-math.degrees(rake), pivot=(0, 0.2, zr))
+    parts.append(back)
+    pil = tk.soft('pillow', -0.26, 0.0, 0.0, 0.26, 0.26, 0.11, st, c, r=0.045, puff=0.02, cuts=4)
+    parts.append(pil)
+    for v in pil.data.vertices:
+        v.co = V((v.co.x, v.co.y + top_y - 0.12, v.co.z + top_z + 0.01))
+    pil.data.update()
+    fin(parts, 'pool_lounger')
+    K.centre(0, 0)
+
+
+def torus_mesh(name, R, r, nmaj, nmin, mats, rfun=None, mat_of=None, z0=None, c=None):
+    bm = bmesh.new()
+    vs = []
+    for i in range(nmaj):
+        th = TAU * i / nmaj
+        f = rfun(th) if rfun else 1.0
+        row = []
+        for j in range(nmin):
+            ph = TAU * j / nmin
+            rr_ = R + r * f * math.cos(ph)
+            row.append(bm.verts.new((rr_ * math.cos(th), rr_ * math.sin(th), (z0 if z0 is not None else r) + r * f * math.sin(ph) * (0.82 if math.sin(ph) < 0 else 1.0))))
+        vs.append(row)
+    for i in range(nmaj):
+        for j in range(nmin):
+            f = bm.faces.new((vs[i][j], vs[(i + 1) % nmaj][j], vs[(i + 1) % nmaj][(j + 1) % nmin], vs[i][(j + 1) % nmin]))
+            f.material_index = mat_of(i) if mat_of else 0
+            f.smooth = True
+    return mesh(name, bm, mats, c, angle=55, recalc=True)
+
+
+def pool_ring(tk_):
+    c = _c()
+    m = _pool_mats()
+    n = 48
+    ring = torus_mesh('ring', 0.36, 0.105, n, 12, [m['pink'], m['cream']], rfun=lambda th: 0.80 + 0.20 * abs(math.sin(4 * th)) ** 0.5,
+                      mat_of=lambda i: int(i * 8 / n) % 2, c=c)
+    parts = [ring]
+    parts.append(tk.cyl('valve', 0.36, 0.0, 0.0, 0.0, 0.0, 0.0, m['white'], c, segs=3)) if False else None
+    parts.append(tk.cyl('valve', 0.0, 0.36 + 0.0, 0.2, 0.226, 0.026, 0.021, m['white'], c, segs=10))
+    parts.append(tk.cyl('valve_cap', 0.0, 0.36, 0.226, 0.236, 0.016, 0.016, m['yellow'], c, segs=10))
+    fin([p for p in parts if p], 'pool_ring')
+    K.centre(0, 0)
+
+
+def pool_lilo(tk_):
+    c = _c()
+    m = _pool_mats()
+    W, L, H = 0.76, 1.90, 0.13
+    nx, ny, K_ = 10, 64, 8
+    bm = bmesh.new()
+    top, bot = [], []
+    for i in range(ny + 1):
+        y = -L / 2 + L * i / ny
+        tr, br = [], []
+        v = (y + L / 2) / L
+        ev = max(0.0, 1 - (abs(2 * v - 1)) ** 6) ** 0.5
+        ch = 0.58 + 0.42 * abs(math.sin(math.pi * K_ * v)) ** 0.55
+        pillow = 0.05 * max(0.0, 1 - abs(v - 0.9) / 0.1) if v > 0.8 else 0.0
+        for j in range(nx + 1):
+            x = -W / 2 + W * j / nx
+            eu = max(0.0, 1 - (abs(2 * x / W)) ** 6) ** 0.5
+            z = 0.012 + H * eu * ev * ch + pillow * eu
+            tr.append(bm.verts.new((x, y, z)))
+            br.append(bm.verts.new((x, y, 0.0)))
+        top.append(tr)
+        bot.append(br)
+    for i in range(ny):
+        k_ = min(K_ - 1, int(K_ * (i + 0.5) / ny))
+        for j in range(nx):
+            f = bm.faces.new((top[i][j], top[i][j + 1], top[i + 1][j + 1], top[i + 1][j]))
+            f.material_index = k_ % 2
+            f.smooth = True
+            bm.faces.new((bot[i][j], bot[i + 1][j], bot[i + 1][j + 1], bot[i][j + 1]))
+    for i in range(ny):
+        for (a, b) in ((0, 0), (nx, nx)):
+            pass
+        bm.faces.new((top[i][0], top[i + 1][0], bot[i + 1][0], bot[i][0]))
+        bm.faces.new((top[i][nx], bot[i][nx], bot[i + 1][nx], top[i + 1][nx]))
+    for j in range(nx):
+        bm.faces.new((top[0][j], bot[0][j], bot[0][j + 1], top[0][j + 1]))
+        bm.faces.new((top[ny][j], top[ny][j + 1], bot[ny][j + 1], bot[ny][j]))
+    ob = mesh('lilo', bm, [m['blue'], m['cream']], c, angle=60, recalc=True)
+    parts = [ob]
+    parts.append(tk.cyl('valve', 0.3, -0.7, 0.0, 0.0, 0.0, 0.0, m['white'], c, segs=3)) if False else None
+    parts.append(tk.cyl('valve', 0.27, -0.88, 0.02, 0.058, 0.022, 0.018, m['white'], c, segs=10))
+    parts.append(tk.cyl('valve_cap', 0.27, -0.88, 0.058, 0.068, 0.014, 0.014, m['pink'], c, segs=10))
+    fin([p for p in parts if p], 'pool_lilo')
+    K.centre(0, 0)
+
+
+def pool_ball(tk_):
+    c = _c()
+    m = _pool_mats()
+    cols = [m['pink'], m['white'] if False else m['cream'], m['blue'], m['cream'], m['yellow'], m['cream']]
+    Rr = 0.2
+    nlon, nlat = 36, 16
+    bm = bmesh.new()
+    vs = []
+    pole = []
+    for i in range(nlat + 1):
+        lat = -math.pi / 2 + math.pi * i / nlat
+        row = []
+        for j in range(nlon):
+            th = TAU * j / nlon
+            pinch = 1 - 0.045 * (1 - abs(math.sin(3 * th)) ** 0.4)
+            r = Rr * (pinch if abs(lat) < math.radians(76) else 1.0)
+            row.append(bm.verts.new((r * math.cos(lat) * math.cos(th), r * math.cos(lat) * math.sin(th), Rr + r * math.sin(lat) * (0.985 if lat < 0 else 1.0))))
+        vs.append(row)
+    for i in range(nlat):
+        lat = -math.pi / 2 + math.pi * (i + 0.5) / nlat
+        for j in range(nlon):
+            f = bm.faces.new((vs[i][j], vs[i][(j + 1) % nlon], vs[i + 1][(j + 1) % nlon], vs[i + 1][j]))
+            gore = int((j / nlon) * 6) % 6
+            f.material_index = 3 if abs(lat) > math.radians(74) else gore
+            f.smooth = True
+    ob = mesh('ball', bm, [cols[0], cols[1], cols[2], cols[3], cols[4], cols[5]], c, angle=60, recalc=True)
+    # the valve on the lower cap and the white caps' small discs
+    v = tk.cyl('valve', 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, m['white'], c, segs=3) if False else tk.cyl('valve', 0.0, 0.0, 0.0, 0.012, 0.022, 0.026, m['yellow'], c, segs=10)
+    fin([ob, v], 'pool_ball')
+    K.centre(0, 0)
+
+
+def pool_steps(tk_):
+    c = _c()
+    m = _pool_mats()
+    parts = []
+    X = 1.0
+    depth = 0.40
+    drop = 0.30
+    bottom = -1.26
+    tiles = 6
+    tw = 2 * X / tiles
+    for i in range(4):
+        y0, y1 = -depth * i, -depth * (i + 1)
+        ztop = -drop * (i + 1)
+        # the solid body of the step under the tiles (grout colour), down to the floor
+        parts.append(tk.box('body', -X, y1, bottom, X, y0, ztop - 0.012, m['grout'], c, bevel=0.0, segs=1))
+        # tiles: eight across, two deep, on the tread; one row of tiles on the riser face
+        for k_ in range(tiles):
+            xa, xb = -X + k_ * tw + 0.004, -X + (k_ + 1) * tw - 0.004
+            for d in range(2):
+                ya = y0 - d * depth / 2 - 0.004 if d else y0 - 0.004
+                yb = y0 - (d + 1) * depth / 2 + 0.004
+                parts.append(tk.box('tile', xa, yb, ztop - 0.012, xb, ya, ztop + 0.0, m['tile'], c, bevel=0.0022, segs=1))
+            parts.append(tk.box('riser', xa, y1 - 0.012, ztop - drop + 0.012, xb, y1 - 0.0, ztop - 0.016, m['tile'], c, bevel=0.0, segs=1)) if i < 3 else None
+        # a bullnose and a grip strip along the front edge
+        parts.append(tk.rod('nose', (-X, y1 + 0.02, ztop - 0.006), (X, y1 + 0.02, ztop - 0.006), 0.012, m['white'], c, segs=8))
+        parts.append(tk.box('grip', -X + 0.02, y1 + 0.045, ztop - 0.002, X - 0.02, y1 + 0.075, ztop + 0.003, m['grip'], c, bevel=0.0, segs=1))
+        parts.append(tk.box('step_face', -X, y1 - 0.012, bottom, X, y1, ztop - 0.014, m['grout'], c, bevel=0.0, segs=1)) if False else None
+    # grab rails at both sides, over the deck edge and down the slope into the water
+    for sx in (-1, 1):
+        x = sx * 1.08
+        rail = [(x, 0.30, 0.0), (x, 0.30, 0.84), (x, 0.14, 0.97), (x, -0.16, 0.84), (x, -0.5, 0.52), (x, -1.45, -0.3), (x, -1.66, -0.5), (x, -1.66, -1.2)]
+        parts.append(tk.tube_path('rail', _pts(rail, 4), 0.019, m['chrome'], c, segs=10))
+        parts.append(tk.cyl('flange', x, 0.30, 0.0, 0.012, 0.05, 0.05, m['chrome'], c, segs=12, bevel=0.002))
+        parts.append(tk.cyl('flange_foot', x, -1.66, -1.2, -1.188, 0.05, 0.05, m['chrome'], c, segs=12, bevel=0.002))
+        parts.append(tk.rod('stay', (x, -0.9, -0.05), (x, -0.9, -0.62), 0.014, m['chrome'], c, segs=8))
+    fin([p for p in parts if p], 'pool_steps')
+    K.keep_origin()
+
+
+def pool_shower(tk_):
+    c = _c()
+    m = _pool_mats()
+    parts = []
+    parts.append(tk.lathe('base', [(0.0, 0.0), (0.16, 0.0), (0.17, 0.012), (0.15, 0.03), (0.06, 0.04), (0.0, 0.04)], (0, 0, 0), m['white'], c, segs=24, resample=1, smooth_angle=45))
+    # column, a ring at the foot, collars along it
+    parts.append(tk.cyl('column', 0.0, 0.0, 0.03, 2.22, 0.034, 0.03, m['chrome'], c, segs=14))
+    parts.append(tk.cyl('foot_ring', 0.0, 0.0, 0.03, 0.10, 0.052, 0.04, m['chrome'], c, segs=14))
+    for z in (0.5, 1.3, 1.9):
+        parts.append(tk.cyl('collar', 0.0, 0.0, z, z + 0.025, 0.04, 0.04, m['chrome'], c, segs=14))
+    # the arm and the rain head, which looks down
+    parts.append(tk.tube_path('arm', _pts([(0, 0, 2.20), (0, -0.05, 2.30), (0, -0.20, 2.32), (0, -0.30, 2.28)], 4), 0.018, m['chrome'], c, segs=10))
+    parts.append(tk.lathe('rain_head', [(0.0, 2.255), (0.115, 2.255), (0.125, 2.262), (0.125, 2.272), (0.0, 2.28)], (0, -0.34, 0), m['chrome'], c, segs=24, resample=0, smooth_angle=40))
+    parts.append(tk.lathe('rain_plate', [(0.0, 2.253), (0.105, 2.253), (0.105, 2.258), (0.0, 2.258)], (0, -0.34, 0), m['dark'], c, segs=20, resample=0))
+    for ring_r, cnt in ((0.04, 8), (0.075, 14)):
+        for k_ in range(cnt):
+            a = TAU * k_ / cnt
+            parts.append(tk.cyl('nozzle', ring_r * math.cos(a), -0.34 + ring_r * math.sin(a), 2.246, 2.254, 0.006, 0.005, m['grip'], c, segs=5))
+    # the mixer: two knobs and a lever on a plate at chest height
+    parts.append(tk.box('plate', -0.045, -0.052, 1.08, 0.045, -0.026, 1.34, m['chrome'], c, bevel=0.01, segs=2))
+    parts.append(tk.cyl('mixer', 0.0, -0.075, 1.19, 1.23, 0.0, 0.0, m['chrome'], c, segs=3)) if False else None
+    parts.append(tk.rod('lever', (0.0, -0.045, 1.24), (0.045, -0.12, 1.30), 0.011, m['chrome'], c, segs=8))
+    parts.append(tk.blob('lever_knob', (0.052, -0.13, 1.31), (0.02, 0.02, 0.02), m['grip'], c, segs=8, rings=5))
+    parts.append(tk.rod('dial', (0.0, -0.045, 1.14), (0.0, -0.08, 1.14), 0.026, m['white'], c, segs=14))
+    # the hand shower in a holder on the column, with its hose coiled down
+    parts.append(tk.box('holder', -0.025, -0.08, 1.54, 0.025, -0.03, 1.62, m['chrome'], c, bevel=0.006, segs=1))
+    parts.append(tk.lathe('handset', [(0.0, 1.42), (0.018, 1.42), (0.022, 1.50), (0.02, 1.66), (0.04, 1.72), (0.0, 1.725)], (0, -0.09, 0), m['white'], c, segs=14, resample=1, smooth_angle=45))
+    parts.append(tk.tube_path('hose', _pts([(0.0, -0.09, 1.42), (0.06, -0.12, 1.30), (0.10, -0.06, 1.0), (0.07, 0.04, 0.75), (0.0, 0.06, 0.62), (0.0, 0.03, 0.56)], 4), 0.011, m['chrome'], c, segs=6))
+    # the foot-wash tap near the ground and its push button
+    parts.append(tk.tube_path('foot_tap', _pts([(0, -0.03, 0.30), (0, -0.09, 0.30), (0, -0.14, 0.26), (0, -0.15, 0.20)], 4), 0.0135, m['chrome'], c, segs=8))
+    parts.append(tk.cyl('push', 0.0, -0.034, 0.32, 0.33, 0.0, 0.0, m['grip'], c, segs=3)) if False else None
+    parts.append(tk.blob('button', (0.0, -0.036, 0.40), (0.026, 0.012, 0.026), m['grip'], c, segs=10, rings=5))
+    fin([p for p in parts if p], 'pool_shower')
+    K.centre(0, 0)
+
+
+def pool_parasol(tk_):
+    c = _c()
+    m = _pool_mats()
+    parts = []
+    # the weighted base (a round slab with a rim and a socket), the pole in two lengths with a collar
+    parts.append(tk.lathe('base', [(0.0, 0.0), (0.34, 0.0), (0.36, 0.02), (0.36, 0.07), (0.31, 0.095), (0.07, 0.10), (0.0, 0.10)], (0, 0, 0), m['white'], c, segs=28, resample=1, smooth_angle=50))
+    parts.append(tk.lathe('socket', [(0.04, 0.09), (0.05, 0.10), (0.05, 0.22), (0.032, 0.23), (0.032, 0.09)], (0, 0, 0), m['chrome'], c, segs=14, resample=0, closed=True))
+    parts.append(tk.cyl('pole', 0, 0, 0.1, 2.30, 0.028, 0.024, m['chrome'], c, segs=12))
+    parts.append(tk.cyl('collar', 0, 0, 1.30, 1.36, 0.035, 0.035, m['dark'], c, segs=12))
+    parts.append(tk.cyl('crank', 0, 0, 1.36, 1.44, 0.03, 0.03, m['grip'], c, segs=10))
+    for sx in (-1, 1):
+        parts.append(tk.rod('wheel_stub', (sx * 0.30, 0.0, 0.0), (sx * 0.30, 0.0, 0.02), 0.0, m['dark'], c, segs=3)) if False else None
+    # the canopy: eight panels in two colours, a dome that sags between the ribs; a ruffle round the hem
+    G = 8
+    cols = 4
+    rows_ = 8
+    Rr = 1.30
+    zr, zt = 2.05, 2.50
+    sheet_rows = []
+    for i in range(rows_ + 1):
+        t = i / rows_
+        row = []
+        for g in range(G):
+            for k_ in range(cols):
+                phi = TAU * (g + k_ / cols) / G
+                u = k_ / cols
+                sag = math.sin(math.pi * u)
+                r = Rr * t * (1 - 0.035 * sag * t)
+                z = zt - (zt - zr) * t ** 1.6 - 0.07 * sag * t ** 2
+                row.append(V((r * math.cos(phi), r * math.sin(phi), z)))
+        sheet_rows.append(row)
+    parts.append(sheet('canopy', sheet_rows[::-1], [m['pink'], m['cream']], c, mat_of=lambda i, j: (j // cols) % 2, loop=True, flip=False, angle=55))
+    # the underside lining, a little in
+    inner = [[p * 0.985 - V((0, 0, 0.012)) if False else V((p.x * 0.99, p.y * 0.99, p.z - 0.014)) for p in r_] for r_ in sheet_rows]
+    parts.append(sheet('lining', inner, [m['cream']], c, loop=True, flip=False, angle=55))
+    hem = []
+    for k_ in range(G * cols):
+        phi = TAU * k_ / (G * cols)
+        u = (k_ % cols) / cols
+        r = Rr * (1 - 0.035 * math.sin(math.pi * u))
+        z = zr - 0.07 * math.sin(math.pi * u)
+        hem.append(V((r * math.cos(phi), r * math.sin(phi), z)))
+    ruf = []
+    for k_, p in enumerate(hem):
+        u = (k_ % cols) / cols
+        ruf.append(V(p.x * 1.01, p.y * 1.01, p.z - 0.11 + 0.035 * math.sin(math.pi * u) + 0.0)) if False else ruf.append(V((p.x * 1.012, p.y * 1.012, p.z - 0.11 - 0.0 + 0.0)) + V((0, 0, 0.0)))
+    parts.append(sheet('valance', [hem, ruf], [m['pink'], m['cream']], c, mat_of=lambda i, j: (j // cols) % 2, loop=True, flip=True, angle=40))
+    # ribs under the canopy and the stretcher arms, the top finial and the cap
+    for g in range(G):
+        phi = TAU * g / G
+        parts.append(tk.rod('rib', (0.0, 0.0, 2.44), (Rr * 0.98 * math.cos(phi), Rr * 0.98 * math.sin(phi), zr - 0.0), 0.009, m['chrome'], c, segs=5))
+        parts.append(tk.rod('stretcher', (0.0, 0.0, 1.60), (0.62 * math.cos(phi), 0.62 * math.sin(phi), zr + 0.08), 0.007, m['chrome'], c, segs=4))
+    parts.append(tk.cyl('runner', 0, 0, 1.55, 1.68, 0.04, 0.034, m['dark'], c, segs=10))
+    parts.append(tk.lathe('finial', [(0.0, 2.48), (0.03, 2.50), (0.03, 2.52), (0.012, 2.60), (0.0, 2.62)], (0, 0, 0), m['grip'], c, segs=10, resample=1, smooth_angle=45))
+    fin([p for p in parts if p], 'pool_parasol')
+    K.centre(0, 0)

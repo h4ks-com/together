@@ -1,0 +1,18 @@
+{
+ "id": "pool_board",
+ "cat": "pool",
+ "size": [
+  0.92,
+  2.852,
+  0.851
+ ],
+ "tris": 2504,
+ "tris_modelled": 2504,
+ "materials": {
+  "paint_pool_white": "#F4F1EA",
+  "metal_pool_chrome": "#DFE4EC",
+  "plastic_pool_grip": "#8FD6C4",
+  "rubber_pool_dark": "#34333F"
+ },
+ "marks": {}
+}

@@ -1,0 +1,18 @@
+{
+ "id": "pool_shower",
+ "cat": "pool",
+ "size": [
+  0.34,
+  0.635,
+  2.339
+ ],
+ "tris": 2224,
+ "tris_modelled": 2224,
+ "materials": {
+  "paint_pool_white": "#F4F1EA",
+  "metal_pool_chrome": "#DFE4EC",
+  "rubber_pool_dark": "#34333F",
+  "plastic_pool_grip": "#8FD6C4"
+ },
+ "marks": {}
+}

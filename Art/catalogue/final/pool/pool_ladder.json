@@ -1,0 +1,17 @@
+{
+ "id": "pool_ladder",
+ "cat": "pool",
+ "size": [
+  0.597,
+  0.7,
+  2.089
+ ],
+ "tris": 3160,
+ "tris_modelled": 3160,
+ "materials": {
+  "metal_pool_chrome": "#DFE4EC",
+  "paint_pool_white": "#F4F1EA",
+  "plastic_pool_grip": "#8FD6C4"
+ },
+ "marks": {}
+}

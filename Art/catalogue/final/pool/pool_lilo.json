@@ -1,0 +1,18 @@
+{
+ "id": "pool_lilo",
+ "cat": "pool",
+ "size": [
+  0.76,
+  1.9,
+  0.161
+ ],
+ "tris": 2928,
+ "tris_modelled": 2928,
+ "materials": {
+  "plastic_pool_blue": "#8CC9EA",
+  "fabric_pool_cream": "#F6EAD2",
+  "paint_pool_white": "#F4F1EA",
+  "plastic_pool_pink": "#F59DB1"
+ },
+ "marks": {}
+}

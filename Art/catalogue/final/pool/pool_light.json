@@ -1,0 +1,17 @@
+{
+ "id": "pool_light",
+ "cat": "pool",
+ "size": [
+  0.24,
+  0.082,
+  0.252
+ ],
+ "tris": 772,
+ "tris_modelled": 772,
+ "materials": {
+  "metal_pool_chrome": "#DFE4EC",
+  "glass_pool_lens": "#FFF6D9",
+  "rubber_pool_dark": "#34333F"
+ },
+ "marks": {}
+}

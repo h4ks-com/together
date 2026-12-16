@@ -1,0 +1,18 @@
+{
+ "id": "pool_ring",
+ "cat": "pool",
+ "size": [
+  0.91,
+  0.91,
+  0.217
+ ],
+ "tris": 1224,
+ "tris_modelled": 1224,
+ "materials": {
+  "plastic_pool_pink": "#F59DB1",
+  "fabric_pool_cream": "#F6EAD2",
+  "paint_pool_white": "#F4F1EA",
+  "plastic_pool_yellow": "#FFD97A"
+ },
+ "marks": {}
+}

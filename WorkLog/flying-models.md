@@ -38,3 +38,17 @@ All balloon pieces share one origin: middle of the basket footprint at its under
 
 ## Half done right now
 Unity import (`./run_unity.sh TogetherCatalogueBatch.ImportNewer`) was blocked 2026-12-16 by somebody else's compile errors in Assets/Scripts/Build/Pools.cs; run it again later. Models are converted to FBX already.
+
+## Update: pool things done, all imported (2026-12-16)
+Unity import (ImportNewer) finished OK; 8 fly + 11 pool fbx imported. Origins: ladder, steps and light keep the origin as modelled (z 0 = deck edge; light's wall plane is y 0, origin at the lamp centre); the rest stand on z 0, centred.
+- pool_ladder 0.60 x 0.70 x 2.09 (z -1.14..0.95; rails hook over the edge, flanges on the deck at y +0.34), 3160 tris
+- pool_board 0.92 x 2.85 x 0.85 (hinge end top at z 0.80, tip reaches y -1.6, stand on the deck at +y), 2504
+- pool_slide 1.16 x 4.97 x 2.65 (platform top z 2.0, chute lands at y -3.45, z 0.37; ladder on the back to y +1.45), 3662
+- pool_light 0.24 x 0.08 x 0.25 (back on the wall plane y 0, stands out to -y; lens emissive), 772
+- pool_lounger 0.70 x 2.11 x 0.88 (head at +y), 2776; pool_ring 0.91 dia, 1224; pool_lilo 0.76 x 1.9 x 0.16, 2928; pool_ball 0.4 dia, 1188
+- pool_steps 2.26 x 2.06 x 2.25 (treads at z -0.3, -0.6, -0.9, -1.2, 0.4 m deep each, solid to -1.25, grab rails to z +0.97), 4000
+- pool_shower 0.34 x 0.64 x 2.34, 2224; pool_parasol 2.63 dia x 2.62 high, 1952
+## Not tested / known wrong
+Nothing was looked at (rules: numbers only). Wicker weave is a displaced surface (checker bumps, 0.18 m period), not woven strands. The envelope's inside is a coarser
+second surface. pool_slide has no legs out over the water (cantilever with two braces). pool_steps and drone_body/balloon_basket/pegs were decimated a little by the kit.
+Game/Assets/Art/Catalogue/catalogue.json (shared) is updated by to_unity but not committed by me.

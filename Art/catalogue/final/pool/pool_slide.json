@@ -1,0 +1,18 @@
+{
+ "id": "pool_slide",
+ "cat": "pool",
+ "size": [
+  1.163,
+  4.968,
+  2.647
+ ],
+ "tris": 3662,
+ "tris_modelled": 3662,
+ "materials": {
+  "plastic_pool_blue": "#8CC9EA",
+  "paint_pool_white": "#F4F1EA",
+  "plastic_pool_grip": "#8FD6C4",
+  "metal_pool_chrome": "#DFE4EC"
+ },
+ "marks": {}
+}

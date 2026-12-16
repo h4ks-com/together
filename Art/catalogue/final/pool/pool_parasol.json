@@ -1,0 +1,20 @@
+{
+ "id": "pool_parasol",
+ "cat": "pool",
+ "size": [
+  2.631,
+  2.631,
+  2.62
+ ],
+ "tris": 1952,
+ "tris_modelled": 1952,
+ "materials": {
+  "paint_pool_white": "#F4F1EA",
+  "metal_pool_chrome": "#DFE4EC",
+  "rubber_pool_dark": "#34333F",
+  "plastic_pool_grip": "#8FD6C4",
+  "plastic_pool_pink": "#F59DB1",
+  "fabric_pool_cream": "#F6EAD2"
+ },
+ "marks": {}
+}
