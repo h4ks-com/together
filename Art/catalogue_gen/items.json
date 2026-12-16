@@ -6064,6 +6064,90 @@
    "p": "balloon launch pad: round mat, pegs and coiled ropes",
    "size": 5.496,
    "faces": 4000
+  },
+  {
+   "id": "city_palm_a",
+   "cat": "city",
+   "p": "tall coconut palm",
+   "size": 9.0,
+   "faces": 3000
+  },
+  {
+   "id": "city_palm_a_far",
+   "cat": "city",
+   "p": "tall coconut palm (far version)",
+   "size": 9.0,
+   "faces": 150
+  },
+  {
+   "id": "city_palm_b",
+   "cat": "city",
+   "p": "fan palm",
+   "size": 6.0,
+   "faces": 3000
+  },
+  {
+   "id": "city_palm_b_far",
+   "cat": "city",
+   "p": "fan palm (far version)",
+   "size": 6.0,
+   "faces": 150
+  },
+  {
+   "id": "city_pine",
+   "cat": "city",
+   "p": "umbrella pine",
+   "size": 9.0,
+   "faces": 3000
+  },
+  {
+   "id": "city_pine_far",
+   "cat": "city",
+   "p": "umbrella pine (far version)",
+   "size": 9.0,
+   "faces": 150
+  },
+  {
+   "id": "city_cypress",
+   "cat": "city",
+   "p": "tall slim cypress",
+   "size": 10.0,
+   "faces": 3000
+  },
+  {
+   "id": "city_cypress_far",
+   "cat": "city",
+   "p": "tall slim cypress (far version)",
+   "size": 10.0,
+   "faces": 150
+  },
+  {
+   "id": "city_lamp_prom",
+   "cat": "city",
+   "p": "promenade lamp",
+   "size": 4.2,
+   "faces": 3000
+  },
+  {
+   "id": "city_lamp_prom_far",
+   "cat": "city",
+   "p": "promenade lamp (far version)",
+   "size": 4.2,
+   "faces": 150
+  },
+  {
+   "id": "city_lamp_old",
+   "cat": "city",
+   "p": "old lantern on a short post",
+   "size": 2.4,
+   "faces": 3000
+  },
+  {
+   "id": "city_railing",
+   "cat": "city",
+   "p": "three metres of promenade balustrade",
+   "size": 3.0,
+   "faces": 3000
   }
  ]
 }

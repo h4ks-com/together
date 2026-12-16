@@ -1,0 +1,24 @@
+{
+ "id": "city_pine",
+ "cat": "city",
+ "size": [
+  7.47,
+  6.38,
+  8.978
+ ],
+ "tris": 2556,
+ "tris_modelled": 2556,
+ "materials": {
+  "wood_city_bark": "#7A5A44",
+  "plant_city_pine": "#3F7A55",
+  "plant_city_leaf_deep": "#4F8F5E",
+  "wood_city_dark": "#6B4A36"
+ },
+ "marks": {
+  "crown": [
+   0.49,
+   0.891,
+   0.439
+  ]
+ }
+}

@@ -1,0 +1,21 @@
+{
+ "id": "city_railing",
+ "cat": "city",
+ "size": [
+  3.0,
+  0.28,
+  0.98
+ ],
+ "tris": 2280,
+ "tris_modelled": 2280,
+ "materials": {
+  "stone_city_cream": "#E6DCC6"
+ },
+ "marks": {
+  "front": [
+   0.5,
+   0.0,
+   1.571
+  ]
+ }
+}

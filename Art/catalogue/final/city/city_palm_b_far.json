@@ -1,0 +1,16 @@
+{
+ "id": "city_palm_b_far",
+ "cat": "city",
+ "size": [
+  4.4,
+  3.811,
+  5.1
+ ],
+ "tris": 32,
+ "tris_modelled": 32,
+ "materials": {
+  "wood_city_bark": "#7A5A44",
+  "plant_city_palm": "#6BAE5A"
+ },
+ "marks": {}
+}

@@ -853,3 +853,250 @@ def city_lighthouse_far(tk_):
     lathe([(1.4, z1 + 0.2), (1.4, z1 + 2.9)], (0, 0, 0), p['glass'], segs=6)
     lathe([(1.55, z1 + 2.9), (0.0, z1 + 4.6)], (0, 0, 0), p['sage'], segs=6)
     hbox('f_hut', 2.6, -1.2, 0.0, 5.0, 1.2, 2.4, p['cream'])
+
+
+# ---------------------------------------------------------------- trees
+def leaf_strips(name, quads, mat):
+    """quads: list of (a, b, c) or (a, b, c, d) point tuples; both sides are drawn."""
+    bm = bmesh.new()
+    for q in quads:
+        pts = [V(x) for x in q]
+        bm.faces.new([bm.verts.new(x) for x in pts])
+        bm.faces.new([bm.verts.new(x) for x in reversed(pts)])
+    return mesh(name, bm, mat, 0)
+
+
+def frond(c, ang, length, rise, droop, mat, pairs=16, leaf=0.9, wide=0.07, hang=0.55, rach=0.025, deep=None):
+    """A palm frond from c in the direction `ang` (degrees about z): an arching stalk with feathery leaflets either side."""
+    d = V((math.cos(math.radians(ang)), math.sin(math.radians(ang)), 0))
+    side = V((-d.y, d.x, 0))
+    pts = [c + d * (length * t) + V((0, 0, rise * t - droop * t * t)) for t in [i / 5.0 for i in range(6)]]
+    tube(pts, rach, deep or mat, 4)
+    quads = []
+    for i in range(pairs):
+        t = 0.1 + 0.88 * i / (pairs - 1)
+        b = c + d * (length * t) + V((0, 0, rise * t - droop * t * t))
+        ll = leaf * (1.0 - 0.55 * abs(t - 0.45) ** 1.3)
+        for sgn in (1, -1):
+            tip = b + side * (sgn * ll) + d * (ll * 0.28) + V((0, 0, -ll * hang))
+            quads.append((b, b + d * wide, tip))
+    leaf_strips('frond', quads, mat)
+
+
+def trunk(path, w0, w1, mat, ridges=0, ring=0.1):
+    pts = []
+    n = len(path)
+    ws = []
+    for i, q in enumerate(path):
+        t = i / (n - 1)
+        w = w0 + (w1 - w0) * t
+        if ridges:
+            w *= 1.0 + ring * (1 if i % 2 == 0 else -0.4)
+        if i == 0:
+            w *= 1.5
+        ws.append(w)
+    return K.sweep('trunk', path, ws, ws, mat, C(), n=14, resample=0, p=2.0)
+
+
+def city_palm_a(tk_):
+    p = pal()
+    H = 8.6
+    path = [V(0.5 * (z / H) ** 2.0 * 1.6, 0.18 * math.sin(z / H * 3.0), z) for z in [H * i / 34.0 for i in range(35)]]
+    trunk(path, 0.2, 0.12, p['bark'], ridges=1, ring=0.07)
+    c = path[-1]
+    for k in range(12):
+        ang = k * 30 + (7 if k % 2 else 0)
+        frond(c + V(0, 0, -0.05 * (k % 2)), ang, 2.9 + 0.3 * (k % 3), 0.9 + 0.5 * (k % 2), 1.8 + 1.0 * (k % 2), p['palm'] if k % 2 else p['leaf'], pairs=11, leaf=0.95, deep=p['leaf2'])
+    for k in range(6):
+        a = k * 60
+        blob(c + V(0.14 * math.cos(math.radians(a)), 0.14 * math.sin(math.radians(a)), -0.35), V(0.14, 0.14, 0.16), p['sand'], 8, 5)
+    for k in range(4):
+        a = k * 90 + 20
+        frond(c + V(0, 0, 0.08), a, 1.3, 1.2, 0.2, p['leaf2'], pairs=5, leaf=0.4, hang=0.1)
+    K.mark('crown', tuple(c))
+
+
+def city_palm_b(tk_):
+    p = pal()
+    H = 4.6
+    path = [V(0.1 * math.sin(z / H * 2.0), 0.0, z) for z in [H * i / 20.0 for i in range(21)]]
+    trunk(path, 0.17, 0.12, p['bark'], ridges=1, ring=0.1)
+    c = path[-1]
+    # skirt of old leaf bases below the crown
+    for k in range(8):
+        a = math.radians(k * 45)
+        rod(c + V(0.1 * math.cos(a), 0.1 * math.sin(a), -0.55), c + V(0.2 * math.cos(a), 0.2 * math.sin(a), -0.9), 0.025, p['dark'], 5)
+    # fan leaves: a stalk and a hand of blades
+    for k in range(14):
+        ang = math.radians(k * 360 / 14 + (10 if k % 2 else 0))
+        d = V((math.cos(ang), math.sin(ang), 0))
+        side = V((-d.y, d.x, 0))
+        lift = 0.55 + 0.45 * (k % 2)
+        base = c + V(0, 0, -0.05)
+        tipc = base + d * 0.95 + V(0, 0, lift)
+        rod(base, tipc, 0.02, p['leaf2'], 5)
+        quads = []
+        nb = 9
+        for b in range(nb):
+            f = (b - (nb - 1) / 2) / ((nb - 1) / 2)
+            ln = 1.5 - 0.3 * abs(f)
+            tip = tipc + d * (ln * (1 - 0.35 * abs(f))) + side * (f * 0.75) + V(0, 0, -ln * 0.35 + 0.2 * (1 - abs(f)))
+            quads.append((tipc + side * (f * 0.04) - side * 0.05, tipc + side * (f * 0.04) + side * 0.05, tip))
+        leaf_strips('fan', quads, p['palm'] if k % 2 else p['leaf'])
+    K.mark('crown', tuple(c))
+
+
+def city_pine(tk_):
+    p = pal()
+    H = 6.4
+    path = [V(0.35 * math.sin(z / H * 2.4) * (z / H), 0.2 * (z / H) ** 2, z) for z in [H * i / 24.0 for i in range(25)]]
+    trunk(path, 0.26, 0.16, p['bark'], ridges=1, ring=0.05)
+    top = path[-1]
+    # limbs to the clumps of the umbrella
+    spots = [(1.9, 0.4, 7.2, 2.1), (-1.6, 1.3, 7.5, 1.9), (0.3, -2.0, 7.4, 2.0), (0.2, 0.5, 8.4, 1.7), (-2.2, -1.1, 7.0, 1.6), (2.0, -1.6, 6.9, 1.5)]
+    for x, y, z, r in spots:
+        a = V(top.x, top.y, 5.0 + 0.2 * len(spots) * 0.0)
+        rod(V(top.x, top.y, 5.6), V(x * 0.5, y * 0.5 + 0.1, z - 0.8), 0.08, p['bark'], 6)
+        rod(V(x * 0.5, y * 0.5 + 0.1, z - 0.8), V(x, y, z - 0.35), 0.05, p['bark'], 6)
+        for k in range(3):
+            bx, by = x + (k - 1) * r * 0.35, y + ((k % 2) - 0.5) * r * 0.4
+            blob(V(bx, by, z + 0.05 * k), V(r * 0.62, r * 0.62, r * 0.28), p['pine'] if k != 1 else p['leaf2'], 10, 5)
+    for k in range(5):
+        a = k * 72
+        blob(V(1.4 * math.cos(math.radians(a)), 1.4 * math.sin(math.radians(a)), 6.7), V(0.1, 0.1, 0.13), p['dark'], 6, 4)
+    K.mark('crown', (0, 0, 8.0))
+
+
+def city_cypress(tk_):
+    p = pal()
+    lathe([(0.0, 0.0), (0.14, 0.0), (0.16, 0.12), (0.12, 0.5), (0.1, 1.0), (0.45, 1.4), (0.72, 2.6), (0.78, 4.2), (0.7, 6.2), (0.5, 8.0), (0.28, 9.2), (0.1, 9.9), (0.0, 10.1)], (0, 0, 0), p['pine'], segs=28, ).data  # trunk and body in one turn
+    ob = C().objects[-1]
+    # flutes: push every other column of vertices in a little
+    for v in ob.data.vertices:
+        if v.co.z > 1.3:
+            a = math.atan2(v.co.y, v.co.x)
+            k = 1.0 - 0.07 * (0.5 + 0.5 * math.cos(a * 7))
+            v.co.x *= k; v.co.y *= k
+    # a second, deeper green flame inside, off a little for a leafy look
+    lathe([(0.0, 1.2), (0.5, 1.8), (0.74, 3.0), (0.62, 5.0), (0.4, 6.8), (0.2, 8.2), (0.0, 9.2)], (0.0, 0.0, 0), p['leaf2'], segs=14)
+    for k in range(3):
+        blob(V(0.0, 0.0, 2.2 + k * 2.3), V(0.78 - 0.1 * k, 0.78 - 0.1 * k, 0.5), p['pine'], 10, 5)
+    K.mark('crown', (0, 0, 9.5))
+
+
+def tree_far(tk_, trunk_h, trunk_r, crown_z0, crown_z1, crown_r, shape, m_crown=None, fronds=False):
+    p = pal()
+    cyl(0, 0, 0, trunk_h, trunk_r, p['bark'], trunk_r * 0.7, segs=6)
+    if fronds:
+        for k in range(3):
+            a = math.radians(k * 60)
+            c, s = math.cos(a), math.sin(a)
+            for sx in (1, -1):
+                pass
+            bm = bmesh.new()
+            pts = [V(-crown_r * c, -crown_r * s, trunk_h - 1.0), V(crown_r * c, crown_r * s, trunk_h - 1.0), V(0.4 * c, 0.4 * s, trunk_h + 0.5), V(-0.4 * c, -0.4 * s, trunk_h + 0.5)]
+            leaf_strips('f_fr', [(pts[0], pts[1], pts[2], pts[3])], p['palm'])
+    else:
+        lathe(shape, (0, 0, 0), m_crown or p['pine'], segs=7)
+
+
+def city_palm_a_far(tk_):
+    tree_far(tk_, 8.6, 0.16, 0, 0, 3.4, None, fronds=True)
+
+
+def city_palm_b_far(tk_):
+    tree_far(tk_, 4.6, 0.14, 0, 0, 2.2, None, fronds=True)
+
+
+def city_pine_far(tk_):
+    tree_far(tk_, 6.2, 0.2, 0, 0, 0, [(0.0, 6.6), (2.6, 7.0), (2.4, 7.9), (0.0, 8.3)], p_leaf(1))
+
+
+def city_cypress_far(tk_):
+    p = pal()
+    lathe([(0.0, 0.0), (0.15, 0.0), (0.15, 0.9), (0.72, 2.6), (0.78, 4.2), (0.5, 8.0), (0.0, 10.1)], (0, 0, 0), p['pine'], segs=6)
+
+
+def p_leaf(i):
+    return pal()['pine']
+
+
+# ---------------------------------------------------------------- lamps and railing
+def city_lamp_prom(tk_):
+    p = pal()
+    iron, brass = p['iron'], p['brass']
+    lathe([(0.0, 0.0), (0.26, 0.0), (0.26, 0.06), (0.2, 0.12), (0.2, 0.3), (0.15, 0.44), (0.12, 0.56), (0.12, 0.64), (0.0, 0.64)], (0, 0, 0), p['sage'], segs=16)
+    lathe([(0.0, 0.6), (0.1, 0.6), (0.075, 0.9), (0.07, 3.5), (0.09, 3.6), (0.0, 3.62)], (0, 0, 0), p['sage'], segs=16)
+    for z, r in ((0.95, 0.105), (1.0, 0.09), (3.3, 0.1), (3.37, 0.11)):
+        lathe([(r - 0.03, 0.0), (r, 0.0), (r, 0.04), (r - 0.03, 0.04)], (0, 0, z), brass, segs=14)
+    # fluting: slim ribs up the base of the post
+    for k in range(8):
+        a = k * math.pi / 4
+        rod(V(math.cos(a) * 0.1, math.sin(a) * 0.1, 1.1), V(math.cos(a) * 0.082, math.sin(a) * 0.082, 3.1), 0.008, brass, 4) if False else None
+    # two scrolled arms each end carrying a frosted globe, a centre lantern on top
+    for sgn in (1, -1):
+        pts = [V(0, 0, 3.4), V(0.0, sgn * 0.2, 3.52), V(0.0, sgn * 0.5, 3.52), V(0.0, sgn * 0.72, 3.38), V(0.0, sgn * 0.8, 3.26)]
+        tube(pts, 0.022, p['sage'], 6)
+        tk.arc('scroll', (0.0, sgn * 0.28, 3.43), 0.09, 90 if sgn > 0 else 90, 360 if sgn > 0 else 360, 0.014, brass, C(), plane='yz', steps=7, segs=4)
+        lathe([(0.0, 0.0), (0.08, 0.0), (0.07, 0.05), (0.0, 0.05)], (0.0, sgn * 0.8, 3.22), brass, segs=12)
+        blob(V(0.0, sgn * 0.8, 3.06), V(0.17, 0.17, 0.17), p['lamp'], 12, 8)
+        lathe([(0.0, 0.0), (0.1, 0.0), (0.12, 0.05), (0.0, 0.1)], (0.0, sgn * 0.8, 3.2), p['sage'], segs=12) if False else None
+    lathe([(0.0, 3.6), (0.14, 3.62), (0.16, 3.68), (0.12, 3.78), (0.1, 4.0), (0.0, 4.02)], (0, 0, 0), p['lamp'], segs=8)
+    lathe([(0.0, 4.0), (0.19, 4.0), (0.1, 4.12), (0.0, 4.22)], (0, 0, 0), p['sage'], segs=8)
+    for k in range(4):
+        a = k * math.pi / 2 + 0.78
+        rod(V(math.cos(a) * 0.14, math.sin(a) * 0.14, 3.65), V(math.cos(a) * 0.1, math.sin(a) * 0.1, 3.98), 0.012, p['sage'], 4)
+    K.mark('light', (0, 0, 3.06)); K.mark('front', (0, -0.5, 0))
+
+
+def city_lamp_prom_far(tk_):
+    p = pal()
+    lathe([(0.0, 0.0), (0.26, 0.0), (0.2, 0.3), (0.08, 0.6), (0.07, 3.6), (0.0, 3.62)], (0, 0, 0), p['sage'], segs=6)
+    hbox('f_arm', -0.02, -0.8, 3.38, 0.02, 0.8, 3.45, p['sage'])
+    for sgn in (1, -1):
+        blob(V(0.0, sgn * 0.8, 3.06), V(0.17, 0.17, 0.17), p['lamp'], 6, 4)
+    lathe([(0.0, 3.62), (0.15, 3.7), (0.1, 4.0), (0.0, 4.2)], (0, 0, 0), p['lamp'], segs=6)
+
+
+def city_lamp_old(tk_):
+    p = pal()
+    iron = p['iron']
+    lathe([(0.0, 0.0), (0.16, 0.0), (0.16, 0.05), (0.12, 0.1), (0.1, 0.25), (0.06, 0.4), (0.05, 1.7), (0.07, 1.78), (0.0, 1.8)], (0, 0, 0), p['sage'], segs=14)
+    lathe([(0.075, 0.0), (0.09, 0.0), (0.09, 0.05), (0.075, 0.05)], (0, 0, 0.85), p['brass'], segs=12)
+    # bracket: an S-scroll out from the top and a diagonal strut
+    tube([V(0, 0, 1.75), V(0, -0.1, 1.9), V(0, -0.35, 1.92), V(0, -0.55, 1.84)], 0.02, iron, 6)
+    tk.arc('scroll', (0, -0.22, 1.8), 0.09, 180, 450, 0.013, iron, C(), plane='yz', steps=8, segs=4)
+    rod(V(0, 0, 1.3), V(0, -0.45, 1.8), 0.014, iron, 5)
+    # the lantern: a six-sided cage, glass, flame, cap and ring
+    cx, cy, cz = 0.0, -0.55, 1.45
+    lathe([(0.0, 0.0), (0.1, 0.0), (0.12, 0.04), (0.0, 0.04)], (cx, cy, cz), iron, segs=6)
+    lathe([(0.1, 0.04), (0.14, 0.38)], (cx, cy, cz), p['glass'], segs=6)
+    for k in range(6):
+        a = k * math.pi / 3
+        rod(V(cx + math.cos(a) * 0.1, cy + math.sin(a) * 0.1, cz + 0.04), V(cx + math.cos(a) * 0.14, cy + math.sin(a) * 0.14, cz + 0.38), 0.009, iron, 4)
+    lathe([(0.0, 0.0), (0.045, 0.02), (0.04, 0.2), (0.0, 0.24)], (cx, cy, cz + 0.06), p['lamp'], segs=8)
+    lathe([(0.0, 0.0), (0.17, 0.0), (0.12, 0.08), (0.04, 0.14), (0.0, 0.16)], (cx, cy, cz + 0.38), iron, segs=6)
+    tk.arc('ring', (cx, cy, cz + 0.58), 0.045, 0, 360, 0.008, iron, C(), plane='yz', steps=8, segs=4)
+    K.mark('light', (cx, cy, cz + 0.2)); K.mark('front', (0, -0.8, 0))
+
+
+def city_railing(tk_):
+    p = pal()
+    st = p['stone']
+    hbox('base', -1.5, -0.14, 0.0, 1.5, 0.14, 0.16, st, bevel=0.015)
+    hbox('plinth', -1.5, -0.1, 0.16, 1.5, 0.1, 0.24, st, bevel=0.01)
+    hbox('rail', -1.5, -0.12, 0.88, 1.5, 0.12, 0.98, st, bevel=0.025)
+    hbox('railmid', -1.5, -0.085, 0.84, 1.5, 0.085, 0.88, st, bevel=0.01)
+    prof = [(0.0, 0.0), (0.035, 0.0), (0.04, 0.03), (0.032, 0.05), (0.055, 0.12), (0.062, 0.2), (0.035, 0.3), (0.028, 0.4), (0.04, 0.46), (0.05, 0.54), (0.035, 0.6), (0.0, 0.6)]
+    n = 13
+    for k in range(n):
+        x = -1.26 + k * 0.21
+        lathe(prof, (x, 0, 0.24), st, segs=8)
+    for sx in (-1.5, 1.5):
+        # end piers: shaft, cap and a ball finial (half a pier each end so lengths join)
+        hbox('pier', sx - 0.0 - 0.12 if sx > 0 else sx, -0.12, 0.24, sx if sx > 0 else sx + 0.12, 0.12, 0.88, st, bevel=0.015)
+    K.mark('front', (0, -0.3, 0))
+
+
+def city_lamp_prom_dummy():
+    pass

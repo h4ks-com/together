@@ -1,0 +1,16 @@
+{
+ "id": "city_pine_far",
+ "cat": "city",
+ "size": [
+  4.943,
+  5.07,
+  8.3
+ ],
+ "tris": 48,
+ "tris_modelled": 48,
+ "materials": {
+  "wood_city_bark": "#7A5A44",
+  "plant_city_pine": "#3F7A55"
+ },
+ "marks": {}
+}

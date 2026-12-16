@@ -1,0 +1,25 @@
+{
+ "id": "city_palm_a",
+ "cat": "city",
+ "size": [
+  7.25,
+  7.012,
+  9.721
+ ],
+ "tris": 2672,
+ "tris_modelled": 2672,
+ "materials": {
+  "wood_city_bark": "#7A5A44",
+  "plant_city_leaf_deep": "#4F8F5E",
+  "plant_city_leaf": "#7DB36E",
+  "plant_city_palm": "#6BAE5A",
+  "stone_city_sand": "#E9D7A8"
+ },
+ "marks": {
+  "crown": [
+   0.5,
+   0.887,
+   0.5
+  ]
+ }
+}

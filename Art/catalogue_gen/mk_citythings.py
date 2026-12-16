@@ -14,7 +14,7 @@ NEW = [
     ('city_tram_stop', 'tram stop shelter with seats and a lamp', 4.0, 6000, 1),
     ('city_landing', 'wooden boat landing', 6.0, 8000, 0),
     ('city_lighthouse', 'striped lighthouse with lantern gallery', 24.0, 18000, 1),
-    ('city_palm_a', 'tall coconut palm', 9.0, 3000, 1),
+    ('city_palm_a', 'tall coconut palm', 9.0, 2500, 1),
     ('city_palm_b', 'fan palm', 6.0, 3000, 1),
     ('city_pine', 'umbrella pine', 9.0, 3000, 1),
     ('city_cypress', 'tall slim cypress', 10.0, 3000, 1),

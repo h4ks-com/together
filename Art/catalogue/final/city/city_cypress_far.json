@@ -1,0 +1,15 @@
+{
+ "id": "city_cypress_far",
+ "cat": "city",
+ "size": [
+  1.56,
+  1.351,
+  10.1
+ ],
+ "tris": 60,
+ "tris_modelled": 60,
+ "materials": {
+  "plant_city_pine": "#3F7A55"
+ },
+ "marks": {}
+}

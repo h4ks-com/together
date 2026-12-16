@@ -1,0 +1,22 @@
+{
+ "id": "city_cypress",
+ "cat": "city",
+ "size": [
+  1.52,
+  1.521,
+  10.1
+ ],
+ "tris": 996,
+ "tris_modelled": 996,
+ "materials": {
+  "plant_city_pine": "#3F7A55",
+  "plant_city_leaf_deep": "#4F8F5E"
+ },
+ "marks": {
+  "crown": [
+   0.513,
+   0.941,
+   0.5
+  ]
+ }
+}

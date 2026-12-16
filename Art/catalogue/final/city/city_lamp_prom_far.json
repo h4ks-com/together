@@ -1,0 +1,16 @@
+{
+ "id": "city_lamp_prom_far",
+ "cat": "city",
+ "size": [
+  0.52,
+  1.94,
+  4.2
+ ],
+ "tris": 150,
+ "tris_modelled": 156,
+ "materials": {
+  "paint_city_sage": "#8FBFB0",
+  "lamp_bulb": "#FFF1C2"
+ },
+ "marks": {}
+}
