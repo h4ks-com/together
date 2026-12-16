@@ -14,7 +14,7 @@ ceramic_city_roof, stone_city, plant_city_leaf, plant_city_flower, plant_city_fl
 ## Progress
 - All 110 ids built (5 styles x 12 parts + 50 far versions), every CHECK ok, all within budget (old u_window2 exactly 1200),
   converted with to_unity, sizes synced into items.json (mk_citykit.py sizes).
-- Unity import: see below.
+- Unity: ImportNewer run; all 110 prefabs are in Game/Assets/Resources/Catalogue (committed). Not looked at in play.
 
 ## Measured table
 | id | size x, y, z (m) | tris | materials |
