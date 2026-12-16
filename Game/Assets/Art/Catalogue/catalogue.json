@@ -624,6 +624,23 @@
    "set": "russia"
   },
   {
+   "id": "city_bench_prom",
+   "cat": "city",
+   "name": "promenade bench",
+   "size": [
+    1.76,
+    0.74,
+    0.929
+   ],
+   "tris": 972,
+   "materials": {
+    "paint_city_sage": "#8FBFB0",
+    "wood_city_teak": "#C28F57"
+   },
+   "fbx": "Assets/Art/Catalogue/city/city_bench_prom.fbx",
+   "thumb": "Art/catalogue/final/city/city_bench_prom.png"
+  },
+  {
    "id": "city_cablecar",
    "cat": "city",
    "name": "hanging cable car cabin with benches, big windows and doorways",
@@ -669,6 +686,50 @@
    },
    "fbx": "Assets/Art/Catalogue/city/city_cablecar_far.fbx",
    "thumb": "Art/catalogue/final/city/city_cablecar_far.png"
+  },
+  {
+   "id": "city_cafe_set",
+   "cat": "city",
+   "name": "cafe table, two chairs and a parasol",
+   "size": [
+    2.768,
+    2.8,
+    2.603
+   ],
+   "tris": 2792,
+   "materials": {
+    "metal_city_iron": "#3B3F4A",
+    "paint_city_sage": "#8FBFB0",
+    "stone_city_cream": "#E6DCC6",
+    "wood_city_dark": "#6B4A36",
+    "paint_city_sky": "#8DB8DE",
+    "paint_city_cream": "#F2E8CF",
+    "metal_city_brass": "#CFA95C",
+    "wood_city_pale": "#D9B98A",
+    "paint_city_coral": "#E8917F"
+   },
+   "fbx": "Assets/Art/Catalogue/city/city_cafe_set.fbx",
+   "thumb": "Art/catalogue/final/city/city_cafe_set.png"
+  },
+  {
+   "id": "city_cafe_set_far",
+   "cat": "city",
+   "name": "cafe table, two chairs and a parasol (far version)",
+   "size": [
+    2.6,
+    2.6,
+    2.5
+   ],
+   "tris": 106,
+   "materials": {
+    "paint_city_sage": "#8FBFB0",
+    "wood_city_dark": "#6B4A36",
+    "paint_city_sky": "#8DB8DE",
+    "paint_city_cream": "#F2E8CF",
+    "paint_city_coral": "#E8917F"
+   },
+   "fbx": "Assets/Art/Catalogue/city/city_cafe_set_far.fbx",
+   "thumb": "Art/catalogue/final/city/city_cafe_set_far.png"
   },
   {
    "id": "city_canalboat",
@@ -730,6 +791,91 @@
    },
    "fbx": "Assets/Art/Catalogue/city/city_cypress_far.fbx",
    "thumb": "Art/catalogue/final/city/city_cypress_far.png"
+  },
+  {
+   "id": "city_fountain",
+   "cat": "city",
+   "name": "tiered stone fountain",
+   "size": [
+    3.647,
+    3.66,
+    3.26
+   ],
+   "tris": 4090,
+   "materials": {
+    "stone_city_cream": "#E6DCC6",
+    "glass_city_water": "#BFE3EA",
+    "stone_city_grey": "#B9B5AE"
+   },
+   "fbx": "Assets/Art/Catalogue/city/city_fountain.fbx",
+   "thumb": "Art/catalogue/final/city/city_fountain.png"
+  },
+  {
+   "id": "city_fountain_far",
+   "cat": "city",
+   "name": "tiered stone fountain (far version)",
+   "size": [
+    3.6,
+    3.6,
+    3.0
+   ],
+   "tris": 150,
+   "materials": {
+    "stone_city_cream": "#E6DCC6"
+   },
+   "fbx": "Assets/Art/Catalogue/city/city_fountain_far.fbx",
+   "thumb": "Art/catalogue/final/city/city_fountain_far.png"
+  },
+  {
+   "id": "city_kiosk",
+   "cat": "city",
+   "name": "small round kiosk",
+   "size": [
+    3.648,
+    3.74,
+    3.7
+   ],
+   "tris": 4076,
+   "materials": {
+    "stone_city_cream": "#E6DCC6",
+    "wood_city_dark": "#6B4A36",
+    "paint_city_sage": "#8FBFB0",
+    "paint_city_cream": "#F2E8CF",
+    "glass_clear": "#CFE6EE",
+    "paint_city_butter": "#F2D98B",
+    "paint_city_navy": "#3F5878",
+    "metal_city_brass": "#CFA95C",
+    "paint_city_coral": "#E8917F",
+    "wood_city_teak": "#C28F57",
+    "paint_city_sky": "#8DB8DE",
+    "paint_city_mint": "#B5DEC6",
+    "paint_city_pink": "#EDB7C4",
+    "metal_city_iron": "#3B3F4A",
+    "wood_city_pale": "#D9B98A",
+    "fabric_city_canvas": "#F4EEDC",
+    "plant_city_leaf": "#7DB36E"
+   },
+   "fbx": "Assets/Art/Catalogue/city/city_kiosk.fbx",
+   "thumb": "Art/catalogue/final/city/city_kiosk.png"
+  },
+  {
+   "id": "city_kiosk_far",
+   "cat": "city",
+   "name": "small round kiosk (far version)",
+   "size": [
+    3.56,
+    3.56,
+    3.45
+   ],
+   "tris": 112,
+   "materials": {
+    "stone_city_cream": "#E6DCC6",
+    "paint_city_sage": "#8FBFB0",
+    "paint_city_cream": "#F2E8CF",
+    "paint_city_coral": "#E8917F"
+   },
+   "fbx": "Assets/Art/Catalogue/city/city_kiosk_far.fbx",
+   "thumb": "Art/catalogue/final/city/city_kiosk_far.png"
   },
   {
    "id": "city_lamp_old",
@@ -809,6 +955,53 @@
    },
    "fbx": "Assets/Art/Catalogue/city/city_landing.fbx",
    "thumb": "Art/catalogue/final/city/city_landing.png"
+  },
+  {
+   "id": "city_lifeguard",
+   "cat": "city",
+   "name": "pastel beach lifeguard hut on stilts",
+   "size": [
+    4.125,
+    2.45,
+    4.1
+   ],
+   "tris": 2152,
+   "materials": {
+    "wood_city_dark": "#6B4A36",
+    "wood_city_pale": "#D9B98A",
+    "wood_city_teak": "#C28F57",
+    "paint_city_cream": "#F2E8CF",
+    "paint_city_pink": "#EDB7C4",
+    "paint_city_mint": "#B5DEC6",
+    "metal_city_iron": "#3B3F4A",
+    "glass_clear": "#CFE6EE",
+    "paint_city_red": "#D9544F",
+    "paint_city_sky": "#8DB8DE",
+    "paint_city_butter": "#F2D98B",
+    "paint_city_coral": "#E8917F"
+   },
+   "fbx": "Assets/Art/Catalogue/city/city_lifeguard.fbx",
+   "thumb": "Art/catalogue/final/city/city_lifeguard.png"
+  },
+  {
+   "id": "city_lifeguard_far",
+   "cat": "city",
+   "name": "pastel beach lifeguard hut on stilts (far version)",
+   "size": [
+    4.0,
+    2.4,
+    4.1
+   ],
+   "tris": 104,
+   "materials": {
+    "wood_city_dark": "#6B4A36",
+    "wood_city_teak": "#C28F57",
+    "paint_city_pink": "#EDB7C4",
+    "paint_city_mint": "#B5DEC6",
+    "metal_city_iron": "#3B3F4A"
+   },
+   "fbx": "Assets/Art/Catalogue/city/city_lifeguard_far.fbx",
+   "thumb": "Art/catalogue/final/city/city_lifeguard_far.png"
   },
   {
    "id": "city_lighthouse",
@@ -951,6 +1144,48 @@
    "thumb": "Art/catalogue/final/city/city_palm_b_far.png"
   },
   {
+   "id": "city_parasol_beach",
+   "cat": "city",
+   "name": "beach parasol with two loungers",
+   "size": [
+    3.2,
+    3.2,
+    2.78
+   ],
+   "tris": 2236,
+   "materials": {
+    "stone_city_sand": "#E9D7A8",
+    "wood_city_pale": "#D9B98A",
+    "metal_city_brass": "#CFA95C",
+    "paint_city_coral": "#E8917F",
+    "paint_city_cream": "#F2E8CF",
+    "metal_city_iron": "#3B3F4A",
+    "paint_city_sky": "#8DB8DE"
+   },
+   "fbx": "Assets/Art/Catalogue/city/city_parasol_beach.fbx",
+   "thumb": "Art/catalogue/final/city/city_parasol_beach.png"
+  },
+  {
+   "id": "city_parasol_beach_far",
+   "cat": "city",
+   "name": "beach parasol with two loungers (far version)",
+   "size": [
+    3.2,
+    2.771,
+    2.63
+   ],
+   "tris": 72,
+   "materials": {
+    "wood_city_pale": "#D9B98A",
+    "paint_city_coral": "#E8917F",
+    "paint_city_cream": "#F2E8CF",
+    "paint_city_sky": "#8DB8DE",
+    "stone_city_sand": "#E9D7A8"
+   },
+   "fbx": "Assets/Art/Catalogue/city/city_parasol_beach_far.fbx",
+   "thumb": "Art/catalogue/final/city/city_parasol_beach_far.png"
+  },
+  {
    "id": "city_pine",
    "cat": "city",
    "name": "umbrella pine",
@@ -985,6 +1220,31 @@
    },
    "fbx": "Assets/Art/Catalogue/city/city_pine_far.fbx",
    "thumb": "Art/catalogue/final/city/city_pine_far.png"
+  },
+  {
+   "id": "city_planter",
+   "cat": "city",
+   "name": "stone planter with flowers",
+   "size": [
+    1.2,
+    0.54,
+    0.946
+   ],
+   "tris": 2300,
+   "materials": {
+    "stone_city_grey": "#B9B5AE",
+    "stone_city_cream": "#E6DCC6",
+    "stone_city_soil": "#7A5C48",
+    "plant_city_leaf_deep": "#4F8F5E",
+    "plant_city_leaf": "#7DB36E",
+    "paint_city_pink": "#EDB7C4",
+    "paint_city_butter": "#F2D98B",
+    "paint_city_coral": "#E8917F",
+    "paint_city_cream": "#F2E8CF",
+    "paint_city_sky": "#8DB8DE"
+   },
+   "fbx": "Assets/Art/Catalogue/city/city_planter.fbx",
+   "thumb": "Art/catalogue/final/city/city_planter.png"
   },
   {
    "id": "city_pylon",
@@ -1062,6 +1322,36 @@
    },
    "fbx": "Assets/Art/Catalogue/city/city_rowboat.fbx",
    "thumb": "Art/catalogue/final/city/city_rowboat.png"
+  },
+  {
+   "id": "city_stall",
+   "cat": "city",
+   "name": "market stall with striped awning",
+   "size": [
+    2.74,
+    1.815,
+    2.5
+   ],
+   "tris": 3772,
+   "materials": {
+    "wood_city_dark": "#6B4A36",
+    "wood_city_pale": "#D9B98A",
+    "wood_city_teak": "#C28F57",
+    "paint_city_coral": "#E8917F",
+    "paint_city_cream": "#F2E8CF",
+    "metal_city_iron": "#3B3F4A",
+    "lamp_bulb": "#FFF1C2",
+    "paint_city_butter": "#F2D98B",
+    "plant_city_leaf": "#7DB36E",
+    "paint_city_pink": "#EDB7C4",
+    "paint_city_mint": "#B5DEC6",
+    "paint_city_sky": "#8DB8DE",
+    "paint_city_navy": "#3F5878",
+    "fabric_city_canvas": "#F4EEDC",
+    "metal_city_brass": "#CFA95C"
+   },
+   "fbx": "Assets/Art/Catalogue/city/city_stall.fbx",
+   "thumb": "Art/catalogue/final/city/city_stall.png"
   },
   {
    "id": "city_tram",
@@ -18580,6 +18870,216 @@
    },
    "fbx": "Assets/Art/Catalogue/plants/tree_garden.fbx",
    "thumb": "Art/catalogue/final/plants/tree_garden.png"
+  },
+  {
+   "id": "pool_ball",
+   "cat": "pool",
+   "name": "beach ball",
+   "size": [
+    0.39,
+    0.4,
+    0.4
+   ],
+   "tris": 1188,
+   "materials": {
+    "plastic_pool_pink": "#F59DB1",
+    "fabric_pool_cream": "#F6EAD2",
+    "plastic_pool_blue": "#8CC9EA",
+    "plastic_pool_yellow": "#FFD97A"
+   },
+   "fbx": "Assets/Art/Catalogue/pool/pool_ball.fbx",
+   "thumb": "Art/catalogue/final/pool/pool_ball.png"
+  },
+  {
+   "id": "pool_board",
+   "cat": "pool",
+   "name": "springboard on its stand",
+   "size": [
+    0.92,
+    2.852,
+    0.851
+   ],
+   "tris": 2504,
+   "materials": {
+    "paint_pool_white": "#F4F1EA",
+    "metal_pool_chrome": "#DFE4EC",
+    "plastic_pool_grip": "#8FD6C4",
+    "rubber_pool_dark": "#34333F"
+   },
+   "fbx": "Assets/Art/Catalogue/pool/pool_board.fbx",
+   "thumb": "Art/catalogue/final/pool/pool_board.png"
+  },
+  {
+   "id": "pool_ladder",
+   "cat": "pool",
+   "name": "chrome pool ladder that hooks over the edge",
+   "size": [
+    0.597,
+    0.7,
+    2.089
+   ],
+   "tris": 3160,
+   "materials": {
+    "metal_pool_chrome": "#DFE4EC",
+    "paint_pool_white": "#F4F1EA",
+    "plastic_pool_grip": "#8FD6C4"
+   },
+   "fbx": "Assets/Art/Catalogue/pool/pool_ladder.fbx",
+   "thumb": "Art/catalogue/final/pool/pool_ladder.png"
+  },
+  {
+   "id": "pool_light",
+   "cat": "pool",
+   "name": "underwater pool light, flat to a wall",
+   "size": [
+    0.24,
+    0.082,
+    0.252
+   ],
+   "tris": 772,
+   "materials": {
+    "metal_pool_chrome": "#DFE4EC",
+    "glass_pool_lens": "#FFF6D9",
+    "rubber_pool_dark": "#34333F"
+   },
+   "fbx": "Assets/Art/Catalogue/pool/pool_light.fbx",
+   "thumb": "Art/catalogue/final/pool/pool_light.png"
+  },
+  {
+   "id": "pool_lilo",
+   "cat": "pool",
+   "name": "inflatable air mattress",
+   "size": [
+    0.76,
+    1.9,
+    0.161
+   ],
+   "tris": 2928,
+   "materials": {
+    "plastic_pool_blue": "#8CC9EA",
+    "fabric_pool_cream": "#F6EAD2",
+    "paint_pool_white": "#F4F1EA",
+    "plastic_pool_pink": "#F59DB1"
+   },
+   "fbx": "Assets/Art/Catalogue/pool/pool_lilo.fbx",
+   "thumb": "Art/catalogue/final/pool/pool_lilo.png"
+  },
+  {
+   "id": "pool_lounger",
+   "cat": "pool",
+   "name": "pool lounger with adjustable back",
+   "size": [
+    0.698,
+    2.11,
+    0.883
+   ],
+   "tris": 2776,
+   "materials": {
+    "paint_pool_white": "#F4F1EA",
+    "rubber_pool_dark": "#34333F",
+    "plastic_pool_blue": "#8CC9EA",
+    "fabric_pool_cream": "#F6EAD2"
+   },
+   "fbx": "Assets/Art/Catalogue/pool/pool_lounger.fbx",
+   "thumb": "Art/catalogue/final/pool/pool_lounger.png"
+  },
+  {
+   "id": "pool_parasol",
+   "cat": "pool",
+   "name": "pool parasol on a weighted base",
+   "size": [
+    2.631,
+    2.631,
+    2.62
+   ],
+   "tris": 1952,
+   "materials": {
+    "paint_pool_white": "#F4F1EA",
+    "metal_pool_chrome": "#DFE4EC",
+    "rubber_pool_dark": "#34333F",
+    "plastic_pool_grip": "#8FD6C4",
+    "plastic_pool_pink": "#F59DB1",
+    "fabric_pool_cream": "#F6EAD2"
+   },
+   "fbx": "Assets/Art/Catalogue/pool/pool_parasol.fbx",
+   "thumb": "Art/catalogue/final/pool/pool_parasol.png"
+  },
+  {
+   "id": "pool_ring",
+   "cat": "pool",
+   "name": "inflatable swim ring",
+   "size": [
+    0.91,
+    0.91,
+    0.217
+   ],
+   "tris": 1224,
+   "materials": {
+    "plastic_pool_pink": "#F59DB1",
+    "fabric_pool_cream": "#F6EAD2",
+    "paint_pool_white": "#F4F1EA",
+    "plastic_pool_yellow": "#FFD97A"
+   },
+   "fbx": "Assets/Art/Catalogue/pool/pool_ring.fbx",
+   "thumb": "Art/catalogue/final/pool/pool_ring.png"
+  },
+  {
+   "id": "pool_shower",
+   "cat": "pool",
+   "name": "outdoor pool shower",
+   "size": [
+    0.34,
+    0.635,
+    2.339
+   ],
+   "tris": 2224,
+   "materials": {
+    "paint_pool_white": "#F4F1EA",
+    "metal_pool_chrome": "#DFE4EC",
+    "rubber_pool_dark": "#34333F",
+    "plastic_pool_grip": "#8FD6C4"
+   },
+   "fbx": "Assets/Art/Catalogue/pool/pool_shower.fbx",
+   "thumb": "Art/catalogue/final/pool/pool_shower.png"
+  },
+  {
+   "id": "pool_slide",
+   "cat": "pool",
+   "name": "curved pool slide with ladder",
+   "size": [
+    1.163,
+    4.968,
+    2.647
+   ],
+   "tris": 3662,
+   "materials": {
+    "plastic_pool_blue": "#8CC9EA",
+    "paint_pool_white": "#F4F1EA",
+    "plastic_pool_grip": "#8FD6C4",
+    "metal_pool_chrome": "#DFE4EC"
+   },
+   "fbx": "Assets/Art/Catalogue/pool/pool_slide.fbx",
+   "thumb": "Art/catalogue/final/pool/pool_slide.png"
+  },
+  {
+   "id": "pool_steps",
+   "cat": "pool",
+   "name": "a flight of four broad pool steps going down",
+   "size": [
+    2.26,
+    2.06,
+    2.251
+   ],
+   "tris": 4000,
+   "materials": {
+    "ceramic_pool_grout": "#DDE6E8",
+    "ceramic_pool_tile": "#9FD9E6",
+    "paint_pool_white": "#F4F1EA",
+    "plastic_pool_grip": "#8FD6C4",
+    "metal_pool_chrome": "#DFE4EC"
+   },
+   "fbx": "Assets/Art/Catalogue/pool/pool_steps.fbx",
+   "thumb": "Art/catalogue/final/pool/pool_steps.png"
   },
   {
    "id": "balloons",

@@ -1,0 +1,30 @@
+{
+ "id": "city_planter",
+ "cat": "city",
+ "size": [
+  1.2,
+  0.54,
+  0.946
+ ],
+ "tris": 2300,
+ "tris_modelled": 2300,
+ "materials": {
+  "stone_city_grey": "#B9B5AE",
+  "stone_city_cream": "#E6DCC6",
+  "stone_city_soil": "#7A5C48",
+  "plant_city_leaf_deep": "#4F8F5E",
+  "plant_city_leaf": "#7DB36E",
+  "paint_city_pink": "#EDB7C4",
+  "paint_city_butter": "#F2D98B",
+  "paint_city_coral": "#E8917F",
+  "paint_city_cream": "#F2E8CF",
+  "paint_city_sky": "#8DB8DE"
+ },
+ "marks": {
+  "front": [
+   0.5,
+   0.0,
+   1.426
+  ]
+ }
+}

@@ -1100,3 +1100,480 @@ def city_railing(tk_):
 
 def city_lamp_prom_dummy():
     pass
+
+
+# ---------------------------------------------------------------- street furniture and small buildings
+def striped_cone(cx, cy, prof, n, mats, sag=0.05, cols=4, tilt=None, name='cone'):
+    """A fabric cone (parasol, kiosk roof) of n wedges, alternately painted `mats`, with the cloth sagging between ribs. prof: (r, z) points from rim to tip.
+    Both sides are drawn."""
+    bms = [bmesh.new() for _ in mats]
+    for i in range(n):
+        bm = bms[i % len(mats)]
+        grid = []
+        for c in range(cols + 1):
+            a = 2 * math.pi * (i + c / cols) / n
+            f = 4 * (c / cols) * (1 - c / cols)          # 0 at the ribs, 1 mid-wedge
+            row = []
+            for j, (r, z) in enumerate(prof):
+                rr = r * (1 - sag * f * (1 if j < len(prof) - 1 else 0))
+                row.append(V((cx + math.cos(a) * rr, cy + math.sin(a) * rr, z - sag * f * 0.5 * (r / max(prof[0][0], 1e-6)))))
+            grid.append(row)
+        for c in range(cols):
+            for j in range(len(prof) - 1):
+                q = [grid[c][j], grid[c + 1][j], grid[c + 1][j + 1], grid[c][j + 1]]
+                if q[2] == q[3]:
+                    q = q[:3]
+                bm.faces.new([bm.verts.new(v) for v in q])
+                bm.faces.new([bm.verts.new(v) for v in reversed(q)])
+    return [mesh(name, bm, m, 0) for bm, m in zip(bms, mats)]
+
+
+def city_fountain(tk_):
+    p = pal()
+    st, st2 = p['stone'], p['stone2']
+    water = M('glass_city_water', '#BFE3EA', rough=0.1, paint=0.0)
+    # basin: a moulded rim, a thick wall, and the water just below the lip
+    lathe([(1.15, 0.0), (1.6, 0.0), (1.66, 0.08), (1.62, 0.2), (1.7, 0.3), (1.78, 0.4), (1.78, 0.62), (1.66, 0.68), (1.6, 0.62), (1.58, 0.38), (1.4, 0.3), (0.0, 0.3)], (0, 0, 0), st, segs=32)
+    lathe([(0.0, 0.54), (1.58, 0.54), (1.58, 0.56), (0.0, 0.56)], (0, 0, 0), water, segs=32)
+    # first pedestal, the big bowl, second stem, the small bowl, a finial with the spout
+    lathe([(0.0, 0.3), (0.38, 0.3), (0.3, 0.45), (0.22, 0.6), (0.2, 1.0), (0.26, 1.1), (0.0, 1.1)], (0, 0, 0), st, segs=20)
+    lathe([(0.0, 1.05), (0.25, 1.05), (0.7, 1.2), (1.0, 1.4), (1.05, 1.52), (0.98, 1.54), (0.92, 1.42), (0.55, 1.34), (0.0, 1.34)], (0, 0, 0), st, segs=28)
+    lathe([(0.0, 1.46), (0.82, 1.46), (0.82, 1.5), (0.0, 1.5)], (0, 0, 0), water, segs=28)
+    lathe([(0.0, 1.34), (0.14, 1.34), (0.1, 1.6), (0.12, 1.9), (0.2, 2.0), (0.0, 2.0)], (0, 0, 0), st, segs=14)
+    lathe([(0.0, 1.95), (0.18, 1.95), (0.46, 2.1), (0.62, 2.3), (0.64, 2.38), (0.58, 2.38), (0.54, 2.28), (0.3, 2.18), (0.0, 2.15)], (0, 0, 0), st, segs=22)
+    lathe([(0.0, 2.25), (0.5, 2.25), (0.5, 2.28), (0.0, 2.28)], (0, 0, 0), water, segs=22)
+    lathe([(0.0, 2.15), (0.09, 2.15), (0.07, 2.5), (0.12, 2.7), (0.09, 2.9), (0.0, 3.0)], (0, 0, 0), st, segs=12)
+    lathe([(0.0, 2.55), (0.17, 2.6), (0.12, 2.7), (0.0, 2.72)], (0, 0, 0), st2, segs=12) if False else None
+    blob(V(0, 0, 3.08), V(0.1, 0.1, 0.13), st, 10, 6)
+    # eight lion-mask spouts on the rim of the big bowl with arcs of water down to the basin, and the plumes of the middle
+    for k in range(8):
+        a = 2 * math.pi * k / 8
+        ca, sa = math.cos(a), math.sin(a)
+        blob(V(ca * 1.02, sa * 1.02, 1.42), V(0.08, 0.08, 0.08), st2, 8, 5)
+        pts = [V(ca * 1.05, sa * 1.05, 1.42), V(ca * 1.25, sa * 1.25, 1.35), V(ca * 1.45, sa * 1.45, 1.0), V(ca * 1.55, sa * 1.55, 0.58)]
+        tube(pts, 0.018, water, 4)
+        pts = [V(ca * 0.58, sa * 0.58, 2.22), V(ca * 0.62, sa * 0.62, 2.1), V(ca * 0.74, sa * 0.74, 1.85), V(ca * 0.88, sa * 0.88, 1.5)] if k % 2 else None
+        if pts:
+            tube(pts, 0.014, water, 4)
+    for k in range(5):
+        a = 2 * math.pi * k / 5
+        pts = [V(0, 0, 3.0), V(math.cos(a) * 0.12, math.sin(a) * 0.12, 3.25), V(math.cos(a) * 0.3, math.sin(a) * 0.3, 3.2), V(math.cos(a) * 0.4, math.sin(a) * 0.4, 2.9)]
+        tube(pts, 0.012, water, 4)
+    # putti-less decoration: egg and dart bands round the rim
+    for k in range(24):
+        a = 2 * math.pi * k / 24
+        blob(V(math.cos(a) * 1.78, math.sin(a) * 1.78, 0.52), V(0.05, 0.05, 0.07), st2, 6, 4)
+    K.mark('front', (0, -2.0, 0))
+
+
+def city_fountain_far(tk_):
+    p = pal()
+    lathe([(1.15, 0.0), (1.8, 0.0), (1.8, 0.65), (1.55, 0.6), (0.0, 0.3)], (0, 0, 0), p['stone'], segs=8)
+    lathe([(0.2, 0.3), (0.2, 1.1), (1.05, 1.4), (0.0, 1.34)], (0, 0, 0), p['stone'], segs=8)
+    lathe([(0.1, 1.34), (0.1, 2.0), (0.64, 2.38), (0.0, 2.15)], (0, 0, 0), p['stone'], segs=8)
+    lathe([(0.09, 2.15), (0.07, 3.0)], (0, 0, 0), p['stone'], segs=6)
+
+
+def city_kiosk(tk_):
+    p = pal()
+    R = 1.45
+    hbox('plinth', -R * 0.95, -R * 0.95, 0.0, R * 0.95, R * 0.95, 0.0001, p['stone']) if False else None
+    lathe([(0.0, 0.0), (1.62, 0.0), (1.62, 0.1), (1.52, 0.18), (0.0, 0.18)], (0, 0, 0), p['stone'], segs=8)
+    lathe([(0.0, 0.17), (1.46, 0.17), (1.46, 0.19), (0.0, 0.19)], (0, 0, 0), p['dark'], segs=8)
+    apo = R * math.cos(math.pi / 8)            # apothem of the octagon
+    side = 2 * R * math.sin(math.pi / 8)
+    zc = 2.35
+    for k in range(8):
+        a = 2 * math.pi * k / 8 + math.pi / 8       # centre of side k
+        deg = math.degrees(a)
+        front = abs(((deg + 90) % 360)) < 1 or abs(((deg + 90) % 360) - 360) < 1
+        # build facing +x (the side at the apothem), then turn
+        parts = []
+        if front:
+            # the serving window: counter, a header, two jambs, a hinged shutter propped up
+            parts.append(hbox('fl', apo - 0.06, -side / 2, 0.19, apo + 0.06, side / 2, 1.0, p['sage'], bevel=0.01))
+            parts.append(hbox('fh', apo - 0.06, -side / 2, 1.95, apo + 0.06, side / 2, zc, p['cream'], bevel=0.01))
+            for sg in (1, -1):
+                parts.append(hbox('fj', apo - 0.06, sg * (side / 2 - 0.11) - 0.11 * 0 - 0.11 * (sg < 0) + 0.0, 1.0, apo + 0.06, sg * (side / 2 - 0.11) + 0.11 * (sg > 0) * 0, 1.95, p['cream'], bevel=0.01)) if False else None
+                parts.append(hbox('fj', apo - 0.06, min(sg * side / 2, sg * (side / 2 - 0.12)), 1.0, apo + 0.06, max(sg * side / 2, sg * (side / 2 - 0.12)), 1.95, p['cream'], bevel=0.01))
+            parts.append(hbox('ct', apo - 0.05, -side / 2 - 0.02, 1.0, apo + 0.4, side / 2 + 0.02, 1.06, p['pale'], bevel=0.015))
+            parts.append(hbox('shut', apo + 0.1, -side / 2 + 0.1, 2.0, apo + 0.62, side / 2 - 0.1, 2.05, p['coral'], bevel=0.01))
+            for sg in (1, -1):
+                parts.append(rod(V((apo + 0.1, sg * (side / 2 - 0.1), 1.96)), V((apo + 0.56, sg * (side / 2 - 0.1), 2.0)), 0.01, p['brass'], 4))
+        else:
+            parts.append(hbox('wl', apo - 0.06, -side / 2, 0.19, apo + 0.06, side / 2, 1.0, p['sage'], bevel=0.01))
+            parts.append(hbox('wh', apo - 0.06, -side / 2, 1.95, apo + 0.06, side / 2, zc, p['cream'], bevel=0.01))
+            parts.append(hbox('wm', apo - 0.06, -side / 2, 1.0, apo + 0.06, side / 2, 1.95, p['cream'], bevel=0.01))
+            if deg % 360 > 200 and deg % 360 < 340:
+                pass
+            if k in (1, 5):
+                parts.append(hbox('win', apo + 0.0, -0.33, 1.2, apo + 0.065, 0.33, 1.8, p['glass']))
+                parts.append(hbox('winf', apo + 0.06, -0.42, 1.12, apo + 0.1, 0.42, 1.88, p['butter'], bevel=0.015))
+                parts.append(hbox('wins', apo + 0.06, -0.48, 1.04, apo + 0.18, 0.48, 1.1, p['butter'], bevel=0.01))
+            if k == 3:     # the back door
+                parts.append(hbox('door', apo + 0.0, -0.36, 0.19, apo + 0.09, 0.36, 1.85, p['navy'], bevel=0.015))
+                parts.append(hbox('knob', apo + 0.09, 0.25, 0.95, apo + 0.12, 0.28, 0.98, p['brass']))
+        for o in parts:
+            if o is not None:
+                tk.rot(o, 0, 0, deg, pivot=(0, 0, 0))
+    # roof: eight painted wedges with a scalloped edge, a lantern knob and a weather vane
+    prof = [(1.78, 2.38), (1.5, 2.62), (0.9, 3.0), (0.4, 3.3), (0.0, 3.45)]
+    striped_cone(0, 0, prof, 8, [p['coral'], p['cream']], sag=0.04, cols=3, name='roof')
+    for k in range(32):
+        a = 2 * math.pi * k / 32
+        blob(V(math.cos(a) * 1.72, math.sin(a) * 1.72, 2.36), V(0.12, 0.12, 0.1), p['coral'] if (k // 4) % 2 == 0 else p['cream'], 6, 4)
+    lathe([(0.0, 3.4), (0.1, 3.42), (0.06, 3.6), (0.0, 3.7)], (0, 0, 0), p['brass'], segs=8)
+    # interior: shelf, jars, till, stool
+    lathe([(0.0, 0.0), (0.14, 0.0), (0.14, 0.03), (0.0, 0.03)], (0, 0, 0.2), p['dark'], segs=10) if False else None
+    hbox('shelf', -0.7, 0.55, 1.35, 0.7, 0.8, 1.4, p['teak'], bevel=0.01)
+    hbox('shelf2', -0.7, 0.55, 1.75, 0.7, 0.8, 1.8, p['teak'], bevel=0.01)
+    for k in range(5):
+        lathe([(0.0, 0.0), (0.06, 0.0), (0.06, 0.15), (0.04, 0.17), (0.04, 0.2), (0.05, 0.22), (0.0, 0.22)], (-0.55 + k * 0.28, 0.68, 1.4), [p['sky'], p['pink'], p['butter'], p['mint'], p['coral']][k], segs=8)
+        lathe([(0.0, 0.0), (0.05, 0.0), (0.05, 0.1), (0.0, 0.1)], (-0.5 + k * 0.25, 0.68, 1.8), [p['mint'], p['butter'], p['pink'], p['sky'], p['cream']][k], segs=8)
+    hbox('till', -0.2, -0.42, 1.06, 0.2, -0.05, 1.3, p['brass'], bevel=0.02) if False else None
+    hbox('till', apo - 0.9, -0.18, 1.06, apo - 0.55, 0.2, 1.28, p['iron'], bevel=0.02)
+    lathe([(0.0, 0.0), (0.18, 0.0), (0.15, 0.0), (0.0, 0.0)], (0, 0, 0), p['dark'], segs=6) if False else None
+    cyl(0.1, 0.1, 0.19, 0.62, 0.17, p['pale'], 0.2, segs=12)
+    cyl(0.1, 0.1, 0.62, 0.68, 0.22, p['coral'], 0.22, segs=12)
+    # sign board over the window, a menu board, flower pots and a little bunting
+    hbox('sign', -0.55, -apo - 0.08, 2.35, 0.55, -apo - 0.02, 2.7, p['navy'], bevel=0.02) if False else None
+    hbox('sign', -0.7, -apo - 0.12, 2.42, 0.7, -apo - 0.04, 2.62, p['navy'], bevel=0.02)
+    hbox('signc', -0.62, -apo - 0.125, 2.46, 0.62, -apo - 0.115, 2.58, p['butter'])
+    hbox('menu', 0.85, -apo - 0.1, 1.15, 1.25, -apo - 0.05, 1.75, p['dark'], bevel=0.015)
+    hbox('menup', 0.88, -apo - 0.11, 1.2, 1.22, -apo - 0.1, 1.7, p['canvas'])
+    for sg in (1, -1):
+        cyl(sg * 0.95, -apo - 0.4, 0.19, 0.5, 0.12, p['coral'], 0.16, segs=10)
+        for k in range(5):
+            blob(V(sg * 0.95 + (k - 2) * 0.05, -apo - 0.4 + ((k % 2) - 0.5) * 0.06, 0.58 + 0.04 * (k % 3)), V(0.07, 0.07, 0.07), [p['pink'], p['butter'], p['cream']][k % 3], 6, 4)
+        blob(V(sg * 0.95, -apo - 0.4, 0.55), V(0.14, 0.14, 0.1), p['leaf'], 8, 5)
+    K.mark('serve', (0, -apo - 0.4, 0.19)); K.mark('stand', (0, 0.0, 0.19)); K.mark('front', (0, -2.2, 0))
+
+
+def city_kiosk_far(tk_):
+    p = pal()
+    lathe([(0.0, 0.0), (1.62, 0.0), (1.62, 0.18), (0.0, 0.18)], (0, 0, 0), p['stone'], segs=8)
+    lathe([(1.45, 0.19), (1.45, 1.95)], (0, 0, 0), p['sage'], segs=8)
+    lathe([(1.45, 1.95), (1.45, 2.35)], (0, 0, 0), p['cream'], segs=8)
+    striped_cone(0, 0, [(1.78, 2.38), (0.9, 3.0), (0.0, 3.45)], 4, [p['coral'], p['cream']], sag=0.0, cols=1)
+
+
+def city_stall(tk_):
+    p = pal()
+    W, D = 2.5, 1.4
+    # posts, back frame, table
+    for sx in (1, -1):
+        for sy, h in ((1, 2.45), (-1, 2.05)):
+            lathe([(0.0, 0.0), (0.04, 0.0), (0.035, 0.1), (0.035, h), (0.04, h), (0.0, h + 0.02)], (sx * (W / 2 - 0.05), sy * (D / 2 - 0.05), 0.0), p['dark'], segs=8)
+    hbox('back', -W / 2 + 0.05, D / 2 - 0.07, 0.0, W / 2 - 0.05, D / 2 - 0.04, 1.15, p['pale'], bevel=0.01)
+    for k in range(-5, 6):
+        hbox('plank', k * 0.21 - 0.095, D / 2 - 0.095, 0.0, k * 0.21 + 0.095, D / 2 - 0.07, 1.15, p['teak'], bevel=0.004)
+    hbox('table', -W / 2, -0.55, 0.78, W / 2, 0.45, 0.84, p['teak'], bevel=0.015)
+    hbox('apron', -W / 2 + 0.04, -0.55, 0.0, W / 2 - 0.04, -0.5, 0.78, p['coral'], bevel=0.01)
+    for sx in (1, -1):
+        hbox('tleg', sx * (W / 2 - 0.1) - 0.04, -0.5, 0.0, sx * (W / 2 - 0.1) + 0.04, 0.4, 0.78, p['dark'], bevel=0.008)
+    hbox('shelf', -W / 2 + 0.06, 0.45, 0.0, W / 2 - 0.06, D / 2 - 0.07, 0.12, p['dark']) if False else None
+    hbox('lowshelf', -W / 2 + 0.1, -0.45, 0.3, W / 2 - 0.1, 0.4, 0.34, p['pale'])
+    # striped awning: sloped, with a scalloped front valance, an eave bar and hanging lamp
+    n = 14
+    xs = [-W / 2 - 0.12 + (W + 0.24) * i / n for i in range(n + 1)]
+    for i in range(n):
+        m = [p['coral'], p['cream']][i % 2]
+        pts = [(D / 2 + 0.1, 2.5), (0.0, 2.38), (-D / 2 - 0.3, 2.06), (-D / 2 - 0.3, 2.02), (0.0, 2.34), (D / 2 + 0.1, 2.46)]
+        extrude('awn', pts, 'x', xs[i], xs[i + 1], m, 50)
+        blob(V((xs[i] + xs[i + 1]) / 2, -D / 2 - 0.3, 1.97), V((xs[i + 1] - xs[i]) / 2, 0.015, 0.09), m, 8, 4)
+    rod(V((-W / 2 - 0.12, -D / 2 - 0.3, 2.04)), V((W / 2 + 0.12, -D / 2 - 0.3, 2.04)), 0.014, p['dark'], 5)
+    rod(V((0, 0, 2.37)), V((0, 0, 2.15)), 0.007, p['iron'], 4)
+    lathe([(0.0, 0.0), (0.08, 0.04), (0.07, 0.14), (0.0, 0.16)], (0, 0, 1.98), p['lamp'], segs=8)
+    # goods: three crates of produce, a scale, jars and a price board
+    cols = [p['coral'], p['butter'], p['leaf'], p['pink'], p['mint'], p['sky']]
+    for ci, (cx, cc) in enumerate(((-0.8, 0), (0.0, 1), (0.8, 2))):
+        x0, x1, y0, y1, z0 = cx - 0.34, cx + 0.34, -0.4, 0.05, 0.84
+        hbox('cb', x0, y0, z0, x1, y1, z0 + 0.03, p['pale'])
+        for k in range(3):
+            z = z0 + 0.03 + k * 0.05
+            hbox('cs', x0, y0, z, x1, y0 + 0.02, z + 0.04, p['pale']); hbox('cs', x0, y1 - 0.02, z, x1, y1, z + 0.04, p['pale'])
+            hbox('cs', x0, y0, z, x0 + 0.02, y1, z + 0.04, p['pale']); hbox('cs', x1 - 0.02, y0, z, x1, y1, z + 0.04, p['pale'])
+        for q in range(9):
+            fx = x0 + 0.1 + (q % 3) * 0.14
+            fy = y0 + 0.09 + (q // 3) * 0.13
+            blob(V(fx, fy, z0 + 0.12 + 0.02 * (q % 2)), V(0.062, 0.062, 0.058), [cols[(cc * 2) % 6], cols[(cc * 2 + 1) % 6]][q % 2], 8, 4)
+    # a big pumpkin and a basket on the low shelf
+    blob(V(-0.7, 0.0, 0.42), V(0.17, 0.17, 0.12), p['coral'], 8, 5)
+    cyl(0.6, 0.0, 0.34, 0.5, 0.14, p['pale'], 0.18, segs=10)
+    for k in range(4):
+        blob(V(0.58 + (k % 2) * 0.1, (k // 2) * 0.1 - 0.05, 0.54), V(0.06, 0.06, 0.06), p['butter'], 6, 4)
+    hbox('board', 0.4, 0.38, 0.88, 0.95, 0.42, 1.18, p['navy'], bevel=0.01)
+    hbox('boardp', 0.43, 0.375, 0.92, 0.92, 0.38, 1.14, p['canvas'])
+    for k in range(3):
+        lathe([(0.0, 0.0), (0.05, 0.0), (0.05, 0.12), (0.03, 0.14), (0.0, 0.14)], (-1.05 + k * 0.1, 0.25, 0.84), [p['pink'], p['sky'], p['butter']][k], segs=8)
+    # little balance scale
+    rod(V((0.1, 0.3, 0.84)), V((0.1, 0.3, 1.1)), 0.012, p['brass'], 5)
+    rod(V((-0.05, 0.3, 1.1)), V((0.25, 0.3, 1.1)), 0.008, p['brass'], 4)
+    for sx in (-0.05, 0.25):
+        lathe([(0.0, 0.0), (0.06, 0.03), (0.0, 0.03)], (sx, 0.3, 0.98), p['brass'], segs=8)
+    K.mark('serve', (0, -0.9, 0)); K.mark('stand', (0, 0.0, 0)); K.mark('front', (0, -1.2, 0))
+
+
+def city_cafe_set(tk_):
+    p = pal()
+    iron = p['iron']
+    # round table: marble top on a cast pedestal; the pole of the parasol goes through its middle
+    lathe([(0.0, 0.0), (0.23, 0.0), (0.24, 0.03), (0.16, 0.08), (0.05, 0.18), (0.04, 0.68), (0.07, 0.72), (0.0, 0.72)], (0, 0, 0), iron, segs=14)
+    lathe([(0.0, 0.72), (0.34, 0.72), (0.36, 0.745), (0.35, 0.765), (0.0, 0.765)], (0, 0, 0), p['sage'], segs=24)
+    lathe([(0.0, 0.76), (0.34, 0.76), (0.34, 0.785), (0.0, 0.785)], (0, 0, 0), p['stone'], segs=24)
+    lathe([(0.02, 0.0), (0.02, 2.4)], (0, 0, 0), p['dark'], segs=6) if False else None
+    rod(V((0, 0, 0.7)), V((0, 0, 2.38)), 0.017, p['dark'], 8)
+    # the parasol canopy: eight wedges
+    prof = [(1.3, 2.0), (1.1, 2.2), (0.6, 2.38), (0.2, 2.47), (0.0, 2.5)]
+    striped_cone(0, 0, prof, 8, [p['sky'], p['cream']], sag=0.05, cols=3, name='para')
+    for k in range(16):
+        a = 2 * math.pi * k / 16
+        blob(V(math.cos(a) * 1.28, math.sin(a) * 1.28, 1.98), V(0.12, 0.12, 0.07), p['sky'] if (k // 2) % 2 == 0 else p['cream'], 6, 4)
+    lathe([(0.0, 2.45), (0.05, 2.48), (0.0, 2.6)], (0, 0, 0), p['brass'], segs=6)
+    for k in range(8):
+        a = 2 * math.pi * k / 8
+        rod(V((0, 0, 2.38)), V((math.cos(a) * 1.15, math.sin(a) * 1.15, 2.05)), 0.007, p['iron'], 4)
+    # two bistro chairs: bentwood back loop, round seat, four legs, crossed ring
+    for ang in (-90 - 40, -90 + 40) if False else (-35, 215):
+        a = math.radians(ang)
+        cx, cy = math.cos(a) * 0.74, math.sin(a) * 0.74
+        fx, fy = -math.cos(a), -math.sin(a)      # facing the table
+        sx, sy = -fy, fx
+        sc = V(cx, cy, 0.0)
+
+        def L(f, s, z):
+            return V(cx + fx * f + sx * s, cy + fy * f + sy * s, z)
+        lathe([(0.0, 0.0), (0.2, 0.0), (0.21, 0.025), (0.0, 0.025)], (cx, cy, 0.44), p['pale'], segs=16)
+        tk.soft('seat', cx - 0.15, cy - 0.15, 0.465, cx + 0.15, cy + 0.15, 0.495, p['coral'], C(), r=0.03, puff=0.012, cuts=4)
+        for f, s in ((0.15, 0.15), (0.15, -0.15), (-0.15, 0.15), (-0.15, -0.15)):
+            top = L(f, s, 0.44)
+            bot = L(f * 1.5, s * 1.5, 0.0)
+            rod(bot, top, 0.014, iron, 6)
+        tk.arc('ring', (cx, cy, 0.22), 0.2, 0, 360, 0.008, iron, C(), plane='xy', steps=12, segs=4)
+        # back: a bent loop through two rear posts
+        back = [L(-0.16, 0.16, 0.45), L(-0.18, 0.16, 0.7), L(-0.2, 0.1, 0.88), L(-0.21, 0.0, 0.92), L(-0.2, -0.1, 0.88), L(-0.18, -0.16, 0.7), L(-0.16, -0.16, 0.45)]
+        tube(back, 0.014, iron, 6)
+        tube([L(-0.18, -0.15, 0.62), L(-0.2, 0.0, 0.66), L(-0.18, 0.15, 0.62)], 0.012, iron, 5)
+        tube([L(-0.19, -0.09, 0.78), L(-0.2, 0.0, 0.8), L(-0.19, 0.09, 0.78)], 0.012, iron, 5)
+    K.mark('seat_0', (math.cos(math.radians(-35)) * 0.74, math.sin(math.radians(-35)) * 0.74, 0.5)); K.mark('seat_1', (math.cos(math.radians(215)) * 0.74, math.sin(math.radians(215)) * 0.74, 0.5)); K.mark('front', (0, -1.4, 0))
+
+
+def city_cafe_set_far(tk_):
+    p = pal()
+    lathe([(0.24, 0.0), (0.05, 0.2), (0.04, 0.72), (0.36, 0.72), (0.0, 0.78)], (0, 0, 0), p['sage'], segs=6)
+    rod(V((0, 0, 0.7)), V((0, 0, 2.4)), 0.02, p['dark'], 4)
+    striped_cone(0, 0, [(1.3, 2.0), (0.6, 2.38), (0.0, 2.5)], 4, [p['sky'], p['cream']], sag=0.0, cols=1)
+    for ang in (-35, 215):
+        a = math.radians(ang)
+        hbox('f_ch', math.cos(a) * 0.74 - 0.17, math.sin(a) * 0.74 - 0.17, 0.0, math.cos(a) * 0.74 + 0.17, math.sin(a) * 0.74 + 0.17, 0.5, p['coral'])
+
+
+def city_parasol_beach(tk_):
+    p = pal()
+    # a sand mound, the pole, a big striped canopy tilted a little, and two loungers either side
+    lathe([(0.0, 0.0), (1.6, 0.0), (1.5, 0.05), (0.6, 0.12), (0.0, 0.14)], (0, 0, 0), p['sand'], segs=20)
+    rod(V((0, 0, 0.1)), V((0.0, 0.0, 2.55)), 0.028, p['pale'], 8)
+    rod(V((0, 0, 1.0)), V((0, 0, 1.06)), 0.04, p['brass'], 8)
+    prof = [(1.35, 2.05), (1.15, 2.28), (0.65, 2.48), (0.22, 2.6), (0.0, 2.63)]
+    striped_cone(0, 0, prof, 8, [p['coral'], p['cream']], sag=0.06, cols=3, name='para')
+    for k in range(16):
+        a = 2 * math.pi * k / 16
+        blob(V(math.cos(a) * 1.32, math.sin(a) * 1.32, 2.03), V(0.13, 0.13, 0.07), p['coral'] if (k // 2) % 2 == 0 else p['cream'], 6, 4)
+    lathe([(0.0, 2.6), (0.06, 2.63), (0.0, 2.78)], (0, 0, 0), p['brass'], segs=6)
+    for k in range(8):
+        a = 2 * math.pi * k / 8
+        rod(V((0, 0, 2.5)), V((math.cos(a) * 1.25, math.sin(a) * 1.25, 2.1)), 0.006, p['iron'], 4)
+    for sx in (-1, 1):
+        x = sx * 0.62
+        # lounger: frame on four legs, a sling of cloth, the back raised, a pillow
+        hbox('sling', x - 0.28, -0.9, 0.3, x + 0.28, 0.35, 0.34, p['sky'], bevel=0.012)
+        for sg in (1, -1):
+            rod(V((x + sg * 0.3, -0.9, 0.32)), V((x + sg * 0.3, 0.35, 0.32)), 0.017, p['pale'], 6)
+            rod(V((x + sg * 0.3, -0.9, 0.32)), V((x + sg * 0.3, -0.9, 0.0)), 0.017, p['pale'], 6)
+            rod(V((x + sg * 0.3, 0.35, 0.32)), V((x + sg * 0.3, 0.35, 0.0)), 0.017, p['pale'], 6)
+            rod(V((x + sg * 0.3, 0.35, 0.32)), V((x + sg * 0.3, 0.75, 0.62)), 0.017, p['pale'], 6)
+        tk.soft('back', x - 0.28, 0.33, 0.3, x + 0.28, 0.78, 0.66, p['sky'], C(), r=0.02, puff=0.01, cuts=3) if False else None
+        bk = hbox('backs', x - 0.28, 0.35, 0.32, x + 0.28, 0.375, 0.7, p['sky'], bevel=0.01)
+        tk.rot(bk, -35, 0, 0, pivot=(x, 0.35, 0.32))
+        tk.soft('pillow', x - 0.2, 0.52, 0.5, x + 0.2, 0.7, 0.62, p['cream'], C(), r=0.04, puff=0.025, cuts=4)
+        # a towel stripe along the sling
+        for q in range(3):
+            hbox('str', x - 0.28, -0.7 + q * 0.2, 0.34, x + 0.28, -0.65 + q * 0.2, 0.343, p['cream'])
+    C().objects[:] if False else None
+    K.mark('seat_0', (-0.62, -0.1, 0.34)); K.mark('seat_1', (0.62, -0.1, 0.34)); K.mark('front', (0, -1.6, 0))
+
+
+def city_parasol_beach_far(tk_):
+    p = pal()
+    rod(V((0, 0, 0.1)), V((0, 0, 2.6)), 0.03, p['pale'], 4)
+    striped_cone(0, 0, [(1.35, 2.05), (0.65, 2.48), (0.0, 2.63)], 4, [p['coral'], p['cream']], sag=0.0, cols=1)
+    for sx in (-1, 1):
+        hbox('f_lng', sx * 0.62 - 0.3, -0.9, 0.0, sx * 0.62 + 0.3, 0.75, 0.34, p['sky'])
+    lathe([(0.0, 0.0), (1.6, 0.0), (0.0, 0.14)], (0, 0, 0), p['sand'], segs=6)
+
+
+def city_lifeguard(tk_):
+    p = pal()
+    pink, cream, mint, wood = p['pink'], p['cream'], p['mint'], p['pale']
+    ZD = 1.3          # deck height
+    # stilts and braces
+    for sx in (1, -1):
+        for sy in (1, -1):
+            lathe([(0.0, -0.3), (0.09, -0.3), (0.1, 0.0), (0.095, ZD), (0.0, ZD + 0.02)], (sx * 1.0, sy * 0.9, 0.0), p['dark'], segs=10)
+    for z0, z1 in ((0.2, 1.1), (1.1, 0.2)):
+        for sy in (1, -1):
+            rod(V((-1.0, sy * 0.9, z0)), V((1.0, sy * 0.9, z1)), 0.028, wood, 6)
+        for sx in (1, -1):
+            rod(V((sx * 1.0, -0.9, z0)), V((sx * 1.0, 0.9, z1)), 0.028, wood, 6)
+    # deck, with planks, an edge board and a railing round three sides
+    hbox('deck', -1.2, -1.1, ZD - 0.08, 1.2, 1.1, ZD, p['teak'], bevel=0.01)
+    for k in range(-5, 6):
+        hbox('pl', -1.2, k * 0.2 - 0.002, ZD, 1.2, k * 0.2 + 0.002, ZD + 0.004, p['dark'])
+    for sx in (-1.2, 1.2):
+        hbox('edge', sx - 0.03, -1.1, ZD - 0.2, sx + 0.03, 1.1, ZD - 0.08, cream)
+    hbox('edgef', -1.2, -1.13, ZD - 0.2, 1.2, -1.07, ZD - 0.08, cream)
+    hbox('edgeb', -1.2, 1.07, ZD - 0.2, 1.2, 1.13, ZD - 0.08, cream)
+    # cabin: walls with the front open as a serving window, door on the right wall, pitched roof
+    X0, X1, Y0, Y1 = -0.85, 0.85, -0.2, 0.9
+    zc = ZD + 1.45
+    hbox('floor', X0, Y0, ZD, X1, Y1, ZD + 0.03, p['dark'])
+    hbox('back', X0, Y1 - 0.06, ZD, X1, Y1, zc, pink, bevel=0.008)
+    for sx in (X0, X1 - 0.06):
+        hbox('side', sx, Y0, ZD, sx + 0.06, Y1, zc, pink, bevel=0.008)
+    hbox('fl', X0, Y0, ZD, X1, Y0 + 0.06, ZD + 0.85, pink, bevel=0.008)
+    hbox('fh', X0, Y0, ZD + 1.25, X1, Y0 + 0.06, zc, pink, bevel=0.008)
+    for sx in (X0, X1 - 0.14):
+        hbox('fp', sx, Y0, ZD + 0.85, sx + 0.14, Y0 + 0.06, ZD + 1.25, pink, bevel=0.008)
+    hbox('sill', X0 + 0.14, Y0 - 0.18, ZD + 0.85, X1 - 0.14, Y0 + 0.06, ZD + 0.9, cream, bevel=0.01)
+    # white boards over the pink, as stripes
+    for k in range(6):
+        z = ZD + 0.15 + k * 0.2
+        if z + 0.06 < ZD + 0.85 or z > ZD + 1.25:
+            hbox('band', X0 - 0.01, Y1 - 0.065, z, X1 + 0.01, Y1 + 0.005, z + 0.07, cream) if k % 2 == 0 else None
+    for z in (ZD + 0.1, ZD + 1.38):
+        hbox('trim', X0 - 0.02, Y0 - 0.02, z, X1 + 0.02, Y0 + 0.07, z + 0.07, cream, bevel=0.008)
+    # shutter flap held up on two stays, a window in each side
+    hbox('shutter', X0 + 0.1, Y0 - 0.55, ZD + 1.38, X1 - 0.1, Y0 - 0.5, ZD + 1.43, mint, bevel=0.01)
+    for sx in (X0 + 0.14, X1 - 0.14):
+        rod(V((sx, Y0 - 0.52, ZD + 1.4)), V((sx, Y0 - 0.02, ZD + 1.1)), 0.01, p['iron'], 4)
+    for sx in (X0 - 0.0, X1 - 0.07):
+        hbox('sw', sx, 0.1, ZD + 0.85, sx + 0.07, 0.6, ZD + 1.3, p['glass'])
+        hbox('swf', sx - 0.01, 0.06, ZD + 0.82, sx + 0.08, 0.64, ZD + 0.88, cream)
+    # roof: two sloping boards, with an eave overhang and a ridge cap
+    extrude('roof', [(-1.1, zc), (0.0, zc + 0.7), (1.1, zc), (1.1, zc - 0.07), (0.0, zc + 0.62), (-1.1, zc - 0.07)], 'y', -0.0 - 0.0, 0.0, mint, 0) if False else None
+    extrude('roof', [(Y0 - 0.55, zc), (0.35, zc + 0.62), (Y1 + 0.35, zc), (Y1 + 0.35, zc - 0.07), (0.35, zc + 0.55), (Y0 - 0.55, zc - 0.07)], 'x', X0 - 0.3, X1 + 0.3, mint, 40) if False else None
+    extrude('roof', [(Y0 - 0.6, zc - 0.02), (0.35, zc + 0.62), (Y1 + 0.4, zc - 0.02), (Y1 + 0.4, zc - 0.09), (0.35, zc + 0.54), (Y0 - 0.6, zc - 0.09)], 'x', X0 - 0.3, X1 + 0.3, mint, 40)
+    extrude('gable', [(Y0, zc), (0.35, zc + 0.52), (Y1, zc)], 'x', X0 - 0.0, X0 + 0.06, pink, 0)
+    extrude('gable', [(Y0, zc), (0.35, zc + 0.52), (Y1, zc)], 'x', X1 - 0.06, X1, pink, 0)
+    for k in range(7):
+        blob(V(X0 - 0.3 + (X1 - X0 + 0.6) * k / 6, Y0 - 0.6, zc - 0.09), V(0.1, 0.02, 0.07), cream, 6, 3) if False else None
+    # the cross sign, a lifebuoy and a flag pole with a flag
+    hbox('crs', -0.12, Y0 - 0.1, zc + 0.05, 0.12, Y0 - 0.04, zc + 0.5, cream, bevel=0.01) if False else None
+    hbox('cross1', -0.05, Y0 - 0.08, zc - 0.28, 0.05, Y0 - 0.02, zc - 0.05, p['red'])
+    hbox('cross2', -0.12, Y0 - 0.08, zc - 0.2, 0.12, Y0 - 0.02, zc - 0.13, p['red'])
+    lathe([(0.0, 0.0), (0.2, 0.0), (0.2, 0.06), (0.0, 0.06)], (X1 + 0.09, 0.45, ZD + 1.1), p['red'], axis='x', segs=14) if False else None
+    tk.arc('buoy', (X1 + 0.1, 0.5, ZD + 0.6), 0.2, 0, 360, 0.055, p['red'], C(), plane='yz', steps=16, segs=8)
+    for q in range(4):
+        a = q * math.pi / 2 + 0.4
+        tk.arc('bandb', (X1 + 0.1, 0.5 + 0.2 * math.cos(a), ZD + 0.6 + 0.2 * math.sin(a)), 0.01, 0, 360, 0.0, cream, C(), plane='yz', steps=2, segs=3) if False else None
+    rod(V((0.75, 0.82, zc)), V((0.75, 0.82, zc + 1.05)), 0.02, p['iron'], 6)
+    flag = bmesh.new()
+    fq = ((0.75, 0.82, zc + 1.0), (0.75, 0.82, zc + 0.62), (0.75, 1.32, zc + 0.68), (0.75, 1.3, zc + 0.98))
+    flag.faces.new([flag.verts.new(V(q)) for q in fq]); flag.faces.new([flag.verts.new(V(q)) for q in reversed(fq)])
+    mesh('flag', flag, p['red'], 0)
+    # stairs up the +x side: six steps, stringers, handrail
+    for k in range(6):
+        hbox('step', 1.2 + (5 - k) * 0.17, -0.45, 0.0 + k * 0.215 + 0.0, 1.2 + (6 - k) * 0.17 + 0.0, 0.45, 0.04 + k * 0.215 + 0.05, p['teak'], bevel=0.008) if False else None
+    for k in range(6):
+        z = 0.2 + k * 0.185
+        hbox('step', 1.2 + (5 - k) * 0.28, -0.45, z, 1.2 + (6 - k) * 0.28, 0.45, z + 0.045, p['teak'], bevel=0.008)
+    for sg in (1, -1):
+        rod(V((2.88, sg * 0.46, 0.1)), V((1.2, sg * 0.46, ZD - 0.05)), 0.03, wood, 6)
+        rod(V((2.75, sg * 0.46, 0.5)), V((1.25, sg * 0.46, ZD + 0.85)), 0.022, wood, 6)
+        rod(V((2.75, sg * 0.46, 0.0)), V((2.75, sg * 0.46, 0.5)), 0.022, wood, 6)
+        rod(V((1.25, sg * 0.46, ZD)), V((1.25, sg * 0.46, ZD + 0.85)), 0.022, wood, 6)
+    # deck railing across the front and the back corner, a bench in front of the cabin
+    for sx in (-1.2, 1.2):
+        for sy in (-1.1, 1.1):
+            rod(V((sx, sy, ZD)), V((sx, sy, ZD + 0.9)), 0.028, wood, 6)
+    for z in (ZD + 0.9, ZD + 0.5):
+        rod(V((-1.2, -1.1, z)), V((1.2, -1.1, z)), 0.022, wood, 6)
+        rod(V((-1.2, 1.1, z)), V((1.2, 1.1, z)), 0.022, wood, 6)
+        rod(V((-1.2, -1.1, z)), V((-1.2, 1.1, z)), 0.022, wood, 6)
+    hbox('bseat', -0.7, -0.78, ZD + 0.4, 0.7, -0.45, ZD + 0.44, wood, bevel=0.01)
+    for sx in (-0.6, 0.6):
+        hbox('bleg', sx - 0.03, -0.75, ZD, sx + 0.03, -0.48, ZD + 0.4, wood)
+    # surfboards stood against the back
+    for k, c in enumerate((p['sky'], p['butter'], p['coral'])):
+        blob(V(-0.65 + k * 0.2, 1.0, ZD + 0.9), V(0.075, 0.03, 0.85), c, 8, 5)
+    K.mark('stand', (0, 0.3, ZD + 0.03)); K.mark('watch', (0, -0.8, ZD)); K.mark('front', (0, -1.6, 0))
+
+
+def city_lifeguard_far(tk_):
+    p = pal()
+    for sx in (1, -1):
+        for sy in (1, -1):
+            cyl(sx * 1.0, sy * 0.9, -0.3, 1.3, 0.09, p['dark'], segs=4)
+    hbox('f_deck', -1.2, -1.1, 1.22, 1.2, 1.1, 1.3, p['teak'])
+    hbox('f_cab', -0.85, -0.2, 1.3, 0.85, 0.9, 2.75, p['pink'])
+    extrude('f_roof', [(-0.8, 2.73), (0.35, 3.37), (1.3, 2.73)], 'x', -1.15, 1.15, p['mint'], 0)
+    rod(V((0.75, 0.82, 2.75)), V((0.75, 0.82, 3.8)), 0.03, p['iron'], 4)
+    hbox('f_st', 1.2, -0.45, 0.2, 2.8, 0.45, 1.3, p['teak'])
+
+
+def city_bench_prom(tk_):
+    p = pal()
+    iron, teak = p['sage'], p['teak']
+    # the cast ends: legs and arms drawn in the y-z plane at x = +-0.8 as swept tubes, with a rosette in each back
+    for sx in (-0.78, 0.78):
+        tube([V(sx, -0.26, 0.0), V(sx, -0.24, 0.12), V(sx, -0.25, 0.3), V(sx, -0.24, 0.44)], 0.024, iron, 8)
+        tube([V(sx, 0.3, 0.0), V(sx, 0.27, 0.2), V(sx, 0.26, 0.44), V(sx, 0.3, 0.7), V(sx, 0.34, 0.92)], 0.024, iron, 8)
+        tube([V(sx, -0.24, 0.44), V(sx, -0.1, 0.43), V(sx, 0.12, 0.42), V(sx, 0.26, 0.44)], 0.022, iron, 6)
+        tube([V(sx, -0.24, 0.44), V(sx, -0.27, 0.58), V(sx, -0.22, 0.68), V(sx, -0.1, 0.66), V(sx, 0.15, 0.62), V(sx, 0.28, 0.62)], 0.02, iron, 6)
+        tk.arc('scroll', (sx, -0.2, 0.74), 0.06, 100, 380, 0.014, iron, C(), plane='yz', steps=8, segs=4) if False else None
+        lathe([(0.0, 0.0), (0.12, 0.0), (0.14, 0.015), (0.0, 0.025)], (sx - 0.0125, 0.29, 0.62), iron, axis='x', segs=14)
+        for z in (0.0, 0.0):
+            lathe([(0.0, 0.0), (0.05, 0.0), (0.06, 0.02), (0.0, 0.02)], (sx - 0.01, -0.26, 0.0), iron, axis='x', segs=8) if False else None
+        blob(V(sx, -0.26, 0.015), V(0.05, 0.05, 0.02), iron, 8, 4)
+        blob(V(sx, 0.3, 0.015), V(0.05, 0.05, 0.02), iron, 8, 4)
+    for k in range(5):
+        y = -0.24 + k * 0.1
+        hbox('sl', -0.88, y, 0.43 - 0.0, 0.88, y + 0.085, 0.475, teak, bevel=0.01)
+    for k in range(4):
+        z = 0.54 + k * 0.1
+        hbox('bk', -0.88, 0.285 + 0.02 * k, z, 0.88, 0.31 + 0.02 * k, z + 0.08, teak, bevel=0.006)
+    rod(V((-0.78, -0.2, 0.3)), V((0.78, -0.2, 0.3)), 0.014, iron, 6)
+    rod(V((-0.78, 0.26, 0.3)), V((0.78, 0.26, 0.3)), 0.014, iron, 6)
+    for sx in (-0.84, 0.84):
+        hbox('endcap', sx - 0.02, -0.12, 0.62, sx + 0.02, 0.0, 0.7, iron, bevel=0.01)
+    K.mark('seat_0', (-0.45, 0.0, 0.475)); K.mark('seat_1', (0.0, 0.0, 0.475)); K.mark('seat_2', (0.45, 0.0, 0.475)); K.mark('front', (0, -0.6, 0))
+
+
+def city_planter(tk_):
+    p = pal()
+    st, st2 = p['stone'], p['stone2']
+    hbox('foot', -0.6, -0.27, 0.0, 0.6, 0.27, 0.07, st2, bevel=0.015)
+    hbox('plinth', -0.58, -0.25, 0.07, 0.58, 0.25, 0.14, st, bevel=0.012)
+    hbox('body', -0.55, -0.22, 0.14, 0.55, 0.22, 0.46, st, bevel=0.01)
+    # recessed panels on the faces
+    for k in range(3):
+        x = -0.36 + k * 0.36
+        hbox('pan', x - 0.13, -0.232, 0.2, x + 0.13, -0.215, 0.4, st2, bevel=0.01)
+        hbox('pan', x - 0.13, 0.215, 0.2, x + 0.13, 0.232, 0.4, st2, bevel=0.01)
+    for sx in (-1, 1):
+        hbox('pan', sx * 0.55, -0.12, 0.2, sx * 0.55 + sx * 0.012, 0.12, 0.4, st2, bevel=0.01)
+    hbox('cap', -0.6, -0.27, 0.46, 0.6, 0.27, 0.53, st, bevel=0.02)
+    hbox('capin', -0.5, -0.17, 0.5, 0.5, 0.17, 0.54, p['soil'])
+    # planting: a mound of leaves and many flowers on stalks
+    for k in range(7):
+        blob(V(-0.42 + k * 0.14, ((k % 2) - 0.5) * 0.1, 0.62), V(0.15, 0.15, 0.13), p['leaf'] if k % 2 else p['leaf2'], 8, 5)
+    cols = [p['pink'], p['butter'], p['coral'], p['cream'], p['sky']]
+    random.seed(7)
+    for k in range(26):
+        x = -0.46 + 0.92 * random.random()
+        y = -0.12 + 0.24 * random.random()
+        z = 0.7 + 0.2 * random.random()
+        rod(V((x * 0.9, y * 0.9, 0.55)), V((x, y, z)), 0.007, p['leaf2'], 4)
+        blob(V((x, y, z + 0.015)), V(0.045, 0.045, 0.035), cols[k % 5], 6, 4)
+        blob(V((x, y, z + 0.035)), V(0.02, 0.02, 0.012), p['butter'], 4, 3)
+    K.mark('front', (0, -0.5, 0))

@@ -1,0 +1,19 @@
+{
+ "id": "city_parasol_beach_far",
+ "cat": "city",
+ "size": [
+  3.2,
+  2.771,
+  2.63
+ ],
+ "tris": 72,
+ "tris_modelled": 72,
+ "materials": {
+  "wood_city_pale": "#D9B98A",
+  "paint_city_coral": "#E8917F",
+  "paint_city_cream": "#F2E8CF",
+  "paint_city_sky": "#8DB8DE",
+  "stone_city_sand": "#E9D7A8"
+ },
+ "marks": {}
+}

@@ -1,0 +1,37 @@
+{
+ "id": "city_parasol_beach",
+ "cat": "city",
+ "size": [
+  3.2,
+  3.2,
+  2.78
+ ],
+ "tris": 2236,
+ "tris_modelled": 2236,
+ "materials": {
+  "stone_city_sand": "#E9D7A8",
+  "wood_city_pale": "#D9B98A",
+  "metal_city_brass": "#CFA95C",
+  "paint_city_coral": "#E8917F",
+  "paint_city_cream": "#F2E8CF",
+  "metal_city_iron": "#3B3F4A",
+  "paint_city_sky": "#8DB8DE"
+ },
+ "marks": {
+  "seat_0": [
+   0.306,
+   0.122,
+   0.531
+  ],
+  "seat_1": [
+   0.694,
+   0.122,
+   0.531
+  ],
+  "front": [
+   0.5,
+   0.0,
+   1.0
+  ]
+ }
+}

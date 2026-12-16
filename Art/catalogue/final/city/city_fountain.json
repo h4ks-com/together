@@ -1,0 +1,23 @@
+{
+ "id": "city_fountain",
+ "cat": "city",
+ "size": [
+  3.647,
+  3.66,
+  3.26
+ ],
+ "tris": 4090,
+ "tris_modelled": 4090,
+ "materials": {
+  "stone_city_cream": "#E6DCC6",
+  "glass_city_water": "#BFE3EA",
+  "stone_city_grey": "#B9B5AE"
+ },
+ "marks": {
+  "front": [
+   0.5,
+   0.0,
+   1.046
+  ]
+ }
+}

@@ -6148,6 +6148,174 @@
    "p": "three metres of promenade balustrade",
    "size": 3.0,
    "faces": 3000
+  },
+  {
+   "id": "pool_ladder",
+   "cat": "pool",
+   "p": "chrome pool ladder that hooks over the edge",
+   "size": 2.089,
+   "faces": 4000
+  },
+  {
+   "id": "pool_board",
+   "cat": "pool",
+   "p": "springboard on its stand",
+   "size": 2.852,
+   "faces": 4000
+  },
+  {
+   "id": "pool_slide",
+   "cat": "pool",
+   "p": "curved pool slide with ladder",
+   "size": 4.968,
+   "faces": 4000
+  },
+  {
+   "id": "pool_light",
+   "cat": "pool",
+   "p": "underwater pool light, flat to a wall",
+   "size": 0.252,
+   "faces": 2000
+  },
+  {
+   "id": "pool_lounger",
+   "cat": "pool",
+   "p": "pool lounger with adjustable back",
+   "size": 2.11,
+   "faces": 4000
+  },
+  {
+   "id": "pool_ring",
+   "cat": "pool",
+   "p": "inflatable swim ring",
+   "size": 0.91,
+   "faces": 3000
+  },
+  {
+   "id": "pool_lilo",
+   "cat": "pool",
+   "p": "inflatable air mattress",
+   "size": 1.9,
+   "faces": 3000
+  },
+  {
+   "id": "pool_ball",
+   "cat": "pool",
+   "p": "beach ball",
+   "size": 0.4,
+   "faces": 2000
+  },
+  {
+   "id": "pool_steps",
+   "cat": "pool",
+   "p": "a flight of four broad pool steps going down",
+   "size": 2.26,
+   "faces": 4000
+  },
+  {
+   "id": "pool_shower",
+   "cat": "pool",
+   "p": "outdoor pool shower",
+   "size": 2.339,
+   "faces": 4000
+  },
+  {
+   "id": "pool_parasol",
+   "cat": "pool",
+   "p": "pool parasol on a weighted base",
+   "size": 2.631,
+   "faces": 4000
+  },
+  {
+   "id": "city_fountain",
+   "cat": "city",
+   "p": "tiered stone fountain",
+   "size": 3.2,
+   "faces": 6000
+  },
+  {
+   "id": "city_fountain_far",
+   "cat": "city",
+   "p": "tiered stone fountain (far version)",
+   "size": 3.2,
+   "faces": 150
+  },
+  {
+   "id": "city_kiosk",
+   "cat": "city",
+   "p": "small round kiosk",
+   "size": 3.0,
+   "faces": 8000
+  },
+  {
+   "id": "city_kiosk_far",
+   "cat": "city",
+   "p": "small round kiosk (far version)",
+   "size": 3.0,
+   "faces": 150
+  },
+  {
+   "id": "city_stall",
+   "cat": "city",
+   "p": "market stall with striped awning",
+   "size": 2.6,
+   "faces": 6000
+  },
+  {
+   "id": "city_cafe_set",
+   "cat": "city",
+   "p": "cafe table, two chairs and a parasol",
+   "size": 2.6,
+   "faces": 5000
+  },
+  {
+   "id": "city_cafe_set_far",
+   "cat": "city",
+   "p": "cafe table, two chairs and a parasol (far version)",
+   "size": 2.6,
+   "faces": 150
+  },
+  {
+   "id": "city_parasol_beach",
+   "cat": "city",
+   "p": "beach parasol with two loungers",
+   "size": 2.8,
+   "faces": 5000
+  },
+  {
+   "id": "city_parasol_beach_far",
+   "cat": "city",
+   "p": "beach parasol with two loungers (far version)",
+   "size": 2.8,
+   "faces": 150
+  },
+  {
+   "id": "city_lifeguard",
+   "cat": "city",
+   "p": "pastel beach lifeguard hut on stilts",
+   "size": 3.6,
+   "faces": 8000
+  },
+  {
+   "id": "city_lifeguard_far",
+   "cat": "city",
+   "p": "pastel beach lifeguard hut on stilts (far version)",
+   "size": 3.6,
+   "faces": 150
+  },
+  {
+   "id": "city_bench_prom",
+   "cat": "city",
+   "p": "promenade bench",
+   "size": 1.9,
+   "faces": 3000
+  },
+  {
+   "id": "city_planter",
+   "cat": "city",
+   "p": "stone planter with flowers",
+   "size": 1.2,
+   "faces": 3000
   }
  ]
 }

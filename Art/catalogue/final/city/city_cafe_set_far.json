@@ -1,0 +1,19 @@
+{
+ "id": "city_cafe_set_far",
+ "cat": "city",
+ "size": [
+  2.6,
+  2.6,
+  2.5
+ ],
+ "tris": 106,
+ "tris_modelled": 106,
+ "materials": {
+  "paint_city_sage": "#8FBFB0",
+  "wood_city_dark": "#6B4A36",
+  "paint_city_sky": "#8DB8DE",
+  "paint_city_cream": "#F2E8CF",
+  "paint_city_coral": "#E8917F"
+ },
+ "marks": {}
+}

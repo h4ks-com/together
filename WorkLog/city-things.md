@@ -22,6 +22,8 @@ models (category `city`), in the order given there. Models only, no C#.
 - city_lighthouse 9.3 x 8.4 x 25.98 (door towards -y, keeper's hut at +x, lamp mark z=22.4), 4212; city_lighthouse_far 150
 - city_palm_a 7.25 x 7.0 x 9.7, 2672 (coconut palm); city_palm_b 4.9 x 4.8 x 5.6, 1188 (fan palm); city_pine 7.5 x 6.4 x 9.0, 2556 (umbrella pine); city_cypress 1.5 x 1.5 x 10.1, 996; each has a _far (32 to 60 triangles)
 - city_lamp_prom 0.52 x 1.94 x 4.22, 1592 (two globes on arms along y; light mark), _far 150; city_lamp_old 0.34 x 0.85 x 2.08, 664 (lantern on a bracket towards -y); city_railing 3.0 x 0.28 x 0.98, 2280 (half a pier at each end so runs join)
+- city_fountain 3.65 x 3.66 x 3.26, 4090 (octagon-less round basin, three tiers, eight spouts; water is material glass_city_water); city_kiosk 3.65 x 3.74 x 3.7, 4076 (eight-sided, serving window towards -y, back door, striped roof); city_stall 2.74 x 1.82 x 2.5, 3772 (serving side -y, three fruit crates); city_cafe_set 2.77 x 2.8 x 2.6, 2792 (seats at 0.74 m from the pole, marks seat_0/1, ~0.5 m up); city_parasol_beach 3.2 x 3.2 x 2.78, 2236 (two loungers at x=+-0.62, marks seat_0/1); all but the stall with a _far
+- city_lifeguard 4.1 x 2.45 x 4.1, 2152 (stilts end at z=0; deck at z=1.0 after the shift, front -y with serving window, stairs on the +x side; marks stand/watch), _far 104; city_bench_prom 1.76 x 0.74 x 0.93, 972 (seats at x=-0.45, 0, 0.45); city_planter 1.2 x 0.54 x 0.95, 2300
 
 ## Seats and stands (model space)
 - Tram: driver stands at (6.35, 0, 0.92) front and (-6.35, 0, 0.92) rear (marks driver_front, driver_rear), facing outwards; controller at x=+-6.72, y=0.1.
@@ -31,8 +33,8 @@ models (category `city`), in the order given there. Models only, no C#.
 - Cable car: seats along both long sides at y=+-0.85, x = -0.8, 0, 0.8, z=-3.14 (marks seat_0..5); doorways at x=+-1.35 (door_a, door_b), floor at z=-3.65.
 
 ## Half done right now
-Next: city_fountain, city_kiosk, city_stall, city_cafe_set, city_parasol_beach, city_lifeguard, bench, planter, crane, crates, bollard, statue, footbridge, bridge arch, ferris x3.
-The last Unity import failed on someone else's compile error (RemotePlayer.cs 'swimming'): run ./run_unity.sh TogetherCatalogueBatch.ImportNewer again once it compiles; fbx for the earliest ids exist.
+Next: city_crane, city_crates, city_bollard, city_statue, city_footbridge_span, city_bridge_arch, city_ferris, city_ferris_wheel, city_ferris_cabin (and their _far).
+Import into Unity needs the project to compile; if the log of ImportNewer shows error CS from other files, run ./run_unity.sh TogetherCatalogueBatch.ImportNewer again later.
 
 ## Left to do
 Everything after the cable car, in the brief's order, each with `_far` where taller than 2.5 m.

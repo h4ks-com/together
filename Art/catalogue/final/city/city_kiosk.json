@@ -1,0 +1,47 @@
+{
+ "id": "city_kiosk",
+ "cat": "city",
+ "size": [
+  3.648,
+  3.74,
+  3.7
+ ],
+ "tris": 4076,
+ "tris_modelled": 4076,
+ "materials": {
+  "stone_city_cream": "#E6DCC6",
+  "wood_city_dark": "#6B4A36",
+  "paint_city_sage": "#8FBFB0",
+  "paint_city_cream": "#F2E8CF",
+  "glass_clear": "#CFE6EE",
+  "paint_city_butter": "#F2D98B",
+  "paint_city_navy": "#3F5878",
+  "metal_city_brass": "#CFA95C",
+  "paint_city_coral": "#E8917F",
+  "wood_city_teak": "#C28F57",
+  "paint_city_sky": "#8DB8DE",
+  "paint_city_mint": "#B5DEC6",
+  "paint_city_pink": "#EDB7C4",
+  "metal_city_iron": "#3B3F4A",
+  "wood_city_pale": "#D9B98A",
+  "fabric_city_canvas": "#F4EEDC",
+  "plant_city_leaf": "#7DB36E"
+ },
+ "marks": {
+  "serve": [
+   0.5,
+   0.051,
+   0.957
+  ],
+  "stand": [
+   0.5,
+   0.051,
+   0.492
+  ],
+  "front": [
+   0.5,
+   0.0,
+   1.08
+  ]
+ }
+}

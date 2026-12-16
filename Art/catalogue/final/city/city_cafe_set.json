@@ -1,0 +1,39 @@
+{
+ "id": "city_cafe_set",
+ "cat": "city",
+ "size": [
+  2.768,
+  2.8,
+  2.603
+ ],
+ "tris": 2792,
+ "tris_modelled": 2792,
+ "materials": {
+  "metal_city_iron": "#3B3F4A",
+  "paint_city_sage": "#8FBFB0",
+  "stone_city_cream": "#E6DCC6",
+  "wood_city_dark": "#6B4A36",
+  "paint_city_sky": "#8DB8DE",
+  "paint_city_cream": "#F2E8CF",
+  "metal_city_brass": "#CFA95C",
+  "wood_city_pale": "#D9B98A",
+  "paint_city_coral": "#E8917F"
+ },
+ "marks": {
+  "seat_0": [
+   0.719,
+   0.193,
+   0.652
+  ],
+  "seat_1": [
+   0.281,
+   0.193,
+   0.652
+  ],
+  "front": [
+   0.5,
+   0.001,
+   1.0
+  ]
+ }
+}

@@ -1,0 +1,15 @@
+{
+ "id": "city_fountain_far",
+ "cat": "city",
+ "size": [
+  3.6,
+  3.6,
+  3.0
+ ],
+ "tris": 150,
+ "tris_modelled": 174,
+ "materials": {
+  "stone_city_cream": "#E6DCC6"
+ },
+ "marks": {}
+}

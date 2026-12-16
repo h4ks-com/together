@@ -1,0 +1,18 @@
+{
+ "id": "city_kiosk_far",
+ "cat": "city",
+ "size": [
+  3.56,
+  3.56,
+  3.45
+ ],
+ "tris": 112,
+ "tris_modelled": 112,
+ "materials": {
+  "stone_city_cream": "#E6DCC6",
+  "paint_city_sage": "#8FBFB0",
+  "paint_city_cream": "#F2E8CF",
+  "paint_city_coral": "#E8917F"
+ },
+ "marks": {}
+}

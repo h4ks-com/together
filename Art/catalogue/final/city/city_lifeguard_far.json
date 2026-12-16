@@ -1,0 +1,19 @@
+{
+ "id": "city_lifeguard_far",
+ "cat": "city",
+ "size": [
+  4.0,
+  2.4,
+  4.1
+ ],
+ "tris": 104,
+ "tris_modelled": 104,
+ "materials": {
+  "wood_city_dark": "#6B4A36",
+  "wood_city_teak": "#C28F57",
+  "paint_city_pink": "#EDB7C4",
+  "paint_city_mint": "#B5DEC6",
+  "metal_city_iron": "#3B3F4A"
+ },
+ "marks": {}
+}
