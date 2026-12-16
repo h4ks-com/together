@@ -638,7 +638,9 @@ namespace Together.Build
         {
             float s = o.flip ? 1f : -1f;                       // which way the shelves face
             float face = o.flip ? hi : lo;                     // the wall's face on that side
-            float back = face - s * 0.02f, front = face + s * 0.30f;
+            // (all of it stands a hair out from the wall: its back board used to sit in the wall with its front level with
+            // the wall's face, and round the doorway the two flickered through each other behind the books)
+            float back = face + s * 0.004f;
             var wood = Mat("wood_walnut", "7B5540");
             var bb = new Boxes();
             void B(float u0, float u1, float t0, float t1, float z0, float z1, int sub = 0)
@@ -696,7 +698,7 @@ namespace Together.Build
                 Box(bb, u0, u1, Mathf.Min(d0, d1), Mathf.Max(d0, d1), z0, z1, sub);
             }
             float w0 = a - 0.07f, w1 = b + 0.07f, top = o.zt + 0.08f, f = 0.075f;
-            B(w0, w1, 0.0f, 0.02f, 0.0f, top, 2);                                   // backing board (covers the doorway)
+            B(w0, w1, 0.004f, 0.02f, 0.0f, top, 2);                                   // backing board (covers the doorway)
             B(w0, w0 + f, 0.02f, 0.05f, 0, top); B(w1 - f, w1, 0.02f, 0.05f, 0, top);
             B(w0, w1, 0.02f, 0.05f, top - f, top); B(w0, w1, 0.02f, 0.05f, 0, f);
             // the glass: one sheet, facing the room

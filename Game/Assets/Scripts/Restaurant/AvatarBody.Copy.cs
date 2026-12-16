@@ -61,6 +61,7 @@ namespace Together.Avatars
                 body.Animator.applyRootMotion = false;
                 body.Animator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
                 body.Animator.Rebind();
+                Together.Media.Footsteps.On(body);
             }
             return body;
         }

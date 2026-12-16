@@ -469,6 +469,7 @@ namespace Together.UI
                     // the game on this computer: sound, screen, mouse, keys, where rooms are found
                     Choice("VOLUME", () => Percent(Settings.Volume), () => Settings.Volume = Step(Settings.Volume, -0.1f), () => Settings.Volume = Step(Settings.Volume, 0.1f), null);
                     Choice("VOICES", () => Percent(Settings.VoiceVolume), () => Settings.VoiceVolume = Step(Settings.VoiceVolume, -0.1f), () => Settings.VoiceVolume = Step(Settings.VoiceVolume, 0.1f), null);
+                    Choice("FOOTSTEPS", () => Percent(Settings.Footsteps), () => Settings.Footsteps = Step(Settings.Footsteps, -0.1f), () => Settings.Footsteps = Step(Settings.Footsteps, 0.1f), null);
                     Choice("MOUSE SPEED", () => Settings.MouseSpeed.ToString("0.0"), () => Settings.MouseSpeed = Mathf.Max(0.2f, Settings.MouseSpeed - 0.1f), () => Settings.MouseSpeed = Mathf.Min(3f, Settings.MouseSpeed + 0.1f), null);
                     Toggle("FULLSCREEN", () => Screen.fullScreen, v => Screen.fullScreen = v);
                     Button("CONTROLS", () => Show("controls"));
@@ -1463,6 +1464,13 @@ namespace Together.UI
         {
             get => PlayerPrefs.GetFloat("tg.volume", 0.8f);
             set { PlayerPrefs.SetFloat("tg.volume", value); AudioListener.volume = value; }
+        }
+
+        /// <summary>How loud footsteps are, everyone's and mine (0 is none).</summary>
+        public static float Footsteps
+        {
+            get => PlayerPrefs.GetFloat("tg.footsteps", 0.8f);
+            set => PlayerPrefs.SetFloat("tg.footsteps", value);
         }
 
         public static float VoiceVolume

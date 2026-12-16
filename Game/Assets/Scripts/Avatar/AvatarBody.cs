@@ -177,6 +177,7 @@ namespace Together.Avatars
                     body.Animator.applyRootMotion = false;
                     body.Animator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
                     body.Animator.updateMode = AnimatorUpdateMode.Normal;
+                    Together.Media.Footsteps.On(body);
                 }
                 AvatarProbe.Stage(vrm.gameObject, label, "2 animation controller assigned");
                 foreach (var r in vrm.GetComponentsInChildren<Renderer>(true))
