@@ -10,7 +10,7 @@ namespace Together.Net
     public partial class NetGame
     {
         const byte MsgMoves = 39;
-        const byte MoveFlop = 1, MoveUp = 2, MoveLanded = 3, MoveHug = 4, MoveLeap = 5, MoveDrone = 6;
+        const byte MoveFlop = 1, MoveUp = 2, MoveLanded = 3, MoveHug = 4, MoveLeap = 5, MoveDrone = 6, MoveCraft = 7, MoveClock = 8;
 
         // ------------------------------------------------------------------ in the movement update
 
@@ -20,11 +20,12 @@ namespace Together.Net
             var (lon, lswing, lside) = h != null ? h.FootNow(false) : default;
             var (ron, rswing, rside) = h != null ? h.FootNow(true) : default;
             bool turned = Quaternion.Angle(_me.Tumble, Quaternion.identity) > 0.2f;
-            _w.Put((byte)((_me.Airborne ? 1 : 0) | (turned ? 2 : 0) | (lon ? 4 : 0) | (ron ? 8 : 0) | (_me.Down ? 16 : 0) | (_me.Swimming ? 32 : 0)));
+            _w.Put((byte)((_me.Airborne ? 1 : 0) | (turned ? 2 : 0) | (lon ? 4 : 0) | (ron ? 8 : 0) | (_me.Down ? 16 : 0) | (_me.Swimming ? 32 : 0) | (_me.Aboard != null ? 64 : 0)));
             if (_me.Airborne) _w.Put((byte)Mathf.RoundToInt(_me.Tuck * 255));
             if (turned) { var q = _me.Tumble; foreach (float f in new[] { q.x, q.y, q.z, q.w }) _w.Put((short)Mathf.RoundToInt(f * 32000)); }
             if (lon) { _w.Put((sbyte)Mathf.RoundToInt(lswing)); _w.Put((sbyte)Mathf.RoundToInt(lside)); }
             if (ron) { _w.Put((sbyte)Mathf.RoundToInt(rswing)); _w.Put((sbyte)Mathf.RoundToInt(rside)); }
+            if (_me.Aboard != null) { _w.Put(_me.Aboard.key ?? ""); _w.Put((sbyte)_me.AboardSpot); PutLocal(_me.AboardAt); }
         }
 
         void ReadMoves(RemotePlayer p, NetDataReader r)
@@ -42,6 +43,7 @@ namespace Together.Net
             }
             p.footL = (bits & 4) != 0; if (p.footL) p.footLAt = new Vector2(r.GetSByte(), r.GetSByte());
             p.footR = (bits & 8) != 0; if (p.footR) p.footRAt = new Vector2(r.GetSByte(), r.GetSByte());
+            if ((bits & 64) != 0) { p.aboard = r.GetString(80); p.aboardSpot = r.GetSByte(); p.aboardTo = GetLocal(r); } else p.aboard = null;
         }
 
         // ------------------------------------------------------------------ things that happen once
@@ -77,6 +79,15 @@ namespace Together.Net
             _w.Put((sbyte)Mathf.RoundToInt(look)); _w.Put((short)Mathf.RoundToInt(Mathf.DeltaAngle(0, yaw) * 100));
             _client.SendToOthers(_w, state == 0 ? DeliveryMethod.ReliableOrdered : DeliveryMethod.Unreliable);
         }
+
+        public void CraftAt(string key, System.Action<NetDataWriter> write)
+        {
+            if (!Begin(MoveCraft)) return;
+            _w.Put(key); write(_w);
+            _client.SendToOthers(_w, DeliveryMethod.Unreliable);
+        }
+
+        public void ClockIs(double t) { if (!Begin(MoveClock)) return; _w.Put(t); _client.SendToOthers(_w, DeliveryMethod.Unreliable); }
 
         public void GotUp() { if (Begin(MoveUp)) _client.SendToOthers(_w, DeliveryMethod.ReliableOrdered); }
 
@@ -148,6 +159,18 @@ namespace Together.Net
             return ok;
         }
 
+        /// <summary>Being aboard goes out and comes in as it was, and the craft's own news can be read back.</summary>
+        public bool TestAboard(out string note)
+        {
+            var p = TestPerson("Robin");
+            _w.Reset(); PutMoves();
+            var r = new NetDataReader(_w.CopyData()); ReadMoves(p, r);
+            bool ok = p.aboard == _me.Aboard.key && p.aboardSpot == _me.AboardSpot && (p.aboardTo - _me.AboardAt).magnitude < 0.01f && r.AvailableBytes == 0;
+            note = $"who is aboard goes over the network: {p.aboard}, place {p.aboardSpot}, {r.AvailableBytes} bytes over";
+            _players.Remove(77); Destroy(p.gameObject);
+            return ok;
+        }
+
         bool MovesData(byte type, byte from, NetDataReader r)
         {
             if (type != MsgMoves) return false;
@@ -179,6 +202,8 @@ namespace Together.Net
                     Together.Fly.Drone.Hear(from, _names.TryGetValue(from, out var whose) ? whose : "somebody", state, at, q.normalized, look, yaw);
                     break;
                 }
+                case MoveCraft: Together.Fly.Craft.Heard(r.GetString(80), r); break;
+                case MoveClock: if (from == RelayProtocol.HostId) Together.Fly.Craft.ClockHeard(r.GetDouble()); break;
                 case MoveUp:
                     if (p != null && body != null && body.Flopped) { p.HereNow(); body.GetUp(); }
                     break;

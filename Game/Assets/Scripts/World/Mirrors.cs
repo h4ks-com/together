@@ -322,7 +322,7 @@ namespace Together.World
             _cam.backgroundColor = main.backgroundColor;
             _cam.cullingMask = Together.Avatars.AvatarBody.Mask(main.cullingMask, false) & ~(1 << 31);      // (a mirror shows my whole body, head and all)
             _cam.nearClipPlane = 0.03f;
-            _cam.farClipPlane = main.farClipPlane;
+            _cam.farClipPlane = Mathf.Min(main.farClipPlane, 400f);
             _cam.fieldOfView = main.fieldOfView;
             _cam.aspect = main.aspect;
             _cam.allowHDR = true;

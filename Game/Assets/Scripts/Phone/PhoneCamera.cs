@@ -97,7 +97,7 @@ namespace Together.Phone
             {
                 Together.Fly.Drone.Mine.Lens(out var lens, out var way);
                 transform.SetPositionAndRotation(lens, way);
-                _cam.farClipPlane = 2500f;      // (from up there you see a long way)
+                _cam.farClipPlane = 5000f;      // (from up there you see a long way)
                 return true;
             }
             if (phone != null && PhoneDevice.Local.Up)

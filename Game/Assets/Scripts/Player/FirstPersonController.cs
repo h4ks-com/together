@@ -124,7 +124,7 @@ namespace Together.Player
             if (flying) Together.Fly.DroneHands.Fly(mouse.delta.ReadValue() * lookSensitivity, !pointer || PointerTurning);
             if (!active || aiDriven) HandsHeld = HandsTurning = false;
             Vector3 wish = Vector3.zero;
-            if (aiDriven) { if (!Seated && !OnRide) wish = Vector3.ClampMagnitude(aiMove, runSpeed); }
+            if (aiDriven) { if (!Seated && !OnRide && !AtHelm) wish = Vector3.ClampMagnitude(aiMove, runSpeed); }
             else if (active && !flying)
             {
                 // using your hands: the mouse moves the hand instead of the view, and E picks a hand instead of using things
@@ -136,7 +136,7 @@ namespace Together.Player
                 HandsTurning = hands && (Controls.Held("run") || alt);
                 Vector2 look = (hands && !HandsTurning) || (pointer && !PointerTurning) ? Vector2.zero : mouse.delta.ReadValue() * lookSensitivity;
                 if (LookFrozen || (Hands.Instance != null && Hands.Instance.FootHeld)) look = Vector2.zero;      // (a foot held by its key has the mouse, as a hand does)
-                JumpKeys(true, ref look, mouse.delta.ReadValue());
+                if (Aboard == null) JumpKeys(true, ref look, mouse.delta.ReadValue());
                 if (_hugFor > 0f || Down) look.x = 0f;
                 if (LookLocked) look = new Vector2(look.x * 0.12f, 0);      // drawing a cue: the mouse's up and down is the stroke; side to side fine-tunes the aim
                 _yaw += look.x;
@@ -149,7 +149,7 @@ namespace Together.Player
                     if (Together.Net.NetGame.Instance != null) Together.Net.NetGame.Instance.RequestWear(null);
                     else if (Wardrobe.Instance != null) Wardrobe.Instance.TakeOff(playerId);
                 }
-                if (!Seated && !OnRide)
+                if (!Seated && !OnRide && !AtHelm)
                 {
                     float x = (Controls.Held("right") ? 1 : 0) - (Controls.Held("left") ? 1 : 0);
                     float z = (Controls.Held("forward") ? 1 : 0) - (Controls.Held("back") ? 1 : 0);
@@ -157,6 +157,7 @@ namespace Together.Player
                 }
             }
 
+            if (AboardStep(wish, active)) return;
             if (aiDriven || !active) { var none = Vector2.zero; JumpKeys(false, ref none, Vector2.zero); }
             if (Seated || OnRide) { if (Airborne || Tumble != Quaternion.identity) StopTumbling(); }
             else Straighten();
@@ -255,6 +256,7 @@ namespace Together.Player
         void ToggleSeat()
         {
             if (Seated) { StandUp(); return; }
+            if (Aboard != null) { UseAboard(); return; }
             if (Riding != null) { UseRide(); return; }
             if (_hugFor > 0f) { StopHugging(); return; }
             var person = PersonAhead();
@@ -282,6 +284,7 @@ namespace Together.Player
         {
             if (Seated) return;
             if (Riding != null) GetOff();
+            if (Aboard != null) { LeaveSpot(); Fallen(); }
             StopSwim(); _climbT = 0;
             StopTumbling();
             _cc.enabled = false;
@@ -332,6 +335,7 @@ namespace Together.Player
                 else door.Set(door.State != 0 && door.Propped ? 0 : door.State != 0 ? door.State : door.StateWanted(transform.position), !(door.State != 0 && door.Propped));
                 return true;
             }
+            if (Aboard != null) return false;
             if (!Seats.TryFind(hit, transform.position, _yaw, out var seat, out float seatYaw)) return false;
             _standAt = transform.position;
             _seat = seat;

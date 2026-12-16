@@ -31,3 +31,7 @@ World/Water.cs, Build/Pools.cs, PoolToys.cs, BuildMode.Pools.cs, FirstPersonCont
 
 ## Camera drone (done, committed)
 Fly/Drone.cs, Fly/DroneHands.cs, phone's Drone app; `./test_drone.sh <vrm> Build_Test` passes. Two-player sync not run with two real copies.
+
+## Balloons and what carries people (done, committed)
+Fly/Craft.cs (base for everything people ride in: places, walking about aboard, who steers, sync `MoveCraft`, shared clock `Craft.Now`), Fly/Balloon.cs (`Balloon.Make(key, at, yaw, livery, parent)` for the island's own; the catalogue's basket becomes one too), Player/FirstPersonController.Aboard.cs, AI/AiAgent.Craft.cs (get_aboard, get_out, fly_balloon, follows aboard), World/Clouds.cs. `./test_balloon.sh <vrm> Build_Test` passes. Trams, boats, cable cars: subclass Craft.
+Sky shader globals: `_TgAloft`, `_TgIsland` (1 = no painted skyline; set it when the island is up).

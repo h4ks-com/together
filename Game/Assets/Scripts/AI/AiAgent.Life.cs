@@ -236,7 +236,7 @@ namespace Together.AI
         string Activity(RemotePlayer rp)
         {
             var parts = new List<string>();
-            var rides = RidingWords(rp) ?? SwimmingWords(rp);
+            var rides = RidingWords(rp) ?? CraftWords(rp) ?? SwimmingWords(rp);
             if (rides != null) parts.Add(rides);
             else if (rp.Seated) parts.Add("sitting" + SeatUnder(rp.transform.position));
             else parts.Add("standing");
@@ -461,6 +461,7 @@ namespace Together.AI
         {
             if (_follow == null || _follow.transform == null) { _follow = null; return; }
             if (_walk != null || _steppingIn || _busy || Time.time < _followPlanAt) return;
+            if (FollowAboard()) return;
             var me = _me.transform.position;
             var them = _follow.transform.position;
             float d = Vector3.Distance(Flat(them), Flat(me));

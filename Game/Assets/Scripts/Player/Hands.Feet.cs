@@ -57,7 +57,7 @@ namespace Together.Player
 
         void FeetUpdate(Together.Avatars.AvatarBody body)
         {
-            bool can = !_me.Seated && !_me.OnRide && !_me.Down && _me.Riding == null;
+            bool can = !_me.Seated && _me.Aboard == null && !_me.OnRide && !_me.Down && _me.Riding == null;
             FootHeld = false;
             Foot(_footL, "foot_left", false, can);
             Foot(_footR, "foot_right", true, can);

@@ -34,6 +34,7 @@ Shader "Together/Sky"
 
             half4 _Zenith, _Horizon, _Ground, _SunColor, _CloudColor, _CloudShade, _CityNear, _CityFar, _WindowColor;
             float4 _SunDir;
+            float _TgAloft, _TgIsland;      // up above the weather; the island is there (so no painted town round it)
             half _SunSize, _CloudAmount, _WindowLit, _Stars;
 
             struct Attributes { float4 positionOS : POSITION; UNITY_VERTEX_INPUT_INSTANCE_ID };
@@ -123,10 +124,11 @@ Shader "Together/Sky"
                     float cover = smoothstep(0.78 - _CloudAmount * 0.55, 0.92 - _CloudAmount * 0.55, n);
                     float shadeN = fbm(uv + float2(0.11, 0.17));
                     half3 cc = lerp(_CloudShade.rgb, _CloudColor.rgb, smoothstep(0.35, 0.7, shadeN + sd * 0.25));
-                    col = lerp(col, cc, cover * smoothstep(0.02, 0.22, el) * 0.92);
+                    col = lerp(col, cc, cover * smoothstep(0.02, 0.22, el) * 0.92 * (1.0 - 0.75 * _TgAloft));
                 }
 
                 // skyline, far to near
+                if (_TgIsland > 0.5) return half4(col, 1);
                 half4 c1 = cityLayer(az, el, 260.0, 0.05, 1.0, lerp(_CityFar.rgb, _Horizon.rgb, 0.45), _WindowLit * 0.55);
                 col = lerp(col, c1.rgb, c1.a);
                 half4 c2 = cityLayer(az + 0.013, el, 170.0, 0.075, 40.0, _CityFar.rgb, _WindowLit * 0.8);

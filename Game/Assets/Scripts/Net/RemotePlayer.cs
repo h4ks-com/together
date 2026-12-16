@@ -135,6 +135,11 @@ namespace Together.Net
         [System.NonSerialized] public string rideKey;
         [System.NonSerialized] public int rideSeat;
         [System.NonSerialized] public byte rideBell;
+        /// <summary>The balloon, tram or boat they are in, which place (-1: walking about), and where in it.</summary>
+        [System.NonSerialized] public string aboard;
+        [System.NonSerialized] public int aboardSpot;
+        [System.NonSerialized] public Vector3 aboardTo, aboardAt;
+        string _inIt;
         public bool HandsOut => _rightOn || _leftOn;
         public float LookPitch => _targetPitch;
         /// <summary>Off the ground, and how they are turned in the air; their feet when they kick.</summary>
@@ -207,12 +212,24 @@ namespace Together.Net
             }
             float k = 1f - Mathf.Exp(-14f * Time.deltaTime);
             var before = transform.position;
-            transform.position = Vector3.Lerp(transform.position, _targetPos, k);
+            var craft = aboard != null ? Together.Fly.Craft.Find(aboard) : null;
+            float walked = -1f;
+            if (craft != null)
+            {
+                if (_inIt != aboard) aboardAt = craft.transform.InverseTransformPoint(transform.position);
+                var was = aboardAt;
+                aboardAt = Vector3.Lerp(aboardAt, aboardTo, k);
+                walked = (aboardAt - was).magnitude / Mathf.Max(Time.deltaTime, 1e-4f);
+                transform.position = craft.transform.TransformPoint(aboardAt);
+            }
+            else transform.position = Vector3.Lerp(transform.position, _targetPos, k);
+            _inIt = craft != null ? aboard : null;
             SplashAbout(before);
             if (body != null)
             {
                 float v = new Vector2(transform.position.x - before.x, transform.position.z - before.z).magnitude / Mathf.Max(Time.deltaTime, 1e-4f);
                 if (rideKey != null && rideSeat != Together.Build.Ride.Wheeled) v = 0;      // (carried along: their legs aren't walking)
+                if (walked >= 0) v = walked;
                 body.speed = Mathf.Lerp(body.speed, v, 1f - Mathf.Exp(-10f * Time.deltaTime));
                 body.pitch = Mathf.DeltaAngle(0, _targetPitch);
                 body.seated = Seated;

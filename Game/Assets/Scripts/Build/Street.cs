@@ -202,6 +202,7 @@ namespace Together.Build
             if (_one != null) return;
             _one = new GameObject("Street keeper").AddComponent<StreetKeeper>();
             DontDestroyOnLoad(_one.gameObject);
+            Clouds.Ensure();
         }
 
         void Update()
@@ -210,7 +211,7 @@ namespace Together.Build
             _next = Time.unscaledTime + 0.4f;
             var cam = Camera.main;
             if (cam == null) return;
-            if (cam.farClipPlane < 700f && !Together.Fly.Drone.Full) cam.farClipPlane = 700f;
+            if (cam.farClipPlane < 5000f && !Together.Fly.Drone.Full) cam.farClipPlane = 5000f;
             Street.Cull(Together.Fly.Drone.Eye);
         }
     }

@@ -22,7 +22,7 @@ namespace Together.Player
 
         public void GetOn(Ride ride, int seat)
         {
-            if (ride == null || ride.kind == null || Seated || ride.Taken(seat)) return;
+            if (ride == null || ride.kind == null || Seated || Aboard != null || ride.Taken(seat)) return;
             if (Riding != null) GetOff();
             RideSpeed = 0; _rideTurn = 0; _rideAlone = 0; _velocity = Vector3.zero; _fall = 0;
             _rideYaw = ride.HeadingNow;

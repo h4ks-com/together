@@ -300,6 +300,7 @@ namespace Together.Net
             TalkUpdate();
             PhoneNetUpdate();
             DoorsUpdate();
+            Together.Fly.Craft.Tick();
             if (!InRoom) return;
 
             _sendTimer += Time.unscaledDeltaTime;
@@ -312,7 +313,7 @@ namespace Together.Net
                 _w.Put(p.x); _w.Put(p.y); _w.Put(p.z);
                 _w.Put(_me.transform.eulerAngles.y);
                 _w.Put(_me.head != null ? Mathf.DeltaAngle(0, _me.head.localEulerAngles.x) : 0f);      // signed: + is looking down
-                _w.Put((byte)((_me.Seated || _me.Sliding ? 1 : 0) | (MyWalk << 1)));      // sitting, and the way I walk
+                _w.Put((byte)((_me.Seated || _me.Sliding || _me.AboardSeated ? 1 : 0) | (MyWalk << 1)));      // sitting, and the way I walk
                 PutHands();
                 PutRide();
                 PutMoves();

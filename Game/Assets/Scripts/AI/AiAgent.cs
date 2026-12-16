@@ -76,6 +76,7 @@ namespace Together.AI
             foreach (var t in FoodTools()) _tools.Add(t);       // eating, and seeing what's cooking
             foreach (var t in MoveTools()) _tools.Add(t);      // hugs, flips, kicks
             foreach (var t in SwimTools()) _tools.Add(t);
+            foreach (var t in CraftTools()) _tools.Add(t);
             foreach (var t in RideTools()) _tools.Add(t);       // bicycles, boards, scooters
             foreach (var t in StorageTools()) _tools.Add(t);    // things that open, putting away, rubbish
             foreach (var t in RestaurantTools()) _tools.Add(t); RestaurantStart();      // orders and serving in the restaurant
@@ -942,6 +943,7 @@ RIGHT NOW (" + DateTime.Now.ToString("dddd HH:mm") + @")
                 float floor = r.z + 0.1f;
                 all.Add(new Target { name = r.name, kind = "room", point = ToWorld((r.x0 + r.x1) / 2, (r.y0 + r.y1) / 2, floor) });
             }
+            all.AddRange(CraftTargets(me));
             all.AddRange(StreetPlaces());      // (out of doors: the street, the shop, the neighbours' gates)
             return all;
         }
@@ -955,7 +957,7 @@ RIGHT NOW (" + DateTime.Now.ToString("dddd HH:mm") + @")
             var sb = new StringBuilder();
             var mood = _net.MoodNow;
             string time = mood == "day" ? "daytime" : mood == "dusk" ? "evening" : mood == "night" ? "night" : mood == "eerie" ? "a strange, eerie night" : "daytime";
-            sb.Append($"It is {time}. You are in the {RoomOf(me)}, {(_me.OnRide ? (_me.Steering ? "riding the " : "a passenger on the ") + _me.Riding.kind.name : _me.Seated ? "sitting" : _corners != null ? "walking" : "standing")}.");
+            sb.Append($"It is {time}. You are {(_me.Aboard != null ? AboardWords() : "in the " + RoomOf(me))}, {(_me.OnRide ? (_me.Steering ? "riding the " : "a passenger on the ") + _me.Riding.kind.name : _me.Seated || _me.AboardSeated ? "sitting" : _corners != null ? "walking" : "standing")}.");
             var hands = Hands.Instance;
             if (hands != null && hands.Held != null) sb.Append($" You are holding {hands.HeldLabel}.");
             if (_net.Unsaid.Count > 0) sb.Append($" Not spoken yet, so nobody has heard it: {NotSpokenYet()}.");
@@ -1214,6 +1216,7 @@ RIGHT NOW (" + DateTime.Now.ToString("dddd HH:mm") + @")
         void Steer()
         {
             if (SwimSteer()) return;
+            if (CraftSteer()) return;
             if (_corners == null) { if (!_steppingIn) _me.aiMove = Vector3.zero; return; }
             var pos = _me.transform.position;
             // following a person: the goal moves with them
