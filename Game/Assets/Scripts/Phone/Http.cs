@@ -104,6 +104,7 @@ namespace Together.Phone
                     HttpResponse res;
                     try { res = _handle(req).GetAwaiter().GetResult() ?? HttpResponse.NotFound(); }
                     catch (Exception e) { Debug.LogWarning($"[{_name}] {req.Method} {req.Path}: {e.Message}"); res = HttpResponse.Text("Something went wrong", 500); }
+                    Range(req, res);
                     Write(s, res);
                 }
             }
@@ -146,6 +147,22 @@ namespace Together.Phone
             return req;
         }
 
+        /// <summary>A page that asks for a part of a video or sound (to jump about in it) gets that part.</summary>
+        static void Range(HttpRequest req, HttpResponse r)
+        {
+            if (r.Status != 200 || r.Stream != null || r.Body.Length == 0 || !(r.Type.StartsWith("video/") || r.Type.StartsWith("audio/"))) return;
+            r.Headers["Accept-Ranges"] = "bytes";
+            var m = System.Text.RegularExpressions.Regex.Match(req.Header("Range") ?? "", @"^bytes=(\d*)-(\d*)$");
+            if (!m.Success) return;
+            long all = r.Body.Length, from, to;
+            if (m.Groups[1].Length == 0) { if (!long.TryParse(m.Groups[2].Value, out var last)) return; from = Math.Max(0, all - last); to = all - 1; }
+            else { from = long.Parse(m.Groups[1].Value); to = long.TryParse(m.Groups[2].Value, out var t) ? Math.Min(t, all - 1) : all - 1; }
+            if (from >= all || from > to) { r.Status = 416; r.Body = Array.Empty<byte>(); r.Headers["Content-Range"] = $"bytes */{all}"; return; }
+            var part = new byte[to - from + 1];
+            Buffer.BlockCopy(r.Body, (int)from, part, 0, part.Length);
+            r.Body = part; r.Status = 206; r.Headers["Content-Range"] = $"bytes {from}-{to}/{all}";
+        }
+
         static void Write(Stream s, HttpResponse r)
         {
             var sb = new StringBuilder();
@@ -163,7 +180,7 @@ namespace Together.Phone
 
         static string Reason(int status) => status switch
         {
-            200 => "OK", 204 => "No Content", 303 => "See Other", 304 => "Not Modified", 400 => "Bad Request",
+            200 => "OK", 206 => "Partial Content", 416 => "Range Not Satisfiable", 204 => "No Content", 303 => "See Other", 304 => "Not Modified", 400 => "Bad Request",
             403 => "Forbidden", 404 => "Not Found", 413 => "Too Large", 500 => "Server Error", 503 => "Unavailable", _ => "OK",
         };
 

@@ -38,6 +38,11 @@ namespace Together.Phone
                     if (ok) await MainThread.Run(() => PhoneDevice.Tone("sent"));
                     return HttpResponse.Json(new JObject { ["ok"] = ok, ["said"] = said }.ToString(Formatting.None));
                 }
+                if (op == "videostop")
+                {
+                    var stopping = await MainThread.Run(() => { var t = hub.StopVideo(); hub.Changed(); return t; });
+                    return HttpResponse.Json(new JObject { ["file"] = await stopping }.ToString(Formatting.None));
+                }
                 var result = await MainThread.Run(() => Do(hub, op, a, req));
                 return result == null ? HttpResponse.NotFound() : HttpResponse.Json(result.ToString(Formatting.None));
             }
@@ -96,7 +101,6 @@ namespace Together.Phone
                 }
                 case "photo": return new JObject { ["file"] = hub.TakePhoto(B("selfie")) };
                 case "videostart": hub.StartVideo(B("selfie")); hub.Changed(); return Ok();
-                case "videostop": return new JObject { ["file"] = hub.StopVideo() };
                 case "voicestart": hub.StartVoiceNote(); return Ok();
                 case "voicestop": return new JObject { ["file"] = hub.StopVoiceNote(), ["seconds"] = VoiceNotes.Seconds };
                 case "voicecancel": VoiceNotes.Cancel(); return Ok();

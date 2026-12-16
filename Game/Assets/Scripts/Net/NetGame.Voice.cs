@@ -34,6 +34,8 @@ namespace Together.Net
         public bool Talking { get; private set; }
         /// <summary>Every 20 ms of microphone sound, whether or not it is being sent (voice notes record from this).</summary>
         public static event Action<float[]> MicFrame;
+        /// <summary>While MicFrame is told: is this piece being said to the others (and not only heard by the microphone)?</summary>
+        public static bool MicSaid { get; private set; }
 
         void VoiceStart()
         {
@@ -91,11 +93,12 @@ namespace Together.Net
                     float sum = 0;
                     for (int i = 0; i < FrameSamples; i++) sum += _frame[i] * _frame[i];
                     float rms = Mathf.Sqrt(sum / FrameSamples);
-                    MicFrame?.Invoke(_frame);
                     // on a phone call the microphone is open (unless the call is muted)
                     var phone = Together.Phone.PhoneHub.Instance;
                     bool onCall = phone != null && phone.InCall && !phone.Call.muted;
-                    if (key || ((openMic || onCall) && rms > micGate)) SendVoiceFrame();
+                    MicSaid = key || ((openMic || onCall) && rms > micGate);
+                    MicFrame?.Invoke(_frame);
+                    if (MicSaid) SendVoiceFrame();
                     else _myLevel = Mathf.Lerp(_myLevel, 0, 0.3f);
                 }
             }

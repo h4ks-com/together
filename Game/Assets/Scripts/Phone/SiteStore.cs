@@ -101,7 +101,7 @@ namespace Together.Phone
         static HttpResponse File(string folder, string name)
         {
             if (!SafeName(Path.GetFileNameWithoutExtension(name)) || name.Contains("..")) return HttpResponse.NotFound();
-            var p = Path.Combine(folder, name);
+            var p = Together.Media.Playable.For(Path.Combine(folder, name));
             return System.IO.File.Exists(p) ? HttpResponse.Bytes(System.IO.File.ReadAllBytes(p), HttpServer.MimeOf(p)) : HttpResponse.NotFound();
         }
 

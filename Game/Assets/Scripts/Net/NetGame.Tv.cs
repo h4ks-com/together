@@ -44,7 +44,7 @@ namespace Together.Net
 
         /// <summary>Plays a video file from this computer, or a link straight to a video or stream, on the TV for
         /// everyone, exactly as if it had been cast.</summary>
-        public void PlayOnTv(string what)
+        public void PlayOnTv(string what, string called = null)
         {
             what = (what ?? "").Trim().Replace("\"", "");      // no quotes: it goes on a command line
             if (what.Length == 0) { TvStatus = "Give the TV a file or a link first."; return; }
@@ -52,7 +52,7 @@ namespace Together.Net
             bool link = what.StartsWith("http://", StringComparison.OrdinalIgnoreCase) || what.StartsWith("https://", StringComparison.OrdinalIgnoreCase)
                 || what.StartsWith("rtmp", StringComparison.OrdinalIgnoreCase) || what.StartsWith("rtsp", StringComparison.OrdinalIgnoreCase);
             if (!link && !System.IO.File.Exists(what)) { TvStatus = "There's no file at that path."; return; }
-            string title = link ? what : System.IO.Path.GetFileNameWithoutExtension(what);
+            string title = called ?? (link ? what : System.IO.Path.GetFileNameWithoutExtension(what));
             if (title.Length > 60) title = title.Substring(0, 59) + "…";
             Debug.Log("[TV] asked to play " + (link ? "a link" : "a file"));
             TvCommand(new DlnaRenderer.Command { kind = "load", url = what, title = title, mime = link ? "link" : "file" });

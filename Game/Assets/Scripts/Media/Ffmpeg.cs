@@ -26,6 +26,7 @@ namespace Together.Media
         public class Info
         {
             public bool video, audio, image;
+            public bool live;          // a camera's pictures one after another, as they happen: no start, no end, no sound
             public double seconds;     // 0 when unknown or live
             public string title;
         }
@@ -60,6 +61,8 @@ namespace Together.Media
                     }
                 }
                 if (info.image && info.audio) info.image = false;
+                // (a camera's stream has no length and is made of JPEGs, like a photo: it is not one)
+                if (err.Contains("Input #0, mpjpeg")) { info.live = true; info.image = false; info.video = true; }
                 var t = Regex.Match(err, @"^\s+title\s*:\s*(.+)$", RegexOptions.Multiline);
                 if (t.Success) info.title = t.Groups[1].Value.Trim();
             }
@@ -75,7 +78,12 @@ namespace Together.Media
         {
             string input, map;
             string video = $"scale={Width}:{Height}:force_original_aspect_ratio=decrease,pad={Width}:{Height}:(ow-iw)/2:(oh-ih)/2:color=0x1a1022,fps=30,format=yuv420p";
-            if (info.image)
+            if (info.live)
+            {
+                input = $"-use_wallclock_as_timestamps 1 -fflags nobuffer -probesize 200000 -analyzeduration 300000 -f mpjpeg -i \"{url}\" -f lavfi -i anullsrc=r={Rate}:cl=stereo";
+                map = $"-map 0:v:0 -map 1:a:0 -vf \"{video}\"";
+            }
+            else if (info.image)
             {
                 input = $"-loop 1 -framerate 30 -re -i \"{url}\" -f lavfi -i anullsrc=r={Rate}:cl=stereo";
                 map = $"-map 0:v:0 -map 1:a:0 -vf \"{video}\"";

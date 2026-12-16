@@ -755,13 +755,17 @@ namespace Together.Phone
 
         public void StartVideo(bool selfie) => PhoneCamera.StartRecording(selfie);
 
-        public string StopVideo()
+        /// <summary>Stops filming; the video lands in the gallery a moment later, when its sound has been put with it.</summary>
+        public async Task<string> StopVideo()
         {
-            var (bytes, seconds) = PhoneCamera.StopRecording();
+            var (bytes, seconds) = await PhoneCamera.StopRecording();
             if (bytes == null) return null;
-            var f = Data.StoreMedia(bytes, ".mp4", "video", Me, seconds);
-            Changed();
-            return f;
+            return await MainThread.Run(() =>
+            {
+                var f = Data.StoreMedia(bytes, ".webm", "video", Me, seconds);
+                Changed();
+                return f;
+            });
         }
 
         public void StartVoiceNote() => VoiceNotes.Start();
@@ -925,7 +929,7 @@ namespace Together.Phone
             if (_net == null) return "no TV";
             if (!on) { _net.StopTv(); PhoneCamera.Use(PhoneCamera.Mode.Off, "live"); return "stopped"; }
             PhoneCamera.Use(PhoneCamera.Mode.Rear, "live");
-            _net.PlayOnTv($"http://127.0.0.1:{OsPort}/live.mjpg?t={Token}");
+            _net.PlayOnTv($"http://127.0.0.1:{OsPort}/live.mjpg?t={Token}", Me + "'s camera, live");
             return "your camera is live on the TV";
         }
 
@@ -1037,7 +1041,7 @@ namespace Together.Phone
             if (req.Path == "/preview.jpg") { var f = PhoneCamera.Snapshot("preview"); return f != null ? HttpResponse.Bytes(f, "image/jpeg") : HttpResponse.Text("", 204); }
             if (req.Path.StartsWith("/media/"))
             {
-                var p = Data.MediaPath(req.Path.Substring(7));
+                var p = Together.Media.Playable.For(Data.MediaPath(req.Path.Substring(7)));
                 return p == null ? HttpResponse.NotFound() : HttpResponse.Bytes(File.ReadAllBytes(p), HttpServer.MimeOf(p));
             }
             if (req.Path.StartsWith("/bridge/")) return await PhoneBridge.Handle(this, req.Path.Substring(8), req);

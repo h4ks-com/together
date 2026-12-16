@@ -4,7 +4,10 @@ using System.Diagnostics;
 using System.IO;
 using System.Text;
 using System.Threading;
+using System.Threading.Tasks;
 using UnityEngine;
+using Together.Media;
+using Together.Net;
 using Debug = UnityEngine.Debug;
 
 namespace Together.Phone
@@ -296,23 +299,36 @@ namespace Together.Phone
 
         // ------------------------------------------------------------------ recording a video
 
+        static EarTap _ears;
+        static readonly List<float> _myWords = new List<float>();
+
+        static void MyWords(float[] frame)
+        {
+            // (kept in step with the film: silence where I said nothing)
+            if (NetGame.MicSaid) _myWords.AddRange(frame); else for (int k = 0; k < frame.Length; k++) _myWords.Add(0f);
+        }
+
         public static void StartRecording(bool selfie)
         {
             var c = I;
-            if (c._rec != null || !Together.Media.Ffmpeg.Available) return;
-            c._recFile = Path.Combine(Application.temporaryCachePath, "phone-video-" + Guid.NewGuid().ToString("N").Substring(0, 8) + ".mp4");
+            if (c._rec != null || !Ffmpeg.Available) return;
+            c._recFile = Path.Combine(Application.temporaryCachePath, "phone-video-" + Guid.NewGuid().ToString("N").Substring(0, 8) + ".webm");
             c._recSelfie = selfie;
             Use(selfie ? Mode.Selfie : Mode.Rear, "record");
             try
             {
                 c._rec = Process.Start(new ProcessStartInfo
                 {
-                    FileName = Together.Media.Ffmpeg.Path,
-                    Arguments = $"-hide_banner -loglevel error -y -f image2pipe -framerate 15 -c:v mjpeg -i - -c:v libx264 -preset veryfast -pix_fmt yuv420p -movflags +faststart \"{c._recFile}\"",
+                    FileName = Ffmpeg.Path,
+                    // (each picture keeps the moment it was taken: a slow spell in the game doesn't speed the film up)
+                    Arguments = $"-hide_banner -loglevel error -y -use_wallclock_as_timestamps 1 -f image2pipe -c:v mjpeg -i - -vf fps=15 {Playable.Video} -an \"{c._recFile}\"",
                     UseShellExecute = false, CreateNoWindow = true, RedirectStandardInput = true,
                 });
                 c._recStart = Time.unscaledTime;
-                c._recClock = 0;
+                c._recClock = 1f;
+                _ears = EarTap.Begin(c._recFile + ".ears.wav");
+                _myWords.Clear();
+                NetGame.MicFrame += MyWords;
             }
             catch (Exception e) { Debug.LogWarning("[Phone] couldn't start recording: " + e.Message); c._rec = null; }
         }
@@ -324,22 +340,43 @@ namespace Together.Phone
             _recClock = 0;
             Draw(_recSelfie);
             var jpg = Grab(_rt, 960, 720, 85);
-            try { _rec.StandardInput.BaseStream.Write(jpg, 0, jpg.Length); }
+            try { _rec.StandardInput.BaseStream.Write(jpg, 0, jpg.Length); _rec.StandardInput.BaseStream.Flush(); }
             catch (Exception) { }
-            if (Time.unscaledTime - _recStart > 180f) PhoneHub.Instance?.StopVideo();      // three minutes at most
+            if (Time.unscaledTime - _recStart > 180f) _ = PhoneHub.Instance?.StopVideo();      // three minutes at most
         }
 
-        public static (byte[] bytes, float seconds) StopRecording()
+        /// <summary>Stops filming and finishes the video (off the main thread): the pictures, what I heard, what I said.</summary>
+        public static Task<(byte[] bytes, float seconds)> StopRecording()
         {
             var c = _i;
-            if (c == null || c._rec == null) return (null, 0);
+            if (c == null || c._rec == null) return Task.FromResult<(byte[], float)>((null, 0));
             float seconds = Time.unscaledTime - c._recStart;
-            try { c._rec.StandardInput.Close(); c._rec.WaitForExit(20000); } catch (Exception) { }
+            var rec = c._rec; var file = c._recFile;
             c._rec = null;
             Use(Mode.Off, "record");
-            byte[] bytes = null;
-            try { if (File.Exists(c._recFile)) { bytes = File.ReadAllBytes(c._recFile); File.Delete(c._recFile); } } catch (Exception) { }
-            return (bytes, seconds);
+            NetGame.MicFrame -= MyWords;
+            string ears = file + ".ears.wav", mine = file + ".mine.wav", whole = file + ".whole.webm";
+            bool heard = _ears != null && _ears.End();
+            _ears = null;
+            byte[] words = _myWords.Exists(x => x != 0f) ? VoiceNotes.Wav(_myWords.ToArray(), VoiceNotes.Rate) : null;
+            _myWords.Clear();
+            return Task.Run(() =>
+            {
+                byte[] bytes = null;
+                try
+                {
+                    try { rec.StandardInput.Close(); } catch (Exception) { }
+                    if (!rec.WaitForExit(30000)) Ffmpeg.Kill(rec);
+                    if (words != null) File.WriteAllBytes(mine, words);
+                    string sound = heard && words != null ? $"-i \"{ears}\" -i \"{mine}\" -filter_complex \"[1:a]aformat=channel_layouts=stereo[a];[2:a]aresample=48000,aformat=channel_layouts=stereo[b];[a][b]amix=inputs=2:duration=longest:normalize=0[s]\" -map 0:v -map [s]"
+                        : heard ? $"-i \"{ears}\" -map 0:v -map 1:a" : words != null ? $"-i \"{mine}\" -map 0:v -map 1:a" : null;
+                    if (sound != null && File.Exists(file) && Playable.Run($"-i \"{file}\" {sound} -c:v copy {Playable.Sound} -shortest \"{whole}\"", 60000)) bytes = File.ReadAllBytes(whole);
+                    else if (File.Exists(file) && new FileInfo(file).Length > 0) bytes = File.ReadAllBytes(file);
+                }
+                catch (Exception e) { Debug.LogWarning("[Phone] couldn't finish the video: " + e.Message); }
+                foreach (var f in new[] { file, ears, mine, whole }) try { if (File.Exists(f)) File.Delete(f); } catch (Exception) { }
+                return (bytes, seconds);
+            });
         }
 
         public static bool Recording => _i != null && _i._rec != null;
