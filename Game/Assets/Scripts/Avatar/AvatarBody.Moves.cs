@@ -125,6 +125,28 @@ namespace Together.Avatars
         /// <summary>Getting back on their feet.</summary>
         public bool Rising => _rise < 1f;
         public Vector3 FlopPlace => _hips != null ? _hips.position : transform.position;
+        public Vector3 FlopVelocity => _limbs != null && _limbs.Count > 0 ? _limbs[0].rb.linearVelocity : Vector3.zero;
+
+        /// <summary>Limp and going far: cut loose from whoever moves it, so that they can follow it.</summary>
+        public void Detach() { if (_limbs == null || transform.parent == null) return; _loose = transform.localScale; transform.SetParent(null, true); }
+        /// <summary>Theirs again, lying as it lies.</summary>
+        public void Reattach(Transform owner)
+        {
+            if (transform.parent == owner) return;
+            Vector3 at = _hips != null ? _hips.position : default; var q = _hips != null ? _hips.rotation : default;
+            transform.SetParent(owner, false); transform.localPosition = Vector3.zero; transform.localRotation = Quaternion.identity; transform.localScale = _loose;
+            if (_hips != null) _hips.SetPositionAndRotation(at, q);
+            Physics.SyncTransforms();
+        }
+        Vector3 _loose = Vector3.one;
+
+        /// <summary>Somebody else's limp body, drawn after where it is in their own game (gently: it still tumbles as it likes).</summary>
+        public void FlopSteer(Vector3 to)
+        {
+            if (_limbs == null) return; var off = to - FlopPlace; if (off.sqrMagnitude < 2.5f * 2.5f) return;
+            var add = Vector3.ClampMagnitude(off * 2.2f, 40f) * Mathf.Min(Time.deltaTime, 0.05f) * 2f; foreach (var l in _limbs) l.rb.linearVelocity += add;
+        }
+
         /// <summary>How fast the limp body is still moving.</summary>
         public float FlopSpeed
         {
@@ -283,7 +305,7 @@ namespace Together.Avatars
         static PhysicsMaterial _limpSkin;
 
         /// <summary>Pulls themself together and gets up, from however they lie. (The owner has moved under them by now.)</summary>
-        public void GetUp()
+        public void GetUp(bool inAir = false)
         {
             if (!Flopped) return;
             _fellAs.Clear();
@@ -292,7 +314,7 @@ namespace Together.Avatars
             LoseLimbs();
             Animator.enabled = true;
             int kneel = Animator.StringToHash("Emote_kneel");
-            _kneeling = Animator.HasState(0, kneel);
+            _kneeling = !inAir && Animator.HasState(0, kneel);
             if (_kneeling) Animator.Play(kneel, 0, 0f);
             _lasting = null;
             _rise = 0f;

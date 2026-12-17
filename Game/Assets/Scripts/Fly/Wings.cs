@@ -125,7 +125,7 @@ namespace Together.Fly
         public static float Under(Vector3 at, out bool water)
         {
             int n = Physics.RaycastNonAlloc(at + Vector3.up * 0.7f, Vector3.down, _hits, 400f, ~0, QueryTriggerInteraction.Ignore); float y = float.MinValue; water = false;
-            for (int i = 0; i < n; i++) { var c = _hits[i].collider; if (_hits[i].point.y > y && !(c is CharacterController) && c.GetComponentInParent<FirstPersonController>() == null && c.GetComponentInParent<RemotePlayer>() == null) y = _hits[i].point.y; }
+            for (int i = 0; i < n; i++) { var c = _hits[i].collider; if (_hits[i].point.y > y && !(c is CharacterController) && c.GetComponentInParent<AvatarBody>() == null && c.GetComponentInParent<FirstPersonController>() == null && c.GetComponentInParent<RemotePlayer>() == null) y = _hits[i].point.y; }
             var p = at; if (y > float.MinValue && p.y - y > 3.5f) p.y = y + 1f;
             if (World.Water.Over(p, out float s, out _) && s > y && s < at.y + 1.6f) { y = s; water = true; }
             return y > float.MinValue ? y : at.y;

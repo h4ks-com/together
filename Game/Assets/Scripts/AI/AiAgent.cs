@@ -78,6 +78,7 @@ namespace Together.AI
             foreach (var t in SwimTools()) _tools.Add(t);
             foreach (var t in CraftTools()) _tools.Add(t);
             foreach (var t in RideTools()) _tools.Add(t);       // bicycles, boards, scooters
+            foreach (var t in BagTools()) _tools.Add(t);       // her inventory, the comet gloves
             foreach (var t in StorageTools()) _tools.Add(t);    // things that open, putting away, rubbish
             foreach (var t in RestaurantTools()) _tools.Add(t); RestaurantStart();      // orders and serving in the restaurant
             FoodStart();       // pool, chess, paint and confetti, washing
@@ -963,6 +964,7 @@ RIGHT NOW (" + DateTime.Now.ToString("dddd HH:mm") + @")
             var hands = Hands.Instance;
             sb.Append(HopWords());
             if (hands != null && hands.Held != null) sb.Append($" You are holding {hands.HeldLabel}.");
+            sb.Append(BagWords());
             if (_net.Unsaid.Count > 0) sb.Append($" Not spoken yet, so nobody has heard it: {NotSpokenYet()}.");
             if (RoomStruct(me) is Room here) { string decor = DecorOf(here.id); if (decor.Length > 0) sb.Append($" This room has been decorated: {decor}."); }
             sb.Append('\n');

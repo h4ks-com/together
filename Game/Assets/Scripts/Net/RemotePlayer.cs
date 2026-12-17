@@ -141,7 +141,9 @@ namespace Together.Net
         [System.NonSerialized] public string wingKey;
         [System.NonSerialized] public bool winging;
         /// <summary>The shoes they have on, whether they are flying in them, and how their streak looks.</summary>
-        [System.NonSerialized] public string shoeKey, streak;
+        [System.NonSerialized] public string shoeKey, streak, gloveKey, orbLook;
+        /// <summary>Seconds' worth of light between their hands (the comet gloves).</summary>
+        [System.NonSerialized] public float charge;
         [System.NonSerialized] public bool soaring;
         /// <summary>How many times their own size they are (moonring mushrooms).</summary>
         [System.NonSerialized] public float size = 1f;
@@ -236,6 +238,7 @@ namespace Together.Net
             {
                 // lying where they fell: nothing moves them but the fall. But if they have been up for a while in their
                 // own game, the news that they got up went missing: up they get, where they really are
+                if (down) body.FlopSteer(_targetPos + Vector3.up * 0.5f);      // (thrown a long way: it lands where it lands in their own game)
                 _upFor = down ? 0f : _upFor + Time.deltaTime;
                 if (_upFor < 1.5f) return;
                 Debug.Log($"[Net] {playerName} is up again in their own game: got them up here too ({(transform.position - _targetPos).magnitude:0.0} m away)");

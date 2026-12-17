@@ -74,12 +74,16 @@ namespace Together.Net
             var s = _me != null ? _me.Feet : null; bool on = s != null && s.placed != null;      // what is on my feet, and how my streak looks
             _w.Put(on ? s.placed.key : ""); if (on) { _w.Put(_me.Soaring); _w.Put(s.kind.flies ? Together.Fly.StreakLook.Mine : ""); }
             _w.Put(_me != null ? _me.Size : 1f);
+            var g = _me != null ? _me.Gloved : null; bool gloved = g != null && g.placed != null;      // the gloves, and the light between them
+            _w.Put(gloved ? g.placed.key : ""); if (gloved) { _w.Put((ushort)Mathf.RoundToInt(_me.Charge * 100f)); if (_me.Charge > 0f) _w.Put(Together.Fly.StreakLook.Mine); }
         }
         static void ReadShoes(RemotePlayer p, NetDataReader r)
         {
             string key = r.AvailableBytes > 0 ? r.GetString(64) : ""; if (string.IsNullOrEmpty(key)) { p.shoeKey = null; p.soaring = false; }
             else { p.shoeKey = key; p.soaring = r.GetBool(); p.streak = r.GetString(160); }
             p.size = r.AvailableBytes >= 4 ? Mathf.Clamp(r.GetFloat(), 0.5f, 64f) : 1f;
+            key = r.AvailableBytes > 0 ? r.GetString(64) : ""; p.gloveKey = string.IsNullOrEmpty(key) ? null : key; p.charge = 0f;
+            if (p.gloveKey != null) { p.charge = Mathf.Min(r.GetUShort() / 100f, Together.Fly.Orb.Longest); if (p.charge > 0f) p.orbLook = r.GetString(160); }
         }
         void ReadWings(RemotePlayer p, NetDataReader r)
         {

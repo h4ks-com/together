@@ -176,6 +176,7 @@ namespace Together.Player
         bool DownStep(bool active)
         {
             float dt = Time.deltaTime;
+            if (HurlStep(active)) { transform.rotation = Quaternion.Euler(0, _yaw, 0); _eye = Mathf.Lerp(_eye, 0.9f, 1f - Mathf.Exp(-5f * dt)); PlaceHead(0); return true; }
             if (_upFor > 0f) { _upFor -= dt; if (_upFor <= 0f) Down = false; }
             else if (Down)
             {

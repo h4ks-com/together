@@ -74,6 +74,7 @@ namespace Together.Cooking
             if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-tg-storetest") >= 0) gameObject.AddComponent<StoreTest>();
             if (Together.Fly.WingsTest.Role() != null) gameObject.AddComponent<Together.Fly.WingsTest>();
             if (Together.Fly.ShoesTest.Role() != null) gameObject.AddComponent<Together.Fly.ShoesTest>();
+            if (Together.Player.OrbTest.Role() != null) gameObject.AddComponent<Together.Player.OrbTest>();
             if (Together.Player.GrowTest.Role() != null) gameObject.AddComponent<Together.Player.GrowTest>();
             if (RideThree.Role() != null) gameObject.AddComponent<RideThree>();
             if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-tg-ridetest") >= 0) gameObject.AddComponent<RideTest>();
@@ -624,6 +625,7 @@ namespace Together.Cooking
                 _net.EnvelopeReceived += OnEnvelope;
                 _net.PlayerJoined += (id, _) => { if (_net.IsHost) { _net.SendEnvelope(id, "cook", new JObject { ["all"] = Snapshot() }.ToString(Formatting.None)); Wallet.Tell(id); } };
             }
+            Together.Player.Inventory.Listen(); Together.Fly.Orb.Listen();
             bool guest = _net != null && _net.InRoom && !_net.IsHost;
             if (guest && !_wasGuest) { ReadAll(null); _helloAt = Time.unscaledTime + 1.5f; }
             if (_helloAt > 0 && Time.unscaledTime > _helloAt && guest) { _helloAt = -1; _net.SendEnvelope(RelayProtocol.HostId, "cookhello", "{}"); }

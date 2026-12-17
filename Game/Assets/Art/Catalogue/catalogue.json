@@ -19539,6 +19539,30 @@
    "recolour": true
   },
   {
+   "id": "gloves_comet",
+   "cat": "outdoor",
+   "name": "comet gloves: violet gauntlets with a comet on the back, to wear",
+   "size": [
+    0.311,
+    0.321,
+    0.077
+   ],
+   "tris": 90000,
+   "materials": {
+    "fabric_comet_canvas": "#6C5BB8",
+    "leather_comet_panel": "#F6E7D4",
+    "fabric_comet_piping": "#F2A23C",
+    "fabric_comet_thread": "#FFDE8F",
+    "fabric_comet_rose": "#F08A9B",
+    "fabric_comet_gold": "#FFC94D",
+    "fabric_comet_sky": "#8CCFE4",
+    "fabric_comet_lining": "#F7C6D2",
+    "metal_shoe_eyelet": "#D9B777"
+   },
+   "fbx": "Assets/Art/Catalogue/outdoor/gloves_comet.fbx",
+   "thumb": "Art/catalogue/final/outdoor/gloves_comet.png"
+  },
+  {
    "id": "hammock_stand",
    "cat": "outdoor",
    "name": "hammock on a wooden stand",

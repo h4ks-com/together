@@ -50,8 +50,8 @@ namespace Together.Player
             foreach (var (high, over) in new[] { (12f, true), (40f, false) })
             {
                 me.Warp(spot + Vector3.up * 200f); var block = GameObject.CreatePrimitive(PrimitiveType.Cube); var floor = GameObject.CreatePrimitive(PrimitiveType.Cube); floor.transform.position = spot + Vector3.up * 190f; floor.transform.localScale = new Vector3(400, 2, 400); block.transform.localScale = new Vector3(60, high, 60); block.transform.position = spot + new Vector3(0, 191f + high / 2, 45); Physics.SyncTransforms();
-                yield return new WaitForSeconds(4f); me.SetLook(0, 0); me.aiMove = new Vector3(0, 0, me.walkSpeed); yield return new WaitForSeconds(5.5f); me.aiMove = Vector3.zero; float at = me.transform.position.y - spot.y - 191f;
-                Say(at > high - 1f == over, $"at {me.Size:0} times: {(at > high - 1f ? "steps on to" : "is stopped by")} something {high:0} m high ({at:0.0} m up, {me.transform.position.z - spot.z:0} m on, {me.GrowLeft:0} s left)"); Destroy(block); Destroy(floor);
+                yield return new WaitForSeconds(4f); me.SetLook(0, 0); me.aiMove = new Vector3(0, 0, me.walkSpeed); yield return new WaitForSeconds(5.5f); me.aiMove = Vector3.zero; float stood = me.transform.position.y - spot.y - 191f;
+                Say(stood > high - 1f == over, $"at {me.Size:0} times: {(stood > high - 1f ? "steps on to" : "is stopped by")} something {high:0} m high ({stood:0.0} m up, {me.transform.position.z - spot.z:0} m on, {me.GrowLeft:0} s left)"); Destroy(block); Destroy(floor);
             }
             me.Warp(spot); yield return new WaitForSeconds(0.5f); while (me.Mushrooms < FirstPersonController.MostMushrooms) me.AteMushroom();
             // one too many

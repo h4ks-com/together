@@ -66,7 +66,7 @@ namespace Together.Net
             if (!Begin(MoveFlop)) return;
             _w.Put(v.x); _w.Put(v.y); _w.Put(v.z); _w.Put(spin.x); _w.Put(spin.y); _w.Put(spin.z);
             var at = _me.transform.position; _w.Put(at.x); _w.Put(at.y); _w.Put(at.z);
-            _w.Put(trick ?? "");
+            trick = trick ?? ""; _w.Put(trick.Length > 58 ? trick.Substring(0, 58) : trick);
             _client.SendToOthers(_w, DeliveryMethod.ReliableOrdered);
         }
 
@@ -187,9 +187,9 @@ namespace Together.Net
                     string trick = r.GetString(60);
                     if (p == null) break;
                     if ((p.transform.position - at).magnitude < 4f) p.transform.position = at;
-                    if (body != null) { body.Flop(Vector3.ClampMagnitude(v, 15f), Vector3.ClampMagnitude(spin, 20f)); body.SetFace("surprised", 2.5f); }
+                    if (body != null) { body.Flop(Vector3.ClampMagnitude(v, trick.StartsWith("!") ? 70f : 15f), Vector3.ClampMagnitude(spin, 20f)); body.SetFace("surprised", 2.5f); }
                     Heap(at, v.magnitude);
-                    AiSaw(from, trick.Length > 0 ? $"tried a {trick} and went down in a heap" : "jumped about, came down badly and went down in a heap", 2);
+                    AiSaw(from, trick.StartsWith("!") ? trick.Substring(1) : trick.Length > 0 ? $"tried a {trick} and went down in a heap" : "jumped about, came down badly and went down in a heap", 2);
                     break;
                 }
                 case MoveDrone:
@@ -205,7 +205,7 @@ namespace Together.Net
                 case MoveCraft: Together.Fly.Craft.Heard(r.GetString(80), r); break;
                 case MoveClock: if (from == RelayProtocol.HostId) Together.Fly.Craft.ClockHeard(r.GetDouble()); break;
                 case MoveUp:
-                    if (p != null && body != null && body.Flopped) { p.HereNow(); body.GetUp(); }
+                    if (p != null && body != null && body.Flopped) { p.HereNow(); body.GetUp(p.soaring || p.winging || p.airborne || p.swimming); }
                     break;
                 case MoveLanded:
                 {

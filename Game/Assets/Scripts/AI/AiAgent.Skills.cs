@@ -316,6 +316,7 @@ namespace Together.AI
             if (SwimToolNames.Contains(name)) return await DoSwim(name, a);
             if (CraftToolNames.Contains(name)) return await DoCraft(name, a);
             if (RideToolNames.Contains(name)) return await DoRide(name, a);
+            if (BagToolNames.Contains(name)) return await DoBag(name, a);
             if (MoveToolNames.Contains(name)) return await DoMove(name, a);
             if (StorageToolNames.Contains(name)) return await DoStorage(name, a);
             if (GameToolNames.Contains(name)) return await DoGames(name, a);

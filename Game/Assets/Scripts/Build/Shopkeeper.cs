@@ -338,6 +338,15 @@ You speak plainly and warmly, in short sentences, the way a friendly shopkeeper 
             k.Struck(who, $"{who} slapped you{(hard > 5f ? ", hard" : "")}. It stung.", "surprised", 1.5f);
         }
 
+        /// <summary>A ball of light from the comet gloves went through the shopkeeper.</summary>
+        public static void KnockedOver(byte by)
+        {
+            var k = Instance;
+            if (k == null || !Decides || !k.Present) return;
+            string who = by == Net.MyId ? Net.playerName : Net.NameOf(by) ?? "Someone";
+            k.Struck(who, $"{who} threw a crackling ball of light and it knocked you clean off your feet. You have just got up again. It tingled more than it hurt.", "surprised", 4f);
+        }
+
         /// <summary>A paintball (or the splash of one) landed on the shopkeeper.</summary>
         public static void Painted(byte by, string colour)
         {

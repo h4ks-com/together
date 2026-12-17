@@ -145,9 +145,11 @@ namespace Together.Player
                 if (!hands && !Down && Controls.Down("use")) ToggleSeat();
                 if (Controls.Down("lock")) ToggleLock();
                 if (Controls.Down("camera")) SetThirdPerson(!ThirdPerson);
+                if (Controls.Down("inventory")) UI.InventoryMenu.Open();
+                if (Controls.Down("stow")) Inventory.PutAwayWhatIHave();
                 if (Controls.Down("hang"))      // wings or shoes off, or hang my jacket back up
                 {
-                    if (TakeWingsOff() || TakeShoesOff()) { }
+                    if (TakeWingsOff() || TakeShoesOff() || TakeGlovesOff()) { }
                     else if (Together.Net.NetGame.Instance != null) Together.Net.NetGame.Instance.RequestWear(null);
                     else if (Wardrobe.Instance != null) Wardrobe.Instance.TakeOff(playerId);
                 }
@@ -159,6 +161,7 @@ namespace Together.Player
                 }
             }
 
+            OrbStep(active && !flying);
             if (AboardStep(wish, active)) return;
             if (aiDriven || !active) { var none = Vector2.zero; JumpKeys(false, ref none, Vector2.zero); }
             if (Seated || OnRide) { if (Airborne || Tumble != Quaternion.identity) StopTumbling(); }

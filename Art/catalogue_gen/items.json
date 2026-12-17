@@ -5100,6 +5100,13 @@
    "faces": 90000
   },
   {
+   "id": "gloves_comet",
+   "cat": "outdoor",
+   "p": "comet gloves: violet gauntlets with a comet on the back, to wear",
+   "size": 0.3,
+   "faces": 90000
+  },
+  {
    "id": "shoes_swift",
    "cat": "outdoor",
    "p": "running shoes: mint trainers with three stripes, to wear",

@@ -19,7 +19,7 @@ namespace Together.UI
     {
         static FramePicker _open;
         /// <summary>Open, or shut by a key press this very moment (which isn't for the menu as well).</summary>
-        public static bool IsOpen => _open != null || Time.frameCount - _shut <= 1;
+        public static bool IsOpen => InventoryMenu.IsOpen || _open != null || Time.frameCount - _shut <= 1;
         static int _shut = -10;
 
         PhotoFrame _frame;
