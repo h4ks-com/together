@@ -73,8 +73,9 @@ namespace Together.Fly
             if (!_worn)
             {
                 _worn = true; _from = HouseLayout.Current(placed.key).pos;
-                foreach (var r in GetComponentsInChildren<Renderer>()) if (r.enabled) { r.enabled = false; _hid.Add(r); } foreach (var c in GetComponentsInChildren<Collider>()) if (c.enabled) { c.enabled = false; _off.Add(c); }
+                WornThings.PutOn(placed);
             }
+            WornThings.Keep(this, _hid, _off);
             transform.position = root.position;
             if (charge <= 0.02f) { if (_light != null) { Destroy(_light.gameObject); _light = null; } return; }
             float across = Orb.Across(charge, Ride.Outside(root.position)); if (_light == null) _light = Starheart.Make(false);

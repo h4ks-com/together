@@ -326,7 +326,7 @@ namespace Together.Player
             {
                 if (col.transform.IsChildOf(transform)) continue;
                 var p = col.GetComponentInParent<Placed>();
-                if (p == null || p == best || (net != null && net.HeldByOther(p.key))) continue;
+                if (p == null || p == best || (net != null && net.HeldByOther(p.key)) || Together.Fly.WornThings.On(p)) continue;
                 if (p.GetComponent<Together.Games.DiscoBall>() != null) continue;      // fixed to the ceiling (the builder moves it)
                 if (Fixed(p)) continue;      // a bed, a kitchen island: not for hands
                 var pb = p.Bounds;
@@ -435,7 +435,7 @@ namespace Together.Player
         /// <summary>A hand could close on this (the centre pointer says so).</summary>
         public static bool CanTake(Placed p)
         {
-            if (p == null || p.GetComponent<Together.Games.DiscoBall>() != null) return false;
+            if (p == null || p.GetComponent<Together.Games.DiscoBall>() != null || Together.Fly.WornThings.On(p)) return false;
             var net = Together.Net.NetGame.Instance;
             return net == null || !net.HeldByOther(p.key);
         }
@@ -533,6 +533,22 @@ namespace Together.Player
                 _flying.angularVelocity = Vector3.ClampMagnitude(Vector3.Cross(d, _weightV) / _armLen * _hang, 12f);
             }
             _weight = _twoHands = false;
+        }
+
+        /// <summary>Tests: a thing let fall, taken in the hand, let go.</summary>
+        public void TestDrop(Placed p) { StartFlight(p, Vector3.up); Carried = p; }
+        public void TestHold(Placed p) { Take(p, p.transform.position, true, null); _testUsing = _testGrip = true; }
+        public void TestLet() { _testUsing = _testGrip = false; if (_held != null) Release(); }
+
+        /// <summary>Somebody has put this on: if my hand had it, or it was still falling from me or knocked by me, that is over,
+        /// and I say nothing about where it is.</summary>
+        public void LeaveBe(Placed p)
+        {
+            if (p == null) return; if (_quickWant == p) QuickOver(); if (_held == p) Unhand();
+            void Still(Rigidbody rb, BoxCollider box) { if (box != null) { box.enabled = false; Destroy(box); } if (rb != null) { rb.isKinematic = true; Destroy(rb); } if (p.TryGetComponent<Knocker>(out var kn)) Destroy(kn); }
+            if (_flying != null && _flying.GetComponent<Placed>() == p) { Still(_flying, _flyingBox); _flying = null; _flyingBox = null; foreach (var c in _offColliders) if (c != null) c.enabled = true; _offColliders.Clear(); DropRiders(_riders, true); }
+            for (int i = _knocked.Count - 1; i >= 0; i--) if (_knocked[i].p == p) { var k = _knocked[i]; Still(k.rb, k.box); foreach (var c in k.off) if (c != null) c.enabled = true; DropRiders(k.riders, true); _knocked.RemoveAt(i); }
+            if (Carried == p) Carried = null;
         }
 
         void StartFlight(Placed p, Vector3 velocity)

@@ -149,8 +149,9 @@ namespace Together.Fly
             if (!_worn)
             {
                 Bones(); _worn = true; _from = HouseLayout.Current(placed.key).pos; _lastAt = root.position; _lastYaw = root.eulerAngles.y; _l.Show(true); _r.Show(true);
-                foreach (var x in _rest) x.enabled = false; foreach (var c in GetComponentsInChildren<Collider>()) if (c.enabled) { c.enabled = false; _off.Add(c); }
+                WornThings.PutOn(placed);
             }
+            _l.Keep(); _r.Keep(); foreach (var x in _rest) if (x != null && x.enabled) x.enabled = false; WornThings.Keep(this, null, _off);
             if (_body != body) { if (_body != null) _body.flying = false; _body = body; }
 
             // how they move

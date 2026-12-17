@@ -130,6 +130,9 @@ namespace Together.Net
             _carriedTo[key] = (pos, rot);
         }
 
+        /// <summary>It is on somebody now: it goes where they go.</summary>
+        public void CarriedNoMore(string key) { if (key != null) _carriedTo.Remove(key); }
+
         /// <summary>Every frame: things other people carry glide to where they last said.</summary>
         void HandsUpdate()
         {

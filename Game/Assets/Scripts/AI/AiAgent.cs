@@ -905,6 +905,7 @@ RIGHT NOW (" + DateTime.Now.ToString("dddd HH:mm") + @")
             }
             foreach (var p in Placed.All.Values)
             {
+                if (Together.Fly.WornThings.On(p)) continue;      // (shoes on somebody are not shoes lying about)
                 if (p == null || !p.gameObject.activeInHierarchy) continue;
                 var col = p.GetComponentsInChildren<Collider>().FirstOrDefault(x => x.enabled && !x.isTrigger && !seen.Contains(x));
                 string kind = p.GetComponentInChildren<Together.Media.Radio>() != null ? "radio"

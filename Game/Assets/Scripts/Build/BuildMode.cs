@@ -205,6 +205,9 @@ namespace Together.Build
             }
         }
 
+        /// <summary>Test: what is above the ground floor hidden, and shown again.</summary>
+        public void TestCutaway(bool on) { if (on) { _storey = 0; Cutaway(); } else RestoreCutaway(); }
+
         void RestoreCutaway()
         {
             foreach (var r in _hiddenRenderers) if (r != null) r.enabled = true;

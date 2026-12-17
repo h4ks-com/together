@@ -88,6 +88,8 @@ namespace Together.Fly
         static Vector3 V(float[] a) => new Vector3(a[0], a[1], a[2]);
 
         public void Show(bool worn) { _skin.enabled = worn; _still.enabled = !worn; }
+        /// <summary>While they are on, the pair that stands still stays away (build mode may have brought it back).</summary>
+        public void Keep() { if (_still.enabled) _still.enabled = false; }
         public void Gone() { if (_skin != null) { Object.Destroy(_skin.sharedMesh); Object.Destroy(_skin.gameObject); } if (_root != null) Object.Destroy(_root.gameObject); }
 
         Vector3 Arm(float t)

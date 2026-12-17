@@ -87,7 +87,6 @@ namespace Together.Fly
             transform.SetPositionAndRotation(s.pos, s.rot); var net = NetGame.Instance; if (net != null) net.SendHandPlace(s); else HouseLayout.Apply(s, true);
         }
 
-        void Hide() { foreach (var r in GetComponentsInChildren<Renderer>()) if (r.enabled) { r.enabled = false; _hid.Add(r); } foreach (var c in GetComponentsInChildren<Collider>()) if (c.enabled) { c.enabled = false; _off.Add(c); } }
         void Let()      // nobody has them on
         {
             if (!_worn) return; _worn = false; Flat = Gap = 0; _v = Vector3.zero; _flew = _burst = false;
@@ -111,7 +110,8 @@ namespace Together.Fly
                 return;
             }
             _alone = 0;
-            if (!_worn) { _worn = true; _from = HouseLayout.Current(placed.key).pos; _lastAt = root.position; _lastYaw = root.eulerAngles.y; Hide(); }
+            if (!_worn) { _worn = true; _from = HouseLayout.Current(placed.key).pos; _lastAt = root.position; _lastYaw = root.eulerAngles.y; WornThings.PutOn(placed); }
+            WornThings.Keep(this, _hid, _off);
             if (_body != body) { Free(); _body = body; }
             var step = root.position - _lastAt; _lastAt = root.position; if (step.magnitude > Mathf.Max(6f, _v.magnitude * dt * 3f)) step = Vector3.zero;
             var was = _v; _v = Vector3.Lerp(_v, step / dt, 1f - Mathf.Exp(-(mine ? 16f : 9f) * dt));
