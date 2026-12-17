@@ -213,7 +213,7 @@ namespace Together.AI
                 Time.timeScale = 1; var big = StreetDoc.Home; _me.Warp(PlanDoc.World((big.x0 + big.x1) / 2, Mathf.Min(big.y0, big.y1) - 4f, 0.3f)); yield return new WaitForSeconds(2);
                 var put = _me.transform.position + _me.transform.right * 2f; if (Physics.Raycast(put + Vector3.up * 3, Vector3.down, out var gh, 9f, ~0, QueryTriggerInteraction.Ignore)) put = gh.point;
                 string key = HouseLayout.NewKey(); HouseLayout.Apply(new HouseLayout.State { key = key, id = "bike_swallow", present = true, pos = put, rot = Quaternion.identity }, true); yield return new WaitForSeconds(1);
-                foreach (var to in new[] { "the old bridge", "the front gate" })
+                if (!System.Environment.GetCommandLineArgs().Contains("-tg-ai-wings")) foreach (var to in new[] { "the old bridge", "the front gate" })
                 {
                     yield return Try("ride", new JObject { ["thing"] = "flying bicycle" }, 40, Keep); Debug.Log($"[TownAi] \"{said}\""); var ride = _me.Riding; if (ride == null) { Say(false, "not on it"); break; }
                     var t = Find(to); var from = _me.transform.position; float b = Time.time, high = 0, n = 0, air = 0; var job = Do("walk_to", new JObject { ["target"] = to });
@@ -223,7 +223,7 @@ namespace Together.AI
                 }
                 {      // and on wings
                     var at = _me.transform.position + _me.transform.forward * 3f; if (Physics.Raycast(at + Vector3.up * 3, Vector3.down, out var wh, 9f, ~0, QueryTriggerInteraction.Ignore)) at = wh.point;
-                    string wk = HouseLayout.NewKey(); HouseLayout.Apply(new HouseLayout.State { key = wk, id = "wings_dark", present = true, pos = at, rot = Quaternion.identity }, true); yield return new WaitForSeconds(1);
+                    string wk = HouseLayout.NewKey(); HouseLayout.Apply(new HouseLayout.State { key = wk, id = "wings_dark", present = true, pos = at, rot = Quaternion.identity }, true); yield return new WaitForSeconds(9);
                     yield return Try("wear_wings", new JObject { ["which"] = "dark angel wings" }, 40, Keep); Say(_me.Worn != null, $"\"{said}\"");
                     var t = Find("the old bridge"); var from = _me.transform.position; float b = Time.time, high = 0; var job = Do("walk_to", new JObject { ["target"] = "the old bridge" });
                     while (_me.Worn != null && (!job.IsCompleted || _corners != null) && Time.time - b < 220) { high = Mathf.Max(high, _me.FlyGap); yield return null; }
