@@ -47,7 +47,7 @@ namespace Together.Fly
 
         WingRig _l, _r; Vector3 _mid, _o, _u, _b, _scale; readonly List<Renderer> _rest = new List<Renderer>();
         readonly List<Collider> _off = new List<Collider>();
-        bool _worn; Vector3 _from, _lastAt, _v; float _phase, _alone, _lastYaw, _turn, _idle, _walk, _size = 1f; AvatarBody _body;
+        bool _worn; Vector3 _from, _lastAt, _v; float _phase, _alone, _lastYaw, _turn, _idle, _walk, _bout, _size = 1f; AvatarBody _body;
         AudioSource _wind, _flaps; static readonly Dictionary<float, AudioClip> Beats = new Dictionary<float, AudioClip>();
 
         void Set(Kind k)
@@ -162,16 +162,19 @@ namespace Together.Fly
             Out = Mathf.MoveTowards(Out, flying ? 1f : 0f, dt / (flying ? 0.38f : 0.9f));
             float flat = flying ? Mathf.SmoothStep(0, 1, Mathf.InverseLerp(3.6f, 8f, across + Mathf.Max(0, -_v.y) * 0.3f)) * (_v.y < -0.4f ? Mathf.InverseLerp(0.6f, 3f, Gap) : 1f) : 0f;
             Flat = Mathf.Lerp(Flat, flat, 1f - Mathf.Exp(-3.2f * dt));
-            float effort = !flying ? 0 : Mathf.Clamp(0.22f + (1f - Flat) * 0.6f + _v.y * 0.28f, kind.flutter ? 0.5f : 0.05f, 1.35f);
+            // level and fast, they go as big birds do: a few deep beats, then a glide on spread wings
+            _bout = flying && Flat > 0.6f && Mathf.Abs(_v.y) < 1.5f ? Mathf.Repeat(_bout + dt, 5.6f) : 0; float cruise = kind.flutter || _bout <= 0 ? 0 : _bout < 3.1f ? 0.42f : -0.2f;
+            float effort = !flying ? 0 : Mathf.Clamp(0.22f + (1f - Flat) * 0.6f + _v.y * 0.28f + cruise, kind.flutter ? 0.5f : 0.05f, 1.35f);
             Effort = Mathf.Lerp(Effort, effort, 1f - Mathf.Exp(-4f * dt));
 
             // the beat
-            float was = Mathf.Cos(_phase), rate = kind.beat * (kind.flutter ? 1f : Mathf.Lerp(0.75f, 1.25f, Mathf.Clamp01(Effort)));
-            _phase = Mathf.Repeat(_phase + rate * 2 * Mathf.PI * dt * (flying ? 1 : 0), 2 * Mathf.PI); float now_ = Mathf.Cos(_phase);
-            if (flying && was >= 0 && now_ < 0 && Effort > 0.2f && !kind.flutter) Flap();
+            if (flying && Out <= 0.05f) _phase = 0;
+            float was = _phase, rate = kind.beat * (kind.flutter ? 1f : Mathf.Lerp(0.75f, 1.25f, Mathf.Clamp01(Effort)));
+            _phase = Mathf.Repeat(_phase + rate * 2 * Mathf.PI * dt * (flying ? 1 : 0), 2 * Mathf.PI); const float heard = 0.12f * 2 * Mathf.PI;
+            if (flying && was < heard && _phase >= heard && Effort > 0.2f && !kind.flutter) Flap();
             if (body != null)
             {
-                body.flying = flying || Out > 0.6f; body.flyVelocity = _v; body.flyFlat = Flat; body.flyTurn = _turn; body.flyBeat = kind.flutter ? 0 : Mathf.Sin(_phase) * Mathf.Clamp01(Effort);
+                body.flying = flying || Out > 0.6f; body.flyVelocity = _v; body.flyFlat = Flat; body.flyTurn = _turn; body.flyBeat = kind.flutter ? 0 : Height(_phase / (2 * Mathf.PI)) * Mathf.Clamp01(Effort);
             }
 
             Sit(root, body);
@@ -202,23 +205,45 @@ namespace Together.Fly
             transform.SetPositionAndRotation(at - q * Vector3.Scale(_mid, transform.localScale), q);
         }
 
+        // One beat, p from 0 to 1. The push: wide open, from the top down, a little over half the time. The way back: drawn in at
+        // elbow and wrist (they fold together, starting just before the bottom), so it meets little air, and opened again at the top,
+        // the hand last. (Birds and bats both do this; small fluttering wings do not fold.)
+        const float Push = 0.56f;
+        static float Height(float p) => p < Push ? Mathf.Cos(Mathf.PI * p / Push) : -Mathf.Cos(Mathf.PI * (p - Push) / (1 - Push));      // 1 top, -1 bottom
+        static float Rising(float p) => p < Push ? -Mathf.Sin(Mathf.PI * p / Push) : Mathf.Sin(Mathf.PI * (p - Push) / (1 - Push));       // -1 pushing down, 1 coming up
+        static float Drawn(float p)
+        {
+            p = Mathf.Repeat(p, 1f); const float from = Push * 0.82f, most = Push + (1 - Push) * 0.45f;
+            return p < from ? 0 : p < most ? Mathf.SmoothStep(0, 1, (p - from) / (most - from)) : Mathf.SmoothStep(1, 0, (p - most) / (1 - most));
+        }
+
         void Hold(float across, float dt)
         {
             _idle += dt; _walk += dt * Mathf.Clamp(across, 0, 4f) * 2.6f;
-            float e = Mathf.Clamp01(Effort), s = Mathf.Sin(_phase), c = Mathf.Cos(_phase), up = Mathf.Max(0, c), amp = kind.swing * Effort;      // (s: up at 1, down at -1; c > 0: on its way up)
+            float p = _phase / (2 * Mathf.PI), e = Mathf.Clamp01(Effort), hover = 1f - Flat;
             var h = new WingRig.Hold();
-            float open = Mathf.SmoothStep(0, 1, Out), breath = Mathf.Sin(_idle * 1.5f);
+            float open = Mathf.SmoothStep(0, 1, Out), breath = Mathf.Sin(_idle * 1.5f), stir = Mathf.PerlinNoise(_idle * 1.7f, 3f) * 2 - 1;
             if (kind.flutter)
             {
-                h.out_ = open; h.raise = open * (6f + s * 6f); h.back = Mathf.Lerp(breath * 4f + Mathf.Sin(_idle * 9f) * Mathf.Max(0, Mathf.Sin(_idle * 0.9f) - 0.6f) * 14f, 12f + s * amp, open); h.lagBack = -c * 12f * e * open; h.twist = c * 8f * open;
+                float s = Mathf.Cos(_phase), v = -Mathf.Sin(_phase), amp = kind.swing * Effort;
+                h.out_ = open; h.raise = open * (6f + s * 6f); h.back = Mathf.Lerp(breath * 4f + Mathf.Sin(_idle * 9f) * Mathf.Max(0, Mathf.Sin(_idle * 0.9f) - 0.6f) * 14f, 12f + s * amp, open);
+                h.lagBack = -v * 10f * e * open; h.twist = v * 10f * open; h.bend = open * (-v * 26f * e + stir * 4f) + (1 - open) * breath * 3f;
             }
             else
             {
-                h.out_ = open * (1f - 0.2f * up * e) + (1f - open) * (0.02f + 0.012f * breath);
-                h.raise = open * Mathf.Lerp(10f + s * amp, 4f + s * amp * 0.12f, Flat) + (1f - open) * (breath * 0.8f + Mathf.Sin(_walk) * Mathf.Clamp01(across / 2f) * 2f);
-                h.back = open * Mathf.Lerp(8f + s * amp * 0.42f, 7f + s * amp, Flat) + (1f - open) * Mathf.Abs(Mathf.Sin(_walk * 0.5f)) * Mathf.Clamp01(across / 3f) * 5f;
-                h.lagUp = -c * 16f * e * open * (1f - Flat); h.lagBack = -c * 17f * e * open * Mathf.Lerp(0.5f, 1f, Flat) + (1f - e) * open * 5f;
-                h.splay = open * up * e * 34f; h.twist = open * c * -9f * e;
+                float s = Height(p), v = Rising(p), up = Mathf.Max(0, v), down = Mathf.Max(0, -v), amp = Mathf.Min(46f, kind.swing * Effort * Mathf.Lerp(1.3f, 1.05f, Flat)) * (1f + 0.08f * stir);
+                float fold = Mathf.Clamp01(e * 1.6f) * Mathf.Lerp(1f, 0.8f, Flat);
+                // at rest they breathe, sway with a step, and now and then shake themselves and settle
+                float shake = Mathf.Repeat(_idle, 13f) < 1.3f ? Mathf.Sin(Mathf.PI * Mathf.Repeat(_idle, 13f) / 1.3f) : 0, rest = 1f - open;
+                h.out_ = open + rest * (0.02f + 0.012f * breath + 0.09f * shake);
+                h.elbow = fold * Drawn(p); h.wrist = fold * Drawn(p - 0.045f);
+                // upright, the blade is tilted to push air down and the wings sweep from up behind to down in front; laid out, straight up and down
+                h.raise = open * Mathf.Lerp(12f + s * amp * 0.78f, 4f + s * amp * 0.12f, Flat) + rest * (breath * 0.8f + shake * 5f + Mathf.Sin(_walk) * Mathf.Clamp01(across / 2f) * 2f);
+                h.back = open * (Mathf.Lerp(10f + s * amp * 0.6f, 7f + s * amp, Flat) + up * e * 5f) + rest * (Mathf.Abs(Mathf.Sin(_walk * 0.5f)) * Mathf.Clamp01(across / 3f) * 5f + shake * 4f);
+                h.twist = open * (-38f * hover + (up * 15f - down * 8f) * e);
+                h.lagBack = open * (-v * 15f * e + (1f - e) * 5f); h.bend = open * ((down * 30f - up * 24f) * e + (1f - e) * (9f + stir * 5f)) + rest * (breath * 1.5f + shake * Mathf.Sin(_idle * 38f) * 5f);
+                h.splay = open * up * e * 34f + rest * shake * Mathf.Sin(_idle * 38f) * 8f;
+                h.belly = open * (down * e * 0.9f - up * e * 0.35f + (1f - e) * (0.4f + stir * 0.15f));
             }
             float lean = Mathf.Clamp(_turn * 0.05f, -9f, 9f) * open * Flat;      // (the wing on the inside of a bend dips)
             var left = h; var right = h; left.back -= lean; right.back += lean;
@@ -261,6 +286,8 @@ namespace Together.Fly
             return $"{kind.id}: {_l.Bones} bones a wing, points off their bones by {Mathf.Max(_l.Worst, _r.Worst) * 1000:0} mm; out {Out:0.00}, effort {Effort:0.00}, flat {Flat:0.00}, size {_size:0.00}; left tip {q(l, _o):0.00} out, {q(l, _u):0.00} up, {q(l, _b):0.00} back; tip to tip {(a - b).magnitude * _size:0.00} m; gap {Gap:0.0}";
         }
         public float TipOut => _l == null ? 0 : (_l.Tip(transform) - _r.Tip(transform)).magnitude * _size;
+        public float Reach => _l == null ? 0 : _l.Reach(transform) * _size;
+        public float Going => kind.flutter ? -Mathf.Sin(_phase) : Rising(_phase / (2 * Mathf.PI));
         public float Off => _l == null ? 9 : Mathf.Max(_l.Worst, _r.Worst);
     }
 }
