@@ -55,6 +55,7 @@ function go(name, push = true) {
   if (name === 'camera') openCamera();
   if (leaving === 'drone') clearInterval(drTick);
   if (name === 'drone') openDrone();
+  if (name === 'streak') openStreak();
   if (name === 'gallery') drawGallery();
   if (name === 'voice') drawVoice();
   if (name === 'store') drawStore();
@@ -73,7 +74,7 @@ $('#sheet').addEventListener('click', e => { if (e.target.classList.contains('gr
 
 // ------------------------------------------------------------------ apps on the home screen
 const APPS = [
-  ['messages', 'Messages'], ['phoneapp', 'Phone', 'phone'], ['camera', 'Camera'], ['drone', 'Drone'], ['gallery', 'Photos'],
+  ['messages', 'Messages'], ['phoneapp', 'Phone', 'phone'], ['camera', 'Camera'], ['drone', 'Drone'], ['streak', 'Streak'], ['gallery', 'Photos'],
   ['voice', 'Voice notes'], ['appstore', 'App Store'], ['profile', 'Profile'], ['music', 'Music'],
   ['house', 'Smart home'], ['shop', 'Groceries'], ['store', 'Home store'], ['wallet', 'Bank', 'bank'], ['admin', 'Room'], ['settings', 'Settings'],
 ];
@@ -383,6 +384,63 @@ function drawCall() {
   on('cAnswer', () => api('answer', {})); on('cDecline', () => api('decline', {})); on('cEnd', () => api('hangup', {}));
   on('cMute', () => api('mute', { on: !c.muted })); on('cFlip', () => api('callflip', { rear: !c.rear })); on('cVid', () => api('callvideo', { on: !c.video }));
   on('cMsg', () => openChat(c.with));
+}
+
+// ------------------------------------------------------------------ the streak behind me in flying shoes
+let sk = null, skAt = 0, skList = [], skSave = 0, skFind = '';
+function skRead(code) { const p = code.split('|'); return { cols: p[0].split(',').map(c => '#' + c), along: p[1] === 'along', emo: [...new Intl.Segmenter('en', { granularity: 'grapheme' }).segment(p[2] || '')].map(x => x.segment), width: +p[3], secs: +p[4], many: +p[5] }; }
+const skCode = () => [sk.cols.map(c => c.slice(1)).join(','), sk.along ? 'along' : 'side', sk.emo.join(''), sk.width, sk.secs, sk.many].join('|');
+function skPut() { clearTimeout(skSave); skSave = setTimeout(() => api('streak', { look: skCode() }).catch(() => {}), 220); }
+async function openStreak() {
+  const r = await api('streak', {}); sk = skRead(r.look); skAt = 0; skFind = '';
+  $('#skSay').textContent = r.flying ? 'You are flying: look behind you while you change it.' : r.wearing ? 'This is what follows you when you fly.' : 'This follows you when you fly in flying shoes. The Home store has them.';
+  skList = (await api('emojis', { find: '' })).list; drawStreak(); requestAnimationFrame(skPaint);
+}
+function skHsl(x, y) { const l = y < .5 ? 97 - y * 2 * 42 : 55 - (y - .5) * 2 * 47; const a = document.createElement('canvas').getContext('2d'); a.fillStyle = `hsl(${x * 360} 92% ${l}%)`; return a.fillStyle; }
+function drawStreak() {
+  if (!sk) return;
+  $('#skBody').innerHTML = `<div class="section">Colours</div><div class="skcols">${sk.cols.map((c, i) => `<button data-col="${i}" class="${i === skAt ? 'on' : ''}" style="background:${c}" aria-label="Colour ${i + 1}"></button>`).join('')}${sk.cols.length < 7 ? `<button id="skAdd" aria-label="Another colour">${I.plus}</button>` : ''}</div>
+    <canvas id="skField" width="640" height="250" role="img" aria-label="Every colour: press or drag to choose"></canvas>
+    ${sk.cols.length > 1 ? `<div class="pills"><button class="pill ${sk.along ? '' : 'accent'}" data-way="side">Stripes</button><button class="pill ${sk.along ? 'accent' : ''}" data-way="along">Running into each other</button><button class="pill" id="skLess">Take this colour out</button></div>` : ''}
+    <div class="section">On it</div><input class="field" id="skFind" placeholder="Search for any emoji: heart, star, fish…" value="${esc(skFind)}"><div class="skemo" id="skEmo"></div>
+    <div class="section">Shape</div>
+    <div class="skrow"><span>Width</span><input type="range" class="slider" data-k="width" min="0.2" max="1.6" step="0.05" value="${sk.width}" aria-label="Width"></div>
+    <div class="skrow"><span>Stays for</span><input type="range" class="slider" data-k="secs" min="0.8" max="5" step="0.1" value="${sk.secs}" aria-label="How long it stays"></div>
+    <div class="skrow"><span>How many emoji</span><input type="range" class="slider" data-k="many" min="0.3" max="3" step="0.1" value="${sk.many}" aria-label="How many emoji"></div><div style="height:90px"></div>`;
+  $$('[data-col]').forEach(b => b.onclick = () => { skAt = +b.dataset.col; drawStreak(); });
+  if ($('#skAdd')) $('#skAdd').onclick = () => { sk.cols.push(skHsl((skAt * .17 + sk.cols.length * .23) % 1, .45)); skAt = sk.cols.length - 1; skPut(); drawStreak(); };
+  $$('[data-way]').forEach(b => b.onclick = () => { sk.along = b.dataset.way === 'along'; skPut(); drawStreak(); });
+  if ($('#skLess')) $('#skLess').onclick = () => { sk.cols.splice(skAt, 1); skAt = Math.max(0, skAt - 1); skPut(); drawStreak(); };
+  $$('#skBody [data-k]').forEach(b => b.oninput = () => { sk[b.dataset.k] = +b.value; skPut(); });
+  const f = $('#skField'), g = f.getContext('2d');
+  for (let x = 0; x < 640; x += 4) for (let y = 0; y < 250; y += 5) { const v = y / 250, l = v < .5 ? 97 - v * 84 : 55 - (v - .5) * 94; g.fillStyle = `hsl(${x / 640 * 360} 92% ${l}%)`; g.fillRect(x, y, 4, 5); }
+  const pick = e => { const r = f.getBoundingClientRect(); sk.cols[skAt] = skHsl(Math.min(.999, Math.max(0, (e.clientX - r.left) / r.width)), Math.min(1, Math.max(0, (e.clientY - r.top) / r.height))); const b = $(`[data-col="${skAt}"]`); if (b) b.style.background = sk.cols[skAt]; skPut(); };
+  f.onpointerdown = e => { f.setPointerCapture(e.pointerId); pick(e); f.onpointermove = pick; }; f.onpointerup = f.onpointercancel = () => f.onpointermove = null;
+  let wait = 0; $('#skFind').oninput = e => { skFind = e.target.value; clearTimeout(wait); wait = setTimeout(async () => { skList = (await api('emojis', { find: skFind })).list; skEmojis(); }, 180); };
+  skEmojis();
+}
+function skEmojis() {
+  const on = new Set(sk.emo), shown = [...sk.emo.map(e => ({ e, n: 'on your streak' })), ...skList.filter(x => !on.has(x.e))];
+  $('#skEmo').innerHTML = shown.map(x => `<button data-e="${esc(x.e)}" class="${on.has(x.e) ? 'on' : ''}" aria-label="${esc(x.n)}" aria-pressed="${on.has(x.e)}">${x.e}</button>`).join('') || '<p style="grid-column:1/-1;font-size:24px">Nothing by that name.</p>';
+  $$('#skEmo [data-e]').forEach(b => b.onclick = () => { const e = b.dataset.e; if (on.has(e)) sk.emo = sk.emo.filter(x => x !== e); else { sk.emo.push(e); if (sk.emo.length > 6) sk.emo.shift(); } skPut(); skEmojis(); });
+}
+function skPaint(now) {
+  if (screen !== 'streak' || !sk) return;
+  const c = $('#skSky'), g = c.getContext('2d'), W = c.width, H = c.height, t = now / 1000, sky = g.createLinearGradient(0, 0, 0, H);
+  sky.addColorStop(0, '#7fb0ea'); sky.addColorStop(.75, '#ffd9cf'); sky.addColorStop(1, '#ffeed6'); g.fillStyle = sky; g.fillRect(0, 0, W, H);
+  const at = u => [W * (.9 - u * 1.02), H * .42 + Math.sin(u * 5.2 - t * 1.3) * H * .2 * (.15 + u)], n = 60, wide = 26 + sk.width * 52, len = Math.min(1, .3 + sk.secs / 4.2), k = sk.along ? 1 : sk.cols.length;
+  g.lineCap = 'butt';
+  for (let s = 0; s < k; s++) for (let i = 0; i < n; i++) {
+    const u = i / n * len, v = (i + 1.6) / n * len, a = at(u), b = at(v), dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy), w = wide * (.35 + .65 * Math.min(1, i / 8)) * (1 - .6 * (i / n) ** 2), o = (-.5 + (s + .5) / k) * w;
+    g.strokeStyle = sk.along ? sk.cols[Math.floor(i / n * 6 + t * 2) % sk.cols.length] : sk.cols[s]; g.globalAlpha = Math.min(1, 2.2 * (1 - i / n)) * .95; g.lineWidth = w / k + .6;
+    g.beginPath(); g.moveTo(a[0] - dy / l * o, a[1] + dx / l * o); g.lineTo(b[0] - dy / l * o, b[1] + dx / l * o); g.stroke();
+  }
+  g.textAlign = 'center'; g.textBaseline = 'middle'; const m = Math.round(9 * sk.many);
+  if (sk.emo.length) for (let i = 0; i < m; i++) {
+    const u = ((i / m + t * .16) % 1) * len, p = at(u), big = wide * (.5 + .25 * ((i * 7) % 5) / 5);
+    g.globalAlpha = Math.min(1, 2.5 * (1 - u / len)); g.save(); g.translate(p[0], p[1] + (((i * 13) % 7) / 7 - .5) * wide * .7); g.rotate(Math.sin(t + i) * .4); g.font = `${big}px "Segoe UI Emoji", sans-serif`; g.fillStyle = '#000'; g.fillText(sk.emo[i % sk.emo.length], 0, 0); g.restore();
+  }
+  g.globalAlpha = 1; requestAnimationFrame(skPaint);
 }
 
 // ------------------------------------------------------------------ the camera drone

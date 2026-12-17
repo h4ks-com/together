@@ -1,0 +1,29 @@
+{
+ "id": "shoes_swift",
+ "cat": "outdoor",
+ "size": [
+  0.215,
+  0.291,
+  0.135
+ ],
+ "tris": 90000,
+ "tris_modelled": 95360,
+ "materials": {
+  "fabric_swift_knit": "#57BFAE",
+  "leather_swift_panel": "#2F8F8C",
+  "fabric_swift_piping": "#FF8F6B",
+  "fabric_swift_lining": "#FFE3C9",
+  "fabric_swift_tongue": "#7FD3C4",
+  "rubber_swift_toe": "#2F8F8C",
+  "fabric_swift_thread": "#D8F5EC",
+  "metal_shoe_eyelet": "#D9B777",
+  "fabric_swift_lace": "#FFF8EC",
+  "rubber_swift_sole": "#FFFAF0",
+  "rubber_swift_line": "#FF8F6B",
+  "rubber_swift_tread": "#3C5560",
+  "fabric_swift_coral": "#FF8F6B",
+  "fabric_swift_cream": "#FFF4DF",
+  "fabric_swift_sun": "#FFCF5C"
+ },
+ "marks": {}
+}

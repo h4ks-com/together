@@ -19872,6 +19872,66 @@
    "thumb": "Art/catalogue/final/outdoor/scooter_kick.png"
   },
   {
+   "id": "shoes_comet",
+   "cat": "outdoor",
+   "name": "flying shoes: violet high-tops with a comet on the ankle, to wear",
+   "size": [
+    0.21,
+    0.287,
+    0.187
+   ],
+   "tris": 90000,
+   "materials": {
+    "fabric_comet_canvas": "#6C5BB8",
+    "leather_comet_panel": "#F6E7D4",
+    "fabric_comet_piping": "#F2A23C",
+    "fabric_comet_lining": "#F7C6D2",
+    "fabric_comet_tongue": "#7D6CC8",
+    "rubber_comet_toe": "#FFF6EA",
+    "fabric_comet_thread": "#FFDE8F",
+    "metal_shoe_eyelet": "#D9B777",
+    "fabric_comet_lace": "#FFFDF6",
+    "rubber_comet_sole": "#FFF6EA",
+    "rubber_comet_line": "#F2A23C",
+    "rubber_comet_tread": "#E9808F",
+    "fabric_comet_rose": "#F08A9B",
+    "fabric_comet_gold": "#FFC94D",
+    "fabric_comet_sky": "#8CCFE4"
+   },
+   "fbx": "Assets/Art/Catalogue/outdoor/shoes_comet.fbx",
+   "thumb": "Art/catalogue/final/outdoor/shoes_comet.png"
+  },
+  {
+   "id": "shoes_swift",
+   "cat": "outdoor",
+   "name": "running shoes: mint trainers with three stripes, to wear",
+   "size": [
+    0.215,
+    0.291,
+    0.135
+   ],
+   "tris": 90000,
+   "materials": {
+    "fabric_swift_knit": "#57BFAE",
+    "leather_swift_panel": "#2F8F8C",
+    "fabric_swift_piping": "#FF8F6B",
+    "fabric_swift_lining": "#FFE3C9",
+    "fabric_swift_tongue": "#7FD3C4",
+    "rubber_swift_toe": "#2F8F8C",
+    "fabric_swift_thread": "#D8F5EC",
+    "metal_shoe_eyelet": "#D9B777",
+    "fabric_swift_lace": "#FFF8EC",
+    "rubber_swift_sole": "#FFFAF0",
+    "rubber_swift_line": "#FF8F6B",
+    "rubber_swift_tread": "#3C5560",
+    "fabric_swift_coral": "#FF8F6B",
+    "fabric_swift_cream": "#FFF4DF",
+    "fabric_swift_sun": "#FFCF5C"
+   },
+   "fbx": "Assets/Art/Catalogue/outdoor/shoes_swift.fbx",
+   "thumb": "Art/catalogue/final/outdoor/shoes_swift.png"
+  },
+  {
    "id": "stone_fire_pit",
    "cat": "outdoor",
    "name": "Stone Fire Pit",

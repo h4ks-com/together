@@ -15,13 +15,22 @@ namespace Together.AI
         static IEnumerable<JObject> RideTools() => new[]
         {
             Fn("ride", "Get on a bicycle, skateboard or scooter that is out of doors, or hop on with someone who is riding a tandem, a cargo bike or the flying bicycle (a seat behind and a basket in front). The flying bicycle you can ride yourself too: to anywhere far off it takes you through the air. Then walk_to and follow ride there instead of walking, much quicker.", ("thing", "which one (its name), or the person to hop on with; empty for the nearest")),
+            Fn("wear_shoes", "Put on a pair of shoes that stands about, or take yours off. Flying shoes: nobody sees them, you fly very fast with a coloured streak behind you; walk_to anywhere far off out of doors flies you there, and you fly along when you follow someone who flies. Running shoes: you run twice as fast.", ("which", "'flying', 'running', or 'off' to take yours off")),
+            Fn("paint_streak", "Choose how the streak behind you looks when you fly in flying shoes. Yours to choose: any colours, any emoji on it.", ("colours", "one to seven colours as hex, with commas, e.g. ff8fb8,ffffff"), ("emoji", "one or more emoji to scatter on it, or empty for none"), ("way", "'side' for stripes side by side, 'along' for colours running into each other")),
             Fn("wear_wings", "Put on a pair of wings that stands about (angel, dark angel, dragon or fairy), or take off the ones you have on. With wings on, walk_to anywhere far off out of doors flies you there, and you fly along when you follow someone who is flying.", ("which", "the wings' name, or 'off' to take yours off")),
             Fn("get_off", "Get off what you are riding; it stays where you stop."),
         };
-        static readonly HashSet<string> RideToolNames = new HashSet<string> { "ride", "get_off", "wear_wings" };
+        static readonly HashSet<string> RideToolNames = new HashSet<string> { "ride", "get_off", "wear_wings", "wear_shoes", "paint_streak" };
 
         async Task<string> DoRide(string name, JObject a)
         {
+            if (name == "wear_shoes") return await DoShoes(((string)a["which"] ?? "").Trim().ToLowerInvariant());
+            if (name == "paint_streak")
+            {
+                var had = Together.Fly.StreakLook.Of(Together.Fly.StreakLook.Mine); string cols = ((string)a["colours"] ?? "").Trim(), way = (string)a["way"] ?? (had.along ? "along" : "side");
+                Together.Fly.StreakLook.Mine = $"{(cols == "" ? had.code.Split('|')[0] : cols.Replace(" ", ""))}|{(way.Contains("along") ? "along" : "side")}|{((string)a["emoji"] ?? had.emoji).Replace("|", "")}|{had.width}|{had.seconds}|{had.many}";
+                return "your streak is now " + Together.Fly.StreakLook.Of(Together.Fly.StreakLook.Mine).Words();
+            }
             if (name == "wear_wings") return await DoWings(((string)a["which"] ?? "").Trim().ToLowerInvariant());
             if (name == "get_off")
             {
@@ -72,6 +81,28 @@ namespace Together.AI
             return Ride.Carried(seat) ? $"you are {(seat == Ride.Third ? "in the basket in front" : "on the seat behind")} on the {ride.kind.name} with {with.name}, who is steering: you go where they go, until you get_off"
                 : $"you are on the {ride.kind.name}: walk_to somewhere out of doors, or follow someone, and you ride there. get_off when you have had enough";
         }
+
+        async Task<string> DoShoes(string want)
+        {
+            if (want.Contains("off"))
+            {
+                if (_me.Feet == null) return "you have no such shoes on"; string was = _me.Feet.kind.name;
+                for (float t = 0; t < 70f && _me.Soaring; t += 0.2f) { _me.aiMove = Vector3.zero; _me.aiClimb = -5f; await Task.Delay(200); }      // (lands first)
+                _me.ShoesOff(); return $"you took the {was} off; they stand in front of you";
+            }
+            bool Fits(Together.Fly.Shoes x) => want == "" || x.kind.name.Contains(want) || want.Contains(x.kind.name) || want.Contains("fl") && x.kind.flies || want.Contains("run") && !x.kind.flies;
+            if (_me.Feet != null && Fits(_me.Feet)) return $"you have the {_me.Feet.kind.name} on already";
+            var me = _me.transform.position; var s = Together.Fly.Shoes.All.Where(x => x != null && x.kind != null && x.placed != null && !x.Taken && !_net.HeldByOther(x.placed.key) && Fits(x)).OrderBy(x => (x.transform.position - me).sqrMagnitude).FirstOrDefault();
+            if (s == null) return "there are no such shoes about that nobody is wearing (the home store on the phone sells them)";
+            var tg = new Target { name = "the " + s.kind.name, kind = "thing", transform = s.transform, point = s.transform.position, placed = s.placed, col = s.GetComponentInChildren<Collider>() };
+            if (Vector3.Distance(Flat(tg.point), Flat(me)) > 1.6f) { var went = await WalkTo(tg, 1.1f); if (!went.StartsWith("you are")) return went; }
+            if (s.Taken) return "someone put them on before you"; if (_me.Seated) _me.StandUp();
+            for (float t = 0; t < 70f && _me.Winging; t += 0.2f) { _me.aiMove = Vector3.zero; _me.aiClimb = -2f; await Task.Delay(200); }
+            _me.ShoesOn(s); if (_me.Feet != s) return "you couldn't put them on";
+            return s.kind.flies ? $"you have the flying shoes on (nobody can see them): out of doors, walk_to somewhere far off or follow someone who flies, and you fly there, very fast. The streak behind you is {Together.Fly.StreakLook.Of(Together.Fly.StreakLook.Mine).Words()}; paint_streak makes it yours. wear_shoes 'off' takes them off"
+                : "you have the running shoes on (nobody can see them): when you run you are twice as fast. wear_shoes 'off' takes them off";
+        }
+        bool Swift => _me.Feet != null && _me.Feet.kind != null && _me.Feet.kind.flies && !_me.OnRide;
 
         async Task<string> DoWings(string want)
         {
@@ -140,7 +171,7 @@ namespace Together.AI
         void FlyIdle()
         {
             var lead = _follow != null ? Aloft(_walkTarget) : null;
-            _me.aiClimb = lead != null ? Mathf.Clamp((lead.position.y - _me.transform.position.y) * 0.6f, -2f, 2.5f) : -1.5f;
+            _me.aiClimb = lead != null ? Mathf.Clamp((lead.position.y - _me.transform.position.y) * 0.6f, -2f, 2.5f) : Swift ? -4.5f : -1.5f;
         }
 
         static bool OpenSky(Vector3 at) => !Physics.SphereCast(at + Vector3.up * 1.5f, 1.2f, Vector3.up, out _, 24f, ~0, QueryTriggerInteraction.Ignore);
@@ -149,11 +180,12 @@ namespace Together.AI
         {
             var rp = t != null && t.kind == "person" && t.transform != null ? t.transform.GetComponent<RemotePlayer>() : null;
             var r = rp != null && rp.rideKey != null ? Ride.ByKey(rp.rideKey) : null; var w = rp != null && rp.winging ? Together.Fly.Wings.ByKey(rp.wingKey) : null;
+            var sh = rp != null && rp.soaring ? Together.Fly.Shoes.ByKey(rp.shoeKey) : null; if (sh != null && sh.Gap > 2f) return rp.transform;
             return r != null && r.InAir && r.Gap > 2f ? r.transform : w != null && w.Gap > 2f ? rp.transform : null;
         }
         /// <summary>Is this a way to go through the air: on the flying bicycle, under open sky, to somewhere far off in the open (or to somebody flying)?</summary>
         bool ByAir(Vector3 from, Vector3 dest, Target t) =>
-            _me.CanFly && (_me.InFlight || OpenSky(from) && Ride.Outside(from)) && (Aloft(t) != null || Flat(dest - from).magnitude > (_me.Worn != null ? 40f : 70f) && Ride.Outside(dest) || _me.InFlight && Ride.Outside(dest));
+            _me.CanFly && (_me.InFlight || OpenSky(from) && Ride.Outside(from)) && (Aloft(t) != null || Flat(dest - from).magnitude > (_me.OwnWay ? 40f : 70f) && Ride.Outside(dest) || _me.InFlight && Ride.Outside(dest));
 
         /// <summary>On the flying bicycle, to anywhere more than a few streets off: up over the roofs, straight there, and
         /// down beside it. False: ride along the ground as any bicycle.</summary>
@@ -174,28 +206,28 @@ namespace Together.AI
             }
             if (!_me.InFlight)
             {
-                if (lead == null && d < (_me.Worn != null ? 40f : 70f) || !_me.CanFly || !Ride.Outside(goal) || !OpenSky(pos)) return false;
+                if (lead == null && d < (_me.OwnWay ? 40f : 70f) || !_me.CanFly || !Ride.Outside(goal) || !OpenSky(pos)) return false;
                 _me.aiFly = true;
             }
             _flew = true;
             float gap = _me.FlyGap, above = pos.y - goal.y;
             _yaw = d > 1.5f ? Mathf.MoveTowardsAngle(_yaw, Mathf.Atan2(to.x, to.z) * Mathf.Rad2Deg, 120f * Time.deltaTime) : _yaw;
             var fwd = Quaternion.Euler(0, _me.transform.eulerAngles.y, 0) * Vector3.forward;
-            bool wall = Physics.SphereCast(pos + Vector3.up * 0.9f + fwd * 1.6f, 1.2f, fwd, out var ahead, 22f, ~0, QueryTriggerInteraction.Ignore);
-            float v, up, room = wall ? Mathf.Max(0f, (ahead.distance - 2f) * 0.6f) : 99f;
+            bool wall = Physics.SphereCast(pos + Vector3.up * 0.9f + fwd * 1.6f, 1.2f, fwd, out var ahead, Swift ? Mathf.Clamp(_me.SoarSpeed * 1.9f, 22f, 75f) : 22f, ~0, QueryTriggerInteraction.Ignore);
+            float v, up, room = wall ? Mathf.Max(0f, (ahead.distance - 2f) * 0.6f) : 99f, lift = Swift ? 3.2f : 1f;      // (the shoes rise three times as fast, and go three times as fast)
             bool roof = pos.y - gap > goal.y + 1.5f;                    // over a house or a tree, not the ground she is going to
             if (lead != null)                                           // flying along with somebody: a little behind, as high as they are
             {
-                up = wall ? 3f : Mathf.Clamp((goal.y - pos.y) * 0.6f, -2.2f, 3f);
-                v = wall ? 0.5f : Mathf.Clamp((d - 5f) * 0.9f + 3f, 0f, _me.Winging ? 12f : 9.5f);
+                up = wall ? 3f * lift : Mathf.Clamp((goal.y - pos.y) * (Swift ? 1.1f : 0.6f), -2.2f * lift * 1.5f, 3f * lift * 1.5f);
+                v = wall ? Mathf.Min(0.5f * lift, room) : Mathf.Clamp((d - 5f) * (Swift ? 1.5f : 0.9f) + 3f, 0f, Swift ? Together.Fly.Shoes.Dash : _me.Winging ? 12f : 9.5f);
             }
             else if (d > 8f + above * 1.1f || above < -1f)                  // on the way
             {
-                up = wall ? 3f : Mathf.Clamp((26f - gap) * 0.5f, -1.2f, 3f);
-                v = wall ? 0.5f : gap < 9f ? 2.5f : _me.Worn != null ? 12f : 9.5f;
+                up = wall ? 3f * lift : Mathf.Clamp((26f - gap) * 0.5f, -1.2f * lift, 3f * lift);
+                v = wall ? Mathf.Min(0.5f * lift, room) : gap < 9f ? 2.5f : Swift ? Mathf.Clamp((d - above) * 0.7f, 5f, Together.Fly.Shoes.Cruise) : _me.OwnWay ? 12f : 9.5f;
             }
             else if (roof && d > 1.5f) { up = Mathf.Clamp((4f - gap) * 0.6f, -1.5f, 2.5f); v = Mathf.Min(3f, room); if (room < 1f) up = 2f; }
-            else { up = -Mathf.Clamp(gap * 0.4f, 0.6f, 2.4f); v = Mathf.Min(Mathf.Clamp(d * 0.45f, 0f, 4.5f), room); if (room < 1f && d > 6f) up = 2f; }
+            else { up = -Mathf.Clamp(gap * 0.4f * (Swift ? 1.6f : 1f), 0.6f, 2.4f * lift); v = Mathf.Min(Mathf.Clamp(d * 0.45f, 0f, 4.5f), room); if (room < 1f && d > 6f) up = 2f; }
             _me.aiMove = new Vector3(0, 0, v); _me.aiClimb = up;
             if (_probing && Time.time > _flyLog) { _flyLog = Time.time + 6f; Debug.Log($"[TownAi] flying at {pos}, {d:0} m from {goal}, gap {gap:0.0}, above {above:0.0}, wants {v:0.0} and up {up:0.0}{(wall ? ", " + ahead.collider.name + " ahead at " + ahead.distance.ToString("0.0") : "")}{(roof ? ", over a roof" : "")}"); }
             _pitch = Mathf.MoveTowards(_pitch, 10f, 60f * Time.deltaTime);
@@ -209,6 +241,7 @@ namespace Together.AI
         static string RidingWords(RemotePlayer rp)
         {
             var ride = rp != null ? Ride.ByKey(rp.rideKey) : null; var wings = rp != null ? Together.Fly.Wings.ByKey(rp.wingKey) : null;
+            if (rp != null && rp.soaring && rp.shoeKey != null) return $"flying through the air, {Together.Fly.Shoes.ByKey(rp.shoeKey)?.Gap ?? 0:0} metres up, with a long streak behind them: {Together.Fly.StreakLook.Of(rp.streak).Words()}";      // (the shoes themselves can't be seen)
             if (wings != null && wings.kind != null && (ride == null || ride.kind == null)) return rp.winging ? $"flying on {wings.kind.name}, {wings.Gap:0} metres up in the air" : "wearing " + wings.kind.name;
             if (ride == null || ride.kind == null) return null;
             string n = (ride.kind.id == "bike_bmx" ? "a BMX" : "a " + ride.kind.name);

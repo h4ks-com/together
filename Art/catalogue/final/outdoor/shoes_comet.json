@@ -1,0 +1,29 @@
+{
+ "id": "shoes_comet",
+ "cat": "outdoor",
+ "size": [
+  0.21,
+  0.287,
+  0.187
+ ],
+ "tris": 90000,
+ "tris_modelled": 110080,
+ "materials": {
+  "fabric_comet_canvas": "#6C5BB8",
+  "leather_comet_panel": "#F6E7D4",
+  "fabric_comet_piping": "#F2A23C",
+  "fabric_comet_lining": "#F7C6D2",
+  "fabric_comet_tongue": "#7D6CC8",
+  "rubber_comet_toe": "#FFF6EA",
+  "fabric_comet_thread": "#FFDE8F",
+  "metal_shoe_eyelet": "#D9B777",
+  "fabric_comet_lace": "#FFFDF6",
+  "rubber_comet_sole": "#FFF6EA",
+  "rubber_comet_line": "#F2A23C",
+  "rubber_comet_tread": "#E9808F",
+  "fabric_comet_rose": "#F08A9B",
+  "fabric_comet_gold": "#FFC94D",
+  "fabric_comet_sky": "#8CCFE4"
+ },
+ "marks": {}
+}

@@ -6,6 +6,7 @@ const I = (() => {
     phone: s('<path d="M6.6 3.5h2.2l1.6 4.2-2 1.4a11 11 0 0 0 6.5 6.5l1.4-2 4.2 1.6v2.2a2.6 2.6 0 0 1-2.8 2.6C10.6 19.4 4.6 13.4 4 6.3a2.6 2.6 0 0 1 2.6-2.8z"/>'),
     camera: s('<path d="M4 8.5A2.5 2.5 0 0 1 6.5 6h1.7l1.4-2h4.8l1.4 2h1.7A2.5 2.5 0 0 1 20 8.5v8a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 16.5z"/><circle cx="12" cy="12.4" r="3.6"/>'),
     drone: s('<path d="M9.2 10h5.6l1.2 2-1.2 3H9.2L8 12z"/><path d="M9 10.4 5.5 7.5M15 10.4l3.5-2.9M9.2 14.6l-3.4 2.6M14.8 14.6l3.4 2.6"/><path d="M2.8 6.6h5.4M15.8 6.6h5.4M2.8 18h5.4M15.8 18h5.4"/>'),
+    streak: s('<path d="M14.6 4.2 16 7.1l3.2.4-2.3 2.2.6 3.2-2.9-1.5-2.8 1.5.5-3.2L10 7.5l3.2-.4z"/><path d="M10.4 12.2 3.5 19M13.6 14.6 8 20.5M8.2 9.6 3.6 14"/>'),
     gallery: s('<rect x="3.5" y="4" width="17" height="16" rx="3.5"/><circle cx="9" cy="9.5" r="1.8"/><path d="m20 15.5-4.6-4.5-8.9 9"/>'),
     voice: s('<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/>'),
     browser: s('<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.6 2.4 3.8 5.2 3.8 8.5s-1.2 6.1-3.8 8.5c-2.6-2.4-3.8-5.2-3.8-8.5S9.4 5.9 12 3.5z"/>'),
@@ -59,7 +60,7 @@ const I = (() => {
 // Colours of each app's icon tile.
 const APP_COLOURS = {
   messages: 'linear-gradient(145deg,#4fe38c,#14b867)', phone: 'linear-gradient(145deg,#5ee27f,#22b24f)',
-  camera: 'linear-gradient(145deg,#636a7a,#2e333d)', drone: 'linear-gradient(145deg,#54c6ff,#2f6bff)', gallery: 'linear-gradient(145deg,#ffcf5c,#ff7c6b 55%,#c86bff)',
+  camera: 'linear-gradient(145deg,#636a7a,#2e333d)', drone: 'linear-gradient(145deg,#54c6ff,#2f6bff)', streak: 'linear-gradient(145deg,#ffb1cf,#ff5f97 55%,#8f6bff)', gallery: 'linear-gradient(145deg,#ffcf5c,#ff7c6b 55%,#c86bff)',
   voice: 'linear-gradient(145deg,#ff6b81,#e2344f)', browser: 'linear-gradient(145deg,#64b7ff,#2e6bff)',
   profile: 'linear-gradient(145deg,#a98bff,#6d4dff)', music: 'linear-gradient(145deg,#ff7aa8,#ff3d6e)',
   house: 'linear-gradient(145deg,#ffb45c,#ff7f2a)', admin: 'linear-gradient(145deg,#5b6577,#2b3240)',

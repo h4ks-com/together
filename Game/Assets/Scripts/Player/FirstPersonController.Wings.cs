@@ -12,9 +12,11 @@ namespace Together.Player
         public Wings Worn { get; private set; }
         public bool Winging { get; private set; }
         /// <summary>In the air by wings or on the flying bicycle.</summary>
-        public bool InFlight => Winging || Flying;
-        public bool CanFly => Worn != null && !OnRide && !Seated && Aboard == null && !Swimming || Steering && Riding.kind.fly;
-        public float FlyGap => Winging ? Worn.Gap : Riding != null ? Riding.Gap : 0f;
+        public bool InFlight => Winging || Flying || Soaring;
+        /// <summary>I have something on that flies.</summary>
+        public bool OwnWay => Worn != null || Feet != null && Feet.kind != null && Feet.kind.flies;
+        public bool CanFly => OwnWay && !OnRide && !Seated && Aboard == null && !Swimming || Steering && Riding.kind.fly;
+        public float FlyGap => Soaring ? Feet.Gap : Winging ? Worn.Gap : Riding != null ? Riding.Gap : 0f;
         Vector3 _wingV; float _wingToldAt;
         const float WingCeiling = 160f;
 
@@ -22,6 +24,7 @@ namespace Together.Player
         {
             if (w == null || w.kind == null || w == Worn || w.Taken) return;
             if (Worn != null) WingsOff();
+            if (Feet != null && Feet.kind.flies) { if (Soaring && Feet.Gap > 1.2f) return; ShoesOff(); }      // (one way of flying at a time)
             Worn = w; w.Took(this); Debug.Log($"[Wings] {w.kind.id} on");
         }
         public void WingsOff()

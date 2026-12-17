@@ -10,6 +10,11 @@ namespace Together.Avatars
         [System.NonSerialized] public bool flying;
         [System.NonSerialized] public Vector3 flyVelocity;
         [System.NonSerialized] public float flyFlat, flyTurn, flyBeat;
+        /// <summary>In flying shoes, not on wings: 1, one fist ahead when fast; 2, both.</summary>
+        [System.NonSerialized] public float flySoar;
+        float _hero;
+        /// <summary>Down hard out of the sky: on one knee, a hand to the ground.</summary>
+        public void Hero() { _hero = 0.95f; _dip = 0.40f * HipHeight / 0.85f; _dipFor = 0.55f; }
         float _flyW, _flyTilt, _flyRoll;
         /// <summary>For checking: how far the body is tipped forward.</summary>
         public float FlyTilt => _flyTilt * _flyW;
@@ -20,7 +25,7 @@ namespace Together.Avatars
             if (_flyW <= 0f || _hips == null || _head == null || Animator == null || !Animator.isHuman) { _flyTilt = _flyRoll = 0; return; }
             var owner = transform.parent != null ? transform.parent : transform; float w = Mathf.SmoothStep(0, 1, _flyW), ease = 1f - Mathf.Exp(-5f * Time.deltaTime);
             var v = flyVelocity; float ahead = Vector3.Dot(v, owner.forward), across = new Vector2(v.x, v.z).magnitude, rise = Mathf.Atan2(v.y, Mathf.Max(across, 0.5f)) * Mathf.Rad2Deg;
-            _flyTilt = Mathf.Lerp(_flyTilt, Mathf.Lerp(Mathf.Clamp(ahead * 3.2f, -14f, 18f), Mathf.Clamp(80f - rise, 18f, 132f), flyFlat), ease);
+            _flyTilt = Mathf.Lerp(_flyTilt, Mathf.Lerp(Mathf.Clamp(ahead * 3.2f, -14f, 18f), flySoar > 0 ? Mathf.Clamp(84f - rise, 6f, 160f) : Mathf.Clamp(80f - rise, 18f, 132f), flyFlat), ease);
             _flyRoll = Mathf.Lerp(_flyRoll, Mathf.Clamp(-flyTurn * 0.32f, -42f, 42f) * Mathf.Lerp(0.2f, 1f, flyFlat), ease);
             var turn = Quaternion.AngleAxis(_flyRoll * w, owner.forward) * Quaternion.AngleAxis(_flyTilt * w, owner.right);
             _hips.rotation = turn * _hips.rotation;
@@ -33,12 +38,32 @@ namespace Together.Avatars
             // arms: open a little when upright, back along the body when fast (whatever a hand is doing comes first)
             if (!leftHand.on) FlyLimb(HumanBodyBones.LeftUpperArm, HumanBodyBones.LeftLowerArm, HumanBodyBones.LeftHand, -up - rt * Mathf.Lerp(0.62f, 0.3f, flyFlat) - fwd * (0.1f + flyBeat * 0.06f), -up - rt * Mathf.Lerp(0.4f, 0.2f, flyFlat) + fwd * Mathf.Lerp(0.5f, 0.05f, flyFlat), w);
             if (!rightHand.on) FlyLimb(HumanBodyBones.RightUpperArm, HumanBodyBones.RightLowerArm, HumanBodyBones.RightHand, -up + rt * Mathf.Lerp(0.62f, 0.3f, flyFlat) - fwd * (0.1f + flyBeat * 0.06f), -up + rt * Mathf.Lerp(0.4f, 0.2f, flyFlat) + fwd * Mathf.Lerp(0.5f, 0.05f, flyFlat), w);
+            // in flying shoes a fist goes ahead, and both when bursting away
+            float reach = Mathf.SmoothStep(0, 1, Mathf.InverseLerp(0.45f, 1f, flyFlat)) * w;
+            if (flySoar > 0 && !rightHand.on) Fist(true, up, fwd, rt, reach * Mathf.Clamp01(flySoar)); if (flySoar > 1 && !leftHand.on) Fist(false, up, fwd, -rt, reach * Mathf.Clamp01(flySoar - 1));
             // the face looks ahead, not at the ground
             float lift = Mathf.Clamp(_flyTilt, 0, 88f) * w * 0.82f;
             if (_neck != null) _neck.rotation = Quaternion.AngleAxis(-lift * 0.5f, rt) * _neck.rotation;
             _head.rotation = Quaternion.AngleAxis(-lift * (_neck != null ? 0.5f : 1f), rt) * _head.rotation;
             var want = owner.position + Vector3.up * (EyeHeight - 0.07f * EyeHeight / 1.45f + (ownerCamera != null ? 0f : -flyBeat * 0.05f));
             _hips.position += (want - _head.position) * w;
+        }
+
+        void Fist(bool right, Vector3 up, Vector3 fwd, Vector3 side, float k)
+        {
+            if (k <= 0) return; Vector3 rest = (-up + side * 0.3f).normalized, half = (side + fwd * 0.5f).normalized, ahead = (up + side * 0.14f + fwd * 0.2f).normalized;
+            var way = k < 0.5f ? Vector3.Slerp(rest, half, k * 2) : Vector3.Slerp(half, ahead, k * 2 - 1);
+            FlyLimb(right ? HumanBodyBones.RightUpperArm : HumanBodyBones.LeftUpperArm, right ? HumanBodyBones.RightLowerArm : HumanBodyBones.LeftLowerArm, right ? HumanBodyBones.RightHand : HumanBodyBones.LeftHand, way, Vector3.Slerp(way, ahead, 0.5f), 1f);
+        }
+
+        /// <summary>The landing on one knee (the knees themselves are bent by Crouch).</summary>
+        void HeroPose()
+        {
+            if (_hero <= 0 || Animator == null || !Animator.isHuman) return; _hero -= Time.deltaTime; float w = Mathf.SmoothStep(0, 1, Mathf.Min(Mathf.Clamp01((0.95f - _hero) * 9f), Mathf.Clamp01(_hero / 0.35f)));
+            var o = transform.parent != null ? transform.parent : transform; Vector3 up = o.up, fwd = o.forward, rt = o.right;
+            Turn(HumanBodyBones.Spine, rt, 34f * w); Turn(HumanBodyBones.Chest, rt, 16f * w); Turn(HumanBodyBones.Neck, rt, -24f * w);
+            if (!rightHand.on) FlyLimb(HumanBodyBones.RightUpperArm, HumanBodyBones.RightLowerArm, HumanBodyBones.RightHand, -up + fwd * 0.25f + rt * 0.12f, -up + fwd * 0.1f, w);
+            if (!leftHand.on) FlyLimb(HumanBodyBones.LeftUpperArm, HumanBodyBones.LeftLowerArm, HumanBodyBones.LeftHand, -rt * 0.8f - fwd * 0.75f + up * 0.15f, -rt * 0.5f - fwd * 0.9f + up * 0.3f, w);
         }
 
         void FlyLimb(HumanBodyBones a, HumanBodyBones b, HumanBodyBones c, Vector3 upper, Vector3 lower, float w) { FlyPoint(a, b, upper, w); FlyPoint(b, c, lower, w); }

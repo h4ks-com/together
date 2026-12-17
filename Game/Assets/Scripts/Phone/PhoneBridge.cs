@@ -106,6 +106,17 @@ namespace Together.Phone
                     hub.Changed();
                     return new JObject { ["ok"] = true, ["said"] = saidDrone, ["drone"] = Together.Fly.Drone.Mine?.ToJson() };
                 }
+                case "streak":      // how it looks now (and, given a new look, that)
+                {
+                    if (!string.IsNullOrEmpty(S("look"))) { Together.Fly.StreakLook.Mine = S("look"); hub.Changed(); }
+                    var lk = Together.Fly.StreakLook.Of(Together.Fly.StreakLook.Mine); var pl = Media.Radio.LocalPlayer();
+                    return new JObject { ["look"] = lk.code, ["words"] = lk.Words(), ["wearing"] = pl != null && pl.Feet != null && pl.Feet.kind.flies, ["flying"] = pl != null && pl.Soaring };
+                }
+                case "emojis":      // what to put on it: what is searched for, or the ones used most
+                {
+                    string q = S("find") ?? ""; var found = q.Trim().Length > 0 ? Together.Talk.EmojiList.Find(q, 60) : Together.Talk.EmojiList.MostUsed(30);
+                    return new JObject { ["list"] = new JArray(found.Select(o => new JObject { ["e"] = Together.Talk.Emoji.Plain(Together.Talk.EmojiList.Toned(o)), ["n"] = o.name })) };
+                }
                 case "dronenow":
                     if (Together.Fly.Drone.Mine != null && Together.Fly.Drone.Mine.State != Together.Fly.Drone.Doing.Off) PhoneCamera.Use(PhoneCamera.Mode.Drone, "preview");
                     return Together.Fly.Drone.Mine?.ToJson() ?? new JObject { ["up"] = false };

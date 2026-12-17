@@ -85,7 +85,7 @@ namespace Together.AI
             bool Blocked(float by) { var d = Quaternion.Euler(0, by, 0) * dir; int n = Physics.SphereCastNonAlloc(chest, 0.26f, d, Down, far, ~0, QueryTriggerInteraction.Ignore); for (int i = 0; i < n; i++) if (Down[i].distance > 0 && Down[i].collider.transform != _me.transform && Mathf.Abs(Down[i].normal.y) < 0.5f && !(Down[i].collider is CharacterController)) return true; return false; }
             if (Time.time > _dodgeUntil) _dodge = 0;
             if (Blocked(_dodge)) { float sign = _dodge < 0 ? -1 : 1; foreach (float k in new[] { 25f, -25f, 50f, -50f, 80f, -80f, 110f, -110f }) if (!Blocked(k * sign)) { _dodge = k * sign; _dodgeUntil = Time.time + 0.7f; break; } }
-            want += _dodge; return left > 25 ? Mathf.Lerp(_me.walkSpeed, _me.runSpeed, 0.8f) : _me.walkSpeed;
+            want += _dodge; return left > 25 ? Mathf.Lerp(_me.walkSpeed, _me.RunNow, 0.8f) : _me.walkSpeed;
         }
 
         // ------------------------------------------------------------------ places

@@ -174,7 +174,7 @@ namespace Together.Fly
             if (flying && was < heard && _phase >= heard && Effort > 0.2f && !kind.flutter) Flap();
             if (body != null)
             {
-                body.flying = flying || Out > 0.6f; body.flyVelocity = _v; body.flyFlat = Flat; body.flyTurn = _turn; body.flyBeat = kind.flutter ? 0 : Height(_phase / (2 * Mathf.PI)) * Mathf.Clamp01(Effort);
+                body.flying = flying || Out > 0.6f; body.flyVelocity = _v; body.flyFlat = Flat; body.flyTurn = _turn; body.flySoar = 0; body.flyBeat = kind.flutter ? 0 : Height(_phase / (2 * Mathf.PI)) * Mathf.Clamp01(Effort);
             }
 
             Sit(root, body);

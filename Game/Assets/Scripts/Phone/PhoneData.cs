@@ -29,6 +29,7 @@ namespace Together.Phone
             public List<string> widgets = new List<string> { "clock", "money", "weather", "now" };
             public bool moneyWidgetGiven;        // phones saved before the bank had a widget are given it once; after that it is hers to turn off
             public bool doNotDisturb;
+            public string streak = "";           // how my streak looks in flying shoes (Fly/Streak.cs reads it)
         }
 
         public class Message

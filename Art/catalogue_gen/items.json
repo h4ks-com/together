@@ -5093,6 +5093,20 @@
    "faces": 130000
   },
   {
+   "id": "shoes_comet",
+   "cat": "outdoor",
+   "p": "flying shoes: violet high-tops with a comet on the ankle, to wear",
+   "size": 0.3,
+   "faces": 90000
+  },
+  {
+   "id": "shoes_swift",
+   "cat": "outdoor",
+   "p": "running shoes: mint trainers with three stripes, to wear",
+   "size": 0.3,
+   "faces": 90000
+  },
+  {
    "id": "wings_angel",
    "cat": "outdoor",
    "p": "angel wings with white feathers, to wear",

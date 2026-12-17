@@ -161,6 +161,7 @@ namespace Together.Build
             if (!catalogueId.StartsWith("clone:")) Floater.Attach(go, catalogueId);      // lilos, rings, the pool slide
             if (!catalogueId.StartsWith("clone:")) Together.Fly.Balloon.Attach(go, catalogueId);
             if (!catalogueId.StartsWith("clone:")) Together.Fly.Wings.Attach(go, catalogueId);      // wings to wear
+            if (!catalogueId.StartsWith("clone:")) Together.Fly.Shoes.Attach(go, catalogueId);      // shoes to wear
             if (!catalogueId.StartsWith("clone:")) Ride.Attach(go, catalogueId);      // bicycles, boards and scooters
             if (!catalogueId.StartsWith("clone:")) Openable.Attach(go, Together.Phone.PhotoPrints.Split(catalogueId, out _).Split('@')[0]);      // doors, drawers and lids that open
             if (!catalogueId.StartsWith("clone:")) OpenShapes.Fit(go, Together.Phone.PhotoPrints.Split(catalogueId, out _).Split('@')[0]);      // shelves, tables: things go in and under them

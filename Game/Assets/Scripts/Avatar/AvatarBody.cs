@@ -403,6 +403,7 @@ namespace Together.Avatars
                 _lasting = null;
             }
             SwimDrive();
+            Animator.speed = !seated && !flying && speed > 4.7f ? Mathf.Min(2.2f, speed / 4.2f) : 1f;      // (in running shoes the legs really do go faster)
             Animator.SetFloat(SpeedId, seated || flying ? 0f : speed, 0.12f, Time.deltaTime);
             Animator.SetBool(SeatedId, seated);
             Animator.SetFloat(StyleId, Mathf.Clamp(walk, 0, Walks.Length - 1));
@@ -846,6 +847,7 @@ namespace Together.Avatars
             SwimPose();
             RidePose();
             FlyPose();
+            HeroPose();
             Gaze();
             if (_head != null && (Mathf.Abs(pitch) > 0.01f || Mathf.Abs(_turnYaw) > 0.1f || Mathf.Abs(_turnPitch) > 0.1f))
             {

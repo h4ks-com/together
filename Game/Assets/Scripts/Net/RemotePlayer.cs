@@ -118,6 +118,8 @@ namespace Together.Net
 
         public void SetTarget(Vector3 pos, float yaw, float pitch, bool seated)
         {
+            float since = Time.time - _heardAt; _heardAt = Time.time; var went = pos - _targetPos;
+            _goes = !_hasTarget || since > 0.4f || went.magnitude > 12f ? Vector3.zero : Vector3.Lerp(_goes, went / Mathf.Max(since, 0.02f), 0.45f);
             _targetPos = pos;
             _targetYaw = yaw;
             _targetPitch = pitch;
@@ -137,6 +139,10 @@ namespace Together.Net
         /// <summary>The wings they have on, and whether they are flying on them.</summary>
         [System.NonSerialized] public string wingKey;
         [System.NonSerialized] public bool winging;
+        /// <summary>The shoes they have on, whether they are flying in them, and how their streak looks.</summary>
+        [System.NonSerialized] public string shoeKey, streak;
+        [System.NonSerialized] public bool soaring;
+        Vector3 _goes; float _heardAt;
         [System.NonSerialized] public byte rideBell;
         /// <summary>The balloon, tram or boat they are in, which place (-1: walking about), and where in it.</summary>
         [System.NonSerialized] public string aboard;
@@ -225,14 +231,15 @@ namespace Together.Net
                 walked = (aboardAt - was).magnitude / Mathf.Max(Time.deltaTime, 1e-4f);
                 transform.position = craft.transform.TransformPoint(aboardAt);
             }
-            else transform.position = Vector3.Lerp(transform.position, _targetPos, k);
+            // (fast through the air they are drawn where they will be by now, or they would come in jerks)
+            else transform.position = Vector3.Lerp(transform.position, _targetPos + (soaring || winging ? _goes * Mathf.Min(Time.time - _heardAt, 0.12f) : Vector3.zero), k);
             _inIt = craft != null ? aboard : null;
             SplashAbout(before);
             if (body != null)
             {
                 float v = new Vector2(transform.position.x - before.x, transform.position.z - before.z).magnitude / Mathf.Max(Time.deltaTime, 1e-4f);
                 if (rideKey != null && rideSeat != Together.Build.Ride.Wheeled) v = 0;      // (carried along: their legs aren't walking)
-                if (winging) v = 0;
+                if (winging || soaring) v = 0;
                 if (walked >= 0) v = walked;
                 body.speed = Mathf.Lerp(body.speed, v, 1f - Mathf.Exp(-10f * Time.deltaTime));
                 body.pitch = Mathf.DeltaAngle(0, _targetPitch);

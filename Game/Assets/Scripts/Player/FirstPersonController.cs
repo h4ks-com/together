@@ -124,7 +124,7 @@ namespace Together.Player
             if (flying) Together.Fly.DroneHands.Fly(mouse.delta.ReadValue() * lookSensitivity, !pointer || PointerTurning);
             if (!active || aiDriven) HandsHeld = HandsTurning = false;
             Vector3 wish = Vector3.zero;
-            if (aiDriven) { if (!Seated && !OnRide && !AtHelm) wish = Vector3.ClampMagnitude(aiMove, runSpeed); }
+            if (aiDriven) { if (!Seated && !OnRide && !AtHelm) wish = Vector3.ClampMagnitude(aiMove, RunNow); }
             else if (active && !flying)
             {
                 // using your hands: the mouse moves the hand instead of the view, and E picks a hand instead of using things
@@ -144,9 +144,9 @@ namespace Together.Player
                 if (!hands && !Down && Controls.Down("use")) ToggleSeat();
                 if (Controls.Down("lock")) ToggleLock();
                 if (Controls.Down("camera")) SetThirdPerson(!ThirdPerson);
-                if (Controls.Down("hang"))      // wings off, or hang my jacket back up
+                if (Controls.Down("hang"))      // wings or shoes off, or hang my jacket back up
                 {
-                    if (TakeWingsOff()) { }
+                    if (TakeWingsOff() || TakeShoesOff()) { }
                     else if (Together.Net.NetGame.Instance != null) Together.Net.NetGame.Instance.RequestWear(null);
                     else if (Wardrobe.Instance != null) Wardrobe.Instance.TakeOff(playerId);
                 }
@@ -154,7 +154,7 @@ namespace Together.Player
                 {
                     float x = (Controls.Held("right") ? 1 : 0) - (Controls.Held("left") ? 1 : 0);
                     float z = (Controls.Held("forward") ? 1 : 0) - (Controls.Held("back") ? 1 : 0);
-                    wish = Vector3.ClampMagnitude(new Vector3(x, 0, z), 1f) * (Controls.Held("run") ? runSpeed : walkSpeed);
+                    wish = Vector3.ClampMagnitude(new Vector3(x, 0, z), 1f) * (Controls.Held("run") ? RunNow : walkSpeed);
                 }
             }
 
@@ -164,6 +164,7 @@ namespace Together.Player
             else Straighten();
             if (DownStep(active)) return;
             if (RideStep(active)) return;
+            if (SoarStep(active)) return;
             if (WingStep(active)) return;
             if (HugStep(wish)) return;
             if (SwimStep(ref wish, active)) return;
@@ -216,7 +217,7 @@ namespace Together.Player
             // behind and a little above the head, pulled in when a wall or ceiling is in the way
             var pivot = transform.position + Vector3.up * (_eye + 0.12f);
             var back = -(head.rotation * Vector3.forward);
-            float want = Winging ? 4.6f : OnRide ? 3.4f : 2.6f;
+            float want = Soaring ? Mathf.Lerp(4.2f, 7f, Mathf.InverseLerp(6f, Together.Fly.Shoes.Dash, SoarSpeed)) : Winging ? 4.6f : OnRide ? 3.4f : 2.6f;
             float dist = want;
             if (Physics.SphereCast(pivot, 0.2f, back, out var hitBack, want, ~0, QueryTriggerInteraction.Ignore) && !hitBack.collider.transform.IsChildOf(transform))
                 dist = Mathf.Max(0.35f, hitBack.distance - 0.05f);
