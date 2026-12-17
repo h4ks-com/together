@@ -74,7 +74,20 @@ namespace Together.Player
             float up = transform.position.y - _wasY; _wasY = transform.position.y;
             if (Size > 1.5f && Mathf.Abs(up) > 0.12f * Size && _cc.isGrounded) _lift -= Mathf.Clamp(up, -0.6f * Size, 0.6f * Size);
             _lift *= Mathf.Exp(-5f * dt);
+            if (Size > 2f && _faint <= 0f) StepOver(dt); _wasAt = transform.position;
             if (_faint > 0f) FaintStep(dt);
+        }
+
+        Vector3 _wasAt;
+        /// <summary>A giant held up by something no higher than half a shin to them (a car, a wall, for the biggest a house): up on to it.</summary>
+        void StepOver(float dt)
+        {
+            var go = new Vector3(_velocity.x, 0, _velocity.z); float speed = go.magnitude; if (speed < 0.5f || !_cc.isGrounded || Airborne || InFlight || Down) return;
+            var did = transform.position - _wasAt; did.y = 0; if (did.magnitude > speed * dt * 0.5f) return;
+            var dir = go / speed; float most = 0.25f * Size, r = Mathf.Max(_cc.radius * Size, 0.3f); var ahead = transform.position + dir * (r + 0.35f);
+            var from = ahead + Vector3.up * (most + 0.3f); if (Physics.CheckSphere(from, 0.2f, ~0, QueryTriggerInteraction.Ignore)) return;      // (higher than that: a wall)
+            if (!Physics.Raycast(from, Vector3.down, out var top, most + 0.2f, ~0, QueryTriggerInteraction.Ignore)) return; float up = top.point.y - transform.position.y; if (up < 0.2f) return;
+            _cc.Move(Vector3.up * (up + 0.15f)); if (transform.position.y < top.point.y) return; _cc.Move(dir * (r + 0.4f));
         }
 
         void SetSize(float s)
@@ -82,7 +95,7 @@ namespace Together.Player
             Size = s; transform.localScale = Vector3.one * s;
             // (round the feet a giant is no wider than a metre, or no street would let them through)
             _cc.radius = Mathf.Min(_radius0, 1f / s);
-            float step = s < 1.05f ? _step0 : Mathf.Max(_step0, 0.45f);      // (of my own size: it grows with me)
+            float step = s < 1.05f ? _step0 : Mathf.Min(1.6f, 0.25f * s);      // (the engine allows no more: StepOver does the rest)
             if (_stepOffset >= 0f) _stepOffset = step; else _cc.stepOffset = step;
             if (aiDriven || NetGame.Headless) return;
             var cam = Camera.main; if (cam == null) return;
