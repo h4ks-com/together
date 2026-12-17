@@ -5107,6 +5107,27 @@
    "faces": 90000
   },
   {
+   "id": "trade_wax",
+   "cat": "fly",
+   "p": "a drop of sealing wax",
+   "size": 0.07,
+   "faces": 30000
+  },
+  {
+   "id": "trade_seal",
+   "cat": "fly",
+   "p": "a wax seal with a comet pressed in it",
+   "size": 0.07,
+   "faces": 40000
+  },
+  {
+   "id": "trade_coins",
+   "cat": "fly",
+   "p": "a few gold and silver coins",
+   "size": 0.08,
+   "faces": 50000
+  },
+  {
    "id": "shoes_swift",
    "cat": "outdoor",
    "p": "running shoes: mint trainers with three stripes, to wear",

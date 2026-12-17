@@ -21,13 +21,29 @@ namespace Together.AI
             Fn("take_from_inventory", "Take something out of your inventory.", ("thing", "which"), ("then", "'hold' it, 'eat' it, or 'wear' it")),
             Fn("wear_gloves", "Put on the comet gloves if a pair stands about, or take yours off. With them on you can gather a ball of light and throw it (throw_light).", ("which", "'on' or 'off'")),
             Fn("throw_light", "With the comet gloves on: gather a crackling ball of light between your hands and throw it at somebody. It knocks them off their feet, and a big one sends them flying far through the air, limp; nobody is hurt, and whoever can fly catches themselves and may throw one back. For play, with people who are playing. Then you rest ten seconds.", ("person", "at whom"), ("seconds", "how long to gather it: 1 is a marble that topples them, 5 is as wide as a car is long, 10 is as big as a block of flats and throws them across the city")),
+            Fn("trade", "Trade with somebody: a cloth unrolls between you, each lays out what they would give from their inventory (and coins), and each presses a seal; with both pressed the things change hands. Any change lifts both seals. You may say no, ask for more, or stop: only trade what you would really part with, and look at what they offer before you seal.",
+                ("action", "'ask' (who: the person), 'agree' or 'refuse' when you are asked, 'offer' (things and coins: all that you lay out now, instead of what was there), 'seal', 'lift' your seal, or 'stop'"), ("person", "for ask: who"), ("things", "for offer: names from your inventory, with commas"), ("coins", "for offer: pounds, e.g. 2.50"), ("why", "for refuse: a few words, if you like")),
         };
-        static readonly HashSet<string> BagToolNames = new HashSet<string> { "put_away", "take_from_inventory", "wear_gloves", "throw_light" };
+        static readonly HashSet<string> BagToolNames = new HashSet<string> { "trade", "put_away", "take_from_inventory", "wear_gloves", "throw_light" };
 
         bool _orbHooked;
         void OrbHook()
         {
             if (_orbHooked) return; _orbHooked = true;
+            Trade.Happened += (what, who, more) =>
+            {
+                if (this == null || _me == null) return; var t = Trade.Mine;
+                switch (what)
+                {
+                    case "asked": Observe($"{who} would like to trade with you (trade: agree or refuse). In your inventory: {(Inventory.Count == 0 ? "nothing" : string.Join(", ", Inventory.All.Select(e => e.Name)))}", 3); break;
+                    case "agreed": Observe($"the trading cloth is down between you and {who}: lay out what you would give (trade: offer), or see what they lay out", 3); break;
+                    case "refused": Observe($"{who} doesn't want to trade now{(string.IsNullOrEmpty(more) ? "" : ": " + more)}", 2); break;
+                    case "offer": Observe($"{who} has laid out: {more}. You have laid out: {(t != null ? Trade.List(t.My.things, t.My.pence) : "nothing")}. If that is fair to you, trade: seal; otherwise say what you would want", 3); break;
+                    case "sealed": if (t != null && t.My.seal == null) Observe($"{who} pressed their seal: they give {more}, for your {Trade.List(t.My.things, t.My.pence)}. trade: seal if you want it, or say no", 3); break;
+                    case "done": Observe($"the trade with {who} is done: {more}", 3); break;
+                    case "stopped": if (who != null) Observe(more, 2); break;
+                }
+            };
             Orb.Hit += (by, across, who) =>
             {
                 if (this == null || _me == null) return;
@@ -40,7 +56,32 @@ namespace Together.AI
             OrbHook(); var sb = new StringBuilder(); var all = Inventory.All;
             if (all.Count > 0) sb.Append($" In your inventory ({all.Count} of {Inventory.Most}): {string.Join(", ", all.Select(e => e.Name))}.");
             if (_me.Gloved != null) sb.Append(" You have the comet gloves on: throw_light gathers a ball of light and throws it at somebody.");
+            if (Trade.AskedBy != null) sb.Append($" {Trade.AskedBy} has asked to trade with you and waits for your answer.");
+            if (Trade.Mine is Trade t) sb.Append($" You are trading with {t.Theirs.name}, the cloth on the ground between you. You have laid out {Trade.List(t.My.things, t.My.pence)}{(t.My.seal != null ? " and pressed your seal" : "")}; they have laid out {Trade.List(t.Theirs.things, t.Theirs.pence)}{(t.Theirs.seal != null ? " and pressed their seal" : "")}. Stay by it.");
             return sb.ToString();
+        }
+
+        async Task<string> DoTrade(JObject a)
+        {
+            string Arg(string k) => ((string)a[k] ?? "").Trim(); string act = Arg("action").ToLowerInvariant(); var t = Trade.Mine;
+            if (act.Contains("refuse") || act == "no") return Trade.Refuse(Arg("why"));
+            if (act.Contains("agree") || act == "yes" || act == "accept") return Trade.Agree();
+            if (act.Contains("ask"))
+            {
+                string want = Arg("person").ToLowerInvariant(); var p = People().Where(x => want.Length > 0 && (x.name.ToLowerInvariant().Contains(want) || want.Contains(x.name.ToLowerInvariant()))).OrderBy(x => x.dist).FirstOrDefault(); if (p == null) return $"{(want.Length > 0 ? Arg("person") : "nobody")} isn't here";
+                if (Trade.AskedBy == p.name) return Trade.Agree(); if (p.dist > 2.6f) { var went = await WalkTo(p, 1.8f); if (!went.StartsWith("you are")) return went; } var rp = p.transform != null ? p.transform.GetComponent<RemotePlayer>() : null; return rp == null ? $"you can't trade with {p.name}: they deal only in the shop" : Trade.Ask(rp.id);
+            }
+            if (t == null) return "you aren't trading with anybody (trade: ask)"; _lookPoint = t.at;
+            if (act.Contains("stop")) { Trade.Stop("you rolled the cloth up"); return "you rolled the cloth up: no trade, and everybody keeps their own things"; }
+            if (act.Contains("lift")) { if (t.My.seal == null) return "your seal isn't pressed"; Trade.Press(); return "you lifted your seal"; }
+            if (act.Contains("seal")) { if (t.My.seal != null) return "you have pressed it already; it waits for theirs"; string deal = $"you give {Trade.List(t.My.things, t.My.pence)} and get {Trade.List(t.Theirs.things, t.Theirs.pence)}", no = Trade.Press(); return no ?? (Trade.Mine == null ? $"both seals are pressed and it is done: {deal}" : $"you pressed your seal: {deal}, when {t.Theirs.name} presses theirs"); }
+            if (act.Contains("offer") || act.Contains("lay"))
+            {
+                while (t.My.things.Count > 0) Trade.TakeBack(0); var not = new List<string>(); foreach (var want in Arg("things").Split(',').Select(x => x.Trim()).Where(x => x.Length > 0)) { var all = Inventory.All; string w = want.ToLowerInvariant(); int i = all.FindIndex(e => e.Name.ToLowerInvariant() == w); if (i < 0 || Inventory.OnCloth(i)) i = Enumerable.Range(0, all.Count).Where(k => !Inventory.OnCloth(k) && (all[k].Name.ToLowerInvariant().Contains(w) || w.Contains(all[k].Name.ToLowerInvariant()))).DefaultIfEmpty(-1).First(); string no = i < 0 ? "it isn't in your inventory" : Trade.Lay(i); if (no != null) not.Add($"{want} ({no})"); }
+                float.TryParse(Arg("coins").Replace("£", ""), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out float pounds); string money = Trade.Coins(Mathf.RoundToInt(pounds * 100)); if (money != null) not.Add(money); _lookAt = null;
+                return $"you have laid out {Trade.List(t.My.things, t.My.pence)}; {t.Theirs.name} has laid out {Trade.List(t.Theirs.things, t.Theirs.pence)}{(not.Count > 0 ? ". Not laid: " + string.Join("; ", not) : "")}. Press your seal (trade: seal) when it is fair to you";
+            }
+            return "ask, agree, refuse, offer, seal, lift or stop";
         }
 
         int InBag(string want)
@@ -52,6 +93,7 @@ namespace Together.AI
         async Task<string> DoBag(string name, JObject a)
         {
             string Arg(string k) => ((string)a[k] ?? "").Trim(); var hands = Hands.Instance;
+            if (name == "trade") return await DoTrade(a);
             if (name == "put_away")
             {
                 if (hands == null) return "your hands aren't working"; string want = Arg("thing");

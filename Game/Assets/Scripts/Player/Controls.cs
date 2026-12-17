@@ -55,6 +55,7 @@ namespace Together.Player
             A("hang", "HANG JACKET UP / WINGS OFF", "Wings come off first, then shoes, then gloves, then the jacket", Bind.K(Key.G)),
             A("inventory", "INVENTORY", "What you have with you, up to ten things: look at them, take them out, eat them, put them on", Bind.K(Key.I)),
             A("stow", "PUT IN INVENTORY", "What you are holding, or what you look at close by, goes into your inventory", Bind.K(Key.K)),
+            A("trade", "TRADE", "Look at somebody near you to ask them, or agree when they ask you; while the cloth is down, roll it up", Bind.K(Key.N)),
             A("orb", "GATHER LIGHT (HOLD)", "With the comet gloves on: hold to gather a ball of light, bigger the longer you hold; let go to throw it where you look", Bind.K(Key.F)),
             A("hands", "USE YOUR HANDS (HOLD)", "The mouse moves your hand, the wheel reaches, the grab button closes it", Bind.M(1)),
             A("grab", "CLOSE HAND (HOLD)", "While using your hands: grab, carry, throw on release. While carrying something you picked up: throw it", Bind.M(0)),

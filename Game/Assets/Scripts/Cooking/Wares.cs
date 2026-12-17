@@ -61,7 +61,7 @@ namespace Together.Cooking
         public static bool Sold(string catalogueId)
         {
             if (string.IsNullOrEmpty(catalogueId)) return false;
-            if (catalogueId.StartsWith("food_") || catalogueId.StartsWith("sm_") || catalogueId.StartsWith("shop_")) return false;
+            if (catalogueId.StartsWith("food_") || catalogueId.StartsWith("sm_") || catalogueId.StartsWith("trade_") || catalogueId.StartsWith("shop_")) return false;
             switch (catalogueId)
             {
                 case "cook_kit": case "food_bits": case "delivery_crate": case "flatpack_box": case "cracker": case "cracker_half":

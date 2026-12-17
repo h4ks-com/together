@@ -147,6 +147,7 @@ namespace Together.Player
                 if (Controls.Down("camera")) SetThirdPerson(!ThirdPerson);
                 if (Controls.Down("inventory")) UI.InventoryMenu.Open();
                 if (Controls.Down("stow")) Inventory.PutAwayWhatIHave();
+                if (Controls.Down("trade")) Trade.Key(this);
                 if (Controls.Down("hang"))      // wings or shoes off, or hang my jacket back up
                 {
                     if (TakeWingsOff() || TakeShoesOff() || TakeGlovesOff()) { }

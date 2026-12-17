@@ -33,9 +33,6 @@ namespace Together.UI
         readonly List<(string word, string key, Action act)> _acts = new List<(string, string, Action)>();
         static Sprite _glow, _fade, _comet;
 
-        /// <summary>More things that can be done with one from here (a trade adds "put in the trade").</summary>
-        public static Func<int, (string word, Action act)?> Extra;
-
         public static void Open()
         {
             if (_open != null || NetGame.Headless) return;
@@ -99,12 +96,30 @@ namespace Together.UI
             string was = _rows.Count > _on && _on >= 0 ? _rows[_on].kind + _rows[_on].at : null;
             foreach (Transform c in _list) Destroy(c.gameObject); _rows.Clear(); float y = 0;
             var all = Inventory.All; _count.text = all.Count == 0 ? "empty" : $"{all.Count} of {Inventory.Most}";
-            for (int i = 0; i < all.Count; i++) { Add(new Row { kind = "in", at = i, e = all[i] }, Inventory.Cap(all[i].Name), null, y); y += 56; }
+            var tr = Trade.Mine;
+            for (int i = 0; i < all.Count; i++) { bool laid = Inventory.OnCloth(i); Add(new Row { kind = laid ? "laid" : "in", at = i, e = all[i] }, Inventory.Cap(all[i].Name), laid ? "on the cloth" : null, y); y += 56; }
             for (int i = all.Count; i < Inventory.Most; i++) { var spot = Img(_list, "Free", new Color(1f, 0.7f, 0.9f, 0.10f), Glow()); Place(spot.rectTransform, 12, y + 14, 28, 28); spot.raycastTarget = false; y += all.Count > 0 ? 34 : 40; }
             y += 16; var h = Hands.Instance != null ? Hands.Instance.Held : null;
             if (h != null) { Add(new Row { kind = "hand", placed = h, e = Of(h) }, Inventory.Cap(Inventory.NameOf(h.catalogueId, h.label)), "in your hand", y); y += 56; }
             int w = 0; foreach (var p in Inventory.Worn(_me)) { Add(new Row { kind = "worn", at = w++, placed = p, e = Of(p) }, Inventory.Cap(Inventory.NameOf(p.catalogueId, p.label)), "on you", y); y += 56; }
+            if (tr != null)
+            {      // the trade: my coins, my seal, and what is theirs to look at
+                Add(new Row { kind = "coins", e = Coins }, "Coins: " + Cooking.Food.Money(tr.My.pence / 100f), "yours", y); y += 56; int n = 0;
+                foreach (var raw in tr.Theirs.things) { var e = Inventory.Entry.Read(raw); Add(new Row { kind = "theirs", at = n++, e = e }, Inventory.Cap(e.Name), tr.Theirs.name, y); y += 56; }
+                if (tr.Theirs.pence > 0) { Add(new Row { kind = "theirs", at = n, e = Coins }, "Coins: " + Cooking.Food.Money(tr.Theirs.pence / 100f), tr.Theirs.name, y); y += 56; }
+                Add(new Row { kind = "seal", e = new Inventory.Entry { id = tr.My.seal != null ? "trade_seal" : "trade_wax", label = "Your seal" } }, "Your seal", tr.My.seal != null ? "pressed" : "not pressed", y); y += 56;
+            }
+            _list.localScale = Vector3.one * Mathf.Min(1f, 830f / Mathf.Max(1f, y));
             int to = _rows.FindIndex(r => r.kind + r.at == was); Choose(to >= 0 ? to : Mathf.Clamp(_on, 0, Mathf.Max(0, _rows.Count - 1)));
+        }
+        static Inventory.Entry Coins => new Inventory.Entry { id = "trade_coins", label = "Coins" };
+        /// <summary>One of the things the other one has laid out.</summary>
+        public void ChooseTheirs(int i) { int k = _rows.FindIndex(r => r.kind == "theirs" && r.at == i); if (k >= 0) Choose(k); }
+        string NameOf(Row r) => r.kind == "seal" || r.e.id == "trade_coins" ? r.e.label : Inventory.Cap(r.e.Name);
+        string AboutRow(Row r)
+        {
+            var t = Trade.Mine; if (t == null || r.kind != "seal" && r.e.id != "trade_coins") return Inventory.About(r.e.id); if (r.kind == "coins") return $"What you would give with it. You have {Cooking.Food.Money(Cooking.Wallet.Mine)}."; if (r.kind == "theirs") return $"{t.Theirs.name} would give {Cooking.Food.Money(t.Theirs.pence / 100f)}.";
+            return $"You give {Trade.List(t.My.things, t.My.pence)}; you get {Trade.List(t.Theirs.things, t.Theirs.pence)}. {(t.Theirs.seal != null ? t.Theirs.name + " has pressed theirs." : "When both are pressed, it is done. Any change lifts them both.")}";
         }
         static Inventory.Entry Of(Placed p) => new Inventory.Entry { id = p.catalogueId ?? "", key = p.IsHouseFurniture ? p.key : "", label = p.label ?? "" };
 
@@ -128,8 +143,8 @@ namespace Together.UI
             bool same = i == _on && _model != null && i < _rows.Count && _shown == _rows[i].e.Write() + _rows[i].kind;
             _on = i; for (int k = 0; k < _rows.Count; k++) { _rows[k].tail.enabled = k == i; _rows[k].name.color = k == i ? Color.white : new Color(1f, 0.88f, 0.96f, 0.86f); }
             var row = i >= 0 && i < _rows.Count ? _rows[i] : null;
-            _title.text = row == null ? "Nothing here yet" : Inventory.Cap(row.e.Name);
-            _about.text = row != null ? Inventory.About(row.e.id) : $"Hold something and press {K("stow")} to put it in. It stays with you wherever you go, and nobody sees it.";
+            _title.text = row == null ? "Nothing here yet" : NameOf(row);
+            _about.text = row != null ? AboutRow(row) : $"Hold something and press {K("stow")} to put it in. It stays with you wherever you go, and nobody sees it.";
             if (!same) Show(row);
             Actions(row);
         }
@@ -153,11 +168,15 @@ namespace Together.UI
             _acts.Clear(); foreach (Transform c in _buttons) Destroy(c.gameObject); if (row == null) return; int i = row.at;
             if (row.kind == "in")
             {
-                var x = Extra?.Invoke(i); if (x.HasValue) _acts.Add((x.Value.word, "E", x.Value.act));
+                if (Trade.Mine != null) _acts.Add(("Lay on the cloth", "E", () => Do(Trade.Lay(i), false)));
                 else if (Inventory.Edible(row.e.id)) _acts.Add(("Eat", "E", () => Do(Inventory.Eat(i, _me), true)));
                 else if (Inventory.Wearable(row.e.id)) _acts.Add(("Put on", "E", () => Do(Inventory.Wear(i, _me), false)));
                 _acts.Add(("Take out", _acts.Count == 0 ? "E" : "R", () => Do(Inventory.TakeOut(i, _me) != null ? null : "it belongs to another house: it can be taken out there", true)));
             }
+            else if (row.kind == "laid") _acts.Add(("Take back", "E", () => { var t = Trade.Mine; if (t != null) Do(Trade.TakeBack(t.My.things.LastIndexOf(row.e.Write())), false); }));
+            else if (row.kind == "coins") { int had = Trade.Mine != null ? Trade.Mine.My.pence : 0; _acts.Add(("£1 more", "E", () => Do(Trade.Coins(had + 100), false))); _acts.Add(("£1 less", "R", () => Do(Trade.Coins(had - 100), false))); _acts.Add(("£10 more", "T", () => Do(Trade.Coins(had + 1000), false))); }
+            else if (row.kind == "seal") _acts.Add((Trade.Mine != null && Trade.Mine.My.seal != null ? "Lift it" : "Press it", "E", () => { string no = Trade.Press(); if (no == null && Trade.Mine == null) Close(); else Do(no, false); }));
+            else if (row.kind == "theirs") { }
             else if (row.kind == "hand") _acts.Add(("Put in inventory", "E", () => Do(Inventory.PutIn(row.placed), false)));
             else _acts.Add(("Take off", "E", () => Do(Inventory.TakeOff(row.placed, _me), false)));
             float wide = _acts.Count * 270 - 20, x0 = 500 - wide / 2;
@@ -175,13 +194,14 @@ namespace Together.UI
         void Update()
         {
             if (_me == null) { Close(); return; }
+            if (_trading && Trade.Mine == null) { Close(); return; } _trading = Trade.Mine != null;      // (done, or rolled up: out into the room to see it)
             _me.inputCaptured = true; var kb = Keyboard.current;
             if (kb != null)
             {
                 if (kb.escapeKey.wasPressedThisFrame || Controls.DownAlways("inventory") && Time.frameCount > _born + 1) { Close(); return; }
                 int step = kb.downArrowKey.wasPressedThisFrame || kb.sKey.wasPressedThisFrame ? 1 : kb.upArrowKey.wasPressedThisFrame || kb.wKey.wasPressedThisFrame ? -1 : 0;
                 if (step != 0 && _rows.Count > 0) Choose((_on + step + _rows.Count) % _rows.Count);
-                var key = kb.eKey.wasPressedThisFrame || kb.enterKey.wasPressedThisFrame ? "E" : kb.rKey.wasPressedThisFrame ? "R" : null;
+                var key = kb.eKey.wasPressedThisFrame || kb.enterKey.wasPressedThisFrame ? "E" : kb.rKey.wasPressedThisFrame ? "R" : kb.tKey.wasPressedThisFrame ? "T" : null;
                 if (key != null) { var a = _acts.FirstOrDefault(x => x.key == key); if (a.act != null) { a.act(); if (_open != this) return; } }
             }
             var m = Mouse.current; float wheel = m != null ? m.scroll.ReadValue().y : 0; if (Mathf.Abs(wheel) > 0.01f) _zoom = Mathf.Clamp(_zoom * (wheel > 0 ? 0.9f : 1.11f), 0.35f, 1.5f);
@@ -191,7 +211,7 @@ namespace Together.UI
             float far = _far * _zoom; _cam.transform.position = Corner - Vector3.forward * far; _cam.farClipPlane = far * 3f + 1f; _cam.nearClipPlane = Mathf.Max(0.005f, far * 0.02f);
             foreach (var r in _rows) if (r.tail.enabled) r.tail.color = new Color(0.93f, 0.28f, 0.62f, 0.78f + 0.12f * Mathf.Sin(Time.unscaledTime * 2.4f));
         }
-        int _born; void Awake() { _born = Time.frameCount; }
+        bool _trading; int _born; void Awake() { _born = Time.frameCount; }
 
         void Close()
         {

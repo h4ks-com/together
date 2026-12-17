@@ -46,6 +46,12 @@ namespace Together.Player
             Changed?.Invoke();
         }
 
+        /// <summary>Something about it has changed that isn't in the list (what is on the trading cloth).</summary>
+        public static void Touch() => Changed?.Invoke();
+        /// <summary>This one lies on the trading cloth.</summary>
+        public static bool OnCloth(int i) => Trade.Holds(Raw, i);
+        public static void RemoveRaw(string raw) { int i = Raw.LastIndexOf(raw); if (i >= 0) { Raw.RemoveAt(i); Save(); } }
+
         public static List<Entry> All => Raw.Select(Entry.Read).ToList();
         public static int Count => Raw.Count;
         public static bool Full => Raw.Count >= Most;
@@ -147,7 +153,7 @@ namespace Together.Player
         /// <summary>Made again in the world, for everybody. Null: it can't be here.</summary>
         static Placed Make(int i, Vector3 at, Quaternion rot)
         {
-            if (i < 0 || i >= Raw.Count) return null;
+            if (i < 0 || i >= Raw.Count || OnCloth(i)) return null;
             var e = Entry.Read(Raw[i]);
             string key = e.OfTheHouse ? e.key : HouseLayout.NewKey();
             if (e.OfTheHouse && !Placed.All.ContainsKey(key)) return null;      // (a piece of another house)

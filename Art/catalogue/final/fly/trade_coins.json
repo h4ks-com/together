@@ -1,0 +1,16 @@
+{
+ "id": "trade_coins",
+ "cat": "fly",
+ "size": [
+  0.08,
+  0.062,
+  0.026
+ ],
+ "tris": 50000,
+ "tris_modelled": 62440,
+ "materials": {
+  "metal_trade_gold": "#E9B44C",
+  "metal_trade_silver": "#D8D9DF"
+ },
+ "marks": {}
+}

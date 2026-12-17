@@ -55,6 +55,8 @@ namespace Together.Cooking
             catch (System.Exception e) { Debug.LogWarning("[Wallet] couldn't save the wallets: " + e.Message); }
         }
 
+        /// <summary>What somebody has (known only in the game that keeps the books).</summary>
+        public static double Has(string name) => Of(name).balance;
         static Account Of(string name)
         {
             var a = Books.accounts.Find(x => x.name == name);

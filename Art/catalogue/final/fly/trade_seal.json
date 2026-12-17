@@ -1,0 +1,15 @@
+{
+ "id": "trade_seal",
+ "cat": "fly",
+ "size": [
+  0.07,
+  0.067,
+  0.008
+ ],
+ "tris": 23756,
+ "tris_modelled": 23756,
+ "materials": {
+  "wax_trade_rose": "#B92C5E"
+ },
+ "marks": {}
+}
