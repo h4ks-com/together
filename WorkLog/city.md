@@ -61,3 +61,11 @@ a long one); tool `jump` (up, over, onto, dive over); the surroundings text says
 ## Linux version
 `tools/fetch_linux.sh` (ffmpeg, Node, whisper built static; needs Docker), then `./run_unity.sh TogetherExtras.BuildLinux` -> Build_Linux/Together. Needs Unity's Linux Build Support (Mono) module.
 File choosing through zenity/kdialog (Platform.PickLinux); the browser goes down MacBrowser's list of ways on Linux too.
+
+## How the canal quarter's buildings are made (2026-12-16)
+Town/CanalHouse.cs on Mason/Fitter (stone by stone, four versions 3/2/1/0 by distance, packed on worker threads), Town.Houses.cs (which version shows, solids, shop windows), Church.cs + ChurchBells.cs (clock keeps real time),
+Fitter.Street.cs (bicycles, crates, tables before the doors), TownPlan `Kirk()` (the square) and `Unlike()` (no two neighbours the same). Geometry check without Unity: tools/housecheck (`KIRK=1` for the church). In the game: `./test_houses.sh none <folder> [-tg-gentle]`.
+Sketch sheet she said yes to: WorkLog/city_looks.html. The other quarters wait for her word on this one.
+
+## Flying (2026-12-16/17)
+The Swallow (rides.py `swallow`, `fan`; Build/Ride.Fly.cs) and wings to wear (wings.py; Fly/WingRig.cs, Fly/Wings.cs). `./test_swallow.sh <avatar|none> <folder> [three|companion]`, `./test_wings.sh <avatar|none> <folder>`.
