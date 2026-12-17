@@ -73,6 +73,30 @@ static class SelfTest
         public void OnNetworkLatencyUpdate(NetPeer peer, int latency) { }
     }
 
+    /// <summary>Stands between a player and the relay, and can change the address the player seems to come from.</summary>
+    sealed class Way : IDisposable
+    {
+        readonly UdpClient _in = new(new IPEndPoint(IPAddress.Loopback, 0));
+        readonly IPEndPoint _relay;
+        volatile UdpClient _out = null!;
+        IPEndPoint? _player;
+        public int Port => ((IPEndPoint)_in.Client.LocalEndPoint!).Port;
+        public Way(int relayPort)
+        {
+            _relay = new IPEndPoint(IPAddress.Loopback, relayPort);
+            Move();
+            _ = Task.Run(async () => { try { while (true) { var r = await _in.ReceiveAsync(); _player = r.RemoteEndPoint; await _out.SendAsync(r.Buffer, r.Buffer.Length, _relay); } } catch (Exception) { } });
+        }
+        public void Move()
+        {
+            var old = _out;
+            var o = _out = new UdpClient(new IPEndPoint(IPAddress.Loopback, 0));
+            old?.Dispose();
+            _ = Task.Run(async () => { try { while (true) { var r = await o.ReceiveAsync(); if (_player != null) await _in.SendAsync(r.Buffer, r.Buffer.Length, _player); } } catch (Exception) { } });
+        }
+        public void Dispose() { _in.Dispose(); _out.Dispose(); }
+    }
+
     public static int Run()
     {
         const int port = 47811;
@@ -133,12 +157,14 @@ static class SelfTest
         var c3 = New("Cat");
         c3.Connect(port, key, RelayProtocol.ModeJoin, host.Code);
         Pump();
+        for (int i = 4; i < RelayProtocol.MaxPlayers; i++) New("Guest" + i).Connect(port, key, RelayProtocol.ModeJoin, host.Code);
+        Pump();
         var c4 = New("Dee");
         c4.Connect(port, key, RelayProtocol.ModeJoin, host.Code);
         Pump();
         Check("wrong key is refused", wrongKey.RejectReason == RelayProtocol.ReasonBadKey);
         Check("unknown code is refused", wrongCode.RejectReason == RelayProtocol.ReasonNoSuchRoom);
-        Check("fourth player fits, fifth is refused", c3.Id == 3 && c4.RejectReason == RelayProtocol.ReasonRoomFull);
+        Check($"{RelayProtocol.MaxPlayers} players fit, one more is refused", c3.Id == 3 && c4.RejectReason == RelayProtocol.ReasonRoomFull);
 
         a.Net.DisconnectAll();
         Pump();
@@ -147,6 +173,41 @@ static class SelfTest
         host.Net.DisconnectAll();
         Pump();
         Check("guests are dropped when the host leaves", b.Events.Contains("disconnected") && b.RejectReason == RelayProtocol.ReasonHostLeft);
+
+        // the connection drops and the host opens the room again: the same code, so the invitations still work
+        var again = New("Host");
+        again.Connect(port, key, RelayProtocol.ModeHost, host.Code);
+        Pump();
+        Check("a host gets the room's old code back", again.Code == host.Code);
+        var other = New("Other");
+        other.Connect(port, key, RelayProtocol.ModeHost, host.Code);
+        Pump();
+        Check("but not while the room is open", other.Code.Length == 6 && other.Code != host.Code);
+
+        // a guest whose internet address changes while they play
+        using var way = new Way(port);
+        var mover = New("Moe");
+        mover.Connect(way.Port, key, RelayProtocol.ModeJoin, again.Code);
+        Pump();
+        mover.Send(RelayProtocol.SendToHost, "before");
+        Pump();
+        way.Move();
+        Pump(1500);
+        mover.Send(RelayProtocol.SendToHost, "after");
+        again.Send(RelayProtocol.SendToPeer, "still there?", mover.Id);
+        Pump(2500);
+        Check("a guest's address changes: they are still in the room", !mover.Events.Contains("disconnected") && again.Events.Contains($"data:{mover.Id}:before") && again.Events.Contains($"data:{mover.Id}:after"));
+        Check("and still hear the others", mover.Events.Contains("data:0:still there?"));
+
+        // a message just small enough to be sent here, and too big to be passed on
+        var big = new NetDataWriter();
+        big.Put(RelayProtocol.SendToOthers);
+        big.Put(new byte[Math.Max(1, again.Peer!.GetMaxSinglePacketSize(DeliveryMethod.Unreliable) - 1)]);
+        again.Peer.Send(big, DeliveryMethod.Unreliable);
+        Pump();
+        again.Send(RelayProtocol.SendToPeer, "after the big one", mover.Id);
+        Pump();
+        Check("a message too big to pass on does not stop the relay", thread.IsAlive && mover.Events.Contains("data:0:after the big one"));
 
         foreach (var c in all) c.Net.Stop();
         cts.Cancel();

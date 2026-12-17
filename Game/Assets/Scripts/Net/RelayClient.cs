@@ -44,17 +44,28 @@ namespace Together.Net
             w.Put(RelayProtocol.Version);
             using (var sha = SHA256.Create()) w.Put(sha.ComputeHash(Encoding.UTF8.GetBytes(key ?? "")));
             w.Put(host ? RelayProtocol.ModeHost : RelayProtocol.ModeJoin);
-            w.Put(Code);
+            w.Put((code ?? "").Trim().ToUpperInvariant());      // (hosting: the code the room had before, if it can have it again)
             w.Put(string.IsNullOrWhiteSpace(playerName) ? "Player" : playerName.Trim());
             try
             {
-                _relay = _net.Connect(address.Trim(), port, w);
+                _relay = _net.Connect(Steady(address.Trim(), port), w);
             }
             catch (Exception e)
             {
                 Stop();
                 Disconnected?.Invoke("That relay address doesn't work: " + e.Message);
             }
+        }
+
+        /// <summary>The relay's IPv4 address where it has one. Home computers are lent IPv6 addresses for as little as a few
+        /// minutes and change over to a new one while we play; the relay then no longer knows who is talking, and everybody
+        /// is thrown out of the room. Behind IPv4 the address stays.</summary>
+        static IPEndPoint Steady(string address, int port)
+        {
+            if (!IPAddress.TryParse(address, out _))
+                foreach (var ip in Dns.GetHostAddresses(address))
+                    if (ip.AddressFamily == AddressFamily.InterNetwork) return new IPEndPoint(ip, port);
+            return NetUtils.MakeEndPoint(address, port);
         }
 
         public void Poll() => _net?.PollEvents();

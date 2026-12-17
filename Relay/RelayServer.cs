@@ -61,6 +61,7 @@ sealed class RelayServer : INetEventListener
             UpdateTime = 5,
             ChannelsCount = 4,
             UnsyncedEvents = false,
+            AllowPeerAddressChange = true,      // a player's internet address may change while they play (IPv6, or wifi to cable)
         };
     }
 
@@ -71,7 +72,8 @@ sealed class RelayServer : INetEventListener
         var lastReport = DateTime.UtcNow;
         while (!stop.IsCancellationRequested)
         {
-            _net.PollEvents();
+            try { _net.PollEvents(); }
+            catch (Exception e) { Log.Info("A message could not be passed on: " + e.Message); }      // one bad message must not close every room
             Thread.Sleep(2);
             if ((DateTime.UtcNow - lastReport).TotalMinutes >= 10)
             {
@@ -103,7 +105,7 @@ sealed class RelayServer : INetEventListener
             {
                 if (_rooms.Count >= _maxRooms) { Reject(request, RelayProtocol.ReasonServerFull); return; }
                 var peer = request.Accept();
-                var room = new Room { Code = NewCode(), Host = peer, HostName = name };
+                var room = new Room { Code = Wanted(code) ?? NewCode(), Host = peer, HostName = name };
                 room.Slots[RelayProtocol.HostId] = peer;
                 _rooms[room.Code] = room;
                 peer.Tag = new Member { Room = room, Id = RelayProtocol.HostId, Name = name };
@@ -241,6 +243,9 @@ sealed class RelayServer : INetEventListener
     // ---------------------------------------------------------------- helpers
 
     static void Reject(ConnectionRequest request, byte reason) => request.Reject(new[] { reason });
+
+    /// <summary>A host whose connection dropped asks for the code the room had, so everyone's invitation still works.</summary>
+    string? Wanted(string code) => code.Length == CodeLength && code.All(c => CodeAlphabet.Contains(c)) && !_rooms.ContainsKey(code) ? code : null;
 
     string NewCode()
     {

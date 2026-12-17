@@ -131,8 +131,8 @@ namespace Together.Net
 
         // ------------------------------------------------------------------ hosting and joining
 
-        public void Host() => Connect(true);
-        public void Join() => Connect(false);
+        public void Host() { _reopening = 0; _wasIn = null; Connect(true); }
+        public void Join() { _reopening = 0; _wasIn = null; Connect(false); }
 
         void Connect(bool host)
         {
@@ -152,6 +152,8 @@ namespace Together.Net
             {
                 Status = "Hosting. Invite code: " + code;
                 Debug.Log("[Net] room code " + code);
+                if (_reopening > 0 && !Headless) Reopened(code);
+                _wasIn = code; _reopening = 0;
                 OfferAvatar();
                 if (_moods != null) _moods.keysEnabled = true;
             };
@@ -174,11 +176,45 @@ namespace Together.Net
                 Status = why;
                 Debug.Log("[Net] disconnected: " + why);
                 ClearRoom();
-                if (Headless) AiLostRoom(why);
+                if (Headless) AiLostRoom(why); else LostRoom(host, why);
             };
-            _client.Joined += (_, __) => { _rejoinTries = 0; _joinedAt = Time.unscaledTime; };
+            _client.Joined += (_, __) => { if (_reopening > 0 && !Headless) Together.UI.Toasts.Say("person", "Back in the room."); _wasIn = joinCode; _reopening = 0; _rejoinTries = 0; _joinedAt = Time.unscaledTime; };
             Status = host ? "Opening a room on the relay…" : "Joining…";
-            _client.Start(relayAddress, relayPort, relayKey, playerName, host, joinCode);
+            _client.Start(relayAddress, relayPort, relayKey, playerName, host, host ? _reopening > 0 ? _wasIn : "" : joinCode);
+        }
+
+        string _wasIn; int _reopening;
+        const int ReopenTries = 24;
+
+        /// <summary>My own connection dropped while I was in a room (nobody chose to leave): the host opens the room again,
+        /// and a guest goes back in, trying every few seconds for about two minutes.</summary>
+        void LostRoom(bool host, string why)
+        {
+            bool final = why == RelayProtocol.Describe(RelayProtocol.ReasonHostLeft) || why == RelayProtocol.Describe(RelayProtocol.ReasonBadKey)
+                      || why == RelayProtocol.Describe(RelayProtocol.ReasonBadVersion) || why == RelayProtocol.Describe(RelayProtocol.ReasonNoSuchRoom) && _reopening > 8;      // (the host may still be opening it again)
+            if (string.IsNullOrEmpty(_wasIn) || final || _reopening >= ReopenTries)
+            {
+                if (_reopening > 0) Together.UI.Toasts.Say("person", host ? "Couldn't open the room again. You can host from the menu." : "Couldn't get back into the room.");
+                _wasIn = null; _reopening = 0; return;
+            }
+            if (_reopening++ == 0) Together.UI.Toasts.Say("person", host ? "The connection dropped. Opening your room again…" : "The connection dropped. Going back in…");
+            Debug.Log($"[Net] the connection dropped ({why}): {(host ? "opening the room again" : "going back in")}, try {_reopening} of {ReopenTries}");
+            StartCoroutine(ReopenSoon(host, _client));
+        }
+
+        System.Collections.IEnumerator ReopenSoon(bool host, RelayClient was)
+        {
+            yield return new WaitForSecondsRealtime(_reopening == 1 ? 1f : 5f);
+            if (_client == was && !InRoom && _reopening > 0) Connect(host);      // (unless they have left, or gone somewhere else, meanwhile)
+        }
+
+        /// <summary>The room is open again: the companions who were here come back, under its code of now.</summary>
+        void Reopened(string code)
+        {
+            Debug.Log($"[Net] the room is open again: {code}{(code == _wasIn ? " (the same code)" : " (it was " + _wasIn + ")")}");
+            Together.UI.Toasts.Say("person", code == _wasIn ? "Your room is open again." : "Your room is open again, with a new code: " + code);
+            for (int i = 0; i < Together.AI.AiSpawner.Slots; i++)
+                if (Together.AI.AiSpawner.RunningSlot(i)) { Together.AI.AiSpawner.Stop(i); Together.AI.AiSpawner.Start(this, i); }
         }
 
         int _rejoinTries;
@@ -212,6 +248,7 @@ namespace Together.Net
 
         public void Leave(bool say = true)
         {
+            if (say) { _wasIn = null; _reopening = 0; }
             if (_client != null)
             {
                 _client.Stop();
