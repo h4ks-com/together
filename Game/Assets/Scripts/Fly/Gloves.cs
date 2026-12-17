@@ -22,7 +22,7 @@ namespace Together.Fly
         public Starheart Light => _light;
 
         void OnEnable() { if (!All.Contains(this)) All.Add(this); }
-        void OnDisable() { All.Remove(this); var me = Media.Radio.LocalPlayer(); if (me != null && me.Gloved == this) me.GlovesOff(); Let(); }
+        void OnDisable() { All.Remove(this); var me = Media.Radio.LocalPlayer(); if (me != null && me.Gloved == this) me.GlovesGone(); Let(); }
         void OnDestroy() { if (_light != null) Destroy(_light.gameObject); }
 
         bool Who(out Transform root, out float charge, out float size, out string look)
@@ -42,7 +42,7 @@ namespace Together.Fly
         }
         public void Took(FirstPersonController me)
         {
-            NetGame.Instance?.SendHandGrab(placed.key, true); if (me.aiDriven) return;
+            NetGame.Instance?.SendHandGrab(placed.key, true); if (me.aiDriven || WornSave.Quiet) return;
             string K(string a) => Controls.Describe(Controls.Get(a)[0]);
             UI.Toasts.Say("star", $"You're wearing the comet gloves. Hold {K("orb")} and light gathers between your hands, bigger the longer you hold it; let go and it flies where you look. {K("hang")} takes them off.", "gloves");
         }

@@ -74,7 +74,7 @@ namespace Together.Fly
         }
 
         void OnEnable() { if (!All.Contains(this)) All.Add(this); }
-        void OnDisable() { All.Remove(this); var me = Media.Radio.LocalPlayer(); if (me != null && me.Worn == this) me.WingsOff(); Let(); }
+        void OnDisable() { All.Remove(this); var me = Media.Radio.LocalPlayer(); if (me != null && me.Worn == this) me.WingsGone(); Let(); }
 
         // ------------------------------------------------------------------ who has them on
 
@@ -98,7 +98,7 @@ namespace Together.Fly
         public void Took(FirstPersonController me)
         {
             NetGame.Instance?.SendHandGrab(placed.key, true);
-            if (!me.aiDriven) UI.Toasts.Say("coin", $"You're wearing the {kind.name}. Outside, jump and press {Key("jump")} again in the air to spread them: {Key("forward")} flies where you look, {Key("jump")} climbs, {Key("run")} is faster, and letting go glides you down. {Key("hang")} takes them off.", "wings");
+            if (!me.aiDriven && !WornSave.Quiet) UI.Toasts.Say("coin", $"You're wearing the {kind.name}. Outside, jump and press {Key("jump")} again in the air to spread them: {Key("forward")} flies where you look, {Key("jump")} climbs, {Key("run")} is faster, and letting go glides you down. {Key("hang")} takes them off.", "wings");
         }
         /// <summary>Taken off: on their stand, a step in front of whoever wore them.</summary>
         public void PutDown(FirstPersonController me)

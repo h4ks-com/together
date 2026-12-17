@@ -20,6 +20,7 @@ namespace Together.Player
 
         public void GlovesOn(Gloves g) { if (g == null || g == Gloved || g.Taken) return; if (Gloved != null) GlovesOff(); Gloved = g; g.Took(this); Debug.Log("[Orb] gloves on"); }
         public void GlovesOff() { if (Gloved == null) return; var g = Gloved; Gloved = null; Charge = 0; g.PutDown(this); Debug.Log("[Orb] gloves off"); }
+        public void GlovesGone() { if (Gloved == null) return; Gloved = null; Charge = 0; Debug.Log("[Orb] gloves gone from the house"); }
         bool TakeGlovesOff() { if (Gloved == null) return false; GlovesOff(); return true; }
 
         bool HandsFree => !Seated && !OnRide && Aboard == null && !Down && !Swimming && Hugging == null && !HandsHeld && _faint <= 0f && Together.Games.Holder.Current == null && (Hands.Instance == null || Hands.Instance.Held == null);

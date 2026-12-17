@@ -32,6 +32,8 @@ namespace Together.Player
             if (Worn == null) return;
             var w = Worn; if (Winging) Fold(); Worn = null; w.PutDown(this); Debug.Log($"[Wings] {w.kind.id} off at {w.transform.position}");
         }
+        /// <summary>The wings went away while on (the house changed, the game is closing): off, without putting them anywhere.</summary>
+        public void WingsGone() { if (Worn == null) return; var w = Worn; if (Winging) Fold(); Worn = null; Debug.Log($"[Wings] {(w.kind != null ? w.kind.id : "?")} gone from the house"); }
         /// <summary>The key that hangs a jacket up: the wings first, then the jacket. True if it was the wings.</summary>
         bool TakeWingsOff()
         {

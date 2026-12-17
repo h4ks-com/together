@@ -46,7 +46,7 @@ namespace Together.Fly
         bool _worn, _flew, _burst; Vector3 _from, _lastAt, _v; float _alone, _lastYaw, _turn, _puffAt, _foot; AvatarBody _body; AudioSource _wind, _bang; static AudioClip _boom;
 
         void OnEnable() { if (!All.Contains(this)) All.Add(this); }
-        void OnDisable() { All.Remove(this); var me = Media.Radio.LocalPlayer(); if (me != null && me.Feet == this) me.ShoesOff(); Let(); }
+        void OnDisable() { All.Remove(this); var me = Media.Radio.LocalPlayer(); if (me != null && me.Feet == this) me.ShoesGone(); Let(); }
         void OnDestroy() { if (Trail != null) Destroy(Trail.gameObject); }
 
         // ------------------------------------------------------------------ who has them on
@@ -71,7 +71,7 @@ namespace Together.Fly
         public void Took(FirstPersonController me)
         {
             NetGame.Instance?.SendHandGrab(placed.key, true);
-            if (me.aiDriven) return;
+            if (me.aiDriven || WornSave.Quiet) return;
             UI.Toasts.Say("coin", kind.flies
                 ? $"You're wearing the flying shoes. Jump, and press {Key("jump")} again in the air: {Key("forward")} flies where you look, let go and you hang still, {Key("run")} bursts away, {Key("jump")} rises and {Key("dive")} sinks. Your streak's colours are in the Streak app on your phone. {Key("hang")} takes them off."
                 : $"You're wearing the running shoes: hold {Key("run")} and you run twice as fast. {Key("hang")} takes them off.", "shoes");

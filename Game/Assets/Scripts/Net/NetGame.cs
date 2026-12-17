@@ -162,6 +162,7 @@ namespace Together.Net
             {
                 Status = $"In {hostName}'s room as player {id + 1}.";
                 Debug.Log($"[Net] joined as {id}, host is {hostName}");
+                HostName = hostName;
                 if (_me != null) _me.playerId = id;
                 OfferAvatar();
                 if (Wardrobe.Instance != null)      // start from the host's picture of who wears what
@@ -259,8 +260,12 @@ namespace Together.Net
             ClearRoom();
         }
 
+        /// <summary>The host of the room I joined as a guest (null when alone or hosting).</summary>
+        public string HostName { get; private set; }
+
         void ClearRoom()
         {
+            HostName = null;
             foreach (var p in _players.Values)
                 if (p != null) Destroy(p.gameObject);
             foreach (var id in new List<byte>(_speech.Keys)) TalkForget(id);

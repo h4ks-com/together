@@ -29,6 +29,9 @@ namespace Together.Player
             if (Feet == null) return;
             var s = Feet; if (Soaring) Alight(); Feet = null; s.PutDown(this); Debug.Log($"[Shoes] {s.kind.id} off at {s.transform.position}");
         }
+        /// <summary>The shoes went away while on (the house changed, the game is closing): off, without putting them
+        /// anywhere; the house keeps them where they were put on (Player/WornSave.cs puts them back on later).</summary>
+        public void ShoesGone() { if (Feet == null) return; var s = Feet; if (Soaring) Alight(); Feet = null; Debug.Log($"[Shoes] {(s.kind != null ? s.kind.id : "?")} gone from the house"); }
         bool TakeShoesOff()
         {
             if (Feet == null) return false;

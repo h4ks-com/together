@@ -30,6 +30,7 @@ namespace Together.Phone
             public bool moneyWidgetGiven;        // phones saved before the bank had a widget are given it once; after that it is hers to turn off
             public bool doNotDisturb;
             public List<string> things = new List<string>();      // my inventory (Player/Inventory.cs reads it)
+            public List<string> worn = new List<string>();      // what I had on, per house (Player/WornSave.cs puts it back on)
             public string streak = "";           // how my streak looks in flying shoes (Fly/Streak.cs reads it)
         }
 
