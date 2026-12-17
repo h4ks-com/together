@@ -309,7 +309,7 @@ namespace Together.UI
                                 Show("access");
                             }, () => string.IsNullOrEmpty(a.ttsVoice) ? Accessibility.TtsName(a.ttsKind) + "'s usual voice" : Path.GetFileName(a.ttsVoice));
                         if (a.ttsKind == Accessibility.TtsKind.Drama3)
-                            Button("ACTING TAGS", () => Say("Type a tag where it should happen and Drama 3 acts it out: [laughs], [sighs], [whispers], [excited], [sad], [shouting]."),
+                            Button("ACTING TAGS", () => Say("Type a tag where it should happen and Drama 3 acts it out: [laughs], [sighs], [whispers], [excited], [sad], [shouting]. Face emoji are acted out too: 😂 is a laugh where you put it, 😡 makes that sentence furious."),
                                 () => "[laughs] [sighs] [whispers]");
                         if (!a.TtsCopiesVoice) Edit("SERVICE KEY", () => a.ttsKey, v => { a.ttsKey = v.Trim(); a.Save(); }, secret: true);
                         if (a.ttsKind == Accessibility.TtsKind.Custom) Edit("MODEL", () => a.ttsModel, v => { a.ttsModel = v.Trim(); a.Save(); });

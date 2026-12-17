@@ -99,23 +99,22 @@ namespace Together.Net
         {
             text = Emoji.ForSending(text, 300).Trim();
             if (text.Length == 0) return;
-            string aloud = Emoji.Without(text);      // a voice says the words, not the pictures
             Say($"{playerName}: {text}");
             MySpeech()?.Say(text);
             Spoke?.Invoke((byte)MyId, text, true);
             var a = Accessibility.Instance;
-            if (a != null && a.voiceMyTyping && System.Linq.Enumerable.Any(aloud, char.IsLetterOrDigit))
+            if (a != null && a.voiceMyTyping && a.Aloud(text).Length > 0)      // (a voice says the words, not the pictures; Drama 3 acts the faces)
             {
                 if (Headless)
                 {
                     // a companion's line can still be taken back until it is spoken
                     var line = new Unspoken { text = text, id = Guid.NewGuid().ToString("N") };
                     _unsaid.Add(line);
-                    a.Speak(aloud, samples => { if (!line.dropped) StartCoroutine(SayWhenReady(line, samples)); }, turn, line.id);
+                    a.Speak(text, samples => { if (!line.dropped) StartCoroutine(SayWhenReady(line, samples)); }, turn, line.id);
                     return;
                 }
                 SendAhead(text);
-                a.Speak(aloud, samples =>
+                a.Speak(text, samples =>
                 {
                     if (samples == null) { SendChat(text, 0f); Say(a.Status); return; }
                     foreach (var s in samples) _ttsOut.Enqueue(s);

@@ -208,6 +208,15 @@ namespace Together.Talk
 
         // ------------------------------------------------------------------ voicing my typing (text to speech)
 
+        /// <summary>What the voice is given of a typed line: Drama 3 acts the faces out, any other says the words alone. Empty: nothing to say.</summary>
+        public string Aloud(string text)
+        {
+            if (ttsKind == TtsKind.Drama3) return EmojiActing.Line(text);
+            text = Emoji.Without(text);
+            foreach (char c in text) if (char.IsLetterOrDigit(c)) return text;
+            return "";
+        }
+
         /// <summary>Speaks this player's typed line. Calls back with 16 kHz mono samples, or null if it failed.</summary>
         /// <summary>turn: whose voice is made first when several are waiting (0 a person's, 1 an answer to a person, 2 the rest).</summary>
         public void Speak(string text, Action<float[]> done, int turn = 0, string id = null)
@@ -241,7 +250,7 @@ namespace Together.Talk
         {
             string ttsVoice = otherVoice ?? this.ttsVoice;
             int ttsWarmth = otherVoice != null ? 0 : this.ttsWarmth;
-            text = Emoji.Without(text);
+            text = Aloud(text);
             if (text.Length == 0) { done?.Invoke(null); yield break; }
             // Drama 3 acts out [laughs], [sighs] and the like; any other service would read the tag out, so it goes
             if (ttsKind != TtsKind.Drama3)

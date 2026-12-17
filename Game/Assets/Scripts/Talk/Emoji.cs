@@ -138,7 +138,7 @@ namespace Together.Talk
             foreach (char c in p) if (!Leftover(c)) sb.Append(c);
             return sb.ToString();
         }
-        static bool Leftover(char c) => char.IsSurrogate(c) || c == '\uFE0F' || c == '\u200D';
+        internal static bool Leftover(char c) => char.IsSurrogate(c) || c == '\uFE0F' || c == '\u200D';
 
         /// <summary>Back to ordinary writing, as it is sent to others.</summary>
         public static string Unpack(string packed)

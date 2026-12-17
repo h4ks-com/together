@@ -110,6 +110,7 @@ namespace Together.Net
             // automated runs never make a sound on the computer (after the saved volume is applied, or it would win)
             if (_autoTest) AudioListener.volume = 0f;
             AiStart();
+            if (Array.IndexOf(args, "-tg-actingtest") >= 0) StartCoroutine(ActingTest());
             if (Array.IndexOf(args, "-tg-emojitype") >= 0) StartCoroutine(EmojiTypeTest());
             if (Array.IndexOf(args, "-tg-emojipick") >= 0) StartCoroutine(EmojiPickTest());
             if (!_autoTest && !InRoom && Array.IndexOf(args, "-tg-host") < 0 && Arg("-tg-join") == null) Together.UI.MainMenu.Instance.Open(false);

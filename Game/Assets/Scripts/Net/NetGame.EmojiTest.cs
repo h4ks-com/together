@@ -9,6 +9,23 @@ using UnityEngine.InputSystem.LowLevel;
 namespace Together.Net
 {
     /// <summary>Test (-tg-emojipick, in a window): the emoji picker pressed, typed at and scrolled, and what came of it.</summary>
+    /// <summary>Test (-tg-actingtest): faces as Drama 3 is given them, and lines typed, with something else answering for the voice services.</summary>
+    public partial class NetGame
+    {
+        System.Collections.IEnumerator ActingTest()
+        {
+            yield return new WaitForSeconds(4f);
+            Together.Talk.EmojiActing.Check();
+            var a = Together.Talk.Accessibility.Instance; a.voiceMyTyping = true; a.ttsVoice = "";      // (not saved)
+            foreach (var kind in new[] { Together.Talk.Accessibility.TtsKind.Drama3, Together.Talk.Accessibility.TtsKind.OpenAI })
+            {
+                a.ttsKind = kind; a.ttsUrl = "http://127.0.0.1:47995/" + kind;
+                foreach (var line in new[] { "you are the worst 😂", "stop it 😡", "😂", "😊" }) { SendTyped(line); yield return new WaitForSeconds(0.7f); }
+            }
+            Debug.Log("[Acting] typed");
+        }
+    }
+
     public partial class NetGame
     {
         readonly Queue<Event> _testEvents = new Queue<Event>();

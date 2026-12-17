@@ -7,6 +7,10 @@ line where they should happen: `[laughs]`, `[sighs]`, `[whispers]`, `[excited]`.
 
 Its weights are under the Fish Audio Research License: free for personal and research use, not for selling.
 
+Face emoji are turned into these tags by the game (`Game/Assets/Scripts/Talk/EmojiActing.cs`): a face that makes a noise
+(😂 😭 🥱) becomes it where it stands, and a face that is a mood (😡 🥺) goes in front of its sentence. Other emoji are
+left out.
+
 ## What runs
 
 `drama3_server.py` answers the game's usual request (`POST /v1/audio/speech`, as Chatterbox does, on port 8005) and
