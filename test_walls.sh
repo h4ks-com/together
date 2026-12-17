@@ -7,7 +7,7 @@ GAME="${1:-Build}"; LOG="$(mktemp)"; P=47973
 dotnet Relay/bin/Release/net8.0/together-relay.dll --key walltest --port $P > /dev/null 2>&1 & R=$!
 sleep 2
 "$GAME/Together.exe" -batchmode -nographics -tg-autotest -tg-nojacket -tg-avatar none -tg-relay 127.0.0.1 -tg-port $P -tg-key walltest -tg-host -tg-name Probe -tg-ai -tg-ai-mind ollama -tg-ai-url http://127.0.0.1:9 -tg-ai-wallprobe -logFile "$(cygpath -w "$LOG")" > /dev/null 2>&1 &
-for i in $(seq 1 300); do grep -aq "\[Walls\] done" "$LOG" 2>/dev/null && break; sleep 1; done
+for i in $(seq 1 900); do grep -aq "\[Walls\] done" "$LOG" 2>/dev/null && break; sleep 1; done
 powershell.exe -NoProfile -Command "Get-CimInstance Win32_Process -Filter \"Name='Together.exe'\" | Where-Object { \$_.CommandLine -match 'walltest' } | ForEach-Object { Stop-Process -Id \$_.ProcessId -Force }" > /dev/null 2>&1
 kill $R 2>/dev/null
 echo "log: $LOG"

@@ -1192,7 +1192,7 @@ RIGHT NOW (" + DateTime.Now.ToString("dddd HH:mm") + @")
                         }
                 _bestCorners = null;
                 if (corners == null && behindWall) { Debug.Log($"[AI] {t.name} ({RoomOf(dest)}) is behind a wall from everywhere she can stand"); return OutOfReach(t); }
-                if (corners == null) Debug.Log($"[AI] no way found from {a.position} to {t.name} at {dest}");
+                if (corners == null) Debug.Log($"[AI] no way found from {a.position} to {t.name} at {dest} ({RoomOf(dest)})");
                 else Debug.Log($"[AI] way to {t.name} at {dest} ({RoomOf(dest)}): {corners.Length} turns, ending {best:0.00} m from it at {corners[corners.Length - 1]} ({RoomOf(corners[corners.Length - 1])})");
             }
             if (corners == null)

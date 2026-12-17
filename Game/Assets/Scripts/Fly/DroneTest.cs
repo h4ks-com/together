@@ -80,7 +80,7 @@ namespace Together.Fly
             Drone.Do("stop", null); yield return Fly(Vector2.zero, 1, 3.5f);
             Drone.Do("sport", "1");
             float turned = 0; var last = d.transform.GetChild(0).rotation; bool over = false;
-            for (float t = 0; t < 1.4f; t += Time.deltaTime) { d.Hands(new Vector2(0, 0.6f), 0, new Vector2(0, -190f * Time.deltaTime), false); yield return null; var q = d.transform.GetChild(0).rotation; turned += Quaternion.Angle(last, q); last = q; over |= (q * Vector3.up).y < -0.8f; }
+            for (float t = 0; t < 1.4f; t += Mathf.Min(Time.deltaTime, 0.05f)) { d.Hands(new Vector2(0, 0.6f), 0, new Vector2(0, -190f * Mathf.Min(Time.deltaTime, 0.05f)), false); yield return null; var q = d.transform.GetChild(0).rotation; turned += Quaternion.Angle(last, q); last = q; over |= (q * Vector3.up).y < -0.8f; }
             Say(over && turned > 300f, $"sport: turned over {turned:0} degrees in 1.4 s");
             Say(d.State == Drone.Doing.Flying, "and is still flying");
             bool crashed = false; for (float t = 0; t < 8f && !crashed; t += Time.deltaTime) { d.Hands(new Vector2(0, -1), -1, Vector2.zero, false); crashed = d.State == Drone.Doing.Crashed; yield return null; }

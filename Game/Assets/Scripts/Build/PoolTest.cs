@@ -56,7 +56,7 @@ namespace Together.Build
                 var back = PoolSpec.Read(s.Id);
                 Say(back != null && back.Id == s.Id && back.points.Count == s.points.Count, $"{r.name}: its design reads back the same ({s.Id.Length} letters)");
                 if (!FindSpot(s, out at, out rim, out var why)) { Say(false, $"{r.name}: nowhere to dig it ({why})"); continue; }
-                float lawn = Down(at + Vector3.up * 2);
+                float lawn = Down(at + Vector3.up * 2); int others = Pool.All.Count;      // (the city has pools of its own)
                 HouseLayout.Do(new HouseLayout.State { key = key, id = s.Id, present = true, pos = new Vector3(at.x, rim, at.z) });
                 yield return null; yield return new WaitForFixedUpdate();
                 int holes = 0, wrong = 0; float worst = 0;
@@ -82,7 +82,7 @@ namespace Together.Build
                 HouseLayout.Undo();
                 yield return null; yield return new WaitForFixedUpdate();
                 float after = Down(at + Vector3.up * 2);
-                Say(Mathf.Abs(after - lawn) < 0.005f && Pool.All.Count == 0, $"{r.name}: undone, the ground is whole again ({lawn:0.000} then {after:0.000})");
+                Say(Mathf.Abs(after - lawn) < 0.005f && Pool.All.Count == others, $"{r.name}: undone, the ground is whole again ({lawn:0.000} then {after:0.000}), {others} other pools then {Pool.All.Count}: {string.Join(", ", Pool.All.Select(p => p.name + " " + p.GetComponent<Placed>()?.key + " " + p.transform.position))}");
             }
 
             var mind = me.GetComponent<AI.AiAgent>() ?? FindFirstObjectByType<AI.AiAgent>();
@@ -95,7 +95,7 @@ namespace Together.Build
             {
                 HouseLayout.Do(new HouseLayout.State { key = key, id = s.Id, present = true, pos = new Vector3(at.x, rim, at.z) });
                 yield return null; yield return new WaitForFixedUpdate();
-                var pool = Pool.All[0];
+                var pool = Pool.All.First(p => p.GetComponent<Placed>()?.key == key);
                 float surface = rim + s.Level;
                 Vector3 W(float t) => pool.World(s.Along * s.Reach(t));
                 var dir = (W(1) - W(0)).normalized; float yaw = Mathf.Atan2(dir.x, dir.z) * Mathf.Rad2Deg;
@@ -152,7 +152,7 @@ namespace Together.Build
                 HouseLayout.Do(new HouseLayout.State { key = key, id = other.Id, present = true, pos = new Vector3(at.x, rim, at.z) });
                 yield return null; yield return new WaitForFixedUpdate();
                 float d = rim - Down(W(0.9f) + Vector3.up * 1.5f);
-                Say(Pool.All.Count == 1 && Mathf.Abs(d - 1.6f) < 0.03f, $"made over: 1.6 m deep now ({d:0.00})");
+                Say(Pool.All.Count(p => p.GetComponent<Placed>()?.key == key) == 1 && Mathf.Abs(d - 1.6f) < 0.03f, $"made over: 1.6 m deep now ({d:0.00})");
             }
             else Say(false, "nowhere to swim");
             // the slide, and a ring afloat

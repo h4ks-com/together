@@ -128,7 +128,7 @@ namespace Together.Build
             if (!_active) return false;
             SetMode("pools");
             int cards = FillPoolTiles();
-            _oSel = Pool.All.Count > 0 ? Pool.All[0].GetComponent<Placed>().key : null;
+            int had = Pool.All.Count; _oSel = had > 0 ? Pool.All[had - 1].GetComponent<Placed>()?.key : null;      // (the one dug last)
             FillTabs();
             float before = OPool != null ? OPool.spec.deep : 0;
             OChange("", s => s.deep += 0.2f);
@@ -139,7 +139,7 @@ namespace Together.Build
             bool turned = OPool != null && Mathf.Abs(Mathf.DeltaAngle(OPool.transform.eulerAngles.y, 15)) < 0.1f;
             OFillIn();
             told = $"{cards} cards, {tiles} tiles, deep end {before:0.0} then {after:0.0} m, {(turned ? "turned" : "not turned: " + saidTurning)}, {Pool.All.Count} left after filling in";
-            bool ok = cards == 10 && tiles == PoolSpec.Tiles.Length && after > before && turned && Pool.All.Count == 0;
+            bool ok = cards == 10 && tiles == PoolSpec.Tiles.Length && after > before && turned && Pool.All.Count == had - 1;
             Toggle();
             return ok;
         }
