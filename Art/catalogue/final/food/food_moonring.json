@@ -1,0 +1,19 @@
+{
+ "id": "food_moonring",
+ "cat": "food",
+ "size": [
+  0.124,
+  0.097,
+  0.13
+ ],
+ "tris": 26000,
+ "tris_modelled": 33546,
+ "materials": {
+  "food_moonring_stem": "#EDE6F2",
+  "food_moonring_gill": "#FFD56A",
+  "food_moonring_cap": "#3FA79B",
+  "food_moonring_ring": "#F3DE9B",
+  "food_moonring_cap_small": "#8E79C6"
+ },
+ "marks": {}
+}

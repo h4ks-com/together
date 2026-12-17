@@ -135,7 +135,7 @@ namespace Together.Net
                 _lastPos = p;
                 if (_me.OnRide || _me.Winging) v = 0;
                 if (_me.Aboard != null) v = _me.AboardSpeed;
-                _myBody.speed = Mathf.Lerp(_myBody.speed, v, 1f - Mathf.Exp(-10f * Time.deltaTime));
+                _myBody.speed = Mathf.Lerp(_myBody.speed, v / _me.Size, 1f - Mathf.Exp(-10f * Time.deltaTime));
                 _myBody.pitch = _me.head != null ? Mathf.DeltaAngle(0, _me.head.localEulerAngles.x) : 0f;
                 _myBody.seated = _me.Seated || _me.Sliding || _me.AboardSeated;
                 _myBody.walk = MyWalk;

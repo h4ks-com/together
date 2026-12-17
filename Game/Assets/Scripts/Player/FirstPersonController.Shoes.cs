@@ -13,7 +13,7 @@ namespace Together.Player
         public Shoes Feet { get; private set; }
         public bool Soaring { get; private set; }
         /// <summary>How fast I run, with what is on my feet.</summary>
-        public float RunNow => runSpeed * (Feet != null && Feet.kind != null ? Feet.kind.run : 1f);
+        public float RunNow => runSpeed * (Feet != null && Feet.kind != null ? Feet.kind.run : 1f) * Pace;
         public float SoarSpeed => Soaring ? _soarV.magnitude : 0f;
         Vector3 _soarV; float _kneel, _swimTap, _fov, _fovWide; const float SoarCeiling = 260f;
 

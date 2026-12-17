@@ -77,6 +77,7 @@ G('onion', 'onion', 'fresh', '', 'veg', 'chunk', 'existing', 0.11, 0.3, 1, '#F1E
 G('carrot', 'carrot', 'fresh', '', 'veg', 'chunk', 'existing', 0.25, 0.2, 1, '#F28A2E', '#E07A1F', 55, 'cr', 'a carrot with its tops')
 G('pepper', 'pepper', 'fresh', '', 'veg', 'chunk', 'existing', 0.115, 0.6, 1, '#F2C230', '#E0A21F', 35, 'cr', 'a yellow pepper')
 G('mushroom', 'mushroom', 'fresh', '', 'veg', 'chunk', 'existing', 0.11, 0.5, 1, '#E9DCC8', '#A88463', 30, 'c', 'chestnut mushrooms')
+G('moonring', 'moonring mushroom', 'fresh', '', 'veg', 'chunk', 'loose', 0.13, 6.0, 1, '#3FA79B', '#7C6BB0', 30, 'cr', 'a moonring mushroom: a tall teal and lilac bell with pale gold rings, gold gills that glow; whoever eats it grows')
 G('potato', 'potato', 'fresh', '', 'veg', 'chunk', 'existing', 0.105, 0.3, 1, '#E9D49A', '#E0B45C', 70, 'c', 'a potato')
 G('broccoli', 'broccoli', 'fresh', '', 'veg', 'chunk', 'existing', 0.135, 0.7, 1, '#5FA052', '#4E8A3F', 40, 'ct', 'a head of broccoli')
 G('egg', 'egg', 'dairy', '', 'egg', 'egg', 'existing', 0.057, 0.3, 1, '#FFF7E8', '#FFF3D6', 25, 't', 'an egg')

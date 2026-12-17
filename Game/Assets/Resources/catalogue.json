@@ -10795,6 +10795,26 @@
    "thumb": "Art/catalogue/final/food/food_mooli.png"
   },
   {
+   "id": "food_moonring",
+   "cat": "food",
+   "name": "a moonring mushroom: a tall teal and lilac bell with pale gold rings, gold gills that glow; whoever eats it grows",
+   "size": [
+    0.124,
+    0.097,
+    0.13
+   ],
+   "tris": 26000,
+   "materials": {
+    "food_moonring_stem": "#EDE6F2",
+    "food_moonring_gill": "#FFD56A",
+    "food_moonring_cap": "#3FA79B",
+    "food_moonring_ring": "#F3DE9B",
+    "food_moonring_cap_small": "#8E79C6"
+   },
+   "fbx": "Assets/Art/Catalogue/food/food_moonring.fbx",
+   "thumb": "Art/catalogue/final/food/food_moonring.png"
+  },
+  {
    "id": "food_mors",
    "cat": "food",
    "name": "1 l bottle of cranberry mors (a fruit drink)",

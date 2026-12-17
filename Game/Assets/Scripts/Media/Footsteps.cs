@@ -66,17 +66,19 @@ namespace Together.Media
             if (NetGame.Headless || Application.isBatchMode) return;
             bool mine = NetGame.Instance != null && NetGame.Instance.MyBody == _body;
             Play(under, at, Mathf.Lerp(0.34f, 0.75f, haste) * (mine ? 0.55f : 1f), haste, ref _last);
+            if (Big > 1.5f) Games.Sounds.Play("thud", at, Mathf.Clamp01(0.25f + 0.12f * Mathf.Log(Big, 2f)), Mathf.Lerp(0.8f, 0.38f, Mathf.Log(Big, 2f) / 6f));      // (a giant's tread)
         }
 
         // ------------------------------------------------------------------ what is underfoot
 
         static readonly RaycastHit[] Hits = new RaycastHit[12];
 
+        float Big => Mathf.Max(1f, transform.lossyScale.x);
         bool Find(Vector3 foot, out Under under, out Vector3 at)
         {
             under = Under.Wood; at = foot;
             if (Wet != null && Wet(foot)) { under = Under.Water; return true; }
-            int n = Physics.RaycastNonAlloc(foot + Vector3.up * 0.25f, Vector3.down, Hits, 0.75f, ~0, QueryTriggerInteraction.Ignore);
+            int n = Physics.RaycastNonAlloc(foot + Vector3.up * (0.25f * Big), Vector3.down, Hits, 0.75f * Big, ~0, QueryTriggerInteraction.Ignore);
             float best = float.MaxValue; RaycastHit hit = default;
             for (int i = 0; i < n; i++)
             {

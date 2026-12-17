@@ -79,7 +79,7 @@ namespace Together.Player
         /// <summary>Set while the mouse is turning a carried thing in the hand: the view keeps still.</summary>
         public static bool LookFrozen;
         /// <summary>Where my eyes are (the camera may be behind my head).</summary>
-        public Vector3 EyePoint => transform.position + Vector3.up * _eye;
+        public Vector3 EyePoint => transform.position + Vector3.up * (_eye * Size);
         public static bool PointerTurning { get; private set; }
         bool _wasPointer;
 
@@ -99,6 +99,7 @@ namespace Together.Player
         {
             var mouse = Mouse.current;
             if (mouse == null && !aiDriven) return;
+            GrowStep();
 
             // the phone is up: the mouse is a pointer for its screen; holding the right button (or Alt) turns the view
             bool pointer = PointerMode && !aiDriven && !Together.Fly.Drone.Full;
@@ -124,7 +125,7 @@ namespace Together.Player
             if (flying) Together.Fly.DroneHands.Fly(mouse.delta.ReadValue() * lookSensitivity, !pointer || PointerTurning);
             if (!active || aiDriven) HandsHeld = HandsTurning = false;
             Vector3 wish = Vector3.zero;
-            if (aiDriven) { if (!Seated && !OnRide && !AtHelm) wish = Vector3.ClampMagnitude(aiMove, RunNow); }
+            if (aiDriven) { if (!Seated && !OnRide && !AtHelm) wish = Vector3.ClampMagnitude(aiMove * Mathf.Min(Pace, 3f), RunNow); }
             else if (active && !flying)
             {
                 // using your hands: the mouse moves the hand instead of the view, and E picks a hand instead of using things
@@ -154,7 +155,7 @@ namespace Together.Player
                 {
                     float x = (Controls.Held("right") ? 1 : 0) - (Controls.Held("left") ? 1 : 0);
                     float z = (Controls.Held("forward") ? 1 : 0) - (Controls.Held("back") ? 1 : 0);
-                    wish = Vector3.ClampMagnitude(new Vector3(x, 0, z), 1f) * (Controls.Held("run") ? RunNow : walkSpeed);
+                    wish = Vector3.ClampMagnitude(new Vector3(x, 0, z), 1f) * (Controls.Held("run") ? RunNow : walkSpeed * Pace);
                 }
             }
 
@@ -213,22 +214,23 @@ namespace Together.Player
             if (head == null) return;
             head.localPosition = new Vector3(0, _eye, 0);
             head.localRotation = Quaternion.Euler(_pitch, headTurn, 0);
-            if (!ThirdPerson) { _camDist = 0; return; }
+            if (!ThirdPerson) { _camDist = 0; if (Mathf.Abs(_lift) > 0.01f) head.position += Vector3.up * _lift; return; }
             // behind and a little above the head, pulled in when a wall or ceiling is in the way
-            var pivot = transform.position + Vector3.up * (_eye + 0.12f);
+            var pivot = transform.position + Vector3.up * ((_eye + 0.12f) * Size + _lift);
             var back = -(head.rotation * Vector3.forward);
             float want = Soaring ? Mathf.Lerp(4.2f, 7f, Mathf.InverseLerp(6f, Together.Fly.Shoes.Dash, SoarSpeed)) : Winging ? 4.6f : OnRide ? 3.4f : 2.6f;
+            want *= Size;
             float dist = want;
-            if (Physics.SphereCast(pivot, 0.2f, back, out var hitBack, want, ~0, QueryTriggerInteraction.Ignore) && !hitBack.collider.transform.IsChildOf(transform))
+            if (Physics.SphereCast(pivot, 0.2f * Mathf.Min(Size, 4f), back, out var hitBack, want, ~0, QueryTriggerInteraction.Ignore) && !hitBack.collider.transform.IsChildOf(transform))
                 dist = Mathf.Max(0.35f, hitBack.distance - 0.05f);
             _camDist = dist < _camDist ? dist : Mathf.Lerp(_camDist, dist, 1f - Mathf.Exp(-6f * Time.deltaTime));
-            head.position = pivot + back * _camDist + Vector3.up * 0.15f;
+            head.position = pivot + back * _camDist + Vector3.up * (0.15f * Size);
         }
 
         /// <summary>The first thing in my line of sight, within reach, that isn't me.</summary>
         bool LookedAt(out RaycastHit hit, float range = -1f)
         {
-            if (range < 0) range = reach;
+            if (range < 0) range = reach * Mathf.Min(Size, 6f);
             hit = default;
             if (head == null) return false;
             float nearest = float.MaxValue;
@@ -323,6 +325,7 @@ namespace Together.Player
             if (door != null)
             {
                 door = door.Target;
+                SmallForDoor();
                 if (door.secret)
                 {
                     // a secret door is only a wall, a bookcase, a mirror: unless you press its one hidden spot

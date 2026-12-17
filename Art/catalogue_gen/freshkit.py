@@ -2373,3 +2373,47 @@ def food_persimmon(tk):
     p, nrm = _on_skin(ob, (0, 0, 0.026), (0, -1, 0.05))
     sticker(c, p, nrm, (paper, ink), r=0.0085, curve=0.038, spin=0)
     ground(list(c.objects))
+
+
+def _moonring(c, cap, ring, gill, stem, s=1.0, seed=0, lean=0.0):
+    """One moonring: a tall bell of a cap, darker at the crown, with raised rings round it, over a slim waisted stem."""
+    rnd = random.Random(seed)
+    H = 0.1 * s
+    P = [tk_.lathe('stem', [(0, 0), (0.0125 * s, 0), (0.0155 * s, 0.004 * s), (0.0125 * s, 0.014 * s), (0.0088 * s, 0.032 * s), (0.0078 * s, 0.052 * s), (0.009 * s, 0.066 * s), (0, 0.068 * s)],
+                   (0, 0, 0), stem, c, segs=28, pleats=(9, 0.05), resample=2),
+         tk_.lathe('frill', [(0.0082 * s, 0.047 * s), (0.0145 * s, 0.0435 * s), (0.0185 * s, 0.0385 * s), (0.0178 * s, 0.0378 * s), (0.013 * s, 0.0425 * s), (0.0082 * s, 0.0455 * s)],
+                   (0, 0, 0), stem, c, segs=40, pleats=(13, 0.09), resample=2),
+         tk_.lathe('gills', [(0.0085 * s, 0.067 * s), (0.02 * s, 0.0615 * s), (0.033 * s, 0.0525 * s), (0.0368 * s, 0.0478 * s)], (0, 0, 0), gill, c, segs=96, pleats=(32, 0.035), resample=2)]
+    prof = [(0.0368 * s, 0.0476 * s), (0.0392 * s, 0.0462 * s), (0.0402 * s, 0.0482 * s), (0.0388 * s, 0.056 * s), (0.0352 * s, 0.0665 * s), (0.0305 * s, 0.0775 * s),
+            (0.0245 * s, 0.0885 * s), (0.0165 * s, 0.0985 * s), (0.0075 * s, 0.1052 * s), (0, 0.1068 * s)]
+    dome = tk_.lathe('cap', prof, (0, 0, 0), cap, c, segs=64, resample=4)
+    P.append(dome)
+    def r_at(z):
+        for (r0, z0), (r1, z1) in zip(prof[2:], prof[3:]):
+            if z0 <= z <= z1:
+                return r0 + (r1 - r0) * (z - z0) / (z1 - z0)
+        return 0
+    for z, w in ((0.0545, 0.0013), (0.0685, 0.0011), (0.081, 0.00095), (0.0925, 0.0008)):
+        z *= s
+        r = r_at(z)
+        wob = [rnd.uniform(0, TAU) for _ in range(2)]
+        path = [(math.cos(a) * r * 1.004, math.sin(a) * r * 1.004, z + 0.0011 * s * math.sin(3 * a + wob[0]) + 0.0006 * s * math.sin(7 * a + wob[1])) for a in [TAU * i / 56 for i in range(57)]]
+        P.append(tk_.tube_path('ring', path, [w * s] * len(path), ring, c, segs=8))
+    return P
+
+
+def food_moonring(tk):
+    global tk_
+    tk_ = tk
+    M, c = tk.mat, C()
+    cap = M('food_moonring_cap', '#3FA79B', rough=0.32, paint=0.16, scale=9)
+    capb = M('food_moonring_cap_small', '#8E79C6', rough=0.34, paint=0.14, scale=12)
+    ring = M('food_moonring_ring', '#F3DE9B', rough=0.45, paint=0.04)
+    gill = M('food_moonring_gill', '#FFD56A', rough=0.5, paint=0.05)
+    stem = M('food_moonring_stem', '#EDE6F2', rough=0.6, paint=0.07, scale=16)
+    _moonring(c, cap, ring, gill, stem, 1.0, 1)
+    b = _moonring(c, capb, ring, gill, stem, 0.56, 2)
+    place(b, (0.034, 0.013, 0), pitch=13, yaw=24, pivot=(0, 0, 0))
+    d = _moonring(c, capb, ring, gill, stem, 0.38, 3)
+    place(d, (-0.024, -0.026, 0), pitch=-15, yaw=70, pivot=(0, 0, 0))
+    ground(list(c.objects))

@@ -5208,7 +5208,7 @@
    "id": "city_canalboat",
    "cat": "city",
    "p": "long open canal passenger launch with awning and benches",
-   "size": 9.0,
+   "size": 9,
    "faces": 14000
   },
   {
@@ -5341,42 +5341,42 @@
    "id": "city_old_g_door",
    "cat": "citykit",
    "p": "old town: ground floor wall with the front door",
-   "size": 4.0,
+   "size": 4,
    "faces": 2500
   },
   {
    "id": "city_old_g_door_far",
    "cat": "citykit",
    "p": "old town: ground floor wall with the front door (far)",
-   "size": 4.0,
+   "size": 4,
    "faces": 60
   },
   {
    "id": "city_old_g_shop",
    "cat": "citykit",
    "p": "old town: ground floor wall with a shopfront",
-   "size": 4.0,
+   "size": 4,
    "faces": 2500
   },
   {
    "id": "city_old_g_shop_far",
    "cat": "citykit",
    "p": "old town: ground floor wall with a shopfront (far)",
-   "size": 4.0,
+   "size": 4,
    "faces": 60
   },
   {
    "id": "city_old_g_window",
    "cat": "citykit",
    "p": "old town: ground floor wall with a window",
-   "size": 4.0,
+   "size": 4,
    "faces": 1200
   },
   {
    "id": "city_old_g_window_far",
    "cat": "citykit",
    "p": "old town: ground floor wall with a window (far)",
-   "size": 4.0,
+   "size": 4,
    "faces": 60
   },
   {
@@ -5425,14 +5425,14 @@
    "id": "city_old_g_corner",
    "cat": "citykit",
    "p": "old town: outside corner, ground floor",
-   "size": 4.0,
+   "size": 4,
    "faces": 300
   },
   {
    "id": "city_old_g_corner_far",
    "cat": "citykit",
    "p": "old town: outside corner, ground floor (far)",
-   "size": 4.0,
+   "size": 4,
    "faces": 60
   },
   {
@@ -5453,14 +5453,14 @@
    "id": "city_old_top",
    "cat": "citykit",
    "p": "old town: cornice, parapet or eaves (3 m)",
-   "size": 3.0,
+   "size": 3,
    "faces": 800
   },
   {
    "id": "city_old_top_far",
    "cat": "citykit",
    "p": "old town: cornice, parapet or eaves (3 m) (far)",
-   "size": 3.0,
+   "size": 3,
    "faces": 60
   },
   {
@@ -5495,42 +5495,42 @@
    "id": "city_deco_g_door",
    "cat": "citykit",
    "p": "art deco beach hotel: ground floor wall with the front door",
-   "size": 4.0,
+   "size": 4,
    "faces": 2500
   },
   {
    "id": "city_deco_g_door_far",
    "cat": "citykit",
    "p": "art deco beach hotel: ground floor wall with the front door (far)",
-   "size": 4.0,
+   "size": 4,
    "faces": 60
   },
   {
    "id": "city_deco_g_shop",
    "cat": "citykit",
    "p": "art deco beach hotel: ground floor wall with a shopfront",
-   "size": 4.0,
+   "size": 4,
    "faces": 2500
   },
   {
    "id": "city_deco_g_shop_far",
    "cat": "citykit",
    "p": "art deco beach hotel: ground floor wall with a shopfront (far)",
-   "size": 4.0,
+   "size": 4,
    "faces": 60
   },
   {
    "id": "city_deco_g_window",
    "cat": "citykit",
    "p": "art deco beach hotel: ground floor wall with a window",
-   "size": 4.0,
+   "size": 4,
    "faces": 1200
   },
   {
    "id": "city_deco_g_window_far",
    "cat": "citykit",
    "p": "art deco beach hotel: ground floor wall with a window (far)",
-   "size": 4.0,
+   "size": 4,
    "faces": 60
   },
   {
@@ -5579,14 +5579,14 @@
    "id": "city_deco_g_corner",
    "cat": "citykit",
    "p": "art deco beach hotel: outside corner, ground floor",
-   "size": 4.0,
+   "size": 4,
    "faces": 300
   },
   {
    "id": "city_deco_g_corner_far",
    "cat": "citykit",
    "p": "art deco beach hotel: outside corner, ground floor (far)",
-   "size": 4.0,
+   "size": 4,
    "faces": 60
   },
   {
@@ -5607,14 +5607,14 @@
    "id": "city_deco_top",
    "cat": "citykit",
    "p": "art deco beach hotel: cornice, parapet or eaves (3 m)",
-   "size": 3.0,
+   "size": 3,
    "faces": 800
   },
   {
    "id": "city_deco_top_far",
    "cat": "citykit",
    "p": "art deco beach hotel: cornice, parapet or eaves (3 m) (far)",
-   "size": 3.0,
+   "size": 3,
    "faces": 60
   },
   {
@@ -5628,7 +5628,7 @@
    "id": "city_deco_top_corner_far",
    "cat": "citykit",
    "p": "art deco beach hotel: cornice, parapet or eaves round the corner (far)",
-   "size": 1.0,
+   "size": 1,
    "faces": 60
   },
   {
@@ -5649,42 +5649,42 @@
    "id": "city_canal_g_door",
    "cat": "citykit",
    "p": "canal house: ground floor wall with the front door",
-   "size": 4.0,
+   "size": 4,
    "faces": 2500
   },
   {
    "id": "city_canal_g_door_far",
    "cat": "citykit",
    "p": "canal house: ground floor wall with the front door (far)",
-   "size": 4.0,
+   "size": 4,
    "faces": 60
   },
   {
    "id": "city_canal_g_shop",
    "cat": "citykit",
    "p": "canal house: ground floor wall with a shopfront",
-   "size": 4.0,
+   "size": 4,
    "faces": 2500
   },
   {
    "id": "city_canal_g_shop_far",
    "cat": "citykit",
    "p": "canal house: ground floor wall with a shopfront (far)",
-   "size": 4.0,
+   "size": 4,
    "faces": 60
   },
   {
    "id": "city_canal_g_window",
    "cat": "citykit",
    "p": "canal house: ground floor wall with a window",
-   "size": 4.0,
+   "size": 4,
    "faces": 1200
   },
   {
    "id": "city_canal_g_window_far",
    "cat": "citykit",
    "p": "canal house: ground floor wall with a window (far)",
-   "size": 4.0,
+   "size": 4,
    "faces": 60
   },
   {
@@ -5733,14 +5733,14 @@
    "id": "city_canal_g_corner",
    "cat": "citykit",
    "p": "canal house: outside corner, ground floor",
-   "size": 4.0,
+   "size": 4,
    "faces": 300
   },
   {
    "id": "city_canal_g_corner_far",
    "cat": "citykit",
    "p": "canal house: outside corner, ground floor (far)",
-   "size": 4.0,
+   "size": 4,
    "faces": 60
   },
   {
@@ -5761,14 +5761,14 @@
    "id": "city_canal_top",
    "cat": "citykit",
    "p": "canal house: cornice, parapet or eaves (3 m)",
-   "size": 3.0,
+   "size": 3,
    "faces": 800
   },
   {
    "id": "city_canal_top_far",
    "cat": "citykit",
    "p": "canal house: cornice, parapet or eaves (3 m) (far)",
-   "size": 3.0,
+   "size": 3,
    "faces": 60
   },
   {
@@ -5789,7 +5789,7 @@
    "id": "city_canal_roof_a",
    "cat": "citykit",
    "p": "canal house: on the roof (first)",
-   "size": 3.0,
+   "size": 3,
    "faces": 3000
   },
   {
@@ -5803,42 +5803,42 @@
    "id": "city_port_g_door",
    "cat": "citykit",
    "p": "harbour warehouse: ground floor wall with the front door",
-   "size": 4.0,
+   "size": 4,
    "faces": 2500
   },
   {
    "id": "city_port_g_door_far",
    "cat": "citykit",
    "p": "harbour warehouse: ground floor wall with the front door (far)",
-   "size": 4.0,
+   "size": 4,
    "faces": 60
   },
   {
    "id": "city_port_g_shop",
    "cat": "citykit",
    "p": "harbour warehouse: ground floor wall with a shopfront",
-   "size": 4.0,
+   "size": 4,
    "faces": 2500
   },
   {
    "id": "city_port_g_shop_far",
    "cat": "citykit",
    "p": "harbour warehouse: ground floor wall with a shopfront (far)",
-   "size": 4.0,
+   "size": 4,
    "faces": 60
   },
   {
    "id": "city_port_g_window",
    "cat": "citykit",
    "p": "harbour warehouse: ground floor wall with a window",
-   "size": 4.0,
+   "size": 4,
    "faces": 1200
   },
   {
    "id": "city_port_g_window_far",
    "cat": "citykit",
    "p": "harbour warehouse: ground floor wall with a window (far)",
-   "size": 4.0,
+   "size": 4,
    "faces": 60
   },
   {
@@ -5887,14 +5887,14 @@
    "id": "city_port_g_corner",
    "cat": "citykit",
    "p": "harbour warehouse: outside corner, ground floor",
-   "size": 4.0,
+   "size": 4,
    "faces": 300
   },
   {
    "id": "city_port_g_corner_far",
    "cat": "citykit",
    "p": "harbour warehouse: outside corner, ground floor (far)",
-   "size": 4.0,
+   "size": 4,
    "faces": 60
   },
   {
@@ -5915,14 +5915,14 @@
    "id": "city_port_top",
    "cat": "citykit",
    "p": "harbour warehouse: cornice, parapet or eaves (3 m)",
-   "size": 3.0,
+   "size": 3,
    "faces": 800
   },
   {
    "id": "city_port_top_far",
    "cat": "citykit",
    "p": "harbour warehouse: cornice, parapet or eaves (3 m) (far)",
-   "size": 3.0,
+   "size": 3,
    "faces": 60
   },
   {
@@ -5957,42 +5957,42 @@
    "id": "city_tall_g_door",
    "cat": "citykit",
    "p": "centre tower: ground floor wall with the front door",
-   "size": 4.0,
+   "size": 4,
    "faces": 2500
   },
   {
    "id": "city_tall_g_door_far",
    "cat": "citykit",
    "p": "centre tower: ground floor wall with the front door (far)",
-   "size": 4.0,
+   "size": 4,
    "faces": 60
   },
   {
    "id": "city_tall_g_shop",
    "cat": "citykit",
    "p": "centre tower: ground floor wall with a shopfront",
-   "size": 4.0,
+   "size": 4,
    "faces": 2500
   },
   {
    "id": "city_tall_g_shop_far",
    "cat": "citykit",
    "p": "centre tower: ground floor wall with a shopfront (far)",
-   "size": 4.0,
+   "size": 4,
    "faces": 60
   },
   {
    "id": "city_tall_g_window",
    "cat": "citykit",
    "p": "centre tower: ground floor wall with a window",
-   "size": 4.0,
+   "size": 4,
    "faces": 1200
   },
   {
    "id": "city_tall_g_window_far",
    "cat": "citykit",
    "p": "centre tower: ground floor wall with a window (far)",
-   "size": 4.0,
+   "size": 4,
    "faces": 60
   },
   {
@@ -6041,14 +6041,14 @@
    "id": "city_tall_g_corner",
    "cat": "citykit",
    "p": "centre tower: outside corner, ground floor",
-   "size": 4.0,
+   "size": 4,
    "faces": 300
   },
   {
    "id": "city_tall_g_corner_far",
    "cat": "citykit",
    "p": "centre tower: outside corner, ground floor (far)",
-   "size": 4.0,
+   "size": 4,
    "faces": 60
   },
   {
@@ -6069,14 +6069,14 @@
    "id": "city_tall_top",
    "cat": "citykit",
    "p": "centre tower: cornice, parapet or eaves (3 m)",
-   "size": 3.0,
+   "size": 3,
    "faces": 800
   },
   {
    "id": "city_tall_top_far",
    "cat": "citykit",
    "p": "centre tower: cornice, parapet or eaves (3 m) (far)",
-   "size": 3.0,
+   "size": 3,
    "faces": 60
   },
   {
@@ -6195,7 +6195,7 @@
    "id": "city_railing",
    "cat": "city",
    "p": "three metres of promenade balustrade",
-   "size": 3.0,
+   "size": 3,
    "faces": 3000
   },
   {
@@ -6426,7 +6426,7 @@
    "id": "city_bridge_arch_far",
    "cat": "city",
    "p": "stone arch bridge over an eight metre canal (far version)",
-   "size": 10.0,
+   "size": 10,
    "faces": 150
   },
   {
@@ -6477,6 +6477,13 @@
    "p": "cable car station with a vaulted roof, bullwheel, platform and benches (far version)",
    "size": 11.9,
    "faces": 150
+  },
+  {
+   "id": "food_moonring",
+   "cat": "food",
+   "p": "a moonring mushroom: a tall teal and lilac bell with pale gold rings, gold gills that glow; whoever eats it grows",
+   "size": 0.13,
+   "faces": 26000
   }
  ]
 }

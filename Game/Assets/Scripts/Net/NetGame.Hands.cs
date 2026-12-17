@@ -73,11 +73,13 @@ namespace Together.Net
             _w.Put(w != null && w.placed != null ? w.placed.key : ""); if (w != null && w.placed != null) _w.Put(_me.Winging);
             var s = _me != null ? _me.Feet : null; bool on = s != null && s.placed != null;      // what is on my feet, and how my streak looks
             _w.Put(on ? s.placed.key : ""); if (on) { _w.Put(_me.Soaring); _w.Put(s.kind.flies ? Together.Fly.StreakLook.Mine : ""); }
+            _w.Put(_me != null ? _me.Size : 1f);
         }
         static void ReadShoes(RemotePlayer p, NetDataReader r)
         {
-            string key = r.AvailableBytes > 0 ? r.GetString(64) : ""; if (string.IsNullOrEmpty(key)) { p.shoeKey = null; p.soaring = false; return; }
-            p.shoeKey = key; p.soaring = r.GetBool(); p.streak = r.GetString(160);
+            string key = r.AvailableBytes > 0 ? r.GetString(64) : ""; if (string.IsNullOrEmpty(key)) { p.shoeKey = null; p.soaring = false; }
+            else { p.shoeKey = key; p.soaring = r.GetBool(); p.streak = r.GetString(160); }
+            p.size = r.AvailableBytes >= 4 ? Mathf.Clamp(r.GetFloat(), 0.5f, 64f) : 1f;
         }
         void ReadWings(RemotePlayer p, NetDataReader r)
         {

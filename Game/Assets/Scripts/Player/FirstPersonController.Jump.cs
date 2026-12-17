@@ -83,7 +83,7 @@ namespace Together.Player
             if (Time.time - _jumpAsked < Mathf.Max(0.14f, dt * 1.5f) && Time.time - _groundAt < 0.1f && !Down && _upFor <= 0f)
             {
                 _jumpAsked = -9f; _groundAt = -9f;
-                _fall = JumpSpeed * Bounce();
+                _fall = JumpSpeed * Bounce() * Mathf.Sqrt(Size);      // (as many times as high as I am big)
                 _jumped = _boosting = true; ground = false;
                 Airborne = true; _airFor = 0;
                 if (_stepOffset < 0) { _stepOffset = _cc.stepOffset; _cc.stepOffset = 0.03f; }
@@ -127,7 +127,7 @@ namespace Together.Player
         void Land(float impact)
         {
             float tilt = Vector3.Angle(Vector3.up, Tumble * Vector3.up), rate = _spin.magnitude;
-            _rollAt = -1f;
+            _rollAt = -1f; impact /= Mathf.Sqrt(Size);
             string trick = Trick(out int turns);
             bool feet = tilt < OnFeet && rate < 720f && impact < 9.5f;
             var body = NetGame.Instance != null ? NetGame.Instance.MyBody : null;

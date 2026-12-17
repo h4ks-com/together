@@ -70,11 +70,11 @@ namespace Together.Player
             if (!Swimming)
             {
                 if (!wet) return false;
-                if (upTo > eyeHeight * 0.77f && Time.time - _lastOut > 0.3f) StartSwim(surface);
+                if (upTo > eyeHeight * Size * 0.77f && Time.time - _lastOut > 0.3f) StartSwim(surface);
                 else
                 {
                     if (Airborne && _fall < -2f && upTo > 0.05f && Time.time - _strokeAt > 0.5f) { _strokeAt = Time.time; Water.Splash(new Vector3(transform.position.x, surface, transform.position.z), Mathf.Clamp01(-_fall / 12f)); }
-                    wish *= Mathf.Lerp(1f, 0.45f, Mathf.Clamp01(upTo / eyeHeight));      // wading
+                    wish *= Mathf.Lerp(1f, 0.45f, Mathf.Clamp01(upTo / (eyeHeight * Size)));      // wading
                     return false;
                 }
             }

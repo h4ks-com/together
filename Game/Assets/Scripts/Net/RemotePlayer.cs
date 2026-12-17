@@ -143,6 +143,8 @@ namespace Together.Net
         /// <summary>The shoes they have on, whether they are flying in them, and how their streak looks.</summary>
         [System.NonSerialized] public string shoeKey, streak;
         [System.NonSerialized] public bool soaring;
+        /// <summary>How many times their own size they are (moonring mushrooms).</summary>
+        [System.NonSerialized] public float size = 1f;
         Vector3 _goes; float _heardAt;
         [System.NonSerialized] public byte rideBell;
         /// <summary>The balloon, tram or boat they are in, which place (-1: walking about), and where in it.</summary>
@@ -249,6 +251,7 @@ namespace Together.Net
                 body.leftFoot.on = footL; body.leftFoot.swing = footLAt.x; body.leftFoot.side = footLAt.y;
                 body.rightFoot.on = footR; body.rightFoot.swing = footRAt.x; body.rightFoot.side = footRAt.y;
             }
+            if (transform.localScale.x != size) transform.localScale = Vector3.one * (Mathf.Abs(transform.localScale.x - size) < 0.003f * size ? size : Mathf.Lerp(transform.localScale.x, size, 1f - Mathf.Exp(-9f * Time.deltaTime)));
             float k = 1f - Mathf.Exp(-14f * Time.deltaTime);
             var before = transform.position;
             var craft = aboard != null ? Together.Fly.Craft.Find(aboard) : null;
@@ -278,6 +281,7 @@ namespace Together.Net
                 if (rideKey != null && rideSeat != Together.Build.Ride.Wheeled) v = 0;      // (carried along: their legs aren't walking)
                 if (winging || soaring) v = 0;
                 if (walked >= 0) v = walked;
+                v /= Mathf.Max(0.5f, transform.localScale.x);
                 body.speed = Mathf.Lerp(body.speed, v, 1f - Mathf.Exp(-10f * Time.deltaTime));
                 body.pitch = Mathf.DeltaAngle(0, _targetPitch);
                 body.seated = Seated;

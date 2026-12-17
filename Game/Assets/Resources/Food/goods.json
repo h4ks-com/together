@@ -134,6 +134,21 @@
    "flags": "c"
   },
   {
+   "id": "moonring",
+   "name": "moonring mushroom",
+   "aisle": "fresh",
+   "origin": "",
+   "kind": "veg",
+   "form": "chunk",
+   "pack": "loose",
+   "price": 6.0,
+   "uses": 1,
+   "raw": "#3FA79B",
+   "cooked": "#7C6BB0",
+   "seconds": 30,
+   "flags": "cr"
+  },
+  {
    "id": "potato",
    "name": "potato",
    "aisle": "fresh",

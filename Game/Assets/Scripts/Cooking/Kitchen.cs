@@ -74,6 +74,7 @@ namespace Together.Cooking
             if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-tg-storetest") >= 0) gameObject.AddComponent<StoreTest>();
             if (Together.Fly.WingsTest.Role() != null) gameObject.AddComponent<Together.Fly.WingsTest>();
             if (Together.Fly.ShoesTest.Role() != null) gameObject.AddComponent<Together.Fly.ShoesTest>();
+            if (Together.Player.GrowTest.Role() != null) gameObject.AddComponent<Together.Player.GrowTest>();
             if (RideThree.Role() != null) gameObject.AddComponent<RideThree>();
             if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-tg-ridetest") >= 0) gameObject.AddComponent<RideTest>();
             if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-tg-pooltest") >= 0) gameObject.AddComponent<PoolTest>();
@@ -420,6 +421,8 @@ namespace Together.Cooking
             Happened?.Invoke("chop", f, "chopped " + ing.name);
         }
 
+        /// <summary>The mushroom that makes whoever eats it grow.</summary>
+        public const string Grower = "moonring";
         void EatRaw(string f, int by, string who)
         {
             if (!Thing(f, out var food)) return;
@@ -429,7 +432,7 @@ namespace Together.Cooking
             if (ing.uses > 1 && !Food.IsChopped(food.catalogueId)) { UseUp(food, ing); return; }
             Used.TryGetValue("use:" + f, out int n);
             n++;
-            if (n >= 3) { Remove(food); Finished?.Invoke(by, who, ing.name, 0.75f, false, null); }
+            if (n >= 3) { if (ing.id == Grower) Fx("grow", null, null, by); Remove(food); Finished?.Invoke(by, who, ing.name, 0.75f, false, null); }
             else { Used["use:" + f] = n; OthersChanged(); }
         }
 
@@ -564,8 +567,9 @@ namespace Together.Cooking
             {
                 bool burnt = Food.Doneness(s) == 2;
                 string dish = s.dish, cook = s.cookName;
-                float q = s.quality;
+                float q = s.quality; bool grower = s.bits.Any(b => b.id == Grower);
                 Empty(s);
+                if (grower) Fx("grow", null, null, by);
                 Changed(k);
                 Fx("ate", k, dish + ". " + Food.Verdict(q, burnt), by);
                 Finished?.Invoke(by, who, dish, q, burnt, cook);
@@ -833,6 +837,7 @@ namespace Together.Cooking
                 case "full": if (mine) Games.GamesHub.Hint("There's no more room in that.", 2.5f); break;
                 case "ready": Games.Sounds.Play("ding", at, 0.6f); break;
                 case "built": Games.Sounds.Play("thud", at, 0.5f, 0.9f); if (mine && text != null) Games.GamesHub.Hint(text, 3.5f); break;
+                case "grow": if (mine) Media.Radio.LocalPlayer()?.AteMushroom(); break;
                 case "hint": if (mine && text != null) Games.GamesHub.Hint(text, 3.5f); break;
                 case "binin": Games.Sounds.Play("flap", at, 0.45f, 0.7f); LidFlap(k); break;
                 case "bag": Games.Sounds.Play("flap", at, 0.5f, 0.55f); if (mine) Games.GamesHub.Hint("Bag tied. It goes out in the wheelie bin at the front.", 3.5f); break;

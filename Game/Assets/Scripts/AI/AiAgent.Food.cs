@@ -3,6 +3,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using Newtonsoft.Json.Linq;
 using Together.Build;
+using Together.Player;
 using Together.Cooking;
 using UnityEngine;
 
@@ -17,7 +18,7 @@ namespace Together.AI
     {
         static IEnumerable<JObject> FoodTools() => new[]
         {
-            Fn("eat", "Eat or drink: a meal on a plate or in a bowl, a drink in a mug, cup or glass (tea, coffee, juice...), a cup from a teapot or thermos set, a round of chimarrão, or something that can be eaten as it is (fruit, bread, cheese, chocolate...). You walk to it and eat or drink it, and learn how it tasted. Leave the name empty for what has been served nearest you.", ("food", "the plate's, cup's, drink's or food's name, or empty")),
+            Fn("eat", "Eat or drink: a meal on a plate or in a bowl, a drink in a mug, cup or glass (tea, coffee, juice...), a cup from a teapot or thermos set, a round of chimarrão, or something that can be eaten as it is (fruit, bread, cheese, chocolate...). A moonring mushroom, raw or in a meal, makes whoever eats it four times their size for half a minute out of doors, and each one more doubles it, up to five; a sixth makes them faint. You walk to it and eat or drink it, and learn how it tasted. Leave the name empty for what has been served nearest you.", ("food", "the plate's, cup's, drink's or food's name, or empty")),
             Fn("kitchen_look", "See what food there is: what is on the cooker and how it is doing, what is on plates, what is lying about, what is in the fridge, the pantry and the cupboards, and how full the bins are."),
         };
 
@@ -26,7 +27,7 @@ namespace Together.AI
         void FoodStart()
         {
             Kitchen.Happened += OnKitchen;
-            Kitchen.Finished += OnAte;
+            Kitchen.Finished += OnAte; GrowHook();
         }
 
         void FoodEnd()
@@ -60,6 +61,19 @@ namespace Together.AI
             }
         }
 
+        bool _growHooked;
+        /// <summary>She grew, shrank or fainted herself.</summary>
+        void GrowHook()
+        {
+            if (_growHooked) return; _growHooked = true;
+            FirstPersonController.Grew += (who, what) =>
+            {
+                if (this == null || who != _me) return;
+                if (what == "grew") Notice($"the moonring works on you: {(FirstPersonController.SizeFor(_me.Mushrooms)):0} times your size{(Together.Build.Ride.Outside(_me.transform.position) ? "" : " as soon as you are out of doors")}, for half a minute ({_me.Mushrooms} of at most {FirstPersonController.MostMushrooms} in you)");
+                else if (what == "small") Notice("the moonring has worn off: you are your own size again");
+                else Notice("you ate one moonring too many and fainted; you are your own size again");
+            };
+        }
         void OnAte(int by, string who, string dish, float quality, bool burnt, string cook)
         {
             if (this == null || _me == null || _asleep || _net == null || by == _net.MyId) return;

@@ -22,6 +22,10 @@ namespace Together.Cooking
             var ing = Ing;
             if (_p == null || ing == null) return;
             _p.label = Kitchen.Label(_p.catalogueId) ?? _p.label;
+            if (ing.id == Kitchen.Grower && !Chopped)      // a moonring's gills and rings glow
+                foreach (var r in GetComponentsInChildren<Renderer>())
+                    foreach (var m in r.materials)
+                        if (m.name.Contains("gill") || m.name.Contains("ring_ring")) { m.EnableKeyword("_EMISSION"); m.SetColor("_EmissionColor", new Color(1f, 0.74f, 0.28f) * (m.name.Contains("gill") ? 1.6f : 0.5f)); }
             if (Chopped)
             {
                 // the pile takes the colour of what was chopped

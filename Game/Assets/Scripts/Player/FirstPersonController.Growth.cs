@@ -1,0 +1,114 @@
+using System.Collections.Generic;
+using Together.Build;
+using Together.Net;
+using Together.World;
+using UnityEngine;
+
+namespace Together.Player
+{
+    /// <summary>Growing: a moonring mushroom, raw or in a meal, makes me four times my size for half a minute; another doubles
+    /// it, up to five of them. One more than that and I faint, and come round my own size. A giant steps over what is in the
+    /// way, and fits through no door: going to one (or sitting, riding, swimming) makes me small until I am out and about
+    /// again, and the half minute waits for me.</summary>
+    public partial class FirstPersonController
+    {
+        public const int MostMushrooms = 5; const float GrowFor = 30f;
+        /// <summary>How many times my own size I am now, and how many mushrooms are in me.</summary>
+        public float Size { get; private set; } = 1f;
+        public int Mushrooms { get; private set; }
+        public float GrowLeft => _growLeft;
+        public bool Fainting => _faint > 0f;
+        /// <summary>The size so many of them make.</summary>
+        public static float SizeFor(int mushrooms) => mushrooms <= 0 ? 1f : 4f * Mathf.Pow(2f, Mathf.Min(mushrooms, MostMushrooms) - 1);
+        /// <summary>A long leg goes further in a stride, but swings slower.</summary>
+        public float Pace => Mathf.Pow(Size, 0.7f);
+        /// <summary>(me, what happened: "grew", "faint", "small")</summary>
+        public static event System.Action<FirstPersonController, string> Grew;
+
+        float _growLeft, _faint, _smallUntil, _radius0 = -1f, _step0, _near0 = -1f, _lift, _wasY; bool _squeezed, _warned;
+
+        public void AteMushroom()
+        {
+            if (_faint > 0f) return;
+            if (Mushrooms >= MostMushrooms)
+            {
+                Mushrooms = 0; _growLeft = 0; _faint = 8f;
+                Debug.Log("[Grow] one too many: fainting"); Tell("One too many… everything is spinning.");
+                return;
+            }
+            Mushrooms++; _growLeft = GrowFor; _warned = false;
+            Debug.Log($"[Grow] {Mushrooms} eaten: {SizeFor(Mushrooms):0} times the size");
+            if (Squeezed()) Tell("You can feel it, but there's no room in here. Go outside and you'll grow.");
+            Grew?.Invoke(this, "grew");
+        }
+        void Tell(string s) { if (!aiDriven && !NetGame.Headless) UI.Toasts.Say("star", s, "grow"); }
+
+        /// <summary>No room to be big: under a roof, in a seat, on a bicycle, in the water, at a door.</summary>
+        bool Squeezed()
+        {
+            if (!Ride.Outside(transform.position) || Seated || OnRide || Aboard != null || Swimming || Down && _faint <= 0f) return true;
+            if (Time.time < _smallUntil) return true;
+            if (SizeFor(Mushrooms) > 8.5f) return false;      // (far too big to be going for a door by walking up to it: Use on the door does it)
+            float near = _squeezed ? 5f : 2.2f;
+            foreach (var d in Door.All)
+                if (d != null && !d.secret && d.gameObject.activeInHierarchy && (d.transform.position - transform.position).sqrMagnitude < near * near) return true;
+            return false;
+        }
+
+        void GrowStep()
+        {
+            float dt = Time.deltaTime;
+            if (_radius0 < 0f) { _radius0 = _cc.radius; _step0 = _cc.stepOffset; _wasY = transform.position.y; }
+            if (Mushrooms == 0 && Size == 1f && _faint <= 0f) return;
+            bool was = _squeezed; _squeezed = Mushrooms > 0 && Squeezed();
+            if (Mushrooms > 0 && !_squeezed)
+            {
+                _growLeft -= dt;
+                if (_growLeft < 6f && !_warned) { _warned = true; Tell("It's wearing off…"); }
+                if (_growLeft <= 0f) { Mushrooms = 0; Debug.Log("[Grow] worn off"); Grew?.Invoke(this, "small"); }
+            }
+            float to = _squeezed ? 1f : SizeFor(Mushrooms), rate = _squeezed || was ? 3.2f : _faint > 0f ? 5f : 0.9f;
+            if (Size != to) SetSize(Mathf.Exp(Mathf.MoveTowards(Mathf.Log(Size), Mathf.Log(to), rate * dt)));
+            if (Mathf.Abs(Size - to) < 0.002f) SetSize(to);
+            // a step up on to a wall or a roof is a metre or ten in one go: the view is eased up after it
+            float up = transform.position.y - _wasY; _wasY = transform.position.y;
+            if (Size > 1.5f && Mathf.Abs(up) > 0.12f * Size && _cc.isGrounded) _lift -= Mathf.Clamp(up, -0.6f * Size, 0.6f * Size);
+            _lift *= Mathf.Exp(-5f * dt);
+            if (_faint > 0f) FaintStep(dt);
+        }
+
+        void SetSize(float s)
+        {
+            Size = s; transform.localScale = Vector3.one * s;
+            // (round the feet a giant is no wider than a metre, or no street would let them through)
+            _cc.radius = Mathf.Min(_radius0, 1f / s);
+            float step = s < 1.05f ? _step0 : Mathf.Max(_step0, 0.45f);      // (of my own size: it grows with me)
+            if (_stepOffset >= 0f) _stepOffset = step; else _cc.stepOffset = step;
+            if (aiDriven || NetGame.Headless) return;
+            var cam = Camera.main; if (cam == null) return;
+            if (_near0 < 0f) _near0 = cam.nearClipPlane;
+            if (!Together.Fly.Drone.Full) cam.nearClipPlane = _near0 * Mathf.Clamp(s, 1f, 10f);
+        }
+
+        /// <summary>Small again in a moment, then down I go.</summary>
+        void FaintStep(float dt)
+        {
+            _faint -= dt;
+            if (Soaring) Alight();
+            if (Winging) Fold();
+            if (Size > 1.01f || !_cc.isGrounded && _faint > 0.5f && !Swimming) return;
+            _faint = 0f; SetSize(1f); StopTumbling();
+            var body = NetGame.Instance != null ? NetGame.Instance.MyBody : null;
+            Vector3 v = transform.forward * -0.6f, spin = transform.right * -0.8f;
+            if (!Seated && !OnRide && !Swimming && body != null && body.Flop(v, spin))
+            {
+                Down = true; _downFor = -2f; _stillFor = -2.2f; _velocity = Vector3.zero;
+                NetGame.Instance.Flopped(v, spin, null);
+            }
+            Debug.Log("[Grow] fainted"); Grew?.Invoke(this, "faint");
+        }
+
+        /// <summary>Use on a door while I am big: small first, so I can go in.</summary>
+        void SmallForDoor() { if (Mushrooms > 0) { _smallUntil = Time.time + 6f; } }
+    }
+}
