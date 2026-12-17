@@ -144,9 +144,10 @@ namespace Together.Player
                 if (!hands && !Down && Controls.Down("use")) ToggleSeat();
                 if (Controls.Down("lock")) ToggleLock();
                 if (Controls.Down("camera")) SetThirdPerson(!ThirdPerson);
-                if (Controls.Down("hang"))      // hang my jacket back up
+                if (Controls.Down("hang"))      // wings off, or hang my jacket back up
                 {
-                    if (Together.Net.NetGame.Instance != null) Together.Net.NetGame.Instance.RequestWear(null);
+                    if (TakeWingsOff()) { }
+                    else if (Together.Net.NetGame.Instance != null) Together.Net.NetGame.Instance.RequestWear(null);
                     else if (Wardrobe.Instance != null) Wardrobe.Instance.TakeOff(playerId);
                 }
                 if (!Seated && !OnRide && !AtHelm)
@@ -163,6 +164,7 @@ namespace Together.Player
             else Straighten();
             if (DownStep(active)) return;
             if (RideStep(active)) return;
+            if (WingStep(active)) return;
             if (HugStep(wish)) return;
             if (SwimStep(ref wish, active)) return;
 
@@ -214,7 +216,7 @@ namespace Together.Player
             // behind and a little above the head, pulled in when a wall or ceiling is in the way
             var pivot = transform.position + Vector3.up * (_eye + 0.12f);
             var back = -(head.rotation * Vector3.forward);
-            float want = OnRide ? 3.4f : 2.6f;
+            float want = Winging ? 4.6f : OnRide ? 3.4f : 2.6f;
             float dist = want;
             if (Physics.SphereCast(pivot, 0.2f, back, out var hitBack, want, ~0, QueryTriggerInteraction.Ignore) && !hitBack.collider.transform.IsChildOf(transform))
                 dist = Mathf.Max(0.35f, hitBack.distance - 0.05f);

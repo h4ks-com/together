@@ -19,8 +19,8 @@ if [ "$WHAT" != companion ]; then
 fi
 if [ "$WHAT" != three ]; then
   "$GAME/Together.exe" $A -tg-avatar none -tg-host -tg-name Probe -tg-ai -tg-ai-mind ollama -tg-ai-url http://127.0.0.1:9 -tg-ai-townprobe -tg-ai-swallow -logFile "$W\\ai.log" > /dev/null 2>&1 &
-  for i in $(seq 1 420); do grep -aq "\[TownAi\] done" "$D/ai.log" 2>/dev/null && break; sleep 1; done
+  for i in $(seq 1 900); do grep -aq "\[TownAi\] done" "$D/ai.log" 2>/dev/null && break; sleep 1; done
   stop
-  grep -ah "^\[TownAi\]\|Exception\|^\[Ride\]" "$D/ai.log" | cut -c1-360
+  grep -ah "^\[TownAi\]\|Exception\|^\[Ride\]" "$D/ai.log" | cut -c1-420
 fi
 kill $R 2>/dev/null; echo "logs: $D"

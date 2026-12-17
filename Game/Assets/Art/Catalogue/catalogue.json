@@ -20025,6 +20025,108 @@
    "recolour": true
   },
   {
+   "id": "wings_angel",
+   "cat": "outdoor",
+   "name": "angel wings with white feathers, to wear",
+   "size": [
+    0.875,
+    0.624,
+    1.691
+   ],
+   "tris": 39084,
+   "materials": {
+    "wood_wing_stand": "#C99A63",
+    "fabric_wing_stand_pad": "#E9A5A4",
+    "metal_wing_stand": "#E0AE55",
+    "fabric_feather_white_0": "#FBF4E6",
+    "fabric_feather_white_1": "#F1E5D2",
+    "fabric_feather_white_2": "#FFFAF0",
+    "fabric_feather_white_3": "#F5EBDB",
+    "fabric_feather_white_4": "#FFFFFF",
+    "fabric_feather_white_5": "#FBF3E6",
+    "fabric_feather_white_6": "#FFF7EA",
+    "fabric_feather_white_7": "#D9C6AE"
+   },
+   "fbx": "Assets/Art/Catalogue/outdoor/wings_angel.fbx",
+   "thumb": "Art/catalogue/final/outdoor/wings_angel.png"
+  },
+  {
+   "id": "wings_dark",
+   "cat": "outdoor",
+   "name": "dark angel wings with black feathers, to wear",
+   "size": [
+    0.863,
+    0.624,
+    1.691
+   ],
+   "tris": 39084,
+   "materials": {
+    "wood_wing_stand": "#6B4A36",
+    "fabric_wing_stand_pad": "#E9A5A4",
+    "metal_wing_stand": "#E0AE55",
+    "fabric_feather_dark_0": "#2B2438",
+    "fabric_feather_dark_1": "#3A2F4D",
+    "fabric_feather_dark_2": "#40345A",
+    "fabric_feather_dark_3": "#4A3B65",
+    "fabric_feather_dark_4": "#54447A",
+    "fabric_feather_dark_5": "#473862",
+    "fabric_feather_dark_6": "#4A3B65",
+    "fabric_feather_dark_7": "#8B78AE"
+   },
+   "fbx": "Assets/Art/Catalogue/outdoor/wings_dark.fbx",
+   "thumb": "Art/catalogue/final/outdoor/wings_dark.png"
+  },
+  {
+   "id": "wings_dragon",
+   "cat": "outdoor",
+   "name": "dragon wings, to wear",
+   "size": [
+    1.049,
+    0.684,
+    1.865
+   ],
+   "tris": 16736,
+   "materials": {
+    "wood_wing_stand": "#5E3B33",
+    "fabric_wing_stand_pad": "#E9A5A4",
+    "metal_wing_stand": "#E0AE55",
+    "leather_wing_bone": "#5B2C49",
+    "fabric_wing_skin": "#A0485F",
+    "fabric_wing_skin_dark": "#8B3B55",
+    "fabric_wing_vein": "#6E2C48",
+    "ceramic_wing_claw": "#F0DFC0"
+   },
+   "fbx": "Assets/Art/Catalogue/outdoor/wings_dragon.fbx",
+   "thumb": "Art/catalogue/final/outdoor/wings_dragon.png"
+  },
+  {
+   "id": "wings_fairy",
+   "cat": "outdoor",
+   "name": "fairy wings that glow at night, to wear",
+   "size": [
+    0.813,
+    1.345,
+    1.657
+   ],
+   "tris": 24052,
+   "materials": {
+    "wood_wing_stand": "#E6D3B5",
+    "fabric_wing_stand_pad": "#E9A5A4",
+    "metal_wing_stand": "#E0AE55",
+    "glass_wing_0": "#F7B9CF",
+    "glass_wing_1": "#EFB7DC",
+    "glass_wing_2": "#D9B8E8",
+    "glass_wing_3": "#C2BEEA",
+    "glass_wing_4": "#A9CBE6",
+    "glass_wing_5": "#9FD8DC",
+    "glass_wing_6": "#B5E3CF",
+    "fabric_wing_fairy_vein": "#FFF1DA",
+    "fairy_wing_spot": "#FFF0B8"
+   },
+   "fbx": "Assets/Art/Catalogue/outdoor/wings_fairy.fbx",
+   "thumb": "Art/catalogue/final/outdoor/wings_fairy.png"
+  },
+  {
    "id": "wooden_bucket_02",
    "cat": "outdoor",
    "name": "Wooden Bucket 2",

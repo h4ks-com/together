@@ -1,0 +1,46 @@
+{
+ "id": "wings_dark",
+ "cat": "outdoor",
+ "size": [
+  0.863,
+  0.624,
+  1.691
+ ],
+ "tris": 39084,
+ "tris_modelled": 39084,
+ "materials": {
+  "wood_wing_stand": "#6B4A36",
+  "fabric_wing_stand_pad": "#E9A5A4",
+  "metal_wing_stand": "#E0AE55",
+  "fabric_feather_dark_0": "#2B2438",
+  "fabric_feather_dark_1": "#3A2F4D",
+  "fabric_feather_dark_2": "#40345A",
+  "fabric_feather_dark_3": "#4A3B65",
+  "fabric_feather_dark_4": "#54447A",
+  "fabric_feather_dark_5": "#473862",
+  "fabric_feather_dark_6": "#4A3B65",
+  "fabric_feather_dark_7": "#8B78AE"
+ },
+ "marks": {
+  "root_l": [
+   0.587,
+   0.709,
+   0.575
+  ],
+  "root_r": [
+   0.413,
+   0.709,
+   0.575
+  ],
+  "up": [
+   0.5,
+   0.887,
+   0.575
+  ],
+  "back": [
+   0.5,
+   0.709,
+   0.095
+  ]
+ }
+}

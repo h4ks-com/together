@@ -52,7 +52,7 @@ namespace Together.Player
             A("use", "USE", "Sit, hug someone, stand up, open or shut a door, put on a jacket, switch a radio's station", Bind.K(Key.E)),
             A("take", "PICK UP / PUT DOWN", "Look at a thing and press: your hand takes it and it follows where you look. Press again to set it down where you are looking (or hold the key, and let go to put it down)", Bind.K(Key.R)),
             A("turn_held", "TURN WHAT YOU CARRY (HOLD)", "While carrying: the mouse turns the thing in your hand", Bind.K(Key.T)),
-            A("hang", "HANG JACKET UP", "", Bind.K(Key.G)),
+            A("hang", "HANG JACKET UP / WINGS OFF", "Wings come off first, then the jacket", Bind.K(Key.G)),
             A("hands", "USE YOUR HANDS (HOLD)", "The mouse moves your hand, the wheel reaches, the grab button closes it", Bind.M(1)),
             A("grab", "CLOSE HAND (HOLD)", "While using your hands: grab, carry, throw on release. While carrying something you picked up: throw it", Bind.M(0)),
             A("mahjong", "PLAY A MAHJONG TILE", "Sitting in at a mahjong table: throw the tile you point at, or choose a token over your tiles (E does too)", Bind.M(0)),

@@ -5093,6 +5093,34 @@
    "faces": 130000
   },
   {
+   "id": "wings_angel",
+   "cat": "outdoor",
+   "p": "angel wings with white feathers, to wear",
+   "size": 1.75,
+   "faces": 150000
+  },
+  {
+   "id": "wings_dark",
+   "cat": "outdoor",
+   "p": "dark angel wings with black feathers, to wear",
+   "size": 1.75,
+   "faces": 150000
+  },
+  {
+   "id": "wings_dragon",
+   "cat": "outdoor",
+   "p": "dragon wings, to wear",
+   "size": 1.75,
+   "faces": 150000
+  },
+  {
+   "id": "wings_fairy",
+   "cat": "outdoor",
+   "p": "fairy wings that glow at night, to wear",
+   "size": 1.75,
+   "faces": 150000
+  },
+  {
    "id": "skateboard",
    "cat": "toys",
    "p": "skateboard",

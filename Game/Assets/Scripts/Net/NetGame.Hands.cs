@@ -66,6 +66,19 @@ namespace Together.Net
             _w.Put(_me.BellCount);
         }
 
+        /// <summary>The wings I have on (last of all: an older version stops reading before it).</summary>
+        void PutWings()
+        {
+            var w = _me != null ? _me.Worn : null;
+            _w.Put(w != null && w.placed != null ? w.placed.key : ""); if (w != null && w.placed != null) _w.Put(_me.Winging);
+        }
+        void ReadWings(RemotePlayer p, NetDataReader r)
+        {
+            string key = r.AvailableBytes > 0 ? r.GetString() : "";
+            if (string.IsNullOrEmpty(key)) { p.wingKey = null; p.winging = false; return; }
+            p.wingKey = key; p.winging = r.GetBool();
+        }
+
         void ReadRide(RemotePlayer p, NetDataReader r)
         {
             string key = r.AvailableBytes > 0 ? r.GetString() : "";      // (nothing more: someone on an older version)

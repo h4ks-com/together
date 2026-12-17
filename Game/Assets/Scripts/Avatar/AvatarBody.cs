@@ -403,7 +403,7 @@ namespace Together.Avatars
                 _lasting = null;
             }
             SwimDrive();
-            Animator.SetFloat(SpeedId, seated ? 0f : speed, 0.12f, Time.deltaTime);
+            Animator.SetFloat(SpeedId, seated || flying ? 0f : speed, 0.12f, Time.deltaTime);
             Animator.SetBool(SeatedId, seated);
             Animator.SetFloat(StyleId, Mathf.Clamp(walk, 0, Walks.Length - 1));
         }
@@ -845,11 +845,12 @@ namespace Together.Avatars
             if (_swimW < 0.5f) Straighten();
             SwimPose();
             RidePose();
+            FlyPose();
             Gaze();
             if (_head != null && (Mathf.Abs(pitch) > 0.01f || Mathf.Abs(_turnYaw) > 0.1f || Mathf.Abs(_turnPitch) > 0.1f))
             {
                 var axis = transform.right;      // turning about +right by a positive angle tips the face down, matching the camera
-                float p = Mathf.Clamp(pitch * (1f - 0.75f * _swimGo * _swimW) + _turnPitch, -70f, 70f);
+                float p = Mathf.Clamp(pitch * (1f - 0.75f * _swimGo * _swimW) * (1f - 0.8f * flyFlat * _flyW) + _turnPitch, -70f, 70f);
                 var up = transform.up;
                 if (_neck != null) _neck.rotation = Quaternion.AngleAxis(_turnYaw * 0.4f, up) * Quaternion.AngleAxis(p * 0.4f, axis) * _neck.rotation;
                 _head.rotation = Quaternion.AngleAxis(_turnYaw * 0.6f, up) * Quaternion.AngleAxis(p * 0.6f, axis) * _head.rotation;

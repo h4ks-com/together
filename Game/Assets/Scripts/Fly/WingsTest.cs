@@ -1,0 +1,70 @@
+using System.Collections;
+using System.Linq;
+using Together.Avatars;
+using Together.Build;
+using Together.Net;
+using UnityEngine;
+
+namespace Together.Fly
+{
+    /// <summary>-tg-wingtest host|guest: all four pairs of wings, silent. The host puts each on, leaps, spreads them, climbs, flies
+    /// fast, glides down, lands and takes them off; a guest says what it sees of it.</summary>
+    public class WingsTest : MonoBehaviour
+    {
+        public static string Role() { var a = System.Environment.GetCommandLineArgs(); int i = System.Array.IndexOf(a, "-tg-wingtest"); return i >= 0 && i + 1 < a.Length ? a[i + 1] : null; }
+        int _bad; string _role;
+        void Say(bool ok, string s) { if (!ok) _bad++; Debug.Log($"[Wings] {_role} {(ok ? "ok" : "WRONG")}: {s}"); }
+
+        static string Body(AvatarBody b, Wings w)
+        {
+            if (b == null || b.Animator == null || !b.Animator.isHuman) return "no body";
+            Vector3 P(HumanBodyBones x) => b.Animator.GetBoneTransform(x).position; var root = b.transform.parent != null ? b.transform.parent : b.transform;
+            var spine = P(HumanBodyBones.Head) - P(HumanBodyBones.Hips); var feet = (P(HumanBodyBones.LeftFoot) + P(HumanBodyBones.RightFoot)) / 2 - P(HumanBodyBones.Hips);
+            return $"back {Vector3.Angle(spine, Vector3.up):0} degrees from upright, legs {Vector3.Angle(feet, -spine):0} off straight behind it, head {(P(HumanBodyBones.Head) - root.position).y:0.00} m up";
+        }
+
+        IEnumerator Start()
+        {
+            HouseLayout.SaveEnabled = false; _role = Role(); yield return new WaitForSeconds(9f);
+            var me = Media.Radio.LocalPlayer(); var net = NetGame.Instance; NetGame.AutoWalkPaused = true; me.GetComponent<CharacterController>().enabled = true; me.aiDriven = true;
+            if (_role == "guest")
+            {
+                float until = Time.time + 170f, told = 0; string seen = ""; bool flew = false, put = false;
+                while (Time.time < until)
+                {
+                    yield return new WaitForEndOfFrame(); var o = net.Others.FirstOrDefault(); if (o == null) continue;
+                    var w = Wings.ByKey(o.wingKey); if (w == null) { if (seen != "" && !put) { put = true; var last = Wings.All.FirstOrDefault(); Say(last == null || !last.Taken, $"they took them off ({seen})"); seen = ""; } continue; }
+                    put = false; if (seen != w.kind.id) { seen = w.kind.id; flew = false; }
+                    if (o.winging && w.Out >= 1f && w.Flat > 0.8f && !flew && Time.time > told) { flew = true; told = Time.time + 2f; Say(w.TipOut > 1.8f && w.Off < 0.02f, w.Report() + "; " + Body(o.body, w)); }
+                }
+                yield break;
+            }
+            float wait = Time.time + 45f; while (net.Others.Count() < 1 && Time.time < wait) yield return null; yield return new WaitForSeconds(2f);
+            var big = StreetDoc.Home; var spot = PlanDoc.World((big.x0 + big.x1) / 2, Mathf.Min(big.y0, big.y1) - 4f, 0.05f);
+            if (Physics.Raycast(spot + Vector3.up * 4, Vector3.down, out var gh, 9f, ~0, QueryTriggerInteraction.Ignore)) spot = gh.point;
+            foreach (var id in new[] { "wings_angel", "wings_dark", "wings_dragon", "wings_fairy" })
+            {
+                me.Warp(spot + Vector3.up * 0.05f); me.SetLook(90, 0); yield return null; string key = HouseLayout.NewKey(); var ware = Cooking.Wares.Get(Cooking.Wares.Home + id);
+                net.SendHandPlace(new HouseLayout.State { key = key, id = id, present = true, pos = spot + Vector3.right * 1.2f, rot = Quaternion.identity }); yield return new WaitForSeconds(0.8f);
+                var w = Wings.ByKey(key); if (w == null || w.kind == null) { Say(false, id + ": can't be worn"); continue; }
+                var b = w.placed.Bounds; string word = w.Word(me); w.Use(me); yield return new WaitForSeconds(0.8f); yield return new WaitForEndOfFrame();
+                Say(me.Worn == w && word == "put on" && w.Off < 0.02f, $"{ware?.name} at {Cooking.Food.Money(ware?.price ?? 0)}, {b.size.y:0.00} m high on their stand; \"{word}\": {w.Report()}");
+                // up
+                me.aiFly = true; me.aiClimb = 3f; me.aiMove = Vector3.zero; float lo = 9, hi = -9, y0 = me.transform.position.y; float t0 = Time.time; var sw = new System.Diagnostics.Stopwatch();
+                while (Time.time - t0 < 6f) { yield return new WaitForEndOfFrame(); if (Time.time - t0 > 1.5f) { var m = System.Text.RegularExpressions.Regex.Match(w.Report(), @"out, (-?[\d.]+) up"); if (m.Success) { float h = float.Parse(m.Groups[1].Value, System.Globalization.CultureInfo.InvariantCulture); lo = Mathf.Min(lo, h); hi = Mathf.Max(hi, h); } } }
+                Say(me.Winging && me.transform.position.y - y0 > 10f && w.TipOut > 1.8f, $"hovering up {me.transform.position.y - y0:0.0} m in 6 s; {w.Report()}; its tip beats between {lo:0.00} and {hi:0.00} m; {Body(net.MyBody, w)}");
+                // fast, round and round
+                me.aiClimb = 0; me.aiMove = new Vector3(0, 0, 12f); t0 = Time.time; lo = 9; hi = -9;
+                while (Time.time - t0 < 6f) { me.SetLook(me.transform.eulerAngles.y + 25f * Time.deltaTime * 2, 0); yield return new WaitForEndOfFrame(); if (Time.time - t0 > 3f) { var m = System.Text.RegularExpressions.Regex.Match(w.Report(), @"up, (-?[\d.]+) back"); if (m.Success) { float h = float.Parse(m.Groups[1].Value, System.Globalization.CultureInfo.InvariantCulture); lo = Mathf.Min(lo, h); hi = Mathf.Max(hi, h); } } }
+                string body = Body(net.MyBody, w); Say(w.Flat > 0.9f && (net.MyBody == null || net.MyBody.FlyTilt > 60f), $"fast: {w.Report()}; its tip beats between {lo:0.00} and {hi:0.00} m; {body}");
+                // down
+                me.aiMove = Vector3.zero; me.aiClimb = -2.5f; t0 = Time.time; while (me.Winging && Time.time - t0 < 60) yield return null; yield return new WaitForSeconds(1.5f); yield return new WaitForEndOfFrame();
+                Say(!me.Winging && w.Out == 0 && me.transform.position.y - y0 < 8f, $"down on their feet in {Time.time - t0 - 1.5f:0} s at {me.transform.position}; {Body(net.MyBody, w)}");
+                me.WingsOff(); yield return new WaitForSeconds(1.2f);
+                Say(me.Worn == null && !w.Taken && (HouseLayout.Current(key).pos - w.transform.position).magnitude < 0.02f && Vector3.Angle(w.transform.up, Vector3.up) < 1f, "off again, on their stand");
+                net.SendHandPlace(new HouseLayout.State { key = key, id = id, present = false }); yield return null;
+            }
+            Debug.Log(_bad == 0 ? "[Wings] done: everything right" : $"[Wings] done: {_bad} wrong");
+        }
+    }
+}

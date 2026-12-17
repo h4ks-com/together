@@ -317,6 +317,7 @@ namespace Together.Net
                 PutHands();
                 PutRide();
                 PutMoves();
+                PutWings();
                 _client.SendToOthers(_w, DeliveryMethod.Sequenced);
             }
 
@@ -441,6 +442,7 @@ namespace Together.Net
                     ReadHands(p, r);
                     ReadRide(p, r);
                     ReadMoves(p, r);
+                    ReadWings(p, r);
                     break;
                 }
                 case MsgMood:

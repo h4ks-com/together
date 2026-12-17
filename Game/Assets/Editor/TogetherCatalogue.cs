@@ -48,6 +48,15 @@ public static class TogetherCatalogue
             AssetDatabase.CreateAsset(g, path);
             return g;
         }
+        if (name.StartsWith("glass_wing_"))      // fairy wings: coloured, and the light comes through
+        {
+            var w = new Material(Shader.Find("Together/Glass"));
+            var tint = Hex(hex);
+            w.SetColor("_Tint", new Color(tint.r, tint.g, tint.b, 0.5f));
+            w.renderQueue = (int)UnityEngine.Rendering.RenderQueue.Transparent;
+            AssetDatabase.CreateAsset(w, path);
+            return w;
+        }
         m = new Material(Shader.Find("Together/Painted"));
         m.SetColor("_BaseColor", Hex(hex));
         m.SetFloat("_Paint", 0.04f);

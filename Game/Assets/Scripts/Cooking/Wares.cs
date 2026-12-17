@@ -52,7 +52,7 @@ namespace Together.Cooking
             ["cook_board"] = 3.99f, ["kettle"] = 12.99f, ["toaster"] = 11.99f, ["microwave"] = 39f, ["rice_cooker"] = 19.99f, ["stand_mixer"] = 59f,
             ["coffee_machine"] = 49f, ["samovar"] = 69f, ["pool_table"] = 449f, ["hot_tub"] = 299f, ["arcade_cabinet"] = 349f, ["piano"] = 299f,
             ["tv_wall_75"] = 349f, ["tv_wall_55"] = 249f, ["cinema_screen_wall"] = 299f, ["gaming_pc_glass"] = 299f, ["rubber_duck"] = 0.99f,
-            ["bicycle"] = 149f, ["bike_road"] = 279f, ["bike_mountain"] = 249f, ["bike_bmx"] = 129f, ["bike_kids"] = 69f, ["bike_tandem"] = 289f, ["bike_cargo"] = 299f, ["bike_swallow"] = 649f,
+            ["bicycle"] = 149f, ["bike_road"] = 279f, ["bike_mountain"] = 249f, ["bike_bmx"] = 129f, ["bike_kids"] = 69f, ["bike_tandem"] = 289f, ["bike_cargo"] = 299f, ["bike_swallow"] = 649f, ["wings_angel"] = 499f, ["wings_dark"] = 499f, ["wings_dragon"] = 459f, ["wings_fairy"] = 379f,
             ["skateboard"] = 34.99f, ["longboard"] = 49.99f, ["penny_board"] = 27.99f, ["scooter_kick"] = 39.99f,
             ["plant_succulent"] = 1.99f, ["candles_set"] = 2.99f, ["paper_bag"] = 0.10f,
         };

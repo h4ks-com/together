@@ -1,0 +1,47 @@
+{
+ "id": "wings_fairy",
+ "cat": "outdoor",
+ "size": [
+  0.813,
+  1.345,
+  1.657
+ ],
+ "tris": 24052,
+ "tris_modelled": 24052,
+ "materials": {
+  "wood_wing_stand": "#E6D3B5",
+  "fabric_wing_stand_pad": "#E9A5A4",
+  "metal_wing_stand": "#E0AE55",
+  "glass_wing_0": "#F7B9CF",
+  "glass_wing_1": "#EFB7DC",
+  "glass_wing_2": "#D9B8E8",
+  "glass_wing_3": "#C2BEEA",
+  "glass_wing_4": "#A9CBE6",
+  "glass_wing_5": "#9FD8DC",
+  "glass_wing_6": "#B5E3CF",
+  "fabric_wing_fairy_vein": "#FFF1DA",
+  "fairy_wing_spot": "#FFF0B8"
+ },
+ "marks": {
+  "root_l": [
+   0.592,
+   0.724,
+   0.803
+  ],
+  "root_r": [
+   0.408,
+   0.724,
+   0.803
+  ],
+  "up": [
+   0.5,
+   0.905,
+   0.803
+  ],
+  "back": [
+   0.5,
+   0.724,
+   0.58
+  ]
+ }
+}

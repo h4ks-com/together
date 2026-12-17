@@ -1,0 +1,46 @@
+{
+ "id": "wings_angel",
+ "cat": "outdoor",
+ "size": [
+  0.875,
+  0.624,
+  1.691
+ ],
+ "tris": 39084,
+ "tris_modelled": 39084,
+ "materials": {
+  "wood_wing_stand": "#C99A63",
+  "fabric_wing_stand_pad": "#E9A5A4",
+  "metal_wing_stand": "#E0AE55",
+  "fabric_feather_white_0": "#FBF4E6",
+  "fabric_feather_white_1": "#F1E5D2",
+  "fabric_feather_white_2": "#FFFAF0",
+  "fabric_feather_white_3": "#F5EBDB",
+  "fabric_feather_white_4": "#FFFFFF",
+  "fabric_feather_white_5": "#FBF3E6",
+  "fabric_feather_white_6": "#FFF7EA",
+  "fabric_feather_white_7": "#D9C6AE"
+ },
+ "marks": {
+  "root_l": [
+   0.586,
+   0.709,
+   0.576
+  ],
+  "root_r": [
+   0.414,
+   0.709,
+   0.576
+  ],
+  "up": [
+   0.5,
+   0.887,
+   0.576
+  ],
+  "back": [
+   0.5,
+   0.709,
+   0.095
+  ]
+ }
+}

@@ -959,6 +959,7 @@ RIGHT NOW (" + DateTime.Now.ToString("dddd HH:mm") + @")
             var mood = _net.MoodNow;
             string time = mood == "day" ? "daytime" : mood == "dusk" ? "evening" : mood == "night" ? "night" : mood == "eerie" ? "a strange, eerie night" : "daytime";
             sb.Append($"It is {time}. You are {(_me.Aboard != null ? AboardWords() : "in the " + RoomOf(me))}, {(_me.OnRide ? (_me.Steering ? "riding the " : "a passenger on the ") + _me.Riding.kind.name : _me.Seated || _me.AboardSeated ? "sitting" : _corners != null ? "walking" : "standing")}.");
+            if (_me.Worn != null) sb.Append(_me.Winging ? $" You are flying on your {_me.Worn.kind.name}, {_me.Worn.Gap:0} metres up." : $" You are wearing {_me.Worn.kind.name}: out of doors you can fly on them (walk_to somewhere far off, or follow someone who flies).");
             var hands = Hands.Instance;
             sb.Append(HopWords());
             if (hands != null && hands.Held != null) sb.Append($" You are holding {hands.HeldLabel}.");
@@ -1160,7 +1161,9 @@ RIGHT NOW (" + DateTime.Now.ToString("dddd HH:mm") + @")
             var from = _me.transform.position;
             var dest = t.kind == "person" && t.transform != null ? t.transform.position : t.point;
             Vector3[] corners = null;
-            if (TownPlanned(from, dest, t, out corners, out var lost)) { if (lost != null) return lost; }
+            string lost = null;
+            if (ByAir(from, dest, t)) corners = new[] { from, dest };
+            else if (TownPlanned(from, dest, t, out corners, out lost)) { if (lost != null) return lost; }
             else if (_navBuilt && NavMesh.SamplePosition(from, out var a, 2f, NavMesh.AllAreas))
             {
                 // somewhere on the floor beside it that she can really walk to from here (things on shelves and counters
@@ -1231,7 +1234,7 @@ RIGHT NOW (" + DateTime.Now.ToString("dddd HH:mm") + @")
             if (SwimSteer()) return;
             if (CraftSteer()) return;
             if (HopSteer()) return;
-            if (_corners == null) { if (!_steppingIn) _me.aiMove = Vector3.zero; return; }
+            if (_corners == null) { if (!_steppingIn) _me.aiMove = Vector3.zero; if (_me.InFlight) FlyIdle(); return; }
             var pos = _me.transform.position;
             // following a person: the goal moves with them
             if (_walkTarget != null && _walkTarget.kind == "person" && _walkTarget.transform != null && Vector3.Distance(_walkTarget.transform.position, _goal) > (InTown(pos) ? Mathf.Max(1.5f, Vector3.Distance(_goal, pos) * 0.25f) : 1.5f) && Time.time - _walkStarted > 1f)
@@ -1240,13 +1243,14 @@ RIGHT NOW (" + DateTime.Now.ToString("dddd HH:mm") + @")
                 return;
             }
             var end = _walkTarget != null && _walkTarget.kind == "person" && _walkTarget.transform != null ? _walkTarget.transform.position : _goal;
-            if (Vector3.Distance(Flat(end), Flat(pos)) < _arrive + (_walkTarget != null && _walkTarget.kind != "person" && _walkTarget.kind != "room" ? 0.35f : 0f) && Mathf.Abs(end.y - pos.y) < 1.3f)
+            if ((!_me.InFlight || Aloft(_walkTarget) != null) && Vector3.Distance(Flat(end), Flat(pos)) < _arrive + (_walkTarget != null && _walkTarget.kind != "person" && _walkTarget.kind != "room" ? 0.35f : 0f) && Mathf.Abs(end.y - pos.y) < 1.3f)
             {
                 Finish("you are at " + (_walkTarget != null ? _walkTarget.name : "the place"));
                 return;
             }
             if (HopWalk(pos)) return;
             if (_me.OnRide && RideSteer(pos)) return;
+            if (_me.Worn != null && !_me.OnRide && FlySteer(pos)) return;
             if (_corners == null) return;
             if (ClimbLadder(pos)) return;
             while (_corner < _corners.Length - 1 && Vector3.Distance(Flat(_corners[_corner]), Flat(pos)) < 0.35f && Mathf.Abs(_corners[_corner].y - pos.y) < 1.2f) _corner++;

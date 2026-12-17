@@ -134,6 +134,9 @@ namespace Together.Net
         /// <summary>What they are riding (or wheeling), and their place on it.</summary>
         [System.NonSerialized] public string rideKey;
         [System.NonSerialized] public int rideSeat;
+        /// <summary>The wings they have on, and whether they are flying on them.</summary>
+        [System.NonSerialized] public string wingKey;
+        [System.NonSerialized] public bool winging;
         [System.NonSerialized] public byte rideBell;
         /// <summary>The balloon, tram or boat they are in, which place (-1: walking about), and where in it.</summary>
         [System.NonSerialized] public string aboard;
@@ -229,6 +232,7 @@ namespace Together.Net
             {
                 float v = new Vector2(transform.position.x - before.x, transform.position.z - before.z).magnitude / Mathf.Max(Time.deltaTime, 1e-4f);
                 if (rideKey != null && rideSeat != Together.Build.Ride.Wheeled) v = 0;      // (carried along: their legs aren't walking)
+                if (winging) v = 0;
                 if (walked >= 0) v = walked;
                 body.speed = Mathf.Lerp(body.speed, v, 1f - Mathf.Exp(-10f * Time.deltaTime));
                 body.pitch = Mathf.DeltaAngle(0, _targetPitch);
