@@ -120,6 +120,7 @@ namespace Together.Net
         {
             float since = Time.time - _heardAt; _heardAt = Time.time; var went = pos - _targetPos;
             _goes = !_hasTarget || since > 0.4f || went.magnitude > 12f ? Vector3.zero : Vector3.Lerp(_goes, went / Mathf.Max(since, 0.02f), 0.45f);
+            Heard(pos, yaw, since, went.magnitude);
             _targetPos = pos;
             _targetYaw = yaw;
             _targetPitch = pitch;
@@ -173,8 +174,37 @@ namespace Together.Net
         [System.NonSerialized] public float tuck;
         [System.NonSerialized] public Vector2 footLAt, footRAt;
 
+        // Where they were, as it was heard: on foot they are shown a moment behind (longer when the news of them comes
+        // unevenly), gliding from one place they really were to the next, so a late message is not seen as a jerk.
+        readonly System.Collections.Generic.List<(float t, Vector3 pos, float yaw)> _been = new System.Collections.Generic.List<(float, Vector3, float)>();
+        float _gap = 0.05f, _behind = 0.1f;
+        void Heard(Vector3 pos, float yaw, float since, float went)
+        {
+            if (!_hasTarget || since > 1.5f || went > 5f) _been.Clear();      // (set down somewhere else: no gliding across)
+            else _gap = since > _gap ? Mathf.Lerp(_gap, since, 0.6f) : Mathf.Lerp(_gap, since, 0.04f);
+            _been.Add((Time.time, pos, yaw));
+            if (_been.Count > 24) _been.RemoveAt(0);
+        }
+        bool Glide(out Vector3 pos, out float yaw)
+        {
+            pos = _targetPos; yaw = _targetYaw;
+            _behind = Mathf.MoveTowards(_behind, Mathf.Clamp(_gap * 1.6f, 0.09f, 0.45f), 0.25f * Time.deltaTime);
+            if (_been.Count < 2) return false;
+            float at = Time.time - _behind;
+            if (at <= _been[0].t) { pos = _been[0].pos; yaw = _been[0].yaw; return true; }
+            for (int i = _been.Count - 1; i > 0; i--)
+            {
+                var a = _been[i - 1]; var b = _been[i];
+                if (at < a.t) continue;
+                float u = Mathf.Clamp01((at - a.t) / Mathf.Max(b.t - a.t, 1e-4f));
+                pos = Vector3.Lerp(a.pos, b.pos, u); yaw = Mathf.LerpAngle(a.yaw, b.yaw, u);
+                return true;
+            }
+            return true;
+        }
+
         /// <summary>They have got up: straight to where they now stand (the body eases up from where it lay).</summary>
-        public void HereNow() { if (_hasTarget) transform.position = _targetPos; }
+        public void HereNow() { if (_hasTarget) { transform.position = _targetPos; _been.Clear(); } }
 
         /// <summary>They say they are lying in a heap (in every movement update).</summary>
         [System.NonSerialized] public bool down;
@@ -222,7 +252,7 @@ namespace Together.Net
             float k = 1f - Mathf.Exp(-14f * Time.deltaTime);
             var before = transform.position;
             var craft = aboard != null ? Together.Fly.Craft.Find(aboard) : null;
-            float walked = -1f;
+            float walked = -1f, turnTo = _targetYaw, turnK = k;
             if (craft != null)
             {
                 if (_inIt != aboard) aboardAt = craft.transform.InverseTransformPoint(transform.position);
@@ -232,7 +262,14 @@ namespace Together.Net
                 transform.position = craft.transform.TransformPoint(aboardAt);
             }
             // (fast through the air they are drawn where they will be by now, or they would come in jerks)
-            else transform.position = Vector3.Lerp(transform.position, _targetPos + (soaring || winging ? _goes * Mathf.Min(Time.time - _heardAt, 0.12f) : Vector3.zero), k);
+            else if (soaring || winging) transform.position = Vector3.Lerp(transform.position, _targetPos + _goes * Mathf.Min(Time.time - _heardAt, 0.12f), k);
+            else if (rideKey == null && Glide(out var here, out float facing))
+            {
+                // (a soft hand on it, for the change from flying, riding or lying down to walking)
+                transform.position = Vector3.Lerp(transform.position, here, 1f - Mathf.Exp(-40f * Time.deltaTime));
+                turnTo = facing; turnK = 1f - Mathf.Exp(-30f * Time.deltaTime);
+            }
+            else transform.position = Vector3.Lerp(transform.position, _targetPos, k);
             _inIt = craft != null ? aboard : null;
             SplashAbout(before);
             if (body != null)
@@ -246,7 +283,7 @@ namespace Together.Net
                 body.seated = Seated;
                 body.walk = Walk;
             }
-            transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.Euler(0, _targetYaw, 0), k);
+            transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.Euler(0, turnTo, 0), turnK);
             if (_head != null) _head.localRotation = Quaternion.Slerp(_head.localRotation, Quaternion.Euler(_targetPitch, 0, 0), k);
             var cam = Camera.main;
             if (cam != null && _label != null) _label.rotation = Quaternion.LookRotation(_label.position - cam.transform.position);

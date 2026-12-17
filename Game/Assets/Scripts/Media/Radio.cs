@@ -129,10 +129,15 @@ namespace Together.Media
         public static FirstPersonController LocalPlayer()
         {
             if (_me != null) return _me;
-            FirstPersonController any = null;
-            foreach (var f in FindObjectsByType<FirstPersonController>(FindObjectsSortMode.None)) { any = f; if (!f.aiDriven) { _me = f; return f; } }
-            return any;
+            // in a companion's copy of the game the only player is her. That is remembered too: looking through everything
+            // there is, for every tram and bicycle in every frame, brought her game down to one frame a second
+            if (Time.unscaledTime < _anyUntil && _any != null) return _any;
+            _any = null;
+            foreach (var f in FindObjectsByType<FirstPersonController>(FindObjectsSortMode.None)) { _any = f; if (!f.aiDriven) { _me = f; return f; } }
+            _anyUntil = Time.unscaledTime + 2f;
+            return _any;
         }
+        static FirstPersonController _any; static float _anyUntil;
         static FirstPersonController _me;
         static float _heldSince, _repeatAt;
 

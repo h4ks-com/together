@@ -1077,6 +1077,7 @@ RIGHT NOW (" + DateTime.Now.ToString("dddd HH:mm") + @")
                 (found ? outOk : outNo).Add(pl.name);
             }
             if (Environment.GetCommandLineArgs().Contains("-tg-ai-townprobe")) StartCoroutine(TownProbe());
+            if (Environment.GetCommandLineArgs().Contains("-tg-ai-cost")) StartCoroutine(CostProbe());
             if (Environment.GetCommandLineArgs().Contains("-tg-ai-doorprobe")) StartCoroutine(DoorProbe());
             if (outOk.Count + outNo.Count > 0) Debug.Log($"[AI] places out of doors she can walk to: {string.Join(", ", outOk)}; not: {string.Join(", ", outNo)}");
             if (ok.Count == 0 && _rooms.Count > 0) Rescue();

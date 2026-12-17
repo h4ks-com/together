@@ -134,7 +134,7 @@ public static partial class TogetherExtras
             scenes = new[] { "Assets/Scenes/Apartment.unity" },
             locationPathName = Path.Combine(dir, "Together.exe"),
             target = BuildTarget.StandaloneWindows64,
-            options = BuildOptions.None,
+            options = System.Environment.GetEnvironmentVariable("TG_DEV") == "1" ? BuildOptions.Development : BuildOptions.None,
         });
         if (report.summary.result != BuildResult.Succeeded)
             throw new System.Exception("Player build failed: " + report.summary.result + ", errors: " + report.summary.totalErrors);
