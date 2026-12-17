@@ -27,16 +27,18 @@ namespace Together.Fly
             var me = Media.Radio.LocalPlayer(); var net = NetGame.Instance; NetGame.AutoWalkPaused = true; me.GetComponent<CharacterController>().enabled = true; me.aiDriven = true; const string look = "ff8fb8,ffffff|side|❤️⭐|0.7|2.5|1.2";
             if (_role == "guest")
             {
-                float until = Time.time + 150f, jerk = 0, best = 0; bool told = false, off = false, worn = false, ran = false; Vector3 was = Vector3.zero;
+                float until = Time.time + 150f, jerk = 0, best = 0; float foot = 0, uneven = 0, first = Time.time; var pauses = new System.Text.StringBuilder(); bool told = false, off = false, worn = false, ran = false; Vector3 was = Vector3.zero;
                 while (Time.time < until)
                 {
                     yield return new WaitForEndOfFrame(); var o = net.Others.FirstOrDefault(); if (o == null) continue; var s = Shoes.ByKey(o.shoeKey);
                     if (s == null) { if (worn && !off) { off = true; Say(Shoes.All.All(x => !x.Taken && x.GetComponentInChildren<Renderer>().enabled), "they took them off: the shoes are there to see again"); } continue; }
                     worn = true; float v = (o.transform.position - was).magnitude / Mathf.Max(Time.deltaTime, 1e-4f); was = o.transform.position;
-                    if (o.soaring && s.Speed > 45f) { best = Mathf.Max(best, s.Speed); if (v < s.Speed * 0.4f) jerk += Time.deltaTime; }
+                    if (o.soaring && s.Speed > 45f && s.Speed < 70f) { best = Mathf.Max(best, s.Speed); if (v < s.Speed * 0.4f) { jerk += Time.deltaTime; pauses.Append($" {Time.time - first:0.00}s:{v:0}of{s.Speed:0}"); } }
+                    // on foot: how unevenly they come along, frame by frame
+                    if (!s.kind.flies && s.Speed > 6f) { foot += Time.deltaTime; if (v < s.Speed * 0.5f || v > s.Speed * 1.8f) uneven += Time.deltaTime; }
                     if (o.soaring && s.Speed > 45f && s.Trail != null && s.Trail.Long > 60f && !told) { told = true; Say(s.Unseen && s.Trail.Look.code == StreakLook.Read(look).code && s.Trail.Stickers > 3, "sees " + s.Report() + "; " + Body(o.body)); }
                     if (!s.kind.flies && s.Speed > 7.5f && !ran) { ran = true; Say(s.Unseen && (o.body == null || o.body.Animator.speed > 1.6f), $"sees them run at {s.Speed:0.0} m/s, legs at {o.body?.Animator.speed:0.0} times"); }
-                    if (ran && told && off) { Say(jerk < 0.35f, $"no jerks in it: {jerk:0.00} s stood still of the fast flight (up to {best:0} m/s)"); yield break; }
+                    if (ran && told && off && foot > 3f) { Say(uneven < foot * 0.08f, $"on foot they come along evenly: {uneven:0.00} s uneven of {foot:0.0} s"); Debug.Log("[Shoes] pauses:" + (pauses.Length > 900 ? pauses.ToString(0, 900) : pauses.ToString())); Say(jerk < 0.35f, $"no jerks in it: {jerk:0.00} s stood still of the fast flight (up to {best:0} m/s)"); yield break; }
                 }
                 Say(told && ran, $"saw the flight: {told}, the run: {ran}, the taking off: {off}"); yield break;
             }
