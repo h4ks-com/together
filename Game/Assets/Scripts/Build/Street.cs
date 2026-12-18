@@ -164,10 +164,14 @@ namespace Together.Build
             net.SendEnvelope(to, "street", new JObject { ["doors"] = doors }.ToString(Newtonsoft.Json.Formatting.None), Encoding.UTF8.GetBytes(Doc.ToJson()));
         }
 
+        /// <summary>How many times the host's street has come (the loading screen waits for it on coming into their house).</summary>
+        public static int HeardCount { get; private set; }
+
         /// <summary>A guest hears what the host's street is.</summary>
         public static void Heard(string header, byte[] data)
         {
             if (data == null) return;
+            HeardCount++;
             var h = JObject.Parse(header);
             if (BuildMode.Active) BuildMode.Instance.Toggle();
             var doc = StreetDoc.FromJson(Encoding.UTF8.GetString(data));

@@ -180,7 +180,11 @@ namespace Together.AI
         {
             var rp = t != null && t.kind == "person" && t.transform != null ? t.transform.GetComponent<RemotePlayer>() : null;
             var r = rp != null && rp.rideKey != null ? Ride.ByKey(rp.rideKey) : null; var w = rp != null && rp.winging ? Together.Fly.Wings.ByKey(rp.wingKey) : null;
-            var sh = rp != null && rp.soaring ? Together.Fly.Shoes.ByKey(rp.shoeKey) : null; if (sh != null && sh.Gap > 2f) return rp.transform;
+            if (rp != null && rp.soaring)      // (in the flying shoes: how high they are, from their pair if it is here, else from them)
+            {
+                var sh = Together.Fly.Shoes.ByKey(rp.shoeKey); var at = rp.transform.position;
+                if ((sh != null && sh.Gap > 0.01f ? sh.Gap : at.y - Together.Fly.Wings.Under(at, out _)) > 2f) return rp.transform;
+            }
             return r != null && r.InAir && r.Gap > 2f ? r.transform : w != null && w.Gap > 2f ? rp.transform : null;
         }
         /// <summary>Is this a way to go through the air: on the flying bicycle, under open sky, to somewhere far off in the open (or to somebody flying)?</summary>

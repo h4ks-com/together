@@ -238,7 +238,10 @@ namespace Together.Net
         async void ShowAvatar(byte owner, string hash, byte[] bytes)
         {
             _avatarOf[owner] = hash;
-            var body = await AvatarBody.LoadAsync(bytes, _names.TryGetValue(owner, out var n) ? n : "Player");
+            _showing.Add(owner);
+            AvatarBody body;
+            try { body = await AvatarBody.LoadAsync(bytes, _names.TryGetValue(owner, out var n) ? n : "Player"); }
+            finally { _showing.Remove(owner); }
             if (body == null) return;
             if (!_players.TryGetValue(owner, out var p) || p == null || _avatarOf.TryGetValue(owner, out var now) && now != hash)
             {

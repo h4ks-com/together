@@ -63,6 +63,9 @@ namespace Together.Town
         /// <summary>Clear panes go in a list of their own: they are drawn after everything else.</summary>
         public int[] t2 = new int[1024]; public int nt2; public bool clear;
         public int Triangles => (nt + nt2) / 3;
+        /// <summary>Nothing is kept: the builders only go through the house for where its steps and landings are (Town.StepsOf),
+        /// many times faster than making all of it to throw away.</summary>
+        public bool dry;
         public void Clear() { nv = nt = nt2 = 0; clear = false; lean = 0; Shade = null; ao = 1; shift = Vector2.zero; }
         /// <summary>Moves the surfaces' pattern along, so no two houses have the same bricks in the same places.</summary>
         public Vector2 shift; public bool swap;      // (swap: the pattern turned a quarter, for bricks standing on end)
@@ -91,6 +94,7 @@ namespace Together.Town
         static short S(float f) => (short)Mathf.Clamp(Mathf.RoundToInt(f * 32767f), -32767, 32767);
         public int V(Vector3 p, Vector3 n, float tu, float tv, in Stuff m, float shade = -1)
         {
+            if (dry) return 0;
             if (nv == v.Length) Array.Resize(ref v, nv * 2); if (swap) (tu, tv) = (tv, tu);
             float z = p.z + (lean != 0 && p.y > 0 ? p.y * lean : 0), a = (shade >= 0 ? shade : 1) * ao * (Shade != null ? Shade(p.x, p.y) : 1); var w = _r * n.x + _u * n.y + _n * n.z; float l = w.magnitude; if (l > 1e-6f) w /= l;
             v[nv] = new Vert { p = _o + _r * p.x + _u * p.y + _n * z, nx = S(w.x), ny = S(w.y), nz = S(w.z), c = m.c, uv = new Vector2(tu + (m.skin < 16 ? shift.x : 0), tv + (m.skin < 16 ? shift.y : 0)), k = new Color32(m.skin, m.par, m.id, (byte)Mathf.Clamp(a * 255f, 0, 255)) };
@@ -98,6 +102,7 @@ namespace Together.Town
         }
         public void T(int a, int b, int c)
         {
+            if (dry) return;
             if (clear) { if (nt2 + 3 > t2.Length) Array.Resize(ref t2, t2.Length * 2); t2[nt2++] = a; t2[nt2++] = b; t2[nt2++] = c; return; }
             if (nt + 3 > t.Length) Array.Resize(ref t, t.Length * 2); t[nt++] = a; t[nt++] = b; t[nt++] = c;
         }

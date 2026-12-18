@@ -10,6 +10,8 @@ namespace Together.Net
     {
         public byte id;
         public string playerName;
+        /// <summary>When they came in (the loading screen gives them a moment to say what they look like).</summary>
+        [System.NonSerialized] public float since;
         public bool Seated { get; private set; }
         /// <summary>The way they walk (AvatarBody.walk), as they last said.</summary>
         [System.NonSerialized] public int Walk;
@@ -61,6 +63,7 @@ namespace Together.Net
             var p = go.AddComponent<RemotePlayer>();
             p.id = id;
             p.playerName = name;
+            p.since = Time.unscaledTime;
 
             var tint = Tints[id % Tints.Length];
             var body = GameObject.CreatePrimitive(PrimitiveType.Capsule);

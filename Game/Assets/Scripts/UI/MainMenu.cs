@@ -32,6 +32,8 @@ namespace Together.UI
     {
         public static MainMenu Instance { get; private set; }
         public bool IsOpen { get; private set; }
+        /// <summary>Open at the start, over its own backdrop: nothing of the world can be seen.</summary>
+        public bool AtStart => IsOpen && !_inGame;
 
         static readonly Color RowColour = new Color(0.42f, 0.17f, 0.40f, 0.78f);
         static readonly Color RowHot = new Color(0.80f, 0.20f, 0.56f, 0.97f);
@@ -252,7 +254,7 @@ namespace Together.UI
                     {
                         Button("RESUME", Close);
                         if (n.InRoom && n.IsHost) Button("INVITE CODE", () => { GUIUtility.systemCopyBuffer = n.InviteCode; Say("Invite code copied."); }, () => n.InviteCode);
-                        if (n.InRoom) Button("LEAVE ROOM", () => { n.Leave(); Show("main"); });
+                        if (n.InRoom) Button("LEAVE ROOM", () => { bool theirs = !n.IsHost; n.Leave(); if (theirs) { Close(); LoadingScreen.Begin("home"); } else Show("main"); });      // (a guest goes back to their own house)
                         else
                         {
                             Button("HOST A ROOM", HostNow);
@@ -263,7 +265,7 @@ namespace Together.UI
                     {
                         Button("HOST A ROOM", HostNow, AvatarWait);
                         Button("JOIN A ROOM", () => Show("join"));
-                        Button("PLAY ALONE", () => WhenAvatarReady(Close), AvatarWait);
+                        Button("PLAY ALONE", () => { Close(); LoadingScreen.Begin("start"); });      // (the loading screen waits for my avatar too)
                     }
                     Divider();
                     // three kinds of settings: about you, about the world everyone shares, about the game on this computer
@@ -1310,6 +1312,7 @@ namespace Together.UI
             if (IsOpen && Capturing) { UpdateCapture(); return; }
             bool menuKey = (kb != null && kb.escapeKey.wasPressedThisFrame) || Controls.DownAlways("menu");
             if (menuKey && !IsOpen && Together.Net.NetGame.ChatHasKeys) menuKey = false;      // (Esc puts the chat box away; a letter is a letter)
+            if (menuKey && !IsOpen && LoadingScreen.Up) menuKey = false;      // (not while it is getting ready)
             if (menuKey && !(IsOpen && _rows.Any(r => r.input != null && r.input.isFocused)))
             {
                 if (!IsOpen) { if (_inGameAllowed() && !Together.Build.BuildMode.Active && !FramePicker.IsOpen) Open(true); }
@@ -1356,8 +1359,11 @@ namespace Together.UI
             // finish hosting / joining
             if (_waitingFor != null && _net.InRoom)
             {
+                bool start = !_inGame, join = _waitingFor == "join";
                 _waitingFor = null;
                 Close();
+                if (join) LoadingScreen.Begin("join");      // (their house comes over)
+                else if (start) LoadingScreen.Begin("start");
             }
             string status = Time.unscaledTime < _sayUntil ? _said : PageHint() ?? _net.Status;
             var a = Accessibility.Instance;

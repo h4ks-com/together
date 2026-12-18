@@ -116,6 +116,8 @@ You speak plainly and warmly, in short sentences, the way a friendly shopkeeper 
         public static readonly bool MateTesting = Array.IndexOf(Environment.GetCommandLineArgs(), "-tg-matetest") >= 0;
 
         public bool Present => _body != null;
+        /// <summary>Their body is being made (the loading screen waits for it).</summary>
+        public static bool Loading => _loading;
         /// <summary>The shopkeeper counts as somebody: hands and paint find them under this number, as they find a player under theirs.</summary>
         public const byte Id = 250;
         public static Avatars.AvatarBody BodyNow => _body != null && _body.gameObject.activeInHierarchy ? _body : null;

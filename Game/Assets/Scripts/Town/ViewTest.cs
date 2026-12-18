@@ -34,6 +34,7 @@ namespace Together.Town
             Log($"the island stood {Time.realtimeSinceStartup:0.0} s after the game started");
             Log("far-off pictures, the test T: " + Impostor.SelfTest());
             yield return new WaitForSeconds(6f);
+            float ti = Time.realtimeSinceStartup; while (Items.UserItems.Loading > 0 && Time.realtimeSinceStartup - ti < 30f) yield return null;      // (things made from files are counted once they are in)
             var me = Media.Radio.LocalPlayer(); NetGame.AutoWalkPaused = true; me.aiDriven = true;
             var cc = me.GetComponent<CharacterController>(); if (cc != null) cc.enabled = false; me.enabled = false;
 

@@ -52,7 +52,7 @@ namespace Together.Town
         public string InWindows() { int n = 0, goods = 0, words = 0, shelves = 0, empty = 0; foreach (var h in _list) if (h.extras != null) { n++; foreach (var s in h.spots) if (s.what == Spot.Is.Goods) shelves++; foreach (Transform c in h.extras.transform) if (c.GetComponentInChildren<TextMesh>() != null) words++; else goods++; if (h.extras.transform.childCount == 0 && h.spots.Exists(s => s.what == Spot.Is.Goods)) empty++; } return $"{n} houses with their things in: {goods} goods on {shelves} shelves, {words} signs, {empty} shops empty"; }
         /// <summary>The steps and landings of a house, as solid blocks.</summary>
         static void Solids(GameObject go, List<Spot> spots) { foreach (var s in spots) if (s.what == Spot.Is.Solid) { var c = go.AddComponent<BoxCollider>(); c.center = s.at; c.size = s.size; } }
-        static List<Spot> StepsOf(TownPlan.Building b) { try { return BuildOne(b, b.style == TownPlan.Style.church ? 1 : 2, null, new Mason(), true); } catch (Exception e) { Debug.LogWarning("[Town] steps of " + b.id + ": " + e.Message); return new List<Spot>(); } }
+        static List<Spot> StepsOf(TownPlan.Building b) { try { return BuildOne(b, b.style == TownPlan.Style.church ? 1 : 2, null, new Mason { dry = true }, true); } catch (Exception e) { Debug.LogWarning("[Town] steps of " + b.id + ": " + e.Message); return new List<Spot>(); } }
 
         void Extras(House h)
         {

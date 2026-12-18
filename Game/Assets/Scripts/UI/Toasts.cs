@@ -427,6 +427,7 @@ namespace Together.UI
                 {
                     if (c.t.stay != null) { bool on; try { on = c.t.stay(); } catch (Exception) { on = false; } if (!on) Leave(c); else c.until = now + 1; }
                     else if (c.hover) c.until = Mathf.Max(c.until, now + 1.5f);
+                    else if (LoadingScreen.Up) c.until = Mathf.Max(c.until, now + Mathf.Min(c.t.seconds, 6f));      // (nobody can see it under the loading screen: its time starts when that goes)
                     else if (now > c.until) Leave(c);
                 }
                 // where it sits: the newest lowest, the others above it

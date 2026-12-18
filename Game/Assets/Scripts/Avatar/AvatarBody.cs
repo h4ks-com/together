@@ -62,7 +62,9 @@ namespace Together.Avatars
                 await Task.Yield();
                 Begin();
             }
-            public Task NextFrame() { Begin(); return Time.realtimeSinceStartup - _frameStart >= _budget ? Frame() : Task.CompletedTask; }
+            /// <summary>Much longer while nobody can see the world (the start menu or the loading screen is over it).</summary>
+            float Budget => Together.UI.LoadingScreen.Covered ? Mathf.Max(_budget, 0.04f) : _budget;
+            public Task NextFrame() { Begin(); return Time.realtimeSinceStartup - _frameStart >= Budget ? Frame() : Task.CompletedTask; }
             public Task NextFrameIfTimedOut() => NextFrame();
             public Task Run(Action action) { action(); return NextFrame(); }
             public async Task<T> Run<T>(Func<T> action) { var r = action(); await NextFrame(); return r; }

@@ -372,10 +372,13 @@ namespace Together.Items
         static Shader _painted;
         static Shader Painted => _painted != null ? _painted : (_painted = Shader.Find("Together/Painted") ?? Shader.Find("Universal Render Pipeline/Lit"));
 
+        /// <summary>How many item files are being made into things just now (the loading screen waits for them).</summary>
+        public static int Loading { get; private set; }
+
         static async void Load(Entry e, byte[] bytes)
         {
             if (e.loading || e.template != null) return;
-            e.loading = true;
+            e.loading = true; Loading++;
             float t0 = Time.realtimeSinceStartup;
             UniGLTF.GltfData data = null;
             try
@@ -414,12 +417,16 @@ namespace Together.Items
                 data?.Dispose();
                 e.loading = false;
             }
-            Changed?.Invoke();
-            if (e.template != null && Waiting.TryGetValue(e.hash, out var list))
+            try
             {
-                Waiting.Remove(e.hash);
-                foreach (var go in list) if (go != null) Upgrade(go, e);
+                Changed?.Invoke();
+                if (e.template != null && Waiting.TryGetValue(e.hash, out var list))
+                {
+                    Waiting.Remove(e.hash);
+                    foreach (var go in list) if (go != null) Upgrade(go, e);
+                }
             }
+            finally { Loading--; }
         }
 
         /// <summary>Its materials made the house's way (painted, lit like everything else), named for what they do.</summary>

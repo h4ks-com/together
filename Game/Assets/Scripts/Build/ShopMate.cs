@@ -122,6 +122,8 @@ You speak plainly, in short sentences.";
         NetGame _hookedTo;
 
         public bool Present => _body != null;
+        /// <summary>Their body is being made (the loading screen waits for it).</summary>
+        public static bool Loading => Instance != null && Instance._loading;
         public static Avatars.AvatarBody BodyNow => Instance != null && Instance._body != null && Instance._body.gameObject.activeInHierarchy ? Instance._body : null;
         public static Transform RootNow => BodyNow != null ? BodyNow.transform : null;
         public static string NameNow => Decides || Instance == null || string.IsNullOrEmpty(Instance._hostsName) ? ShopMateSettings.Current.name : Instance._hostsName;

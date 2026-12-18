@@ -209,11 +209,13 @@ namespace Together.Net
         /// <summary>The host tells someone who has just arrived how the house is arranged.</summary>
         void SendHouse(byte to)
         {
+            var all = HouseLayout.All();
             _w.Reset();
             _w.Put(MsgBuildState);
             _w.Put("RESET");
+            _w.Put(all.Count);      // (how many follow, so they know when it has all come; an older game reads no further than RESET)
             _client.SendToPeer(to, _w, DeliveryMethod.ReliableOrdered);
-            foreach (var s in HouseLayout.All()) SendBuild(s, to);
+            foreach (var s in all) SendBuild(s, to);
         }
 
         /// <summary>Leaving a room as a guest: back to my own house.</summary>
@@ -228,9 +230,10 @@ namespace Together.Net
         {
             if (type != MsgBuildState) return false;
             if (from != RelayProtocol.HostId) return true;
-            string key = r.GetString();
+            string key = r.GetString(); _layoutAt = Time.unscaledTime;
             if (key == "RESET")
             {
+                LayoutResets++; _layoutComing = r.AvailableBytes >= 4 ? r.GetInt() : -1; _layoutGot = 0;
                 if (BuildMode.Active) BuildMode.Instance.Toggle();
                 HouseLayout.ResetToBuilt();
                 _showingHostsHouse = true;
@@ -243,6 +246,7 @@ namespace Together.Net
                 rot = new Quaternion(r.GetFloat(), r.GetFloat(), r.GetFloat(), r.GetFloat()),
             };
             HouseLayout.ApplyBy(r.AvailableBytes > 0 ? r.GetByte() : HouseLayout.Nobody, s, false);
+            _layoutGot++;
             return true;
         }
     }

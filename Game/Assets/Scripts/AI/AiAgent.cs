@@ -962,6 +962,8 @@ RIGHT NOW (" + DateTime.Now.ToString("dddd HH:mm") + @")
             string time = mood == "day" ? "daytime" : mood == "dusk" ? "evening" : mood == "night" ? "night" : mood == "eerie" ? "a strange, eerie night" : "daytime";
             sb.Append($"It is {time}. You are {(_me.Aboard != null ? AboardWords() : "in the " + RoomOf(me))}, {(_me.OnRide ? (_me.Steering ? "riding the " : "a passenger on the ") + _me.Riding.kind.name : _me.Seated || _me.AboardSeated ? "sitting" : _corners != null ? "walking" : "standing")}.");
             if (_me.Worn != null) sb.Append(_me.Winging ? $" You are flying on your {_me.Worn.kind.name}, {_me.Worn.Gap:0} metres up." : $" You are wearing {_me.Worn.kind.name}: out of doors you can fly on them (walk_to somewhere far off, or follow someone who flies).");
+            if (_me.Feet != null && _me.Feet.kind != null) sb.Append(_me.Soaring ? $" You are flying in your flying shoes, {_me.Feet.Gap:0} metres up, very fast, with your streak behind you."
+                : _me.Feet.kind.flies ? " You are wearing the flying shoes (nobody can see them): out of doors you fly in them, very fast (walk_to somewhere far off, or follow someone who flies)." : " You are wearing the running shoes: you run twice as fast.");
             var hands = Hands.Instance;
             sb.Append(HopWords());
             if (hands != null && hands.Held != null) sb.Append($" You are holding {hands.HeldLabel}.");
@@ -1082,6 +1084,7 @@ RIGHT NOW (" + DateTime.Now.ToString("dddd HH:mm") + @")
             if (Environment.GetCommandLineArgs().Contains("-tg-ai-townprobe")) StartCoroutine(TownProbe());
             if (Environment.GetCommandLineArgs().Contains("-tg-ai-tradeprobe")) StartCoroutine(TradeProbe());
             if (Environment.GetCommandLineArgs().Contains("-tg-ai-cost")) StartCoroutine(CostProbe());
+            if (Environment.GetCommandLineArgs().Contains("-tg-ai-shoeprobe")) StartCoroutine(ShoeProbe());
             if (Environment.GetCommandLineArgs().Contains("-tg-ai-doorprobe")) StartCoroutine(DoorProbe());
             if (outOk.Count + outNo.Count > 0) Debug.Log($"[AI] places out of doors she can walk to: {string.Join(", ", outOk)}; not: {string.Join(", ", outNo)}");
             if (ok.Count == 0 && _rooms.Count > 0) Rescue();
@@ -1255,7 +1258,7 @@ RIGHT NOW (" + DateTime.Now.ToString("dddd HH:mm") + @")
             }
             if (HopWalk(pos)) return;
             if (_me.OnRide && RideSteer(pos)) return;
-            if (_me.Worn != null && !_me.OnRide && FlySteer(pos)) return;
+            if (_me.OwnWay && !_me.OnRide && FlySteer(pos)) return;      // (on wings or in the flying shoes)
             if (_corners == null) return;
             if (ClimbLadder(pos)) return;
             while (_corner < _corners.Length - 1 && Vector3.Distance(Flat(_corners[_corner]), Flat(pos)) < 0.35f && Mathf.Abs(_corners[_corner].y - pos.y) < 1.2f) _corner++;

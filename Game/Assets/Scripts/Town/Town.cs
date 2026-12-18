@@ -52,36 +52,92 @@ namespace Together.Town
 
         // ------------------------------------------------------------------ putting it up
 
+        /// <summary>How far putting it up has got (0 to 1), and what it is doing, in words (UI/LoadingScreen.cs shows both).</summary>
+        public static float Progress { get; private set; }
+        public static string Doing { get; private set; } = "Planning the island";
+        /// <summary>How long a frame may go on putting it up: much longer while nobody can see the world (the start menu or
+        /// the loading screen is over it), so it stands sooner; a few milliseconds once people are walking about in it.</summary>
+        static float SliceMs => Together.UI.LoadingScreen.Covered ? 45f : Together.UI.LoadingScreen.WorldHidden ? 20f : 6f;      // (the start menu still wants to move smoothly)
+        static readonly System.Diagnostics.Stopwatch _slice = new System.Diagnostics.Stopwatch();
+        /// <summary>This frame's share is used up (then yield, and _slice starts again).</summary>
+        static bool Spent => _slice.Elapsed.TotalMilliseconds >= SliceMs;
+        void Step(string doing, float from, float to, int i, int n) { Doing = doing; Progress = Mathf.Lerp(from, to, n > 0 ? Mathf.Clamp01(i / (float)n) : 1f); }
+
+        Task<(TownPlan, TownLand)> _think; System.Diagnostics.Stopwatch _clock;
+        /// <summary>The island is thought out on a thread from the moment there is a town at all (before the first frame is over).</summary>
+        void Awake()
+        {
+            Together.UI.StartupClock.Mark("the island is begun"); _clock = System.Diagnostics.Stopwatch.StartNew();
+            TownEdits.Path(); TownKit.Colours();
+            _think = Task.Run(() => { var p = TownPlan.Make(); TownEdits.Apply(p); var l = new TownLand(p); l.Walks(); return (p, l); });
+        }
+
         IEnumerator Start()
         {
-            TownEdits.Path(); TownKit.Colours(); var clock = System.Diagnostics.Stopwatch.StartNew();
-            var think = Task.Run(() => { var p = TownPlan.Make(); TownEdits.Apply(p); var l = new TownLand(p); l.Walks(); return (p, l); });
-            while (!think.IsCompleted) yield return null;
-            if (think.IsFaulted) { Debug.LogError("[Town] couldn't be thought out: " + think.Exception.InnerException); yield break; }
-            (Plan, Land) = think.Result; long thought = clock.ElapsedMilliseconds;
-            while (Street.Root == null) yield return null;
-            if (!Blind) { Materials(); yield return null; foreach (var id in TownKit.Ids()) { TownKit.Read(id); if (clock.ElapsedMilliseconds % 12 > 9) yield return null; } }
+            var clock = _clock; var took = new System.Text.StringBuilder(); long last = 0;
+            void Took(string what) { took.Append($"{what} {clock.ElapsedMilliseconds - last} ms, "); last = clock.ElapsedMilliseconds; }
+            Step("Planning the island", 0, 0.08f, 0, 1);
+            var think = _think;
+            while (!think.IsCompleted) { Progress = Mathf.Min(0.08f, Progress + Time.unscaledDeltaTime * 0.025f); yield return null; }
+            if (think.IsFaulted) { Debug.LogError("[Town] couldn't be thought out: " + think.Exception.InnerException); Doing = null; Progress = 1; yield break; }
+            (Plan, Land) = think.Result; long thought = clock.ElapsedMilliseconds; Took("thinking");
+            // the steps and landings inside the canal houses and churches, worked out alongside everything below
+            var steps = new Dictionary<string, List<Spot>>(); var walk = Task.Run(() => { var got = new List<Spot>[Plan.buildings.Count]; var list = Plan.buildings.ToArray(); Parallel.For(0, list.Length, i => { if (Built(list[i])) got[i] = StepsOf(list[i]); }); for (int i = 0; i < list.Length; i++) if (got[i] != null) steps[list[i].id] = got[i]; });
+            while (Street.Root == null) yield return null; Took("waiting for the street");
+            _slice.Restart();
+            if (!Blind)
+            {
+                Materials(); yield return null; _slice.Restart(); var ids = TownKit.Ids().ToList();
+                for (int i = 0; i < ids.Count; i++) { TownKit.Read(ids[i]); Step("Getting the town's shapes ready", 0.08f, 0.12f, i, ids.Count); if (Spent) { yield return null; _slice.Restart(); } }
+            }
+            Took("shapes");
             _groundRoot = new GameObject("Ground").transform; _groundRoot.SetParent(transform, false); _bodies = new GameObject("Buildings").transform; _bodies.SetParent(transform, false);
             _hole = StreetGround(); HomeLand();
-            yield return LayGround(null);
-            foreach (var b in Plan.buildings) Stand(b); var steps = new Dictionary<string, List<Spot>>(); var walk = Task.Run(() => { var got = new List<Spot>[Plan.buildings.Count]; var list = Plan.buildings.ToArray(); Parallel.For(0, list.Length, i => { if (Built(list[i])) got[i] = StepsOf(list[i]); }); for (int i = 0; i < list.Length; i++) if (got[i] != null) steps[list[i].id] = got[i]; }); while (!walk.IsCompleted) yield return null;
-            for (int i = 0; i < _list.Count; i++) { Solid(_list[i], steps.TryGetValue(_list[i].b.id, out var st) ? st : null); if (i % 120 == 119) yield return null; }
+            yield return LayGround(null); Took("ground");
+            foreach (var b in Plan.buildings) Stand(b);
+            Step($"Building the island: 0 of {_list.Count:N0} houses", 0.4f, 0.4f, 0, 1);
+            while (!walk.IsCompleted) yield return null; Took("steps and stairs"); _slice.Restart();
+            for (int i = 0; i < _list.Count; i++) { Solid(_list[i], steps.TryGetValue(_list[i].b.id, out var st) ? st : null); if (Spent || i == _list.Count - 1) { Step($"Building the island: {i + 1:N0} of {_list.Count:N0} houses", 0.4f, 0.62f, i + 1, _list.Count); yield return null; _slice.Restart(); } }
+            Took("houses");
             if (!Blind)
             {
                 // every tile's far-off shapes thought out side by side, each put up as soon as it is ready
-                var jobs = Plan.buildings.GroupBy(FarOf).Select(g => { var l = g.ToList(); return (k: g.Key, job: Task.Run(() => FarMesh(l))); }).ToList();
-                while (jobs.Count > 0) { for (int i = jobs.Count - 1; i >= 0; i--) if (jobs[i].job.IsCompleted) { SetFar(jobs[i].k, jobs[i].job.Result.body, jobs[i].job.Result.dress); jobs.RemoveAt(i); } if (jobs.Count > 0) yield return null; }
+                var jobs = Plan.buildings.GroupBy(FarOf).Select(g => { var l = g.ToList(); return (k: g.Key, job: Task.Run(() => FarMesh(l))); }).ToList(); int all = jobs.Count;
+                while (jobs.Count > 0)
+                {
+                    for (int i = jobs.Count - 1; i >= 0 && !Spent; i--) if (jobs[i].job.IsCompleted) { SetFar(jobs[i].k, jobs[i].job.Result.body, jobs[i].job.Result.dress); jobs.RemoveAt(i); }
+                    Step($"Building the island: the far-off streets, {all - jobs.Count} of {all}", 0.62f, 0.9f, all - jobs.Count, all);
+                    if (jobs.Count > 0) { yield return null; _slice.Restart(); }
+                }
                 Sea();
             }
-            Deep();
-            things = gameObject.AddComponent<TownThings>(); things.Begin(this, _town);
+            Deep(); Took("far-off streets");
+            Step("Putting out the trees, lamps and benches", 0.9f, 0.97f, 0, 1); yield return null;
+            things = gameObject.AddComponent<TownThings>(); things.Begin(this, _town); Took("trees, lamps and benches");
             Water.Bodies.Add(this); Street.Changed += StreetMoved; Ready = true; TownEdits.Ready(); ClearHills();
             Shader.SetGlobalFloat("_TgIsland", 1);
             gameObject.AddComponent<TownRounds>().Begin(this);
-            Debug.Log($"[Town] the island stands: {Plan.buildings.Count} buildings, {Plan.props.Count} things; thought out in {thought} ms, up after {clock.ElapsedMilliseconds} ms");
+            Debug.Log($"[Town] the island stands: {Plan.buildings.Count} buildings, {Plan.props.Count} things; thought out in {thought} ms, up after {clock.ElapsedMilliseconds} ms ({took}while {(Together.UI.LoadingScreen.WorldHidden ? "hidden" : "in view")}), {Time.realtimeSinceStartup:0.0} s after the game started");
             Changed?.Invoke();
+            if (Array.IndexOf(Environment.GetCommandLineArgs(), "-tg-loading") >= 0) Task.Run(() => StepsCheck(steps));      // (off to the side: the loading itself is being timed)
+            Step("Painting the far-off trees and lamps", 0.97f, 1f, 0, 1);
+            while (things != null && !things.Baked) yield return null;
+            Progress = 1; Doing = null; Together.UI.StartupClock.Mark("the island stands, far-off pictures and all");
         }
         public TownThings things;
+
+        /// <summary>For checking: the steps worked out the quick way (nothing made, Mason.dry) are the very ones the whole house has.</summary>
+        void StepsCheck(Dictionary<string, List<Spot>> quick)
+        {
+            int n = 0, same = 0, spots = 0; var sw = System.Diagnostics.Stopwatch.StartNew(); string first = null;
+            foreach (var b in Plan.buildings.Where(Built).Take(80))
+            {
+                n++; var full = BuildOne(b, b.style == TownPlan.Style.church ? 1 : 2, null, new Mason(), true); quick.TryGetValue(b.id, out var q); q ??= new List<Spot>();
+                bool ok = q.Count == full.Count; for (int i = 0; ok && i < q.Count; i++) ok = q[i].what == full[i].what && (q[i].at - full[i].at).sqrMagnitude < 1e-8f && (q[i].size - full[i].size).sqrMagnitude < 1e-8f && q[i].text == full[i].text;
+                if (ok) same++; else first ??= $"{b.id}: {q.Count} quick, {full.Count} whole"; spots += full.Count;
+            }
+            Debug.Log($"[Town] steps the quick way: {(same == n ? "the same" : "NOT THE SAME")} as the whole house's for {same} of {n} houses ({spots} spots{(first != null ? "; first unlike: " + first : "")}; the whole way took {sw.ElapsedMilliseconds} ms for these)");
+        }
 
         void Materials()
         {
@@ -108,18 +164,30 @@ namespace Together.Town
 
         IEnumerator LayGround(HashSet<(int, int)> only)
         {
-            var jobs = new List<((int, int) key, Task<(TownLand.Piece p, Mesh g, Mesh w)> job, Mesh g, Mesh w)>(); var hole = _hole; int made = 0;
-            for (int ty = 0; ty < Land.TY; ty++) for (int tx = 0; tx < Land.TX; tx++)
-            {
-                if (only != null && !only.Contains((tx, ty))) continue;
-                int x = tx, y = ty; var job = Task.Run(() => Land.Mesh(x, y, hole)); while (!job.IsCompleted) { if (only == null) yield return null; else job.Wait(); }
-                var p = job.Result; if (_tiles.TryGetValue((x, y), out var old)) { if (old != null) Destroy(old); _tiles.Remove((x, y)); }
-                if (p.deep && p.wt.Length == 0) continue;
-                var go = new GameObject($"Land {x} {y}") { isStatic = false }; go.transform.SetParent(_groundRoot, false); _tiles[(x, y)] = go;
-                void Part(GameObject on, Vector3[] v, Vector3[] n, int[] t, Material m) { if (t.Length == 0) return; var me = new Mesh { name = on.name, vertices = v, normals = n, triangles = t }; me.RecalculateBounds(); on.AddComponent<MeshFilter>().sharedMesh = me; if (m != null) { var r = on.AddComponent<MeshRenderer>(); r.sharedMaterial = m; r.shadowCastingMode = ShadowCastingMode.Off; } on.AddComponent<MeshCollider>().sharedMesh = me; }
-                Part(go, p.v, p.n, p.t, _ground); var q = new GameObject("Quay"); q.transform.SetParent(go.transform, false); Part(q, p.wv, p.wn, p.wt, _quay);
-                if (only == null && ++made % 3 == 0) yield return null;
+            var hole = _hole;
+            if (only == null)
+            {      // the whole island: every tile thought out side by side, each put up as soon as it is ready
+                var jobs = new List<(int x, int y, Task<TownLand.Piece> job)>(); for (int ty = 0; ty < Land.TY; ty++) for (int tx = 0; tx < Land.TX; tx++) { int x = tx, y = ty; jobs.Add((x, y, Task.Run(() => Land.Mesh(x, y, hole)))); }
+                int all = jobs.Count; _slice.Restart();
+                while (jobs.Count > 0)
+                {
+                    for (int i = 0; i < jobs.Count && !Spent; i++) if (jobs[i].job.IsCompleted) { var j = jobs[i]; jobs.RemoveAt(i--); Tile(j.x, j.y, j.job.Result); }
+                    Step("Laying the island's land", 0.12f, 0.36f, all - jobs.Count, all);
+                    if (jobs.Count > 0) { yield return null; _slice.Restart(); }
+                }
+                yield break;
             }
+            for (int ty = 0; ty < Land.TY; ty++) for (int tx = 0; tx < Land.TX; tx++) if (only.Contains((tx, ty))) Tile(tx, ty, Land.Mesh(tx, ty, hole));
+        }
+
+        /// <summary>One tile of ground put up (in place of what stood there).</summary>
+        void Tile(int x, int y, TownLand.Piece p)
+        {
+            if (_tiles.TryGetValue((x, y), out var old)) { if (old != null) Destroy(old); _tiles.Remove((x, y)); }
+            if (p.deep && p.wt.Length == 0) return;
+            var go = new GameObject($"Land {x} {y}") { isStatic = false }; go.transform.SetParent(_groundRoot, false); _tiles[(x, y)] = go;
+            void Part(GameObject on, Vector3[] v, Vector3[] n, int[] t, Material m) { if (t.Length == 0) return; var me = new Mesh { name = on.name, vertices = v, normals = n, triangles = t }; me.RecalculateBounds(); on.AddComponent<MeshFilter>().sharedMesh = me; if (m != null) { var r = on.AddComponent<MeshRenderer>(); r.sharedMaterial = m; r.shadowCastingMode = ShadowCastingMode.Off; } on.AddComponent<MeshCollider>().sharedMesh = me; }
+            Part(go, p.v, p.n, p.t, _ground); var q = new GameObject("Quay"); q.transform.SetParent(go.transform, false); Part(q, p.wv, p.wn, p.wt, _quay);
         }
 
         /// <summary>A tile's far-off shapes: every kit building's plain shape, and its dress (TownKit.Far.cs).</summary>

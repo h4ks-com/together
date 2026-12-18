@@ -12,6 +12,12 @@ namespace Together.Fly
     public class ShoesTest : MonoBehaviour
     {
         public static string Role() { var a = System.Environment.GetCommandLineArgs(); int i = System.Array.IndexOf(a, "-tg-shoetest"); return i >= 0 && i + 1 < a.Length ? a[i + 1] : null; }
+        /// <summary>On the ground in front of the house, where it is tried.</summary>
+        public static Vector3 Spot()
+        {
+            var big = StreetDoc.Home; var spot = PlanDoc.World((big.x0 + big.x1) / 2, Mathf.Min(big.y0, big.y1) - 4f, 0.05f);
+            if (Physics.Raycast(spot + Vector3.up * 4, Vector3.down, out var gh, 9f, ~0, QueryTriggerInteraction.Ignore)) spot = gh.point; return spot;
+        }
         int _bad; string _role;
         void Say(bool ok, string s) { if (!ok) _bad++; Debug.Log($"[Shoes] {_role} {(ok ? "ok" : "WRONG")}: {s}"); }
         static string Body(AvatarBody b)
@@ -43,11 +49,28 @@ namespace Together.Fly
                 Say(told && ran, $"saw the flight: {told}, the run: {ran}, the taking off: {off}"); yield break;
             }
             float wait = Time.time + 45f; while (net.Others.Count() < 1 && Time.time < wait) yield return null; yield return new WaitForSeconds(2f);
-            string had = StreakLook.Mine; StreakLook.Mine = look; var big = StreetDoc.Home; var spot = PlanDoc.World((big.x0 + big.x1) / 2, Mathf.Min(big.y0, big.y1) - 4f, 0.05f);
-            if (Physics.Raycast(spot + Vector3.up * 4, Vector3.down, out var gh, 9f, ~0, QueryTriggerInteraction.Ignore)) spot = gh.point;
+            string had = StreakLook.Mine; StreakLook.Mine = look; var spot = Spot();
             Shoes Stand(string id, out string key)
             {
                 me.Warp(spot + Vector3.up * 0.05f); me.SetLook(90, 0); key = HouseLayout.NewKey(); net.SendHandPlace(new HouseLayout.State { key = key, id = id, present = true, pos = spot + Vector3.right * 1.2f, rot = Quaternion.identity }); return null;
+            }
+            if (_role == "lead")
+            {      // a companion (-tg-ai-shoeprobe) puts on a pair and follows: up, hanging still, off fast with turns, a burst, hanging again, and down
+                wait = Time.time + 200f; while (!Town.Town.Ready && Time.time < wait) yield return null; spot = Spot(); me.Warp(spot + Vector3.up * 0.05f);
+                while (!net.Others.Any(o => o.shoeKey != null) && Time.time < wait) yield return null;
+                Say(net.Others.Any(o => o.shoeKey != null), "the companion has her shoes on"); yield return new WaitForSeconds(4f);
+                Stand("shoes_comet", out var kl); yield return new WaitForSeconds(1f); var ls = Shoes.ByKey(kl); if (ls == null) { Say(false, "no shoes for the lead"); yield break; }
+                ls.Use(me); yield return new WaitForSeconds(3f); Debug.Log("[Shoes] lead: up");
+                me.aiFly = true; me.aiClimb = 14f; me.aiMove = Vector3.zero; yield return new WaitForSeconds(5f); me.aiClimb = 0; Debug.Log($"[Shoes] lead: hanging {ls.Gap:0} m up"); yield return new WaitForSeconds(8f);
+                foreach (var (v, secs, turn) in new[] { (Shoes.Cruise, 9f, 0f), (Shoes.Cruise, 6f, 90f), (Shoes.Dash, 4f, 0f) })
+                {
+                    float t0 = Time.time, yaw0 = me.transform.eulerAngles.y; me.aiMove = new Vector3(0, 0, v); Debug.Log($"[Shoes] lead: off at {v:0} m/s");
+                    while (Time.time - t0 < secs) { me.SetLook(Mathf.LerpAngle(yaw0, yaw0 + turn, (Time.time - t0) / 1.5f), 0); yield return null; }
+                }
+                me.aiMove = Vector3.zero; Debug.Log($"[Shoes] lead: hanging again at {me.transform.position}"); yield return new WaitForSeconds(10f);
+                Debug.Log("[Shoes] lead: down"); me.aiClimb = -6f; float td = Time.time; while (me.Soaring && Time.time - td < 40f) yield return null; me.aiClimb = 0;
+                Debug.Log($"[Shoes] lead: landed at {me.transform.position} after {Time.time - td:0} s"); yield return new WaitForSeconds(20f);
+                Debug.Log(_bad == 0 ? "[Shoes] lead done" : $"[Shoes] lead done: {_bad} wrong"); yield break;
             }
             Stand("shoes_comet", out var k1); yield return new WaitForSeconds(1f); var c = Shoes.ByKey(k1);
             if (c == null) { Say(false, "no flying shoes"); yield break; }

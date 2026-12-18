@@ -88,6 +88,7 @@ namespace Together.Net
             // never save them as this computer's player's own)
             _settingsFromArgs = fromArgs || _autoTest || Headless;
             IdentityStart(args);      // this computer's key (made the first time, on a thread)
+            Together.Town.Town.Ensure();      // (the island is thought out on a thread from now, while the house and the street go up)
             if (!string.IsNullOrWhiteSpace(avatarPath)) LoadMyAvatar();
             // an AI's copy, or a test copy, is no screen to cast to (and the YouTube player's browser plays its sound outside the
             // game's own volume, so a test copy must never start it)
@@ -113,6 +114,7 @@ namespace Together.Net
             if (Array.IndexOf(args, "-tg-actingtest") >= 0) StartCoroutine(ActingTest());
             if (Array.IndexOf(args, "-tg-emojitype") >= 0) StartCoroutine(EmojiTypeTest());
             if (Array.IndexOf(args, "-tg-emojipick") >= 0) StartCoroutine(EmojiPickTest());
+            if (Array.IndexOf(args, "-tg-loading") >= 0) StartCoroutine(LoadingForTest());
             if (!_autoTest && !InRoom && Array.IndexOf(args, "-tg-host") < 0 && Arg("-tg-join") == null) Together.UI.MainMenu.Instance.Open(false);
         }
 
@@ -139,6 +141,7 @@ namespace Together.Net
         {
             Leave(false);
             IdentityReset();
+            HouseComingReset();
             if (!_settingsFromArgs)      // settings given on the command line (tests, shortcuts) are for that run only
             {
                 PlayerPrefs.SetString("tg.relay", relayAddress);
@@ -291,7 +294,8 @@ namespace Together.Net
         void OnPeerJoinedNow(byte id, string name)
         {
             _names[id] = name;
-            if (!_players.ContainsKey(id)) _players[id] = RemotePlayer.Create(id, name);
+            if (!_players.TryGetValue(id, out var was) || was == null) _players[id] = RemotePlayer.Create(id, name);
+            else if (was.playerName != name) { was.playerName = name; was.gameObject.name = $"Player {id} ({name})"; }      // (where they were came first: they were "Player" till now)
             Together.UI.Toasts.Tell("person", name, "has come in", "join:" + name);
             AiNotice($"{name} has come into the house.");
             Debug.Log($"[Net] peer joined {id} {name}");

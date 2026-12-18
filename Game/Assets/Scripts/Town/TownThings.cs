@@ -29,6 +29,8 @@ namespace Together.Town
             if (_unbaked.Count == 0 && !_toldBaked) { _toldBaked = true; Debug.Log($"[Town] far-off pictures made for {_kinds.Values.Count(k => k.imp != null)} kinds of thing"); }
         }
         bool _toldBaked;
+        /// <summary>Every kind has its far-off pictures (the loading screen waits for them: without, things far off pop in).</summary>
+        public bool Baked => _unbaked.Count == 0;
         public static float RealAt = 42f;
 
         public void Begin(Town t, Material m) { _town = t; _mat = m; _root = new GameObject("Things").transform; _root.SetParent(transform, false); foreach (var p in t.Plan.props) Put(p); }
