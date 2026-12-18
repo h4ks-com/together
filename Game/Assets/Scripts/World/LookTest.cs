@@ -37,7 +37,13 @@ namespace Together.World
             HouseLayout.SaveEnabled = false;
             if (Role() == "remember")
             {
-                Check(Looks.Now.id == "stylised", $"the look chosen in the last run is remembered: {Looks.Now.name}");
+                // The last run chose Painted, which is not the default, so this cannot pass by falling back to the default.
+                Check(Looks.Now.id == "painted", $"the look chosen in the last run is remembered: {Looks.Now.name}");
+                PlayerPrefs.DeleteKey("tg.look.test"); PlayerPrefs.Save();
+                Check(Looks.Default == "stylised" && Looks.All[Looks.Chosen()].id == "stylised",
+                    $"a computer that has never chosen a look starts in Stylised: {Looks.All[Looks.Chosen()].name}");
+                PlayerPrefs.SetString("tg.look.test", "no-such-look"); PlayerPrefs.Save();
+                Check(Looks.All[Looks.Chosen()].id == "stylised", $"and so does one whose saved look is unknown: {Looks.All[Looks.Chosen()].name}");
                 PlayerPrefs.DeleteKey("tg.look.test"); PlayerPrefs.Save();
                 Log($"done: {(_wrong == 0 ? "everything right" : _wrong + " wrong")}"); yield break;
             }
@@ -241,7 +247,10 @@ namespace Together.World
             var controls = menu != null ? menu.RowsOf("controls") : new string[0];
             var bound = controls.FirstOrDefault(x => x.StartsWith("NEXT LOOK ="));
             Check(bound != null, $"Controls lists the key, to be changed there: {bound ?? "none"}");
-            Check(PlayerPrefs.GetString("tg.look.test", "") == "stylised", $"the choice is kept, in the test's own key: {PlayerPrefs.GetString("tg.look.test", "")}");
+            rig.Next(); yield return null;
+            Check(Looks.Now.id == "painted", $"and round again to the first: {Looks.Now.name}");
+            // Ends on Painted, not the default, so the "remember" run shows it was really kept.
+            Check(PlayerPrefs.GetString("tg.look.test", "") == "painted", $"the choice is kept, in the test's own key: {PlayerPrefs.GetString("tg.look.test", "")}");
             Log($"done: {(_wrong == 0 ? "everything right" : _wrong + " wrong")}");
         }
 

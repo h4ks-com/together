@@ -114,16 +114,27 @@ namespace Together.World
         static readonly string Forced = ForcedLook();
         static string ForcedLook() { var a = Environment.GetCommandLineArgs(); int i = Array.IndexOf(a, "-tg-look"); return i >= 0 && i + 1 < a.Length ? a[i + 1] : null; }
 
+        /// <summary>The look of a computer that has never chosen one (her choice, 2026-12-18: Stylised, the anime look).
+        /// A look once chosen is kept, so anyone who picked Painted or Realistic keeps it.</summary>
+        public const string Default = "stylised";
+
         static int _index = -1;
         public static int Index
         {
-            get { if (_index < 0) _index = Find(Forced ?? PlayerPrefs.GetString(Key, "painted")); return _index; }
+            get { if (_index < 0) _index = Chosen(); return _index; }
         }
+        /// <summary>The look this computer has chosen, read afresh (the default if none, or if the saved one is unknown).</summary>
+        public static int Chosen() => Find(Forced ?? PlayerPrefs.GetString(Key, Default));
         public static Look Now => All[Index];
         /// <summary>Raised when the look changes (from the settings, the key, or a test).</summary>
         public static event Action Changed;
 
-        static int Find(string id) { for (int i = 0; i < All.Length; i++) if (All[i].id == id) return i; return 0; }
+        static int Find(string id)
+        {
+            for (int i = 0; i < All.Length; i++) if (All[i].id == id) return i;
+            for (int i = 0; i < All.Length; i++) if (All[i].id == Default) return i;
+            return 0;
+        }
 
         public static void Set(int i)
         {
