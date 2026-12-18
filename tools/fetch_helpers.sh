@@ -16,11 +16,32 @@ FFMPEG_VER=9.1
 NODE_VER=26.14.0
 WHISPER_TAG=b5907        # the newest whisper.cpp release that publishes a ready-built Windows zip
 
-get() { echo "downloading $2"; curl -fL --retry 3 -o "$1" "$2"; }
+# get <file> <url> [more urls...]: each address in turn, a few quick tries each (never the long waits a busy server asks for:
+# gyan.dev answered GitHub's build machines with 503 and "come back in 10 minutes" three times over, 2026-12-17)
+get() {
+  local out="$1"; shift
+  for url in "$@"; do
+    echo "downloading $url"
+    if curl -fL --retry 2 --retry-delay 5 --retry-max-time 120 --connect-timeout 20 -o "$out" "$url"; then return 0; fi
+    echo "  (not got from there)"
+  done
+  echo "could not download $(basename "$out") from any of: $*"; return 1
+}
 
 if [ ! -f Tools_src/ffmpeg/ffmpeg.exe ]; then
   mkdir -p "$DL/ffmpeg" Tools_src/ffmpeg
-  get "$DL/ffmpeg/ffmpeg.zip" "https://www.gyan.dev/ffmpeg/builds/packages/ffmpeg-${FFMPEG_VER}-essentials_build.zip"
+  # the same build, from gyan's own GitHub mirror first (GitHub's build machines reach it reliably), then gyan.dev
+  get "$DL/ffmpeg/ffmpeg.zip" \
+    "https://github.com/GyanD/codexffmpeg/releases/download/${FFMPEG_VER}/ffmpeg-${FFMPEG_VER}-essentials_build.zip" \
+    "https://www.gyan.dev/ffmpeg/builds/packages/ffmpeg-${FFMPEG_VER}-essentials_build.zip"
+  # checked against gyan.dev's published checksum when it answers (a busy gyan.dev does not stop the build)
+  if curl -fsL --max-time 30 -o "$DL/ffmpeg/sha256" "https://www.gyan.dev/ffmpeg/builds/packages/ffmpeg-${FFMPEG_VER}-essentials_build.zip.sha256"; then
+    want=$(tr -d ' \r\n' < "$DL/ffmpeg/sha256" | cut -c1-64); have=$(sha256sum "$DL/ffmpeg/ffmpeg.zip" | cut -d' ' -f1)
+    [ "$want" = "$have" ] || { echo "ffmpeg download checksum mismatch"; exit 1; }
+    echo "  ffmpeg checksum matches gyan.dev's"
+  else
+    echo "  (gyan.dev's checksum not reachable just now; not checked)"
+  fi
   unzip -q "$DL/ffmpeg/ffmpeg.zip" -d "$DL/ffmpeg/x"
   cp "$(find "$DL/ffmpeg/x" -name ffmpeg.exe | head -1)" Tools_src/ffmpeg/
   cp "$(find "$DL/ffmpeg/x" -name LICENSE -o -name LICENSE.txt | head -1)" Tools_src/ffmpeg/LICENSE.txt

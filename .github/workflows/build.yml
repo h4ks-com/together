@@ -83,6 +83,16 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      # the helpers are kept between builds and only fetched again when the script that fetches them changes
+      - name: Restore the bundled helper programs
+        uses: actions/cache@v4
+        with:
+          path: |
+            Tools_src/ffmpeg
+            Tools_src/node
+            Tools_src/ytcast/node_modules
+            Accessibility_src/whisper
+          key: helpers-${{ hashFiles('tools/fetch_helpers.sh', 'Tools_src/ytcast/package-lock.json') }}
       - name: Fetch the bundled helper programs (ffmpeg, Node, YouTube receiver, whisper)
         run: bash ./tools/fetch_helpers.sh
 
