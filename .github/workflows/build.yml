@@ -89,6 +89,22 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+
+      # the island town's surfaces (brick, plaster, slate...) are painted by a Node script, Art/town/skins.js, and not
+      # kept in git; Unity builds inside a container that has no Node, so they are painted here first (about a minute;
+      # the same pictures every time) and kept between builds until the script changes
+      - name: Restore the town's painted surfaces
+        uses: actions/cache@v4
+        with:
+          path: Art/town/skins
+          key: town-skins-${{ hashFiles('Art/town/skins.js') }}
+      - name: Paint the town's surfaces (Art/town/skins.js)
+        run: |
+          n=$(ls Art/town/skins/*_a.png 2>/dev/null | wc -l)
+          if [ "$n" -lt 14 ]; then node Art/town/skins.js; fi
+          n=$(ls Art/town/skins/*_a.png 2>/dev/null | wc -l)
+          [ "$n" -ge 14 ] || { echo "::error::only $n of the town's surfaces were painted"; exit 1; }
+          echo "$n surfaces"
       # the helpers are kept between builds and only fetched again when the script that fetches them changes
       - name: Restore the bundled helper programs
         uses: actions/cache@v4
