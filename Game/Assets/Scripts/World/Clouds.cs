@@ -29,6 +29,7 @@ namespace Together.World
             _tex = new Texture2D(N, N, TextureFormat.RFloat, true, true) { wrapMode = TextureWrapMode.Repeat, filterMode = FilterMode.Bilinear, name = "cloud noise" };
             _tex.SetPixelData(_n, 0); _tex.Apply(true);
             _mat = new Material(sh); _mat.SetTexture("_Noise", _tex); _mat.SetFloat("_Reach", Reach);
+            _mat.SetFloat("_Slab", (Top - Base) / (Layers - 1)); _mat.SetFloat("_Depth", Top - Base); _mat.SetFloat("_Gather", 1);
             _up = Stack(false); _down = Stack(true);
             _mf = gameObject.AddComponent<MeshFilter>(); _mr = gameObject.AddComponent<MeshRenderer>();
             _mr.sharedMaterial = _mat; _mr.shadowCastingMode = ShadowCastingMode.Off; _mr.receiveShadows = false; _mr.lightProbeUsage = LightProbeUsage.Off; _mr.reflectionProbeUsage = ReflectionProbeUsage.Off;

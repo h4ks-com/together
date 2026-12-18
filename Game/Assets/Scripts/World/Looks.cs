@@ -54,7 +54,8 @@ namespace Together.World
             public Vector4 ink;
             /// <summary>Each edge inked on one side only: one clean line, never a pair (→ _TgInk2.x).</summary>
             public bool inkOneSide;
-            /// <summary>The anime sky: tall billowing clouds along the horizon, crisp clouds overhead, a deeper sky (0..1).</summary>
+            /// <summary>The anime sky: crisp clouds overhead, a deeper sky, a big glow round the sun (0..1). (No tall clouds
+            /// along the horizon: her choice after two tries read as mountains, then icebergs.)</summary>
             public float skyAnime;
             /// <summary>Sun rays: shafts of light from the sun through gaps (0: none), and how strong at dusk, times.</summary>
             public float rays, raysDusk = 1f;

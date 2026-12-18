@@ -131,9 +131,22 @@ namespace Together.World
                         Shader.SetGlobalVector("_TgInk", Vector4.zero); yield return null;
                         var (wy, ny) = LineWidth(none, bold); var (wp, np) = LineWidth(paintedNone, paintedLines);
                         var sky = Stripes(bold); var skyP = Stripes(paintedLines);
+                        if (name != "in her house")
+                        {
+                            // the fly-through clouds the old way (one look per sheet), the same moment: the measure checked against what she saw
+                            var deckM = FindFirstObjectByType<Clouds>()?.GetComponent<MeshRenderer>()?.sharedMaterial;
+                            if (deckM != null)
+                            {
+                                deckM.SetFloat("_Gather", 0); var old = Pixels(eye, look); deckM.SetFloat("_Gather", 1);
+                                Log($"{mood}, {name}: the fly-through clouds the old way (one look per sheet): thin flat slivers {Stripes(old):0.000}%, now {skyP:0.000}%");
+                                Check(Stripes(old) > skyP + 0.1f, $"{mood}, {name}: the measure sees the old stripes and their going ({Stripes(old):0.000}% the old way, {skyP:0.000}% now)");
+                            }
+                        }
                         Log($"{mood}, {name}: lines {wp:0.00} px wide in Painted ({np:0.00%} of the picture), {wy:0.00} px in Stylised ({ny:0.00%}), at {PW}x{PH}; thin flat slivers in the top of the picture: Painted {skyP:0.000}%, Stylised {sky:0.000}%");
                         if (np > 0.0005f && ny > 0.0005f) Check(wy < wp * 0.8f, $"{mood}, {name}: Stylised's lines are thinner than Painted's ({wp:0.00} -> {wy:0.00} px)");
                         if (name != "in her house") Check(sky < skyP + 0.15f, $"{mood}, {name}: Stylised's sky has no flat stripes (thin flat slivers: Painted {skyP:0.000}% of the top of the picture, Stylised {sky:0.000}%)");
+                        // (when she saw the fly-through clouds as stripes, 2026-12-18, these views had 0.60-0.70% in Painted)
+                        if (name != "in her house") Check(skyP < 0.3f && sky < 0.3f, $"{mood}, {name}: the fly-through clouds are not stripy (thin flat slivers: Painted {skyP:0.000}%, Stylised {sky:0.000}%, against 0.60-0.70% when they were)");
                         // (from 60 m up the town in view is mostly over 130 m off, where the lines have faded out: far off is painted, not drawn)
                         if (name == "60 m over her street") Log($"{mood}, {name}: Stylised's ink lines alone ink {lines:0.00%} of the picture (most of it is beyond their reach)");
                         else Check(lines > 0.001f, $"{mood}, {name}: Stylised's ink lines are bolder and reach further than Painted's ({lines:0.00%} of the picture inked by them alone)");
@@ -153,6 +166,28 @@ namespace Together.World
                     }
                 }
             }
+            // ---- the fly-through clouds: on the picture at all, and what they cost (shown, then hidden)
+            {
+                moods.Set("day"); yield return new WaitForSeconds(moods.fadeSeconds * 2 + 1.5f);
+                Looks.Set("painted"); yield return null; yield return null;
+                var deck = FindFirstObjectByType<Clouds>(); var deckR = deck != null ? deck.GetComponent<MeshRenderer>() : null;
+                var eye = W(13, 30, 1.7f); var look = Quaternion.LookRotation(Vector3.Lerp((W(-600, 1050, 40) - W(13, 30, 1.7f)).normalized, Vector3.up, 0.12f));
+                _hold = eye; _look = look; yield return new WaitForSeconds(2f);
+                var shown = Pixels(eye, look);
+                int f0 = Time.frameCount; float s0 = Time.realtimeSinceStartup; yield return new WaitForSeconds(1.5f);
+                float msShown = (Time.realtimeSinceStartup - s0) * 1000f / Mathf.Max(1, Time.frameCount - f0);
+                if (deckR != null) deckR.enabled = false; yield return null;
+                var hidden = Pixels(eye, look);
+                f0 = Time.frameCount; s0 = Time.realtimeSinceStartup; yield return new WaitForSeconds(1.5f);
+                float msHidden = (Time.realtimeSinceStartup - s0) * 1000f / Mathf.Max(1, Time.frameCount - f0);
+                if (deckR != null) deckR.enabled = true; yield return null;
+                int changed = 0; for (int i = 0; i < shown.Length; i++) if (Mathf.Abs(shown[i].grayscale - hidden[i].grayscale) > 0.02f) changed++;
+                float cover = changed / (float)shown.Length;
+                Log($"the fly-through clouds from her street, looking a little up: they change {cover:0.0%} of the picture; thin flat slivers {Stripes(shown):0.000}% with them, {Stripes(hidden):0.000}% without; {msShown:0.00} ms a frame with them, {msHidden:0.00} without");
+                Check(deck != null && cover > 0.01f, $"the fly-through clouds are on the picture ({cover:0.0%} of it)");
+                Check(Stripes(shown) < Stripes(hidden) + 0.1f, $"they add no flat stripes ({Stripes(hidden):0.000}% -> {Stripes(shown):0.000}%)");
+            }
+
             // ---- looking toward the sun from her street: Stylised's rays come from where the sun is, its flare shows, Painted has neither
             foreach (var mood in new[] { "day", "dusk" })
             {
