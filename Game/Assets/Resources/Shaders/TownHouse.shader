@@ -46,7 +46,9 @@ Shader "Together/TownHouse"
                 {
                     half3 t = a.rgb * 2; t *= t; base = lerp(base * t, half3(0.60, 0.54, 0.45) * t, a.a * (skin == 0 ? i.k.y / 255.0 : 0)); half2 q = b.rg * 2 - 1; q *= skin == 22 ? 0.5 : 1; half3 tu = pu / max(1e-5, length(pu)), tv = pv / max(1e-5, length(pv)); n = normalize(n0 * sqrt(saturate(1 - dot(q, q)) + 0.02) + tu * q.x + tv * q.y); ao *= lerp(0.45, 1, b.b); gloss = b.a;
                     float2 f = abs(n0.y) > 0.6 ? i.ws.xz : float2(dot(i.ws.xz, float2(-n0.z, n0.x)), i.ws.y);      // weather: clouds of age, and streaks where rain runs
-                    if (skin < 5) base *= 0.90 + 0.13 * tn2(f * 0.55) + 0.07 * tn2(f * float2(5.5, 0.45) + 7.0) * (1 - abs(n0.y)); else if (skin < 8) base *= 0.88 + 0.16 * tn2(i.ws.xz * 0.8) + 0.08 * tn2(i.ws.xz * 3.7);
+                    half aged = 1;
+                    if (skin < 5) aged = 0.90 + 0.13 * tn2(f * 0.55) + 0.07 * tn2(f * float2(5.5, 0.45) + 7.0) * (1 - abs(n0.y)); else if (skin < 8) aged = 0.88 + 0.16 * tn2(i.ws.xz * 0.8) + 0.08 * tn2(i.ws.xz * 3.7);
+                    base *= lerp(aged, 1.0, _TgCel.w * 0.8);      // (the anime look: flatter colour fields)
                 }
                 if (skin == 12) thin = 0.35;      // leaves let light through
                 half3 light = townLight(i.ws, n, i.cs); if (thin > 0) light += thin * townLight(i.ws, -n, i.cs) * half3(0.9, 1, 0.5);

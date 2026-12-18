@@ -34,6 +34,7 @@ namespace Together.World
         float _sunIntensity, _sunStrength; Color _sunColour; Quaternion _sunTurn; SoftShadowQuality _sunSoft;
         string _mood; bool _dirty = true; int _skyFrame = -1;
         static readonly int LookId = Shader.PropertyToID("_TgLook"), Look2Id = Shader.PropertyToID("_TgLook2");
+        static readonly int CelId = Shader.PropertyToID("_TgCel"), InkId = Shader.PropertyToID("_TgInk"), SkyAnimeId = Shader.PropertyToID("_TgSkyAnime");
         static readonly (string from, int to)[] SkyColours =
         {
             ("_Zenith", Shader.PropertyToID("_TgSkyZenith")), ("_Horizon", Shader.PropertyToID("_TgSkyHorizon")), ("_Ground", Shader.PropertyToID("_TgSkyGround")),
@@ -46,6 +47,8 @@ namespace Together.World
         public (float intensity, Color colour, Quaternion turn, float strength, SoftShadowQuality soft) SceneSun => (_sunIntensity, _sunColour, _sunTurn, _sunStrength, _sunSoft);
         public Light Sun => _sun;
         public Volume Grade => _volume;
+        /// <summary>The mood of the moment (day, dusk, night, eerie), or null before the moods are found.</summary>
+        public string MoodNow => _mood;
         /// <summary>Glass and water have this frame's sky to mirror.</summary>
         public bool SkyLive => Looks.Now.liveSky && _skyFrame >= Time.frameCount - 1 && RenderSettings.skybox != null && RenderSettings.skybox.HasProperty("_Zenith")
             && Vector4.Distance(Shader.GetGlobalColor("_TgSkyZenith"), RenderSettings.skybox.GetColor("_Zenith")) < 2e-3f;
@@ -57,6 +60,7 @@ namespace Together.World
             Instance = this;
             Looks.Changed += OnChanged;
             MakeGrade();
+            gameObject.AddComponent<SunRays>();
         }
 
         void OnDestroy() { Looks.Changed -= OnChanged; if (Instance == this) Instance = null; }
@@ -158,6 +162,9 @@ namespace Together.World
             // ---- the shaders' dials (all nought in Painted)
             Shader.SetGlobalVector(LookId, L.shade);
             Shader.SetGlobalVector(Look2Id, L.surface);
+            Shader.SetGlobalVector(CelId, L.cel);
+            Shader.SetGlobalVector(InkId, L.ink);
+            Shader.SetGlobalFloat(SkyAnimeId, L.skyAnime);
 
             // ---- the sun
             if (_sun != null)

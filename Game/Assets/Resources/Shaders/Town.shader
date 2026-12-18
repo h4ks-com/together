@@ -39,6 +39,7 @@ Shader "Together/Town"
                 half3 n = normalize(i.n); half3 base = i.c.rgb; half code = i.c.a * 255.0; half glow = 0, pane = 0;
                 float2 flat2 = abs(n.y) > 0.6 ? i.ws.xz : float2(dot(i.ws.xz, float2(-n.z, n.x)), i.ws.y);
                 half paint = 0.93 + 0.09 * smoothstep(0.35, 0.65, tn2(flat2 * 0.9)) + 0.05 * smoothstep(0.4, 0.6, tn2(flat2 * 3.1));
+                paint = lerp(paint, 1.0, _TgCel.w);      // (the anime look: flat colour fields)
                 bool wall = i.uv.x > -0.5, glass = !wall && code > 0.5 && code < 250.0;
                 if (wall)
                 {

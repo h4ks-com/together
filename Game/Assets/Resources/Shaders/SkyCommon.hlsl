@@ -10,6 +10,7 @@ struct TgSky
     float3 sunDir;
     half sunSize, cloudAmount, windowLit, stars;
     float aloft, island;
+    float anime;        // the anime look: tall billowing clouds along the horizon, crisp clouds overhead, a deeper sky, a bigger sun glow
 };
 
 float tgsky_hash1(float n) { return frac(sin(n) * 43758.5453); }
@@ -27,6 +28,31 @@ float tgsky_fbm(float2 p)
     float v = 0, a = 0.5;
     for (int i = 0; i < 5; i++) { v += a * tgsky_noise2(p); p = p * 2.03 + 17.1; a *= 0.5; }
     return v;
+}
+
+// the anime look's clouds: heaps piled along the horizon (their tops rising and falling round the compass, their edges
+// billowing), lit white on top and toward the sun, shaded blue-violet beneath, with a hard line between the two, as
+// painted in anime films. a: how much of this direction they cover.
+half4 tgsky_heaps(float3 d, float3 sun, half3 lit, half3 shade, half3 low, half amount, float time)
+{
+    float el = d.y;
+    if (el < -0.02 || el > 0.42) return 0;
+    float2 hd = normalize(d.xz + float2(1e-5, 0));
+    float2 at = hd * 5.0 + float2(time * 0.0005, 0);
+    float heap = tgsky_fbm(at + 3.1);
+    float top = max(0, heap - 0.47) * (0.55 + 0.9 * amount) + 0.012 * amount;                  // how high the heap stands here
+    float bill = tgsky_fbm(hd * 38.0 + float2(el * 24.0, 1.7));                                   // the round bulges on its edge
+    float edge = top + (bill - 0.5) * 0.045 * saturate(top * 12.0);
+    float inside = smoothstep(edge + 0.0025, edge - 0.0025, el) * smoothstep(-0.02, 0.0, el) * step(0.004, top);
+    if (inside <= 0) return 0;
+    float hf = saturate(el / max(top, 0.01));
+    float toward = dot(hd, normalize(sun.xz + float2(1e-5, 0))) * saturate(1.0 - sun.y * 1.2);
+    float lump = tgsky_fbm(hd * 16.0 + float2(el * 46.0, 7.7));
+    float l = smoothstep(0.47, 0.53, hf * 0.62 + lump * 0.42 + toward * 0.12);                   // lit or in shade: a hard line
+    half3 c = lerp(shade, lit, l);
+    c = lerp(low, c, smoothstep(0.0, 0.35, hf) * 0.6 + 0.4);                                     // the feet lost in the haze
+    c += lit * 0.35 * smoothstep(0.9, 1.0, toward) * (1.0 - smoothstep(0.75, 1.0, hf * 0.5 + l * 0.5));   // the edge facing the sun glows
+    return half4(c, inside);
 }
 
 // one layer of skyline; returns coverage in a and colour in rgb
@@ -64,13 +90,16 @@ half3 tgSkyColour(TgSky s, float3 d, bool nearCity, float time)
     float el = d.y;
     float az = atan2(d.x, d.z) / 6.28318 + 0.5;
 
-    half3 col = lerp(s.horizon, s.zenith, pow(saturate(el), 0.55));
+    bool anime = s.anime > 0.5;
+    half3 hor = anime ? lerp(s.horizon, half3(1, 1, 1), 0.12) : s.horizon;
+    half3 col = lerp(hor, s.zenith, pow(saturate(el), anime ? 0.4 : 0.55));      // (anime: the deep blue comes sooner)
     col = lerp(col, s.ground, smoothstep(0.0, -0.25, el));
 
     // sun or moon
     float3 sd3 = normalize(s.sunDir);
     float sd = saturate(dot(d, sd3));
     col += s.sunColor * (smoothstep(1.0 - s.sunSize, 1.0 - s.sunSize * 0.5, sd) + pow(sd, 24.0) * 0.18 + pow(sd, 4.0) * 0.06);
+    if (anime) col += s.sunColor * (pow(sd, 10.0) * 0.16 + pow(sd, 2.0) * 0.05);      // (a big soft glow round it)
 
     // stars
     float3 sp = floor(d * 190.0);
@@ -83,10 +112,27 @@ half3 tgSkyColour(TgSky s, float3 d, bool nearCity, float time)
     {
         float2 uv = d.xz / (el + 0.22) * 1.3;
         float n = tgsky_fbm(uv + float2(time * 0.004, 0));
-        float cover = smoothstep(0.78 - s.cloudAmount * 0.55, 0.92 - s.cloudAmount * 0.55, n);
         float shadeN = tgsky_fbm(uv + float2(0.11, 0.17));
-        half3 cc = lerp(s.cloudShade, s.cloudColor, smoothstep(0.35, 0.7, shadeN + sd * 0.25));
-        col = lerp(col, cc, cover * smoothstep(0.02, 0.22, el) * 0.92 * (1.0 - 0.75 * s.aloft));
+        if (anime)
+        {
+            // crisp-edged clouds, white where lit and blue-violet in shade, with a hard line between
+            float c0 = 0.8 - s.cloudAmount * 0.55;
+            float cover = smoothstep(c0, c0 + 0.02, n);
+            half3 shadeC = lerp(s.cloudShade, s.zenith, 0.3) * 0.95;
+            half3 cc = lerp(shadeC, s.cloudColor * 1.04, smoothstep(0.5, 0.53, shadeN + sd * 0.25 + (n - c0) * 0.8));
+            col = lerp(col, cc, cover * smoothstep(0.02, 0.12, el) * (1.0 - 0.75 * s.aloft));
+        }
+        else
+        {
+            float cover = smoothstep(0.78 - s.cloudAmount * 0.55, 0.92 - s.cloudAmount * 0.55, n);
+            half3 cc = lerp(s.cloudShade, s.cloudColor, smoothstep(0.35, 0.7, shadeN + sd * 0.25));
+            col = lerp(col, cc, cover * smoothstep(0.02, 0.22, el) * 0.92 * (1.0 - 0.75 * s.aloft));
+        }
+    }
+    if (anime)
+    {
+        half4 h = tgsky_heaps(d, sd3, s.cloudColor * 1.05 + s.sunColor * 0.04, lerp(s.cloudShade, s.zenith, 0.35) * 0.9, hor, s.cloudAmount, time);
+        col = lerp(col, h.rgb, h.a);
     }
 
     // skyline, far to near
@@ -116,6 +162,7 @@ half3 tgSkyColour(TgSky s, float3 d, bool nearCity, float time)
 half4 _TgSkyZenith, _TgSkyHorizon, _TgSkyGround, _TgSkySunColor, _TgSkyCloudColor, _TgSkyCloudShade, _TgSkyCityNear, _TgSkyCityFar, _TgSkyWindowColor;
 float4 _TgSkySunDir, _TgSkyMore;     // more: sun size, cloud amount, lit window share, stars
 float _TgAloft, _TgIsland;
+float _TgSkyAnime;                   // the anime look's sky (World/Looks.cs; 0 in Painted, where the sky is as it always was)
 
 TgSky tgSkyNow()
 {
@@ -123,7 +170,7 @@ TgSky tgSkyNow()
     s.zenith = _TgSkyZenith.rgb; s.horizon = _TgSkyHorizon.rgb; s.ground = _TgSkyGround.rgb; s.sunColor = _TgSkySunColor.rgb;
     s.cloudColor = _TgSkyCloudColor.rgb; s.cloudShade = _TgSkyCloudShade.rgb; s.cityNear = _TgSkyCityNear.rgb; s.cityFar = _TgSkyCityFar.rgb; s.windowColor = _TgSkyWindowColor.rgb;
     s.sunDir = _TgSkySunDir.xyz; s.sunSize = _TgSkyMore.x; s.cloudAmount = _TgSkyMore.y; s.windowLit = _TgSkyMore.z; s.stars = _TgSkyMore.w;
-    s.aloft = _TgAloft; s.island = _TgIsland;
+    s.aloft = _TgAloft; s.island = _TgIsland; s.anime = _TgSkyAnime;
     return s;
 }
 

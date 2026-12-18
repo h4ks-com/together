@@ -58,7 +58,11 @@ namespace Together.World
             {
                 var m = moods.library.Find(moods.Current);
                 bool grade = rig.Grade != null && !rig.Grade.enabled;
-                bool dials = Shader.GetGlobalVector("_TgLook") == Vector4.zero && Shader.GetGlobalVector("_TgLook2") == Vector4.zero;
+                bool dials = Shader.GetGlobalVector("_TgLook") == Vector4.zero && Shader.GetGlobalVector("_TgLook2") == Vector4.zero
+                    && Shader.GetGlobalVector("_TgCel") == Vector4.zero && Shader.GetGlobalVector("_TgInk") == Vector4.zero && Shader.GetGlobalFloat("_TgSkyAnime") == 0f;
+                var flareOn = sun != null ? sun.GetComponent<LensFlareComponentSRP>() : null;
+                bool noSunEffects = SunRays.RaysNow == 0f && SunRays.FlareNow == 0f && (flareOn == null || !flareOn.enabled);
+                Check(noSunEffects, $"Painted {when} has no sun rays or lens flare (rays {SunRays.RaysNow:0.00}, flare {SunRays.FlareNow:0.00}, flare on the sun {(flareOn != null && flareOn.enabled)})");
                 bool sunAsWas = sun != null && sun.intensity == scene.intensity && sun.color == scene.colour && sun.transform.rotation == scene.turn && sun.shadowStrength == scene.strength;
                 bool probes = LightmapSettings.lightProbes == null || m.probes == null || m.probes.Length != LightmapSettings.lightProbes.count || Same(LightmapSettings.lightProbes.bakedProbes, m.probes);
                 bool fill = RenderSettings.ambientLight == m.ambient && Near(Shader.GetGlobalColor("_TgAmbient"), m.flatLight);
@@ -102,6 +106,24 @@ namespace Together.World
                         }
                         else stats[key] = s;
                         if (id == "realistic") Check(rig.SkyLive, $"{mood}, {name}: Realistic's glass and water reflect the live sky");
+                        if (id == "stylised")
+                            Check(Shader.GetGlobalVector("_TgCel") == (Vector4)Looks.Stylised.cel && Shader.GetGlobalVector("_TgInk") == (Vector4)Looks.Stylised.ink && Shader.GetGlobalFloat("_TgSkyAnime") == 1f,
+                                $"{mood}, {name}: Stylised has the anime look on: cel shading {Shader.GetGlobalVector("_TgCel")}, ink {Shader.GetGlobalVector("_TgInk")}, anime sky {Shader.GetGlobalFloat("_TgSkyAnime")}");
+                    }
+                    if (mood == "day")
+                    {
+                        // the anime ink: bolder lines, reaching much further than Painted's (the same picture with Painted's ink, against the look's own)
+                        Looks.Set("stylised"); yield return null; yield return null; yield return new WaitForSeconds(0.3f);
+                        var Y = Looks.Stylised; var ink = Y.ink;
+                        var bold = Pixels(eye, look);
+                        Y.ink = Vector4.zero; rig.Refresh(); yield return null; yield return null;
+                        var plain = Pixels(eye, look);
+                        Y.ink = ink; rig.Refresh(); yield return null;
+                        float lines = Darker(plain, bold, 0.06f);
+                        // (from 60 m up the town in view is mostly over 130 m off, where the lines have faded out: far off is painted, not drawn)
+                        if (name == "60 m over her street") Log($"{mood}, {name}: Stylised's ink lines alone ink {lines:0.00%} of the picture (most of it is beyond their reach)");
+                        else Check(lines > 0.001f, $"{mood}, {name}: Stylised's ink lines are bolder and reach further than Painted's ({lines:0.00%} of the picture inked by them alone)");
+                        Looks.Set("painted"); yield return null; yield return null;
                     }
                     var p = stats[$"{mood}|{name}|painted"]; var r = stats[$"{mood}|{name}|realistic"]; var y = stats[$"{mood}|{name}|stylised"];
                     if (mood == "day")
@@ -116,6 +138,44 @@ namespace Together.World
                         Check(s.ms < p.ms * 1.35f + 2f, $"{mood}, {name}: {n} costs about what Painted does ({p.ms:0.0} -> {s.ms:0.0} ms a frame)");
                     }
                 }
+            }
+            // ---- looking toward the sun from her street: Stylised's rays come from where the sun is, its flare shows, Painted has neither
+            foreach (var mood in new[] { "day", "dusk" })
+            {
+                moods.Set(mood); yield return new WaitForSeconds(moods.fadeSeconds * 2 + 1.5f);
+                var sd = moods.library.Find(mood).sunDir.normalized;
+                var eye = W(13, 30, 1.7f); var look = Quaternion.LookRotation(new Vector3(sd.x, sd.y * 0.45f, sd.z));
+                _hold = eye; _look = look; yield return new WaitForSeconds(2.5f);
+                Looks.Set("painted"); yield return null; yield return null; yield return new WaitForSeconds(1.6f);
+                var painted = Pixels(eye, look);
+                Check(SunRays.RaysNow == 0f && SunRays.FlareNow == 0f, $"{mood}, toward the sun: Painted has no rays and no flare ({SunRays.RaysNow:0.00}, {SunRays.FlareNow:0.00})");
+                Looks.Set("stylised"); yield return null; yield return null;
+                { float w0 = Time.realtimeSinceStartup; while (!rig.SkyLive && Time.realtimeSinceStartup - w0 < 3f) yield return null; }
+                yield return new WaitForSeconds(1.6f);
+                var Y = Looks.Stylised; float rays = Y.rays, flare = Y.flare;
+                Y.rays = 0; Y.flare = 0; rig.Refresh(); yield return null; yield return null; yield return null;
+                var none = Pixels(eye, look);
+                Y.rays = rays; rig.Refresh(); yield return null; yield return null; yield return null;
+                var withRays = Pixels(eye, look); float raysNow = SunRays.RaysNow;
+                Y.rays = 0; Y.flare = flare; rig.Refresh(); yield return null; yield return null; yield return null;
+                var withFlare = Pixels(eye, look); float flareNow = SunRays.FlareNow;
+                Y.rays = rays; Y.flare = flare; rig.Refresh(); yield return null; yield return null;
+                var cam2 = Camera.main; cam2.transform.SetPositionAndRotation(eye, look);
+                Vector4 skySun = Shader.GetGlobalVector("_TgSkySunDir");
+                var vp = cam2.WorldToViewportPoint(eye + new Vector3(skySun.x, skySun.y, skySun.z).normalized * 100f);
+                var (raysAdd, raysAt) = Added(none, withRays); var (flareAdd, _) = Added(none, withFlare);
+                Log($"{mood}, toward the sun: Painted {Measure(painted)}; Stylised without rays or flare {Measure(none)}; the sun on the picture at ({vp.x:0.00}, {vp.y:0.00}); rays add {raysAdd:0.0000} brightness (strength {raysNow:0.00}) round ({raysAt.x:0.00}, {raysAt.y:0.00}); the flare adds {flareAdd:0.0000} (strength {flareNow:0.00})");
+                Check(raysNow > 0 && raysAdd > 0.004f, $"{mood}, toward the sun: Stylised draws sun rays ({raysAdd:0.0000} brighter, strength {raysNow:0.00})");
+                Check(Vector2.Distance(raysAt, new Vector2(vp.x, vp.y)) < 0.25f, $"{mood}, toward the sun: the rays stream from where the sun is (rays round ({raysAt.x:0.00}, {raysAt.y:0.00}), the sun at ({vp.x:0.00}, {vp.y:0.00}))");
+                Check(flareNow > 0 && flareAdd > 0.002f, $"{mood}, toward the sun: Stylised has a lens flare on the sun ({flareAdd:0.0000} brighter, strength {flareNow:0.00})");
+            }
+            {
+                moods.Set("night"); yield return new WaitForSeconds(moods.fadeSeconds * 2 + 1.5f);
+                Looks.Set("stylised"); for (int i = 0; i < 5; i++) yield return null;
+                var sd = moods.library.Find("night").sunDir.normalized; var eye = W(13, 30, 1.7f); var look = Quaternion.LookRotation(new Vector3(sd.x, sd.y * 0.45f, sd.z));
+                _hold = eye; _look = look; yield return new WaitForSeconds(1f); Pixels(eye, look);
+                Check(SunRays.RaysNow == 0f && SunRays.FlareNow == 0f, $"night, toward the moon: no sun rays and no flare ({SunRays.RaysNow:0.00}, {SunRays.FlareNow:0.00})");
+                Looks.Set("painted"); yield return null; yield return null;
             }
             _hold = null; moods.Set("day");
 
@@ -146,22 +206,31 @@ namespace Together.World
                 {
                     _hold = eye; _look = look; yield return new WaitForSeconds(2.5f);
                     Looks.Set("painted"); yield return null; yield return null; Log($"sweep {mood}, {name}, Painted: {Shot(eye, look)}");
-                    var R = Looks.Realistic; float re = R.exposure, rf = R.fill, rc = R.contrast, rs = R.saturation; var rsun = new Dictionary<string, float>(R.sun);
-                    Looks.Set("realistic");
-                    foreach (var e in new[] { -0.6f, -0.3f, 0f }) foreach (var f in new[] { 0.35f, 0.5f }) foreach (var s in new[] { 1.6f, 2.4f })
+                    Looks.Set("realistic"); yield return null; yield return null; Log($"sweep {mood}, {name}, Realistic: {Shot(eye, look)}");
+                    // Stylised (anime): each part taken away in turn, to see what each does to the picture
+                    var Y = Looks.Stylised;
+                    var keep = (Y.bloom, Y.bloomThreshold, Y.skyAnime, Y.cel, Y.ink, Y.sun["day"], Y.fill, Y.exposure, Y.rays, Y.flare);
+                    void Put() { (Y.bloom, Y.bloomThreshold, Y.skyAnime, Y.cel, Y.ink, Y.sun["day"], Y.fill, Y.exposure, Y.rays, Y.flare) = keep; }
+                    var tries = new (string what, Action set)[]
                     {
-                        R.exposure = e; R.fill = f; R.sun["day"] = s; R.sun["dusk"] = s * 0.75f; R.contrast = 12; R.saturation = 18; rig.Refresh(); yield return null; yield return null; yield return null;
-                        Log($"sweep {mood}, {name}, Realistic exposure {e:+0.0;-0.0}, fill {f:0.00}, sun {s:0.0}: {Shot(eye, look)}");
-                    }
-                    R.exposure = re; R.fill = rf; R.contrast = rc; R.saturation = rs; R.sun = rsun;
-                    var Y = Looks.Stylised; float ye = Y.exposure, yf = Y.fill, yc = Y.contrast, ys = Y.saturation;
+                        ("as it is", () => { }),
+                        ("bloom 1.1 from 1.05", () => { Y.bloom = 1.1f; Y.bloomThreshold = 1.05f; }),
+                        ("no bloom", () => { Y.bloom = 0f; }),
+                        ("the old sky", () => { Y.skyAnime = 0f; }),
+                        ("no cel shading", () => { Y.cel = Vector4.zero; }),
+                        ("cel steps only", () => { Y.cel = new Vector4(1, 0, 0, 0); }),
+                        ("no ink", () => { Y.ink = Vector4.zero; }),
+                        ("sun 0.85, fill 0.75", () => { Y.sun["day"] = 0.85f; Y.fill = 0.75f; }),
+                        ("no rays or flare", () => { Y.rays = 0; Y.flare = 0; }),
+                        ("exposure -0.4", () => { Y.exposure = -0.4f; }),
+                    };
                     Looks.Set("stylised");
-                    foreach (var e in new[] { -0.4f, -0.1f }) foreach (var f in new[] { 0.75f, 0.95f }) foreach (var c in new[] { 20f, 32f }) foreach (var s in new[] { 55f, 75f })
+                    foreach (var (what, set) in tries)
                     {
-                        Y.exposure = e; Y.fill = f; Y.contrast = c; Y.saturation = s; rig.Refresh(); yield return null; yield return null; yield return null;
-                        Log($"sweep {mood}, {name}, Stylised exposure {e:+0.0;-0.0}, fill {f:0.00}, contrast {c:0}, saturation {s:0}: {Shot(eye, look)}");
+                        Put(); set(); rig.Refresh(); yield return null; yield return null; yield return null;
+                        Log($"sweep {mood}, {name}, Stylised {what}: {Shot(eye, look)}");
                     }
-                    Y.exposure = ye; Y.fill = yf; Y.contrast = yc; Y.saturation = ys; rig.Refresh();
+                    Put(); rig.Refresh();
                 }
             }
             _hold = null; Looks.Set("painted"); Log("done: sweep");
@@ -178,20 +247,29 @@ namespace Together.World
 
         public class Stat
         {
-            public float lum, sat, sd, blue, dark, white, ms;
-            public override string ToString() => $"brightness {lum:0.000}, colour {sat:0.000}, contrast {sd:0.000}, distance blue {blue:+0.000;-0.000}, {dark:0%} near black, {white:0%} near white, {ms:0.0} ms a frame";
+            public float lum, sat, sd, blue, dark, white, edges, ms;
+            public override string ToString() => $"brightness {lum:0.000}, colour {sat:0.000}, contrast {sd:0.000}, distance blue {blue:+0.000;-0.000}, {dark:0%} near black, {white:0%} near white, {edges:0.0%} on an edge, {ms:0.0} ms a frame";
         }
 
+        const int PW = 1280, PH = 720;      // (large enough for the ink lines, which are drawn a pixel or two wide at 1080 lines, to show)
+
         /// <summary>What the player's own camera shows (its grade and all), held still, as numbers.</summary>
-        static Stat Shot(Vector3 eye, Quaternion look)
+        static Stat Shot(Vector3 eye, Quaternion look) => Measure(Pixels(eye, look));
+
+        /// <summary>What the player's own camera shows, held still (row 0 at the bottom, as on the screen's own coordinates).</summary>
+        static Color[] Pixels(Vector3 eye, Quaternion look)
         {
-            const int PW = 320, PH = 180;
             var cam = Camera.main; var was = cam.targetTexture; var rt = new RenderTexture(PW, PH, 24);
             float ts = Time.timeScale; Time.timeScale = 0;
             cam.transform.SetPositionAndRotation(eye, look); cam.targetTexture = rt; cam.Render(); cam.targetTexture = was;
             Time.timeScale = ts;
             RenderTexture.active = rt; var tx = new Texture2D(PW, PH, TextureFormat.RGB24, false); tx.ReadPixels(new Rect(0, 0, PW, PH), 0, 0); tx.Apply(); RenderTexture.active = null;
             var px = tx.GetPixels(); Destroy(rt); Destroy(tx);
+            return px;
+        }
+
+        static Stat Measure(Color[] px)
+        {
             var s = new Stat(); int n = px.Length, far = 0;
             foreach (var p in px)
             {
@@ -203,7 +281,34 @@ namespace Together.World
             // the distance: a band just under the middle of the picture (where the far houses and hills are), how blue against red
             for (int y = PH * 45 / 100; y < PH * 55 / 100; y++) for (int x = 0; x < PW; x++) { var p = px[y * PW + x]; s.blue += p.b - p.r; far++; }
             s.blue /= Mathf.Max(1, far);
+            // drawn lines and hard steps of light: pixels whose brightness jumps against the next one along or up
+            int e = 0;
+            for (int y = 0; y < PH - 1; y++) for (int x = 0; x < PW - 1; x++)
+            {
+                float g = px[y * PW + x].grayscale;
+                if (Mathf.Max(Mathf.Abs(g - px[y * PW + x + 1].grayscale), Mathf.Abs(g - px[(y + 1) * PW + x].grayscale)) > 0.1f) e++;
+            }
+            s.edges = e / (float)((PW - 1) * (PH - 1));
             return s;
+        }
+
+        /// <summary>The share of the picture at least by this much darker in b than in a.</summary>
+        static float Darker(Color[] a, Color[] b, float by)
+        {
+            int n = 0; for (int i = 0; i < a.Length; i++) if (a[i].grayscale - b[i].grayscale > by) n++;
+            return n / (float)a.Length;
+        }
+
+        /// <summary>How much brighter b is than a on average, and round where on the picture (0..1, bottom left 0,0) it is brighter.</summary>
+        static (float add, Vector2 at) Added(Color[] a, Color[] b)
+        {
+            double sum = 0, sx = 0, sy = 0;
+            for (int y = 0; y < PH; y++) for (int x = 0; x < PW; x++)
+            {
+                float d = Mathf.Max(0f, b[y * PW + x].grayscale - a[y * PW + x].grayscale);
+                sum += d; sx += d * (x + 0.5f) / PW; sy += d * (y + 0.5f) / PH;
+            }
+            return ((float)(sum / (PW * PH)), sum > 1e-6 ? new Vector2((float)(sx / sum), (float)(sy / sum)) : new Vector2(-1, -1));
         }
     }
 }

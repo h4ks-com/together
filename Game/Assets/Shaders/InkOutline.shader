@@ -37,6 +37,9 @@ Shader "Together/InkOutline"
             half _NormalThreshold;
             half _Strength;
             half _FadeDistance;
+            // the look on this computer (World/Looks.cs), all nought in Painted: x how much further the lines reach (times),
+            // y how much thicker (pixels), z how much stronger, w how much darker the ink
+            half4 _TgInk;
 
             float eyeDepth(float2 uv)
             {
@@ -64,7 +67,7 @@ Shader "Together/InkOutline"
                 float2 uv = input.texcoord;
                 half4 color = SAMPLE_TEXTURE2D_X(_BlitTexture, sampler_LinearClamp, uv);
 
-                float2 px = _Thickness * (_ScreenParams.y / 1080.0) / _ScreenParams.xy;
+                float2 px = (_Thickness + _TgInk.y) * (_ScreenParams.y / 1080.0) / _ScreenParams.xy;
                 float d = eyeDepth(uv);
                 float d0 = eyeDepth(uv + float2(-px.x, -px.y)), d1 = eyeDepth(uv + float2(px.x, px.y));
                 float d2 = eyeDepth(uv + float2(px.x, -px.y)), d3 = eyeDepth(uv + float2(-px.x, px.y));
@@ -83,7 +86,7 @@ Shader "Together/InkOutline"
                 float normalEdge = smoothstep(_NormalThreshold, _NormalThreshold * 1.5, c);
 
                 float edge = saturate(max(depthEdge, normalEdge));
-                edge *= _Strength * saturate(1.0 - d / _FadeDistance * 0.6);
+                edge *= saturate(_Strength + _TgInk.z) * saturate(1.0 - d / (_FadeDistance * (1.0 + _TgInk.x)) * 0.6);
                 edge *= step(d, _ProjectionParams.z * 0.95);   // nothing on the sky
                 // glowing things (bulbs, lamp shades) keep their light instead of being inked over
                 half lum = dot(color.rgb, half3(0.2126, 0.7152, 0.0722));
@@ -91,6 +94,7 @@ Shader "Together/InkOutline"
 
                 // ink is a dark, warm violet carrying a little of the colour underneath, so it shows on white too
                 half3 ink = _InkColor.rgb * (0.55 + 0.45 * saturate(color.rgb / max(lum, 0.05)));
+                ink *= 1.0 - 0.55 * _TgInk.w;
                 color.rgb = lerp(color.rgb, ink, edge);
                 return color;
             }

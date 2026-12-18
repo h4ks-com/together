@@ -57,7 +57,7 @@ Shader "Together/Sky"
                 s.zenith = _Zenith.rgb; s.horizon = _Horizon.rgb; s.ground = _Ground.rgb; s.sunColor = _SunColor.rgb;
                 s.cloudColor = _CloudColor.rgb; s.cloudShade = _CloudShade.rgb; s.cityNear = _CityNear.rgb; s.cityFar = _CityFar.rgb; s.windowColor = _WindowColor.rgb;
                 s.sunDir = _SunDir.xyz; s.sunSize = _SunSize; s.cloudAmount = _CloudAmount; s.windowLit = _WindowLit; s.stars = _Stars;
-                s.aloft = _TgAloft; s.island = _TgIsland;
+                s.aloft = _TgAloft; s.island = _TgIsland; s.anime = _TgSkyAnime;
                 return half4(tgSkyColour(s, normalize(input.dir), true, _Time.y), 1);
             }
             ENDHLSL

@@ -64,10 +64,9 @@ Shader "Together/Painted"
         TEXTURE2D(_CoverMap); SAMPLER(sampler_CoverMap);
         half4 _TgClothLight;
         half4 _TgAmbient;       // the mood's flat fill: reaches every surface, so shadows are soft, never black
-        // the look on this computer (World/Looks.cs), all nought in Painted: x more or less light wrap, y more or less violet in
-        // the shade, z a higher ceiling on bright light; _TgLook2.x the violet in creases and contact shadows turned grey
-        half4 _TgLook, _TgLook2;
-        half3 tg_lookTint(half3 painted) { return lerp(painted, dot(painted, half3(0.3333, 0.3333, 0.3333)).xxx, _TgLook2.x); }
+        // the look on this computer (_TgLook, _TgLook2, _TgCel: World/Looks.cs), all nought in Painted
+        #include "Assets/Resources/Shaders/LookCommon.hlsl"
+        half3 tg_lookTint(half3 painted) { return lookShadeTint(painted); }
 
         // Rooms dimmed for a mirror ball (DiscoBall.TickRooms): up to four boxes; min.w = how much the light goes down.
         float4 _TgDimMin[4];
@@ -180,6 +179,7 @@ Shader "Together/Painted"
             half shade = ratio < 1.0 ? pow(max(ratio, 0.0001), 0.8) : 1.0 + (ratio - 1.0) * 0.3;
             half3 base = _BaseColor.rgb * lerp(pic, _RecolourTo.rgb * shade, _Recolour);
             float value = lerp(1.0 - _Paint * 1.2, 1.0 + _Paint, tg_brush(positionWS));
+            value = lerp(value, 1.0, _TgCel.w);      // (the anime look: flat colour fields)
             float2 uv = tg_planar(positionWS, normalWS);
             float s = _PatternStrength;
 
@@ -300,7 +300,7 @@ Shader "Together/Painted"
             {
                 half w = max(0, _Wrap + _TgLook.x);
                 half nl = saturate((dot(n, l.direction) + w) / (1.0 + w));
-                return l.color * (l.distanceAttenuation * l.shadowAttenuation * nl);
+                return l.color * (l.distanceAttenuation * tgCelReach(nl, l.shadowAttenuation));
             }
 
             half4 frag(Varyings input, half facing : VFACE) : SV_Target
@@ -317,6 +317,7 @@ Shader "Together/Painted"
                 half4 shadowMask = SAMPLE_SHADOWMASK(input.lightmapUV);
             #else
                 half3 gi = SampleSH(n);
+                UNITY_BRANCH if (_TgCel.z > 0) gi = lerp(gi, SampleSH(normalize(half3(0, 1, 0) + n * 0.35)), _TgCel.z);      // (the anime look: one flat shade)
                 half4 shadowMask = unity_ProbesOcclusion;
             #endif
 
@@ -349,7 +350,7 @@ Shader "Together/Painted"
                 LIGHT_LOOP_END
             #endif
 
-                half3 light = gi + direct + _TgAmbient.rgb;
+                half3 light = (gi + _TgAmbient.rgb) * tgCelShade() + direct;
                 // cloth hung at windows has no baked light of its own; the mood gives it a floor so it never goes black
                 light = max(light, _TgClothLight.rgb * _SelfLight);
 

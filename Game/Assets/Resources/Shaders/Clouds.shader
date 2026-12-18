@@ -18,6 +18,7 @@ Shader "Together/Clouds"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             TEXTURE2D(_Noise); SAMPLER(sampler_Noise);
             half4 _Light, _Shade, _Far, _Sun; float4 _SunDir; float _Cover, _Drift, _Reach;
+            half4 _TgCel;       // the look on this computer (World/Looks.cs): x, the anime look's crisp clouds (0 in Painted)
             struct Attributes { float4 positionOS : POSITION; float2 uv : TEXCOORD0; };
             struct Varyings { float4 positionCS : SV_POSITION; float3 ws : TEXCOORD0; float h : TEXCOORD1; };
             Varyings vert(Attributes i) { Varyings o; o.ws = TransformObjectToWorld(i.positionOS.xyz); o.positionCS = TransformWorldToHClip(o.ws); o.h = i.uv.y; return o; }
@@ -36,10 +37,12 @@ Shader "Together/Clouds"
                 float t = thick(i.ws.xz, i.h);
                 float a = saturate(t);
                 a = a * a * (3 - 2 * a) * 0.62;
+                UNITY_BRANCH if (_TgCel.x > 0) a = lerp(a, smoothstep(0.0, 0.3, t) * 0.8, _TgCel.x);      // (the anime look: crisp edges)
                 a *= smoothstep(6.0, 70.0, d) * (1.0 - smoothstep(_Reach * 0.55, _Reach, d));
                 clip(a - 0.004);
                 float toSun = thick(i.ws.xz + _SunDir.xz * 55.0, i.h);
                 half lit = saturate(0.25 + 0.75 * i.h + saturate(t - toSun) * 0.35 - saturate(toSun - t) * 0.2);
+                lit = lerp(lit, smoothstep(0.5, 0.56, lit) * 0.85 + 0.15, _TgCel.x);      // (the anime look: lit and shaded, a hard line between)
                 half3 c = lerp(_Shade.rgb, _Light.rgb, lit);
                 c += _Sun.rgb * pow(saturate(dot(to / d, normalize(_SunDir.xyz))), 10.0) * 0.12 * (1 - saturate(t * 0.5));
                 c = lerp(c, _Far.rgb, saturate(d / _Reach) * 0.55);

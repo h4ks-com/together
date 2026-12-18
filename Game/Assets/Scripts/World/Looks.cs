@@ -47,6 +47,17 @@ namespace Together.World
             public Vector4 surface;
             /// <summary>The sky of the moment is handed to glass and water (SkyCommon.hlsl), for them to mirror.</summary>
             public bool liveSky;
+            // ---- the anime look (all 0 elsewhere): x light in hard steps (cel shading), y the shade painted blue-violet,
+            // z the fill light flattened into one shade, w the brushwork flattened into flat colour fields (→ _TgCel)
+            public Vector4 cel;
+            // ink lines round shapes: x how much further they reach (times), y how much thicker (px), z stronger, w darker (→ _TgInk)
+            public Vector4 ink;
+            /// <summary>The anime sky: tall billowing clouds along the horizon, crisp clouds overhead, a deeper sky (0..1).</summary>
+            public float skyAnime;
+            /// <summary>Sun rays: shafts of light from the sun through gaps (0: none), and how strong at dusk, times.</summary>
+            public float rays, raysDusk = 1f;
+            /// <summary>A lens flare on the sun: how strong (0: none). Never at night or in the eerie mood.</summary>
+            public float flare;
             public bool Painted => id == "painted";
             public float SunIn(string mood) => sun != null && mood != null && sun.TryGetValue(mood, out var s) ? s : sun != null && sun.TryGetValue("day", out var d) ? d : 1f;
         }
@@ -70,18 +81,23 @@ namespace Together.World
 
         public static readonly Look Stylised = new Look
         {
-            id = "stylised", name = "Stylised", words = "Very saturated, cartoon-like colours in bright soft light",
+            id = "stylised", name = "Stylised", words = "Anime: very rich colour, cel shading and ink lines, tall glowing clouds, sun rays and lens flares",
             tonemap = TonemappingMode.Neutral, exposure = -0.1f, contrast = 32f, saturation = 75f, temperature = 4f, tint = 3f,
-            bloom = 1.1f, bloomThreshold = 1.05f, bloomScatter = 0.7f, bloomTint = new Color(1f, 0.93f, 0.95f), vignette = 0.12f,
+            bloom = 1.25f, bloomThreshold = 1f, bloomScatter = 0.75f, bloomTint = new Color(1f, 0.93f, 0.95f), vignette = 0.12f,
             lift = new Vector4(0.98f, 0.96f, 1.04f, 0.01f), gain = new Vector4(1.02f, 1f, 0.98f, 0.02f),
             shadows = new Vector4(0.94f, 0.92f, 1.1f, 0), highlights = new Vector4(1.04f, 1.01f, 0.96f, 0),
-            sun = new Dictionary<string, float> { ["day"] = 0.85f, ["dusk"] = 0.8f, ["night"] = 0.32f, ["eerie"] = 0.2f },
-            sunWhite = 0.25f, shadowStrength = 0.72f, soft = SoftShadowQuality.High,
-            fill = 0.75f, fillTint = new Color(1.02f, 0.98f, 1.05f),
+            sun = new Dictionary<string, float> { ["day"] = 1.1f, ["dusk"] = 0.95f, ["night"] = 0.32f, ["eerie"] = 0.2f },
+            sunWhite = 0.25f, shadowStrength = 0.85f, soft = SoftShadowQuality.Low,
+            fill = 0.8f, fillTint = new Color(1.02f, 0.98f, 1.05f),
             haze = 0.6f, airBlue = 0.3f,
-            shade = new Vector4(0.2f, 0.5f, 0.35f, -0.1f),
+            shade = new Vector4(-0.3f, 0f, 0.35f, -0.1f),
             surface = new Vector4(0, 0, 1f, 0),
             liveSky = true,
+            cel = new Vector4(1f, 0.5f, 0.6f, 0.75f),
+            ink = new Vector4(3.5f, 0.6f, 0.1f, 1f),
+            skyAnime = 1f,
+            rays = 0.55f, raysDusk = 1.5f,
+            flare = 0.6f,
         };
 
         public static readonly Look[] All = { Painted, Realistic, Stylised };
@@ -89,11 +105,14 @@ namespace Together.World
         /// <summary>Test copies keep their own choice, so a test never changes the look of the game on this computer.</summary>
         static readonly bool Testing = Array.IndexOf(Environment.GetCommandLineArgs(), "-tg-looktest") >= 0;
         static string Key => Testing ? "tg.look.test" : "tg.look";
+        /// <summary>"-tg-look painted" (a test copy): this look, whatever is chosen on this computer, and nothing saved.</summary>
+        static readonly string Forced = ForcedLook();
+        static string ForcedLook() { var a = Environment.GetCommandLineArgs(); int i = Array.IndexOf(a, "-tg-look"); return i >= 0 && i + 1 < a.Length ? a[i + 1] : null; }
 
         static int _index = -1;
         public static int Index
         {
-            get { if (_index < 0) _index = Find(PlayerPrefs.GetString(Key, "painted")); return _index; }
+            get { if (_index < 0) _index = Find(Forced ?? PlayerPrefs.GetString(Key, "painted")); return _index; }
         }
         public static Look Now => All[Index];
         /// <summary>Raised when the look changes (from the settings, the key, or a test).</summary>
@@ -105,7 +124,7 @@ namespace Together.World
         {
             i = ((i % All.Length) + All.Length) % All.Length;
             if (i == Index) return;
-            _index = i; PlayerPrefs.SetString(Key, All[i].id); PlayerPrefs.Save();
+            _index = i; if (Forced == null) { PlayerPrefs.SetString(Key, All[i].id); PlayerPrefs.Save(); }
             Debug.Log($"[Look] now {All[i].name}");
             Changed?.Invoke();
         }

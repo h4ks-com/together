@@ -4,14 +4,9 @@
 #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
 #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
 #include "SkyCommon.hlsl"
+#include "LookCommon.hlsl"      // (the look on this computer: _TgLook, _TgLook2, _TgCel, all nought in Painted)
 half4 _TgAmbient, _TgTownFar, _TgTownGlow;      // the mood's fill; the colour distance goes; lit windows and lamps
 float _TgTownHaze, _TgTownLit;                  // how thick the air is (per metre); what share of windows are lit
-// the look on this computer (World/Looks.cs), all nought in Painted: x more or less wrap of light round a shape, y more or
-// less violet in the shade, z a higher ceiling on bright light, w more or less of the far distance hidden by air;
-// _TgLook2: x the violet in creases and contact shadows turned grey, y glass and wet stone mirror the real sky
-half4 _TgLook, _TgLook2;
-// what the painted look tints contact shadow and creases, and the same turned a neutral grey as the look asks
-half3 lookShadeTint(half3 painted) { return lerp(painted, dot(painted, half3(0.3333, 0.3333, 0.3333)).xxx, _TgLook2.x); }
 // a colour written the way a screen shows it, as light (every colour typed in or painted on a corner of a mesh needs this)
 half3 srgb(half3 c) { return c * (c * (c * 0.305306011 + 0.682171111) + 0.012522878); }
 // the same brushwork as the rest of the game (Painted.shader), so the two meet without a line
@@ -29,10 +24,12 @@ float townBrush(float3 p, float scale, float paint)
 }
 float th2(float2 p) { p = frac(p * float2(0.1031, 0.1030)); p += dot(p, p.yx + 33.33); return frac((p.x + p.y) * p.y); }
 float tn2(float2 p) { float2 i = floor(p), f = frac(p); f = f * f * (3 - 2 * f); return lerp(lerp(th2(i), th2(i + float2(1, 0)), f.x), lerp(th2(i + float2(0, 1)), th2(i + float2(1, 1)), f.x), f.y); }
-half3 townDiffuse(Light l, half3 n) { half w = max(0, 0.45 + _TgLook.x); return l.color * (l.distanceAttenuation * l.shadowAttenuation * saturate((dot(n, l.direction) + w) / (1 + w))); }
+half3 townDiffuse(Light l, half3 n) { half w = max(0, 0.45 + _TgLook.x); return l.color * (l.distanceAttenuation * tgCelReach(saturate((dot(n, l.direction) + w) / (1 + w)), l.shadowAttenuation)); }
 half3 townLight(float3 ws, half3 n, float4 cs)
 {
-    half3 light = SampleSH(n) + _TgAmbient.rgb;
+    half3 sh = SampleSH(n);
+    UNITY_BRANCH if (_TgCel.z > 0) sh = lerp(sh, SampleSH(normalize(half3(0, 1, 0) + n * 0.35)), _TgCel.z);      // (the anime look: one flat shade)
+    half3 light = (sh + _TgAmbient.rgb) * tgCelShade();
     light += townDiffuse(GetMainLight(TransformWorldToShadowCoord(ws), ws, half4(1, 1, 1, 1)), n);
 #if defined(_ADDITIONAL_LIGHTS)
     uint count = GetAdditionalLightsCount();
