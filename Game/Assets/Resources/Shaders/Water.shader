@@ -34,6 +34,8 @@ Shader "Together/Water"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DeclareDepthTexture.hlsl"
             #include "TogetherWater.hlsl"
+            #include "SkyCommon.hlsl"
+            half4 _TgLook2;     // the look on this computer (World/Looks.cs): z, the very sky of the moment lies on the water
             CBUFFER_START(UnityPerMaterial)
                 half4 _Shallow, _Deep, _Glow;
                 float _Fade, _Max, _Ripple, _Wave, _Foam, _Net;
@@ -93,7 +95,8 @@ Shader "Together/Water"
                 half fres = 0.03 + 0.97 * pow(1 - saturate(dot(n, v)), 5);
                 fres = min(fres, 0.75);
                 half3 r = reflect(-v, n); r.y = abs(r.y);
-                half3 sky = GlossyEnvironmentReflection(r, 0.12h, 1.0h);
+                half3 sky;
+                UNITY_BRANCH if (_TgLook2.z > 0.5) sky = tgSkyMirrored(r, 0.12h); else sky = GlossyEnvironmentReflection(r, 0.12h, 1.0h);
                 sky = max(sky, ambient * 0.6);
                 c = lerp(c, sky, fres); a = lerp(a, 1, fres);
                 // glints

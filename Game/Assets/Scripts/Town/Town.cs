@@ -337,7 +337,8 @@ namespace Together.Town
         {
             Shader.SetGlobalVector("_TgTownEye", eye); Shader.SetGlobalFloat("_TgDressAt", MidAt);      // (the far dress shows only beyond where the middle walls are drawn: the same eye, the same reach)
             var sky = RenderSettings.skybox; if (sky == null || !sky.HasProperty("_Horizon")) return;
-            float lit = sky.GetFloat("_WindowLit"); Shader.SetGlobalColor("_TgTownFar", sky.GetColor("_Horizon")); Shader.SetGlobalColor("_TgTownSky", sky.GetColor("_Zenith")); Shader.SetGlobalFloat("_TgTownHaze", Map ? 0 : 0.00033f); Shader.SetGlobalFloat("_TgTownLit", lit * 0.75f); Shader.SetGlobalColor("_TgTownGlow", lit > 0.01f ? new Color(1.25f, 0.88f, 0.46f) : Color.black);
+            var look = Together.World.Looks.Now;      // (the air of the look on this computer: Painted's is the horizon's colour, as always)
+            float lit = sky.GetFloat("_WindowLit"); Shader.SetGlobalColor("_TgTownFar", Together.World.Looks.Far(sky.GetColor("_Horizon"), sky.GetColor("_Zenith"))); Shader.SetGlobalColor("_TgTownSky", sky.GetColor("_Zenith")); Shader.SetGlobalFloat("_TgTownHaze", Map ? 0 : 0.00033f * look.haze); Shader.SetGlobalFloat("_TgTownLit", lit * 0.75f); Shader.SetGlobalColor("_TgTownGlow", lit > 0.01f ? new Color(1.25f, 0.88f, 0.46f) : Color.black);
         }
 
         // ------------------------------------------------------------------ changing it

@@ -51,9 +51,9 @@ Shader "Together/TownHouse"
                 if (skin == 12) thin = 0.35;      // leaves let light through
                 half3 light = townLight(i.ws, n, i.cs); if (thin > 0) light += thin * townLight(i.ws, -n, i.cs) * half3(0.9, 1, 0.5);
             #if defined(_SCREEN_SPACE_OCCLUSION)
-                half so = smoothstep(0.25, 0.8, SampleAmbientOcclusion(GetNormalizedScreenSpaceUV(i.cs))); light *= lerp(half3(0.74, 0.66, 0.84), 1, so);
+                half so = smoothstep(0.25, 0.8, SampleAmbientOcclusion(GetNormalizedScreenSpaceUV(i.cs))); light *= lerp(lookShadeTint(half3(0.74, 0.66, 0.84)), 1, so);
             #endif
-                light *= lerp(half3(0.42, 0.36, 0.50), 1, saturate(ao));
+                light *= lerp(lookShadeTint(half3(0.42, 0.36, 0.50)), 1, saturate(ao));
                 half3 c;
                 if (skin == 20)
                 {
@@ -68,7 +68,9 @@ Shader "Together/TownHouse"
                 {
                     // what is smooth shines a little: the sun, and the sky along its edges
                     Light sun = GetMainLight(TransformWorldToShadowCoord(i.ws), i.ws, half4(1, 1, 1, 1)); half3 hv = normalize(sun.direction + v); half sp = pow(saturate(dot(n, hv)), lerp(12, 90, gloss)) * gloss * gloss * 0.9; half k = 1 - saturate(dot(n, v)); k *= k; half3 r = reflect(-v, n);
-                    c += sun.color * sun.shadowAttenuation * sp * (skin == 11 ? lerp(1, base * 3, 0.6) : 1) + lerp(_TgTownFar.rgb * 0.4, _TgTownSky.rgb, saturate(r.y)) * gloss * (0.035 + 0.35 * k * k) * ao * (skin == 11 ? 1.8 : 1);
+                    half3 seen = lerp(_TgTownFar.rgb * 0.4, _TgTownSky.rgb, saturate(r.y));      // (the painted sky, or the look's live one)
+                    UNITY_BRANCH if (_TgLook2.y > 0.5) seen = townRealSky(normalize(half3(r.x, max(r.y, 0.03), r.z)), lerp(0.6, 0.15, gloss)) * lerp(0.4, 1, saturate(r.y * 3));
+                    c += sun.color * sun.shadowAttenuation * sp * (skin == 11 ? lerp(1, base * 3, 0.6) : 1) + seen * gloss * (0.035 + 0.35 * k * k) * ao * (skin == 11 ? 1.8 : 1);
                 }
                 if (skin == 21) c = base * (0.55 * light + 0.15) + base * _TgTownGlow.rgb * 1.9;
                 if (skin == 22) { half on = lit(i.k.z); c = base * light * 0.72 + base * _TgTownGlow.rgb * on * (i.k.y > 0.5 ? 0.9 : 0.5); }

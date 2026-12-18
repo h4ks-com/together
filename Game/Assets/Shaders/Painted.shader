@@ -64,6 +64,10 @@ Shader "Together/Painted"
         TEXTURE2D(_CoverMap); SAMPLER(sampler_CoverMap);
         half4 _TgClothLight;
         half4 _TgAmbient;       // the mood's flat fill: reaches every surface, so shadows are soft, never black
+        // the look on this computer (World/Looks.cs), all nought in Painted: x more or less light wrap, y more or less violet in
+        // the shade, z a higher ceiling on bright light; _TgLook2.x the violet in creases and contact shadows turned grey
+        half4 _TgLook, _TgLook2;
+        half3 tg_lookTint(half3 painted) { return lerp(painted, dot(painted, half3(0.3333, 0.3333, 0.3333)).xxx, _TgLook2.x); }
 
         // Rooms dimmed for a mirror ball (DiscoBall.TickRooms): up to four boxes; min.w = how much the light goes down.
         float4 _TgDimMin[4];
@@ -294,7 +298,8 @@ Shader "Together/Painted"
 
             half3 tg_diffuse(Light l, half3 n)
             {
-                half nl = saturate((dot(n, l.direction) + _Wrap) / (1.0 + _Wrap));
+                half w = max(0, _Wrap + _TgLook.x);
+                half nl = saturate((dot(n, l.direction) + w) / (1.0 + w));
                 return l.color * (l.distanceAttenuation * l.shadowAttenuation * nl);
             }
 
@@ -304,7 +309,7 @@ Shader "Together/Painted"
                 UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(input);
                 half3 n = normalize(input.normalWS) * (facing >= 0 ? 1 : -1);
                 half3 albedo = tg_albedo(input.positionWS, n, input.uv0);
-                albedo *= lerp(half3(0.60, 0.50, 0.72), half3(1, 1, 1), saturate(input.color.r));   // folds and creases, tinted violet
+                albedo *= lerp(tg_lookTint(half3(0.60, 0.50, 0.72)), half3(1, 1, 1), saturate(input.color.r));   // folds and creases, tinted violet
                 float2 screenUV = GetNormalizedScreenSpaceUV(input.positionCS);
 
             #if defined(LIGHTMAP_ON)
@@ -350,10 +355,10 @@ Shader "Together/Painted"
 
                 // tint the darker light violet (the old stepped "painted bands" drew target rings round every light, so they're gone)
                 half lum = dot(light, half3(0.2126, 0.7152, 0.0722));
-                half shadeAmount = saturate(1.0 - lum * 1.6) * 0.35 * _Bands;
+                half shadeAmount = saturate(1.0 - lum * 1.6) * 0.35 * _Bands * max(0, 1 + _TgLook.y);
                 light = lerp(light, light * half3(0.86, 0.80, 1.06), shadeAmount);
                 // whites stay a warm cream instead of clipping
-                light = min(light, half3(1.55, 1.5, 1.42));
+                light = min(light, half3(1.55, 1.5, 1.42) * (1 + _TgLook.z));
                 // a mirror ball's room, dimmed so its dots stand out (a cool, dark-violet night rather than plain grey)
                 half dim = tg_dim(input.positionWS);
                 light = lerp(light, light * half3(0.10, 0.08, 0.16), dim) + extra * dim * 0.9;      // (real lights in the room, like the ball's own wash, still shine)
@@ -363,7 +368,7 @@ Shader "Together/Painted"
             #if defined(_SCREEN_SPACE_OCCLUSION)
                 half ao = SampleAmbientOcclusion(screenUV);
                 ao = smoothstep(0.25, 0.8, ao);                 // tighter, crisper contact shadow, no wide halo
-                color *= lerp(_AOTint.rgb, half3(1, 1, 1), ao);
+                color *= lerp(tg_lookTint(_AOTint.rgb), half3(1, 1, 1), ao);
             #endif
 
                 color += _EmissionColor.rgb;

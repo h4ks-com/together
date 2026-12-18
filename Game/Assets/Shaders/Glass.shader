@@ -25,6 +25,8 @@ Shader "Together/Glass"
             #pragma fragment frag
             #pragma multi_compile_instancing
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+            #include "Assets/Resources/Shaders/SkyCommon.hlsl"
+            half4 _TgLook2;     // the look on this computer (World/Looks.cs): y, real glass mirroring the sky of the moment
 
             CBUFFER_START(UnityPerMaterial)
                 half4 _Tint;
@@ -56,6 +58,15 @@ Shader "Together/Glass"
             {
                 half3 v = normalize(GetWorldSpaceViewDir(input.positionWS));
                 half fres = pow(1.0 - abs(dot(normalize(input.normalWS), v)), 3.0);
+                UNITY_BRANCH if (_TgLook2.y > 0.5)
+                {
+                    // real glass: almost nothing looking straight through, the sky of the moment mirrored more and more toward the edge
+                    half3 n = normalize(input.normalWS); n = dot(n, v) < 0 ? -n : n;
+                    half k = 1.0 - saturate(dot(n, v)); half f = 0.04 + 0.96 * k * k * k * k * k;
+                    half3 sky = tgSkyMirrored(reflect(-v, n), 0.0h);
+                    half ra = saturate(_Tint.a + f);
+                    return half4((sky * f + _Tint.rgb * _Tint.a) / max(ra, 1e-3), ra);
+                }
                 // two soft diagonal bands, as glass is drawn in animation
                 float t = (input.positionWS.x + input.positionWS.z) * 0.9 + input.positionWS.y * 1.4;
                 float band = smoothstep(0.42, 0.5, frac(t * 0.35)) * smoothstep(0.62, 0.54, frac(t * 0.35));

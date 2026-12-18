@@ -53,10 +53,10 @@ Shader "Together/Town"
                 if (glass) { glow = step(1 - _TgTownLit, (code - 1) / 199.0) * (0.55 + 0.4 * frac(code * 0.37)); paint = 0.92 + 0.12 * saturate(frac(flat2.x * 0.35 + flat2.y * 0.5) * 3 - 1.8); }
                 half3 light = townLight(i.ws, n, i.cs);
             #if defined(_SCREEN_SPACE_OCCLUSION)
-                half ao = smoothstep(0.25, 0.8, SampleAmbientOcclusion(GetNormalizedScreenSpaceUV(i.cs))); light *= lerp(half3(0.74, 0.66, 0.84), 1, ao);
+                half ao = smoothstep(0.25, 0.8, SampleAmbientOcclusion(GetNormalizedScreenSpaceUV(i.cs))); light *= lerp(lookShadeTint(half3(0.74, 0.66, 0.84)), 1, ao);
             #endif
                 half3 c = base * paint * light;
-                if (glass || pane > 0) { half3 v = normalize(_WorldSpaceCameraPos - i.ws); half fr = 0.08 + 0.5 * pow(1 - saturate(dot(n, v)), 4); c = lerp(c, _TgTownFar.rgb * 0.9 + 0.05, fr * (glass ? 1 : pane)); }
+                if (glass || pane > 0) { half3 v = normalize(_WorldSpaceCameraPos - i.ws); half fr = 0.08 + 0.5 * pow(1 - saturate(dot(n, v)), 4); half3 r = reflect(-v, n); half3 mirrored = _TgTownFar.rgb * 0.9 + 0.05; UNITY_BRANCH if (_TgLook2.y > 0.5) mirrored = townRealSky(normalize(half3(r.x, max(r.y, 0.03), r.z)), 0.05); c = lerp(c, mirrored, fr * (glass ? 1 : pane)); }
                 c += glow * _TgTownGlow.rgb;
                 if (!wall && code > 250.0) c += base * _TgTownGlow.rgb * 1.6;
                 return half4(townAir(c, i.ws), 1);

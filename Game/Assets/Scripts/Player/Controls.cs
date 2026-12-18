@@ -76,6 +76,7 @@ namespace Together.Player
             A("mood_dusk", "DUSK", "Host only", Bind.K(Key.F2)),
             A("mood_night", "NIGHT", "Host only", Bind.K(Key.F3)),
             A("mood_eerie", "EERIE", "Host only", Bind.K(Key.F4)),
+            A("look_next", "NEXT LOOK", "Painted, Realistic or Stylised: the light, air and colour on this computer (Game Settings, LOOK)", Bind.K(Key.F5)),
             A("menu", "MENU", "Esc always opens the menu as well", Bind.K(Key.Escape)),
         };
 

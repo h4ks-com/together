@@ -78,6 +78,7 @@ namespace Together.Cooking
             if (Together.Player.TradeTest.Role() != null) gameObject.AddComponent<Together.Player.TradeTest>();
             if (Together.Player.RewearTest.Role() != null) gameObject.AddComponent<Together.Player.RewearTest>();
             if (Together.Town.ViewTest.Role() != null) gameObject.AddComponent<Together.Town.ViewTest>();
+            if (Together.World.LookTest.Role() != null) gameObject.AddComponent<Together.World.LookTest>();
             if (Together.Player.OrbTest.Role() != null) gameObject.AddComponent<Together.Player.OrbTest>();
             if (Together.Player.GrowTest.Role() != null) gameObject.AddComponent<Together.Player.GrowTest>();
             if (RideThree.Role() != null) gameObject.AddComponent<RideThree>();

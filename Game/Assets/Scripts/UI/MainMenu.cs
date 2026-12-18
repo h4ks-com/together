@@ -239,6 +239,14 @@ namespace Together.UI
 
         // ------------------------------------------------------------------ pages
 
+        /// <summary>For tests: the rows of one page, by name and what each says (the page that was up comes back after).</summary>
+        public string[] RowsOf(string page)
+        {
+            var was = _page; Show(page);
+            var rows = _rows.Where(r => !r.divider).Select(r => r.label + (r.value != null ? " = " + r.value() : "")).ToArray();
+            Show(was); return rows;
+        }
+
         void Show(string page)
         {
             if (page != _page) _scroll = 0;
@@ -474,6 +482,8 @@ namespace Together.UI
                     Choice("FOOTSTEPS", () => Percent(Settings.Footsteps), () => Settings.Footsteps = Step(Settings.Footsteps, -0.1f), () => Settings.Footsteps = Step(Settings.Footsteps, 0.1f), null);
                     Choice("MOUSE SPEED", () => Settings.MouseSpeed.ToString("0.0"), () => Settings.MouseSpeed = Mathf.Max(0.2f, Settings.MouseSpeed - 0.1f), () => Settings.MouseSpeed = Mathf.Min(3f, Settings.MouseSpeed + 0.1f), null);
                     Toggle("FULLSCREEN", () => Screen.fullScreen, v => Screen.fullScreen = v);
+                    // the light, air and colour on this computer (World/Looks.cs); the NEXT LOOK key steps through them while playing
+                    Choice("LOOK", () => Together.World.Looks.Now.name + "  (" + Controls.Name("look_next") + ")", () => Together.World.Looks.Step(-1), () => Together.World.Looks.Step(1), () => Together.World.Looks.Step(1));
                     Button("CONTROLS", () => Show("controls"));
                     Button("RELAY", () => Show("relay"), () => RelaySummary());
                     Divider();

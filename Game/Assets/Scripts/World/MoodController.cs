@@ -75,8 +75,26 @@ namespace Together.World
                 LightmapSettings.lightmaps = maps;
             }
             if (LightmapSettings.lightProbes != null && m.probes != null && m.probes.Length == LightmapSettings.lightProbes.count)
-                LightmapSettings.lightProbes.bakedProbes = m.probes;
-            if (_grade != null) _grade.postExposure.Override(m.exposure);
+                LightmapSettings.lightProbes.bakedProbes = Looks.Probes(m.probes);
+            if (_grade != null) _grade.postExposure.Override(m.exposure + Looks.ExposureFor(m.name));
+        }
+
+        /// <summary>The look changed (Looks): the mood's fill light, baked light and exposure again, through it, at once.</summary>
+        public void Relight()
+        {
+            var m = Current != null ? library.Find(Current) : null;
+            if (m == null) return;
+            library.ApplyColours(m);
+            if (LightmapSettings.lightProbes != null && m.probes != null && m.probes.Length == LightmapSettings.lightProbes.count)
+                LightmapSettings.lightProbes.bakedProbes = Looks.Probes(m.probes);
+            if (_grade != null && !_busy) _grade.postExposure.Override(m.exposure + Looks.ExposureFor(m.name));
+        }
+
+        /// <summary>Only the exposure again (the eyes adjusting, indoors and out: LookRig).</summary>
+        public void Regrade()
+        {
+            var m = Current != null ? library.Find(Current) : null;
+            if (m != null && _grade != null && !_busy) _grade.postExposure.Override(m.exposure + Looks.ExposureFor(m.name));
         }
 
         IEnumerator Fade(Mood to)
@@ -91,10 +109,10 @@ namespace Together.World
             ApplyNow(to);
             for (float t = 0; t < 1f; t += Time.deltaTime / fadeSeconds)
             {
-                if (_grade != null) _grade.postExposure.Override(Mathf.Lerp(-7f, to.exposure, Mathf.SmoothStep(0, 1, t)));
+                if (_grade != null) _grade.postExposure.Override(Mathf.Lerp(-7f, to.exposure + Looks.ExposureFor(to.name), Mathf.SmoothStep(0, 1, t)));
                 yield return null;
             }
-            if (_grade != null) _grade.postExposure.Override(to.exposure);
+            if (_grade != null) _grade.postExposure.Override(to.exposure + Looks.ExposureFor(to.name));
             _busy = false;
             if (_pending != null && _pending != Current)      // another change arrived while this one was fading
             {

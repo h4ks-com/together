@@ -49,9 +49,9 @@ namespace Together.World
         public void ApplyColours(Mood m)
         {
             RenderSettings.ambientMode = AmbientMode.Flat;
-            RenderSettings.ambientLight = m.ambient;
+            RenderSettings.ambientLight = Looks.Fill(m.ambient);      // (through the look on this computer: Painted leaves it as it is)
             Shader.SetGlobalColor("_TgClothLight", m.clothLight);
-            Shader.SetGlobalColor("_TgAmbient", m.flatLight);
+            Shader.SetGlobalColor("_TgAmbient", Looks.Fill(m.flatLight));
             foreach (var x in lampMaterials) x.SetColor("_EmissionColor", m.lampEmission);
             foreach (var x in fairyMaterials) x.SetColor("_EmissionColor", m.fairyEmission);
             foreach (var x in windowMaterials) x.SetColor("_EmissionColor", m.windowEmission);
