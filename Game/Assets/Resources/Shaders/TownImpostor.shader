@@ -33,7 +33,7 @@ Shader "Together/TownImpostor"
         o.cs = TransformWorldToHClip(o.ws); o.uv = i.uv;
         o.fr = float4(floor(fa), floor(fe), frac(fa), frac(fe));
         o.rx = R._m00_m10_m20; o.ry = R._m01_m11_m21; o.rz = R._m02_m12_m22;
-        float tall = 2 * r / dist * _ScreenParams.y * 0.5 * UNITY_MATRIX_P._m11;      // how many pixels high the card is
+        float tall = 2 * r / dist * _ScreenParams.y * 0.5 * abs(UNITY_MATRIX_P._m11);      // how many pixels high the card is (abs: drawn into a picture first, the projection is upside down)
         o.lod = clamp(log2(_Px / max(tall, 1)), 0, _MaxLod);
         return o;
     }
@@ -44,7 +44,13 @@ Shader "Together/TownImpostor"
         float col = fmod(i.fr.x + (d < i.fr.z ? 1 : 0), 8), row = min(i.fr.y + (d2 < i.fr.w ? 1 : 0), 4);
         float2 a = (float2(col, row) + i.uv) / float2(8, 5);
         facing = SAMPLE_TEXTURE2D_LOD(_Normal, sampler_Normal, a, i.lod);
-        return SAMPLE_TEXTURE2D_LOD(_Albedo, sampler_Albedo, a, i.lod);
+        half4 c = SAMPLE_TEXTURE2D_LOD(_Albedo, sampler_Albedo, a, i.lod);
+        // the pictures were drawn on nothing, so their smaller copies (and the edges between pixels) are mixed with
+        // nothing: take the thing's own colour and facing back out of the mix
+        half cover = max(facing.a, 1e-3); c /= cover; facing.xyz /= cover;
+        // and keep a thin outline as wide as it was: the smaller the copy, the more each bit of cover counts
+        facing.a = saturate(facing.a * (1 + i.lod * 0.6));
+        return c;
     }
     ENDHLSL
     SubShader

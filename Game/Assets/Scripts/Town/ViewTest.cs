@@ -75,6 +75,16 @@ namespace Together.Town
                 float pxPerRad = 1080f / ((cam != null ? cam.fieldOfView : 60) * Mathf.Deg2Rad);      // (on a 1080-line screen)
                 foreach (var l in t.things.Census(eye, me.transform.position, reach, pxPerRad).Split('\n')) if (l.Length > 0) Log("things: " + l);
                 foreach (var l in Others(eye, reach, t.transform)) Log("other: " + l);
+                int px = 0; yield return Pictures(eye, at, n => px = n); Log($"far-off pictures on screen: {px} pixels of {PW * PH}");
+            }
+            // one of each kind that is often far off, alone: how many pixels its picture covers (it must show)
+            foreach (var (kind, away) in new[] { ("street_tree_maple", 55f), ("city_footbridge_span", 50f), ("city_footbridge_span", 90f), ("city_footbridge_span", 250f), ("street_tree_maple", 150f), ("street_tree_maple", 400f), ("city_cypress", 300f), ("city_lamp_prom", 120f), ("city_bridge_arch", 600f) })
+            {
+                var p = t.Plan.props.Where(q => q.kind == kind).OrderBy(q => (W(q.x, q.y, 0) - me.transform.position).sqrMagnitude).FirstOrDefault(); if (p == null) continue;
+                var at = W(p.x, p.y, p.afloat ? p.up : t.Land.At(p.P) + p.up) + Vector3.up * 2; var eye = at + (W(13, 11, 0) - at).Flat() * away + Vector3.up * Mathf.Max(6, away * 0.05f);
+                _hold = eye; _look = Quaternion.LookRotation(at - eye); yield return new WaitForSeconds(1.5f);
+                var k = t.things.KindOf(kind); bool close = k != null && away < k.Value.nearTo; int px = 0; yield return Pictures(eye, at, n => px = n, true, close);
+                Log($"one {kind} from {away:0} m: its {(close ? "close copy" : "picture")} covers {px} pixels{(px < 4 ? " - NOT SHOWING" : "")}");
             }
             _hold = null; Log("done");
         }
@@ -98,6 +108,27 @@ namespace Together.Town
         }
 
         /// <summary>The picture as numbers: how colourful, how bright, how much contrast (whole, and the lower two thirds).</summary>
+        const int PW = 640, PH = 360;
+        /// <summary>How many pixels the far-off pictures cover in this view: drawn with them and without (time held still
+        /// between, so water and clouds do not count). middle: only the middle fifth of the view.</summary>
+        static IEnumerator Pictures(Vector3 eye, Vector3 at, System.Action<int> got, bool middle = false, bool copies = false)
+        {
+            float was = Time.timeScale; Time.timeScale = 0; yield return null;
+            Color32[] Shot()
+            {
+                var main = Camera.main; var go = new GameObject("picture probe"); var c = go.AddComponent<Camera>(); c.CopyFrom(main);
+                var rt = new RenderTexture(PW, PH, 24); c.targetTexture = rt; c.transform.SetPositionAndRotation(eye, Quaternion.LookRotation(at - eye)); c.Render();
+                RenderTexture.active = rt; var tx = new Texture2D(PW, PH, TextureFormat.RGB24, false); tx.ReadPixels(new Rect(0, 0, PW, PH), 0, 0); tx.Apply(); RenderTexture.active = null;
+                var p = tx.GetPixels32(); Destroy(rt); Destroy(tx); Destroy(go); return p;
+            }
+            var with = Shot(); if (copies) TownThings.NoCopies = true; else TownThings.NoPictures = true; yield return null; yield return null; var without = Shot(); TownThings.NoPictures = TownThings.NoCopies = false; Time.timeScale = was;
+            int n = 0; for (int y = 0; y < PH; y++) for (int x = 0; x < PW; x++)
+            {
+                if (middle && (x < PW * 0.4f || x > PW * 0.6f || y < PH * 0.3f || y > PH * 0.7f)) continue;
+                var a = with[y * PW + x]; var b = without[y * PW + x]; if (Mathf.Abs(a.r - b.r) + Mathf.Abs(a.g - b.g) + Mathf.Abs(a.b - b.b) > 24) n++;
+            }
+            got(n);
+        }
         static string Colour(Vector3 eye, Vector3 at)
         {
             var main = Camera.main; if (main == null) return "no camera"; var go = new GameObject("view probe"); var c = go.AddComponent<Camera>(); c.CopyFrom(main);

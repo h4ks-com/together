@@ -96,6 +96,11 @@ namespace Together.Town
 
         static void Seen(Item i, bool on) { foreach (var r in i.real.GetComponentsInChildren<Renderer>()) if (r.enabled != on) r.enabled = on; }
 
+        /// <summary>For the test: leave the far-off pictures (NoPictures) or the close copies drawn many at once (NoCopies) out,
+        /// to count what they add to the screen.</summary>
+        public static bool NoPictures, NoCopies;
+        /// <summary>For the test: how near a kind is drawn as its close copy, and whether it has far-off pictures.</summary>
+        public (float nearTo, bool picture)? KindOf(string id) => _kinds.TryGetValue(id, out var k) ? (k.nearTo, k.imp != null) : ((float, bool)?)null;
         void Update()
         {
             if (!Town.Ready) return;
@@ -121,10 +126,11 @@ namespace Together.Town
             var rs = rp; rs.shadowCastingMode = ShadowCastingMode.On; rs.worldBounds = new Bounds(eye, Vector3.one * 420);
             foreach (var k in _kinds.Values)
             {
+                if (NoCopies) continue;
                 for (int s = 0; s < k.na; s += 500) Graphics.RenderMeshInstanced(k.gone > 1e5f ? new RenderParams(_mat) { worldBounds = rp.worldBounds, shadowCastingMode = ShadowCastingMode.On, receiveShadows = true } : rs, k.near, 0, k.a, Mathf.Min(500, k.na - s), s);
                 for (int s = 0; s < k.nc; s += 500) Graphics.RenderMeshInstanced(rs, k.far, 0, k.c, Mathf.Min(500, k.nc - s), s);
                 for (int s = 0; s < k.nb; s += 500) Graphics.RenderMeshInstanced(rp, k.far, 0, k.b, Mathf.Min(500, k.nb - s), s);
-                if (k.nd > 0) { var ri = new RenderParams(Impostor.Material) { worldBounds = rp.worldBounds, matProps = k.imp.props, shadowCastingMode = ShadowCastingMode.Off, receiveShadows = false }; for (int s = 0; s < k.nd; s += 500) Graphics.RenderMeshInstanced(ri, Impostor.Card, 0, k.d, Mathf.Min(500, k.nd - s), s); }
+                if (k.nd > 0 && !NoPictures) { var ri = new RenderParams(Impostor.Material) { worldBounds = rp.worldBounds, matProps = k.imp.props, shadowCastingMode = ShadowCastingMode.Off, receiveShadows = false }; for (int s = 0; s < k.nd; s += 500) Graphics.RenderMeshInstanced(ri, Impostor.Card, 0, k.d, Mathf.Min(500, k.nd - s), s); }
             }
         }
 

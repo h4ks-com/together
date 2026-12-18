@@ -14,7 +14,7 @@ namespace Together.Town
         public RenderTexture colour, facing; public MaterialPropertyBlock props; public float radius; public int px;
         static Material _bake, _draw; static Mesh _card;
 
-        public static Material Material => _draw != null ? _draw : (_draw = new Material(Resources.Load<Shader>("Shaders/TownImpostor")) { enableInstancing = true, name = "town impostors" });
+        public static Material Material { get { if (_draw == null) { _draw = Town.Instanced("Shaders/TownImpostorInstanced", "Shaders/TownImpostor"); _draw.name = "town impostors"; } return _draw; } }
         public static Mesh Card
         {
             get

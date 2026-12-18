@@ -85,7 +85,7 @@ namespace Together.Town
 
         void Materials()
         {
-            _town = new Material(Resources.Load<Shader>("Shaders/Town")) { enableInstancing = true }; HouseMaterials();
+            _town = Instanced("Shaders/TownInstanced", "Shaders/Town"); HouseMaterials();
             _dress = new Material(_town) { name = "far-off dress" }; _dress.EnableKeyword("TG_DRESS");
             var sh = Resources.Load<Shader>("Shaders/TownGround"); _ground = new Material(sh);
             var t = new Texture2D(TownLand.MW, TownLand.MH, TextureFormat.RGBA32, false, true) { wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear, name = "where the paving is" };
@@ -96,6 +96,14 @@ namespace Together.Town
             _sea = Water.Make(new Color(0.42f, 0.80f, 0.80f), new Color(0.08f, 0.36f, 0.50f), 5.5f, 0.5f); _sea.SetFloat("_Wave", Swell); _sea.SetFloat("_Foam", 0.22f); _sea.SetFloat("_Net", 0.45f); _sea.SetFloat("_Max", 0.94f);
         }
         Texture2D _ctl;
+        /// <summary>A material for things drawn many at once (Graphics.RenderMeshInstanced), made from a saved one: a build keeps a
+        /// shader's many-at-once version only when a saved material asks for it, and these are otherwise only made in play (so
+        /// until 2026-12-18 nothing of the town's beyond 42 m was drawn at all).</summary>
+        public static Material Instanced(string saved, string shader)
+        {
+            var m = Resources.Load<Material>(saved); if (m == null) Debug.LogWarning("[Town] no saved material " + saved + ": far-off things may not show");
+            return m != null ? new Material(m) { enableInstancing = true } : new Material(Resources.Load<Shader>(shader)) { enableInstancing = true };
+        }
         public void Repaint() { if (_ctl == null) return; _ctl.SetPixels32(Land.map); _ctl.Apply(false, false); }
 
         IEnumerator LayGround(HashSet<(int, int)> only)
