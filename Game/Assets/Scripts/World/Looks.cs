@@ -52,6 +52,8 @@ namespace Together.World
             public Vector4 cel;
             // ink lines round shapes: x how much further they reach (times), y how much thicker (px), z stronger, w darker (→ _TgInk)
             public Vector4 ink;
+            /// <summary>Each edge inked on one side only: one clean line, never a pair (→ _TgInk2.x).</summary>
+            public bool inkOneSide;
             /// <summary>The anime sky: tall billowing clouds along the horizon, crisp clouds overhead, a deeper sky (0..1).</summary>
             public float skyAnime;
             /// <summary>Sun rays: shafts of light from the sun through gaps (0: none), and how strong at dusk, times.</summary>
@@ -94,7 +96,9 @@ namespace Together.World
             surface = new Vector4(0, 0, 1f, 0),
             liveSky = true,
             cel = new Vector4(1f, 0.5f, 0.6f, 0.75f),
-            ink = new Vector4(3.5f, 0.6f, 0.1f, 1f),
+            // (her look 2026-12-18: the first lines, +0.6 px and inked on both sides of every edge, were far too thick and
+            // doubled on rails, stair edges and wall ends: now a single line a pixel wide at 1080 lines)
+            ink = new Vector4(3.5f, -0.25f, 0.1f, 1f), inkOneSide = true,
             skyAnime = 1f,
             rays = 0.55f, raysDusk = 1.5f,
             flare = 0.6f,

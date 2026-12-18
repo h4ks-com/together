@@ -120,6 +120,20 @@ namespace Together.World
                         var plain = Pixels(eye, look);
                         Y.ink = ink; rig.Refresh(); yield return null;
                         float lines = Darker(plain, bold, 0.06f);
+                        // how wide the lines are: the picture with no lines at all, against Stylised's and Painted's own
+                        Shader.SetGlobalVector("_TgInk", new Vector4(0, 0, -10f, 0)); yield return null;
+                        var none = Pixels(eye, look);
+                        rig.Refresh(); yield return null; yield return null;
+                        Looks.Set("painted"); yield return null; yield return null;
+                        var paintedLines = Pixels(eye, look);
+                        Shader.SetGlobalVector("_TgInk", new Vector4(0, 0, -10f, 0)); yield return null;
+                        var paintedNone = Pixels(eye, look);
+                        Shader.SetGlobalVector("_TgInk", Vector4.zero); yield return null;
+                        var (wy, ny) = LineWidth(none, bold); var (wp, np) = LineWidth(paintedNone, paintedLines);
+                        var sky = Stripes(bold); var skyP = Stripes(paintedLines);
+                        Log($"{mood}, {name}: lines {wp:0.00} px wide in Painted ({np:0.00%} of the picture), {wy:0.00} px in Stylised ({ny:0.00%}), at {PW}x{PH}; thin flat slivers in the top of the picture: Painted {skyP:0.000}%, Stylised {sky:0.000}%");
+                        if (np > 0.0005f && ny > 0.0005f) Check(wy < wp * 0.8f, $"{mood}, {name}: Stylised's lines are thinner than Painted's ({wp:0.00} -> {wy:0.00} px)");
+                        if (name != "in her house") Check(sky < skyP + 0.15f, $"{mood}, {name}: Stylised's sky has no flat stripes (thin flat slivers: Painted {skyP:0.000}% of the top of the picture, Stylised {sky:0.000}%)");
                         // (from 60 m up the town in view is mostly over 130 m off, where the lines have faded out: far off is painted, not drawn)
                         if (name == "60 m over her street") Log($"{mood}, {name}: Stylised's ink lines alone ink {lines:0.00%} of the picture (most of it is beyond their reach)");
                         else Check(lines > 0.001f, $"{mood}, {name}: Stylised's ink lines are bolder and reach further than Painted's ({lines:0.00%} of the picture inked by them alone)");
@@ -290,6 +304,47 @@ namespace Together.World
             }
             s.edges = e / (float)((PW - 1) * (PH - 1));
             return s;
+        }
+
+        /// <summary>How wide the lines are (pixels): where b is darker than a (the same picture without lines), the shorter of the
+        /// run across and the run down through each line pixel, averaged; and the share of the picture that is line.</summary>
+        static (float width, float share) LineWidth(Color[] a, Color[] b)
+        {
+            var line = new bool[a.Length]; int n = 0;
+            for (int i = 0; i < a.Length; i++) if (a[i].grayscale - b[i].grayscale > 0.06f) { line[i] = true; n++; }
+            if (n == 0) return (0, 0);
+            var across = new int[a.Length]; var down = new int[a.Length];
+            for (int y = 0; y < PH; y++) for (int x = 0; x < PW; )
+            {
+                if (!line[y * PW + x]) { x++; continue; }
+                int s = x; while (x < PW && line[y * PW + x]) x++;
+                for (int i = s; i < x; i++) across[y * PW + i] = x - s;
+            }
+            for (int x = 0; x < PW; x++) for (int y = 0; y < PH; )
+            {
+                if (!line[y * PW + x]) { y++; continue; }
+                int s = y; while (y < PH && line[y * PW + x]) y++;
+                for (int i = s; i < y; i++) down[i * PW + x] = y - s;
+            }
+            double sum = 0; for (int i = 0; i < a.Length; i++) if (line[i]) sum += Mathf.Min(across[i], down[i]);
+            return ((float)(sum / n), n / (float)a.Length);
+        }
+
+        /// <summary>In the sky (pixels at the far plane are not known here, so: the top 45% of the picture), sharp changes from
+        /// one row to the next against sharp changes along a row. Flat horizontal stripes make the first far outnumber the second.</summary>
+        static float Stripes(Color[] p)
+        {
+            // a sliver: a pixel brighter (or darker) than both the row above and the row below, but like its neighbours along
+            // its own row; flat stripes are made of them, round cloud edges and the horizon (a step, not a sliver) are not
+            int slivers = 0, n = 0;
+            for (int y = PH * 55 / 100 + 1; y < PH - 1; y++) for (int x = 1; x < PW - 1; x++)
+            {
+                float g = p[y * PW + x].grayscale, up = p[(y + 1) * PW + x].grayscale, dn = p[(y - 1) * PW + x].grayscale;
+                float l = p[y * PW + x - 1].grayscale, r = p[y * PW + x + 1].grayscale;
+                bool thin = ((g - up > 0.025f && g - dn > 0.025f) || (up - g > 0.025f && dn - g > 0.025f)) && Mathf.Abs(g - l) < 0.012f && Mathf.Abs(g - r) < 0.012f;
+                if (thin) slivers++; n++;
+            }
+            return slivers * 100f / Mathf.Max(1, n);      // (per cent of the sky)
         }
 
         /// <summary>The share of the picture at least by this much darker in b than in a.</summary>

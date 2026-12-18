@@ -30,29 +30,56 @@ float tgsky_fbm(float2 p)
     return v;
 }
 
-// the anime look's clouds: heaps piled along the horizon (their tops rising and falling round the compass, their edges
-// billowing), lit white on top and toward the sun, shaded blue-violet beneath, with a hard line between the two, as
-// painted in anime films. a: how much of this direction they cover.
+// the anime look's clouds along the horizon: towering heaps, some low and broad, a few tall, with gaps of open sky between.
+// Each heap is a pile of round bulges, wide at its foot and smaller toward its crown, swaying a little side to side; the
+// bulge standing furthest out toward the eye is the one seen, so every bulge has its own rounded outline. Each is lit on
+// the side toward the sun with a hard line into blue-violet shade, glows round its rim when the sun is behind the heap,
+// and the feet are lost in the haze. Returns the colour, and how much of this direction they cover.
+#define TGSKY_HEAP_CELLS 26.0
+#define TGSKY_HEAP_LOBES 8
 half4 tgsky_heaps(float3 d, float3 sun, half3 lit, half3 shade, half3 low, half amount, float time)
 {
     float el = d.y;
-    if (el < -0.02 || el > 0.42) return 0;
+    if (el < -0.03 || el > 0.56) return 0;
     float2 hd = normalize(d.xz + float2(1e-5, 0));
-    float2 at = hd * 5.0 + float2(time * 0.0005, 0);
-    float heap = tgsky_fbm(at + 3.1);
-    float top = max(0, heap - 0.47) * (0.55 + 0.9 * amount) + 0.012 * amount;                  // how high the heap stands here
-    float bill = tgsky_fbm(hd * 38.0 + float2(el * 24.0, 1.7));                                   // the round bulges on its edge
-    float edge = top + (bill - 0.5) * 0.045 * saturate(top * 12.0);
-    float inside = smoothstep(edge + 0.0025, edge - 0.0025, el) * smoothstep(-0.02, 0.0, el) * step(0.004, top);
-    if (inside <= 0) return 0;
-    float hf = saturate(el / max(top, 0.01));
-    float toward = dot(hd, normalize(sun.xz + float2(1e-5, 0))) * saturate(1.0 - sun.y * 1.2);
-    float lump = tgsky_fbm(hd * 16.0 + float2(el * 46.0, 7.7));
-    float l = smoothstep(0.47, 0.53, hf * 0.62 + lump * 0.42 + toward * 0.12);                   // lit or in shade: a hard line
-    half3 c = lerp(shade, lit, l);
-    c = lerp(low, c, smoothstep(0.0, 0.35, hf) * 0.6 + 0.4);                                     // the feet lost in the haze
-    c += lit * 0.35 * smoothstep(0.9, 1.0, toward) * (1.0 - smoothstep(0.75, 1.0, hf * 0.5 + l * 0.5));   // the edge facing the sun glows
-    return half4(c, inside);
+    float x = (atan2(hd.x, hd.y) / 6.28318 + 0.5 + time * 0.000015) * TGSKY_HEAP_CELLS;     // round the compass, in heaps; drifting
+    float k0 = floor(x);
+    float cellAngle = 6.28318 / TGSKY_HEAP_CELLS, across = cellAngle * sqrt(saturate(1.0 - el * el));
+    float best = -1.0, cover = 0.0; float3 nb = float3(0, 0, 1);
+    [unroll] for (int c = -1; c <= 1; c++)
+    {
+        float k = k0 + c, kk = fmod(k + TGSKY_HEAP_CELLS, TGSKY_HEAP_CELLS);
+        if (tgsky_hash1(kk * 1.71 + 0.3) < 0.3) continue;                                            // open sky here
+        float r1 = tgsky_hash1(kk * 3.13 + 1.0), r2 = tgsky_hash1(kk * 5.37 + 2.0);
+        float h = (0.045 + 0.24 * r1 * r2) * (0.6 + 0.8 * amount);                                    // how tall (as a rise of the eye)
+        float w = 0.3 + 0.25 * tgsky_hash1(kk * 7.71 + 3.0);                                         // how broad its foot (in heaps)
+        float cx = k + 0.5 + (tgsky_hash1(kk * 9.13 + 4.0) - 0.5) * 0.35;
+        [unroll] for (int j = 0; j < TGSKY_HEAP_LOBES; j++)
+        {
+            float f = j / (TGSKY_HEAP_LOBES - 1.0);
+            float rj = tgsky_hash1(kk * 13.7 + j * 1.37), sj = tgsky_hash1(kk * 17.3 + j * 2.11);
+            float ly = h * (0.08 + 0.8 * f + (sj - 0.5) * 0.12);
+            float lx = cx + (rj - 0.5) * w * 1.6 * (1.0 - 0.55 * f);
+            float R = h * (0.42 - 0.22 * f) * (0.85 + 0.3 * sj) + 0.008;
+            float dx = (x - lx) * across, dy = el - ly;
+            float q = 1.0 - (dx * dx + dy * dy) / (R * R);
+            if (q <= 0) continue;
+            cover = max(cover, q);
+            float z = sqrt(q) * R;                                                                    // how far this bulge stands out
+            if (z > best) { best = z; nb = float3(dx / R, dy / R, sqrt(q)); }
+        }
+    }
+    if (best < 0) return 0;
+    // the bulge's facing in the world: across the sky, up, and back toward the eye
+    float3 right = float3(hd.y, 0, -hd.x);
+    float3 nW = normalize(right * nb.x + float3(0, 1, 0) * nb.y - d * nb.z);
+    float3 sd = normalize(sun);
+    half l = smoothstep(-0.03, 0.05, dot(nW, sd) + 0.12);                                             // lit or in shade: a hard line
+    half3 col = lerp(shade, lit, l);
+    half behind = saturate(dot(d, sd));                                                               // the sun behind the heap
+    col += lit * 0.55 * pow(behind, 6.0) * pow(1.0 - nb.z, 2.0);                                       // its rim glows
+    col = lerp(low, col, 0.4 + 0.6 * smoothstep(-0.02, 0.07, el));                                    // the feet lost in the haze
+    return half4(col, smoothstep(0.0, 0.05, cover) * smoothstep(-0.03, 0.0, el));
 }
 
 // one layer of skyline; returns coverage in a and colour in rgb
@@ -115,12 +142,16 @@ half3 tgSkyColour(TgSky s, float3 d, bool nearCity, float time)
         float shadeN = tgsky_fbm(uv + float2(0.11, 0.17));
         if (anime)
         {
-            // crisp-edged clouds, white where lit and blue-violet in shade, with a hard line between
+            // crisp-edged clouds overhead, white where lit and blue-violet in shade, with a hard line between; toward the
+            // horizon the layer is seen so slantwise that crisp edges would turn into thin streaks, so there they soften
+            // and fade, and the heaps take over
             float c0 = 0.8 - s.cloudAmount * 0.55;
-            float cover = smoothstep(c0, c0 + 0.02, n);
+            float slant = 1.0 - smoothstep(0.1, 0.4, el);
+            float cover = smoothstep(c0, c0 + 0.02 + 0.13 * slant, n);
             half3 shadeC = lerp(s.cloudShade, s.zenith, 0.3) * 0.95;
-            half3 cc = lerp(shadeC, s.cloudColor * 1.04, smoothstep(0.5, 0.53, shadeN + sd * 0.25 + (n - c0) * 0.8));
-            col = lerp(col, cc, cover * smoothstep(0.02, 0.12, el) * (1.0 - 0.75 * s.aloft));
+            float tone = 0.03 + 0.15 * slant;
+            half3 cc = lerp(shadeC, s.cloudColor * 1.04, smoothstep(0.5 - tone, 0.5 + tone, shadeN + sd * 0.25 + (n - c0) * 0.8));
+            col = lerp(col, cc, cover * smoothstep(0.06, 0.24, el) * (1.0 - 0.75 * s.aloft));
         }
         else
         {

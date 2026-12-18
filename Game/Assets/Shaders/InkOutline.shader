@@ -40,10 +40,24 @@ Shader "Together/InkOutline"
             // the look on this computer (World/Looks.cs), all nought in Painted: x how much further the lines reach (times),
             // y how much thicker (pixels), z how much stronger, w how much darker the ink
             half4 _TgInk;
+            // x: each edge inked on one side only (the anime look: one clean line instead of a pair, so thin rails and
+            // bevelled corners do not turn into heavy bars or double lines); 0 in Painted
+            half4 _TgInk2;
 
             float eyeDepth(float2 uv)
             {
                 return LinearEyeDepth(SampleSceneDepth(uv), _ZBufferParams);
+            }
+
+            // a crease on one side only: the normal a step and two steps further along differs, and the surface there is not
+            // something standing in front (that is an outline, drawn on the nearer thing's own rim)
+            float creaseAhead(float2 uv, float2 dir, half3 n, float d, float threshold)
+            {
+                float da = eyeDepth(uv + dir);
+                if ((d - da) / max(d, 0.001) > threshold) return 0;
+                half3 a = SampleSceneNormals(uv + dir);
+                half3 b = SampleSceneNormals(uv + dir * 2.0);
+                return min(length(a - n), length(b - n));
             }
 
             // A crease in one direction: the normal must stay different at one step AND two steps out.
@@ -78,11 +92,21 @@ Shader "Together/InkOutline"
                 half3 nVS = mul((float3x3)UNITY_MATRIX_V, n);
                 float grazing = 1.0 - saturate(dot(nVS, -viewDirVS));
                 float threshold = _DepthThreshold * (1.0 + grazing * grazing * 12.0);
-                float depthDiff = (abs(d0 - d1) + abs(d2 - d3)) / max(d, 0.001);
+                float depthDiff, c;
+                UNITY_BRANCH if (_TgInk2.x > 0.5)
+                {
+                    // one side only: an outline sits on the nearer thing's own rim (something further off just beside it),
+                    // a crease on the side before it
+                    depthDiff = (max(max(d0, d1), max(d2, d3)) - d) / max(d, 0.001);
+                    c = max(creaseAhead(uv, float2(px.x, 0), n, d, threshold), creaseAhead(uv, float2(0, px.y), n, d, threshold));
+                }
+                else
+                {
+                    depthDiff = (abs(d0 - d1) + abs(d2 - d3)) / max(d, 0.001);
+                    c = max(max(creaseAlong(uv, float2(px.x, 0), n), creaseAlong(uv, float2(-px.x, 0), n)),
+                            max(creaseAlong(uv, float2(0, px.y), n), creaseAlong(uv, float2(0, -px.y), n)));
+                }
                 float depthEdge = smoothstep(threshold, threshold * 2.0, depthDiff);
-
-                float c = max(max(creaseAlong(uv, float2(px.x, 0), n), creaseAlong(uv, float2(-px.x, 0), n)),
-                              max(creaseAlong(uv, float2(0, px.y), n), creaseAlong(uv, float2(0, -px.y), n)));
                 float normalEdge = smoothstep(_NormalThreshold, _NormalThreshold * 1.5, c);
 
                 float edge = saturate(max(depthEdge, normalEdge));

@@ -34,7 +34,7 @@ namespace Together.World
         float _sunIntensity, _sunStrength; Color _sunColour; Quaternion _sunTurn; SoftShadowQuality _sunSoft;
         string _mood; bool _dirty = true; int _skyFrame = -1;
         static readonly int LookId = Shader.PropertyToID("_TgLook"), Look2Id = Shader.PropertyToID("_TgLook2");
-        static readonly int CelId = Shader.PropertyToID("_TgCel"), InkId = Shader.PropertyToID("_TgInk"), SkyAnimeId = Shader.PropertyToID("_TgSkyAnime");
+        static readonly int CelId = Shader.PropertyToID("_TgCel"), InkId = Shader.PropertyToID("_TgInk"), Ink2Id = Shader.PropertyToID("_TgInk2"), SkyAnimeId = Shader.PropertyToID("_TgSkyAnime");
         static readonly (string from, int to)[] SkyColours =
         {
             ("_Zenith", Shader.PropertyToID("_TgSkyZenith")), ("_Horizon", Shader.PropertyToID("_TgSkyHorizon")), ("_Ground", Shader.PropertyToID("_TgSkyGround")),
@@ -164,6 +164,7 @@ namespace Together.World
             Shader.SetGlobalVector(Look2Id, L.surface);
             Shader.SetGlobalVector(CelId, L.cel);
             Shader.SetGlobalVector(InkId, L.ink);
+            Shader.SetGlobalVector(Ink2Id, new Vector4(L.inkOneSide ? 1 : 0, 0, 0, 0));
             Shader.SetGlobalFloat(SkyAnimeId, L.skyAnime);
 
             // ---- the sun
