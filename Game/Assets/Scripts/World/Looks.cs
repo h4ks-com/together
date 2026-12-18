@@ -84,7 +84,7 @@ namespace Together.World
 
         public static readonly Look Stylised = new Look
         {
-            id = "stylised", name = "Stylised", words = "Anime: very rich colour, cel shading and ink lines, tall glowing clouds, sun rays and lens flares",
+            id = "stylised", name = "Stylised", words = "Anime: very rich colour, cel shading and ink lines, crisp clouds, sun rays and lens flares",
             tonemap = TonemappingMode.Neutral, exposure = -0.1f, contrast = 32f, saturation = 75f, temperature = 4f, tint = 3f,
             bloom = 1.25f, bloomThreshold = 1f, bloomScatter = 0.75f, bloomTint = new Color(1f, 0.93f, 0.95f), vignette = 0.12f,
             lift = new Vector4(0.98f, 0.96f, 1.04f, 0.01f), gain = new Vector4(1.02f, 1f, 0.98f, 0.02f),
