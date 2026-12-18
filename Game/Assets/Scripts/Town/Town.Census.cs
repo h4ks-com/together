@@ -19,7 +19,7 @@ namespace Together.Town
                 float d = Distance(h, eye); int band = Band(d);
                 var m = h.mf != null ? h.mf.sharedMesh : null; bool on = h.mr != null && h.mr.enabled && m != null; string how;
                 if (h.lod != null) how = !on ? "block" : m == h.lod[3] ? "full" : m == h.lod[2] ? "good" : m == h.lod[1] ? "plain" : m == h.lod[0] ? "plainest" : "other";
-                else how = !on ? "block" : m == h.near ? "near" : m == h.mid ? "mid" : "other";
+                else how = !on ? "far shape" : m == h.near ? "near" : m == h.mid ? "mid" : "other";
                 if (!n.TryGetValue(band, out var c)) n[band] = c = new Dictionary<string, int>();
                 c[how] = c.TryGetValue(how, out var k) ? k + 1 : 1;
             }

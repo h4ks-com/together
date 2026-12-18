@@ -71,7 +71,7 @@ namespace Together.Town
                 int f0 = Time.frameCount; float f1 = Time.realtimeSinceStartup; yield return new WaitForSeconds(1.5f); float ms = (Time.realtimeSinceStartup - f1) * 1000f / Mathf.Max(1, Time.frameCount - f0);
                 var cam = Camera.main; float reach = cam != null ? cam.farClipPlane : 0;
                 Log($"== {name}: eye {eye.x:0},{eye.y:0},{eye.z:0}; far clip {reach:0} m; {ms:0.0} ms a frame; {Colour(eye, at)}");
-                Log("buildings: " + now);
+                Log("buildings: " + now); Log("drawn: " + t.Shown());
                 float pxPerRad = 1080f / ((cam != null ? cam.fieldOfView : 60) * Mathf.Deg2Rad);      // (on a 1080-line screen)
                 foreach (var l in t.things.Census(eye, me.transform.position, reach, pxPerRad).Split('\n')) if (l.Length > 0) Log("things: " + l);
                 foreach (var l in Others(eye, reach, t.transform)) Log("other: " + l);

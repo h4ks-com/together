@@ -36,7 +36,7 @@ namespace Together.Town
         }
         public static bool Blind => SystemInfo.graphicsDeviceType == GraphicsDeviceType.Null;
 
-        Material _town, _ground, _quay, _sea; PlanDoc.Rect4 _hole; Transform _groundRoot, _bodies;
+        Material _town, _dress, _ground, _quay, _sea; PlanDoc.Rect4 _hole; Transform _groundRoot, _bodies;
         readonly Dictionary<(int, int), GameObject> _tiles = new Dictionary<(int, int), GameObject>();
         class House { public TownPlan.Building b; public GameObject go; public BoxCollider box; public MeshFilter mf; public MeshRenderer mr; public Mesh mid, near; public bool midAsked, nearAsked, hidden; public Vector3 at; public float seen; public Mesh[] lod; public bool[] ask; public List<Spot> spots; public GameObject extras; public MeshFilter shade; }
         readonly Dictionary<string, House> _houses = new Dictionary<string, House>(); List<House> _list = new List<House>();
@@ -66,7 +66,13 @@ namespace Together.Town
             yield return LayGround(null);
             foreach (var b in Plan.buildings) Stand(b); var steps = new Dictionary<string, List<Spot>>(); var walk = Task.Run(() => { var got = new List<Spot>[Plan.buildings.Count]; var list = Plan.buildings.ToArray(); Parallel.For(0, list.Length, i => { if (Built(list[i])) got[i] = StepsOf(list[i]); }); for (int i = 0; i < list.Length; i++) if (got[i] != null) steps[list[i].id] = got[i]; }); while (!walk.IsCompleted) yield return null;
             for (int i = 0; i < _list.Count; i++) { Solid(_list[i], steps.TryGetValue(_list[i].b.id, out var st) ? st : null); if (i % 120 == 119) yield return null; }
-            if (!Blind) { foreach (var g in Plan.buildings.GroupBy(FarOf).ToList()) { var job = Task.Run(() => FarMesh(g.ToList())); while (!job.IsCompleted) yield return null; SetFar(g.Key, job.Result); } Sea(); }
+            if (!Blind)
+            {
+                // every tile's far-off shapes thought out side by side, each put up as soon as it is ready
+                var jobs = Plan.buildings.GroupBy(FarOf).Select(g => { var l = g.ToList(); return (k: g.Key, job: Task.Run(() => FarMesh(l))); }).ToList();
+                while (jobs.Count > 0) { for (int i = jobs.Count - 1; i >= 0; i--) if (jobs[i].job.IsCompleted) { SetFar(jobs[i].k, jobs[i].job.Result.body, jobs[i].job.Result.dress); jobs.RemoveAt(i); } if (jobs.Count > 0) yield return null; }
+                Sea();
+            }
             Deep();
             things = gameObject.AddComponent<TownThings>(); things.Begin(this, _town);
             Water.Bodies.Add(this); Street.Changed += StreetMoved; Ready = true; TownEdits.Ready(); ClearHills();
@@ -80,6 +86,7 @@ namespace Together.Town
         void Materials()
         {
             _town = new Material(Resources.Load<Shader>("Shaders/Town")) { enableInstancing = true }; HouseMaterials();
+            _dress = new Material(_town) { name = "far-off dress" }; _dress.EnableKeyword("TG_DRESS");
             var sh = Resources.Load<Shader>("Shaders/TownGround"); _ground = new Material(sh);
             var t = new Texture2D(TownLand.MW, TownLand.MH, TextureFormat.RGBA32, false, true) { wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear, name = "where the paving is" };
             t.SetPixels32(Land.map); t.Apply(false, false); _ctl = t;
@@ -107,11 +114,22 @@ namespace Together.Town
             }
         }
 
-        static TownMesh FarMesh(List<TownPlan.Building> bs) { var m = new TownMesh(); foreach (var b in bs) if (!Built(b)) TownKit.Body(m, b, Where(b)); return m; }
-        void SetFar((int, int) k, TownMesh m)
+        /// <summary>A tile's far-off shapes: every kit building's plain shape, and its dress (TownKit.Far.cs).</summary>
+        (TownMesh body, TownMesh dress) FarMesh(List<TownPlan.Building> bs)
         {
-            if (!_far.TryGetValue(k, out var go)) { go = new GameObject($"Far {k}"); go.transform.SetParent(_bodies, false); go.AddComponent<MeshFilter>(); var r = go.AddComponent<MeshRenderer>(); r.sharedMaterial = _town; r.shadowCastingMode = ShadowCastingMode.Off; _far[k] = go; }
+            var m = new TownMesh(); var d = new TownMesh { d = new List<Vector4>() };
+            foreach (var b in bs) if (!Built(b)) { var at = Where(b); TownKit.Body(m, b, at); TownKit.Dress(d, b, at, Hidden(b)); }
+            d.Pack(); return (m, d);
+        }
+        void SetFar((int, int) k, TownMesh m, TownMesh dress)
+        {
+            if (!_far.TryGetValue(k, out var go))
+            {
+                go = new GameObject($"Far {k}"); go.transform.SetParent(_bodies, false); go.AddComponent<MeshFilter>(); var r = go.AddComponent<MeshRenderer>(); r.sharedMaterial = _town; r.shadowCastingMode = ShadowCastingMode.Off; _far[k] = go;
+                var dg = new GameObject("Dress"); dg.transform.SetParent(go.transform, false); dg.AddComponent<MeshFilter>(); var dr = dg.AddComponent<MeshRenderer>(); dr.sharedMaterial = _dress; dr.shadowCastingMode = ShadowCastingMode.Off;
+            }
             var mf = go.GetComponent<MeshFilter>(); if (mf.sharedMesh != null) Destroy(mf.sharedMesh); mf.sharedMesh = m.Make("far");
+            var df = go.transform.GetChild(0).GetComponent<MeshFilter>(); if (df.sharedMesh != null) Destroy(df.sharedMesh); var dm = dress.Make("far dress"); dm.UploadMeshData(true); df.sharedMesh = dm;
         }
 
         House Stand(TownPlan.Building b)
@@ -191,16 +209,16 @@ namespace Together.Town
         void Update()
         {
             if (!Ready || Blind) return;
-            var eye = Together.Fly.Drone.Eye; Air();
+            var eye = Together.Fly.Drone.Eye; Air(eye);
             if (Time.unscaledTime > _next)
             {
                 _next = Time.unscaledTime + 0.2f;
                 foreach (var h in _list)
                 {
-                    float d = Distance(h, eye); if (h.lod != null) { House4(h, d); continue; } bool near = d < NearAt, mid = d < MidAt;
-                    if (mid) h.seen = Time.unscaledTime;
+                    float d = Distance(h, eye); if (h.lod != null) { House4(h, d); continue; } bool near = d < NearAt, mid = d < MidAt, soon = d < MidAt + 60;      // (soon: made ahead, so the far dress hands over without a bare moment)
+                    if (soon) h.seen = Time.unscaledTime;
                     if (near && h.near == null && !h.nearAsked && _making < (d < 60 ? 14 : 8)) Ask(h, true);
-                    if (mid && h.mid == null && !h.midAsked && _making < 24) Ask(h, false);
+                    if (soon && h.mid == null && !h.midAsked && _making < 24) Ask(h, false);
                     var want = near && h.near != null ? h.near : mid ? h.mid : null; if (want == null && near) want = h.near;
                     if (h.mf != null && h.mf.sharedMesh != want) h.mf.sharedMesh = want; if (h.mr != null) { if (h.mr.enabled != (want != null)) h.mr.enabled = want != null; var sh = d < ShadowAt ? ShadowCastingMode.On : ShadowCastingMode.Off; if (h.mr.shadowCastingMode != sh) h.mr.shadowCastingMode = sh; }
                     if (d > NearAt + 30 && h.near != null) { Destroy(h.near); h.near = null; }
@@ -236,11 +254,12 @@ namespace Together.Town
         }
 
         /// <summary>For the test: how many buildings are drawn at each level, and their triangles.</summary>
-        public string Shown() { int n = 0, m = 0; long t = 0; foreach (var h in _list) if (h.mf != null && h.mf.sharedMesh != null) { if (h.mf.sharedMesh == h.near || h.lod != null && (h.mf.sharedMesh == h.lod[3] || h.mf.sharedMesh == h.lod[2])) n++; else m++; t += h.mf.sharedMesh.GetIndexCount(0) / 3; } long f = 0; foreach (var g in _far.Values) f += g.GetComponent<MeshFilter>().sharedMesh.GetIndexCount(0) / 3; return $"{n} whole, {m} plain ({t / 1000}k triangles), shapes {f / 1000}k, waiting {_making + _building}"; }
+        public string Shown() { int n = 0, m = 0; long t = 0; foreach (var h in _list) if (h.mf != null && h.mf.sharedMesh != null) { if (h.mf.sharedMesh == h.near || h.lod != null && (h.mf.sharedMesh == h.lod[3] || h.mf.sharedMesh == h.lod[2])) n++; else m++; t += h.mf.sharedMesh.GetIndexCount(0) / 3; } long f = 0, dt = 0, dv = 0; foreach (var g in _far.Values) { f += g.GetComponent<MeshFilter>().sharedMesh.GetIndexCount(0) / 3; var dm = g.transform.GetChild(0).GetComponent<MeshFilter>().sharedMesh; if (dm != null) { dt += dm.GetIndexCount(0) / 3; dv += dm.vertexCount; } } return $"{n} whole, {m} plain ({t / 1000}k triangles), shapes {f / 1000}k, their dress {dt / 1000}k triangles ({dv * 36 / 1048576} MB), waiting {_making + _building}"; }
 
         // the air, and how many windows are lit, go with the sky of the moment
-        static void Air()
+        static void Air(Vector3 eye)
         {
+            Shader.SetGlobalVector("_TgTownEye", eye); Shader.SetGlobalFloat("_TgDressAt", MidAt);      // (the far dress shows only beyond where the middle walls are drawn: the same eye, the same reach)
             var sky = RenderSettings.skybox; if (sky == null || !sky.HasProperty("_Horizon")) return;
             float lit = sky.GetFloat("_WindowLit"); Shader.SetGlobalColor("_TgTownFar", sky.GetColor("_Horizon")); Shader.SetGlobalColor("_TgTownSky", sky.GetColor("_Zenith")); Shader.SetGlobalFloat("_TgTownHaze", Map ? 0 : 0.00033f); Shader.SetGlobalFloat("_TgTownLit", lit * 0.75f); Shader.SetGlobalColor("_TgTownGlow", lit > 0.01f ? new Color(1.25f, 0.88f, 0.46f) : Color.black);
         }
@@ -260,7 +279,7 @@ namespace Together.Town
             }
             Plan.Reindex();
             var e = LayGround(tiles); while (e.MoveNext()) { }
-            if (!Blind) foreach (var f in fars) SetFar(f, FarMesh(Plan.buildings.Where(q => FarOf(q) == f).ToList()));
+            if (!Blind) foreach (var f in fars) { var fm = FarMesh(Plan.buildings.Where(q => FarOf(q) == f).ToList()); SetFar(f, fm.body, fm.dress); }
             _walksAt = Time.unscaledTime + 2f; _next = 0;
         }
         public void WalksChanged() => _walksAt = Time.unscaledTime + 2f;

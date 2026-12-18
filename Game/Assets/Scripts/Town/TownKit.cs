@@ -9,28 +9,60 @@ namespace Together.Town
     {
         public readonly List<Vector3> v = new List<Vector3>(), n = new List<Vector3>(); public readonly List<Vector2> uv = new List<Vector2>(); public readonly List<Color32> c = new List<Color32>(); public readonly List<int> t = new List<int>();
         public static readonly Vector2 Plain = new Vector2(-1, 0);
+        /// <summary>Only for a far-off building's dress (TownKit.Dress): for every corner, the building it belongs to (its middle x
+        /// and z, how far it reaches, the height of its top), so the shader can leave it out wherever the close-up walls stand.</summary>
+        public List<Vector4> d; public Vector4 at;
 
         public void Tri(Vector3 a, Vector3 b, Vector3 d, Color32 col, Vector3 nn, Vector2 ua, Vector2 ub, Vector2 ud)
         {
-            int k = v.Count; v.Add(a); v.Add(b); v.Add(d); for (int i = 0; i < 3; i++) { n.Add(nn); c.Add(col); } uv.Add(ua); uv.Add(ub); uv.Add(ud);
+            int k = v.Count; v.Add(a); v.Add(b); v.Add(d); for (int i = 0; i < 3; i++) { n.Add(nn); c.Add(col); } uv.Add(ua); uv.Add(ub); uv.Add(ud); if (this.d != null) for (int i = 0; i < 3; i++) this.d.Add(at);
             t.Add(k); if (Vector3.Dot(Vector3.Cross(b - a, d - a), nn) < 0) { t.Add(k + 2); t.Add(k + 1); } else { t.Add(k + 1); t.Add(k + 2); }
         }
         public void Quad(Vector3 a, Vector3 b, Vector3 d, Vector3 e, Color32 col, Vector3 nn, Vector2 ua, Vector2 ub, Vector2 ud, Vector2 ue)
         {
-            int k = v.Count; v.Add(a); v.Add(b); v.Add(d); v.Add(e); for (int i = 0; i < 4; i++) { n.Add(nn); c.Add(col); } uv.Add(ua); uv.Add(ub); uv.Add(ud); uv.Add(ue);
+            int k = v.Count; v.Add(a); v.Add(b); v.Add(d); v.Add(e); for (int i = 0; i < 4; i++) { n.Add(nn); c.Add(col); } uv.Add(ua); uv.Add(ub); uv.Add(ud); uv.Add(ue); if (this.d != null) for (int i = 0; i < 4; i++) this.d.Add(at);
             if (Vector3.Dot(Vector3.Cross(b - a, d - a), nn) < 0) t.AddRange(new[] { k, k + 2, k + 1, k, k + 3, k + 2 }); else t.AddRange(new[] { k, k + 1, k + 2, k, k + 2, k + 3 });
         }
         public void Quad(Vector3 a, Vector3 b, Vector3 d, Vector3 e, Color32 col, Vector3 nn) => Quad(a, b, d, e, col, nn, Plain, Plain, Plain, Plain);
 
         public Mesh Make(string name)
         {
+            if (d != null) return MakeDress(name);
             var m = new Mesh { name = name }; if (v.Count > 65000) m.indexFormat = UnityEngine.Rendering.IndexFormat.UInt32;
             m.SetVertices(v); m.SetNormals(n); m.SetUVs(0, uv); m.SetColors(c); m.SetTriangles(t, 0, true); return m;
+        }
+
+        // a dress corner as the graphics card gets it: 36 bytes (the building it belongs to in half floats)
+        [System.Runtime.InteropServices.StructLayout(System.Runtime.InteropServices.LayoutKind.Sequential)]
+        struct DressVertex { public Vector3 p; public uint n; public Color32 c; public Vector2 uv; public ushort dx, dz, dr, dt; }
+        static uint Pack(Vector3 n) { uint B(float f) => (uint)(sbyte)Mathf.RoundToInt(Mathf.Clamp(f, -1, 1) * 127) & 0xff; return B(n.x) | B(n.y) << 8 | B(n.z) << 16; }
+        static readonly UnityEngine.Rendering.VertexAttributeDescriptor[] DressLayout =
+        {
+            new UnityEngine.Rendering.VertexAttributeDescriptor(UnityEngine.Rendering.VertexAttribute.Position, UnityEngine.Rendering.VertexAttributeFormat.Float32, 3),
+            new UnityEngine.Rendering.VertexAttributeDescriptor(UnityEngine.Rendering.VertexAttribute.Normal, UnityEngine.Rendering.VertexAttributeFormat.SNorm8, 4),
+            new UnityEngine.Rendering.VertexAttributeDescriptor(UnityEngine.Rendering.VertexAttribute.Color, UnityEngine.Rendering.VertexAttributeFormat.UNorm8, 4),
+            new UnityEngine.Rendering.VertexAttributeDescriptor(UnityEngine.Rendering.VertexAttribute.TexCoord0, UnityEngine.Rendering.VertexAttributeFormat.Float32, 2),
+            new UnityEngine.Rendering.VertexAttributeDescriptor(UnityEngine.Rendering.VertexAttribute.TexCoord1, UnityEngine.Rendering.VertexAttributeFormat.Float16, 4),
+        };
+        DressVertex[] _packed;
+        /// <summary>Packs the dress for the graphics card (away from the game's own thread, before Make).</summary>
+        public void Pack()
+        {
+            var a = new DressVertex[v.Count];
+            for (int i = 0; i < a.Length; i++) { var q = d[i]; a[i] = new DressVertex { p = v[i], n = Pack(n[i]), c = c[i], uv = uv[i], dx = Mathf.FloatToHalf(q.x), dz = Mathf.FloatToHalf(q.y), dr = Mathf.FloatToHalf(q.z), dt = Mathf.FloatToHalf(q.w) }; }
+            _packed = a;
+        }
+        Mesh MakeDress(string name)
+        {
+            var m = new Mesh { name = name }; if (_packed == null || _packed.Length != v.Count) Pack(); var a = _packed;
+            m.SetVertexBufferParams(a.Length, DressLayout); m.SetVertexBufferData(a, 0, 0, a.Length);
+            m.SetIndexBufferParams(t.Count, UnityEngine.Rendering.IndexFormat.UInt32); m.SetIndexBufferData(t, 0, 0, t.Count);
+            m.subMeshCount = 1; m.SetSubMesh(0, new UnityEngine.Rendering.SubMeshDescriptor(0, t.Count)); m.RecalculateBounds(); return m;
         }
     }
 
     /// <summary>The building kit, read once from its models into plain arrays, and buildings put together from it.</summary>
-    public static class TownKit
+    public static partial class TownKit
     {
         public enum Slot : byte { Fixed, Wall, Trim, Accent, Glass, Door, Shutter, Roof, Lamp }
         public class Part { public Vector3[] v, n; public Color32[] c; public Slot[] s; public int[] t; }
@@ -154,7 +186,7 @@ namespace Together.Town
                 Add(m, Get(st + "top_corner" + tf), Turn(new Vector3(half, top, o), side), side, paint, 0);
             }
             if (b.style == TownPlan.Style.canal) Add(m, Get(st + (b.seed % 3 == 0 ? "roof_b" : "roof_a")), new Vector3(0, top + 0.4f, b.D / 2), 0, paint, (byte)(1 + b.seed % 199));
-            else if (b.style == TownPlan.Style.old) { if (near || b.seed % 2 == 0) Add(m, Get(st + "roof_a"), new Vector3((b.seed % 5 - 2) * b.W * 0.12f, top + 0.8f, -b.D * 0.14f), 0, paint, 0); }
+            else if (b.style == TownPlan.Style.old) { if (near || b.seed % 2 == 0) Add(m, Get(st + "roof_a"), Chimney(b), 0, paint, 0); }
             else
             {
                 if (b.seed % 4 != 0) Add(m, Get(st + (b.seed % 2 == 0 ? "roof_a" : "roof_b")), new Vector3((b.seed % 7 - 3) * b.W * 0.08f, top + 0.12f, (b.seed % 3 - 1) * b.D * 0.16f), b.seed % 4, paint, (byte)(1 + b.seed % 199));
@@ -173,9 +205,9 @@ namespace Together.Town
             {
                 float h = side % 2 == 0 ? hw : hd, o = side % 2 == 0 ? hd : hw; int n = side % 2 == 0 ? b.w : b.d; var nn = Turn(new Vector3(0, 0, 1), side); nn = D(nn.x, nn.y, nn.z);
                 Vector3 Q(float x, float y, float z) { var q = Turn(new Vector3(x, y, z), side); return P(q.x, q.y, q.z); }
-                float u0 = sd + side * 100, u1 = u0 + n;
-                m.Quad(Q(-h, 0, o), Q(h, 0, o), Q(h, 4, o), Q(-h, 4, o), paint.wall, nn, new Vector2(u0, 0), new Vector2(u1, 0), new Vector2(u1, 1), new Vector2(u0, 1));
-                if (b.floors > 1) m.Quad(Q(-h, 4, o), Q(h, 4, o), Q(h, top, o), Q(-h, top, o), paint.wall, nn, new Vector2(u0, 1), new Vector2(u1, 1), new Vector2(u1, b.floors), new Vector2(u0, b.floors));
+                float u0 = sd + side * 100, u1 = u0 + n, s0 = side == 0 && b.shop ? 4096 : 0; var wl = paint.wall; wl.a = Look(b);      // (Town.shader draws its windows, by its look; +4096: shops along the ground)
+                m.Quad(Q(-h, 0, o), Q(h, 0, o), Q(h, 4, o), Q(-h, 4, o), wl, nn, new Vector2(u0 + s0, 0), new Vector2(u1 + s0, 0), new Vector2(u1 + s0, 1), new Vector2(u0 + s0, 1));
+                if (b.floors > 1) m.Quad(Q(-h, 4, o), Q(h, 4, o), Q(h, top, o), Q(-h, top, o), wl, nn, new Vector2(u0, 1), new Vector2(u1, 1), new Vector2(u1, b.floors), new Vector2(u0, b.floors));
                 float g = h + In - 0.03f, go = o + In - 0.03f; m.Quad(Q(-g, -6, go), Q(g, -6, go), Q(g, 0.02f, go), Q(-g, 0.02f, go), new Color32(176, 164, 150, 0), nn);
             }
             float W = b.W / 2, Dp = b.D / 2; var roof = paint.roof; roof.a = 0;
@@ -192,9 +224,18 @@ namespace Together.Town
             {
                 float y = top + 0.36f, up = Mathf.Min(3.0f, W * 0.85f), x = W + 0.1f, run = Mathf.Sqrt(x * x + up * up), z = Dp - 0.12f;
                 Slope(P(x, y, z), P(x, y, -z), P(0, y + up, -z), P(0, y + up, z), run); Slope(P(-x, y, z), P(-x, y, -z), P(0, y + up, -z), P(0, y + up, z), run);
-                m.Tri(P(-x, y, z), P(x, y, z), P(0, y + up, z), paint.wall, D(0, 0, 1), TownMesh.Plain, TownMesh.Plain, TownMesh.Plain); m.Tri(P(-x, y, -z), P(x, y, -z), P(0, y + up, -z), paint.wall, D(0, 0, -1), TownMesh.Plain, TownMesh.Plain, TownMesh.Plain);
+                var gw = paint.wall; gw.a = 0; m.Tri(P(-x, y, z), P(x, y, z), P(0, y + up, z), gw, D(0, 0, 1), TownMesh.Plain, TownMesh.Plain, TownMesh.Plain); m.Tri(P(-x, y, -z), P(x, y, -z), P(0, y + up, -z), gw, D(0, 0, -1), TownMesh.Plain, TownMesh.Plain, TownMesh.Plain);
             }
             else m.Quad(P(-W + 0.1f, top + 0.12f, Dp - 0.1f), P(W - 0.1f, top + 0.12f, Dp - 0.1f), P(W - 0.1f, top + 0.12f, -Dp + 0.1f), P(-W + 0.1f, top + 0.12f, -Dp + 0.1f), roof, D(0, 1, 0));
+        }
+        /// <summary>Where an old house's chimney stands: on its hipped roof, sunk a little into it (it used to stand at a fixed
+        /// height, and on big roofs the roof swallowed it).</summary>
+        public static Vector3 Chimney(TownPlan.Building b) { float x = (b.seed % 5 - 2) * b.W * 0.12f, z = -b.D * 0.14f; return new Vector3(x, Mathf.Max(b.Height + 0.8f, HipAt(b, x, z) - 0.35f), z); }
+        /// <summary>How high an old house's hipped roof (Body) is over a point of its plan.</summary>
+        public static float HipAt(TownPlan.Building b, float px, float pz)
+        {
+            float W = b.W / 2, Dp = b.D / 2, y = b.Height + 0.5f, up = Mathf.Min(W, Dp) * 0.52f, r = Mathf.Abs(W - Dp); bool along = W >= Dp; float e = (along ? Dp : W) + 0.5f;
+            float d = along ? Mathf.Max(Mathf.Abs(pz), Mathf.Abs(px) - r) : Mathf.Max(Mathf.Abs(px), Mathf.Abs(pz) - r); return y + up * Mathf.Clamp01(1 - d / e);
         }
         public static float RoofHigh(TownPlan.Building b) => b.style == TownPlan.Style.canal ? CanalHouse.High(b) - 2.2f : b.Height + (b.style == TownPlan.Style.old ? 1.6f : b.style == TownPlan.Style.canal ? 1.8f : 0.9f);
     }

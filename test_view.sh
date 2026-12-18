@@ -12,5 +12,6 @@ powershell.exe -NoProfile -Command "Get-CimInstance Win32_Process -Filter \"Name
 grep -a "^\[View\]\|^\[Town\] the island stands" $OUT/$RUN.log > $OUT/$RUN.txt
 [ -f $OUT/baseline.txt ] || { cp $OUT/$RUN.txt $OUT/baseline.txt; echo "(kept as the baseline)"; }
 cat $OUT/$RUN.txt | cut -c1-400
-echo "--- holds, against the baseline:"
-diff <(grep -a "holds" $OUT/baseline.txt) <(grep -a "holds" $OUT/$RUN.txt) > /dev/null && echo "the same: nothing missing" || diff <(grep -a "holds" $OUT/baseline.txt) <(grep -a "holds" $OUT/$RUN.txt) | cut -c1-400
+echo "--- holds, against the baseline (every count may grow, none may shrink):"
+pairs() { grep -a "holds" "$1" | tr '(),;:' '     ' | awk '{for(i=1;i<=NF;i++) if ($i ~ /^[0-9]+$/) print NR":"$(i-1)"_"$(i+1), $i}'; }
+awk 'NR==FNR{b[$1]=$2; next} {n[$1]=$2} END{bad=0; for(k in b) if(!(k in n) || n[k]+0 < b[k]+0) { print "FEWER: " k " " b[k] " -> " ((k in n) ? n[k] : "none"); bad=1 } for(k in n) if(!(k in b) || n[k]+0 > b[k]+0) print "more: " k " " ((k in b) ? b[k] : 0) " -> " n[k]; if(!bad) print "nothing fewer: nothing missing" }' <(pairs $OUT/baseline.txt) <(pairs $OUT/$RUN.txt)
