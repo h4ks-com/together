@@ -1,4 +1,4 @@
-# Builds the game for Windows and Mac on every push to main (download them from the run's "Artifacts"), and
+# Builds the game for Windows, Mac and Linux on every push to main (download them from the run's "Artifacts"), and
 # publishes them as a GitHub release when a version tag (v1.0, v1.2.3, ...) is pushed.
 #
 # The Unity login lives in the "unity" environment (Settings > Environments > unity), not in plain repository secrets.
@@ -42,6 +42,12 @@ jobs:
             image: unityci/editor:ubuntu-6000.3.29f1-mac-mono-4
             output: Build_Mac
             artifact: Together-Mac
+          - name: Linux
+            targetPlatform: StandaloneLinux64
+            buildMethod: TogetherNet.InstallAndBuildLinux
+            image: unityci/editor:ubuntu-6000.3.29f1-linux-il2cpp-4
+            output: Build_Linux
+            artifact: Together-Linux
     steps:
       - name: Check the Unity login is set
         env:
@@ -96,6 +102,19 @@ jobs:
       - name: Fetch the bundled helper programs (ffmpeg, Node, YouTube receiver, whisper)
         run: bash ./tools/fetch_helpers.sh
 
+      # the Linux version ships Linux builds of ffmpeg, Node and whisper (whisper is compiled in Docker), also kept
+      - name: Restore the Linux helper programs
+        if: matrix.name == 'Linux'
+        uses: actions/cache@v4
+        with:
+          path: Tools_linux
+          key: helpers-linux-${{ hashFiles('tools/fetch_linux.sh') }}
+      - name: Fetch the Linux helper programs (ffmpeg, Node, whisper)
+        if: matrix.name == 'Linux'
+        run: |
+          bash ./tools/fetch_linux.sh
+          sudo chown -R "$(id -u):$(id -g)" Tools_linux
+
       - name: Restore Unity's Library cache
         uses: actions/cache@v4
         with:
@@ -138,11 +157,34 @@ jobs:
           done
           exit $bad
 
+      # GitHub's artifact store drops every file's "runnable" mark (all files come back 644), and a Mac or Linux
+      # program without it won't start; so those two are packed here, where the marks are right, and the pack is
+      # what gets uploaded. Windows doesn't use the marks and is uploaded as it is.
+      - name: Pack the Mac and Linux versions (keeps their programs runnable)
+        if: matrix.name != 'Windows'
+        run: |
+          mkdir -p pack
+          if [ "${{ matrix.name }}" = Mac ]; then
+            for d in "${{ matrix.output }}"/*/; do
+              n=$(basename "$d")
+              case "$n" in *Apple*) tag=AppleChip ;; *Intel*) tag=Intel ;; *) tag=$(echo "$n" | tr -c 'A-Za-z0-9' '-') ;; esac
+              (cd "$d" && zip -qr -y "$GITHUB_WORKSPACE/pack/Together-Mac-${tag}.zip" .)
+            done
+          else
+            d="${{ matrix.output }}/Together"
+            for f in play.sh Together.x86_64 Together_Data/UWB/UnityWebBrowser.Engine.Cef Tools/ffmpeg/ffmpeg Tools/node/node Accessibility/whisper/whisper-server; do
+              test -f "$d/$f" || { echo "::error::the Linux version is missing $f"; exit 1; }
+              chmod 755 "$d/$f"
+            done
+            tar -czf pack/Together-Linux.tar.gz -C "${{ matrix.output }}" Together
+          fi
+          ls -la pack
+
       - name: Upload
         uses: actions/upload-artifact@v4
         with:
           name: ${{ matrix.artifact }}
-          path: ${{ matrix.output }}
+          path: ${{ matrix.name == 'Windows' && matrix.output || 'pack' }}
           retention-days: 14
 
   release:
@@ -160,14 +202,17 @@ jobs:
         run: |
           cd dist
           (cd Together-Windows && zip -qr -y "../Together-Windows-${GITHUB_REF_NAME}.zip" .)
-          for d in Together-Mac/*/; do
-            n=$(basename "$d")
-            case "$n" in *Apple*) tag=AppleChip ;; *Intel*) tag=Intel ;; *) tag=$(echo "$n" | tr -c 'A-Za-z0-9' '-') ;; esac
-            (cd "$d" && zip -qr -y "../../Together-Mac-${tag}-${GITHUB_REF_NAME}.zip" .)
+          # the Mac and Linux versions come packed already (packed where their programs were still marked runnable)
+          for f in Together-Mac/*.zip Together-Linux/*.tar.gz; do
+            test -f "$f" || { echo "::error::missing $f"; exit 1; }
+            b=$(basename "$f"); case "$b" in *.tar.gz) ext=.tar.gz ;; *) ext=.zip ;; esac
+            cp "$f" "${b%$ext}-${GITHUB_REF_NAME}$ext"
           done
-          ls -la *.zip
+          ls -la *.zip *.tar.gz
       - name: Publish the release
         uses: softprops/action-gh-release@v2
         with:
-          files: dist/*.zip
+          files: |
+            dist/*.zip
+            dist/*.tar.gz
           generate_release_notes: true

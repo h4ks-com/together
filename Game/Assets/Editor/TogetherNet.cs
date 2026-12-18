@@ -152,6 +152,26 @@ public static class TogetherNet
         }
     }
 
+    /// <summary>Batch entry (CI): as InstallAndBuild, but the Linux version (Build_Linux/Together), on its own runner like
+    /// the Mac one. Needs tools/fetch_linux.sh to have been run (ffmpeg, Node and Whisper for Linux).</summary>
+    public static void InstallAndBuildLinux()
+    {
+        try
+        {
+            EditorSceneManager.OpenScene("Assets/Scenes/Apartment.unity");
+            AddToScene();
+            EditorSceneManager.MarkAllScenesDirty();
+            EditorSceneManager.SaveOpenScenes();
+            TogetherExtras.BuildLinux();      // stops Unity with code 1 itself if it fails
+            Debug.Log("[Together] linux build finished OK");
+        }
+        catch (System.Exception e)
+        {
+            Debug.LogError("[Together] linux build FAILED: " + e);
+            EditorApplication.Exit(1);
+        }
+    }
+
     /// <summary>Batch entry: open the baked scene, add what is missing, save, build the player.</summary>
     public static void InstallAndBuild()
     {
