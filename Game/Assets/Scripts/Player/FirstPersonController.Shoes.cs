@@ -35,7 +35,7 @@ namespace Together.Player
         bool TakeShoesOff()
         {
             if (Feet == null) return false;
-            if (Soaring && Feet.Gap > 1.2f) { if (Time.time > _wingToldAt) { _wingToldAt = Time.time + 3f; UI.Toasts.Say("coin", $"Not {Feet.Gap:0} metres up! Land first.", "shoes"); } return true; }
+            if (Soaring && Feet.Gap > 1.2f) { if (Time.time > _wingToldAt) { _wingToldAt = Time.time + 3f; UI.Toasts.Say("coin", $"Not {Feet.Gap:0} meters up! Land first.", "shoes"); } return true; }
             ShoesOff(); return true;
         }
 
@@ -44,10 +44,51 @@ namespace Together.Player
         /// <summary>The view opens a little with speed.</summary>
         void Widen()
         {
-            if (aiDriven || head == null) return; var cam = Camera.main; if (cam == null || Drone.Full) return;
+            if (aiDriven || head == null || Cine) return; var cam = Camera.main; if (cam == null || Drone.Full) return;      // (the cinematic camera has its own lens)
             float want = Soaring ? 13f * Mathf.InverseLerp(12f, Shoes.Dash, _soarV.magnitude) : 0f; if (_fovWide < 0.01f && want < 0.01f) { if (_fov > 0) { cam.fieldOfView = _fov; _fov = 0; } return; }
             if (_fov <= 0) _fov = cam.fieldOfView; _fovWide = Mathf.Lerp(_fovWide, want, 1f - Mathf.Exp(-4f * Time.deltaTime)); cam.fieldOfView = _fov + _fovWide;
         }
+
+        float _fitUntil;
+        /// <summary>For checking: what last stood in the way of floating on, and what was done about it.</summary>
+        public string FitWhy = "";
+        static readonly RaycastHit[] FitHits = new RaycastHit[24];
+
+        /// <summary>Floating indoors towards a way through that I would fit if I were lower (a doorway, under its lintel) or
+        /// higher (over a step or a sill): how far down (below 0) or up to go so I pass, never onto the floor or into the
+        /// ceiling. 0: nothing in the way, or no height that would get me through.</summary>
+        float FitThrough(Vector3 across)
+        {
+            if (across.sqrMagnitude < 0.04f) return 0f;
+            var dir = across.normalized; float s = transform.lossyScale.y, r = _cc.radius * s, h = Mathf.Max(_cc.height * s, 2 * r);
+            var c = transform.position + _cc.center * s; float ahead = 0.25f + across.magnitude * 0.3f;
+            bool Blocked(float dy, out float hitY)
+            {
+                hitY = 0; var p0 = c + Vector3.up * (dy - (h / 2 - r)); var p1 = c + Vector3.up * (dy + (h / 2 - r));
+                int n = Physics.CapsuleCastNonAlloc(p0, p1, r * 0.96f, dir, FitHits, ahead, ~0, QueryTriggerInteraction.Ignore);
+                float best = float.MaxValue; bool any = false;
+                for (int i = 0; i < n; i++)
+                {
+                    var hc = FitHits[i].collider; if (hc is CharacterController || hc.transform.IsChildOf(transform) || FitHits[i].distance <= 0f) continue;
+                    if (Vector3.Dot(FitHits[i].normal, dir) > -0.2f) continue;      // (only what faces me: a wall alongside isn't in the way)
+                    var door = hc.GetComponentInParent<Together.World.Door>(); if (door != null && door.Target.WalkThrough) continue;      // (a door that opens as I come: it is the frame round it that counts)
+                    if (FitHits[i].distance < best) { best = FitHits[i].distance; hitY = FitHits[i].point.y; any = true; if (dy == 0) _fitHit = hc; }
+                }
+                return any;
+            }
+            if (!Blocked(0, out float y)) return 0f;
+            float Told(float by) { FitWhy = $"{(_fitHit != null ? Path(_fitHit.transform) : "?")} at {y - (c.y - h / 2):0.00} m above my feet: {(by == 0 ? "no way past" : by.ToString("0.00"))}"; return by; }
+            float feet = c.y - h / 2, floorGap = 3f, roofGap = 3f;
+            if (Physics.Raycast(c, Vector3.down, out var fh, 4f, ~0, QueryTriggerInteraction.Ignore)) floorGap = feet - fh.point.y;
+            if (Physics.Raycast(c, Vector3.up, out var uh, 4f, ~0, QueryTriggerInteraction.Ignore)) roofGap = uh.point.y - (c.y + h / 2);
+            bool high = y > c.y;      // the head meets it (a lintel): lower; else the feet do (a sill, a step): higher
+            float room = (high ? floorGap : roofGap) - _cc.skinWidth * s - 0.08f;      // (never down to touching it)
+            for (float d = 0.08f; d <= room; d += 0.08f) if (!Blocked(high ? -d : d, out _)) return Told(high ? -d : d);
+            if (room > 0.02f && !Blocked(high ? -room : room, out _)) return Told(high ? -room : room);
+            return Told(0f);
+        }
+        Collider _fitHit;
+        static string Path(Transform t) { string s = t.name; for (int i = 0; i < 3 && t.parent != null; i++) { t = t.parent; s = t.name + "/" + s; } return s; }
 
         /// <summary>A frame in the flying shoes. True if it has moved me.</summary>
         bool SoarStep(bool active)
@@ -65,7 +106,7 @@ namespace Together.Player
                     _soarV *= Mathf.Exp(-5f * dt); transform.rotation = Quaternion.Euler(0, _yaw, 0); _eye = Mathf.Lerp(_eye, eyeHeight * (_kneel > 0.28f ? 0.62f : 1f), 1f - Mathf.Exp(-13f * dt)); PlaceHead(0);
                     _cc.Move(new Vector3(_soarV.x, -3f, _soarV.z) * dt); _velocity = Vector3.zero; _fall = -1f; return true;
                 }
-                if (Down || Seated || Aboard != null || OnRide) return false;
+                if (Down || Seated || Aboard != null || OnRide || OnToy != null || Handstanding) return false;
                 bool tap = keys && Controls.Down("jump"), twice = tap && Swimming && Time.time - _swimTap < 0.4f; if (tap && Swimming) _swimTap = Time.time;      // (out of the water: twice, quickly)
                 bool again = tap && !Swimming && Airborne && _airFor > 0.1f, caught = !Swimming && Airborne && _fall < -8.5f && Feet.Gap > 2f;
                 if (!again && !caught && !twice && !(aiDriven && aiFly && !Swimming)) return false;
@@ -88,6 +129,8 @@ namespace Together.Player
                 if (climb) { want.y = Mathf.Max(want.y, 0) + (outside ? 14f : 2f); going = true; }
                 if (sink) { want.y = Mathf.Min(want.y, 0) - (outside ? 16f : 2f); going = true; }
             }
+            if (outside && World.Gifts.Wind > 1f) { want.x *= World.Gifts.Wind; want.z *= World.Gifts.Wind; }      // (the Wanderer's wind behind me)
+            if (AutoOn) { want = !outside ? Vector3.ClampMagnitude(_autoV, 3.2f) : _autoV; going = true; climb = sink = false; }      // (the autopilot holds what it was given)
             if (gap > SoarCeiling - 20f) want.y = Mathf.Min(want.y, (SoarCeiling - gap) * 0.6f);
             if (want.y < 0 && sink && want.sqrMagnitude < 400f) want.y = Mathf.Max(want.y, -(1.2f + gap * 1.6f));      // (sinking on purpose ends on my feet; flying into the ground is my own affair)
             if (aiDriven && want.y < 0 && aiClimb > -18f) want.y = Mathf.Max(want.y, -(0.8f + gap * 1.2f));
@@ -97,15 +140,19 @@ namespace Together.Player
             bool faster = want.sqrMagnitude > _soarV.sqrMagnitude; float k = !going ? 4.4f : faster ? 2.3f : 4f;
             _soarV = Vector3.Lerp(_soarV, want, 1f - Mathf.Exp(-k * dt)); if (!outside && _soarV.magnitude > 4f) _soarV = Vector3.Lerp(_soarV, Vector3.ClampMagnitude(_soarV, 4f), 1f - Mathf.Exp(-14f * dt));
 
-            transform.rotation = Quaternion.Euler(0, _yaw, 0); _eye = Mathf.Lerp(_eye, eyeHeight, 1f - Mathf.Exp(-9f * dt)); PlaceHead(0);
+            if (!outside && going) { float fit = FitThrough(new Vector3(want.x, 0, want.z)); if (fit != 0) { _fitUntil = Time.time + 0.35f; _soarV.y = fit < 0 ? Mathf.Min(_soarV.y, Mathf.Max(fit * 5f, -3f)) : Mathf.Max(_soarV.y, Mathf.Min(fit * 5f, 3f)); } }
+            float turned = FaceAir(dt); _eye = Mathf.Lerp(_eye, eyeHeight, 1f - Mathf.Exp(-9f * dt)); PlaceHead(turned);      // (my body the way I look; locked, with only the view turning, while the autopilot has it)
             var before = transform.position; var asked = _soarV; _cc.Move(_soarV * dt); var did = (transform.position - before) / Mathf.Max(dt, 1e-4f);
-            if (transform.position.y < FallBelow) { _cc.enabled = false; transform.position = _lastSafe + Vector3.up * 0.1f; _cc.enabled = true; Alight(); return true; }
+            if (FellOut(transform.position)) { _cc.enabled = false; transform.position = _lastSafe + Vector3.up * 0.1f; _cc.enabled = true; Alight(); return true; }
             _velocity = Vector3.zero; _fall = 0;
-            if (_cc.isGrounded && asked.y <= 0.1f && !climb && !(aiDriven && aiClimb > 0.1f))
+            if (_cc.isGrounded && asked.y <= 0.1f && !climb && !(aiDriven && aiClimb > 0.1f) && !(Time.time < _fitUntil && !sink))
             {
                 _lastSafe = transform.position; float across = new Vector2(asked.x, asked.z).magnitude;
                 if (asked.y < -9f) { Debug.Log($"[Shoes] down on one knee at {transform.position}, {asked.magnitude:0.0} m/s"); _soarV = new Vector3(asked.x, 0, asked.z) * 0.4f; var keep = _soarV; Alight(); _velocity = Vector3.zero; _soarV = keep; _kneel = 0.85f; _groundAt = Time.time; return true; }
-                if (across < 6f || sink) { Debug.Log($"[Shoes] down at {transform.position}, {did.magnitude:0.0} m/s"); Alight(); _groundAt = Time.time; return true; }
+                // indoors they only float me about: touching the floor while going along (under a doorway, say) isn't landing;
+                // sinking on purpose, coming down, or hanging still on it is
+                bool land = outside ? across < 6f || sink : sink || asked.y < -0.5f || across < 0.3f;
+                if (land) { Debug.Log($"[Shoes] down at {transform.position}, {did.magnitude:0.0} m/s"); Alight(); _groundAt = Time.time; return true; }
                 _soarV.y = 0f;      // (fast and nearly level: skims along it)
             }
             else if (did.magnitude < asked.magnitude * 0.6f) _soarV = Vector3.Lerp(_soarV, did, 1f - Mathf.Exp(-14f * dt));      // up against something

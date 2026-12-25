@@ -35,11 +35,11 @@ namespace Together.UI
         /// <summary>Open at the start, over its own backdrop: nothing of the world can be seen.</summary>
         public bool AtStart => IsOpen && !_inGame;
 
-        static readonly Color RowColour = new Color(0.42f, 0.17f, 0.40f, 0.78f);
-        static readonly Color RowHot = new Color(0.80f, 0.20f, 0.56f, 0.97f);
-        static readonly Color TextColour = new Color(1.00f, 0.84f, 0.96f);
-        static readonly Color ValueColour = new Color(1.00f, 0.92f, 0.98f);
-        static readonly Color ShadowColour = new Color(0.16f, 0.03f, 0.14f, 0.9f);
+        static readonly Color RowColour = Look.Row;
+        static readonly Color RowHot = Look.Hot;
+        static readonly Color TextColour = Look.Ink;
+        static readonly Color ValueColour = Look.Bright;
+        static readonly Color ShadowColour = Look.Shade;
 
         const float RowW = 600, RowH = 60, Gap = 9, ViewH = 750;
 
@@ -49,6 +49,8 @@ namespace Together.UI
         float _scroll, _contentH;
         RawImage _backdrop, _tint, _preview;
         Text _status, _title;
+        HelpPage _help;
+        string _helpTopic;
         readonly List<Row> _rows = new List<Row>();
         int _selected;
         string _page = "main";
@@ -123,7 +125,7 @@ namespace Together.UI
             _backdrop.texture = MenuArt.Pattern;
             _backdrop.raycastTarget = false;
             _tint = Stretch(new GameObject("Tint").AddComponent<RawImage>());
-            _tint.color = new Color(0.22f, 0.03f, 0.2f, 0.55f);
+            _tint.color = new Color(Look.Deep.r, Look.Deep.g, Look.Deep.b, 0.55f);
             _tint.raycastTarget = false;
 
             _preview = new GameObject("Avatar").AddComponent<RawImage>();
@@ -163,12 +165,17 @@ namespace Together.UI
             _column.anchoredPosition = new Vector2(14, -8);
             _column.sizeDelta = new Vector2(RowW, 900);
 
-            _status = MakeText(_canvas.transform, "", 24, TextAnchor.UpperLeft, new Color(1f, 0.86f, 0.95f, 0.9f));
+            _help = new HelpPage(_canvas.transform, () => Show("main"));
+            Updater.Changed += UpdaterChanged;
+            gameObject.AddComponent<Hints.Watcher>();
+
+            _status = MakeText(_canvas.transform, "", 24, TextAnchor.UpperLeft, Look.Ink);
             var srt = _status.rectTransform;
             srt.anchorMin = srt.anchorMax = new Vector2(0, 0);
             srt.pivot = new Vector2(0, 0);
             srt.anchoredPosition = new Vector2(96, 50);
             srt.sizeDelta = new Vector2(1100, 70);
+            Look.Back(_status);      // (over the game when the menu is opened in play: never bare writing)
 
             _canvas.gameObject.SetActive(false);
         }
@@ -237,14 +244,94 @@ namespace Together.UI
             EventSystem.current?.SetSelectedGameObject(null);
         }
 
+        // ------------------------------------------------------------------ new versions
+
+        void OnDestroy() { Updater.Changed -= UpdaterChanged; }
+        /// <summary>The updater got somewhere: its page shows other rows now.</summary>
+        void UpdaterChanged() { if (IsOpen && _page == "update") Show("update"); }
+
+        /// <summary>The menu open at the Update page.</summary>
+        public void OpenUpdate()
+        {
+            if (!IsOpen) Open(true);
+            Show("update");
+        }
+
+        /// <summary>This version, and whatever there is to do about a newer one: get it, pause it, carry on, restart.</summary>
+        void UpdatePage()
+        {
+            var u = Updater.Instance; var n = _net;
+            Button("THIS VERSION", null, Updater.MineWords);
+            if (u == null) { Divider(); Button("BACK", () => Show("main")); return; }
+            var r = u.found;
+            Action page = () => Application.OpenURL(r != null && r.page != "" ? r.page : Updater.ReleasesPage);
+            switch (u.step)
+            {
+                case Updater.Step.None:
+                    Button("LOOK FOR A NEW VERSION", u.LookNow, u.LookWords);
+                    break;
+                case Updater.Step.Found:
+                    Button("NEW VERSION", null, () => r.name != "" && r.name != r.tag ? r.tag + " · " + r.name : r.tag);
+                    Button("GET IT", u.Get, () => Updater.Big(r.size));
+                    Button("WHAT'S NEW", page, () => "Opens its page");
+                    if (u.IsSkipped) Button("OFFER IT AGAIN", () => u.SkipThis(false), () => "Skipped for now");
+                    else Button("SKIP THIS VERSION", () => { u.SkipThis(true); Say("It won't be offered when the game starts. It stays here if you change your mind."); });
+                    Button("LOOK AGAIN", u.LookNow, u.LookWords);
+                    break;
+                case Updater.Step.Getting:
+                    Button("DOWNLOADING " + r.tag, null, u.Progress);
+                    Button("PAUSE", u.Pause);
+                    Button("GIVE IT UP", u.Cancel, () => "Throws away what was fetched");
+                    break;
+                case Updater.Step.Paused:
+                    Button(u.troubleShort != null ? "STOPPED" : "PAUSED", null, () => u.troubleShort != null ? u.troubleShort : r.tag + " · " + u.Progress());
+                    Button("CARRY ON", u.Get, () => u.troubleShort != null ? u.Progress() : "");
+                    Button("GIVE IT UP", u.Cancel, () => "Throws away what was fetched");
+                    break;
+                case Updater.Step.Checking:
+                case Updater.Step.Unpacking:
+                    Button("GETTING IT READY", null, u.Summary);
+                    break;
+                case Updater.Step.Ready:
+                    Button("READY", null, () => u.troubleShort ?? r.tag + " goes in when you close the game");
+                    Button("RESTART NOW", u.RestartNow, () => n != null && n.InRoom ? (n.IsHost ? "Closes your room" : "Leaves the room") : "Back in a moment");
+                    Button("DON'T PUT IT IN", u.Cancel, () => "Throws the download away");
+                    break;
+                case Updater.Step.Failed:
+                    Button("IT DIDN'T WORK", null, () => u.troubleShort ?? "");
+                    if (r != null && r.file != "") Button("TRY AGAIN", u.Get);
+                    Button("GET IT BY HAND", page, () => "Opens the release's page");
+                    Button("LOOK AGAIN", u.LookNow, u.LookWords);
+                    break;
+            }
+            Divider();
+            Toggle("LOOK WHEN THE GAME STARTS", () => Updater.LookAtStart, v => Updater.LookAtStart = v);
+            Divider();
+            Button(!_inGame && u.step == Updater.Step.Found && !u.IsSkipped ? "NOT NOW" : "BACK", () => Show("main"));
+        }
+
         // ------------------------------------------------------------------ pages
 
         /// <summary>For tests: the rows of one page, by name and what each says (the page that was up comes back after).</summary>
+        public string Page => _page;
         public string[] RowsOf(string page)
         {
             var was = _page; Show(page);
             var rows = _rows.Where(r => !r.divider).Select(r => r.label + (r.value != null ? " = " + r.value() : "")).ToArray();
             Show(was); return rows;
+        }
+
+        /// <summary>For checking: the pages there are, and one shown.</summary>
+        public IEnumerable<string> TestPages() => new[] { "player", "world", "ais", "settings", "controls", "access", "relay", "ai", "tv", "stations", "update", "help" };
+        public void TestShow(string page) { Show(page); }
+        public HelpPage Help => _help;
+
+        /// <summary>The menu open at the Help page (at one topic, if one is named).</summary>
+        public void OpenHelp(string topic = null)
+        {
+            if (!IsOpen) Open(true);
+            _helpTopic = topic;
+            Show("help");
         }
 
         void Show(string page)
@@ -253,6 +340,11 @@ namespace Together.UI
             _page = page;
             foreach (var r in _rows) Destroy(r.rt.gameObject);
             _rows.Clear();
+            // the Help page has the whole screen to itself: its own search box, list and page
+            bool help = page == "help";
+            _viewport.gameObject.SetActive(!help); _preview.gameObject.SetActive(!help); _previewNote.gameObject.SetActive(!help);
+            _help.Show(help, help ? _helpTopic : null); _helpTopic = null;
+            if (help) return;
             var n = _net;
             var a = Accessibility.Instance;
             switch (page)
@@ -276,10 +368,12 @@ namespace Together.UI
                         Button("PLAY ALONE", () => { Close(); LoadingScreen.Begin("start"); });      // (the loading screen waits for my avatar too)
                     }
                     Divider();
+                    Button("HELP", () => Show("help"), () => "How everything works");
                     // three kinds of settings: about you, about the world everyone shares, about the game on this computer
                     Button("PLAYER SETTINGS", () => Show("player"), () => n.playerName);
                     Button("WORLD SETTINGS", () => Show("world"), () => CompanionsSummary());
                     Button("GAME SETTINGS", () => Show("settings"));
+                    Button("UPDATE", () => Show("update"), () => Updater.Instance != null ? Updater.Instance.Summary() : Updater.MineWords());
                     Divider();
                     Button(_inGame ? "QUIT GAME" : "EXIT", Quit);
                     break;
@@ -335,6 +429,10 @@ namespace Together.UI
                     Choice("WALK", () => Together.Avatars.AvatarBody.Walks[Settings.Walk], () => Settings.Walk = Settings.Walk - 1, () => Settings.Walk = Settings.Walk + 1, () => Settings.Walk = Settings.Walk + 1);
                     Choice("CAMERA VIEW", () => _me != null && _me.ThirdPerson ? "Behind the head" : "First person",
                         ToggleCamera, ToggleCamera, ToggleCamera);
+                    Choice("CINEMATIC CAMERA ON AUTOPILOT", () => Settings.CineAuto ? "Comes on by itself" : "Only with " + Controls.Name("cine"), CineFlips, CineFlips, CineFlips);
+                    Choice("MEASUREMENTS", () => Units.ChoiceName, () => Units.Step(-1), () => Units.Step(1), () => Units.Step(1));
+                    Choice("MINIMAP", () => MiniMap.ModeName, () => MiniMap.Mode = MiniMap.Mode - 1, () => MiniMap.Mode = MiniMap.Mode + 1, () => MiniMap.Mode = MiniMap.Mode + 1);
+                    Choice("MINIMAP SHAPE", () => MiniMap.Round ? "Round" : "Rounded rectangle", () => MiniMap.Round = !MiniMap.Round, () => MiniMap.Round = !MiniMap.Round, () => MiniMap.Round = !MiniMap.Round);
                     Choice("VIEW WHEN YOU FLIP", () => Settings.FlipView ? "Turns over with you" : "Stays level", FlipFlips, FlipFlips, FlipFlips);
                     Choice("MICROPHONE", () => n.openMic ? "Open" : "Hold " + Controls.Describe(Controls.Get("talk")[0]), () => SetMic(!n.openMic), () => SetMic(!n.openMic), () => SetMic(!n.openMic));
                     Button("ACCESSIBILITY", () => Show("access"), () => (a.captions ? "Captions on" : "Captions off") + (a.voiceMyTyping ? ", typing spoken" : ""));
@@ -346,17 +444,40 @@ namespace Together.UI
                 case "world":
                     // the world everyone in the room shares: who lives in it, its shop, what is playing
                     Button("AI COMPANIONS", () => Show("ais"), () => CompanionsSummary());
-                    Button("THE SHOP", () => Show("shop"), () => ShopSummary());
+                    Button("PEOPLE", () => PeopleScreen.Open(null), () => PeopleSummary());
+                    Button("PEOPLE'S DAY", () =>
+                    {
+                        var doc = Together.Build.NpcDoc.Now;
+                        doc.clock = doc.clock == "real" ? "game" : "real";
+                        Together.Build.NpcDoc.Commit();
+                        Show("world");
+                    }, () => Together.Build.NpcDoc.Now.clock == "real" ? "By the real clock" : "By the game's day (a day each hour)");
+                    Button("THE STORE", () => Show("shop"), () => ShopSummary());
                     Button("TV", () => Show("tv"), () => string.IsNullOrEmpty(n.TvStatus) ? "Play a file or a link" : Shorten(n.TvStatus));
                     Button("RADIO STATIONS", () => Show("stations"), () => n.Stations.Count.ToString());
                     // the bin men come at seven, every morning or one morning a week (the game that decides for the room keeps it)
-                    Button("BIN DAY", () =>
+                    Button("TRASH DAY", () =>
                     {
                         if (!Together.Cooking.Kitchen.Decides) return;
                         int d = Together.Cooking.Kitchen.BinDay;
                         Together.Cooking.Kitchen.BinDay = d >= 6 ? -1 : d + 1;
                         Show("world");
                     }, () => Together.Cooking.Kitchen.Decides ? char.ToUpperInvariant(Together.Cooking.Kitchen.BinDaySaid[0]) + Together.Cooking.Kitchen.BinDaySaid.Substring(1) : "Set by the host");
+                    // the clock turns the day (one in each real hour), or the light stays as it is set (the host's to choose)
+                    Button("DAY AND NIGHT", () =>
+                    {
+                        if (n.InRoom && !n.IsHost) return;
+                        var moods = FindFirstObjectByType<Together.World.MoodController>();
+                        Together.World.DayCycle.On = !Together.World.DayCycle.On;
+                        if (moods != null) moods.Pick(Together.World.DayCycle.On ? "auto" : moods.Current ?? "day");
+                        Show("world");
+                    }, () =>
+                    {
+                        if (n.InRoom && !n.IsHost) return "Set by the host";
+                        var moods = FindFirstObjectByType<Together.World.MoodController>();
+                        if (!Together.World.DayCycle.On) return "Off: it stays " + (moods != null && moods.Current != null ? moods.Current : "day");
+                        return moods != null && moods.Held != null ? "Held at " + moods.Held : "A day in each hour";
+                    });
                     Divider();
                     Button("BACK", () => Show("main"));
                     break;
@@ -380,98 +501,25 @@ namespace Together.UI
 
                 case "shop":
                 {
-                    var keeper = Together.Build.ShopkeeperSettings.Current;
-                    Edit("SHOP'S NAME", () => ShopPlot()?.name ?? "", v => RenameShop(v));
-                    Edit("SHOPKEEPER'S NAME", () => keeper.name, v => { if (v.Trim().Length > 0) keeper.name = v.Trim(); Together.Build.ShopkeeperSettings.Save(); });
-                    Button("SHOPKEEPER'S AVATAR", () =>
-                    {
-                        var start = !string.IsNullOrEmpty(keeper.avatar) && File.Exists(keeper.avatar) ? Path.GetDirectoryName(keeper.avatar) : NetGame.AvatarFolder;
-                        var f = Together.Platform.PickFile("The shopkeeper's avatar", "VRM avatar (*.vrm)\0*.vrm\0\0", "vrm", start);
-                        if (!string.IsNullOrEmpty(f)) { keeper.avatar = f.Trim(); Together.Build.ShopkeeperSettings.Save(); Together.Build.Shopkeeper.Refresh(); }
-                        Show("shop");
-                    }, () => Together.Build.ShopkeeperSettings.AvatarPath == null ? "Choose one (nobody is behind the counter)" : Path.GetFileName(Together.Build.ShopkeeperSettings.AvatarPath));
-                    Button("SHOPKEEPER'S VOICE", () =>
-                    {
-                        var start = !string.IsNullOrEmpty(keeper.voice) && File.Exists(keeper.voice) ? Path.GetDirectoryName(keeper.voice) : Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
-                        var f = Together.Platform.PickFile("A recording of the shopkeeper's voice", "Sound (*.wav;*.mp3;*.m4a;*.flac;*.ogg)\0*.wav;*.mp3;*.m4a;*.flac;*.ogg\0\0", "public.audio", start);
-                        if (!string.IsNullOrEmpty(f)) { keeper.voice = f.Trim(); Together.Build.ShopkeeperSettings.Save(); }
-                        Show("shop");
-                    }, () => string.IsNullOrEmpty(keeper.voice) ? "The usual voice" : Path.GetFileName(keeper.voice));
-                    if (!string.IsNullOrEmpty(keeper.voice)) Button("USE THE USUAL VOICE", () => { keeper.voice = ""; Together.Build.ShopkeeperSettings.Save(); Show("shop"); });
-                    Button("SHOPKEEPER'S PERSONALITY", Together.Build.ShopkeeperSettings.EditPersonality, () => "Edit the text file");
-                    Button("SHOPKEEPER LIVES AT", () => { Together.Build.Shopkeeper.NextHome(); Show("shop"); }, () => Together.Build.Shopkeeper.HomeName());
-                    Button("HOURS", () => Show("hours"), () => keeper.opens + " to " + keeper.closes);
-                    Button("CO-WORKER", () => { _confirmForget = -1; Show("mate"); }, () => Together.Build.ShopMateSettings.AvatarPath == null ? "Nobody yet: choose their avatar" : Together.Build.ShopMateSettings.Current.name);
-                    Button(_confirmForget == 99 ? "CLICK AGAIN: SHE FORGETS EVERYTHING" : "WIPE HER MEMORY", () =>
-                    {
-                        if (_confirmForget != 99) { _confirmForget = 99; Show("shop"); return; }
-                        _confirmForget = -1;
-                        Together.Build.Shopkeeper.ForgetEverything();
-                        Toasts.Say("sparkle", keeper.name + " remembers nothing now: no people, no notes, no story, none of the talk so far.", "memory");
-                        Show("shop");
-                    }, () => _confirmForget == 99 ? "For good: it can't be undone" : "Everyone she knows, everything kept, the talk so far");
-                    Divider();
-                    Button("BACK", () => { _confirmForget = -1; Show("world"); });
-                    break;
-                }
-
-                case "mate":
-                {
-                    // the shopkeeper's co-worker: who they are, their body and voice, where they live, their tea breaks
-                    var mate = Together.Build.ShopMateSettings.Current;
-                    Edit("CO-WORKER'S NAME", () => mate.name, v => { if (v.Trim().Length > 0) mate.name = v.Trim(); Together.Build.ShopMateSettings.Save(); });
-                    Button("CO-WORKER'S AVATAR", () =>
-                    {
-                        var start = !string.IsNullOrEmpty(mate.avatar) && File.Exists(mate.avatar) ? Path.GetDirectoryName(mate.avatar) : NetGame.AvatarFolder;
-                        var f = Together.Platform.PickFile("The co-worker's avatar", "VRM avatar (*.vrm)\0*.vrm\0\0", "vrm", start);
-                        if (!string.IsNullOrEmpty(f)) { mate.avatar = f.Trim(); Together.Build.ShopMateSettings.Save(); Together.Build.ShopMate.Refresh(); }
-                        Show("mate");
-                    }, () => Together.Build.ShopMateSettings.AvatarPath == null ? "Choose one (nobody works with " + Together.Build.ShopkeeperSettings.Current.name + ")" : Path.GetFileName(Together.Build.ShopMateSettings.AvatarPath));
-                    Button("CO-WORKER'S VOICE", () =>
-                    {
-                        var start = !string.IsNullOrEmpty(mate.voice) && File.Exists(mate.voice) ? Path.GetDirectoryName(mate.voice) : Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
-                        var f = Together.Platform.PickFile("A recording of the co-worker's voice", "Sound (*.wav;*.mp3;*.m4a;*.flac;*.ogg)\0*.wav;*.mp3;*.m4a;*.flac;*.ogg\0\0", "public.audio", start);
-                        if (!string.IsNullOrEmpty(f)) { mate.voice = f.Trim(); Together.Build.ShopMateSettings.Save(); }
-                        Show("mate");
-                    }, () => string.IsNullOrEmpty(mate.voice) ? "The usual voice" : Path.GetFileName(mate.voice));
-                    if (!string.IsNullOrEmpty(mate.voice)) Button("USE THE USUAL VOICE", () => { mate.voice = ""; Together.Build.ShopMateSettings.Save(); Show("mate"); });
-                    Button("CO-WORKER'S PERSONALITY", Together.Build.ShopMateSettings.EditPersonality, () => "Edit the text file");
-                    Button("CO-WORKER LIVES AT", () => { Together.Build.ShopMate.NextHome(); Show("mate"); }, () => Together.Build.ShopMate.HomeName());
-                    Edit("THEIR TEA BREAK", () => mate.tea, v => { mate.tea = Together.Build.Shopkeeper.TidyTime(v, mate.tea); Together.Build.ShopMateSettings.Save(); });
-                    Edit(Together.Build.ShopkeeperSettings.Current.name.ToUpperInvariant() + "'S TEA BREAK", () => mate.keeperTea, v => { mate.keeperTea = Together.Build.Shopkeeper.TidyTime(v, mate.keeperTea); Together.Build.ShopMateSettings.Save(); });
-                    Button(_confirmForget == 98 ? "CLICK AGAIN: THEY FORGET EVERYTHING" : "WIPE THEIR MEMORY", () =>
-                    {
-                        if (_confirmForget != 98) { _confirmForget = 98; Show("mate"); return; }
-                        _confirmForget = -1;
-                        Together.Build.ShopMate.ForgetEverything();
-                        Toasts.Say("sparkle", mate.name + " remembers nothing now: no people, no notes, none of the talk so far.", "memory");
-                        Show("mate");
-                    }, () => _confirmForget == 98 ? "For good: it can't be undone" : "Everyone they know, everything kept");
-                    Divider();
-                    Button("BACK", () => { _confirmForget = -1; Show("shop"); });
-                    break;
-                }
-
-                case "hours":
-                {
-                    var keeper = Together.Build.ShopkeeperSettings.Current;
+                    // the store: its name and its hours. Who works there is chosen with the people themselves (People).
+                    var hours = Together.Build.NpcDoc.HoursOf(Together.Build.NpcDoc.Store, true);
+                    Edit("STORE'S NAME", () => ShopPlot()?.name ?? "", v => RenameShop(v));
                     void Hour(string label, Func<string> get, Action<string> set) =>
-                        Edit(label, get, v => { set(Together.Build.Shopkeeper.TidyTime(v, get())); Together.Build.ShopkeeperSettings.Save(); });
-                    Hour("STARTS WORK", () => keeper.start, v => keeper.start = v);
-                    Hour("SHOP OPENS", () => keeper.opens, v => keeper.opens = v);
-                    Hour("BREAK FROM", () => keeper.breakFrom, v => keeper.breakFrom = v);
-                    Hour("BREAK UNTIL", () => keeper.breakTo, v => keeper.breakTo = v);
-                    Hour("SHOP CLOSES", () => keeper.closes, v => keeper.closes = v);
-                    Hour("FINISHES WORK", () => keeper.end, v => keeper.end = v);
+                        Edit(label, get, v => { set(Together.Build.Npc.TidyTime(v, get())); Together.Build.NpcDoc.Commit(); });
+                    Hour("OPENS", () => hours.opens, v => hours.opens = v);
+                    Hour("BREAK FROM", () => hours.breakFrom, v => hours.breakFrom = v);
+                    Hour("BREAK UNTIL", () => hours.breakTo, v => hours.breakTo = v);
+                    Hour("CLOSES", () => hours.closes, v => hours.closes = v);
                     Button("DAYS SHUT", () =>
                     {
-                        var all = Together.Build.Shopkeeper.DaysOff;
-                        keeper.dayOff = all[(Array.IndexOf(all, keeper.dayOff ?? "") + 1) % all.Length];
-                        Together.Build.ShopkeeperSettings.Save();
-                        Show("hours");
-                    }, () => Together.Build.Shopkeeper.DayOffSaid(keeper.dayOff));
+                        var all = Together.Build.Npc.DaysOff;
+                        hours.dayShut = all[(Array.IndexOf(all, hours.dayShut ?? "") + 1) % all.Length];
+                        Together.Build.NpcDoc.Commit();
+                        Show("shop");
+                    }, () => Together.Build.Npc.DayOffSaid(hours.dayShut));
+                    Button("WHO WORKS THERE", () => PeopleScreen.Open(Together.Build.NpcDoc.Store), () => StoreStaffSaid());
                     Divider();
-                    Button("BACK", () => Show("shop"));
+                    Button("BACK", () => Show("world"));
                     break;
                 }
 
@@ -480,10 +528,11 @@ namespace Together.UI
                     Choice("VOLUME", () => Percent(Settings.Volume), () => Settings.Volume = Step(Settings.Volume, -0.1f), () => Settings.Volume = Step(Settings.Volume, 0.1f), null);
                     Choice("VOICES", () => Percent(Settings.VoiceVolume), () => Settings.VoiceVolume = Step(Settings.VoiceVolume, -0.1f), () => Settings.VoiceVolume = Step(Settings.VoiceVolume, 0.1f), null);
                     Choice("FOOTSTEPS", () => Percent(Settings.Footsteps), () => Settings.Footsteps = Step(Settings.Footsteps, -0.1f), () => Settings.Footsteps = Step(Settings.Footsteps, 0.1f), null);
+                    Choice("SOUNDS OF THE LAND", () => Percent(Settings.WeatherVolume), () => Settings.WeatherVolume = Step(Settings.WeatherVolume, -0.1f), () => Settings.WeatherVolume = Step(Settings.WeatherVolume, 0.1f), null);
                     Choice("MOUSE SPEED", () => Settings.MouseSpeed.ToString("0.0"), () => Settings.MouseSpeed = Mathf.Max(0.2f, Settings.MouseSpeed - 0.1f), () => Settings.MouseSpeed = Mathf.Min(3f, Settings.MouseSpeed + 0.1f), null);
                     Toggle("FULLSCREEN", () => Screen.fullScreen, v => Screen.fullScreen = v);
-                    // the light, air and colour on this computer (World/Looks.cs); the NEXT LOOK key steps through them while playing
-                    Choice("LOOK", () => Together.World.Looks.Now.name + "  (" + Controls.Name("look_next") + ")", () => Together.World.Looks.Step(-1), () => Together.World.Looks.Step(1), () => Together.World.Looks.Step(1));
+                    Toggle("FIRST-TIME HINTS", () => Hints.On, v => Hints.On = v);
+                    Button("SHOW THE HINTS AGAIN", () => { Hints.Again(); Say("Each hint will come up once more, the next time it fits."); }, () => Hints.SeenCount == 0 ? "None shown yet" : Hints.SeenCount + " shown");
                     Button("CONTROLS", () => Show("controls"));
                     Button("RELAY", () => Show("relay"), () => RelaySummary());
                     Divider();
@@ -510,6 +559,10 @@ namespace Together.UI
 
                 case "stations":
                     StationsPage();
+                    break;
+
+                case "update":
+                    UpdatePage();
                     break;
 
                 case "ai":
@@ -667,6 +720,9 @@ namespace Together.UI
                         Choice(n + "EMOTE", () => s.text, () => { s.text = Cycle(Controls.Emotes, s.text, -1); Controls.Save(); },
                             () => { s.text = Cycle(Controls.Emotes, s.text, 1); Controls.Save(); }, null);
                         break;
+                    case "mute": case "kick": case "ban":
+                        Edit(n + (s.kind == "mute" ? "MUTE OR UNMUTE" : s.kind == "kick" ? "SEND OUT" : "BAN"), () => string.IsNullOrWhiteSpace(s.text) ? "" : s.text, v => { s.text = v.Trim(); Controls.Save(); });
+                        break;
                     case "do":
                         var ids = Controls.Pressable.Select(a => a.id).ToArray();
                         Choice(n + "PRESS", () => Controls.LabelOf(s.text), () => { s.text = Cycle(ids, s.text, -1); Controls.Save(); },
@@ -684,6 +740,10 @@ namespace Together.UI
             Button("+ DO AN EMOTE", () => AddStep(c, index, new Controls.Step { kind = "emote", text = Controls.Emotes[0] }));
             Button("+ PRESS A CONTROL", () => AddStep(c, index, new Controls.Step { kind = "do", text = "use" }));
             Button("+ WAIT", () => AddStep(c, index, new Controls.Step { kind = "wait", seconds = 1f }));
+            // the host's tools (her words: 'admin actions like kicking or banning someone or muting them'): a name, or left empty for whoever I am looking at
+            Button("+ MUTE OR UNMUTE SOMEONE", () => AddStep(c, index, new Controls.Step { kind = "mute", text = "" }), () => "Host");
+            Button("+ SEND SOMEONE OUT", () => AddStep(c, index, new Controls.Step { kind = "kick", text = "" }), () => "Host");
+            Button("+ BAN SOMEONE", () => AddStep(c, index, new Controls.Step { kind = "ban", text = "" }), () => "Host");
             if (c.steps.Count > 0) Button("REMOVE THE LAST STEP", () => { c.steps.RemoveAt(c.steps.Count - 1); Controls.Save(); Show("custom:" + index); });
             Button("TRY IT", () => { Close(); _net.Run(c); });
             Button(_confirmDelete == c ? "CLICK AGAIN TO DELETE" : "DELETE THIS ACTION", () =>
@@ -849,7 +909,6 @@ namespace Together.UI
         {
             if (page == "relay" || page == "controls") return "settings";
             if (page == "access") return "player";
-            if (page == "hours" || page == "mate") return "shop";
             if (page == "ais" || page == "shop" || page == "tv" || page == "stations") return "world";
             if (page == "ai") return "ais";
             if (page == "custom") return _customFrom;
@@ -879,36 +938,48 @@ namespace Together.UI
         string ShopSummary()
         {
             var p = ShopPlot();
-            if (p == null) return "No shop on the street";
-            return p.name + (Together.Build.ShopkeeperSettings.AvatarPath == null ? " (nobody behind the counter)" : ", kept by " + Together.Build.ShopkeeperSettings.Current.name);
+            if (p == null) return "No store on the street";
+            return p.name + ", " + StoreStaffSaid().Replace("Nobody yet", "nobody working there yet");
+        }
+
+        static string StoreStaffSaid()
+        {
+            var staff = Together.Build.NpcDoc.WorkingAt(Together.Build.NpcDoc.Store).Select(x => x.name).ToList();
+            return staff.Count == 0 ? "Nobody yet" : string.Join(", ", staff);
+        }
+
+        static string PeopleSummary()
+        {
+            int n = Together.Build.NpcDoc.All.Count;
+            return n == 0 ? "Nobody yet: make someone" : n == 1 ? Together.Build.NpcDoc.All[0].name : n + " people: " + string.Join(", ", Together.Build.NpcDoc.All.Take(4).Select(x => x.name)) + (n > 4 ? "..." : "");
         }
 
         void RenameShop(string name)
         {
             name = (name ?? "").Trim();
             var now = ShopPlot();
-            if (now == null) { Say("There is no shop on the street yet: make a plot the corner shop in the street's build mode."); return; }
+            if (now == null) { Say("There is no store on the street yet: make a plot the supermarket in the street's build mode."); return; }
             if (name.Length == 0 || name == now.name) return;
             var doc = Together.Build.Street.Editable();
             var p = doc.plots.FirstOrDefault(x => x.id == now.id);
             if (p == null) return;
             p.name = name.Length > 40 ? name.Substring(0, 40) : name;
-            if (!Together.Build.Street.Commit(doc)) Say("Only the host can rename the shop.");
+            if (!Together.Build.Street.Commit(doc)) Say("Only the host can rename the store.");
         }
 
         string PageHint()
         {
+            if (_page == "update") return Updater.Instance != null ? Updater.Instance.PageWords() : null;
+            if (_page == "help") return "Type a word to search. The up and down arrows change the page; the wheel scrolls the list or the page.";
             if (_page == "player") return "About you: your name and body, how you move, see and are heard.";
-            if (_page == "world") return "The world everyone in the room shares: who lives in it, its shop, what is playing.";
+            if (_page == "world") return "The world everyone in the room shares: who lives in it, its store, what is playing.";
             if (_page == "settings") return "The game on this computer: sound, screen, mouse, keys, and where rooms are found.";
             if (_page == "ais") return "Up to " + Together.AI.AiSpawner.Slots + " companions can be here at once, each with her own name, body, voice, mind and personality. Memory: everything they and the shopkeeper keep is kept for good, and what bears on the moment comes back to them.";
-            if (_page == "shop") return "The shopkeeper lives in a house on the street and keeps the shop; she thinks in the game of whoever hosts the room, with the first companion's mind (AI companions).";
-            if (_page == "hours") return "By the real clock, as 09:00. She walks to work, opens up, locks the shop for her break and at closing, and goes home. The same two times for the break means no break.";
-            if (_page == "mate") return "Who works with the shopkeeper: their body, voice, house and tea breaks. The two of them share out the jobs between them at the start of each shift and when the shop changes.";
+            if (_page == "shop") return "The store's own hours, as 09:00. Its people keep their own working day inside them; the same two times for the break means no break. Who works there is chosen in People.";
             if (_page == "stations") return _net.CanEditStations ? "Look at a radio and press " + Controls.Describe(Controls.Get("use")[0]) + " to change its station. Paste a stream address (MP3, AAC, .m3u, .pls)." : "These are the host's stations. Only the host can change the list.";
             if (_page.StartsWith("station:")) return "The address of an internet radio stream, for example from the station's website or radio-browser.info.";
             if (_page == "controls") return "Click a row to change its key  ·  right-click for its second key  ·  Delete clears the second key";
-            if (_page.StartsWith("custom:")) return "Steps run one after another when you press the button. Left and right change a step.";
+            if (_page.StartsWith("custom:")) return "Steps run one after another when you press the button. Left and right change a step. Mute, send out and ban are for the host of a room: type a name, or leave it empty for the person you are looking at.";
             if (_page == "custom") return "Your own buttons: say a line, do an emote, press other controls, or all of those in turn.";
             return null;
         }
@@ -1278,7 +1349,7 @@ namespace Together.UI
                     }
                     moved |= Fit(r, r.input.text);
                 }
-                else if (r.valueText != null) moved |= Fit(r, r.value != null ? r.value() : "");
+                else if (r.valueText != null) moved |= Fit(r, r.value != null ? Units.Text(r.value()) : "");
             }
             if (moved) Place();
         }
@@ -1319,6 +1390,7 @@ namespace Together.UI
         void Update()
         {
             var kb = Keyboard.current;
+            if (PeopleScreen.IsOpen || BigMap.IsOpen) return;      // (the People screen, or the map, has the keys while it is up)
             if (IsOpen && Capturing) { UpdateCapture(); return; }
             bool menuKey = (kb != null && kb.escapeKey.wasPressedThisFrame) || Controls.DownAlways("menu");
             if (menuKey && !IsOpen && Together.Net.NetGame.ChatHasKeys) menuKey = false;      // (Esc puts the chat box away; a letter is a letter)
@@ -1333,12 +1405,15 @@ namespace Together.UI
             WalkForTest();
             if (_whenAvatarReady != null && _net != null && !_net.AvatarLoading && IsOpen) { var go = _whenAvatarReady; _whenAvatarReady = null; go(); }
             if (!IsOpen) return;
+            // a newer version found while the start menu is up: offered once, on its own page
+            if (!_inGame && _page == "main" && Updater.Instance != null && Updater.Instance.TakeOffer()) Show("update");
             if (_previewNote != null) _previewNote.text = _previewLoading != null || (_net != null && _net.AvatarLoading && _previewBody == null) ? "Loading your avatar…" : "";
 
             _backdrop.uvRect = new Rect(Time.unscaledTime * 0.012f, Time.unscaledTime * 0.008f, 1920f / 512f, 1080f / 512f);
             if (_previewBody != null) _previewBody.transform.rotation = Quaternion.Euler(0, 200f + Mathf.Sin(Time.unscaledTime * 0.4f) * 28f, 0);
 
-            bool typing = false;
+            _help.Tick();
+            bool typing = _page == "help";      // (the Help page has its own keys)
             foreach (var r in _rows) if (r.input != null && r.input.isFocused) typing = true;
             if (kb != null && !typing)
             {
@@ -1399,7 +1474,7 @@ namespace Together.UI
             _walked = true;
             int wrong = 0;
             Open(false);
-            foreach (string page in new[] { "main", "join", "player", "access", "custom", "world", "ais", "ai", "shop", "hours", "mate", "tv", "stations", "settings", "controls", "relay" })
+            foreach (string page in new[] { "main", "join", "player", "access", "custom", "world", "ais", "ai", "shop", "tv", "stations", "settings", "controls", "relay" })
             {
                 for (int slot = 0; slot < (page == "ai" ? Together.AI.AiSpawner.Slots : 1); slot++)
                 {
@@ -1446,6 +1521,7 @@ namespace Together.UI
         }
 
         static void FlipFlips() => Settings.FlipView = !Settings.FlipView;
+        static void CineFlips() => Settings.CineAuto = !Settings.CineAuto;
 
         void Move(int dir)
         {
@@ -1476,6 +1552,13 @@ namespace Together.UI
             set => PlayerPrefs.SetInt("tg.flipview", value ? 1 : 0);
         }
 
+        /// <summary>The cinematic camera comes on by itself when the autopilot has held a course for a while (her answer of 2026-12-24); off: only with its key.</summary>
+        public static bool CineAuto
+        {
+            get => PlayerPrefs.GetInt("tg.cineauto", 1) == 1;
+            set => PlayerPrefs.SetInt("tg.cineauto", value ? 1 : 0);
+        }
+
         public static float Volume
         {
             get => PlayerPrefs.GetFloat("tg.volume", 0.8f);
@@ -1487,6 +1570,13 @@ namespace Together.UI
         {
             get => PlayerPrefs.GetFloat("tg.footsteps", 0.8f);
             set => PlayerPrefs.SetFloat("tg.footsteps", value);
+        }
+
+        /// <summary>How loud the land itself is: wind and rain, water, leaves, crickets (0 is none).</summary>
+        public static float WeatherVolume
+        {
+            get => PlayerPrefs.GetFloat("tg.weather", 0.5f);
+            set => PlayerPrefs.SetFloat("tg.weather", value);
         }
 
         public static float VoiceVolume

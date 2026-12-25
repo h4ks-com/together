@@ -14,7 +14,7 @@ namespace Together.Build
     /// back whole when you return to it. Your house is lit live: a lamp's worth of light in every room, the mood's
     /// own light and sun. The built stairwell and all the furniture stay as they are.
     /// </summary>
-    public static class HouseBuilder
+    public static partial class HouseBuilder
     {
         public const float FT = 0.25f;      // outside wall
         public static PlanDoc Doc { get; private set; }
@@ -53,9 +53,40 @@ namespace Together.Build
                 made.name = name;
             }
             catch (Exception e) { Debug.LogError("[House] couldn't build " + name + ": " + e); if (_root != keep && _root != null) UnityEngine.Object.Destroy(_root); }
-            finally { _root = keep; _facadeNow = null; _roofNow = null; _pitched = false; }
+            finally { _root = keep; _facadeNow = null; _roofNow = null; _pitched = false; DoorNumber = null; FrontDoor = null; }
             return made;
         }
+
+        // (set while the inside of a town building is being made: its outside walls and roof are the building's own, so
+        // only the rooms are built, and a doorway or window in an outside wall reaches only this far out of the room)
+        static bool _inside;
+        static float _outerT = FT;
+
+        /// <summary>Builds the inside of a town building that has been opened up (Town/Opened.cs): the rooms only, no outside
+        /// walls or roof (the building has its own), turned and set where the building stands (d.frame).</summary>
+        public static GameObject MakeInside(PlanDoc d, string name)
+        {
+            var keep = _root;
+            GameObject made = null;
+            try
+            {
+                _inside = true; _outerT = 0.04f;
+                Build(d);
+                made = _root;
+                made.name = name;
+                var f = d.frame;
+                made.transform.SetPositionAndRotation(f.GetPosition(), f.rotation);
+                // (what was worked out in the world while it stood at the origin goes with it)
+                foreach (var door in made.GetComponentsInChildren<Door>(true)) door.Carry(f);
+                foreach (var l in made.GetComponentsInChildren<Ladder>(true)) { l.bottom = f.MultiplyPoint3x4(l.bottom); l.top = f.MultiplyPoint3x4(l.top); }
+            }
+            catch (Exception e) { Debug.LogError("[House] couldn't build the inside of " + name + ": " + e); if (_root != keep && _root != null) UnityEngine.Object.Destroy(_root); made = null; }
+            finally { _root = keep; _inside = false; _outerT = FT; }
+            return made;
+        }
+
+        /// <summary>The glass the windows of houses have.</summary>
+        public static Material GlassMaterial { get { _ = Mat(null); if (_glass == null) { _mats.TryGetValue("glass_window", out _glass); if (_glass == null) _mats.TryGetValue("glass_clear", out _glass); if (_glass == null) _glass = new Material(Shader.Find("Together/Glass")); } return _glass; } }
 
         static Material Mat(string name, string fallbackHex = "F3E9D7")
         {
@@ -247,6 +278,7 @@ namespace Together.Build
                 catch (Exception e) { Debug.LogError("[House] couldn't build the plan: " + e); }
                 HousePlan.Use(doc);
             }
+            Door.Recount();      // (the built house's doors are put away with it, and brought back with it: no door that is put away is anybody's door)
             // (how far down is "fell out of the world": well under the lowest floor there is)
             Together.Player.FirstPersonController.FallBelow = Yours && doc.storeys.Count > 0 ? Mathf.Min(-12f, doc.storeys.Min(s => s.z) - 6f) : -12f;
             Coverings.FindSurfaces(true);
@@ -262,6 +294,9 @@ namespace Together.Build
             var crown = Mat("trim_white", "F6F0E8");
             var facade = _facadeNow ?? Mat("facade_render", "F1DCC6");
             var roofMat = _roofNow ?? Mat("roof_tile", "9A5B4E");
+            // the outside as a builder makes it: brick in courses, a darker plinth, stone dressings, tiles (HouseBuilder.Outside.cs)
+            Material plinth = null, stone = null;
+            if (!_inside) { plinth = PlinthBrick(facade); stone = Stone(); facade = Brickwork(facade); roofMat = RoofTiles(roofMat); }
             var eaves = new List<PlanDoc.Rect4>(); float eavesZ = 0;
             int topIndex = d.storeys.Count - 1;
 
@@ -274,6 +309,7 @@ namespace Together.Build
                 float pitchUp = si < topIndex ? d.storeys[si + 1].z - z : sh + 0.3f;
                 bool under = d.Underground(st);      // (a basement: earth outside it, no roof over it, nothing to see from the garden)
                 var floorHoles = d.HolesInFloor(st.id);
+                floorHoles.AddRange(d.PitsIn(st.id));      // (a lift's pit is let into the floor it starts from; the ceiling under it stays)
                 var ceilHoles = si < topIndex ? d.HolesInFloor(d.storeys[si + 1].id) : new List<PlanDoc.Rect4>();
 
                 foreach (var r in d.RoomsOn(st.id))
@@ -309,10 +345,10 @@ namespace Together.Build
                     foreach (var p in PlanDoc.Cut(rect, ceilHoles)) cb.Add(p.x0, p.y0, z + h, p.x1, p.y1, z + h + 0.1f);
                     cb.Make(r.id + "_ceiling", stT, true, Mat(r.ceil, "F9F4ED"));
                     bool roofed = si == topIndex || !d.RoomsOn(d.storeys[si + 1].id).Any(o => PlanDoc.RectOf(o).Overlaps(rect));
-                    if (roofed && !under)
+                    if (roofed && !under && !_inside)
                     {
                         var rb = new Boxes();
-                        if (si == topIndex && _pitched) { eaves.Add(new PlanDoc.Rect4(r.x0 - FT, r.y0 - FT, r.x1 + FT, r.y1 + FT)); eavesZ = Mathf.Max(eavesZ, z + h + 0.1f); }
+                        if (si == topIndex && (_pitched || d.roof != "flat")) { eaves.Add(new PlanDoc.Rect4(r.x0 - FT, r.y0 - FT, r.x1 + FT, r.y1 + FT)); eavesZ = Mathf.Max(eavesZ, z + h + 0.1f); }
                         else if (si == topIndex)
                         {
                             // over the room, and out over the outside walls: never over a neighbour's roof (two roofs in one plane flicker)
@@ -337,6 +373,9 @@ namespace Together.Build
                         var ops = d.OpeningsIn(r, side);
                         // (the sliding door's hole is a hair bigger than its frame's inside, so the wall's edge is behind the frame, not level with it)
                         var holes = ops.Select(o => { float g = _keepSliding && o.id == "Balcony_Door" ? 0.012f : 0f; return (o.at - o.w / 2 - g, o.at + o.w / 2 + g, z + o.zb, z + o.zt + g); }).ToList();
+                        // (a glass lift standing against this wall outside: its doorway goes through)
+                        var liftHoles = LiftHolesIn(d, r, side).Select(o => (o.at - o.w / 2, o.at + o.w / 2, z + o.zb, z + o.zt)).ToList();
+                        holes.AddRange(liftHoles);
                         var wb = new Boxes();
                         foreach (var s in Solid(a0, a1, z, z + h, holes))
                         {
@@ -356,7 +395,7 @@ namespace Together.Build
                             gb.Make(r.id + "_wall_" + side, stT, false, wallMat, skirt);
                         }
                         // the outside of the house along this side
-                        var eb = new Boxes();
+                        var eb = new Boxes(); var dress = new Boxes();
                         float top = z + (roofed ? h + 0.1f : pitchUp - 0.2f), bottom = z - (si == 0 ? 0.2f : 0.2f);
                         foreach (var (ea, eb2) in d.OutsideStretches(r, side))
                         {
@@ -371,7 +410,11 @@ namespace Together.Build
                                 if (ops[oi].zb <= 0.001f && Threshold(ops[oi].kind)) hl.Item3 = bottom - 1f;
                                 outer.Add(hl);
                             }
+                            foreach (var lh in liftHoles) outer.Add((lh.Item1, lh.Item2, bottom - 1f, lh.Item4));
                             foreach (var s in Solid(xa, xb, bottom, top, outer)) SideBox(eb, r, side, s.a, s.b, s.z0, s.z1, -FT, 0, 0);
+                            if (!_inside && !under)
+                                Dress(dress, r, side, xa, xb, xa < ea - 0.001f, xb > eb2 + 0.001f, z, bottom, top, Mathf.Abs(z) < 0.3f, z > 0.5f,
+                                      roofed && si == topIndex && (_pitched || d.roof != "flat"), outer);
                             foreach (var o in ops.Where(o => o.kind == "walkthrough" && o.at > ea && o.at < eb2))
                             {
                                 var gb = new Boxes();
@@ -379,7 +422,7 @@ namespace Together.Build
                                 gb.Make("Facade_" + r.id + "_" + side + "_through", stT, false, facade);
                             }
                         }
-                        eb.Make("Facade_" + r.id + "_" + side, stT, true, facade);
+                        if (!_inside) { eb.Make("Facade_" + r.id + "_" + side, stT, true, facade); dress.Make("Facade_" + r.id + "_" + side + "_dressing", stT, false, plinth, stone, facade); }
                     }
 
                     // a lamp's worth of light in the room
@@ -396,14 +439,20 @@ namespace Together.Build
                 foreach (var o in d.openings.Where(o => o.storey == st.id)) Fit(d, o, st, stT, white);
             }
 
-            if (eaves.Count > 0) Pitched(eaves, eavesZ, rootT, roofMat, crown);
+            if (eaves.Count > 0) Pitched(d, eaves, eavesZ, rootT, roofMat, crown, facade, d.storeys[topIndex].z);
             foreach (var s in d.stairs) BuildStair(d, s, rootT);
             foreach (var hch in d.hatches) BuildHatch(d, hch, rootT);
+            foreach (var l in d.lifts)
+            {
+                try { BuildLift(d, l, rootT); }
+                catch (Exception e) { Debug.LogError("[Lift] couldn't build " + l.id + ": " + e); }
+            }
             // pieces of one wall (a hidden panel, a walk-through stretch) take their soft light from the same spot as
             // the wall itself, or they would show as a slightly lighter or darker patch
             var anchors = new Dictionary<string, Transform>();
             foreach (var r in _root.GetComponentsInChildren<MeshRenderer>().OrderByDescending(x => x.bounds.size.sqrMagnitude))
             {
+                if (r.GetComponentInParent<LiftCar>() != null) continue;      // (a lift's car travels: it takes its light from wherever it is)
                 if (!anchors.TryGetValue(r.name, out var anchor))
                 {
                     anchor = new GameObject("Light from").transform;
@@ -422,9 +471,9 @@ namespace Together.Build
         /// <summary>A hipped roof over rooms of any outline: every biggest rectangle that fits inside the outline gets
         /// its own hipped roof, and together they are the roof a roofer would build (valleys where wings meet), with
         /// eaves that overhang and a white board under them.</summary>
-        static void Pitched(List<PlanDoc.Rect4> rects, float z, Transform parent, Material tiles, Material board)
+        static void Pitched(PlanDoc d, List<PlanDoc.Rect4> rects, float z, Transform parent, Material tiles, Material board, Material brick, float topStoreyZ)
         {
-            const float Over = 0.32f, Slope = 0.62f, Board = 0.12f;
+            const float Over = 0.32f, Steep = RoofSteep, Board = 0.12f, Tallest = RoofTallest;      // (a wide house has a shallower roof: never a second house of tiles on top of it)
             var xs = rects.SelectMany(r => new[] { r.x0, r.x1 }).Distinct().OrderBy(v => v).ToList();
             var ys = rects.SelectMany(r => new[] { r.y0, r.y1 }).Distinct().OrderBy(v => v).ToList();
             int nx = xs.Count - 1, ny = ys.Count - 1;
@@ -454,32 +503,30 @@ namespace Together.Build
             var bb = new Boxes();
             foreach (var r in biggest) bb.Add(r.x0, r.y0, z, r.x1, r.y1, z + Board);
             bb.Make("Roof_eaves", parent, true, board);
-            var v = new List<Vector3>(); var t = new List<int>();
-            void Face(params Vector3[] p)
-            {
-                int b = v.Count; v.AddRange(p);
-                for (int i = 1; i + 1 < p.Length; i++)
-                {
-                    bool up = Vector3.Cross(p[i] - p[0], p[i + 1] - p[0]).y >= 0;
-                    t.Add(b); t.Add(up ? b + i : b + i + 1); t.Add(up ? b + i + 1 : b + i);
-                }
-            }
+            // the tiles: every slope laid in courses (HouseBuilder.Outside.cs), ridge and hip tiles over where the slopes meet
+            var rm = new RoofMesh();
             float zb = z + Board;
             foreach (var r in biggest)
             {
-                float w = r.x1 - r.x0, dd = r.y1 - r.y0, half = Mathf.Min(w, dd) / 2, top = zb + half * Slope;
+                float w = r.x1 - r.x0, dd = r.y1 - r.y0, half = Mathf.Min(w, dd) / 2, top = zb + Mathf.Min(half * Steep, Tallest);
                 Vector3 a = PlanDoc.World(r.x0, r.y0, zb), b = PlanDoc.World(r.x1, r.y0, zb), c = PlanDoc.World(r.x1, r.y1, zb), e = PlanDoc.World(r.x0, r.y1, zb);
                 Vector3 r0, r1;
-                if (w >= dd) { r0 = PlanDoc.World(r.x0 + half, r.y0 + half, top); r1 = PlanDoc.World(r.x1 - half, r.y0 + half, top); Face(a, b, r1, r0); Face(b, c, r1); Face(c, e, r0, r1); Face(e, a, r0); }
-                else { r0 = PlanDoc.World(r.x0 + half, r.y0 + half, top); r1 = PlanDoc.World(r.x0 + half, r.y1 - half, top); Face(a, b, r0); Face(b, c, r1, r0); Face(c, e, r1); Face(e, a, r0, r1); }
+                if (w >= dd)
+                {
+                    r0 = PlanDoc.World(r.x0 + half, r.y0 + half, top); r1 = PlanDoc.World(r.x1 - half, r.y0 + half, top);
+                    rm.Slope(a, b, r1, r0); rm.Slope(b, c, r1); rm.Slope(c, e, r0, r1); rm.Slope(e, a, r0);
+                    rm.Capping(a, r0); rm.Capping(e, r0); rm.Capping(b, r1); rm.Capping(c, r1);
+                }
+                else
+                {
+                    r0 = PlanDoc.World(r.x0 + half, r.y0 + half, top); r1 = PlanDoc.World(r.x0 + half, r.y1 - half, top);
+                    rm.Slope(a, b, r0); rm.Slope(b, c, r1, r0); rm.Slope(c, e, r1); rm.Slope(e, a, r0, r1);
+                    rm.Capping(a, r0); rm.Capping(b, r0); rm.Capping(c, r1); rm.Capping(e, r1);
+                }
+                rm.Capping(r0, r1);
             }
-            var mesh = new Mesh { name = "Roof" };
-            mesh.SetVertices(v); mesh.SetTriangles(t, 0); mesh.RecalculateNormals(); mesh.RecalculateBounds();
-            var go = new GameObject("Roof_pitched");
-            go.transform.SetParent(parent, false);
-            go.AddComponent<MeshFilter>().sharedMesh = mesh;
-            go.AddComponent<MeshRenderer>().sharedMaterial = tiles;
-            go.AddComponent<MeshCollider>().sharedMesh = mesh;
+            rm.Make("Roof_pitched", parent, tiles, true);
+            if (!_inside) RoofFittings(d, biggest, Over, zb, parent, brick, topStoreyZ);
         }
 
         /// <summary>Is the ground just past this end of a side, and just outside it, clear of every room (so the
@@ -521,7 +568,7 @@ namespace Together.Build
             bool roomLow = d.RoomsOn(st.id).Any(r => !r.Outdoor && (alongX ? Mathf.Abs(r.y1 - o.pos) < 0.02f && r.x0 < o.at && r.x1 > o.at : Mathf.Abs(r.x1 - o.pos) < 0.02f && r.y0 < o.at && r.y1 > o.at));
             bool roomHigh = d.RoomsOn(st.id).Any(r => !r.Outdoor && (alongX ? Mathf.Abs(r.y0 - o.pos) < 0.02f && r.x0 < o.at && r.x1 > o.at : Mathf.Abs(r.x0 - o.pos) < 0.02f && r.y0 < o.at && r.y1 > o.at));
             bool shaftSide = d.ShaftOn(st.id) && (alongX ? (Mathf.Abs(d.shaft[1] - o.pos) < 0.02f || Mathf.Abs(d.shaft[3] - o.pos) < 0.02f) : (Mathf.Abs(d.shaft[0] - o.pos) < 0.02f || Mathf.Abs(d.shaft[2] - o.pos) < 0.02f));
-            float lo = roomLow ? -PlanDoc.T : shaftSide ? -0.02f : -FT, hi = roomHigh ? PlanDoc.T : shaftSide ? 0.02f : FT;      // how far the wall reaches either side of its line
+            float lo = roomLow ? -PlanDoc.T : shaftSide ? -0.02f : -_outerT, hi = roomHigh ? PlanDoc.T : shaftSide ? 0.02f : _outerT;      // how far the wall reaches either side of its line
             // a box across the wall: u along it, d through it (from the line), z up
             void Box(Boxes bx, float u0, float u1, float d0, float d1, float z0, float z1, int sub = 0)
             {
@@ -550,25 +597,69 @@ namespace Together.Build
                     Box(fb, b - 0.012f, b + j, lo - 0.012f, hi + 0.012f, 0, o.zt + j);
                     Box(fb, a - j, b + j, lo - 0.012f, hi + 0.012f, o.zt - 0.012f, o.zt + j);
                     fb.Make((o.kind == "arch" ? "Arch_" : "Door_") + o.id + "_Frame2", parent, false, white);
+                    if (!_inside && roomLow != roomHigh && !shaftSide && !d.Underground(st))
+                    {
+                        // from outside: a front door's surround, or over any other doorway a stone lintel
+                        var ob = new Boxes();
+                        if (o.kind == "door" && o.zb <= 0.001f && Mathf.Abs(z) < 0.3f && o.w <= 1.7f)
+                        {
+                            DressDoor(ob, Box, a, o.w, o.zt, roomLow ? 1f : -1f, _outerT);
+                            // a lantern beside it, at the latch side if the wall is clear there (no window, no corner), else the other
+                            foreach (float lu in new[] { o.hingeB ? a - 0.46f : b + 0.46f, o.hingeB ? b + 0.46f : a - 0.46f })
+                            {
+                                bool clear = !d.openings.Any(x => x != o && x.storey == o.storey && x.axis == o.axis && Mathf.Abs(x.pos - o.pos) < 0.02f && Mathf.Abs(x.at - lu) < x.w / 2 + 0.2f);
+                                var home = d.RoomsOn(st.id).FirstOrDefault(r => !r.Outdoor && (alongX ? (Mathf.Abs(r.y1 - o.pos) < 0.02f || Mathf.Abs(r.y0 - o.pos) < 0.02f) && r.x0 < o.at && r.x1 > o.at : (Mathf.Abs(r.x1 - o.pos) < 0.02f || Mathf.Abs(r.x0 - o.pos) < 0.02f) && r.y0 < o.at && r.y1 > o.at));
+                                if (home != null) clear &= alongX ? lu > home.x0 - 0.05f && lu < home.x1 + 0.05f : lu > home.y0 - 0.05f && lu < home.y1 + 0.05f;
+                                if (!clear) continue;
+                                DoorLantern(o.id, parent, Box, At, lu, roomLow ? 1f : -1f, _outerT);
+                                // the house's number: on the wall at the door's other side, or under the lantern if a window is there
+                                if (!string.IsNullOrEmpty(DoorNumber))
+                                {
+                                    float pu = lu < o.at ? b + 0.44f : a - 0.44f;
+                                    bool free = !d.openings.Any(x => x != o && x.storey == o.storey && x.axis == o.axis && Mathf.Abs(x.pos - o.pos) < 0.02f && Mathf.Abs(x.at - pu) < x.w / 2 + 0.2f);
+                                    if (home != null) free &= alongX ? pu > home.x0 - 0.05f && pu < home.x1 + 0.05f : pu > home.y0 - 0.05f && pu < home.y1 + 0.05f;
+                                    DoorPlate(o.id, parent, Box, At, free ? pu : lu, free ? 1.6f : 1.4f, roomLow ? 1f : -1f, _outerT, DoorNumber);
+                                }
+                                break;
+                            }
+                        }
+                        else DressLintel(ob, Box, a, o.w, o.zt, roomLow ? 1f : -1f, _outerT);
+                        ob.Make("Facade_stone_" + o.id, parent, false, Stone());
+                    }
                     if (o.kind == "arch") return;
+                    // (a front door: the way in from outside, at the ground; its outer face is a painted, panelled one with brass)
+                    bool frontDoor = !_inside && roomLow != roomHigh && !shaftSide && !d.Underground(st) && o.kind == "door" && o.zb <= 0.001f && Mathf.Abs(z) < 0.3f && o.w <= 1.7f;
                     var lb = new Boxes();
                     Box(lb, a + 0.015f, b - 0.015f, -0.02f, 0.02f, 0.01f, o.zt - 0.015f);
                     // two raised panels a side, and a knob each side
                     foreach (float face in new[] { -0.026f, 0.02f })
                     {
+                        if (frontDoor && (face > 0) == roomLow) continue;
                         Box(lb, a + 0.13f, b - 0.13f, face, face + 0.006f, 0.16f, o.zt * 0.44f);
                         Box(lb, a + 0.13f, b - 0.13f, face, face + 0.006f, o.zt * 0.5f, o.zt - 0.16f);
                     }
                     float knobAt = o.hingeB ? a + 0.09f : b - 0.09f;
                     Box(lb, knobAt - 0.025f, knobAt + 0.025f, -0.07f, 0.07f, 0.98f, 1.03f, 1);
                     // (the 2 keeps its name apart from the built house's door of the same name, which is only hidden)
-                    var leaf = lb.Make((o.id.StartsWith("Door_") ? "" : "Door_") + o.id + "_Leaf2", parent, false, Mat(o.leaf, "F3E9D7"), Mat("metal_brass", "D9B36A"));
+                    var leafMats = new List<Material> { Mat(o.leaf, "F3E9D7"), Mat("metal_brass", "D9B36A") };
+                    if (frontDoor) FrontDoorFace(lb, Box, leafMats, a + 0.015f, b - 0.015f, o.zt - 0.015f, roomLow ? 1f : -1f, knobAt);
+                    var leaf = lb.Make((o.id.StartsWith("Door_") ? "" : "Door_") + o.id + "_Leaf2", parent, false, leafMats.ToArray());
                     var swing = Swing(leaf, At(o.hingeB ? b - 0.015f : a + 0.015f, 0, 0), false);
                     if (swing != null) swing.locked = o.locked;
                     return;
                 }
                 case "window":
                 {
+                    if (o.facade && _inside)
+                    {
+                        // a window of a town building's own front: its glass and frame are out in the front (Town/Opened.cs); in here a
+                        // sill on the room's side
+                        var sb = new Boxes();
+                        float sFrom = roomLow ? lo - 0.05f : lo, sTo = roomHigh ? hi + 0.05f : hi;
+                        if (o.zb > 0.05f) Box(sb, a - 0.04f, b + 0.04f, sFrom, sTo, o.zb - 0.035f, o.zb + 0.008f);
+                        sb.Make("Win_" + o.id, parent, true, Mat("wood_honey", "D9AA74"));
+                        return;
+                    }
                     var fb = new Boxes();
                     float j = 0.05f, mid = (lo + hi) / 2, dz = 0.06f;
                     Box(fb, a, a + j, mid - dz, mid + dz, o.zb, o.zt);
@@ -587,6 +678,12 @@ namespace Together.Build
                     float sillFrom = roomLow ? lo - 0.05f : lo - 0.025f, sillTo = roomHigh ? hi + 0.05f : hi + 0.025f;
                     Box(fb, a - 0.04f, b + 0.04f, sillFrom, sillTo, o.zb - 0.035f, o.zb + 0.008f, 1);
                     fb.Make("Win_" + o.id, parent, true, white, Mat("wood_honey", "D9AA74"));
+                    if (!_inside && roomLow != roomHigh && !shaftSide && !d.Underground(st))
+                    {
+                        var ob = new Boxes();
+                        DressWindow(ob, Box, a, o.w, o.zb, o.zt, roomLow ? 1f : -1f, _outerT);
+                        ob.Make("Facade_stone_" + o.id, parent, false, Stone());
+                    }
                     var gb = new Boxes();
                     Box(gb, a + j, b - j, mid - 0.004f, mid + 0.004f, o.zb + j, o.zt - j);
                     if (_glass == null)
@@ -621,7 +718,7 @@ namespace Together.Build
         delegate void BoxFn(Boxes bx, float u0, float u1, float d0, float d1, float z0, float z1, int sub = 0);
 
         /// <summary>The hidden spot of a secret door: looking right at it and pressing Use works the door.</summary>
-        static void Spot(Door door, Vector3 centre, Vector3 size, string hint)
+        static SecretSpot Spot(Door door, Vector3 centre, Vector3 size, string hint, string hintOpen = null)
         {
             var go = new GameObject("Secret spot");
             go.transform.SetParent(door.transform, false);
@@ -629,7 +726,18 @@ namespace Together.Build
             var c = go.AddComponent<BoxCollider>();
             c.size = size;
             var s = go.AddComponent<SecretSpot>();
-            s.door = door; s.hint = hint;
+            s.door = door; s.hint = hint; s.hintOpen = hintOpen;
+            return s;
+        }
+
+        /// <summary>The back of a one-sided secret door (a bookcase, a mirror). From the room behind, it is plainly a door: the
+        /// whole of its back, seen through the doorway, pushes it open and pulls it shut. (Her report: once through, it
+        /// couldn't be shut behind you, and once shut, nobody behind it could get out.) From its front nothing of this
+        /// can be reached: it lies behind the leaf.</summary>
+        static void Behind(Door door, Vector3 c0, Vector3 c1, Vector3 away, string what)
+        {
+            var s = Spot(door, (c0 + c1) / 2, new Vector3(Mathf.Abs(c1.x - c0.x), Mathf.Abs(c1.y - c0.y), Mathf.Abs(c1.z - c0.z)), "Use: push the " + what + " open", "Use: pull the " + what + " shut");
+            s.behind = true; s.away = away.normalized;
         }
 
         /// <summary>A bookcase that is a door: pull the one red book. It faces the room on the low side of the wall's
@@ -680,11 +788,17 @@ namespace Together.Build
             }
             var mats = new List<Material> { wood, wood, Mat("book_red_secret", "B8323F") };
             foreach (var hex in new[] { "6E8FB5", "D9B36A", "7FA37A", "B58BC2", "E3C9A0", "5E6E8C" }) mats.Add(Mat("book_y_" + hex, hex));
+            // a brass pull on its back, by the edge that swings (seen only from the room behind)
+            mats.Add(Mat("metal_brass", "D9B36A"));
+            float hu = o.hingeB ? a + 0.14f : b - 0.14f, hz = Mathf.Min(1.0f, o.zt * 0.5f);
+            B(hu - 0.012f, hu + 0.012f, -0.038f, 0f, hz - 0.07f, hz - 0.046f, 9); B(hu - 0.012f, hu + 0.012f, -0.038f, 0f, hz + 0.046f, hz + 0.07f, 9);
+            B(hu - 0.012f, hu + 0.012f, -0.05f, -0.036f, hz - 0.07f, hz + 0.07f, 9);
             var leaf = bb.Make("Secret_" + o.id + "_Leaf", parent, false, mats.ToArray());
             var door = Swing(leaf, At(o.hingeB ? w1 : w0, back, 0), true);
             door.oneWay = true;      // it can only swing out into the room it stands in
             door.opensToward = At(o.at, face + s * 1.5f, 0);
             Spot(door, spotAt, spotSize, "Use: pull this book");
+            Behind(door, At(a + 0.01f, back - s * 0.056f, 0.01f), At(b - 0.01f, back, o.zt - 0.01f), At(o.at, face - s, 1) - At(o.at, face, 1), "bookcase");
         }
 
         /// <summary>A tall mirror in a gilt frame that swings open: press the bottom corner of its frame.</summary>
@@ -704,12 +818,17 @@ namespace Together.Build
             // the glass: one sheet, facing the room
             float gd = face + s * 0.024f;
             bb.Quad(At(w0 + f, gd, f), At(w1 - f, gd, f), At(w1 - f, gd, top - f), At(w0 + f, gd, top - f), (At(o.at, face + s, 1) - At(o.at, face, 1)).normalized, 1);
+            // a gilt pull on its back, by the edge that swings (seen only from the room behind)
+            float hu = o.hingeB ? a + 0.14f : b - 0.14f, hz = Mathf.Min(1.0f, o.zt * 0.5f);
+            B(hu - 0.012f, hu + 0.012f, -0.034f, 0.004f, hz - 0.07f, hz - 0.046f); B(hu - 0.012f, hu + 0.012f, -0.034f, 0.004f, hz + 0.046f, hz + 0.07f);
+            B(hu - 0.012f, hu + 0.012f, -0.046f, -0.032f, hz - 0.07f, hz + 0.07f);
             var leaf = bb.Make("Secret_" + o.id + "_Leaf", parent, false, Mat("metal_gold", "D9B25A"), Mat("mirror", "E0E8EE"), Mat("wood_walnut", "7B5540"));
             var door = Swing(leaf, At(o.hingeB ? w1 : w0, face, 0), true);
             door.oneWay = true;
             door.opensToward = At(o.at, face + s * 1.5f, 0);
             float cu = o.hingeB ? w0 + f / 2 : w1 - f / 2;
             Spot(door, At(cu, face + s * 0.035f, f / 2), new Vector3(0.12f, 0.12f, 0.12f), "Use: press the frame here");
+            Behind(door, At(a + 0.01f, face - s * 0.052f, 0.01f), At(b - 0.01f, face + s * 0.004f, o.zt - 0.01f), At(o.at, face - s, 1) - At(o.at, face, 1), "door");
         }
 
         /// <summary>A piece of the wall that is a door: the same covering as the wall either side, a hairline round it,
@@ -843,6 +962,10 @@ namespace Together.Build
             rb.Add(hch.x - 0.035f, hch.y - hs + 0.07f, zTop - 0.004f, hch.x + 0.035f, hch.y - hs + 0.13f, zTop + 0.006f);
             var ring = rb.Make("Hatch_ring", pivot.transform, false, Mat("metal_brass", "D9B36A"));
             Spot(door, PlanDoc.World(hch.x, hch.y - hs + 0.1f, zTop + 0.01f), new Vector3(0.12f, 0.06f, 0.12f), "Use: lift the ring");
+            // open, the lid and its ring are away under the boards: the rim where the ring was still works the hatch from
+            // above (her report of the other secret doors: 'once through, it couldn't be shut behind you')
+            var rim = Spot(door, PlanDoc.World(hch.x, hch.y - hs + 0.07f, zTop + 0.005f), new Vector3(PlanDoc.Hatch.Size - 0.04f, 0.05f, 0.14f), "Use: lift the ring", "Use: slide the hatch shut");
+            rim.transform.SetParent(go.transform, true);
             // the ladder below
             var ld = new Boxes();
             float lx = hch.x, ly = hch.y + hs - 0.06f;
@@ -892,12 +1015,12 @@ namespace Together.Build
             if (spot == null)
             {
                 var door = hit.collider.GetComponentInParent<Door>();
-                if (door != null && door.secret) { spot = door.GetComponentInChildren<SecretSpot>(); if (spot != null && !spot.Near(hit.point)) spot = null; }
+                if (door != null && door.secret) spot = SecretSpot.On(door, hit.point);
             }
             string key = Controls.Describe(Controls.Get("use")[0]) + ":";
-            if (spot != null) { Together.Games.GamesHub.Hint((spot.hint ?? "").Replace("Use:", key), 0.4f); return; }
+            if (spot != null) { Together.Games.GamesHub.Hint((spot.Hint ?? "").Replace("Use:", key), 0.4f); return; }
             var ladder = hit.collider.GetComponent<Ladder>();
-            if (ladder != null) Together.Games.GamesHub.Hint(key + (ladder.lid != null && ladder.lid.State == 0 ? " push the hatch open" : " climb the ladder"), 0.4f);
+            if (ladder != null) Together.Games.GamesHub.Hint(key + (ladder.lid != null && ladder.lid.State == 0 ? " push the hatch open" : ladder.Shuts(me, hit.point) ? " pull the hatch shut" : ladder.Below(me) ? " climb the ladder (its top rungs: pull the hatch shut)" : " climb the ladder"), 0.4f);
         }
     }
 
@@ -906,11 +1029,25 @@ namespace Together.Build
     {
         public Door door;
         public string hint;
+        [Tooltip("What it says while the door stands open (empty: the same).")]
+        public string hintOpen;
+        [Tooltip("The door's back, for whoever is in the room behind: only its far side counts, towards 'away'.")]
+        public bool behind;
+        public Vector3 away;
+        public string Hint => door != null && door.State != 0 && !string.IsNullOrEmpty(hintOpen) ? hintOpen : hint;
         /// <summary>Is this point (where someone is looking) on the spot?</summary>
         public bool Near(Vector3 point)
         {
             var c = GetComponent<Collider>();
-            return c != null && (c.ClosestPoint(point) - point).sqrMagnitude < 0.05f * 0.05f;
+            if (c == null || (c.ClosestPoint(point) - point).sqrMagnitude >= 0.05f * 0.05f) return false;
+            return !behind || Vector3.Dot(point - transform.position, transform.TransformDirection(away)) > 0f;
+        }
+        /// <summary>The spot of this door that the point is on (a door may have its hidden one and its back).</summary>
+        public static SecretSpot On(Door door, Vector3 point)
+        {
+            if (door == null) return null;
+            foreach (var s in door.GetComponentsInChildren<SecretSpot>()) if (s.Near(point)) return s;
+            return null;
         }
         public void Use(FirstPersonController by)
         {
@@ -926,9 +1063,19 @@ namespace Together.Build
     {
         public Door lid;
         public Vector3 bottom, top;
+        public bool Below(FirstPersonController by) => by.transform.position.y < (bottom.y + top.y) / 2;
+        /// <summary>Standing underneath and looking at the ladder's top rungs (above head height): Use shuts the hatch.</summary>
+        public bool Shuts(FirstPersonController by, Vector3 point) => lid != null && lid.State != 0 && Below(by) && point.y > Mathf.Lerp(bottom.y, top.y, 0.62f);
         public void Use(FirstPersonController by)
         {
-            bool below = by.transform.position.y < (bottom.y + top.y) / 2;
+            bool below = Below(by);
+            // from underneath, the top rungs pull the open hatch shut over your head
+            if (lid != null && lid.State != 0 && by.LookingAt(out var at) && at.collider != null && at.collider.gameObject == gameObject && Shuts(by, at.point))
+            {
+                var n = Net.NetGame.Instance;
+                if (n != null) n.RequestDoor(lid, 0); else lid.Set(0);
+                return;
+            }
             if (lid != null && lid.State == 0)
             {
                 // from below the hatch pushes open; from above you need its ring

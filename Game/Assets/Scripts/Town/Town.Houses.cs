@@ -49,7 +49,7 @@ namespace Together.Town
         /// <summary>For the test: how many are drawn at a level, what is still being built, what stands in the windows.</summary>
         public int HouseCount(int det) { int n = 0; foreach (var h in _list) if (h.lod != null && h.lod[det] != null && h.mf.sharedMesh == h.lod[det]) n++; return n; }
         public int Waiting => _building + _making;
-        public string InWindows() { int n = 0, goods = 0, words = 0, shelves = 0, empty = 0; foreach (var h in _list) if (h.extras != null) { n++; foreach (var s in h.spots) if (s.what == Spot.Is.Goods) shelves++; foreach (Transform c in h.extras.transform) if (c.GetComponentInChildren<TextMesh>() != null) words++; else goods++; if (h.extras.transform.childCount == 0 && h.spots.Exists(s => s.what == Spot.Is.Goods)) empty++; } return $"{n} houses with their things in: {goods} goods on {shelves} shelves, {words} signs, {empty} shops empty"; }
+        public string InWindows() { int n = 0, goods = 0, words = 0, shelves = 0, empty = 0; foreach (var h in _list) if (h.extras != null) { n++; foreach (var s in h.spots) if (s.what == Spot.Is.Goods) shelves++; foreach (Transform c in h.extras.transform) if (c.GetComponentInChildren<TextMesh>() != null) words++; else goods++; if (h.extras.transform.childCount == 0 && h.spots.Exists(s => s.what == Spot.Is.Goods)) empty++; } return $"{n} houses with their things in: {goods} goods on {shelves} shelves, {words} signs, {empty} stores empty"; }
         /// <summary>The steps and landings of a house, as solid blocks.</summary>
         static void Solids(GameObject go, List<Spot> spots) { foreach (var s in spots) if (s.what == Spot.Is.Solid) { var c = go.AddComponent<BoxCollider>(); c.center = s.at; c.size = s.size; } }
         static List<Spot> StepsOf(TownPlan.Building b) { try { return BuildOne(b, b.style == TownPlan.Style.church ? 1 : 2, null, new Mason { dry = true }, true); } catch (Exception e) { Debug.LogWarning("[Town] steps of " + b.id + ": " + e.Message); return new List<Spot>(); } }
@@ -59,7 +59,7 @@ namespace Together.Town
             var root = new GameObject("In the windows"); root.transform.SetParent(h.go.transform, false); h.extras = root;
             foreach (var s in h.spots)
             {
-                if (s.what == Spot.Is.Words) { var q = Quaternion.LookRotation(h.go.transform.TransformDirection(Vector3.back)); CornerShop.Words(root.transform, s.text, h.go.transform.TransformPoint(s.at), q, s.n == 1 ? 0.045f : s.n == 2 ? Mathf.Min(0.085f, 0.62f / Mathf.Max(4, s.text.Length)) : Mathf.Min(0.26f, s.size.x / Mathf.Max(4, s.text.Length) * 1.5f), s.c); }
+                if (s.what == Spot.Is.Words) { var q = Quaternion.LookRotation(h.go.transform.TransformDirection(Vector3.back)); Supermarket.Words(root.transform, s.text, h.go.transform.TransformPoint(s.at), q, s.n == 1 ? 0.045f : s.n == 2 ? Mathf.Min(0.085f, 0.62f / Mathf.Max(4, s.text.Length)) : Mathf.Min(0.26f, s.size.x / Mathf.Max(4, s.text.Length) * 1.5f), s.c); }
                 else if (s.what == Spot.Is.Goods) Goods(h, root.transform, s);
             }
         }

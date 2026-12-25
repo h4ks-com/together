@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en-GB">
+<html lang="en-US">
 <head>
 <meta charset="utf-8">
 <title>Phone</title>
@@ -7,7 +7,7 @@
 <link rel="stylesheet" href="apps.css">
 </head>
 <body>
-<div id="phone" data-theme="sleek">
+<div id="phone" role="main" data-theme="sleek">
   <div id="wall"></div>
   <div id="status"><span id="sbTime">9:41</span><span class="right" id="sbRight"></span></div>
   <div id="island"></div>
@@ -63,6 +63,14 @@
     <div class="scroll"><div id="skBody"></div></div>
   </section>
 
+  <section class="screen app" id="wings">
+    <div class="bar"><h1>Wings</h1></div>
+    <canvas id="wgView" width="720" height="400" role="img" aria-label="How your wings look"></canvas>
+    <p class="sksay" id="wgSay"></p>
+    <div class="pills" id="wgTabs" role="tablist" aria-label="What to change"></div>
+    <div class="scroll"><div id="wgBody"></div></div>
+  </section>
+
   <section class="screen app" id="gallery">
     <div class="bar"><h1>Photos</h1><button class="pill" id="selBtn">Select</button></div>
     <div class="scroll"><div class="grid" id="tiles"></div></div>
@@ -106,6 +114,28 @@
   <section class="screen app" id="music">
     <div class="bar"><h1>Music</h1></div>
     <div class="scroll"><div class="list" id="musicBody"></div></div>
+  </section>
+
+  <section class="screen app" id="pets">
+    <div class="bar"><h1>Pets</h1></div>
+    <div class="ptabs" id="petTabs" role="tablist" aria-label="Your pets, the ones that are out, and the wild"></div>
+    <div class="scroll"><div id="petsBody"></div></div>
+    <div id="petOrders"></div>
+  </section>
+
+  <section class="screen app" id="hearts">
+    <div class="bar"><h1>Hearts</h1></div>
+    <div class="scroll"><div class="list" id="heartsBody"></div></div>
+  </section>
+
+  <section class="screen app" id="guide">
+    <div class="bar"><h1>Guide</h1></div>
+    <div class="scroll"><div class="list" id="guideBody"></div></div>
+  </section>
+
+  <section class="screen app" id="myradio">
+    <div class="bar"><h1>Radio</h1></div>
+    <div class="scroll"><div class="list" id="radioBody"></div></div>
   </section>
 
   <section class="screen app" id="house">

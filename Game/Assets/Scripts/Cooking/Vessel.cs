@@ -157,7 +157,7 @@ namespace Together.Cooking
             s.method = method;
             bool wet = method == "boil" || method == "steam" || method == "soak";
             bool oven = method == "bake";
-            string way = Way(method).ToString();
+            string way = Way(method).ToString(); float fire = World.Gifts.Fire(transform.position);      // (the Kiln's gift, if somebody at the stove carries it)
             int before = Food.Doneness(s);
             foreach (var b in s.bits)
             {
@@ -176,7 +176,7 @@ namespace Together.Cooking
                 if (ing.Seasoning) t = Mathf.Max(t, 8f);
                 if (ing.needsWater && !wet && !b.Had('B') && !b.Had('S')) t *= 2.5f;                // raw rice in a pan mostly scorches
                 if (method == "steam") t *= 1.2f;
-                float rate = 1f / Mathf.Max(3f, t);
+                float rate = 1f / Mathf.Max(3f, t); if (b.cook < 1f) rate *= fire;
                 if (b.cook >= 1f) rate *= 0.6f * (method == "fry" && s.sinceStir > 25f ? 1.8f : 1f) * (ing.Joint && s.bastes > 0 ? 0.7f : 1f);      // past done it heads for burnt; faster left unstirred
                 b.cook += dt * rate;
                 if (wet) b.cook = Mathf.Min(b.cook, 1.35f);                                         // nothing burns under water
@@ -675,7 +675,7 @@ namespace Together.Cooking
         {
             _loaded = true;
             var kit = Resources.Load<GameObject>("Catalogue/cook_kit");
-            if (kit == null) { Debug.LogWarning("[Cook] the kit of food shapes isn't in the catalogue: plain shapes stand in"); return; }
+            if (kit == null) { Debug.LogWarning("[Cook] the kit of food shapes isn't in the catalog: plain shapes stand in"); return; }
             foreach (var mf in kit.GetComponentsInChildren<MeshFilter>(true))
             {
                 int cut = mf.name.IndexOf("__", System.StringComparison.Ordinal);

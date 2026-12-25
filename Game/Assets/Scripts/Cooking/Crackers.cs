@@ -132,7 +132,7 @@ namespace Together.Cooking
             "How do you know Santa is good at karate? He has a black belt.",
             "What do elves learn at school? The elf-abet.",
             "Why does Santa have three gardens? So he can hoe, hoe, hoe.",
-            "What's red and white and goes up and down? Santa stuck in a lift.",
+            "What's red and white and goes up and down? Santa stuck in an elevator.",
             "Who hides in the bakery at Christmas? A mince spy.",
             "What did the gingerbread man put on his bed? A cookie sheet.",
             "Why was the turkey not hungry? It was stuffed.",

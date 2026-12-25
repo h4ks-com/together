@@ -45,11 +45,16 @@ namespace Together.Restaurant
                 // (none empty: one of the test street's cottages is taken away)
                 var e = Street.Editable();
                 var c = e.plots.First(p => !p.shop && p.house != null && Starter.Fits(new StreetDoc.Plot { face = p.face, x0 = p.x0, y0 = p.y0, x1 = p.x1, y1 = p.y1 }) == null);
-                c.house = null; Street.Commit(e);
-                yield return new WaitForSeconds(1f);
+                BuildMode.Instance.TestHouseOut(c.id);      // (the house and what is in it; only in this test's own game)
+                yield return new WaitForSeconds(1.5f);
                 plot = Street.Doc.plots.First(p => p.id == c.id);
+                // (what still stands in the way there, in this test's own game, is put aside too: nothing is saved)
+                foreach (var t in Starter.InTheWay(plot)) HouseLayout.Apply(new HouseLayout.State { key = t.key, id = t.catalogueId, present = false }, true);
+                yield return new WaitForSeconds(0.5f);
             }
             Note($"plot {plot.id} ({plot.name}, {plot.W:0.#} by {plot.D:0.#} m, facing {plot.face})");
+            // (what stood on the plot before the restaurant is not the restaurant's: it is not counted as left behind later)
+            var stoodBefore = new HashSet<string>(Placed.All.Values.Where(p => p != null && p.gameObject.activeInHierarchy && plot.Contains(PlanDoc.Plan(p.transform.position))).Select(p => p.key));
             string said = Starter.Put(plot.id);
             Say(said == null, "the starter restaurant goes on the empty plot" + (said != null ? ": " + said : ""));
             for (float t = 0; t < 40f && !Starter.Furnished; t += 0.5f) yield return new WaitForSeconds(0.5f);
@@ -61,10 +66,10 @@ namespace Together.Restaurant
             yield return new WaitForSeconds(1.5f);
             Say(sign != null && sign.GetComponent<OpenSign>() != null, "the Open sign stands there and works as one");
             site = sign != null ? Site.Read(sign) : null;
-            Say(site != null, "the restaurant is recognised from its sign: " + site);
+            Say(site != null, "the restaurant is recognized from its sign: " + site);
             if (site == null) { Debug.Log("[RestaurantTest] done: no restaurant"); yield break; }
             Say(site.tables.Count == 5 && site.seats.Count == 14, $"{site.tables.Count} tables and {site.seats.Count} seats found from what is placed");
-            Say(site.cookers.Count >= 2 && site.sinks.Count >= 1 && site.fridges.Count >= 1, $"the kitchen: {site.cookers.Count} cookers, {site.sinks.Count} sinks, {site.fridges.Count} fridges, {site.cupboards.Count} cupboards");
+            Say(site.cookers.Count >= 2 && site.sinks.Count >= 1 && site.fridges.Count >= 1, $"the kitchen: {site.cookers.Count} stoves, {site.sinks.Count} sinks, {site.fridges.Count} fridges, {site.cupboards.Count} cupboards");
             Say(site.pass != null && site.rail != null && site.fascia != null && site.hasDoor, "the pass, the ticket rail, the name board and the front door");
             Say(site.seats.All(s => site.Inside(s.point)) && site.seats.All(s => s.place.y > site.floorY + 0.6f), "every seat is inside, with its place on a table top");
             // things stand on what they should (nothing floating or sunk)
@@ -73,14 +78,14 @@ namespace Together.Restaurant
             {
                 if (!Placed.All.TryGetValue(k, out var p) || p == null || p.catalogueId.StartsWith("lamp_pendant") || p.catalogueId.StartsWith("frame_") || p.catalogueId.StartsWith("hanging_") || p.catalogueId == "clock_wall" || p.catalogueId == Site.FasciaId || p.catalogueId == Site.RailId) continue;
                 var b = p.Bounds;
-                if (!Physics.Raycast(new Vector3(b.center.x, b.min.y + 0.05f, b.center.z), Vector3.down, out var hit, 0.4f, ~0, QueryTriggerInteraction.Ignore) || hit.distance > 0.12f) { floating++; if (floating <= 4) Note($"  {p.catalogueId} at {p.transform.position} doesn't stand on anything ({(hit.collider != null ? hit.distance.ToString("0.00") : "nothing below")})"); }
+                if (!Physics.Raycast(new Vector3(b.center.x, b.min.y + 0.05f, b.center.z), Vector3.down, out var hit, 0.4f, ~0, QueryTriggerInteraction.Ignore) || hit.distance > 0.12f) { floating++; if (floating <= 4) Note($"  {p.catalogueId} at {p.transform.position} doesn't stand on anything ({(hit.collider != null ? hit.distance.ToString("0.00") : "nothing below")}); from 1.6 m over it, down: " + string.Join("; ", Physics.RaycastAll(new Vector3(b.center.x, b.max.y + 1.6f, b.center.z), Vector3.down, 3.2f, ~0, QueryTriggerInteraction.Ignore).OrderBy(h => h.distance).Take(6).Select(h => $"{(h.collider.GetComponentInParent<Placed>() != null ? h.collider.GetComponentInParent<Placed>().catalogueId : h.collider.name)} at {h.point.y:0.00}"))); }
             }
             Say(floating == 0, $"things stand on the floor, tables and worktops ({floating} not)");
 
             // ---- the menu: every dish cooked for real in this kitchen
             var menu = Menu.For(site);
             Say(menu.Count >= 8, $"the menu has {menu.Count} dishes: {string.Join(", ", menu.Select(m => m.name + " " + Food.Money(m.price)))}");
-            Say(menu.All(m => m.price >= 4.5f && m.price <= 16f && m.price > m.cost * 1.5f), "prices are sensible next to the shop's (" + string.Join(", ", menu.Select(m => $"{m.name} {Food.Money(m.cost)}→{Food.Money(m.price)}")) + ")");
+            Say(menu.All(m => m.price >= 4.5f && m.price <= 16f && m.price > m.cost * 1.5f), "prices are sensible next to the store's (" + string.Join(", ", menu.Select(m => $"{m.name} {Food.Money(m.cost)}→{Food.Money(m.price)}")) + ")");
             foreach (var dish in menu)
             {
                 string key = null;
@@ -278,12 +283,13 @@ namespace Together.Restaurant
             // ---- the street editor: the house away, a restaurant by the button, undone and done again
             var bm = BuildMode.Instance;
             string pid = plot.id;
-            int On() => Placed.All.Values.Count(p => p != null && p.gameObject.activeInHierarchy && Street.Doc.plots.First(x => x.id == pid).Contains(PlanDoc.Plan(p.transform.position)));
+            int On() => Placed.All.Values.Count(p => p != null && p.gameObject.activeInHierarchy && !stoodBefore.Contains(p.key) && Street.Doc.plots.First(x => x.id == pid).Contains(PlanDoc.Plan(p.transform.position)));
             int full = On();
             bm.TestHouseOut(pid);
             yield return new WaitForSeconds(1.5f);
             int bare = On();
             Say(bare == 0, $"the house taken away: its {full} things go with it ({bare} left on the plot)");
+            if (bare > 0) Debug.Log("[RestaurantTest]   left: " + string.Join(", ", Placed.All.Values.Where(p => p != null && p.gameObject.activeInHierarchy && !stoodBefore.Contains(p.key) && Street.Doc.plots.First(x => x.id == pid).Contains(PlanDoc.Plan(p.transform.position))).Take(24).Select(p => $"{p.catalogueId} {p.key} at {p.transform.position}")));
             bm.TestStarter(pid);
             for (float t = 0; t < 40f && !Starter.Furnished; t += 0.5f) yield return new WaitForSeconds(0.5f);
             yield return new WaitForSeconds(1f);

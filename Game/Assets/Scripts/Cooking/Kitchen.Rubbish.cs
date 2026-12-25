@@ -86,7 +86,7 @@ namespace Together.Cooking
             return null;
         }
 
-        static string NameOfBin(Placed bin) => bin == null ? "bin" : IsWheelie(bin.catalogueId) ? "wheelie bin" : "bin";
+        static string NameOfBin(Placed bin) => bin == null ? "bin" : IsWheelie(bin.catalogueId) ? "wheeled trash can" : "bin";
 
         // ------------------------------------------------------------------ what people do (the game that decides runs these)
 
@@ -98,7 +98,7 @@ namespace Together.Cooking
                 case "binin":       // a thing thrown away
                 {
                     if (!Thing(f, out var thing) || !Thing(b, out var bin)) break;
-                    if (Full(bin)) { Fx("hint", b, IsWheelie(bin.catalogueId) ? "The wheelie bin is full. It's emptied on bin day if it's out by the front gate." : "The bin is full. Take the bag out first (Use on the bin).", by); Bounce(thing, bin); break; }
+                    if (Full(bin)) { Fx("hint", b, IsWheelie(bin.catalogueId) ? "The wheeled trash can is full. It's emptied on trash day if it's out by the front gate." : "The trash can is full. Take the bag out first (Use on the trash can).", by); Bounce(thing, bin); break; }
                     var ing = Food.Get(thing.catalogueId);
                     int measures = ing != null && ing.uses > 1 ? 2 : 1;
                     Remove(thing);
@@ -115,7 +115,7 @@ namespace Together.Cooking
                     Sink sink = Sink.All.FirstOrDefault(x => x != null && x.Key == to);
                     if (sink != null)
                     {
-                        if (s.water <= 0.02f) { Fx("hint", k, s.bits.Count > 0 ? "Food goes in the bin, not down the sink." : "There's nothing in it to pour away.", by); break; }
+                        if (s.water <= 0.02f) { Fx("hint", k, s.bits.Count > 0 ? "Food goes in the trash can, not down the sink." : "There's nothing in it to pour away.", by); break; }
                         bool drained = s.bits.Count > 0;
                         s.water = 0f;
                         if (drained && s.method == "boil") s.method = "drained";
@@ -128,7 +128,7 @@ namespace Together.Cooking
                     if (!Thing(to, out var bin) || !IsBin(bin.catalogueId)) break;
                     if (s.water > 0.05f) { Fx("hint", k, "Pour the water away at the sink first.", by); break; }
                     if (s.bits.Count == 0) { Fx("hint", k, "There's nothing in it to tip out.", by); break; }
-                    if (Full(bin)) { Fx("hint", to, IsWheelie(bin.catalogueId) ? "The wheelie bin is full." : "The bin is full. Take the bag out first (Use on the bin).", by); break; }
+                    if (Full(bin)) { Fx("hint", to, IsWheelie(bin.catalogueId) ? "The wheeled trash can is full." : "The trash can is full. Take the bag out first (Use on the trash can).", by); break; }
                     string what = s.dish ?? Food.DishName(s);
                     int measures = Mathf.Clamp((s.bits.Count + 1) / 2, 1, 4);
                     Empty(s);
@@ -142,7 +142,7 @@ namespace Together.Cooking
                 {
                     if (!Thing(b, out var bin) || !IsKitchenBin(bin.catalogueId)) break;
                     int n = FillOf(b);
-                    if (n <= 0) { Fx("hint", b, "The bin is empty.", by); break; }
+                    if (n <= 0) { Fx("hint", b, "The trash can is empty.", by); break; }
                     Used.Remove("bin:" + b);
                     var bb = bin.Bounds;
                     Vector3 at = bb.center;
@@ -159,19 +159,19 @@ namespace Together.Cooking
                     Used["bag:" + key] = n;
                     OthersChanged();
                     Fx("bag", b, null, by);
-                    Happened?.Invoke("bagged", b, who + " took the bag out of the kitchen bin and tied it: it is by the bin, to go out to the wheelie bin");
+                    Happened?.Invoke("bagged", b, who + " took the bag out of the kitchen trash can and tied it: it is by the trash can, to go out to the wheeled trash can");
                     break;
                 }
                 case "bagin":       // a bag put in the wheelie bin
                 {
                     if (!Thing(g, out var bag) || !Thing(b, out var bin) || !IsWheelie(bin.catalogueId)) break;
-                    if (Full(bin)) { Fx("hint", b, "The wheelie bin is full. It's emptied on bin day if it's out by the front gate.", by); Bounce(bag, bin); break; }
+                    if (Full(bin)) { Fx("hint", b, "The wheeled trash can is full. It's emptied on trash day if it's out by the front gate.", by); Bounce(bag, bin); break; }
                     Used.TryGetValue("bag:" + g, out int n);
                     Used.Remove("bag:" + g);
                     Remove(bag);
                     Add(bin, Mathf.Max(n, BinFull / 2));
                     Fx("binin", b, null, by);
-                    Happened?.Invoke("binned", b, who + " put a bag of rubbish in the wheelie bin");
+                    Happened?.Invoke("binned", b, who + " put a bag of trash in the wheeled trash can");
                     break;
                 }
             }
@@ -331,7 +331,7 @@ namespace Together.Cooking
                     HouseLayout.Apply(new HouseLayout.State { key = HouseLayout.NewKey(), id = "wheelie_bin", present = true, pos = at, rot = rot }, true);
                     Used["given:wheelie"] = 1;
                     OthersChanged();
-                    Debug.Log("[Bins] a wheelie bin is put by the front door at " + at);
+                    Debug.Log("[Bins] a wheeled trash can is put by the front door at " + at);
                 }
             }
             // the last collection that should have happened by now
@@ -376,11 +376,11 @@ namespace Together.Cooking
             }
             OthersChanged();
             var took = new List<string>();
-            if (emptied > 0) took.Add("emptied the wheelie bin");
+            if (emptied > 0) took.Add("emptied the wheeled trash can");
             if (crates > 0) took.Add(crates == 1 ? "took the empty crate" : $"took {crates} empty crates");
             if (bags > 0) took.Add(bags == 1 ? "took the bag left out" : $"took {bags} bags left out");
-            string words = took.Count > 0 ? "Bin day: the bin men " + Join(took) + "." : null;
-            if (missed) words = (words != null ? words + " " : "Bin day: ") + "The wheelie bin wasn't out by the front gate, so it wasn't emptied.";
+            string words = took.Count > 0 ? "Trash day: the garbage collectors " + Join(took) + "." : null;
+            if (missed) words = (words != null ? words + " " : "Trash day: ") + "The wheeled trash can wasn't out by the front gate, so it wasn't emptied.";
             Debug.Log("[Bins] collection: " + (words ?? "nothing out"));
             if (words != null) Fx("news", null, words);
         }
@@ -441,7 +441,7 @@ namespace Together.Cooking
                 if (held.GetComponent<FoodItem>() != null) { var f = Player.Hands.Instance.LetGoOver(Mouth); if (f != null) Kitchen.Do("binin", new JObject { ["f"] = f.key, ["b"] = Key }); return; }
                 if (Kitchen.IsThrowaway(held.catalogueId))
                 {
-                    if (!Kitchen.Binnable(held, out var why)) { Games.GamesHub.Hint(why ?? "That isn't rubbish.", 3f); return; }
+                    if (!Kitchen.Binnable(held, out var why)) { Games.GamesHub.Hint(why ?? "That isn't trash.", 3f); return; }
                     var f = Player.Hands.Instance.LetGoOver(Mouth);
                     if (f != null) Kitchen.Do("binin", new JObject { ["f"] = f.key, ["b"] = Key });
                     return;
@@ -449,7 +449,7 @@ namespace Together.Cooking
                 if (Kitchen.IsBag(held.catalogueId))
                 {
                     if (Wheelie) { var g = Player.Hands.Instance.LetGoOver(Mouth); if (g != null) Kitchen.Do("bagin", new JObject { ["g"] = g.key, ["b"] = Key }); }
-                    else Games.GamesHub.Hint("The bag goes out to the wheelie bin at the front.", 3f);
+                    else Games.GamesHub.Hint("The bag goes out to the wheeled trash can at the front.", 3f);
                     return;
                 }
                 return;

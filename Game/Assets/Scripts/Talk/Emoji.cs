@@ -264,7 +264,10 @@ namespace Together.Talk
             if (Began.Count > 100) Began.Clear();
             Began.Add((_c, Time.time));
             Debug.Log($"[Emoji] {Emoji.Plain(_c)} bursts out of {(_own ? "me" : _from.name)} at {_from.position}");
-            if (_own)
+            var self = _own ? Together.Media.Radio.LocalPlayer() : null;
+            // (seen from behind my head they come out of my own head, as everybody else sees them, not out of the camera)
+            if (_own && self != null && self.ThirdPerson) _origin = self.HeadPoint + Vector3.up * 0.2f;
+            else if (_own)
             {
                 // their own: out in front and low, so they drift up through the view
                 var f = _from.forward; f.y = 0;

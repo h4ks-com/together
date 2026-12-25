@@ -101,7 +101,7 @@ namespace Together.Cooking
                 Say(Property.DeliveryDoor("friend-print", out var fd, out _) && Street.PlotAt(new Vector2(-fd.x, -fd.z))?.id == plot.id, $"Friend's deliveries go to their own house ({plot.name}) at {fd}");
                 Say(Property.Places().Any(p => p.id == "plot:" + plot.id), "the street's house is in the host's list to give");
             }
-            else Debug.Log("[StoreTest] (no house on the street besides the shop: plot checks skipped)");
+            else Debug.Log("[StoreTest] (no house on the street besides the store: plot checks skipped)");
 
             Debug.Log(_bad == 0 ? "[StoreTest] done: everything right" : $"[StoreTest] done: {_bad} wrong");
         }

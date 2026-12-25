@@ -34,17 +34,18 @@ namespace Together.Cooking
             ["thick"] = new[] { "flour", "cornflour", "self_raising_flour" },
             ["flour"] = new[] { "flour", "self_raising_flour" },
             ["oil"] = new[] { "vegetable_oil", "olive_oil", "sunflower_oil", "goose_fat", "dende_oil", "butter" },
-            ["sweet"] = new[] { "sugar", "brown_sugar", "honey", "golden_syrup", "condensed_milk", "icing_sugar" },
-            ["bread"] = new[] { "bread", "rye_bread", "bread_rolls", "baguette", "pao_frances" },
-            ["cheese"] = new[] { "cheese", "mozzarella", "parmesan", "queijo_coalho", "requeijao" },
+            ["sweet"] = new[] { "sugar", "brown_sugar", "honey", "golden_syrup", "condensed_milk", "icing_sugar", "maple_syrup" },
+            ["bread"] = new[] { "bread", "rye_bread", "bread_rolls", "baguette", "pao_frances", "bagels", "hot_dog_buns" },
+            ["cheese"] = new[] { "cheese", "mozzarella", "parmesan", "queijo_coalho", "requeijao", "american_cheese" },
             ["chilli"] = new[] { "chilli", "dried_chillies", "chilli_oil", "chilli_bean_paste", "sichuan_pepper" },
             ["joint"] = new[] { "turkey", "turkey_crown", "whole_chicken", "beef_joint", "lamb_leg", "duck", "gammon" },
             ["tea"] = new[] { "tea_bags", "black_tea" },
             ["coffee"] = new[] { "coffee", "instant_coffee" },
             ["vinegar"] = new[] { "rice_vinegar", "malt_vinegar", "black_vinegar" },
             ["cream"] = new[] { "double_cream", "smetana", "yoghurt" },
-            ["jam"] = new[] { "strawberry_jam", "varenye", "doce_de_leite", "honey", "golden_syrup" },
+            ["jam"] = new[] { "strawberry_jam", "varenye", "doce_de_leite", "honey", "golden_syrup", "grape_jelly", "maple_syrup" },
             ["xveg"] = new[] { "sprouts", "carrot", "parsnip", "red_cabbage", "peas_fresh", "green_beans", "swede", "cabbage", "broccoli", "cauliflower", "leek" },
+            ["wildmush"] = new[] { "chanterelles", "penny_bun", "morels" },
             ["potato"] = new[] { "potato", "roast_potatoes_frozen" },
             ["pasta"] = new[] { "pasta", "spaghetti_wholewheat" },
         };
@@ -53,6 +54,26 @@ namespace Together.Cooking
         static readonly string[] Table =
         {
             // ---- fried (pan or wok)
+            // (from the wild: what grows out in the land)
+            "fry | wild mushroom omelette | egg @wildmush",
+            "fry | wild mushrooms on toast | @wildmush @bread",
+            "fry | buttery wild mushrooms with garlic | @wildmush garlic butter",
+            "fry | {meat }with wild mushrooms | #meat @wildmush",
+            "fry | wild mushrooms in butter | @wildmush butter",
+            "fry | fried wild mushrooms | @wildmush",
+            "fry | {fish} with samphire | #fish samphire",
+            "fry | buttered samphire | samphire butter",
+            "fry | {fruit }pancakes with honeycomb | pancake_mix|flour|self_raising_flour #fruit honeycomb",
+            "fry | ember noodles | ember_pepper #noodle",
+            // (American; lines that need several things come first)
+            "fry | corn dogs | hot_dogs cornbread_mix",
+            "fry | chili dog | hot_dogs hot_dog_buns @mince|black_beans @chilli|paprika",
+            "fry | hot dog | hot_dogs hot_dog_buns",
+            "fry | s'mores | graham_crackers marshmallows chocolate",
+            "fry | pancakes with maple syrup | pancake_mix maple_syrup",
+            "fry | pancakes with maple syrup | @flour egg milk maple_syrup",
+            "fry | blueberry pancakes | pancake_mix|flour|self_raising_flour blueberries",
+            "fry | {fruit }pancakes | pancake_mix",
             "fry | special fried rice | @rice^B egg prawns @poultry|@pork",
             "fry | egg fried rice | @rice^B egg !#meat !#fish",
             "fry | {meat }fried rice | @rice^B #meat|#fish",
@@ -104,7 +125,7 @@ namespace Together.Cooking
             "fry | pão na chapa | pao_frances butter",
             "fry | brigadeiro | condensed_milk cocoa|chocolate|hot_chocolate",
             "fry | beijinho | condensed_milk desiccated_coconut",
-            "fry | prawn moqueca | prawns coconut_milk",
+            "fry | shrimp moqueca | prawns coconut_milk",
             "fry | fish moqueca | @whitefish coconut_milk",
             "fry | french toast | @bread egg milk|@sweet",
             "fry | full breakfast | egg bacon|sausage|chipolatas tomato|mushroom|baked_beans",
@@ -117,7 +138,7 @@ namespace Together.Cooking
             "fry | grilled cheese | @bread @cheese",
             "fry | fried pasta | @pasta",
             "fry | steak and onions | steak onion",
-            "fry | steak and chips | steak potato|oven_chips",
+            "fry | steak and fries | steak potato|oven_chips",
             "fry | steak with {veg} | steak #veg",
             "fry | steak | steak",
             "fry | fish and chips | #fish potato|oven_chips",
@@ -125,8 +146,13 @@ namespace Together.Cooking
             "fry | {meat }hash | #meat potato",
             "fry | {meat }stir-fry | #meat #veg",
             "fry | crispy bacon | bacon !#veg",
+            "fry | hot dogs | hot_dogs",
+            "fry | tater tots | tater_tots",
+            "fry | toasted marshmallows | marshmallows",
+            "fry | toasted bagel | bagels",
+            "fry | toasted bun | hot_dog_buns",
             "fry | sausages | sausage|chipolatas",
-            "fry | chips | potato|oven_chips !#meat",
+            "fry | fries | potato|oven_chips !#meat",
             "fry | vegetable stir-fry | 3#veg",
             "fry | caramelised {fruit} | #fruit @sweet|butter",
             "fry | fried bread | @bread butter|@oil",
@@ -135,6 +161,11 @@ namespace Together.Cooking
             "fry | melted cheese | @cheese",
 
             // ---- boiled (pot of water)
+            "boil | hot dog | hot_dogs hot_dog_buns",
+            "boil | mac and cheese | mac_and_cheese",
+            "boil | shrimp and grits | grits prawns",
+            "boil | cheese grits | grits @cheese",
+            "boil | grits | grits",
             "boil | rice pudding | @rice milk @sweet",
             "boil | plov | @rice lamb_leg|@beef carrot",
             "boil | {meat }congee | @rice ginger|spring_onion",
@@ -153,10 +184,11 @@ namespace Together.Cooking
             "boil | chicken lapsha | @eggnoodle @poultry",
             "boil | lapsha | @eggnoodle dill|carrot",
             "boil | {meat }noodle soup | #noodle @stock|@soy",
+            "boil | kelp broth with noodles | kelp #noodle",
             "boil | {noodle} | #noodle",
             "boil | carbonara | @pasta bacon egg",
             "boil | bolognese | @pasta tomato|chopped_tomatoes|tomato_puree @beef|sausage",
-            "boil | macaroni cheese | @pasta @cheese milk",
+            "boil | mac and cheese | @pasta @cheese milk",
             "boil | tomato pasta | @pasta tomato|chopped_tomatoes|tomato_puree",
             "boil | cheesy pasta | @pasta @cheese",
             "boil | {meat }pasta | @pasta #meat|#fish",
@@ -164,13 +196,13 @@ namespace Together.Cooking
             "boil | buttered pasta | @pasta butter",
             "boil | plain pasta | @pasta",
             "boil | borscht | beetroot @cabbage|potato|carrot",
-            "boil | boiled beetroot | beetroot",
+            "boil | boiled beets | beetroot",
             "boil | shchi | cabbage|sauerkraut potato|carrot",
             "boil | ukha | @whitefish potato|onion|dill",
             "boil | solyanka | kolbasa pickled_cucumbers",
             "boil | feijoada | black_beans @pork|carne_seca",
             "boil | feijão | black_beans|carioca_beans",
-            "boil | chilli con carne | beef_mince @chilli|paprika|curry_powder chopped_tomatoes|tomato|black_beans|chickpeas",
+            "boil | chili con carne | beef_mince @chilli|paprika|curry_powder chopped_tomatoes|tomato|black_beans|chickpeas",
             "boil | {meat }curry | curry_powder #meat|#fish",
             "boil | chickpea curry | curry_powder chickpeas",
             "boil | vegetable curry | curry_powder",
@@ -178,11 +210,20 @@ namespace Together.Cooking
             "boil | buckwheat milk porridge | buckwheat milk",
             "boil | buckwheat kasha | buckwheat",
             "boil | mannaya kasha | semolina",
-            "boil | porridge | oats",
+            "boil | oatmeal | oats",
             "boil | custard | milk egg @sweet",
             "boil | gravy | gravy_granules",
             "boil | gravy | @stock @thick",
             "boil | bread sauce | bread_sauce",
+            "boil | cockle chowder | cockles potato milk|double_cream",
+            "boil | cockles and samphire | cockles samphire",
+            "boil | steamed cockles | cockles",
+            "boil | wild mushroom soup | @wildmush @stock|milk|double_cream",
+            "boil | watercress soup | watercress potato|@stock|milk|double_cream",
+            "boil | kelp broth | kelp",
+            "boil | ember stew | ember_pepper #meat #veg",
+            "boil | juniper stew | juniper_berries #meat",
+            "boil | cloudberry jam | cloudberries @sweet !water",
             "boil | bread sauce | @bread milk onion|cloves",
             "boil | cranberry sauce | cranberries @sweet",
             "boil | Christmas pudding | christmas_pudding",
@@ -208,6 +249,7 @@ namespace Together.Cooking
             "boil | chicken soup | @poultry #veg",
             "boil | beef stew | @beef carrot|potato|onion",
             "boil | {meat }stew | #meat|#fish #veg",
+            "boil | boiled hot dogs | hot_dogs",
             "boil | boiled sausages | sausage|chipolatas|kolbasa",
             "boil | poached {meat} | #meat|#fish",
             "boil | vegetable soup | 3#veg",
@@ -217,7 +259,8 @@ namespace Together.Cooking
             "boil | sweet milk | milk @sweet",
 
             // ---- steamed (in the bamboo steamer on a pot of boiling water)
-            "steam | prawn dumplings (har gow) | prawns dumpling_wrappers|wonton_wrappers",
+            "steam | hot dog | hot_dogs hot_dog_buns",
+            "steam | shrimp dumplings (har gow) | prawns dumpling_wrappers|wonton_wrappers",
             "steam | siu mai | @mince wonton_wrappers",
             "steam | steamed {meat }dumplings | dumpling_wrappers",
             "steam | steamed dumplings | dumplings_frozen",
@@ -244,6 +287,23 @@ namespace Together.Cooking
             "soak | hot chocolate | hot_chocolate|cocoa",
 
             // ---- baked or roasted (the oven)
+            "bake | blackberry and apple crumble | blackberries apple @flour|oats butter @sweet",
+            "bake | blackberry and apple pie | blackberries apple @flour butter",
+            "bake | hazelnut cake | @flour egg @sweet hazelnuts",
+            "bake | date and nut loaf | @flour dates hazelnuts",
+            "bake | baobab cakes | @flour baobab_fruit @sweet",
+            "bake | wild mushroom pie | @flour butter @wildmush",
+            "bake | roast chestnuts | sweet_chestnuts !#meat !#veg",
+            "bake | s'mores | graham_crackers marshmallows chocolate",
+            "bake | hot dog | hot_dogs hot_dog_buns",
+            "bake | cornbread | cornbread_mix",
+            "bake | pumpkin pie | pumpkin_pie_filling @flour|graham_crackers",
+            "bake | baked mac and cheese | mac_and_cheese",
+            "bake | tater tots | tater_tots",
+            "bake | bagel with cream cheese | bagels cream_cheese",
+            "bake | toasted bagel | bagels",
+            "bake | toasted bun | hot_dog_buns",
+            "bake | toasted marshmallows | marshmallows",
             "bake | Christmas cake | @flour egg mixed_dried_fruit",
             "bake | mince pies | @flour butter|suet mixed_dried_fruit",
             "bake | gingerbread | @flour ginger|cinnamon golden_syrup|honey|brown_sugar",
@@ -265,21 +325,21 @@ namespace Together.Cooking
             "bake | sponge cake | @flour egg @sweet",
             "bake | Yorkshire puddings | @flour egg milk !@sweet",
             "bake | {fruit }pie | @flour butter #fruit",
-            "bake | chocolate biscuits | @flour @sweet butter chocolate|cocoa",
+            "bake | chocolate cookies | @flour @sweet butter chocolate|cocoa",
             "bake | shortbread | @flour @sweet butter",
             "bake | {meat }pizza | @flour @cheese tomato|chopped_tomatoes|tomato_puree",
             "bake | cheese scones | @flour @cheese",
             "bake | bread rolls | @flour milk|egg|butter|yeast",
             "bake | flatbread | @flour",
-            "bake | lasagne | @pasta beef_mince tomato|chopped_tomatoes|tomato_puree @cheese",
-            "bake | macaroni cheese | @pasta @cheese milk",
+            "bake | lasagna | @pasta beef_mince tomato|chopped_tomatoes|tomato_puree @cheese",
+            "bake | baked mac and cheese | @pasta @cheese milk",
             "bake | pasta bake | @pasta @cheese",
             "bake | shepherd's pie | lamb_leg potato^B",
             "bake | cottage pie | beef_mince potato^B",
             "bake | fish pie | @whitefish|prawns potato^B",
             "bake | potato gratin | potato @cheese milk|double_cream",
             "bake | margherita pizza | frozen_pizza",
-            "bake | oven chips | oven_chips",
+            "bake | oven fries | oven_chips",
             "bake | fish fingers | fish_fingers",
             "bake | spring rolls | spring_rolls",
             "bake | sage and onion stuffing | stuffing_mix",
@@ -307,6 +367,8 @@ namespace Together.Cooking
             "bake | baked eggs | egg",
 
             // ---- mixed (in the stand mixer)
+            "mix | pancake batter | pancake_mix",
+            "mix | cornbread batter | cornbread_mix",
             "mix | chocolate buttercream | butter icing_sugar cocoa|chocolate !@flour",
             "mix | buttercream | butter icing_sugar !@flour",
             "mix | Chantilly cream | double_cream icing_sugar|sugar|vanilla !@flour !egg",
@@ -326,7 +388,7 @@ namespace Together.Cooking
             "mix | Yorkshire pudding batter | @flour egg milk !@sweet",
             "mix | pancake batter | @flour egg|milk|kefir",
             "mix | bread dough | @flour yeast",
-            "mix | biscuit dough | @flour @sweet butter",
+            "mix | cookie dough | @flour @sweet butter",
             "mix | crumble topping | @flour|oats butter",
             "mix | pastry | @flour butter|suet",
             "mix | scone dough | @flour @cheese",
@@ -340,6 +402,16 @@ namespace Together.Cooking
             "pound | crushed spices | 2#spice",
 
             // ---- put together cold
+            "raw | dates with honeycomb | dates honeycomb",
+            "raw | cloudberries and cream | cloudberries double_cream|milk",
+            "raw | watercress salad | watercress !@bread",
+            "raw | hot dog | hot_dog_buns hot_dogs^F",
+            "raw | hot dog | hot_dog_buns hot_dogs^B",
+            "raw | hot dog | hot_dog_buns hot_dogs^R",
+            "raw | hot dog | hot_dog_buns hot_dogs^S",
+            "raw | PB&J sandwich | @bread peanut_butter grape_jelly|strawberry_jam|varenye",
+            "raw | bagel with cream cheese and smoked salmon | bagels cream_cheese smoked_salmon",
+            "raw | bagel with cream cheese | bagels cream_cheese",
             "raw | Romeu e Julieta | guava_paste @cheese",
             "raw | strawberries and cream | strawberry double_cream",
             "raw | {fruit }and cream | #fruit double_cream|smetana",
@@ -414,9 +486,9 @@ namespace Together.Cooking
         {
             switch (a.kind)
             {
-                case "group": return Groups.TryGetValue(a.value, out var g) && System.Array.IndexOf(g, i.id) >= 0;
+                case "group": return Groups.TryGetValue(a.value, out var g) && (System.Array.IndexOf(g, i.id) >= 0 || i.like != null && System.Array.IndexOf(g, i.like) >= 0);
                 case "kind": return i.kind == a.value && !(i.Seasoning && (a.value == "veg" || a.value == "fruit" || a.value == "meat"));
-                default: return i.id == a.value;
+                default: return i.id == a.value || i.like != null && i.like == a.value;
             }
         }
 
@@ -531,9 +603,16 @@ namespace Together.Cooking
         static string Season(string name, List<(Bit b, Ingredient i)> all, string way)
         {
             if (way == "raw" || way == "soak" || way == "mix" || way == "pound") return name;
-            bool Has(params string[] ids) => all.Any(x => ids.Contains(x.i.id));
+            bool Has(params string[] ids) => all.Any(x => ids.Contains(x.i.id) || x.i.like != null && ids.Contains(x.i.like));
             string lower = name.ToLowerInvariant();
-            if (Has("chilli", "dried_chillies", "chilli_oil", "chilli_bean_paste") && !lower.Contains("kung pao") && !lower.Contains("mapo") && !lower.Contains("dan dan") && !lower.Contains("chilli") && !lower.Contains("curry"))
+            if (Has("bbq_sauce") && (way == "fry" || way == "bake") && all.Any(x => x.i.kind == "meat") && !lower.Contains("bbq") && !lower.Contains("hot dog") && !lower.Contains("corn dog") && !lower.Contains(" dinner"))
+            {
+                // (American) barbecue: "roast chicken" and "fried chicken" are "BBQ chicken"; any other name keeps its start
+                foreach (string start in new[] { "roast ", "fried ", "baked " })
+                    if (lower.StartsWith(start) && !lower.StartsWith("fried rice")) { name = name.Substring(start.Length); break; }
+                name = "BBQ " + name;
+            }
+            else if (Has("chilli", "dried_chillies", "chilli_oil", "chilli_bean_paste") && !lower.Contains("kung pao") && !lower.Contains("mapo") && !lower.Contains("dan dan") && !lower.Contains("chilli") && !lower.Contains("curry"))
                 name = "spicy " + name;
             else if (Has("garlic") && (lower.Contains("stir-fry") || lower.StartsWith("fried ") || lower.Contains("in oyster sauce")) && !lower.Contains("garlic"))
                 name = "garlic " + name;
@@ -588,6 +667,20 @@ namespace Together.Cooking
             if (Named("parsnip", out _)) trimmings.Add("parsnips");
             if (Named("yorkshire", out _)) trimmings.Add("Yorkshire puddings");
 
+            // (American) a Thanksgiving plate: roast turkey with the sides that say so (cornbread, mac and cheese, sweet
+            // potato, pumpkin pie), and gravy or cranberry sauce; looked for first, since a Christmas plate has none of those
+            var fixings = new List<string>();
+            if (Named("cornbread", out _)) fixings.Add("cornbread");
+            if (Named("mac and cheese", out _)) fixings.Add("mac and cheese");
+            if (s.bits.Any(b => b.id == "sweet_potato" && b.cook >= 0.6f)) fixings.Add("sweet potato");
+            if (Named("pumpkin pie", out _)) fixings.Add("pumpkin pie");
+            bool cranberry = Named("cranberry sauce", out _) || s.bits.Any(b => b.id == "cranberry_sauce");
+            if (turkey && fixings.Count > 0 && (gravy || cranberry))
+            {
+                int sides = fixings.Count + (gravy ? 1 : 0) + (cranberry ? 1 : 0) + (Named("stuffing", out _) ? 1 : 0) + (veg > 0 ? 1 : 0) + (roastPotato || Named("mashed", out _) ? 1 : 0);
+                return sides >= 5 ? "Thanksgiving dinner with all the fixings" : "Thanksgiving dinner";
+            }
+
             if (turkey && roastPotato && veg >= 2 && gravy)
                 return trimmings.Count >= 3 ? "Christmas dinner with all the trimmings" : "Christmas dinner";
 
@@ -614,14 +707,46 @@ namespace Together.Cooking
                 if (Named("feijoada", out _)) return "feijoada with rice" + (Named("farofa", out _) ? " and farofa" : "") + (Named("couve", out _) ? " and couve" : "");
                 return meat || Named("farofa", out _) || Named("salad", out _) ? "prato feito" : "arroz e feijão";
             }
+            // (American) a cooked frank in a bun, and what was put on it
+            if (s.bits.Any(b => b.id == "hot_dog_buns") && s.bits.Any(b => b.id == "hot_dogs" && (b.HadHeat || b.cook >= 0.6f)))
+            {
+                bool chili = Named("chili", out _);
+                var on = s.bits.Where(b => b.id == "yellow_mustard" || b.id == "ketchup" || b.id == "bbq_sauce" || b.id == "onion" || b.id == "sauerkraut" || Groups["cheese"].Contains(b.id))
+                               .Select(b => Groups["cheese"].Contains(b.id) ? "cheese" : Food.Get(b.id)?.tag ?? b.id).Distinct().ToList();
+                string dog = chili ? "chili dog" : "hot dog";
+                return on.Count > 0 ? dog + " with " + Join(on) : dog;
+            }
+            // a bagel and what is spread on it (a toasted bagel is not "toast")
+            if (Named("bagel", out int bagelAt) && !Lower(bagelAt).Contains(" with "))
+            {
+                bool Spread(string id) => s.bits.Any(b => b.id == id);
+                string bagel = s.bits.Any(b => b.id == "bagels" && (b.HadHeat || b.cook >= 0.6f)) ? "toasted bagel" : "bagel";
+                if (Spread("cream_cheese")) return bagel + " with cream cheese" + (Spread("smoked_salmon") ? " and smoked salmon" : "");
+                var spreads = new List<string>();
+                if (Spread("butter")) spreads.Add("butter");
+                if (Spread("peanut_butter")) spreads.Add("peanut butter");
+                spreads.AddRange(s.bits.Where(b => Groups["jam"].Contains(b.id)).Select(b => Food.Get(b.id)?.tag ?? b.id));
+                if (Spread("egg")) spreads.Add("egg");
+                if (s.bits.Any(b => Groups["cheese"].Contains(b.id))) spreads.Add("cheese");
+                if (spreads.Count > 0) return bagel + " with " + Join(spreads.Distinct().ToList());
+            }
+            // peanut butter and jelly on bread, put on the plate one after the other
+            if (s.bits.Any(b => b.id == "peanut_butter") && s.bits.Any(b => Groups["bread"].Contains(b.id) && b.id != "bagels" && b.id != "hot_dog_buns")
+                && s.bits.Any(b => b.id == "grape_jelly" || b.id == "strawberry_jam" || b.id == "varenye"))
+                return Named("toast", out _) ? "toasted PB&J sandwich" : "PB&J sandwich";
+            // a toasted marshmallow and chocolate between graham crackers
+            if (s.bits.Any(b => b.id == "graham_crackers") && s.bits.Any(b => b.id == "marshmallows") && s.bits.Any(b => b.id == "chocolate")) return "s'mores";
             if (Named("pelmeni", out _) && s.bits.Any(b => b.id == "smetana")) return "pelmeni with smetana";
             if (Named("pancakes", out int bi) || Named("oladyi", out bi))
             {
+                if (s.bits.Any(b => b.id == "maple_syrup") && !Lower(bi).Contains("maple"))
+                    return names[bi] + " with " + (s.bits.Any(b => b.id == "butter") ? "butter and " : "") + "maple syrup";
                 var top = s.bits.Where(b => b.id == "red_caviar" || b.id == "smetana" || b.id == "varenye" || b.id == "honey" || b.id == "condensed_milk").Select(b => Food.Get(b.id).tag).Distinct().ToList();
                 if (top.Count > 0) return "blini with " + Join(top);
             }
-            if (Named("toast", out _) && s.bits.Any(b => b.id == "baked_beans")) return "beans on toast";
-            if (Named("toast", out int toastAt) && !Lower(toastAt).Contains("french") && !Lower(toastAt).Contains("cheese on"))
+            bool Toast(out int at) { at = names.FindIndex(n => { string l = n.ToLowerInvariant(); return l.Contains("toast") && !l.Contains("toasted"); }); return at >= 0; }
+            if (Toast(out _) && s.bits.Any(b => b.id == "baked_beans")) return "beans on toast";
+            if (Toast(out int toastAt) && !Lower(toastAt).Contains("french") && !Lower(toastAt).Contains("cheese on"))
             {
                 // toast with something on it
                 bool Has(string id) => s.bits.Any(b => b.id == id);
@@ -636,7 +761,7 @@ namespace Together.Cooking
             }
             bool egg = s.bits.Any(b => b.id == "egg"), bacon = s.bits.Any(b => b.id == "bacon"), sausage = s.bits.Any(b => b.id == "sausage" || b.id == "chipolatas");
             if (egg && bacon && sausage && s.bits.Any(b => b.id == "baked_beans" || b.id == "tomato" || b.id == "mushroom")) return "full breakfast";
-            if (Named("fish", out _) && Named("chips", out _)) return "fish and chips";
+            if (Named("fish", out _) && (Named("chips", out _) || Named("fries", out _))) return "fish and chips";
             if (rice && s.portions.Count == 2)
             {
                 int other = ri == 0 ? 1 : 0;
@@ -654,6 +779,7 @@ namespace Together.Cooking
             float q = s.portions.Average(p => p.quality);
             string name = PlateName(s);
             if (name.StartsWith("Christmas dinner")) q += name.Contains("trimmings") ? 0.12f : 0.07f;
+            else if (name.StartsWith("Thanksgiving dinner")) q += name.Contains("fixings") ? 0.12f : 0.07f;
             else if (name.StartsWith("roast ") && name.Contains("dinner")) q += 0.05f;
             else if (name != s.portions[0].dish + " with " + string.Join(", ", s.portions.Skip(1).Select(p => p.dish))) q += 0.03f;      // a known plate
             return Mathf.Clamp01(q);
@@ -679,6 +805,23 @@ namespace Together.Cooking
         }
 
         /// <summary>For tests and talk: how many dishes the table knows by name.</summary>
+        /// <summary>For the test: every line of the table made out of the first things that fit it, and what that is then called. (line, what went in, the name it should have, the name it got)</summary>
+        public static IEnumerable<(string line, List<string> with, string want, string got)> Tried()
+        {
+            var pool = Food.All.Concat(Together.World.WildFood.Ids.Select(Food.Get)).Where(i => i != null).ToList(); var letter = new Dictionary<string, string> { ["fry"] = "F", ["boil"] = "B", ["bake"] = "R", ["steam"] = "S", ["soak"] = "K" };
+            for (int k = 0; k < Rules().Count; k++)
+            {
+                var r = Rules()[k]; if (r.way != "raw" && !letter.ContainsKey(r.way)) continue; string m = r.way == "raw" ? "" : letter[r.way]; var s = new VesselState { method = r.way == "raw" ? "" : r.way }; bool Water(Need n) => n.alts.Count == 1 && n.alts[0].kind == "id" && n.alts[0].value == "water";
+                bool Barred(Ingredient i) => r.needs.Any(n => n.not && !Water(n) && n.alts.Any(a => Is(i, a))); if (r.way == "soak" || r.needs.Any(n => Water(n) && !n.not) || r.way == "boil" && !r.needs.Any(n => Water(n) && n.not)) s.water = 0.5f;
+                foreach (var n in r.needs)
+                {
+                    if (n.not || Water(n)) continue; int had = 0;
+                    foreach (var a in n.alts) foreach (var i in (a.kind == "id" ? pool.Where(i => i.id == a.value) : a.kind == "group" && Groups.TryGetValue(a.value, out var g) ? g.Select(Food.Get).Where(i => i != null) : pool.Where(i => Is(i, a) && i.like == null)))
+                        { if (had >= n.min || Barred(i) || s.bits.Any(b => b.id == i.id)) continue; had++; s.bits.Add(new Bit { id = i.id, cook = r.way == "raw" ? 0 : 1, m = m, how = a.hist == '\0' || a.hist.ToString() == m ? "" : a.hist.ToString() }); }
+                }
+                var all = s.bits.Select(b => (b, i: Food.Get(b.id))).Where(x => x.i != null).ToList(); if (all.Count == 0) { yield return (Table[k], new List<string>(), r.name, "(nothing fits it)"); continue; } yield return (Table[k], s.bits.Select(b => b.id).ToList(), Fill(r.name, all, r), Name(s));
+            }
+        }
         public static int Known => Rules().Select(r => r.name).Distinct().Count() + 8;
     }
 }

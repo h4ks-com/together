@@ -16,6 +16,8 @@ namespace Together.Phone
     public class WebDisplays : MonoBehaviour
     {
         static WebDisplays _i;
+        /// <summary>I am at a computer: the mouse and its wheel are the computer's.</summary>
+        public static bool UsingComputer => _i != null && _i._pcScreen != null;
         NetGame _net;
         WebScreen _tv, _pc;
         string _tvPath;
@@ -103,14 +105,14 @@ namespace Together.Phone
             if (!using_)
             {
                 if (!Controls.Down("use") || (PhoneDevice.Local != null && PhoneDevice.Local.Up)) return;
-                if (!Physics.Raycast(cam.transform.position, cam.transform.forward, out var hit, 2.2f, ~0, QueryTriggerInteraction.Ignore)) return;
+                if (!_me.LookingAt(out var hit, 2.2f)) return;      // (as far from ME as that, wherever the camera is)
                 var m = hit.collider.GetComponentInParent<ScreenMirror>();
                 if (m == null || !IsComputer(m)) return;
                 Open(m);
                 return;
             }
             // stop: Use again, walking away, or the phone coming up
-            if (Controls.Down("use") || Vector3.Distance(cam.transform.position, _pcAt) > 2.6f || (PhoneDevice.Local != null && PhoneDevice.Local.Up)) { Close(); return; }
+            if (Controls.Down("use") || Vector3.Distance(_me.transform.position, _pcAt) > 2.6f || (PhoneDevice.Local != null && PhoneDevice.Local.Up)) { Close(); return; }
             if (_pc.Texture != null && _pcMat.GetTexture("_BaseMap") != _pc.Texture)
             {
                 _pcMat.SetTexture("_BaseMap", _pc.Texture);
@@ -150,7 +152,7 @@ namespace Together.Phone
                 _pcMat.SetColor("_BaseColor", Color.white);
             }
             _pcScreen = m;
-            _pcAt = Camera.main.transform.position;
+            _pcAt = _me != null ? _me.transform.position : Camera.main.transform.position;      // (where I stand: walking away from here leaves it; the camera may swing and draw back as it likes)
             m.Override = _pcMat;
             FirstPersonController.PointerMode = true;
             NetGame.Instance?.Notice("Using the computer. Use again (or walk away) to stop; hold the right mouse button to look around.");

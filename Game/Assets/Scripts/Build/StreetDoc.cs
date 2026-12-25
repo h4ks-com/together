@@ -9,7 +9,7 @@ namespace Together.Build
     /// <summary>
     /// The street as a map, in the same measure as the floor plan (x and y across the ground, metres): roads drawn as
     /// lines with a width and, at a dead end, a turning circle; plots of land beside them, each with its edging (picket
-    /// fence, hedge or nothing), perhaps a house (a floor plan of its own) or the corner shop; and things stood along
+    /// fence, hedge or nothing), perhaps a house (a floor plan of its own) or the supermarket; and things stood along
     /// it (trees, bushes, flower beds, benches, extra lamps). Kerbs, sidewalks, lawns, the lamps along a road, the
     /// drains and the postboxes are not in the map: they follow from it.
     /// </summary>
@@ -49,6 +49,8 @@ namespace Together.Build
             public char face = 'S';             // the side with the gate
             public string house;                // the floor plan of the house on it (json), or null
             public string wall = "F1DCC6", roof = "9A5B4E";
+            /// <summary>The front door's paint (six hex digits); empty: one of its own, by the plot (HouseBuilder.DoorPaintFor).</summary>
+            public string door = "";
             public bool shop;
             public float W => x1 - x0;
             public float D => y1 - y0;
@@ -62,6 +64,7 @@ namespace Together.Build
             {
                 get
                 {
+                    if (gateGiven.HasValue) return gateGiven.Value;
                     float along = face == 'N' || face == 'S' ? (x0 + x1) / 2 : (y0 + y1) / 2;
                     var d = Front();
                     if (d.HasValue) along = face == 'N' || face == 'S' ? d.Value.x : d.Value.y;
@@ -69,11 +72,13 @@ namespace Together.Build
                 }
             }
             PlanDoc _doc; string _docOf;
-            public PlanDoc Doc { get { if (house == null) return null; if (_docOf != house) { try { _doc = PlanDoc.FromJson(house); } catch { _doc = null; } _docOf = house; } return _doc; } }
+            /// <summary>(for a plot that is no plot of the street's own: the big house as somebody's home, People/Npc.BigHome.cs)</summary>
+            internal PlanDoc given; internal Vector2? gateGiven;
+            public PlanDoc Doc { get { if (given != null) return given; if (house == null) return null; if (_docOf != house) { try { _doc = PlanDoc.FromJson(house); } catch { _doc = null; } _docOf = house; } return _doc; } }
             /// <summary>The house's front door: the outside door on the gate side nearest the gate side's middle.</summary>
             public Vector2? Front()
             {
-                var d = shop ? CornerShop.Plan(this) : Doc; if (d == null || d.storeys.Count == 0) return null;
+                var d = shop ? Supermarket.Plan(this) : Doc; if (d == null || d.storeys.Count == 0) return null;
                 var ground = d.storeys.OrderBy(s => Mathf.Abs(s.z)).First();
                 char axis = face == 'N' || face == 'S' ? 'y' : 'x';
                 Vector2? best = null; float bestD = 1e9f;
@@ -170,7 +175,7 @@ namespace Together.Build
         public string Problem(Plot p)
         {
             if (p.W < 6 || p.D < 6) return "A plot needs to be at least 6 m each way.";
-            if (p.Rect.Overlaps(Home)) return "That is the first house's garden.";
+            if (p.Rect.Overlaps(Home)) return "That is the first house's yard.";
             if (!InQuarter(new Vector2(p.x0, p.y0)) || !InQuarter(new Vector2(p.x1, p.y1))) return Far;
             foreach (var o in plots) if (o != p && o.Rect.Overlaps(p.Rect)) return "Another plot is there.";
             foreach (var c in new[] { new Vector2(p.x0, p.y0), new Vector2(p.x1, p.y0), new Vector2(p.x0, p.y1), new Vector2(p.x1, p.y1), p.Centre,
@@ -190,7 +195,7 @@ namespace Together.Build
                 {
                     var p = Vector2.Lerp(r.pts[i - 1], r.pts[i], k / (float)Mathf.Max(1, n));
                     float reach = r.Half + Walk + ((k == 0 && i == 1 && r.bulbA) || (k == n && i == r.pts.Count - 1 && r.bulbB) ? BulbExtra : 0);
-                    if (p.x > Home.x0 - reach + 0.3f && p.x < Home.x1 + reach - 0.3f && p.y > Home.y0 - reach + 0.3f && p.y < Home.y1 + reach - 0.3f) return "That would run through the first house's garden.";
+                    if (p.x > Home.x0 - reach + 0.3f && p.x < Home.x1 + reach - 0.3f && p.y > Home.y0 - reach + 0.3f && p.y < Home.y1 + reach - 0.3f) return "That would run through the first house's yard.";
                     foreach (var pl in plots) if (pl.Contains(p, reach - 0.3f)) return $"That would run through {pl.name}.";
                 }
             }
@@ -208,7 +213,7 @@ namespace Together.Build
             }).ToArray());
             j["plots"] = new JArray(plots.Select(p =>
             {
-                var o = new JObject { ["id"] = p.id, ["name"] = p.name, ["rect"] = new JArray(p.x0, p.y0, p.x1, p.y1), ["edge"] = p.edge, ["face"] = p.face.ToString(), ["wall"] = p.wall, ["roof"] = p.roof, ["shop"] = p.shop };
+                var o = new JObject { ["id"] = p.id, ["name"] = p.name, ["rect"] = new JArray(p.x0, p.y0, p.x1, p.y1), ["edge"] = p.edge, ["face"] = p.face.ToString(), ["wall"] = p.wall, ["roof"] = p.roof, ["door"] = p.door ?? "", ["shop"] = p.shop };
                 if (p.house != null) o["house"] = JObject.Parse(p.house);
                 return o;
             }).ToArray());
@@ -233,8 +238,8 @@ namespace Together.Build
                 var rect = (JArray)p["rect"];
                 d.plots.Add(new Plot
                 {
-                    id = (string)p["id"], name = (string)p["name"] ?? "Plot", x0 = (float)rect[0], y0 = (float)rect[1], x1 = (float)rect[2], y1 = (float)rect[3],
-                    edge = (string)p["edge"] ?? "picket", face = ((string)p["face"] ?? "S")[0], wall = (string)p["wall"] ?? "F1DCC6", roof = (string)p["roof"] ?? "9A5B4E",
+                    id = (string)p["id"], name = OldName((string)p["name"]) ?? "Plot", x0 = (float)rect[0], y0 = (float)rect[1], x1 = (float)rect[2], y1 = (float)rect[3],
+                    edge = (string)p["edge"] ?? "picket", face = ((string)p["face"] ?? "S")[0], wall = (string)p["wall"] ?? "F1DCC6", roof = (string)p["roof"] ?? "9A5B4E", door = (string)p["door"] ?? "",
                     shop = (bool?)p["shop"] ?? false, house = p["house"] is JObject h ? h.ToString(Newtonsoft.Json.Formatting.None) : null,
                 });
             }
@@ -248,8 +253,11 @@ namespace Together.Build
         /// <summary>How deep the shop's plot is (front to back): the supermarket with its Home section needs 50 m.</summary>
         public const float ShopDeep = 50f;
 
+        /// <summary>A street saved before 2026-12-22 has its store's plot under the name the game gave it then; it reads as the name the game gives now. A name somebody typed is left alone.</summary>
+        static string OldName(string name) => name == "The corner shop" ? "The supermarket" : name == "Corner shop" ? "Supermarket" : name;
+
         /// <summary>Makes a plot deeper, away from the road it faces, as far as the land behind it is free (no other
-        /// plot, no road) up to `deep`. (The corner shop's plot was 19 m; the supermarket needs 40.)</summary>
+        /// plot, no road) up to `deep`. (The first small store's plot was 19 m; the supermarket needs 40.)</summary>
         public void Deepen(Plot p, float deep)
         {
             bool ns = p.face == 'N' || p.face == 'S';

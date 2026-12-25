@@ -24,7 +24,7 @@ namespace Together.Build
         static readonly (string id, string name, string about)[] PoolTools =
         {
             ("choose", "Choose and change", "Click a pool to choose it. Drag it to move it, drag a corner to reshape it, R turns it, Delete fills it in."),
-            ("draw", "Draw your own", "Click round the edge, corner by corner; press Enter or click the first corner to finish. Backspace takes the last corner back."),
+            ("draw", "Draw your own", "Click around the edge, corner by corner; press Enter or click the first corner to finish. Backspace takes the last corner back."),
         };
 
         Placed OSel => _oSel != null && Placed.All.TryGetValue(_oSel, out var p) && p != null && p.gameObject.activeInHierarchy ? p : null;
@@ -149,7 +149,13 @@ namespace Together.Build
             var o = s.Outline;
             for (int i = 0; i < o.Count; i++) PSeg(OMap(OWorld(s, at, yaw, o[i])), OMap(OWorld(s, at, yaw, o[(i + 1) % o.Count])), corners ? 4 : 3, c);
             if (corners) foreach (var p in s.points) PDot(OMap(OWorld(s, at, yaw, p)), 11, c);
-            if (Mathf.Abs(s.shallow - s.deep) > 0.05f)
+            if (s.pond)
+            {
+                var mid = (o.Aggregate(Vector2.zero, (a, b) => a + b)) / o.Count;
+                var q = OMap(OWorld(s, at, yaw, mid));
+                PLabel(q.x, q.y, $"pond, {s.deep:0.0#} m", 14, c);
+            }
+            else if (Mathf.Abs(s.shallow - s.deep) > 0.05f)
             {
                 var mid = (o.Aggregate(Vector2.zero, (a, b) => a + b)) / o.Count; float half = Vector2.Dot(mid, s.Along);
                 foreach (var (t, d) in new[] { (0.12f, s.shallow), (0.88f, s.deep) })
@@ -306,6 +312,24 @@ namespace Together.Build
             if (s == null) return;
             void B(string label, Action click) => Button(_tabs, label, click);
             void Depth(bool deepEnd, float by) => OChange(deepEnd ? "Deep end changed." : "Shallow end changed.", x => { if (deepEnd) x.deep = Mathf.Clamp(x.deep + by, 0.3f, 4f); else x.shallow = Mathf.Clamp(x.shallow + by, 0.3f, 4f); });
+            // a pool or a pond: the same hole in the ground, made two ways
+            B(s.pond ? "Kind: garden pond" : "Kind: swimming pool", () => OChange(s.pond ? "A swimming pool now: tiles, an edge, steps." : "A garden pond now: an earth bed, stones, bulrushes, irises and lilies. Fish come to live in it.", x =>
+            {
+                x.pond = !x.pond;
+                if (x.pond) { x.shallow = 0.3f; x.deep = Mathf.Clamp(x.deep, 0.5f, 1.3f); x.round = true; }
+                else { x.shallow = Mathf.Max(x.shallow, 1.0f); x.deep = Mathf.Max(x.deep, 1.6f); }
+            }));
+            if (s.pond)
+            {
+                void PondDepth(bool middle, float by) => OChange(middle ? "The middle changed." : "The shallows changed.", x => { if (middle) x.deep = Mathf.Clamp(x.deep + by, x.shallow, 3f); else { x.shallow = Mathf.Clamp(x.shallow + by, 0.3f, 1f); x.deep = Mathf.Max(x.deep, x.shallow); } });
+                B($"Shallows deeper ({s.shallow:0.0#} m)", () => PondDepth(false, 0.1f));
+                B("Shallows shallower", () => PondDepth(false, -0.1f));
+                B($"Middle deeper ({s.deep:0.0#} m)", () => PondDepth(true, 0.1f));
+                B("Middle shallower", () => PondDepth(true, -0.1f));
+                B(s.round ? "Edge: curved" : "Edge: straight", () => OChange("Changed.", x => x.round = !x.round));
+                if (OPool != null) { B("Turn it (R)", OTurn); B("Fill it in", OFillIn); }
+                return;
+            }
             B($"Shallow end deeper ({s.shallow:0.0#} m)", () => Depth(false, 0.1f));
             B("Shallow end shallower", () => Depth(false, -0.1f));
             B($"Deep end deeper ({s.deep:0.0#} m)", () => Depth(true, 0.2f));
@@ -351,7 +375,7 @@ namespace Together.Build
             float k = Mathf.Max((rim.Max(p => p.x) - rim.Min(p => p.x)) / (W - 12), (rim.Max(p => p.y) - rim.Min(p => p.y)) / (H - 12));
             Coverings.Split(s.tiles, out _, out var way);
             var paper = way != null ? way.paper : Color.white;
-            var edge = s.edging == "boards" ? new Color(0.78f, 0.63f, 0.47f) : s.edging == "tiles" ? new Color(0.95f, 0.94f, 0.92f) : new Color(0.85f, 0.79f, 0.7f);
+            var edge = s.pond ? new Color(0.50f, 0.43f, 0.32f) : s.edging == "boards" ? new Color(0.78f, 0.63f, 0.47f) : s.edging == "tiles" ? new Color(0.95f, 0.94f, 0.92f) : new Color(0.85f, 0.79f, 0.7f);
             var px = new Color[W * H];
             for (int y = 0; y < H; y++)
                 for (int x = 0; x < W; x++)
@@ -360,7 +384,7 @@ namespace Together.Build
                     for (int q = 0; q < 4; q++)
                     {
                         var p = new Vector2((x + (q % 2) * 0.5f + 0.25f - W / 2f) * k, (y + (q / 2) * 0.5f + 0.25f - H / 2f) * k);
-                        var c = PoolSpec.Inside(o, p) ? Color.Lerp(Color.Lerp(paper, new Color(0.6f, 0.92f, 0.95f), 0.55f), new Color(0.15f, 0.5f, 0.66f), Mathf.InverseLerp(0.3f, 2.4f, s.Depth(p)) * 0.8f) : PoolSpec.Inside(rim, p) ? edge : new Color(edge.r, edge.g, edge.b, 0);
+                        var c = PoolSpec.Inside(o, p) ? (s.pond ? Color.Lerp(new Color(0.50f, 0.43f, 0.32f), new Color(0.22f, 0.42f, 0.32f), Mathf.InverseLerp(0.02f, 0.5f, s.Depth(p))) : Color.Lerp(Color.Lerp(paper, new Color(0.6f, 0.92f, 0.95f), 0.55f), new Color(0.15f, 0.5f, 0.66f), Mathf.InverseLerp(0.3f, 2.4f, s.Depth(p)) * 0.8f)) : PoolSpec.Inside(rim, p) ? edge : new Color(edge.r, edge.g, edge.b, 0);
                         sum += new Color(c.r, c.g, c.b, c.a) / 4f;
                     }
                     px[y * W + x] = sum;
@@ -377,7 +401,7 @@ namespace Together.Build
             tile.rectTransform.sizeDelta = new Vector2(190, 176);
             var size = tile.gameObject.AddComponent<LayoutElement>();
             size.preferredWidth = 190; size.preferredHeight = 176;
-            tile.color = on ? new Color(1f, 0.8f, 0.92f, 1f) : new Color(0.97f, 0.93f, 0.95f, 1f);
+            tile.color = on ? Together.UI.Look.Hot : Together.UI.Look.Tile;
             Text T(string n, string text, int px, Color c, TextAnchor a, Vector2 lo, Vector2 hi)
             {
                 var t = MakeText(tile.transform, n, px, c, a); t.text = text; t.raycastTarget = false;
@@ -385,7 +409,7 @@ namespace Together.Build
                 t.rectTransform.offsetMin = lo; t.rectTransform.offsetMax = hi;
                 return t;
             }
-            T("Name", name, pic != null ? 18 : 21, new Color(0.35f, 0.12f, 0.3f), TextAnchor.UpperCenter, new Vector2(7, 100), new Vector2(-7, -8));
+            T("Name", name, pic != null ? 18 : 21, Together.UI.Look.Bright, TextAnchor.UpperCenter, new Vector2(7, 100), new Vector2(-7, -8));
             if (pic != null)
             {
                 var raw = new GameObject("Picture").AddComponent<RawImage>();
@@ -393,9 +417,9 @@ namespace Together.Build
                 raw.texture = pic; raw.raycastTarget = false;
                 var rt = raw.rectTransform; rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 0); rt.pivot = new Vector2(0.5f, 0);
                 float h = about != null ? 84 : 124; rt.sizeDelta = new Vector2(Mathf.Min(182, h * pic.width / pic.height), h); rt.anchoredPosition = new Vector2(0, about != null ? 54 : 10);
-                if (about != null) T("About", about, 13, new Color(0.45f, 0.25f, 0.42f), TextAnchor.LowerCenter, new Vector2(7, 6), new Vector2(-7, -124));
+                if (about != null) T("About", about, 13, Together.UI.Look.Ink, TextAnchor.LowerCenter, new Vector2(7, 6), new Vector2(-7, -124));
             }
-            else if (about != null) T("About", about, 14, new Color(0.45f, 0.25f, 0.42f), TextAnchor.LowerCenter, new Vector2(7, 8), new Vector2(-7, -68));
+            else if (about != null) T("About", about, 14, Together.UI.Look.Ink, TextAnchor.LowerCenter, new Vector2(7, 8), new Vector2(-7, -68));
             tile.gameObject.AddComponent<UnityEngine.UI.Button>().onClick.AddListener(() => click());
         }
     }

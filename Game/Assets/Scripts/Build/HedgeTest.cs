@@ -213,10 +213,10 @@ namespace Together.Build
                 var road = s.roads[0]; var rp = road.pts[0] + new Vector2(20, 0);
                 Say(HedgeDoc.Problem(s, rp, rp + new Vector2(2, 0)) != null, "not on the road");
                 Say(HedgeDoc.Problem(s, rp + new Vector2(0, road.Half + 0.5f), rp + new Vector2(2, road.Half + 0.5f)) != null, "not on the sidewalk");
-                var home = StreetDoc.Home; Say(HedgeDoc.Problem(s, new Vector2(home.x0 + 5, home.y0 + 5), new Vector2(home.x0 + 7, home.y0 + 5)) != null, "not in the first house's garden");
+                var home = StreetDoc.Home; Say(HedgeDoc.Problem(s, new Vector2(home.x0 + 5, home.y0 + 5), new Vector2(home.x0 + 7, home.y0 + 5)) != null, "not in the first house's yard");
                 var housed = s.plots.First(p => p.house != null);
                 Say(HedgeDoc.Problem(s, housed.Centre, housed.Centre + new Vector2(2, 0)) != null, "not in a plot with a house");
-                var shop = s.plots.First(p => p.shop); Say(HedgeDoc.Problem(s, shop.Centre, shop.Centre + new Vector2(2, 0)) != null, "not in the shop's plot");
+                var shop = s.plots.First(p => p.shop); Say(HedgeDoc.Problem(s, shop.Centre, shop.Centre + new Vector2(2, 0)) != null, "not in the store's plot");
                 var emptyP = s.plots.First(p => p.house == null && !p.shop);
                 Say(HedgeDoc.Problem(s, new Vector2(emptyP.x0 - 1f, emptyP.Centre.y), new Vector2(emptyP.x0 + 1f, emptyP.Centre.y)) != null, "not across a plot's fence");
                 Say(HedgeDoc.Problem(s, emptyP.Centre, emptyP.Centre + new Vector2(2, 0)) == null, "but inside an empty plot is fine");
@@ -319,7 +319,7 @@ namespace Together.Build
                 bm0.TestDragStart(o); bm0.TestDragMove(o + new Vector2(4, 0)); bm0.TestDragMove(o + new Vector2(4, 3));
                 int stroke = bm0.TestStrokeLength;
                 bm0.TestDragEnd();
-                Say(stroke == 14 && bm0.TestStreet.hedges.Count == before0 + 14 && Street.Doc.hedges.Count == before0 + 14 && bm0.TestUndoCount == undo0 + 1, $"drag, move, let go: a stroke of {stroke} half metres (7 m) with a corner is laid, the street shows it, one undo step");
+                Say(stroke == 14 && bm0.TestStreet.hedges.Count == before0 + 14 && Street.Doc.hedges.Count == before0 + 14 && bm0.TestUndoCount == undo0 + 1, $"drag, move, let go: a stroke of {stroke} half meters (7 m) with a corner is laid, the street shows it, one undo step");
                 Say(JoinProblems(Street.Doc.hedges) == null, "and the corner it made is joined cleanly");
                 var rd = Street.Doc.roads[0]; var rp = rd.pts[0] + new Vector2(20, 0);
                 int c1 = bm0.TestStreet.hedges.Count;
@@ -341,7 +341,7 @@ namespace Together.Build
                 Say(gate && Street.Doc.hedges.Runs().Any(r => r.kind == HedgeDoc.KGate), "the Gate tool turns it into a gate");
                 int c2 = bm0.TestStreet.hedges.Count;
                 bm0.TestErase(o2 + new Vector2(1, 0.1f), o2 + new Vector2(3, 0.1f));
-                Say(bm0.TestStreet.hedges.Count < c2 && JoinProblems(Street.Doc.hedges) == null, $"dragging over hedge takes it away ({c2 - bm0.TestStreet.hedges.Count} half metres) and leaves the ends rounded and joined");
+                Say(bm0.TestStreet.hedges.Count < c2 && JoinProblems(Street.Doc.hedges) == null, $"dragging over hedge takes it away ({c2 - bm0.TestStreet.hedges.Count} half meters) and leaves the ends rounded and joined");
                 Say(bm0.TestUndo(false) && bm0.TestStreet.hedges.Count == c2 && Street.Doc.hedges.Count == c2, "undo brings it back (in the street too)");
                 Say(bm0.TestUndo(true) && bm0.TestStreet.hedges.Count < c2, "redo takes it away again");
                 // a height
@@ -356,7 +356,7 @@ namespace Together.Build
                 var a = new Vector2(ms.Rect.x0, ms.Rect.y0); var b = new Vector2(ms.Rect.x1 + 0.4f, ms.Rect.y1 + 0.4f);
                 int hBefore = Street.Doc.hedges.Count, propsBefore = Street.Doc.props.Count, undoB = bm0.TestUndoCount;
                 var emz = bm0.TestMazeRect(a, b);
-                Say(emz != null && Street.Doc.hedges.mazes.Count == 1 && Street.Doc.hedges.Solvable(Street.Doc.hedges.mazes[0]) && Street.Doc.hedges.Count > hBefore + 200 && bm0.TestMazeId == emz.id, $"marking a rectangle fills it with a maze: {emz?.nx} × {emz?.ny} cells, {Street.Doc.hedges.Count - hBefore} half metres of hedge, solvable");
+                Say(emz != null && Street.Doc.hedges.mazes.Count == 1 && Street.Doc.hedges.Solvable(Street.Doc.hedges.mazes[0]) && Street.Doc.hedges.Count > hBefore + 200 && bm0.TestMazeId == emz.id, $"marking a rectangle fills it with a maze: {emz?.nx} × {emz?.ny} cells, {Street.Doc.hedges.Count - hBefore} half meters of hedge, solvable");
                 var bigTabs = bm0.TestTabCount;
                 Say(bigTabs >= 8, $"its settings are in the panel ({bigTabs} buttons)");
                 string h1 = Hash(Street.Doc.hedges);
@@ -457,6 +457,7 @@ namespace Together.Build
             }
             var r = mz.Rect;
             var bounds = new Bounds(PlanDoc.World((r.x0 + r.x1) / 2, (r.y0 + r.y1) / 2, 1f), new Vector3(r.x1 - r.x0 + 30, 14f, r.y1 - r.y0 + 30));
+            Together.World.Ground.NavSources(sources, bounds);
             var settings = NavMesh.GetSettingsByID(0);
             settings.agentRadius = 0.22f; settings.agentHeight = 1.5f; settings.agentClimb = 0.38f; settings.agentSlope = 60f;
             var sub = sources.Where(s => s.shape == NavMeshBuildSourceShape.Box || (s.sourceObject is Mesh mm && mm.bounds.size.x < 400)).ToList();
@@ -481,7 +482,7 @@ namespace Together.Build
             bool got = sa && sb && NavMesh.CalculatePath(ha.position, hb.position, NavMesh.AllAreas, path);
             float len = 0; if (got) for (int i = 1; i < path.corners.Length; i++) len += Vector3.Distance(path.corners[i - 1], path.corners[i]);
             float straight = Vector3.Distance(wa, wb), grid = way.Count * HedgeDoc.Unit;
-            Say(got && path.status == NavMeshPathStatus.PathComplete && len > straight * 0.95f && len > grid * 0.7f && len < grid * 1.15f, $"the AI's map (drawn from the street's solid shapes, {sources.Count} of them) has a whole path from outside the entrance to outside the exit: {len:0} m round the maze's paths against {straight:0} m straight across and {grid:0} m on the grid");
+            Say(got && path.status == NavMeshPathStatus.PathComplete && len > straight * 0.95f && len > grid * 0.7f && len < grid * 1.15f, $"the AI's map (drawn from the street's solid shapes, {sources.Count} of them) has a whole path from outside the entrance to outside the exit: {len:0} m around the maze's paths against {straight:0} m straight across and {grid:0} m on the grid");
             // a point inside a wall is not on the map, a point in a path is
             var wm = HedgeBuilder.Pieces(Street.Doc.hedges).First(p => p.h == 2); var wmid = (wm.a + wm.b) / 2;
             bool inWall = NavMesh.SamplePosition(PlanDoc.World(wmid.x, wmid.y, land.Z(wmid)), out _, 0.1f, NavMesh.AllAreas);

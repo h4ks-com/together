@@ -9,6 +9,10 @@ namespace Together.Town
     {
         public readonly List<Vector3> v = new List<Vector3>(), n = new List<Vector3>(); public readonly List<Vector2> uv = new List<Vector2>(); public readonly List<Color32> c = new List<Color32>(); public readonly List<int> t = new List<int>();
         public static readonly Vector2 Plain = new Vector2(-1, 0);
+        /// <summary>Plain, and a flat panel standing for a thing with a shape of its own (a window and its frame, a door, a
+        /// band on the plain version of a wall piece): the ink lines are drawn round it (Town.shader marks it,
+        /// InkOutline.shader draws round the mark). Lightly: a fainter line (a shutter).</summary>
+        public static readonly Vector2 Raised = new Vector2(-1, 1), RaisedLightly = new Vector2(-1, 0.5f);
         /// <summary>Only for a far-off building's dress (TownKit.Dress): for every corner, the building it belongs to (its middle x
         /// and z, how far it reaches, the height of its top), so the shader can leave it out wherever the close-up walls stand.</summary>
         public List<Vector4> d; public Vector4 at;
@@ -126,6 +130,8 @@ namespace Together.Town
 
         static Color32 Mul(Color32 a, Color32 b) => new Color32((byte)(a.r * b.r / 255), (byte)(a.g * b.g / 255), (byte)(a.b * b.b / 255), a.a);
         struct Paint { public Color32 wall, trim, accent, door, shutter, roof; }
+        /// <summary>The colour of a building's walls (alpha 0: plain, for Town.shader).</summary>
+        public static Color32 WallPaint(TownPlan.Building b) { var w = PaintOf(b).wall; w.a = 0; return w; }
         static Paint PaintOf(TownPlan.Building b)
         {
             int s = (int)b.style; var w = _walls[s]; var r = _roofs[s];
@@ -134,13 +140,20 @@ namespace Together.Town
 
         static uint Hash(int a, int b, int c) { uint h = (uint)(a * 374761393 + b * 668265263 + c * 2147483647); h = (h ^ (h >> 13)) * 1274126177; return h ^ (h >> 16); }
 
-        static void Add(TownMesh m, Part p, Vector3 at, int quarter, Paint? paint, byte pane)
+        /// <summary>lines: the plain version of a wall piece, whose windows, shutters, doors and bands are flat panels a
+        /// finger's width off the wall: they are marked for the ink lines to go round. (What she saw, 2026-12-24: lines
+        /// round the windows only at the bottoms of tall buildings. Above the tenth floor the pieces are the plain ones,
+        /// with nothing in their shape for the lines to find.) The whole pieces are left as they are: they have their
+        /// lines from their real depth, and marking them as well (MarkWhole) makes every building within 50 m about
+        /// three times as inky, which nobody asked for.</summary>
+        public static bool MarkWhole = false;
+        static void Add(TownMesh m, Part p, Vector3 at, int quarter, Paint? paint, byte pane, bool hollow = false, bool lines = false)
         {
             if (p == null) return;
             int k = m.v.Count; float cs = quarter == 0 ? 1 : quarter == 2 ? -1 : 0, sn = quarter == 1 ? 1 : quarter == 3 ? -1 : 0;      // (yaw by quarters: z towards x)
             for (int i = 0; i < p.v.Length; i++)
             {
-                var v = p.v[i]; var n = p.n[i]; m.v.Add(new Vector3(v.x * cs + v.z * sn + at.x, v.y + at.y, v.z * cs - v.x * sn + at.z)); m.n.Add(new Vector3(n.x * cs + n.z * sn, n.y, n.z * cs - n.x * sn)); m.uv.Add(TownMesh.Plain);
+                var v = p.v[i]; var n = p.n[i]; m.v.Add(new Vector3(v.x * cs + v.z * sn + at.x, v.y + at.y, v.z * cs - v.x * sn + at.z)); m.n.Add(new Vector3(n.x * cs + n.z * sn, n.y, n.z * cs - n.x * sn)); m.uv.Add(!lines || !Lined(p.s[i]) ? TownMesh.Plain : p.s[i] == Slot.Shutter ? TownMesh.RaisedLightly : TownMesh.Raised);
                 var c = p.c[i];
                 if (paint.HasValue)
                 {
@@ -150,8 +163,12 @@ namespace Together.Town
                 if (p.s[i] == Slot.Glass) { c = Mul(c, new Color32(141, 180, 204, 255)); c.a = pane; }
                 m.c.Add(c);
             }
-            foreach (int i in p.t) m.t.Add(i + k);
+            if (!hollow) { foreach (int i in p.t) m.t.Add(i + k); return; }
+            // (opened up: no glass and no door leaf in it: the real ones are made with what is inside, Opened.cs)
+            for (int i = 0; i + 2 < p.t.Length; i += 3) { if (Gap(p.s[p.t[i]]) || Gap(p.s[p.t[i + 1]]) || Gap(p.s[p.t[i + 2]])) continue; m.t.Add(p.t[i] + k); m.t.Add(p.t[i + 1] + k); m.t.Add(p.t[i + 2] + k); }
         }
+        static bool Gap(Slot s) => s == Slot.Glass || s == Slot.Door;
+        static bool Lined(Slot s) => s == Slot.Trim || s == Slot.Accent || s == Slot.Glass || s == Slot.Door || s == Slot.Shutter;
 
         // ------------------------------------------------------------------ a building
 
@@ -159,31 +176,30 @@ namespace Together.Town
         /// near: every moulding on the lower floors; else the plain versions.</summary>
         public static TownMesh Walls(TownPlan.Building b, bool near, float[] hid = null)
         {
+            bool hollow = near && b.Open;      // (opened up: its glass and doors are real ones, made with what is inside: Town/Opened.cs)
             hid = hid ?? new float[4]; bool Gone(int side, float upTo) => hid[side & 3] >= upTo - 0.05f;      // (a neighbour stands against it)
             var m = new TownMesh(); var paint = PaintOf(b); string st = "city_" + b.style + "_";
             int front = b.w > 3 && b.seed % 3 != 0 ? b.w / 2 : b.seed % b.w, bal = 2 + b.seed % 3;
             for (int f = 0; f < b.floors; f++)
             {
-                float y = f == 0 ? 0 : 4f + (f - 1) * 3.2f; string far = near && f < 10 ? "" : "_far"; float up = y + (f == 0 ? 4f : 3.2f);
+                float y = f == 0 ? 0 : 4f + (f - 1) * 3.2f; string far = near && (f < 10 || hollow) ? "" : "_far"; float up = y + (f == 0 ? 4f : 3.2f);
                 for (int side = 0; side < 4; side++)
                 {
                     int n = side % 2 == 0 ? b.w : b.d; float half = n * 1.5f, o = (side % 2 == 0 ? b.D : b.W) / 2;
                     if (!Gone(side, up)) for (int k = 0; k < n; k++)
                     {
-                        uint h = Hash(b.seed + side * 31, k, f); string id;
-                        if (f == 0) id = side == 0 ? (k == front ? "g_door" : b.shop ? "g_shop" : "g_window") : side == 2 && k == n / 2 ? "g_door" : "g_window";
-                        else { bool stack = (k + b.seed) % bal == 0; id = side == 0 && stack && (f + b.seed) % 2 == 0 ? "u_balcony" : (Hash(b.seed, k, side) & 3) == 0 ? "u_window2" : "u_window"; }
-                        Add(m, Get(st + id + far), Turn(new Vector3(half - 1.5f - k * 3, y, o), side), side, paint, (byte)(1 + h % 199));
+                        uint h = Hash(b.seed + side * 31, k, f); string id = PieceId(b, f, side, k);
+                        Add(m, Get(st + id + far), Turn(new Vector3(half - 1.5f - k * 3, y, o), side), side, paint, (byte)(1 + h % 199), hollow, MarkWhole || far.Length > 0);
                     }
-                    if (!Gone(side, up) || !Gone(side + 1, up)) Add(m, Get(st + (f == 0 ? "g_corner" : "u_corner") + far), Turn(new Vector3(half, y, o), side), side, paint, 0);
+                    if (!Gone(side, up) || !Gone(side + 1, up)) Add(m, Get(st + (f == 0 ? "g_corner" : "u_corner") + far), Turn(new Vector3(half, y, o), side), side, paint, 0, false, MarkWhole || far.Length > 0);
                 }
             }
             float top = b.Height; string tf = near && b.floors <= 10 ? "" : "_far";
             for (int side = 0; side < 4; side++)
             {
                 int n = side % 2 == 0 ? b.w : b.d; float half = n * 1.5f, o = (side % 2 == 0 ? b.D : b.W) / 2;
-                if (!Gone(side, top + 1)) for (int k = 0; k < n; k++) Add(m, Get(st + "top" + tf), Turn(new Vector3(half - 1.5f - k * 3, top, o), side), side, paint, 0);
-                Add(m, Get(st + "top_corner" + tf), Turn(new Vector3(half, top, o), side), side, paint, 0);
+                if (!Gone(side, top + 1)) for (int k = 0; k < n; k++) Add(m, Get(st + "top" + tf), Turn(new Vector3(half - 1.5f - k * 3, top, o), side), side, paint, 0, false, MarkWhole || tf.Length > 0);
+                Add(m, Get(st + "top_corner" + tf), Turn(new Vector3(half, top, o), side), side, paint, 0, false, MarkWhole || tf.Length > 0);
             }
             if (b.style == TownPlan.Style.canal) Add(m, Get(st + (b.seed % 3 == 0 ? "roof_b" : "roof_a")), new Vector3(0, top + 0.4f, b.D / 2), 0, paint, (byte)(1 + b.seed % 199));
             else if (b.style == TownPlan.Style.old) { if (near || b.seed % 2 == 0) Add(m, Get(st + "roof_a"), Chimney(b), 0, paint, 0); }
@@ -194,11 +210,19 @@ namespace Together.Town
             }
             return m;
         }
-        static Vector3 Turn(Vector3 p, int q) => q == 0 ? p : q == 1 ? new Vector3(p.z, p.y, -p.x) : q == 2 ? new Vector3(-p.x, p.y, -p.z) : new Vector3(-p.z, p.y, p.x);
+        /// <summary>Which wall piece stands on floor f of a side, k pieces along it (the same for the walls and for what is inside).</summary>
+        public static string PieceId(TownPlan.Building b, int f, int side, int k)
+        {
+            int n = side % 2 == 0 ? b.w : b.d, front = b.w > 3 && b.seed % 3 != 0 ? b.w / 2 : b.seed % b.w, bal = 2 + b.seed % 3;
+            if (f == 0) return side == 0 ? (k == front ? "g_door" : b.shop ? "g_shop" : "g_window") : side == 2 && k == n / 2 ? "g_door" : "g_window";
+            bool stack = (k + b.seed) % bal == 0; return side == 0 && stack && (f + b.seed) % 2 == 0 ? "u_balcony" : (Hash(b.seed, k, side) & 3) == 0 ? "u_window2" : "u_window";
+        }
+        public static Vector3 Turn(Vector3 p, int q) => q == 0 ? p : q == 1 ? new Vector3(p.z, p.y, -p.x) : q == 2 ? new Vector3(-p.x, p.y, -p.z) : new Vector3(-p.z, p.y, p.x);
 
         /// <summary>The shape of a building as it always stands: its body a hand inside the walls, its roof, and the stone it stands on.</summary>
-        public static void Body(TownMesh m, TownPlan.Building b, Matrix4x4 at)
+        public static void Body(TownMesh m, TownPlan.Building b, Matrix4x4 at, bool wallsOnly = false)
         {
+            bool walls = wallsOnly || !b.Open;      // (opened up: the real rooms are behind its windows; its painted walls are only drawn far off, Town.cs)
             var paint = PaintOf(b); const float In = 0.36f; float hw = b.W / 2 - In, hd = b.D / 2 - In, top = b.Height, sd = b.seed % 97 * 8;
             Vector3 P(float x, float y, float z) => at.MultiplyPoint3x4(new Vector3(x, y, z)); Vector3 D(float x, float y, float z) => at.MultiplyVector(new Vector3(x, y, z));
             for (int side = 0; side < 4; side++)
@@ -206,10 +230,11 @@ namespace Together.Town
                 float h = side % 2 == 0 ? hw : hd, o = side % 2 == 0 ? hd : hw; int n = side % 2 == 0 ? b.w : b.d; var nn = Turn(new Vector3(0, 0, 1), side); nn = D(nn.x, nn.y, nn.z);
                 Vector3 Q(float x, float y, float z) { var q = Turn(new Vector3(x, y, z), side); return P(q.x, q.y, q.z); }
                 float u0 = sd + side * 100, u1 = u0 + n, s0 = side == 0 && b.shop ? 4096 : 0; var wl = paint.wall; wl.a = Look(b);      // (Town.shader draws its windows, by its look; +4096: shops along the ground)
-                m.Quad(Q(-h, 0, o), Q(h, 0, o), Q(h, 4, o), Q(-h, 4, o), wl, nn, new Vector2(u0 + s0, 0), new Vector2(u1 + s0, 0), new Vector2(u1 + s0, 1), new Vector2(u0 + s0, 1));
-                if (b.floors > 1) m.Quad(Q(-h, 4, o), Q(h, 4, o), Q(h, top, o), Q(-h, top, o), wl, nn, new Vector2(u0, 1), new Vector2(u1, 1), new Vector2(u1, b.floors), new Vector2(u0, b.floors));
-                float g = h + In - 0.03f, go = o + In - 0.03f; m.Quad(Q(-g, -6, go), Q(g, -6, go), Q(g, 0.02f, go), Q(-g, 0.02f, go), new Color32(176, 164, 150, 0), nn);
+                if (walls) m.Quad(Q(-h, 0, o), Q(h, 0, o), Q(h, 4, o), Q(-h, 4, o), wl, nn, new Vector2(u0 + s0, 0), new Vector2(u1 + s0, 0), new Vector2(u1 + s0, 1), new Vector2(u0 + s0, 1));      // (opened up: the real rooms are behind its windows)
+                if (b.floors > 1 && walls) m.Quad(Q(-h, 4, o), Q(h, 4, o), Q(h, top, o), Q(-h, top, o), wl, nn, new Vector2(u0, 1), new Vector2(u1, 1), new Vector2(u1, b.floors), new Vector2(u0, b.floors));
+                if (wallsOnly) continue; float g = h + In - 0.03f, go = o + In - 0.03f; m.Quad(Q(-g, -6, go), Q(g, -6, go), Q(g, 0.02f, go), Q(-g, 0.02f, go), new Color32(176, 164, 150, 0), nn);
             }
+            if (wallsOnly) return;
             float W = b.W / 2, Dp = b.D / 2; var roof = paint.roof; roof.a = 0;
             void Slope(Vector3 a, Vector3 c, Vector3 d, Vector3 e, float run) { var nn = Vector3.Cross(c - a, e - a).normalized; if (nn.y < 0) nn = -nn; m.Quad(a, c, d, e, roof, nn, new Vector2(-2, run), new Vector2(-2, run), new Vector2(-2, 0), new Vector2(-2, 0)); }
             if (b.style == TownPlan.Style.old)

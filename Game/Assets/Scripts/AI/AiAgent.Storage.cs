@@ -19,16 +19,16 @@ namespace Together.AI
     {
         static IEnumerable<JObject> StorageTools() => new[]
         {
-            Fn("open", "Open something that opens: the fridge, a cupboard, a drawer, the oven, a wardrobe, a chest, a bin's lid. You walk to it and open it (all its doors, or the one you name).", ("thing", "what to open, e.g. the fridge, the freezer, the cupboard under the sink")),
+            Fn("open", "Open something that opens: the fridge, a cupboard, a drawer, the oven, a wardrobe, a chest, a trash can's lid. You walk to it and open it (all its doors, or the one you name).", ("thing", "what to open, e.g. the fridge, the freezer, the cupboard under the sink")),
             Fn("shut", "Shut something you or someone left open.", ("thing", "what to shut")),
             Fn("look_inside", "See what is in the fridge, a cupboard, a drawer, a wardrobe...: you open it, look, and shut it again (unless you leave it open).", ("thing", "what to look in"), ("leave_open", "yes to leave it open")),
-            Fn("put_in", "Put what you are holding inside something: in the fridge, a cupboard, a drawer, the pantry (you open it, set it on a shelf with room, and shut it after you). Food to be thrown away goes in 'the bin'; a tied bin bag goes in 'the wheelie bin'.", ("place", "where to put it")),
+            Fn("put_in", "Put what you are holding inside something: in the fridge, a cupboard, a drawer, the pantry (you open it, set it on a shelf with room, and shut it after you). Food to be thrown away goes in 'the trash can'; a tied trash bag goes in 'the wheeled trash can'.", ("place", "where to put it")),
             Fn("take_out", "Take something out of the fridge, a cupboard or a drawer: you open it, take it in your hand, and shut it.", ("thing", "what to take"), ("from", "where it is, if you know")),
-            Fn("tip_out", "Tip out the pan, pot, plate or bowl you are holding: at 'the sink' the water is poured away and the food stays in it (pasta drained); into 'the bin' the food is thrown away.", ("where", "the sink or the bin")),
-            Fn("take_out_rubbish", "Take the bag out of the kitchen bin, tie it, and carry it out to the wheelie bin at the front of the house."),
+            Fn("tip_out", "Tip out the pan, pot, plate or bowl you are holding: at 'the sink' the water is poured away and the food stays in it (pasta drained); into 'the trash can' the food is thrown away.", ("where", "the sink or the trash can")),
+            Fn("take_out_trash", "Take the bag out of the kitchen trash can, tie it, and carry it out to the wheeled trash can at the front of the house."),
         };
 
-        static readonly HashSet<string> StorageToolNames = new HashSet<string> { "open", "shut", "look_inside", "put_in", "take_out", "tip_out", "take_out_rubbish" };
+        static readonly HashSet<string> StorageToolNames = new HashSet<string> { "open", "shut", "look_inside", "put_in", "take_out", "tip_out", "take_out_trash" };
 
         // ------------------------------------------------------------------ what opens, and what is in it
 
@@ -39,7 +39,7 @@ namespace Together.AI
             string raw = p != null ? (p.label ?? p.catalogueId) : (o.houseName ?? o.Model ?? o.name);
             string low = (raw ?? "").ToLowerInvariant().Replace('_', ' ');
             string model = (o.Model ?? "").ToLowerInvariant();
-            if (Kitchen.IsBin(p != null ? p.catalogueId : null)) return p.catalogueId == "wheelie_bin" ? "wheelie bin" : "kitchen bin";
+            if (Kitchen.IsBin(p != null ? p.catalogueId : null)) return p.catalogueId == "wheelie_bin" ? "wheeled trash can" : "kitchen trash can";
             if (model.Contains("fridge") || low.Contains("fridge")) return "fridge";
             if (model.Contains("pantry") || low.Contains("pantry")) return "pantry";
             if (model.Contains("cooker") || model.Contains("oven") || model.Contains("stove")) return "oven";
@@ -208,13 +208,13 @@ namespace Together.AI
             bool bag = Kitchen.IsBag(held.catalogueId);
             if (bag) wheelie = true;
             var bin = NearestBin(wheelie);
-            if (bin == null) return wheelie ? "there is no wheelie bin" : "there is no kitchen bin";
+            if (bin == null) return wheelie ? "there is no wheeled trash can" : "there is no kitchen trash can";
             var vessel = held.GetComponent<Vessel>();
-            if (vessel == null && held.GetComponent<FoodItem>() == null && !bag && !Kitchen.IsThrowaway(held.catalogueId)) return "only food and paper rubbish are thrown away: the " + Nice(hands.HeldLabel) + " is something to keep";
+            if (vessel == null && held.GetComponent<FoodItem>() == null && !bag && !Kitchen.IsThrowaway(held.catalogueId)) return "only food and paper trash are thrown away: the " + Nice(hands.HeldLabel) + " is something to keep";
             if (Kitchen.IsThrowaway(held.catalogueId) && !Kitchen.Binnable(held, out _)) return "there is shopping in the " + Nice(hands.HeldLabel) + ": take it out and put it away first";
-            if (bag && !wheelie) return "a tied bag goes in the wheelie bin, not back in the kitchen bin";
-            if (Kitchen.Full(bin)) return wheelie ? "the wheelie bin is full: it is emptied on bin day if it is out by the front gate" : "the kitchen bin is full: take the rubbish out first (take_out_rubbish)";
-            string binName = wheelie ? "wheelie bin" : "bin";
+            if (bag && !wheelie) return "a tied bag goes in the wheeled trash can, not back in the kitchen trash can";
+            if (Kitchen.Full(bin)) return wheelie ? "the wheeled trash can is full: it is emptied on trash day if it is out by the front gate" : "the kitchen trash can is full: take the trash out first (take_out_trash)";
+            string binName = wheelie ? "wheeled trash can" : "trash can";
             var not = await GoTo(ThingTarget(bin, binName), 1.0f);
             if (not != null) return not + (wheelie ? " (it is outside the front of the house)" : "");
             var b = bin.Bounds;
@@ -227,14 +227,14 @@ namespace Together.AI
                 string what = s.dish ?? Food.DishName(s);
                 Kitchen.Do("tip", new JObject { ["k"] = vessel.Key, ["to"] = bin.key });
                 await Wait(0.6f);
-                return $"you scraped the {what} into the bin; the {Nice(hands.HeldLabel)} is empty and dirty now, for washing at the sink (you are still holding it)";
+                return $"you scraped the {what} into the trash can; the {Nice(hands.HeldLabel)} is empty and dirty now, for washing at the sink (you are still holding it)";
             }
             string name = Nice(hands.HeldLabel);
             var let = hands.LetGoOver(mouth);
             if (let == null) return "you aren't holding anything";
             Kitchen.Do(bag ? "bagin" : "binin", bag ? new JObject { ["g"] = let.key, ["b"] = bin.key } : new JObject { ["f"] = let.key, ["b"] = bin.key });
             await Wait(0.6f);
-            return bag ? "you put the bag of rubbish in the wheelie bin and the lid fell shut" : $"you threw the {name} in the bin";
+            return bag ? "you put the bag of trash in the wheeled trash can and the lid fell shut" : $"you threw the {name} in the trash can";
         }
 
         // ------------------------------------------------------------------ the actions
@@ -284,7 +284,7 @@ namespace Together.AI
                 {
                     string place = Arg("place").ToLowerInvariant();
                     if (hands == null || hands.Held == null) return "you aren't holding anything";
-                    if (place.Contains("wheelie")) return await IntoBin(true);
+                    if (place.Contains("wheel")) return await IntoBin(true);
                     if (place.Contains("bin") || place.Contains("rubbish") || place.Contains("trash") || place.Contains("garbage")) return await IntoBin(false);
                     var (o, pname) = FindPiece(place);
                     if (o == null) return $"there is nothing to put things in called \"{Arg("place")}\"";
@@ -344,9 +344,9 @@ namespace Together.AI
                     var vessel = hands.Held.GetComponent<Vessel>();
                     if (vessel == null) return "you can only tip out a pan, pot, dish, plate or bowl";
                     string where = Arg("where").ToLowerInvariant();
-                    if (where.Contains("bin") || where.Contains("rubbish") || where.Contains("trash")) return await IntoBin(where.Contains("wheelie"));
+                    if (where.Contains("bin") || where.Contains("rubbish") || where.Contains("trash")) return await IntoBin(where.Contains("wheel"));
                     var s = vessel.S;
-                    if (s.water <= 0.02f) return s.bits.Count > 0 ? "there is no water in it to pour away; food goes in the bin (tip_out into the bin)" : "it is empty";
+                    if (s.water <= 0.02f) return s.bits.Count > 0 ? "there is no water in it to pour away; food goes in the trash can (tip_out into the trash can)" : "it is empty";
                     var sink = Sink.All.Where(x => x != null && x.isActiveAndEnabled && x.Key != null && x.name != "Vanity_Basin").OrderBy(x => (x.transform.position - _me.transform.position).sqrMagnitude).FirstOrDefault()
                                ?? Sink.All.Where(x => x != null && x.Key != null).OrderBy(x => (x.transform.position - _me.transform.position).sqrMagnitude).FirstOrDefault();
                     if (sink == null) return "there is no sink";
@@ -360,7 +360,7 @@ namespace Together.AI
                     await Wait(0.8f);
                     return food ? $"you drained the {what} at the sink: the water is gone and the {what} is still in the {Nice(hands.HeldLabel)}" : "you poured the water away down the sink";
                 }
-                case "take_out_rubbish":
+                case "take_out_trash":
                 {
                     if (hands == null) return "your hands aren't working";
                     if (hands.Held != null && !Kitchen.IsBag(hands.Held.catalogueId)) return "your hands are full: put the " + Nice(hands.HeldLabel) + " down first";
@@ -368,8 +368,8 @@ namespace Together.AI
                     {
                         var bin = Placed.All.Values.Where(p => p != null && p.gameObject.activeInHierarchy && Kitchen.IsKitchenBin(p.catalogueId) && Kitchen.FillOf(p.key) > 0)
                             .OrderBy(p => (p.transform.position - _me.transform.position).sqrMagnitude).FirstOrDefault();
-                        if (bin == null) return "the kitchen bin is empty: there's no rubbish to take out";
-                        var not = await GoTo(ThingTarget(bin, "kitchen bin"), 1.0f);
+                        if (bin == null) return "the kitchen trash can is empty: there's no trash to take out";
+                        var not = await GoTo(ThingTarget(bin, "kitchen trash can"), 1.0f);
                         if (not != null) return not;
                         var before = new HashSet<string>(Placed.All.Values.Where(p => p != null && Kitchen.IsBag(p.catalogueId)).Select(p => p.key));
                         Kitchen.Do("bag", new JObject { ["b"] = bin.key });
@@ -379,17 +379,17 @@ namespace Together.AI
                             await Wait(0.2f);
                             bag = Placed.All.Values.FirstOrDefault(p => p != null && Kitchen.IsBag(p.catalogueId) && !before.Contains(p.key));
                         }
-                        if (bag == null) return "you couldn't get the bag out of the bin";
-                        var bt = ThingTarget(bag, "bin bag");
+                        if (bag == null) return "you couldn't get the bag out of the trash can";
+                        var bt = ThingTarget(bag, "trash bag");
                         var walked = await WalkTo(bt, 0.45f);
                         if (walked.StartsWith("you are")) await StepIn(bt, 0.55f, true);
                         var got = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
                         StartCoroutine(hands.AiGrab(bag, ok => got.TrySetResult(ok)));
-                        if (!await got.Task) return "you tied the bag and set it by the bin, but couldn't pick it up";
+                        if (!await got.Task) return "you tied the bag and set it by the trash can, but couldn't pick it up";
                     }
                     var into = await IntoBin(true);
-                    if (hands.Held != null && Kitchen.IsBag(hands.Held.catalogueId)) return into + "; you are still holding the bag of rubbish";
-                    return "you took the rubbish out: " + into;
+                    if (hands.Held != null && Kitchen.IsBag(hands.Held.catalogueId)) return into + "; you are still holding the bag of trash";
+                    return "you took the trash out: " + into;
                 }
             }
             return "there is no such action";
@@ -401,7 +401,7 @@ namespace Together.AI
             var lines = new List<string>();
             foreach (var (o, name) in Storage())
             {
-                if (name.Contains("bin")) continue;
+                if (name.Contains("bin") || name.Contains("trash can")) continue;
                 var inside = ContentsOf(o);
                 if (inside.Count == 0) continue;
                 bool kitchen = inside.Any(p => p.GetComponent<FoodItem>() != null || p.GetComponent<Vessel>() != null);
@@ -412,8 +412,8 @@ namespace Together.AI
             var kb = NearestBin(false);
             var wb = NearestBin(true);
             string bins = "";
-            if (kb != null) bins += $"The kitchen bin is {Kitchen.HowFull(kb)}{(Kitchen.Full(kb) ? " (take_out_rubbish)" : "")}. ";
-            if (wb != null) bins += $"The wheelie bin {(Kitchen.AtTheFront(wb.Bounds.center) ? "is out by the front gate" : "is outside the house")}, {Kitchen.HowFull(wb)}; the bin men empty it {Kitchen.BinDaySaid} at {Kitchen.CollectHour}, if it is out by the front gate.";
+            if (kb != null) bins += $"The kitchen trash can is {Kitchen.HowFull(kb)}{(Kitchen.Full(kb) ? " (take_out_trash)" : "")}. ";
+            if (wb != null) bins += $"The wheeled trash can {(Kitchen.AtTheFront(wb.Bounds.center) ? "is out by the front gate" : "is outside the house")}, {Kitchen.HowFull(wb)}; the garbage collectors empty it {Kitchen.BinDaySaid} at {Kitchen.CollectHour}, if it is out by the front gate.";
             return (lines.Count > 0 ? "Put away: " + string.Join("; ", lines) + ". " : "") + bins;
         }
     }

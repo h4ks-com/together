@@ -38,6 +38,14 @@ namespace Together.Phone
                     if (ok) await MainThread.Run(() => PhoneDevice.Tone("sent"));
                     return HttpResponse.Json(new JObject { ["ok"] = ok, ["said"] = said }.ToString(Formatting.None));
                 }
+                if (op == "hearts")
+                {
+                    // closeness, asking, answering, the wedding: a guest's game waits for the host's book to answer
+                    var asking = await MainThread.Run(() => Together.Love.HeartsPhone.Do(a));
+                    string said = await asking;
+                    await MainThread.Run(() => hub.Changed());
+                    return HttpResponse.Json(new JObject { ["ok"] = true, ["said"] = said }.ToString(Formatting.None));
+                }
                 if (op == "videostop")
                 {
                     var stopping = await MainThread.Run(() => { var t = hub.StopVideo(); hub.Changed(); return t; });
@@ -55,12 +63,16 @@ namespace Together.Phone
 
         static JToken Ok(string said = null) => new JObject { ["ok"] = true, ["said"] = said };
 
+        /// <summary>For tests: what the phone's screen would ask for, and the state it would be given, without the screen.</summary>
+        public static JToken TestDo(string op, JObject a) => Do(PhoneHub.Instance, op, a ?? new JObject(), null);
+        public static JToken TestState() => State(PhoneHub.Instance);
+
         static JToken Do(PhoneHub hub, string op, JObject a, HttpRequest req)
         {
             var net = NetGame.Instance;
             var d = hub.Data;
-            string S(string k) => (string)a[k] ?? req.Param(k) ?? "";
-            bool B(string k) => (bool?)a[k] ?? (req.Param(k) == "1" || req.Param(k) == "true");
+            string S(string k) => (string)a[k] ?? req?.Param(k) ?? "";
+            bool B(string k) => (bool?)a[k] ?? (req != null && (req.Param(k) == "1" || req.Param(k) == "true"));
             switch (op)
             {
                 case "state": return State(hub);
@@ -111,6 +123,16 @@ namespace Together.Phone
                     if (!string.IsNullOrEmpty(S("look"))) { Together.Fly.StreakLook.Mine = S("look"); hub.Changed(); }
                     var lk = Together.Fly.StreakLook.Of(Together.Fly.StreakLook.Mine); var pl = Media.Radio.LocalPlayer();
                     return new JObject { ["look"] = lk.code, ["words"] = lk.Words(), ["wearing"] = pl != null && pl.Feet != null && pl.Feet.kind.flies, ["flying"] = pl != null && pl.Soaring };
+                }
+                case "guide":      // the game's guide (the pause menu's Help pages), with the keys as they are set now
+                    return Together.UI.HelpBook.ForPhone();
+
+                case "wings":      // how my wings are designed (and, given a new design, that)
+                {
+                    if (S("set") == "1") { Together.Fly.WingLook.Mine = S("look"); hub.Changed(); }
+                    var wl = Together.Fly.WingLook.Of(Together.Fly.WingLook.Mine); var pw = Media.Radio.LocalPlayer(); var on = pw != null ? pw.Worn : null;
+                    string kindId = on != null && on.kind != null ? on.kind.id : "wings_angel"; var shape = Together.Fly.WingRig.Of(kindId);
+                    return new JObject { ["look"] = wl.code, ["words"] = wl.Words(), ["wearing"] = on != null, ["kind"] = on != null && on.kind != null ? on.kind.name : "", ["id"] = kindId, ["flying"] = pw != null && pw.Winging, ["shape"] = shape?.Flat() };
                 }
                 case "emojis":      // what to put on it: what is searched for, or the ones used most
                 {
@@ -194,6 +216,51 @@ namespace Together.Phone
                 case "previewring": PhoneDevice.Tone("ring"); return Ok();
                 case "stopring": if (hub.Call.state == "idle") PhoneDevice.Tone(null); return Ok();
 
+                // ---- the radio on my phone: only I hear it, and the world's radios are silent for me while it plays
+                case "myradio":
+                {
+                    if (a["volume"] != null) { d.S.settings.radioVolume = Mathf.Clamp01((float?)a["volume"] ?? 0.6f); Together.Media.PocketRadio.SetLevel(d.S.settings.radioVolume); d.Dirty(); }
+                    if (a["add"] != null)
+                    {
+                        string why = net != null ? net.AddMyStation(S("add"), S("url")) : "The game isn't up yet.";
+                        hub.Changed();
+                        return Ok(why ?? "Added to your stations");
+                    }
+                    if (a["station"] != null && net != null)
+                    {
+                        var list = net.PocketStations(); int i = (int?)a["station"] ?? -1;
+                        Together.Media.PocketRadio.SetLevel(d.S.settings.radioVolume);
+                        if (i < 0 || i >= list.Count) Together.Media.PocketRadio.Tune(null, null); else Together.Media.PocketRadio.Tune(list[i].name, list[i].url);
+                    }
+                    hub.Changed(); return Ok();
+                }
+
+                // ---- my pets: orders for any number of them at once (come to me, go home, wait here), sending them to
+                //      find somebody and what they do then, calling them back; and for one: a new name, set free
+                case "pets":
+                {
+                    var pets = Together.Animals.Pets.One; int i = (int?)a["index"] ?? -1;
+                    if (pets == null) return Ok("The game isn't up yet.");
+                    var which = (a["which"] as JArray)?.Select(x => (int)x).ToList();
+                    // (Animals/Pets.Orders.cs)
+                    if (a["order"] != null)
+                    {
+                        string o = S("order"), done = o == "come" ? pets.Come(which) : o == "home" ? pets.GoHome(which) : o == "wait" ? pets.WaitHere(which) : "";
+                        hub.Changed(); return Ok(done);
+                    }
+                    // (sent out to find somebody, told something else to do when they have, and called back: Animals/Pets.Find.cs)
+                    if (a["find"] != null) { string found = pets.Find(which, (int?)a["find"] ?? -1, (int?)a["after"] ?? Together.Animals.Pets.AfterStalk, (bool?)a["keep"] ?? true, (bool?)a["noise"] ?? false); hub.Changed(); return Ok(found); }
+                    if (a["hunt"] != null) { string set = pets.SetHunt((int?)a["hunt"] ?? -1, (int?)a["after"], (bool?)a["keep"], (bool?)a["noise"]); hub.Changed(); return Ok(set); }
+                    if (a["callback"] != null) { string back = pets.CallBack((int?)a["callback"] ?? -1, which); hub.Changed(); return Ok(back); }
+                    if (i < 0 || i >= Together.Animals.Pets.Mine.Count) return Ok("no such pet");
+                    var p = Together.Animals.Pets.Mine[i]; string was = p.name;
+                    if (a["name"] != null) { string n = (S("name") ?? "").Trim(); if (n.Length == 0) return Ok("Give it a name first"); pets.Rename(i, n); hub.Changed(); return Ok($"{was} is {Together.Animals.Pets.Mine[i].name} now"); }
+                    // (the old one-pet switch: the same as the orders now)
+                    if (a["stay"] != null) { bool stay = (bool?)a["stay"] ?? false; string done = stay ? pets.WaitHere(new[] { i }) : pets.Come(new[] { i }); hub.Changed(); return Ok(done); }
+                    if (a["free"] != null) { pets.Free(i); hub.Changed(); return Ok($"{was} is free again"); }
+                    return Ok();
+                }
+
                 // ---- the house remote
                 case "radiovolume":
                 {
@@ -276,6 +343,13 @@ namespace Together.Phone
                     return Ok(id != 0xFE && net.Kick(id, B("ban")) ? null : "they aren't here");
                 }
                 case "unban": if (net != null && net.IsHost) net.Unban(S("name")); hub.Changed(); return Ok();
+                case "muteperson":
+                {
+                    if (net == null || !net.IsHost) return Ok("only the host can do that");
+                    byte id = net.IdOf(S("name"));
+                    bool done = id != 0xFE && net.Mute(id, B("on")); hub.Changed();
+                    return Ok(done ? null : "they aren't here");
+                }
                 case "forgetperson":
                 {
                     if (net != null && net.InRoom && !net.IsHost) return Ok("only the host can do that");
@@ -315,7 +389,7 @@ namespace Together.Phone
                 case "places":
                 {
                     var owners = Together.Build.Property.Table();
-                    return new JObject { ["places"] = new JArray(Together.Build.Property.Places().Select(p => new JObject { ["id"] = p.id, ["name"] = p.name })), ["owners"] = owners };
+                    return new JObject { ["places"] = new JArray(Together.Build.Property.Places().Select(p => new JObject { ["id"] = p.id, ["name"] = p.name, ["group"] = p.group })), ["owners"] = owners };
                 }
                 case "setplace":
                 {
@@ -354,7 +428,31 @@ namespace Together.Phone
             var mePos = Together.Media.Radio.LocalPlayer() is var lp && lp != null ? lp.transform.position : Vector3.positiveInfinity;
             var radios = new JArray(Together.Media.Radio.All.Select((r, i) => new JObject { ["index"] = i, ["label"] = r.label, ["station"] = r.Station, ["volume"] = Mathf.Round(r.Level * 100f) / 100f, ["near"] = r.Near(mePos), ["room"] = RoomOf(r.transform.position, 0.3f) }));
             var stations = new JArray((net != null ? net.Stations : new System.Collections.Generic.List<NetGame.Station>()).Select(s => s.name));
-            var doors = new JArray(Door.All.Where(x => x != null && !x.secret && x.gameObject.activeInHierarchy).Select(x => new JObject { ["id"] = x.Id, ["name"] = Nice(x.name), ["open"] = x.State != 0, ["propped"] = x.Propped, ["locked"] = x.locked, ["room"] = RoomOf(x.transform.position, 0.5f) }));
+            var pocket = net != null ? net.PocketStations() : new System.Collections.Generic.List<NetGame.Station>();
+            var myRadio = new JObject
+            {
+                ["stations"] = new JArray(pocket.Select(s => s.name)), ["on"] = Together.Media.PocketRadio.On ? pocket.FindIndex(s => s.url == Together.Media.PocketRadio.Url) : -1,
+                ["name"] = Together.Media.PocketRadio.Station, ["volume"] = Mathf.Round(d.S.settings.radioVolume * 100f) / 100f, ["status"] = Together.Media.PocketRadio.Status,
+            };
+            var myPets = new JObject
+            {
+                // (each with its picture (its own coat's), where it is in a word and in a few, and the search it is on)
+                ["mine"] = new JArray(Together.Animals.Pets.Mine.Select(p => { var sp = Together.Animals.Species.Get(p.species); return new JObject { ["name"] = p.name, ["kind"] = sp?.name ?? p.species, ["since"] = p.since, ["stay"] = p.stay, ["home"] = p.home, ["task"] = Together.Animals.Pets.TaskOf(p),
+                    ["pic"] = sp != null ? sp.ModelFor(p.seed) : "", ["state"] = Together.Animals.Pets.StateOf(p), ["line"] = Together.Animals.Pets.ShortOf(p), ["tone"] = Together.Animals.Pets.ToneOf(p), ["who"] = p.hunt != null ? p.hunt.who : -1 }; })),
+                // (what the app's buttons are: all made here, from the pets there are and what the game can do)
+                ["groups"] = new JArray(Together.Animals.Pets.Groups().Select(g => new JObject { ["key"] = g.key, ["label"] = g.label, ["row"] = g.row, ["which"] = new JArray(g.which) })),
+                ["orders"] = new JArray(Together.Animals.Pets.Orders.Select(o => new JObject { ["id"] = o.id, ["name"] = o.name })),
+                ["ways"] = new JArray(Together.Animals.Pets.Afters.Select(w => new JObject { ["v"] = w.v, ["name"] = w.name, ["line"] = w.line, ["once"] = w.v == Together.Animals.Pets.AfterBack })),
+                ["world"] = Together.Animals.Pets.WorldNow,
+                ["people"] = new JArray(Together.Animals.Pets.People().Select(x => new JObject { ["num"] = x.num, ["name"] = x.name, ["kind"] = x.kind })),
+                ["hunts"] = Together.Animals.Pets.One != null ? new JArray(Together.Animals.Pets.One.Hunts.Select(h => new JObject { ["who"] = h.who, ["name"] = h.name, ["found"] = h.found, ["said"] = Together.Animals.Pets.Said(h), ["after"] = h.after, ["keep"] = h.keep, ["noise"] = h.noise,
+                    ["pets"] = new JArray(Together.Animals.Pets.Mine.Where(p => p.hunt == h).Select(p => p.name)),
+                    ["on"] = new JArray(Together.Animals.Pets.Mine.Select((p, k) => (p, k)).Where(x => x.p.hunt == h).Select(x => new JObject { ["i"] = x.k, ["name"] = x.p.name, ["shut"] = x.p.scout != null && (x.p.scout.waiting || x.p.scout.shutTold) })) })) : new JArray(),
+                ["knows"] = Together.Cooking.Kitchen.Decides && net != null ? new JArray(Together.Animals.Wildlife.KnownBy(net.playerName).Take(12).Select(k => new JObject { ["kind"] = k.sp.name, ["trust"] = Mathf.RoundToInt(k.trust * 100f), ["feeds"] = k.feeds })) : null,
+                ["fish"] = new JArray(Together.Animals.FishKeep.Kept(false).Select(k => new JObject { ["home"] = k.what, ["fish"] = k.fish, ["room"] = RoomOf(k.at, 0.2f) })),
+                ["kinds"] = new JArray(Together.Animals.Species.All.Where(s => s.Fed).Select(s => new JObject { ["kind"] = s.name, ["plural"] = s.plural, ["likes"] = new JArray(s.eats), ["feeds"] = s.Feeds, ["days"] = s.Days })),
+            };
+            var doors = new JArray(Door.All.Where(x => x != null && !x.secret).Select(x => new JObject { ["id"] = x.Id, ["name"] = Nice(x.name), ["open"] = x.State != 0, ["propped"] = x.Propped, ["locked"] = x.locked, ["room"] = RoomOf(x.transform.position, 0.5f) }));
             var discos = new JArray(Together.Games.DiscoBall.All.Where(x => x != null && x.Key != null && x.gameObject.activeInHierarchy).Select(x =>
             {
                 var o = x.S.ToJson();
@@ -393,7 +491,7 @@ namespace Together.Phone
                     ["muted"] = hub.Call.muted, ["seconds"] = hub.Call.state == "talking" ? Time.unscaledTime - hub.Call.since : 0,
                 },
                 ["notes"] = hub.TakeNotes(), ["openAt"] = hub.TakeOpenAt(),
-                ["radios"] = radios, ["stations"] = stations, ["doors"] = doors, ["discos"] = discos, ["smokes"] = smokes, ["lasers"] = lasers, ["mood"] = moods != null ? moods.Current : null,
+                ["radios"] = radios, ["stations"] = stations, ["myradio"] = myRadio, ["pets"] = myPets, ["hearts"] = Together.Love.HeartsPhone.State(), ["doors"] = doors, ["discos"] = discos, ["smokes"] = smokes, ["lasers"] = lasers, ["mood"] = moods != null ? moods.Current : null, ["moodHeld"] = moods != null ? moods.Held : null, ["dayNight"] = Together.World.DayCycle.On || (moods != null && moods.Cycling), ["dayWord"] = moods != null && moods.Cycling ? Together.World.DayCycle.Said(Together.World.DayCycle.Minute, out _) : null,
                 ["mess"] = new JObject { ["paint"] = Together.Games.Mess.PaintMarks, ["confetti"] = Together.Games.Mess.Flakes },
                 ["tv"] = new JObject { ["playing"] = net != null && net.TvPlaying, ["status"] = net?.TvStatus, ["web"] = net?.TvWebUrl, ["volume"] = net != null ? Mathf.Round(net.TvVolume * 100f) / 100f : 0.6f, ["near"] = Together.Media.Radio.NearATv(mePos) },
                 ["sites"] = hub.SitesBase, ["token"] = hub.Token,
@@ -401,6 +499,7 @@ namespace Together.Phone
                 ["drone"] = Together.Fly.Drone.Mine?.ToJson(),
                 ["recording"] = new JObject { ["video"] = PhoneCamera.Recording, ["voice"] = VoiceNotes.Recording, ["voiceSeconds"] = VoiceNotes.Seconds },
                 ["banned"] = new JArray(net != null ? net.Banned.ToArray() : new string[0]),
+                ["muted"] = new JArray(net != null ? net.MutedNames.ToArray() : new string[0]),
                 ["known"] = net == null || !net.InRoom || net.IsHost ? KnownPeople(net) : new JArray(),
                 ["ringtones"] = new JArray(PhoneDevice.Ringtones),
                 ["callLog"] = new JArray(d.S.callLog.AsEnumerable().Reverse().Take(30)),
@@ -431,7 +530,7 @@ namespace Together.Phone
 
         static string ShopWhere(string aisle)
         {
-            int k = System.Array.IndexOf(Together.Build.CornerShop.AisleIds, aisle);
+            int k = System.Array.IndexOf(Together.Build.Supermarket.AisleIds, aisle);
             if (k >= 0) return "aisle " + (k + 1);
             switch (aisle)
             {

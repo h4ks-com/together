@@ -13,11 +13,56 @@ namespace Together.Build
     /// Build mode's floor plan: the storey seen from straight above, north up, with its plan drawn over it. Drag a wall
     /// to move it (the rooms either side change together), draw new rooms, divide a room, set doors, archways,
     /// windows and secret doors into walls and slide them along, add stairs, hatches and storeys. The house is rebuilt
-    /// each time you let go. The first change makes it "your house"; "As built" brings the original back.
+    /// each time you let go. The first change makes it "your house", and that is the house from then on; "Start again from
+    /// as built" undoes every change, on asking.
     /// </summary>
     public partial class BuildMode
     {
-        PlanDoc _plan;
+        /// <summary>The plan being worked on. (Set whole, its kept text is forgotten: see Before.)</summary>
+        PlanDoc _plan { get => _planNow; set { _planNow = value; _planText = null; } }
+        PlanDoc _planNow;
+        string _planText;
+        static readonly bool PlanTesting = Array.IndexOf(Environment.GetCommandLineArgs(), "-tg-autotest") >= 0;
+
+        /// <summary>The plan as text before a change is made to it (what undo goes back to). The tools take this every
+        /// frame the pointer is over something, ready for a key or a click, and writing a tall building's plan out takes
+        /// milliseconds: so it is written out on the frames where a key or a mouse button did something, and kept
+        /// between them (it is only used on those frames; a test checks the kept one against a fresh one every time).</summary>
+        string Before()
+        {
+            var kb = Keyboard.current; var mouse = Mouse.current;
+            bool acted = (kb != null && kb.wasUpdatedThisFrame) || (mouse != null && (mouse.leftButton.wasPressedThisFrame || mouse.leftButton.wasReleasedThisFrame || mouse.rightButton.wasPressedThisFrame));
+            if (_planText == null || acted || PlanTesting)
+            {
+                string now = _plan.ToJson();
+                if (PlanTesting && _planText != null && _planText != now) Debug.LogError("[Build] the plan's kept text was stale: something changed the plan without saying so");
+                _planText = now;
+            }
+            return _planText;
+        }
+
+        /// <summary>A thing in the world as the plan tools see it: its box on the plan and its heights, in the plan's own frame.</summary>
+        struct Measured { public Placed p; public PlanDoc.Rect4 box; public float cy, y0, y1; }
+        readonly List<Measured> _things = new List<Measured>();
+        int _thingsFrame = -1; Matrix4x4 _thingsFrameOf;
+        /// <summary>Everything placed in the world, measured once a frame for all the checks of that frame (what stands
+        /// in a wall, what stands in a lift's shaft: asked several times a frame while something is dragged).</summary>
+        List<Measured> Things()
+        {
+            var pf = PF; int f = Time.frameCount;
+            if (_thingsFrame == f && pf == _thingsFrameOf) return _things;
+            _thingsFrame = f; _thingsFrameOf = pf; _things.Clear();
+            var inv = pf.inverse;
+            foreach (var p in Placed.All.Values)
+            {
+                if (p == null || !p.gameObject.activeInHierarchy) continue;
+                var b = p.BoundsKept; float cy = inv.MultiplyPoint3x4(b.center).y;
+                _things.Add(new Measured { p = p, box = PlanBox(b, inv), cy = cy, y0 = cy - b.extents.y, y1 = cy + b.extents.y });
+            }
+            return _things;
+        }
+        /// <summary>Things have been moved, taken out or brought back: they are measured again when next asked about.</summary>
+        void ThingsMoved() { _thingsFrame = -1; Placed.MeasureAfresh = Time.frameCount; }
         string _tool = "move";
         float _ortho = 13f;
         bool _wasOrtho;
@@ -43,6 +88,9 @@ namespace Together.Build
         string _dragProblem;
         List<Placed> _dragBlockers = new List<Placed>();
         int _stairDir;
+        char _liftDoor = 'S';
+        int _liftUp = 1, _liftDown = 0;      // (the Lift tool: how many storeys above and below the one shown a new lift reaches; + and - change them)
+        string _liftKind = "steel";
 
         /// <summary>The box that asks before anything is taken out of the house.</summary>
         class Ask
@@ -75,7 +123,8 @@ namespace Together.Build
             ("mirror", "Secret: mirror door", "A tall mirror that swings open: press the corner of its frame."),
             ("walkthrough", "Secret: walk-through wall", "Looks like the wall. You walk straight through it."),
             ("hatch", "Secret: floor hatch", "A lid in the floor with a ladder down: lift its little brass ring."),
-            ("stairs", "Stairs", "A flight up to the next storey. R turns it."),
+            ("stairs", "Stairs", "A flight up to the next story. R turns it."),
+            ("lift", "Elevator", "An elevator between stories: click where its shaft goes. R turns its door, K picks the kind."),
         };
 
         /// <summary>For tests: build mode on, showing the floor plan.</summary>
@@ -149,7 +198,7 @@ namespace Together.Build
             PlanDoc Without(PlanDoc.Room r) { var d = PlanDoc.FromJson(_plan.ToJson()); d.rooms.RemoveAll(x => x.id == r.id); return d; }
             var pick = _plan.rooms.Where(r => !r.Outdoor && r.kind != "hall").OrderByDescending(r => Whole(YourHouse.ThingsLost(_plan, Without(r)))).First();
             int had = YourHouse.ThingsLost(_plan, Without(pick)).Count, all = Standing();
-            _storey = _plan.IndexOf(pick.storey); _pivot = PlanDoc.World((pick.x0 + pick.x1) / 2, (pick.y0 + pick.y1) / 2, PStorey.z); Cutaway();
+            _storey = _plan.IndexOf(pick.storey); _pivot = PF.MultiplyPoint3x4(PlanDoc.World((pick.x0 + pick.x1) / 2, (pick.y0 + pick.y1) / 2, PStorey.z)); Cutaway();
             yield return null;
             AskRoomOut(pick);
             yield return new WaitForSeconds(0.3f);
@@ -192,14 +241,14 @@ namespace Together.Build
             PlanCommit(before, "Dug (test).");
             _storey = 0; _pivot.y = PStorey.z; Cutaway();
             yield return new WaitForSeconds(0.6f);
-            Debug.Log($"[Build] dig test: built ({YourHouse.Fingerprint()}): {HousePlan.Storeys.Count} storeys, lowest floor at {HousePlan.Storeys[0].z:0.0}; the cellar's floor {(GameObject.Find(cellar.id + "_floor") != null ? "is there" : "MISSING")}, its roof {(GameObject.Find("Rooftop_" + cellar.id) == null ? "rightly isn't" : "IS THERE")}; the built stairwell is on storeys {string.Join(",", _plan.storeys.Where(s => _plan.ShaftOn(s.id)).Select(s => s.id))}; falling out of the world is below {Together.Player.FirstPersonController.FallBelow:0.0}");
+            Debug.Log($"[Build] dig test: built ({YourHouse.Fingerprint()}): {HousePlan.Storeys.Count} stories, lowest floor at {HousePlan.Storeys[0].z:0.0}; the cellar's floor {(GameObject.Find(cellar.id + "_floor") != null ? "is there" : "MISSING")}, its roof {(GameObject.Find("Rooftop_" + cellar.id) == null ? "rightly isn't" : "IS THERE")}; the built stairwell is on stories {string.Join(",", _plan.storeys.Where(s => _plan.ShaftOn(s.id)).Select(s => s.id))}; falling out of the world is below {Together.Player.FirstPersonController.FallBelow:0.0}");
             if (Array.IndexOf(args, "-tg-plandig") >= 0) yield break;
             AskStoreyOff(false);
             yield return null;
             Debug.Log($"[Build] dig test: before the level is filled in the box is {(_ask != null ? "open" : "MISSING")}");
             AskClose(true);
             yield return new WaitForSeconds(0.6f);
-            Debug.Log($"[Build] dig test: filled in: {HousePlan.Storeys.Count} storeys, stairwell on {string.Join(",", YourHouse.Doc.storeys.Where(s => YourHouse.Doc.ShaftOn(s.id)).Select(s => s.id))}; undo: {PlanUndo(false)} gives {_plan.storeys.Count}");
+            Debug.Log($"[Build] dig test: filled in: {HousePlan.Storeys.Count} stories, stairwell on {string.Join(",", YourHouse.Doc.storeys.Where(s => YourHouse.Doc.ShaftOn(s.id)).Select(s => s.id))}; undo: {PlanUndo(false)} gives {_plan.storeys.Count}");
         }
 
         // ------------------------------------------------------------------ in and out
@@ -228,13 +277,30 @@ namespace Together.Build
 
         // ------------------------------------------------------------------ drawing over the view
 
-        Vector2 PScreen(float x, float y) => _cam.WorldToScreenPoint(PlanDoc.World(x, y, _plan != null ? PStorey.z : 0));
+        /// <summary>Where the plan being drawn stands in the world: a town building's own turn and place (its plan is in its
+        /// own frame, front to the south), else nowhere special. The view turns with it, so its plan is drawn as one's own.</summary>
+        Matrix4x4 PF => _mode == "plan" && YourHouse.TownSite ? YourHouse.Frame : Matrix4x4.identity;
+
+        Vector2 PScreen(float x, float y) => _cam.WorldToScreenPoint(PF.MultiplyPoint3x4(PlanDoc.World(x, y, _plan != null ? PStorey.z : 0)));
 
         Vector2 PMouse(Mouse mouse)
         {
             var m = mouse.position.ReadValue();
-            var w = _cam.ScreenToWorldPoint(new Vector3(m.x, m.y, 10f));
+            var w = PF.inverse.MultiplyPoint3x4(_cam.ScreenToWorldPoint(new Vector3(m.x, m.y, 10f)));
             return new Vector2(-w.x, -w.z);
+        }
+
+        /// <summary>Something in the world, as a box on the plan.</summary>
+        PlanDoc.Rect4 PBox(Bounds b) => PlanBox(b, PF.inverse);
+        static PlanDoc.Rect4 PlanBox(Bounds b, Matrix4x4 inv)
+        {
+            float x0 = float.MaxValue, y0 = float.MaxValue, x1 = float.MinValue, y1 = float.MinValue;
+            for (int i = 0; i < 4; i++)
+            {
+                var c = inv.MultiplyPoint3x4(new Vector3((i & 1) == 0 ? b.min.x : b.max.x, b.center.y, (i & 2) == 0 ? b.min.z : b.max.z));
+                x0 = Mathf.Min(x0, -c.x); x1 = Mathf.Max(x1, -c.x); y0 = Mathf.Min(y0, -c.z); y1 = Mathf.Max(y1, -c.z);
+            }
+            return new PlanDoc.Rect4(x0, y0, x1, y1);
         }
 
         float MetresPerPixel => 2f * _cam.orthographicSize / Mathf.Max(1, Screen.height);
@@ -270,6 +336,7 @@ namespace Together.Build
 
         void PLabel(float x, float y, string s, int size, Color c)
         {
+            s = Together.UI.Units.Text(s);
             Text t;
             if (_tUsed < _pTexts.Count) t = _pTexts[_tUsed];
             else
@@ -319,17 +386,28 @@ namespace Together.Build
         HashSet<string> InWalls(PlanDoc d)
         {
             var bad = new HashSet<string>();
-            foreach (var p in Placed.All.Values)
+            // anything at all where a lift's shaft goes (hung on a wall, from a ceiling, a rug on the floor): the shaft
+            // takes the walls, floors and ceilings it passes through
+            foreach (var l in d.lifts) foreach (var p in InShaft(d, l, _carrying)) bad.Add(p.key);
+            // (the ground the plan covers: everything standing elsewhere on the island is passed by at once)
+            float ax0 = float.MaxValue, ay0 = float.MaxValue, ax1 = float.MinValue, ay1 = float.MinValue;
+            foreach (var r in d.rooms) { ax0 = Mathf.Min(ax0, r.x0); ay0 = Mathf.Min(ay0, r.y0); ax1 = Mathf.Max(ax1, r.x1); ay1 = Mathf.Max(ay1, r.y1); }
+            foreach (var s in d.stairs) { var f = d.Footprint(s); ax0 = Mathf.Min(ax0, f.x0); ay0 = Mathf.Min(ay0, f.y0); ax1 = Mathf.Max(ax1, f.x1); ay1 = Mathf.Max(ay1, f.y1); }
+            ax0 -= 0.2f; ay0 -= 0.2f; ax1 += 0.2f; ay1 += 0.2f;
+            foreach (var t in Things())
             {
-                if (p == null || !p.gameObject.activeInHierarchy || p == _carrying || HangsOnWalls(p) || HangsFromCeiling(p)) continue;
-                var b = p.Bounds;
-                if (b.size.y < 0.06f) continue;      // rugs and mats lie under anything
+                var p = t.p;
+                if (p == null || p == _carrying) continue;
+                if (t.y1 - t.y0 < 0.06f) continue;      // rugs and mats lie under anything
                 const float m = 0.06f;
-                float x0 = -b.max.x + m, x1 = -b.min.x - m, y0 = -b.max.z + m, y1 = -b.min.z - m;
+                float cy = t.cy;      // (in the plan's own frame)
+                float x0 = t.box.x0 + m, x1 = t.box.x1 - m, y0 = t.box.y0 + m, y1 = t.box.y1 - m;
                 if (x1 <= x0 || y1 <= y0) continue;
+                if (x0 > ax1 || x1 < ax0 || y0 > ay1 || y1 < ay0) continue;
+                if (HangsOnWalls(p) || HangsFromCeiling(p)) continue;
                 foreach (var st in d.storeys)
                 {
-                    if (b.center.y < st.z - 0.05f || b.center.y > st.z + st.h) continue;
+                    if (cy < st.z - 0.05f || cy > st.z + st.h) continue;
                     bool hit = false;
                     foreach (var r in d.RoomsOn(st.id))
                     {
@@ -361,6 +439,16 @@ namespace Together.Build
             _dragBlockers.Clear();
             string p = PlanOps.Problem(_plan);
             if (p != null) return p;
+            // a town building: every floor filled with rooms out to its outside walls (they go all round it)
+            if (PlanOps.InTown(_plan) && PlanDoc.SiteLand.HasValue)
+            {
+                var land = PlanDoc.SiteLand.Value; float want = (land.x1 - land.x0) * (land.y1 - land.y0);
+                foreach (var st in _plan.storeys)
+                {
+                    float got = _plan.RoomsOn(st.id).Sum(r => (r.x1 - r.x0) * (r.y1 - r.y0));
+                    if (got < want - 0.05f) return $"Every floor of the building is filled out to its outside walls: {st.name} would have {want - got:0.#} m² with no room.";
+                }
+            }
             var now = InWalls(_plan);
             if (_inWallsBefore != null) now.ExceptWith(_inWallsBefore);
             if (now.Count == 0) return null;
@@ -373,6 +461,7 @@ namespace Together.Build
 
         void PlanCommit(string before, string said, List<(string key, Vector3 by)> hung = null, List<Placed> gone = null)
         {
+            _planText = null;
             int lost = _plan.DropStrays();
             var things = gone != null && gone.Count > 0 ? YourHouse.TakeOut(gone) : null;
             _planUndo.Add(new PlanStep { json = before, hung = hung, things = things }); if (_planUndo.Count > 100) _planUndo.RemoveAt(0);
@@ -382,8 +471,9 @@ namespace Together.Build
             YourHouse.Commit(PlanDoc.FromJson(_plan.ToJson()), true);
             if (YourHouse.Site != null) { SiteStoreys(); _storey = Mathf.Clamp(_storey, 0, _plan.storeys.Count - 1); Cutaway(); }
             Say(said + (lost > 0 ? $" {lost} door{(lost == 1 ? "" : "s")} or window{(lost == 1 ? "" : "s")} lost {(lost == 1 ? "its" : "their")} wall and went with it." : "")
-                     + (first ? " This is now your house (lit live); \"As built\" brings the original back." : ""));
+                     + (first ? " The house is now built from your plan (lit live); \"Start again from as built\" undoes every change." : ""));
             _storey = Mathf.Clamp(_storey, 0, _plan.storeys.Count - 1);
+            ThingsMoved();
         }
 
         static void MoveThing(string key, Vector3 by)
@@ -410,6 +500,7 @@ namespace Together.Build
             if (YourHouse.Site != null) { SiteStoreys(); _storey = Mathf.Clamp(_storey, 0, _plan.storeys.Count - 1); Cutaway(); }
             if (!redo && step.things != null) foreach (var (was, _) in step.things) HouseLayout.Apply(was, true);
             _storey = Mathf.Clamp(_storey, 0, _plan.storeys.Count - 1);
+            ThingsMoved();
             return true;
         }
 
@@ -418,24 +509,28 @@ namespace Together.Build
         void PlanUpdate(Keyboard kb, Mouse mouse, bool overPanel, bool ctrl)
         {
             if (_plan == null) PlanEnter();
+            // (a frame on which something may be decided: everything is measured afresh for it)
+            if (kb.wasUpdatedThisFrame || mouse.leftButton.wasPressedThisFrame || mouse.leftButton.wasReleasedThisFrame) Placed.MeasureAfresh = Time.frameCount;
             // the view: straight down, north up
             bool asking = _ask != null;
             var delta = asking ? Vector2.zero : mouse.delta.ReadValue();
-            if (mouse.middleButton.isPressed || (mouse.rightButton.isPressed && _drag == null)) _pivot += new Vector3(delta.x, 0, delta.y) * MetresPerPixel;
+            // (turned with a town building's plan: up the screen is always the plan's north)
+            var look = Quaternion.LookRotation(Vector3.down, PF.rotation * Vector3.back); Vector3 sr = look * Vector3.right, su = look * Vector3.up;
+            if (mouse.middleButton.isPressed || (mouse.rightButton.isPressed && _drag == null)) _pivot -= (sr * delta.x + su * delta.y) * MetresPerPixel;
             float speed = (kb.leftShiftKey.isPressed ? 16f : 8f) * Time.unscaledDeltaTime;
             if (!ctrl && !asking)
             {
-                if (kb.wKey.isPressed) _pivot.z -= speed;
-                if (kb.sKey.isPressed) _pivot.z += speed;
-                if (kb.aKey.isPressed) _pivot.x += speed;
-                if (kb.dKey.isPressed) _pivot.x -= speed;
+                if (kb.wKey.isPressed) _pivot += su * speed;
+                if (kb.sKey.isPressed) _pivot -= su * speed;
+                if (kb.aKey.isPressed) _pivot -= sr * speed;
+                if (kb.dKey.isPressed) _pivot += sr * speed;
             }
             float wheel = mouse.scroll.ReadValue().y;
             if (!overPanel && !asking && Mathf.Abs(wheel) > 0.1f) _ortho = Mathf.Clamp(_ortho * (wheel > 0 ? 0.88f : 1.13f), 2.5f, 30f);
             var st = PStorey;
             _cam.orthographic = true;
             _cam.orthographicSize = _ortho;
-            _cam.transform.SetPositionAndRotation(new Vector3(_pivot.x, st.z + st.h + 40f, _pivot.z), Quaternion.LookRotation(Vector3.down, Vector3.back));
+            _cam.transform.SetPositionAndRotation(new Vector3(_pivot.x, PF.m13 + st.z + st.h + 40f, _pivot.z), look);
 
             if (_drag == null && !asking)
             {
@@ -453,6 +548,7 @@ namespace Together.Build
 
             // ---- what the pointer is on
             PlanDoc.Opening hoverO = null; PlanDoc.Stair hoverS = null; PlanDoc.Hatch hoverH = null; PlanDoc.Room hoverR = null, wallRoom = null; char wallSide = 'N';
+            PlanDoc.Lift hoverL = null;
             if (!overPanel && _drag == null && !asking)
             {
                 foreach (var o in _plan.openings)
@@ -463,6 +559,8 @@ namespace Together.Build
                 }
                 if (hoverO == null) foreach (var s in _plan.stairs) { var f = _plan.Footprint(s); if (s.storey == st.id && m.x >= f.x0 && m.x <= f.x1 && m.y >= f.y0 && m.y <= f.y1) hoverS = s; }
                 if (hoverO == null && hoverS == null) foreach (var h in _plan.hatches) { var f = PlanDoc.Footprint(h); if (h.storey == st.id && m.x >= f.x0 && m.x <= f.x1 && m.y >= f.y0 && m.y <= f.y1) hoverH = h; }
+                // a lift can be pointed at from any storey (to bring it to this one too)
+                if (hoverO == null && hoverS == null && hoverH == null) foreach (var l in _plan.lifts) { var f = PlanDoc.Footprint(l); if (m.x >= f.x0 && m.x <= f.x1 && m.y >= f.y0 && m.y <= f.y1) hoverL = l; }
                 float best = _tool == "move" ? tol : 0.75f;
                 foreach (var r in _plan.RoomsOn(st.id))
                 {
@@ -488,13 +586,13 @@ namespace Together.Build
                 if (_storey + 1 < _plan.storeys.Count)
                     foreach (var r in _plan.RoomsOn(_plan.storeys[_storey + 1].id)) POutline(PlanDoc.RectOf(r), 1, new Color(0.3f, 0.3f, 0.36f, 0.4f));
                 POutline(PlanDoc.Foot, 2, new Color(0.3f, 0.3f, 0.36f, 0.75f));
-                if (!_plan.RoomsOn(st.id).Any()) PLabel((PlanDoc.Foot.x0 + PlanDoc.Foot.x1) / 2, (PlanDoc.Foot.y0 + PlanDoc.Foot.y1) / 2, "the house overhead\n(the thin lines are the rooms of the storey above)", 15, PInk);
+                if (!_plan.RoomsOn(st.id).Any()) PLabel((PlanDoc.Foot.x0 + PlanDoc.Foot.x1) / 2, (PlanDoc.Foot.y0 + PlanDoc.Foot.y1) / 2, "the house overhead\n(the thin lines are the rooms of the story above)", 15, PInk);
             }
 
             // ---- the rooms, walls, doors and stairs of this storey
             foreach (var r in _plan.RoomsOn(st.id))
             {
-                bool hot = _tool == "move" && _drag == null && r == hoverR && wallRoom == null && hoverO == null && hoverS == null && hoverH == null;
+                bool hot = _tool == "move" && _drag == null && r == hoverR && wallRoom == null && hoverO == null && hoverS == null && hoverH == null && hoverL == null;
                 PRect(r.x0, r.y0, r.x1, r.y1, r.Outdoor ? new Color(0.5f, 0.9f, 0.6f, hot ? 0.3f : 0.12f) : new Color(1f, 0.6f, 0.85f, hot ? 0.3f : 0.08f));
             }
             if (_plan.ShaftOn(st.id))
@@ -544,26 +642,28 @@ namespace Together.Build
                 POutline(f, 2, h == hoverH ? PHot : PInk);
                 PLabel(h.x, h.y, here ? "Hatch" : "Ladder", 13, PInk);
             }
+            foreach (var l in _plan.lifts) DrawLift(l, st, l == hoverL, _drag == "lift" && l.id == _dragId && _dragProblem != null);
             foreach (var r in _plan.RoomsOn(st.id))
                 if (r.W * r.D > 3f) PLabel((r.x0 + r.x1) / 2, (r.y0 + r.y1) / 2, $"{r.name}\n{r.W:0.##} × {r.D:0.##} m", r.W > 4 && r.D > 3 ? 18 : 13, PInk);
             foreach (var p in _dragBlockers)
-                if (p != null) { var b = p.Bounds; POutline(new PlanDoc.Rect4(-b.max.x, -b.max.z, -b.min.x, -b.min.z), 3, PBad); }
+                if (p != null) POutline(PBox(p.Bounds), 3, PBad);
 
             // ---- the tool in hand
             string tip = Tools.First(t => t.id == _tool).about;
-            if (_tool == "move" && !_plan.RoomsOn(st.id).Any()) tip = "Nothing is built on this level yet. Choose New room and drag one out: under the house, or out under the garden.";
+            if (_tool == "move" && !_plan.RoomsOn(st.id).Any()) tip = "Nothing is built on this level yet. Choose New room and drag one out: under the house, or out under the yard.";
             if (asking)
             {
                 // what would go, in red, while the box asks
                 if (_ask.storey == _storey)
                 {
                     foreach (var r in _ask.red) { PRect(r.x0, r.y0, r.x1, r.y1, new Color(1f, 0.25f, 0.3f, 0.28f)); POutline(r, 5, PBad); }
-                    foreach (var p in _ask.things) if (p != null) { var b = p.Bounds; POutline(new PlanDoc.Rect4(-b.max.x, -b.max.z, -b.min.x, -b.min.z), 3, PBad); }
+                    foreach (var p in _ask.things) if (p != null) POutline(PBox(p.Bounds), 3, PBad);
                 }
                 tip = "";
                 if (kb.escapeKey.wasPressedThisFrame) AskClose(false);
             }
             else if (_drag != null) PlanDrag(kb, mouse, m, st, shift, ref tip);
+            else if ((_tool == "move" || _tool == "lift") && hoverL != null && !overPanel) LiftMoveTool(kb, mouse, m, st, shift, hoverL, ref tip);      // (pointing at a lift with either tool: change that lift)
             else if (_tool == "move") PlanMoveTool(kb, mouse, m, st, shift, overPanel, hoverO, hoverS, hoverH, hoverR, wallRoom, wallSide, ref tip);
             else if (!overPanel) PlanPlaceTool(kb, mouse, m, st, hoverR, wallRoom, wallSide, ref tip);
             PEnd();
@@ -754,7 +854,7 @@ namespace Together.Build
             var after = PlanDoc.FromJson(_plan.ToJson());
             if (after.stairs.RemoveAll(x => x.id == s.id) == 0) return;
             int at = _plan.IndexOf(s.storey);
-            string up = at >= 0 && at + 1 < _plan.storeys.Count ? _plan.storeys[at + 1].name.ToLowerInvariant() : "storey above";
+            string up = at >= 0 && at + 1 < _plan.storeys.Count ? _plan.storeys[at + 1].name.ToLowerInvariant() : "story above";
             AskTakeOut("Take these stairs out?", $"The flight from the {_plan.storeys[Mathf.Max(0, at)].name.ToLowerInvariant()} up to the {up}. The floor closes over where they came up.", null, "Ctrl+Z brings them back.",
                 "Keep the stairs", "Take them out", new List<PlanDoc.Rect4> { _plan.Footprint(s) }, after, "Stairs taken out. Ctrl+Z brings them back.");
         }
@@ -827,11 +927,13 @@ namespace Together.Build
             if (after.rooms.RemoveAll(r => r.id == room.id) == 0) return;
             int stairs = after.stairs.RemoveAll(s => PlanOps.StairProblem(after, s) != null);
             int hatches = after.hatches.RemoveAll(h => PlanOps.HatchProblem(after, h) != null);
+            int lifts = after.lifts.RemoveAll(l => PlanOps.LiftProblem(after, l) != null);
             int strays = PlanDoc.FromJson(after.ToJson()).DropStrays();
             var with = new List<string>();
             if (strays > 0) with.Add(Plural(strays, "door or window", "doors and windows"));
             if (stairs > 0) with.Add(stairs == 1 ? "the stairs that need it" : $"{stairs} flights of stairs that need it");
             if (hatches > 0) with.Add(hatches == 1 ? "a hatch that needs it" : $"{hatches} hatches that need it");
+            if (lifts > 0) with.Add(lifts == 1 ? "the elevator that stands in it" : $"{lifts} elevators that stand in it");
             string low = room.name;
             AskTakeOut($"Take the {low} out of the house?", $"Its walls, floor and ceiling go" + (with.Count > 0 ? ", and with them " + string.Join(", ", with) : "") + ".", "in it",
                 "Ctrl+Z brings the room and all of it back.", $"Keep the {low}", "Take it out", new List<PlanDoc.Rect4> { PlanDoc.RectOf(room) }, after, "Room taken out. Ctrl+Z brings it back, with everything that was in it.");
@@ -848,9 +950,10 @@ namespace Together.Build
             string low = st.name;
             _storey = top ? _plan.storeys.Count - 1 : 0; _pivot.y = PStorey.z; Cutaway();
             AskTakeOut(top ? $"Take the {low} off the house?" : $"Fill the {low} in?",
-                (rooms > 0 ? $"Its {Plural(rooms, "room", "rooms")} go" : "It has no rooms yet; the level itself goes") + (top ? ", with the stairs up to it and any hatch in its floor." : ", with the stairs up out of it and any hatch down into it."),
-                rooms > 0 ? "on it" : null, "Ctrl+Z brings the storey and all of it back.", $"Keep the {low}", top ? "Take it off" : "Fill it in",
-                _plan.RoomsOn(st.id).Select(PlanDoc.RectOf).ToList(), after, top ? "Storey taken off. Ctrl+Z brings it back, with everything that was on it." : "Level filled in. Ctrl+Z brings it back, with everything that was in it.",
+                (rooms > 0 ? $"Its {Plural(rooms, "room", "rooms")} go" : "It has no rooms yet; the level itself goes") + (top ? ", with the stairs up to it and any hatch in its floor." : ", with the stairs up out of it and any hatch down into it.")
+                    + (_plan.lifts.Any(l => (top ? l.to : l.from) == st.id) ? " An elevator that reaches it stops a story short (one that served only two stories goes)." : ""),
+                rooms > 0 ? "on it" : null, "Ctrl+Z brings the story and all of it back.", $"Keep the {low}", top ? "Take it off" : "Fill it in",
+                _plan.RoomsOn(st.id).Select(PlanDoc.RectOf).ToList(), after, top ? "Story taken off. Ctrl+Z brings it back, with everything that was on it." : "Level filled in. Ctrl+Z brings it back, with everything that was in it.",
                 () => { _storey = top ? _plan.storeys.Count - 1 : 0; _pivot.y = PStorey.z; Cutaway(); });
         }
 
@@ -865,11 +968,11 @@ namespace Together.Build
             int newRooms = mine.rooms.Count(r => built.rooms.All(x => x.id != r.id)), goneRooms = built.rooms.Count(r => mine.rooms.All(x => x.id != r.id));
             int storeys = mine.storeys.Count - built.storeys.Count;
             var parts = new List<string>();
-            if (storeys > 0) parts.Add(Plural(storeys, "storey you added", "storeys you added"));
+            if (storeys > 0) parts.Add(Plural(storeys, "story you added", "stories you added"));
             if (newRooms > 0) parts.Add(Plural(newRooms, "room you made", "rooms you made"));
             if (goneRooms > 0) parts.Add(Plural(goneRooms, "room you took out comes back", "rooms you took out come back"));
             AskTakeOut("Start again from the house as built?",
-                "Every change you have made to the walls, rooms, doors, windows, stairs and secret doors is undone" + (parts.Count > 0 ? ": " + string.Join(", ", parts) : "") + ". How the rooms are decorated and furnished stays.",
+                "Every change you have made to the walls, rooms, doors, windows, stairs, elevators and secret doors is undone" + (parts.Count > 0 ? ": " + string.Join(", ", parts) : "") + ". How the rooms are decorated and furnished stays.",
                 Whole(YourHouse.ThingsLost(mine, after)) > 0 ? "in rooms the built house doesn't have" : null,
                 "Ctrl+Z brings your house back, with everything in it.", "Keep my house", "Start again",
                 mine.rooms.Where(r => r.storey == PStorey.id && built.rooms.All(x => x.id != r.id)).Select(PlanDoc.RectOf).ToList(), after,
@@ -880,12 +983,28 @@ namespace Together.Build
         void BeginDrag(string what, Vector2 m)
         {
             _drag = what;
-            _dragBase = _plan.ToJson();
+            _dragBase = Before();
+            _dragDoors = null;
             _dragFrom = m;
             _dragProblem = null;
             _inWallsBefore = InWalls(_plan);
             _dragBlockers.Clear();
         }
+
+        /// <summary>Each frame of a drag starts from the plan as it was when the drag began. A wall moved, a room drawn
+        /// or a room divided is worked out afresh from that (read back from its text); a door, stairs, a lift or a hatch
+        /// only moves, so it is simply put where the pointer now is, and the plan is not read again (a lift's doors,
+        /// which a glass lift turns to face the wall it snaps to, are put back as they were).</summary>
+        void DragAfresh()
+        {
+            if (_drag == "wall" || _drag == "room" || _drag == "divide") { _plan = PlanDoc.FromJson(_dragBase); return; }
+            if (_drag == "lift" && _dragDoors != null)
+            {
+                var l = _plan.lifts.FirstOrDefault(x => x.id == _dragId);
+                if (l != null) { l.doors.Clear(); foreach (var kv in _dragDoors) l.doors[kv.Key] = kv.Value; }
+            }
+        }
+        Dictionary<string, char> _dragDoors;
 
         void EndDrag(bool keep, string said, List<(string key, Vector3 by)> hung = null)
         {
@@ -911,7 +1030,8 @@ namespace Together.Build
                       (hoverO.kind == "door" || hoverO.kind == "bookcase" || hoverO.kind == "mirror" || hoverO.kind == "panel" ? " · F: hinge on the other side" : "") +
                       (hoverO.kind == "bookcase" || hoverO.kind == "mirror" ? " · V: face the other room" : "") +
                       (hoverO.kind == "window" ? " · U and J taller and shorter" : "") + " · Delete takes it out";
-                string before = _plan.ToJson();
+                if (hoverO.facade && YourHouse.TownSite) { tip = $"{name} in the building's front: it is where the outside has it, so it stays as it is."; if (del || press) Say(tip); return; }
+                string before = Before();
                 if (del) { AskOpeningOut(hoverO); return; }
                 if (kb.fKey.wasPressedThisFrame) { hoverO.hingeB = !hoverO.hingeB; PlanCommit(before, "Hinged on the other side."); return; }
                 if (kb.vKey.wasPressedThisFrame && hoverO.Secret) { hoverO.flip = !hoverO.flip; PlanCommit(before, "It faces the other room now."); return; }
@@ -936,8 +1056,8 @@ namespace Together.Build
             }
             if (hoverS != null)
             {
-                tip = "Stairs up to the next storey.  Drag to move them · R turns them · Delete takes them out";
-                string before = _plan.ToJson();
+                tip = "Stairs up to the next story.  Drag to move them · R turns them · Delete takes them out";
+                string before = Before();
                 if (del) { AskStairsOut(hoverS); return; }
                 if (kb.rKey.wasPressedThisFrame)
                 {
@@ -954,7 +1074,7 @@ namespace Together.Build
             if (hoverH != null)
             {
                 tip = "A secret hatch in the floor, with a ladder down.  Drag to move it · Delete takes it out";
-                string before = _plan.ToJson();
+                string before = Before();
                 if (del) { AskHatchOut(hoverH); return; }
                 if (press) { BeginDrag("hatch", m); _dragId = hoverH.id; _dragFrom = m - new Vector2(hoverH.x, hoverH.y); }
                 return;
@@ -986,7 +1106,7 @@ namespace Together.Build
                     var (a, b) = r.Span(s);
                     if (whole.axis == 'x') PRect(whole.pos, a, whole.pos, b, PHot, 3); else PRect(a, whole.pos, b, whole.pos, PHot, 3);
                 }
-                tip = "A wall.  Drag to move it (the rooms either side change together; what hangs on it goes with it) · Shift+drag: the same wall on every storey · Delete takes it out (two rooms become one)"
+                tip = "A wall.  Drag to move it (the rooms either side change together; what hangs on it goes with it) · Shift+drag: the same wall on every story · Delete takes it out (two rooms become one)"
                     + (part ? "\nHold Alt to pick just the stretch of it under the pointer." : "");
                 if (del) { AskWallOut(wallRoom, wallSide); return; }
                 if (press)
@@ -1001,7 +1121,7 @@ namespace Together.Build
             if (hoverR != null)
             {
                 tip = $"{hoverR.name}.  N: another name · O: {(hoverR.Outdoor ? "make it an indoor room" : "make it outdoors (a terrace)")} · T: skirting and cornice {(hoverR.trim ? "off" : "on")} · Delete takes the room out, with what is in it (it asks first)\nDrag its walls to change its size. Paint it in Decorate.";
-                string before = _plan.ToJson();
+                string before = Before();
                 if (kb.nKey.wasPressedThisFrame)
                 {
                     int at = Array.IndexOf(RoomNames, hoverR.name);
@@ -1027,7 +1147,7 @@ namespace Together.Build
             bool cancel = kb.escapeKey.wasPressedThisFrame || mouse.rightButton.wasPressedThisFrame;
             bool release = !mouse.leftButton.isPressed;
             var hung = new List<(string key, Vector3 by)>();
-            _plan = PlanDoc.FromJson(_dragBase);
+            DragAfresh();
             switch (_drag)
             {
                 case "wall":
@@ -1042,7 +1162,7 @@ namespace Together.Build
                         {
                             if (l.axis == 'x') PRect(to, l.a, to, l.b, _dragProblem != null ? PBad : PGood, 3); else PRect(l.a, to, l.b, to, _dragProblem != null ? PBad : PGood, 3);
                         }
-                    tip = _dragProblem ?? $"Moving the wall {Mathf.Abs(by):0.##} m{(_dragAll ? " on every storey" : "")}. Let go to build it · right-click or Esc: leave it where it was";
+                    tip = _dragProblem ?? $"Moving the wall {Mathf.Abs(by):0.##} m{(_dragAll ? " on every story" : "")}. Let go to build it · right-click or Esc: leave it where it was";
                     if (cancel) { EndDrag(false, null); return; }
                     if (release) EndDrag(_dragProblem == null, _dragProblem ?? (hung.Count > 0 ? $"Wall moved, and {hung.Count} thing{(hung.Count == 1 ? "" : "s")} hanging on it." : "Wall moved."), hung);
                     return;
@@ -1070,6 +1190,18 @@ namespace Together.Build
                     if (release) EndDrag(_dragProblem == null, _dragProblem ?? "Stairs moved.");
                     return;
                 }
+                case "lift":
+                {
+                    var l = _plan.lifts.FirstOrDefault(x => x.id == _dragId);
+                    if (l == null) { EndDrag(false, null); return; }
+                    l.x = PlanDoc.Snap(m.x - _dragFrom.x); l.y = PlanDoc.Snap(m.y - _dragFrom.y);
+                    if (l.kind == "glass") SnapToWall(_plan, l, st.id);
+                    _dragProblem = PlanProblem();
+                    tip = _dragProblem ?? "Let go to build it there · right-click or Esc: leave it where it was";
+                    if (cancel) { EndDrag(false, null); return; }
+                    if (release) EndDrag(_dragProblem == null, _dragProblem ?? "Lift moved.");
+                    return;
+                }
                 case "hatch":
                 {
                     var h = _plan.hatches.FirstOrDefault(x => x.id == _dragId);
@@ -1086,7 +1218,7 @@ namespace Together.Build
                     float x0 = PlanDoc.Snap(_dragFrom.x), y0 = PlanDoc.Snap(_dragFrom.y), x1 = PlanDoc.Snap(m.x), y1 = PlanDoc.Snap(m.y);
                     bool big = Mathf.Abs(x1 - x0) >= 1f && Mathf.Abs(y1 - y0) >= 1f;
                     if (big) PlanOps.NewRoom(_plan, st.id, x0, y0, x1, y1);
-                    _dragProblem = big ? PlanProblem() : "Drag it out to at least a metre each way.";
+                    _dragProblem = big ? PlanProblem() : "Drag it out to at least a meter each way.";
                     var c = _dragProblem != null ? PBad : PGood;
                     PRect(x0, y0, x1, y1, new Color(c.r, c.g, c.b, 0.25f));
                     POutline(new PlanDoc.Rect4(Mathf.Min(x0, x1), Mathf.Min(y0, y1), Mathf.Max(x0, x1), Mathf.Max(y0, y1)), 3, c);
@@ -1127,16 +1259,22 @@ namespace Together.Build
             var lines = new List<PlanOps.Line> { line };
             if (all) lines.AddRange(PlanOps.OnOtherStoreys(_plan, line).Where(l => PlanOps.BuiltIn(_plan, l) == null));
             float by = to - line.pos;
+            if (YourHouse.TownSite && Mathf.Abs(by) > 0.001f && Together.Town.Opened.OutsideWall(YourHouse.Site, line.axis, line.pos))
+            {
+                _dragProblem = "That is the building's outside wall: it stays where the outside is.";
+                return lines;
+            }
+            var inv = PF.inverse;
             foreach (var l in lines)
             {
                 var ls = _plan.StoreyOf(l.storey);
                 foreach (var p in Placed.All.Values)
                 {
                     if (p == null || !p.gameObject.activeInHierarchy || !HangsOnWalls(p)) continue;
-                    var b = p.Bounds;
-                    float across = l.axis == 'x' ? -b.center.x : -b.center.z, along = l.axis == 'x' ? -b.center.z : -b.center.x;
-                    if (Mathf.Abs(across - l.pos) > 0.3f || along < l.a || along > l.b || b.center.y < ls.z || b.center.y > ls.z + ls.h) continue;
-                    hung.Add((p.key, l.axis == 'x' ? new Vector3(-by, 0, 0) : new Vector3(0, 0, -by)));
+                    var c = inv.MultiplyPoint3x4(p.Bounds.center);      // (in the plan's own frame: a town building's is turned)
+                    float across = l.axis == 'x' ? -c.x : -c.z, along = l.axis == 'x' ? -c.z : -c.x;
+                    if (Mathf.Abs(across - l.pos) > 0.3f || along < l.a || along > l.b || c.y < ls.z || c.y > ls.z + ls.h) continue;
+                    hung.Add((p.key, PF.MultiplyVector(l.axis == 'x' ? new Vector3(-by, 0, 0) : new Vector3(0, 0, -by))));
                 }
                 PlanOps.Move(_plan, l, to);
             }
@@ -1178,9 +1316,10 @@ namespace Together.Build
         {
             bool press = mouse.leftButton.wasPressedThisFrame;
             if (kb.rKey.wasPressedThisFrame) _stairDir = (_stairDir + 1) % 4;
-            string before = _plan.ToJson();
+            string before = Before();
             switch (_tool)
             {
+                case "lift": LiftPlaceTool(kb, press, m, st, before, ref tip); return;
                 case "room":
                     PRect(PlanDoc.Snap(m.x), PlanDoc.Snap(m.y), PlanDoc.Snap(m.x), PlanDoc.Snap(m.y), PGood, 4);
                     if (press) BeginDrag("room", m);
@@ -1192,10 +1331,11 @@ namespace Together.Build
                 case "stairs":
                 {
                     var s = new PlanDoc.Stair { id = "new", storey = st.id, x = PlanDoc.Snap(m.x), y = PlanDoc.Snap(m.y), dir = _stairDir };
+                    var already = InWalls(_plan);      // (before the stairs being tried are in it)
                     _plan.stairs.Add(s);
                     _inWallsBefore = null;
                     string no = PlanOps.StairProblem(_plan, s);
-                    if (no == null) { _inWallsBefore = InWalls(PlanDoc.FromJson(before)); no = PlanProblem(); _dragBlockers.Clear(); }
+                    if (no == null) { _inWallsBefore = already; no = PlanProblem(); _dragBlockers.Clear(); }
                     var f = _plan.Footprint(s);
                     var c = no != null ? PBad : PGood;
                     PRect(f.x0, f.y0, f.x1, f.y1, new Color(c.r, c.g, c.b, 0.35f)); POutline(f, 3, c);
@@ -1213,7 +1353,7 @@ namespace Together.Build
                     var f = PlanDoc.Footprint(h);
                     var c = no != null ? PBad : PGood;
                     PRect(f.x0, f.y0, f.x1, f.y1, new Color(c.r, c.g, c.b, 0.4f)); POutline(f, 3, c);
-                    tip = no ?? "Click to set a secret hatch in this floor, with a ladder to the storey below. Lay a rug over it if you like.";
+                    tip = no ?? "Click to set a secret hatch in this floor, with a ladder to the story below. Lay a rug over it if you like.";
                     if (press && no == null) { h.id = _plan.NewId("hatch_"); PlanCommit(before, "Hatch set. In the house, look at its little brass ring and press Use; underneath, use the ladder."); }
                     else { _plan.hatches.Remove(h); if (press) Say(no); }
                     return;
@@ -1229,6 +1369,7 @@ namespace Together.Build
                     if (b - a >= o.w + 0.2f) o.at = Mathf.Clamp(o.at, a + o.w / 2 + 0.1f, b - o.w / 2 - 0.1f);
                     string no = PlanOps.CantPlace(_plan, o);
                     if (no == null && o.kind == "window" && wallRoom.Outdoor) no = "Windows go in the walls of indoor rooms.";
+                    if (no == null && YourHouse.TownSite && Together.Town.Opened.OutsideWall(YourHouse.Site, o.axis, o.pos)) no = "That is the building's outside wall: its doors and windows are the ones its front has.";
                     var c = no != null ? PBad : PGood;
                     var r = RectOf(o, 0);
                     var img = PRect(r.x0, r.y0, r.x1, r.y1, c);
@@ -1272,15 +1413,15 @@ namespace Together.Build
             {
                 // a house on the street: no "as built" to go back to, and nothing dug under it
                 Button(_tabs, "Back to the street map", () => SetMode("street")).name = "Tab_street";
-                Button(_tabs, "Add a storey on top", () =>
+                Button(_tabs, "Add a story on top", () =>
                 {
                     string before = _plan.ToJson();
                     string no = PlanOps.AddStorey(_plan);
                     if (no != null) { Say(no); return; }
-                    PlanCommit(before, "A new storey, with the same rooms as the one below and no doors yet. It needs stairs: go down a floor and build some up to it.");
+                    PlanCommit(before, "A new story, with the same rooms as the one below and no doors yet. It needs stairs: go down a floor and build some up to it.");
                     _storey = _plan.storeys.Count - 1; _pivot.y = PStorey.z; Cutaway();
                 }).name = "Tab_add";
-                if (_plan != null && _plan.storeys.Count > 1) Button(_tabs, "Take the top storey off", () => AskStoreyOff(true)).name = "Tab_remove";
+                if (_plan != null && _plan.storeys.Count > 1) Button(_tabs, "Take the top story off", () => AskStoreyOff(true)).name = "Tab_remove";
                 foreach (Transform t in _tabs)
                 {
                     var label = t.GetComponentInChildren<Text>();
@@ -1290,32 +1431,30 @@ namespace Together.Build
                 }
                 return;
             }
-            Button(_tabs, YourHouse.On ? "Showing: your house (switch)" : "Showing: as built (switch)", () =>
+            if (_plan == null) _plan = YourHouse.Editable();      // (build mode opened on this tab: the panel is made before the plan tools start)
+            Button(_tabs, _plan.roof == "flat" ? "Roof: flat (change)" : "Roof: pitched (change)", () =>
             {
-                if (!YourHouse.On && YourHouse.Doc == null) { Say("You haven't changed the house yet: change anything here and it becomes your house."); return; }
-                YourHouse.Commit(YourHouse.Doc, !YourHouse.On);
-                _plan = YourHouse.Editable();
-                _storey = Mathf.Clamp(_storey, 0, HousePlan.Storeys.Count - 1); _pivot.y = _storeys[_storey].z; Cutaway();
-                Say(YourHouse.On ? "Your house, with everything that stands in it." : "The house as it was built. Your house is kept: switch back any time." + (YourHouse.Away > 0 ? $" {Plural(YourHouse.Away, "thing that stands in a room", "things that stand in rooms")} only your house has {(YourHouse.Away == 1 ? "is" : "are")} put away until then." : ""));
+                string before = _plan.ToJson(); _plan.roof = _plan.roof == "flat" ? "" : "flat";
+                PlanCommit(before, _plan.roof == "flat" ? "A flat roof over the top story, to stand on. Ctrl+Z brings the pitched one back." : "A pitched roof of tiles over the top story. Ctrl+Z brings the flat one back.");
                 FillTabs();
-            }).name = "Tab_which";
-            Button(_tabs, "Add a storey on top", () =>
+            }).name = "Tab_roof";
+            Button(_tabs, "Add a story on top", () =>
             {
                 string before = _plan.ToJson();
                 string no = PlanOps.AddStorey(_plan);
                 if (no != null) { Say(no); return; }
-                PlanCommit(before, "A new storey, with the same rooms as the one below and no doors yet. It needs stairs: go down a floor and build some up to it.");
+                PlanCommit(before, "A new story, with the same rooms as the one below and no doors yet. It needs stairs: go down a floor and build some up to it.");
                 _storey = _plan.storeys.Count - 1; _pivot.y = PStorey.z; Cutaway();
             }).name = "Tab_add";
-            Button(_tabs, "Add a storey underneath", () =>
+            Button(_tabs, "Add a story underneath", () =>
             {
                 string before = _plan.ToJson();
                 string no = PlanOps.AddStoreyBelow(_plan);
                 if (no != null) { Say(no); return; }
-                PlanCommit(before, "A new level is dug under the house, empty. Choose New room and draw its rooms (they can reach out under the garden); then build stairs up from it, or set a hatch in the floor above.");
+                PlanCommit(before, "A new level is dug under the house, empty. Choose New room and draw its rooms (they can reach out under the yard); then build stairs up from it, or set a hatch in the floor above.");
                 _storey = 0; _pivot.y = PStorey.z; Cutaway();
             }).name = "Tab_dig";
-            Button(_tabs, "Take the top storey off", () => AskStoreyOff(true)).name = "Tab_remove";
+            Button(_tabs, "Take the top story off", () => AskStoreyOff(true)).name = "Tab_remove";
             Button(_tabs, "Fill the lowest level in", () => AskStoreyOff(false)).name = "Tab_fill";
             Button(_tabs, "Start again from as built", AskStartAgain).name = "Tab_again";
             foreach (Transform t in _tabs)
@@ -1340,17 +1479,17 @@ namespace Together.Build
                 tile.rectTransform.sizeDelta = new Vector2(190, 176);
                 var size = tile.gameObject.AddComponent<LayoutElement>();
                 size.preferredWidth = 190; size.preferredHeight = 176;
-                tile.color = _tool == id ? new Color(1f, 0.8f, 0.92f, 1f) : new Color(0.97f, 0.93f, 0.95f, 1f);
+                tile.color = _tool == id ? Together.UI.Look.Hot : Together.UI.Look.Tile;
                 var label = new GameObject("Name").AddComponent<Text>();
                 label.transform.SetParent(tile.transform, false);
-                label.font = _font; label.fontSize = 21; label.color = new Color(0.35f, 0.12f, 0.3f); label.alignment = TextAnchor.UpperCenter;
+                label.font = _font; label.fontSize = 21; label.color = Together.UI.Look.Bright; label.alignment = TextAnchor.UpperCenter;
                 label.text = tool.name; label.raycastTarget = false;
                 var lrt = label.rectTransform;
                 lrt.anchorMin = new Vector2(0, 1); lrt.anchorMax = new Vector2(1, 1); lrt.pivot = new Vector2(0.5f, 1);
                 lrt.sizeDelta = new Vector2(-14, 62); lrt.anchoredPosition = new Vector2(0, -10);
                 var about = new GameObject("About").AddComponent<Text>();
                 about.transform.SetParent(tile.transform, false);
-                about.font = _font; about.fontSize = 14; about.color = new Color(0.45f, 0.25f, 0.42f); about.alignment = TextAnchor.LowerCenter;
+                about.font = _font; about.fontSize = 14; about.color = Together.UI.Look.Ink; about.alignment = TextAnchor.LowerCenter;
                 about.text = tool.about; about.raycastTarget = false;
                 var art = about.rectTransform;
                 art.anchorMin = new Vector2(0, 0); art.anchorMax = new Vector2(1, 0); art.pivot = new Vector2(0.5f, 0);

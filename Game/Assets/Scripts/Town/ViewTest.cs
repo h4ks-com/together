@@ -42,6 +42,10 @@ namespace Together.Town
             Log("holds: " + t.Holds());
             Log($"holds: {Placed.All.Count} placed things, {Door.All.Count} doors, {FindObjectsByType<Renderer>(FindObjectsSortMode.None).Length} renderers, {FindObjectsByType<Light>(FindObjectsSortMode.None).Length} lights, {FindObjectsByType<LODGroup>(FindObjectsSortMode.None).Length} LOD groups");
             Log("holds kinds: " + string.Join(", ", t.Plan.props.GroupBy(p => p.kind).OrderBy(g => g.Key).Select(g => $"{g.Key} {g.Count()}")));
+            // (whose the renderers are, by the top of what they hang from and the next thing down, numbers left off: when the
+            // count above changes, this says where)
+            static string Owner(Transform x) { var path = new List<string>(); for (; x != null; x = x.parent) path.Add(x.name); path.Reverse(); return path[0] + (path.Count > 2 ? "/" + System.Text.RegularExpressions.Regex.Replace(path[1], @"[\s\d\-_(),.]+$", "") : ""); }
+            Log("renderers by owner: " + string.Join(", ", FindObjectsByType<Renderer>(FindObjectsSortMode.None).GroupBy(r => Owner(r.transform)).OrderByDescending(g => g.Count()).Select(g => $"{g.Key} {g.Count()}")));
 
             // ---- the views
             Vector3 W(float x, float y, float z) => PlanDoc.World(x, y, z);
@@ -140,7 +144,7 @@ namespace Together.Town
             {
                 var a = set.ToArray(); float sat = 0, lum = 0; foreach (var p in a) { Color.RGBToHSV(p, out _, out float s, out float v); sat += s; lum += p.grayscale; }
                 sat /= a.Length; lum /= a.Length; float sd = Mathf.Sqrt(a.Average(p => (p.grayscale - lum) * (p.grayscale - lum)));
-                return $"colour {sat:0.00}, brightness {lum:0.00}, contrast {sd:0.00}";
+                return $"color {sat:0.00}, brightness {lum:0.00}, contrast {sd:0.00}";
             }
             return "whole: " + Of(px) + "; lower two thirds: " + Of(px.Take(320 * 120));
         }

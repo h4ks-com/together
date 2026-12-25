@@ -10,12 +10,10 @@ using UnityEngine.Rendering;
 namespace Together.World
 {
     /// <summary>
-    /// -tg-looktest: the three looks (Painted, Realistic, Stylised), each in the day and at night, in her house, standing in
-    /// the street and from above, measured as numbers (brightness, colour, contrast, how blue the distance is) and timed;
-    /// Painted is checked to be exactly the game as it always was (nothing of the looks left on), and to come back the same
-    /// after the others; the NEXT LOOK key, the LOOK row in Game Settings, and the choice being remembered (in a key of its
-    /// own, so the game's real look on this computer is never touched). "-tg-looktest remember": only that it was remembered.
-    /// Silent; nothing saved but the test's own key.
+    /// -tg-looktest: the game's look (anime: there is no other), in the day and at night, in her house, standing in the
+    /// street and from above, measured as numbers and timed: its cel shading, ink and sky are on, its ink lines are on
+    /// the picture, the fly-through clouds too, its rays stream from the sun and its flare shows (never at night), and
+    /// there is no look to choose any more (no row in Game Settings, no key). Silent; nothing saved.
     /// </summary>
     [DefaultExecutionOrder(10000)]
     public class LookTest : MonoBehaviour
@@ -35,19 +33,6 @@ namespace Together.World
         IEnumerator Start()
         {
             HouseLayout.SaveEnabled = false;
-            if (Role() == "remember")
-            {
-                // The last run chose Painted, which is not the default, so this cannot pass by falling back to the default.
-                Check(Looks.Now.id == "painted", $"the look chosen in the last run is remembered: {Looks.Now.name}");
-                PlayerPrefs.DeleteKey("tg.look.test"); PlayerPrefs.Save();
-                Check(Looks.Default == "stylised" && Looks.All[Looks.Chosen()].id == "stylised",
-                    $"a computer that has never chosen a look starts in Stylised: {Looks.All[Looks.Chosen()].name}");
-                PlayerPrefs.SetString("tg.look.test", "no-such-look"); PlayerPrefs.Save();
-                Check(Looks.All[Looks.Chosen()].id == "stylised", $"and so does one whose saved look is unknown: {Looks.All[Looks.Chosen()].name}");
-                PlayerPrefs.DeleteKey("tg.look.test"); PlayerPrefs.Save();
-                Log($"done: {(_wrong == 0 ? "everything right" : _wrong + " wrong")}"); yield break;
-            }
-            Looks.Set("painted");
             float t0 = Time.realtimeSinceStartup;
             while ((!Town.Town.Ready || Together.UI.LoadingScreen.Up) && Time.realtimeSinceStartup - t0 < 180) yield return null;
             var rig = LookRig.Instance; var moods = FindFirstObjectByType<MoodController>();
@@ -57,29 +42,10 @@ namespace Together.World
             var cc = me.GetComponent<CharacterController>(); if (cc != null) cc.enabled = false; me.enabled = false;
             var cam = Camera.main;
             var home = (cam.transform.position, cam.transform.rotation);
+            var Y = Looks.Now;
+            if (Role() == "facade") { yield return Facades(rig, moods); Log($"done: {(_wrong == 0 ? "everything right" : _wrong + " wrong")}"); yield break; }
+            Check(Y == Looks.Stylised && Y.cel != Vector4.zero && Y.ink != Vector4.zero && Y.skyAnime > 0 && Y.rays > 0 && Y.flare > 0, $"the game's look is the anime one: {Y.name}");
 
-            // ---- Painted is the game as it always was
-            var sun = rig.Sun; var scene = rig.SceneSun;
-            void PaintedIsAsBefore(string when)
-            {
-                var m = moods.library.Find(moods.Current);
-                bool grade = rig.Grade != null && !rig.Grade.enabled;
-                bool dials = Shader.GetGlobalVector("_TgLook") == Vector4.zero && Shader.GetGlobalVector("_TgLook2") == Vector4.zero
-                    && Shader.GetGlobalVector("_TgCel") == Vector4.zero && Shader.GetGlobalVector("_TgInk") == Vector4.zero && Shader.GetGlobalFloat("_TgSkyAnime") == 0f;
-                var flareOn = sun != null ? sun.GetComponent<LensFlareComponentSRP>() : null;
-                bool noSunEffects = SunRays.RaysNow == 0f && SunRays.FlareNow == 0f && (flareOn == null || !flareOn.enabled);
-                Check(noSunEffects, $"Painted {when} has no sun rays or lens flare (rays {SunRays.RaysNow:0.00}, flare {SunRays.FlareNow:0.00}, flare on the sun {(flareOn != null && flareOn.enabled)})");
-                bool sunAsWas = sun != null && sun.intensity == scene.intensity && sun.color == scene.colour && sun.transform.rotation == scene.turn && sun.shadowStrength == scene.strength;
-                bool probes = LightmapSettings.lightProbes == null || m.probes == null || m.probes.Length != LightmapSettings.lightProbes.count || Same(LightmapSettings.lightProbes.bakedProbes, m.probes);
-                bool fill = RenderSettings.ambientLight == m.ambient && Near(Shader.GetGlobalColor("_TgAmbient"), m.flatLight);
-                bool sky = RenderSettings.defaultReflectionMode == DefaultReflectionMode.Skybox;
-                bool air = Near(Shader.GetGlobalColor("_TgTownFar"), RenderSettings.skybox.GetColor("_Horizon")) && Mathf.Approximately(Shader.GetGlobalFloat("_TgTownHaze"), 0.00033f);
-                if (!fill || !air) Log($"(fill {RenderSettings.ambientLight} / {m.ambient}, {Shader.GetGlobalColor("_TgAmbient")} / {m.flatLight}; air {Shader.GetGlobalColor("_TgTownFar")} / {RenderSettings.skybox.GetColor("_Horizon")}, {Shader.GetGlobalFloat("_TgTownHaze")})");
-                Check(grade && dials && sunAsWas && probes && fill && sky && air, $"Painted {when} is the game as before: grade off {grade}, shader dials nought {dials}, the scene's sun {sunAsWas} ({sun?.intensity:0.00}), the mood's baked light {probes}, its fill {fill}, the baked sky in glass {sky}, the horizon's air {air}");
-            }
-            PaintedIsAsBefore("at the start");
-
-            // ---- the views, each look, day and night
             Vector3 W(float x, float y, float z) => PlanDoc.World(x, y, z);
             var views = new List<(string name, Vector3 eye, Quaternion look)>
             {
@@ -87,127 +53,58 @@ namespace Together.World
                 ("standing in her street", W(13, 30, 1.7f), Quaternion.LookRotation(W(-600, 1050, 40) - W(13, 30, 1.7f))),
                 ("60 m over her street", W(13, 11, 60), Quaternion.LookRotation(W(-600, 1050, 30) - W(13, 11, 60))),
             };
-            if (Role() == "sweep") { yield return Sweep(views, rig, moods); yield break; }
-            var stats = new Dictionary<string, Stat>();
             foreach (var mood in new[] { "day", "night" })
             {
                 moods.Set(mood); yield return new WaitForSeconds(moods.fadeSeconds * 2 + 1.5f);
                 foreach (var (name, eye, look) in views)
                 {
-                    _hold = eye; _look = look; yield return new WaitForSeconds(2.5f);
-                    foreach (var id in new[] { "painted", "realistic", "stylised", "painted" })
-                    {
-                        Looks.Set(id); yield return null; yield return null;
-                        if (id != "painted") { float w0 = Time.realtimeSinceStartup; while (!rig.SkyLive && Time.realtimeSinceStartup - w0 < 3f) yield return null; }
-                        int f0 = Time.frameCount; float s0 = Time.realtimeSinceStartup; yield return new WaitForSeconds(1.6f);      // (the eyes have adjusted)
-                        float ms = (Time.realtimeSinceStartup - s0) * 1000f / Mathf.Max(1, Time.frameCount - f0);
-                        var s = Shot(eye, look); s.ms = ms;
-                        string key = $"{mood}|{name}|{id}"; bool again = stats.ContainsKey(key);
-                        Log($"{mood}, {name}, {Looks.Now.name}{(again ? " again" : "")}: {s}");
-                        if (again)
-                        {
-                            var a = stats[key]; float d = Mathf.Max(Mathf.Abs(a.lum - s.lum), Mathf.Abs(a.sat - s.sat), Mathf.Abs(a.sd - s.sd));
-                            Check(d < 0.012f, $"{mood}, {name}: Painted after the other looks is the same picture as before them (differs by {d:0.000})");
-                            PaintedIsAsBefore($"after the others ({mood}, {name})");
-                        }
-                        else stats[key] = s;
-                        if (id == "realistic") Check(rig.SkyLive, $"{mood}, {name}: Realistic's glass and water reflect the live sky");
-                        if (id == "stylised")
-                            Check(Shader.GetGlobalVector("_TgCel") == (Vector4)Looks.Stylised.cel && Shader.GetGlobalVector("_TgInk") == (Vector4)Looks.Stylised.ink && Shader.GetGlobalFloat("_TgSkyAnime") == 1f,
-                                $"{mood}, {name}: Stylised has the anime look on: cel shading {Shader.GetGlobalVector("_TgCel")}, ink {Shader.GetGlobalVector("_TgInk")}, anime sky {Shader.GetGlobalFloat("_TgSkyAnime")}");
-                    }
-                    if (mood == "day")
-                    {
-                        // the anime ink: bolder lines, reaching much further than Painted's (the same picture with Painted's ink, against the look's own)
-                        Looks.Set("stylised"); yield return null; yield return null; yield return new WaitForSeconds(0.3f);
-                        var Y = Looks.Stylised; var ink = Y.ink;
-                        var bold = Pixels(eye, look);
-                        Y.ink = Vector4.zero; rig.Refresh(); yield return null; yield return null;
-                        var plain = Pixels(eye, look);
-                        Y.ink = ink; rig.Refresh(); yield return null;
-                        float lines = Darker(plain, bold, 0.06f);
-                        // how wide the lines are: the picture with no lines at all, against Stylised's and Painted's own
-                        Shader.SetGlobalVector("_TgInk", new Vector4(0, 0, -10f, 0)); yield return null;
-                        var none = Pixels(eye, look);
-                        rig.Refresh(); yield return null; yield return null;
-                        Looks.Set("painted"); yield return null; yield return null;
-                        var paintedLines = Pixels(eye, look);
-                        Shader.SetGlobalVector("_TgInk", new Vector4(0, 0, -10f, 0)); yield return null;
-                        var paintedNone = Pixels(eye, look);
-                        Shader.SetGlobalVector("_TgInk", Vector4.zero); yield return null;
-                        var (wy, ny) = LineWidth(none, bold); var (wp, np) = LineWidth(paintedNone, paintedLines);
-                        var sky = Stripes(bold); var skyP = Stripes(paintedLines);
-                        if (name != "in her house")
-                        {
-                            // the fly-through clouds the old way (one look per sheet), the same moment: the measure checked against what she saw
-                            var deckM = FindFirstObjectByType<Clouds>()?.GetComponent<MeshRenderer>()?.sharedMaterial;
-                            if (deckM != null)
-                            {
-                                deckM.SetFloat("_Gather", 0); var old = Pixels(eye, look); deckM.SetFloat("_Gather", 1);
-                                Log($"{mood}, {name}: the fly-through clouds the old way (one look per sheet): thin flat slivers {Stripes(old):0.000}%, now {skyP:0.000}%");
-                                Check(Stripes(old) > skyP + 0.1f, $"{mood}, {name}: the measure sees the old stripes and their going ({Stripes(old):0.000}% the old way, {skyP:0.000}% now)");
-                            }
-                        }
-                        Log($"{mood}, {name}: lines {wp:0.00} px wide in Painted ({np:0.00%} of the picture), {wy:0.00} px in Stylised ({ny:0.00%}), at {PW}x{PH}; thin flat slivers in the top of the picture: Painted {skyP:0.000}%, Stylised {sky:0.000}%");
-                        if (np > 0.0005f && ny > 0.0005f) Check(wy < wp * 0.8f, $"{mood}, {name}: Stylised's lines are thinner than Painted's ({wp:0.00} -> {wy:0.00} px)");
-                        if (name != "in her house") Check(sky < skyP + 0.15f, $"{mood}, {name}: Stylised's sky has no flat stripes (thin flat slivers: Painted {skyP:0.000}% of the top of the picture, Stylised {sky:0.000}%)");
-                        // (when she saw the fly-through clouds as stripes, 2026-12-18, these views had 0.60-0.70% in Painted)
-                        if (name != "in her house") Check(skyP < 0.3f && sky < 0.3f, $"{mood}, {name}: the fly-through clouds are not stripy (thin flat slivers: Painted {skyP:0.000}%, Stylised {sky:0.000}%, against 0.60-0.70% when they were)");
-                        // (from 60 m up the town in view is mostly over 130 m off, where the lines have faded out: far off is painted, not drawn)
-                        if (name == "60 m over her street") Log($"{mood}, {name}: Stylised's ink lines alone ink {lines:0.00%} of the picture (most of it is beyond their reach)");
-                        else Check(lines > 0.001f, $"{mood}, {name}: Stylised's ink lines are bolder and reach further than Painted's ({lines:0.00%} of the picture inked by them alone)");
-                        Looks.Set("painted"); yield return null; yield return null;
-                    }
-                    var p = stats[$"{mood}|{name}|painted"]; var r = stats[$"{mood}|{name}|realistic"]; var y = stats[$"{mood}|{name}|stylised"];
-                    if (mood == "day")
-                    {
-                        Check(y.sat > p.sat * 1.15f, $"{mood}, {name}: Stylised is more colourful than Painted ({p.sat:0.00} -> {y.sat:0.00})");
-                        Check(r.sd > p.sd, $"{mood}, {name}: Realistic has more contrast than Painted ({p.sd:0.000} -> {r.sd:0.000})");
-                        if (name != "in her house") Check(r.blue > p.blue, $"{mood}, {name}: Realistic's distance is bluer than Painted's ({p.blue:+0.000;-0.000} -> {r.blue:+0.000;-0.000})");
-                    }
-                    foreach (var (n, s) in new[] { ("Realistic", r), ("Stylised", y) })
-                    {
-                        Check(s.lum > p.lum * 0.55f && s.lum < Mathf.Max(p.lum * 1.6f, p.lum + 0.12f), $"{mood}, {name}: {n} is neither black nor blown out against Painted (brightness {p.lum:0.00} -> {s.lum:0.00}; {s.dark:0%} near black, {s.white:0%} near white)");
-                        Check(s.ms < p.ms * 1.35f + 2f, $"{mood}, {name}: {n} costs about what Painted does ({p.ms:0.0} -> {s.ms:0.0} ms a frame)");
-                    }
+                    _hold = eye; _look = look; yield return new WaitForSeconds(2f);
+                    { float w0 = Time.realtimeSinceStartup; while (!rig.SkyLive && Time.realtimeSinceStartup - w0 < 3f) yield return null; }
+                    int f0 = Time.frameCount; float s0 = Time.realtimeSinceStartup; yield return new WaitForSeconds(1.2f);
+                    float ms = (Time.realtimeSinceStartup - s0) * 1000f / Mathf.Max(1, Time.frameCount - f0);
+                    var s = Shot(eye, look); s.ms = ms;
+                    Log($"{mood}, {name}: {s}");
+                    Check(rig.Grade != null && rig.Grade.enabled && Shader.GetGlobalVector("_TgCel") == Y.cel && Shader.GetGlobalVector("_TgInk") == Y.ink && Shader.GetGlobalFloat("_TgSkyAnime") == Y.skyAnime && rig.SkyLive,
+                        $"{mood}, {name}: the anime look is on: grade {rig.Grade != null && rig.Grade.enabled}, cel shading {Shader.GetGlobalVector("_TgCel")}, ink {Shader.GetGlobalVector("_TgInk")}, sky {Shader.GetGlobalFloat("_TgSkyAnime"):0.0}, the live sky in glass and water {rig.SkyLive}");
+                    Check(s.lum > (mood == "day" ? 0.08f : 0.004f) && s.lum < 0.92f, $"{mood}, {name}: neither black nor blown out (brightness {s.lum:0.00})");
+                    if (mood != "day") continue;
+                    // its ink: the same picture without the lines, against the look's own
+                    var ink = Y.ink; var bold = Pixels(eye, look);
+                    Y.ink = Vector4.zero; rig.Refresh(); yield return null; yield return null;
+                    var plain = Pixels(eye, look);
+                    Y.ink = ink; rig.Refresh(); yield return null; yield return null;
+                    float lines = Darker(plain, bold, 0.06f); float sky = Stripes(bold);
+                    // (from 60 m up the town in view is mostly over 130 m off, where the lines have faded out: far off is painted, not drawn)
+                    if (name == "60 m over her street") Log($"{mood}, {name}: the ink lines ink {lines:0.00%} of the picture (most of it is beyond their reach)");
+                    else Check(lines > 0.001f, $"{mood}, {name}: ink lines are on the picture ({lines:0.00%} of it inked by them)");
+                    // (when she saw the fly-through clouds as stripes, 2026-12-18, these views had 0.60-0.70%)
+                    if (name != "in her house") Check(sky < 0.3f, $"{mood}, {name}: the sky has no flat stripes (thin flat slivers: {sky:0.000}% of the top of the picture)");
                 }
             }
-            // ---- the fly-through clouds: on the picture at all, and what they cost (shown, then hidden)
+            // ---- the fly-through clouds: on the picture at all (shown, then hidden)
             {
                 moods.Set("day"); yield return new WaitForSeconds(moods.fadeSeconds * 2 + 1.5f);
-                Looks.Set("painted"); yield return null; yield return null;
                 var deck = FindFirstObjectByType<Clouds>(); var deckR = deck != null ? deck.GetComponent<MeshRenderer>() : null;
                 var eye = W(13, 30, 1.7f); var look = Quaternion.LookRotation(Vector3.Lerp((W(-600, 1050, 40) - W(13, 30, 1.7f)).normalized, Vector3.up, 0.12f));
                 _hold = eye; _look = look; yield return new WaitForSeconds(2f);
                 var shown = Pixels(eye, look);
-                int f0 = Time.frameCount; float s0 = Time.realtimeSinceStartup; yield return new WaitForSeconds(1.5f);
-                float msShown = (Time.realtimeSinceStartup - s0) * 1000f / Mathf.Max(1, Time.frameCount - f0);
                 if (deckR != null) deckR.enabled = false; yield return null;
                 var hidden = Pixels(eye, look);
-                f0 = Time.frameCount; s0 = Time.realtimeSinceStartup; yield return new WaitForSeconds(1.5f);
-                float msHidden = (Time.realtimeSinceStartup - s0) * 1000f / Mathf.Max(1, Time.frameCount - f0);
                 if (deckR != null) deckR.enabled = true; yield return null;
-                int changed = 0; for (int i = 0; i < shown.Length; i++) if (Mathf.Abs(shown[i].grayscale - hidden[i].grayscale) > 0.02f) changed++;
+                int changed = 0; for (int k = 0; k < shown.Length; k++) if (Mathf.Abs(shown[k].grayscale - hidden[k].grayscale) > 0.02f) changed++;
                 float cover = changed / (float)shown.Length;
-                Log($"the fly-through clouds from her street, looking a little up: they change {cover:0.0%} of the picture; thin flat slivers {Stripes(shown):0.000}% with them, {Stripes(hidden):0.000}% without; {msShown:0.00} ms a frame with them, {msHidden:0.00} without");
                 Check(deck != null && cover > 0.01f, $"the fly-through clouds are on the picture ({cover:0.0%} of it)");
                 Check(Stripes(shown) < Stripes(hidden) + 0.1f, $"they add no flat stripes ({Stripes(hidden):0.000}% -> {Stripes(shown):0.000}%)");
             }
 
-            // ---- looking toward the sun from her street: Stylised's rays come from where the sun is, its flare shows, Painted has neither
+            // ---- looking toward the sun from her street: the rays come from where the sun is, the flare shows
             foreach (var mood in new[] { "day", "dusk" })
             {
                 moods.Set(mood); yield return new WaitForSeconds(moods.fadeSeconds * 2 + 1.5f);
                 var sd = moods.library.Find(mood).sunDir.normalized;
                 var eye = W(13, 30, 1.7f); var look = Quaternion.LookRotation(new Vector3(sd.x, sd.y * 0.45f, sd.z));
                 _hold = eye; _look = look; yield return new WaitForSeconds(2.5f);
-                Looks.Set("painted"); yield return null; yield return null; yield return new WaitForSeconds(1.6f);
-                var painted = Pixels(eye, look);
-                Check(SunRays.RaysNow == 0f && SunRays.FlareNow == 0f, $"{mood}, toward the sun: Painted has no rays and no flare ({SunRays.RaysNow:0.00}, {SunRays.FlareNow:0.00})");
-                Looks.Set("stylised"); yield return null; yield return null;
-                { float w0 = Time.realtimeSinceStartup; while (!rig.SkyLive && Time.realtimeSinceStartup - w0 < 3f) yield return null; }
-                yield return new WaitForSeconds(1.6f);
-                var Y = Looks.Stylised; float rays = Y.rays, flare = Y.flare;
+                float rays = Y.rays, flare = Y.flare;
                 Y.rays = 0; Y.flare = 0; rig.Refresh(); yield return null; yield return null; yield return null;
                 var none = Pixels(eye, look);
                 Y.rays = rays; rig.Refresh(); yield return null; yield return null; yield return null;
@@ -219,79 +116,119 @@ namespace Together.World
                 Vector4 skySun = Shader.GetGlobalVector("_TgSkySunDir");
                 var vp = cam2.WorldToViewportPoint(eye + new Vector3(skySun.x, skySun.y, skySun.z).normalized * 100f);
                 var (raysAdd, raysAt) = Added(none, withRays); var (flareAdd, _) = Added(none, withFlare);
-                Log($"{mood}, toward the sun: Painted {Measure(painted)}; Stylised without rays or flare {Measure(none)}; the sun on the picture at ({vp.x:0.00}, {vp.y:0.00}); rays add {raysAdd:0.0000} brightness (strength {raysNow:0.00}) round ({raysAt.x:0.00}, {raysAt.y:0.00}); the flare adds {flareAdd:0.0000} (strength {flareNow:0.00})");
-                Check(raysNow > 0 && raysAdd > 0.004f, $"{mood}, toward the sun: Stylised draws sun rays ({raysAdd:0.0000} brighter, strength {raysNow:0.00})");
+                Check(raysNow > 0 && raysAdd > 0.004f, $"{mood}, toward the sun: sun rays are drawn ({raysAdd:0.0000} brighter, strength {raysNow:0.00})");
                 Check(Vector2.Distance(raysAt, new Vector2(vp.x, vp.y)) < 0.25f, $"{mood}, toward the sun: the rays stream from where the sun is (rays round ({raysAt.x:0.00}, {raysAt.y:0.00}), the sun at ({vp.x:0.00}, {vp.y:0.00}))");
-                Check(flareNow > 0 && flareAdd > 0.002f, $"{mood}, toward the sun: Stylised has a lens flare on the sun ({flareAdd:0.0000} brighter, strength {flareNow:0.00})");
+                Check(flareNow > 0 && flareAdd > 0.002f, $"{mood}, toward the sun: a lens flare on the sun ({flareAdd:0.0000} brighter, strength {flareNow:0.00})");
             }
             {
                 moods.Set("night"); yield return new WaitForSeconds(moods.fadeSeconds * 2 + 1.5f);
-                Looks.Set("stylised"); for (int i = 0; i < 5; i++) yield return null;
                 var sd = moods.library.Find("night").sunDir.normalized; var eye = W(13, 30, 1.7f); var look = Quaternion.LookRotation(new Vector3(sd.x, sd.y * 0.45f, sd.z));
                 _hold = eye; _look = look; yield return new WaitForSeconds(1f); Pixels(eye, look);
                 Check(SunRays.RaysNow == 0f && SunRays.FlareNow == 0f, $"night, toward the moon: no sun rays and no flare ({SunRays.RaysNow:0.00}, {SunRays.FlareNow:0.00})");
-                Looks.Set("painted"); yield return null; yield return null;
             }
             _hold = null; moods.Set("day");
 
-            // ---- the key, the settings row, remembering
-            Looks.Set("painted"); yield return null;
-            Together.Player.Controls.Press("look_next"); yield return null; yield return null;
-            Check(Looks.Now.id == "realistic", $"the NEXT LOOK key ({Together.Player.Controls.Name("look_next")}) goes on to the next look: {Looks.Now.name}");
-            rig.Next(); yield return null;
-            Check(Looks.Now.id == "stylised", $"and the next: {Looks.Now.name}");
+            // ---- no look to choose any more
             var menu = Together.UI.MainMenu.Instance;
             var rows = menu != null ? menu.RowsOf("settings") : new string[0];
-            var row = rows.FirstOrDefault(x => x.StartsWith("LOOK ="));
-            Check(row != null && row.Contains("Stylised"), $"Game Settings has the LOOK row, saying the look: {row ?? "none"} (rows: {string.Join("; ", rows.Take(12))})");
+            Check(menu != null && !rows.Any(x => x.StartsWith("LOOK")), $"Game Settings has no LOOK row (rows: {string.Join("; ", rows.Take(12))})");
             var controls = menu != null ? menu.RowsOf("controls") : new string[0];
-            var bound = controls.FirstOrDefault(x => x.StartsWith("NEXT LOOK ="));
-            Check(bound != null, $"Controls lists the key, to be changed there: {bound ?? "none"}");
-            rig.Next(); yield return null;
-            Check(Looks.Now.id == "painted", $"and round again to the first: {Looks.Now.name}");
-            // Ends on Painted, not the default, so the "remember" run shows it was really kept.
-            Check(PlayerPrefs.GetString("tg.look.test", "") == "painted", $"the choice is kept, in the test's own key: {PlayerPrefs.GetString("tg.look.test", "")}");
+            Check(!controls.Any(x => x.StartsWith("NEXT LOOK")), "Controls has no NEXT LOOK key");
+            Check(controls.Count(x => x.StartsWith("EMOTE:")) == Together.Player.Controls.Emotes.Length, $"and every emote has a key of its own there: {string.Join("; ", controls.Where(x => x.StartsWith("EMOTE:")))}");
             Log($"done: {(_wrong == 0 ? "everything right" : _wrong + " wrong")}");
         }
 
-        /// <summary>"-tg-looktest sweep": for tuning, the same views measured with a spread of numbers for the two new looks.</summary>
-        IEnumerator Sweep(List<(string name, Vector3 eye, Quaternion look)> views, LookRig rig, MoodController moods)
+        // ------------------------------------------------------------------ -tg-looktest facade
+
+        /// <summary>The ink lines on the fronts of town buildings, floor by floor and from a few distances: how much of each
+        /// floor's wall the lines ink (the same picture with and without them, as large as her screen). Lines that are
+        /// drawn on the ground floor and missing higher up (what she saw, 2026-12-24) show here as numbers.</summary>
+        IEnumerator Facades(LookRig rig, MoodController moods)
         {
-            foreach (var mood in new[] { "day", "night" })
+            const int W = 1920, H = 1080; var Y = Looks.Now; var town = Town.Town.One; var plan = town.Plan; var cam = Camera.main;
+            QualitySettings.vSyncCount = 0; Application.targetFrameRate = 20;      // (she may be playing while this runs: it takes next to nothing of the graphics card)
+            moods.Set("day"); yield return new WaitForSeconds(moods.fadeSeconds * 2 + 1.5f);
+            bool Free(Town.TownPlan.Building b, float far) { for (float t = 1.5f; t <= far; t += 1.5f) for (int k = -1; k <= 1; k++) if (plan.At(b.Centre + b.Out * (b.D / 2 + t) + b.Side * (k * 2.5f)) != null) return false; return true; }
+            var picks = new List<Town.TownPlan.Building>();
+            foreach (Town.TownPlan.Style st in Enum.GetValues(typeof(Town.TownPlan.Style)))
             {
-                moods.Set(mood); yield return new WaitForSeconds(moods.fadeSeconds * 2 + 1.5f);
-                foreach (var (name, eye, look) in views)
+                if (st == Town.TownPlan.Style.church) continue; bool built = st == Town.TownPlan.Style.canal;
+                picks.AddRange(plan.buildings.Where(b => b.style == st && b.floors >= (built ? 3 : 5) && b.floors <= 10 && b.w >= 3 && !b.Open && Free(b, 26.5f)).OrderBy(b => b.Centre.sqrMagnitude).Take(st == Town.TownPlan.Style.canal ? 2 : 1));
+            }
+            // (the tall ones: their walls above the tenth floor are the plain versions of the pieces, even close by)
+            picks.AddRange(plan.buildings.Where(b => b.style != Town.TownPlan.Style.canal && b.style != Town.TownPlan.Style.church && b.floors >= 14 && b.w >= 3 && !b.Open && Free(b, 26.5f)).OrderBy(b => b.Centre.sqrMagnitude).Take(3));
+            Log($"facades: of {plan.buildings.Count} buildings, {plan.buildings.Count(b => b.floors > 10)} have more than ten floors ({string.Join(", ", plan.buildings.Where(b => b.floors > 10).GroupBy(b => b.style).Select(g => g.Count() + " " + g.Key))}; the tallest {plan.buildings.Max(b => b.floors)} floors)");
+            Log($"facades: {picks.Count} buildings to look at ({string.Join(", ", picks.Select(b => b.id + " " + b.style + " " + b.floors + " floors"))}); the picture is {W} x {H}, the view {cam.fieldOfView:0} degrees high; ink {Y.ink}, one side {Y.inkOneSide}");
+            cam.aspect = W / (float)H; var rnd = new System.Random(7);
+            var all = new Dictionary<(float dist, bool marks), (double ground, double upper, int n)>(); var high = new Dictionary<(float dist, bool marks), (double low, double high, int n)>();
+            // (each twice: first as it was, without the marks on the plain wall pieces' windows and bands, then as it is)
+            foreach (bool marks in new[] { false, true })
+            foreach (var b in picks)
+            {
+                bool tall = b.floors >= 14, built = b.style == Town.TownPlan.Style.canal; if (built && !marks) continue;      // (the canal houses are made another way: no marks on them)
+                Town.Town.WallMarks = marks; yield return null; yield return null;
+                Vector2 fp = b.Centre + b.Out * (b.D / 2); int nf = Mathf.Min(b.floors, tall ? 16 : 7); bool first = true;
+                foreach (float dist in tall ? new[] { 12f, 25f, 50f } : new[] { 6f, 12f, 25f, 50f })
                 {
-                    _hold = eye; _look = look; yield return new WaitForSeconds(2.5f);
-                    Looks.Set("painted"); yield return null; yield return null; Log($"sweep {mood}, {name}, Painted: {Shot(eye, look)}");
-                    Looks.Set("realistic"); yield return null; yield return null; Log($"sweep {mood}, {name}, Realistic: {Shot(eye, look)}");
-                    // Stylised (anime): each part taken away in turn, to see what each does to the picture
-                    var Y = Looks.Stylised;
-                    var keep = (Y.bloom, Y.bloomThreshold, Y.skyAnime, Y.cel, Y.ink, Y.sun["day"], Y.fill, Y.exposure, Y.rays, Y.flare);
-                    void Put() { (Y.bloom, Y.bloomThreshold, Y.skyAnime, Y.cel, Y.ink, Y.sun["day"], Y.fill, Y.exposure, Y.rays, Y.flare) = keep; }
-                    var tries = new (string what, Action set)[]
+                    if (!Free(b, dist + 1.5f)) { Log($"facade {b.id} from {dist:0} m: something stands there"); continue; }
+                    var ep = fp + b.Out * dist; var eye = PlanDoc.World(ep.x, ep.y, b.z + 1.6f);
+                    var ink = new float[nf]; var got = new int[nf];
+                    foreach (float aimAt in tall ? new[] { 2f, 8f, 15f, 24f, 34f, 45f } : new[] { 2f, 8f, 15f })
                     {
-                        ("as it is", () => { }),
-                        ("bloom 1.1 from 1.05", () => { Y.bloom = 1.1f; Y.bloomThreshold = 1.05f; }),
-                        ("no bloom", () => { Y.bloom = 0f; }),
-                        ("the old sky", () => { Y.skyAnime = 0f; }),
-                        ("no cel shading", () => { Y.cel = Vector4.zero; }),
-                        ("cel steps only", () => { Y.cel = new Vector4(1, 0, 0, 0); }),
-                        ("no ink", () => { Y.ink = Vector4.zero; }),
-                        ("sun 0.85, fill 0.75", () => { Y.sun["day"] = 0.85f; Y.fill = 0.75f; }),
-                        ("no rays or flare", () => { Y.rays = 0; Y.flare = 0; }),
-                        ("exposure -0.4", () => { Y.exposure = -0.4f; }),
-                    };
-                    Looks.Set("stylised");
-                    foreach (var (what, set) in tries)
-                    {
-                        Put(); set(); rig.Refresh(); yield return null; yield return null; yield return null;
-                        Log($"sweep {mood}, {name}, Stylised {what}: {Shot(eye, look)}");
+                        var look = Quaternion.LookRotation(PlanDoc.World(fp.x, fp.y, b.z + aimAt) - eye);
+                        _hold = eye; _look = look; yield return new WaitForSeconds(first ? 9f : 0.6f); first = false;
+                        var bold = Pixels(eye, look, W, H);
+                        var keep = Y.ink; Y.ink = Vector4.zero; rig.Refresh(); yield return null; yield return null;
+                        var plain = Pixels(eye, look, W, H);
+                        Y.ink = keep; rig.Refresh(); yield return null; yield return null;
+                        cam.transform.SetPositionAndRotation(eye, look);
+                        for (int f = 0; f < nf; f++)
+                        {
+                            float y0 = f == 0 ? 0 : 4f + (f - 1) * 3.2f, y1 = y0 + (f == 0 ? 4f : 3.2f); int seen = 0, dark = 0;
+                            for (int k = 0; k < 60000; k++)
+                            {
+                                var q = fp + b.Side * Mathf.Lerp(-b.W / 2 + 0.4f, b.W / 2 - 0.4f, (float)rnd.NextDouble());
+                                var vp = cam.WorldToViewportPoint(PlanDoc.World(q.x, q.y, b.z + Mathf.Lerp(y0 + 0.04f, y1 - 0.04f, (float)rnd.NextDouble())));
+                                if (vp.z <= 0 || vp.x < 0 || vp.x >= 1 || vp.y < 0 || vp.y >= 1) continue;
+                                int i = Mathf.Min(H - 1, (int)(vp.y * H)) * W + Mathf.Min(W - 1, (int)(vp.x * W)); seen++; if (plain[i].grayscale - bold[i].grayscale > 0.06f) dark++;
+                            }
+                            if (seen <= got[f]) continue;      // (the shot that shows the most of this floor is the one that counts)
+                            got[f] = seen; ink[f] = dark / (float)Mathf.Max(1, seen);
+                        }
                     }
-                    Put(); rig.Refresh();
+                    var parts = new List<string>(); double up = 0; int ups = 0;
+                    for (int f = 0; f < nf; f++) { if (got[f] < 6000) { parts.Add($"floor {f}: not in view"); continue; } parts.Add($"floor {f}: {ink[f]:0.0%}"); if (f > 0) { up += ink[f]; ups++; } }
+                    Log($"facade {b.id} ({b.style}, {b.floors} floors, {b.W:0} m wide{(built ? "" : marks ? ", marked" : ", not marked (as it was)")}) from {dist:0} m: {string.Join(", ", parts)}");
+                    if (!tall && !built && got[0] >= 6000 && ups > 0) { all.TryGetValue((dist, marks), out var a); all[(dist, marks)] = (a.ground + ink[0], a.upper + up / ups, a.n + 1); }
+                    if (tall)
+                    {
+                        double lo = 0, hi = 0; int los = 0, his = 0;
+                        for (int f = 5; f < nf; f++) { if (got[f] < 6000) continue; if (f < 10) { lo += ink[f]; los++; } else { hi += ink[f]; his++; } }
+                        if (los > 0 && his > 0) { high.TryGetValue((dist, marks), out var a); high[(dist, marks)] = (a.low + lo / los, a.high + hi / his, a.n + 1); }
+                    }
                 }
             }
-            _hold = null; Looks.Set("painted"); Log("done: sweep");
+            cam.ResetAspect(); _hold = null;
+            foreach (var kv in all.OrderBy(k => k.Key.dist).ThenBy(k => k.Key.marks))
+            {
+                double g = kv.Value.ground / kv.Value.n, u = kv.Value.upper / kv.Value.n;
+                // (the upper floors' walls are as much window, frame and ledge as the ground floor's: lines there too, in fair measure)
+                if (!kv.Key.marks) Log($"buildings of up to ten floors from {kv.Key.dist:0} m, over {kv.Value.n}, as it was: the ground floors' walls are {g:0.0%} ink lines, the floors above {u:0.0%}");
+                else
+                {
+                    Check(u > 0.4 * g && u > 0.004, $"buildings of up to ten floors from {kv.Key.dist:0} m, over {kv.Value.n}: the ground floors' walls are {g:0.0%} ink lines, the floors above {u:0.0%}");
+                    // (they are all whole pieces: the marks must leave them as they were)
+                    if (all.TryGetValue((kv.Key.dist, false), out var was)) { double g0 = was.ground / was.n, u0 = was.upper / was.n; Check(Math.Abs(g - g0) < 0.01 && Math.Abs(u - u0) < 0.01, $"and they are as they were ({g0:0.0%} and {u0:0.0%}): the marks are only on the plain pieces"); }
+                }
+            }
+            Town.Town.WallMarks = true;
+            foreach (var kv in high.OrderBy(k => k.Key.dist).ThenBy(k => k.Key.marks))
+            {
+                double lo = kv.Value.low / kv.Value.n, hi = kv.Value.high / kv.Value.n;
+                // (what she saw, 2026-12-24: lines only at the bottoms of the tall buildings)
+                if (!kv.Key.marks) Log($"tall buildings from {kv.Key.dist:0} m, over {kv.Value.n}, as it was: floors six to ten are {lo:0.0%} ink lines, the floors above the tenth {hi:0.0%}");
+                else Check(hi > 0.6 * lo && hi < 1.8 * lo, $"tall buildings from {kv.Key.dist:0} m, over {kv.Value.n}: floors six to ten are {lo:0.0%} ink lines, the floors above the tenth {hi:0.0%} (much the same, not far fewer and not far more)");
+            }
         }
 
         static bool Near(Color a, Color b) => Mathf.Abs(a.r - b.r) + Mathf.Abs(a.g - b.g) + Mathf.Abs(a.b - b.b) < 2e-3f;
@@ -306,7 +243,7 @@ namespace Together.World
         public class Stat
         {
             public float lum, sat, sd, blue, dark, white, edges, ms;
-            public override string ToString() => $"brightness {lum:0.000}, colour {sat:0.000}, contrast {sd:0.000}, distance blue {blue:+0.000;-0.000}, {dark:0%} near black, {white:0%} near white, {edges:0.0%} on an edge, {ms:0.0} ms a frame";
+            public override string ToString() => $"brightness {lum:0.000}, color {sat:0.000}, contrast {sd:0.000}, distance blue {blue:+0.000;-0.000}, {dark:0%} near black, {white:0%} near white, {edges:0.0%} on an edge, {ms:0.0} ms a frame";
         }
 
         const int PW = 1280, PH = 720;      // (large enough for the ink lines, which are drawn a pixel or two wide at 1080 lines, to show)
@@ -315,7 +252,7 @@ namespace Together.World
         static Stat Shot(Vector3 eye, Quaternion look) => Measure(Pixels(eye, look));
 
         /// <summary>What the player's own camera shows, held still (row 0 at the bottom, as on the screen's own coordinates).</summary>
-        static Color[] Pixels(Vector3 eye, Quaternion look)
+        static Color[] Pixels(Vector3 eye, Quaternion look, int PW = LookTest.PW, int PH = LookTest.PH)
         {
             var cam = Camera.main; var was = cam.targetTexture; var rt = new RenderTexture(PW, PH, 24);
             float ts = Time.timeScale; Time.timeScale = 0;

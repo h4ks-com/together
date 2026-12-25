@@ -19,8 +19,9 @@ namespace Together.Cooking
     public static class Wallet
     {
         [System.Serializable] public class Entry { public string name, why; public double amount; public string when; }
-        // (a balance is kept in double precision and to the penny: a float can't count pennies past about £100,000)
-        [System.Serializable] class Account { public string name; public double balance; public string lastAllowance; }
+        // (a balance is kept in double precision and to the hundredth of a coin: a float can't count them past about ¢100,000)
+        [System.Serializable] class Account { public string name; public double balance; public string lastAllowance; /// <summary>Who they share one account with (two who are married and have both said so: Love.Hearts).</summary>
+        public string with; }
         [System.Serializable] class Saved { public List<Account> accounts = new List<Account>(); public List<Entry> log = new List<Entry>(); }
 
         public const float PocketMoney = 5f, StartingMoney = 20f;
@@ -57,12 +58,80 @@ namespace Together.Cooking
 
         /// <summary>What somebody has (known only in the game that keeps the books).</summary>
         public static double Has(string name) => Of(name).balance;
+        /// <summary>The account money comes out of and goes into for this name: their own, or the one they share.</summary>
         static Account Of(string name)
+        {
+            var a = Own(name);
+            string with = Partner(name);
+            return with == null || string.CompareOrdinal(name, with) <= 0 ? a : Own(with);
+        }
+        /// <summary>The account under this very name.</summary>
+        static Account Own(string name)
         {
             var a = Books.accounts.Find(x => x.name == name);
             if (a == null) { a = new Account { name = name, balance = StartingMoney }; Books.accounts.Add(a); Note(name, StartingMoney, "a little to start with"); }
             return a;
         }
+        /// <summary>Who shares one account with this name (null: nobody).</summary>
+        static string Partner(string name)
+        {
+            var a = Books.accounts.Find(x => x.name == name);
+            if (a == null || string.IsNullOrEmpty(a.with)) return null;
+            var b = Books.accounts.Find(x => x.name == a.with);
+            return b != null && b.with == name ? b.name : null;
+        }
+        const string SharedFrom = "one account with ";
+        /// <summary>What came in and went out for this name, newest first: with a shared account, the other's too, from the day it was shared.</summary>
+        static List<Entry> LogOf(string name)
+        {
+            string with = Partner(name);
+            if (with == null) return Books.log.Where(e => e.name == name).Reverse().Take(30).ToList();
+            int from = Books.log.FindLastIndex(e => e.name == with && e.why != null && e.why.StartsWith(SharedFrom, System.StringComparison.Ordinal));
+            var list = new List<Entry>();
+            for (int i = Books.log.Count - 1; i >= 0 && list.Count < 30; i--)
+            {
+                var e = Books.log[i];
+                if (e.name == name) list.Add(e);
+                else if (e.name == with && i > from) list.Add(new Entry { name = e.name, why = e.why + " (" + with + ")", amount = e.amount, when = e.when });
+            }
+            return list;
+        }
+
+        /// <summary>Two put their money together: one account from now on, whichever of them pays or is paid.</summary>
+        public static void Share(string a, string b)
+        {
+            if (!Kitchen.Decides || string.IsNullOrEmpty(a) || string.IsNullOrEmpty(b) || a == b) return;
+            var A = Own(a); var B = Own(b);
+            if (A.with == b && B.with == a) return;
+            if (Partner(a) != null || Partner(b) != null) return;
+            double sum = Pennies(A.balance + B.balance);
+            Note(a, 0, SharedFrom + b + " from now on (" + Food.Money(A.balance) + " was yours)");
+            Note(b, 0, SharedFrom + a + " from now on (" + Food.Money(B.balance) + " was yours)");
+            A.with = b; B.with = a;
+            var keep = Of(a); var other = keep == A ? B : A;
+            keep.balance = sum; other.balance = 0;
+            Debug.Log($"[Wallet] {a} and {b} share one account now: {Food.Money(sum)}");
+            Save();
+            TellName(a, null);
+        }
+
+        /// <summary>Two keep their money apart again: what there is is split evenly (an odd cent to the first).</summary>
+        public static void Unshare(string a, string b)
+        {
+            if (!Kitchen.Decides || string.IsNullOrEmpty(a) || string.IsNullOrEmpty(b)) return;
+            var A = Own(a); var B = Own(b);
+            if (A.with != b || B.with != a) return;
+            double sum = Of(a).balance, half = System.Math.Floor(sum * 100.0 / 2.0 + 0.0001) / 100.0;
+            A.with = null; B.with = null;
+            A.balance = Pennies(sum - half); B.balance = Pennies(half);
+            Note(a, 0, "your own account again: " + Food.Money(A.balance) + " of the " + Food.Money(sum) + " you shared with " + b);
+            Note(b, 0, "your own account again: " + Food.Money(B.balance) + " of the " + Food.Money(sum) + " you shared with " + a);
+            Debug.Log($"[Wallet] {a} and {b} keep their money apart again: {Food.Money(A.balance)} and {Food.Money(B.balance)}");
+            Save();
+            TellJust(a, null); TellJust(b, null);
+        }
+        /// <summary>Money went from one person to another (the game that keeps the books).</summary>
+        public static event System.Action<string, string> Sent;
 
         static void Note(string name, double amount, string why)
         {
@@ -76,7 +145,7 @@ namespace Together.Cooking
         /// <summary>To the penny (prices are floats: 0.9 comes in as 0.89999998).</summary>
         static double Pennies(double pounds) => System.Math.Round(pounds, 2, System.MidpointRounding.AwayFromZero);
         /// <summary>What came in and went out lately (newest first).</summary>
-        public static List<Entry> MyLog => Kitchen.Decides ? Books.log.Where(e => e.name == Me).Reverse().Take(30).ToList() : _mineLog;
+        public static List<Entry> MyLog => Kitchen.Decides ? LogOf(Me) : _mineLog;
 
         /// <summary>The game that keeps the books: this person earned something.</summary>
         public static void Earn(string name, float pounds, string why)
@@ -106,7 +175,7 @@ namespace Together.Cooking
         public static void Daily(string name)
         {
             if (!Kitchen.Decides || string.IsNullOrEmpty(name)) return;
-            var a = Of(name);
+            var a = Own(name);      // (their own, even when the money is shared: each has their pocket money)
             string today = System.DateTime.Now.ToString("yyyy-MM-dd");
             if (a.lastAllowance == today) return;
             bool first = a.lastAllowance == null;
@@ -117,13 +186,19 @@ namespace Together.Cooking
 
         static JObject About(string name, string toast)
         {
-            var j = new JObject { ["n"] = name, ["bal"] = Of(name).balance, ["log"] = JArray.FromObject(Books.log.Where(e => e.name == name).Reverse().Take(30).ToList()) };
+            var j = new JObject { ["n"] = name, ["bal"] = Of(name).balance, ["log"] = JArray.FromObject(LogOf(name)) };
             if (toast != null) j["toast"] = toast;
             j["people"] = new JArray(Books.accounts.Select(x => new JObject { ["n"] = x.name, ["ai"] = IsCompanion(x.name) }));
             return j;
         }
 
         static void TellName(string name, string toast)
+        {
+            TellJust(name, toast);
+            string with = Partner(name);
+            if (with != null) TellJust(with, null);      // (one account: theirs changed too)
+        }
+        static void TellJust(string name, string toast)
         {
             var net = NetGame.Instance;
             if (name == Me) { if (toast != null) Together.UI.Toasts.Say("coin", toast, "wallet"); Changed?.Invoke(); }
@@ -156,6 +231,7 @@ namespace Together.Cooking
                 Books.accounts.Remove(a);
             }
             foreach (var e in Books.log) if (e.name == from) e.name = to;
+            foreach (var x in Books.accounts) if (x.with == from) x.with = to;
             Save();
             Debug.Log($"[Wallet] {from}'s account is now {to}'s: {Food.Money(Of(to).balance)}");
         }
@@ -210,13 +286,14 @@ namespace Together.Cooking
             if (who == null) return (false, $"The bank doesn't know anyone called {(string.IsNullOrWhiteSpace(to) ? "that" : to.Trim())}.");
             if (string.Equals(who, from, System.StringComparison.OrdinalIgnoreCase)) return (false, "That's your own account.");
             pounds = Pennies(pounds);
-            if (double.IsNaN(pounds) || pounds < 0.01) return (false, "Send at least a penny.");
+            if (double.IsNaN(pounds) || pounds < 0.01) return (false, "Send at least ¢0.01.");
             if (pounds > MostAtOnce) return (false, "That's more than the bank sends at once (" + Food.Money(MostAtOnce) + ").");
             note = (note ?? "").Trim();
             if (note.Length > 80) note = note.Substring(0, 80).TrimEnd() + "…";
             var a = Of(from);
             if (a.balance + 0.001 < pounds) return (false, $"Not enough money: you have {Food.Money(a.balance)}.");
             var b = Of(who);
+            if (a == b) return (false, $"You and {who} share one account already.");
             a.balance = Pennies(a.balance - pounds);
             b.balance = Pennies(b.balance + pounds);
             string with = note.Length > 0 ? ": " + note : "";
@@ -240,6 +317,7 @@ namespace Together.Cooking
                 TellOnly(who, j);
             }
             bool there = who == Me || (net != null && net.InRoom && net.Players.Any(p => p.Value == who));
+            try { Sent?.Invoke(from, who); } catch (System.Exception e) { Debug.LogWarning("[Wallet] " + e.Message); }
             return (true, $"Sent {Food.Money(pounds)} to {who}." + (there ? "" : $" It's in {who}'s account for when they're next here."));
         }
 
@@ -399,7 +477,7 @@ namespace Together.Cooking
             var net = NetGame.Instance;
             if (from != 255 && net != null && net.InRoom) net.SendEnvelope(from, "wallet", new JObject { ["said"] = said }.ToString(Formatting.None));
             else if (from == 255) Together.UI.Toasts.Say("coin", said, "wallet");
-            Debug.Log($"[Shop] {name} at the corner shop: {said}");
+            Debug.Log($"[Shop] {name} at the supermarket: {said}");
             return said;
         }
 

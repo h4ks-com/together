@@ -21,7 +21,7 @@ namespace Together.Build
     public static class Property
     {
         [Serializable]
-        public class Owner { public string print, name; public List<string> rooms = new List<string>(), plots = new List<string>(); }
+        public class Owner { public string print, name; public List<string> rooms = new List<string>(), plots = new List<string>(), towns = new List<string>(); }
 
         static List<Owner> _owners;
         public static event Action Changed;
@@ -50,17 +50,34 @@ namespace Together.Build
         static bool Decides { get { var net = NetGame.Instance; return net == null || !net.InRoom || net.IsHost; } }
 
         public static Owner Of(string print) => print == null ? null : Owners.FirstOrDefault(o => o.print == print);
-        public static bool HasAny(string print) { var o = Of(print); return o != null && (o.rooms.Count > 0 || o.plots.Count > 0); }
+        /// <summary>Has this room of the house been given to somebody?</summary>
+        public static bool RoomGiven(string id) => id != null && Owners.Any(o => o.rooms.Contains(id));
+        public static bool HasAny(string print)
+        {
+            if (HasOwn(print)) return true;
+            // two who are married and live together: each one's places are the other's too (Love.Hearts)
+            try { string other = Together.Love.Hearts.HomePartner(print, out bool host); return host || (other != null && HasOwn(other)); } catch (Exception) { return false; }
+        }
+        static bool HasOwn(string print) { var o = Of(print); return o != null && (o.rooms.Count > 0 || o.plots.Count > 0 || o.towns.Count > 0); }
         public static bool Mine => HasAny(Identity.Print);
 
-        /// <summary>The places the host can give: every room of the house, and every house on the street but the shop.</summary>
-        public static List<(string id, string name)> Places()
+        /// <summary>The places the host can give, under a heading each: every room of the house, every house on the street but
+        /// the shop, and every town building that has been opened up (all of it, or a room of it).</summary>
+        public static List<(string id, string name, string group)> Places()
         {
-            var l = new List<(string, string)>();
-            foreach (var r in HousePlan.Rooms) l.Add(("room:" + r.id, r.FullName));
-            if (Street.Doc != null) foreach (var p in Street.Doc.plots.Where(p => !p.shop && p.house != null)) l.Add(("plot:" + p.id, p.name + " (a house on the street)"));
+            var l = new List<(string, string, string)>();
+            foreach (var r in HousePlan.Rooms) l.Add(("room:" + r.id, r.FullName, "The house"));
+            if (Street.Doc != null) foreach (var p in Street.Doc.plots.Where(p => !p.shop && p.house != null)) l.Add(("plot:" + p.id, p.name + " (a house on the street)", "The street"));
+            foreach (var b in TownOpen())
+            {
+                string what = Together.Town.Opened.NameOf(b);
+                l.Add(("town:" + b.id, "All of " + what, what));
+                foreach (var r in HousePlan.RoomsOf("town:" + b.id)) l.Add(("room:" + r.id, $"{r.name} ({StoreyOf(r)})", what));
+            }
             return l;
         }
+        static IEnumerable<Together.Town.TownPlan.Building> TownOpen() { var t = Together.Town.Town.One; return t != null && t.Plan != null ? t.Plan.buildings.Where(b => b.Open) : Enumerable.Empty<Together.Town.TownPlan.Building>(); }
+        static string StoreyOf(HousePlan.Room r) { var t = Together.Town.Town.One; foreach (var b in TownOpen()) if (r.house == "town:" + b.id) { var d = Together.Town.Opened.SiteDoc("town:" + b.id); var s = d?.StoreyOf(r.storey); if (s != null) return s.name.ToLowerInvariant(); } return r.storey; }
 
         /// <summary>The host gives or takes back a place.</summary>
         public static string Set(string print, string name, string place, bool on)
@@ -71,16 +88,17 @@ namespace Together.Build
             var o = Of(print);
             if (o == null) { o = new Owner { print = print, name = name }; Owners.Add(o); }
             if (name != null) o.name = name;
-            var list = place.StartsWith("plot:") ? o.plots : o.rooms;
+            if (o.towns == null) o.towns = new List<string>();
+            var list = place.StartsWith("plot:") ? o.plots : place.StartsWith("town:") ? o.towns : o.rooms;
             string id = place.Substring(place.IndexOf(':') + 1);
             if (on)
             {
                 // a place has one owner
-                foreach (var other in Owners) if (other != o) { other.rooms.Remove(id); other.plots.Remove(id); }
+                foreach (var other in Owners) if (other != o) { other.rooms.Remove(id); other.plots.Remove(id); other.towns?.Remove(id); }
                 if (!list.Contains(id)) list.Add(id);
             }
             else list.Remove(id);
-            Owners.RemoveAll(x => x.rooms.Count == 0 && x.plots.Count == 0);
+            Owners.RemoveAll(x => x.rooms.Count == 0 && x.plots.Count == 0 && (x.towns == null || x.towns.Count == 0));
             Save();
             Share();
             string where = Places().FirstOrDefault(p => p.id == place).name ?? id;
@@ -89,7 +107,7 @@ namespace Together.Build
             if (on && net != null && net.InRoom)
                 foreach (var pl in net.Players)
                     if (net.PrintOfPlayer(pl.Key) == print)
-                        net.SendEnvelope(pl.Key, "wallet", new JObject { ["said"] = $"{net.playerName} gave you {where}. Press B there to change what's in it; new things from the catalogue are paid from your bank." }.ToString(Formatting.None));
+                        net.SendEnvelope(pl.Key, "wallet", new JObject { ["said"] = $"{net.playerName} gave you {where}. Press B there to change what's in it; new things from the catalog are paid from your bank." }.ToString(Formatting.None));
             return null;
         }
 
@@ -107,16 +125,35 @@ namespace Together.Build
         public static void Heard(JArray t)
         {
             _owners = t.ToObject<List<Owner>>() ?? new List<Owner>();
+            foreach (var o in _owners) if (o.towns == null) o.towns = new List<string>();
             Changed?.Invoke();
         }
 
         /// <summary>Is this spot in something this computer owns?</summary>
         public static bool Owns(string print, Vector3 at)
         {
+            if (OwnsOwn(print, at)) return true;
+            // two who are married and live together: each one's places are the other's too; married to the host, everything nobody else was given
+            try
+            {
+                string other = Together.Love.Hearts.HomePartner(print, out bool host);
+                if (host) return !Owners.Any(x => x.print != print && OwnsOwn(x.print, at));
+                return other != null && OwnsOwn(other, at);
+            }
+            catch (Exception) { return false; }
+        }
+        static bool OwnsOwn(string print, Vector3 at)
+        {
             var o = Of(print);
             if (o == null) return false;
             var room = HousePlan.At(at);
             if (room != null && o.rooms.Contains(room.id)) return true;
+            // all of a town building: any room of it
+            if (room != null && room.house != null && room.house.StartsWith("town:") && o.towns != null)
+            {
+                string bid = room.house.Substring(5); int slash = bid.IndexOf('/'); if (slash >= 0) bid = bid.Substring(0, slash);
+                if (o.towns.Contains(bid)) return true;
+            }
             var plot = Street.PlotAt(new Vector2(-at.x, -at.z));
             return plot != null && !plot.shop && o.plots.Contains(plot.id);
         }
@@ -127,7 +164,16 @@ namespace Together.Build
             at = default; rot = Quaternion.identity;
             var o = Of(print);
             var plot = o != null && Street.Doc != null ? Street.Doc.plots.FirstOrDefault(p => o.plots.Contains(p.id) && p.house != null) : null;
-            if (plot == null) return false;
+            if (plot == null)
+            {
+                // else their town building: on the step before its front
+                var b = o != null && o.towns != null ? TownOpen().FirstOrDefault(x => o.towns.Contains(x.id)) : null;
+                if (b == null) return false;
+                var step = b.Centre + b.Out * (b.D / 2 + 1.1f); var w = PlanDoc.World(step.x, step.y, 0); w.y = 400f;
+                at = Physics.Raycast(w, Vector3.down, out var th, 900f, ~0, QueryTriggerInteraction.Ignore) ? th.point : new Vector3(w.x, b.z, w.z);
+                rot = Quaternion.LookRotation(new Vector3(b.Out.x, 0, b.Out.y), Vector3.up);      // (facing in: the map's way out, turned round, in the world)
+                return true;
+            }
             var g = plot.Gate; var outward = plot.Out;
             var inward = new Vector3(outward.x, 0, outward.y);      // (the plan's way out, in the world, turned round)
             var p0 = new Vector3(-g.x, 40f, -g.y) + inward * 1.6f;

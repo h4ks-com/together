@@ -115,7 +115,7 @@ namespace Together.Build
                     Say(!me.Flying && Mathf.Abs(me.transform.position.y - y1) < 1.5f, $"glided down in {t2:0} s, never faster than {sink:0.0} m/s");
                     yield return new WaitForSeconds(1.4f);
                     Debug.Log("[RideTest]   landed: " + ride.WingReport());
-                    Say(ride.WingsOut == 0 && ride.WheelOff < 0.06f, $"wings folded, wheels within {ride.WheelOff:0.000} m of the ground");
+                    Say(ride.WingsOut == 0 && ride.WheelOff < 0.06f, $"wings folded, wheels within {ride.WheelOff:0.000} m of the ground (the wheel {ride.WheelLoose:0.000} m from its place on the frame; the frame at {ride.transform.position.y:0.000}, the ground under its two wheels at {ride.WheelGround:0.000}, under its middle at {ride.MiddleGround:0.000})");
                 }
                 me.aiMove = Vector3.zero;
                 yield return new WaitForSeconds(1.2f);

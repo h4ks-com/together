@@ -61,7 +61,7 @@ namespace Together.Build
         {
             All.Add(this);
             _placed = GetComponent<Placed>();
-            var sp = CornerShop.Spaces(gameObject).FirstOrDefault(s => s.name == "basket");
+            var sp = Supermarket.Spaces(gameObject).FirstOrDefault(s => s.name == "basket");
             _hasBasket = sp.name != null;
             _basket = _hasBasket ? sp.box : new Bounds(new Vector3(0, 0.55f, 0), new Vector3(0.5f, 0.35f, 0.8f));
             foreach (var t in GetComponentsInChildren<Transform>(true))
@@ -92,8 +92,8 @@ namespace Together.Build
             _off.Clear();
             foreach (var c in GetComponentsInChildren<Collider>()) if (c.enabled) { c.enabled = false; _off.Add(c); }
             string key = Controls.Describe(Controls.Get("use")[0]);
-            string letGo = $"To let go, press {key} with nothing in front of you (by the trolley bay, it goes back in the row).";
-            UI.Toasts.Say("coin", ShopBasket.Things.Count > 0 ? $"Your basket's {ShopBasket.Things.Count} things are in the trolley. {letGo}" : $"You're pushing a trolley: what you take goes in it (up to 60 things). {letGo}", "shop");
+            string letGo = $"To let go, press {key} with nothing in front of you (by the cart bay, it goes back in the row).";
+            UI.Toasts.Say("coin", ShopBasket.Things.Count > 0 ? $"Your basket's {ShopBasket.Things.Count} things are in the cart. {letGo}" : $"You're pushing a cart: what you take goes in it (up to 60 things). {letGo}", "shop");
             foreach (var id in ShopBasket.Things) ShowUnpaid(id);
         }
 
@@ -109,16 +109,16 @@ namespace Together.Build
             // back in the row: at the bay, or just inside the door, and empty
             var floor = ShopFloor.Current;
             bool atBay = floor != null && floor.ByTrolleys(transform.position);
-            Debug.Log($"[Shop] let go of a trolley at {transform.position}: {(atBay ? "by the trolleys" : "away from the trolleys")}, {_riders.Count(r => r.p != null)} thing(s) riding in it{(_riders.Count(r => r.p != null) > 0 ? " (" + string.Join(", ", _riders.Where(r => r.p != null).Select(r => r.p.label)) + ")" : "")}, {ShopBasket.Things.Count} unpaid");
+            Debug.Log($"[Shop] let go of a cart at {transform.position}: {(atBay ? "by the carts" : "away from the carts")}, {_riders.Count(r => r.p != null)} thing(s) riding in it{(_riders.Count(r => r.p != null) > 0 ? " (" + string.Join(", ", _riders.Where(r => r.p != null).Select(r => r.p.label)) + ")" : "")}, {ShopBasket.Things.Count} unpaid");
             if (atBay && _riders.All(r => r.p == null) && _placed != null && ShopBasket.Things.Count == 0)
             {
                 Shop.TrolleyBack(_placed.key);
-                UI.Toasts.Say("coin", "The trolley is back in the row.", "shop");
-                Shopkeeper.Instance?.Tell("trolley back");
+                UI.Toasts.Say("coin", "The cart is back in the row.", "shop");
+                Npc.Tell("trolley");
                 return;
             }
             if (atBay && _riders.Any(r => r.p != null))
-                UI.Toasts.Say("coin", $"The trolley stays here with your shopping in it. Take your bags out ({Controls.Describe(Controls.Get("take")[0])}) and it goes back in the row by itself.", "shop");
+                UI.Toasts.Say("coin", $"The cart stays here with your shopping in it. Take your bags out ({Controls.Describe(Controls.Get("take")[0])}) and it goes back in the row by itself.", "shop");
             _riders.Clear();
             _parkedSince = Time.time;
         }
@@ -138,7 +138,7 @@ namespace Together.Build
                         || (net != null && net.HeldByOther(_placed.key));
             if (busy) { _parkedAt = at; _parkedSince = Time.time; return; }
             if (Time.time - _parkedSince < ParkSeconds) return;
-            Debug.Log($"[Shop] an empty trolley left by the bay went back in the row ({_placed.key})");
+            Debug.Log($"[Shop] an empty cart left by the bay went back in the row ({_placed.key})");
             Shop.TrolleyBack(_placed.key);
         }
 
@@ -272,7 +272,7 @@ namespace Together.Build
                 var d = p - c; d.y = 0;
                 if (d.magnitude > 2.4f || Mathf.Abs(p.y - transform.position.y) > 2.5f) return;
                 bool inside = floor != null && floor.Inside(p) && Vector3.Dot(p - transform.position, floor.inward) > 0.15f;
-                if (Shopkeeper.ShopOpen || inside || staff) open = true;
+                if (Npc.ShopOpen || inside || staff) open = true;
                 else closedOnSomeone = true;
             }
             var me = Together.Media.Radio.LocalPlayer();
@@ -280,7 +280,7 @@ namespace Together.Build
             if (me != null) Near(me.transform.position, false);
             else if (cam != null) Near(cam.transform.position - Vector3.up * 1.6f, false);
             foreach (var a in Together.Avatars.AvatarBody.All)
-                if (a != null && a.gameObject.activeInHierarchy) Near(a.transform.position, Shopkeeper.IsStaff(a.gameObject));
+                if (a != null && a.gameObject.activeInHierarchy) Near(a.transform.position, Npc.IsStaff(a.gameObject));
             if (open != _open)
             {
                 _open = open;
@@ -290,7 +290,7 @@ namespace Together.Build
             if (closedOnSomeone && !open && Time.time > _toldAt && me != null)
             {
                 var d = me.transform.position - c; d.y = 0;
-                if (d.magnitude < 2.4f) { UI.Toasts.Say("coin", Shopkeeper.ClosedLine(), "shop"); _toldAt = Time.time + 20f; }
+                if (d.magnitude < 2.4f) { UI.Toasts.Say("coin", Npc.ClosedLine(), "shop"); _toldAt = Time.time + 20f; }
             }
         }
     }

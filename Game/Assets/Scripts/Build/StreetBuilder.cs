@@ -25,6 +25,10 @@ namespace Together.Build
         static readonly Dictionary<string, GameObject> _prefabs = new Dictionary<string, GameObject>();
         static readonly HashSet<string> _missing = new HashSet<string>();
 
+        /// <summary>Its model was read already (or is known not to be there).</summary>
+        public static bool Known(string id) => _prefabs.ContainsKey(id);
+        /// <summary>A model that was read in the background: from here on it is at hand.</summary>
+        public static void Keep(string id, GameObject p) { _prefabs[id] = p; if (p == null && _missing.Add(id)) Debug.LogWarning("[Street] no model called " + id); }
         public static GameObject Prefab(string id)
         {
             if (_prefabs.TryGetValue(id, out var p)) return p;
@@ -124,10 +128,19 @@ namespace Together.Build
             _cobble = Covered("street_cobbles", "9C948F", Stones(256, 14, 0.06f, 0.75f, 11), 1.5f, "5E5A5C", 0.85f, "B7ADA2", 0.45f, 0.04f, 0.8f);
             _stone = Covered("street_kerb", "CFC6BA", Tarmac(128, 9), 1.1f, "E6DFD4", 0.4f, "B9B0A6", 0.5f, 0.05f, 1.2f);
             _flag = Covered("street_flagstones", "DCCDB6", Stones(512, 6, 0.035f, 0.95f, 3), 3.0f, "8F8474", 0.8f, "C9B79E", 0.5f, 0.05f, 0.6f);
-            _grass = HouseBuilder.Material("ground_lawn", "9FC17C");
+            // the paving lies on the ground, which is level with a pavement away from the kerb: the paving wins where they meet
+            foreach (var m in new[] { _asphalt, _cobble, _stone, _flag }) { m.SetFloat("_OffsetF", -1f); m.SetFloat("_OffsetU", -1f); }
+            // the street's grass is the island's grass, drawn by the island's own ground painter (TownGround.shader: with
+            // nothing marked on its map it is grass all over), so the two meet without a line seen from any height; it was
+            // painted like the house, which had the same colour but none of the island's air, so from above or far off the
+            // street showed as a square (named ground_lawn still: footsteps know grass by the name)
+            var ground = Resources.Load<Shader>("Shaders/TownGround");
+            _grass = ground != null ? new Material(ground) { name = "ground_lawn" } : HouseBuilder.Material("ground_lawn", "9FC17C");
         }
 
         public static Material Flagstones { get { Materials(); return _flag; } }
+        /// <summary>The street's grass (TownGround with nothing marked: grass all over), for the ground when there is no island.</summary>
+        public static Material Grass { get { Materials(); return _grass; } }
         public static Material Cobbles { get { Materials(); return _cobble; } }
         public static Material Stone { get { Materials(); return _stone; } }
 
@@ -259,7 +272,10 @@ namespace Together.Build
             }
         }
 
-        static void Ground(Land land, Transform parent, List<PlanDoc.Rect4> holes)
+        /// <summary>The street's paving: its roads, gutters, kerbs and pavements, as pieces lying on the ground (World/Ground.cs:
+        /// one ground for the street, its lawns and the island, lowered a little under these, which are drawn over it where
+        /// the two meet, Painted.shader's _OffsetF/_OffsetU). Up to the pavement's outer edge, where the lawn takes over.</summary>
+        static void Ground(Land land, Transform parent)
         {
             var d = land.doc; var e = land.ext;
             int nx = Mathf.RoundToInt((e.x1 - e.x0) / Cell), ny = Mathf.RoundToInt((e.y1 - e.y0) / Cell);
@@ -302,14 +318,11 @@ namespace Together.Build
                     var key = (i / per, j / per);
                     if (!soups.TryGetValue(key, out var soup)) soups[key] = soup = new Soup(5);
                     float s00 = s[i, j], s10 = s[i + 1, j], s01 = s[i, j + 1], s11 = s[i + 1, j + 1];
-                    var c = new Vector2(e.x0 + (i + 0.5f) * Cell, e.y0 + (j + 0.5f) * Cell);
-                    bool hole = false;
-                    foreach (var h in holes) if (c.x > h.x0 && c.x < h.x1 && c.y > h.y0 && c.y < h.y1) { hole = true; break; }
                     V At(int a, int b) => new V { p = new Vector2(e.x0 + a * Cell, e.y0 + b * Cell), s = s[a, b], z = z[a, b], n = Normal(a, b) };
                     int b0 = BandOf(s00);
                     if (b0 == BandOf(s10) && b0 == BandOf(s01) && b0 == BandOf(s11))
                     {
-                        if (b0 == 5 && hole) continue;
+                        if (b0 == 5) continue;      // (grass: the ground's own, World/Ground.cs)
                         poly.Clear(); poly.Add(At(i, j)); poly.Add(At(i + 1, j)); poly.Add(At(i + 1, j + 1)); poly.Add(At(i, j + 1));
                         Emit(soup, b0, poly, Vector3.up);
                         continue;
@@ -327,7 +340,7 @@ namespace Together.Build
                         for (int band = 0; band < 6; band++)
                         {
                             if (hi < BandLo[band] || lo > BandHi[band]) continue;
-                            if (band == 5 && hole) continue;
+                            if (band == 5) continue;
                             poly.Clear(); poly.Add(va); poly.Add(vb); poly.Add(vc);
                             Clip(poly, a1, BandLo[band], true);
                             Clip(a1, a2, BandHi[band], false);
@@ -342,44 +355,6 @@ namespace Together.Build
             foreach (var kv in soups) kv.Value.Make($"Land_{kv.Key.Item1}_{kv.Key.Item2}", ground, mats, true);
         }
 
-        /// <summary>The country past the mapped land: grass rising into hills, as far as the eye goes.</summary>
-        static void Beyond(Land land, Transform parent)
-        {
-            const float Step = 12f, Reach = 420f;
-            var e = land.ext;
-            float x0 = e.x0 - Reach, y0 = e.y0 - Reach;
-            int nx = Mathf.RoundToInt((e.x1 + Reach - x0) / Step), ny = Mathf.RoundToInt((e.y1 + Reach - y0) / Step);
-            var v = new Vector3[(nx + 1) * (ny + 1)];
-            for (int i = 0; i <= nx; i++)
-                for (int j = 0; j <= ny; j++)
-                {
-                    var p = new Vector2(x0 + i * Step, y0 + j * Step);
-                    v[i * (ny + 1) + j] = PlanDoc.World(p.x, p.y, StreetDoc.GroundZ + land.Hills(p));
-                }
-            var t = new List<int>();
-            for (int i = 0; i < nx; i++)
-                for (int j = 0; j < ny; j++)
-                {
-                    float cx = x0 + (i + 0.5f) * Step, cy = y0 + (j + 0.5f) * Step;
-                    if (cx > e.x0 && cx < e.x1 && cy > e.y0 && cy < e.y1) continue;
-                    int a = i * (ny + 1) + j, b = (i + 1) * (ny + 1) + j, c = (i + 1) * (ny + 1) + j + 1, dd = i * (ny + 1) + j + 1;
-                    t.Add(a); t.Add(b); t.Add(c); t.Add(a); t.Add(c); t.Add(dd);
-                }
-            var mesh = new Mesh { name = "Hills", indexFormat = IndexFormat.UInt32 };
-            mesh.vertices = v; mesh.triangles = t.ToArray();
-            mesh.RecalculateNormals();
-            // (the map turns the land about, so which way is "up" for a triangle is checked rather than assumed)
-            var ns = mesh.normals; bool flipped = ns.Length > 0 && ns[0].y < 0;
-            if (flipped) { for (int k = 0; k < t.Count; k += 3) { int q = t[k + 1]; t[k + 1] = t[k + 2]; t[k + 2] = q; } mesh.triangles = t.ToArray(); mesh.RecalculateNormals(); }
-            mesh.RecalculateBounds();
-            var go = new GameObject("Hills");
-            go.transform.SetParent(parent, false);
-            go.AddComponent<MeshFilter>().sharedMesh = mesh;
-            var r = go.AddComponent<MeshRenderer>();
-            Materials();
-            r.sharedMaterial = _grass; r.shadowCastingMode = ShadowCastingMode.Off;
-            go.AddComponent<MeshCollider>().sharedMesh = mesh;
-        }
 
         // ------------------------------------------------------------------ many copies of a model as one mesh
 
@@ -665,10 +640,9 @@ namespace Together.Build
             var root = new GameObject("Street");
             var land = new Land(d);
             LastLand = land;
-            var holes = new List<PlanDoc.Rect4> { StreetDoc.Home };
-            if (houses != null) holes.AddRange(houses);
-            Ground(land, root.transform, holes);
-            if (!Together.Town.Town.Ready) Beyond(land, root.transform);      // (hills only until the island stands round it)
+            Ground(land, root.transform);
+            // the ground itself: the street's lawns and hills, or laid into the island (holes where the houses stand)
+            Together.World.Ground.StreetBuilt(land, houses);
             foreach (var p in d.plots)
             {
                 try { Edging(land, p, root.transform); }
@@ -705,6 +679,8 @@ namespace Together.Build
     /// <summary>A street lamp: lit from dusk, its light only reckoned while someone is near enough to see by it.</summary>
     public class StreetLamp : MonoBehaviour
     {
+        /// <summary>How strong beside a street lamp (a lantern by a door is a good deal softer).</summary>
+        public float power = 1f;
         Light _light; MoodController _moods; string _mood = "?"; float _next; bool _on;
         readonly List<Material> _glow = new List<Material>();
 
@@ -715,7 +691,7 @@ namespace Together.Build
             _light = new GameObject("Light").AddComponent<Light>();
             _light.transform.SetParent(transform, true);
             _light.transform.position = at;
-            _light.type = LightType.Point; _light.range = 11f; _light.color = new Color(1f, 0.8f, 0.55f); _light.shadows = LightShadows.None; _light.intensity = 0;
+            _light.type = LightType.Point; _light.range = Mathf.Lerp(4.5f, 11f, Mathf.Clamp01(power)); _light.color = new Color(1f, 0.8f, 0.55f); _light.shadows = LightShadows.None; _light.intensity = 0;
             foreach (var r in GetComponentsInChildren<Renderer>())
             {
                 var shared = r.sharedMaterials;
@@ -739,7 +715,7 @@ namespace Together.Build
                 var glow = _on ? (m.Contains("eerie") ? new Color(0.7f, 0.9f, 1f) * 2.2f : new Color(1f, 0.78f, 0.45f) * 2.6f) : new Color(0.16f, 0.14f, 0.1f);
                 foreach (var g in _glow) g.SetColor("_EmissionColor", glow);
                 _light.color = m.Contains("eerie") ? new Color(0.62f, 0.82f, 0.95f) : new Color(1f, 0.8f, 0.55f);
-                _light.intensity = _on ? (m.Contains("dusk") ? 1.6f : 2.2f) : 0;
+                _light.intensity = _on ? (m.Contains("dusk") ? 1.6f : 2.2f) * Mathf.Lerp(0.55f, 1f, Mathf.Clamp01(power)) : 0;
             }
             var cam = Camera.main;
             _light.enabled = _on && cam != null && (cam.transform.position - transform.position).sqrMagnitude < 55f * 55f;

@@ -155,7 +155,7 @@ namespace Together.Cooking
             Kitchen.Do("serve", new JObject { ["k"] = cooker, ["to"] = bowls });
             yield return null;
             var bs = Kitchen.Of(bowls);
-            Say(bs.bits.Count == 2 && rs.bits.Count == 0 && Use("rice", cooker) == 0, $"served into the bowls: \"{bs.dish ?? Food.DishName(bs)}\", {bs.bitesOf} mouthfuls; the cooker is off and {(rs.dirty ? "dirty" : "NOT dirty")}");
+            Say(bs.bits.Count == 2 && rs.bits.Count == 0 && Use("rice", cooker) == 0, $"served into the bowls: \"{bs.dish ?? Food.DishName(bs)}\", {bs.bitesOf} mouthfuls; the stove is off and {(rs.dirty ? "dirty" : "NOT dirty")}");
             Say(Vessel.CutleryFor(bs, bv).Length == 0, "the set has its own chopsticks: no cutlery laid");
 
             // ---- the mixer: a cake batter, tipped into a dish and baked

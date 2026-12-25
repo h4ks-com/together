@@ -102,7 +102,6 @@ namespace Together.Net
             Together.Phone.PhoneDevice.StartWatching();
             Together.Phone.WebDisplays.Begin(this);
             if (_autoTest) AudioListener.volume = 0f;      // automated runs must never make a sound on the computer
-            if (_autoTest && Array.IndexOf(args, "-tg-yourhouse") >= 0) Together.Build.YourHouse.ShowMineForTest();
             if (Array.IndexOf(args, "-tg-host") >= 0) Host();
             else if (Arg("-tg-join") != null) { joinCode = Arg("-tg-join"); Join(); }
             if (Together.Avatars.AvatarLineup.Requested(out _, out _)) { gameObject.AddComponent<Together.Avatars.AvatarLineup>(); return; }
@@ -301,6 +300,7 @@ namespace Together.Net
             Debug.Log($"[Net] peer joined {id} {name}");
             OfferAvatar();
             if (IsHost) { SendSnapshot(id); SendRadios(id); SendTvVolumeTo(id); SendHouse(id); }
+            MuteOnJoined(id);
             PhoneOnJoined(id, name);
         }
 
@@ -312,8 +312,11 @@ namespace Together.Net
 
         void OnPeerLeftNow(byte id)
         {
+            MuteOnLeft(id);
             if (_players.TryGetValue(id, out var p) && p != null) Destroy(p.gameObject);
             _players.Remove(id);
+            if (Together.Animals.Pets.One != null) Together.Animals.Pets.One.Left(id);
+            if (Together.Games.Fishing.One != null) Together.Games.Fishing.One.Left(id);
             if (_names.TryGetValue(id, out var name)) { Together.UI.Toasts.Tell("person", name, "has left", "join:" + name); AiNotice($"{name} has left the house."); }
             _names.Remove(id);
             Debug.Log($"[Net] peer left {id}");
@@ -359,7 +362,7 @@ namespace Together.Net
                 var p = _me.transform.position;
                 _w.Put(p.x); _w.Put(p.y); _w.Put(p.z);
                 _w.Put(_me.transform.eulerAngles.y);
-                _w.Put(_me.head != null ? Mathf.DeltaAngle(0, _me.head.localEulerAngles.x) : 0f);      // signed: + is looking down
+                _w.Put(_me.HeadPitch);      // signed: + is looking down
                 _w.Put((byte)((_me.Seated || _me.Sliding || _me.AboardSeated ? 1 : 0) | (MyWalk << 1)));      // sitting, and the way I walk
                 PutHands();
                 PutRide();
@@ -471,8 +474,8 @@ namespace Together.Net
         {
             if (r.AvailableBytes < 1) return;
             byte type = r.GetByte();
-            if (IdData(type, from, r) || AheadData(type, from, r)) return;
-            if (AvatarData(type, from, r) || VoiceData(type, from, r) || DoorData(type, from, r) || ActionData(type, from, r) || TvData(type, from, r) || YtData(type, from, r) || RadioData(type, from, r) || BuildData(type, from, r) || HandsData(type, from, r) || TvScreenData(type, r) || AiData(type, from, r) || PhoneNetData(type, from, r) || MovesData(type, from, r)) return;
+            if (IdData(type, from, r) || AheadData(type, from, r) || MuteData(type, from, r)) return;
+            if (AvatarData(type, from, r) || VoiceData(type, from, r) || DoorData(type, from, r) || ActionData(type, from, r) || TvData(type, from, r) || YtData(type, from, r) || RadioData(type, from, r) || BuildData(type, from, r) || HandsData(type, from, r) || TvScreenData(type, r) || AiData(type, from, r) || PhoneNetData(type, from, r) || MovesData(type, from, r) || LiftData(type, from, r) || AnimalData(type, from, r) || FishingData(type, from, r)) return;
             switch (type)
             {
                 case MsgState:
@@ -516,12 +519,13 @@ namespace Together.Net
         {
             _w.Reset();
             _w.Put(MsgSnapshot);
-            _w.Put(_moods != null && _moods.Current != null ? _moods.Current : "day");
+            _w.Put(_moods != null && _moods.Current != null ? _moods.Wire : "day");      // (the look held, or "auto": the clock turns the day)
             var js = Wardrobe.Instance != null ? Wardrobe.Instance.jackets : new List<Jacket>();
             _w.Put(js.Count);
             foreach (var j in js) { _w.Put(j.id); _w.Put(j.Wearer); }
             _client.SendToPeer(to, _w, DeliveryMethod.ReliableOrdered);
             SendDoors(to);
+            SendLifts(to);
         }
 
         void OnMoodChangedHere(string mood)
@@ -620,7 +624,7 @@ namespace Together.Net
             if (kb == null) return;
             if (_typing && !_menu && kb.escapeKey.wasPressedThisFrame) { ChatEsc(); return; }
             if (_typing) LookForMatches();
-            if (Controls.DownAlways("chat") && !_menu && !Together.UI.FramePicker.IsOpen && !Together.Phone.PhoneHub.KeyboardTaken)
+            if (Controls.DownAlways("chat") && !Together.Console.HasKeys && !_menu && !Together.UI.FramePicker.IsOpen && !Together.Phone.PhoneHub.KeyboardTaken)
             {
                 if (_typing)
                 {
@@ -640,10 +644,13 @@ namespace Together.Net
         void OnGUI()
         {
             float s = Screen.height / 720f;
-            GUI.matrix = Matrix4x4.TRS(Vector3.zero, Quaternion.identity, new Vector3(s, s, 1));
+            // (the chat stands over the minimap, when that is showing)
+            GUI.matrix = Matrix4x4.TRS(new Vector3(0, -Together.UI.MiniMap.ChatLift * s, 0), Quaternion.identity, new Vector3(s, s, 1));
             float w = Screen.width / s;
+            // (the game's one look: its own hand for chat and the emoji picker too, not the engine's plain letters)
+            if (GUI.skin.font != Together.UI.Look.Font) { GUI.skin.font = Together.UI.Look.Font; GUI.skin.settings.cursorColor = Together.UI.Look.Bright; GUI.skin.settings.selectionColor = new Color(Together.UI.Look.Hot.r, Together.UI.Look.Hot.g, Together.UI.Look.Hot.b, 0.6f); }
 
-            // chat lines, bottom left, on a soft dark panel (white text alone was lost against light walls and sky)
+            // chat lines, bottom left, on a panel of the game's look (writing alone was lost against light walls and sky)
             _faintStyle ??= new GUIStyle(GUI.skin.label);
             _faintStyle.fontSize = Mathf.Max(8, Mathf.RoundToInt((GUI.skin.label.fontSize > 0 ? GUI.skin.label.fontSize : 13) * 0.72f));
             var shown = new List<(string text, bool faint, float alpha)>();
@@ -677,8 +684,9 @@ namespace Together.Net
                 var r = l.faint ? new Rect(22, y + 4, 700, 20) : new Rect(22, y, 700, 24);
                 var was = GUI.color;
                 // a slight shadow under each line, then the line (only-just-heard lines smaller and paler)
-                DrawChat(new Rect(r.x + 1, r.y + 1, r.width, r.height), l.text, style, new Color(0, 0, 0, l.alpha * 0.55f), true);
-                DrawChat(r, l.text, style, new Color(1, 1, 1, l.alpha * (l.faint ? 0.7f : 1f)), false);
+                var ink = Together.UI.Look.Bright; var shade = Together.UI.Look.Shade;
+                DrawChat(new Rect(r.x + 1, r.y + 1, r.width, r.height), l.text, style, new Color(shade.r, shade.g, shade.b, l.alpha * 0.55f), true);
+                DrawChat(r, l.text, style, new Color(ink.r, ink.g, ink.b, l.alpha * (l.faint ? 0.7f : 1f)), false);
                 GUI.color = was;
                 y -= l.faint ? 17 : 22;
             }
@@ -698,7 +706,7 @@ namespace Together.Net
         }
 
         GUIStyle _chatPanel;
-        /// <summary>A rounded, see-through dark panel (made once: a small rounded square, stretched by its corners).</summary>
+        /// <summary>A rounded panel of the game's look (made once: a small rounded square, stretched by its corners).</summary>
         GUIStyle ChatPanel
         {
             get
@@ -711,7 +719,7 @@ namespace Together.Net
                     {
                         float dx = Mathf.Max(0, Mathf.Max(rad - px - 0.5f, px + 0.5f - (n - rad))), dy = Mathf.Max(0, Mathf.Max(rad - py - 0.5f, py + 0.5f - (n - rad)));
                         float edge = Mathf.Clamp01(rad - Mathf.Sqrt(dx * dx + dy * dy) + 0.5f);
-                        t.SetPixel(px, py, new Color(0.07f, 0.06f, 0.1f, 0.62f * edge));
+                        t.SetPixel(px, py, new Color(Together.UI.Look.Plate.r, Together.UI.Look.Plate.g, Together.UI.Look.Plate.b, Together.UI.Look.Plate.a * edge));      // (the game's one look: plum, never black)
                     }
                 t.Apply();
                 _chatPanel = new GUIStyle { normal = { background = t }, border = new RectOffset(rad, rad, rad, rad) };

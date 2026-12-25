@@ -32,6 +32,8 @@ namespace Together.Phone
             public List<string> things = new List<string>();      // my inventory (Player/Inventory.cs reads it)
             public List<string> worn = new List<string>();      // what I had on, per house (Player/WornSave.cs puts it back on)
             public string streak = "";           // how my streak looks in flying shoes (Fly/Streak.cs reads it)
+            public string wings = "";            // how my wings look and move, whichever pair I put on (Fly/WingLook.cs reads it)
+            public float radioVolume = 0.6f;     // how loud I have the radio on my phone (Media/PocketRadio.cs)
         }
 
         public class Message

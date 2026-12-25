@@ -109,6 +109,7 @@ namespace Together.Net
             {
                 Debug.Log($"[People] {before} ({print}) is now called {name}: their money follows them");
                 Together.Cooking.Wallet.Rename(before, name);
+                Together.Love.Hearts.Rename(before, name);
             }
             Save();
         }

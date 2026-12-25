@@ -22,7 +22,7 @@ namespace Together.UI
 
         const int Layer = 31;
         static readonly Vector3 Corner = new Vector3(0, -900f, 0);
-        static readonly Color Ink = new Color(1f, 0.93f, 0.98f), Faint = new Color(1f, 0.82f, 0.94f, 0.62f), Hot = new Color(0.86f, 0.20f, 0.56f, 1f), Soft = new Color(0.40f, 0.16f, 0.38f, 0.95f), Gold = new Color(1f, 0.79f, 0.30f);
+        static readonly Color Ink = Look.Bright, Faint = Look.Faint, Hot = Look.Hot, Soft = Look.Plate, Gold = new Color(1f, 0.79f, 0.30f);
 
         class Row { public string kind; public int at; public Placed placed; public Inventory.Entry e; public Image back, tail; public Text name; public RectTransform r; }
 
@@ -53,8 +53,8 @@ namespace Together.UI
             gameObject.AddComponent<GraphicRaycaster>();
             if (FindFirstObjectByType<EventSystem>() == null) { var es = new GameObject("EventSystem"); es.AddComponent<EventSystem>(); es.AddComponent<UnityEngine.InputSystem.UI.InputSystemUIInputModule>(); }
 
-            var dim = Img(transform, "Dim", new Color(0.05f, 0.01f, 0.06f, 0.55f), null); Fill(dim.rectTransform);
-            var side = Img(transform, "Side", new Color(0.13f, 0.03f, 0.13f, 0.97f), Fade()); side.rectTransform.anchorMin = Vector2.zero; side.rectTransform.anchorMax = new Vector2(0, 1); side.rectTransform.pivot = new Vector2(0, 0.5f); side.rectTransform.sizeDelta = new Vector2(980, 0); side.raycastTarget = false;
+            var dim = Img(transform, "Dim", new Color(Look.Shade.r, Look.Shade.g, Look.Shade.b, 0.5f), null); Fill(dim.rectTransform);
+            var side = Img(transform, "Side", Look.Deep, Fade()); side.rectTransform.anchorMin = Vector2.zero; side.rectTransform.anchorMax = new Vector2(0, 1); side.rectTransform.pivot = new Vector2(0, 0.5f); side.rectTransform.sizeDelta = new Vector2(980, 0); side.raycastTarget = false;
 
             var left = Rect(transform, "Left"); left.anchorMin = left.anchorMax = left.pivot = new Vector2(0, 0.5f); left.anchoredPosition = new Vector2(86, 0); left.sizeDelta = new Vector2(640, 1000);
             var t = Txt(left, "Inventory", 62, TextAnchor.MiddleLeft); Place(t.rectTransform, 0, 10, 420, 80);
@@ -174,7 +174,7 @@ namespace Together.UI
                 _acts.Add(("Take out", _acts.Count == 0 ? "E" : "R", () => Do(Inventory.TakeOut(i, _me) != null ? null : "it belongs to another house: it can be taken out there", true)));
             }
             else if (row.kind == "laid") _acts.Add(("Take back", "E", () => { var t = Trade.Mine; if (t != null) Do(Trade.TakeBack(t.My.things.LastIndexOf(row.e.Write())), false); }));
-            else if (row.kind == "coins") { int had = Trade.Mine != null ? Trade.Mine.My.pence : 0; _acts.Add(("£1 more", "E", () => Do(Trade.Coins(had + 100), false))); _acts.Add(("£1 less", "R", () => Do(Trade.Coins(had - 100), false))); _acts.Add(("£10 more", "T", () => Do(Trade.Coins(had + 1000), false))); }
+            else if (row.kind == "coins") { int had = Trade.Mine != null ? Trade.Mine.My.pence : 0; _acts.Add(("¢1 more", "E", () => Do(Trade.Coins(had + 100), false))); _acts.Add(("¢1 less", "R", () => Do(Trade.Coins(had - 100), false))); _acts.Add(("¢10 more", "T", () => Do(Trade.Coins(had + 1000), false))); }
             else if (row.kind == "seal") _acts.Add((Trade.Mine != null && Trade.Mine.My.seal != null ? "Lift it" : "Press it", "E", () => { string no = Trade.Press(); if (no == null && Trade.Mine == null) Close(); else Do(no, false); }));
             else if (row.kind == "theirs") { }
             else if (row.kind == "hand") _acts.Add(("Put in inventory", "E", () => Do(Inventory.PutIn(row.placed), false)));

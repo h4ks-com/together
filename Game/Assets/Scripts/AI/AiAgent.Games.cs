@@ -32,9 +32,10 @@ namespace Together.AI
             Fn("confetti", "Fire confetti into the air to celebrate (you take a confetti gun first).", ("gun", "popper, blaster or cannon, or empty for any")),
             Fn("put_back", "Hang the cue or gun you're holding back on its rack (a gun is filled again there)."),
             Fn("wash", "Go and have a bath or a shower to wash paint off yourself."),
+            FightTool(),
         };
 
-        static readonly HashSet<string> GameToolNames = new HashSet<string> { "pool_look", "pool_shot", "pool_rack", "chess_look", "chess_move", "chess_reset", "paint_shoot", "confetti", "put_back", "wash", "mahjong_look", "mahjong_sit", "mahjong_deal", "mahjong_leave" };
+        static readonly HashSet<string> GameToolNames = new HashSet<string> { "pool_look", "pool_shot", "pool_rack", "chess_look", "chess_move", "chess_reset", "paint_shoot", "confetti", "put_back", "wash", "paint_fight", "mahjong_look", "mahjong_sit", "mahjong_deal", "mahjong_leave" };
 
         byte MyNetId => (byte)(_net != null && _net.InRoom ? _net.MyId : 0);
 
@@ -259,8 +260,10 @@ namespace Together.AI
                     if (_me.Seated) _me.StandUp();
                     return "you got up from the mahjong table";
                 }
+                case "paint_fight": return DoFight(Arg("do"), Arg("game"));
                 case "paint_shoot":
                 {
+                    if (Fight.Fighting) return "you are in a paint fight: you are shooting by yourself already";
                     var who = Find(Arg("person"));
                     if (who == null || who.kind != "person") return $"there is nobody called \"{Arg("person")}\" in the house";
                     var near = GameNear(who.transform.position);
@@ -279,7 +282,7 @@ namespace Together.AI
                         if (PaintGuns.Fire(_me, who.transform.position + Vector3.up * 1.1f)) fired++;
                         await Wait(1f / Holder.Current.gun.rate + 0.05f);
                     }
-                    return fired > 0 ? $"you shot {who.name} with {PaintGuns.ColourNames[PaintGuns.MyColour]} paint ({fired} shot{(fired == 1 ? "" : "s")}, {PaintGuns.Left(Holder.Current)} left in your {Holder.Current.gun.name})" : "your gun is empty: hang it on the gun rack to fill it";
+                    return fired > 0 ? $"you shot {who.name} with {PaintGuns.ColourNames[PaintGuns.MyColour]} paint ({fired} shot{(fired == 1 ? "" : "s")}, {PaintGuns.Left(Holder.Current)} left in your {Holder.Current.gun.name})" : "your gun was empty: you are loading it again from your pouch (it takes a moment; then shoot again)";
                 }
                 case "confetti":
                 {
@@ -290,7 +293,7 @@ namespace Together.AI
                     if (got != null) return got;
                     var up = _me.transform.position + _me.transform.forward * 3f + Vector3.up * 3f;
                     bool ok = PaintGuns.Fire(_me, up);
-                    return ok ? "you fired confetti into the air; it's fluttering down all round" : "it's empty: hang it on the gun rack to fill it";
+                    return ok ? "you fired confetti into the air; it's fluttering down all around" : "it was empty: you are loading it again (try once more in a moment)";
                 }
                 case "put_back":
                 {

@@ -20,7 +20,7 @@ namespace Together.Cooking
 
     /// <summary>
     /// What is sold, food or not, by one id: its name, price and the model it is. Food is priced in goods.py; everything
-    /// else in the catalogue is priced here, like a budget homeware store (a mug £1.49, a stool £9.99, a sofa £249), by
+    /// else in the catalogue is priced here, like a budget homeware store (a mug ¢1.49, a stool ¢9.99, a sofa ¢249), by
     /// what sort of thing it is and how big, cheapest to dearest within its sort. The host's building stays free; these are
     /// the prices at the supermarket's Home section and in the phone's online store.
     /// </summary>
@@ -52,16 +52,17 @@ namespace Together.Cooking
             ["cook_board"] = 3.99f, ["kettle"] = 12.99f, ["toaster"] = 11.99f, ["microwave"] = 39f, ["rice_cooker"] = 19.99f, ["stand_mixer"] = 59f,
             ["coffee_machine"] = 49f, ["samovar"] = 69f, ["pool_table"] = 449f, ["hot_tub"] = 299f, ["arcade_cabinet"] = 349f, ["piano"] = 299f,
             ["tv_wall_75"] = 349f, ["tv_wall_55"] = 249f, ["cinema_screen_wall"] = 299f, ["gaming_pc_glass"] = 299f, ["rubber_duck"] = 0.99f,
-            ["bicycle"] = 149f, ["bike_road"] = 279f, ["bike_mountain"] = 249f, ["bike_bmx"] = 129f, ["bike_kids"] = 69f, ["bike_tandem"] = 289f, ["bike_cargo"] = 299f, ["bike_swallow"] = 649f, ["wings_angel"] = 499f, ["shoes_comet"] = 799f, ["gloves_comet"] = 899f, ["shoes_swift"] = 119f, ["wings_dark"] = 499f, ["wings_dragon"] = 459f, ["wings_fairy"] = 379f,
+            ["bicycle"] = 149f, ["bike_road"] = 279f, ["bike_mountain"] = 249f, ["bike_bmx"] = 129f, ["bike_kids"] = 69f, ["bike_tandem"] = 289f, ["bike_cargo"] = 299f, ["bike_swallow"] = 649f, ["wings_angel"] = 499f, ["shoes_comet"] = 799f, ["gloves_comet"] = 899f, ["shoes_swift"] = 119f, ["wings_dark"] = 499f, ["wings_dragon"] = 459f, ["wings_fairy"] = 379f, ["wings_plane"] = 899f, ["hat_heli"] = 349f, ["pogo_stick"] = 59f, ["fishing_rod"] = 24.99f, ["fish_tank"] = 49f, ["fish_tank_big"] = 189f, ["unicycle"] = 119f,
             ["skateboard"] = 34.99f, ["longboard"] = 49.99f, ["penny_board"] = 27.99f, ["scooter_kick"] = 39.99f,
             ["plant_succulent"] = 1.99f, ["candles_set"] = 2.99f, ["paper_bag"] = 0.10f,
+            ["pond_rock_a"] = 45f, ["pond_rock_b"] = 39f, ["pond_rock_c"] = 35f, ["pond_pebbles"] = 9.99f, ["pond_reeds"] = 14.99f, ["pond_iris"] = 12.99f,
         };
 
         /// <summary>Never sold: the shop's own fittings, the cooking shapes, the street's road furniture, what crackers hold.</summary>
         public static bool Sold(string catalogueId)
         {
             if (string.IsNullOrEmpty(catalogueId)) return false;
-            if (catalogueId.StartsWith("food_") || catalogueId.StartsWith("sm_") || catalogueId.StartsWith("trade_") || catalogueId.StartsWith("shop_")) return false;
+            if (catalogueId.StartsWith("food_") || catalogueId.StartsWith("sm_") || catalogueId.StartsWith("trade_") || catalogueId.StartsWith("shop_") || catalogueId.StartsWith("lift_") || catalogueId.StartsWith("pond_lily")) return false;      // (lift_: the parts lifts are built from)
             switch (catalogueId)
             {
                 case "cook_kit": case "food_bits": case "delivery_crate": case "flatpack_box": case "cracker": case "cracker_half":
@@ -98,6 +99,8 @@ namespace Together.Cooking
                 }
             }
             foreach (var kv in Fixed) _prices[kv.Key] = kv.Value;
+            foreach (var kv in Together.Wear.Wearables.Prices) _prices[kv.Key] = kv.Value;
+            foreach (var d in Together.Park.ParkPiece.Defs.Values) _prices[d.id] = d.price;      // (the skate park's pieces say their own: Art/catalogue_gen/park.py)
         }
 
         // (a flat rug is not as much as a wardrobe: what it holds and how far it reaches both count)

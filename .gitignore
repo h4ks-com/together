@@ -18,6 +18,11 @@
 sysinfo.txt
 crashlytics-build.properties
 
+# ---- which version a build is (written when the game is built, for its updater)
+/Game/build_tag.txt
+/Game/Assets/Resources/build_stamp.txt
+/Game/Assets/Resources/build_stamp.txt.meta
+
 # ---- built games (made by run_unity.sh; hand them out as releases instead)
 /Build/
 /Build_Mac/

@@ -42,7 +42,23 @@ namespace Together.Player
             {
                 float rest = me.OrbRest; while (me.OrbRest > 0) yield return null; if (secs == 5f) Say(rest > 0.5f && rest <= Orb.Rest, $"it rests after a throw: {rest:0.0} s left");
                 net.SendEnvelope(NetGame.Everyone, "orbtest", secs.ToString("0", System.Globalization.CultureInfo.InvariantCulture)); yield return new WaitForSeconds(secs == 6f ? 5f : 3f); me.Warp(spot);
-                var d = o.transform.position - me.transform.position; me.SetLook(Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg, 0); me.aiOrbAt = o.transform.position + Vector3.up; yield return new WaitForSeconds(0.5f); float told = Time.time; me.aiCharge = true; yield return new WaitForSeconds(secs * 0.7f);
+                var d = o.transform.position - me.transform.position; me.SetLook(Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg, 0); me.aiOrbAt = o.transform.position + Vector3.up; yield return new WaitForSeconds(0.5f); float told = Time.time; me.aiCharge = true;
+                // gathering: how fast either forearm turns from one frame to the next (a flapping arm leaps about), and how far the
+                // hands are from where the ball is held (for any size of body)
+                float flapL = 0, flapR = 0, miss = 0, wentL = 0, wentR = 0, spent = 0; int frames = 0; Vector3? wasL = null, wasR = null, firstL = null, firstR = null; var mb = net.MyBody;
+                for (float q = 0; q < secs * 0.7f; q += Time.deltaTime)
+                {
+                    yield return new WaitForEndOfFrame();
+                    if (mb == null || mb.Animator == null || q < 0.4f) continue;
+                    Vector3 Fore(bool right) { var e = mb.Animator.GetBoneTransform(right ? HumanBodyBones.RightLowerArm : HumanBodyBones.LeftLowerArm); var h = mb.Animator.GetBoneTransform(right ? HumanBodyBones.RightHand : HumanBodyBones.LeftHand); return (h.position - e.position).normalized; }
+                    var fl = Fore(false); var fr = Fore(true); float dt = Mathf.Max(Time.deltaTime, 1e-3f);
+                    if (wasL.HasValue) { flapL = Mathf.Max(flapL, Vector3.Angle(wasL.Value, fl) / dt); wentL += Vector3.Angle(wasL.Value, fl); } if (wasR.HasValue) { flapR = Mathf.Max(flapR, Vector3.Angle(wasR.Value, fr) / dt); wentR += Vector3.Angle(wasR.Value, fr); spent += dt; frames++; } wasL = fl; wasR = fr; firstL ??= fl; firstR ??= fr;
+                    var mid = (mb.Animator.GetBoneTransform(HumanBodyBones.LeftHand).position + mb.Animator.GetBoneTransform(HumanBodyBones.RightHand).position) / 2; miss = Mathf.Max(miss, (mid - Orb.Palms(me.transform, me.Size, me.eyeHeight)).magnitude);
+                }
+                // (a flapping arm goes back and forth: far more turning in all than where it ends up from where it began)
+                float netL = firstL.HasValue && wasL.HasValue ? Vector3.Angle(firstL.Value, wasL.Value) : 0, netR = firstR.HasValue && wasR.HasValue ? Vector3.Angle(firstR.Value, wasR.Value) : 0;
+                if (mb != null) Debug.Log($"[OrbTest]   forearms over {spent:0.0} s, {frames} frames: left turned {wentL:0}° in all ({netL:0}° from where it began), right {wentR:0}° ({netR:0}°)");
+                if (mb != null) Say(flapL < 900f && flapR < 900f && wentL < netL + 25f * spent + 20f && wentR < netR + 25f * spent + 20f && miss < 0.25f * Mathf.Max(0.3f, me.eyeHeight / 1.5f), $"gathering {secs:0} s (eyes {me.eyeHeight:0.00} m up): forearms turn at most {flapL:0}°/s (left) and {flapR:0}°/s (right); hands {miss:0.00} m at most from where the ball is held");
                 var b = net.MyBody; var l = me.Gloved?.Light; string pose = b != null && b.Animator != null ? $"hands {Vector3.Distance(b.Animator.GetBoneTransform(HumanBodyBones.LeftHand).position, b.Animator.GetBoneTransform(HumanBodyBones.RightHand).position):0.00} m apart, {b.Animator.GetBoneTransform(HumanBodyBones.RightHand).position.y - me.transform.position.y:0.00} m up" : "no body"; bool lit = l != null; int arcs = l != null ? l.Arcs : 0, sparks = l != null ? l.Sparks : 0;
                 while (me.Charge < secs - 0.02f && Time.time - told < 14f) yield return null; float wide = Orb.Across(me.Charge, true); var at = o.transform.position; me.aiOrbAt = o.transform.position + Vector3.up; me.aiCharge = false; yield return null; yield return null;
                 Say(lit && arcs > 3 && sparks > 5 && Orb.All.Count == 1, $"{secs:0} s gathers {wide:0.00} m across; {arcs} arcs, {sparks} sparks; {pose}; thrown: {Orb.All.Count}");

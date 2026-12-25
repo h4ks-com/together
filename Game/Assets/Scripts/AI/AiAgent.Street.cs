@@ -10,7 +10,7 @@ namespace Together.AI
 {
     /// <summary>
     /// Out of the house: the street the house stands on. She can go out of the front door and through the gate, along
-    /// the street, to the corner shop and to the neighbours' gates, and come home again; she knows where she is out
+    /// the street, to the supermarket and to the neighbours' gates, and come home again; she knows where she is out
     /// there, and who is about.
     /// </summary>
     public partial class AiAgent
@@ -53,39 +53,35 @@ namespace Together.AI
             {
                 Add("the front gate", Grounded(gate), "gate garden gate");
                 var big = StreetDoc.Home;
-                Add("the street", OnPlan(new Vector2((big.x0 + big.x1) / 2, Mathf.Min(big.y0, big.y1) - 4f)), "road pavement sidewalk out");
+                Add("the street", OnPlan(new Vector2((big.x0 + big.x1) / 2, Mathf.Min(big.y0, big.y1) - 4f)), "road sidewalk sidewalk out");
             }
-            var keeper = ShopkeeperSettings.Current;
-            string keeperName = Shopkeeper.NameNow;
-            string keeperHome = Shopkeeper.HomeName();
+            string keeperName = Npc.Keeper != null ? Npc.Keeper.Name : "shopkeeper";
             foreach (var p in doc.plots)
             {
                 if (p.shop)
                 {
-                    Add(string.IsNullOrWhiteSpace(p.name) ? "the corner shop" : p.name, OnPlan(p.Centre), "the corner shop shop shopping " + keeperName.ToLowerInvariant());
-                    Add("outside the shop", OnPlan(p.Gate + p.Out * 0.9f), "shop door shop front");
+                    Add(string.IsNullOrWhiteSpace(p.name) ? "the supermarket" : p.name, OnPlan(p.Centre), "the supermarket shop shopping " + keeperName.ToLowerInvariant());
+                    Add("outside the store", OnPlan(p.Gate + p.Out * 0.9f), "store door storefront");
                     // inside the supermarket: its aisles and counters
                     var floor = ShopFloor.Current;
                     if (floor != null)
                     {
                         foreach (var a in floor.aisles) Add($"aisle {a.number} ({a.name})", Grounded(Vector3.Lerp(a.start, a.end, 0.15f)), $"aisle {a.number} {a.name.ToLowerInvariant()}");
-                        if (floor.tills.Count > 0) Add("the tills", Grounded(floor.tills[0].customer), "till tills checkout pay");
+                        if (floor.tills.Count > 0) Add("the registers", Grounded(floor.tills[0].customer), "register registers checkout pay");
                         if (floor.counterCustomer != Vector3.zero) Add("the deli counter", Grounded(floor.counterCustomer), "deli counter");
                         Add("the fruit and veg", Grounded(floor.door + floor.inward * 4.5f), "fruit veg vegetables produce");
                     }
                     continue;
                 }
-                bool hers = p.name == keeperHome;
-                bool mates = MateWorks && p.name == ShopMate.HomeName();
-                string mateName = ShopMate.NameNow;
+                // (whoever lives there: their house, by their names)
+                var living = Npc.All.Where(n => n != null && n.Here && n.HomePlot() == p).Select(n => n.Name.ToLowerInvariant()).ToList();
                 Add("the gate of " + p.name, OnPlan(p.Gate + p.Out * 0.9f), (p.name ?? "").ToLowerInvariant()
-                    + (hers ? " " + keeperName.ToLowerInvariant() + "'s house " + keeperName.ToLowerInvariant()
-                       : mates ? " " + mateName.ToLowerInvariant() + "'s house " + mateName.ToLowerInvariant() : " neighbour"));
+                    + (living.Count > 0 ? " " + string.Join(" ", living.Select(n => n + "'s house " + n)) : " neighbour"));
             }
             return list;
         }
 
-        /// <summary>Where a point out of doors is, in words: "on the street", "in the corner shop", "by Rose Cottage".</summary>
+        /// <summary>Where a point out of doors is, in words: "on the street", "in the supermarket", "by Rose Cottage".</summary>
         static string StreetWhere(Vector3 world)
         {
             var doc = Street.Doc;
@@ -94,14 +90,14 @@ namespace Together.AI
             if (plot != null)
             {
                 var inside = HousePlan.At(world);
-                string name = plot.shop ? (string.IsNullOrWhiteSpace(plot.name) ? "the corner shop" : plot.name) : plot.name;
+                string name = plot.shop ? (string.IsNullOrWhiteSpace(plot.name) ? "the supermarket" : plot.name) : plot.name;
                 if (plot.shop) return inside != null ? "in " + name : "outside " + name;
                 return inside != null ? "inside " + name + " (someone else's home)" : "by " + name;
             }
             var town = TownWhere(world); if (town != null) return town;
             var big = StreetDoc.Home;
             var m = PlanDoc.Plan(world);
-            if (m.x >= Mathf.Min(big.x0, big.x1) && m.x <= Mathf.Max(big.x0, big.x1) && m.y >= Mathf.Min(big.y0, big.y1) && m.y <= Mathf.Max(big.y0, big.y1)) return "in the garden of the house, outside";
+            if (m.x >= Mathf.Min(big.x0, big.x1) && m.x <= Mathf.Max(big.x0, big.x1) && m.y >= Mathf.Min(big.y0, big.y1) && m.y <= Mathf.Max(big.y0, big.y1)) return "in the yard of the house, outside";
             return "out on the street";
         }
 
@@ -133,7 +129,7 @@ namespace Together.AI
                 var path = new NavMeshPath();
                 NavMesh.CalculatePath(a.position, b.position, NavMesh.AllAreas, path);
                 float len = 0; for (int i = 1; i < path.corners.Length; i++) len += Vector3.Distance(path.corners[i - 1], path.corners[i]);
-                Debug.Log($"[Probe] {label}: from {a.position:0.00} to {b.position:0.00}: {path.status}, {path.corners.Length} corners, {len:0.0} m. Map across the doorway (rows: metres out; columns: side to side, # = walkable):{line}");
+                Debug.Log($"[Probe] {label}: from {a.position:0.00} to {b.position:0.00}: {path.status}, {path.corners.Length} corners, {len:0.0} m. Map across the doorway (rows: meters out; columns: side to side, # = walkable):{line}");
             }
             Measure("as it is");
             foreach (float o in new[] { 0.5f, 0.75f, 1.0f })
@@ -152,23 +148,19 @@ namespace Together.AI
         }
 
         /// <summary>What she is told about the world beyond the front door.</summary>
-        /// <summary>Whether the shop has a co-worker (a body was chosen for them in World Settings).</summary>
-        static bool MateWorks => ShopMate.Instance != null && ShopMate.Instance.Present;
-
         static string StreetSaid()
         {
             if (Street.Doc == null || Street.Root == null)
                 return "This house is the whole world just now: there is no street outside to go out to.";
             var shop = Street.Doc.plots.FirstOrDefault(p => p.shop);
-            string shopName = shop == null ? null : string.IsNullOrWhiteSpace(shop.name) ? "the corner shop" : shop.name;
+            string shopName = shop == null ? null : string.IsNullOrWhiteSpace(shop.name) ? "the supermarket" : shop.name;
             var others = Street.Doc.plots.Where(p => !p.shop).Select(p => p.name).Where(n => !string.IsNullOrWhiteSpace(n)).ToList();
             return "The house stands on a street. You can go out of the front door, through the front gate and along the street, and come home again, on foot (walk_to the front gate, the street"
-                + (shopName != null ? $", {shopName}" : "") + (others.Count > 0 ? ", or a neighbour's gate" : "") + "). "
-                + (shopName != null ? $"{shopName} is a supermarket kept by {Shopkeeper.NameNow}, who lives on the street and keeps shop hours. " : "")
-                + (shopName != null && MateWorks ? $"{ShopMate.NameNow} works there with {Shopkeeper.NameNow} (on the tills, filling the shelves, the trolleys) and lives at {ShopMate.HomeName()}. " : "")
+                + (shopName != null ? $", {shopName}" : "") + (others.Count > 0 ? ", or a neighbor's gate" : "") + "). "
+                + Npc.StreetPeopleSaid(shopName)
                 + (shopName != null && ShopFloor.Current != null ? "Its layout: " + ShopFloor.Current.Guide().Replace("\n", "; ") + ". " : "")
                 + (others.Count > 0 ? "The other houses (" + string.Join(", ", others.Take(6)) + ") are other people's homes: knock and wait, and never go in uninvited. " : "")
-                + "Go out when you have a reason or feel like it (a walk, the shop, to see someone), and say so to whoever you are with. Out of doors, only people near you hear you, and you hear only what is near.";
+                + "Go out when you have a reason or feel like it (a walk, the store, to see someone), and say so to whoever you are with. Out of doors, only people near you hear you, and you hear only what is near.";
         }
 
         /// <summary>Arriving somewhere out of doors: where she is and who is about.</summary>
@@ -177,15 +169,10 @@ namespace Together.AI
             var me = _me.transform.position;
             var sb = new StringBuilder("You are " + StreetWhere(me) + ".");
             var near = People().Where(p => p.transform != null && Vector3.Distance(p.transform.position, me) < 18f).Select(p => p.name).ToList();
-            if (Shopkeeper.Instance != null && Shopkeeper.Instance.Present)
+            foreach (var n in Npc.All)
             {
-                var at = Shopkeeper.Position;
-                if (Vector3.Distance(at, me) < 18f && !near.Contains(Shopkeeper.NameNow)) near.Add(Shopkeeper.NameNow + " (who keeps the corner shop)");
-            }
-            if (ShopMate.Here)
-            {
-                var at = ShopMate.Position;
-                if (Vector3.Distance(at, me) < 18f && !near.Contains(ShopMate.NameNow)) near.Add(ShopMate.NameNow + " (who works at the shop)");
+                if (n == null || !n.Present || Vector3.Distance(n.Position, me) > 18f || near.Contains(n.Name)) continue;
+                near.Add(n.Name + (n.who.job == NpcDoc.Jobs.Keeper ? " (who keeps the supermarket)" : n.who.job == NpcDoc.Jobs.Clerk ? " (who works at the store)" : n.Title.Length > 0 ? " (the " + n.Title + ")" : " (who lives around here)"));
             }
             sb.Append(near.Count > 0 ? " About: " + string.Join(", ", near) + "." : " Nobody is about.");
             return sb.ToString();

@@ -49,6 +49,8 @@ namespace Together.World
         public Volume Grade => _volume;
         /// <summary>The mood of the moment (day, dusk, night, eerie), or null before the moods are found.</summary>
         public string MoodNow => _mood;
+        /// <summary>The light of the world (the looks, and the clock that turns the day), once found.</summary>
+        public MoodController Moods => _moods;
         /// <summary>Glass and water have this frame's sky to mirror.</summary>
         public bool SkyLive => Looks.Now.liveSky && _skyFrame >= Time.frameCount - 1 && RenderSettings.skybox != null && RenderSettings.skybox.HasProperty("_Zenith")
             && Vector4.Distance(Shader.GetGlobalColor("_TgSkyZenith"), RenderSettings.skybox.GetColor("_Zenith")) < 2e-3f;
@@ -93,10 +95,10 @@ namespace Together.World
         {
             if (_moods == null && Time.unscaledTime - _lookedForMoods > 1f) { _lookedForMoods = Time.unscaledTime; _moods = FindFirstObjectByType<MoodController>(); if (_moods != null) _dirty = true; }
             if (_sun == null) FindSun();
-            if (Controls.Down("look_next")) Next();
             string m = _moods != null ? _moods.Current : null;
             if (m != _mood) { _mood = m; _dirty = true; }
             if (_dirty) Apply();
+            else if (_moods != null && _moods.Cycling) SunNow(Looks.Now, _moods.Live);      // (the day turning: the sun moves every frame)
             Eyes();
         }
 
@@ -105,7 +107,7 @@ namespace Together.World
         void Eyes()
         {
             var L = Looks.Now; float target = 0;
-            if (!L.Painted && L.indoors != 0)
+            if (L.indoors != 0)
             {
                 if (Time.unscaledTime > _eyesAt)
                 {
@@ -131,24 +133,14 @@ namespace Together.World
             _skyFrame = Time.frameCount;
         }
 
-        /// <summary>The NEXT LOOK key: the next look, its name in the corner for a moment.</summary>
-        public void Next()
-        {
-            Looks.Step(1);
-            var L = Looks.Now;
-            Toasts.Drop("look");
-            Toasts.Show(new Toasts.Toast { icon = "sparkle", title = "Look: " + L.name, body = L.words, group = "look", seconds = 3.5f });
-        }
-
         void Apply()
         {
             _dirty = false;
             var L = Looks.Now;
-            var mood = _moods != null && _moods.library != null && _moods.Current != null ? _moods.library.Find(_moods.Current) : null;
+            var mood = _moods != null && _moods.library != null ? _moods.Live : null;
 
             // ---- the grade
-            _volume.enabled = !L.Painted; _volume.weight = L.Painted ? 0 : 1;
-            if (!L.Painted)
+            _volume.enabled = true; _volume.weight = 1;
             {
                 _tone.mode.Override(L.tonemap);
                 _adjust.contrast.Override(L.contrast); _adjust.saturation.Override(L.saturation);
@@ -159,7 +151,7 @@ namespace Together.World
                 _vig.intensity.Override(L.vignette); _vig.smoothness.Override(0.45f); _vig.color.Override(Color.black); _vig.center.Override(new Vector2(0.5f, 0.5f)); _vig.rounded.Override(false);
             }
 
-            // ---- the shaders' dials (all nought in Painted)
+            // ---- the shaders' dials
             Shader.SetGlobalVector(LookId, L.shade);
             Shader.SetGlobalVector(Look2Id, L.surface);
             Shader.SetGlobalVector(CelId, L.cel);
@@ -168,25 +160,29 @@ namespace Together.World
             Shader.SetGlobalFloat(SkyAnimeId, L.skyAnime);
 
             // ---- the sun
-            if (_sun != null)
-            {
-                if (L.Painted || L.sun == null)
-                {
-                    _sun.intensity = _sunIntensity; _sun.color = _sunColour; _sun.transform.rotation = _sunTurn; _sun.shadowStrength = _sunStrength;
-                    if (_sunData != null) _sunData.softShadowQuality = _sunSoft;
-                }
-                else
-                {
-                    Color c = mood != null ? mood.sunColor : _sunColour; c /= Mathf.Max(1e-3f, c.maxColorComponent); c = Color.Lerp(c, Color.white, L.sunWhite); c.a = 1;
-                    _sun.color = c; _sun.intensity = L.SunIn(_moods != null ? _moods.Current : null); _sun.shadowStrength = L.shadowStrength;
-                    if (mood != null && mood.sunDir.sqrMagnitude > 0.01f) _sun.transform.rotation = Quaternion.LookRotation(-mood.sunDir.normalized, Vector3.up);
-                    if (_sunData != null) _sunData.softShadowQuality = L.soft;
-                }
-            }
+            SunNow(L, mood);
 
             // ---- the fill light and the exposure: the mood's own, through this look
             if (_moods != null) _moods.Relight();
             LateUpdate();
+        }
+
+        /// <summary>The one light that casts shadows: the sun, or by night the moon, where the moment has it.</summary>
+        void SunNow(Looks.Look L, Mood mood)
+        {
+            if (_sun == null) return;
+            if (L.sun == null)
+            {
+                _sun.intensity = _sunIntensity; _sun.color = _sunColour; _sun.transform.rotation = _sunTurn; _sun.shadowStrength = _sunStrength;
+                if (_sunData != null) _sunData.softShadowQuality = _sunSoft;
+                return;
+            }
+            Color c = mood != null && _moods != null && _moods.LightColour.maxColorComponent > 1e-3f ? _moods.LightColour : mood != null ? mood.sunColor : _sunColour;
+            c /= Mathf.Max(1e-3f, c.maxColorComponent); c = Color.Lerp(c, Color.white, L.sunWhite); c.a = 1;
+            _sun.color = c; _sun.intensity = _moods != null ? _moods.SunIn(L) : L.SunIn(null); _sun.shadowStrength = L.shadowStrength;
+            Vector3 to = mood != null && _moods != null ? _moods.LightDir : Vector3.zero;
+            if (to.sqrMagnitude > 0.01f) _sun.transform.rotation = Quaternion.LookRotation(-to.normalized, Vector3.up);
+            if (_sunData != null) _sunData.softShadowQuality = L.soft;
         }
     }
 }

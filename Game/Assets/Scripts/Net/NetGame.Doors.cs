@@ -46,6 +46,13 @@ namespace Together.Net
             else RequestDoor(door, 0);
         }
 
+        /// <summary>This player's body has run into a door's leaf, going this way: an unlocked one gives way.</summary>
+        public void PushDoor(Door door, Vector3 feet, Vector3 moving)
+        {
+            if (door == null || door.State != 0 || !door.WalkThrough || Time.time - door.askedAt < 0.25f) return;
+            if (door.Pushed(feet, moving)) RequestDoor(door, door.StateWanted(feet));
+        }
+
         bool _doorTestStarted;
 
         /// <summary>Test (-tg-doortest): the player walks through the nearest ordinary door and back; what the door did is logged.</summary>
@@ -131,6 +138,8 @@ namespace Together.Net
             if (_me == null || dt <= 0f) return;
             if (_doorTestStarted && AutoWalkPaused && !_me.GetComponent<CharacterController>().enabled) _me.GetComponent<CharacterController>().enabled = true;
             if (!_doorTestStarted && System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-tg-doortest") >= 0) { _doorTestStarted = true; StartCoroutine(DoorTest()); }
+            if (!_doorPushStarted && System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-tg-doorpush") >= 0) { _doorPushStarted = true; StartCoroutine(DoorPushTest()); }
+            if (_doorPushStarted && AutoWalkPaused && !_me.GetComponent<CharacterController>().enabled && _me.transform.position.y < 20f) _me.GetComponent<CharacterController>().enabled = true;
             Vector3 pos = _me.transform.position;
             // which way this player is going, measured over a twentieth of a second (not frame to frame)
             _doorDt += dt;
@@ -143,21 +152,27 @@ namespace Together.Net
             }
             Vector3 vel = _doorVel;
             var mine = _me.GetComponent<CharacterController>();
+            // everybody a leaf has to go round
+            Door.Bodies.Clear();
+            Door.Bodies.Add((_me.transform, mine != null ? mine.radius * _me.transform.lossyScale.x : 0.25f));
+            foreach (var p in _players.Values) if (p != null) Door.Bodies.Add((p.transform, 0.25f));
+            foreach (var n in Together.Build.Npc.All) if (n != null && n.Present) Door.Bodies.Add((n.transform, 0.25f));
             bool decides = !InRoom || IsHost;
             foreach (var d in Door.All)
             {
                 if (d == null || d.secret || d.worksAnother != null) continue;
                 // the shop's door, locked: whoever walks into it is told when it opens
-                if (d.locked && d.State == 0 && Time.time - _closedToldAt > 8f && Together.Build.Shopkeeper.IsShopDoor(d) && d.InTheWay(pos, vel))
+                if (d.locked && d.State == 0 && Time.time - _closedToldAt > 8f && Together.Build.Npc.IsShopDoor(d) && d.InTheWay(pos, vel))
                 {
                     _closedToldAt = Time.time;
-                    Together.UI.Toasts.Say("door", Together.Build.Shopkeeper.ClosedLine() + " Use on the door knocks.", "shop");
+                    Together.UI.Toasts.Say("door", Together.Build.Npc.ClosedLine() + " Use on the door knocks.", "shop");
                 }
                 // walking into a shut one opens it away from the walker
                 if (d.State == 0 && d.WalkThrough && Time.time - d.askedAt > 0.6f && d.InTheWay(pos, vel))
                     RequestDoor(d, d.StateWanted(pos));
-                // a door open that way lets this player's body through its leaf (it is still swinging as they reach it)
-                bool pass = d.Ajar && !d.Propped;
+                // a door open that way, or on its way open or shut, lets this player's body through its leaf (it swings
+                // ahead of them; only one propped open and standing still is solid)
+                bool pass = d.Ajar && (!d.Propped || d.Moving);
                 if (pass != d.passable && mine != null)
                 {
                     d.passable = pass;
@@ -167,7 +182,7 @@ namespace Together.Net
                 // shut again once nobody is at it
                 if (!decides || d.State == 0 || d.Propped || d.locked) continue;
                 bool someone = d.SomeoneAt(pos);
-                if (!someone && Together.Build.Shopkeeper.RootNow != null && d.SomeoneAt(Together.Build.Shopkeeper.RootNow.position)) someone = true;
+                if (!someone) foreach (var n in Together.Build.Npc.All) if (n != null && n.Present && d.SomeoneAt(n.Position)) { someone = true; break; }
                 if (!someone) foreach (var p in _players.Values) if (p != null && d.SomeoneAt(p.transform.position)) { someone = true; break; }
                 if (someone) { d.clearSince = -1f; continue; }
                 if (d.clearSince < 0f) d.clearSince = Time.time;
@@ -181,12 +196,9 @@ namespace Together.Net
         public void RequestLock(Door door)
         {
             if (door == null) return;
-            if (Together.Build.Shopkeeper.IsHers(door))
+            if (Together.Build.Npc.IsHers(door))
             {
-                string keeper = Together.Build.Shopkeeper.NameNow, mate = Together.Build.ShopMate.NameNow;
-                string line = Together.Build.ShopMate.IsHomeDoor(door) ? $"That is {mate}'s door: only {mate} has the key."
-                    : Together.Build.Shopkeeper.IsShopDoor(door) && Together.Build.ShopMate.Instance != null ? $"That is the shop's door: only {keeper} and {mate} have the keys."
-                    : $"That is {keeper}'s door: only {keeper} has the key.";
+                string line = Together.Build.Npc.KeyLine(door);
                 Together.UI.Toasts.Say("door", line, "lock");
                 return;
             }
@@ -240,7 +252,7 @@ namespace Together.Net
                 int state = r.GetSByte();
                 bool locked = r.GetBool();
                 bool propped = r.AvailableBytes > 0 ? r.GetBool() : state != 0;
-                if (locked != door.locked && !Together.Build.Shopkeeper.IsHers(door)) Together.UI.Toasts.Say("door", locked ? "The host locked a door." : "The host unlocked a door.", "lock");
+                if (locked != door.locked && !Together.Build.Npc.IsHers(door)) Together.UI.Toasts.Say("door", locked ? "The host locked a door." : "The host unlocked a door.", "lock");
                 door.SetLocked(locked);
                 if (state != door.State || propped != door.Propped) door.Set(state, propped);
             }

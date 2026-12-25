@@ -17,8 +17,8 @@ namespace Together.Net
         const float BoxX = 14f, BoxW = 532f, RowH = 38f, FullH = 318f, Cell = 41f, SideW = 42f, SearchH = 34f, FootH = 34f, HeadH = 26f, MatchH = 28f;
         const int RowCount = 12, MostMatches = 6;
 
-        static readonly Color PickPlate = new Color(0.13f, 0.06f, 0.13f, 0.95f), PickLine = new Color(1f, 0.47f, 0.74f, 0.35f), PickHot = new Color(0.98f, 0.33f, 0.66f, 0.85f),
-                              PickSoft = new Color(1f, 1f, 1f, 0.09f), PickInk = new Color(1f, 0.94f, 0.98f), PickFaint = new Color(1f, 0.82f, 0.92f, 0.75f);
+        static readonly Color PickPlate = Together.UI.Look.Solid, PickLine = new Color(1f, 0.47f, 0.74f, 0.35f), PickHot = Together.UI.Look.Hot,
+                              PickSoft = new Color(1f, 1f, 1f, 0.09f), PickInk = Together.UI.Look.Bright, PickFaint = Together.UI.Look.Faint;
 
         bool _full, _searching, _mouseWasLocked, _capturedBefore;
         string _query = "";
@@ -37,7 +37,7 @@ namespace Together.Net
 
         static int _keysFrame = -1;
         /// <summary>The chat box has the keyboard (or had it this very frame: the Esc that shut it isn't the menu's).</summary>
-        public static bool ChatHasKeys => Instance != null && (Instance._typing || _keysFrame == Time.frameCount);
+        public static bool ChatHasKeys => Together.Console.HasKeys || Instance != null && (Instance._typing || _keysFrame == Time.frameCount);
 
         // ---------------------------------------------------------------- opening and closing the box
 
@@ -538,7 +538,7 @@ namespace Together.Net
             if (_shield.gameObject.activeSelf != height > 0) _shield.gameObject.SetActive(height > 0);
             if (height <= 0) return;
             float s = Screen.height / 720f;
-            _shield.anchoredPosition = new Vector2(BoxX, 10f) * s;
+            _shield.anchoredPosition = new Vector2(BoxX, 10f + Together.UI.MiniMap.ChatLift) * s;
             _shield.sizeDelta = new Vector2(BoxW, 38f + height) * s;
         }
     }

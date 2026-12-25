@@ -1,7 +1,10 @@
 // Together: the town's buildings and things, all painted by their own vertices. colour.a: 0 plain; 1..200 a pane of
 // glass (its number decides whether it is lit tonight); 255 a lamp. uv: windows drawn on the plain far-off shapes
 // (x counts bays, y floors; colour.a is then the wall's look: TownFar.hlsl), or x = -2 for roof tiles (y: metres down the
-// slope). TG_DRESS: a far-off building's dress, left out wherever its own walls are drawn (uv1: which building).
+// slope), or (-1, more than 0): a flat panel of a plain wall piece that stands for a thing with a shape of its own (a
+// window and its frame, a shutter, a door, a band): marked, as strongly as uv.y says, in the picture of which way
+// things face, and the ink lines (Shaders/InkOutline) are drawn round the mark. TG_DRESS: a far-off building's dress,
+// left out wherever its own walls are drawn (uv1: which building).
 Shader "Together/Town"
 {
     Properties { [HideInInspector] _Dummy ("", Float) = 0 }
@@ -113,17 +116,22 @@ Shader "Together/Town"
             #pragma multi_compile_local _ TG_DRESS
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "TownFar.hlsl"
-            struct A { float4 p : POSITION; float3 n : NORMAL; float4 d : TEXCOORD1; UNITY_VERTEX_INPUT_INSTANCE_ID };
-            struct V { float4 cs : SV_POSITION; half3 n : TEXCOORD0; };
+            struct A { float4 p : POSITION; float3 n : NORMAL; float2 uv : TEXCOORD0; float4 d : TEXCOORD1; UNITY_VERTEX_INPUT_INSTANCE_ID };
+            struct V { float4 cs : SV_POSITION; half4 n : TEXCOORD0; };
+            float _TgWallMarks;
             V vert(A i)
             {
-                V o; UNITY_SETUP_INSTANCE_ID(i); o.cs = TransformObjectToHClip(i.p.xyz); o.n = TransformObjectToWorldNormal(i.n);
+                V o; UNITY_SETUP_INSTANCE_ID(i); o.cs = TransformObjectToHClip(i.p.xyz); o.n.xyz = TransformObjectToWorldNormal(i.n);
+                // a flat panel standing for a window with its frame, a shutter, a door, a band (uv -1, more than 0):
+                // marked, in the fourth number of this picture, which nothing else reads; the ink lines go round the mark
+                // (see Shaders/InkOutline: facing)
+                o.n.w = _TgWallMarks > 0.5 && i.uv.x < -0.5 && i.uv.x > -1.5 ? saturate(i.uv.y) * 0.5 : 0.0;
             #if defined(TG_DRESS)
                 if (tgDressHidden(i.d)) o.cs = float4(2, 2, 2, 1);
             #endif
                 return o;
             }
-            half4 frag(V i) : SV_Target { return half4(normalize(i.n), 0); }
+            half4 frag(V i) : SV_Target { return half4(normalize(i.n.xyz), i.n.w); }
             ENDHLSL
         }
     }

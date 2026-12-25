@@ -48,6 +48,9 @@ namespace Together.Build
         static string FilePath => Path.Combine(Application.persistentDataPath, "house_layout.json");
 
         public static string NewKey() => "P:" + (_next++) + "_" + UnityEngine.Random.Range(1000, 9999);
+        /// <summary>A key that begins so belongs to something picked out in the land (World/Gather.cs: left lying about, it tidies itself away).</summary>
+        public const string WildMark = "P:w";
+        public static string NewKey(bool wild) => wild ? WildMark + NewKey().Substring(2) : NewKey();
 
         /// <summary>What a key is right now (for undo), or a state saying "as the house was built" if untouched.</summary>
         public static State Current(string key)
@@ -77,6 +80,7 @@ namespace Together.Build
                     else Remove(p);
                     if (share) Together.Games.GamesHub.Removed(s.key, was);      // a chess board's pieces go with it
                 }
+                if (s.key.StartsWith(WildMark)) _states.Remove(s.key);      // (berries come and go by the hundred: nothing needs to remember one that is eaten)
             }
             else
             {
@@ -139,7 +143,7 @@ namespace Together.Build
                 int at = withoutPhoto.IndexOf('@');
                 string model = at < 0 ? withoutPhoto : withoutPhoto.Substring(0, at);
                 var prefab = model == Together.Cooking.Flatpack.Box ? null : Resources.Load<GameObject>("Catalogue/" + model);
-                if (prefab == null && model != Together.Cooking.Flatpack.Box) { Debug.LogWarning("[Build] nothing in the catalogue called " + catalogueId); return null; }
+                if (prefab == null && model != Together.Cooking.Flatpack.Box) { Debug.LogWarning("[Build] nothing in the catalog called " + catalogueId); return null; }
                 go = model == Together.Cooking.Flatpack.Box ? Together.Cooking.Flatpack.Make(catalogueId) : UnityEngine.Object.Instantiate(prefab);
                 if (at >= 0) Colours.Apply(go, withoutPhoto.Substring(at + 1));
                 Together.Phone.PhotoPrints.Apply(go, photo, withoutPhoto);      // (any frame can be given a photo: point at it and press Use)
@@ -150,6 +154,7 @@ namespace Together.Build
             p.label = catalogueId.StartsWith("clone:") && Placed.All.TryGetValue(catalogueId.Substring(6), out var o) ? o.label
                 : Together.Items.UserItems.Is(catalogueId) ? Together.Items.UserItems.Label(catalogueId)
                 : catalogueId.Contains("#photo=") ? "printed photo"
+                : catalogueId.StartsWith("pick_") ? Together.World.Wild.Of(catalogueId)?.name ?? catalogueId.Substring(5).Replace('_', ' ')
                 : catalogueId.Replace('_', ' ').Replace("@", ", ");
             p.Register(key);
             Media.ScreenMirror.AddIfScreen(go);
@@ -161,9 +166,12 @@ namespace Together.Build
             if (!catalogueId.StartsWith("clone:")) Floater.Attach(go, catalogueId);      // lilos, rings, the pool slide
             if (!catalogueId.StartsWith("clone:")) Together.Fly.Balloon.Attach(go, catalogueId);
             if (!catalogueId.StartsWith("clone:")) Together.Fly.Wings.Attach(go, catalogueId);      // wings to wear
+            if (!catalogueId.StartsWith("clone:")) Together.Tricks.Toy.Attach(go, catalogueId);      // a pogo stick, a unicycle
             if (!catalogueId.StartsWith("clone:")) Together.Fly.Shoes.Attach(go, catalogueId);      // shoes to wear
             if (!catalogueId.StartsWith("clone:")) Together.Fly.Gloves.Attach(go, catalogueId);
+            if (!catalogueId.StartsWith("clone:")) Together.Wear.Wearable.Attach(go, catalogueId);
             if (!catalogueId.StartsWith("clone:")) Ride.Attach(go, catalogueId);      // bicycles, boards and scooters
+            if (!catalogueId.StartsWith("clone:")) Together.Park.ParkPiece.Attach(go, catalogueId);      // the skate park's ramps and rails
             if (!catalogueId.StartsWith("clone:")) Openable.Attach(go, Together.Phone.PhotoPrints.Split(catalogueId, out _).Split('@')[0]);      // doors, drawers and lids that open
             if (!catalogueId.StartsWith("clone:")) OpenShapes.Fit(go, Together.Phone.PhotoPrints.Split(catalogueId, out _).Split('@')[0]);      // shelves, tables: things go in and under them
             return p;
@@ -218,10 +226,12 @@ namespace Together.Build
         }
 
         /// <summary>Puts my saved layout back (at the start, and after leaving someone else's room).</summary>
+        /// <summary>My layout has been put back (so what is owed to it can be).</summary>
+        public static bool Loaded { get; private set; }
         public static void LoadMine()
         {
-            ResetToBuilt();
-            if (!File.Exists(FilePath)) return;
+            ResetToBuilt(); Loaded = true;
+            if (!File.Exists(FilePath)) { YourHouse.BringBack(); return; }
             try
             {
                 var saved = JsonUtility.FromJson<Saved>(File.ReadAllText(FilePath));
@@ -231,6 +241,7 @@ namespace Together.Build
                 Together.UI.StartupClock.Mark("your house's layout is in");
             }
             catch (Exception e) { Debug.LogWarning("[Build] couldn't read the saved house: " + e.Message); }
+            YourHouse.BringBack();
         }
 
         // ------------------------------------------------------------------ undo and redo (the host's own changes)

@@ -47,7 +47,7 @@ namespace Together.Fly
             var net = NetGame.Instance;
             if (net != null) foreach (var o in net.Others) if (o != null && o.aboard == key) yield return (o.aboardSpot, o.aboardAt, o.playerName ?? "somebody");
         }
-        public bool Taken(int spot) { foreach (var a in Aboard()) if (a.spot == spot) return true; return false; }
+        public bool Taken(int spot) { foreach (var a in Aboard()) if (a.spot == spot) return true; return Together.Build.Npc.Sits(this, spot); }
         public int HelmSpot => spots.FindIndex(s => s.helm);
         public bool Steered { get { int h = HelmSpot; return h >= 0 && Taken(h); } }
         /// <summary>It is mine to move: I steer it, or nobody does and mine is the game that decides.</summary>
@@ -67,6 +67,20 @@ namespace Together.Fly
             p.x = Mathf.Clamp(p.x, deck.xMin, deck.xMax); p.z = Mathf.Clamp(p.z, deck.yMin, deck.yMax);
             return p;
         }
+
+        // ------------------------------------------------------------------ its own space (a train bends: each of its cars has its own)
+
+        /// <summary>A spot of its own space (across, up, along) in the world, and the other way round.</summary>
+        public virtual Vector3 ToWorld(Vector3 local) => transform.TransformPoint(local);
+        public virtual Vector3 ToLocal(Vector3 world) => transform.InverseTransformPoint(world);
+        /// <summary>Which way it looks at a spot of it (degrees).</summary>
+        public virtual float TurnAt(Vector3 local) => transform.eulerAngles.y;
+        /// <summary>Where somebody who uses it from outside comes in.</summary>
+        public virtual Vector3 Enter(Vector3 local) => Walkable(local, true);
+        /// <summary>Has whoever walks about in it walked out of it (by an open door)?</summary>
+        public virtual bool WalkedOut(Vector3 local) => false;
+        /// <summary>One can jump out over its side.</summary>
+        public virtual bool Leapable => true;
 
         /// <summary>Can I step in, or off, now? Null: yes; else why not.</summary>
         public virtual string NotIn() => Velocity.magnitude > 1.5f ? $"The {label} is moving." : null;
@@ -88,7 +102,7 @@ namespace Together.Fly
         /// <summary>Somewhere to step off to, nearest where I stand and look.</summary>
         public virtual Vector3? Off(Vector3 local, float yaw)
         {
-            var fwd = Quaternion.Euler(0, yaw, 0) * Vector3.forward; var here = transform.TransformPoint(local);
+            var fwd = Quaternion.Euler(0, yaw, 0) * Vector3.forward; var here = ToWorld(local);
             Vector3? best = null; float score = float.MaxValue;
             float hx = deck.width / 2 + Reach, hz = deck.height / 2 + Reach;
             for (int k = 0; k < 16; k++)
@@ -104,6 +118,32 @@ namespace Together.Fly
                 if (!free) continue;
                 float sc = (g - here).magnitude - Vector3.Dot((g - here).normalized, fwd) * 1.2f + (wet ? 6f : 0);
                 if (sc < score) { score = sc; best = g + Vector3.up * 0.04f; }
+            }
+            return best;
+        }
+
+        /// <summary>Where someone jumping out lands just past the side (in the air if it is up there): the nearest way
+        /// out from where they stand that nothing of it is in the way of, leaning towards where they look.</summary>
+        public Vector3 Over(Vector3 from, float yaw)
+        {
+            var fwd = Quaternion.Euler(0, yaw, 0) * Vector3.forward; var chest = from + Vector3.up * 1.0f;
+            Vector3 best = from; float score = float.MaxValue;
+            foreach (float past in new[] { 0.5f, 0.9f, 1.4f })      // (how far past the deck's edge: its sides may stand out beyond it)
+            for (int k = 0; k < 32; k++)
+            {
+                float hx = deck.width / 2 + past, hz = deck.height / 2 + past;
+                var d = new Vector3(Mathf.Cos(k * Mathf.PI / 16), 0, Mathf.Sin(k * Mathf.PI / 16));
+                float s = Mathf.Min(Mathf.Abs(d.x) > 0.01f ? hx / Mathf.Abs(d.x) : 99, Mathf.Abs(d.z) > 0.01f ? hz / Mathf.Abs(d.z) : 99);
+                var w = transform.TransformPoint(new Vector3(deck.center.x, floor, deck.center.y) + d * s) + Vector3.up * 0.05f;
+                bool free = true;
+                foreach (var c in Physics.OverlapCapsule(w + Vector3.up * 0.3f, w + Vector3.up * 1.6f, 0.3f, ~0, QueryTriggerInteraction.Ignore))
+                    if (!(c is CharacterController) && c.GetComponentInParent<RemotePlayer>() == null) { free = false; break; }
+                bool clear = true; var to = w + Vector3.up * 1.0f;
+                foreach (var h in Physics.RaycastAll(chest, to - chest, (to - chest).magnitude, ~0, QueryTriggerInteraction.Ignore))
+                    if (!(h.collider is CharacterController) && h.collider.GetComponentInParent<RemotePlayer>() == null && h.collider.GetComponentInParent<FirstPersonController>() == null) { clear = false; break; }
+                var off = w - from; off.y = 0;
+                float sc = off.magnitude - Vector3.Dot(off.normalized, fwd) * 1.2f + (clear ? 0 : 8) + (free ? 0 : 30);
+                if (sc < score) { score = sc; best = w; }
             }
             return best;
         }

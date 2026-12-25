@@ -295,10 +295,12 @@ namespace Together.Player
         /// <summary>The AI lets go of what it holds (it drops where it is).</summary>
         public System.Collections.IEnumerator AiDrop()
         {
+            _aiGentle = true;      // (put down, not thrown: the hand opening must not count as a swing)
             _testGrip = false;
             yield return new WaitForSeconds(0.4f);
-            _testUsing = false;
+            _testUsing = false; _aiGentle = false;
         }
+        bool _aiGentle;
 
         bool _weight, _twoHands;
         Vector3 _gripLocal;
@@ -351,7 +353,7 @@ namespace Together.Player
             Carried = best;
             _heldRight = right;
             var b = best.Bounds;
-            _heavy = IsHeavy(b) || (best.catalogueId ?? "").StartsWith("chess_") || (best.catalogueId ?? "").StartsWith("delivery_crate") || (best.catalogueId ?? "").StartsWith("wheelie_bin");      // (a crate of shopping is dragged, and what is in it goes with it)      // giant chess pieces are pushed and dragged, not lifted
+            _heavy = !Together.Wear.Wearables.Strong && IsHeavy(b) || (best.catalogueId ?? "").StartsWith("chess_") || (best.catalogueId ?? "").StartsWith("delivery_crate") || (best.catalogueId ?? "").StartsWith("wheelie_bin");      // (a crate of shopping is dragged, and what is in it goes with it)      // giant chess pieces are pushed and dragged, not lifted
             _grabPos = best.transform.position;
             _grabRot = best.transform.rotation;
             var me = transform;
@@ -524,7 +526,7 @@ namespace Together.Player
             foreach (var c in _offColliders) if (c != null) c.enabled = true;
             // nobody throws a dumbbell far, or a cast-iron pan as far as a cushion
             float heft = Stuff.Mass(p, p.Bounds);
-            StartFlight(p, Vector3.ClampMagnitude(_quickThrow ?? _handVelocity, _weight ? 2.5f : Mathf.Lerp(12f, 3.5f, Mathf.Clamp01((heft - 1f) / 11f))));
+            StartFlight(p, Together.Wear.Wearables.Throw * Vector3.ClampMagnitude(_aiGentle ? Vector3.zero : _quickThrow ?? _handVelocity, _weight ? 2.5f : Mathf.Lerp(12f, 3.5f, Mathf.Clamp01((heft - 1f) / 11f))));
             _quickThrow = null;
             // let go mid-swing, it goes on turning the way it was swinging
             if (_flying != null && !_weight && _hang > 0.01f && _armLen > 0.01f)
@@ -743,7 +745,7 @@ namespace Together.Player
         {
             var list = new List<Placed>();
             if (p == null) return list;
-            var spaces = CornerShop.Spaces(p.gameObject);
+            var spaces = Supermarket.Spaces(p.gameObject);
             foreach (var other in Placed.All.Values)
             {
                 if (other == null || other == p || !other.gameObject.activeInHierarchy) continue;
@@ -775,8 +777,8 @@ namespace Together.Player
             if (net == null) return;
             var people = new System.Collections.Generic.List<(byte id, Vector3 head, Vector3 feet)>();
             foreach (var other in net.Others) if (other != null) people.Add((other.id, other.HeadAnchor.position, other.transform.position));
-            // the shopkeeper can be slapped like anyone else
-            if (Together.Build.Shopkeeper.HeadNow != null) people.Add((Together.Build.Shopkeeper.Id, Together.Build.Shopkeeper.HeadNow.position, Together.Build.Shopkeeper.RootNow.position));
+            // the street's people can be slapped like anyone else
+            foreach (var n in Together.Build.Npc.Bodies) people.Add((n.Id, n.Head.position, n.transform.position));
             foreach (var (id, head, feet) in people)
             {
                 // the head, or anywhere on the body (a line from the hips to the neck)
@@ -944,7 +946,7 @@ namespace Together.Player
             {
                 var at = transform.position + transform.forward * 1.5f;
                 var shelf = HouseLayout.Spawn("cube_shelf", "P:test_shelf");
-                if (shelf == null) Debug.Log("[Hands] test shelf: no cube_shelf in the catalogue");
+                if (shelf == null) Debug.Log("[Hands] test shelf: no cube_shelf in the catalog");
                 else
                 {
                     shelf.transform.position = at + Vector3.up * 30f;      // (out of everything's way)

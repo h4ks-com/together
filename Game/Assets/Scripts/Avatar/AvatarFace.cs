@@ -483,7 +483,7 @@ namespace Together.Avatars
             {
                 var said = new List<string>();
                 if (best.okEyes) said.Add($"eyes with openings (iris {best.eyes[0].r * 1000:0.0} mm across the half, opening {(best.eyes[0].u1 - best.eyes[0].u0) * 1000:0.0} by {best.eyes[0].hmax * 1000:0.0} mm, {best.eyes[0].bowl.Count} points of white behind)");
-                else if (best.eyesFound) said.Add("iris discs but no clear opening round them");
+                else if (best.eyesFound) said.Add("iris discs but no clear opening around them");
                 else said.Add("no eyes");
                 said.Add(best.okMouth ? $"a mouth {best.hw * 2000:0.0} mm wide with {best.cavity.Count} points inside ({string.Join(", ", best.inmouth.Values.OrderBy(x => x))})" : "no mouth");
                 notes.Add($"in {where}: " + string.Join(", ", said));

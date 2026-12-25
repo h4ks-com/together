@@ -47,7 +47,13 @@ namespace Together.World
         /// <summary>How much this mood has of a sunlight effect: all by day, more at dusk, none at night or in the eerie mood.</summary>
         static float ByMood(float dusk)
         {
-            switch (Mood)
+            // (with the day turning there is some of each look at once)
+            var moods = LookRig.Instance != null ? LookRig.Instance.Moods : null;
+            return moods != null ? moods.Blend(m => ByMood(m, dusk)) * moods.SunInSky : ByMood(Mood, dusk);
+        }
+        static float ByMood(string mood, float dusk)
+        {
+            switch (mood)
             {
                 case "night": case "eerie": return 0f;
                 case "dusk": return dusk;
@@ -146,7 +152,7 @@ namespace Together.World
                 });
                 var sky = Small("_TgRaysSky"); var a = Small("_TgRaysA"); var b = Small("_TgRaysB");
                 Vector4 At(float smear) => new Vector4(sunAt.x, sunAt.y, smear, 0);
-                Draw(rg, "Together Rays: sky round the sun", res.activeColorTexture, sky, 0, At(0), Vector4.zero, 0, false, true, res);
+                Draw(rg, "Together Rays: sky around the sun", res.activeColorTexture, sky, 0, At(0), Vector4.zero, 0, false, true, res);
                 Draw(rg, "Together Rays: long smear", sky, a, 1, At(0.9f), Vector4.zero, 1, false, false, res);
                 Draw(rg, "Together Rays: short smear", a, b, 1, At(0.9f / 24f), Vector4.zero, 2, false, false, res);
                 Draw(rg, "Together Rays: add", b, res.activeColorTexture, 2, At(0), tint, 3, true, false, res);
@@ -183,16 +189,20 @@ namespace Together.World
 
         /// <summary>The flare, made here (nothing to load): a soft glow and a thin halo round the sun, a long streak across it, and
         /// a chain of six-sided ghosts and soft discs through the middle of the picture, warm near the sun and cool far from it.</summary>
+        /// <remarks>How Unity reads the two numbers (LensFlareCommonSRP, LensFlareCommon.hlsl): edgeOffset 1 fades from the very middle
+        /// to the rim, edgeOffset 0 is a flat disc with a hard rim; the fade is raised to e^(4 × (1 − fallOff)), so a low fallOff is a
+        /// tight point and fallOff 1 a straight fade. The glow and the streak fade all the way (they were flat plates at dusk); the
+        /// core and the ghosts keep crisp rims on purpose.</remarks>
         static LensFlareDataSRP MakeFlare()
         {
             var d = ScriptableObject.CreateInstance<LensFlareDataSRP>();
             d.name = "Sun flare (anime look)"; d.hideFlags = HideFlags.HideAndDontSave;
             LensFlareDataElementSRP E(SRPLensFlareType type, float pos, float scale, float intensity, Color tint)
                 => new LensFlareDataElementSRP { flareType = type, position = pos, uniformScale = scale, localIntensity = intensity, tint = tint, modulateByLightColor = true, blendMode = SRPLensFlareBlendMode.Additive };
-            var glow = E(SRPLensFlareType.Circle, 0f, 7f, 0.35f, new Color(1f, 0.92f, 0.8f, 1f)); glow.fallOff = 0.15f; glow.edgeOffset = 0f;
+            var glow = E(SRPLensFlareType.Circle, 0f, 7f, 0.35f, new Color(1f, 0.92f, 0.8f, 1f)); glow.fallOff = 0.7f; glow.edgeOffset = 1f;
             var core = E(SRPLensFlareType.Circle, 0f, 1.6f, 0.9f, new Color(1f, 0.98f, 0.92f, 1f)); core.fallOff = 0.6f; core.edgeOffset = 0.2f;
             var halo = E(SRPLensFlareType.Ring, 0f, 11f, 0.14f, new Color(0.85f, 0.95f, 1f, 1f)); halo.ringThickness = 0.035f; halo.fallOff = 0.5f;
-            var streak = E(SRPLensFlareType.Circle, 0f, 1f, 0.32f, new Color(1f, 0.93f, 0.85f, 1f)); streak.sizeXY = new Vector2(26f, 0.16f); streak.fallOff = 0.25f; streak.edgeOffset = 0f;
+            var streak = E(SRPLensFlareType.Circle, 0f, 1f, 0.42f, new Color(1f, 0.93f, 0.85f, 1f)); streak.sizeXY = new Vector2(26f, 0.16f); streak.fallOff = 0.72f; streak.edgeOffset = 1f;
             var hexes = E(SRPLensFlareType.Polygon, 0.3f, 1.1f, 0.16f, Color.white); hexes.sideCount = 6; hexes.sdfRoundness = 0.12f; hexes.fallOff = 0.7f; hexes.edgeOffset = 0.06f;
             hexes.allowMultipleElement = true; hexes.count = 5; hexes.distribution = SRPLensFlareDistribution.Uniform; hexes.lengthSpread = 1.3f;
             var grad = new Gradient(); grad.SetKeys(new[] { new GradientColorKey(new Color(1f, 0.75f, 0.45f), 0f), new GradientColorKey(new Color(1f, 0.55f, 0.85f), 0.5f), new GradientColorKey(new Color(0.45f, 0.85f, 1f), 1f) },

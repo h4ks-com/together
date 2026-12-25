@@ -27,8 +27,8 @@ namespace Together.UI
         /// <summary>For checking: the last time it was up, from first to last, in words.</summary>
         public static string LastTold { get; private set; }
 
-        static readonly Color Ink = new Color(1.00f, 0.84f, 0.96f), Shade = new Color(0.16f, 0.03f, 0.14f, 0.9f);
-        static readonly Color Track = new Color(0.42f, 0.17f, 0.40f, 0.78f), Fill = new Color(1.00f, 0.62f, 0.86f, 1f);
+        static readonly Color Ink = Look.Ink, Shade = Look.Shade;
+        static readonly Color Track = Look.Row, Fill = Look.Edge;
         const float FadeTime = 0.7f, GiveUpOnPeople = 30f, GiveUpOnHouse = 25f;
 
         Canvas _canvas; CanvasGroup _group; RawImage _backdrop; Text _title, _line; RectTransform _fill;
@@ -101,7 +101,7 @@ namespace Together.UI
             bool things = Together.Items.UserItems.Loading == 0 || up > GiveUpOnPeople;      // (things in the house made from their files)
             bool mine = net == null || !net.AvatarLoading;
             string coming = net != null ? net.Arriving() : null;
-            if (coming == null) coming = Shopkeeper.Loading ? Shopkeeper.NameNow : ShopMate.Loading ? ShopMate.NameNow : null;
+            if (coming == null) coming = Npc.LoadingName;
             bool people = mine && (coming == null || _islandAt >= 0 && up - _islandAt > GiveUpOnPeople);
             if (people && _peopleAt < 0 && house) _peopleAt = up;
 
@@ -133,7 +133,7 @@ namespace Together.UI
                 Debug.Log("[Loading] " + LastTold);
                 var others = net != null ? net.Others.Where(o => o != null).ToList() : new System.Collections.Generic.List<RemotePlayer>();
                 Debug.Log($"[Loading] then: the island {(Together.Town.Town.Ready ? "stands" : "DOES NOT STAND")} ({Together.Town.Town.Progress * 100:0}%), my body {(net != null && net.MyBody != null ? "in" : "NOT IN")}, " +
-                    $"{others.Count(o => o.body != null)} of {others.Count} others with theirs ({string.Join(", ", others.Select(o => o.playerName))}), the shopkeeper's {(Shopkeeper.BodyNow != null ? "in" : "not in")}; the street {Street.Fingerprint()}; the bar at {_bar * 100:0}%");
+                    $"{others.Count(o => o.body != null)} of {others.Count} others with theirs ({string.Join(", ", others.Select(o => o.playerName))}), {Npc.Bodies.Count()} of the street's people with theirs; the street {Street.Fingerprint()}; the bar at {_bar * 100:0}%");
             }
             if (_fading)
             {

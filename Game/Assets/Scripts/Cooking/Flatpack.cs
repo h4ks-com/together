@@ -100,7 +100,7 @@ namespace Together.Cooking
                     p.transform.localRotation = Quaternion.Euler(0, 180f, 0);
                 }
                 string name = Wares.NameOf(cid) ?? cid;
-                CornerShop.Words(go.transform, name.Length > 22 ? name.Substring(0, 21) + "…" : name, go.transform.TransformPoint(new Vector3(lx + lw * 0.25f, size.y + 0.004f, lz)),
+                Supermarket.Words(go.transform, name.Length > 22 ? name.Substring(0, 21) + "…" : name, go.transform.TransformPoint(new Vector3(lx + lw * 0.25f, size.y + 0.004f, lz)),
                     Quaternion.Euler(90f, 0, 0), Mathf.Min(0.022f, ld * 0.16f), new Color(0.2f, 0.16f, 0.12f));
             }
             return go;
@@ -352,6 +352,31 @@ namespace Together.Cooking
             b = t != null ? t.EncodeToPNG() : null;
             if (t != null) Object.Destroy(t);
             return _png[cid] = b;
+        }
+
+        static readonly Dictionary<string, byte[]> _trim = new Dictionary<string, byte[]>();
+        /// <summary>The picture cut down to the thing in it, square, with a little air round it: an animal's is small
+        /// in the middle of its picture (a crow fills a fifth of it), too small to know it by on a pet's tile in the
+        /// Pets app. Null if there is no picture, or nothing in it.</summary>
+        public static byte[] PngTrim(string cid)
+        {
+            if (string.IsNullOrEmpty(cid)) return null;
+            if (_trim.TryGetValue(cid, out var b)) return b;
+            var t = Read(cid, 256); b = null;
+            if (t != null)
+            {
+                var px = t.GetPixels32(); int w = t.width, h = t.height, x0 = w, x1 = -1, y0 = h, y1 = -1;
+                for (int y = 0; y < h; y++) for (int x = 0; x < w; x++) if (px[y * w + x].a > 24) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+                if (x1 >= x0)
+                {
+                    int side = Mathf.Max(x1 - x0 + 1, y1 - y0 + 1); side += Mathf.Max(4, side / 10) * 2;
+                    int ox = (x0 + x1 + 1 - side) / 2, oy = (y0 + y1 + 1 - side) / 2; var cut = new Color32[side * side];
+                    for (int y = 0; y < side; y++) for (int x = 0; x < side; x++) { int sx = ox + x, sy = oy + y; cut[y * side + x] = sx >= 0 && sx < w && sy >= 0 && sy < h ? px[sy * w + sx] : new Color32(0, 0, 0, 0); }
+                    var c = new Texture2D(side, side, TextureFormat.RGBA32, false); c.SetPixels32(cut); c.Apply(); b = c.EncodeToPNG(); Object.Destroy(c);
+                }
+                Object.Destroy(t);
+            }
+            return _trim[cid] = b;
         }
 
         static Texture2D Read(string cid, int size)

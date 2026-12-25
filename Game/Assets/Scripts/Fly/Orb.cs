@@ -23,16 +23,18 @@ namespace Together.Fly
         public static float Across(float charge, bool outside) { float d = Smallest * Mathf.Pow(Biggest / Smallest, Mathf.Clamp01(charge / Longest)); return outside ? d : Mathf.Min(d, 1.1f); }
         /// <summary>0 for the smallest, 1 for the biggest.</summary>
         public static float Power(float across) => Mathf.Clamp01(Mathf.Log(Mathf.Max(across, Smallest) / Smallest) / Mathf.Log(Biggest / Smallest));
-        public static Vector3 Palms(Transform root, float size) => root.position + (Vector3.up * 1.16f + root.forward * 0.36f) * size;
+        /// <summary>Between the palms, before the chest: as high and as far out as this person's own body (eye: how high
+        /// their eyes are at their own size), so a fairy holds it at a fairy's chest and throws it from there.</summary>
+        public static Vector3 Palms(Transform root, float size, float eye) => root.position + (Vector3.up * 0.773f + root.forward * 0.24f) * (Mathf.Clamp(eye, 0.1f, 5f) * size);
         /// <summary>Its middle: between the palms, then (too big for them) up and ahead of them, the way ahead still clear to see.</summary>
-        public static Vector3 Centre(Transform root, float size, float r) => Palms(root, size) + root.forward * (r * 0.6f) + Vector3.up * (Mathf.Max(0, r - 0.1f) * 1.3f);
+        public static Vector3 Centre(Transform root, float size, float eye, float r) => Palms(root, size, eye) + root.forward * (r * 0.6f) + Vector3.up * (Mathf.Max(0, r - 0.1f) * 1.3f);
 
         byte _by; float _across, _t; Vector3 _way, _ahead; string _look; Starheart _light; bool _metMe, _done; readonly HashSet<Avatars.AvatarBody> _met = new HashSet<Avatars.AvatarBody>();
         public float Wide => _across; public byte By => _by; public Vector3 Way => _way;
 
         public static void Throw(FirstPersonController me, float charge, Vector3 toward)
         {
-            float across = Across(charge, Ride.Outside(me.transform.position)); var at = Centre(me.transform, me.Size, across / 2); var way = (toward - at).normalized; var net = NetGame.Instance; byte id = net != null ? (byte)net.MyId : (byte)0;
+            float across = Across(charge, Ride.Outside(me.transform.position)); var at = Centre(me.transform, me.Size, me.eyeHeight, across / 2); var way = (toward - at).normalized; var net = NetGame.Instance; byte id = net != null ? (byte)net.MyId : (byte)0;
             var ahead = Vector3.ProjectOnPlane(toward - me.transform.position, Vector3.up); ahead = ahead.sqrMagnitude > 0.04f ? ahead.normalized : me.transform.forward; Fly(id, at, way, across, StreakLook.Mine, ahead); string F(float v) => v.ToString("0.###", CultureInfo.InvariantCulture);
             if (net != null && net.InRoom) net.SendEnvelope(NetGame.Everyone, Envelope, string.Join(" ", new[] { at.x, at.y, at.z, way.x, way.y, way.z, across, ahead.x, ahead.z }.Select(F)) + " " + StreakLook.Mine);
             Debug.Log($"[Orb] thrown after {charge:0.0} s: {across:0.00} m across, from {at}");
@@ -106,11 +108,12 @@ namespace Together.Fly
                     else if (me.Hurl(v, $"was sent flying by {who}'s ball of light")) { if (net != null && net.InRoom) net.SendEnvelope(NetGame.Everyone, "orb.hit", _by.ToString()); Hit?.Invoke(_by, _across, who); }
                 }
             }
-            foreach (var body in new[] { Shopkeeper.BodyNow, ShopMate.BodyNow })
+            foreach (var person in Npc.Bodies)
             {
+                var body = person.BodyNow;
                 if (body == null || _met.Contains(body)) continue; var mid = body.transform.position + Vector3.up * 0.9f; var near = Nearest(a, b, mid); if ((mid - near).magnitude > r + 0.45f || Safe(near, mid)) continue;
                 _met.Add(body); var v = Vector3.ClampMagnitude(Shove(near, mid, out _), 8f); if (body.Flop(v, Vector3.Cross(Vector3.up, v).normalized * 5f)) StartCoroutine(UpAgain(body)); else body.Flinch(v);
-                if (body == Shopkeeper.BodyNow) Shopkeeper.KnockedOver(_by);
+                person.KnockedOver(_by);
             }
         }
         static IEnumerator UpAgain(Avatars.AvatarBody body) { yield return new WaitForSeconds(3f); if (body != null) body.GetUp(); }

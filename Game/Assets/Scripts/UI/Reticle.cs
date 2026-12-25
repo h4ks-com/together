@@ -53,7 +53,7 @@ namespace Together.UI
 
         void Start()
         {
-            var canvasGo = new GameObject("Centre pointer", typeof(RectTransform));
+            var canvasGo = new GameObject("Center pointer", typeof(RectTransform));
             canvasGo.transform.SetParent(transform, false);
             var canvas = canvasGo.AddComponent<Canvas>();
             canvas.renderMode = RenderMode.ScreenSpaceOverlay;
@@ -73,9 +73,9 @@ namespace Together.UI
                 return img;
             }
             // (a dark copy under each white mark keeps it visible against a bright wall or window)
-            _ringShade = Img(canvasGo.transform, "Ring shade", "ring", new Color(0, 0, 0, 0.35f), 30);
+            _ringShade = Img(canvasGo.transform, "Ring shade", "ring", new Color(Look.Shade.r, Look.Shade.g, Look.Shade.b, 0.45f), 30);
             _ring = Img(canvasGo.transform, "Ring", "ring", Color.white, 26);
-            _dotShade = Img(canvasGo.transform, "Dot shade", "disc", new Color(0, 0, 0, 0.5f), 9);
+            _dotShade = Img(canvasGo.transform, "Dot shade", "disc", new Color(Look.Shade.r, Look.Shade.g, Look.Shade.b, 0.6f), 9);
             _dot = Img(canvasGo.transform, "Dot", "disc", Color.white, 6);
 
             Text Txt(Transform parent, int size, TextAnchor anchor)
@@ -93,14 +93,14 @@ namespace Together.UI
                 label.transform.SetParent(canvasGo.transform, false);
                 var row = _rows[i] = new Row { root = (RectTransform)label.transform };
                 row.root.anchorMin = row.root.anchorMax = new Vector2(0.5f, 0.5f); row.root.pivot = new Vector2(0.5f, 1f);
-                var pill = Img(label.transform, "Pill", "plate", new Color(0.30f, 0.05f, 0.25f, 0.78f), 10);
+                var pill = Img(label.transform, "Pill", "plate", Look.Plate, 10);
                 pill.rectTransform.anchorMin = Vector2.zero; pill.rectTransform.anchorMax = Vector2.one; pill.rectTransform.offsetMin = pill.rectTransform.offsetMax = Vector2.zero;
-                row.cap = Img(label.transform, "Key", "plate", new Color(0.98f, 0.33f, 0.66f), 10);
+                row.cap = Img(label.transform, "Key", "plate", Look.Hot, 10);
                 row.hand = Img(label.transform, "Hand", "hand", Color.white, 24);
                 row.capText = Txt(row.cap.transform, 19, TextAnchor.MiddleCenter);
                 row.capText.rectTransform.anchorMin = Vector2.zero; row.capText.rectTransform.anchorMax = Vector2.one; row.capText.rectTransform.offsetMin = row.capText.rectTransform.offsetMax = Vector2.zero;
                 row.words = Txt(label.transform, 21, TextAnchor.MiddleLeft);
-                row.words.color = new Color(1f, 0.9f, 0.97f);
+                row.words.color = Look.Bright;
                 label.SetActive(false);
             }
             var scaler = canvasGo.AddComponent<CanvasScaler>();
@@ -120,6 +120,7 @@ namespace Together.UI
             var me = Together.Media.Radio.LocalPlayer();
             bool aiming = me != null && !me.aiDriven && Cursor.lockState == CursorLockMode.Locked && !FirstPersonController.PointerMode && !BuildMode.Active && !me.inputCaptured;
             if (!aiming) { Show(false); Word = null; return; }
+            if (Aim.ScopeUp) { Show(false); return; }      // (a scope has its own cross lines)
             Show(true);
 
             if (Time.unscaledTime >= _next)
@@ -172,11 +173,17 @@ namespace Together.UI
             hands = false;
             if (me.Seated) return "";
             if (me.PersonAhead() != null) return "hug";
+            var beast = Together.Animals.Creature.Pointed(me, me.LookingAt(out var past) ? past.distance : float.MaxValue);
+            if (beast != null) return beast.word != null ? beast.word(me) : "stroke";
+            var fishWord = Together.Animals.FishKeep.WordHeld(me);
+            if (fishWord != null) return fishWord;
             var held = Holder.Current;
             const string letGo = "release";
             bool pushing = Together.Build.ShopTrolley.Mine != null;      // (Use on anything without its own use lets go)
             if (!me.LookingAt(out var hit)) return pushing ? letGo : held != null ? "place" : null;
             var col = hit.collider;
+            var tank = col.GetComponentInParent<Together.Animals.FishTank>();
+            if (tank != null) return tank.Word();
             var tool = col.GetComponentInParent<Tool>();
             if (tool != null) return "take";
             var rack = col.GetComponentInParent<Rack>();
@@ -213,7 +220,7 @@ namespace Together.UI
             {
                 door = door.Target;
                 if (door.secret) return null;
-                if (door.locked) return Together.Build.Shopkeeper.IsHers(door) ? Together.Build.Shopkeeper.DoorWord(door) : "locked";
+                if (door.locked) return Together.Build.Npc.IsHers(door) ? Together.Build.Npc.DoorWord(door) : "locked";
                 return "";
             }
             if (pushing) return letGo;

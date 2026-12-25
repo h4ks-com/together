@@ -18,7 +18,7 @@
   },
   {
    "id": "larder",
-   "name": "Tins, jars, baking & spices"
+   "name": "Cans, jars, baking & spices"
   },
   {
    "id": "fresh",
@@ -50,7 +50,7 @@
   },
   {
    "id": "snacks",
-   "name": "Snacks & sweets"
+   "name": "Snacks & candies"
   },
   {
    "id": "xmas",
@@ -360,7 +360,7 @@
   },
   {
    "id": "flour",
-   "name": "plain flour",
+   "name": "all-purpose flour",
    "aisle": "larder",
    "origin": "",
    "kind": "carb",
@@ -620,7 +620,7 @@
   },
   {
    "id": "spaghetti_wholewheat",
-   "name": "wholewheat penne",
+   "name": "whole wheat penne",
    "aisle": "rice",
    "origin": "",
    "kind": "carb",
@@ -943,7 +943,7 @@
   },
   {
    "id": "dried_chillies",
-   "name": "dried chillies",
+   "name": "dried chilies",
    "aisle": "china",
    "origin": "china",
    "kind": "spice",
@@ -977,7 +977,7 @@
   },
   {
    "id": "chilli_bean_paste",
-   "name": "chilli bean paste",
+   "name": "chili bean paste",
    "aisle": "china",
    "origin": "china",
    "kind": "sauce",
@@ -1028,7 +1028,7 @@
   },
   {
    "id": "chilli_oil",
-   "name": "chilli crisp oil",
+   "name": "chili crisp oil",
    "aisle": "china",
    "origin": "china",
    "kind": "sauce",
@@ -1096,7 +1096,7 @@
   },
   {
    "id": "cornflour",
-   "name": "cornflour",
+   "name": "cornstarch",
    "aisle": "larder",
    "origin": "",
    "kind": "carb",
@@ -1108,7 +1108,7 @@
    "cooked": "#F2EAD6",
    "seconds": 20,
    "flags": "s",
-   "native": "Cornflour",
+   "native": "Cornstarch",
    "brand": "Robin's"
   },
   {
@@ -1368,7 +1368,7 @@
   },
   {
    "id": "desiccated_coconut",
-   "name": "desiccated coconut",
+   "name": "shredded coconut",
    "aisle": "brazil",
    "origin": "brazil",
    "kind": "sweet",
@@ -1963,7 +1963,7 @@
   },
   {
    "id": "self_raising_flour",
-   "name": "self-raising flour",
+   "name": "self-rising flour",
    "aisle": "larder",
    "origin": "",
    "kind": "carb",
@@ -1975,7 +1975,7 @@
    "cooked": "#E8C98F",
    "seconds": 60,
    "flags": "",
-   "native": "Self-raising flour",
+   "native": "Self-rising flour",
    "brand": "Robin's"
   },
   {
@@ -1997,7 +1997,7 @@
   },
   {
    "id": "icing_sugar",
-   "name": "icing sugar",
+   "name": "powdered sugar",
    "aisle": "larder",
    "origin": "",
    "kind": "sweet",
@@ -2009,7 +2009,7 @@
    "cooked": "#FFFFFF",
    "seconds": 10,
    "flags": "s",
-   "native": "Icing sugar",
+   "native": "Powdered sugar",
    "brand": "Hollybrook"
   },
   {
@@ -2031,7 +2031,7 @@
   },
   {
    "id": "yeast",
-   "name": "dried yeast",
+   "name": "dry yeast",
    "aisle": "larder",
    "origin": "",
    "kind": "spice",
@@ -2043,7 +2043,7 @@
    "cooked": "#E8D8A8",
    "seconds": 3,
    "flags": "s",
-   "native": "Fast-action yeast",
+   "native": "Instant yeast",
    "brand": "Marsh Lane"
   },
   {
@@ -2269,7 +2269,7 @@
   },
   {
    "id": "chicken_stock",
-   "name": "chicken stock cubes",
+   "name": "chicken bouillon cubes",
    "aisle": "larder",
    "origin": "",
    "kind": "sauce",
@@ -2281,12 +2281,12 @@
    "cooked": "#D8A848",
    "seconds": 3,
    "flags": "s",
-   "native": "Chicken stock cubes",
+   "native": "Chicken bouillon cubes",
    "brand": "Marsh Lane"
   },
   {
    "id": "veg_stock",
-   "name": "vegetable stock cubes",
+   "name": "vegetable bouillon cubes",
    "aisle": "larder",
    "origin": "",
    "kind": "sauce",
@@ -2298,7 +2298,7 @@
    "cooked": "#B8A850",
    "seconds": 3,
    "flags": "s",
-   "native": "Vegetable stock cubes",
+   "native": "Vegetable bouillon cubes",
    "brand": "Marsh Lane"
   },
   {
@@ -2371,7 +2371,7 @@
   },
   {
    "id": "tomato_puree",
-   "name": "tomato purée",
+   "name": "tomato paste",
    "aisle": "larder",
    "origin": "",
    "kind": "sauce",
@@ -2383,7 +2383,7 @@
    "cooked": "#B02818",
    "seconds": 5,
    "flags": "s",
-   "native": "Tomato purée",
+   "native": "Tomato paste",
    "brand": "Hollybrook"
   },
   {
@@ -2422,7 +2422,7 @@
   },
   {
    "id": "sweetcorn",
-   "name": "sweetcorn",
+   "name": "corn",
    "aisle": "larder",
    "origin": "",
    "kind": "veg",
@@ -2434,7 +2434,7 @@
    "cooked": "#E8B820",
    "seconds": 15,
    "flags": "r",
-   "native": "Sweetcorn",
+   "native": "Corn",
    "brand": "Robin's"
   },
   {
@@ -2541,7 +2541,7 @@
   },
   {
    "id": "glace_cherries",
-   "name": "glacé cherries",
+   "name": "candied cherries",
    "aisle": "larder",
    "origin": "",
    "kind": "fruit",
@@ -2626,7 +2626,7 @@
   },
   {
    "id": "oats",
-   "name": "porridge oats",
+   "name": "rolled oats",
    "aisle": "larder",
    "origin": "",
    "kind": "carb",
@@ -2638,7 +2638,7 @@
    "cooked": "#E0C890",
    "seconds": 30,
    "flags": "w",
-   "native": "Porridge oats",
+   "native": "Rolled oats",
    "brand": "Robin's"
   },
   {
@@ -2703,7 +2703,7 @@
   },
   {
    "id": "chinese_cabbage",
-   "name": "Chinese leaf",
+   "name": "napa cabbage",
    "aisle": "fresh",
    "origin": "china",
    "kind": "veg",
@@ -2718,7 +2718,7 @@
   },
   {
    "id": "pak_choi",
-   "name": "pak choi",
+   "name": "bok choy",
    "aisle": "fresh",
    "origin": "china",
    "kind": "veg",
@@ -2733,7 +2733,7 @@
   },
   {
    "id": "beansprouts",
-   "name": "beansprouts",
+   "name": "bean sprouts",
    "aisle": "fresh",
    "origin": "china",
    "kind": "veg",
@@ -2765,7 +2765,7 @@
   },
   {
    "id": "spring_onion",
-   "name": "spring onions",
+   "name": "scallions",
    "aisle": "fresh",
    "origin": "china",
    "kind": "veg",
@@ -2810,7 +2810,7 @@
   },
   {
    "id": "chilli",
-   "name": "red chilli",
+   "name": "red chili",
    "aisle": "fresh",
    "origin": "",
    "kind": "veg",
@@ -2915,7 +2915,7 @@
   },
   {
    "id": "beetroot",
-   "name": "beetroot",
+   "name": "beets",
    "aisle": "fresh",
    "origin": "russia",
    "kind": "veg",
@@ -2960,7 +2960,7 @@
   },
   {
    "id": "coriander",
-   "name": "coriander",
+   "name": "cilantro",
    "aisle": "fresh",
    "origin": "",
    "kind": "herb",
@@ -3035,7 +3035,7 @@
   },
   {
    "id": "swede",
-   "name": "swede",
+   "name": "rutabaga",
    "aisle": "fresh",
    "origin": "",
    "kind": "veg",
@@ -3112,7 +3112,7 @@
   },
   {
    "id": "mooli",
-   "name": "mooli",
+   "name": "daikon",
    "aisle": "fresh",
    "origin": "china",
    "kind": "veg",
@@ -3161,7 +3161,7 @@
   },
   {
    "id": "aubergine",
-   "name": "aubergine",
+   "name": "eggplant",
    "aisle": "fresh",
    "origin": "",
    "kind": "veg",
@@ -3176,7 +3176,7 @@
   },
   {
    "id": "courgette",
-   "name": "courgette",
+   "name": "zucchini",
    "aisle": "fresh",
    "origin": "",
    "kind": "veg",
@@ -3431,7 +3431,7 @@
   },
   {
    "id": "gammon",
-   "name": "gammon joint",
+   "name": "ham roast",
    "aisle": "meat",
    "origin": "",
    "kind": "meat",
@@ -3461,7 +3461,7 @@
   },
   {
    "id": "beef_joint",
-   "name": "beef roasting joint",
+   "name": "beef roast",
    "aisle": "meat",
    "origin": "",
    "kind": "meat",
@@ -3540,7 +3540,7 @@
   },
   {
    "id": "beef_mince",
-   "name": "beef mince",
+   "name": "ground beef",
    "aisle": "meat",
    "origin": "",
    "kind": "meat",
@@ -3552,12 +3552,12 @@
    "cooked": "#6E4030",
    "seconds": 50,
    "flags": "",
-   "native": "Beef mince",
+   "native": "Ground beef",
    "brand": "Robin's"
   },
   {
    "id": "pork_mince",
-   "name": "pork mince",
+   "name": "ground pork",
    "aisle": "meat",
    "origin": "china",
    "kind": "meat",
@@ -3569,7 +3569,7 @@
    "cooked": "#C8A07A",
    "seconds": 45,
    "flags": "t",
-   "native": "Pork mince",
+   "native": "Ground pork",
    "brand": "Robin's"
   },
   {
@@ -3606,7 +3606,7 @@
   },
   {
    "id": "prawns",
-   "name": "king prawns",
+   "name": "jumbo shrimp",
    "aisle": "meat",
    "origin": "china",
    "kind": "fish",
@@ -3618,7 +3618,7 @@
    "cooked": "#F2905A",
    "seconds": 20,
    "flags": "t",
-   "native": "Raw king prawns",
+   "native": "Raw jumbo shrimp",
    "brand": "Hollybrook"
   },
   {
@@ -3672,7 +3672,7 @@
   },
   {
    "id": "double_cream",
-   "name": "double cream",
+   "name": "heavy cream",
    "aisle": "dairy",
    "origin": "",
    "kind": "dairy",
@@ -3684,12 +3684,12 @@
    "cooked": "#F6EED4",
    "seconds": 15,
    "flags": "x",
-   "native": "Double cream",
+   "native": "Heavy cream",
    "brand": "Hollybrook"
   },
   {
    "id": "yoghurt",
-   "name": "natural yoghurt",
+   "name": "plain yogurt",
    "aisle": "dairy",
    "origin": "",
    "kind": "dairy",
@@ -3701,7 +3701,7 @@
    "cooked": "#FBFAF4",
    "seconds": 5,
    "flags": "r",
-   "native": "Natural yoghurt",
+   "native": "Plain yogurt",
    "brand": "Marsh Lane"
   },
   {
@@ -3774,7 +3774,7 @@
   },
   {
    "id": "bread_rolls",
-   "name": "bread rolls",
+   "name": "dinner rolls",
    "aisle": "bakery",
    "origin": "",
    "kind": "carb",
@@ -3913,7 +3913,7 @@
   },
   {
    "id": "oven_chips",
-   "name": "oven chips",
+   "name": "oven fries",
    "aisle": "frozen",
    "origin": "",
    "kind": "veg",
@@ -3925,7 +3925,7 @@
    "cooked": "#E8B050",
    "seconds": 70,
    "flags": "",
-   "native": "Oven chips",
+   "native": "Oven fries",
    "brand": "Robin's"
   },
   {
@@ -4083,7 +4083,7 @@
   },
   {
    "id": "fish_fingers",
-   "name": "fish fingers",
+   "name": "fish sticks",
    "aisle": "frozen",
    "origin": "",
    "kind": "fish",
@@ -4095,7 +4095,7 @@
    "cooked": "#D89A4A",
    "seconds": 40,
    "flags": "",
-   "native": "Fish fingers",
+   "native": "Fish sticks",
    "brand": "Marsh Lane"
   },
   {
@@ -4270,7 +4270,7 @@
   },
   {
    "id": "crisps",
-   "name": "crisps",
+   "name": "potato chips",
    "aisle": "snacks",
    "origin": "",
    "kind": "snack",
@@ -4282,12 +4282,12 @@
    "cooked": "#F2D070",
    "seconds": 0,
    "flags": "e",
-   "native": "Ready salted",
+   "native": "Classic salted",
    "brand": "Marsh Lane"
   },
   {
    "id": "prawn_crackers",
-   "name": "prawn crackers",
+   "name": "shrimp chips",
    "aisle": "snacks",
    "origin": "china",
    "kind": "snack",
@@ -4321,7 +4321,7 @@
   },
   {
    "id": "milk_candy",
-   "name": "milk sweets",
+   "name": "milk candies",
    "aisle": "snacks",
    "origin": "china",
    "kind": "snack",
@@ -4469,6 +4469,329 @@
    "flags": "x",
    "native": "Bread sauce mix",
    "brand": "Marsh Lane"
+  },
+  {
+   "id": "grape_jelly",
+   "name": "grape jelly",
+   "aisle": "larder",
+   "origin": "usa",
+   "kind": "sweet",
+   "form": "sauce",
+   "pack": "jar",
+   "price": 1.6,
+   "uses": 8,
+   "raw": "#4A1E5A",
+   "cooked": "#4A1E5A",
+   "seconds": 5,
+   "flags": "sre",
+   "native": "Grape jelly",
+   "brand": "Bluejay Meadow"
+  },
+  {
+   "id": "mac_and_cheese",
+   "name": "mac and cheese",
+   "aisle": "rice",
+   "origin": "usa",
+   "kind": "carb",
+   "form": "strand",
+   "pack": "box",
+   "price": 1.2,
+   "uses": 2,
+   "raw": "#F2C866",
+   "cooked": "#F5A93A",
+   "seconds": 45,
+   "flags": "w",
+   "native": "Mac & cheese",
+   "brand": "Dandy Skillet"
+  },
+  {
+   "id": "ranch_dressing",
+   "name": "ranch dressing",
+   "aisle": "larder",
+   "origin": "usa",
+   "kind": "sauce",
+   "form": "sauce",
+   "pack": "bottle",
+   "price": 1.9,
+   "uses": 10,
+   "raw": "#F4F0E0",
+   "cooked": "#EFE8D2",
+   "seconds": 5,
+   "flags": "s",
+   "native": "Ranch",
+   "brand": "Bluejay Meadow"
+  },
+  {
+   "id": "yellow_mustard",
+   "name": "yellow mustard",
+   "aisle": "larder",
+   "origin": "usa",
+   "kind": "sauce",
+   "form": "sauce",
+   "pack": "bottle",
+   "price": 1.2,
+   "uses": 12,
+   "raw": "#E8B820",
+   "cooked": "#D8A818",
+   "seconds": 5,
+   "flags": "s",
+   "native": "Yellow mustard",
+   "brand": "Whistlepine"
+  },
+  {
+   "id": "hot_dogs",
+   "name": "hot dogs",
+   "aisle": "meat",
+   "origin": "usa",
+   "kind": "meat",
+   "form": "chunk",
+   "pack": "vacuum",
+   "price": 2.2,
+   "uses": 4,
+   "raw": "#C9705A",
+   "cooked": "#A8482E",
+   "seconds": 35,
+   "flags": "c",
+   "native": "Hot dogs",
+   "brand": "Dandy Skillet"
+  },
+  {
+   "id": "hot_dog_buns",
+   "name": "hot dog buns",
+   "aisle": "bakery",
+   "origin": "usa",
+   "kind": "carb",
+   "form": "chunk",
+   "pack": "bakery",
+   "price": 1.3,
+   "uses": 4,
+   "raw": "#F2DDB0",
+   "cooked": "#D9A25C",
+   "seconds": 15,
+   "flags": "cr",
+   "native": "Hot dog buns",
+   "brand": "Dandy Skillet"
+  },
+  {
+   "id": "bagels",
+   "name": "bagels",
+   "aisle": "bakery",
+   "origin": "usa",
+   "kind": "carb",
+   "form": "slice",
+   "pack": "bakery",
+   "price": 1.9,
+   "uses": 5,
+   "raw": "#D9A25C",
+   "cooked": "#B87A3A",
+   "seconds": 15,
+   "flags": "cr",
+   "native": "Bagels",
+   "brand": "Bluejay Meadow"
+  },
+  {
+   "id": "cream_cheese",
+   "name": "cream cheese",
+   "aisle": "dairy",
+   "origin": "usa",
+   "kind": "dairy",
+   "form": "melt",
+   "pack": "brick",
+   "price": 1.7,
+   "uses": 4,
+   "raw": "#FBF8EE",
+   "cooked": "#F6F0DC",
+   "seconds": 5,
+   "flags": "r",
+   "native": "Cream cheese",
+   "brand": "Bluejay Meadow"
+  },
+  {
+   "id": "pancake_mix",
+   "name": "pancake mix",
+   "aisle": "larder",
+   "origin": "usa",
+   "kind": "carb",
+   "form": "powder",
+   "pack": "box",
+   "price": 1.9,
+   "uses": 5,
+   "raw": "#F4E8C8",
+   "cooked": "#D8A050",
+   "seconds": 40,
+   "flags": "",
+   "native": "Pancake mix",
+   "brand": "Whistlepine"
+  },
+  {
+   "id": "maple_syrup",
+   "name": "maple syrup",
+   "aisle": "larder",
+   "origin": "usa",
+   "kind": "sweet",
+   "form": "sauce",
+   "pack": "bottle",
+   "price": 3.8,
+   "uses": 10,
+   "raw": "#8A4A14",
+   "cooked": "#7A3E10",
+   "seconds": 5,
+   "flags": "sr",
+   "native": "Maple syrup",
+   "brand": "Whistlepine"
+  },
+  {
+   "id": "cornbread_mix",
+   "name": "cornbread mix",
+   "aisle": "larder",
+   "origin": "usa",
+   "kind": "carb",
+   "form": "powder",
+   "pack": "box",
+   "price": 1.0,
+   "uses": 2,
+   "raw": "#F2D070",
+   "cooked": "#D8A040",
+   "seconds": 50,
+   "flags": "",
+   "native": "Cornbread mix",
+   "brand": "Dandy Skillet"
+  },
+  {
+   "id": "grits",
+   "name": "grits",
+   "aisle": "larder",
+   "origin": "usa",
+   "kind": "carb",
+   "form": "grain",
+   "pack": "tub",
+   "price": 1.5,
+   "uses": 6,
+   "raw": "#F4EBD0",
+   "cooked": "#F2E4C0",
+   "seconds": 45,
+   "flags": "w",
+   "native": "Grits",
+   "brand": "Whistlepine"
+  },
+  {
+   "id": "bbq_sauce",
+   "name": "BBQ sauce",
+   "aisle": "larder",
+   "origin": "usa",
+   "kind": "sauce",
+   "form": "sauce",
+   "pack": "bottle",
+   "price": 1.8,
+   "uses": 10,
+   "raw": "#5A1E14",
+   "cooked": "#4A160E",
+   "seconds": 5,
+   "flags": "s",
+   "native": "BBQ sauce",
+   "brand": "Dandy Skillet"
+  },
+  {
+   "id": "marshmallows",
+   "name": "marshmallows",
+   "aisle": "snacks",
+   "origin": "usa",
+   "kind": "sweet",
+   "form": "chunk",
+   "pack": "bag_crimp",
+   "price": 1.4,
+   "uses": 6,
+   "raw": "#FDFBF7",
+   "cooked": "#E8C89A",
+   "seconds": 6,
+   "flags": "e",
+   "native": "Marshmallows",
+   "brand": "Bluejay Meadow"
+  },
+  {
+   "id": "graham_crackers",
+   "name": "graham crackers",
+   "aisle": "snacks",
+   "origin": "usa",
+   "kind": "snack",
+   "form": "slice",
+   "pack": "box",
+   "price": 1.6,
+   "uses": 6,
+   "raw": "#C89858",
+   "cooked": "#B88848",
+   "seconds": 0,
+   "flags": "e",
+   "native": "Graham crackers",
+   "brand": "Whistlepine"
+  },
+  {
+   "id": "root_beer",
+   "name": "root beer",
+   "aisle": "drinks",
+   "origin": "usa",
+   "kind": "drink",
+   "form": "liquid",
+   "pack": "bottle",
+   "price": 0.9,
+   "uses": 1,
+   "raw": "#3A1A0A",
+   "cooked": "#3A1A0A",
+   "seconds": 0,
+   "flags": "d",
+   "native": "Root beer",
+   "brand": "Whistlepine"
+  },
+  {
+   "id": "american_cheese",
+   "name": "American cheese",
+   "aisle": "dairy",
+   "origin": "usa",
+   "kind": "dairy",
+   "form": "melt",
+   "pack": "sleeve",
+   "price": 1.5,
+   "uses": 6,
+   "raw": "#F5A93A",
+   "cooked": "#F2A030",
+   "seconds": 8,
+   "flags": "r",
+   "native": "American cheese",
+   "brand": "Dandy Skillet"
+  },
+  {
+   "id": "tater_tots",
+   "name": "tater tots",
+   "aisle": "frozen",
+   "origin": "usa",
+   "kind": "veg",
+   "form": "chunk",
+   "pack": "bag_crimp",
+   "price": 1.7,
+   "uses": 4,
+   "raw": "#F2D890",
+   "cooked": "#D89A3A",
+   "seconds": 80,
+   "flags": "",
+   "native": "Potato tots",
+   "brand": "Dandy Skillet"
+  },
+  {
+   "id": "pumpkin_pie_filling",
+   "name": "pumpkin pie filling",
+   "aisle": "larder",
+   "origin": "usa",
+   "kind": "sweet",
+   "form": "sauce",
+   "pack": "tin",
+   "price": 1.9,
+   "uses": 2,
+   "raw": "#D8782A",
+   "cooked": "#B85A1A",
+   "seconds": 50,
+   "flags": "",
+   "native": "Pumpkin pie filling",
+   "brand": "Bluejay Meadow"
   }
  ]
 }

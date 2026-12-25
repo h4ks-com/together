@@ -47,6 +47,7 @@ namespace Together.Build
             public bool hingeB, locked;
             public int mullions;
             public bool flip;                  // which room a one-sided secret door shows its face to
+            public bool facade;                // a town building opened up: a window or door of its own front (it follows the outside; Town/Opened.cs)
             public bool Secret => kind == "bookcase" || kind == "panel" || kind == "mirror" || kind == "walkthrough";
             public bool IsWindow => kind == "window";
         }
@@ -64,16 +65,44 @@ namespace Together.Build
         /// <summary>A secret hatch in a floor with a ladder down to the storey below. (x, y) is its middle.</summary>
         public class Hatch { public string id, storey; public float x, y; public const float Size = 0.8f; }
 
+        /// <summary>A lift: a shaft from the lowest storey it serves (from) up to the highest (to), with a car that
+        /// rides it. (x, y) is the middle of the shaft. Each storey it serves has a door, on whichever side of the shaft
+        /// that storey's entry says (N, E, S or W; south when none is set). Kinds: steel (modern, brushed steel), cage
+        /// (old ironwork, with a folding gate pulled shut by hand), glass (it can also stand outside against a wall) and
+        /// home (a small, slow house lift). Music: off, lift (the lift's own tune), radio:&lt;station's name&gt; or playlist
+        /// (the music files in the folder songs, on the host's computer).</summary>
+        public class Lift
+        {
+            public string id, from, to;
+            public float x, y;
+            public string kind = "steel", music = "lift", songs = "";
+            public Dictionary<string, char> doors = new Dictionary<string, char>();
+            public char DoorOn(string storey) => doors.TryGetValue(storey, out var c) ? c : 'S';
+            public static readonly string[] Kinds = { "steel", "cage", "glass", "home" };
+            /// <summary>"a glass lift", "an old cage lift".</summary>
+            public static string ANameOf(string kind) => (kind == "cage" ? "an " : "a ") + NameOf(kind);
+            public static string NameOf(string kind) => kind == "cage" ? "old cage elevator" : kind == "glass" ? "glass elevator" : kind == "home" ? "small home lift" : "modern steel lift";
+            /// <summary>How wide and deep its shaft is, outside.</summary>
+            public static float Size(string kind) => kind == "home" ? 1.5f : 2.0f;
+            /// <summary>How wide its doorway is.</summary>
+            public static float DoorW(string kind) => kind == "home" ? 0.7f : 0.9f;
+            public static float DoorH(string kind) => kind == "home" ? 2.0f : 2.05f;
+            public float S => Size(kind);
+        }
+
         public List<Storey> storeys = new List<Storey>();
         public List<Room> rooms = new List<Room>();
         public List<Opening> openings = new List<Opening>();
         public List<Stair> stairs = new List<Stair>();
         public List<Hatch> hatches = new List<Hatch>();
+        public List<Lift> lifts = new List<Lift>();
         /// <summary>The built stairwell, which runs through the storeys it was built for and can't be built over.</summary>
         public float[] shaft = { 11.75f, 8f, 14.25f, 14f };
         public int shaftStoreys = 4;
         /// <summary>How many storeys have been dug underneath the ones the house was built with (the stairwell starts above them).</summary>
         public int shaftFrom = 0;
+        /// <summary>The roof over the top storey: "" a pitched one of tiles, "flat" a flat one to stand on.</summary>
+        public string roof = "";
         public int next = 1;
         /// <summary>Put before every name this plan gives out, so two houses never share one (a house on the street has its plot's).</summary>
         public string tag = "";
@@ -115,6 +144,7 @@ namespace Together.Build
             foreach (var o in openings) { if (o.axis == 'y') { o.pos += dy; o.at += dx; } else { o.pos += dx; o.at += dy; } }
             foreach (var s in stairs) { s.x += dx; s.y += dy; }
             foreach (var h in hatches) { h.x += dx; h.y += dy; }
+            foreach (var l in lifts) { l.x += dx; l.y += dy; }
         }
 
         public static float Snap(float v) => Mathf.Round(v / Grid) * Grid;
@@ -210,8 +240,9 @@ namespace Together.Build
 
         public string ToJson()
         {
-            var j = new JObject { ["shaft"] = new JArray(shaft.Cast<object>().ToArray()), ["shaftStoreys"] = shaftStoreys, ["next"] = next };
+            var j = new JObject { ["shaft"] = new JArray(shaft.Cast<object>().ToArray()), ["shaftStoreys"] = shaftStoreys, ["next"] = next, ["floors"] = 1 };      // (floors: 1 = counted from the street, the First floor at street level; a plan without it is from before and is carried over when read: Floors.CarryOver)
             if (!string.IsNullOrEmpty(tag)) j["tag"] = tag;
+            if (roof == "flat") j["roof"] = roof;      // (left out for a pitched one, so a house reads as it always did)
             if (shaftFrom != 0) j["shaftFrom"] = shaftFrom;      // (left out when nothing is dug, so a house without basements reads as it always did)
             j["storeys"] = new JArray(storeys.Select(s => new JObject { ["id"] = s.id, ["name"] = s.name, ["z"] = s.z, ["h"] = s.h }).ToArray());
             j["rooms"] = new JArray(rooms.Select(r => new JObject
@@ -219,21 +250,35 @@ namespace Together.Build
                 ["id"] = r.id, ["name"] = r.name, ["storey"] = r.storey, ["kind"] = r.kind, ["rect"] = new JArray(r.x0, r.y0, r.x1, r.y1),
                 ["wall"] = r.wall, ["floor"] = r.floor, ["ceil"] = r.ceil, ["trim"] = r.trim,
             }).ToArray());
-            j["openings"] = new JArray(openings.Select(o => new JObject
+            j["openings"] = new JArray(openings.Select(o => Facade(o, new JObject
             {
                 ["id"] = o.id, ["storey"] = o.storey, ["kind"] = o.kind, ["axis"] = o.axis.ToString(), ["pos"] = o.pos, ["at"] = o.at, ["w"] = o.w, ["zb"] = o.zb, ["zt"] = o.zt,
                 ["leaf"] = o.leaf, ["hingeB"] = o.hingeB, ["locked"] = o.locked, ["mullions"] = o.mullions, ["flip"] = o.flip,
-            }).ToArray());
+            })).ToArray());
             j["stairs"] = new JArray(stairs.Select(s => new JObject { ["id"] = s.id, ["storey"] = s.storey, ["x"] = s.x, ["y"] = s.y, ["dir"] = s.dir }).ToArray());
             j["hatches"] = new JArray(hatches.Select(h => new JObject { ["id"] = h.id, ["storey"] = h.storey, ["x"] = h.x, ["y"] = h.y }).ToArray());
+            // (left out when there are none, so a house without lifts reads as it always did)
+            if (lifts.Count > 0)
+                j["lifts"] = new JArray(lifts.Select(l =>
+                {
+                    var doorsJ = new JObject();
+                    foreach (var kv in l.doors.OrderBy(kv => kv.Key, StringComparer.Ordinal)) doorsJ[kv.Key] = kv.Value.ToString();
+                    var o = new JObject { ["id"] = l.id, ["from"] = l.from, ["to"] = l.to, ["x"] = l.x, ["y"] = l.y, ["kind"] = l.kind, ["music"] = l.music, ["doors"] = doorsJ };
+                    if (!string.IsNullOrEmpty(l.songs)) o["songs"] = l.songs;
+                    return o;
+                }).ToArray());
             return j.ToString(Newtonsoft.Json.Formatting.None);
         }
+
+        // (left out unless set, so a plan without any reads as it always did)
+        static JObject Facade(Opening o, JObject j) { if (o.facade) j["facade"] = true; return j; }
 
         public static PlanDoc FromJson(string json)
         {
             var j = JObject.Parse(json);
             var d = new PlanDoc();
             if (j["shaft"] is JArray sh && sh.Count == 4) d.shaft = sh.Select(v => (float)v).ToArray();
+            d.roof = (string)j["roof"] == "flat" ? "flat" : "";
             d.shaftStoreys = (int?)j["shaftStoreys"] ?? 4;
             d.shaftFrom = (int?)j["shaftFrom"] ?? 0;
             d.next = (int?)j["next"] ?? 100;
@@ -254,14 +299,36 @@ namespace Together.Build
                 {
                     id = (string)o["id"], storey = (string)o["storey"], kind = (string)o["kind"] ?? "door", axis = ((string)o["axis"] ?? "x")[0], pos = (float)o["pos"], at = (float)o["at"],
                     w = (float)o["w"], zb = (float?)o["zb"] ?? 0, zt = (float?)o["zt"] ?? 2.1f, leaf = (string)o["leaf"] ?? "door_cream", hingeB = (bool?)o["hingeB"] ?? false, locked = (bool?)o["locked"] ?? false,
-                    mullions = (int?)o["mullions"] ?? 0, flip = (bool?)o["flip"] ?? false,
+                    mullions = (int?)o["mullions"] ?? 0, flip = (bool?)o["flip"] ?? false, facade = (bool?)o["facade"] ?? false,
                 });
             foreach (var s in j["stairs"] as JArray ?? new JArray()) d.stairs.Add(new Stair { id = (string)s["id"], storey = (string)s["storey"], x = (float)s["x"], y = (float)s["y"], dir = (int)s["dir"] });
             foreach (var h in j["hatches"] as JArray ?? new JArray()) d.hatches.Add(new Hatch { id = (string)h["id"], storey = (string)h["storey"], x = (float)h["x"], y = (float)h["y"] });
+            foreach (var l in j["lifts"] as JArray ?? new JArray())
+            {
+                var lift = new Lift
+                {
+                    id = (string)l["id"], from = (string)l["from"], to = (string)l["to"], x = (float)l["x"], y = (float)l["y"],
+                    kind = (string)l["kind"] ?? "steel", music = (string)l["music"] ?? "lift", songs = (string)l["songs"] ?? "",
+                };
+                if (Array.IndexOf(Lift.Kinds, lift.kind) < 0) lift.kind = "steel";
+                if (l["doors"] is JObject dj)
+                    foreach (var kv in dj) { var s = (string)kv.Value; if (!string.IsNullOrEmpty(s) && "NESW".IndexOf(s[0]) >= 0) lift.doors[kv.Key] = s[0]; }
+                d.lifts.Add(lift);
+            }
+            if (((int?)j["floors"] ?? 0) < 1) Floors.CarryOver(d);      // (saved when floors were counted from Ground: their names are carried over)
             return d;
         }
 
         // ------------------------------------------------------------------ geometry
+
+        /// <summary>Where this plan stands, when it is not on the map as it is (a town building, turned along its street):
+        /// plan to world. Identity for her house and the street's.</summary>
+        public Matrix4x4 frame { get => _frame ?? (FrameOf != null && tag != null && tag.StartsWith("T") ? FrameOf(tag) : null) ?? Matrix4x4.identity; set => _frame = value; }
+        Matrix4x4? _frame;
+        /// <summary>Where a plan stands, by its tag (a town building's: Town/Opened.cs), so every copy of it knows.</summary>
+        public static Func<string, Matrix4x4?> FrameOf;
+        public Vector3 ToWorld(float x, float y, float z) => frame.MultiplyPoint3x4(World(x, y, z));
+        public Vector2 ToPlan(Vector3 world) => Plan(frame.inverse.MultiplyPoint3x4(world));
 
         public struct Rect4
         {
@@ -292,8 +359,77 @@ namespace Together.Build
 
         public static Rect4 Footprint(Hatch h) => new Rect4(h.x - Hatch.Size / 2, h.y - Hatch.Size / 2, h.x + Hatch.Size / 2, h.y + Hatch.Size / 2);
 
+        /// <summary>The ground a lift's shaft stands on, outside its walls.</summary>
+        public static Rect4 Footprint(Lift l) => new Rect4(l.x - l.S / 2, l.y - l.S / 2, l.x + l.S / 2, l.y + l.S / 2);
+
+        /// <summary>The storeys a lift serves, lowest first (none if either end is gone).</summary>
+        public List<Storey> Served(Lift l)
+        {
+            int a = IndexOf(l.from), b = IndexOf(l.to);
+            if (a < 0 || b < 0 || b <= a) return new List<Storey>();
+            return storeys.GetRange(a, b - a + 1);
+        }
+
+        public bool Serves(Lift l, string storey) { int a = IndexOf(l.from), b = IndexOf(l.to), i = IndexOf(storey); return i >= 0 && i >= a && i <= b; }
+
+        /// <summary>Does the lift's shaft stand on this storey: one it serves, or (out of doors) one its tower passes on
+        /// its way down to the lawn?</summary>
+        public bool LiftPasses(Lift l, Storey st)
+        {
+            int i = storeys.IndexOf(st), b = IndexOf(l.to);
+            if (i < 0 || i > b) return false;
+            return Serves(l, st.id) || (Outside(l) && !Underground(st));
+        }
+
+        /// <summary>Does it stand out of doors (a glass lift against an outside wall) rather than in a room?</summary>
+        public bool Outside(Lift l)
+        {
+            var f = Footprint(l);
+            return !RoomsOn(l.from).Any(r => !r.Outdoor && RectOf(r).Overlaps(f));
+        }
+
+        /// <summary>How far the outside wall stands beyond a room's line (HouseBuilder.FT).</summary>
+        public const float OutWall = 0.25f;
+
+        /// <summary>The middle of the strip a lift's door opens onto, on its side c: where you stand to wait for it.</summary>
+        public static Vector2 InFront(Lift l, char c, float by)
+        {
+            float h = l.S / 2 + by;
+            return c == 'N' ? new Vector2(l.x, l.y + h) : c == 'S' ? new Vector2(l.x, l.y - h) : c == 'E' ? new Vector2(l.x + h, l.y) : new Vector2(l.x - h, l.y);
+        }
+
+        /// <summary>The floor in front of a lift's door on side c, depth deep and as wide as the doorway and a bit.</summary>
+        public static Rect4 Front(Lift l, char c, float depth)
+        {
+            float hw = Lift.DoorW(l.kind) / 2 + 0.15f, e = l.S / 2;
+            switch (c)
+            {
+                case 'N': return new Rect4(l.x - hw, l.y + e, l.x + hw, l.y + e + depth);
+                case 'S': return new Rect4(l.x - hw, l.y - e - depth, l.x + hw, l.y - e);
+                case 'E': return new Rect4(l.x + e, l.y - hw, l.x + e + depth, l.y + hw);
+                default: return new Rect4(l.x - e - depth, l.y - hw, l.x - e, l.y + hw);
+            }
+        }
+
+        /// <summary>The doorways cut through the house's outside walls by glass lifts standing against them, on this
+        /// storey (as openings, not kept in the plan).</summary>
+        public List<Opening> LiftDoorways(string storey)
+        {
+            var list = new List<Opening>();
+            foreach (var l in lifts)
+            {
+                if (!Serves(l, storey) || !Outside(l)) continue;
+                char c = l.DoorOn(storey);
+                float e = l.S / 2 + OutWall;
+                bool ns = c == 'N' || c == 'S';
+                float pos = c == 'N' ? l.y + e : c == 'S' ? l.y - e : c == 'E' ? l.x + e : l.x - e;
+                list.Add(new Opening { id = l.id + "_door_" + storey, storey = storey, kind = "lift", axis = ns ? 'y' : 'x', pos = pos, at = ns ? l.x : l.y, w = Lift.DoorW(l.kind) + 0.12f, zb = 0, zt = Lift.DoorH(l.kind) + 0.06f });
+            }
+            return list;
+        }
+
         /// <summary>The holes through the floor of this storey (and the ceiling of the one below): the stairwell, the
-        /// tops of added flights, hatches.</summary>
+        /// tops of added flights, hatches, lift shafts passing through.</summary>
         public List<Rect4> HolesInFloor(string storey)
         {
             var holes = new List<Rect4>();
@@ -303,8 +439,13 @@ namespace Together.Build
             string below = storeys[at - 1].id;
             foreach (var s in stairs) if (s.storey == below) holes.Add(Footprint(s));
             foreach (var h in hatches) if (h.storey == storey) holes.Add(Footprint(h));
+            foreach (var l in lifts) if (IndexOf(l.from) < at && IndexOf(l.to) >= at) holes.Add(Footprint(l));
             return holes;
         }
+
+        /// <summary>Where a lift's pit is let into this storey's floor (the lowest storey it serves; its car stands level
+        /// with the floor there). Only the floor: the ceiling under it stays.</summary>
+        public List<Rect4> PitsIn(string storey) => lifts.Where(l => l.from == storey && !Outside(l)).Select(Footprint).ToList();
 
         /// <summary>A rectangle with holes cut out of it, as rectangles.</summary>
         public static List<Rect4> Cut(Rect4 whole, IEnumerable<Rect4> holes)
@@ -379,7 +520,7 @@ namespace Together.Build
         }
 
         public bool Collides(Opening o) =>
-            openings.Any(x => x != o && x.storey == o.storey && x.axis == o.axis && Mathf.Abs(x.pos - o.pos) < 0.02f && Mathf.Abs(x.at - o.at) < (x.w + o.w) / 2 + 0.1f && x.zb < o.zt && x.zt > o.zb);
+            openings.Concat(LiftDoorways(o.storey)).Any(x => x != o && x.storey == o.storey && x.axis == o.axis && Mathf.Abs(x.pos - o.pos) < 0.02f && Mathf.Abs(x.at - o.at) < (x.w + o.w) / 2 + 0.1f && x.zb < o.zt && x.zt > o.zb);
 
         /// <summary>Why this plan can't be built, or null if it can.</summary>
         public string Problem()
@@ -389,7 +530,7 @@ namespace Together.Build
                 var rs = RoomsOn(s.id).ToList();
                 for (int i = 0; i < rs.Count; i++)
                 {
-                    if (rs[i].W < 0.99f || rs[i].D < 0.99f) return $"{rs[i].name} would be under a metre across.";
+                    if (rs[i].W < 0.99f || rs[i].D < 0.99f) return $"{rs[i].name} would be under a meter across.";
                     if (rs[i].x0 < Plot.x0 - 0.01f || rs[i].y0 < Plot.y0 - 0.01f || rs[i].x1 > Plot.x1 + 0.01f || rs[i].y1 > Plot.y1 + 0.01f) return $"{rs[i].name} would go past the garden hedge.";
                     if (rs[i].Outdoor && Underground(s)) return $"{rs[i].name} is underground: it can't be outdoors.";
                     if (ShaftOn(s.id) && RectOf(rs[i]).Overlaps(Shaft) && rs[i].kind != "attic") return $"{rs[i].name} would be built over the stairs.";

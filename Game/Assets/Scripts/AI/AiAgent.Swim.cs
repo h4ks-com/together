@@ -147,7 +147,7 @@ namespace Together.AI
             if (Pool.All.Count == 0) return "";
             var near = Pool.All.Where(p => p != null).OrderBy(p => (p.transform.position - _me.transform.position).sqrMagnitude).First();
             var room = HousePlan.At(near.transform.position + Vector3.up * 0.3f);
-            return $"There is a swimming pool {(room == null || room.kind == "outdoor" ? "in the garden" : "in the " + room.name)}: you can swim in it.\n";
+            return $"There is a swimming pool {(room == null || room.kind == "outdoor" ? "in the yard" : "in the " + room.name)}: you can swim in it.\n";
         }
 
         static string SwimmingWords(RemotePlayer rp)

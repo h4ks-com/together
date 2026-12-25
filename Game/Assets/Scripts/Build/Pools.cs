@@ -20,6 +20,7 @@ namespace Together.Build
         public string tiles = "mosaic@sky", edging = "flags";
         public bool steps = true, lights = true, brim;          // brim: the water stands level with the edge
         public bool turned;                                     // the deep end is at the other end
+        public bool pond;                                       // a garden pond: an earth bed shelving in from the bank, stones, reeds and lilies, fish
 
         public static readonly (string id, string name)[] Edgings = { ("flags", "flagstones"), ("stone", "smooth stone"), ("boards", "wooden boards"), ("tiles", "tiles"), ("slim", "a slim lip") };
         public static readonly (string id, string name)[] Tiles =
@@ -36,7 +37,7 @@ namespace Together.Build
             get
             {
                 string pts = string.Join(";", points.Select(p => Mathf.RoundToInt(p.x * 100) + "," + Mathf.RoundToInt(p.y * 100)));
-                return $"pool#{pts}|d={Mathf.RoundToInt(shallow * 100)},{Mathf.RoundToInt(deep * 100)}|t={tiles}|e={edging}|o={(round ? "r" : "")}{(steps ? "s" : "")}{(lights ? "l" : "")}{(brim ? "b" : "")}{(turned ? "t" : "")}";
+                return $"pool#{pts}|d={Mathf.RoundToInt(shallow * 100)},{Mathf.RoundToInt(deep * 100)}|t={tiles}|e={edging}|o={(round ? "r" : "")}{(steps ? "s" : "")}{(lights ? "l" : "")}{(brim ? "b" : "")}{(turned ? "t" : "")}{(pond ? "p" : "")}";
             }
         }
 
@@ -56,7 +57,7 @@ namespace Together.Build
                         case 'd': var d = v.Split(','); s.shallow = Mathf.Clamp(int.Parse(d[0]) / 100f, 0.3f, 4f); s.deep = Mathf.Clamp(int.Parse(d[1]) / 100f, 0.3f, 4f); break;
                         case 't': s.tiles = v; break;
                         case 'e': s.edging = v; break;
-                        case 'o': s.round = v.Contains('r'); s.steps = v.Contains('s'); s.lights = v.Contains('l'); s.brim = v.Contains('b'); s.turned = v.Contains('t'); break;
+                        case 'o': s.round = v.Contains('r'); s.steps = v.Contains('s'); s.lights = v.Contains('l'); s.brim = v.Contains('b'); s.turned = v.Contains('t'); s.pond = v.Contains('p'); break;
                     }
                 }
             }
@@ -111,8 +112,46 @@ namespace Together.Build
         /// <summary>Along the pool in metres, where it is this far from shallow to deep.</summary>
         public float Reach(float t) { var _ = Outline; return Mathf.Lerp(_t0, _t1, t); }
         public const float SlopeFrom = 0.3f, SlopeTo = 0.7f;
-        public float Depth(Vector2 p) => Mathf.Lerp(shallow, deep, Mathf.InverseLerp(SlopeFrom, SlopeTo, T(p)));
-        public float Level => brim ? 0.012f : -0.12f;
+        public float Depth(Vector2 p) => pond ? DepthIn(EdgeDistance(p)) : Mathf.Lerp(shallow, deep, Mathf.InverseLerp(SlopeFrom, SlopeTo, T(p)));
+        public float Level => pond ? -0.08f : brim ? 0.012f : -0.12f;
+
+        /// <summary>How far inside the edge a spot is (negative: that far outside it).</summary>
+        public float EdgeDistance(Vector2 p)
+        {
+            var o = Outline; float best = float.MaxValue;
+            for (int i = 0; i < o.Count; i++)
+            {
+                Vector2 a = o[i], e = o[(i + 1) % o.Count] - a; float k = Mathf.Clamp01(Vector2.Dot(p - a, e) / Mathf.Max(1e-8f, e.sqrMagnitude));
+                best = Mathf.Min(best, (a + e * k - p).sqrMagnitude);
+            }
+            best = Mathf.Sqrt(best);
+            return Inside(o, p) ? best : -best;
+        }
+        float _inradius = -1; Vector2 _inmost;
+        /// <summary>The spot in it furthest from its edge.</summary>
+        public Vector2 Inmost { get { var _ = Inradius; return _inmost; } }
+        /// <summary>How far from the edge its middle is (the furthest any spot in it is from the edge).</summary>
+        public float Inradius
+        {
+            get
+            {
+                if (_inradius >= 0) return _inradius;
+                var o = Outline; float x0 = o.Min(p => p.x), x1 = o.Max(p => p.x), y0 = o.Min(p => p.y), y1 = o.Max(p => p.y); float best = 0;
+                for (int i = 0; i <= 24; i++) for (int j = 0; j <= 24; j++) { var q = new Vector2(Mathf.Lerp(x0, x1, i / 24f), Mathf.Lerp(y0, y1, j / 24f)); float d = EdgeDistance(q); if (d > best) { best = d; _inmost = q; } }
+                return _inradius = best;
+            }
+        }
+        /// <summary>A pond's shallows are reached this far in from its edge.</summary>
+        public const float PondShelf = 0.5f;
+        /// <summary>A pond's depth this far in from its edge: nothing at the bank, the shallows ("shallow") half a metre
+        /// in, shelving on down to the middle ("deep").</summary>
+        public float DepthIn(float d)
+        {
+            if (d <= 0) return 0;
+            float S(float t) { t = Mathf.Clamp01(t); return t * t * (3 - 2 * t); }
+            float reach = Mathf.Clamp(Inradius - PondShelf, 0.3f, 2.2f);
+            return d < PondShelf ? shallow * S(d / PondShelf) : shallow + (deep - shallow) * S((d - PondShelf) / reach);
+        }
 
         public bool Inside(Vector2 p) => Inside(Outline, p);
         public static bool Inside(List<Vector2> o, Vector2 p)
@@ -181,6 +220,17 @@ namespace Together.Build
 
         // ------------------------------------------------------------------ ready-made
 
+        /// <summary>Pond shapes (their corners, before they are rounded): a bean, a long kidney, a near-round.</summary>
+        public static readonly (float, float)[][] PondShapes =
+        {
+            new[] { (-2.6f, -0.5f), (-2.0f, -1.6f), (-0.6f, -1.8f), (0.5f, -1.3f), (1.7f, -1.7f), (2.7f, -0.9f), (2.6f, 0.5f), (1.5f, 1.6f), (0.0f, 1.3f), (-1.4f, 1.8f), (-2.4f, 0.9f) },
+            new[] { (-3.1f, -0.2f), (-2.5f, -1.5f), (-1.0f, -2.0f), (0.6f, -1.6f), (2.0f, -2.1f), (3.1f, -1.2f), (3.2f, 0.4f), (2.2f, 1.7f), (0.7f, 2.0f), (-0.6f, 1.4f), (-2.0f, 1.9f), (-3.0f, 1.1f) },
+            new[] { (-2.5f, 0.1f), (-2.0f, -1.6f), (-0.4f, -2.5f), (1.5f, -2.1f), (2.6f, -0.5f), (2.2f, 1.4f), (0.7f, 2.5f), (-1.2f, 2.2f) },
+        };
+        /// <summary>A pond of one of the shapes, so many times its drawn size.</summary>
+        public static PoolSpec Pond((float, float)[] shape, float size, float shallow, float deep) =>
+            new PoolSpec { points = shape.Select(p => new Vector2(Mathf.Round(p.Item1 * size * 100) / 100, Mathf.Round(p.Item2 * size * 100) / 100)).ToList(), round = true, pond = true, shallow = shallow, deep = deep, steps = false, lights = false, edging = "slim" };
+
         public static List<(string id, string name, string about, PoolSpec spec)> Ready
         {
             get
@@ -191,14 +241,17 @@ namespace Together.Build
                 var ell = new[] { (-4f, -3f), (4f, -3f), (4f, 0f), (0f, 0f), (0f, 3f), (-4f, 3f) }.Select(p => new Vector2(p.Item1, p.Item2)).ToList();
                 return new List<(string, string, string, PoolSpec)>
                 {
-                    ("ready_family", "Family pool", "8 by 4 metres, shallow at one end and deep at the other, with steps.", new PoolSpec { points = Box(8, 4) }),
-                    ("ready_kidney", "Kidney pool", "The curved one, about 8 by 5 metres.", new PoolSpec { points = kidney, round = true, tiles = "mosaic@sea", edging = "stone" }),
-                    ("ready_round", "Round pool", "5 metres across, the same depth all over.", new PoolSpec { points = Ring(2.5f, 2.5f, 20), shallow = 1.2f, deep = 1.2f, edging = "boards" }),
-                    ("ready_lane", "Lane pool", "Long and narrow for swimming lengths: 12 by 2½ metres.", new PoolSpec { points = Box(12, 2.5f), shallow = 1.2f, deep = 1.6f, edging = "stone", tiles = "mosaic@midnight" }),
+                    ("ready_family", "Family pool", "8 by 4 meters, shallow at one end and deep at the other, with steps.", new PoolSpec { points = Box(8, 4) }),
+                    ("ready_kidney", "Kidney pool", "The curved one, about 8 by 5 meters.", new PoolSpec { points = kidney, round = true, tiles = "mosaic@sea", edging = "stone" }),
+                    ("ready_round", "Round pool", "5 meters across, the same depth all over.", new PoolSpec { points = Ring(2.5f, 2.5f, 20), shallow = 1.2f, deep = 1.2f, edging = "boards" }),
+                    ("ready_lane", "Lane pool", "Long and narrow for swimming lengths: 12 by 2.5 meters.", new PoolSpec { points = Box(12, 2.5f), shallow = 1.2f, deep = 1.6f, edging = "stone", tiles = "mosaic@midnight" }),
                     ("ready_brim", "Brimming pool", "The water stands level with a slim edge, like a mirror.", new PoolSpec { points = Box(7, 3.5f), brim = true, edging = "slim", tiles = "marble@white", steps = false }),
                     ("ready_ell", "L-shaped pool", "A wide part to play in and an arm to swim along.", new PoolSpec { points = ell }),
-                    ("ready_plunge", "Plunge pool", "Small and deep: 2½ metres square.", new PoolSpec { points = Box(2.5f, 2.5f), shallow = 1.7f, deep = 1.7f, steps = false, edging = "boards", tiles = "mosaic@midnight" }),
+                    ("ready_plunge", "Plunge pool", "Small and deep: 2.5 meters square.", new PoolSpec { points = Box(2.5f, 2.5f), shallow = 1.7f, deep = 1.7f, steps = false, edging = "boards", tiles = "mosaic@midnight" }),
                     ("ready_paddling", "Paddling pool", "Ankle to knee deep, for sitting in.", new PoolSpec { points = Ring(1.8f, 1.4f, 18), shallow = 0.45f, deep = 0.45f, steps = false, tiles = "mosaic@blush", edging = "tiles" }),
+                    ("ready_pond", "Garden pond", "An earth pond about 5 by 3.5 meters: stones on its bank, bulrushes, irises and water lilies, and fish come to live in it.", Pond(PondShapes[0], 1f, 0.3f, 0.9f)),
+                    ("ready_pond_small", "Little pond", "A small round pond, 2.5 meters across, knee deep in the middle.", Pond(PondShapes[2], 0.5f, 0.3f, 0.55f)),
+                    ("ready_pond_koi", "Koi pond", "A big pond, 9 by 6 meters and deep enough for koi and carp.", Pond(PondShapes[1], 1.45f, 0.35f, 1.3f)),
                 };
             }
         }
@@ -226,7 +279,20 @@ namespace Together.Build
         {
             spec = s;
             foreach (Transform t in transform) { t.gameObject.SetActive(false); Destroy(t.gameObject); }
+            var life = GetComponent<PondLife>(); if (life != null) Destroy(life);
             PoolBuilder.Fill(transform, s, transform.position.y);
+            if (s.pond)
+            {
+                // pond water: green and soft, not seen far into
+                var green = new Color(0.20f, 0.36f, 0.27f);
+                _tint = green * 0.8f; _tint.a = 1;
+                _water = Water.Make(new Color(0.56f, 0.72f, 0.56f), green, 1.5f, 0.16f);
+                _water.SetFloat("_Max", 0.86f);
+                Glow = Color.black; _water.SetColor("_Glow", Glow);
+                transform.Find("Water").GetComponent<MeshRenderer>().sharedMaterial = _water;
+                PoolDigger.Dirty();
+                return;
+            }
             Coverings.Split(s.tiles, out _, out var way);
             var paper = way != null ? way.paper : new Color(0.77f, 0.87f, 0.95f);
             // the tiles colour the water: dark tiles make a dark pool
@@ -258,15 +324,16 @@ namespace Together.Build
             if (!spec.Inside(l)) return false;
             surface = transform.position.y + spec.Level;
             bed = transform.position.y - spec.Depth(l);
+            if (spec.pond && bed > surface - 0.01f) { surface = bed = 0; return false; }      // (a pond's bank, above its water)
             return true;
         }
     }
 
     /// <summary>Makes a pool's pieces from its design.</summary>
-    public static class PoolBuilder
+    public static partial class PoolBuilder
     {
         public const float Edge = 0.36f;
-        public static float EdgeWidth(PoolSpec s) => s.edging == "slim" ? 0.09f : s.edging == "boards" ? 0.6f : Edge;
+        public static float EdgeWidth(PoolSpec s) => s.pond ? PondLip : s.edging == "slim" ? 0.09f : s.edging == "boards" ? 0.6f : Edge;
 
         class Sheet
         {
@@ -328,6 +395,7 @@ namespace Together.Build
 
         public static void Fill(Transform on, PoolSpec s, float rimY)
         {
+            if (s.pond) { FillPond(on, s, rimY); return; }
             var o = s.Outline; var along = s.Along; int N = o.Count;
             float a = s.Reach(PoolSpec.SlopeFrom), b = s.Reach(PoolSpec.SlopeTo);
             var tiles = Coverings.MaterialFor(s.tiles, rimY) ?? Coverings.MaterialFor("mosaic@sky", rimY);
@@ -510,15 +578,20 @@ namespace Together.Build
             Cut.Clear();
             foreach (var m in Made) if (m != null) Destroy(m);
             Made.Clear();
-            if (Pool.All.Count == 0) return;
+            var holes = Pool.All.Where(p => p.spec != null).Select(p => new Hole(p)).ToList();
+            // the ground cuts its own (exactly, at every level it is drawn at, and in what is stood on)
+            Together.World.Ground.SetPools(holes.Select(h => (h.parts.ToArray(), h.top, h.under)).ToList());
+            // (the island's own ponds lie in open ground and nothing else: there are no lawns, floors or pavings of
+            // the house and the street to cut for them, and with them the search below would be over the whole island)
+            holes.RemoveAll(h => h.wild);
+            if (holes.Count == 0) return;
             var watch = System.Diagnostics.Stopwatch.StartNew();
             int seen = 0, solid = 0;
-            var holes = Pool.All.Where(p => p.spec != null).Select(p => new Hole(p)).ToList();
             var all = new Bounds(holes[0].box.center, holes[0].box.size); foreach (var h in holes) all.Encapsulate(h.box);
             foreach (var f in FindObjectsByType<MeshFilter>(FindObjectsInactive.Exclude, FindObjectsSortMode.None))
             {
                 var r = f.GetComponent<MeshRenderer>();
-                if (r == null || f.sharedMesh == null || !r.bounds.Intersects(all) || !Ground(f.transform)) continue;
+                if (r == null || f.sharedMesh == null || !r.bounds.Intersects(all) || !Ground(f.transform) || Together.World.Ground.Is(f)) continue;
                 var mine = holes.Where(h => h.box.Intersects(r.bounds)).ToList();
                 if (mine.Count == 0) continue;
                 if (r.isPartOfStaticBatch || !f.sharedMesh.isReadable)
@@ -548,7 +621,7 @@ namespace Together.Build
             }
             foreach (var c in FindObjectsByType<MeshCollider>(FindObjectsInactive.Exclude, FindObjectsSortMode.None))
             {
-                if (c.sharedMesh == null || !c.enabled || !c.bounds.Intersects(all) || !Ground(c.transform)) continue;
+                if (c.sharedMesh == null || !c.enabled || !c.bounds.Intersects(all) || !Ground(c.transform) || Together.World.Ground.Is(c)) continue;
                 var mine = holes.Where(h => h.box.Intersects(c.bounds)).ToList();
                 if (mine.Count == 0) continue;
                 if (!c.sharedMesh.isReadable) { Debug.LogWarning("[Pool] can't dig " + c.name); continue; }
@@ -565,10 +638,11 @@ namespace Together.Build
 
         class Hole
         {
-            public Bounds box; public float top, under;
+            public Bounds box; public float top, under; public bool wild;
             public readonly List<Vector2[]> parts = new List<Vector2[]>();      // in the world's x and z, anticlockwise
             public Hole(Pool p)
             {
+                wild = WildPonds.Is(p);
                 // (a little wider than the water, so the ground's cut edge is hidden under the edging)
                 var o = PoolSpec.Grow(p.spec.Outline, Mathf.Min(0.1f, PoolBuilder.EdgeWidth(p.spec) * 0.5f));
                 var w = o.Select(q => { var v = p.World(q); return new Vector2(v.x, v.z); }).ToList();

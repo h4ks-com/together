@@ -61,5 +61,26 @@ namespace Together.Build
                 return b;
             }
         }
+
+        Bounds _kept; Vector3 _keptAt, _keptSize; Quaternion _keptTurn; int _keptFrame = -100000;
+        /// <summary>Set to the frame's number to have every BoundsKept of that frame measured afresh (a frame on which
+        /// something is decided: a click, a key, a button let go).</summary>
+        public static int MeasureAfresh = -1;
+        /// <summary>The same bounds as last measured: measured again once it has moved, turned or changed size, every
+        /// second or two anyway (a door of it may have swung open), and on a frame marked with MeasureAfresh. For checks
+        /// made every frame over everything in the world (the floor plan tools): measuring walks every part a thing is
+        /// made of, and a thousand things measured several times a frame was most of a frame.</summary>
+        public Bounds BoundsKept
+        {
+            get
+            {
+                var t = transform; int f = Time.frameCount; Vector3 p = t.position, s = t.lossyScale; Quaternion r = t.rotation;
+                bool old = f - _keptFrame > 90 + (GetInstanceID() & 63) || (MeasureAfresh == f && _keptFrame != f);
+                if (old || p.x != _keptAt.x || p.y != _keptAt.y || p.z != _keptAt.z || s.x != _keptSize.x || s.y != _keptSize.y || s.z != _keptSize.z
+                    || r.x != _keptTurn.x || r.y != _keptTurn.y || r.z != _keptTurn.z || r.w != _keptTurn.w)
+                { _kept = Bounds; _keptAt = p; _keptSize = s; _keptTurn = r; _keptFrame = f; }
+                return _kept;
+            }
+        }
     }
 }

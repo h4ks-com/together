@@ -120,6 +120,7 @@ namespace Together.Restaurant
                 else continue;
                 sources.Add(s);
             }
+            Together.World.Ground.NavSources(sources, bounds);      // (the ground: its own, World/Ground.cs)
             return (sources, bounds);
         }
 

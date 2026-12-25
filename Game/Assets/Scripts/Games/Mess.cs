@@ -192,10 +192,10 @@ namespace Together.Games
             AddToPerson(who, m);
             if (share && net.InRoom)
             {
-                var h = new JObject { ["p"] = who, ["b"] = bone, ["x"] = m.pos.x, ["y"] = m.pos.y, ["z"] = m.pos.z, ["nx"] = m.normal.x, ["ny"] = m.normal.y, ["nz"] = m.normal.z, ["s"] = size, ["c"] = colour, ["r"] = seed, ["by"] = by };
+                var h = new JObject { ["p"] = who, ["b"] = bone, ["x"] = m.pos.x, ["y"] = m.pos.y, ["z"] = m.pos.z, ["nx"] = m.normal.x, ["ny"] = m.normal.y, ["nz"] = m.normal.z, ["s"] = size, ["c"] = colour, ["r"] = seed, ["by"] = by, ["g"] = PaintGuns.LastHit.gun != null ? PaintGuns.LastHit.gun.id : "", ["m"] = PaintGuns.LastHit.metres };
                 net.SendEnvelope(NetGame.Everyone, "painted", h.ToString(Newtonsoft.Json.Formatting.None));
             }
-            Painted(who, by, colour);
+            Painted(who, by, colour, PaintGuns.LastHit.gun != null ? PaintGuns.LastHit.gun.id : "", PaintGuns.LastHit.metres);
         }
 
         public static void OnPainted(JObject h)
@@ -206,14 +206,15 @@ namespace Together.Games
                                size = Mathf.Clamp((float)h["s"], 0.02f, 0.3f), colour = Mathf.Clamp((int)h["c"], 0, PaintGuns.Colours.Length - 1), seed = (int?)h["r"] ?? 1 };
             if (m.pos.sqrMagnitude > 4f) return;
             AddToPerson(who, m);
-            Painted(who, (byte)((int?)h["by"] ?? 0), m.colour);
+            Painted(who, (byte)((int?)h["by"] ?? 0), m.colour, (string)h["g"] ?? "", Mathf.Clamp((float?)h["m"] ?? 0f, 0f, 5000f));
         }
 
-        static void Painted(byte who, byte by, int colour)
+        static void Painted(byte who, byte by, int colour, string gun, float metres)
         {
             var net = NetGame.Instance;
             if (net == null) return;
-            if (who == Together.Build.Shopkeeper.Id) Together.Build.Shopkeeper.Painted(by, PaintGuns.ColourNames[colour]);
+            if (Fight.Painted(who, by, gun, metres)) return;      // (in a paint fight together: the fight's business)
+            Together.Build.Npc.ByNum(who)?.Painted(by, PaintGuns.ColourNames[colour]);
             if (who == net.MyId && !NetGame.Headless) GamesHub.Hint($"You've been splatted with {PaintGuns.ColourNames[colour]} paint! A bath or a shower washes it off.", 3f);
             // the AI notices when she's hit (and who did it)
             if (who == net.MyId && NetGame.Headless && Together.AI.AiAgent.Instance != null)

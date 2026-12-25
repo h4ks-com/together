@@ -43,7 +43,11 @@ namespace Together.World
                 _target = 0f;
                 if (_strength <= 0.001f) { _mood = now; Build(); }
             }
-            _strength = Mathf.MoveTowards(_strength, _target, Time.deltaTime * 0.6f);
+            // the day turning: the shafts are laid again each time the light has moved a degree and a half
+            else if (_moods.Cycling && Vector3.Angle(_moods.LightDir, _builtFor) > 1.5f) Build();
+            // (and there are none while neither the sun nor the moon is up)
+            float want = _moods.Cycling ? _target * Mathf.Clamp01(_moods.LightPower * 1.5f) : _target;
+            _strength = Mathf.MoveTowards(_strength, want, Time.deltaTime * 0.6f);
             var cam = Camera.main;
             float haze = cam != null ? Together.Games.SmokeMachine.HazeAt(cam.transform.position) : 0f;
             Shader.SetGlobalColor("_TgRay", new Color(_colour.r, _colour.g, _colour.b, _strength));
@@ -98,9 +102,11 @@ namespace Together.World
         // ------------------------------------------------------------------ building the shafts for a mood
 
         bool _hooked;
+        Vector3 _builtFor;
 
         void Build()
         {
+            _builtFor = _moods.LightDir;
             if (_sheets == null)
             {
                 _sheets = new Mesh { name = "Sun shafts", indexFormat = UnityEngine.Rendering.IndexFormat.UInt32 };
@@ -119,7 +125,7 @@ namespace Together.World
             }
             _target = amount;
             if (amount <= 0f || mood == null) { _target = 0f; return; }
-            Vector3 travel = -mood.sunDir.normalized;      // the way the light goes
+            Vector3 travel = -(_moods.LightDir.sqrMagnitude > 0.01f ? _moods.LightDir : mood.sunDir).normalized;      // the way the light goes
             if (travel.y > -0.08f) travel = new Vector3(travel.x, -0.08f, travel.z).normalized;
 
             var sv = new List<Vector3>(); var sn = new List<Vector3>(); var suv = new List<Vector2>(); var suv1 = new List<Vector2>(); var si = new List<int>();

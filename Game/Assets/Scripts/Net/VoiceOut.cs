@@ -36,7 +36,7 @@ namespace Together.Net
             _lead = rate / 8;                                  // 125 ms cushion against network jitter
             _clip = AudioClip.Create("voice", _size, 1, rate, false);
             _clip.SetData(new float[_size], 0);
-            _source = holder.AddComponent<AudioSource>();
+            _source = holder.AddComponent<AudioSource>(); Together.World.DeepEcho.Dry(_source);
             _source.clip = _clip;
             _source.loop = true;
             _source.spatialBlend = 1f;                         // fully 3D: this is what makes it proximity voice

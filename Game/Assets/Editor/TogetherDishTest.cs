@@ -95,6 +95,84 @@ public static class TogetherDishTest
         Helping(Pan("raw", "brandy_butter"));
         Say(Dishes.PlateName(pud).StartsWith("Christmas pudding with"), $"pudding with brandy butter: \"{Dishes.PlateName(pud)}\"");
 
+        // ---- from America (her list of 2026-12-23: the goods, and PB&J, mac and cheese, hot dog, s'mores, pancakes,
+        // grilled cheese, cornbread)
+        void Is(string want, VesselState pan, string what) => Say(Named(pan) == want, $"{what}: \"{Named(pan)}\"");
+        foreach (var id in new[] { "peanut_butter", "grape_jelly", "mac_and_cheese", "ranch_dressing", "yellow_mustard", "hot_dogs", "hot_dog_buns", "bagels", "cream_cheese", "pancake_mix",
+                     "maple_syrup", "cornbread_mix", "grits", "bbq_sauce", "marshmallows", "graham_crackers", "root_beer", "american_cheese", "tater_tots", "cranberry_sauce", "pumpkin_pie_filling" })
+            Say(Food.Get(id) != null, $"sold: {id}" + (Food.Get(id) != null ? $" (\"{Food.Get(id).name}\", {Food.Money(Food.Get(id).price)}, {Food.AisleName(Food.Get(id).aisle)})" : ""));
+        Is("hot dog", Pan("fry", "hot_dogs::F", "hot_dog_buns::F"), "a hot dog and a bun in the frying pan");
+        Is("hot dog", Pan("boil", "hot_dogs::B", "hot_dog_buns::B"), "the same in a pot");
+        Is("hot dogs", Pan("fry", "hot_dogs::F"), "hot dogs fried with no bun");
+        Is("mac and cheese", Pan("boil", "mac_and_cheese::B"), "the box of mac and cheese boiled");
+        Is("mac and cheese", Pan("boil", "pasta::B", "cheese::B", "milk::B"), "pasta, cheese and milk boiled (it was 'macaroni cheese')");
+        Is("cornbread", Pan("bake", "cornbread_mix::R"), "cornbread mix in the oven");
+        Is("grilled cheese", Pan("fry", "bread::F", "american_cheese::F"), "bread and American cheese fried");
+        Is("pancakes with maple syrup", Pan("fry", "pancake_mix::F", "maple_syrup::F"), "pancake mix and maple syrup fried");
+        Is("pancakes with maple syrup", Pan("fry", "flour::F", "egg::F", "milk::F", "maple_syrup::F"), "flour, egg, milk and maple syrup fried");
+        Is("pancakes", Pan("fry", "pancake_mix::F"), "pancake mix on its own");
+        Is("pancakes", Pan("fry", "flour::F", "egg::F", "milk::F"), "pancakes from flour, egg and milk are still pancakes");
+        Is("s'mores", Pan("bake", "graham_crackers::R", "marshmallows::R", "chocolate::R"), "graham crackers, marshmallows and chocolate in the oven");
+        Is("s'mores", Pan("fry", "graham_crackers::F", "marshmallows::F", "chocolate::F"), "the same in the pan");
+        Is("PB&J sandwich", Pan("raw", "bread:::0", "peanut_butter:::0", "grape_jelly:::0"), "bread, peanut butter and grape jelly");
+        Is("PB&J sandwich", Pan("raw", "bread:::0", "peanut_butter:::0", "strawberry_jam:::0"), "with strawberry jam for the jelly");
+        Is("jam sandwich", Pan("raw", "bread:::0", "strawberry_jam:::0"), "a jam sandwich is still a jam sandwich");
+        Is("peanut butter sandwich", Pan("raw", "bread:::0", "peanut_butter:::0"), "a peanut butter sandwich is still one");
+        Is("toast", Pan("fry", "bread::F"), "bread toasted is still toast");
+        Is("toasted bagel", Pan("bake", "bagels::R"), "a bagel toasted");
+        Is("bagel with cream cheese", Pan("raw", "bagels:::0", "cream_cheese:::0"), "a bagel and cream cheese");
+        Is("grits", Pan("boil", "grits::B"), "grits boiled");
+        Is("shrimp and grits", Pan("boil", "grits::B", "prawns::B"), "grits with shrimp");
+        Is("tater tots", Pan("bake", "tater_tots::R"), "tater tots in the oven");
+        Is("pumpkin pie", Pan("bake", "pumpkin_pie_filling::R", "flour::R"), "pumpkin pie filling and flour in the oven");
+        Is("corn dogs", Pan("fry", "hot_dogs::F", "cornbread_mix::F"), "hot dogs fried in cornbread mix");
+        Is("sausages", Pan("fry", "sausage::F"), "sausages are still sausages");
+        Is("BBQ chicken", Pan("fry", "chicken::F", "bbq_sauce::F"), "chicken fried with BBQ sauce");
+        Debug.Log($"[Together] dish test   hot dogs in fried rice: \"{Named(Pan("fry", "rice:B:F", "hot_dogs::F"))}\"; a bagel fried with cheese: \"{Named(Pan("fry", "bagels::F", "cheese::F"))}\"; blueberry pancakes from the mix: \"{Named(Pan("fry", "pancake_mix::F", "blueberries::F"))}\"; ribs: \"{Named(Pan("bake", "pork_belly::R", "bbq_sauce::R"))}\"");
+
+        // put together on a plate, a thing at a time (each is a helping of its own there)
+        string Plated(params VesselState[] helpings) { plate = new VesselState { method = "" }; foreach (var h in helpings) Helping(h); return Dishes.PlateName(plate); }
+        string got = Plated(Pan("fry", "hot_dogs::F"), Pan("raw", "hot_dog_buns:::0"));
+        Say(got == "hot dog", $"a fried hot dog on a plate, a bun put with it: \"{got}\"");
+        got = Plated(Pan("boil", "hot_dogs::B"), Pan("raw", "hot_dog_buns:::0"), Pan("raw", "yellow_mustard:::0"), Pan("raw", "onion:::0"));
+        Say(got == "hot dog with mustard and onion", $"with mustard and onion on it: \"{got}\"");
+        got = Plated(Pan("raw", "hot_dogs:::0"), Pan("raw", "hot_dog_buns:::0"));
+        Say(got != "hot dog", $"a raw hot dog in a bun is not one: \"{got}\"");
+        got = Plated(Pan("raw", "bread:::0"), Pan("raw", "peanut_butter:::0"), Pan("raw", "grape_jelly:::0"));
+        Say(got == "PB&J sandwich", $"bread, then peanut butter, then grape jelly on a plate: \"{got}\"");
+        got = Plated(Pan("bake", "bagels::R"), Pan("raw", "cream_cheese:::0"));
+        Say(got == "toasted bagel with cream cheese", $"a toasted bagel, cream cheese on it: \"{got}\"");
+        got = Plated(Pan("raw", "bagels:::0"), Pan("raw", "cream_cheese:::0"), Pan("raw", "smoked_salmon:::0"));
+        Say(got == "bagel with cream cheese and smoked salmon", $"a bagel, cream cheese and smoked salmon: \"{got}\"");
+        got = Plated(Pan("bake", "bagels::R"), Pan("fry", "egg::F"));
+        Say(got == "toasted bagel with egg", $"an egg on a toasted bagel is not 'egg on toast': \"{got}\"");
+        got = Plated(Pan("fry", "bread::F"), Pan("fry", "egg::F"));
+        Say(got == "egg on toast", $"and egg on toast is still egg on toast: \"{got}\"");
+        got = Plated(Pan("fry", "bread::F"), Pan("raw", "baked_beans:::0"));
+        Say(got == "beans on toast", $"beans on toast still: \"{got}\"");
+        got = Plated(Pan("fry", "flour::F", "egg::F", "milk::F"), Pan("raw", "maple_syrup:::0"));
+        Say(got == "pancakes with maple syrup", $"pancakes on a plate, maple syrup poured on: \"{got}\"");
+        got = Plated(Pan("fry", "flour::F", "egg::F", "milk::F"), Pan("raw", "smetana:::0"));
+        Say(got == "blini with smetana", $"and with smetana they are still blini: \"{got}\"");
+        got = Plated(Pan("raw", "graham_crackers:::0"), Pan("fry", "marshmallows::F"), Pan("raw", "chocolate:::0"));
+        Say(got == "s'mores", $"a graham cracker, a toasted marshmallow and chocolate on a plate: \"{got}\"");
+        var bird = Pan("bake", "turkey::R"); bird.bastes = 3; bird.carved = true;
+        got = Plated(bird, Pan("bake", "cornbread_mix::R"), Pan("raw", "cranberry_sauce"));
+        Say(got == "Thanksgiving dinner", $"roast turkey, cornbread and cranberry sauce: \"{got}\", how good {Dishes.PlateQuality(plate):0.00}");
+        Helping(Pan("boil", "mac_and_cheese::B")); Helping(Pan("bake", "sweet_potato::R")); Helping(gravy);
+        got = Dishes.PlateName(plate);
+        Say(got == "Thanksgiving dinner with all the fixings", $"with mac and cheese, sweet potato and gravy too: \"{got}\", how good {Dishes.PlateQuality(plate):0.00}");
+        got = Plated(turkey, Pan("bake", "potato:B:R", "goose_fat::R"), Pan("boil", "sprouts::B"), Pan("boil", "carrot::B"), gravy);
+        Say(got == "Christmas dinner", $"and the Christmas plate is still Christmas dinner: \"{got}\"");
+
+        // in a glass
+        VesselState Glass(params string[] ids) { var g = new VesselState { cup = "glass_tall" }; foreach (var id in ids) g.bits.Add(new Bit { id = id, how = "", m = "", cook = 0f }); return g; }
+        var rbf = Glass("root_beer", "ice_cream");
+        Say(Food.DishName(rbf) == "root beer float" && Food.Quality(rbf) > 0.8f, $"root beer and ice cream in a glass: \"{Food.DishName(rbf)}\", how good {Food.Quality(rbf):0.00}");
+        var sour = Glass("orange_juice", "milk");
+        Say(Food.DishName(sour).StartsWith("curdled"), $"milk in orange juice is still curdled: \"{Food.DishName(sour)}\"");
+        Say(Food.DishName(Glass("root_beer")) == "root beer", $"root beer on its own: \"{Food.DishName(Glass("root_beer"))}\"");
+
         Debug.Log(_fails == 0 ? "[Together] dish test finished: all passed" : $"[Together] dish test finished: {_fails} FAILED");
         if (Application.isBatchMode) EditorApplicationExit(_fails == 0 ? 0 : 1);
     }

@@ -31,7 +31,7 @@ namespace Together.AI
             Fn("phone_flip_camera", "On a video call: turn your phone round to show them what's in front of you (back), or back to your face (front).", ("to", "back or front")),
             Fn("phone_react", "React to the last thing someone sent you, with an emoji.", ("person", "their name"), ("emoji", "one emoji, e.g. ❤️ 😂 😮 😢 🔥 👍")),
             Fn("phone_read", "Read your recent texts with someone (or a group).", ("person", "their name, or a group chat's name")),
-            Fn("send_money", "Send money from your bank account (your phone's bank) to someone: they can be anywhere, even away from the house. For when you mean it: a gift, paying someone back, your share of something, sending back what you were given.", ("person", "their name"), ("amount", "how much, in pounds (e.g. 5 or 12.50)"), ("note", "a few words with it (what it's for), or empty")),
+            Fn("send_money", "Send money from your bank account (your phone's bank) to someone: they can be anywhere, even away from the house. For when you mean it: a gift, paying someone back, your share of something, sending back what you were given.", ("person", "their name"), ("amount", "how much, in coins (e.g. 5 or 12.50; money is written ¢12.50)"), ("note", "a few words with it (what it's for), or empty")),
             Fn("phone_apps", "See the apps in the house's App Store, on your phone (the house's own feed, forum, newspaper, videos and more)."),
             Fn("phone_app_read", "Open an app on your phone and read it: what it is and its latest posts, stories, threads or videos (with their ids).", ("app", "the app's name (e.g. forum, news, feed, videos)")),
             Fn("phone_app_post", "Add something in an app: a thread, a reply, a story, a comment. Fields are given as JSON, as phone_app_read describes.", ("app", "the app's name"), ("list", "which list (e.g. threads, posts, stories, comments)"), ("fields", "a JSON object of the fields")),
@@ -104,7 +104,7 @@ namespace Together.AI
                     if (hub.Call.state != "talking" || !hub.Call.video) return "you aren't on a video call";
                     bool back = !string.Equals((Arg("to") ?? "").Trim(), "front", StringComparison.OrdinalIgnoreCase);
                     hub.FlipCallCamera(back);
-                    return back ? $"your phone's turned round: {hub.Call.with} sees what's in front of you (turn to face what you want to show)" : $"{hub.Call.with} sees your face again";
+                    return back ? $"your phone's turned around: {hub.Call.with} sees what's in front of you (turn to face what you want to show)" : $"{hub.Call.with} sees your face again";
                 }
                 case "phone_react":
                 {
@@ -124,10 +124,10 @@ namespace Together.AI
                 }
                 case "send_money":
                 {
-                    // "£12.50", "12.5", "twelve fifty" (only numbers are understood)
+                    // "¢12.50", "12.5", "twelve fifty" (only numbers are understood)
                     var m = Regex.Match(Arg("amount").Replace(",", ""), @"\d+(\.\d+)?");
                     if (!m.Success || !double.TryParse(m.Value, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var pounds) || pounds < 0.01)
-                        return "say how much, in pounds (e.g. 5 or 12.50)";
+                        return "say how much, in coins (e.g. 5 or 12.50)";
                     if (Arg("person").Length == 0) return "say who to send it to";
                     var (ok, said) = await Together.Cooking.Wallet.SendMine(Arg("person"), pounds, Arg("note"));
                     if (ok) _net?.Face("happy", 1.5f);

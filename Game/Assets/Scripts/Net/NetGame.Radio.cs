@@ -51,6 +51,32 @@ namespace Together.Net
 
         public bool CanEditStations => !InRoom || IsHost;
 
+        /// <summary>My own stations (kept while I am in someone else's room, where the radios play theirs).</summary>
+        public IReadOnlyList<Station> MyStations => _myStations;
+
+        /// <summary>The stations the radio on my phone can play: mine, and in someone's room theirs as well.</summary>
+        public List<Station> PocketStations()
+        {
+            var list = new List<Station>(_myStations ?? new List<Station>());
+            if (Stations != _myStations) foreach (var s in Stations) if (!list.Exists(m => m.url == s.url)) list.Add(s);
+            return list;
+        }
+
+        /// <summary>A station added from my phone: it joins my own list (the house's radios get it too, where the list is mine to change).</summary>
+        public string AddMyStation(string name, string url)
+        {
+            name = (name ?? "").Trim(); url = (url ?? "").Trim();
+            if (!url.StartsWith("http://") && !url.StartsWith("https://")) return "A station's address starts with https:// (or http://).";
+            if (name.Length == 0) name = "My station";
+            if (_myStations.Exists(s => s.url == url)) return "You already have that station.";
+            if (_myStations.Count >= 40) return "That is as many stations as the list holds.";
+            _myStations.Add(new Station { name = name.Length > 40 ? name.Substring(0, 40) : name, url = url });
+            PlayerPrefs.SetString("tg.radio.stations", JsonUtility.ToJson(new StationList { stations = _myStations }));
+            PlayerPrefs.Save();
+            if (CanEditStations && InRoom) SendStations(RelayProtocol.Everyone);
+            return null;
+        }
+
         /// <summary>The host changed the list: save it and tell everyone.</summary>
         public void StationsChanged()
         {

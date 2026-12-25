@@ -25,7 +25,8 @@ namespace Together.Restaurant
         GameObject _end; Text _endWords; float _endUntil;
         float _drawAt;
 
-        static readonly Color Cream = new Color(0.99f, 0.96f, 0.9f, 0.96f), Ink = new Color(0.25f, 0.17f, 0.2f), Plum = new Color(0.36f, 0.16f, 0.34f, 0.94f);
+        // (the game's one look: plum cards, pale pink writing; the names are from when the orders were cream slips)
+        static readonly Color Cream = UI.Look.Plate, Ink = UI.Look.Bright, Plum = UI.Look.Solid;
 
         void Awake() => _me = this;
 
@@ -69,7 +70,7 @@ namespace Together.Restaurant
             _column = (RectTransform)col.transform;
             _column.anchorMin = _column.anchorMax = new Vector2(1, 1); _column.pivot = new Vector2(1, 1);
             _column.anchoredPosition = new Vector2(-28, -110);
-            (_head, _headWords) = Card(_column, Plum, new Color(1f, 0.93f, 0.85f), 30, 340, 74);
+            (_head, _headWords) = Card(_column, Plum, UI.Look.Bright, 30, 340, 74);
             _end = new GameObject("Shift over", typeof(RectTransform));
             _end.transform.SetParent(go.transform, false);
             var er = (RectTransform)_end.transform;
@@ -131,9 +132,9 @@ namespace Together.Restaurant
                 if (!on) continue;
                 var o = orders[i];
                 ((RectTransform)_rows[i].card.transform).anchoredPosition = new Vector2(0, -84 - i * 72);
-                _rows[i].words.text = $"<b>Table {o.table}</b>  {o.dish}{(o.eating ? "  <color=#3F8A55>eating</color>" : "")}";
+                _rows[i].words.text = $"<b>Table {o.table}</b>  {o.dish}{(o.eating ? "  <color=#9BE3A8>eating</color>" : "")}";
                 _rows[i].bar.color = o.eating ? new Color(0.62f, 0.6f, 0.66f) : PatienceColour(o.patience);
-                _rows[i].card.color = o.eating ? new Color(0.93f, 0.92f, 0.9f, 0.85f) : Cream;
+                _rows[i].card.color = o.eating ? new Color(Cream.r, Cream.g, Cream.b, 0.55f) : Cream;
             }
         }
 
@@ -239,7 +240,7 @@ namespace Together.Restaurant
             st.transform.localPosition = new Vector3(0, -0.012f, 0.001f);
             st.AddComponent<MeshFilter>().sharedMesh = _stripeMesh;
             var sr = st.AddComponent<MeshRenderer>(); sr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-            var words = CornerShop.Words(go.transform, "", Vector3.zero, Quaternion.identity, 0.016f, new Color(0.22f, 0.16f, 0.18f), "Order", TextAnchor.UpperCenter);
+            var words = Supermarket.Words(go.transform, "", Vector3.zero, Quaternion.identity, 0.016f, new Color(0.22f, 0.16f, 0.18f), "Order", TextAnchor.UpperCenter);
             words.transform.localPosition = new Vector3(0, -0.03f, 0.002f);
             words.transform.localRotation = Quaternion.Euler(0, 180f, 0);
             return (go, words, sr);

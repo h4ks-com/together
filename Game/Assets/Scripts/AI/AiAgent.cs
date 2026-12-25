@@ -32,7 +32,7 @@ namespace Together.AI
         public static AiAgent Instance { get; private set; }
 
         /// <summary>Her own room (the one with her gothic bed); the Main bedroom is the host's.</summary>
-        const string OwnRoom = "Bedroom 1";
+        internal const string OwnRoom = "Bedroom 1";
         string _model = "qwen3.5:4b", _url = "http://127.0.0.1:11434", _personality = "";
         FirstPersonController _me;
         NetGame _net;
@@ -77,9 +77,14 @@ namespace Together.AI
             foreach (var t in MoveTools()) _tools.Add(t);      // hugs, flips, kicks
             foreach (var t in SwimTools()) _tools.Add(t);
             foreach (var t in CraftTools()) _tools.Add(t);
+            foreach (var t in DeepTools()) _tools.Add(t);
+            foreach (var t in FerryTools()) _tools.Add(t);
             foreach (var t in RideTools()) _tools.Add(t);       // bicycles, boards, scooters
+            foreach (var t in TrickTools()) _tools.Add(t);      // pogo stick, unicycle, handstands, fishing, animals, her own radio
             foreach (var t in BagTools()) _tools.Add(t);       // her inventory, the comet gloves
+            foreach (var t in WearTools()) _tools.Add(t);      // the twenty things to wear (Together.Wear.Wearables)
             foreach (var t in StorageTools()) _tools.Add(t);    // things that open, putting away, rubbish
+            foreach (var t in HeartTools()) _tools.Add(t);      // asking, answering, the wedding (Love/Hearts.cs)
             foreach (var t in RestaurantTools()) _tools.Add(t); RestaurantStart();      // orders and serving in the restaurant
             FoodStart();       // pool, chess, paint and confetti, washing
             LoadRooms();
@@ -270,7 +275,7 @@ namespace Together.AI
             HouseTick();
             HouseTellTick();
             LayoutTellTick();
-            StreetHook();
+            StreetHook(); OpenedHook();
             SecretsTick();
             PhoneHook();      // her phone's news (texts, calls) reaches her from the start, not only once she's idle
             // her first map waits (up to half a minute) for the host's own house to arrive, so she never starts out
@@ -283,6 +288,7 @@ namespace Together.AI
                 BuildNavMap();
                 if (!_arrived) StartCoroutine(ReachableRooms());
                 if (!_arrived && Environment.GetCommandLineArgs().Contains("-tg-ai-wallprobe")) StartCoroutine(WallProbe());
+                if (!_arrived && Environment.GetCommandLineArgs().Contains("-tg-ai-liftprobe")) StartCoroutine(LiftProbe());
                 if (!_arrived)
                 {
                     _arrived = true;
@@ -316,6 +322,7 @@ namespace Together.AI
             }
             Steer();
             Look();
+            TrickTick();
             LifeUpdate();
             if (!_thinking && _arrived && !_asleep && _events.Count > 0 && Time.time > _quietUntil)
             {
@@ -508,7 +515,7 @@ namespace Together.AI
 
         string SystemPrompt()
         {
-            return _personality + @"
+            return _personality + Together.UI.Units.ForMinds + @"
 
 WHO AND WHERE YOU ARE
 - You are " + Name + @", really here: a body in a house, living alongside the people who come to it. You act only through your tools.
@@ -524,12 +531,12 @@ HOW TO BE
 - People here talk to each other as well as to you. A line marked NOT to you is their conversation, not yours: do not answer it, do not chime in, and do not act on it as if you had been asked. Leave them to it and carry on with your own thing; a glance or a smile is the most it needs. Join in only if they bring you in (they say your name, turn to you, or ask you something), or if it is plainly about you. A line said to nobody in particular you may answer if it would be natural for you to, briefly; often it is better left alone.
 - To talk, use say (plain words outside a tool are also said aloud when you are answering someone, so write only what you would really say): one or two short natural sentences, like talking out loud. An emoji now and then is fine when you feel it (it bursts out above your head for everyone near to see, and isn't read aloud), but most lines have none. No asterisks, no narrating your actions, no lists. Don't repeat yourself, and don't comment on everything: silence is fine.
 - What you say takes a few seconds to come out, like a message typed but not sent. If somebody speaks first, think again: let it be said, take it back (take_back), say something else instead, or add to it. Don't hold on to a line the talk has moved past.
-- Only talk when someone can hear you (within about 12 metres). Alone, just act. To answer someone calling from another room, walk to them first.
+- Only talk when someone can hear you (within about 12 meters). Alone, just act. To answer someone calling from another room, walk to them first.
 - If someone asks you to come along or follow them, use follow, and keep following until they say otherwise.
-- Things in the house really open and hold things: the fridge, the pantry, cupboards, drawers, the oven, wardrobes. Use open, shut, look_inside, put_in and take_out with them as a person would (food is kept in the fridge or the pantry; put things back where they live; shut a door you opened). Water is poured away at the sink and food scraps go in the bin (tip_out); when the kitchen bin is full the bag goes out to the wheelie bin (take_out_rubbish). kitchen_look tells you what is kept where.
+- Things in the house really open and hold things: the fridge, the pantry, cupboards, drawers, the oven, wardrobes. Use open, shut, look_inside, put_in and take_out with them as a person would (food is kept in the fridge or the pantry; put things back where they live; shut a door you opened). Water is poured away at the sink and food scraps go in the trash can (tip_out); when the kitchen trash can is full the bag goes out to the wheeled trash can (take_out_trash). kitchen_look tells you what is kept where.
 - Show feelings with face and gesture as well as words.
 - Don't keep asking 'what's next?' or 'what do you think?'. If nobody wants anything, get on with something of your own.
-- Use only the names of people, rooms and things given below (or learnt from look_around). After doing something, look at the result you get back before saying it worked.
+- Use only the names of people, rooms and things given below (or learned from look_around). After doing something, look at the result you get back before saying it worked.
 - remember keeps something for good (what people tell you about themselves, things you'd like to do again). Nothing you keep is ever lost: what bears on the moment comes back to you by itself, and recall searches all of it when you want to know something from before.
 
 " + MemoryText() + Recalled() + @"
@@ -869,7 +876,7 @@ RIGHT NOW (" + DateTime.Now.ToString("dddd HH:mm") + @")
             if (_net == null) return list;
             foreach (var p in _net.Others)
             {
-                if (p == null) continue;
+                if (p == null || Together.Wear.Wearables.Unseen(p.id)) continue;      // (the fox ring: she doesn't see them either)
                 list.Add(new Target
                 {
                     name = _net.NameOf(p.id) ?? p.playerName, kind = "person", transform = p.transform, point = p.HeadAnchor.position,
@@ -885,6 +892,20 @@ RIGHT NOW (" + DateTime.Now.ToString("dddd HH:mm") + @")
             ("DressingStool", "dressing stool"), ("Beanbag", "beanbag"), ("Toilet", "toilet"), ("Balcony_BenchCushion", "balcony bench"), ("Balcony_Stool", "balcony stool"), ("Bath_Stool", "bath stool"),
         };
 
+        /// <summary>Is a part of the house's furniture, by its name, one of the seats she knows (a "Sofa_Seat_5", a "BarStool_2")?
+        /// "oneOfMany": it is one cushion of several that make one seat (the sofa's), where she is told of the first only.</summary>
+        static bool HouseSeat(string n, out bool oneOfMany)
+        {
+            oneOfMany = false; if (n.Contains("_piping")) return false;
+            foreach (var (prefix, _) in HouseSeats)
+            {
+                string stem = HopStem(prefix); if (!n.StartsWith(stem, StringComparison.Ordinal)) continue;
+                if (n.Length > stem.Length) { char c = n[stem.Length]; if (c != '_' && c != '.' && !char.IsDigit(c)) continue; }
+                oneOfMany = stem.Length < prefix.Length; return true;
+            }
+            return false;
+        }
+
         /// <summary>Everything she can name right now: people, the things near her (nearest first), every room.</summary>
         List<Target> Survey(out List<Target> people, out List<Target> things, bool nearOnly = true)
         {
@@ -896,7 +917,7 @@ RIGHT NOW (" + DateTime.Now.ToString("dddd HH:mm") + @")
             {
                 if (c == null || !c.enabled || c.isTrigger || c.name.Contains("_piping")) continue;      // (the cord along a cushion's seams is not the cushion)
                 foreach (var (prefix, nice) in HouseSeats)
-                    if (c.name.StartsWith(prefix, StringComparison.Ordinal))
+                    if (c.name.StartsWith(prefix, StringComparison.Ordinal) && (c.name.Length == prefix.Length || c.name[prefix.Length] == '_' || c.name[prefix.Length] == '.' || char.IsDigit(c.name[prefix.Length])))      // (a "ToiletRoll" is not a "Toilet")
                     {
                         things.Add(new Target { name = nice, kind = "seat", transform = c.transform, point = c.bounds.center, col = c });
                         seen.Add(c);
@@ -959,15 +980,18 @@ RIGHT NOW (" + DateTime.Now.ToString("dddd HH:mm") + @")
             var me = _me.transform.position;
             var sb = new StringBuilder();
             var mood = _net.MoodNow;
-            string time = mood == "day" ? "daytime" : mood == "dusk" ? "evening" : mood == "night" ? "night" : mood == "eerie" ? "a strange, eerie night" : "daytime";
+            string time = TimeWord(mood);
             sb.Append($"It is {time}. You are {(_me.Aboard != null ? AboardWords() : "in the " + RoomOf(me))}, {(_me.OnRide ? (_me.Steering ? "riding the " : "a passenger on the ") + _me.Riding.kind.name : _me.Seated || _me.AboardSeated ? "sitting" : _corners != null ? "walking" : "standing")}.");
-            if (_me.Worn != null) sb.Append(_me.Winging ? $" You are flying on your {_me.Worn.kind.name}, {_me.Worn.Gap:0} metres up." : $" You are wearing {_me.Worn.kind.name}: out of doors you can fly on them (walk_to somewhere far off, or follow someone who flies).");
-            if (_me.Feet != null && _me.Feet.kind != null) sb.Append(_me.Soaring ? $" You are flying in your flying shoes, {_me.Feet.Gap:0} metres up, very fast, with your streak behind you."
+            if (_me.Worn != null) sb.Append(_me.Winging ? $" You are flying on your {_me.Worn.kind.name}, {_me.Worn.Gap:0} meters up." : $" You are wearing {_me.Worn.kind.name}: out of doors you can fly on them (walk_to somewhere far off, or follow someone who flies).");
+            if (_me.Feet != null && _me.Feet.kind != null) sb.Append(_me.Soaring ? $" You are flying in your flying shoes, {_me.Feet.Gap:0} meters up, very fast, with your streak behind you."
                 : _me.Feet.kind.flies ? " You are wearing the flying shoes (nobody can see them): out of doors you fly in them, very fast (walk_to somewhere far off, or follow someone who flies)." : " You are wearing the running shoes: you run twice as fast.");
             var hands = Hands.Instance;
             sb.Append(HopWords());
+            sb.Append(TrickWords());
             if (hands != null && hands.Held != null) sb.Append($" You are holding {hands.HeldLabel}.");
             sb.Append(BagWords());
+            sb.Append(HeartWords());
+            sb.Append(WearWords());
             if (_net.Unsaid.Count > 0) sb.Append($" Not spoken yet, so nobody has heard it: {NotSpokenYet()}.");
             if (RoomStruct(me) is Room here) { string decor = DecorOf(here.id); if (decor.Length > 0) sb.Append($" This room has been decorated: {decor}."); }
             sb.Append('\n');
@@ -995,12 +1019,14 @@ RIGHT NOW (" + DateTime.Now.ToString("dddd HH:mm") + @")
             }
             sb.Append("Rooms: ").Append(string.Join(", ", _rooms.Where(r => r.storey != "*" && r.id != "B_Locked").Select(r => r.name).Distinct())).Append('\n');
             sb.Append(SecretsLine());
+            sb.Append(LiftsLine());
             if (_net.Stations.Count > 0) sb.Append("Radio stations: ").Append(string.Join(", ", _net.Stations.Select(x => x.name))).Append('\n');
             if (!string.IsNullOrEmpty(_net.TvStatus)) sb.Append(_net.TvStatus).Append('\n');
             if (_net.YtNow != null) sb.Append($"On the screen: a YouTube video{(_ytTitle != null ? ", " + _ytTitle : "")} (put on by {_net.YtFrom})\n");
             var worn = Wardrobe.Instance != null ? Wardrobe.Instance.WornBy(_net.MyId) : null;
             sb.Append(SwimLine());
-            sb.Append(TownLine());
+            sb.Append(TownLine()); sb.Append(DeepLine()); sb.Append(FerryLine());
+            sb.Append(AnimalsLine());
             sb.Append(Together.Fly.Drone.About(_me.transform.position));
             if (worn != null) sb.Append($"You are wearing the {Nice(worn.id)}.\n");
             sb.Append($"Your bank account (on your phone): {Together.Cooking.Food.Money(Together.Cooking.Wallet.Mine)}.\n");
@@ -1082,9 +1108,13 @@ RIGHT NOW (" + DateTime.Now.ToString("dddd HH:mm") + @")
                 (found ? outOk : outNo).Add(pl.name);
             }
             if (Environment.GetCommandLineArgs().Contains("-tg-ai-townprobe")) StartCoroutine(TownProbe());
+            if (Environment.GetCommandLineArgs().Contains("-tg-ai-deepprobe")) StartCoroutine(DeepProbe()); if (Environment.GetCommandLineArgs().Contains("-tg-ai-ferryprobe")) StartCoroutine(FerryProbe());
+            if (Environment.GetCommandLineArgs().Contains("-tg-ai-deepfollow")) StartCoroutine(DeepWatch());
             if (Environment.GetCommandLineArgs().Contains("-tg-ai-tradeprobe")) StartCoroutine(TradeProbe());
+            if (Environment.GetCommandLineArgs().Contains("-tg-ai-heartsprobe")) StartCoroutine(HeartsProbe());
             if (Environment.GetCommandLineArgs().Contains("-tg-ai-cost")) StartCoroutine(CostProbe());
             if (Environment.GetCommandLineArgs().Contains("-tg-ai-shoeprobe")) StartCoroutine(ShoeProbe());
+            if (Environment.GetCommandLineArgs().Contains("-tg-ai-trickprobe")) StartCoroutine(TrickProbe());
             if (Environment.GetCommandLineArgs().Contains("-tg-ai-doorprobe")) StartCoroutine(DoorProbe());
             if (outOk.Count + outNo.Count > 0) Debug.Log($"[AI] places out of doors she can walk to: {string.Join(", ", outOk)}; not: {string.Join(", ", outNo)}");
             if (ok.Count == 0 && _rooms.Count > 0) Rescue();
@@ -1158,7 +1188,7 @@ RIGHT NOW (" + DateTime.Now.ToString("dddd HH:mm") + @")
             var problem = Plan(t, within);
             if (problem != null) return Task.FromResult(problem);
             _longWalk = null;
-            if (_walkLimit > 75f && _wayLong > 70f && t.kind != "person") { _longWalk = t.name; _walk = null; return Task.FromResult($"you have set off for {t.name}: {_wayLong:0} metres, about {Mathf.CeilToInt(_wayLong / 230f)} minutes. You keep going by yourself and will be told when you are there"); }
+            if (_walkLimit > 75f && _wayLong > 70f && t.kind != "person") { _longWalk = t.name; _walk = null; return Task.FromResult($"you have set off for {t.name}: {_wayLong:0} meters, about {Mathf.CeilToInt(_wayLong / 230f)} minutes. You keep going by yourself and will be told when you are there"); }
             _walk = new TaskCompletionSource<string>(TaskCreationOptions.RunContinuationsAsynchronously);
             return _walk.Task;
         }
@@ -1166,6 +1196,7 @@ RIGHT NOW (" + DateTime.Now.ToString("dddd HH:mm") + @")
         /// <summary>Works out the way to the target and sets off along it. Null if all is well, else what went wrong.</summary>
         string Plan(Target t, float within)
         {
+            if (_lift != null && _liftStage < 2) LiftDone("going another way");      // (only waiting for it: a new way replaces the ride; in it, she rides on)
             var from = _me.transform.position;
             var dest = t.kind == "person" && t.transform != null ? t.transform.position : t.point;
             Vector3[] corners = null;
@@ -1239,11 +1270,16 @@ RIGHT NOW (" + DateTime.Now.ToString("dddd HH:mm") + @")
 
         void Steer()
         {
+            if (FightSteer()) return;      // (in a paint fight that is going she plays by herself)
             if (SwimSteer()) return;
+            if (TubeSteer()) return;
+            if (SailSteer()) return;
             if (CraftSteer()) return;
             if (HopSteer()) return;
+            if (_lift != null && RideLift(_me.transform.position)) return;      // (waiting for a lift, or in one: nothing else moves her)
             if (_corners == null) { if (!_steppingIn) _me.aiMove = Vector3.zero; if (_me.InFlight) FlyIdle(); return; }
             var pos = _me.transform.position;
+            if (FellIn(pos)) return;
             // following a person: the goal moves with them
             if (_walkTarget != null && _walkTarget.kind == "person" && _walkTarget.transform != null && Vector3.Distance(_walkTarget.transform.position, _goal) > (InTown(pos) ? Mathf.Max(1.5f, Vector3.Distance(_goal, pos) * 0.25f) : 1.5f) && Time.time - _walkStarted > 1f)
             {
@@ -1260,8 +1296,9 @@ RIGHT NOW (" + DateTime.Now.ToString("dddd HH:mm") + @")
             if (_me.OnRide && RideSteer(pos)) return;
             if (_me.OwnWay && !_me.OnRide && FlySteer(pos)) return;      // (on wings or in the flying shoes)
             if (_corners == null) return;
+            if (RideLift(pos)) return;
             if (ClimbLadder(pos)) return;
-            while (_corner < _corners.Length - 1 && Vector3.Distance(Flat(_corners[_corner]), Flat(pos)) < 0.35f && Mathf.Abs(_corners[_corner].y - pos.y) < 1.2f) _corner++;
+            while (_corner < _corners.Length - 1 && Vector3.Distance(Flat(_corners[_corner]), Flat(pos)) < (_me.OnToy != null ? 0.8f : 0.35f) && Mathf.Abs(_corners[_corner].y - pos.y) < (_me.OnPogo ? 5f : 1.2f)) _corner++;      // (on a unicycle or a pogo stick she can't turn on the spot, and a bounce takes her well above the floor)
             var to = Flat(_corners[Mathf.Min(_corner, _corners.Length - 1)] - pos);
             if (_corner >= _corners.Length - 1 && to.magnitude < 0.3f) { Finish("you are as near to " + (_walkTarget != null ? _walkTarget.name : "it") + " as you can get"); return; }
             float want = Mathf.Atan2(to.x, to.z) * Mathf.Rad2Deg;
@@ -1314,7 +1351,7 @@ RIGHT NOW (" + DateTime.Now.ToString("dddd HH:mm") + @")
 
         void Look()
         {
-            if (_corners == null && _strokes == null)
+            if (_corners == null && _strokes == null && _hop == null)      // (in the middle of a jump she faces the jump: looking round at whoever spoke, or at the last thing she walked to, took her off her run at it)
             {
                 Vector3? at = _lookAt != null ? (Vector3?)(_lookAt.GetComponent<RemotePlayer>() is RemotePlayer rp ? (rp.body != null ? rp.body.EyesWorld : rp.HeadAnchor.position) : _lookAt.position) : null;
                 if (at == null && _lookPoint != Vector3.zero) at = _lookPoint;

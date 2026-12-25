@@ -73,7 +73,7 @@ namespace Together.Fly
             NetGame.Instance?.SendHandGrab(placed.key, true);
             if (me.aiDriven || WornSave.Quiet) return;
             UI.Toasts.Say("coin", kind.flies
-                ? $"You're wearing the flying shoes. Jump, and press {Key("jump")} again in the air: {Key("forward")} flies where you look, let go and you hang still, {Key("run")} bursts away, {Key("jump")} rises and {Key("dive")} sinks. Your streak's colours are in the Streak app on your phone. {Key("hang")} takes them off."
+                ? $"You're wearing the flying shoes. Jump, and press {Key("jump")} again in the air: {Key("forward")} flies where you look, let go and you hang still, {Key("run")} bursts away, {Key("jump")} rises and {Key("dive")} sinks. Your streak's colors are in the Streak app on your phone. {Key("hang")} takes them off."
                 : $"You're wearing the running shoes: hold {Key("run")} and you run twice as fast. {Key("hang")} takes them off.", "shoes");
         }
         /// <summary>Taken off: side by side on the ground, a step in front of whoever wore them.</summary>

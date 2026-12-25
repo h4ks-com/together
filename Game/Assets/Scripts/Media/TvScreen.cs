@@ -74,7 +74,7 @@ namespace Together.Media
 
             var holder = new GameObject("TV sound");
             holder.transform.SetParent(transform, false);
-            _audio = holder.AddComponent<AudioSource>();
+            _audio = holder.AddComponent<AudioSource>(); Together.World.DeepEcho.Dry(_audio);
             _audio.spatialBlend = 1f;
             Falloff.Music(_audio);
             _audio.dopplerLevel = 0;

@@ -51,6 +51,9 @@ namespace Together.Town
                 var p = StreetBuilder.Prefab(what); if (p == null) return null; var t = Instantiate(p, go.transform).transform; t.localPosition = Vector3.zero; t.localRotation = Quaternion.Euler(0, turn, 0);
                 foreach (var c in t.GetComponentsInChildren<Collider>()) if (!keep || mesh) { c.enabled = false; Destroy(c); }
                 if (keep && mesh) foreach (var f in t.GetComponentsInChildren<MeshFilter>()) f.gameObject.AddComponent<MeshCollider>();
+                // (a tram's livery band on its body panel, a boat's planks on its hull: paints laid in one plane flicker; once
+                // for each model the one that covers less is raised a millimetre, as for the things in the house)
+                if (keep) foreach (var f in t.GetComponentsInChildren<MeshFilter>()) if (f.sharedMesh != null) Together.Build.Flush.Layers(f.sharedMesh, f.transform.lossyScale);
                 return t;
             }
             var near = Part(id, true); var far = Resources.Load<GameObject>("Catalogue/" + id + "_far") != null ? Part(id + "_far", false) : null; if (near == null) return null;
@@ -100,7 +103,7 @@ namespace Together.Town
         public static AudioClip Clip(string what)
         {
             if (Clips.TryGetValue(what, out var c) && c != null) return c;
-            const int R = 22050; bool loop = what != "tram bell" && what != "boat bell"; int n = loop ? R * 2 : (int)(R * 2.4f); var d = new float[n]; var rnd = new System.Random(what.Length * 7 + 3); float lp = 0, lp2 = 0; const float P = Mathf.PI * 2;
+            const int R = 22050; bool loop = what != "tram bell" && what != "boat bell" && what != "ship horn" && what != "deep horn"; int n = loop ? R * 2 : (int)(R * 2.4f); var d = new float[n]; var rnd = new System.Random(what.Length * 7 + 3); float lp = 0, lp2 = 0; const float P = Mathf.PI * 2;
             float Bell(float t, float f) => t < 0 ? 0 : (Mathf.Sin(P * f * t) * Mathf.Exp(-t * 3.2f) + 0.55f * Mathf.Sin(P * f * 2.01f * t) * Mathf.Exp(-t * 5f) + 0.4f * Mathf.Sin(P * f * 2.76f * t) * Mathf.Exp(-t * 7f) + 0.25f * Mathf.Sin(P * f * 5.4f * t) * Mathf.Exp(-t * 14f)) * 0.3f;
             for (int i = 0; i < n; i++)
             {
@@ -110,6 +113,10 @@ namespace Together.Town
                     "tram" => lp * 1.1f + Mathf.Sin(P * 88 * t) * 0.10f + Mathf.Sin(P * 176 * t) * 0.05f + Mathf.Sin(P * 264.5f * t) * 0.025f + lp2 * 0.10f * (0.5f + 0.5f * Mathf.Cos(P * 3 * t)),
                     "boat" => lp * 1.6f * Mathf.Pow(0.5f + 0.5f * Mathf.Cos(P * 3 * t), 3) + Mathf.Sin(P * 55 * t) * 0.16f * (0.5f + 0.5f * Mathf.Cos(P * 3 * t)) + lp2 * 0.05f,
                     "cable" => Mathf.Sin(P * 62 * t) * 0.08f + Mathf.Sin(P * 124.5f * t) * 0.03f + lp2 * 0.10f + lp * 0.4f,
+                    "ship horn" => (Mathf.Sin(P * 147 * t) + 0.6f * Mathf.Sin(P * 220.5f * t + 0.4f) + 0.45f * Mathf.Sin(P * 294 * t) + 0.25f * Mathf.Sin(P * 441 * t) + 0.12f * Mathf.Sin(P * 588 * t) + lp2 * 0.25f) * 0.22f * Mathf.SmoothStep(0, 1, t / 0.16f) * Mathf.SmoothStep(1, 0, (t - 1.25f) / 0.9f),
+                    // (steel wheels in a tunnel: a low roar with the motors' note in it, and the joints of the rails)
+                    "deep" => lp * 1.5f + lp2 * 0.20f + Mathf.Sin(P * 58 * t) * 0.10f + Mathf.Sin(P * 116.5f * t) * 0.05f + Mathf.Sin(P * 233 * t) * 0.028f + lp2 * 0.35f * (Mathf.Exp(-Mathf.Repeat(t * 2f, 1f) * 26f) + 0.8f * Mathf.Exp(-Mathf.Repeat(t * 2f - 0.16f, 1f) * 26f)),
+                    "deep horn" => (Mathf.Sin(P * 311 * t) + 0.7f * Mathf.Sin(P * 415.5f * t) + 0.3f * Mathf.Sin(P * 622 * t)) * 0.2f * Mathf.SmoothStep(0, 1, t / 0.05f) * Mathf.SmoothStep(1, 0, (t - 0.45f) / 0.5f),
                     "tram bell" => Bell(t, 1180) + Bell(t - 0.22f, 1180),
                     _ => Bell(t, 640)
                 };

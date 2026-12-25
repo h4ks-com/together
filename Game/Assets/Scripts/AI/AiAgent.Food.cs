@@ -19,7 +19,7 @@ namespace Together.AI
         static IEnumerable<JObject> FoodTools() => new[]
         {
             Fn("eat", "Eat or drink: a meal on a plate or in a bowl, a drink in a mug, cup or glass (tea, coffee, juice...), a cup from a teapot or thermos set, a round of chimarrão, or something that can be eaten as it is (fruit, bread, cheese, chocolate...). A moonring mushroom, raw or in a meal, makes whoever eats it four times their size for half a minute out of doors, and each one more doubles it, up to five; a sixth makes them faint. You walk to it and eat or drink it, and learn how it tasted. Leave the name empty for what has been served nearest you.", ("food", "the plate's, cup's, drink's or food's name, or empty")),
-            Fn("kitchen_look", "See what food there is: what is on the cooker and how it is doing, what is on plates, what is lying about, what is in the fridge, the pantry and the cupboards, and how full the bins are."),
+            Fn("kitchen_look", "See what food there is: what is on the stove and how it is doing, what is on plates, what is lying about, what is in the fridge, the pantry and the cupboards, and how full the trash cans are."),
         };
 
         float _kitchenNoteAt = -100;
@@ -218,7 +218,7 @@ namespace Together.AI
             for (int i = 0; i < (once ? 1 : 6) && vessel != null && Drinks.Drinkable(vessel.S, vessel.Id); i++) { Kitchen.Do("bite", new JObject { ["k"] = key }); await Wait(1.4f); }
             string verdict = Food.Verdict(q, false);
             string by = string.IsNullOrEmpty(cook) || cook == Name ? "" : $" {cook} made";
-            string result = vessel.Id == Drinks.Gourd ? $"you drank a round of the {drink}{(by.Length > 0 ? " that" + by : "")} through the bomba. {verdict} (Pass it on: it goes round.)"
+            string result = vessel.Id == Drinks.Gourd ? $"you drank a round of the {drink}{(by.Length > 0 ? " that" + by : "")} through the bomba. {verdict} (Pass it on: it goes around.)"
                           : once ? $"you drank a cup of the {drink}{(by.Length > 0 ? " that" + by : "")}. {verdict}"
                           : $"you drank the {drink}{(by.Length > 0 ? " that" + by : "")}. {verdict}";
             if (q < 0.3f) { Remember($"You didn't like the {drink}{(by.Length > 0 ? " that" + by : "")}."); result += " You'll remember that one, and not fondly."; }

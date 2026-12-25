@@ -16,9 +16,16 @@ namespace Together.Net
         /// <summary>The way they walk (AvatarBody.walk), as they last said.</summary>
         [System.NonSerialized] public int Walk;
 
-        Transform _head, _label;
+        Transform _head, _label; TextMesh _labelText; int _bondStamp = -1;
         Vector3 _targetPos;
         float _targetYaw, _targetPitch;
+        /// <summary>How far their head is turned from the way their body faces (degrees, + to their right).</summary>
+        [System.NonSerialized] public float headTurn;
+        /// <summary>On a pogo stick (1), a unicycle (2), their hands (3): on which toy, and its spring squeezed or their lean (Tricks/Toy).</summary>
+        [System.NonSerialized] public byte trick; [System.NonSerialized] public string trickKey; [System.NonSerialized] public float trickA, trickB;
+        /// <summary>On a ramp, in the air off one, on a rail: how they stand and what turns (Player/FirstPersonController.Skate.cs).</summary>
+        [System.NonSerialized] public Together.Player.SkateShow skate;
+        Vector3 _handAt;
         bool _hasTarget;
 
         /// <summary>Their VRM, once it has arrived. Until then the stand-in figure is shown.</summary>
@@ -141,7 +148,7 @@ namespace Together.Net
         [System.NonSerialized] public string rideKey;
         [System.NonSerialized] public int rideSeat;
         /// <summary>The wings they have on, and whether they are flying on them.</summary>
-        [System.NonSerialized] public string wingKey;
+        [System.NonSerialized] public string wingKey, wingLook;
         [System.NonSerialized] public bool winging;
         /// <summary>The shoes they have on, whether they are flying in them, and how their streak looks.</summary>
         [System.NonSerialized] public string shoeKey, streak, gloveKey, orbLook;
@@ -254,6 +261,9 @@ namespace Together.Net
                 body.swimming = swimming;
                 body.airborne = airborne; body.tuck = tuck; body.easeFeet = true;
                 body.tumble = Quaternion.Slerp(body.tumble, tumble, 1f - Mathf.Exp(-24f * Time.deltaTime));
+                body.handstand = Mathf.MoveTowards(body.handstand, trick == Together.Tricks.Toy.Handstand ? 1f : 0f, Time.deltaTime / 0.4f);
+                if (trick == Together.Tricks.Toy.Handstand) { var hs = transform.position - _handAt; hs.y = 0; if (hs.magnitude < 1f) body.handWalk += hs.magnitude; }
+                _handAt = transform.position;
                 body.leftFoot.on = footL; body.leftFoot.swing = footLAt.x; body.leftFoot.side = footLAt.y;
                 body.rightFoot.on = footR; body.rightFoot.swing = footRAt.x; body.rightFoot.side = footRAt.y;
             }
@@ -264,11 +274,11 @@ namespace Together.Net
             float walked = -1f, turnTo = _targetYaw, turnK = k;
             if (craft != null)
             {
-                if (_inIt != aboard) aboardAt = craft.transform.InverseTransformPoint(transform.position);
+                if (_inIt != aboard) aboardAt = craft.ToLocal(transform.position);
                 var was = aboardAt;
                 aboardAt = Vector3.Lerp(aboardAt, aboardTo, k);
                 walked = (aboardAt - was).magnitude / Mathf.Max(Time.deltaTime, 1e-4f);
-                transform.position = craft.transform.TransformPoint(aboardAt);
+                transform.position = craft.ToWorld(aboardAt);
             }
             // (fast through the air they are drawn where they will be by now, or they would come in jerks)
             else if (soaring || winging) transform.position = Vector3.Lerp(transform.position, _targetPos + _goes * Mathf.Min(Time.time - _heardAt, 0.12f), k);
@@ -292,10 +302,29 @@ namespace Together.Net
                 body.pitch = Mathf.DeltaAngle(0, _targetPitch);
                 body.seated = Seated;
                 body.walk = Walk;
+                body.headYaw = headTurn;
+                body.stepTurns = craft == null && rideKey == null && trick == 0;
             }
             transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.Euler(0, turnTo, 0), turnK);
-            if (_head != null) _head.localRotation = Quaternion.Slerp(_head.localRotation, Quaternion.Euler(_targetPitch, 0, 0), k);
+            if (_head != null) _head.localRotation = Quaternion.Slerp(_head.localRotation, Quaternion.Euler(_targetPitch, headTurn, 0), k);
             var cam = Camera.main;
+            if (_label != null)
+            {
+                // in a paint fight nobody in it has a name over their head (a teammate's stays, in the team's color)
+                bool hide = NameRule.Hidden(id);
+                if (_label.gameObject.activeSelf == hide) _label.gameObject.SetActive(!hide);
+                var tint = Together.Games.Fight.NameTint(id) ?? Color.white;
+                if (_labelText == null) _labelText = _label.GetComponent<TextMesh>();
+                if (_labelText != null && _labelText.color != tint) _labelText.color = tint;
+                // engaged or married: it is written under the name, for everyone to see (Love.Hearts)
+                if (_labelText != null && _bondStamp != Together.Love.Hearts.Stamp)
+                {
+                    _bondStamp = Together.Love.Hearts.Stamp;
+                    var c = Together.Love.Hearts.Of(playerName);
+                    _labelText.richText = true;
+                    _labelText.text = c == null ? playerName : playerName + "\n<size=38><color=#ffc2d4>" + (c.Married ? "married to " : "engaged to ") + c.Other(playerName) + "</color></size>";
+                }
+            }
             if (cam != null && _label != null) _label.rotation = Quaternion.LookRotation(_label.position - cam.transform.position);
         }
     }

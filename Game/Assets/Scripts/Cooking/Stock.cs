@@ -227,7 +227,7 @@ namespace Together.Cooking
                     float d = (hit.point - near).sqrMagnitude;
                     if (d < best) { best = d; at = hit.point; found = true; }
                 }
-            if (!found) Debug.Log($"[Cook] no free spot on the worktop for a {id} (worktop at {top:0.00} m, {heights.Count} points: {low} lower, {notTop} not the worktop, {onHob} on the hob, {bySink} by the sink, {inWay} with something in the way: "
+            if (!found) Debug.Log($"[Cook] no free spot on the worktop for a {id} (worktop at {top:0.00} m, {heights.Count} points: {low} lower, {notTop} not the worktop, {onHob} on the stovetop, {bySink} by the sink, {inWay} with something in the way: "
                 + string.Join(", ", blockers.OrderByDescending(kv => kv.Value).Take(6).Select(kv => kv.Key + " " + kv.Value)) + ")");
             return found;
         }
@@ -280,7 +280,7 @@ namespace Together.Cooking
             foreach (string id in ids)
             {
                 var prefab = Resources.Load<GameObject>("Catalogue/" + id);
-                if (prefab == null) { Debug.LogWarning("[Cook] nothing in the catalogue called " + id); continue; }
+                if (prefab == null) { Debug.LogWarning("[Cook] nothing in the catalog called " + id); continue; }
                 var box = prefab.GetComponent<BoxCollider>();
                 Vector3 size = box != null ? box.size : Vector3.one * 0.1f;
                 for (int tries = 0; tries < spaces.Count * 80 + 1; tries++)

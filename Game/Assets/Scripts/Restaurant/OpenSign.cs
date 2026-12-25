@@ -39,10 +39,10 @@ namespace Together.Restaurant
                 // (a TextMesh is read from its -z side: each face's words look out of that face)
                 var facing = Quaternion.LookRotation(-s * transform.forward, transform.up);
                 Vector3 W(Vector3 l, float z) => transform.TransformPoint(new Vector3(l.x, l.y, s * (z + 0.004f)));
-                _boardWords[side] = CornerShop.Words(transform, "CLOSED", W(_board + Vector3.up * 0.035f, _faceZ), facing, 0.11f, new Color(0.98f, 0.93f, 0.82f), "Board words");
-                _boardSmall[side] = CornerShop.Words(transform, "", W(_board - Vector3.up * 0.09f, _faceZ), facing, 0.045f, new Color(0.98f, 0.86f, 0.62f), "Board clock");
-                CornerShop.Words(transform, "Rush", W(_rush, plaqueZ), facing, 0.05f, new Color(0.32f, 0.2f, 0.14f), "Rush words");
-                CornerShop.Words(transform, "Relaxed", W(_relaxed, plaqueZ), facing, 0.042f, new Color(0.32f, 0.2f, 0.14f), "Relaxed words");
+                _boardWords[side] = Supermarket.Words(transform, "CLOSED", W(_board + Vector3.up * 0.035f, _faceZ), facing, 0.11f, new Color(0.98f, 0.93f, 0.82f), "Board words");
+                _boardSmall[side] = Supermarket.Words(transform, "", W(_board - Vector3.up * 0.09f, _faceZ), facing, 0.045f, new Color(0.98f, 0.86f, 0.62f), "Board clock");
+                Supermarket.Words(transform, "Rush", W(_rush, plaqueZ), facing, 0.05f, new Color(0.32f, 0.2f, 0.14f), "Rush words");
+                Supermarket.Words(transform, "Relaxed", W(_relaxed, plaqueZ), facing, 0.042f, new Color(0.32f, 0.2f, 0.14f), "Relaxed words");
             }
         }
 
@@ -115,7 +115,7 @@ namespace Together.Restaurant
             if (NetGame.Headless || Application.isBatchMode) { enabled = false; return; }
             foreach (var t in GetComponentsInChildren<Transform>(true)) if (t.name.EndsWith("__at_words")) _at = transform.InverseTransformPoint(t.position);
             float front = _at.z < 0 ? -1f : 1f;      // (the model's front: the side its words mark is on)
-            _words = CornerShop.Words(transform, "", transform.TransformPoint(new Vector3(_at.x, _at.y, _at.z + front * 0.004f)), Quaternion.LookRotation(-front * transform.forward, transform.up), 0.2f, new Color(0.98f, 0.9f, 0.7f), "Name");
+            _words = Supermarket.Words(transform, "", transform.TransformPoint(new Vector3(_at.x, _at.y, _at.z + front * 0.004f)), Quaternion.LookRotation(-front * transform.forward, transform.up), 0.2f, new Color(0.98f, 0.9f, 0.7f), "Name");
         }
 
         void Update()

@@ -138,6 +138,13 @@ jobs:
           key: Library-${{ matrix.targetPlatform }}-${{ hashFiles('Game/Packages/packages-lock.json') }}
           restore-keys: Library-${{ matrix.targetPlatform }}-
 
+      # the game's own updater only offers releases newer than the one it is, so each build is told which it is
+      # (Editor/TogetherExtras.cs Stamp reads this, or GitHub's own variables where the container passes them on)
+      - name: Note which version is being built
+        run: |
+          if [ "$GITHUB_REF_TYPE" = tag ]; then echo "$GITHUB_REF_NAME" > Game/build_tag.txt; else rm -f Game/build_tag.txt; fi
+          cat Game/build_tag.txt 2>/dev/null || echo "not a release"
+
       - name: Build
         uses: game-ci/unity-builder@v4
         env:

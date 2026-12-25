@@ -21,7 +21,9 @@ namespace Together.Net
         {
             BuildMode.Ensure();
             HouseLayout.SaveEnabled = !_settingsFromArgs;
-            BalconyPieces.Make();          // the terrace set becomes movable pieces before the saved layout is applied
+            BalconyPieces.Make();
+            { var rn = GameObject.Find("Roof_N"); if (rn != null) InsideOut.Fix(rn.transform.root.gameObject); }      // (the north roof was inside out: stood on, it held you as if under it)
+            RoofTerraceEaves.Make();       // (no getting wedged under the roof's low edge over the terrace)          // the terrace set becomes movable pieces before the saved layout is applied
             HouseLayout.LoadMine();
             HouseLayout.Changed += s =>
             {
@@ -60,16 +62,33 @@ namespace Together.Net
             yield return new WaitForSeconds(5f);
             if (InRoom && !IsHost) yield break;
             var args = System.Environment.GetCommandLineArgs();
-            var doc = PlanDoc.Built();
-            if (System.Array.IndexOf(args, "-tg-secrets") >= 0)
+            bool secrets = System.Array.IndexOf(args, "-tg-secrets") >= 0, planTest = System.Array.IndexOf(args, "-tg-plantest") >= 0;
+            // an automated run is already showing her own house, read from her plan: that is the house, and nothing is put
+            // in its place (until 2026-12-22 the house as built took its place here five seconds in, and the tests that
+            // said they were in her house weren't)
+            bool hers = _autoTest && YourHouse.Doc != null && HouseBuilder.Yours;
+            if (hers && !secrets && !planTest) yield break;
+            var doc = hers ? PlanDoc.FromJson(YourHouse.Doc.ToJson()) : PlanDoc.Built();
+            if (secrets)
             {
-                // a bookcase door and a mirror door in the entrance hall's west wall, facing the hall; a hatch upstairs
-                var hall = doc.rooms.Find(r => r.id == "G_HallS");
-                foreach (var (kind, at) in new[] { ("bookcase", 6.9f), ("mirror", 5.6f), ("panel", 1.2f) })
+                // a bookcase door, a mirror door and a panel in the entrance hall's walls, wherever each fits
+                var hall = doc.rooms.Find(r => r.id == "G_HallS") ?? doc.rooms.Find(r => !r.Outdoor);
+                foreach (var (kind, first) in new[] { ("bookcase", 6.9f), ("mirror", 5.6f), ("panel", 1.2f) })
                 {
-                    var o = PlanOps.Make(doc, kind, hall, 'W', at, true);
-                    o.id = doc.NewId(kind + "_");
-                    if (PlanOps.CantPlace(doc, o) == null) doc.openings.Add(o);
+                    PlanDoc.Opening fits = null;
+                    foreach (char side in new[] { 'W', 'E', 'N', 'S' })
+                    {
+                        bool ew = side == 'E' || side == 'W'; float lo = ew ? hall.y0 : hall.x0, hi = ew ? hall.y1 : hall.x1;
+                        for (float at = side == 'W' ? first : lo + 0.8f; at < hi - 0.7f && fits == null; at += 0.25f)
+                        {
+                            var o = PlanOps.Make(doc, kind, hall, side, at, true);
+                            if (PlanOps.CantPlace(doc, o) == null) fits = o;
+                        }
+                        if (fits != null) break;
+                    }
+                    if (fits == null) { Debug.Log("[House] test: no room for a " + kind + " in " + hall.id); continue; }
+                    fits.id = doc.NewId(kind + "_"); doc.openings.Add(fits);
+                    Debug.Log($"[House] test: a {kind} in {hall.id} ({fits.axis} {fits.pos:0.0}, at {fits.at:0.0})");
                 }
             }
             YourHouse.Commit(doc, true);
@@ -133,7 +152,7 @@ namespace Together.Net
             Coverings.Paint(new[] { Coverings.SurfaceNamed("G_Living_floor") }, "checker@pink_and_white");
             Debug.Log("[House] test: repainted the living room");
             yield return new WaitForSeconds(25f);
-            YourHouse.Commit(doc, false);
+            YourHouse.Commit(null, false);
             Debug.Log("[House] test: back to the house as built");
         }
 

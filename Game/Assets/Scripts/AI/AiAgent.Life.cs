@@ -158,7 +158,7 @@ namespace Together.AI
                     // (only when it is they who walked up: not when she has just walked over to them)
                     if (near && !s.near && _corners == null && Time.time - _lastWalkedAt > 3f && Time.time - s.movedAt < 1.5f && Time.time - s.nearSaidAt > 30f) { s.nearSaidAt = Time.time; Observe($"{name} came right up to you", 2); }
                     s.near = near;
-                    if (see && rp.size > s.size * 1.8f) { Observe(rp.size > 1.9f * 4f ? $"{name} has grown again: they are {rp.size:0} times their own size now, {rp.size * 1.6f:0} metres tall" : $"{name} ate a moonring mushroom and has grown to {rp.size:0} times their own size", 2); s.size = rp.size; }
+                    if (see && rp.size > s.size * 1.8f) { Observe(rp.size > 1.9f * 4f ? $"{name} has grown again: they are {rp.size:0} times their own size now, {rp.size * 1.6f:0} meters tall" : $"{name} ate a moonring mushroom and has grown to {rp.size:0} times their own size", 2); s.size = rp.size; }
                     else if (rp.size < 1.05f) s.size = 1f;
                     // looking at her for a while
                     var eyes = rp.HeadAnchor.position;
@@ -195,7 +195,7 @@ namespace Together.AI
             if (mood != _moodWas) { if (_moodWas != null) Observe("The light has changed: it is now " + TimeWord(mood), 1); _moodWas = mood; }
         }
 
-        static string TimeWord(string mood) => mood == "day" ? "daytime" : mood == "dusk" ? "evening" : mood == "night" ? "night" : mood == "eerie" ? "a strange, eerie night" : "daytime";
+        static string TimeWord(string mood) => mood == "day" ? "daytime" : mood == "dusk" ? (Together.World.DayCycle.DawnNow ? "early morning, the sun just coming up" : "evening") : mood == "night" ? "night" : mood == "eerie" ? "a strange, eerie night" : "daytime";
 
         string _ytTitle;
 
@@ -238,7 +238,7 @@ namespace Together.AI
         string Activity(RemotePlayer rp)
         {
             var parts = new List<string>();
-            var rides = RidingWords(rp) ?? CraftWords(rp) ?? SwimmingWords(rp);
+            var rides = RidingWords(rp) ?? CraftWords(rp) ?? SwimmingWords(rp) ?? TrickWords(rp);
             if (rides != null) parts.Add(rides);
             else if (rp.Seated) parts.Add("sitting" + SeatUnder(rp.transform.position));
             else parts.Add("standing");
@@ -427,6 +427,8 @@ namespace Together.AI
             }
             var rideIdea = RideIdea(people);
             if (rideIdea != null) ideas.Add(rideIdea);
+            var trickIdea = TrickIdea(people);
+            if (trickIdea != null) ideas.Add(trickIdea);
             var swimIdea = SwimIdea(people);
             if (swimIdea != null) ideas.Add(swimIdea);
             if (_curious.Count > 0) ideas.Add("go and look at " + _curious[0]);

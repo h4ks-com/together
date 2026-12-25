@@ -53,7 +53,8 @@ namespace Together.UI
         public static void Show(Toast t)
         {
             if (t == null || Quiet) return;
-            t.title = Clean(t.title); t.body = Clean(t.body);
+            t.title = Units.Text(Clean(t.title)); t.body = Units.Text(Clean(t.body));
+            t.seconds = Mathf.Max(t.seconds, 2.2f + 0.055f * (t.title.Length + t.body.Length));      // (up for as long as it takes to read all of it)
             if (NetGame.Headless || _inst == null) { Debug.Log($"[Toast] {t.icon} | {t.title} | {t.body}{(t.phone ? " | phone" : "")}"); return; }
             _inst.Add(t);
         }
@@ -75,6 +76,27 @@ namespace Together.UI
             at = c.t.phoneAt;
             foreach (var x in _inst._cards) if (x.t.phone) _inst.Leave(x);
             return true;
+        }
+
+        /// <summary>For checking: each card up, its words as given and as shown, whether every letter of them is drawn,
+        /// and whether they are inside the card.</summary>
+        public static IEnumerable<(string given, string shown, bool whole, bool inside, float height)> TestCards()
+        {
+            if (_inst == null) yield break;
+            foreach (var c in _inst._cards)
+            {
+                if (c.leaving) continue;
+                Canvas.ForceUpdateCanvases();
+                bool whole = true, inside = true;
+                foreach (var t in new[] { c.title, c.body })
+                {
+                    if (!t.gameObject.activeSelf || t.text.Length == 0) continue;
+                    var g = t.cachedTextGenerator; if (g.characterCountVisible < t.text.Length) whole = false;
+                    var r = t.rectTransform; if (-r.anchoredPosition.y + r.sizeDelta.y > c.height + 0.5f || r.anchoredPosition.x + r.sizeDelta.x > Wide + 0.5f) inside = false;
+                    if (t.preferredHeight > r.sizeDelta.y + 1f) whole = false;
+                }
+                yield return (c.t.body, c.body.text, whole, inside, c.height);
+            }
         }
 
         /// <summary>Takes down every card of a group (a call that stopped ringing).</summary>
@@ -102,13 +124,17 @@ namespace Together.UI
 
         // ------------------------------------------------------------------ the cards
 
-        static readonly Color Fill = new Color(1.00f, 0.90f, 0.96f, 0.98f);
-        static readonly Color Edge = new Color(1.00f, 0.47f, 0.74f);
-        static readonly Color Hot = new Color(0.98f, 0.33f, 0.66f);
-        static readonly Color Plum = new Color(0.36f, 0.07f, 0.31f);
-        static readonly Color Soft = new Color(0.52f, 0.20f, 0.46f);
-        static readonly Color Shade = new Color(0.30f, 0.03f, 0.24f, 0.30f);
-        const float Wide = 470f, Margin = 34f, Gap = 12f;
+        // the game's one look (Look): a plum card with a thin pink line round it, pale pink writing
+        static readonly Color Fill = Look.Solid;
+        static readonly Color Edge = Look.Edge;
+        static readonly Color Hot = Look.Hot;
+        static readonly Color Plum = Look.Bright;      // headings, and a one-line card's words
+        static readonly Color Soft = Look.Ink;         // the words under a heading
+        static readonly Color Shade = new Color(Look.Shade.r, Look.Shade.g, Look.Shade.b, 0.35f);
+        const float Wide = 520f, Margin = 34f, Gap = 12f;
+        /// <summary>A message somebody sent is shown as its beginning (the phone has the rest); everything the game
+        /// itself says is shown whole, however long: a card grows to fit its words.</summary>
+        const int MostOfAMessage = 180;
 
         class Card
         {
@@ -231,7 +257,7 @@ namespace Together.UI
             c.body.lineSpacing = 0.95f;
 
             // how many (only once there are several)
-            var badge = Img(go.transform, "Count", ToastArt.Get("disc"), Plum);
+            var badge = Img(go.transform, "Count", ToastArt.Get("disc"), Hot);
             badge.rectTransform.anchorMin = badge.rectTransform.anchorMax = new Vector2(0, 1); badge.rectTransform.pivot = new Vector2(0.5f, 0.5f);
             badge.rectTransform.anchoredPosition = new Vector2(8, -8); badge.rectTransform.sizeDelta = new Vector2(38, 38);
             c.count = Txt(badge.transform, "N", 19, Color.white, TextAnchor.MiddleCenter); Stretch(c.count.rectTransform);
@@ -241,6 +267,7 @@ namespace Together.UI
             var h1 = Img(go.transform, "Heart", ToastArt.Get("heart"), Hot);
             h1.rectTransform.anchorMin = h1.rectTransform.anchorMax = new Vector2(1, 1); h1.rectTransform.sizeDelta = new Vector2(26, 26); h1.rectTransform.anchoredPosition = new Vector2(-16, 4); h1.rectTransform.localRotation = Quaternion.Euler(0, 0, -16);
             var h2 = Img(go.transform, "Heart2", ToastArt.Get("heart"), Edge);
+            h1.color = Edge; h2.color = Look.Bright;
             h2.rectTransform.anchorMin = h2.rectTransform.anchorMax = new Vector2(1, 1); h2.rectTransform.sizeDelta = new Vector2(16, 16); h2.rectTransform.anchoredPosition = new Vector2(-40, 9); h2.rectTransform.localRotation = Quaternion.Euler(0, 0, 14);
 
             // the time it has left, along the bottom
@@ -271,25 +298,26 @@ namespace Together.UI
             var t = c.t;
             c.icon.sprite = ToastArt.Get(t.icon);
             string body = t.body ?? "";
-            int most = t.small ? 44 : 74; if (body.Length > most) body = body.Substring(0, most - 1).TrimEnd() + "…";
+            if (t.phone && body.Length > MostOfAMessage) { int cut = body.LastIndexOf(' ', MostOfAMessage - 1); body = body.Substring(0, cut > MostOfAMessage / 2 ? cut : MostOfAMessage - 1).TrimEnd(' ', ',', ';', ':') + "…"; }
             float left = t.small ? 64 : 92, width = Wide - left - 26;
             float top = t.small ? 15 : 14;
             bool titled = !t.small && !string.IsNullOrEmpty(t.title);
             c.title.gameObject.SetActive(titled);
             if (titled)
             {
-                c.title.text = t.title.Length > 34 ? t.title.Substring(0, 33) + "…" : t.title;
-                c.title.horizontalOverflow = HorizontalWrapMode.Wrap; c.title.resizeTextForBestFit = true; c.title.resizeTextMinSize = 16; c.title.resizeTextMaxSize = 27;      // (a long name gets smaller, it never leaves the card)
-                Place(c.title.rectTransform, left, top, width - 30, 34);
-                top += 34;
+                c.title.text = t.title;      // (whole: a long heading goes onto a second line, and the card grows)
+                c.title.horizontalOverflow = HorizontalWrapMode.Wrap; c.title.verticalOverflow = VerticalWrapMode.Overflow; c.title.lineSpacing = 0.92f;
+                Place(c.title.rectTransform, left, top, width - 30, 200);
+                float titleH = Mathf.Max(34, Mathf.Ceil(c.title.preferredHeight) + 2);
+                Place(c.title.rectTransform, left, top, width - 30, titleH);
+                top += titleH;
             }
             c.body.text = body;
             c.body.color = t.small ? Plum : Soft;
             var bo = c.body.GetComponent<Outline>(); if (bo != null) bo.effectColor = new Color(c.body.color.r, c.body.color.g, c.body.color.b, 0.85f);
             c.body.fontSize = t.small ? 23 : 22;
             Place(c.body.rectTransform, left, top, width, 200);
-            float one = c.body.fontSize * 1.22f;
-            float bodyH = body.Length == 0 ? 0 : Mathf.Min(Mathf.Ceil(c.body.preferredHeight) + 2, one * 2 + 4);
+            float bodyH = body.Length == 0 ? 0 : Mathf.Ceil(c.body.preferredHeight) + 2;      // (every line of it: nothing is cut off)
             Place(c.body.rectTransform, left, top, width, bodyH);
             top += bodyH;
 
@@ -305,7 +333,7 @@ namespace Together.UI
                 float x = 0;
                 if (!string.IsNullOrEmpty(key))
                 {
-                    var say = Txt(row.transform, "Press", 18, Hot, TextAnchor.MiddleLeft); say.text = "Press"; say.horizontalOverflow = HorizontalWrapMode.Overflow;
+                    var say = Txt(row.transform, "Press", 18, Look.Ink, TextAnchor.MiddleLeft); say.text = "Press"; say.horizontalOverflow = HorizontalWrapMode.Overflow;
                     Place(say.rectTransform, x, 0, say.preferredWidth + 2, 28); x += say.preferredWidth + 8;
                     var cap = Img(row.transform, "Key", MenuArt.Plate, Hot, true);
                     var capText = Txt(cap.transform, "K", 18, Color.white, TextAnchor.MiddleCenter); capText.text = key; capText.horizontalOverflow = HorizontalWrapMode.Overflow;
@@ -313,7 +341,7 @@ namespace Together.UI
                     Place(cap.rectTransform, x, 1, cw, 26); Stretch(capText.rectTransform); x += cw + 8;
                 }
                 // the words are measured: what doesn't fit beside the key goes on a line of its own, never off the card
-                var rest = Txt(row.transform, "Words", 18, Hot, TextAnchor.MiddleLeft);
+                var rest = Txt(row.transform, "Words", 18, Look.Ink, TextAnchor.MiddleLeft);
                 rest.horizontalOverflow = HorizontalWrapMode.Overflow;
                 float rows = 1;
                 if (string.IsNullOrEmpty(key))
@@ -407,7 +435,7 @@ namespace Together.UI
             if (_testStep == 3 && t > 10f)
             {
                 _testStep = 4;
-                Show(new Toast { icon = "message", title = "Mika", body = "and there are biscuits, the nice ones with the jam in the middle that you said you liked last time we had them", group = "phone:Mika", phone = true, phoneAt = new JObject { ["thread"] = "Mika" }, seconds = 30 });
+                Show(new Toast { icon = "message", title = "Mika", body = "and there are cookies, the nice ones with the jam in the middle that you said you liked last time we had them", group = "phone:Mika", phone = true, phoneAt = new JObject { ["thread"] = "Mika" }, seconds = 30 });
                 Show(new Toast { icon = "call", title = "Cappie", body = "is calling you", group = "ringing", phone = true, stay = () => Time.timeSinceLevelLoad < 60f });
             }
         }
@@ -447,7 +475,7 @@ namespace Together.UI
                 float scale = Mathf.Lerp(0.9f, 1f, enter) * (c.hover ? 1.03f : 1f);
                 c.rt.localScale = Vector3.Lerp(c.rt.localScale, new Vector3(scale, scale, 1), 1 - Mathf.Exp(-18f * Time.unscaledDeltaTime));
                 c.cg.alpha = alpha;
-                c.fill.color = c.hover ? Color.white : Fill;
+                c.fill.color = c.hover ? Look.Tile : Fill;
                 // the picture bobs as it lands (and again when more arrives)
                 float p = now - c.popAt;
                 float wig = Mathf.Sin(p * 11f) * 14f * Mathf.Exp(-p * 2.4f);

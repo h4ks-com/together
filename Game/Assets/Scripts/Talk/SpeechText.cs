@@ -71,7 +71,7 @@ namespace Together.Talk
             s._name = name;
             s._style = style;
             s._own = own;
-            s._pop = go.AddComponent<AudioSource>();
+            s._pop = go.AddComponent<AudioSource>(); Together.World.DeepEcho.Dry(s._pop);
             s._pop.spatialBlend = own ? 0f : 1f;
             s._pop.minDistance = 1f;
             s._pop.maxDistance = 10f;
@@ -234,7 +234,10 @@ namespace Together.Talk
         void Place(Line line, Camera cam)
         {
             if (cam == null) return;
-            if (_own)
+            // (the cinematic camera films me from outside: my own words float beside my own head then, as everyone
+            // else's do beside theirs. Under the eye line of a camera across the road they were out of its picture)
+            var mine = _own ? Together.Media.Radio.LocalPlayer() : null; bool filmed = mine != null && mine.Cine;
+            if (_own && !filmed)
             {
                 // a little below the eye line, 0.4 m ahead, moving with the head
                 line.root.transform.position = cam.transform.position + cam.transform.forward * 0.4f - cam.transform.up * 0.15f;
@@ -244,7 +247,7 @@ namespace Together.Talk
             else
             {
                 // beside the head, on the side facing the viewer, turned only about the vertical
-                var head = _anchor.position;
+                var head = filmed ? mine.HeadPoint : _anchor.position;
                 var toCam = cam.transform.position - head;
                 toCam.y = 0;
                 if (toCam.sqrMagnitude < 1e-4f) toCam = Vector3.forward;

@@ -152,7 +152,7 @@ namespace Together.Cooking
                     {
                         if (s.water > 0.02f && AtSink(out var basin)) { Kitchen.Do("tip", new JObject { ["k"] = key, ["to"] = basin.Key }); return; }
                         if (s.dirty) { if (AtSink(out var sink)) { Kitchen.Do("scrub", new JObject { ["k"] = key }); sink.Splash(); } else Hint("It's dirty. Take it to the sink to wash it.", 3f); return; }
-                        Hint("Put rice in it, then water from the tap (about as much water as rice), shut the lid and press E.");
+                        Hint("Put rice in it, then water from the faucet (about as much water as rice), shut the lid and press E.");
                         return;
                     }
                     if (KeepWarm || Food.Doneness(s) >= 1)
@@ -162,7 +162,7 @@ namespace Together.Cooking
                         else Kitchen.Do("serve", new JObject { ["k"] = key, ["to"] = plate.Key });
                         return;
                     }
-                    if (s.water <= 0.02f) { Hint("It needs water: take it to the sink and run the tap (about as much water as rice)."); return; }
+                    if (s.water <= 0.02f) { Hint("It needs water: take it to the sink and run the faucet (about as much water as rice)."); return; }
                     if (LidOpen) { Hint("Shut the lid first.", 2.5f); return; }
                     Kitchen.Do("ricecook", new JObject { ["k"] = key });
                     return;

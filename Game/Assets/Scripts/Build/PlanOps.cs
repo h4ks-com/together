@@ -98,7 +98,7 @@ namespace Together.Build
                 if (a < seg.a - 0.01f)
                 {
                     var rest = Divide(d, r, wallAtX, seg.a, out var no);
-                    if (no != null) return $"The {r.name.ToLowerInvariant()} would have to be cut where this stretch ends, and a piece of it would be less than a metre across.";
+                    if (no != null) return $"The {r.name.ToLowerInvariant()} would have to be cut where this stretch ends, and a piece of it would be less than a meter across.";
                     cut.Add(r.name);
                     r = rest;      // (the part from the cut on)
                 }
@@ -106,7 +106,7 @@ namespace Together.Build
                 if (b > seg.b + 0.01f)
                 {
                     Divide(d, r, wallAtX, seg.b, out var no);
-                    if (no != null) return $"The {r.name.ToLowerInvariant()} would have to be cut where this stretch ends, and a piece of it would be less than a metre across.";
+                    if (no != null) return $"The {r.name.ToLowerInvariant()} would have to be cut where this stretch ends, and a piece of it would be less than a meter across.";
                     if (!cut.Contains(r.name)) cut.Add(r.name);
                 }
                 ends.Add((r, s));
@@ -175,7 +175,7 @@ namespace Together.Build
         {
             problem = null;
             float lo = wallAtX ? r.x0 : r.y0, hi = wallAtX ? r.x1 : r.y1;
-            if (c < lo + 0.99f || c > hi - 0.99f) { problem = "Each side needs to be at least a metre across."; return null; }
+            if (c < lo + 0.99f || c > hi - 0.99f) { problem = "Each side needs to be at least a meter across."; return null; }
             var other = new PlanDoc.Room
             {
                 id = d.NewId("R"), name = r.name, storey = r.storey, kind = r.kind, x0 = r.x0, y0 = r.y0, x1 = r.x1, y1 = r.y1,
@@ -222,7 +222,7 @@ namespace Together.Build
         public static string CantPlace(PlanDoc d, PlanDoc.Opening o)
         {
             if (!d.OnAWall(o)) return "It needs a stretch of wall wide enough for it.";
-            if (o.IsWindow && d.Underground(d.StoreyOf(o.storey))) return "This storey is underground: there is nothing for a window to look out on.";
+            if (o.IsWindow && d.Underground(d.StoreyOf(o.storey))) return "This story is underground: there is nothing for a window to look out on.";
             if (d.Collides(o)) return "There is already a door or window there.";
             return null;
         }
@@ -237,7 +237,7 @@ namespace Together.Build
         public static string StairProblem(PlanDoc d, PlanDoc.Stair s)
         {
             int at = d.IndexOf(s.storey);
-            if (at < 0 || at + 1 >= d.storeys.Count) return "There is no storey above for stairs to reach. Add one first.";
+            if (at < 0 || at + 1 >= d.storeys.Count) return "There is no story above for stairs to reach. Add one first.";
             var f = d.Footprint(s);
             if (OneRoom(d, s.storey, f, true) == null) return "Stairs need to stand wholly inside one room.";
             string up = d.storeys[at + 1].id;
@@ -250,21 +250,106 @@ namespace Together.Build
             if (landing.Outdoor && Mathf.Abs(d.storeys[at + 1].z) < 0.01f) return "They would come up under the garden terrace, which is built in. Bring them up inside a room.";
             foreach (var o in d.stairs) if (o != s && (o.storey == s.storey || d.IndexOf(o.storey) == at - 1 || d.IndexOf(o.storey) == at + 1) && d.Footprint(o).Overlaps(f)) return "They would run into the other stairs.";
             foreach (var h in d.hatches) if ((h.storey == s.storey || h.storey == up) && PlanDoc.Footprint(h).Overlaps(f)) return "They would run into a hatch.";
+            if (LiftIn(d, at, at + 1, f) != null) return "They would run into the elevator.";
             return null;
         }
 
         public static string HatchProblem(PlanDoc d, PlanDoc.Hatch h)
         {
             int at = d.IndexOf(h.storey);
-            if (at <= 0) return "There is nothing under the bottom storey for a hatch to lead to.";
+            if (at <= 0) return "There is nothing under the bottom story for a hatch to lead to.";
             var f = PlanDoc.Footprint(h);
             var wide = new PlanDoc.Rect4(f.x0 - 0.1f, f.y0 - 0.6f, f.x1 + 0.1f, f.y1 + 0.1f);      // room to climb out, on its south side
-            if (OneRoom(d, h.storey, wide, true) == null) return "A hatch needs floor round it, inside one room.";
+            if (OneRoom(d, h.storey, wide, true) == null) return "A hatch needs floor around it, inside one room.";
             string below = d.storeys[at - 1].id;
             if (OneRoom(d, below, f, true) == null) return "Its ladder needs a room underneath to stand in.";
             if ((d.ShaftOn(h.storey)) && f.Overlaps(d.Shaft)) return "That is where the built stairs are.";
             foreach (var s in d.stairs) if ((s.storey == below || s.storey == h.storey) && d.Footprint(s).Overlaps(wide)) return "It would be in the way of the stairs.";
             foreach (var o in d.hatches) if (o != h && o.storey == h.storey && PlanDoc.Footprint(o).Overlaps(wide)) return "There is a hatch there already.";
+            if (LiftIn(d, at - 1, at, wide) != null) return "It would be in the way of the elevator.";
+            return null;
+        }
+
+        /// <summary>A lift whose shaft stands on any storey from index lo to hi and overlaps this ground, or null.</summary>
+        static PlanDoc.Lift LiftIn(PlanDoc d, int lo, int hi, PlanDoc.Rect4 f, PlanDoc.Lift not = null)
+        {
+            foreach (var l in d.lifts)
+            {
+                if (l == not) continue;
+                int a = d.IndexOf(l.from), b = d.IndexOf(l.to);
+                if (d.Outside(l)) a = Mathf.Min(a, d.storeys.FindIndex(s => s.z > -0.5f));      // (outside, its tower stands on the lawn)
+                if (a <= hi && b >= lo && PlanDoc.Footprint(l).Overlaps(f)) return l;
+            }
+            return null;
+        }
+
+        /// <summary>Why this lift can't be built where it is, or null.</summary>
+        public static string LiftProblem(PlanDoc d, PlanDoc.Lift l)
+        {
+            var served = d.Served(l);
+            if (served.Count < 2) return "An elevator needs at least two stories to go between.";
+            var f = PlanDoc.Footprint(l);
+            var plot = PlanDoc.Plot;
+            if (f.x0 < plot.x0 - 0.01f || f.y0 < plot.y0 - 0.01f || f.x1 > plot.x1 + 0.01f || f.y1 > plot.y1 + 0.01f) return "It would go past the garden hedge.";
+            int a = d.IndexOf(l.from), b = d.IndexOf(l.to);
+            string Low(string s) => s.ToLowerInvariant();
+            if (d.Outside(l))
+            {
+                if (l.kind != "glass") return "Only a glass elevator can stand out of doors against a wall. The others stand inside a room on every story they serve.";
+                if (d.Underground(served[0])) return "Out of doors it can't go down underground: start it at the ground floor or higher.";
+                // nothing in its way from the lawn to the top (it may stand on the terrace)
+                for (int i = 0; i < d.storeys.Count; i++)
+                {
+                    var st = d.storeys[i];
+                    if (d.Underground(st)) continue;
+                    foreach (var r in d.RoomsOn(st.id))
+                    {
+                        if (!PlanDoc.RectOf(r).Overlaps(f)) continue;
+                        if (r.Outdoor && Mathf.Abs(st.z) < 0.01f) continue;
+                        return i > b ? $"Its tower would run up into the {r.name} on the {Low(st.name)}." : $"On the {Low(st.name)} it would stand in the {r.name}. Out of doors it stands against an outside wall, its door through the wall.";
+                    }
+                    if (d.ShaftOn(st.id) && f.Overlaps(d.Shaft)) return "That is where the built stairs are.";
+                }
+                // each storey's door opens through the house's outside wall, into a room
+                foreach (var st in served)
+                {
+                    char c = l.DoorOn(st.id);
+                    var hole = d.LiftDoorways(st.id).FirstOrDefault(o => o.id == l.id + "_door_" + st.id);
+                    if (hole == null) return "Its door couldn't be placed.";
+                    char wallSide = c == 'N' ? 'S' : c == 'S' ? 'N' : c == 'E' ? 'W' : 'E';      // the room's side the lift stands against
+                    PlanDoc.Room into = null;
+                    foreach (var r in d.RoomsOn(st.id))
+                    {
+                        if (r.Outdoor || Mathf.Abs(r.Side(wallSide) - hole.pos) > 0.02f) continue;
+                        if (d.OutsideStretches(r, wallSide).Any(s => hole.at - hole.w / 2 >= s.a + 0.1f && hole.at + hole.w / 2 <= s.b - 0.1f)) { into = r; break; }
+                    }
+                    if (into == null) return $"On the {Low(st.name)} its door would open onto no room. Turn it (R) to face the house, and stand it right against the outside wall.";
+                    if (d.HeightOf(into) < 2.3f) return $"The {into.name} is too low for its doorway.";
+                    if (d.openings.Any(o => o.storey == st.id && o.axis == hole.axis && Mathf.Abs(o.pos - hole.pos) < 0.02f && Mathf.Abs(o.at - hole.at) < (o.w + hole.w) / 2 + 0.1f))
+                        return $"On the {Low(st.name)} there is a door or window in the wall where its doorway would go.";
+                    foreach (var s in d.stairs) { int si = d.IndexOf(s.storey); if ((si == d.IndexOf(st.id) || si == d.IndexOf(st.id) - 1) && d.Footprint(s).Overlaps(PlanDoc.Front(l, c, 1.1f))) return $"On the {Low(st.name)} its door would open onto the stairs."; }
+                }
+            }
+            else
+            {
+                foreach (var st in served)
+                {
+                    var room = OneRoom(d, st.id, f, true);
+                    if (room == null) return $"On the {Low(st.name)} it would not stand wholly inside one room. A elevator's shaft stands in a room on every story it serves (a glass one can stand outside, against a wall).";
+                    if (room.kind == "attic") return "The attic's roof slopes too low for an elevator.";
+                    if (d.HeightOf(room) < 2.5f) return $"The {room.name} is too low for an elevator's car.";
+                    char c = l.DoorOn(st.id);
+                    var front = PlanDoc.Front(l, c, 0.9f);
+                    if (!(front.x0 >= room.x0 + 0.08f && front.x1 <= room.x1 - 0.08f && front.y0 >= room.y0 + 0.08f && front.y1 <= room.y1 - 0.08f))
+                        return $"On the {Low(st.name)} its door would open against a wall. R turns the door to face into the room.";
+                    foreach (var s in d.stairs) { int si = d.IndexOf(s.storey); if ((si == d.IndexOf(st.id) || si == d.IndexOf(st.id) - 1) && d.Footprint(s).Overlaps(front)) return $"On the {Low(st.name)} its door would open onto the stairs."; }
+                }
+                for (int i = a; i <= b; i++) if (d.ShaftOn(d.storeys[i].id) && f.Overlaps(d.Shaft)) return "That is where the built stairs are.";
+            }
+            foreach (var s in d.stairs) { int si = d.IndexOf(s.storey); if (si >= a - 1 && si <= b && d.Footprint(s).Overlaps(f)) return "It would run into the stairs."; }
+            foreach (var h in d.hatches) { int hi = d.IndexOf(h.storey); if (hi >= a && hi <= b + 1 && PlanDoc.Footprint(h).Overlaps(f)) return "It would run into a hatch."; }
+            int lo = d.Outside(l) ? Mathf.Min(a, d.storeys.FindIndex(s => !d.Underground(s))) : a;
+            if (LiftIn(d, lo, b, f, l) != null) return "It would run into the other lift.";
             return null;
         }
 
@@ -275,18 +360,22 @@ namespace Together.Build
             if (p != null) return p;
             foreach (var s in d.stairs) { p = StairProblem(d, s); if (p != null) return "The stairs: " + char.ToLowerInvariant(p[0]) + p.Substring(1); }
             foreach (var h in d.hatches) { p = HatchProblem(d, h); if (p != null) return "The hatch: " + char.ToLowerInvariant(p[0]) + p.Substring(1); }
+            foreach (var l in d.lifts) { p = LiftProblem(d, l); if (p != null) return "The elevator: " + char.ToLowerInvariant(p[0]) + p.Substring(1); }
             return null;
         }
 
-        static readonly string[] Ordinals = { "Ground", "First", "Second", "Third", "Fourth", "Fifth", "Sixth", "Seventh", "Eighth" };
-
         /// <summary>A new storey on top, with the same rooms as the one under it (bare, no doors yet).</summary>
+        /// <summary>A town building's plan: its storeys and its outside walls are the ones its outside has.</summary>
+        public static bool InTown(PlanDoc d) => d != null && d.tag != null && d.tag.StartsWith("T");
+        const string TownStoreys = "A town building has the stories its outside has: change them with \"Change its outside\" on the map.";
+
         public static string AddStorey(PlanDoc d)
         {
-            if (d.storeys.Count >= 8) return "Eight storeys is as tall as the house goes.";
+            if (InTown(d)) return TownStoreys;
+            if (d.storeys.Count >= 8) return "Eight stories is as tall as the house goes.";
             var top = d.storeys[d.storeys.Count - 1];
             int floorNo = d.storeys.Count - d.storeys.FindIndex(s => Mathf.Abs(s.z) < 0.01f);
-            var st = new PlanDoc.Storey { id = d.NewId("S"), name = (floorNo >= 0 && floorNo < Ordinals.Length ? Ordinals[floorNo] : "Top") + " floor", z = top.z + top.h + 0.3f, h = 2.8f };
+            var st = new PlanDoc.Storey { id = d.NewId("S"), name = Floors.Name(floorNo), z = top.z + top.h + 0.3f, h = 2.8f };
             var under = d.RoomsOn(top.id).Where(r => !r.Outdoor).ToList();
             if (under.Count == 0) under = d.RoomsOn(top.id).ToList();
             d.storeys.Add(st);
@@ -301,7 +390,8 @@ namespace Together.Build
         /// out under the garden).</summary>
         public static string AddStoreyBelow(PlanDoc d)
         {
-            if (d.storeys.Count >= 8) return "Eight storeys is as many as the house can have.";
+            if (InTown(d)) return TownStoreys;
+            if (d.storeys.Count >= 8) return "Eight stories is as many as the house can have.";
             var low = d.storeys[0];
             float h = 2.8f;
             string name = d.shaftFrom < Depths.Length ? Depths[d.shaftFrom] : "Deep basement";
@@ -312,6 +402,7 @@ namespace Together.Build
 
         public static string RemoveBottomStorey(PlanDoc d)
         {
+            if (InTown(d)) return TownStoreys;
             if (d.shaftFrom <= 0) return "The basement the house was built with stays; only levels you dug can be filled in.";
             var low = d.storeys[0];
             string above = d.storeys[1].id;
@@ -319,6 +410,9 @@ namespace Together.Build
             d.openings.RemoveAll(o => o.storey == low.id);
             d.stairs.RemoveAll(s => s.storey == low.id);
             d.hatches.RemoveAll(h => h.storey == low.id || h.storey == above);      // (a hatch above led down into it)
+            // a lift that came down to it stops one storey higher now (or goes, if that leaves it one storey)
+            foreach (var l in d.lifts) if (l.from == low.id) { l.from = above; l.doors.Remove(low.id); }
+            d.lifts.RemoveAll(l => l.from == l.to || l.to == low.id);
             d.storeys.RemoveAt(0);
             d.shaftFrom--;
             return null;
@@ -340,13 +434,16 @@ namespace Together.Build
 
         public static string RemoveTopStorey(PlanDoc d)
         {
-            if (d.storeys.Count <= d.shaftFrom + d.shaftStoreys) return "The storeys the house was built with stay; only ones you added can be taken off.";
+            if (InTown(d)) return TownStoreys;
+            if (d.storeys.Count <= d.shaftFrom + d.shaftStoreys) return "The stories the house was built with stay; only ones you added can be taken off.";
             var top = d.storeys[d.storeys.Count - 1];
             string below = d.storeys[d.storeys.Count - 2].id;
             d.rooms.RemoveAll(r => r.storey == top.id);
             d.openings.RemoveAll(o => o.storey == top.id);
             d.hatches.RemoveAll(h => h.storey == top.id);
             d.stairs.RemoveAll(s => s.storey == top.id || s.storey == below);
+            foreach (var l in d.lifts) if (l.to == top.id) { l.to = below; l.doors.Remove(top.id); }
+            d.lifts.RemoveAll(l => l.from == l.to || l.from == top.id);
             d.storeys.Remove(top);
             return null;
         }

@@ -76,12 +76,34 @@ namespace Together.Net
             _w.Put(_me != null ? _me.Size : 1f);
             var g = _me != null ? _me.Gloved : null; bool gloved = g != null && g.placed != null;      // the gloves, and the light between them
             _w.Put(gloved ? g.placed.key : ""); if (gloved) { _w.Put((ushort)Mathf.RoundToInt(_me.Charge * 100f)); if (_me.Charge > 0f) _w.Put(Together.Fly.StreakLook.Mine); }
+            _w.Put(w != null && w.placed != null ? Together.Fly.WingLook.Mine : "");      // how I have designed my wings (after everything an older version reads)
+            _w.Put((sbyte)Mathf.Clamp(Mathf.RoundToInt(_me != null ? _me.HeadTurn : 0f), -127, 127));      // how far my head is turned from my body
+            // on a pogo stick, a unicycle, my hands (after everything an older version reads): which, on what, and the spring or the lean
+            byte trick = _me != null ? _me.TrickCode : (byte)0; _w.Put(trick);
+            if (trick != 0)
+            {
+                _w.Put(_me.TrickKey);
+                float a = trick == 1 ? _me.ToyA * 100f : trick == 2 ? _me.ToyA * 3f : _me.HandUp ? 100f : 0f, b = trick == 2 ? _me.ToyB * 3f : 0f;
+                _w.Put((sbyte)Mathf.Clamp(Mathf.RoundToInt(a), -127, 127)); _w.Put((sbyte)Mathf.Clamp(Mathf.RoundToInt(b), -127, 127));
+            }
+            // on a ramp, in the air off one, on a rail, crouched to hop (after everything an older version reads)
+            var sk = _me != null ? _me.Skate : default; bool any = sk.on || sk.crouch > 0.01f;
+            _w.Put(any ? (byte)(0x80 | (sk.on ? 1 : 0) | (sk.air ? 2 : 0) | (sk.grind ? 4 : 0) | ((sk.grab & 3) << 3)) : (byte)0);
+            if (any)
+            {
+                PutDir(sk.up); PutDir(sk.fwd);
+                _w.Put((short)Mathf.RoundToInt(sk.flip)); _w.Put((short)Mathf.RoundToInt(sk.shove)); _w.Put((short)Mathf.RoundToInt(sk.bar)); _w.Put((short)Mathf.RoundToInt(sk.whip));
+                _w.Put(S8(sk.lean)); _w.Put(S8(sk.nose * 2f)); _w.Put(S8(sk.crouch * 100f)); _w.Put(S8(sk.roll * 2f)); _w.Put(S8(sk.turn));
+            }
         }
+        static sbyte S8(float v) => (sbyte)Mathf.Clamp(Mathf.RoundToInt(v), -127, 127);
+        void PutDir(Vector3 d) { _w.Put(S8(d.x * 127f)); _w.Put(S8(d.y * 127f)); _w.Put(S8(d.z * 127f)); }
+        static Vector3 GetDir(NetDataReader r) { var v = new Vector3(r.GetSByte(), r.GetSByte(), r.GetSByte()); return v.sqrMagnitude > 1f ? v.normalized : Vector3.up; }
         static void ReadShoes(RemotePlayer p, NetDataReader r)
         {
             string key = r.AvailableBytes > 0 ? r.GetString(64) : ""; if (string.IsNullOrEmpty(key)) { p.shoeKey = null; p.soaring = false; }
             else { p.shoeKey = key; p.soaring = r.GetBool(); p.streak = r.GetString(160); }
-            p.size = r.AvailableBytes >= 4 ? Mathf.Clamp(r.GetFloat(), 0.5f, 64f) : 1f;
+            p.size = r.AvailableBytes >= 4 ? Mathf.Clamp(r.GetFloat(), 0.1f, 64f) : 1f;
             key = r.AvailableBytes > 0 ? r.GetString(64) : ""; p.gloveKey = string.IsNullOrEmpty(key) ? null : key; p.charge = 0f;
             if (p.gloveKey != null) { p.charge = Mathf.Min(r.GetUShort() / 100f, Together.Fly.Orb.Longest); if (p.charge > 0f) p.orbLook = r.GetString(160); }
         }
@@ -90,6 +112,18 @@ namespace Together.Net
             string key = r.AvailableBytes > 0 ? r.GetString() : "";
             if (string.IsNullOrEmpty(key)) { p.wingKey = null; p.winging = false; } else { p.wingKey = key; p.winging = r.GetBool(); }
             ReadShoes(p, r);
+            p.wingLook = r.AvailableBytes > 0 ? r.GetString(400) : "";
+            p.headTurn = r.AvailableBytes > 0 ? r.GetSByte() : 0;
+            p.trick = r.AvailableBytes > 0 ? r.GetByte() : (byte)0;
+            if (p.trick != 0) { p.trickKey = r.GetString(64); float a = r.GetSByte(), b = r.GetSByte(); p.trickA = p.trick == 2 ? a / 3f : a / 100f; p.trickB = p.trick == 2 ? b / 3f : 0f; }
+            else { p.trickKey = null; p.trickA = p.trickB = 0; }
+            byte fl = r.AvailableBytes > 0 ? r.GetByte() : (byte)0;
+            if ((fl & 0x80) == 0) { p.skate = default; return; }
+            var sk = new Together.Player.SkateShow { on = (fl & 1) != 0, air = (fl & 2) != 0, grind = (fl & 4) != 0, grab = (byte)((fl >> 3) & 3) };
+            sk.up = GetDir(r); sk.fwd = GetDir(r);
+            sk.flip = r.GetShort(); sk.shove = r.GetShort(); sk.bar = r.GetShort(); sk.whip = r.GetShort();
+            sk.lean = r.GetSByte(); sk.nose = r.GetSByte() / 2f; sk.crouch = r.GetSByte() / 100f; sk.roll = r.GetSByte() / 2f; sk.turn = r.GetSByte();
+            p.skate = sk;
         }
 
         void ReadRide(RemotePlayer p, NetDataReader r)
@@ -180,7 +214,7 @@ namespace Together.Net
         public void Slap(byte target, Vector3 handVelocity, bool foot = false)
         {
             SlapHere(target, handVelocity);
-            if (target == Together.Build.Shopkeeper.Id) Together.Build.Shopkeeper.Slapped((byte)MyId, handVelocity.magnitude);
+            Together.Build.Npc.ByNum(target)?.Slapped((byte)MyId, handVelocity.magnitude);
             if (!InRoom) return;
             _w.Reset();
             _w.Put(MsgSlap);
@@ -200,10 +234,11 @@ namespace Together.Net
                 body = _myBody;
                 at = _me != null ? _me.transform.position + Vector3.up * 1.4f : Vector3.zero;
             }
-            else if (target == Together.Build.Shopkeeper.Id)
+            else if (Together.Build.NpcDoc.IsPerson(target))
             {
-                body = Together.Build.Shopkeeper.BodyNow;
-                var head = Together.Build.Shopkeeper.HeadNow;
+                var person = Together.Build.Npc.ByNum(target);
+                body = person != null ? person.BodyNow : null;
+                var head = body != null ? person.Head : null;
                 if (body == null || head == null) return;
                 at = head.position;
             }
@@ -264,7 +299,7 @@ namespace Together.Net
                     SlapHere(target, dir);
                     bool kick = r.AvailableBytes > 0 && r.GetBool();
                     if (target == MyId) AiSaw(from, kick ? "kicked you" : "slapped you", 3);
-                    if (target == Together.Build.Shopkeeper.Id) Together.Build.Shopkeeper.Slapped(from, dir.magnitude);
+                    Together.Build.Npc.ByNum(target)?.Slapped(from, dir.magnitude);
                     return true;
                 }
                 case MsgHandGrab:

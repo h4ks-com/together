@@ -11,7 +11,7 @@ namespace Together.Town
     /// on. It is all made from one seed, the same on every computer, so only what somebody changed has to be kept and
     /// sent (TownEdits). Plain data and sums: it is worked out away from the game's own thread.
     /// </summary>
-    public class TownPlan
+    public partial class TownPlan
     {
         public const float Sea = -1.0f, Street = StreetDoc.GroundZ, BedCut = Sea - 2.2f;
         public const float X0 = -1856, Y0 = -640, X1 = 640, Y1 = 2688;      // what the grid covers
@@ -35,7 +35,11 @@ namespace Together.Town
             public bool Contains(Vector2 p, float m = 0) { var l = Local(p); return Mathf.Abs(l.x) < W / 2 + m && Mathf.Abs(l.y) < D / 2 + m; }
             public float Reach => Mathf.Sqrt(W * W + D * D) / 2;
             [NonSerialized] public float z;
-            public Building Copy() => (Building)MemberwiseClone();
+            /// <summary>Opened up: its name, and the floor plan of what is inside (one plan for each house it holds: a
+            /// canal plot can hold two or more side by side). Null: a finished outside with nothing to go into.</summary>
+            public string name; public List<string> inside;
+            public bool Open => inside != null && inside.Count > 0;
+            public Building Copy() { var c = (Building)MemberwiseClone(); if (inside != null) c.inside = new List<string>(inside); return c; }
         }
         public class Prop { public string id, kind; public float x, y, rot; public float up; public bool afloat; public Vector2 P => new Vector2(x, y); public Prop Copy() => (Prop)MemberwiseClone(); }
         /// <summary>Paving from a to b. On top: laid by hand, over whatever was there.</summary>
@@ -47,7 +51,8 @@ namespace Together.Town
         public readonly List<(Vector2 p, float r)> level = new List<(Vector2, float)>();
         /// <summary>The cable car's pylons: where, and along which line.</summary>
         public readonly List<(Vector2 p, Vector2 dir, string line)> pylons = new List<(Vector2, Vector2, string)>();
-        public class Place { public string name, alias; public Vector2 at; }
+        /// <summary>late: added to the island after the wild ponds' places were chosen (they are not drawn towards it, so they stay where they are).</summary>
+        public class Place { public string name, alias; public Vector2 at; public bool late; }
         /// <summary>A humpback bridge: half its length, how high its crest stands over its feet, and its curve between
         /// (the same one its model is made by: citythings.py).</summary>
         public const float ArchHalf = 7.6f, ArchRise = 1.72f;
@@ -93,9 +98,9 @@ namespace Together.Town
             foreach (var h in Hills) { float q = 1 - ((p.x - h.x) * (p.x - h.x) + (p.y - h.y) * (p.y - h.y)) / (h.r * h.r); if (q > 0) z = Mathf.Max(z, h.h * q * q) + Mathf.Min(z, h.h * q * q) * 0.35f; }
             return z;
         }
-        static float Outside(PlanDoc.Rect4 r, Vector2 p) { float dx = Mathf.Max(r.x0 - p.x, 0, p.x - r.x1), dy = Mathf.Max(r.y0 - p.y, 0, p.y - r.y1); return Mathf.Sqrt(dx * dx + dy * dy); }
+        static float Outside(PlanDoc.Rect4 r, Vector2 p) { float dx = Mathf.Max(Mathf.Max(r.x0 - p.x, 0), p.x - r.x1), dy = Mathf.Max(Mathf.Max(r.y0 - p.y, 0), p.y - r.y1); return Mathf.Sqrt(dx * dx + dy * dy); }      // (not Max(a, b, c): that makes an array every call)
         /// <summary>How wild the ground is (0 in the built quarters, 1 in the country round our street).</summary>
-        static float Country(Vector2 p) => Mathf.SmoothStep(0, 1, Mathf.InverseLerp(690, 600, p.y)) * Mathf.SmoothStep(0, 1, (Outside(Keep, p) - 5) / 60f) * Mathf.SmoothStep(0, 1, Mathf.InverseLerp(-520, -420, p.x));
+        public static float Country(Vector2 p) => Mathf.SmoothStep(0, 1, Mathf.InverseLerp(690, 600, p.y)) * Mathf.SmoothStep(0, 1, (Outside(Keep, p) - 5) / 60f) * Mathf.SmoothStep(0, 1, Mathf.InverseLerp(-520, -420, p.x));
 
         /// <summary>The land before anything is built on it.</summary>
         public static float Wild(Vector2 p)
@@ -254,7 +259,7 @@ namespace Together.Town
             var tram = new Line { id = "tram", kind = "tram", name = "the tram", loop = true };
             Rounded(tram.pts, 24, new Vector2(-1160, 1600), new Vector2(-860, 1600), new Vector2(-860, 560), new Vector2(-1160, 560));
             lines.Add(tram);
-            foreach (var (n, p) in new[] { ("Old Town Foot", new Vector2(-1010, 1600)), ("Market Street", new Vector2(-860, 1320)), ("Lagoon Side", new Vector2(-860, 960)), ("Harbour Gate", new Vector2(-1010, 560)), ("West Gardens", new Vector2(-1160, 840)), ("Towers", new Vector2(-1160, 1220)) }) tram.stops.Add((n, Along(tram, p)));
+            foreach (var (n, p) in new[] { ("Old Town Foot", new Vector2(-1010, 1600)), ("Market Street", new Vector2(-860, 1320)), ("Lagoon Side", new Vector2(-860, 960)), ("Harbor Gate", new Vector2(-1010, 560)), ("West Gardens", new Vector2(-1160, 840)), ("Towers", new Vector2(-1160, 1220)) }) tram.stops.Add((n, Along(tram, p)));
             var cable = new Line { id = "cable", kind = "cable", name = "the cable car" };
             cable.pts.AddRange(new[] { new Vector2(-1010, 1735), new Vector2(-1230, 2060) });
             lines.Add(cable);
@@ -282,7 +287,7 @@ namespace Together.Town
             bool Open(float y) { for (float x = -660; x <= -456; x += 12) if (Shore(new Vector2(x, y)) > -9) return false; return true; }
             float y0 = 440, y1 = 1960; while (y0 < 640 && !Open(y0)) y0 += 4; while (y1 > 1500 && !Open(y1)) y1 -= 4;
             Rounded(ferry.pts, 34, new Vector2(FerryW, y0), new Vector2(FerryE, y0), new Vector2(FerryE, y1), new Vector2(FerryW, y1));
-            Pier(ferry, "Beach Landing", FerryE, Mathf.Min(1720, y1 - 90), 1); Pier(ferry, "Old Town Landing", FerryW, 1500, -1); Pier(ferry, "Harbour Landing", FerryW, Mathf.Max(800, y0 + 90), -1); Pier(ferry, "Long Bridge Landing", FerryE, 1090, 1);
+            Pier(ferry, "Beach Landing", FerryE, Mathf.Min(1720, y1 - 90), 1); Pier(ferry, "Old Town Landing", FerryW, 1500, -1); Pier(ferry, "Harbor Landing", FerryW, Mathf.Max(800, y0 + 90), -1); Pier(ferry, "Long Bridge Landing", FerryE, 1090, 1);
             ferry.stops.Sort((a, b) => a.s.CompareTo(b.s)); ferry.quays.Clear(); foreach (var (n, _) in ferry.stops) ferry.quays.Add(_pier[n]);
             lines.Add(ferry); lines.Add(cable2);
         }
@@ -358,7 +363,7 @@ namespace Together.Town
             var tram = lines[0];
             for (int k = 0; k < tram.pts.Count; k++) { Vector2 a = tram.pts[k], b = tram.pts[(k + 1) % tram.pts.Count]; Path(Cover.Flag, 25, a, b); }
             for (int k = 0; k < tram.pts.Count; k++) { Vector2 a = tram.pts[k], b = tram.pts[(k + 1) % tram.pts.Count]; Path(Cover.Grass, 6.4f, a, b); }
-            places.Add(new Place { name = "the towers", alias = "city centre downtown middle of town", at = new Vector2(-1060, 1200) });
+            places.Add(new Place { name = "the towers", alias = "city center downtown middle of town", at = new Vector2(-1060, 1200) });
         }
 
         void Square(Vector2 c, float w, float h, string middle, string name)
@@ -397,7 +402,7 @@ namespace Together.Town
                     Row(new Vector2(l, t), new Vector2(r, t), Vector2.up, Style.port, 5, 4, 8, 2, 3, 0.4f, 2, 0.08f); Row(new Vector2(r, b), new Vector2(l, b), Vector2.down, Style.port, 5, 4, 8, 1, 3, 0.4f, 2, 0.08f);
                     for (int k = 0; k < 4; k++) Add(k < 3 ? "city_crates" : "city_pine", new Vector2(R(l + 20, r - 20), R(b + 30, t - 30)), R(0, 360));
                 }
-            places.Add(new Place { name = "the harbour", alias = "port docks quay warehouses cranes", at = new Vector2(-884, 250) });
+            places.Add(new Place { name = "the harbor", alias = "port docks quay warehouses cranes", at = new Vector2(-884, 250) });
             var lh = new Vector2(-1120, -340); for (int k = 0; k < 60 && Shore(lh) > 26; k++) lh.y -= 6;
             Add("city_lighthouse", lh, -90); Path(Cover.Sand, 3, lh + Vector2.up * 5, new Vector2(-1120, -260));
             places.Add(new Place { name = "the lighthouse", alias = "lighthouse", at = lh + new Vector2(0, 7) });
@@ -461,6 +466,7 @@ namespace Together.Town
             var tram = lines[0]; for (int i = 0; i < tram.pts.Count; i++) { Vector2 a = tram.pts[i], b = tram.pts[(i + 1) % tram.pts.Count]; props.RemoveAll(q => !q.afloat && Seg(q.P, a, b) < (q.kind.Contains("tree") ? 3.4f : 2.4f)); }
             // nothing stands on a bridge, or in the way onto one
             foreach (var b in bridges) if (b.arch) { var d = (b.b - b.a).normalized; float l = (b.b - b.a).magnitude; props.RemoveAll(q => { if (q.afloat || q.kind == "city_bridge_arch") return false; float t = Vector2.Dot(q.P - b.a, d); return t > -1.6f && t < l + 1.6f && Mathf.Abs(Vector2.Dot(q.P - b.a, new Vector2(-d.y, d.x))) < 2.3f; }); }
+            SkateParks();
             Reindex(); Name();
         }
         // every building and thing is called after where it stands, so changes saved by name still fit after the plan grows
@@ -520,7 +526,7 @@ namespace Together.Town
                 if (i % 3 == 0 && i + 3 < line.Count) { var e = line[i + 3]; var dd = (e - a).normalized; var oo = new Vector2(dd.y, -dd.x); Row(e - oo * 9 - dd * 2, a - oo * 9 + dd * 2, oo, Style.deco, 5, 7, 10, 4, 9, 0.7f, 6); Path(Cover.Flag, 9, a - oo * 32, e - oo * 32); Row(a - oo * 38 + dd * 2, e - oo * 38 - dd * 2, -oo, Style.deco, 0 + 4, 4, 7, 2, 5, 0.3f, 5); Row(e - oo * 64 - dd * 2, a - oo * 64 + dd * 2, oo, Style.deco, 4, 4, 6, 2, 4, 0.3f, 5); Path(Cover.Flag, 9, a - oo * 57, e - oo * 57); Path(Cover.Flag, 7, a, a - oo * 100); }
                 was = b;
             }
-            places.Add(new Place { name = "the beach", alias = "seaside promenade sand hotels", at = line[12] });
+            places.Add(new Place { name = "the beach", alias = "seaside promenade sand hotels", at = line[12] }); _coast = line;
             var f = line[26]; var fo = new Vector2(1, 0);
             var ferris = new Vector2(f.x - 118, f.y + 8); buildings.RemoveAll(b => (b.Centre - ferris).magnitude < b.Reach + 22); Reindex();
             strips.Add(new Strip { a = ferris - new Vector2(22, 0), b = ferris + new Vector2(22, 0), w = 40, cover = Cover.Flag });

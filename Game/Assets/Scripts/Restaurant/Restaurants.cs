@@ -45,6 +45,7 @@ namespace Together.Restaurant
             HouseLayout.Applied += OnApplied;
             Kitchen.Happened += OnKitchen;
             gameObject.AddComponent<Tickets>();
+            gameObject.AddComponent<Staff>();
             if (Arg("-tg-restauranttest")) gameObject.AddComponent<RestaurantTest>();
             if (Arg("-tg-restaurantguest")) gameObject.AddComponent<RestaurantGuestTest>();
         }
@@ -114,6 +115,8 @@ namespace Together.Restaurant
 
         void DropShift()
         {
+            foreach (var n in _coming) if (n != null) n.EatOff();
+            _coming.Clear();
             shift = null; site = null; map.Drop();
             foreach (var d in diners.Values) if (d != null) Destroy(d.gameObject);
             diners.Clear();
@@ -174,11 +177,11 @@ namespace Together.Restaurant
             }
             if (!Placed.All.TryGetValue(signKey ?? "", out var sign) || sign == null) return LastRefusal = "That sign isn't anywhere.";
             var s = Site.Read(sign);
-            if (s == null) return LastRefusal = "The Open sign needs to be in a restaurant: in a building on a plot of the street (or in its front garden), or at the big house.";
+            if (s == null) return LastRefusal = "The Open sign needs to be in a restaurant: in a building on a plot of the street (or in its front yard), or at the big house.";
             if (s.seats.Count == 0) return LastRefusal = "There's nowhere for customers to sit: put tables in the building with chairs drawn up to them.";
             var menu = Menu.For(s);
-            if (menu.Count == 0) return LastRefusal = "The kitchen can't cook anything on the menu: it needs a cooker with a frying pan or a saucepan on it, a sink, and plates.";
-            if (Looks.Pool.Count == 0)
+            if (menu.Count == 0) return LastRefusal = "The kitchen can't cook anything on the menu: it needs a stove with a frying pan or a saucepan on it, a sink, and plates.";
+            if (Testing && Looks.Pool.Count == 0)
             {
                 Looks.Choose();
                 return LastRefusal = $"No customers can come yet: they need avatars to wear, and there are none. Put some .vrm files in {Looks.Folder} (or the game's Avatars folder), then turn the sign again.";
@@ -196,6 +199,9 @@ namespace Together.Restaurant
             Debug.Log($"[Restaurant] {who} opened {site.name} for a {shift.Kind} shift: {site}; menu {string.Join(", ", menu.Select(d => d.name + " " + Food.Money(d.price)))}; {stocked} things put in the larder");
             _sendSureAt = 0;
             Together.Games.Sounds.Play("ding", sign.transform.position, 0.5f);
+            // the customers are the street's own people: with nobody living on it, nobody comes
+            if (!Testing && !Together.Build.Npc.All.Any(n => n != null && n.Here))
+                return "Open. Your customers are the people of the street, and there are none with a body yet: make some under World settings, People.";
             return null;
         }
 
@@ -209,6 +215,8 @@ namespace Together.Restaurant
             if (shift == null) return "Nothing is open.";
             if (shift.closing) return null;
             shift.closing = true; shift.closingAt = Time.time; shift.closeWhy = why;
+            foreach (var n in _coming) if (n != null) n.EatOff();
+            _coming.Clear();
             foreach (var d in diners.Values.ToList())
             {
                 if (d == null) continue;
@@ -229,7 +237,11 @@ namespace Together.Restaurant
             foreach (var d in diners.Values.ToList())
                 if (d != null && d.phase == Diner.Phase.Eating && !d.paid) Pay(d);      // (the last ones, hurried out)
             var workers = shift.Workers();
-            if (workers.Count == 0 && !string.IsNullOrEmpty(shift.openedBy)) workers.Add(shift.openedBy);
+            // (the restaurant's own people are not paid from the pot: it is shared among the players who worked)
+            workers.RemoveAll(w => Together.Build.Npc.All.Any(n => n != null && n.who != null && n.Name == w));
+            // (a shift the restaurant's own people opened and worked by themselves is theirs: no card for the players, no pay)
+            bool own = shift.byStaff && workers.Count == 0;
+            if (workers.Count == 0 && !own && !string.IsNullOrEmpty(shift.openedBy)) workers.Add(shift.openedBy);
             float net = Mathf.Max(0f, Mathf.Round((shift.Pot - shift.costs) * 100f) / 100f);
             int pennies = Mathf.RoundToInt(net * 100f);
             int each = workers.Count > 0 ? pennies / workers.Count : 0, over = workers.Count > 0 ? pennies - each * workers.Count : 0;
@@ -248,8 +260,11 @@ namespace Together.Restaurant
             };
             Debug.Log($"[Restaurant] shift over at {shift.place} ({shift.Kind}, {shift.closeWhy}): served {shift.served} ({shift.poor} poor), {shift.walkedOut} walked out, {shift.sentBack} sent back, {shift.sentAway} sent away; takings {Food.Money(shift.takings)} + tips {Food.Money(shift.tips)} - ingredients {Food.Money(shift.costs)} = {Food.Money(net)}, shared among {workers.Count}: {string.Join(", ", workers.Select(w => w + " " + Food.Money(shift.paid.GetValueOrDefault(w))))}");
             Results.Add(card);
-            if (_net != null && _net.InRoom) _net.SendEnvelope(NetGame.Everyone, "rest.end", card.ToString(Formatting.None));
-            Tickets.Card(card);
+            if (!own)
+            {
+                if (_net != null && _net.InRoom) _net.SendEnvelope(NetGame.Everyone, "rest.end", card.ToString(Formatting.None));
+                Tickets.Card(card);
+            }
             foreach (var d in diners.Values) if (d != null) Destroy(d.gameObject);
             diners.Clear();
             shift = null; site = null; map.Drop();
@@ -283,6 +298,7 @@ namespace Together.Restaurant
                 {
                     shift.nextDinerAt = Time.time + shift.Gap(Mathf.Max(1, shift.Workers().Count), _rnd);
                     if (diners.Count < site.seats.Count + 3) Spawn();
+                    if (!Testing && _coming.Count == 0 && diners.Count == 0 && shift.arrived == 0) shift.nextDinerAt = Mathf.Min(shift.nextDinerAt, Time.time + 10f);
                 }
                 if (shift.IsRush && Time.time > shift.restockAt) { shift.restockAt = Time.time + 15f; Larder.TopUp(site, shift.menu, shift.Servings); }
             }
@@ -327,6 +343,10 @@ namespace Together.Restaurant
             if (net != null && net.InRoom) foreach (var rp in net.Others) if (rp != null && rp.carrying != null) _lastCarrier[rp.carrying] = rp.playerName;
         }
 
+        /// <summary>For the restaurant's own people: is a thing in a player's hands, and who carried a plate to a table.</summary>
+        public bool IsHeld(string key) => Held(key);
+        public void Carried(string key, string by) { if (key != null) _lastCarrier[key] = by; }
+
         bool Held(string key)
         {
             var held = Player.Hands.Instance != null ? Player.Hands.Instance.Held : null;
@@ -355,14 +375,51 @@ namespace Together.Restaurant
 
         // ------------------------------------------------------------------ a diner's life
 
+        readonly List<Together.Build.Npc> _coming = new List<Together.Build.Npc>();
+
+        /// <summary>The next customer: one of the street's people who is free walks over (their own way, by the street),
+        /// and at the sidewalk outside the restaurant takes them in.</summary>
+        void Invite()
+        {
+            _coming.RemoveAll(n => n == null || !n.GoingToEat);
+            if (diners.Count + _coming.Count >= site.seats.Count + 3) return;
+            var guest = Together.Build.Npc.FreeToEat(site.street, shift.IsRush ? 100f : 420f, shift.IsRush);
+            if (guest == null) { shift.nextDinerAt = Mathf.Min(shift.nextDinerAt, Time.time + 12f); return; }
+            var across = Vector3.Cross(Vector3.up, site.outward).normalized;
+            var from = site.street + across * ((float)_rnd.NextDouble() * 2f - 1f) * 2f;
+            if (!map.Snap(from, out var on, 3f)) { Debug.LogWarning("[Restaurant] no sidewalk to come in from"); return; }
+            if (!guest.GoEat(on, site.name, Welcome)) { Debug.Log($"[Restaurant] {guest.Name} would come to eat, but there is no way for them to walk to {site.name}"); return; }
+            _coming.Add(guest);
+        }
+
+        void Welcome(Together.Build.Npc guest)
+        {
+            _coming.Remove(guest);
+            if (guest == null) return;
+            if (shift == null || shift.closing || site == null) { guest.EatOff(); return; }
+            int id = shift.nextId++;
+            var d = Diner.Make(id, "", guest.Name);
+            d.person = guest; d.scale = guest.who.size;
+            if (!map.Snap(guest.Position, out var on, 3f)) on = guest.Position;
+            d.Place(on, Quaternion.LookRotation(-site.outward).eulerAngles.y);
+            if (!d.GoTo(map, Indoors, () => Inside(d))) { Destroy(d.gameObject); guest.EatOff(); Debug.LogWarning($"[Restaurant] no way in from the street to {site.name}'s door"); shift.nextDinerAt = Time.time + 10f; return; }
+            guest.BeginDining(d);
+            d.SetPhase(Diner.Phase.Arriving);
+            diners[id] = d;
+            shift.arrived++;
+            Debug.Log($"[Restaurant] {d.dinerName} (diner {id}, one of the street's people) comes in from the street");
+            _sendSureAt = 0;
+        }
+
         void Spawn()
         {
+            if (!Testing) { Invite(); return; }
             string look = Looks.Pick(_rnd);
             int id = shift.nextId++;
             var d = Diner.Make(id, look, Diner.NameFor(_rnd, diners.Values.Where(x => x != null).Select(x => x.dinerName)));
             var across = Vector3.Cross(Vector3.up, site.outward).normalized;
             var from = site.street + across * ((float)_rnd.NextDouble() * 2f - 1f) * 3f;
-            if (!map.Snap(from, out var on, 3f)) { Destroy(d.gameObject); Debug.LogWarning("[Restaurant] no pavement to come in from"); return; }
+            if (!map.Snap(from, out var on, 3f)) { Destroy(d.gameObject); Debug.LogWarning("[Restaurant] no sidewalk to come in from"); return; }
             d.Place(on, Quaternion.LookRotation(-site.outward).eulerAngles.y);
             if (!d.GoTo(map, Indoors, () => Inside(d))) { Destroy(d.gameObject); Debug.LogWarning($"[Restaurant] no way in from the street to {site.name}'s door"); shift.nextDinerAt = Time.time + 10f; return; }
             d.SetPhase(Diner.Phase.Arriving);
@@ -488,7 +545,9 @@ namespace Together.Restaurant
             d.dish = dish.name;
             d.SetPhase(Diner.Phase.Waiting);
             d.patience = d.patienceFull = shift.FoodPatience;
-            d.Say(Pick($"Could I have the {dish.name}, please?", $"The {dish.name} for me, please.", $"I'll go for the {dish.name}.", $"{Cap(dish.name)}, please!"));
+            if (d.person == null || !d.person.TableLine("order", dish.name))
+                d.Say(Pick($"Could I have the {dish.name}, please?", $"The {dish.name} for me, please.", $"I'll go for the {dish.name}.", $"{Cap(dish.name)}, please!"));
+            if (d.person != null) d.person.AtTable($"You are at a table at {site.name} and have ordered the {dish.name}.");
             Debug.Log($"[Restaurant] {d.dinerName} at table {d.tableNumber} (seat {d.seatNumber}) orders the {dish.name} ({Food.Money(dish.price)})");
             Together.Games.Sounds.Play("ring", site.PassPoint, 0.35f, 1.4f);
             _sendSureAt = 0;
@@ -605,7 +664,9 @@ namespace Together.Restaurant
             shift.takings += d.price; shift.tips += d.tip; shift.costs += d.cost;
             if (!string.IsNullOrEmpty(d.server)) shift.jobs.Add(d.server);
             if (!string.IsNullOrEmpty(d.cook) && People().Any(x => x.name == d.cook)) shift.jobs.Add(d.cook);
-            d.Say(d.poor ? Pick("Thanks. Here you are.", "There you go.") : Pick("That was delicious. Thank you!", "Lovely meal. Keep the change!", "Wonderful, thank you. I'll be back!"));
+            if (d.poor || d.person == null || !d.person.TableLine("thanks", d.dish))
+                d.Say(d.poor ? Pick("Thanks. Here you are.", "There you go.") : Pick("That was delicious. Thank you!", "Lovely meal. Keep the change!", "Wonderful, thank you. I'll be back!"));
+            if (d.person != null) d.person.AtTable($"You ate the {d.dish} at {site?.name}{(d.poor ? " (it wasn't good)" : " and enjoyed it")}{(string.IsNullOrEmpty(d.cook) ? "" : "; " + d.cook + " cooked it")}{(string.IsNullOrEmpty(d.server) ? "" : ", " + d.server + " brought it")}. You paid and are on your way.");
             Debug.Log($"[Restaurant] {d.dinerName} paid {Food.Money(d.price)}{(d.tip > 0 ? " and a tip of " + Food.Money(d.tip) : "")} for the {d.dish} (ingredients {Food.Money(d.cost)}); the pot is {Food.Money(shift.Pot)}");
             if (site != null) Together.Games.Sounds.Play("clink", d.Position + Vector3.up, 0.4f, 1.2f);
             // the dirty plate goes back to the sink to be washed
@@ -621,6 +682,7 @@ namespace Together.Restaurant
             d.stormedOff = true;
             shift.walkedOut++; shift.streak = 0;
             d.Say(words);
+            if (d.person != null) d.person.AtTable($"You gave up waiting at {site?.name} and walked out without eating.");
             d.FaceAngry();
             Debug.Log($"[Restaurant] {d.dinerName} walked out ({d.phase}{(d.dish != null ? ", waiting for the " + d.dish : "")})");
             Leave(d);
@@ -685,7 +747,7 @@ namespace Together.Restaurant
 
         string Pick(params string[] lines) => lines[_rnd.Next(lines.Length)];
         static string Cap(string s) => string.IsNullOrEmpty(s) ? s : char.ToUpperInvariant(s[0]) + s.Substring(1);
-        static string Article(string s) => string.IsNullOrEmpty(s) ? "nothing" : s.EndsWith("s") || s.StartsWith("chips") ? s : ("aeiou".IndexOf(char.ToLowerInvariant(s[0])) >= 0 ? "an " : "a ") + s;
+        static string Article(string s) => string.IsNullOrEmpty(s) ? "nothing" : s.EndsWith("s") || s.StartsWith("chips") || s.StartsWith("fries") ? s : ("aeiou".IndexOf(char.ToLowerInvariant(s[0])) >= 0 ? "an " : "a ") + s;
 
         // ------------------------------------------------------------------ telling everyone
 

@@ -34,8 +34,13 @@ namespace Together.World
         public int State { get; private set; }
         public int Id { get; private set; }
 
-        /// <summary>Every door in the flat, in the same order on every player's game.</summary>
+        /// <summary>Every door there is, in the same order on every player's game. A door that has been put away (its
+        /// object switched off: the house as it was built, while the house stands built from a plan) is not in it:
+        /// nobody walks into it, asks it to open, locks it or counts it, and it has no number.</summary>
         public static readonly List<Door> All = new List<Door>();
+        // (every door made, put away or not; and whether this one is in the list)
+        static readonly List<Door> _made = new List<Door>();
+        bool _listed;
 
         /// <summary>Held open on purpose (Use on it): it stays open until Use again. An open door that isn't propped was
         /// opened by someone walking through, and shuts by itself once nobody is at it.</summary>
@@ -46,9 +51,11 @@ namespace Together.World
         /// <summary>Along the shut leaf, level (hinge to latch for a swinging door, the way it travels for a sliding one).</summary>
         public Vector3 Along { get; private set; }
         /// <summary>The leaf is on its way open or shut.</summary>
-        public bool Moving => !Mathf.Approximately(_at, State);
+        public bool Moving => !Mathf.Approximately(_at, State) || _over > 0f;
         /// <summary>Open, or still closing.</summary>
         public bool Ajar => State != 0 || Mathf.Abs(_at) > 0.02f;
+        /// <summary>A swinging door: how far round its leaf is right now, in degrees (the sign is the way it went).</summary>
+        public float Swung { get; private set; }
         [System.NonSerialized] public float clearSince = -1f, askedAt = -10f;
         [System.NonSerialized] public bool passable;
 
@@ -62,14 +69,54 @@ namespace Together.World
             _shutPos = transform.position;
             _shutRot = transform.rotation;
             _ready = true;
+            _made.Add(this); _listed = true;
             All.Add(this);
+            Order();
+        }
+
+        static void Order()
+        {
             All.Sort((a, b) => string.CompareOrdinal(a.name, b.name));
             for (int i = 0; i < All.Count; i++) All[i].Id = i;
         }
 
+        /// <summary>Doors have been put away or brought back (their objects switched off or on): the list is made to fit.
+        /// Whoever switches a door's object off or on says so here, because nothing tells a door at rest (it has switched
+        /// its own Update off, and Unity only tells what is switched on).
+        /// Until 2026-12-24 a put-away door stayed in the list, measured, in the same doorway as the door that had taken
+        /// its place: asked to open by an animal or a neighbour on their way through, it never moved (nothing that is
+        /// switched off does), so it was "opening" for ever and they waited at it for ever; the old front door, locked
+        /// as the house was built, stopped them outright.</summary>
+        public static void Recount()
+        {
+            bool changed = false;
+            foreach (var d in _made)
+            {
+                if (d == null) continue;
+                bool there = d.gameObject.activeInHierarchy;
+                if (there == d._listed) continue;
+                d._listed = there; changed = true;
+                if (there) All.Add(d); else { All.Remove(d); d.Id = -1; d.Settle(); }
+            }
+            if (changed) Order();
+        }
+
+        /// <summary>Put away: it is not half way through anything (brought back, it stands as it was left).</summary>
+        void Settle() { _at = State; _over = 0f; if (_ready) Pose(); }
+
+        /// <summary>The house it is in was made at the origin and then set where it stands (a town building's inside,
+        /// HouseBuilder.MakeInside): where it shuts, its hinge and its slide go with it.</summary>
+        public void Carry(Matrix4x4 m)
+        {
+            var r = m.rotation;
+            _shutPos = m.MultiplyPoint3x4(_shutPos); _shutRot = r * _shutRot;
+            hinge = m.MultiplyPoint3x4(hinge); slide = m.MultiplyVector(slide);
+        }
+
         void OnDestroy()
         {
-            All.Remove(this);
+            _made.Remove(this);
+            if (!All.Remove(this)) return;
             for (int i = 0; i < All.Count; i++) All[i].Id = i;
         }
 
@@ -78,7 +125,7 @@ namespace Together.World
 
         void Measure()
         {
-            Doorway = Middle();
+            Doorway = Middle(); var seen = GetComponent<Renderer>(); var solid = GetComponent<Collider>(); _half = Mathf.Clamp(seen != null ? seen.bounds.extents.y : solid != null ? solid.bounds.extents.y : 1f, 0.6f, 2.5f);
             Vector3 along;
             if (kind == Kind.Slide) { along = slide; along.y = 0; }
             else { along = Doorway - hinge; along.y = 0; }
@@ -98,21 +145,141 @@ namespace Together.World
         public bool WalkThrough => !secret && !locked && worksAnother == null && Along != Vector3.zero;
 
         /// <summary>Is someone at this spot (feet), moving this way, about to walk into the shut leaf?</summary>
+        // (anywhere up the doorway counts: somebody small floating through near its top is coming through it as much as somebody walking)
+        float _half = 1f;
         public bool InTheWay(Vector3 feet, Vector3 velocity)
         {
-            if (Mathf.Abs(feet.y + 1f - Doorway.y) > 1.3f) return false;
+            if (feet.y - Doorway.y < -2.3f || feet.y - Doorway.y > Mathf.Max(0.3f, _half)) return false;
             Vector3 d = Doorway - feet; d.y = 0;
             Vector3 normal = Vector3.Cross(Vector3.up, Along);
-            float across = Vector3.Dot(d, normal);
-            if (Mathf.Abs(across) > 1.15f || Mathf.Abs(Vector3.Dot(d, Along)) > Width * 0.5f + 0.12f) return false;
+            float across = Vector3.Dot(d, normal), gap = Mathf.Abs(across);
             velocity.y = 0;
-            return Vector3.Dot(velocity, normal * Mathf.Sign(across)) > 0.35f;
+            float coming = Vector3.Dot(velocity, normal * Mathf.Sign(across));
+            if (coming <= 0.35f) return false;
+            // straight in front of it and near
+            if (gap <= 1.15f && Mathf.Abs(Vector3.Dot(d, Along)) <= Width * 0.5f + 0.12f) return true;
+            // or coming at it from the side or at a run: it is where they are heading that counts, and someone running is
+            // seen from further off (a third of a second's going)
+            if (gap > Mathf.Max(1.15f, coming * 0.33f)) return false;
+            Vector3 there = feet + velocity * (gap / coming);
+            return Mathf.Abs(Vector3.Dot(Doorway - there, Along)) <= Width * 0.5f + 0.12f;
+        }
+
+        /// <summary>Does going straight from a to b pass through this doorway (through where its shut leaf stands)? Not
+        /// beside it, over it or under it; and not merely towards it.</summary>
+        public bool Through(Vector3 a, Vector3 b)
+        {
+            if (Along == Vector3.zero) return false;
+            Vector3 normal = Vector3.Cross(Vector3.up, Along);
+            float sa = Vector3.Dot(a - Doorway, normal), sb = Vector3.Dot(b - Doorway, normal);
+            if (sa * sb > 0f || Mathf.Abs(sa - sb) < 1e-5f) return false;
+            Vector3 at = Vector3.Lerp(a, b, sa / (sa - sb));
+            if (Mathf.Abs(at.y - Doorway.y) > _half + 0.25f) return false;
+            return Mathf.Abs(Vector3.Dot(at - Doorway, Along)) <= Width * 0.5f + 0.12f;
+        }
+
+        /// <summary>How far open the leaf stands just now: 0 shut, 1 as open as it goes.</summary>
+        public float Open01 => Mathf.SmoothStep(0f, 1f, Mathf.Abs(_at));
+
+        /// <summary>Is somebody at this spot pushing on the leaf: against it, and going into it this way?</summary>
+        public bool Pushed(Vector3 feet, Vector3 moving)
+        {
+            if (feet.y - Doorway.y < -2.3f || feet.y - Doorway.y > Mathf.Max(0.3f, _half)) return false;
+            moving.y = 0; if (moving.sqrMagnitude < 1e-6f) return false;
+            Vector3 d = Doorway - feet; d.y = 0;
+            Vector3 normal = Vector3.Cross(Vector3.up, Along);
+            // (more than a brush along it: at least a fifth of their going is into it)
+            return Vector3.Dot(moving.normalized, normal * Mathf.Sign(Vector3.Dot(d, normal))) > 0.2f;
+        }
+
+        /// <summary>Everybody whose body a leaf has to go round: where their feet are and how wide they are. A swinging leaf
+        /// is never inside one of them: someone going through faster than it opens pushes it ahead of them, and someone
+        /// standing where it swings stops it until they move.</summary>
+        public static readonly List<(Transform at, float round)> Bodies = new List<(Transform at, float round)>();
+        /// <summary>People who are always about (a diner, say), who put themselves on the list and take themselves off.</summary>
+        public static readonly HashSet<Transform> Walkers = new HashSet<Transform>();
+
+        // the leaf eases in and out (SmoothStep): how far along it must be to stand this much of the way open
+        static float Along01(float open) { open = Mathf.Clamp01(open); return 0.5f - Mathf.Sin(Mathf.Asin(1f - 2f * open) / 3f); }
+
+        void LateUpdate()
+        {
+            if (!_ready || kind != Kind.Swing || secret || worksAnother != null || Width < 0.05f || openAngle < 1f) return;      // (a bookcase or a hatch is worked by its hidden spot, and stays solid)
+            float way = State != 0 ? State : Mathf.Sign(_at); if (Mathf.Abs(_at) < 1e-4f && State == 0) return;
+            float now = Mathf.Abs(Swung), push = -1f, hold = 999f; bool any = false;
+            Vector3 swingSide = Quaternion.AngleAxis(90f * way, Vector3.up) * Along;      // (where its latch points when it stands square open)
+            void Body(Vector3 feet, float round)
+            {
+                if (feet.y - Doorway.y < -2.6f || feet.y - Doorway.y > Mathf.Max(0.6f, _half + 0.3f)) return;
+                Vector3 b = feet - hinge; b.y = 0; float r = b.magnitude; round += 0.05f;      // (half the leaf's own thickness, and a finger's width)
+                if (r <= round * 0.6f || r - round > Width) return;      // (standing on the hinge, or out of its reach)
+                any = true;
+                float at = Mathf.Atan2(Vector3.Dot(b, swingSide), Vector3.Dot(b, Along)) * Mathf.Rad2Deg, wide = Mathf.Asin(Mathf.Min(1f, round / r)) * Mathf.Rad2Deg;
+                if (now <= at - wide || now >= at + wide) return;      // (the leaf isn't in them)
+                if (at <= now) push = Mathf.Max(push, at + wide); else hold = Mathf.Min(hold, at - wide);
+            }
+            void Everybody()
+            {
+                push = -1f; hold = 999f;
+                foreach (var p in Bodies) if (p.at != null) Body(p.at.position, p.round);
+                foreach (var t in Walkers) if (t != null) Body(t.position, 0.25f);
+            }
+            Everybody();
+            if (push < 0f && hold > 900f)
+            {
+                // nobody in it. Pushed round past where it stands open, it comes back, as far as whoever is still there lets it
+                if (_over <= 0f) return;
+                float back = Mathf.Max(0f, _over - 150f * Time.deltaTime);
+                if (any) { now = openAngle + back; Everybody(); if (push >= 0f) back = Mathf.Min(_over, push - openAngle); }
+                _over = Mathf.Max(0f, back); Pose();
+                return;
+            }
+            if (push >= 0f && State == 0) return;      // (shutting, and someone has walked into its path: the game that decides opens it again)
+            // (somebody pushing through wins over somebody in the way of it; pushed, it goes on round past where it stands
+            // open, as far as the wall or whatever else is behind it)
+            float to = push >= 0f ? Mathf.Min(push, Mathf.Max(openAngle, Stop(way))) : Mathf.Max(0f, hold);
+            if (to >= openAngle) { _at = way; _over = to - openAngle; }
+            else { _at = way * Along01(to / openAngle); _over = 0f; }
+            enabled = true;
+            Pose();
+        }
+
+        float _over;                                  // degrees round past where it stands open (pushed there by somebody)
+        readonly float[] _stop = { -1f, -1f }; readonly float[] _stopAt = { -99f, -99f };
+        static readonly Collider[] _found = new Collider[24];
+        /// <summary>For a test: say in the log what stops a leaf that is pushed round.</summary>
+        public static bool Tell;
+
+        /// <summary>How far round the leaf can be pushed this way before it meets a wall or a piece of furniture (looked
+        /// at again every few seconds: furniture moves).</summary>
+        float Stop(float way)
+        {
+            int k = way > 0 ? 1 : 0;
+            if (Time.time - _stopAt[k] < 4f) return _stop[k];
+            _stopAt[k] = Time.time; float can = openAngle;
+            for (float a = openAngle + 6f; a <= 174f; a += 6f)
+            {
+                var turn = Quaternion.AngleAxis(a * way, Vector3.up); Vector3 dir = turn * Along;
+                var mid = hinge + dir * (Width * 0.5f + 0.12f); mid.y = Doorway.y;
+                int n = Physics.OverlapBoxNonAlloc(mid, new Vector3(Width * 0.5f - 0.12f, _half * 0.7f, 0.02f), _found, Quaternion.LookRotation(Vector3.Cross(dir, Vector3.up), Vector3.up), ~0, QueryTriggerInteraction.Ignore);
+                bool met = false;
+                for (int i = 0; i < n && !met; i++)
+                {
+                    var c = _found[i];
+                    if (c == null || c is CharacterController || c.transform.IsChildOf(transform)) continue;
+                    if (c.attachedRigidbody != null && !c.attachedRigidbody.isKinematic) continue;      // (something loose: it is pushed aside)
+                    met = true; if (Tell) Debug.Log($"[Door] {name} pushed round: stops before {a:0} degrees at {c.name}");
+                }
+                if (met || n >= _found.Length) break;
+                can = a;
+            }
+            return _stop[k] = can;
         }
 
         /// <summary>Is someone standing in or right at the doorway (so it must not shut on them)?</summary>
         public bool SomeoneAt(Vector3 feet)
         {
-            if (Mathf.Abs(feet.y + 1f - Doorway.y) > 1.6f) return false;
+            if (feet.y - Doorway.y < -2.6f || feet.y - Doorway.y > Mathf.Max(0.6f, _half + 0.3f)) return false;
             Vector3 d = Doorway - feet; d.y = 0;
             // the leaf swings through a quarter circle on one side; nobody may be inside its reach either
             float reach = kind == Kind.Swing ? Width + 0.45f : Width * 0.5f + 0.9f;
@@ -154,6 +321,7 @@ namespace Together.World
             Propped = State != 0 && (propped || secret);
             clearSince = -1f;
             enabled = true;
+            if (!_listed) Settle();      // (a door that has been put away does not swing: it is as it was told to be, at once)
         }
 
         /// <summary>Locking a door shuts it.</summary>
@@ -162,6 +330,7 @@ namespace Together.World
             locked = value;
             if (locked) { State = 0; Propped = false; }
             enabled = true;
+            if (!_listed) Settle();
         }
 
         void Update()
@@ -169,7 +338,13 @@ namespace Together.World
             if (!_ready) return;
             float before = _at;
             _at = Mathf.MoveTowards(_at, State, Time.deltaTime / Mathf.Max(0.05f, time));
-            if (Mathf.Approximately(before, _at) && Mathf.Approximately(_at, State)) { enabled = false; }
+            if (Mathf.Approximately(before, _at) && Mathf.Approximately(_at, State) && _over <= 0f) { enabled = false; }
+            if (State == 0 && _over > 0f) _over = Mathf.Max(0f, _over - 150f * Time.deltaTime);
+            Pose();
+        }
+
+        void Pose()
+        {
             float s = Mathf.Sign(_at) * Mathf.SmoothStep(0f, 1f, Mathf.Abs(_at));      // ease in and out
             if (kind == Kind.Slide)
             {
@@ -177,7 +352,8 @@ namespace Together.World
             }
             else
             {
-                var turn = Quaternion.AngleAxis(openAngle * s, Vector3.up);
+                Swung = openAngle * s + _over * Mathf.Sign(s);
+                var turn = Quaternion.AngleAxis(Swung, Vector3.up);
                 transform.SetPositionAndRotation(hinge + turn * (_shutPos - hinge), turn * _shutRot);
             }
         }

@@ -63,7 +63,7 @@ namespace Together.Net
 
         void VoiceUpdate()
         {
-            bool key = Together.Player.Controls.HeldEvenInMenu("talk") && !_typing && !_menu;
+            bool key = Together.Player.Controls.HeldEvenInMenu("talk") && !Together.Console.HasKeys && !_typing && !_menu;
             Talking = false;
 
             if (SendTypedVoice()) { }       // my typed line, spoken, goes out first
@@ -110,6 +110,7 @@ namespace Together.Net
 
         void SendVoiceFrame()
         {
+            if (IAmMuted) return;      // (the host has muted me: nothing of my voice goes out)
             float sum = 0;
             for (int i = 0; i < FrameSamples; i++) sum += _frame[i] * _frame[i];
             _myLevel = Mathf.Lerp(_myLevel, Mathf.Sqrt(sum / FrameSamples), 0.5f);

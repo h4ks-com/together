@@ -26,6 +26,23 @@ namespace Together.World
         [ColorUsage(false, true)] public Color sunColor;
         public Vector3 sunDir;
         public float cloudAmount, windowLit, stars;
+
+        /// <summary>This look made of so much of each of three others (day and night's clock: DayCycle). Its baked
+        /// light is not mixed: that stays whichever look there is most of.</summary>
+        public void Mix(Mood a, float wa, Mood b, float wb, Mood c, float wc)
+        {
+            Color C(Color x, Color y, Color z) => x * wa + y * wb + z * wc;
+            float F(float x, float y, float z) => x * wa + y * wb + z * wc;
+            ambient = C(a.ambient, b.ambient, c.ambient); exposure = F(a.exposure, b.exposure, c.exposure);
+            lampEmission = C(a.lampEmission, b.lampEmission, c.lampEmission); fairyEmission = C(a.fairyEmission, b.fairyEmission, c.fairyEmission);
+            windowEmission = C(a.windowEmission, b.windowEmission, c.windowEmission); screenEmission = C(a.screenEmission, b.screenEmission, c.screenEmission);
+            tvEmission = C(a.tvEmission, b.tvEmission, c.tvEmission); clothLight = C(a.clothLight, b.clothLight, c.clothLight); flatLight = C(a.flatLight, b.flatLight, c.flatLight);
+            zenith = C(a.zenith, b.zenith, c.zenith); horizon = C(a.horizon, b.horizon, c.horizon); ground = C(a.ground, b.ground, c.ground);
+            cloudColor = C(a.cloudColor, b.cloudColor, c.cloudColor); cloudShade = C(a.cloudShade, b.cloudShade, c.cloudShade);
+            cityNear = C(a.cityNear, b.cityNear, c.cityNear); cityFar = C(a.cityFar, b.cityFar, c.cityFar);
+            cloudAmount = F(a.cloudAmount, b.cloudAmount, c.cloudAmount); windowLit = F(a.windowLit, b.windowLit, c.windowLit); stars = F(a.stars, b.stars, c.stars);
+            ambient.a = zenith.a = horizon.a = ground.a = 1f;
+        }
     }
 
     public class MoodLibrary : ScriptableObject

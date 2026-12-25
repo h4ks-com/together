@@ -96,7 +96,7 @@ namespace Together.Net
                 body.hideHeadForOwner = true;
                 body.mine = true;
                 _ = body.SplitForOwner();
-                _me.eyeHeight = body.EyeHeight;
+                _me.eyeHeight = body.EyeHeight; _me.FitBody(body.EyeHeight);
                 _me.seatedEyeHeight = Mathf.Max(0.45f, body.EyeHeight - (body.HipHeight - 0.1f));
             }
             AvatarProbe.Stage(body.gameObject, playerName, "4 attached to MY player");
@@ -127,6 +127,8 @@ namespace Together.Net
 
         void AvatarUpdate()
         {
+            // (whether or not I have a body to show: a game whose avatar never loaded still has animals, fish and ponds)
+            Together.Tricks.HandstandBoard.Ensure(); Together.Animals.Wildlife.Ensure(); Together.Animals.FishKeep.Ensure(); Together.Build.WildPonds.Ensure();
             // my own body follows how I move
             if (_myBody != null && _me != null)
             {
@@ -136,9 +138,12 @@ namespace Together.Net
                 if (_me.OnRide || _me.Winging) v = 0;
                 if (_me.Aboard != null) v = _me.AboardSpeed;
                 _myBody.speed = Mathf.Lerp(_myBody.speed, v / _me.Size, 1f - Mathf.Exp(-10f * Time.deltaTime));
-                _myBody.pitch = _me.head != null ? Mathf.DeltaAngle(0, _me.head.localEulerAngles.x) : 0f;
+                _myBody.pitch = _me.HeadPitch;                                        // (my own head's, not the camera's when it has come round to look at me)
                 _myBody.seated = _me.Seated || _me.Sliding || _me.AboardSeated;
                 _myBody.walk = MyWalk;
+                _myBody.headYaw = _me.HeadTurn;                                       // the head turns before the feet do
+                _myBody.stepTurns = _me.OnFoot && _me.Aboard == null && _me.OnToy == null && !_me.Handstanding;
+                _myBody.handstand = _me.HandWeight; _myBody.handWalk = _me.HandWalked;
                 _myBody.airborne = _me.Airborne;
                 _myBody.swimming = _me.Swimming;
                 _myBody.swimSpeed = _me.SwimSpeed;

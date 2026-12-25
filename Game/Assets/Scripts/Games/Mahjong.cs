@@ -111,7 +111,7 @@ namespace Together.Games
             {
                 int side = SideNearest(by.transform.position);
                 var o = seats[side].owner;
-                if (o != Empty && o != TablePlays) { GamesHub.Hint($"{SeatName(side)} is sitting at that side. Go round to a free one.", 3f); return; }
+                if (o != Empty && o != TablePlays) { GamesHub.Hint($"{SeatName(side)} is sitting at that side. Go around to a free one.", 3f); return; }
                 Ask(new JObject { ["op"] = "sit", ["seat"] = side });
                 return;
             }
@@ -824,7 +824,7 @@ namespace Together.Games
                         }
                 }
             }
-            if (byKind.Count < 42) Debug.LogWarning($"[Mahjong] the set of tiles isn't all in the catalogue ({byKind.Count} of 42 kinds): plain tiles stand in");
+            if (byKind.Count < 42) Debug.LogWarning($"[Mahjong] the set of tiles isn't all in the catalog ({byKind.Count} of 42 kinds): plain tiles stand in");
             for (int t = 0; t < 144; t++)
             {
                 var wrap = new GameObject("tile " + t).transform;

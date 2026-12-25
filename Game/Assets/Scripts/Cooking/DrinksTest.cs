@@ -200,7 +200,7 @@ namespace Together.Cooking
             Say(_drank == "orange juice", $"drunk: \"{_drank}\" ({Food.Verdict(_how, false)})");
             Kitchen.Do("tapfill", new JObject { ["k"] = water, ["s"] = sink != null ? sink.Key : null });
             yield return null;
-            Say(Food.DishName(Kitchen.Of(water)) == "a glass of water", $"a glass filled at the tap: \"{Food.DishName(Kitchen.Of(water))}\"");
+            Say(Food.DishName(Kitchen.Of(water)) == "a glass of water", $"a glass filled at the faucet: \"{Food.DishName(Kitchen.Of(water))}\"");
 
             // ---- chimarrão
             string gourd = Make("chimarrao", P + Vector3.right * 0.9f);

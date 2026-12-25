@@ -62,7 +62,7 @@ namespace Together.Build
             foreach (var mf in FindObjectsByType<MeshFilter>(FindObjectsSortMode.None))
             {
                 string root = mf.transform.root.name;
-                if (mf.sharedMesh != null && (root.StartsWith("Street") || root.StartsWith("Corner shop")) && mf.GetComponentInParent<Placed>() == null) Layers(mf.sharedMesh, mf.transform.lossyScale);
+                if (mf.sharedMesh != null && (root.StartsWith("Street") || root.StartsWith("Supermarket")) && mf.GetComponentInParent<Placed>() == null) Layers(mf.sharedMesh, mf.transform.lossyScale);
             }
             foreach (var p in new List<Placed>(Placed.All.Values)) if (p != null && p.gameObject.activeInHierarchy) Fixed += Check(p);
             if (Fixed > 0) Debug.Log($"[Flush] {Fixed} flat part(s) lay level with what they are against and were brought out: {string.Join("; ", Said)}");

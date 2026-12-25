@@ -31,6 +31,14 @@ namespace Together.AI
             for (int i = 0; i < n; i++) if (_hopHits[i].distance < d && HopSolid(_hopHits[i].collider)) { d = _hopHits[i].distance; best = _hopHits[i]; }
             return d < float.MaxValue;
         }
+        /// <summary>What is under a spot. Felt for with a little ball, not a ray: a deck is boards with gaps between them and a
+        /// bench is slats, and a ray goes straight through a gap to the lawn below.</summary>
+        static bool HopUnder(Vector3 from, float far, out RaycastHit best)
+        {
+            best = default; float d = float.MaxValue; int n = Physics.SphereCastNonAlloc(from, 0.05f, Vector3.down, _hopHits, far, ~0, QueryTriggerInteraction.Ignore);
+            for (int i = 0; i < n; i++) if (_hopHits[i].distance > 0 && _hopHits[i].distance < d && HopSolid(_hopHits[i].collider)) { d = _hopHits[i].distance; best = _hopHits[i]; }      // (0: something the ball began inside of, with no place on it given)
+            return d < float.MaxValue;
+        }
         static readonly Collider[] _hopIn = new Collider[16];
         static bool HopRoom(Vector3 feet, float tall = 1.5f)
         {
@@ -43,6 +51,7 @@ namespace Together.AI
         static string _hopWhy;
         static Hop HopFrom(Vector3 at, Vector3 dir, float far, bool onto)
         {
+            if (onto) return HopOnto(at, dir, far);
             _hopWhy = "nothing";
             dir.y = 0; dir.Normalize(); RaycastHit hit = default; float d = float.MaxValue;
             var side = new Vector3(dir.z, 0, -dir.x); foreach (float h in new[] { 0.3f, 0.55f, 0.85f }) for (int k = -2; k <= 2; k++) if (HopRay(at + Vector3.up * h + side * (k * 0.07f), dir, far, out var r) && r.distance < d) { d = r.distance; hit = r; }      // (as wide as she is: a railing is mostly gaps)
@@ -53,11 +62,6 @@ namespace Together.AI
             var start = at + dir * Mathf.Max(0, d - 0.45f);
             if (!HopRoom(new Vector3(start.x, top + 0.05f, start.z), 1.45f)) { _hopWhy += " no room above: " + _hopIn[0]?.name; return null; }      // (head room to go up in)
             var name = HopName(hit.collider);
-            if (onto)
-            {
-                var on = at + dir * (d + 0.3f); if (!HopRay(new Vector3(on.x, top + 0.6f, on.z), Vector3.down, 1f, out var r) || r.normal.y < 0.8f || top - r.point.y > 0.35f) return null;
-                on.y = r.point.y; return HopRoom(on + Vector3.up * 0.05f) ? new Hop { from = start, to = on, high = on.y - at.y, onto = true, name = name, thing = hit.collider } : null;
-            }
             for (float s = d + 0.1f; s < d + 1.25f; s += 0.1f)
             {
                 var p = at + dir * s; if (!HopRoom(new Vector3(p.x, top + 0.05f, p.z), 1.45f)) { _hopWhy += $" no room across at {s:0.0}: " + _hopIn[0]?.name; return null; }
@@ -67,12 +71,152 @@ namespace Together.AI
             }
             return null;
         }
+        /// <summary>A jump up onto the first thing this way that she could stand on: a low wall, a planter, a bench, a table.
+        /// Tops are felt for from above, a hand's width at a time, so a seat or a table top with nothing under its edge is
+        /// found as well as a solid block. Null if there is nothing, if something too high to jump comes first, or if the
+        /// first raised thing is too narrow to stand on (a railing's bar). With "only", nothing but that thing will do.</summary>
+        static Hop HopOnto(Vector3 at, Vector3 dir, float far, Transform only = null)
+        {
+            _hopWhy = "nothing"; dir.y = 0; dir.Normalize();
+            float reach = far; if (HopRay(at + Vector3.up * (HopMost + 0.3f), dir, far, out var wall)) reach = Mathf.Min(far, wall.distance - 0.15f);      // (taller than a jump: nothing beyond it)
+            // The ground she walks on may rise on the way (a step, a curb, a slope). A thing is raised when it stands 0.3 m over
+            // the lowest ground of the last half metre and comes up all at once: measured from the last sample alone, a seat on
+            // a low plinth (two rises of a quarter metre, a hand apart) was taken for two steps of ground and never seen; and a
+            // steep bank, which rises as much in half a metre, comes up little by little and is ground.
+            System.Span<float> lately = stackalloc float[6]; int seen = 0; float before = at.y;
+            float ground = at.y, edge = -1, first = -1, last = -1, top = 0; Collider thing = null;
+            for (float s = 0.16f; s <= reach; s += 0.08f)
+            {
+                var p = at + dir * s;
+                if (!HopUnder(new Vector3(p.x, at.y + HopMost + 0.3f, p.z), HopMost + 1.3f, out var r)) { if (edge >= 0) break; continue; }      // (a drop)
+                if (edge < 0)
+                {
+                    if (r.point.y - at.y > HopMost) { _hopWhy = $"{r.collider.name} at {s:0.00} is too high"; return null; }
+                    ground = seen < lately.Length ? at.y : float.MaxValue; for (int i = 0; i < Mathf.Min(seen, lately.Length); i++) ground = Mathf.Min(ground, lately[i]);      // (where she stands is part of it until she is half a metre on)
+                    if (r.point.y - ground < 0.3f || r.point.y - before < 0.12f) { if (Mathf.Abs(r.point.y - at.y) > 0.45f) { _hopWhy = "the ground goes up or down"; return null; } lately[seen++ % lately.Length] = before = r.point.y; continue; }      // (ground she walks on: a step, a curb, a bank)
+                    edge = s; top = r.point.y; thing = r.collider;
+                    if (only != null && !thing.transform.IsChildOf(only)) { _hopWhy = $"{thing.name} comes first"; return null; }
+                }
+                else if (r.point.y - ground < 0.3f || r.point.y - at.y > HopMost) break;      // (the end of it, or more of it that is too high)
+                if (s - edge > 0.45f && first < 0) break;      // (she lands near its edge, not a stride across it)
+                if (HopStands(new Vector3(p.x, r.point.y, p.z), dir)) { if (first < 0) { first = s; top = r.point.y; } last = s; if (s - first > 0.5f) break; }
+                else if (first >= 0) break;
+            }
+            if (first < 0) { if (edge >= 0) _hopWhy = $"{thing.name} at {edge:0.00}: no room to stand near its edge" + (_hopTrace ? " (" + _hopStandWhy + ")" : ""); return null; }
+            var on = at + dir * ((first + last) * 0.5f); if (HopUnder(new Vector3(on.x, top + 0.3f, on.z), 0.5f, out var onto)) { top = onto.point.y; thing = onto.collider; } on.y = top;
+            // (how high it is: over the ground she takes off from)
+            var start = at + dir * Mathf.Max(0, edge - 0.45f); start.y = edge > 0.45f && HopUnder(new Vector3(start.x, at.y + 0.6f, start.z), 1.3f, out var off) && off.point.y - at.y < 0.3f ? off.point.y : at.y; ground = start.y;
+            float high = top - ground; if (high > HopMost - 0.12f) { _hopWhy = $"{thing.name} at {edge:0.00} high {high:0.00}"; return null; }      // (to land on a top her feet have to come down onto it: a hand's width lower than what she can just clear)
+            if (high < 0.25f) { _hopWhy = $"{thing.name} at {edge:0.00} is a step up, not a jump"; return null; }
+            if (!HopRoom(new Vector3(start.x, top + 0.05f, start.z), 1.45f)) { _hopWhy = $"{thing.name} at {edge:0.00}: no room above: " + _hopIn[0]?.name; return null; }      // (head room to go up in)
+            return new Hop { from = start, to = on, high = high, onto = true, name = HopName(thing), thing = thing };
+        }
+        /// <summary>Is there enough of a top here to stand on (her feet a little apart, all at one height), and room for her above it?</summary>
+        static bool _hopTrace; static string _hopStandWhy;
+        static bool HopStands(Vector3 on, Vector3 dir)
+        {
+            var side = new Vector3(dir.z, 0, -dir.x);
+            for (int k = 0; k < 4; k++)
+            {
+                var o = (k < 2 ? dir : side) * (k % 2 == 0 ? 0.16f : -0.16f);
+                if (!HopUnder(on + o + Vector3.up * 0.3f, 0.4f, out var r) || Mathf.Abs(r.point.y - on.y) > 0.1f)      // (a top a good foot wide each way: a wall, a seat, a table; not the bar of a railing)
+                { if (_hopTrace) _hopStandWhy = r.collider == null ? $"nothing under her {(k < 2 ? k == 0 ? "front" : "back" : "side")} foot" : $"{r.collider.name} under her {(k < 2 ? k == 0 ? "front" : "back" : "side")} foot is {r.point.y - on.y:+0.00;-0.00} off"; return false; }
+            }
+            if (HopRoom(on + Vector3.up * 0.05f)) return true;
+            if (_hopTrace) _hopStandWhy = "no room over it: " + _hopIn[0]?.name; return false;
+        }
+        /// <summary>A thing named to her that she is not standing at a good side of: the spot that is nearest by her map from
+        /// which it can be jumped onto (or over), and that jump. Null if there is none; "any" then says whether it could be
+        /// done from some spot she has no way to.</summary>
+        Hop HopAt(Target t, bool onto, out bool any)
+        {
+            any = false; var own = HopOwn(t); if (own == null) return null;
+            HopParts(t, own, out var root, out var mine, out var kin, out bool cushions); if (mine.Count == 0) return null;
+            // where to try from: round each cushion of a sofa (each is a place to land), round the whole of anything else
+            var seats = new List<Bounds>();
+            if (cushions) { foreach (var c in mine) if (!c.name.Contains("_piping")) seats.Add(c.bounds); if (seats.Count == 0) foreach (var c in mine) seats.Add(c.bounds); }
+            else { Bounds all = default; bool one = false; foreach (var c in mine) { if (!one) { all = c.bounds; one = true; } else all.Encapsulate(c.bounds); } seats.Add(all); }
+            var me = _me.transform.position; var path = new NavMeshPath(); NavMeshHit a = default; bool mapped = _navBuilt && !InTown(me) && NavMesh.SamplePosition(me, out a, 2f, NavMesh.AllAreas);
+            Hop best = null; float least = float.MaxValue;
+            _hopTrace = _probing; Dictionary<string, int> tally = _probing ? new Dictionary<string, int>() : null; void Count(string why) { if (tally != null) { tally.TryGetValue(why, out int n); tally[why] = n + 1; } }
+            foreach (var b in seats.OrderBy(q => Flat(q.center - me).sqrMagnitude).Take(12))
+                for (int k = 0; k < 16; k++)
+                    foreach (float off in HopOffs)
+                    {
+                        var u = Quaternion.Euler(0, k * 22.5f, 0) * Vector3.forward; float half = Mathf.Abs(u.x) * b.extents.x + Mathf.Abs(u.z) * b.extents.z; var o = b.center + u * (half + off);
+                        if (!HopUnder(new Vector3(o.x, b.max.y + 0.5f, o.z), b.size.y + 2.4f, out var g)) { Count("no ground"); continue; }
+                        if (g.collider.transform.IsChildOf(root) && g.point.y > b.min.y - 0.1f) { Count("the spot is on the thing itself"); continue; }      // (not standing on the thing itself, or on the seat beside it; the rug under it is floor)
+                        var stand = g.point; if (mapped) { if (!NavMesh.SamplePosition(stand, out var z, 0.3f, NavMesh.AllAreas)) { Count("the spot is not on her map"); continue; } stand = new Vector3(z.position.x, g.point.y, z.position.z); }
+                        if (!HopRoom(stand + Vector3.up * 0.06f)) { Count("no room to stand at the spot"); continue; }
+                        var h = onto ? HopOnto(stand, -u, half + off + 0.4f, root) : HopFrom(stand, -u, off + 0.6f, false);
+                        if (h == null) { Count("no jump: " + System.Text.RegularExpressions.Regex.Replace(_hopWhy ?? "", @"[\d.]+", "#")); continue; }
+                        if (!kin.Contains(h.thing)) { Count("would land on its " + h.thing.name); continue; }      // (the coffee table in front of the sofa is not the sofa)
+                        any = true; float len = Flat(stand - me).magnitude;
+                        if (len > 0.5f)
+                        {
+                            if (!mapped) { if (len > 8f) { Count("too far, with no map"); continue; } }      // (out in the town there is no map of the floor: only what is close by)
+                            else { if (!NavMesh.CalculatePath(a.position, stand, NavMesh.AllAreas, path) || path.status != NavMeshPathStatus.PathComplete) { Count("no way to the spot"); continue; } len = 0; for (int i = 1; i < path.corners.Length; i++) len += Vector3.Distance(path.corners[i - 1], path.corners[i]); }
+                        }
+                        len += Flat(h.to - h.from).magnitude * 2f;      // (of two sides about as near, the one with the shorter jump)
+                        if (!mine.Contains(h.thing)) { len += 1000f; Count("could land on its " + h.thing.name); } else Count("could land on it");      // (a seat before its arm or its back)
+                        if (len < least) { least = len; best = h; }
+                    }
+            if (tally != null) Debug.Log($"[TownAi] spots tried to jump {(onto ? "onto" : "over")} the {t.name} ({root.name}: {mine.Count} to land on{(cushions ? ", cushions" : "")}, {kin.Count} parts of it): " + string.Join("; ", tally.OrderByDescending(q => q.Value).Take(24).Select(q => q.Value + " " + q.Key)));
+            _hopTrace = false; if (best != null) best.name = t.name;
+            return best;
+        }
+        static Transform HopOwn(Target t) => t.transform != null ? t.transform : t.col != null ? t.col.transform : null;
+        static readonly float[] HopOffs = { 0.5f, 0.8f, 1.3f };      // how far from its side she might stand (the nearest: between a sofa and its coffee table)
+        /// <summary>Which parts of a named thing she is to land on (mine) and which else are part of it (kin: its arms, its back).
+        /// A piece of the house's own furniture is a group under one parent: the sofa's frame, its cushions and backs, and with
+        /// them the rug under it, the coffee table in front of it and what lies on them. "The sofa" is whatever in the group is
+        /// named after the same thing as the piece asked for (Sofa_U, Sofa_Seat_3, Sofa_Back_1), and what she lands on is its
+        /// seats, every cushion of them, whether she was told of the one cushion she sits on ("sofa") or of the piece itself
+        /// ("corner sofa"). The bar counter has no seats of its own (the stools at it are stools), so that is the counter top.</summary>
+        void HopParts(Target t, Transform own, out Transform root, out HashSet<Collider> mine, out HashSet<Collider> kin, out bool cushions)
+        {
+            mine = new HashSet<Collider>(); kin = new HashSet<Collider>(); cushions = false;
+            root = t.placed != null ? t.placed.transform : own.parent != null && own.parent.name.StartsWith("Furn_", System.StringComparison.Ordinal) ? own.parent : own;
+            var solid = root.GetComponentsInChildren<Collider>().Where(HopSolid).ToList(); if (solid.Count == 0) return;
+            string word = null; Transform anchor = null;
+            if (t.placed == null) { if (root != own) word = HopWord(own.name); }
+            else
+            {
+                // the piece a group has its name from: "Sofa U" is the Sofa_U in it, "F:Balcony_Bench" the Balcony_Bench
+                string byLabel = (t.placed.label ?? "").Replace(' ', '_'), byKey = t.placed.key != null && t.placed.key.Length > 2 ? t.placed.key.Substring(2) : "";
+                foreach (var c in solid) if (string.Equals(c.name, byLabel, System.StringComparison.OrdinalIgnoreCase) || c.name == byKey) { anchor = c.transform; break; }
+                if (anchor != null) word = HopWord(anchor.name);
+                else { var words = solid.Where(c => HouseSeat(HopWhole(c.name), out _)).Select(c => HopWord(c.name)).Distinct().ToList(); if (words.Count == 1) word = words[0]; }      // (a copy of a piece, under another name: the one kind of seat in it)
+            }
+            if (word == null) { foreach (var c in solid) { mine.Add(c); kin.Add(c); } return; }      // (one thing, all of it)
+            foreach (var c in solid) if (HopWord(c.name) == word) kin.Add(c);
+            if (t.placed == null)
+            {
+                bool many = false; HouseSeat(own.name, out many); string stem = HopStem(own.name);
+                foreach (var c in kin) if (c.transform == own || c.transform.IsChildOf(own) || HopWhole(c.name) == own.name || many && HopStem(HopWhole(c.name)) == stem) mine.Add(c);
+                cushions = mine.Count > 0;
+            }
+            else
+            {
+                foreach (var c in kin) if (HouseSeat(HopWhole(c.name), out _)) mine.Add(c);
+                cushions = mine.Count > 0;
+                if (mine.Count == 0 && anchor != null) foreach (var c in kin) if (c.transform == anchor || c.transform.IsChildOf(anchor)) mine.Add(c);
+            }
+            if (mine.Count == 0) foreach (var c in kin) mine.Add(c);
+            if (mine.Count == 0) foreach (var c in solid) { mine.Add(c); kin.Add(c); }
+        }
+        /// <summary>The cord along a cushion's seams is a part of its own ("Sofa_Seat_3_piping_0"): the cushion it is on.</summary>
+        static string HopWhole(string n) { int i = n.IndexOf("_piping", System.StringComparison.Ordinal); return i < 0 ? n : n.Substring(0, i); }
+        /// <summary>What a part is named after: "Sofa_Seat_3" is part of the "Sofa", "DeskChair" is its own thing, not part of the "Desk".</summary>
+        static string HopWord(string n) { int i = n.IndexOfAny(new[] { '_', '.', ' ' }); return i <= 0 ? n : n.Substring(0, i); }
+        /// <summary>A name without the number on its end: "Sofa_Seat_3" is one of the "Sofa_Seat"s.</summary>
+        static string HopStem(string n) { int i = n.Length; while (i > 0 && (char.IsDigit(n[i - 1]) || n[i - 1] == '_' || n[i - 1] == '.')) i--; return n.Substring(0, i); }
         static string HopName(Collider c)
         {
             var p = c.GetComponentInParent<Placed>(); if (p != null && !string.IsNullOrEmpty(p.label)) return p.label.ToLowerInvariant();
             for (var t = c.transform; t != null && t.parent != null; t = t.parent)
             {
-                var words = t.name.ToLowerInvariant().Replace("(clone)", "").Split(' ', '_', ':', '-').Where(w => w.Length > 2 && !w.Any(char.IsDigit) && w != "city" && w != "col" && w != "far" && w != "mesh" && w != "furn" && w != "default" && w != "group" && w != "street" && w != "collider").ToArray();
+                var words = System.Text.RegularExpressions.Regex.Replace(t.name, @"(?<=[a-z])(?=[A-Z])", " ").ToLowerInvariant().Replace("(clone)", "").Split(' ', '_', ':', '-').Where(w => w.Length > 2 && !w.Any(char.IsDigit) && w != "city" && w != "col" && w != "far" && w != "mesh" && w != "furn" && w != "default" && w != "group" && w != "street" && w != "collider").ToArray();
                 if (words.Length > 0) return string.Join(" ", words).Replace("balcony", "terrace");
             }
             return "low wall";
@@ -87,8 +231,19 @@ namespace Together.AI
             _hopsAt = Time.time; _hopsFrom = me; _hopsNear.Clear(); if (_me.Seated || _me.OnRide || _me.Aboard != null || InWater) return _hopsNear;
             for (int k = 0; k < 24; k++)
                 foreach (bool onto in new[] { false, true })
-                { var h = HopFrom(me, Quaternion.Euler(0, k * 15, 0) * Vector3.forward, 4f, onto); if (h == null) continue; int i = _hopsNear.FindIndex(o => o.onto == onto && o.name == h.name); if (i < 0) _hopsNear.Add(h); else if ((h.to - me).sqrMagnitude < (_hopsNear[i].to - me).sqrMagnitude) _hopsNear[i] = h; }
+                { var h = HopFrom(me, Quaternion.Euler(0, k * 15, 0) * Vector3.forward, 4f, onto); if (h == null) continue; h.name = HopKnown(h); int i = _hopsNear.FindIndex(o => o.onto == onto && o.name == h.name); if (i < 0) _hopsNear.Add(h); else if ((h.to - me).sqrMagnitude < (_hopsNear[i].to - me).sqrMagnitude) _hopsNear[i] = h; }
             return _hopsNear;
+        }
+        /// <summary>What she already calls the thing a jump is over or onto (the seat she could sit on, the table she knows), else a name made from the thing's own.</summary>
+        string HopKnown(Hop h)
+        {
+            var t = HopTarget(h.thing); return t != null ? t.name.ToLowerInvariant() : h.name;
+        }
+        /// <summary>The thing she has a name for that this is, or is a part of.</summary>
+        Target HopTarget(Collider c)
+        {
+            foreach (var t in _named.Values) if (t.kind != "person" && t.kind != "room" && t.kind != "place" && (t.col == c || t.transform != null && c.transform.IsChildOf(t.transform))) return t;
+            return null;
         }
         /// <summary>" You could jump over: terrace railing; onto: bench." or nothing.</summary>
         string HopWords()
@@ -98,6 +253,7 @@ namespace Together.AI
             return over.Length + on.Length == 0 ? "" : " Low enough to jump" + (over.Length > 0 ? " (or dive) over: " + over : "") + (on.Length > 0 ? (over.Length > 0 ? ";" : "") + " onto: " + on : "") + ".";
         }
 
+        Hop _hopLast;      // (the last jump she set about: the silent test reads where it began)
         async Task<string> DoJump(JObject a)
         {
             if (_me.Seated) { _me.StandUp(); await Wait(0.5f); } if (_me.OnRide) StopRiding(); if (_me.Aboard != null || InWater || _me.Down) return "you can't just now";
@@ -109,20 +265,35 @@ namespace Together.AI
                 var w = thing.Split(' ').Where(x => x.Length > 2 && x != "the").ToArray(); return l.FirstOrDefault(h => thing.Contains(h.name) || h.name.Contains(thing)) ?? l.FirstOrDefault(h => w.Any(h.name.Contains));
             }
             var hop = Pick();
-            if (hop == null && thing.Length > 0)
+            if (thing.Length > 0)
             {
-                var t = Find(thing); if (t == null || t.kind == "person") return $"there is nothing like that here low enough to jump {(onto ? "onto" : "over")}";
-                var went = await WalkTo(t, 1f); if (!went.StartsWith("you are")) return went; _hopsAt = -9; hop = Pick();
-                if (hop == null) { var d = Flat(t.point - _me.transform.position); hop = HopFrom(_me.transform.position, d, 2.5f, onto); }
+                // A thing she has a name for is looked at as a whole, from every side she can get to. Nothing near to jump: that is
+                // how one is found at all. Something near to jump onto: if that is a part of it she was not asked for (the sofa's
+                // arm beside her, where its seats are a step further round), the whole is looked at too, and its seats come first.
+                Target t = null; HashSet<Collider> seats = null;
+                if (hop == null) { t = Find(thing); if (t == null || t.kind == "person") return $"there is nothing like that here low enough to jump {(onto ? "onto" : "over")}"; }
+                else if (onto) { t = HopTarget(hop.thing); var own = t != null ? HopOwn(t) : null; if (own != null) { HopParts(t, own, out _, out seats, out _, out _); if (seats.Contains(hop.thing)) t = null; } else t = null; }
+                if (t != null)
+                {
+                    var at = HopAt(t, onto, out bool any);
+                    if (_probing) Debug.Log($"[TownAi] to jump {(onto ? "onto" : "over")} \"{thing}\": found {t.name} ({t.kind}) at {t.point}; she is at {_me.transform.position}{(hop != null ? $", beside its {hop.thing.name}" : "")}; {(at != null ? $"from {at.from} to {at.to} ({at.thing.name}), {at.high:0.00} m up" : any ? "it could be done, but from no spot she has a way to" : "no spot beside it to do it from (" + _hopWhy + ")")}");
+                    if (at == null && hop == null) return any ? $"you can't get to a side of the {t.name} that you could jump {(onto ? "onto" : "over")} it from: there is no way there from where you are" : $"the {t.name} is not something you could jump {(onto ? "onto: too high, too narrow, or no room to stand on it" : "over: too high, too wide, or nowhere to land")}";
+                    if (at != null && (hop == null || seats == null || seats.Contains(at.thing)))      // (at its arm already, and no seat to be had: the arm she is at)
+                    {
+                        hop = at;
+                        if (Flat(hop.from - _me.transform.position).magnitude > 0.6f) { var went = await WalkTo(new Target { name = t.name, kind = "thing", point = hop.from }, 0.3f); if (!went.StartsWith("you are")) return went; }
+                    }
+                }
             }
             if (hop == null) return $"there is nothing here you could jump {(onto ? "onto: too high, too narrow, or no room" : "over: too high, too wide, or nowhere to land")}";
-            bool ok = await Leap(hop, dive);
+            _hopLast = hop; bool ok = await Leap(hop, dive);
             return ok && _hopFell ? $"you dived over the {hop.name}, came down wrong and landed in a heap on the other side, and got up again" : ok ? onto ? $"you jumped up onto the {hop.name} and are standing on it" : $"you {(dive ? "dived over" : "jumped over")} the {hop.name} and landed on your feet" : $"you tried to jump {(onto ? "onto" : "over")} the {hop.name} and didn't make it{(_hopFell ? ": you fell in a heap this side of it, and got up again" : "")}";
         }
         async Task<bool> Leap(Hop h, bool dive)
         {
             _hop = h; _hopDive = dive; _hopStep = 0; _hopTries = 0; _hopAt = Time.time; _hopDone = null; _hopFell = false; _hopRun = h.from;
             if (dive) for (float back = 1.2f; back > 0.2f; back -= 0.2f) { var p = h.from - Flat(h.to - h.from).normalized * back; if (HopRoom(p + Vector3.up * 0.06f) && HopRay(p + Vector3.up * 0.4f, Vector3.down, 0.6f, out _)) { _hopRun = p; break; } }      // (a run at it)
+            if (_probing) Debug.Log($"[TownAi] leap ({(dive ? "dive" : "jump")}) {(h.onto ? "onto" : "over")} the {h.name}: from {h.from} to {h.to}, the run at it from {_hopRun}; she is at {_me.transform.position}");
             float b = Time.time;
             while (_hop == h && Time.time - b < 20f) await Task.Yield();
             if (_hop == h) { _hop = null; _me.aiMove = Vector3.zero; } return _hopDone == true;
@@ -130,7 +301,7 @@ namespace Together.AI
 
         // ------------------------------------------------------------------ doing it
 
-        Hop _hop; bool _hopDive, _hopFell; Vector3 _hopRun; bool? _hopDone; int _hopStep, _hopTries; float _hopAt;
+        Hop _hop; bool _hopDive, _hopFell; Vector3 _hopRun; bool? _hopDone; int _hopStep, _hopTries; float _hopAt, _traceAt;
         /// <summary>In the middle of a jump over something: true while it is being done.</summary>
         bool HopSteer()
         {
@@ -143,14 +314,15 @@ namespace Together.AI
                 if (_me.Down || _me.GettingUp) { _hopAt = Time.time; _me.aiMove = Vector3.zero; return true; }
                 var to = Flat((_hopDive ? _hopRun : h.from) - pos); if (to.magnitude > 0.18f && age < 6f) { Turn(to, Mathf.Clamp(to.magnitude * 3f, 0.5f, _me.walkSpeed)); return true; }
                 Turn(dir, 0); if (Mathf.Abs(Mathf.DeltaAngle(_yaw, Mathf.Atan2(dir.x, dir.z) * Mathf.Rad2Deg)) > 4f || _me.Airborne) return true;
-                if (_hopDive && (_hopRun - h.from).sqrMagnitude > 0.01f) { _hopStep = 2; _hopAt = Time.time; return true; }
+                if (_hopDive && (_hopRun - h.from).sqrMagnitude > 0.01f) { if (_probing) Debug.Log($"[TownAi]   running at it from {pos}, facing {_yaw:0}, after {age:0.0} s"); _hopStep = 2; _hopAt = Time.time; return true; }
                 _me.SetLook(_yaw, _pitch); if (_hopDive) _me.DiveNow(); else _me.JumpNow(0.28f); _hopStep = 1; _hopAt = Time.time; return true;
             }
-            if (_hopStep == 2) { _me.aiMove = new Vector3(0, 0, 3.4f); if (Vector3.Dot(Flat(h.from - pos), dir) > 0 && age < 1.5f) return true; _me.DiveNow(); _hopStep = 1; _hopAt = Time.time; return true; }
+            if (_hopStep == 2) { _yaw = Mathf.MoveTowardsAngle(_yaw, Mathf.Atan2(dir.x, dir.z) * Mathf.Rad2Deg, 360f * Time.deltaTime); _me.aiMove = new Vector3(0, 0, 3.4f); if (Vector3.Dot(Flat(h.from - pos), dir) > 0 && age < 1.5f) return true; if (_probing) Debug.Log($"[TownAi]   dives at {pos}, facing {_yaw:0} (her body {_me.Yaw:0}), after {age:0.0} s of running"); _me.DiveNow(); _hopStep = 1; _hopAt = Time.time; _traceAt = 0; return true; }
+            if (_probing && Time.time > _traceAt) { _traceAt = Time.time + 0.15f; Debug.Log($"[TownAi]   {age:0.00} s: at {pos}, {(_me.Airborne ? "in the air" : "on something")}{(_me.Down ? ", down" : "")}{(_me.GettingUp ? ", getting up" : "")}"); }
             if (_me.Down) _hopFell = true;
             float left = Vector3.Dot(Flat(h.to - pos), dir); if (!_me.Down) { if (!_hopDive) Turn(dir, left > 0.05f ? Mathf.Min(2.8f, 1.2f + left * 2f) : 0); else _me.aiMove = new Vector3(0, 0, left > 0.05f ? 2.8f : 0); } else _me.aiMove = Vector3.zero;
             if (age < 0.35f || _me.Airborne) return age < 5f || Fail(); if (_hopDive) _yaw = _me.Yaw;
-            if (_hopFell && (_me.Down || _me.GettingUp)) return age < 8f || Fail(); if (left < (_hopFell ? 0.6f : 0.35f) && Mathf.Abs(pos.y - h.to.y) < 0.4f) { End(true); return true; }
+            if (_hopFell && (_me.Down || _me.GettingUp)) return age < 8f || Fail(); if (left < (_hopFell ? 0.6f : 0.35f) && Mathf.Abs(pos.y - h.to.y) < (h.onto ? 0.22f : 0.4f)) { End(true); return true; }
             if (age < 2.2f && pos.y > h.from.y + 0.25f) return true;      // (standing on top of it: on over)
             return Fail();
             bool Fail() { if (_probing) Debug.Log($"[TownAi] missed the {h.name}: at {pos}, from {h.from} to {h.to}, {left:0.00} to go, {age:0.0} s, last landing {_me.LastLanding}"); if (++_hopTries > 2) { End(false); return true; } _hopStep = 0; _hopAt = Time.time; return true; }

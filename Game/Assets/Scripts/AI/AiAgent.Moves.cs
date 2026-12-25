@@ -13,7 +13,7 @@ namespace Together.AI
     {
         static IEnumerable<JObject> MoveTools() => new[]
         {
-            Fn("hug", "Put your arms round someone near you (also how you hug someone back). Only if you want to: nobody has to hug anybody.", ("person", "who")),
+            Fn("hug", "Put your arms around someone near you (also how you hug someone back). Only if you want to: nobody has to hug anybody.", ("person", "who")),
             Fn("let_go", "Let go of the hug you are in."),
             Fn("flip", "Jump and turn over in the air. You may well not land it.", ("kind", "backflip, frontflip or sideways")),
             Fn("jump", "Jump: on the spot, over something low (railing, low wall, hedge, bench), up onto it, or dive over it, rolling head over heels. walk_to already jumps over what is in the way when it has to.", ("how", "up, over, onto or dive over"), ("thing", "what to jump over or onto, if anything")),

@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using Together.Net;
 using Together.Player;
+using System.Linq;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -86,11 +87,11 @@ namespace Together.Phone
             // my own phone isn't drawn in the world for me: I read it from the big phone in the corner of the screen
             // (everyone else sees it in my hand, from their own copy of it)
             if (_owner == 255) foreach (var r in GetComponentsInChildren<MeshRenderer>(true)) r.enabled = false;
-            _audio = gameObject.AddComponent<AudioSource>();
+            _audio = gameObject.AddComponent<AudioSource>(); Together.World.DeepEcho.Dry(_audio);
             _audio.playOnAwake = false;
             _audio.spatialBlend = _owner == 255 ? 0f : 1f;
             _audio.maxDistance = 12f;
-            _buzz = gameObject.AddComponent<AudioSource>();
+            _buzz = gameObject.AddComponent<AudioSource>(); Together.World.DeepEcho.Dry(_buzz);
             _buzz.playOnAwake = false;
             _buzz.spatialBlend = _audio.spatialBlend;
         }
@@ -131,7 +132,7 @@ namespace Together.Phone
             Up = up;
             gameObject.SetActive(up);
             FirstPersonController.PointerMode = up;
-            Hands.PhonePose = up ? new Vector3(0.13f, -0.14f, 0.3f) : (Vector3?)null;
+            Hands.PhonePose = up ? Together.Avatars.AvatarBody.PhoneLocal : (Vector3?)null;
             var hub = PhoneHub.Instance;
             NetGame.Instance?.ShowPhone(up, hub?.Data?.S.settings.caseColour);
             if (up && Screen == null && hub != null)
@@ -154,10 +155,31 @@ namespace Together.Phone
 
         bool _typingCaptured;
 
+        /// <summary>Whether this one of the phone's buttons raises or lowers it as things stand. In a paint fight a button
+        /// it shares with the scores (Tab) is the scores'. While I type on the phone the letters go to the page, and only
+        /// a button that types nothing (Tab) puts it away; while I type at a computer, none does.</summary>
+        public static bool Counts(Controls.Bind b, bool typingOnPhone, bool keyboardTaken, bool fighting)
+        {
+            if (!b.IsSet) return false;
+            if (keyboardTaken) return typingOnPhone && Controls.Wordless(b);
+            return !(fighting && Controls.Get("scores").Any(o => o.Same(b)));
+        }
+
+        static bool PhoneKey()
+        {
+            bool taken = PhoneHub.KeyboardTaken, mine = taken && Local.Up && Local._typingCaptured;
+            if (taken ? !mine || Together.Console.HasKeys || NetGame.ChatHasKeys : Controls.Suspended) return false;
+            if (!taken && Controls.PressedByAction("phone")) return true;
+            bool fighting = Together.Games.Fight.Fighting;
+            foreach (var b in Controls.Get("phone"))
+                if (Counts(b, mine, taken, fighting) && Controls.BindDown(b)) return true;
+            return false;
+        }
+
         static void HandleKey()
         {
             if (Local == null) return;
-            if (Controls.Down("phone") && !PhoneHub.KeyboardTaken)
+            if (PhoneKey())
             {
                 // raised while a toast about the phone is up: the phone opens where that toast points
                 if (!Local.Up && Together.UI.Toasts.TakePhone(out var at) && at != null) PhoneHub.Instance?.OpenAt(at);
@@ -175,6 +197,12 @@ namespace Together.Phone
             {
                 if (Local == null) EnsureLocal();
                 HandleKey();
+                // told once, a little after the game is up, when an older game's controls were changed for the phone's Tab
+                if (Controls.News != null && NetGame.Instance != null && Time.timeSinceLevelLoad > 6f)
+                {
+                    Together.UI.Toasts.Tell("phone", "Tab opens and closes the phone now", Controls.News, "controls.tab", 16f);
+                    Controls.News = null;
+                }
                 if (TestUp && !_tested && Local != null && Time.realtimeSinceStartup > 10f) { _tested = true; Local.Raise(true); }
             }
         }
@@ -197,12 +225,16 @@ namespace Together.Phone
             float ease = 1f - Mathf.Pow(1f - _upT, 3f);
             var ct = cam.transform;
             // where the hand holds it: in front of my own eyes (not the camera's, which sits behind me in the view from
-            // behind), at chest height and arm's length; its cameras take pictures from here
+            // behind), at chest height and arm's length; its cameras take pictures from here. Held the way I look, which
+            // is the camera's way only through my own eyes: with the camera swung round me while my body is held (in a
+            // seat, or the autopilot flying me) it stays before my face, it does not go out to where the camera points
             var body = NetGame.Instance != null ? NetGame.Instance.MyBody : null;
-            var eyes = body != null ? body.EyesWorld : ct.position;
-            var held = eyes + ct.forward * 0.4f - ct.up * 0.13f + ct.right * 0.02f;
+            var holder = Media.Radio.LocalPlayer();
+            var look = holder != null ? holder.LookFrame : ct.rotation;
+            var eyes = body != null ? body.EyesWorld : holder != null ? holder.HeadPoint : ct.position;
+            var held = eyes + look * new Vector3(0.02f, -0.13f, 0.4f);
             transform.position = held;
-            transform.rotation = Quaternion.LookRotation(ct.forward, ct.up) * Quaternion.Euler(-4f, 0, 0);
+            transform.rotation = look * Quaternion.Euler(-4f, 0, 0);
 
             Overlay(ease);
             Pointer();

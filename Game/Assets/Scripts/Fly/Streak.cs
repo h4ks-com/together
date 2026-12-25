@@ -76,6 +76,8 @@ namespace Together.Fly
         public float Long { get { float l = 0; for (int i = 1; i < _dots.Count; i++) if (!_dots[i].first) l += (_dots[i].at - _dots[i - 1].at).magnitude; return l; } }
         public int Stickers => _bits.Count;
         public StreakLook Look => _look;
+        /// <summary>How wide it is drawn to what its look says (a ribbon from a wing tip is a narrow one).</summary>
+        public float Scale = 1f;
 
         /// <summary>Every frame: from where, whether it is being drawn, and how it looks.</summary>
         public void Tick(Vector3 from, bool on, Vector3 v, string code)
@@ -90,9 +92,9 @@ namespace Together.Fly
                 if (step > Mathf.Max(0.3f, speed * 0.02f)) _dots.Add(head);
                 while (_look.bits.Count > 0 && _run > _bitAt)
                 {
-                    float big = _look.width * Random.Range(0.55f, 0.95f); _bitAt += Mathf.Max(0.7f, 1.7f / _look.many) * Random.Range(0.8f, 1.2f) * Mathf.Max(1f, speed / 26f);
+                    float big = _look.width * Scale * Random.Range(0.55f, 0.95f); _bitAt += Mathf.Max(0.7f, 1.7f / _look.many) * Random.Range(0.8f, 1.2f) * Mathf.Max(1f, speed / 26f);
                     if (_bits.Count >= MostBits) _bits.RemoveAt(0);
-                    _bits.Add(new Bit { at = from + Random.insideUnitSphere * _look.width * 0.42f, drift = Random.insideUnitSphere * 0.16f, born = now, size = big, spin = Random.Range(-1.1f, 1.1f), angle = Random.Range(-0.5f, 0.5f), phase = Random.value * 6f, c = _look.bits[Random.Range(0, _look.bits.Count)] });
+                    _bits.Add(new Bit { at = from + Random.insideUnitSphere * _look.width * Scale * 0.42f, drift = Random.insideUnitSphere * 0.16f, born = now, size = big, spin = Random.Range(-1.1f, 1.1f), angle = Random.Range(-0.5f, 0.5f), phase = Random.value * 6f, c = _look.bits[Random.Range(0, _look.bits.Count)] });
                 }
             }
             else _was = false;
@@ -113,7 +115,7 @@ namespace Together.Fly
                     var d = _dots[i]; bool next = i + 1 < _dots.Count && !_dots[i + 1].first, before = !d.first && i > 0;
                     var way = (next ? _dots[i + 1].at : d.at) - (before ? _dots[i - 1].at : d.at); if (way.sqrMagnitude < 1e-8f) way = _n.Count > 0 ? _n[_n.Count - 1] : Vector3.forward; way.Normalize();
                     float age = Mathf.Clamp01((now - d.born) / _look.seconds), near = end - d.run;
-                    float half = _look.width * 0.5f * Mathf.Lerp(0.3f, 1f, Mathf.SmoothStep(0, 1, near / 2.2f)) * Mathf.Lerp(1f, 0.25f, age * age), a = (1f - Mathf.SmoothStep(0.45f, 1f, age)) * Mathf.Lerp(0.55f, 0.95f, Mathf.Clamp01(near / 1.2f));
+                    float half = _look.width * Scale * 0.5f * Mathf.Lerp(0.3f, 1f, Mathf.SmoothStep(0, 1, near / (2.2f * Mathf.Min(1f, Scale * 3f)))) * Mathf.Lerp(1f, 0.25f, age * age), a = (1f - Mathf.SmoothStep(0.45f, 1f, age)) * Mathf.Lerp(0.55f, 0.95f, Mathf.Clamp01(near / 1.2f));
                     Color c;
                     if (_look.along) { int m = _look.colours.Count; float u = d.run / 9f % m; int q = (int)u; c = Color.Lerp(_look.colours[q % m], _look.colours[(q + 1) % m], Mathf.SmoothStep(0, 1, (u - q) * 1.6f - 0.3f)); }
                     else c = _look.colours[s];

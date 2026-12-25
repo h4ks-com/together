@@ -262,11 +262,11 @@ namespace Together.Phone
                     if (h != null && _webWaits.TryRemove((string)h["rid"] ?? "", out var w))
                         w.TrySetResult(((int?)h["status"] ?? 500, (string)h["type"] ?? "text/plain", (string)h["headers"] ?? "{}", data));
                     break;
-                case "msg": ReceiveMessage(who, h, data); break;
+                case "msg": if (!_net.IsMuted(from)) ReceiveMessage(who, h, data); break;      // (someone the host has muted: their messages and calls don't arrive)
                 case "react": ReceiveReaction(who, h); break;
                 case "read": ReceiveRead(who, h); break;
                 case "typing": _typing[who + "|" + (string)h?["thread"]] = Time.unscaledTime; Changed(); break;
-                case "call": ReceiveCall(from, who, h); break;
+                case "call": if (!_net.IsMuted(from) || (string)h?["what"] != "ring") ReceiveCall(from, who, h); break;
                 case "vframe": if (Call.with == who && data != null) { _remoteFrame = data; _remoteFrameAt = Time.unscaledTime; } break;
                 case "print": PrintArrived(from, who, h, data); break;
                 case "frame": PhotoFrame.Arrived(from, who, h, data); break;
@@ -958,8 +958,11 @@ namespace Together.Phone
             pos = default; rot = Quaternion.identity;
             var cam = Camera.main;
             if (cam == null) return false;
-            var ray = new Ray(cam.transform.position, cam.transform.forward);
-            if (Physics.Raycast(ray, out var hit, 3.5f, ~0, QueryTriggerInteraction.Ignore) && Mathf.Abs(hit.normal.y) < 0.3f)
+            // (what I am looking at, as far from ME as that: with the camera behind my head a plain ray from it met my own
+            // back first, or fell short of the wall)
+            var holder = Together.Media.Radio.LocalPlayer();
+            RaycastHit hit; bool met = holder != null ? holder.LookingAt(out hit, 3.5f) : Physics.Raycast(new Ray(cam.transform.position, cam.transform.forward), out hit, 3.5f, ~0, QueryTriggerInteraction.Ignore);
+            if (met && Mathf.Abs(hit.normal.y) < 0.3f)
             {
                 // flat against the wall, facing out of it (catalogue things face their own +z)
                 rot = Quaternion.LookRotation(hit.normal, Vector3.up);
@@ -969,7 +972,7 @@ namespace Together.Phone
             }
             // nothing to hang it on: stood upright on the floor in front of me
             var f = cam.transform.forward; f.y = 0; f = f.sqrMagnitude < 1e-4f ? Vector3.forward : f.normalized;
-            var at = cam.transform.position + f * 1.2f;
+            var at = (holder != null ? holder.HeadPoint : cam.transform.position) + f * 1.2f;
             if (Physics.Raycast(at + Vector3.up * 0.5f, Vector3.down, out var floor, 4f)) at = floor.point; else at.y = 0;
             pos = at;
             rot = Quaternion.LookRotation(-f, Vector3.up);
@@ -1053,7 +1056,9 @@ namespace Together.Phone
                 string id = req.Path.Substring(7);
                 if (id.EndsWith(".png")) id = id.Substring(0, id.Length - 4);
                 if (!System.Text.RegularExpressions.Regex.IsMatch(id, "^[a-z0-9_]+$")) return HttpResponse.NotFound();
-                var png = await MainThread.Run(() => Together.Cooking.Thumbs.Png(id));
+                // (trim: cut down to the thing in it, for a pet's face in the Pets app)
+                bool trim = req.Param("trim") == "1";
+                var png = await MainThread.Run(() => trim ? Together.Cooking.Thumbs.PngTrim(id) : Together.Cooking.Thumbs.Png(id));
                 if (png == null) return HttpResponse.NotFound();
                 var res = HttpResponse.Bytes(png, "image/png");
                 res.Headers["Cache-Control"] = "max-age=86400";

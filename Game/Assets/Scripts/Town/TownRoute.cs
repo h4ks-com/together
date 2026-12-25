@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Together.Build;
 using UnityEngine;
 
@@ -68,6 +69,62 @@ namespace Together.Town
         }
         public int NextStop(float s) { s = Mathf.Repeat(s, length); int b = 0; float bd = 1e9f; for (int i = 0; i < stops.Count; i++) { float d = Mathf.Repeat(stops[i].s - s, length); if (d > 1f && d < bd) { bd = d; b = i; } } return b; }
         public int StopHere(float s, float within) { for (int i = 0; i < stops.Count; i++) { float d = Mathf.Repeat(stops[i].s - s, length); if (Mathf.Min(d, length - d) < within) return i; } return -1; }
+
+        // ------------------------------------------------------------------ under the ground
+
+        /// <summary>A round of the underground line: its tracks one after another, a stop where each begins (the turning loop
+        /// begins and ends at one station, where a train stands once each way), and its clock as it was worked out.</summary>
+        public static TownRoute Under(Together.World.Deep.Service v)
+        {
+            var r = new TownRoute { id = "deep-" + v.id, kind = "deep", name = v.name, speed = Together.World.Deep.Speed, pull = Together.World.Deep.Pull, wait = v.wait, ships = v.trains, phase = -v.phase }; var pts = new List<Vector3>(); var at = new List<int>();
+            foreach (var leg in v.legs)
+            {
+                // (five meters apart in the file: a smooth line through them, a point every meter)
+                var q = Together.World.Deep.Tracks[leg]; at.Add(pts.Count); int n = q.Length; Vector3 P(int i) => i < 0 ? q[0] * 2 - q[1] : i >= n ? q[n - 1] * 2 - q[n - 2] : q[i];
+                for (int i = 0; i + 1 < n; i++) { Vector3 a = P(i - 1), b = P(i), c = P(i + 1), d = P(i + 2); for (int k = 0; k < 5; k++) { float t = k / 5f; pts.Add(0.5f * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * (t * t) + (3 * b - a - 3 * c + d) * (t * t * t))); } }
+            }
+            r.Lay(pts); float far = 0; int stop = 0; for (int i = 0; i < pts.Count && stop < at.Count; i++) { while (stop < at.Count && at[stop] == i) { r.stops.Add((Together.World.Deep.Of(v.stops[stop % v.stops.Length]).name, far)); stop++; } far += (pts[(i + 1) % pts.Count] - pts[i]).magnitude; }
+            // (exactly as many times the time between trains as there are trains: every service keeps the same beat)
+            r.Times(); double full = v.trains * (double)Together.World.Deep.Every, ride = 0; foreach (float t in r._ride) ride += t; r.wait = (float)((full - ride) / r.stops.Count); r.Times(); r._period = full; return r;
+        }
+
+        // ------------------------------------------------------------------ over the open sea
+
+        /// <summary>How many ships go on it.</summary>
+        public int ships = 1;
+        /// <summary>A sea ferry's round, out and back. It waits at its stops as long as makes sure that no two ships of it want
+        /// the same berth at the same time (one going out, one coming home).</summary>
+        public static TownRoute Ship(Together.World.SeaLines.Line line)
+        {
+            var r = new TownRoute { id = line.id, kind = "ship", name = "the " + line.name, speed = 11f, pull = 0.45f, wait = 50f }; var pts = new List<Vector3>(); foreach (var p in line.pts) pts.Add(new Vector3(p.x, TownPlan.Sea, p.y)); r.Lay(pts);
+            foreach (var (n, s) in line.stops) r.stops.Add((n, s)); r.Times(); int like = Mathf.Clamp(Mathf.RoundToInt((float)r.Period / 480f), 1, 4), ships = like; float best = -1e9f, take = r.wait;
+            foreach (int k in new[] { like, like + 1, Mathf.Max(1, like - 1) }) { r.ships = k; for (float w = 45; w <= 100 && best < 30f; w += 1f) { r.wait = w; r.Times(); float gap = r.Free(best); if (gap > best + 0.5f) { best = gap; take = w; ships = k; } } if (best >= 30f) break; } r.wait = take; r.ships = ships; r.Times(); return r;
+        }
+        /// <summary>How far its clock is set from the room's (seconds).</summary>
+        public double phase;
+        /// <summary>Lines whose ways run together for a stretch: the same time between ships on all of them, and their clocks
+        /// set so that no two ships come nearer than they must.</summary>
+        public static void InStep(List<TownRoute> l)
+        {
+            // (a little more time between them, where that keeps ships going out clear of ships coming home on every one of the lines)
+            double most0 = l.Max(r => r._period / r.ships), every = most0; float good = -1e9f; var waits = l.Select(r => r.wait - (float)(r._period / r.stops.Count)).ToList(); void Set(double e) { for (int i = 0; i < l.Count; i++) { l[i].wait = waits[i] + (float)(e * l[i].ships / l[i].stops.Count); l[i].Times(); l[i]._period = e * l[i].ships; } }
+            for (double e = most0; e <= most0 + 90 && good < 30f; e += 2) { Set(e); float least = l.Min(r => r.Free(good)); if (least > good + 0.5f) { good = least; every = e; } } Set(every); var set = new List<TownRoute> { l[0] };
+            foreach (var r in l.Skip(1))
+            {
+                double take = 0; float most = -1; for (double p = 0; p < every; p += 12) { float least = 1e9f; for (double t = 0; t < every && least > most; t += 4) foreach (var o in set) for (int i = 0; i < r.ships; i++) { var a = r.At(r.S(t + p + i * every, out _, out _, out _)); for (int k = 0; k < o.ships; k++) least = Mathf.Min(least, (a - o.At(o.S(t + o.phase + k * every, out _, out _, out _))).sqrMagnitude); } if (least > most) { most = least; take = p; } } r.phase = take; set.Add(r);
+            }
+        }
+        /// <summary>How clear its own ships keep of each other: seconds between two at a berth, or metres between two under way, whichever is less.</summary>
+        float Free(float enough)
+        {
+            float gap = Apart(); if (gap <= enough || ships < 2) return gap; double every = _period / ships; float near = 1e9f; for (double t = 0; t < every; t += 3) for (int i = 0; i < ships; i++) { var a = At(S(t + i * every, out _, out _, out _)); for (int k = i + 1; k < ships; k++) near = Mathf.Min(near, (a - At(S(t + k * every, out _, out _, out _))).sqrMagnitude); if (near < enough * Mathf.Abs(enough)) return Mathf.Sqrt(near); }
+            return Mathf.Min(gap, Mathf.Sqrt(near));
+        }
+        /// <summary>The least time between one ship leaving a stop and the next one coming to it, over every stop and every two ships (seconds; below 0 they meet there).</summary>
+        public float Apart()
+        {
+            float least = 1e9f; double every = _period / ships; for (int i = 0; i < stops.Count; i++) for (int j = i + 1; j < stops.Count; j++) { if (stops[i].name != stops[j].name) continue; double d = (Arrives(j) - Arrives(i)) % every; if (d < 0) d += every; least = Mathf.Min(least, (float)System.Math.Min(d, every - d) - wait); } return least > 1e8f ? (float)every - wait : least;
+        }
 
         // ------------------------------------------------------------------ the island's
 

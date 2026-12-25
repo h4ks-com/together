@@ -16,8 +16,9 @@ namespace Together.Cooking
     {
         static readonly string[] ByHand =
         {
-            "toast", "sandwich", "buterbrod", "pizza", "biscuit", "shortbread", "scone", "flatbread", "bread roll", "pão de queijo",
+            "toast", "sandwich", "buterbrod", "pizza", "biscuit", "cookie", "fries", "shortbread", "scone", "flatbread", "bread roll", "pão de queijo",
             "pirozhki", "spring roll", "gingerbread", "bread and butter", "paçoca", "sushki", "pryaniki", "croissant", "char siu bao", "mince pie",
+            "hot dog", "chili dog", "corn dog", "s'mores", "cornbread", "bagel", "toasted bun", "tater tots", "grilled cheese", "marshmallow", "graham cracker",
         };
         static readonly string[] Chinese =
         {
@@ -28,11 +29,11 @@ namespace Together.Cooking
         };
         static readonly string[] Spooned =
         {
-            "soup", "stew", "broth", "curry", "congee", "porridge", "kasha", "borscht", "shchi", "ukha", "solyanka", "feijoada", "feijão",
+            "soup", "stew", "broth", "curry", "congee", "porridge", "oatmeal", "kasha", "borscht", "shchi", "ukha", "solyanka", "feijoada", "feijão",
             "custard", "pudding", "compote", "crumble", "trifle", "jam", "cream", "brigadeiro", "doce de leite", "beijinho", "pudim",
-            "chilli", "rice pudding", "fool", "açaí", "tvorog with", "sweet milk", "gravy", "meringue",
+            "chilli", "rice pudding", "fool", "açaí", "tvorog with", "sweet milk", "gravy", "meringue", "grits",
         };
-        static readonly string[] Forked = { "cake", "pasta", "spaghetti", "carbonara", "bolognese", "lasagne", "macaroni", "penne", "salad", "pie", "pancakes", "blini", "syrniki", "oladyi", "medovik", "zapekanka", "omelette" };
+        static readonly string[] Forked = { "cake", "pasta", "spaghetti", "carbonara", "bolognese", "lasagne", "lasagna", "macaroni", "mac and cheese", "penne", "salad", "pie", "pancakes", "blini", "syrniki", "oladyi", "medovik", "zapekanka", "omelette" };
 
         static bool Says(string dish, string[] words) => words.Any(w => dish.Contains(w));
 

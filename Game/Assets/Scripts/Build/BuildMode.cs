@@ -113,7 +113,7 @@ namespace Together.Build
                 foreach (var it in (JArray)JObject.Parse(cat.text)["items"])
                 {
                     string cid = (string)it["id"];
-                    if (cid == "cook_kit" || cid == "food_bits" || cid.StartsWith("trade_")) continue;      // the shapes cooked food is drawn with, and a pile of chopped nothing: not things to place
+                    if (cid == "cook_kit" || cid == "food_bits" || cid.StartsWith("trade_") || cid.StartsWith("lift_") || cid.StartsWith("animal_") || cid.StartsWith("pond_lily") || (cid.StartsWith("wild_") && (cid.EndsWith("_mid") || cid.StartsWith("wild_bridge") || cid == "wild_vines"))) continue;      // the shapes cooked food is drawn with, a pile of chopped nothing, the parts lifts are built from, water lilies (a pond puts its own out): not things to place
                     _catalogue.Add(((string)it["id"], (string)it["cat"], (string)it["name"]));
                     ReadMeta(it);
                     if ((bool?)it["recolour"] == true) _recolourable.Add((string)it["id"]);
@@ -192,12 +192,14 @@ namespace Together.Build
         void Cutaway()
         {
             RestoreCutaway();
-            float cut = _storeys[_storey].z + _storeys[_storey].h - 0.05f;
+            // (a town building's plan is in its own frame, standing where the building stands; its outside is the town's)
+            var tb = YourHouse.TownSite ? Together.Town.Opened.SiteBuilding(YourHouse.Site) : null; string shell = tb != null ? "Building " + tb.id : null;
+            float cut = (tb != null ? YourHouse.Frame.m13 : 0f) + _storeys[_storey].z + _storeys[_storey].h - 0.05f;
             foreach (var r in FindObjectsByType<Renderer>(FindObjectsSortMode.None))
             {
                 if (!r.enabled || r is ParticleSystemRenderer || r.GetComponentInParent<Canvas>() != null) continue;
                 bool above = r.bounds.min.y > cut;
-                bool outside = r.name.StartsWith("Facade") || r.name.StartsWith("Roof") || r.name.StartsWith("Porch");
+                bool outside = r.name.StartsWith("Facade") || r.name.StartsWith("Roof") || r.name.StartsWith("Porch") || shell != null && r.name == shell;
                 if (!above && !outside) continue;
                 r.enabled = false;
                 _hiddenRenderers.Add(r);
@@ -231,6 +233,8 @@ namespace Together.Build
             var mouse = Mouse.current;
             if (kb == null || mouse == null) return;
             if (Net.NetGame.ChatHasKeys) return;      // (typing a line to say: the keys and the mouse are the chat box's)
+            if (UI.PeopleScreen.IsOpen) { _peopleUp = true; return; }      // (the People screen, opened from a place here, has them)
+            if (_peopleUp) { _peopleUp = false; FillTabs(); }
             // typing in the catalogue's search box: the keys are letters (Esc leaves the box, clearing it first)
             if (Typing)
             {
@@ -240,7 +244,14 @@ namespace Together.Build
             if (Controls.DownAlways("build")) { Leave(); return; }
             bool overPanel = EventSystem.current != null && EventSystem.current.IsPointerOverGameObject();
             bool ctrl = kb.leftCtrlKey.isPressed || kb.rightCtrlKey.isPressed;
-            if (_mode == "plan" && (_drag != null || _ask != null || !kb.escapeKey.wasPressedThisFrame)) { PlanUpdate(kb, mouse, overPanel, ctrl); return; }
+            if (_mode == "plan" && (_drag != null || _ask != null || !kb.escapeKey.wasPressedThisFrame)) {
+                // (timed: a frame of the plan tools that takes a tenth of a second is said in the log, with what was being done)
+                var clock = System.Diagnostics.Stopwatch.StartNew(); string tool = _tool, drag = _drag;
+                PlanUpdate(kb, mouse, overPanel, ctrl);
+                PlanMs = clock.Elapsed.TotalMilliseconds;
+                if (PlanMs > 100 && Time.unscaledTime > _slowSaid + 5f) { _slowSaid = Time.unscaledTime; Debug.Log($"[Build] a slow frame in the floor plan tools: {PlanMs:0} ms (tool {tool}, dragging {drag ?? "nothing"}, {(_plan != null ? _plan.storeys.Count : 0)} stories, {Placed.All.Count} things)"); }
+                return;
+            }
             if (_mode == "street" && (_sDrag != null || _sDraw != null || _ask != null || !kb.escapeKey.wasPressedThisFrame)) { StreetUpdate(kb, mouse, overPanel, ctrl); return; }
             if (_mode == "pools" && (PoolsBusy || !kb.escapeKey.wasPressedThisFrame)) { PoolsUpdate(kb, mouse, overPanel, ctrl); return; }
             if (kb.escapeKey.wasPressedThisFrame) { if (_carrying != null) CancelCarry(); else Leave(); return; }
@@ -312,7 +323,7 @@ namespace Together.Build
             if (_info != null)
                 _info.text = $"{_storeys[_storey].name}   (Page Up / Page Down: other floors)\n" +
                              (_cover != null ? $"{_cover.name}, {_way.name.ToLowerInvariant()}.  Click {what} to cover it" + (kind == Coverings.Kind.Wall ? " · Shift+click: every wall of the room" : "") + " · Delete: as it was built"
-                                             : "Pick a covering below, then its colours, then click " + what) +
+                                             : "Pick a covering below, then its colors, then click " + what) +
                              " · Ctrl+Z undo · Ctrl+Y redo" +
                              $"\nRight-drag turns the view · middle-drag or W A S D moves it · wheel zooms · {Controls.Describe(Controls.Get("build")[0])} or Esc leaves build mode" +
                              (Time.unscaledTime < _sayUntil ? "\n" + _said : "");
@@ -430,7 +441,7 @@ namespace Together.Build
                 foreach (Transform t in _modes)
                 {
                     var img = t.GetComponent<Image>();
-                    if (img != null) img.color = t.name == "Mode_" + _mode ? Hot : new Color(0.3f, 0.1f, 0.28f, 0.9f);
+                    if (img != null) img.color = t.name == "Mode_" + _mode ? Hot : Together.UI.Look.Deep;
                 }
         }
 
@@ -448,7 +459,7 @@ namespace Together.Build
                 tile.rectTransform.sizeDelta = new Vector2(150, 176);
                 var size = tile.gameObject.AddComponent<LayoutElement>();
                 size.preferredWidth = 150; size.preferredHeight = 176;
-                tile.color = _cover == c ? new Color(1f, 0.8f, 0.92f, 1f) : new Color(0.97f, 0.93f, 0.95f, 1f);
+                tile.color = _cover == c ? Together.UI.Look.Hot : Together.UI.Look.Tile;
                 var pic = new GameObject("Picture").AddComponent<RawImage>();
                 pic.transform.SetParent(tile.transform, false);
                 pic.texture = Coverings.Thumb(c, way, 128);
@@ -458,7 +469,7 @@ namespace Together.Build
                 prt.sizeDelta = new Vector2(-8, 130); prt.anchoredPosition = new Vector2(0, -4);
                 var label = new GameObject("Name").AddComponent<Text>();
                 label.transform.SetParent(tile.transform, false);
-                label.font = _font; label.fontSize = 15; label.color = new Color(0.35f, 0.12f, 0.3f); label.alignment = TextAnchor.MiddleCenter;
+                label.font = _font; label.fontSize = 15; label.color = Together.UI.Look.Bright; label.alignment = TextAnchor.MiddleCenter;
                 label.text = c.name;
                 label.raycastTarget = false;
                 var lrt = label.rectTransform;
@@ -466,7 +477,7 @@ namespace Together.Build
                 lrt.sizeDelta = new Vector2(-6, 38); lrt.anchoredPosition = new Vector2(0, 2);
                 var shown = way;
                 PreviewOnHover(tile.gameObject, () => ShowPreviewOf(Coverings.Thumb(cover, shown, 256), cover.name,
-                    $"{cover.group}  ·  {shown.name}\n{(cover.ways.Count > 1 ? $"{cover.ways.Count} colourways: click it, then choose one" : "One colourway")}\nThen click a {(cover.group == "Floors" ? "floor" : cover.group == "Ceilings" ? "ceiling" : "wall")} to cover it"));
+                    $"{cover.group}  ·  {shown.name}\n{(cover.ways.Count > 1 ? $"{cover.ways.Count} colorways: click it, then choose one" : "One colorway")}\nThen click a {(cover.group == "Floors" ? "floor" : cover.group == "Ceilings" ? "ceiling" : "wall")} to cover it"));
                 tile.gameObject.AddComponent<UnityEngine.UI.Button>().onClick.AddListener(() =>
                 {
                     if (_cover != cover) { _cover = cover; _way = cover.ways[0]; }
@@ -491,7 +502,7 @@ namespace Together.Build
                 var way = w;
                 var ring = new GameObject(w.name).AddComponent<Image>();
                 ring.transform.SetParent(_swatches, false);
-                ring.color = w == _way ? Color.white : new Color(0.3f, 0.1f, 0.28f, 0.9f);
+                ring.color = w == _way ? Color.white : Together.UI.Look.Deep;
                 var size = ring.gameObject.AddComponent<LayoutElement>();
                 size.preferredWidth = size.preferredHeight = 64;
                 var pic = new GameObject("Picture").AddComponent<RawImage>();
@@ -515,7 +526,7 @@ namespace Together.Build
 
         string _said;
         float _sayUntil;
-        void Say(string s) { _said = s; _sayUntil = Time.unscaledTime + 4f; }
+        void Say(string s) { _said = Together.UI.Units.Text(s); _sayUntil = Time.unscaledTime + 4f; }
 
         void MoveCamera(Keyboard kb, Mouse mouse)
         {
@@ -650,7 +661,7 @@ namespace Together.Build
             bool show = model != null && _recolourable.Contains(model);
             _swatches.gameObject.SetActive(show);
             if (!show) return;
-            Swatch(model, "", "Its own colours", new Color(0.97f, 0.93f, 0.95f), chosen == "", true);
+            Swatch(model, "", "Its own colors", new Color(0.97f, 0.93f, 0.95f), chosen == "", true);
             foreach (var c in Colours.All) Swatch(model, c.id, c.name, c.colour, chosen == c.id, false);
         }
 
@@ -659,7 +670,7 @@ namespace Together.Build
             var ring = new GameObject(colourName).AddComponent<Image>();
             ring.transform.SetParent(_swatches, false);
             ring.sprite = Dot();
-            ring.color = chosen ? Color.white : new Color(0.3f, 0.1f, 0.28f, 0.9f);
+            ring.color = chosen ? Color.white : Together.UI.Look.Deep;
             var size = ring.gameObject.AddComponent<LayoutElement>();
             size.preferredWidth = size.preferredHeight = 52;
             var fill = new GameObject("Colour").AddComponent<Image>();
@@ -687,7 +698,7 @@ namespace Together.Build
                 float turn = _turn;
                 StartPlacing(id);
                 _turn = turn;
-                Say(colourId == "" ? "In its own colours." : colourName + ".");
+                Say(colourId == "" ? "In its own colors." : colourName + ".");
             });
         }
 
@@ -857,6 +868,7 @@ namespace Together.Build
             {
                 var p = hit.point;
                 if (_grid) { p.x = Mathf.Round(p.x * 4f) / 4f; p.z = Mathf.Round(p.z * 4f) / 4f; }
+                if (_grid && IsPark(_carrying)) p = ParkSnap(p, _turn, _carrying);      // (a ramp closes up to the ramp beside it: BuildMode.Park.cs)
                 t.SetPositionAndRotation(p, Quaternion.Euler(0, _turn, 0));
                 // stand on whatever is under it at the snapped spot
                 if (Physics.Raycast(new Vector3(p.x, hit.point.y + 0.6f, p.z), Vector3.down, out var under, 2f, ~0, QueryTriggerInteraction.Ignore)
@@ -865,6 +877,7 @@ namespace Together.Build
             }
             // does it fit? (nothing else inside it, apart from what it stands on or hangs from)
             var bounds = _carrying.Bounds;
+            bool park = IsPark(_carrying);
             var inner = bounds.extents * 0.9f;
             var centre = bounds.center + Vector3.up * 0.02f;
             var inTheWay = Physics.OverlapBox(centre, inner, Quaternion.identity, ~0, QueryTriggerInteraction.Ignore)
@@ -872,6 +885,7 @@ namespace Together.Build
                 .Where(c => c.bounds.max.y > bounds.min.y + 0.06f)                         // what it stands on (floor, rug, table top) is support
                 .Where(c => !(onWall && (c == hit.collider || c.GetComponentInParent<Placed>() == null)))   // and the wall it hangs on (with its window, sill and trim)
                 .Where(c => !(onCeiling && c.GetComponentInParent<Placed>() == null))                       // and the ceiling it hangs from
+                .Where(c => !(park && Together.Park.ParkPiece.Of(c) != null))                               // and a ramp may run into a ramp (a rail on a box, two banks sharing a corner)
                 .FirstOrDefault();
             _valid = inTheWay == null;
             _blocker = inTheWay != null ? Nice(inTheWay) : null;
@@ -916,9 +930,9 @@ namespace Together.Build
 
         // ------------------------------------------------------------------ the catalogue panel
 
-        static readonly Color Plate = new Color(0.42f, 0.17f, 0.40f, 0.88f);
-        static readonly Color Hot = new Color(0.80f, 0.20f, 0.56f, 0.97f);
-        static readonly Color Ink = new Color(1.00f, 0.86f, 0.96f);
+        static readonly Color Plate = Together.UI.Look.Plate;
+        static readonly Color Hot = Together.UI.Look.Hot;
+        static readonly Color Ink = Together.UI.Look.Ink;
 
         void BuildPanel()
         {
@@ -1000,13 +1014,14 @@ namespace Together.Build
             swFit.horizontalFit = swFit.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
             sw.gameObject.SetActive(false);
             // what to do, top left
-            _info = new GameObject("Info").AddComponent<Text>();
+            _info = new GameObject("Info").AddComponent<Text>(); _info.gameObject.AddComponent<Together.UI.UnitsFollow>();
             _info.transform.SetParent(_canvas.transform, false);
             _info.font = _font; _info.fontSize = 24; _info.color = Ink; _info.raycastTarget = false;
             var irt = _info.rectTransform;
             irt.anchorMin = irt.anchorMax = new Vector2(0, 1); irt.pivot = new Vector2(0, 1);
             irt.anchoredPosition = new Vector2(30, -24); irt.sizeDelta = new Vector2(1500, 160);
-            _info.gameObject.AddComponent<Shadow>().effectColor = new Color(0.16f, 0.03f, 0.14f, 0.9f);
+            _info.gameObject.AddComponent<Shadow>().effectColor = Together.UI.Look.Shade;
+            Together.UI.Look.Back(_info);      // (never bare writing over the world)
             BuildDrawer();
             // every mode works in the drawer now: its list and grid take the place of the strip along the bottom
             panel.gameObject.SetActive(false);
@@ -1049,7 +1064,7 @@ namespace Together.Build
                 // list thought it had nowhere to scroll and sprang back to the start
                 var size = tile.gameObject.AddComponent<LayoutElement>();
                 size.preferredWidth = 150; size.preferredHeight = 176;
-                tile.color = new Color(0.97f, 0.93f, 0.95f, 1f);
+                tile.color = Together.UI.Look.Tile;
                 var pic = new GameObject("Picture").AddComponent<RawImage>();
                 pic.transform.SetParent(tile.transform, false);
                 pic.texture = Thumb(id);
@@ -1059,7 +1074,7 @@ namespace Together.Build
                 prt.sizeDelta = new Vector2(-8, 142); prt.anchoredPosition = new Vector2(0, -4);
                 var label = new GameObject("Name").AddComponent<Text>();
                 label.transform.SetParent(tile.transform, false);
-                label.font = _font; label.fontSize = 15; label.color = new Color(0.35f, 0.12f, 0.3f); label.alignment = TextAnchor.MiddleCenter;
+                label.font = _font; label.fontSize = 15; label.color = Together.UI.Look.Bright; label.alignment = TextAnchor.MiddleCenter;
                 label.text = it.name.Length > 30 ? it.name.Substring(0, 29) + "…" : it.name;
                 if (Net.NetGame.Instance != null && Net.NetGame.Instance.InRoom && !Net.NetGame.Instance.IsHost) label.text += "\n" + Cooking.Food.Money(Cooking.Wares.PriceOf(id));      // owners pay; the host builds free
                 label.raycastTarget = false;
@@ -1072,7 +1087,7 @@ namespace Together.Build
             foreach (Transform t in _tabs)
             {
                 var img = t.GetComponent<Image>();
-                if (img != null) img.color = t.name == "Tab_" + (_mode == "paint" ? _paintGroup : _category) ? Hot : new Color(0.3f, 0.1f, 0.28f, 0.9f);
+                if (img != null) img.color = t.name == "Tab_" + (_mode == "paint" ? _paintGroup : _category) ? Hot : Together.UI.Look.Deep;
             }
         }
 
@@ -1089,9 +1104,10 @@ namespace Together.Build
 
         GameObject Button(Transform parent, string text, Action click)
         {
+            text = Together.UI.Units.Text(text);
             var img = new GameObject(text).AddComponent<Image>();
             img.transform.SetParent(parent, false);
-            img.color = new Color(0.3f, 0.1f, 0.28f, 0.9f);
+            img.color = Together.UI.Look.Deep;
             var t = new GameObject("Text").AddComponent<Text>();
             t.transform.SetParent(img.transform, false);
             t.font = _font; t.fontSize = 22; t.color = Ink; t.alignment = TextAnchor.MiddleCenter; t.text = text; t.raycastTarget = false;

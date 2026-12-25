@@ -22,8 +22,9 @@ namespace Together.Player
         public class Entry
         {
             public string id = "", key = "", label = "";
-            public string Write() => id + "\t" + key + "\t" + label;
-            public static Entry Read(string s) { var p = (s ?? "").Split('\t'); return new Entry { id = p[0], key = p.Length > 1 ? p[1] : "", label = p.Length > 2 ? p[2] : "" }; }
+            public bool wild;      // picked out in the land (it stays that when it is taken out again)
+            public string Write() => id + "\t" + key + "\t" + label + (wild ? "\tw" : "");
+            public static Entry Read(string s) { var p = (s ?? "").Split('\t'); return new Entry { id = p[0], key = p.Length > 1 ? p[1] : "", label = p.Length > 2 ? p[2] : "", wild = p.Length > 3 && p[3] == "w" }; }
             public bool OfTheHouse => key != "";
             public string Name => NameOf(id, label);
         }
@@ -61,7 +62,7 @@ namespace Together.Player
             if (string.IsNullOrEmpty(id)) return string.IsNullOrEmpty(label) ? "thing" : label.Replace('_', ' ').Trim();
             var shoes = Shoes.KindOf(id); if (shoes != null) return shoes.name;
             var wings = Wings.KindOf(id); if (wings != null) return wings.name;
-            if (Gloves.Is(id)) return Gloves.Name;
+            if (Gloves.Is(id)) return Gloves.Name; if (Together.Wear.Wearables.KindOf(id) is Together.Wear.Wearables.Kind worn) return worn.name;
             if (Items.UserItems.Is(id)) return Items.UserItems.Label(id);
             if (id.Contains("#photo=")) return "framed photo";
             if (id.StartsWith("clone:")) return string.IsNullOrEmpty(label) ? "thing" : label.Replace('_', ' ');
@@ -71,10 +72,10 @@ namespace Together.Player
         // ------------------------------------------------------------------ putting things in
 
         /// <summary>Why this can't go in (null: it can).</summary>
-        public static string WhyNot(Placed p)
+        public static string WhyNot(Placed p, bool room = true)
         {
             if (p == null) return "there is nothing to put away";
-            if (Full) return $"your inventory is full ({Most} things)";
+            if (room && Full) return $"your inventory is full ({Most} things)";
             var net = NetGame.Instance;
             if (net != null && net.HeldByOther(p.key)) return "somebody has it";
             if (!Hands.CanTake(p) || (p.key != null && p.key.Contains("/")) || p.GetComponent<Games.ChessBoard>() != null) return "that belongs where it is";
@@ -93,12 +94,19 @@ namespace Together.Player
             string no = WhyNot(p);
             if (no != null) return no;
             if (Hands.Instance != null && Hands.Instance.Held == p) Hands.Instance.Unhand();
-            var e = new Entry { id = p.catalogueId ?? "", key = p.IsHouseFurniture ? p.key : "", label = p.label ?? "" };
+            var e = new Entry { id = p.catalogueId ?? "", key = p.IsHouseFurniture ? p.key : "", label = p.label ?? "", wild = World.Gather.WildKey(p.key) };
             Raw.Add(e.Write());
             Vanish(p.key);
             Save();
             Debug.Log($"[Inventory] in: {e.Name} ({e.id}), {Count} of {Most}");
             return null;
+        }
+
+        /// <summary>Out of everybody's world without going into my inventory (left at a shrine): what it was, to bring back. Null: it can't.</summary>
+        public static Entry Part(Placed p, out string no)
+        {
+            no = WhyNot(p, false); if (no != null) return null; if (Hands.Instance != null && Hands.Instance.Held == p) Hands.Instance.Unhand();
+            var e = new Entry { id = p.catalogueId ?? "", key = p.IsHouseFurniture ? p.key : "", label = p.label ?? "", wild = World.Gather.WildKey(p.key) }; Vanish(p.key); return e;
         }
 
         static void Vanish(string key)
@@ -155,7 +163,7 @@ namespace Together.Player
         {
             if (i < 0 || i >= Raw.Count || OnCloth(i)) return null;
             var e = Entry.Read(Raw[i]);
-            string key = e.OfTheHouse ? e.key : HouseLayout.NewKey();
+            string key = e.OfTheHouse ? e.key : HouseLayout.NewKey(e.wild);
             if (e.OfTheHouse && !Placed.All.ContainsKey(key)) return null;      // (a piece of another house)
             Put(new HouseLayout.State { key = key, id = e.id, present = true, pos = at, rot = rot });
             if (!Placed.All.TryGetValue(key, out var p) || p == null) return null;
@@ -192,7 +200,7 @@ namespace Together.Player
 
         // ------------------------------------------------------------------ what else can be done with it
 
-        public static bool Wearable(string id) => Shoes.KindOf(id) != null || Wings.KindOf(id) != null || Gloves.Is(id);
+        public static bool Wearable(string id) => Shoes.KindOf(id) != null || Wings.KindOf(id) != null || Gloves.Is(id) || Together.Wear.Wearables.KindOf(id) != null;
         public static bool Edible(string id) { var f = string.IsNullOrEmpty(id) ? null : Food.Get(id); return f != null && f.rawOk; }
 
         /// <summary>What I have on that came from a shelf: shoes, gloves, wings.</summary>
@@ -202,13 +210,13 @@ namespace Together.Player
             if (me == null) return l;
             if (me.Feet != null && me.Feet.placed != null) l.Add(me.Feet.placed);
             if (me.Gloved != null && me.Gloved.placed != null) l.Add(me.Gloved.placed);
-            if (me.Worn != null && me.Worn.placed != null) l.Add(me.Worn.placed);
+            if (me.Worn != null && me.Worn.placed != null) l.Add(me.Worn.placed); me.WearInto(l);
             return l;
         }
 
         static void Off(Placed p, FirstPersonController me)
         {
-            if (me.Feet != null && me.Feet.placed == p) me.ShoesOff();
+            if (me.WearOff(p)) { } else if (me.Feet != null && me.Feet.placed == p) me.ShoesOff();
             else if (me.Worn != null && me.Worn.placed == p) me.WingsOff();
             else if (me.Gloved != null && me.Gloved.placed == p) me.GlovesOff();
         }
@@ -223,7 +231,7 @@ namespace Together.Player
             if (me.Soaring || me.Winging) return "not while you are in the air";
             var shoe = Shoes.KindOf(id); bool wings = Wings.KindOf(id) != null;
             var off = Worn(me).Where(w => shoe != null && Shoes.KindOf(w.catalogueId) != null || wings && Wings.KindOf(w.catalogueId) != null || Gloves.Is(id) && Gloves.Is(w.catalogueId)
-                || shoe != null && shoe.flies && Wings.KindOf(w.catalogueId) != null || wings && Shoes.KindOf(w.catalogueId) is Shoes.Kind k && k.flies).ToList();
+                || shoe != null && shoe.flies && Wings.KindOf(w.catalogueId) != null || wings && Shoes.KindOf(w.catalogueId) is Shoes.Kind k && k.flies || Together.Wear.Wearables.Clash(id, w.catalogueId)).ToList();
             var p = Make(i, me.transform.position, me.transform.rotation);
             if (p == null) return "it can't be put on here";
             foreach (var o in off) { Off(o, me); PutIn(o); }
@@ -271,6 +279,7 @@ namespace Together.Player
             else if (shoes != null) bits.Add(shoes.flies ? "To wear: you fly where you look" : "To wear: you run twice as fast");
             else if (Gloves.Is(id)) bits.Add("To wear: light gathers between your hands, to throw");
             else if (Wings.KindOf(id) != null) bits.Add("To wear: you fly");
+            else if (Together.Wear.Wearables.KindOf(id) is Together.Wear.Wearables.Kind wk) bits.Add("To wear: " + wk.about);
             else if (Edible(id)) bits.Add("Can be eaten as it is");
             float worth = string.IsNullOrEmpty(id) ? 0 : Wares.PriceOf(id.Split('@', '#', '~')[0]);
             if (worth > 0) bits.Add("worth " + Food.Money(worth));

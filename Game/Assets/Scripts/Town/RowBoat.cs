@@ -130,7 +130,7 @@ namespace Together.Town
         /// <summary>Seconds till this cabin is at the bottom again.</summary>
         float Till { get { double a = (Now / BigWheel.Turn + _i / (double)BigWheel.Cabins) % 1; double d = 0.25 - a; if (d < 0) d += 1; return (float)(d * BigWheel.Turn); } }
         public override string NotIn() => _high > 0.5f ? "That cabin is too high up. Wait for one to come down to the platform." : Taken(0) && Taken(1) && Taken(2) && Taken(3) ? "That cabin is full." : null;
-        public override string NotOff() => _high > 0.5f ? $"You're {_high:0} m up. It comes round to the platform in {Till:0} seconds." : null;
+        public override string NotOff() => _high > 0.5f ? $"You're {_high:0} m up. It comes around to the platform in {Till:0} seconds." : null;
         public override string Help(bool helm) => $"Once round takes {BigWheel.Turn / 60:0.0} minutes. {Key("use")} gets out when it's down at the platform.";
         public override string Whereabouts() => _high > 1 ? $"{_high:0} m up" + (_high > 22 ? ", at the very top, the whole lagoon below" : "") : "down at the platform";
         public override Vector3? Off(Vector3 local, float yaw)

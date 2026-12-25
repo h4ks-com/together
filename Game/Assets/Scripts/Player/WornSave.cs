@@ -116,6 +116,14 @@ namespace Together.Player
             if (net != null && net.HeldByOther(p.key)) return "are in someone's hands";
             if (me.Soaring || me.Winging) return "couldn't go on while you were in the air";
             var shoes = p.GetComponent<Shoes>(); var gloves = p.GetComponent<Gloves>(); var wings = p.GetComponent<Wings>();
+            if (p.GetComponent<Together.Wear.Wearable>() is Together.Wear.Wearable wearable)
+            {
+                if (me.HasOn(wearable)) return null;
+                if (wearable.kind == null || me.WornAt(wearable.kind.place) != null || wearable.kind.place == "feet" && me.Feet != null || wearable.kind.place == "hands" && me.Gloved != null) return "skip";   // you have put on others since
+                if (wearable.Taken) return "are on someone else";
+                Quiet = true; try { wearable.Use(me); } finally { Quiet = false; }
+                return me.HasOn(wearable) ? null : "wouldn't go on";
+            }
             if (shoes != null)
             {
                 if (me.Feet == shoes) return null;

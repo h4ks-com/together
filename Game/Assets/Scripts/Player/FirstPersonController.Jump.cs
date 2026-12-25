@@ -12,7 +12,8 @@ namespace Together.Player
     /// </summary>
     public partial class FirstPersonController
     {
-        const float JumpSpeed = 3.45f, Gravity = 9.81f;
+        const float JumpSpeed0 = 3.45f, Gravity0 = 9.81f;
+        static float JumpSpeed => JumpSpeed0 * ConsoleJump; static float Gravity => Gravity0 * ConsoleGravity;      // (the console's gravity and jump.height)
         /// <summary>Landing within this many degrees of upright is landing on your feet.</summary>
         const float OnFeet = 40f;
 
@@ -61,7 +62,7 @@ namespace Together.Player
         /// <summary>Space, and the mouse while it is held in the air. Takes the look away from the view when it is turning me.</summary>
         void JumpKeys(bool active, ref Vector2 look, Vector2 mouse)
         {
-            if (active && !Seated && !OnRide && !Down && Controls.Down("jump")) _jumpAsked = Time.time;
+            if (active && !Seated && !OnRide && !Down && Controls.Down("jump")) { _jumpAsked = Time.time; if (OnPogo) _pogoPressAt = Time.time; }
             bool held = active && Controls.Held("jump");
             if (_scriptHold > 0f) { _scriptHold -= Time.deltaTime; held = true; mouse = _scriptMouse * Time.deltaTime; }
             _spaceHeld = held;
@@ -80,10 +81,10 @@ namespace Together.Player
             float dt = Time.deltaTime;
             bool ground = _cc.isGrounded && _fall <= 0f;
             if (ground) _groundAt = Time.time;
-            if (Time.time - _jumpAsked < Mathf.Max(0.14f, dt * 1.5f) && Time.time - _groundAt < 0.1f && !Down && _upFor <= 0f)
+            if (Time.time - _jumpAsked < Mathf.Max(0.14f, dt * 1.5f) && Time.time - _groundAt < 0.1f && !Down && _upFor <= 0f && !OnPogo && !Handstanding)
             {
                 _jumpAsked = -9f; _groundAt = -9f;
-                _fall = JumpSpeed * Bounce() * Mathf.Sqrt(Size);      // (as many times as high as I am big)
+                _fall = JumpSpeed * Bounce() * Mathf.Sqrt(Size) * WearJump;      /* Together.Wear.Wearables: springheel boots */      // (as many times as high as I am big)
                 _jumped = _boosting = true; ground = false;
                 Airborne = true; _airFor = 0;
                 if (_stepOffset < 0) { _stepOffset = _cc.stepOffset; _cc.stepOffset = 0.03f; }
@@ -91,6 +92,7 @@ namespace Together.Player
             }
             if (ground)
             {
+                if (OnPogo) { PogoGround(dt); return; }      // (the spring takes the landing, and throws me again)
                 if (Airborne) Land(-_lastFall);
                 _fall = -1f;
                 _lastFall = 0;
@@ -116,10 +118,30 @@ namespace Together.Player
         }
         float _lastFall;
 
+        /// <summary>Thrown into the air as a jump is (out of something moving): going this way, and up this fast. Lands
+        /// as any jump does, on the feet or in a heap.</summary>
+        void Leap(Vector3 along, float up)
+        {
+            StopTumbling();
+            _velocity = new Vector3(along.x, 0, along.z); _fall = up;
+            _jumped = true; _boosting = false; Airborne = true; _airFor = 0; _groundAt = -9f; _jumpAsked = -9f;
+            if (_stepOffset < 0) { _stepOffset = _cc.stepOffset; _cc.stepOffset = 0.03f; }
+            NetGame.Instance?.Leapt();
+        }
+        /// <summary>Out of the Kiln's hot lake with a hop, that way: no harm done, only hot feet.</summary>
+        public void HotFeet(Vector3 along, float level)
+        {
+            if (_cc != null && transform.position.y < level + 0.2f) { _cc.enabled = false; transform.position = new Vector3(transform.position.x, level + 0.25f, transform.position.z); _cc.enabled = true; }
+            Leap(along, 7.5f); Together.Games.Sounds.Play("sizzle", transform.position, 0.7f, 1f);
+        }
+        /// <summary>How many times the head has met something going up (tests read it).</summary>
+        public int BumpCount { get; private set; }
+
         /// <summary>The head met the ceiling: no more going up (and it is heard).</summary>
         void Bumped()
         {
             if (_fall <= 0.2f) return;
+            BumpCount++;
             if (_fall > 1.2f) Together.Games.Sounds.Play("knock", transform.position + Vector3.up * _eye, Mathf.Clamp01(_fall / 6f), 0.9f);
             _fall = 0f; _boosting = false;
         }

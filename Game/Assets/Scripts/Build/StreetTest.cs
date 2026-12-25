@@ -31,6 +31,8 @@ namespace Together.Build
         {
             HouseLayout.SaveEnabled = false;
             yield return new WaitForSeconds(8f);
+            // (and the island, if there is one: until it stands only the street's own ground is laid, 32 m past its land)
+            for (float t = 0; Together.Town.Town.One != null && !Together.Town.Town.Ready && t < 120f; t += Time.unscaledDeltaTime) yield return null;
             Street.Show(StreetDoc.Default());      // (the street a new game starts with, whatever this computer has saved)
             yield return null;
             Physics.SyncTransforms();
@@ -48,13 +50,14 @@ namespace Together.Build
             var n = new Vector2(-dir.y, dir.x);
             float yRoad = GroundY(mid), yGutter = GroundY(mid + n * (road.Half - 0.15f)), yKerb = GroundY(mid + n * (road.Half + 0.1f)), yWalk = GroundY(mid + n * (road.Half + 1f)), yGrass = GroundY(mid - n * (road.Half + 4f));
             Say(Mathf.Abs(yRoad - StreetDoc.RoadZ) < 0.005f && Mathf.Abs(yGutter - StreetDoc.RoadZ) < 0.005f, $"the road lies at {yRoad:0.000} (gutter {yGutter:0.000})");
-            Say(Mathf.Abs(yKerb - StreetDoc.GroundZ) < 0.005f && Mathf.Abs(yWalk - StreetDoc.GroundZ) < 0.005f, $"kerb top {yKerb:0.000}, sidewalk {yWalk:0.000}: a step of {(yWalk - yRoad) * 100:0} cm up from the road");
+            Say(Mathf.Abs(yKerb - StreetDoc.GroundZ) < 0.005f && Mathf.Abs(yWalk - StreetDoc.GroundZ) < 0.005f, $"curb top {yKerb:0.000}, sidewalk {yWalk:0.000}: a step of {(yWalk - yRoad) * 100:0} cm up from the road");
             Say(!float.IsNaN(yGrass), $"grass beyond the far sidewalk at {yGrass:0.000}");
 
             // ---- no holes: all over the mapped land and out into the hills
             var land = StreetBuilder.LastLand;
             var rnd = new System.Random(3);
-            int holes = 0, probes = 0; float worst = 0; Vector2 worstAt = default;
+            int holes = 0, probes = 0; float worst = 0, worstIsle = 0; Vector2 worstAt = default, worstIsleAt = default;
+            var ext = land.ext; bool isle = Together.World.Ground.HasIsland;
             for (int i = 0; i < 4000; i++)
             {
                 var p = new Vector2(Mathf.Lerp(land.ext.x0 - 60, land.ext.x1 + 60, (float)rnd.NextDouble()), Mathf.Lerp(land.ext.y0 - 60, land.ext.y1 + 60, (float)rnd.NextDouble()));
@@ -62,20 +65,24 @@ namespace Together.Build
                 if (!Ground(p, out var hit)) { holes++; if (holes < 6) Debug.Log($"[StreetTest] hole at {p}"); continue; }
                 bool inHome = p.x > StreetDoc.Home.x0 && p.x < StreetDoc.Home.x1 && p.y > StreetDoc.Home.y0 && p.y < StreetDoc.Home.y1;
                 if (inHome || hit.collider.GetComponentInParent<Placed>() != null || Street.PlotAt(p) != null) continue;
-                if (hit.collider.transform.IsChildOf(root) && hit.collider.name.StartsWith("Land_"))
+                if (Together.World.Ground.Is(hit.collider) && d.Field(p) > StreetDoc.Walk + 0.05f || hit.collider.transform.IsChildOf(root) && hit.collider.name.StartsWith("Land_"))      // (the lawns are the ground's own, World/Ground.cs; the paving the street's)
                 {
+                    // (with the island, the street's map rules from eight metres in from the edge of its land; across those eight
+                    // metres the ground eases into the island's, and beyond them it is the island's: GroundTest and BridgeTest see to that)
+                    float inside = Mathf.Min(Mathf.Min(p.x - ext.x0, ext.x1 - p.x), Mathf.Min(p.y - ext.y0, ext.y1 - p.y));
                     float want = land.Z(p), off = Mathf.Abs(hit.point.y - want);
-                    if (off > worst) { worst = off; worstAt = p; }
+                    if (isle && inside < 8f) { if (off > worstIsle) { worstIsle = off; worstIsleAt = p; } }
+                    else if (off > worst) { worst = off; worstAt = p; }
                 }
             }
             Say(holes == 0, $"{probes} probes of the ground: {holes} holes");
-            Say(worst < 0.13f, $"the ground is where the map says, to {worst * 100:0.0} cm (worst at {worstAt})");
+            Say(worst < 0.13f, $"the ground is where the map says, to {worst * 100:0.0} cm (worst at {worstAt}){(isle ? $"; from eight meters in from the edge of the street's land (nearer the edge, and beyond it, the island's ground: up to {worstIsle * 100:0} cm from the street's old hills, at {worstIsleAt})" : "")}");
             // the seam with the first house's garden, along its hedge
             int seam = 0;
             for (float x = StreetDoc.Home.x0 - 1; x <= StreetDoc.Home.x1 + 1; x += 0.9f)
                 foreach (float y in new[] { StreetDoc.Home.y0 - 0.05f, StreetDoc.Home.y0 + 0.05f })
                     if (!Ground(new Vector2(x, y), out var h2) || h2.point.y < StreetDoc.GroundZ - 0.3f) seam++;
-            Say(seam == 0, $"the sidewalk meets the garden along the front hedge with no gap ({seam} gaps)");
+            Say(seam == 0, $"the sidewalk meets the yard along the front hedge with no gap ({seam} gaps)");
             var gate = StreetBuilder.HomeGate;
             Say(Mathf.Abs(d.Field(gate) - StreetDoc.Walk) < 0.3f, $"your front gate (x {gate.x:0.00}) opens onto the sidewalk ({d.Field(gate):0.00} m from the road's edge)");
 
@@ -90,11 +97,11 @@ namespace Together.Build
                 bool roof = house != null && house.GetComponentsInChildren<MeshRenderer>().Any(r => r.name == "Roof_pitched");
                 float reach = d.Field(p.Gate);
                 bool ok = (p.edge == "none" || edging) && path && box && (p.house == null || (house != null && doors >= 5 && roof)) && reach < StreetDoc.Walk + 0.2f;
-                Say(ok, $"{p.name} ({p.W:0}x{p.D:0} m, gate {p.face}, {p.edge}): edging {(edging ? "up" : "none")}, path {(path ? "laid" : "MISSING")}, postbox {(box ? "in" : "MISSING")}, gate {reach:0.00} m from the road's edge" +
-                        (p.house != null ? $"; house {(house != null ? "standing" : "MISSING")}, {doors} doors, pitched roof {(roof ? "on" : "MISSING")}" : p.shop ? "; the shop" : "; no house"));
+                Say(ok, $"{p.name} ({p.W:0}x{p.D:0} m, gate {p.face}, {p.edge}): edging {(edging ? "up" : "none")}, path {(path ? "laid" : "MISSING")}, mailbox {(box ? "in" : "MISSING")}, gate {reach:0.00} m from the road's edge" +
+                        (p.house != null ? $"; house {(house != null ? "standing" : "MISSING")}, {doors} doors, pitched roof {(roof ? "on" : "MISSING")}" : p.shop ? "; the store" : "; no house"));
                 if (house != null)
                 {
-                    var plan = p.shop ? CornerShop.Plan(p) : p.Doc; var r0 = plan.rooms[0];
+                    var plan = p.shop ? Supermarket.Plan(p) : p.Doc; var r0 = plan.rooms[0];
                     float fy = GroundY(new Vector2((r0.x0 + r0.x1) / 2, (r0.y0 + r0.y1) / 2));
                     var room = HousePlan.At(PlanDoc.World((r0.x0 + r0.x1) / 2, (r0.y0 + r0.y1) / 2, 1f));
                     Say(fy > 2f && room != null, $"   its {r0.name}: roof over it at {fy:0.00}, known as \"{room?.FullName}\"");
@@ -114,7 +121,7 @@ namespace Together.Build
             var homeGoods = goods.Where(g => g.id.StartsWith(Together.Cooking.Wares.Home)).ToArray();
             goods = goods.Where(g => !g.id.StartsWith(Together.Cooking.Wares.Home)).ToArray();
             int kinds = goods.Select(g => g.id).Distinct().Count(), all = Together.Cooking.Food.All.Count();
-            Say(shopT != null && kinds >= all - 5 && tills.Length == 5 && floor != null && floor.aisles.Count == 6, $"the supermarket: {kinds} of {all} kinds of food on show ({goods.Length} things), {tills.Length} places to pay, {(floor != null ? floor.aisles.Count : 0)} aisles, {(floor != null ? floor.trolleys.Count : 0)} trolleys, name board {(shopT != null && shopT.Find("Name board") != null ? "up" : "MISSING")}");
+            Say(shopT != null && kinds >= all - 5 && tills.Length == 5 && floor != null && floor.aisles.Count == 6, $"the supermarket: {kinds} of {all} kinds of food on show ({goods.Length} things), {tills.Length} places to pay, {(floor != null ? floor.aisles.Count : 0)} aisles, {(floor != null ? floor.trolleys.Count : 0)} carts, name board {(shopT != null && shopT.Find("Name board") != null ? "up" : "MISSING")}");
             if (floor != null) foreach (var a in floor.aisles) Debug.Log($"[StreetTest]   aisle {a.number}: {a.name}, {goods.Concat(homeGoods).Count(g => g.where == "aisle " + a.number)} things on its shelves");
             if (floor != null) Debug.Log("[StreetTest]   by place: " + string.Join("; ", goods.GroupBy(g => g.where).Select(x => $"{x.Key} {x.Count()}")));
             if (goods.Length > 2 && tills.Length > 0)
@@ -137,7 +144,7 @@ namespace Together.Build
                 yield return new WaitForSeconds(1f);
                 double after = Together.Cooking.Wallet.Mine;
                 bool bag = Placed.All.Values.Any(pl => pl != null && pl.catalogueId == "paper_bag" && Vector3.Distance(pl.transform.position, till.bag) < 0.6f);
-                Say(System.Math.Abs((had - after) - owed) < 0.005 && ShopBasket.Things.Count == 0 && bag && Placed.All.Count == before + 4, $"three things came to {Together.Cooking.Food.Money(owed)}: wallet {Together.Cooking.Food.Money(had)} -> {Together.Cooking.Food.Money(after)}, paper bag at the till {(bag ? "with" : "MISSING,")} {Placed.All.Count - before - 1} things in it, at height {till.bag.y:0.00}");
+                Say(System.Math.Abs((had - after) - owed) < 0.005 && ShopBasket.Things.Count == 0 && bag && Placed.All.Count == before + 4, $"three things came to {Together.Cooking.Food.Money(owed)}: wallet {Together.Cooking.Food.Money(had)} -> {Together.Cooking.Food.Money(after)}, paper bag at the register {(bag ? "with" : "MISSING,")} {Placed.All.Count - before - 1} things in it, at height {till.bag.y:0.00}");
                 // the bag picked up takes its shopping with it (Hands.TakeContents, as the hand does), then lets it go
                 var bagP = Placed.All.Values.FirstOrDefault(pl => pl != null && pl.catalogueId == "paper_bag" && Vector3.Distance(pl.transform.position, till.bag) < 0.6f);
                 if (bagP != null)
@@ -154,7 +161,7 @@ namespace Together.Build
                     yield return null;
                     Placed.All.TryGetValue(ek, out var empty);
                     bool emptyOk = Together.Cooking.Kitchen.Binnable(empty, out _);
-                    Say(!fullOk && whyNot != null && emptyOk, $"the bin: a paper bag with shopping in it {(fullOk ? "WOULD GO IN" : "is refused (" + whyNot + ")")}; an empty one {(emptyOk ? "goes in" : "is REFUSED")}");
+                    Say(!fullOk && whyNot != null && emptyOk, $"the trash can: a paper bag with shopping in it {(fullOk ? "WOULD GO IN" : "is refused (" + whyNot + ")")}; an empty one {(emptyOk ? "goes in" : "is REFUSED")}");
                     HouseLayout.Apply(new HouseLayout.State { key = ek, id = "paper_bag", present = false }, true);
                 }
                 int restocked = floor != null ? floor.Restock() : 0;
@@ -169,7 +176,7 @@ namespace Together.Build
                     stand.Use(null);
                     yield return null;
                     var mine = ShopTrolley.Mine;
-                    Say(mine != null && ShopBasket.Max == 60, $"took a trolley from the row: {(mine != null ? "pushing it, room for " + ShopBasket.Max : "NOT pushing one")}");
+                    Say(mine != null && ShopBasket.Max == 60, $"took a cart from the row: {(mine != null ? "pushing it, room for " + ShopBasket.Max : "NOT pushing one")}");
                     if (mine != null)
                     {
                         mine.transform.position = standAt;      // (nobody really pushes it here: let go of it back by its row)
@@ -196,10 +203,10 @@ namespace Together.Build
                     HouseLayout.Apply(new HouseLayout.State { key = bk, id = "paper_bag", present = false }, true);
                     yield return new WaitForSeconds(wait);
                     bool back = tp == null || !tp.gameObject.activeInHierarchy;
-                    Say(made && stayed && back, $"a trolley by the bay with a bag in it {(stayed ? "stays" : "WENT BACK with the bag in it")}; the bag taken out, {(back ? "it goes back in the row by itself" : "it is STILL OUT")}");
+                    Say(made && stayed && back, $"a cart by the bay with a bag in it {(stayed ? "stays" : "WENT BACK with the bag in it")}; the bag taken out, {(back ? "it goes back in the row by itself" : "it is STILL OUT")}");
                     if (!back && tp != null) HouseLayout.Apply(new HouseLayout.State { key = tk, id = "sm_trolley", present = false }, true);
                 }
-                Debug.Log("[StreetTest] the shop's guide:\n" + floor?.Guide());
+                Debug.Log("[StreetTest] the store's guide:\n" + floor?.Guide());
 
                 // ---- the Home section: homeware on aisle 6's shelves, furniture on the floor, rugs, things on the wall
                 var W = Together.Cooking.Wares.Home;
@@ -251,7 +258,7 @@ namespace Together.Build
                     var mugBag = Placed.All.Values.Any(pl => pl != null && pl.catalogueId == mugModel && Vector3.Distance(pl.transform.position, till2.bag) < 0.6f);
                     float chairY = bought.Count > 0 ? bought[0].Bounds.min.y : 99f;
                     Say(System.Math.Abs((had2 - after2) - owed2) < 0.005 && mugBag && bought.Count == 1 && Mathf.Abs(chairY - (floor.centre.y - 1f)) < 0.08f && chairShows,
-                        $"a {Together.Cooking.Wares.Get(mug.id).name} and a {Together.Cooking.Wares.Get(chair.id).name} came to {Together.Cooking.Food.Money(owed2)} (wallet {Together.Cooking.Food.Money(had2)} -> {Together.Cooking.Food.Money(after2)}): the mug {(mugBag ? "in a paper bag at the till" : "NOT BAGGED")}, the chair {(bought.Count == 1 ? $"on the floor {Vector3.Distance(bought[0].transform.position, till2.customer):0.0} m from the till's customer side, its bottom {(chairY - (floor.centre.y - 1f)) * 100f:0} cm off the floor" : "MISSING (" + bought.Count + ")")}; the one on show {(chairShows ? "stays on show" : "WENT")}");
+                        $"a {Together.Cooking.Wares.Get(mug.id).name} and a {Together.Cooking.Wares.Get(chair.id).name} came to {Together.Cooking.Food.Money(owed2)} (wallet {Together.Cooking.Food.Money(had2)} -> {Together.Cooking.Food.Money(after2)}): the mug {(mugBag ? "in a paper bag at the register" : "NOT BAGGED")}, the chair {(bought.Count == 1 ? $"on the floor {Vector3.Distance(bought[0].transform.position, till2.customer):0.0} m from the register's customer side, its bottom {(chairY - (floor.centre.y - 1f)) * 100f:0} cm off the floor" : "MISSING (" + bought.Count + ")")}; the one on show {(chairShows ? "stays on show" : "WENT")}");
                     foreach (var pl in bought) HouseLayout.Apply(new HouseLayout.State { key = pl.key, id = pl.catalogueId, present = false }, true);
                 }
                 int unpriced = Together.Cooking.Wares.AllSold().Count(id => Together.Cooking.Wares.PriceOf(id) <= 0f);
@@ -272,7 +279,7 @@ namespace Together.Build
             {
                 var mark = pb.GetComponentsInChildren<Transform>(true).FirstOrDefault(t => t.name.EndsWith("__at_front"));
                 var want = PlanDoc.World(d.plots[0].Out.x, d.plots[0].Out.y, 0).normalized;
-                if (mark != null) { var f = mark.position - pb.position; f.y = 0; Say(Vector3.Dot(f.normalized, want) > 0.9f, $"the postbox on {d.plots[0].name} faces the road ({Vector3.Dot(f.normalized, want):0.00})"); }
+                if (mark != null) { var f = mark.position - pb.position; f.y = 0; Say(Vector3.Dot(f.normalized, want) > 0.9f, $"the mailbox on {d.plots[0].name} faces the road ({Vector3.Dot(f.normalized, want):0.00})"); }
             }
 
             // ---- changing the map, as the editor does
@@ -290,7 +297,7 @@ namespace Together.Build
             e = Street.Editable();
             var bad = new StreetDoc.Road { id = "x", pts = { new Vector2(10, -40), new Vector2(10, 10) } };
             e.roads.Add(bad);
-            Say(e.Problem(bad) != null, $"a road through your garden: {e.Problem(bad) ?? "ALLOWED"}");
+            Say(e.Problem(bad) != null, $"a road through your yard: {e.Problem(bad) ?? "ALLOWED"}");
             e.roads.Remove(bad);
             var onRoad = new StreetDoc.Plot { id = "y", x0 = 0, y0 = -25, x1 = 12, y1 = -12 };
             Say(e.Problem(onRoad) != null, $"a plot across the road: {e.Problem(onRoad) ?? "ALLOWED"}");
@@ -310,7 +317,7 @@ namespace Together.Build
             float ms = (Time.realtimeSinceStartup - t0) * 1000;
             d = Street.Doc;
             float yJ = GroundY(new Vector2(74, yc - 3.5f)), yEnd = GroundY(new Vector2(86, yc - 44)), yBulbEdge = GroundY(new Vector2(86 + 5.5f, yc - 44));
-            Say(Mathf.Abs(yJ - StreetDoc.RoadZ) < 0.005f, $"the junction is road all the way across (no kerb through it): {yJ:0.000}; rebuilt in {ms:0} ms");
+            Say(Mathf.Abs(yJ - StreetDoc.RoadZ) < 0.005f, $"the junction is road all the way across (no curb through it): {yJ:0.000}; rebuilt in {ms:0} ms");
             Say(Mathf.Abs(yEnd - StreetDoc.RoadZ) < 0.005f && Mathf.Abs(yBulbEdge - StreetDoc.RoadZ) < 0.005f, $"the dead end has its turning circle (road 5.5 m out from the end: {yBulbEdge:0.000})");
 
             // ---- a house designed on the new plot with the floor plan tools' own steps

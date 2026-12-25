@@ -266,7 +266,7 @@ namespace Together.Games
             bool dragonPair = pair >= 31 && pair <= 33, windPair = pair >= 27 && pair <= 30;
             if (windPungs == 4) { Add(Limit, "great four winds"); return s; }
             if (kongs == 4) { Add(Limit, "all kongs"); return s; }
-            if (kinds.All(IsHonour)) { Add(Limit, "all honours"); return s; }
+            if (kinds.All(IsHonour)) { Add(Limit, "all honors"); return s; }
             if (kinds.All(IsTerminal)) { Add(Limit, "all terminals"); return s; }
             if (allConcealed && sets.All(x => x.pung) && ctx.selfDrawn) { Add(Limit, "four concealed pungs"); return s; }
             if (melds.Count == 0 && suits.Count == 1 && !honours && NineGates(concealed)) { Add(Limit, "nine gates"); return s; }

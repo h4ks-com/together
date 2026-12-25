@@ -17,7 +17,7 @@ namespace Together.AI
             Fn("get_aboard", "Get into something that carries people and is standing near you: a hot air balloon, a tram, a boat, a cable car. The first one into a balloon or a rowing boat steers it.", ("what", "which (balloon, tram, boat, cable car), or the name of a person who is already in one")),
             Fn("get_out", "Get out of the balloon, tram, boat or cable car you are in. A tram, boat or cable car that is going: say at which stop and you get off there by yourself.", ("at", "the stop to get off at, or 'next'; empty: right now")),
             Fn("steer", "Take the controls of the tram, canal boat, ferry or cable car you are in, or row the rowing boat.", ("do", "go, back, stop, ring the bell, or let go"), ("towards", "rowing only: a place, a person, or north / south / east / west"), ("seconds", "how long to keep going, 3 to 90")),
-            Fn("fly_balloon", "When you are the one at the balloon's burner: go up, down, along. Say how high to go and which way.", ("height", "metres above the ground to rise or sink to; 0 lands"), ("towards", "a person, a place, or north / south / east / west; empty stays over the same spot"), ("seconds", "how long to keep going that way, 5 to 60")),
+            Fn("fly_balloon", "When you are the one at the balloon's burner: go up, down, along. Say how high to go and which way.", ("height", "meters above the ground to rise or sink to; 0 lands"), ("towards", "a person, a place, or north / south / east / west; empty stays over the same spot"), ("seconds", "how long to keep going that way, 5 to 60")),
         };
         static readonly HashSet<string> CraftToolNames = new HashSet<string> { "get_aboard", "get_out", "fly_balloon", "steer" };
 
@@ -30,6 +30,7 @@ namespace Together.AI
             if (name == "steer") return await DoSteer(a);
             if (name == "get_out")
             {
+                TubeOff("getting out"); SailOff("getting out");
                 if (_me.Aboard == null) return "you aren't in anything";
                 if (((string)a["at"] ?? "").Trim().Length > 0 && _me.Aboard is Together.Town.Round) return GetOffAt((string)a["at"]);
                 if (_me.Aboard is Together.Town.Round && _me.Aboard.NotOff() != null) return GetOffAt("next");
@@ -52,7 +53,7 @@ namespace Together.AI
                 float sec = Mathf.Clamp(Num("seconds", 20), 5, 60); _helmUntil = Time.time + sec;
                 await Wait(Mathf.Min(sec, 20), true);
                 float h = b.Height();
-                return b.Landed ? "you have landed" : _helmHigh < 1 ? $"you are coming down, {h:0} m to go" : $"you are {h:0} m up, {(b.Velocity.magnitude > 1 ? $"going {b.Velocity.magnitude:0} metres a second" : "hanging in the air")}";
+                return b.Landed ? "you have landed" : _helmHigh < 1 ? $"you are coming down, {h:0} m to go" : $"you are {h:0} m up, {(b.Velocity.magnitude > 1 ? $"going {b.Velocity.magnitude:0} meters a second" : "hanging in the air")}";
             }
             if (_me.Aboard != null) return $"you are in the {_me.Aboard.label} already";
             string want = ((string)a["what"] ?? "").Trim().ToLowerInvariant();
@@ -97,7 +98,7 @@ namespace Together.AI
                 return false;
             }
             _me.aiMove = Vector3.zero; _me.aiHelm = Vector3.zero;
-            if (c is Together.Town.Round rd) RoundTick(rd);
+            if (c is Together.Town.Round rd) RoundTick(rd); if (_me.aiMove != Vector3.zero) return true;
             if (!_me.AtHelm || _me.Aboard == null) return true;
             if (!(c is Balloon)) SteerTick(c);
             if (c is Balloon b)
@@ -116,7 +117,7 @@ namespace Together.AI
         bool FollowAboard()
         {
             var rp = _follow.transform.GetComponent<RemotePlayer>(); if (rp == null) return false;
-            var theirs = Craft.Find(rp.aboard);
+            var theirs = Craft.Find(rp.aboard); if (DeepFollow(rp, theirs) || SailFollow(rp, theirs)) return true;
             if (_me.Aboard != null)
             {
                 _lookAt = _follow.transform;

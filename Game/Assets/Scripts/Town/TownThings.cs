@@ -10,7 +10,7 @@ namespace Together.Town
     /// be lit by); further off it is drawn from its painted copy, many at a time; small things far off not at all.</summary>
     public class TownThings : MonoBehaviour
     {
-        class Kind { public string id; public Mesh near, far; public float farAt, gone; public bool solid; public Impostor imp; public float size = 1, nearTo; public int tris, nd; public Matrix4x4[] d = new Matrix4x4[0]; public readonly List<Item> items = new List<Item>(); public Matrix4x4[] a = new Matrix4x4[0], b = new Matrix4x4[0], c = new Matrix4x4[0]; public int na, nb, nc; }      // (a whole, c the plain copy near enough to throw a shadow, b further)
+        class Kind { public string id; public Mesh near, far; public float farAt, gone; public bool solid, park; public Impostor imp; public float size = 1, nearTo; public int tris, nd; public Matrix4x4[] d = new Matrix4x4[0]; public readonly List<Item> items = new List<Item>(); public Matrix4x4[] a = new Matrix4x4[0], b = new Matrix4x4[0], c = new Matrix4x4[0]; public int na, nb, nc; }      // (a whole, c the plain copy near enough to throw a shadow, b further)
         class Item { public TownPlan.Prop p; public Vector3 at; public Quaternion q; public GameObject real; public Kind k; }
         readonly Dictionary<string, Kind> _kinds = new Dictionary<string, Kind>(); readonly List<Item> _all = new List<Item>();
         Town _town; Material _mat; Transform _root; float _next; Vector3 _last = Vector3.one * 1e6f; bool _moved;
@@ -45,7 +45,7 @@ namespace Together.Town
         {
             if (!_kinds.TryGetValue(p.kind, out var k))
             {
-                _kinds[p.kind] = k = new Kind { id = p.kind, solid = p.kind.Contains("bridge") || p.kind == "city_landing" || p.kind == "city_lighthouse" || p.kind == "city_ferris" || p.kind == "city_crane" };
+                _kinds[p.kind] = k = new Kind { id = p.kind, solid = p.kind.Contains("bridge") || p.kind == "city_landing" || p.kind == "city_lighthouse" || p.kind == "city_ferris" || p.kind == "city_crane" || Together.Park.ParkPiece.Is(p.kind), park = Together.Park.ParkPiece.Is(p.kind) };
                 if (!Town.Blind)
                 {
                     k.near = TownKit.Thing(p.kind); if (Resources.Load<GameObject>("Catalogue/" + p.kind + "_far") != null) k.far = TownKit.Thing(p.kind + "_far");
@@ -66,7 +66,9 @@ namespace Together.Town
         {
             var prefab = StreetBuilder.Prefab(i.k.id); if (prefab == null) return;
             i.real = Instantiate(prefab, i.at, i.q, _root); i.real.name = i.k.id; var t = i.real.AddComponent<TownThing>(); t.p = i.p; t.id = i.k.id;
-            if (i.k.solid) { foreach (var c in i.real.GetComponentsInChildren<Collider>()) { c.enabled = false; Destroy(c); } foreach (var mf in i.real.GetComponentsInChildren<MeshFilter>()) mf.gameObject.AddComponent<MeshCollider>().sharedMesh = mf.sharedMesh;      // (its real shape: one walks over a bridge and boats go under)
+            // a skate park's piece: what is ridden is its own made surface (smooth curves, lines to grind), always there
+            if (i.k.park) { Together.Park.ParkPiece.Attach(i.real, i.k.id); foreach (var r in i.real.GetComponentsInChildren<Renderer>()) r.enabled = false; }
+            else if (i.k.solid) { foreach (var c in i.real.GetComponentsInChildren<Collider>()) { c.enabled = false; Destroy(c); } foreach (var mf in i.real.GetComponentsInChildren<MeshFilter>()) mf.gameObject.AddComponent<MeshCollider>().sharedMesh = mf.sharedMesh;      // (its real shape: one walks over a bridge and boats go under)
                  foreach (var r in i.real.GetComponentsInChildren<Renderer>()) r.enabled = false; }
             else if (i.k.id.Contains("tree") || i.k.id.Contains("palm") || i.k.id == "city_pine" || i.k.id == "city_cypress") StreetBuilder.Slim(i.real, 0.24f, 2.4f);
             else if (i.k.id.Contains("lamp")) StreetBuilder.Slim(i.real, 0.13f, 3.2f);

@@ -27,7 +27,7 @@ namespace Together.World
         public static bool At(Vector3 p, out float surface, out float bed) => At(p, out surface, out bed, out _);
         public static bool At(Vector3 p, out float surface, out float bed, out IBody body)
         {
-            foreach (var b in Bodies)
+            if (!Deep.There || !Deep.Under(p)) foreach (var b in Bodies)      // (the underground line goes under brooks and the bay)
                 if (b.At(p, out surface, out bed) && p.y < surface + 0.02f && p.y > bed - 1.7f) { body = b; return true; }
             surface = bed = 0; body = null;
             return false;
@@ -36,7 +36,7 @@ namespace Together.World
         /// <summary>The water on this spot of the map whatever the height (the uppermost): for things that float.</summary>
         public static bool Over(Vector3 p, out float surface, out float bed)
         {
-            surface = float.MinValue; bed = 0;
+            surface = float.MinValue; bed = 0; if (Deep.There && Deep.Under(p)) return false;
             foreach (var b in Bodies) if (b.At(p, out float s, out float d) && s > surface && Mathf.Abs(s - p.y) < 4f) { surface = s; bed = d; }
             return surface > float.MinValue;
         }

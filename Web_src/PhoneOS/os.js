@@ -48,7 +48,7 @@ function said(r) { if (r && r.said) toast('Phone', r.said); return r; }
 function go(name, push = true) {
   if (name === screen) return;
   if (push && screen !== 'lock' && screen !== 'call') stack.push(screen);
-  $$('.screen').forEach(s => s.classList.toggle('show', s.id === name));
+  $$('.screen').forEach(s => { s.classList.toggle('show', s.id === name); s.inert = s.id !== name; });
   const leaving = screen;
   screen = name;
   if (leaving === 'camera') api('camera', { mode: 'off' }).catch(() => {});
@@ -56,9 +56,11 @@ function go(name, push = true) {
   if (leaving === 'drone') clearInterval(drTick);
   if (name === 'drone') openDrone();
   if (name === 'streak') openStreak();
+  if (name === 'wings') openWings();
   if (name === 'gallery') drawGallery();
   if (name === 'voice') drawVoice();
   if (name === 'store') drawStore();
+  if (name === 'guide') openGuide();
   if (leaving === 'appview') appLeft();
   if (name === 'appstore') drawAppStore(true);
   if (name === 'appinfo') drawAppInfo();
@@ -70,12 +72,13 @@ $('#homebar').onclick = home;
 document.addEventListener('click', e => { if (e.target.closest('[data-back]')) back(); });
 $$('[data-back]').forEach(b => { if (!b.innerHTML.trim()) b.innerHTML = I.back; b.setAttribute('aria-label', 'Back'); });      // (the arrow was never drawn in them)
 $('#lock').onclick = () => go('home', false);
+$$('.screen').forEach(s => { s.inert = !s.classList.contains('show'); });
 $('#sheet').addEventListener('click', e => { if (e.target.classList.contains('grabber')) closeSheet(); });
 
 // ------------------------------------------------------------------ apps on the home screen
 const APPS = [
-  ['messages', 'Messages'], ['phoneapp', 'Phone', 'phone'], ['camera', 'Camera'], ['drone', 'Drone'], ['streak', 'Streak'], ['gallery', 'Photos'],
-  ['voice', 'Voice notes'], ['appstore', 'App Store'], ['profile', 'Profile'], ['music', 'Music'],
+  ['messages', 'Messages'], ['phoneapp', 'Phone', 'phone'], ['camera', 'Camera'], ['drone', 'Drone'], ['streak', 'Streak'], ['wings', 'Wings'], ['gallery', 'Photos'],
+  ['voice', 'Voice notes'], ['appstore', 'App Store'], ['profile', 'Profile'], ['music', 'Music'], ['myradio', 'Radio', 'radio'], ['pets', 'Pets'], ['hearts', 'Hearts'], ['guide', 'Guide'],
   ['house', 'Smart home'], ['shop', 'Groceries'], ['store', 'Home store'], ['wallet', 'Bank', 'bank'], ['admin', 'Room'], ['settings', 'Settings'],
 ];
 const DOCK = ['phoneapp', 'messages', 'appstore', 'camera'];
@@ -83,6 +86,7 @@ function iconHtml(id, label, icon) {
   const key = icon || id;
   let badge = id === 'messages' && S && S.unread ? `<div class="badge">${S.unread}</div>` : '';
   if (id === 'appstore' && appStoreBadge()) badge = `<div class="badge">${appStoreBadge()}</div>`;      // updates waiting
+  if (id === 'hearts' && S && S.hearts && (S.hearts.askedBy || (S.hearts.rite && S.hearts.rite.me))) badge = '<div class="badge">1</div>';      // somebody waits for my answer
   if (id === 'wallet' && S && S.wallet) badge = `<div class="badge money">${money(S.wallet.balance)}</div>`;   // what she has, without opening it
   return `<div class="appicon" data-app="${id}"><div class="ic" style="background:${APP_COLOURS[key]}">${I[key]}</div><div class="nm">${label}</div>${badge}</div>`;
 }
@@ -396,24 +400,29 @@ async function openStreak() {
   $('#skSay').textContent = r.flying ? 'You are flying: look behind you while you change it.' : r.wearing ? 'This is what follows you when you fly.' : 'This follows you when you fly in flying shoes. The Home store has them.';
   skList = (await api('emojis', { find: '' })).list; drawStreak(); requestAnimationFrame(skPaint);
 }
-function skHsl(x, y) { const l = y < .5 ? 97 - y * 2 * 42 : 55 - (y - .5) * 2 * 47; const a = document.createElement('canvas').getContext('2d'); a.fillStyle = `hsl(${x * 360} 92% ${l}%)`; return a.fillStyle; }
+// The color field: a strip of greys down the left, every color beside it; the top edge is true white and the bottom
+// edge true black (a band each, so they are easy to land on), with the full colors across the middle.
+const SK_GREY = .07;
+function skCss(x, y) { const v = Math.min(1, Math.max(0, (y - .05) / .9)), l = v < .5 ? 100 - v * 2 * 45 : 55 - (v - .5) * 2 * 55; return x < SK_GREY ? `hsl(0 0% ${100 - v * 100}%)` : `hsl(${(x - SK_GREY) / (1 - SK_GREY) * 360} 92% ${l}%)`; }
+function skHsl(x, y) { const a = document.createElement('canvas').getContext('2d'); a.fillStyle = skCss(x, y); return a.fillStyle; }
+function skFieldPaint(g) { for (let x = 0; x < 640; x += 4) for (let y = 0; y < 250; y += 5) { g.fillStyle = skCss((x + 2) / 640, (y + 2.5) / 250); g.fillRect(x, y, 4, 5); } }
 function drawStreak() {
   if (!sk) return;
-  $('#skBody').innerHTML = `<div class="section">Colours</div><div class="skcols">${sk.cols.map((c, i) => `<button data-col="${i}" class="${i === skAt ? 'on' : ''}" style="background:${c}" aria-label="Colour ${i + 1}"></button>`).join('')}${sk.cols.length < 7 ? `<button id="skAdd" aria-label="Another colour">${I.plus}</button>` : ''}</div>
-    <canvas id="skField" width="640" height="250" role="img" aria-label="Every colour: press or drag to choose"></canvas>
-    ${sk.cols.length > 1 ? `<div class="pills"><button class="pill ${sk.along ? '' : 'accent'}" data-way="side">Stripes</button><button class="pill ${sk.along ? 'accent' : ''}" data-way="along">Running into each other</button><button class="pill" id="skLess">Take this colour out</button></div>` : ''}
+  $('#skBody').innerHTML = `<div class="section">Colors</div><div class="skcols">${sk.cols.map((c, i) => `<button data-col="${i}" class="${i === skAt ? 'on' : ''}" style="background:${c}" aria-label="Color ${i + 1}"></button>`).join('')}${sk.cols.length < 7 ? `<button id="skAdd" aria-label="Another color">${I.plus}</button>` : ''}</div>
+    <canvas id="skField" width="640" height="250" role="img" aria-label="Every color: white along the top, black along the bottom, greys down the left. Press or drag to choose"></canvas>
+    ${sk.cols.length > 1 ? `<div class="pills"><button class="pill ${sk.along ? '' : 'accent'}" data-way="side">Stripes</button><button class="pill ${sk.along ? 'accent' : ''}" data-way="along">Running into each other</button><button class="pill" id="skLess">Take this color out</button></div>` : ''}
     <div class="section">On it</div><input class="field" id="skFind" placeholder="Search for any emoji: heart, star, fish…" value="${esc(skFind)}"><div class="skemo" id="skEmo"></div>
     <div class="section">Shape</div>
     <div class="skrow"><span>Width</span><input type="range" class="slider" data-k="width" min="0.2" max="1.6" step="0.05" value="${sk.width}" aria-label="Width"></div>
     <div class="skrow"><span>Stays for</span><input type="range" class="slider" data-k="secs" min="0.8" max="5" step="0.1" value="${sk.secs}" aria-label="How long it stays"></div>
     <div class="skrow"><span>How many emoji</span><input type="range" class="slider" data-k="many" min="0.3" max="3" step="0.1" value="${sk.many}" aria-label="How many emoji"></div><div style="height:90px"></div>`;
   $$('[data-col]').forEach(b => b.onclick = () => { skAt = +b.dataset.col; drawStreak(); });
-  if ($('#skAdd')) $('#skAdd').onclick = () => { sk.cols.push(skHsl((skAt * .17 + sk.cols.length * .23) % 1, .45)); skAt = sk.cols.length - 1; skPut(); drawStreak(); };
+  if ($('#skAdd')) $('#skAdd').onclick = () => { sk.cols.push(skHsl(SK_GREY + (1 - SK_GREY) * ((skAt * .17 + sk.cols.length * .23) % 1), .5)); skAt = sk.cols.length - 1; skPut(); drawStreak(); };
   $$('[data-way]').forEach(b => b.onclick = () => { sk.along = b.dataset.way === 'along'; skPut(); drawStreak(); });
   if ($('#skLess')) $('#skLess').onclick = () => { sk.cols.splice(skAt, 1); skAt = Math.max(0, skAt - 1); skPut(); drawStreak(); };
   $$('#skBody [data-k]').forEach(b => b.oninput = () => { sk[b.dataset.k] = +b.value; skPut(); });
   const f = $('#skField'), g = f.getContext('2d');
-  for (let x = 0; x < 640; x += 4) for (let y = 0; y < 250; y += 5) { const v = y / 250, l = v < .5 ? 97 - v * 84 : 55 - (v - .5) * 94; g.fillStyle = `hsl(${x / 640 * 360} 92% ${l}%)`; g.fillRect(x, y, 4, 5); }
+  skFieldPaint(g);
   const pick = e => { const r = f.getBoundingClientRect(); sk.cols[skAt] = skHsl(Math.min(.999, Math.max(0, (e.clientX - r.left) / r.width)), Math.min(1, Math.max(0, (e.clientY - r.top) / r.height))); const b = $(`[data-col="${skAt}"]`); if (b) b.style.background = sk.cols[skAt]; skPut(); };
   f.onpointerdown = e => { f.setPointerCapture(e.pointerId); pick(e); f.onpointermove = pick; }; f.onpointerup = f.onpointercancel = () => f.onpointermove = null;
   let wait = 0; $('#skFind').oninput = e => { skFind = e.target.value; clearTimeout(wait); wait = setTimeout(async () => { skList = (await api('emojis', { find: skFind })).list; skEmojis(); }, 180); };
@@ -441,6 +450,163 @@ function skPaint(now) {
     g.globalAlpha = Math.min(1, 2.5 * (1 - u / len)); g.save(); g.translate(p[0], p[1] + (((i * 13) % 7) / 7 - .5) * wide * .7); g.rotate(Math.sin(t + i) * .4); g.font = `${big}px "Segoe UI Emoji", sans-serif`; g.fillStyle = '#000'; g.fillText(sk.emo[i % sk.emo.length], 0, 0); g.restore();
   }
   g.globalAlpha = 1; requestAnimationFrame(skPaint);
+}
+
+// ------------------------------------------------------------------ my wings, as I design them
+const WG_PLAIN = { sz: 1, sp: 1, fl: 1, tp: 0, up: 1, lo: 1, li: 0, sw: 0, c: [], p: 'plain', f: 1, g: 0, gc: '', pu: 'steady', t: 0, tw: .5, ts: 1.6, e: [], m: 1, d: 'fall', w: 'all', b: 1, s: 1, v: 1, r: 0, st: 'own' };
+const WG_BASE = { wings_angel: '#f6ecdb', wings_dark: '#43365e', wings_dragon: '#a0485f', wings_fairy: '#d9b8e8' };
+const WG_READY = [['As made', ''], ['Sunset', 'c:ffd166,ff7b54,d1366f,5b2a86|p:span|g:0.5'], ['Ice', 'c:ffffff,bfe9ff,5fb7ff|p:tips|g:0.7|pu:twinkle|e:❄️|m:0.8'], ['Galaxy', 'c:1b1440,5a2ea6,ff6ad5,7fe7ff|p:fade|g:1.1|pu:breathe|t:1|e:✨⭐'],
+  ['Ember', 'c:2a0a08,c2260f,ff8a1f,ffe27a|p:fade|g:1.4|pu:beat|e:🔥|d:rise|t:1'], ['Meadow', 'c:f4ffd6,9be27a,2f9e63|p:feathers|e:🍃🌸|m:0.7'], ['Candy', 'c:ff9ecb,fff3a6,9ee6ff,c9a6ff|p:bars|f:1.4|e:💖🍬'], ['Ghost', 'c:eef6ff,b9c7ff|p:tips|g:0.9|pu:breathe|st:grand|v:0.3']];
+let wg = null, wgShape = null, wgTab = 'shape', wgAt = 0, wgSave = 0, wgList = [], wgFind = '', wgBase = '#f6ecdb', wgHad = null, wgPic = null, wgStale = true;
+const wgBits = s => [...new Intl.Segmenter('en', { granularity: 'grapheme' }).segment(s || '')].map(x => x.segment);
+function wgRead(code) {
+  const o = JSON.parse(JSON.stringify(WG_PLAIN));
+  for (const part of (code || '').split('|')) {
+    const i = part.indexOf(':'); if (i < 1) continue; const k = part.slice(0, i), v = part.slice(i + 1);
+    if (k === 'c') o.c = v.split(',').filter(Boolean).map(x => '#' + x); else if (k === 'e') o.e = wgBits(v); else if (k === 'gc') o.gc = '#' + v; else if (typeof WG_PLAIN[k] === 'number') o[k] = +v; else if (k in WG_PLAIN) o[k] = v;
+  }
+  return o;
+}
+function wgCode() {
+  const p = [], n = k => { if (Math.abs(wg[k] - WG_PLAIN[k]) > .004) p.push(k + ':' + (+(+wg[k]).toFixed(2))); };
+  ['sz', 'sp', 'fl', 'tp', 'up', 'lo', 'li', 'sw'].forEach(n);
+  if (wg.c.length) { p.push('c:' + wg.c.map(c => c.slice(1)).join(',')); if (wg.p !== 'plain') p.push('p:' + wg.p); n('f'); }
+  if (wg.g > .004) { n('g'); if (wg.gc) p.push('gc:' + wg.gc.slice(1)); if (wg.pu !== 'steady') p.push('pu:' + wg.pu); }
+  if (wg.t) { p.push('t:1'); n('tw'); n('ts'); }
+  if (wg.e.length) { p.push('e:' + wg.e.join('')); n('m'); if (wg.d !== 'fall') p.push('d:' + wg.d); if (wg.w === 'fly') p.push('w:fly'); }
+  ['b', 's', 'v', 'r'].forEach(n); if (wg.st !== 'own') p.push('st:' + wg.st);
+  return p.join('|');
+}
+function wgPut() { wgStale = true; clearTimeout(wgSave); wgSave = setTimeout(() => api('wings', { set: '1', look: wgCode() }).catch(() => {}), 200); }
+async function openWings() {
+  const r = await api('wings', {}); wg = wgRead(r.look); wgShape = r.shape; wgBase = WG_BASE[r.id] || '#f6ecdb'; wgAt = 0; wgFind = ''; wgHad = null; wgStale = true;
+  $('#wgSay').textContent = (r.id === 'wings_plane' || r.id === 'hat_heli') && r.wearing ? `You have the ${r.kind} on. Only Size changes that: the rest here is for feathered, dragon and fairy wings.` : r.flying ? `You are flying on the ${r.kind}: they change as you change them here.` : r.wearing ? `You have the ${r.kind} on: they change as you change them here.` : 'This is how any wings you put on will look. The Home store has wings.';
+  wgList = (await api('emojis', { find: '' })).list; drawWings(); requestAnimationFrame(wgPaint);
+}
+const wgRgb = h => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
+const wgMix = (a, b, k) => a.map((x, i) => x + (b[i] - x) * k), wgStep = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+function wgHash(a, b) { let h = (Math.imul(a, 374761393) + Math.imul(b, 668265263)) >>> 0; h = Math.imul(h ^ (h >>> 13), 1274126177) >>> 0; return ((h ^ (h >>> 16)) & 0xffff) / 65535; }
+// The colour of one spot: u from the body to the far tip, r along a feather, which feather, which row (the same sum as the game's).
+function wgColour(u, r, feather, row) {
+  const cols = wg.c.map(wgRgb), n = cols.length; if (!n) { const b = wgRgb(wgBase), k = 1 - .05 * (row % 3) - .04 * (feather % 2); return b.map(x => x * k); }
+  const ramp = x => { if (n === 1) return cols[0]; const f = Math.min(1, Math.max(0, x)) * (n - 1), i = Math.min(Math.floor(f), n - 2); return wgMix(cols[i], cols[i + 1], f - i); };
+  if (wg.p === 'fade') return ramp(r);
+  if (wg.p === 'span') return ramp(u);
+  if (wg.p === 'tips') { if (n === 1) return cols[0]; const c = wgMix(cols[0], cols[1], wgStep(.45, .75, r)); return n > 2 ? wgMix(c, cols[2], wgStep(.8, .97, r)) : c; }
+  if (wg.p === 'bars') { const bands = Math.min(8, Math.max(2, Math.round(3 * wg.f))); return cols[Math.min(Math.floor(Math.min(1, r) * bands), bands - 1) % n]; }
+  if (wg.p === 'feathers') return cols[Math.floor(feather / Math.max(1, Math.round(1.5 / wg.f))) % n];
+  if (wg.p === 'rows') return cols[row % n];
+  if (wg.p === 'speckle') { if (n === 1) return cols[0]; const cell = Math.floor(Math.min(1, r) * Math.min(12, Math.max(2, Math.round(5 * wg.f)))), h = wgHash(feather, cell); return h < .34 ? cols[1 + Math.floor(h / .34 * (n - 1) * .999)] : cols[0]; }
+  return cols[0];
+}
+// One wing drawn flat, spread, into a picture of its own (drawn again only when the design changes).
+function wgDraw() {
+  const s = wgShape; if (!s) return null; const N = s.t.length, j = [[0, 0]], long = i => wg.fl * (wg.lo + (wg.up - wg.lo) * s.part[i]) * (1 + wg.tp * .32 * s.peak[i]);
+  for (let i = 0; i < 3; i++) j.push([j[i][0] + s.open[i][0] * s.lens[i], j[i][1] + s.open[i][1] * s.lens[i]]);
+  const whole = s.lens[0] + s.lens[1] + s.lens[2], arm = t => { let d = t * whole; for (let i = 0; i < 3; i++) { if (d <= s.lens[i] || i === 2) return [j[i][0] + (j[i + 1][0] - j[i][0]) * d / s.lens[i], j[i][1] + (j[i + 1][1] - j[i][1]) * d / s.lens[i]]; d -= s.lens[i]; } };
+  const rib = i => { const b = arm(s.t[i]), a = s.oa[i] * Math.PI / 180, l = s.len[i] * long(i); return { b: [b[0] * wg.sp, b[1]], e: [(b[0] + Math.cos(a) * l) * wg.sp, b[1] - Math.sin(a) * l] }; };
+  const ribs = [...Array(N).keys()].map(rib); let x1 = .2, y0 = -.2, y1 = .2;
+  for (const r of ribs) for (const p of [r.b, r.e]) { x1 = Math.max(x1, p[0]); y0 = Math.min(y0, p[1]); y1 = Math.max(y1, p[1]); }
+  // which ribs stand side by side: a new run starts where they begin again along the arm (a skin wing is one fan)
+  const runs = []; let run = [];
+  for (let i = 0; i < N; i++) { if (i > 0 && s.id !== 'wings_dragon' && (s.t[i] < s.t[i - 1] - 1e-6 || s.t[i] === s.t[i - 1] && s.row[i] !== s.row[i - 1])) { runs.push(run); run = []; } run.push(i); }
+  runs.push(run);
+  const k = 330 / Math.max(x1 + .05, .3), c = document.createElement('canvas'); c.width = Math.ceil((x1 + .1) * k); c.height = Math.ceil((y1 - y0 + .1) * k);
+  const g = c.getContext('2d'), X = p => (p[0] + .05) * k, Y = p => (y1 + .05 - p[1]) * k, at = (r, q) => [r.b[0] + (r.e[0] - r.b[0]) * q, r.b[1] + (r.e[1] - r.b[1]) * q];
+  for (const run of runs) for (let q = 0; q + 1 < run.length; q++) {
+    const a = ribs[run[q]], b = ribs[run[q + 1]], i = run[q];
+    for (let m = 0; m < 7; m++) {
+      const col = wgColour(s.u[i], (m + .5) / 7, i, s.row[i]), p = [at(a, m / 7), at(a, (m + 1) / 7 + .01), at(b, (m + 1) / 7 + .01), at(b, m / 7)];
+      g.fillStyle = `rgb(${col.map(Math.round).join(',')})`; g.beginPath(); g.moveTo(X(p[0]), Y(p[0])); for (let v = 1; v < 4; v++) g.lineTo(X(p[v]), Y(p[v])); g.closePath(); g.fill();
+    }
+    g.strokeStyle = 'rgba(40,30,60,.16)'; g.lineWidth = 1; g.beginPath(); g.moveTo(X(a.b), Y(a.b)); g.lineTo(X(a.e), Y(a.e)); g.stroke();
+  }
+  g.strokeStyle = `rgb(${wgColour(0, 0, 0, 0).map(x => Math.round(x * .8)).join(',')})`; g.lineWidth = Math.max(3, .03 * k); g.lineCap = 'round'; g.beginPath(); g.moveTo(X(j[0]), Y(j[0])); for (let i = 1; i < 4; i++) g.lineTo(X([j[i][0] * wg.sp, j[i][1]]), Y(j[i])); g.stroke();
+  return { c, root: [X([0, 0]), Y([0, 0])], reach: x1, k };
+}
+function wgPaint(now) {
+  if (screen !== 'wings' || !wg) return;
+  const c = $('#wgView'), g = c.getContext('2d'), W = c.width, H = c.height, t = now / 1000, sky = g.createLinearGradient(0, 0, 0, H);
+  sky.addColorStop(0, '#2b2f55'); sky.addColorStop(.7, '#8c79b8'); sky.addColorStop(1, '#ffc9c2'); g.fillStyle = sky; g.fillRect(0, 0, W, H);
+  if (wgStale) { wgPic = wgDraw(); wgStale = false; }
+  if (wgPic) {
+    // the bigger the wings, the smaller the person between them
+    const tall = wgPic.c.height / wgPic.k, wide = wgPic.reach, m = Math.min((W / 2 - 24) / (wide * wg.sz + .12), (H - 30) / Math.max(tall * wg.sz + .1, 1.75)), z = m * wg.sz / wgPic.k;
+    const cx = W / 2, floor = H - 12, sh = floor - 1.32 * m, pace = wg.st === 'flutter' ? 3.2 : wg.st === 'grand' ? .55 : .8, beat = Math.sin(t * 2 * Math.PI * Math.min(3.4, pace * wg.b)) * (wg.st === 'flutter' ? 4 : 7) * wg.s, pulse = wg.pu === 'breathe' ? .62 + .38 * Math.sin(t * 1.7) : wg.pu === 'twinkle' ? .55 + .45 * Math.abs(Math.sin(t * 7) * Math.sin(t * 3.1)) : wg.pu === 'beat' ? .6 + .4 * Math.sin(t * 2 * Math.PI * pace * wg.b) : 1;
+    for (const side of [-1, 1]) {
+      g.save(); g.translate(cx + side * .09 * m, sh); g.scale(side, 1); g.rotate(-(wg.li + beat) * Math.PI / 180); g.scale(z, z);
+      if (wg.g > .004) { g.shadowColor = wg.gc || wg.c[0] || wgBase; g.shadowBlur = 16 + wg.g * 26 * pulse; }
+      g.drawImage(wgPic.c, -wgPic.root[0], -wgPic.root[1]); if (wg.g > 1) g.drawImage(wgPic.c, -wgPic.root[0], -wgPic.root[1]); g.restore();
+    }
+    g.fillStyle = '#1b1830'; g.beginPath(); g.arc(cx, floor - 1.5 * m, .12 * m, 0, 7); g.fill(); g.beginPath(); g.roundRect(cx - .15 * m, floor - 1.36 * m, .3 * m, .62 * m, .1 * m); g.fill();
+    g.beginPath(); g.roundRect(cx - .13 * m, floor - .78 * m, .11 * m, .78 * m, .05 * m); g.roundRect(cx + .02 * m, floor - .78 * m, .11 * m, .78 * m, .05 * m); g.fill();
+    if (wg.e.length) {
+      g.textAlign = 'center'; g.textBaseline = 'middle'; const many = Math.round(7 * wg.m);
+      for (let i = 0; i < many; i++) {
+        const u = (i / many + t * .22) % 1, side = i % 2 ? 1 : -1, x0 = cx + side * (.2 + ((i * 37) % 17) / 17 * wide * wg.sz * .8) * m, y0 = sh + (((i * 13) % 9) / 9 - .4) * tall * wg.sz * m * .5;
+        const dy = wg.d === 'rise' ? -u * 110 : wg.d === 'fall' ? u * 110 : 0, sw = wg.d === 'swirl' ? 46 : wg.d === 'fall' ? 16 : 7, x = x0 + Math.sin(u * 7 + i) * sw, y = y0 + dy + (wg.d === 'swirl' ? Math.cos(u * 7 + i) * 18 : 0);
+        g.globalAlpha = Math.min(1, 3 * (1 - u)); g.font = `${Math.max(14, .13 * m * wg.sz * (1.6 - .3 * (i % 3)))}px "Segoe UI Emoji", sans-serif`; g.fillStyle = '#000'; g.fillText(wg.e[i % wg.e.length], x, y);
+      }
+      g.globalAlpha = 1;
+    }
+  }
+  requestAnimationFrame(wgPaint);
+}
+const wgRow = (label, k, min, max, step, lo, hi) => `<div class="skrow"><span>${label}</span><input type="range" class="slider" data-k="${k}" min="${min}" max="${max}" step="${step}" value="${wg[k]}" aria-label="${label}${lo ? `: from ${lo} to ${hi}` : ''}"></div>`;
+const wgPills = (k, list) => `<div class="pills">${list.map(([v, n]) => `<button class="pill ${wg[k] === v ? 'accent' : ''}" data-set="${k}" data-v="${v}" aria-pressed="${wg[k] === v}">${n}</button>`).join('')}</div>`;
+function drawWings() {
+  if (!wg) return;
+  const tabs = [['shape', 'Shape'], ['colour', 'Colors'], ['light', 'Light'], ['air', 'In the air'], ['move', 'Motion'], ['ready', 'Ready-made']];
+  $('#wgTabs').innerHTML = tabs.map(([k, n]) => `<button class="pill ${wgTab === k ? 'accent' : ''}" data-tab="${k}" role="tab" aria-selected="${wgTab === k}">${n}</button>`).join('');
+  $$('#wgTabs [data-tab]').forEach(b => b.onclick = () => { wgTab = b.dataset.tab; wgAt = 0; drawWings(); });
+  const field = `<canvas id="wgField" width="640" height="250" role="img" aria-label="Every color: white along the top, black along the bottom, greys down the left. Press or drag to choose"></canvas>`;
+  let h = '';
+  if (wgTab === 'shape') h = `<div class="section">How big</div>${wgRow('Size', 'sz', .3, 4, .05)}${wgRow('Wingspan', 'sp', .6, 1.6, .02)}
+    <div class="section">Their outline</div>${wgRow('Feather length', 'fl', .6, 1.6, .02)}${wgRow('Rounded to pointed', 'tp', -1, 1, .05)}${wgRow('Upper wing', 'up', .6, 1.5, .02)}${wgRow('Lower wing', 'lo', .6, 1.5, .02)}
+    <div class="section">How they are carried, spread</div>${wgRow('Low to high', 'li', -20, 30, 1)}${wgRow('Forward to back', 'sw', -20, 30, 1)}
+    <div class="pills" style="margin-top:18px"><button class="pill" id="wgShapeBack">Shape as made</button></div>`;
+  if (wgTab === 'colour') h = `<div class="section">Colors</div><div class="skcols">${wg.c.map((c, i) => `<button data-col="${i}" class="${i === wgAt ? 'on' : ''}" style="background:${c}" aria-label="Color ${i + 1}"></button>`).join('')}${wg.c.length < 5 ? `<button id="wgAdd" aria-label="Another color">${I.plus}</button>` : ''}</div>
+    ${wg.c.length ? `${field}<div class="pills"><button class="pill" id="wgLess">Take this color out</button><button class="pill" id="wgMade">As made</button></div>
+    <div class="section">How the colors lie</div>${wgPills('p', [['plain', 'One color'], ['fade', 'Along each feather'], ['span', 'Body to tip'], ['tips', 'Colored tips'], ['bars', 'Bars'], ['feathers', 'Feather by feather'], ['rows', 'Row by row'], ['speckle', 'Speckled']])}
+    ${['bars', 'feathers', 'speckle'].includes(wg.p) ? wgRow('Coarse to fine', 'f', .4, 3, .1) : ''}${wg.c.length < 2 && wg.p !== 'plain' ? '<p class="sksay">Add a second color to see this one.</p>' : ''}` : '<p class="sksay">They are the colors they were made in. Add a color to paint them your own.</p>'}`;
+  if (wgTab === 'light') h = `<div class="section">Glow</div>${wgRow('How bright', 'g', 0, 3, .05)}
+    ${wg.g > .004 ? `<div class="pills"><button class="pill ${wg.gc ? '' : 'accent'}" id="wgGlowOwn" aria-pressed="${!wg.gc}">In their own colors</button><button class="pill ${wg.gc ? 'accent' : ''}" id="wgGlowPick" aria-pressed="${!!wg.gc}">One color of light</button></div>${wg.gc ? field : ''}
+    <div class="section">How it shines</div>${wgPills('pu', [['steady', 'Steady'], ['breathe', 'Breathing'], ['beat', 'With each beat'], ['twinkle', 'Twinkling']])}` : '<p class="sksay">Turn it up and they shine in the dark.</p>'}`;
+  if (wgTab === 'air') h = `<div class="section">A ribbon from each tip, in flight</div><div class="pills"><button class="pill ${wg.t ? 'accent' : ''}" id="wgTrail" aria-pressed="${!!wg.t}">${wg.t ? 'On' : 'Off'}</button></div>
+    ${wg.t ? wgRow('Width', 'tw', .2, 1.6, .05) + wgRow('Stays for', 'ts', .8, 5, .1) : ''}
+    <div class="section">Drifting off them</div><input class="field" id="wgFind" placeholder="Search for any emoji: sparkle, feather, flame…" value="${esc(wgFind)}"><div class="skemo" id="wgEmo"></div>
+    ${wg.e.length ? wgRow('How many', 'm', .3, 3, .1) + `<div class="section">How they move</div>${wgPills('d', [['fall', 'Falling'], ['rise', 'Rising'], ['float', 'Hanging'], ['swirl', 'Swirling']])}<div class="section">When</div>${wgPills('w', [['all', 'Always'], ['fly', 'Only in flight']])}` : ''}`;
+  if (wgTab === 'move') h = `<div class="section">How they beat</div>${wgPills('st', [['own', 'Their own way'], ['steady', 'Steady'], ['flutter', 'Fluttering'], ['grand', 'Slow and grand']])}${wgRow('Slow to fast', 'b', .5, 2, .05)}${wgRow('Shallow to deep', 's', .5, 1.5, .05)}
+    <div class="section">On the ground</div>${wgRow('Folded to spread', 'r', 0, 1, .05)}<div class="section">Sound</div>${wgRow('Quiet to loud', 'v', 0, 1.5, .05)}`;
+  if (wgTab === 'ready') h = `<div class="section">Start from one of these</div><p class="sksay">Each one replaces the colors, light and what drifts off; your shape and size stay.</p><div class="pills">${WG_READY.map(([n], i) => `<button class="pill" data-ready="${i}">${n}</button>`).join('')}</div>
+    ${wgHad !== null ? '<div class="pills" style="margin-top:18px"><button class="pill accent" id="wgUndo">Back to what I had</button></div>' : ''}`;
+  $('#wgBody').innerHTML = h + '<div style="height:90px"></div>';
+  $$('#wgBody [data-k]').forEach(b => b.oninput = () => { const was = wg[b.dataset.k]; wg[b.dataset.k] = +b.value; wgPut(); if (b.dataset.k === 'g' && (was > .004) !== (wg.g > .004)) drawWings(); });
+  $$('#wgBody [data-set]').forEach(b => b.onclick = () => { wg[b.dataset.set] = b.dataset.v; wgPut(); drawWings(); });
+  $$('#wgBody [data-col]').forEach(b => b.onclick = () => { wgAt = +b.dataset.col; drawWings(); });
+  const on = (id, f) => { const e = $('#' + id); if (e) e.onclick = f; };
+  on('wgShapeBack', () => { ['sz', 'sp', 'fl', 'tp', 'up', 'lo', 'li', 'sw'].forEach(k => wg[k] = WG_PLAIN[k]); wgPut(); drawWings(); });
+  on('wgAdd', () => { wg.c.push(wg.c.length ? skHsl(SK_GREY + (1 - SK_GREY) * ((wgAt * .17 + wg.c.length * .23) % 1), .5) : wgBase); wgAt = wg.c.length - 1; wgPut(); drawWings(); });
+  on('wgLess', () => { wg.c.splice(wgAt, 1); wgAt = Math.max(0, wgAt - 1); wgPut(); drawWings(); });
+  on('wgMade', () => { wgHad = wgCode(); wg.c = []; wg.p = 'plain'; wgPut(); drawWings(); });
+  on('wgGlowOwn', () => { wg.gc = ''; wgPut(); drawWings(); });
+  on('wgGlowPick', () => { wg.gc = wg.gc || '#ffe9a8'; wgPut(); drawWings(); });
+  on('wgTrail', () => { wg.t = wg.t ? 0 : 1; wgPut(); drawWings(); });
+  on('wgUndo', () => { const keep = wgHad; wgHad = null; wg = wgRead(keep); wgPut(); drawWings(); });
+  $$('#wgBody [data-ready]').forEach(b => b.onclick = () => { wgHad = wgCode(); const r = wgRead(WG_READY[+b.dataset.ready][1]); ['sz', 'sp', 'fl', 'tp', 'up', 'lo', 'li', 'sw', 'r'].forEach(k => r[k] = wg[k]); wg = r; wgPut(); drawWings(); });
+  const f = $('#wgField');
+  if (f) {
+    const g = f.getContext('2d'), glow = wgTab === 'light';
+    skFieldPaint(g);
+    const pick = e => { const r = f.getBoundingClientRect(), c = skHsl(Math.min(.999, Math.max(0, (e.clientX - r.left) / r.width)), Math.min(1, Math.max(0, (e.clientY - r.top) / r.height))); if (glow) wg.gc = c; else { wg.c[wgAt] = c; const b = $(`#wgBody [data-col="${wgAt}"]`); if (b) b.style.background = c; } wgPut(); };
+    f.onpointerdown = e => { f.setPointerCapture(e.pointerId); pick(e); f.onpointermove = pick; }; f.onpointerup = f.onpointercancel = () => f.onpointermove = null;
+  }
+  if ($('#wgFind')) { let wait = 0; $('#wgFind').oninput = e => { wgFind = e.target.value; clearTimeout(wait); wait = setTimeout(async () => { wgList = (await api('emojis', { find: wgFind })).list; wgEmojis(); }, 180); }; wgEmojis(); }
+}
+function wgEmojis() {
+  const on = new Set(wg.e), shown = [...wg.e.map(e => ({ e, n: 'drifting off your wings' })), ...wgList.filter(x => !on.has(x.e))], had = wg.e.length;
+  $('#wgEmo').innerHTML = shown.map(x => `<button data-e="${esc(x.e)}" class="${on.has(x.e) ? 'on' : ''}" aria-label="${esc(x.n)}" aria-pressed="${on.has(x.e)}">${x.e}</button>`).join('') || '<p style="grid-column:1/-1;font-size:24px">Nothing by that name.</p>';
+  $$('#wgEmo [data-e]').forEach(b => b.onclick = () => { const e = b.dataset.e; if (on.has(e)) wg.e = wg.e.filter(x => x !== e); else { wg.e.push(e); if (wg.e.length > 6) wg.e.shift(); } wgPut(); if (!had !== !wg.e.length) drawWings(); else wgEmojis(); });
 }
 
 // ------------------------------------------------------------------ the camera drone
@@ -579,7 +745,7 @@ function viewMedia(x, all) {
   $('#gallery').appendChild(v);
   const close = () => v.remove();
   $('#vBack').onclick = close;
-  $('#vFav').onclick = async () => { await api('favourite', { file: x.file }); toast('Photos', x.favourite ? 'Removed from favourites' : 'Added to favourites'); };
+  $('#vFav').onclick = async () => { await api('favourite', { file: x.file }); toast('Photos', x.favourite ? 'Removed from favorites' : 'Added to favorites'); };
   $('#vSend').onclick = () => chooseThread(async id => { await api('sendmedia', { thread: id, file: x.file }); toast('Sent', 'On its way'); });
   $('#vCast').onclick = async () => said(await api('cast', { file: x.file }));
   if (x.kind === 'photo') {
@@ -670,14 +836,430 @@ function drawMusic() {
 const DISCO_ICON = `<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M24 2v8"/><circle cx="24" cy="27" r="15"/><path d="M9 27h30M24 12v30M12 18c7 4 17 4 24 0M12 36c7-4 17-4 24 0M17 14c-3 8-3 18 0 26M31 14c3 8 3 18 0 26"/></svg>`;
 const DISCO_COLOURS = ['#FF6FD8', '#FF5D73', '#FFB347', '#FFE66D', '#7CFFB2', '#6FD3FF', '#7A8CFF', '#B68CFF'];
 let houseBusy = false;      // a slider is being dragged: don't redraw under the finger
+
+// ------------------------------------------------------------------ the radio on my phone: only I hear it
+let rdBusy = false, rdName = '', rdUrl = '';
+function drawRadio() {
+  if (rdBusy || (document.activeElement && (document.activeElement.id === 'rdName' || document.activeElement.id === 'rdUrl'))) return;      // a slider is being dragged, or a station is being typed
+  const r = S.myradio || { stations: [], on: -1, volume: 0.6, status: 'Off' };
+  const nice = s => esc(String(s).replace(/ \(.*\)/, ''));
+  let html = `<div class="card"><div style="display:flex;align-items:center;gap:18px;margin-bottom:14px"><div style="width:70px;height:70px;flex:none">${I.radio}</div><div class="meta"><b style="font-size:30px">${r.on >= 0 ? esc(r.stations[r.on]) : r.name ? esc(r.name) : 'Off'}</b><span style="color:var(--muted);font-size:22px" role="status">${esc(r.status)}</span></div></div>
+  <div class="dlabel" style="margin-top:0">Volume <span>${Math.round(r.volume * 100)}%</span></div><input type="range" class="slider" id="rdVol" min="0" max="100" step="5" value="${Math.round(r.volume * 100)}" aria-label="How loud my radio is">
+  <div style="color:var(--muted);font-size:22px;padding-top:16px">Only you hear this. While it plays, every other radio is silent for you; everyone else still hears them.</div></div>`;
+  html += `<div class="section">Stations</div><div class="card"><div class="pills">${r.stations.map((s, i) => `<button class="pill ${i === r.on ? 'accent' : ''}" data-rd="${i}" aria-pressed="${i === r.on}">${nice(s)}</button>`).join('')}<button class="pill ${r.on < 0 && !r.name ? 'accent' : ''}" data-rd="-1" aria-pressed="${r.on < 0 && !r.name}">Off</button></div></div>`;
+  html += `<div class="section">Add a station</div><div class="card"><input class="field" id="rdName" placeholder="Its name" aria-label="The station's name" value="${esc(rdName)}"><input class="field" id="rdUrl" placeholder="Its stream address (https://…)" aria-label="The station's stream address" style="margin-top:12px" value="${esc(rdUrl)}"><div class="pills" style="padding-top:14px"><button class="pill" id="rdAdd">Add it</button></div></div>`;
+  $('#radioBody').innerHTML = html;
+  $$('#radioBody [data-rd]').forEach(b => b.onclick = () => api('myradio', { station: +b.dataset.rd }));
+  const v = $('#rdVol'); let last = 0;
+  const send = () => api('myradio', { volume: v.value / 100 });
+  v.onpointerdown = () => { rdBusy = true; };
+  v.oninput = () => { v.previousElementSibling.querySelector('span').textContent = v.value + '%'; if (Date.now() - last > 150) { last = Date.now(); send(); } };
+  v.onchange = () => { rdBusy = false; send(); };
+  v.onpointerup = v.onpointercancel = () => { rdBusy = false; };
+  $('#rdName').oninput = () => { rdName = $('#rdName').value; };
+  $('#rdUrl').oninput = () => { rdUrl = $('#rdUrl').value; };
+  $('#rdAdd').onclick = async () => {
+    if (!rdUrl.trim()) { toast('Radio', 'Put in the station\'s stream address first.'); return; }
+    const res = await api('myradio', { add: rdName, url: rdUrl }); said(res);
+    if (res && res.said === 'Added to your stations') { rdName = rdUrl = ''; if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); drawRadio(); }
+  };
+}
+// ------------------------------------------------------------------ the guide: how everything in the game is done (the same pages as the pause menu's Help)
+let guideData = null, guideAt = null, guideQ = '', guideSig = null;
+async function openGuide() {
+  guideSig = null; drawGuide();
+  try { const g = await api('guide'); if (Array.isArray(g)) guideData = g; } catch (e) { if (!guideData) guideData = []; }      // (asked for each time it is opened: the keys in it are the keys as they are now)
+  guideSig = null; drawGuide();
+}
+const guideKeys = t => esc(t).replace(/\[\[(.+?)\]\]/g, '<b class="key">$1</b>');
+function guideFind(q) {
+  const ws = q.toLowerCase().split(/[^a-z0-9]+/).filter(w => w.length > 1).map(w => w.length > 4 && w.endsWith('ing') ? w.slice(0, -3) : w.length > 3 && w.endsWith('s') && !w.endsWith('ss') ? w.slice(0, -1) : w);
+  if (!ws.length) return guideData;
+  return guideData.map(t => {
+    const title = t.title.toLowerCase(), keys = (t.words || '').toLowerCase(), body = t.parts.map(p => p.h || p.li || p.p).join(' ').toLowerCase();
+    let score = 0, hit = 0;
+    ws.forEach(w => { let s = 0; if (title.includes(w)) s += 12; if (keys.includes(w)) s += 8; if (body.includes(w)) s += 3; if (s) hit++; score += s; });
+    if (hit === ws.length) score += 10;
+    return { t, score, hit };
+  }).filter(x => x.hit).sort((a, b) => b.score - a.score).map(x => x.t);
+}
+function guideList() {
+  const found = guideFind(guideQ), plain = !guideQ.trim();
+  let html = '', group = null;
+  found.forEach(t => {
+    if (plain && t.group !== group) { group = t.group; html += `<div class="section">${esc(group)}</div>`; }
+    html += `<button class="guiderow" data-gto="${esc(t.id)}">${esc(t.title)}</button>`;
+  });
+  if (!found.length) html = '<div class="card"><div style="color:var(--muted);font-size:24px">No page has that word. Try another one, or a shorter one: fish, door, money.</div></div>';
+  $('#guideList').innerHTML = html;
+  $$('#guideList [data-gto]').forEach(b => b.onclick = () => { guideAt = b.dataset.gto; drawGuide(); });
+}
+function drawGuide() {
+  const body = $('#guideBody'); if (!body) return;
+  if (!guideData) { body.innerHTML = '<div class="card"><div style="color:var(--muted);font-size:24px">Opening the guide…</div></div>'; return; }
+  const sig = (guideAt || '') + '|' + guideData.length;
+  if (sig === guideSig) return;      // (drawn already: the game's state ticking over never redraws it under a finger)
+  guideSig = sig;
+  const t = guideAt && guideData.find(x => x.id === guideAt);
+  if (!t) {
+    guideAt = null;
+    body.innerHTML = '<input class="field" id="guideQ" maxlength="40" aria-label="Search the guide" placeholder="Search: fish, elevator, paint…" style="margin:8px 0 6px"><div id="guideList"></div>';
+    const f = $('#guideQ'); f.value = guideQ; f.oninput = () => { guideQ = f.value; guideList(); };
+    guideList();
+    return;
+  }
+  let html = `<div class="pills" style="padding:8px 4px 14px"><button class="pill" data-gall>${I.back || ''} All pages</button></div><div class="card"><div class="section" style="padding:0 0 6px">${esc(t.group)}</div><div style="font-size:38px;font-weight:700;margin-bottom:10px">${esc(t.title)}</div>`;
+  let inList = false;
+  t.parts.forEach(p => {
+    if (p.li) { if (!inList) { html += '<ul class="guidelist">'; inList = true; } html += `<li>${guideKeys(p.li)}</li>`; return; }
+    if (inList) { html += '</ul>'; inList = false; }
+    html += p.h ? `<h2 class="guideh">${esc(p.h)}</h2>` : `<p class="guidep">${guideKeys(p.p)}</p>`;
+  });
+  if (inList) html += '</ul>';
+  html += '</div>';
+  const also = (t.also || []).map(id => guideData.find(x => x.id === id)).filter(Boolean);
+  if (also.length) html += '<div class="section">See also</div><div class="pills" style="padding:0 4px 24px;flex-wrap:wrap">' + also.map(a => `<button class="pill" data-gto="${esc(a.id)}">${esc(a.title)}</button>`).join('') + '</div>';
+  body.innerHTML = html;
+  const sc = body.closest('.scroll'); if (sc) sc.scrollTop = 0;
+  $('#guideBody [data-gall]').onclick = () => { guideAt = null; drawGuide(); };
+  $$('#guideBody [data-gto]').forEach(b => b.onclick = () => { guideAt = b.dataset.gto; drawGuide(); });
+}
+// ------------------------------------------------------------------ my pets: pick some, give them an order; the ones out after somebody; the wild
+// Her words, 2026-12-24: "the pets app sucks, a massive list of something to painstakingly scroll through, and what a lack
+// of options. how can I send one or more pets home? how can I select all dogs? how can I select all who are already at
+// home? how can I do anything, options to follow/stalk, keep waypoint updated, options to make lots of noise around them."
+// Three pages. Pets: a tile each, pick buttons made by the game from the pets there are (all, each kind, each place they
+// are), and a bar of orders for the ones picked. Out: each search, what they do when they have found them, its two
+// switches, calling back all or some. Wild: fish, the animals getting to know me, who lives round here.
+// Every button's words come from the game (S.pets.groups, orders, ways): nothing here is a list of its own.
+const petPick = new Set();      // the pets picked, by their place in the list
+let petTab = 'pets';            // the page showing: 'pets', 'out', 'wild'
+let petWay = { after: 1, keep: true, noise: false };      // what was last chosen for a search (the next one starts from it)
+let petFind = null;             // the Find sheet while it is open: { who, after, keep, noise }
+let petsDrawn = '';             // what the page was last drawn from (it is only made again when that changes: a press must not land on nothing)
+const petAnd = a => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1];
+const petNamed = a => a.length <= 3 ? petAnd(a) : `${a[0]}, ${a[1]} and ${a.length - 2} more`;
+const petFace = (m, cls = '') => `<span class="pface ${cls}" data-letter="${esc((m.kind || '?')[0].toUpperCase())}">${m.pic ? `<img src="/thumb/${encodeURIComponent(m.pic)}.png?trim=1&t=${T}" alt="" draggable="false">` : ''}</span>`;
+function petFaces(root) { $$('.pface img', root).forEach(im => im.onerror = () => { const f = im.parentNode; im.remove(); f.classList.add('none'); }); }
+const petSwitch = (key, on, label, extra = '') => `<div class="toggle ${on ? 'on' : ''}" ${key} role="switch" aria-checked="${!!on}" aria-label="${esc(label)}" tabindex="0" ${extra}></div>`;
+function petSwitches(root, press) { $$('.toggle[role="switch"]', root).forEach(t => { t.onclick = () => press(t); t.onkeydown = e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); press(t); } }; }); }
+const petWays = (p, at, attr) => `<div class="pways" role="radiogroup" aria-label="When they find them">${(p.ways || []).map(w => `<button class="pill ${w.v === at ? 'accent' : ''}" role="radio" aria-checked="${w.v === at}" ${attr}="${w.v}">${esc(w.name)}</button>`).join('')}</div><div class="pline">${esc(((p.ways || []).find(w => w.v === at) || {}).line || '')}</div>`;
+
+function drawPets(force) {
+  const p = S.pets || { mine: [], knows: null, kinds: [] };
+  for (const i of [...petPick]) if (i >= p.mine.length) petPick.delete(i);
+  const sig = JSON.stringify([p, petTab, [...petPick]]);
+  if (!force && sig === petsDrawn) return;
+  petsDrawn = sig;
+  const out = p.mine.filter(m => m.state === 'out').length;
+  $('#petTabs').innerHTML = [['pets', 'Pets'], ['out', 'Out'], ['wild', 'Wild']].map(([id, name]) => `<button role="tab" aria-selected="${petTab === id}" class="${petTab === id ? 'on' : ''}" data-ptab="${id}" ${id === 'out' && out ? `aria-label="Out: ${out} ${out === 1 ? 'pet is' : 'pets are'} out after somebody"` : ''}>${name}${id === 'out' && out ? `<i>${out}</i>` : ''}</button>`).join('');
+  $$('#petTabs [data-ptab]').forEach(b => b.onclick = () => { petTab = b.dataset.ptab; const sc = $('#pets .scroll'); if (sc) sc.scrollTop = 0; drawPets(); });
+  const body = $('#petsBody'), bar = $('#petOrders');
+  if (petTab === 'out') { bar.innerHTML = ''; body.innerHTML = petsOut(p); petsOutWire(p); return; }
+  if (petTab === 'wild') { bar.innerHTML = ''; body.innerHTML = petsWild(p); return; }
+
+  // ---- the pets: pick buttons, a tile each
+  let html = '';
+  if (!p.mine.length) html += '<div class="list" style="padding-top:14px"><div class="card"><div style="color:var(--muted);font-size:24px">No pets yet. A wild animal you have fed until it trusts you all the way comes home with you. Leave food it likes on the ground outdoors and stand back.</div></div></div>';
+  else {
+    const chip = g => { const on = g.which.length > 0 && g.which.every(i => petPick.has(i)); return `<button class="pchip ${on ? 'on' : ''}" data-pgroup="${esc(g.key)}" aria-pressed="${on}" aria-label="${esc(g.label)}: ${g.which.length}. ${on ? 'Picked' : 'Press to pick them'}">${esc(g.label)}<b>${g.which.length}</b></button>`; };
+    const rows = [0, 1].map(r => (p.groups || []).filter(g => g.row === r));
+    html += '<div class="plab">Pick</div>';
+    rows.forEach((r, k) => { if (r.length) html += `<div class="pchips" role="group" aria-label="${k ? 'Pick by where they are' : 'Pick by kind'}">${r.map(chip).join('')}</div>`; });
+    html += '<div class="plab">Your pets</div><div class="pgrid">';
+    p.mine.forEach((m, i) => {
+      const on = petPick.has(i);
+      html += `<div class="ptile ${on ? 'on' : ''}"><button class="ppick" data-pet="${i}" role="checkbox" aria-checked="${on}" aria-label="${esc(m.name)}, ${esc(m.kind)}. ${esc(m.task || m.line)}.">${petFace(m)}<b>${esc(m.name)}</b><span class="pat t-${esc(m.tone)}">${esc(m.line)}</span></button>
+        <button class="pmore" data-pmore="${i}" aria-label="More about ${esc(m.name)}: its name, setting it free">&middot;&middot;&middot;</button>${on ? '<div class="ptick" aria-hidden="true">&#10003;</div>' : ''}</div>`;
+    });
+    html += '</div>';
+  }
+  const picked = [...petPick].sort((a, b) => a - b);
+  html += picked.length ? '<div class="pspace"></div>' : '<div style="height:120px"></div>';
+  body.innerHTML = html; petFaces(body);
+
+  // ---- orders for the ones picked
+  if (!picked.length) bar.innerHTML = '';
+  else {
+    const here = picked.filter(i => p.mine[i].state !== 'away');
+    const can = { come: here.some(i => p.mine[i].state !== 'with'), home: here.some(i => p.mine[i].state !== 'home'), wait: here.length > 0 };
+    bar.innerHTML = `<div class="porders" role="region" aria-label="Orders for the pets picked"><div class="pwho"><span><b>${picked.length} picked:</b> ${esc(petNamed(picked.map(i => p.mine[i].name)))}</span><button class="pclear" data-pclear="1" aria-label="Pick none">&#10005;</button></div>
+      ${here.length ? '' : `<div class="pline" style="padding:0 0 12px">${picked.length === 1 ? 'It is' : 'They are'} in another world and can't hear you from here.</div>`}
+      <div class="pills">${(p.orders || []).map(o => `<button class="pill" data-porder="${esc(o.id)}" ${can[o.id] === false ? 'disabled' : ''}>${esc(o.name)}</button>`).join('')}<button class="pill accent" data-pfindgo="1" ${here.length ? '' : 'disabled'}>Find someone&hellip;</button></div></div>`;
+  }
+  $$('#petsBody [data-pet]').forEach(t => t.onclick = () => { const i = +t.dataset.pet; petPick.has(i) ? petPick.delete(i) : petPick.add(i); drawPets(); $(`#petsBody [data-pet="${i}"]`)?.focus({ preventScroll: true }); });
+  $$('#petsBody [data-pgroup]').forEach(b => b.onclick = () => {
+    const g = (p.groups || []).find(x => x.key === b.dataset.pgroup); if (!g) return;
+    const all = g.which.every(i => petPick.has(i)); g.which.forEach(i => all ? petPick.delete(i) : petPick.add(i)); drawPets();
+  });
+  $$('#petsBody [data-pmore]').forEach(b => b.onclick = () => petSheet(+b.dataset.pmore));
+  $$('#petOrders [data-pclear]').forEach(b => b.onclick = () => { petPick.clear(); drawPets(); });
+  $$('#petOrders [data-porder]').forEach(b => b.onclick = async () => { const which = [...petPick]; petPick.clear(); drawPets(); said(await api('pets', { order: b.dataset.porder, which })); });
+  $$('#petOrders [data-pfindgo]').forEach(b => b.onclick = () => { petFind = { who: null, ...petWay }; petFindSheet(); });
+}
+
+// ---- one pet: who it is, a new name, setting it free
+function petSheet(i) {
+  const m = (S.pets.mine || [])[i]; if (!m) return;
+  sheet(`<div class="pone">${petFace(m, 'big')}<div class="meta"><h2>${esc(m.name)}</h2><span>${esc(m.kind[0].toUpperCase() + m.kind.slice(1))}${m.since ? ', with you since ' + esc(m.since) : ''}.</span><span>${esc(m.task || 'With you')}.</span></div></div>
+    <input class="field" id="pName" maxlength="24" aria-label="A new name for ${esc(m.name)}" placeholder="A new name">
+    <div class="pills" style="padding-top:16px"><button class="pill" id="pSave">Save name</button><button class="pill bad" id="pFree">Set free&hellip;</button><button class="pill" id="pShut">Close</button></div>`);
+  petFaces($('#sheetBody'));
+  $('#pShut').onclick = closeSheet;
+  $('#pSave').onclick = async () => {
+    const n = ($('#pName').value || '').trim(); if (!n) { toast('Pets', 'Type the new name first.'); return; }
+    if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+    closeSheet(); said(await api('pets', { index: i, name: n }));
+  };
+  $('#pFree').onclick = () => confirmSheet(`Set ${m.name} free?`, `${m.name} goes back to the wild and is no longer your pet. This can't be undone.`, 'Set free', async () => { petPick.clear(); said(await api('pets', { index: i, free: true })); });
+}
+
+// ---- sending the ones picked to find somebody: who, and what they do when they have
+function petFindSheet() {
+  const p = S.pets, f = petFind, which = [...petPick].sort((a, b) => a - b).filter(i => p.mine[i] && p.mine[i].state !== 'away'); if (!f) return;
+  const names = petNamed(which.map(i => p.mine[i].name)), people = p.people || [], back = !!((p.ways || []).find(w => w.v === f.after) || {}).once;
+  sheet(`<h2>Who should ${esc(names)} find?</h2>
+    ${people.length ? `<div class="pppl" role="radiogroup" aria-label="Who to find">${people.map(x => `<button class="${f.who === x.num ? 'on' : ''}" role="radio" aria-checked="${f.who === x.num}" data-pwho="${x.num}">${esc(x.name)}<span>${esc(x.kind)}</span></button>`).join('')}</div>` : '<div class="pline">There is nobody else here to find just now.</div>'}
+    <div class="plab">When they find them</div>${petWays(p, f.after, 'data-pafter')}
+    ${back ? '' : `<div class="popt"><div class="meta"><b>Keep the waypoint updated</b><span>Off: the waypoint stays where they were found.</span></div>${petSwitch('data-pkeep="1"', f.keep, 'Keep the waypoint updated')}</div>
+    <div class="popt"><div class="meta"><b>Make noise around them</b><span>They make all the noise they can around them, without stopping.</span></div>${petSwitch('data-pnoise="1"', f.noise, 'Make noise around them')}</div>`}
+    <div class="pills" style="padding-top:18px"><button class="pill accent pbig" id="pSend" ${f.who == null || !which.length ? 'disabled' : ''}>Send ${which.length} pet${which.length === 1 ? '' : 's'}</button><button class="pill pbig" id="pNoSend">Cancel</button></div>`);
+  $$('#sheetBody [data-pwho]').forEach(b => b.onclick = () => { f.who = +b.dataset.pwho; petFindSheet(); });
+  $$('#sheetBody [data-pafter]').forEach(b => b.onclick = () => { f.after = +b.dataset.pafter; petFindSheet(); });
+  petSwitches($('#sheetBody'), t => { if (t.dataset.pkeep) f.keep = !f.keep; else f.noise = !f.noise; petFindSheet(); });
+  $('#pNoSend').onclick = () => { petFind = null; closeSheet(); };
+  $('#pSend').onclick = async () => {
+    petWay = { after: f.after, keep: f.keep, noise: f.noise }; petFind = null; petPick.clear(); closeSheet(); drawPets();
+    said(await api('pets', { find: f.who, which, after: f.after, keep: f.keep, noise: f.noise }));
+  };
+}
+
+// ---- the ones that are out: each search, what they do when they have found them, calling back
+function petsOut(p) {
+  const hunts = p.hunts || [];
+  if (!hunts.length) return '<div class="list" style="padding-top:14px"><div class="card"><div style="color:var(--muted);font-size:24px">None of your pets is out after anybody. To send some: pick them on the Pets page and press Find someone. They go and look for real: it can take a while, and they may not find them.</div></div></div>';
+  return '<div class="list" style="padding-top:14px">' + hunts.map(h => {
+    const on = h.on || [], back = !!((p.ways || []).find(w => w.v === h.after) || {}).once;
+    return `<div class="card"><div class="meta"><b style="font-size:30px">${esc(h.name)}</b><span class="pline" style="display:block;padding-top:4px">${esc(h.said)}.</span></div>
+      <div class="pmini">${on.map(x => `<em class="${x.shut ? 'warn' : ''}">${esc(x.name)}${x.shut ? ': shut in, goes when a way opens' : ''}</em>`).join('')}</div>
+      <div class="plab" style="padding:16px 4px 10px">${h.found ? 'Now they have found them' : 'When they find them'}</div>${petWays(p, h.after, `data-phunt="${h.who}" data-pset`)}
+      ${back ? '' : `<div class="popt"><div class="meta"><b>Keep the waypoint updated</b></div>${petSwitch(`data-phunt="${h.who}" data-pkeep="1"`, h.keep, 'Keep the waypoint on ' + h.name + ' updated')}</div>
+      <div class="popt"><div class="meta"><b>Make noise around them</b></div>${petSwitch(`data-phunt="${h.who}" data-pnoise="1"`, h.noise, 'Make noise around ' + h.name)}</div>`}
+      <div class="pills" style="padding-top:10px"><button class="pill" data-pback="${h.who}">${on.length > 1 ? 'Call back all' : 'Call back'}</button>${on.length > 1 ? `<button class="pill" data-psome="${h.who}">Call back some&hellip;</button>` : ''}</div></div>`;
+  }).join('') + '</div>';
+}
+function petsOutWire(p) {
+  const body = $('#petsBody'), hunt = who => (p.hunts || []).find(h => h.who === who);
+  $$('[data-pset]', body).forEach(b => b.onclick = async () => said(await api('pets', { hunt: +b.dataset.phunt, after: +b.dataset.pset })));
+  petSwitches(body, async t => { const h = hunt(+t.dataset.phunt); if (!h) return; said(await api('pets', t.dataset.pkeep ? { hunt: h.who, keep: !h.keep } : { hunt: h.who, noise: !h.noise })); });
+  $$('[data-pback]', body).forEach(b => b.onclick = async () => said(await api('pets', { callback: +b.dataset.pback })));
+  $$('[data-psome]', body).forEach(b => b.onclick = () => petSomeSheet(+b.dataset.psome, new Set()));
+}
+function petSomeSheet(who, some) {
+  const h = ((S.pets || {}).hunts || []).find(x => x.who === who); if (!h) { closeSheet(); return; }
+  sheet(`<h2>Which of them come back?</h2><div class="pline">The others stay on ${esc(h.name)}.</div>
+    <div class="pchips" style="padding:16px 0 6px" role="group" aria-label="Pick the ones to call back">${(h.on || []).map(x => `<button class="pchip ${some.has(x.i) ? 'on' : ''}" data-psomeone="${x.i}" aria-pressed="${some.has(x.i)}">${esc(x.name)}</button>`).join('')}</div>
+    <div class="pills" style="padding-top:18px"><button class="pill accent pbig" id="pSomeGo" ${some.size ? '' : 'disabled'}>Call back${some.size ? ' ' + some.size : ''}</button><button class="pill pbig" id="pSomeNo">Cancel</button></div>`);
+  $$('#sheetBody [data-psomeone]').forEach(b => b.onclick = () => { const i = +b.dataset.psomeone; some.has(i) ? some.delete(i) : some.add(i); petSomeSheet(who, some); });
+  $('#pSomeNo').onclick = closeSheet;
+  $('#pSomeGo').onclick = async () => { closeSheet(); said(await api('pets', { callback: who, which: [...some] })); };
+}
+
+// ---- fish, the wild animals getting to know me, who lives round here
+function petsWild(p) {
+  const list = petAnd;
+  let html = '<div class="list"><div class="section">Fish</div>';
+  html += (p.fish || []).length ? '<div class="card">' + p.fish.map(k => `<div class="meta" style="padding:8px 0"><b style="font-size:26px">${esc(k.home[0].toUpperCase() + k.home.slice(1))}${k.room ? ', ' + esc(k.room) : ''}</b><span style="color:var(--muted);font-size:22px">${esc(k.fish[0].toUpperCase() + k.fish.slice(1))}</span></div>`).join('') + '</div>'
+    : '<div class="card"><div style="color:var(--muted);font-size:24px">No fish kept yet. Catch one with a fishing rod, then, with it in your hand, press Use on a fish tank, a goldfish bowl or a pond.</div></div>';
+  if (p.knows) {
+    html += '<div class="section">Getting to know you</div>';
+    html += p.knows.length ? '<div class="card">' + p.knows.map(k => `<div class="dlabel" style="margin-top:0">A ${esc(k.kind)}, fed ${k.feeds} time${k.feeds === 1 ? '' : 's'} <span>${k.trust}%</span></div><div role="img" aria-label="${k.trust} percent trust" style="height:12px;border-radius:6px;background:rgba(127,127,127,.25);margin:6px 0 16px"><div style="height:100%;width:${k.trust}%;border-radius:6px;background:var(--accent)"></div></div>`).join('') + '<div style="color:var(--muted);font-size:22px">At 50% it eats from your hand, at 70% it lets you stroke it, at 100% it is yours.</div></div>'
+      : '<div class="card"><div style="color:var(--muted);font-size:24px">No wild animal has eaten your food yet.</div></div>';
+  } else html += '<div class="section">Getting to know you</div><div class="card"><div style="color:var(--muted);font-size:24px">In someone else\'s room, the animals there remember you in that room\'s own game. Feed them as you do at home.</div></div>';
+  html += '<div class="section">Who lives round here</div><div class="card">' + (p.kinds || []).map(k => `<div class="meta" style="padding:8px 0"><b style="font-size:26px">${esc(k.plural[0].toUpperCase() + k.plural.slice(1))}</b><span style="color:var(--muted);font-size:22px">Like ${esc(list(k.likes))}. ${k.feeds} feeds${k.days > 1 ? ', over at least ' + k.days + ' days' : ', the same day if you like'}.</span></div>`).join('') + '</div></div>';
+  return html;
+}
+// ------------------------------------------------------------------ hearts: who I am close to, asking, the wedding, being married
+const wedPlan = { place: 'here', minutes: 10, when: '', officiant: '', guests: [] };      // the wedding being planned on this page
+function heartBar(pct) { return `<div role="img" aria-label="${pct} percent close" style="height:12px;border-radius:6px;background:rgba(127,127,127,.25);margin:6px 0 4px"><div style="height:100%;width:${Math.max(0, Math.min(100, pct))}%;border-radius:6px;background:var(--accent)"></div></div>`; }
+function heartWhen(sec) { return sec <= 20 ? 'now' : sec < 90 ? 'in a minute' : 'in ' + Math.round(sec / 60) + ' minutes'; }
+// ---- the wedding socks. The patterns are the same sums the game paints them with (Love/SockLook.cs, Mark; the
+// twelve colors are its Palette): change one, change the other.
+const SOCK_PALETTE = [['#D7263D', 'Red'], ['#F28C28', 'Orange'], ['#F2C230', 'Yellow'], ['#3FA34D', 'Green'], ['#1F9E8F', 'Teal'], ['#2F7BE8', 'Blue'], ['#5E55C9', 'Purple'], ['#B02AA0', 'Magenta'], ['#F26D9C', 'Pink'], ['#8A5A36', 'Brown'], ['#F3EEDD', 'Cream'], ['#2B2D42', 'Navy']];
+let sockDrag = 0, sockMine = null, sockMineUntil = 0;      // my color while I am choosing it (the game's own answer comes a moment later)
+const sockFrac = x => x - Math.floor(x), sockN = (around, size) => Math.max(3, Math.round(around / size));
+function sockMark(pattern, across, down, around) {
+  switch (pattern) {
+    case 'stripes': return sockFrac(down / .11) < .45;
+    case 'dots': { const n = sockN(around, .085), cell = around / n, row = Math.floor(down / cell), fx = sockFrac(across * n + .5 * (Math.abs(row) & 1)) - .5, fy = sockFrac(down / cell) - .5; return fx * fx + fy * fy < .27 * .27; }
+    case 'hearts': { const n = sockN(around, .11), cell = around / n, row = Math.floor(down / cell), x = (sockFrac(across * n + .5 * (Math.abs(row) & 1)) - .5) * 3.4, y = (.5 - sockFrac(down / cell)) * 3.4 + .12, q = x * x + y * y - 1; return q * q * q - x * x * y * y * y < 0; }
+    case 'diamonds': { const n = sockN(around, .13), tall = around / n * 1.6, p = across * n + down / tall, q = across * n - down / tall, fill = ((Math.floor(p) + Math.floor(q)) & 1) === 0, line = Math.abs(sockFrac(p + .5) - .5) < .045 || Math.abs(sockFrac(q + .5) - .5) < .045; return fill !== line; }
+    case 'zigzag': { const n = sockN(around, .12), saw = Math.abs(sockFrac(across * n) - .5) * 2; return sockFrac((down + saw * .045) / .11) < .42; }
+    case 'stars': {
+      const n = sockN(around, .12), cell = around / n, row = Math.floor(down / cell), x = (sockFrac(across * n + .5 * (Math.abs(row) & 1)) - .5) / .4, y = (.5 - sockFrac(down / cell)) / .4, r = Math.hypot(x, y);
+      if (r > 1) return false;
+      const seg = Math.PI * 2 / 5, inner = .42, turn = Math.atan2(x, y) + seg * .5, a = Math.abs(turn - Math.floor(turn / seg) * seg - seg * .5), sin = Math.sin(seg * .5), cos = Math.cos(seg * .5);
+      return r < inner * sin / (inner * sin * Math.cos(a) - (inner * cos - 1) * Math.sin(a));
+    }
+    case 'checks': { const n = Math.max(2, Math.round(around / .17) * 2), cell = around / n; return ((Math.floor(across * n) + Math.floor(down / cell)) & 1) === 0; }
+  }
+  return false;
+}
+function sockRgb(hex) { const m = /^#?([0-9a-f]{6})$/i.exec(hex || ''), n = m ? parseInt(m[1], 16) : 0x999999; return [(n >> 16 & 255) / 255, (n >> 8 & 255) / 255, (n & 255) / 255]; }
+function sockHex(c) { return '#' + c.map(v => Math.round(Math.max(0, Math.min(1, v)) * 255).toString(16).padStart(2, '0')).join(''); }
+function sockPale(hex) { return sockHex(sockRgb(hex).map(v => v + (1 - v) * .55)); }
+// (the second color is never lost in the first: as good as the same, it is made lighter or darker)
+function sockApart(m, t) { if (Math.abs(m[0] - t[0]) + Math.abs(m[1] - t[1]) + Math.abs(m[2] - t[2]) > .3) return t; const light = m[0] * .3 + m[1] * .59 + m[2] * .11; return m.map(v => light > .5 ? v * .62 : v + (1 - v) * .45); }
+// A sock seen from the side, its toe to the right (or, small, a square of its cloth): for every dot of the picture, how
+// much of it is sock, how much of that is the second color, and how light it is. Worked out once for each pattern.
+const sockMasks = new Map();
+function sockMask(pattern, small) {
+  const key = pattern + (small ? '|s' : ''); let m = sockMasks.get(key); if (m) return m;
+  const W = small ? 84 : 220, H = small ? 84 : 316, a = new Uint8Array(W * H), t = new Uint8Array(W * H), s = new Uint8Array(W * H);
+  if (small) {
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+      let n = 0; for (let k = 0; k < 4; k++) if (sockMark(pattern, .5 + ((x + .25 + .5 * (k & 1)) / W - .5) * .42, .015 + (y + .25 + .5 * (k >> 1)) / H * .26, .62)) n++;
+      const i = y * W + x; a[i] = 255; t[i] = n * 63.75; s[i] = 255;
+    }
+  } else {
+    const S = 350, w = .105, R = .13, leg = .62, foot = .36, cuff = .1, toe = .12, turn = R * Math.PI / 2, total = leg + turn + foot, heelAt = leg + turn / 2, heelLong = turn * .52;
+    for (let py = 0; py < H; py++) for (let px = 0; px < W; px++) {
+      let n = 0, sec = 0, sh = 0;
+      for (let k = 0; k < 4; k++) {
+        const x = (px + .25 + .5 * (k & 1)) / S - w - .02, y = (py + .25 + .5 * (k >> 1)) / S - .01;
+        let along, off, half = w;
+        if (y <= leg) { if (y < 0) continue; along = y; off = x; }
+        else if (x < R) { const dx = R - x, dy = y - leg; along = leg + R * Math.atan2(dy, dx); off = R - Math.hypot(dx, dy); }
+        else { along = leg + turn + x - R; off = leg + R - y; const end = total - along; if (end < 0) continue; if (end < w) half = Math.sqrt(w * w - (w - end) * (w - end)); }
+        if (Math.abs(off) > half) continue;
+        const u = .25 + Math.asin(Math.max(-1, Math.min(1, off / w))) / (2 * Math.PI), isCuff = along < cuff, hs = (along - heelAt) / heelLong, hu = Math.min(u, 1 - u) / .17;
+        const second = isCuff || along > total - toe || hs * hs + hu * hu < 1 || sockMark(pattern, u, along - cuff, .62);
+        let shade = 1 - .035 * (.5 + .5 * Math.cos(along / .011 * 2 * Math.PI)) - .2 * (off / w) * (off / w);
+        if (isCuff) shade -= .13 * (.5 + .5 * Math.cos(u * 30 * 2 * Math.PI)) ** 2;
+        if (half - Math.abs(off) < .008 || along < .008) shade *= .74;      // its edge, so a pale sock is seen on a pale page
+        n++; if (second) sec++; sh += shade;
+      }
+      const i = py * W + px; a[i] = n * 63.75; t[i] = n ? sec / n * 255 : 0; s[i] = n ? Math.max(0, sh / n) * 255 : 0;
+    }
+  }
+  m = { w: W, h: H, a, t, s }; sockMasks.set(key, m); return m;
+}
+function sockPic(pattern, mainHex, trimHex, small) {
+  const m = sockMask(pattern, small), main = sockRgb(mainHex), trim = sockApart(main, sockRgb(trimHex));
+  const c = document.createElement('canvas'); c.width = m.w; c.height = m.h;
+  const g = c.getContext('2d'), im = g.createImageData(m.w, m.h), d = im.data;
+  for (let i = 0, n = m.w * m.h; i < n; i++) { const t = m.t[i] / 255, sh = m.s[i]; d[i * 4] = (main[0] + (trim[0] - main[0]) * t) * sh; d[i * 4 + 1] = (main[1] + (trim[1] - main[1]) * t) * sh; d[i * 4 + 2] = (main[2] + (trim[2] - main[2]) * t) * sh; d[i * 4 + 3] = m.a[i]; }
+  g.putImageData(im, 0, 0); return c;
+}
+// One sock, or the pair (the second a little behind the first).
+function sockShow(cv, pattern, main, trim, count) {
+  if (!cv) return;
+  const g = cv.getContext('2d'), pic = sockPic(pattern, main, trim); g.clearRect(0, 0, cv.width, cv.height);
+  if (count > 1) { g.drawImage(pic, 52, 0); g.globalCompositeOperation = 'source-atop'; g.fillStyle = 'rgba(0,0,0,.2)'; g.fillRect(0, 0, cv.width, cv.height); g.globalCompositeOperation = 'source-over'; g.drawImage(pic, 0, 14); }
+  else g.drawImage(pic, 26, 7);
+}
+let sockFieldPic = null;
+function sockField(cv) { if (!sockFieldPic) { sockFieldPic = document.createElement('canvas'); sockFieldPic.width = 640; sockFieldPic.height = 250; skFieldPaint(sockFieldPic.getContext('2d')); } cv.getContext('2d').drawImage(sockFieldPic, 0, 0); }
+// Twelve colors to press, and every other color under them.
+function sockPick(mine) { return `<div class="skcols sockcols">${SOCK_PALETTE.map(p => { const on = p[0].toLowerCase() === (mine || '').toLowerCase(); return `<button data-hcol="${p[0]}" class="${on ? 'on' : ''}" style="background:${p[0]}" aria-label="${p[1]}" aria-pressed="${on}"></button>`; }).join('')}</div><canvas id="sockField" class="sockfield" width="640" height="250" role="img" aria-label="Every color: white along the top, black along the bottom, greys down the left. Press or drag to choose"></canvas>`; }
+function drawHearts() {
+  if (document.activeElement && document.activeElement.id === 'hwPlace') return;      // a place is being chosen
+  if (sockDrag && Date.now() - sockDrag < 15000) return;                                // a color is being chosen
+  const h = S.hearts || { people: [], others: [], places: [] };
+  const c = h.couple, names = (h.people || []).map(p => p.name);
+  const so = h.socks || {}, pattern = so.pattern || 'plain', pair = !!c && c.state === 'married';
+  if (sockMine && (Date.now() > sockMineUntil || (so.mine || '').toLowerCase() === sockMine.toLowerCase())) sockMine = null;
+  const myColor = () => sockMine || so.mine || '#D7263D';
+  const muted = (t) => `<div style="color:var(--muted);font-size:23px;margin-top:8px">${t}</div>`;
+  let html = '';
+  if (h.askedBy) html += `<div class="section">A proposal</div><div class="card"><div class="sockask">${h.askedWith ? `<canvas id="sockAsk" width="272" height="330" role="img" aria-label="The sock ${esc(h.askedBy)} is holding out"></canvas>` : ''}<div><b style="font-size:30px">${esc(h.askedBy)} is asking you to marry them, one sock held out.</b>${muted('Say yes and you wear it, and ' + esc(h.askedBy) + ' wears one of yours: you choose its color under "Your sock", further down. It is yours alone to decide.')}</div></div><div class="pills" style="padding-top:16px"><button class="pill accent" data-hans="yes">Yes</button><button class="pill" data-hans="no">No</button></div></div>`;
+  if (h.rite) {
+    html += '<div class="section">The wedding</div><div class="card">';
+    if (h.rite.me) html += `<b style="font-size:30px">You are being asked.</b>${muted('Say "I do" aloud or in the chat, or answer here.')}<div class="pills" style="padding-top:16px"><button class="pill accent" data-hido="yes">I do</button><button class="pill" data-hido="no">I can't</button></div>`;
+    else html += `<b style="font-size:28px">The wedding of ${esc(h.rite.a)} and ${esc(h.rite.b)} is under way.</b>${h.rite.asking ? muted(esc(h.rite.asking) + ' is being asked.') : ''}`;
+    html += '</div>';
+  }
+  if (c && c.state === 'married') {
+    html += `<div class="section">Married</div><div class="card"><b style="font-size:32px">${esc(c.with)}</b>${muted('Married since ' + esc(c.since) + '. You both wear your wedding socks.')}
+      <div class="dlabel">What I am to ${esc(c.with)} <span>${esc(c.call)}</span></div><div class="pills">${['wife', 'husband', 'spouse'].map(w => `<button class="pill ${c.call === w ? 'accent' : ''}" data-hcall="${w}" aria-pressed="${c.call === w}">${w[0].toUpperCase() + w.slice(1)}</button>`).join('')}</div>
+      <div class="dlabel">Share our money <span>${c.shared ? 'One account' : c.money ? 'Waiting for ' + esc(c.with) : c.theirMoney ? esc(c.with) + ' would like to' : 'Apart'}</span></div><div class="pills"><button class="pill ${c.money ? 'accent' : ''}" data-hmoney="${c.money ? 0 : 1}" aria-pressed="${!!c.money}">${c.money ? 'On: turn off' : 'Turn on'}</button></div>${muted('With both switches on, what you both have goes into one account. Turned off again, it is split evenly.')}
+      <div class="dlabel">Live together <span>${c.together ? 'Together' : c.home ? 'Waiting for ' + esc(c.with) : c.theirHome ? esc(c.with) + ' would like to' : 'Apart'}</span></div><div class="pills"><button class="pill ${c.home ? 'accent' : ''}" data-hhome="${c.home ? 0 : 1}" aria-pressed="${!!c.home}">${c.home ? 'On: turn off' : 'Turn on'}</button></div>${muted('With both switches on, your homes are each other\'s. You can change this whenever you like.')}
+      <div class="pills" style="padding-top:22px"><button class="pill" data-hend="married">End the marriage</button></div></div>`;
+  } else if (c) {
+    html += `<div class="section">Engaged</div><div class="card"><b style="font-size:32px">${esc(c.with)}</b>${muted('Engaged since ' + esc(c.since) + '. The wedding makes you married.')}`;
+    if (c.wedding) {
+      html += `<div class="dlabel">The wedding <span>${esc(heartWhen(c.wedding.seconds))}</span></div><div style="font-size:26px">${esc(c.wedding.place)}</div>${muted((c.wedding.officiant ? esc(c.wedding.officiant) + ' says the words.' : 'The words are read from the wedding card.') + (c.wedding.guests.length ? ' Invited: ' + c.wedding.guests.map(esc).join(', ') + '.' : ' Nobody else is invited.'))}${muted('When it is time, stand there together and it begins. There is a waypoint on your map.')}<div class="pills" style="padding-top:16px"><button class="pill" data-hunplan="1">Put it off</button></div>`;
+    } else {
+      const others = names.filter(n => n !== c.with);
+      wedPlan.guests = wedPlan.guests.filter(g => others.includes(g) && g !== wedPlan.officiant);
+      if (wedPlan.officiant && !others.includes(wedPlan.officiant)) wedPlan.officiant = '';
+      const times = [[5, '5 min'], [10, '10 min'], [20, '20 min'], [30, '30 min'], [60, 'An hour']], whens = [['sunset', 'Next sunset'], ['sunrise', 'Next sunrise'], ['noon', 'Next noon']];
+      html += `<div class="dlabel">Plan the wedding</div>
+        <div class="dlabel" style="margin-top:8px">Where</div><div class="pills"><button class="pill ${wedPlan.place === 'here' ? 'accent' : ''}" data-hwhere="here" aria-pressed="${wedPlan.place === 'here'}">Here, where I stand</button></div>
+        <select class="field" id="hwPlace" aria-label="Or a place with a name" style="margin-top:12px"><option value="here">Or a place with a name…</option>${(h.places || []).map(p => `<option value="${esc(p)}" ${wedPlan.place === p ? 'selected' : ''}>${esc(p)}</option>`).join('')}</select>
+        <div class="dlabel">When</div><div class="pills">${times.map(t => `<button class="pill ${!wedPlan.when && wedPlan.minutes === t[0] ? 'accent' : ''}" data-hmin="${t[0]}" aria-pressed="${!wedPlan.when && wedPlan.minutes === t[0]}">${t[1]}</button>`).join('')}${whens.map(t => `<button class="pill ${wedPlan.when === t[0] ? 'accent' : ''}" data-hwhen="${t[0]}" aria-pressed="${wedPlan.when === t[0]}">${t[1]}</button>`).join('')}</div>
+        <div class="dlabel">Who says the words</div><div class="pills"><button class="pill ${!wedPlan.officiant ? 'accent' : ''}" data-hoff="" aria-pressed="${!wedPlan.officiant}">Nobody: the wedding card</button>${others.map(n => `<button class="pill ${wedPlan.officiant === n ? 'accent' : ''}" data-hoff="${esc(n)}" aria-pressed="${wedPlan.officiant === n}">${esc(n)}</button>`).join('')}</div>
+        <div class="dlabel">Guests</div><div class="pills">${others.filter(n => n !== wedPlan.officiant).map(n => `<button class="pill ${wedPlan.guests.includes(n) ? 'accent' : ''}" data-hguest="${esc(n)}" aria-pressed="${wedPlan.guests.includes(n)}">${esc(n)}</button>`).join('') || '<span style="color:var(--muted);font-size:23px">Nobody else is known to you yet.</span>'}</div>
+        <div class="pills" style="padding-top:22px"><button class="pill accent" data-hplan="1">Set the wedding</button></div>`;
+    }
+    html += `<div class="pills" style="padding-top:22px"><button class="pill" data-hend="engaged">Call off the engagement</button></div></div>`;
+  }
+  if (c) html += `<div class="section">Wedding socks</div><div class="card"><div class="sockrow"><figure><canvas id="sockMe" width="272" height="330" role="img" aria-label="${esc('You wear ' + (so.words || 'a wedding sock'))}"></canvas><figcaption>You wear</figcaption></figure><figure><canvas id="sockThem" width="272" height="330" role="img" aria-label="${esc(c.with + ' wears ' + (so.theirWords || 'a wedding sock'))}"></canvas><figcaption>${esc(c.with)} wears</figcaption></figure></div>
+      ${muted(pair ? `A matched pair each: yours in ${esc(c.with)}'s color, and ${esc(c.with)}'s in yours.` : `One sock each while you are engaged, on the left foot, each in the other's color. The second goes on at the wedding.`)}
+      <div class="dlabel">Pattern <span>${esc(((h.patterns || []).find(p => p.id === pattern) || {}).name || '')}</span></div><div class="sockpats">${(h.patterns || []).map(p => `<button data-hpat="${esc(p.id)}" class="${p.id === pattern ? 'on' : ''}" aria-pressed="${p.id === pattern}"><canvas width="84" height="84" aria-hidden="true"></canvas><span>${esc(p.name)}</span></button>`).join('')}</div>${muted('Either of you can change the pattern; it is the same on all four socks.')}
+      <div class="dlabel">My color <span>${esc(c.with)} wears it</span></div>${sockPick(myColor())}${muted('It is also the second color of your own: the cuff, the heel, the toe and the pattern.')}
+      <div class="dlabel">Pant legs <span>${so.legs === 'over' ? 'Over the socks' : 'Tucked in'}</span></div><div class="pills"><button class="pill ${so.legs !== 'over' ? 'accent' : ''}" data-hlegs="in" aria-pressed="${so.legs !== 'over'}">Tucked into the socks</button><button class="pill ${so.legs === 'over' ? 'accent' : ''}" data-hlegs="over" aria-pressed="${so.legs === 'over'}">Over the socks</button></div>${muted('How you wear yours, if you wear pants. Tucked in, the sock is seen whole.')}</div>`;
+  html += '<div class="section">People</div>';
+  const people = (h.people || []).filter(p => !c || p.name !== c.with);
+  if (!people.length) html += '<div class="card"><div style="color:var(--muted);font-size:24px">Nobody yet. Being near someone, talking, a hug given back, a gift of money or a meal you cooked: each brings you closer.</div></div>';
+  else html += '<div class="card">' + people.map((p, i) => `<div class="dlabel" style="margin-top:${i ? 18 : 0}px">${esc(p.name)}${p.here ? '' : ' (away)'} <span>${esc(p.tier)}, ${p.close}%</span></div>${heartBar(p.close)}${p.can ? `<div class="pills" style="padding-top:8px"><button class="pill" data-hask="${esc(p.name)}">Ask to marry</button></div>` : p.why ? muted(esc(p.why)) : ''}`).join('') + muted('Being near each other, talking, a hug given back, a gift of money or a meal you cooked bring two people closer; each has its most for a day.') + '</div>';
+  if (!c) html += `<div class="section">Your sock</div><div class="card"><div class="sockask"><canvas id="sockOwn" width="272" height="330" role="img" aria-label="The sock you ask with"></canvas><div><b style="font-size:28px">The sock you ask with</b>${muted('You ask with one sock held out. Whoever says yes wears it, and gives you one of theirs. Asked yourself, this is the one you give.')}</div></div>${sockPick(myColor())}</div>`;
+  if ((h.others || []).length) html += '<div class="section">Around here</div><div class="card">' + h.others.map(o => `<div class="meta" style="padding:8px 0"><b style="font-size:26px">${esc(o.a)} and ${esc(o.b)}</b><span style="color:var(--muted);font-size:22px">${o.state === 'married' ? 'Married' : 'Engaged'}</span></div>`).join('') + '</div>';
+  html += `<div class="section">The custom</div><div class="card"><div style="font-size:24px;line-height:1.45">${esc(h.story || '')}</div></div>`;
+  $('#heartsBody').innerHTML = html;
+  const ask = async (body) => said(await api('hearts', body));
+  const paintSocks = () => {
+    const mine = myColor(), theirs = so.theirs || '#999999';
+    if (c) { sockShow($('#sockMe'), pattern, theirs, mine, pair ? 2 : 1); sockShow($('#sockThem'), pattern, mine, theirs, pair ? 2 : 1); $$('#heartsBody [data-hpat] canvas').forEach(cv => cv.getContext('2d').drawImage(sockPic(cv.parentNode.dataset.hpat, theirs, mine, true), 0, 0)); }
+    else sockShow($('#sockOwn'), 'plain', mine, sockPale(mine), 1);
+    if (h.askedBy && h.askedWith) sockShow($('#sockAsk'), 'plain', h.askedWith, sockPale(h.askedWith), 1);
+  };
+  paintSocks();
+  const setColor = (col) => { sockMine = col; sockMineUntil = Date.now() + 6000; paintSocks(); $$('#heartsBody [data-hcol]').forEach(b => { const on = b.dataset.hcol.toLowerCase() === col.toLowerCase(); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); }); };
+  $$('#heartsBody [data-hpat]').forEach(b => b.onclick = () => ask({ a: 'sock', pattern: b.dataset.hpat }));
+  $$('#heartsBody [data-hlegs]').forEach(b => b.onclick = () => ask({ a: 'sock', legs: b.dataset.hlegs }));
+  $$('#heartsBody [data-hcol]').forEach(b => b.onclick = () => { setColor(b.dataset.hcol); ask({ a: 'sock', color: b.dataset.hcol }); });
+  const fld = $('#sockField');
+  if (fld) {
+    sockField(fld);
+    const pick = e => { const r = fld.getBoundingClientRect(); sockDrag = Date.now(); setColor(skHsl(Math.min(.999, Math.max(0, (e.clientX - r.left) / r.width)), Math.min(1, Math.max(0, (e.clientY - r.top) / r.height)))); };
+    fld.onpointerdown = e => { fld.setPointerCapture(e.pointerId); pick(e); fld.onpointermove = pick; };
+    fld.onpointerup = fld.onpointercancel = () => { fld.onpointermove = null; if (!sockDrag) return; sockDrag = 0; ask({ a: 'sock', color: sockMine }); };      // (told once, when the finger lifts: the other one hears of every change)
+  }
+  $$('#heartsBody [data-hans]').forEach(b => b.onclick = () => ask({ a: b.dataset.hans }));
+  $$('#heartsBody [data-hido]').forEach(b => b.onclick = () => ask({ a: 'ido', yes: b.dataset.hido === 'yes' }));
+  $$('#heartsBody [data-hcall]').forEach(b => b.onclick = () => ask({ a: 'call', word: b.dataset.hcall }));
+  $$('#heartsBody [data-hmoney]').forEach(b => b.onclick = () => ask({ a: 'money', on: b.dataset.hmoney === '1' }));
+  $$('#heartsBody [data-hhome]').forEach(b => b.onclick = () => ask({ a: 'home', on: b.dataset.hhome === '1' }));
+  $$('#heartsBody [data-hunplan]').forEach(b => b.onclick = () => ask({ a: 'unplan' }));
+  $$('#heartsBody [data-hask]').forEach(b => b.onclick = () => { const n = b.dataset.hask; confirmSheet(`Ask ${n} to marry you?`, `Go up to ${n} first: this is asked face to face, on one knee, your sock held out. It is theirs to answer.`, 'Ask', () => ask({ a: 'ask', to: n })); });
+  $$('#heartsBody [data-hend]').forEach(b => b.onclick = () => { const m = b.dataset.hend === 'married'; confirmSheet(m ? `End your marriage to ${c.with}?` : `Call off the engagement to ${c.with}?`, m ? 'You will no longer be married. Shared money is split evenly, and you each go back to your own home.' : 'You will no longer be engaged, and any wedding that is set is off.', m ? 'End the marriage' : 'Call it off', () => ask({ a: 'end' })); });
+  $$('#heartsBody [data-hwhere]').forEach(b => b.onclick = () => { wedPlan.place = 'here'; drawHearts(); });
+  const sel = $('#hwPlace'); if (sel) sel.onchange = () => { wedPlan.place = sel.value || 'here'; sel.blur(); drawHearts(); };
+  $$('#heartsBody [data-hmin]').forEach(b => b.onclick = () => { wedPlan.minutes = +b.dataset.hmin; wedPlan.when = ''; drawHearts(); });
+  $$('#heartsBody [data-hwhen]').forEach(b => b.onclick = () => { wedPlan.when = b.dataset.hwhen; drawHearts(); });
+  $$('#heartsBody [data-hoff]').forEach(b => b.onclick = () => { wedPlan.officiant = b.dataset.hoff; drawHearts(); });
+  $$('#heartsBody [data-hguest]').forEach(b => b.onclick = () => { const n = b.dataset.hguest, i = wedPlan.guests.indexOf(n); if (i < 0) wedPlan.guests.push(n); else wedPlan.guests.splice(i, 1); drawHearts(); });
+  $$('#heartsBody [data-hplan]').forEach(b => b.onclick = () => ask({ a: 'plan', place: wedPlan.place, minutes: wedPlan.minutes, when: wedPlan.when, officiant: wedPlan.officiant, guests: wedPlan.guests }));
+}
 function discoCard(b) {
   const off = S.host ? '' : 'disabled';
-  const modes = [['white', 'White'], ['pastel', 'Pastel'], ['rainbow', 'Rainbow'], ['colour', 'One colour']];
+  const modes = [['white', 'White'], ['pastel', 'Pastel'], ['rainbow', 'Rainbow'], ['colour', 'One color']];
   let h = `<div class="card disco" data-kind="disco" data-key="${esc(b.key)}">
     <div class="row" style="padding:0 0 12px;cursor:default"><div style="width:52px;height:52px">${DISCO_ICON}</div><div class="meta"><b>Disco ball</b><span>${b.on ? 'On, turning' : 'Off'}</span></div><div class="toggle ${b.on ? 'on' : ''}" data-dset="on" data-val="${b.on ? 0 : 1}" ${S.host ? '' : 'style="opacity:.5;pointer-events:none"'}></div></div>
-    <div class="dlabel">Colours</div><div class="pills">${modes.map(m => `<button class="pill ${b.mode === m[0] ? 'accent' : ''}" data-dmode="${m[0]}" ${off}>${m[1]}</button>`).join('')}</div>`;
+    <div class="dlabel">Colors</div><div class="pills">${modes.map(m => `<button class="pill ${b.mode === m[0] ? 'accent' : ''}" data-dmode="${m[0]}" ${off}>${m[1]}</button>`).join('')}</div>`;
   if (b.mode === 'colour')
-    h += `<div class="swatches" style="margin-top:14px">${DISCO_COLOURS.map(c => `<div class="swatch ${b.colour.toUpperCase() === c ? 'on' : ''}" style="background:${c}" data-dcolour="${c}"></div>`).join('')}<label class="swatch" style="background:conic-gradient(red,yellow,lime,cyan,blue,magenta,red);display:grid;place-items:center" title="Any colour"><input type="color" value="${esc(b.colour)}" data-dpick style="opacity:0;width:1px;height:1px" ${off}></label></div>`;
+    h += `<div class="swatches" style="margin-top:14px">${DISCO_COLOURS.map(c => `<div class="swatch ${b.colour.toUpperCase() === c ? 'on' : ''}" style="background:${c}" data-dcolour="${c}"></div>`).join('')}<label class="swatch" style="background:conic-gradient(red,yellow,lime,cyan,blue,magenta,red);display:grid;place-items:center" title="Any color"><input type="color" value="${esc(b.colour)}" data-dpick style="opacity:0;width:1px;height:1px" ${off}></label></div>`;
   const shapes = [['rect', '▮', 'Rectangles'], ['circle', '●', 'Circles'], ['hearts', '♥', 'Hearts'], ['starsmoons', '★☾', 'Stars & moons'], ['diamonds', '◆', 'Diamonds'], ['snowflakes', '❄', 'Snowflakes'], ['butterflies', '🦋', 'Butterflies'], ['notes', '♪♫', 'Music notes'], ['flowers', '✿', 'Flowers']];
   h += `<div class="dlabel">Shape of the lights</div><div class="pills">${shapes.map(m => `<button class="pill ${(b.shape || 'rect') === m[0] ? 'accent' : ''}" data-dshape="${m[0]}" ${off}><span style="font-size:26px">${m[1]}</span> ${m[2]}</button>`).join('')}</div>`;
   h += `<div class="dlabel">Spin <span>${b.spin <= 0.001 ? 'stopped' : Math.round(b.spin * 100) + '%'}</span></div><input type="range" class="slider" min="0" max="100" value="${Math.round(b.spin * 100)}" data-drange="spin" ${off}>
@@ -708,7 +1290,7 @@ function laserCard(l) {
   const off = S.host ? "" : "disabled";
   const patterns = [["show", "✨", "Show (all of them)"], ["fan", "◢◣", "Fans"], ["tunnel", "◎", "Tunnel"], ["wave", "〰", "Wave"], ["scan", "⟋⟍", "Scanning"], ["dots", "⁘", "Dots and lines"], ["stars", "✦", "Star field"], ["shape", "♡", "Shapes and words"]];
   const shapes = [["heart", "♥", "Heart"], ["star", "★", "Star"], ["circle", "◯", "Circle"], ["smiley", "☺", "Smiley"], ["butterfly", "🦋", "Butterfly"], ["flower", "✿", "Flower"], ["note", "♪", "Music note"], ["text", "Aa", "A word"]];
-  const modes = [["rgb", "Laser RGB"], ["white", "White"], ["pastel", "Pastel"], ["rainbow", "Rainbow"], ["colour", "One colour"]];
+  const modes = [["rgb", "Laser RGB"], ["white", "White"], ["pastel", "Pastel"], ["rainbow", "Rainbow"], ["colour", "One color"]];
   let h = `<div class="card disco" data-kind="laser" data-key="${esc(l.key)}">
     <div class="row" style="padding:0 0 12px;cursor:default"><div style="width:52px;height:52px">${LASER_ICON}</div><div class="meta"><b>Laser machine</b><span>${l.on ? "On" : "Off"}</span></div><div class="toggle ${l.on ? "on" : ""}" data-dset="on" data-val="${l.on ? 0 : 1}" ${S.host ? "" : 'style="opacity:.5;pointer-events:none"'}></div></div>
     <div class="dlabel">Pattern</div><div class="pills">${patterns.map(m => `<button class="pill ${l.pattern === m[0] ? "accent" : ""}" data-dpattern="${m[0]}" ${off}><span style="font-size:24px">${m[1]}</span> ${m[2]}</button>`).join("")}</div>`;
@@ -716,9 +1298,9 @@ function laserCard(l) {
     h += `<div class="dlabel">Draw</div><div class="pills">${shapes.map(m => `<button class="pill ${l.shape === m[0] ? "accent" : ""}" data-dshape="${m[0]}" ${off}><span style="font-size:24px">${m[1]}</span> ${m[2]}</button>`).join("")}</div>`;
     if (l.shape === "text") h += `<input class="field" style="margin-top:12px" maxlength="14" placeholder="A word to write" value="${esc(l.text)}" data-dtext ${off}>`;
   }
-  h += `<div class="dlabel">Colours</div><div class="pills">${modes.map(m => `<button class="pill ${l.mode === m[0] ? "accent" : ""}" data-dmode="${m[0]}" ${off}>${m[1]}</button>`).join("")}</div>`;
+  h += `<div class="dlabel">Colors</div><div class="pills">${modes.map(m => `<button class="pill ${l.mode === m[0] ? "accent" : ""}" data-dmode="${m[0]}" ${off}>${m[1]}</button>`).join("")}</div>`;
   if (l.mode === "colour")
-    h += `<div class="swatches" style="margin-top:14px">${DISCO_COLOURS.map(c => `<div class="swatch ${l.colour.toUpperCase() === c ? "on" : ""}" style="background:${c}" data-dcolour="${c}"></div>`).join("")}<label class="swatch" style="background:conic-gradient(red,yellow,lime,cyan,blue,magenta,red);display:grid;place-items:center" title="Any colour"><input type="color" value="${esc(l.colour)}" data-dpick style="opacity:0;width:1px;height:1px" ${off}></label></div>`;
+    h += `<div class="swatches" style="margin-top:14px">${DISCO_COLOURS.map(c => `<div class="swatch ${l.colour.toUpperCase() === c ? "on" : ""}" style="background:${c}" data-dcolour="${c}"></div>`).join("")}<label class="swatch" style="background:conic-gradient(red,yellow,lime,cyan,blue,magenta,red);display:grid;place-items:center" title="Any color"><input type="color" value="${esc(l.colour)}" data-dpick style="opacity:0;width:1px;height:1px" ${off}></label></div>`;
   h += `<div class="dlabel">Speed <span>${pct(l.speed)}</span></div><input type="range" class="slider" min="0" max="100" value="${Math.round(l.speed * 100)}" data-drange="speed" ${off}>
     <div style="font-size:20px;color:var(--muted);margin-top:6px">The beams are faint in clear air. A smoke machine's haze makes them blaze.</div></div>`;
   return h;
@@ -728,7 +1310,7 @@ const houseOpen = new Set((() => { try { return JSON.parse(localStorage.getItem(
 const lastStation = {};
 function drawHouse() {
   if (houseBusy) return;
-  let html = `<div class="section">Whole house${S.host ? '' : ' (the host sets it)'}</div><div class="card"><div class="dlabel" style="margin-top:0">Lighting</div><div class="pills">${[['day', 'Day', I.sun], ['dusk', 'Dusk', I.sun], ['night', 'Night', I.moon], ['eerie', 'Eerie', I.moon]].map(m => `<button class="pill ${S.mood === m[0] ? 'accent' : ''}" data-mood="${m[0]}" ${S.host ? '' : 'disabled'}>${m[2]} ${m[1]}</button>`).join('')}</div>`;
+  let html = `<div class="section">Whole house${S.host ? '' : ' (the host sets it)'}</div><div class="card"><div class="dlabel" style="margin-top:0">Lighting</div><div class="pills">${[['auto', 'By the clock', I.sun], ['day', 'Day', I.sun], ['dusk', 'Dusk', I.sun], ['night', 'Night', I.moon], ['eerie', 'Eerie', I.moon]].filter(m => m[0] !== 'auto' || S.dayNight).map(m => `<button class="pill ${(S.moodHeld || (S.dayNight ? 'auto' : S.mood)) === m[0] ? 'accent' : ''}" data-mood="${m[0]}" ${S.host ? '' : 'disabled'}>${m[2]} ${m[1]}</button>`).join('')}</div>${S.dayNight ? `<div class="dlabel">${S.moodHeld ? 'Held until you choose By the clock.' : 'A day and a night in each hour. It is ' + (S.dayWord || S.mood) + ' now.'}</div>` : ''}`;
   html += `<div class="dlabel">TV</div><div class="pills"><button class="pill" id="hTvOff">${I.tv} TV off</button><button class="pill" id="hAllOff">Everything off</button><button class="pill" id="hGo">${I.music} Radios and TV</button></div>`;
   const mess = S.mess || { paint: 0, confetti: 0 };
   const messText = mess.paint || mess.confetti ? `${mess.paint} paint splash${mess.paint === 1 ? '' : 'es'} and ${mess.confetti} bit${mess.confetti === 1 ? '' : 's'} of confetti round the house` : 'The house is clean.';
@@ -806,7 +1388,7 @@ function drawAdmin() {
   let html = '';
   if (S.inRoom) {
     const others = S.players.filter(p => !p.me);
-    html += `<div class="section">People in the room</div>` + (others.map(p => `<div class="row">${avatar(p.name)}<div class="meta"><b>${esc(p.name)}</b></div><button class="pill" data-kick="${esc(p.name)}">${I.kick} Send out</button><button class="pill bad" data-ban="${esc(p.name)}">${I.ban} Ban</button></div>`).join('') || `<div class="empty">Nobody else is here.</div>`);
+    html += `<div class="section">People in the room</div>` + (others.map(p => `<div class="row">${avatar(p.name)}<div class="meta"><b>${esc(p.name)}</b></div><button class="pill ${(S.muted || []).includes(p.name) ? 'accent' : ''}" data-mute="${esc(p.name)}" aria-pressed="${(S.muted || []).includes(p.name)}">${I.mute} ${(S.muted || []).includes(p.name) ? 'Muted' : 'Mute'}</button><button class="pill" data-kick="${esc(p.name)}">${I.kick} Send out</button><button class="pill bad" data-ban="${esc(p.name)}">${I.ban} Ban</button></div>`).join('') || `<div class="empty">Nobody else is here.</div>`);
     if (S.banned.length) html += `<div class="section">Banned</div>` + S.banned.map(n => `<div class="row">${avatar(n)}<div class="meta"><b>${esc(n)}</b><span>Their computer can't come back, under any name, while this room is open</span></div><button class="pill" data-unban="${esc(n)}">Let back in</button></div>`).join('');
   }
   // the book of who is who: each name belongs to the computer that first came in with it
@@ -820,6 +1402,7 @@ function drawAdmin() {
       (p.me ? '' : `<button class="pill" data-forget="${esc(p.print)}" data-fname="${esc(p.name)}" aria-label="Forget ${esc(p.name)}'s computer">Forget computer</button>`) + `</div>`;
   }).join('') || `<div class="empty">Nobody has been in yet.</div>`;
   $('#adminBody').innerHTML = html;
+  $$('#adminBody [data-mute]').forEach(b => b.onclick = async () => said(await api('muteperson', { name: b.dataset.mute, on: !(S.muted || []).includes(b.dataset.mute) })));
   $$('#adminBody [data-kick]').forEach(b => b.onclick = () => confirmSheet(`Send ${b.dataset.kick} out of the room?`, 'They can come back in with the invite code.', 'Send out', async () => said(await api('kick', { name: b.dataset.kick, ban: false }))));
   $$('#adminBody [data-ban]').forEach(b => b.onclick = () => confirmSheet(`Ban ${b.dataset.ban}?`, 'They\'re sent out, and their computer can\'t come back in under any name while this room is open.', 'Ban', async () => said(await api('kick', { name: b.dataset.ban, ban: true }))));
   $$('#adminBody [data-unban]').forEach(b => b.onclick = () => api('unban', { name: b.dataset.unban }));
@@ -827,7 +1410,7 @@ function drawAdmin() {
   $$('#adminBody [data-forget]').forEach(b => b.onclick = () => confirmSheet(`Forget ${b.dataset.fname}'s computer?`, `The name ${b.dataset.fname} is free again: the next computer to come in as ${b.dataset.fname} becomes ${b.dataset.fname} here, and gets their money. This can't be undone.`, 'Forget', async () => said(await api('forgetperson', { print: b.dataset.forget }))));
 }
 // ------------------------------------------------------------------ wallet and groceries
-const money = p => '£' + Number(p || 0).toLocaleString('en-GB', { minimumFractionDigits: 2, maximumFractionDigits: 2 });      // (£1,000,033.50: thousands grouped)
+const money = p => '¢' + Number(p || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });      // (¢1,000,033.50: thousands grouped)
 // what came in and went out today (the game says how "today" is written in the log)
 function todayMoney() {
   const w = S.wallet, day = w.today || '';
@@ -873,13 +1456,13 @@ function sendMoney(to = null, was = {}) {
   }
   const who = people.find(p => p.name === to);
   sheet(`<div class="payto">${avatar(to)}<div><h3>Send money to ${esc(to)}</h3><span>${who && who.ai ? 'AI companion · ' : ''}you have ${money(w.balance)}</span></div></div>
-    <div class="payamount"><span>£</span><input id="payAmt" inputmode="decimal" autocomplete="off" placeholder="0.00" aria-label="How much to send, in pounds" value="${was.amount ? was.amount.toFixed(2) : ''}"></div>
-    <div class="pills payquick">${[5, 10, 20, 50, 100, 1000].map(v => `<button class="pill" data-amt="${v}">£${v.toLocaleString('en-GB')}</button>`).join('')}</div>
+    <div class="payamount"><span>¢</span><input id="payAmt" inputmode="decimal" autocomplete="off" placeholder="0.00" aria-label="How much to send, in coins" value="${was.amount ? was.amount.toFixed(2) : ''}"></div>
+    <div class="pills payquick">${[5, 10, 20, 50, 100, 1000].map(v => `<button class="pill" data-amt="${v}">¢${v.toLocaleString('en-US')}</button>`).join('')}</div>
     <input id="payNote" class="field" maxlength="80" placeholder="What it's for (optional)" aria-label="A note with it (optional)" value="${esc(was.note || '')}">
     <div class="paysay" id="paySay" role="status"></div>
     <div class="pills"><button class="pill accent" id="paySend" disabled>Send</button><button class="pill" id="payBack">${people.length > 1 ? 'Someone else' : 'Cancel'}</button></div>`);
   const amt = $('#payAmt'), note = $('#payNote'), btn = $('#paySend'), say = $('#paySay');
-  const amountNow = () => { const v = parseFloat(String(amt.value).replace(/[£,\s]/g, '')); return isFinite(v) ? Math.round(v * 100) / 100 : 0; };
+  const amountNow = () => { const v = parseFloat(String(amt.value).replace(/[¢£$,\s]/g, '')); return isFinite(v) ? Math.round(v * 100) / 100 : 0; };
   const update = () => {
     const v = amountNow(), short = v > S.wallet.balance + 0.001;
     btn.disabled = !(v >= 0.01) || short;
@@ -941,7 +1524,7 @@ function drawShop() {
       : [...new Set(S.shop.map(i => i.kind))].map(k => ({ title: KIND_NAMES[k] || k, items: S.shop.filter(i => i.kind === k) }));
     const row = i => `<div class="row grocery" data-g="${i.id}" data-n="${esc(i.name.toLowerCase())}"><div class="dot" style="background:${i.colour}"></div><div class="meta"><b>${esc(i.name[0].toUpperCase() + i.name.slice(1))}</b><span>${money(i.price)}${i.uses > 1 ? ' · enough for ' + i.uses + ' meals' : ''}${i.xmas ? ' · Christmas' : ''}</span></div><div class="stepper"><button data-d="-1" aria-label="One fewer ${esc(i.name)}">−</button><b>0</b><button data-d="1" aria-label="One more ${esc(i.name)}">+</button></div></div>`;
     $('#shopBody').innerHTML = `<div class="card" style="font-size:24px;color:var(--muted)">Brought to the front door in a crate a few moments after you order. Everything here is on the supermarket's shelves too.</div>`
-      + `<input id="shopFind" class="field" type="search" placeholder="Find something (${S.shop.length} things)" aria-label="Find something in the shop" style="width:100%;box-sizing:border-box;font-size:26px;padding:14px 18px;margin:6px 0 4px;border-radius:18px;border:none">`
+      + `<input id="shopFind" class="field" type="search" placeholder="Find something (${S.shop.length} things)" aria-label="Find something in the store" style="width:100%;box-sizing:border-box;font-size:26px;padding:14px 18px;margin:6px 0 4px;border-radius:18px;border:none">`
       + groups.map(g => `<div class="aisle"><div class="section">${esc(g.title)}</div>${g.items.map(row).join('')}</div>`).join('') + '<div style="height:150px"></div>';
     const find = $('#shopFind');
     find.oninput = () => {
@@ -961,8 +1544,8 @@ function drawShop() {
   drawBasket();
 }
 // ------------------------------------------------------------------ the Home store: the builder's catalogue, delivered in boxes
-const CAT_NAMES = { seating: 'Seating', tables: 'Tables', storage: 'Storage', beds: 'Beds', lights: 'Lights', decor: 'Decor', frames: 'Frames and mirrors', plants: 'Plants', kitchen: 'Kitchen', bathroom: 'Bathroom', electronics: 'Electronics', games: 'Games', toys: 'Toys', fitness: 'Fitness', outdoor: 'Garden', seasonal: 'Seasonal', street: 'Street' };
-const CAT_ORDER = ['seating', 'tables', 'storage', 'beds', 'lights', 'decor', 'frames', 'plants', 'kitchen', 'bathroom', 'electronics', 'games', 'toys', 'fitness', 'outdoor', 'seasonal', 'street'];
+const CAT_NAMES = { seating: 'Seating', tables: 'Tables', storage: 'Storage', beds: 'Beds', lights: 'Lights', decor: 'Decor', frames: 'Frames and mirrors', plants: 'Plants', kitchen: 'Kitchen', bathroom: 'Bathroom', electronics: 'Electronics', games: 'Games', toys: 'Toys', fitness: 'Fitness', outdoor: 'Outdoors', park: 'Skate park', seasonal: 'Seasonal', street: 'Street' };
+const CAT_ORDER = ['seating', 'tables', 'storage', 'beds', 'lights', 'decor', 'frames', 'plants', 'kitchen', 'bathroom', 'electronics', 'games', 'toys', 'fitness', 'outdoor', 'park', 'seasonal', 'street'];
 const cart = {};
 let STORE = null;
 async function drawStore() {
@@ -971,7 +1554,7 @@ async function drawStore() {
     STORE = await api('store');
     const cats = [...new Set(STORE.items.map(i => i.cat))].sort((a, b) => ((CAT_ORDER.indexOf(a) + 99) % 99) - ((CAT_ORDER.indexOf(b) + 99) % 99));
     const row = i => `<div class="row ware" data-w="${esc(i.id)}" data-n="${esc(i.name.toLowerCase())}"><img class="pic" loading="lazy" alt="" src="/thumb/${encodeURIComponent(i.m)}.png?t=${T}" onerror="this.style.visibility='hidden'"><div class="meta"><b>${esc(i.name[0].toUpperCase() + i.name.slice(1))}</b><span>${money(i.price)} · ${i.box === 'build' ? 'flat-packed: you build it' : 'boxed'}</span></div><div class="stepper"><button data-d="-1" aria-label="One fewer ${esc(i.name)}">−</button><b>0</b><button data-d="1" aria-label="One more ${esc(i.name)}">+</button></div></div>`;
-    $('#storeBody').innerHTML = `<div class="card" style="font-size:24px;color:var(--muted)">Everything in the house's catalogue. It comes in a box to the front door (your own, if you have a house on the street). Carry or drag the box into the room, point at it and press E to build or unpack it there.</div>`
+    $('#storeBody').innerHTML = `<div class="card" style="font-size:24px;color:var(--muted)">Everything in the house's catalog. It comes in a box to the front door (your own, if you have a house on the street). Carry or drag the box into the room, point at it and press E to build or unpack it there.</div>`
       + `<input id="storeFind" class="field" type="search" placeholder="Find something (${STORE.items.length} things)" aria-label="Find something in the Home store" style="width:100%;box-sizing:border-box;font-size:26px;padding:14px 18px;margin:6px 0 4px;border-radius:18px;border:none">`
       + cats.map(c => `<div class="aisle"><div class="section">${esc(CAT_NAMES[c] || c)}</div>${STORE.items.filter(i => i.cat === c).map(row).join('')}</div>`).join('') + '<div style="height:150px"></div>';
     const find = $('#storeFind');
@@ -1013,11 +1596,14 @@ function drawStoreBar() {
 // the host gives a friend rooms or a house of their own
 async function propertySheet(print, name) {
   const r = await api('places');
-  const mine = (r.owners || []).find(o => o.print === print) || { rooms: [], plots: [] };
-  const owner = id => { const [k, v] = [id.slice(0, id.indexOf(':')), id.slice(id.indexOf(':') + 1)]; return (r.owners || []).find(o => (k === 'plot' ? o.plots : o.rooms).includes(v)); };
-  const has = id => { const v = id.slice(id.indexOf(':') + 1); return (id.startsWith('plot:') ? mine.plots : mine.rooms).includes(v); };
+  const mine = (r.owners || []).find(o => o.print === print) || { rooms: [], plots: [], towns: [] };
+  // (a place's kind is before its colon: room, plot or town; each owner keeps a list of each)
+  const listOf = (o, id) => (o[id.slice(0, id.indexOf(':')) + 's'] || []);
+  const owner = id => { const v = id.slice(id.indexOf(':') + 1); return (r.owners || []).find(o => listOf(o, id).includes(v)); };
+  const has = id => listOf(mine, id).includes(id.slice(id.indexOf(':') + 1));
+  let group = null;
   sheet(`<h3>${esc(name)}'s own places</h3><p style="font-size:22px;color:var(--muted)">In these, ${esc(name)} has build mode: moving, adding and painting what is there (new things are paid from their bank). They can't change a room's size or shape.</p>`
-    + r.places.map(p => { const o = owner(p.id); return `<div class="row"><div class="meta"><b>${esc(p.name)}</b>${o && o.print !== print ? `<span>${esc(o.name)}'s now</span>` : ''}</div><div class="toggle ${has(p.id) ? 'on' : ''}" data-place="${esc(p.id)}" role="switch" aria-label="${esc(p.name)}"></div></div>`; }).join(''));
+    + r.places.map(p => { const o = owner(p.id); const head = p.group && p.group !== group ? `<h4 style="font-size:24px;margin:26px 0 6px">${esc(p.group)}</h4>` : ''; group = p.group; return head + `<div class="row"><div class="meta"><b>${esc(p.name)}</b>${o && o.print !== print ? `<span>${esc(o.name)}'s now</span>` : ''}</div><div class="toggle ${has(p.id) ? 'on' : ''}" data-place="${esc(p.id)}" role="switch" aria-label="${esc(p.name)}"></div></div>`; }).join(''));
   $$('#sheet [data-place]').forEach(t => t.onclick = async () => {
     const on = !t.classList.contains('on');
     const res = await api('setplace', { print, name, place: t.dataset.place, on });
@@ -1026,7 +1612,7 @@ async function propertySheet(print, name) {
   });
 }
 function confirmSheet(title, body, verb, yes) {
-  sheet(`<h3>${esc(title)}</h3><p style="font-size:24px;color:var(--muted)">${esc(body)}</p><div class="pills"><button class="pill bad" id="cfYes">${esc(verb)}</button><button class="pill" id="cfNo">Cancel</button></div>`);
+  sheet(`<h2>${esc(title)}</h2><p style="font-size:24px;color:var(--muted)">${esc(body)}</p><div class="pills"><button class="pill bad" id="cfYes">${esc(verb)}</button><button class="pill" id="cfNo">Cancel</button></div>`);
   $('#cfNo').onclick = closeSheet;
   $('#cfYes').onclick = () => { closeSheet(); yes(); };
 }
@@ -1037,7 +1623,7 @@ async function drawSettings() {
   const photos = (await api('gallery')).filter(x => x.kind === 'photo').slice(0, 6);
   let html = `<div class="section">Theme</div><div class="themes">${THEMES.map(t => `<div class="themepick ${st.theme === t[0] ? 'on' : ''}" data-theme-pick="${t[0]}" style="background:${t[2]};color:${t[3]}">${t[1]}</div>`).join('')}</div>`;
   html += `<div class="section">Wallpaper</div><div class="walls">${Object.keys(WALLPAPERS).map(w => `<div class="wallpick ${st.wallpaper === w ? 'on' : ''}" data-wall="${w}" style="background:${WALLPAPERS[w]}"></div>`).join('')}${photos.map(p => `<div class="wallpick ${st.wallpaper === p.file ? 'on' : ''}" data-wall="${esc(p.file)}" style="background-image:url('/media/${encodeURIComponent(p.file)}?t=${T}')"></div>`).join('')}</div>`;
-  html += `<div class="section">Case colour</div><div class="swatches">${CASES.map(c => `<div class="swatch ${st.caseColour === c ? 'on' : ''}" data-case="${c}" style="background:${c}"></div>`).join('')}</div>`;
+  html += `<div class="section">Case color</div><div class="swatches">${CASES.map(c => `<div class="swatch ${st.caseColour === c ? 'on' : ''}" data-case="${c}" style="background:${c}"></div>`).join('')}</div>`;
   html += `<div class="section">Ringtone</div><div class="pills">${S.ringtones.map(r => `<button class="pill ${st.ringtone === r ? 'accent' : ''}" data-ring="${r}">${r[0].toUpperCase() + r.slice(1)}</button>`).join('')}</div>`;
   html += `<div class="section">Home screen</div>${[['clock', 'Clock'], ['money', 'Bank balance'], ['weather', 'Outside'], ['now', 'Now playing'], ['people', 'Who\'s here']].map(w => `<div class="row"><div class="meta"><b>${w[1]}</b></div><div class="toggle ${st.widgets.includes(w[0]) ? 'on' : ''}" data-widget="${w[0]}"></div></div>`).join('')}`;
   html += `<div class="section">Notifications</div><div class="row"><div class="meta"><b>Do not disturb</b><span>No sounds or banners; calls go to missed</span></div><div class="toggle ${st.doNotDisturb ? 'on' : ''}" id="dnd"></div></div>`;
@@ -1060,6 +1646,10 @@ function draw() {
   if (screen === 'phoneapp') drawPeople();
   if (screen === 'profile') drawProfile();
   if (screen === 'music') drawMusic();
+  if (screen === 'myradio') drawRadio();
+  if (screen === 'pets') drawPets();
+  if (screen === 'hearts') drawHearts();
+  if (screen === 'guide') drawGuide();
   if (screen === 'house') drawHouse();
   if (screen === 'wallet') drawWallet();
   if (screen === 'shop') drawShop();

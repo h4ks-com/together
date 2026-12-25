@@ -32,6 +32,22 @@ namespace Together.Town
                     var (c, h) = r.kind == "tram" ? (p + Vector3.up * 1.95f, new Vector3(1.2f, 1.3f, 0.8f)) : r.kind == "boat" ? (p + Vector3.up * 1.0f, new Vector3(1.24f, 1.2f, 0.8f)) : (p + Vector3.down * 2.6f, new Vector3(1.2f, 1.25f, 1.4f));
                     int n = Physics.OverlapBoxNonAlloc(c, h, b, q, ~0, QueryTriggerInteraction.Ignore);
                     for (int i = 0; i < n; i++) if (b[i].GetComponentInParent<Craft>() == null && b[i].GetComponentInParent<FirstPersonController>() == null && !(end && b[i].transform.root != null && b[i].GetComponentInParent<LODGroup>() != null)) { hit++; string nm = b[i].transform.parent != null ? b[i].transform.parent.name + "/" + b[i].name : b[i].name; if (!what.Contains(nm) && what.Length < 160) { what += nm + " "; where += PlanDoc.Plan(p).ToString("0"); string fan = ""; for (float hx = 0.2f; hx <= 1.01f; hx += 0.2f) { fan += $" w{hx:0.0}:"; for (int lv = 0; lv < 5; lv++) { var cc = c + Vector3.up * h.y * (lv / 2f - 1) * 0.9f; fan += Physics.OverlapBox(cc, new Vector3(h.x * hx, 0.05f, h.z), q).Any(k => k == b[i]) ? "x" : "-"; } } Debug.Log($"[LineTest] dbg {b[i].GetType().Name} convex {(b[i] as MeshCollider)?.convex} bounds {b[i].bounds} at {p} fwd {f} colliders on it {b[i].GetComponents<Collider>().Length} mesh {(b[i] as MeshCollider)?.sharedMesh?.name}{fan}"); } break; }
+                    if (n > 0 && r.kind == "boat" && b.Take(n).Any(k => k is TerrainCollider || Together.World.Ground.Is(k)) && hit < 4)
+                    {
+                        // (the ground across the boat's way here: every 25 cm out to 2 m each side, and whether the map has it as canal)
+                        var side = Vector3.Cross(Vector3.up, f.normalized); string across = "";
+                        for (float o = -2f; o <= 2.01f; o += 0.25f) { var w = p + side * o; var pl = PlanDoc.Plan(w); across += $" {o:0.00}:{Together.World.Ground.Height(pl):0.00}{(t.Land.At(pl) <= TownPlan.BedCut + 0.01f ? "c" : "")}"; }
+                        Debug.Log($"[LineTest] boat at {PlanDoc.Plan(p):0.00} (water {p.y:0.00}, the hull's box from {c.y - h.y:0.00}): the ground across it{across}");
+                        // (and what is solid of the ground's own tiles round it, straight down every 25 cm along and across)
+                        foreach (var k in b.Take(n).Where(k => k is TerrainCollider))
+                        {
+                            string grid = "";
+                            for (float u = -1.5f; u <= 1.51f; u += 0.25f) { grid += $"\n   along {u:+0.00;-0.00}:"; for (float o = -1.5f; o <= 1.51f; o += 0.25f) { var w = p + side * o + f.normalized * u; grid += k.Raycast(new Ray(w + Vector3.up * 20, Vector3.down), out var hh, 40) ? $" {hh.point.y:0.0}" : "   ."; } }
+                            grid += "\n  and small boxes (20 cm, at the ground's height -0.2) that overlap it, by world z:";
+                            for (float z = p.z - 1.5f; z <= p.z + 1.51f; z += 0.125f) { grid += $"\n   z {z:0.000}:"; for (float x = p.x - 1f; x <= p.x + 1.01f; x += 0.25f) grid += Physics.OverlapBox(new Vector3(x, -0.2f, z), new Vector3(0.05f, 0.3f, 0.05f), Quaternion.identity, ~0, QueryTriggerInteraction.Ignore).Contains(k) ? " x" : " ."; }
+                            var tc = (TerrainCollider)k; Debug.Log($"[LineTest] {k.name} at {k.transform.position} size {tc.terrainData.size}; world z here {p.z:0.00}; solid squares around the boat (height, or . for none):{grid}");
+                        }
+                    }
                     if (r.kind == "boat" && g > TownPlan.Sea - 0.55f) shallow++; if (r.kind == "tram" && g > p.y - 0.01f) { poke++; if (pokes.Length < 60) pokes += $"{PlanDoc.Plan(p):0} {g - p.y:0.00} "; } if (r.kind == "cable" && !end) { low = Mathf.Min(low, p.y - 3.9f - g); high = Mathf.Max(high, p.y - 3.65f - g); }
                 }
                 Say(hit == 0 && shallow == 0 && poke == 0 && (r.kind != "cable" || low > 0.2f), $"{r.id}: {r.length:0} m, {r.Period / 60:0.0} minutes round, stops {string.Join(", ", r.stops.Select(x => x.name))}; touches {hit} ({what}{where}), shallow {shallow}, ground through the rails {poke} {pokes}" + (r.kind == "cable" ? $"; floor {low:0.0} to {high:0.0} m above the ground" : ""));

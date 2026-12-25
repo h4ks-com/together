@@ -30,9 +30,9 @@ namespace Together.AI
             Fn("follow", "Follow a person wherever they go, until you stay or go somewhere else.", ("person", "their name")),
             Fn("stay", "Stop following or walking; stay where you are."),
             Fn("watch", "Go near a person and watch what they are doing (tells you what you see).", ("person", "their name")),
-            Fn("explore", "Wander to a room (one you haven't visited lately if you don't name one) and look round it.", ("room", "a room's name, or empty to choose for you")),
-            Fn("look_around", "Look round the room you are in: everything and everyone in it."),
-            Fn("examine", "Look closely at a thing or person: what it is, its size and colour, what it's doing.", ("target", "its name")),
+            Fn("explore", "Wander to a room (one you haven't visited lately if you don't name one) and look around it.", ("room", "a room's name, or empty to choose for you")),
+            Fn("look_around", "Look around the room you are in: everything and everyone in it."),
+            Fn("examine", "Look closely at a thing or person: what it is, its size and color, what it's doing.", ("target", "its name")),
             Fn("sit_on", "Walk to a seat (sofa, chair, bed, stool...) and sit on it.", ("seat", "the seat's name")),
             Fn("stand_up", "Stand up."),
             Fn("look_at", "Turn to look at a person or thing.", ("target", "its name")),
@@ -51,6 +51,7 @@ namespace Together.AI
             Fn("sleep", "Go to your bed and sleep. Only when somebody asks you to go to bed, or when nobody is about and you feel sleepy."),
             Fn("remember", "Keep something in memory for good (it will still be there another day).", ("note", "what to remember, as one sentence")),
             Fn("recall", "Search everything you have ever kept in memory or lived through, by what it was about.", ("about", "what you are trying to remember")),
+            Fn("how_to", "Look up, in the game's own guide, how something in this world is done (making friends with an animal, fishing, cooking, elevators, building, the store, flying): for when someone asks you how, or you don't know yourself.", ("about", "what you want to know how to do, in a few words")),
         };
 
         async Task<string> DoMore(string name, JObject a)
@@ -72,7 +73,7 @@ namespace Together.AI
                     return $"you are following {t.name} now, wherever they go, until you stay or go somewhere else";
                 }
                 case "stay":
-                    _follow = null;
+                    _follow = null; TubeOff("she stays"); SailOff("she stays");
                     var stopping = _walk; _walk = null; _corners = null;
                     stopping?.TrySetResult("you stopped");
                     return "you stay where you are";
@@ -104,9 +105,9 @@ namespace Together.AI
                 }
                 case "look_around":
                 {
-                    if (Time.time - _lookedAt < 25f && _lookedIn == RoomOf(_me.transform.position)) return "you have only just looked round here: nothing has changed. Do something else.";
+                    if (Time.time - _lookedAt < 25f && _lookedIn == RoomOf(_me.transform.position)) return "you have only just looked around here: nothing has changed. Do something else.";
                     var text = LookAroundText();
-                    await SeeThroughMyEyes($"the {RoomOf(_me.transform.position)}, as you look round it", null);
+                    await SeeThroughMyEyes($"the {RoomOf(_me.transform.position)}, as you look around it", null);
                     return text + PictureComing();
                 }
 
@@ -260,7 +261,7 @@ namespace Together.AI
                     _busy = false;
                     _energy = Mathf.Max(0f, _energy - 0.01f * reps);
                     _bored = Mathf.Max(0f, _bored - 0.4f);
-                    return $"you did {reps} lifts with the {Nice(hands.HeldLabel ?? "weight")} (you are still holding it)";
+                    return $"you did {reps} elevators with the {Nice(hands.HeldLabel ?? "weight")} (you are still holding it)";
                 }
                 case "slap":
                 {
@@ -301,6 +302,8 @@ namespace Together.AI
                     return Remember(Arg("note"));
                 case "recall":
                     return await RecallFor(Arg("about"));
+                case "how_to":
+                    return Together.UI.HelpBook.Answer(Arg("about"));
 
                 case "wait":
                 {
@@ -314,13 +317,18 @@ namespace Together.AI
             if (name == "eat") return await Eat(Arg("food"));
             if (name == "kitchen_look") return KitchenLook();
             if (SwimToolNames.Contains(name)) return await DoSwim(name, a);
+            if (name == "take_underground") return await DoUnderground(a);
+            if (name == "take_ferry") return await DoFerry(a);
             if (CraftToolNames.Contains(name)) return await DoCraft(name, a);
             if (RideToolNames.Contains(name)) return await DoRide(name, a);
+            if (TrickToolNames.Contains(name)) return await DoTricks(name, a);
             if (BagToolNames.Contains(name)) return await DoBag(name, a);
+            if (WearToolNames.Contains(name)) return await DoWear(name, a);      // (Together.Wear.Wearables)
             if (MoveToolNames.Contains(name)) return await DoMove(name, a);
             if (StorageToolNames.Contains(name)) return await DoStorage(name, a);
             if (GameToolNames.Contains(name)) return await DoGames(name, a);
             if (RestaurantToolNames.Contains(name)) return await DoRestaurant(name, a);
+            if (HeartToolNames.Contains(name)) return await DoHearts(name, a);
             // a gesture or a feeling asked for by its own name
             string n = name.ToLowerInvariant().Replace(' ', '_');
             if (Emotes.Contains(n) || Poses.Contains(n)) return await DoMore("gesture", new JObject { ["kind"] = n });
@@ -389,7 +397,7 @@ namespace Together.AI
             var me = _me.transform.position;
             string room = RoomOf(me);
             _lookedAt = Time.time; _lookedIn = room;
-            var sb = new StringBuilder($"You look round the {room}. ");
+            var sb = new StringBuilder($"You look around the {room}. ");
             var here = ThingsIn(room).OrderBy(t => t.dist).Take(28).ToList();
             foreach (var t in here) if (!_named.ContainsKey(t.name)) _named[t.name] = t;
             if (here.Count == 0) sb.Append("It is empty. ");
@@ -434,7 +442,7 @@ namespace Together.AI
                 int at = id.IndexOf('@');
                 string model = at < 0 ? id : id.Substring(0, at);
                 if (_catalogue.TryGetValue(model, out var info)) sb.Append($"a {info.name.ToLowerInvariant()} ({info.cat}). ");
-                if (at >= 0) sb.Append($"Its colour is {id.Substring(at + 1)}. ");
+                if (at >= 0) sb.Append($"Its color is {id.Substring(at + 1)}. ");
                 sb.Append("Someone put it here (it didn't come with the house). ");
             }
             else if (t.placed != null) sb.Append("part of the house's own furniture. ");

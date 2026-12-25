@@ -15,7 +15,9 @@ namespace Together.Games
     {
         public Placed placed;
         public GunSpec gun;              // null for a cue
-        public bool IsCue => gun == null;
+        /// <summary>A fishing rod (see Fishing): neither a cue nor a gun.</summary>
+        public bool rod;
+        public bool IsCue => gun == null && !rod;
 
         /// <summary>The model's box in its own space (worked out once).</summary>
         public Bounds Local { get; private set; }
@@ -142,6 +144,7 @@ namespace Together.Games
             if (t == null) return;
             Current = null;
             CueLine = null;
+            if (t.rod) Fishing.Dropped(t);
             Hands.ToolRight = Hands.ToolLeft = null;
             FirstPersonController.LookLocked = false;
             t.transform.SetPositionAndRotation(pos, rot);
@@ -170,7 +173,8 @@ namespace Together.Games
                     ? floor.point : me.transform.position + Quaternion.Euler(0, yaw, 0) * Vector3.forward * 0.6f;
             }
             // a cue lies across in front of me; a gun lies on its side, pointing away
-            var rot = t.IsCue ? Quaternion.Euler(0, yaw, 0) : Quaternion.Euler(0, yaw, 0) * Quaternion.Euler(0, 0, 90);
+            // (a rod lies along the way I face, the reel underneath)
+            var rot = t.IsCue ? Quaternion.Euler(0, yaw, 0) : t.rod ? Quaternion.Euler(0, yaw, 0) * Quaternion.FromToRotation(Fishing.Of(t).Axis, Vector3.forward) : Quaternion.Euler(0, yaw, 0) * Quaternion.Euler(0, 0, 90);
             var lb = t.Local;
             var centre = rot * lb.center;
             // its lowest point on the spot: the lowest corner of its box once turned
@@ -202,11 +206,17 @@ namespace Together.Games
             if (!CueLine.HasValue) _eyeUp = _eyeUp <= 0 ? eyeUp : Mathf.Lerp(_eyeUp, eyeUp, 1f - Mathf.Exp(-2f * Time.deltaTime));
             var yawRot = Quaternion.Euler(0, me.Yaw, 0);
             var eyes = me.transform.position + Vector3.up * (_eyeUp > 0 ? _eyeUp : me.eyeHeight);
-            var look = yawRot * Quaternion.Euler(me.head.eulerAngles.x, 0, 0);
+            // (how far up or down I look: my own view's, not the camera's when the cinematic one has the picture)
+            var look = yawRot * Quaternion.Euler(me.Cine ? me.Pitch : me.head.eulerAngles.x, 0, 0);
             var t = Current;
             Hands.ToolNoBend = false;
             Hands.ToolLeftGrip = 0.85f;
-            if (t.IsCue)
+            if (t.rod)
+            {
+                Fishing.Pose(t, me, eyes, _eyeUp > 0 ? _eyeUp : me.eyeHeight, yawRot, out var rh, out var ra, out var lh, out var la);
+                Hands.ToolRight = rh; Hands.ToolRightAlong = ra; Hands.ToolLeft = lh; Hands.ToolLeftAlong = la; Hands.ToolNoBend = true;
+            }
+            else if (t.IsCue)
             {
                 var axis = t.TipLocal - t.ButtLocal;
                 if (CueLine.HasValue)
@@ -239,9 +249,12 @@ namespace Together.Games
             else
             {
                 // held out in front, pointing where I look; the fist round the grip, thumb up
-                var hand = eyes + look * new Vector3(0.17f, -0.19f, 0.36f);
+                // aiming, it comes up under the eye; being loaded, it dips and tips over
+                float up = Mathf.SmoothStep(0f, 1f, Aim.Part), dip = Mathf.Sin(PaintGuns.ReloadPart * Mathf.PI);
+                var hand = eyes + look * (Vector3.Lerp(new Vector3(0.17f, -0.19f, 0.36f), new Vector3(0.015f, -0.125f, 0.3f), up) + new Vector3(0.03f, -0.14f, -0.05f) * dip);
                 var aim = PaintGuns.AimPoint(me) - hand;
                 var rot = Quaternion.LookRotation(aim.sqrMagnitude > 0.01f ? aim.normalized : look * Vector3.forward, Vector3.up);
+                if (dip > 0f) rot = rot * Quaternion.Euler(-28f * dip, 0f, 38f * dip);
                 t.transform.SetPositionAndRotation(hand - rot * t.GripLocal, rot);
                 Hands.ToolRight = hand;
                 Hands.ToolRightAlong = rot * Vector3.up;
@@ -346,7 +359,7 @@ namespace Together.Games
             {
                 if (p == null || !p.gameObject.activeInHierarchy) continue;
                 var t = p.GetComponent<Tool>();
-                if (t == null || t == Holder.Current || t.IsCue == forGuns) continue;
+                if (t == null || t == Holder.Current || t.rod || t.IsCue == forGuns) continue;
                 if ((p.transform.position - transform.position).sqrMagnitude > 4f) continue;
                 int i = SlotOf(t);
                 if (i >= 0) yield return (t, i);
@@ -360,6 +373,7 @@ namespace Together.Games
             Vector3 look = by != null && by.LookingAt(out var hit) ? hit.point : transform.position + Vector3.up;
             if (held != null)
             {
+                if (held.rod) { net?.Notice("A fishing rod doesn't hang here: put it down anywhere."); return; }
                 if (held.IsCue == forGuns) { net?.Notice(held.IsCue ? "Cues go on the cue rack." : "Guns go on the gun rack."); return; }
                 var used = new HashSet<int>();
                 foreach (var (_, i) in Hanging()) used.Add(i);

@@ -25,7 +25,7 @@ namespace Together.Town
             var canal = t.Plan.buildings.Where(b => b.style == TownPlan.Style.canal).ToList();
             // neighbours
             int pairs = 0, same = 0; foreach (var b in canal) { var q = t.Plan.At(b.Centre - b.Side * (b.W / 2 + 0.5f)); if (q == null || q == b || q.style != b.style || Mathf.Abs(Mathf.DeltaAngle(q.ang, b.ang)) > 1) continue; pairs++; var x = CanalHouse.Fronts(b); var y = CanalHouse.Fronts(q); if (x[x.Count - 1].gable == y[0].gable || x[x.Count - 1].tint == y[0].tint) same++; }
-            Say(pairs > 50 && same == 0, $"{canal.Count} canal houses, {pairs} times next to each other, {same} with the same gable or colour as the one beside it");
+            Say(pairs > 50 && same == 0, $"{canal.Count} canal houses, {pairs} times next to each other, {same} with the same gable or color as the one beside it");
             if (!Town.Blind) foreach (var (x, y, look) in new[] { (-112f, 780f, 0f), (-84f + 7, 890f, 0f), (-156f - 7, 950f, 180f), (-12f + 7, 1030f, 90f), (60f - 7, 1200f, 180f), (-120f, 741f, -90f) })
             {
                 me.Warp(t.Land.On(new Vector2(x, y), 0.4f)); me.SetLook(look, 0); float t1 = Time.realtimeSinceStartup; yield return new WaitForSeconds(0.5f); while (t.Waiting > 0 && Time.realtimeSinceStartup - t1 < 20) yield return null; float took = Time.realtimeSinceStartup - t1; yield return new WaitForSeconds(1.5f);

@@ -28,12 +28,33 @@ namespace Together.Restaurant
         public static string Fits(StreetDoc.Plot p)
         {
             if (p == null) return "Choose a plot first.";
-            if (p.shop) return "That's the shop's plot.";
+            if (p.shop) return "That's the store's plot.";
             if (p.house != null) return "There's a house on this plot already: take it away first, or put the sign in it.";
             bool ns = p.face == 'N' || p.face == 'S';
             float across = ns ? p.W : p.D, deep = ns ? p.D : p.W;
             if (across < W + 0.5f || deep < D + 2f) return $"The plot is too small for a restaurant ({across:0.#} by {deep:0.#} m; it needs {W + 0.5f:0.#} by {D + 2f:0.#}).";
+            // nothing of somebody's is built over: what stands where the building and its doorstep would go must be moved first
+            // (a plot of the street as it is; a plot only being thought about has no things yet)
+            if (p.id != null && Street.Doc != null && Street.Doc.plots.Any(x => x.id == p.id))
+            {
+                int n = InTheWay(p).Count;
+                if (n > 0) return n == 1 ? "Something is standing where the restaurant would go. Move it off that part of the plot first." : $"{n} things are standing where the restaurant would go. Move them off that part of the plot first.";
+            }
             return null;
+        }
+
+        /// <summary>What stands where the building (and a meter round it) would go on a plot.</summary>
+        public static List<Together.Build.Placed> InTheWay(StreetDoc.Plot p)
+        {
+            var f = FrameOf(p); Vector2 a = f.M(-1f, -1f), b = f.M(W + 1f, D + 1f);
+            float x0 = Mathf.Min(a.x, b.x), x1 = Mathf.Max(a.x, b.x), y0 = Mathf.Min(a.y, b.y), y1 = Mathf.Max(a.y, b.y);
+            var l = new List<Together.Build.Placed>();
+            foreach (var t in Together.Build.Placed.All.Values)
+            {
+                if (t == null || !t.gameObject.activeInHierarchy) continue;
+                var q = PlanDoc.Plan(t.transform.position); if (q.x > x0 && q.x < x1 && q.y > y0 && q.y < y1) l.Add(t);
+            }
+            return l;
         }
 
         /// <summary>(u across the front, v back from it, in metres from the building's front left corner) on the map.</summary>
@@ -66,7 +87,7 @@ namespace Together.Restaurant
         {
             var f = FrameOf(p);
             var d = new PlanDoc { shaftStoreys = 0, shaft = new float[] { 0, 0, 0, 0 }, tag = p.id + "_", next = 1 };
-            d.storeys.Add(new PlanDoc.Storey { id = p.id + "_G", name = "Ground floor", z = 0, h = H });
+            d.storeys.Add(new PlanDoc.Storey { id = p.id + "_G", name = Floors.Name(0), z = 0, h = H });
             string st = d.storeys[0].id;
             bool ns = p.face == 'N' || p.face == 'S';
             void Room(string name, float u0, float v0, float u1, float v1, string floor, string walls)
@@ -265,7 +286,7 @@ namespace Together.Restaurant
 
         static void Place(string id, Vector3 pos, Quaternion rot)
         {
-            if (Resources.Load<GameObject>("Catalogue/" + id) == null) { Debug.LogWarning("[Restaurant] the starter wants a " + id + ", which isn't in the catalogue"); return; }
+            if (Resources.Load<GameObject>("Catalogue/" + id) == null) { Debug.LogWarning("[Restaurant] the starter wants a " + id + ", which isn't in the catalog"); return; }
             string key = HouseLayout.NewKey();
             HouseLayout.Apply(new HouseLayout.State { key = key, id = id, present = true, pos = pos, rot = rot }, true);
             Things.Add(key);

@@ -78,7 +78,7 @@ namespace Together.Cooking
             Say(floating == 0, $"{floating} stocked things are not resting on a shelf");
 
             var cooker = Cooker.All.FirstOrDefault(c => c != null && c.GetComponent<HouseOpenable>() != null) ?? Cooker.All.FirstOrDefault(c => c != null);
-            Say(cooker != null, cooker != null ? $"the cooker is {cooker.name}, key {cooker.Key}, {cooker.RingCount} rings" : "there is no cooker");
+            Say(cooker != null, cooker != null ? $"the stove is {cooker.name}, key {cooker.Key}, {cooker.RingCount} rings" : "there is no stove");
             Say(Sink.All.Count(s => s != null) > 0, $"{Sink.All.Count(s => s != null)} sinks");
             if (cooker == null) { Done(); yield break; }
 
@@ -154,7 +154,7 @@ namespace Together.Cooking
             // ---- washing up
             double had = Wallet.Mine;
             for (int i = 0; i < 3; i++) { Kitchen.Do("scrub", new JObject { ["k"] = plateKey }); yield return null; }
-            Say(!ps.dirty && Wallet.Mine > had, $"three scrubs: the plate is clean, and washing up earned {Food.Money(Wallet.Mine - had)} (now {Food.Money(Wallet.Mine)})");
+            Say(!ps.dirty && Wallet.Mine > had, $"three scrubs: the plate is clean, and washing dishes earned {Food.Money(Wallet.Mine - had)} (now {Food.Money(Wallet.Mine)})");
 
             // ---- left to burn
             string pan2 = Make("cook_pan", cooker.RingPoint(1));

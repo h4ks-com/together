@@ -94,10 +94,10 @@ namespace Together.Cooking
                 Say(sink.Near(v.transform.position), $"{id}: the saucepan at {v.transform.position} counts as in the sink");
                 Kitchen.Do("tap", new JObject { ["s"] = sink.Key, ["on"] = true });
                 yield return new WaitForSeconds(4f);
-                Say(sink.Running && v.S.water > 0.8f, $"{id}: the tap runs and the saucepan fills ({v.S.water:0.00})");
+                Say(sink.Running && v.S.water > 0.8f, $"{id}: the faucet runs and the saucepan fills ({v.S.water:0.00})");
                 Kitchen.Do("tap", new JObject { ["s"] = sink.Key, ["on"] = false });
                 yield return new WaitForSeconds(0.5f);
-                Say(!sink.Running, $"{id}: the tap turns off");
+                Say(!sink.Running, $"{id}: the faucet turns off");
                 Kitchen.Do("tip", new JObject { ["k"] = v.Key, ["to"] = sink.Key });
                 yield return new WaitForSeconds(0.5f);
                 Say(v.S.water < 0.05f, $"{id}: tipped at the sink, the water is poured away ({v.S.water:0.00})");

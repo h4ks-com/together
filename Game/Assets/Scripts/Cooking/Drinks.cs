@@ -35,10 +35,11 @@ namespace Together.Cooking
         static readonly HashSet<string> Extras = new HashSet<string>
         {
             "sugar", "brown_sugar", "honey", "lemon", "lime", "condensed_milk", "cinnamon", "golden_syrup", "varenye", "strawberry_jam",
-            "ice_cream", "cocoa", "double_cream", "milk", "soy_milk", "ginger", "mint", "doce_de_leite", "chocolate_sprinkles",
+            "ice_cream", "cocoa", "double_cream", "milk", "soy_milk", "ginger", "mint", "doce_de_leite", "chocolate_sprinkles", "maple_syrup",
         };
         static readonly HashSet<string> Milky = new HashSet<string> { "milk", "soy_milk", "double_cream", "condensed_milk", "kefir", "custard", "ice_cream" };
         static readonly HashSet<string> Sour = new HashSet<string> { "lemon", "lime", "orange_juice", "apple_juice", "cranberry_juice", "lemonade", "cola", "mors", "guarana", "sparkling_water" };
+        static readonly HashSet<string> Fizzy = new HashSet<string> { "root_beer", "cola", "guarana", "lemonade" };
         static readonly HashSet<string> Coffees = new HashSet<string> { "coffee", "instant_coffee" };
         static readonly HashSet<string> Teas = new HashSet<string> { "tea_bags", "black_tea", "jasmine_tea", "mate_tea" };
 
@@ -56,6 +57,20 @@ namespace Together.Cooking
         }
 
         static Ingredient I(Bit b) => Food.Get(b.id);
+
+        /// <summary>A float: ice cream in something fizzy ("root beer float").</summary>
+        static bool IsFloat(List<(Bit b, Ingredient i)> rest, out Ingredient fizz)
+        {
+            fizz = rest.Select(x => x.i).FirstOrDefault(i => Fizzy.Contains(i.id));
+            return fizz != null && rest.Any(x => x.i.id == "ice_cream");
+        }
+
+        /// <summary>Milk in something sour has curdled (the ice cream of a float has not: that is the point of it).</summary>
+        static bool Curdled(List<(Bit b, Ingredient i)> rest)
+        {
+            bool isFloat = IsFloat(rest, out _);
+            return rest.Any(x => Milky.Contains(x.i.id) && !(isFloat && x.i.id == "ice_cream")) && rest.Any(x => Sour.Contains(x.i.id));
+        }
         static bool Has(this string how, char c) => how != null && how.IndexOf(c) >= 0;
 
         /// <summary>Has this had its hot water (or come out of a teapot, the filter or the machine)?</summary>
@@ -194,9 +209,14 @@ namespace Together.Cooking
 
             // nothing brewed: a cold drink (or milk, warmed)
             var names = rest.Select(x => x.i.id == "milk" && x.b.cook >= 0.8f ? "hot milk" : x.i.name).Distinct().ToList();
-            bool curdled = rest.Any(x => Milky.Contains(x.i.id)) && rest.Any(x => Sour.Contains(x.i.id));
+            bool curdled = Curdled(rest);
             string n;
-            if (rest.Any(x => x.i.id == "milk") && rest.Any(x => x.i.id == "cocoa" || x.i.id == "chocolate")) n = (hot || rest.Any(x => x.b.cook >= 0.8f) ? "hot" : "cold") + " chocolate milk";
+            if (IsFloat(rest, out var fizz))
+            {
+                var others = rest.Where(x => x.i.id != fizz.id && x.i.id != "ice_cream").Select(x => ExtraName(x.i)).Distinct().ToList();
+                n = fizz.name + " float" + (others.Count > 0 ? " with " + Join(others) : "");
+            }
+            else if (rest.Any(x => x.i.id == "milk") && rest.Any(x => x.i.id == "cocoa" || x.i.id == "chocolate")) n = (hot || rest.Any(x => x.b.cook >= 0.8f) ? "hot" : "cold") + " chocolate milk";
             else if (names.Count == 1) n = names[0];
             else n = Join(names);
             if (curdled) n = "curdled " + n;
@@ -213,10 +233,11 @@ namespace Together.Cooking
             if (all.Count == 0) return water ? (hot ? 0.5f : 0.7f) : 0f;
             var brews = all.Where(x => x.i.Brews).ToList();
             var rest = all.Where(x => !x.i.Brews).ToList();
-            bool curdled = rest.Any(x => Milky.Contains(x.i.id)) && rest.Any(x => Sour.Contains(x.i.id));
+            bool curdled = Curdled(rest);
             if (brews.Count == 0)
             {
                 if (curdled) return 0.1f;
+                if (IsFloat(rest, out _)) return water ? 0.7f : 0.9f;
                 float q = rest.Select(x => x.i.id).Distinct().Count() == 1 ? 0.8f : 0.65f;
                 if (rest.Any(x => x.i.id == "milk") && rest.Any(x => x.i.id == "cocoa" || x.i.id == "chocolate")) q = 0.86f;
                 if (water) q -= 0.2f;

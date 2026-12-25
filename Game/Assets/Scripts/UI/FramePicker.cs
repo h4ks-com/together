@@ -19,7 +19,7 @@ namespace Together.UI
     {
         static FramePicker _open;
         /// <summary>Open, or shut by a key press this very moment (which isn't for the menu as well).</summary>
-        public static bool IsOpen => InventoryMenu.IsOpen || _open != null || Time.frameCount - _shut <= 1;
+        public static bool IsOpen => InventoryMenu.IsOpen || _open != null || Time.frameCount - _shut <= 1 || Together.Games.FightHud.Busy;
         static int _shut = -10;
 
         PhotoFrame _frame;
@@ -33,7 +33,7 @@ namespace Together.UI
         volatile string _picked;
         volatile bool _picking, _pickDone;
 
-        static readonly Color Back = new Color(0.16f, 0.04f, 0.15f, 0.96f), Soft = new Color(0.42f, 0.17f, 0.40f, 1f), Hot = new Color(0.86f, 0.20f, 0.56f, 1f), Ink = new Color(1f, 0.92f, 0.98f);
+        static readonly Color Back = Look.Deep, Soft = Look.Tile, Hot = Look.Hot, Ink = Look.Bright;
 
         public static void Open(PhotoFrame frame, int slot)
         {
@@ -61,7 +61,7 @@ namespace Together.UI
                 es.AddComponent<EventSystem>();
                 es.AddComponent<UnityEngine.InputSystem.UI.InputSystemUIInputModule>();
             }
-            var shade = Img(transform, "Shade", new Color(0, 0, 0, 0.35f), false);
+            var shade = Img(transform, "Shade", new Color(Look.Shade.r, Look.Shade.g, Look.Shade.b, 0.45f), false);
             Stretch(shade.rectTransform, 0, 0, 0, 0);
             var panel = Img(transform, "Panel", Back, true).rectTransform;
             panel.anchorMin = panel.anchorMax = new Vector2(0.5f, 0.5f);
@@ -97,7 +97,7 @@ namespace Together.UI
             _note.text = photos.Count > 0 ? "Or one of the photos on your phone:" : "There are no photos on your phone yet. Any you take with its camera will be here.";
             foreach (var path in photos)
             {
-                var cell = Img(_grid, "Photo", new Color(0.3f, 0.12f, 0.29f, 1f), false);
+                var cell = Img(_grid, "Photo", Look.Solid, false);
                 string p = path;
                 var b = cell.gameObject.AddComponent<Button>();
                 var cols = b.colors; cols.highlightedColor = new Color(1f, 0.75f, 0.9f); cols.pressedColor = new Color(1f, 0.5f, 0.75f); b.colors = cols;

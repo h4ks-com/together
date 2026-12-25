@@ -92,10 +92,10 @@ namespace Together.AI
             var parts = new List<string>();
             float wasLow = was.storeys.Count > 0 ? was.storeys.Min(s => s.z) : 0, nowLow = now.storeys.Count > 0 ? now.storeys.Min(s => s.z) : 0;
             foreach (var s in now.storeys.Where(s => was.storeys.All(x => x.id != s.id)))
-                parts.Add(s.z < wasLow ? $"a new level has been dug underneath the house, the {s.name.ToLowerInvariant()} (underground: no windows)" : $"there is a new storey on top, the {s.name.ToLowerInvariant()}");
+                parts.Add(s.z < wasLow ? $"a new level has been dug underneath the house, the {s.name.ToLowerInvariant()} (underground: no windows)" : $"there is a new story on top, the {s.name.ToLowerInvariant()}");
             foreach (var s in was.storeys.Where(s => now.storeys.All(x => x.id != s.id)))
                 parts.Add(s.z < nowLow ? $"the {s.name.ToLowerInvariant()} has been filled in" : $"the {s.name.ToLowerInvariant()} has been taken off");
-            if (now.storeys.Count != was.storeys.Count) parts.Add($"the house has {now.storeys.Count} storeys now");
+            if (now.storeys.Count != was.storeys.Count) parts.Add($"the house has {now.storeys.Count} stories now");
             var before = was.rooms.ToDictionary(r => r.id, r => r);
             var after = now.rooms.ToDictionary(r => r.id, r => r);
             var added = now.rooms.Where(r => !before.ContainsKey(r.id)).ToList();
@@ -144,8 +144,16 @@ namespace Together.AI
             }
             int stairsGone = was.stairs.Count(s => now.stairs.All(x => x.id != s.id));
             if (stairsGone > 0) parts.Add(stairsGone == 1 ? "a flight of stairs is gone" : $"{stairsGone} flights of stairs are gone");
+            foreach (var l in now.lifts.Where(l => was.lifts.All(x => x.id != l.id)))
+            {
+                var served = now.Served(l);
+                if (served.Count < 2) continue;
+                parts.Add($"a new elevator ({PlanDoc.Lift.ANameOf(l.kind)}) from the {served[0].name.ToLowerInvariant()} up to the {served[served.Count - 1].name.ToLowerInvariant()}" + (now.RoomAt(l.from, l.x, l.y) is PlanDoc.Room lr ? $", in the {lr.name}" : ", outside against the wall") + " (you can call it, ride it and press for your floor)");
+            }
+            int liftsGone = was.lifts.Count(l => now.lifts.All(x => x.id != l.id));
+            if (liftsGone > 0) parts.Add(liftsGone == 1 ? "an elevator is gone" : $"{liftsGone} elevators are gone");
             if (parts.Count == 0) return null;
-            return $"{Host()} has just rebuilt part of the house (the walls really are different now, and you know your way round it as it is): " + string.Join("; ", parts) + ".";
+            return $"{Host()} has just rebuilt part of the house (the walls really are different now, and you know your way around it as it is): " + string.Join("; ", parts) + ".";
         }
 
         /// <summary>The floor she stood on is gone (its storey was taken off, or its room): she is set down in the
@@ -251,6 +259,7 @@ namespace Together.AI
             {
                 if (c == null || !c.enabled || c.isTrigger) continue;
                 if (c.GetComponentInParent<Door>() != null || c.name.StartsWith("Hatch_", StringComparison.Ordinal)) continue;      // doors open; nobody walks on a ladder
+                if (c.GetComponentInParent<LiftCar>() != null && !c.name.StartsWith("Lift_shaft_wall", StringComparison.Ordinal)) continue;      // a lift's car moves and its doors open: only its shaft stands still
                 var s = new NavMeshBuildSource { transform = c.transform.localToWorldMatrix, area = 0, component = c };
                 if (c is MeshCollider mc && mc.sharedMesh != null && mc.sharedMesh.isReadable) { s.shape = NavMeshBuildSourceShape.Mesh; s.sourceObject = mc.sharedMesh; }
                 else if (c is BoxCollider bc) { s.shape = NavMeshBuildSourceShape.Box; s.size = bc.size; s.transform = Matrix4x4.TRS(c.transform.TransformPoint(bc.center), c.transform.rotation, c.transform.lossyScale); }
@@ -325,6 +334,7 @@ namespace Together.AI
                 {
                     if (c == null || c.isTrigger || !c.enabled) continue;
                     if (c.GetComponentInParent<Door>() != null || c.GetComponentInParent<ShopGood>() != null) continue;      // doors open; goods are on shelves
+                    if (c.GetComponentInParent<LiftCar>() != null && !c.name.StartsWith("Lift_shaft_wall", StringComparison.Ordinal)) continue;      // (a lift's car and doors)
                     var s = new NavMeshBuildSource { area = 0, component = c, transform = c.transform.localToWorldMatrix };
                     if (c is MeshCollider mc && mc.sharedMesh != null)
                     {
@@ -345,7 +355,7 @@ namespace Together.AI
                 Take(outside);
                 foreach (var c in outside.GetComponentsInChildren<Collider>())
                     if (c != null && c.enabled && !c.isTrigger && c.bounds.size.x < 200f && c.bounds.size.z < 200f) { if (!any) { b = c.bounds; any = true; } else b.Encapsulate(c.bounds); }
-                Debug.Log($"[AI] the garden round the house: {sources.Count - before} shapes");
+                Debug.Log($"[AI] the yard around the house: {sources.Count - before} shapes");
             }
             // the terrace's railing (jumped over, not walked through: see FindHops): its collider's own shape, or its three sides if that can't be read
             foreach (var c in FindObjectsByType<Collider>(FindObjectsSortMode.None))
@@ -364,6 +374,7 @@ namespace Together.AI
                 foreach (var p in Street.Doc.plots) Take(Street.HouseOf(p.id));
                 var e = Street.Doc.Extent(4f);
                 var sb = new Bounds(PlanDoc.World((e.x0 + e.x1) / 2, (e.y0 + e.y1) / 2, 2f), new Vector3(e.x1 - e.x0, 14f, e.y1 - e.y0));
+                Together.World.Ground.NavSources(sources, sb);      // (the lawns: the ground's own, World/Ground.cs)
                 if (!any) { b = sb; any = true; } else b.Encapsulate(sb);
             }
             if (!any) return null;
@@ -416,6 +427,8 @@ namespace Together.AI
             }
             _navStale = false;
             SecretsRemap();
+            LinkLifts();
+            OpenedNav();
             foreach (var d in _doorWalls.Keys.Where(k => k == null).ToList()) _doorWalls.Remove(d);
             return true;
         }

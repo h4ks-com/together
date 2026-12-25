@@ -215,6 +215,13 @@ namespace Together.Avatars
         {
             if (seated || Flopped || string.IsNullOrEmpty(name)) return;
             string id = name.Replace(' ', '_');
+            // (up again from a lasting one, without having to walk off: the wedding says so when the kneeling is done)
+            if (id == "stand")
+            {
+                if (_lasting != null && Animator != null && Animator.runtimeAnimatorController != null) Animator.CrossFadeInFixedTime("Move", 0.25f);
+                _lasting = null;
+                return;
+            }
             if (id == "wave" || id == "nod" || id == "shake_head") { _gesture = id; _gestureT = 0; return; }
             if (Animator == null || Animator.runtimeAnimatorController == null) return;
             int hash = Animator.StringToHash("Emote_" + id);
@@ -307,6 +314,11 @@ namespace Together.Avatars
 
         /// <summary>Which way the head faces and which way is up for it, whatever way this model's head bone is built.</summary>
         Quaternion HeadFacing => transform.rotation * FromRest(_head);
+        /// <summary>The head: its bone, and the way it is turned now (as the body's own turn is when it looks straight ahead).</summary>
+        public Transform HeadBone => _head;
+        public Quaternion HeadFrame => _head != null ? HeadFacing : transform.rotation;
+        /// <summary>For checking: the way the face points now.</summary>
+        public Vector3 HeadForwardNow => _head != null ? HeadFacing * Vector3.forward : transform.forward;
 
         /// <summary>The eyes look where the person is looking. If someone else's face is near the middle of their view,
         /// the eyes go to that face, and the head turns a little to meet it: two people facing each other look at each other.</summary>
@@ -324,7 +336,9 @@ namespace Together.Avatars
             }
             var owner = transform.parent != null ? transform.parent : transform;
             var eyes = EyesWorld;
-            var view = Quaternion.AngleAxis(Mathf.Clamp(pitch, -70f, 70f), owner.right) * owner.forward;
+            // (the look may be turned from the way the body faces: the head, then the shoulders, go with it)
+            float look = Mathf.Clamp(headYaw, -115f, 115f);
+            var view = Quaternion.AngleAxis(look, owner.up) * (Quaternion.AngleAxis(Mathf.Clamp(pitch, -70f, 70f), owner.right) * owner.forward);
             AvatarBody best = null;
             float bestAngle = 30f;
             foreach (var o in All)
@@ -346,13 +360,13 @@ namespace Together.Avatars
             _gaze.position = _gazePos;
 
             // the head turns some of the way towards them (not the owner's own: their view is the camera)
-            float wantYaw = 0f, wantPitch = 0f;
+            float wantYaw = look, wantPitch = 0f;
             if (best != null && !hideHeadForOwner && !seated)
             {
                 var to = best.EyesWorld - eyes;
                 var flatTo = Vector3.ProjectOnPlane(to, owner.up);
                 // (eyes that can turn do the last of it; eyes that are part of the face can't, so the head goes all the way)
-                wantYaw = Mathf.Clamp(Vector3.SignedAngle(owner.forward, flatTo, owner.up), -40f, 40f) * (_eyesMove ? 0.75f : 1f);
+                wantYaw = look + Mathf.Clamp(Mathf.DeltaAngle(look, Vector3.SignedAngle(owner.forward, flatTo, owner.up)), -40f, 40f) * (_eyesMove ? 0.75f : 1f);
                 float upAngle = -Mathf.Atan2(Vector3.Dot(to, owner.up), flatTo.magnitude) * Mathf.Rad2Deg;      // + is down, like pitch
                 wantPitch = Mathf.Clamp(upAngle - Mathf.Clamp(pitch, -70f, 70f), -30f, 30f) * (_eyesMove ? 0.8f : 1f);
             }
@@ -366,7 +380,8 @@ namespace Together.Avatars
                 wantPitch = Mathf.Clamp(upAngle - Mathf.Clamp(pitch, -70f, 70f), -80f, 80f);
             }
             float k = 1f - Mathf.Exp((photoFocus.HasValue ? -14f : -6f) * Time.deltaTime);
-            _turnYaw = Mathf.Lerp(_turnYaw, wantYaw, k);
+            // (their own turn of the head is as quick as they make it; turning to meet someone's eyes is unhurried)
+            _turnYaw = Mathf.Lerp(_turnYaw, wantYaw, best == null && !photoFocus.HasValue ? 1f - Mathf.Exp(-14f * Time.deltaTime) : k);
             _turnPitch = Mathf.Lerp(_turnPitch, wantPitch, k);
         }
 
@@ -428,6 +443,19 @@ namespace Together.Avatars
         }
 
         /// <summary>Turns a bone so the direction it points (towards its child) moves towards a wanted direction, by weight w.</summary>
+        /// <summary>Turns a bone that bends on a hinge (a forearm at the elbow): about the hinge first, then whatever little is
+        /// left. Turning the shortest way, a forearm folding nearly back on itself (a hand close in to the shoulder) has no
+        /// settled way to turn, and the arm flaps from frame to frame; about its hinge it always bends the one way.</summary>
+        static void AimHinged(Transform bone, Vector3 pointing, Vector3 want, Vector3 hinge, float w)
+        {
+            if (pointing.sqrMagnitude < 1e-6f || hinge.sqrMagnitude < 1e-8f) { Aim(bone, pointing, want, w); return; }
+            hinge.Normalize(); var p = pointing.normalized;
+            Vector3 pp = Vector3.ProjectOnPlane(p, hinge), wp = Vector3.ProjectOnPlane(want, hinge);
+            var first = pp.sqrMagnitude > 1e-6f && wp.sqrMagnitude > 1e-6f ? Quaternion.AngleAxis(Vector3.SignedAngle(pp, wp, hinge), hinge) : Quaternion.identity;
+            var turn = Quaternion.FromToRotation(first * p, want) * first;
+            bone.rotation = Quaternion.Slerp(Quaternion.identity, turn, w) * bone.rotation;
+        }
+
         static void Aim(Transform bone, Vector3 pointing, Vector3 want, float w)
         {
             if (pointing.sqrMagnitude < 1e-6f) return;
@@ -493,7 +521,7 @@ namespace Together.Avatars
             /// <summary>Going round somebody: the elbow out to the side rather than down.</summary>
             public bool around;
             internal float weight, gripNow;
-            internal Vector3 world;
+            internal Vector3 world, rel;      // (rel: where it is going, from whoever's body it is: the easing is done there)
             internal bool started;
             /// <summary>For checking: the arm's length, how far the target was from the shoulder, and how far the
             /// wrist ended up from the target right after reaching (last frame).</summary>
@@ -574,6 +602,7 @@ namespace Together.Avatars
                 foreach (var (c, isRight) in new[] { (rightHand, true), (leftHand, false) })
                 {
                     if (c.weight <= 0.001f || !c.on || c.noBend) continue;
+                    if (flying && _flyW > 0.999f) continue;      // (in the air nobody bends at the waist or squats to reach: there is no floor to reach down to)
                     var up =Animator.GetBoneTransform(isRight ? HumanBodyBones.RightUpperArm : HumanBodyBones.LeftUpperArm);
                     var lo = Animator.GetBoneTransform(isRight ? HumanBodyBones.RightLowerArm : HumanBodyBones.LeftLowerArm);
                     var palm = HandPosition(isRight);
@@ -590,9 +619,10 @@ namespace Together.Avatars
                         if (dist <= reach) { need = ang; break; }
                         if (dist < nearest) { nearest = dist; need = ang; }      // can't quite get there: as near as bending gets
                     }
-                    want = Mathf.Max(want, need * Mathf.SmoothStep(0, 1, c.weight));
+                    float grounded = flying ? 1f - Mathf.SmoothStep(0, 1, _flyW) : 1f;      // (less and less as the flying pose comes on; down again, at once: a hand goes to the ground in a hard landing)
+                    want = Mathf.Max(want, need * Mathf.SmoothStep(0, 1, c.weight) * grounded);
                     // still short after bending as far as a back goes: the knees do the rest (down to the floor)
-                    if (nearest < float.MaxValue && nearest > reach) wantCrouch = Mathf.Max(wantCrouch, (nearest - reach) * 1.2f * Mathf.SmoothStep(0, 1, c.weight));
+                    if (nearest < float.MaxValue && nearest > reach) wantCrouch = Mathf.Max(wantCrouch, (nearest - reach) * 1.2f * Mathf.SmoothStep(0, 1, c.weight) * grounded);
                 }
             if (_dipFor > 0) wantCrouch = Mathf.Max(wantCrouch, _dip);      // (the knees give on landing)
             Crouch(wantCrouch, owner);
@@ -673,7 +703,25 @@ namespace Together.Avatars
             c.gripNow = Mathf.Lerp(c.gripNow, c.on ? c.grip : 0f, 1f - Mathf.Exp(-20f * Time.deltaTime));
             if (c.weight <= 0.001f) { c.started = false; return; }
             var want = c.worldTarget ?? HandTargetWorld(c.local);
-            c.world = c.started && !c.worldTarget.HasValue ? Vector3.Lerp(c.world, want, 1f - Mathf.Exp(-12f * Time.deltaTime)) : want;
+            bool phone = !c.worldTarget.HasValue && (c.local - PhoneLocal).sqrMagnitude < 0.0009f;
+            // the phone is held the way I look: where my head is turned from my body (in a seat, or with the autopilot
+            // flying me) the hand takes it round with my face, as far as an arm does
+            var round = phone ? Quaternion.Euler(0, Mathf.Clamp(headYaw, -75f, 75f), 0) : Quaternion.identity;
+            if (phone && Mathf.Abs(headYaw) > 0.5f) want = HandTargetWorld(round * c.local);
+            // flying with the phone out: it is held before the face, wherever the body's tip has put the face
+            if (phone && _flyW > 0.001f && _head != null)
+            {
+                float scale = (HandTargetWorld(Vector3.forward) - HandTargetWorld(Vector3.zero)).magnitude;
+                want = Vector3.Lerp(want, _head.position + _flyFace * (round * PhoneFromHead * scale), Mathf.SmoothStep(0, 1, _flyW));
+            }
+            // The hand eases to where it is going, and the easing rides with the body. (Until 2026-12-24 it was eased in the
+            // world: the point trailed behind by a twelfth of a second of travel, a hand's breadth at a walk but 2.5 m
+            // at 30 m/s in the flying shoes, so the arm reached back through the body for it and the body bent and squatted
+            // after it. Her report: the avatar "trying to insert its phone into unwanted places on itself".)
+            var owner = transform.parent != null ? transform.parent : transform;
+            var rel = owner.InverseTransformPoint(want);
+            c.rel = c.started && !c.worldTarget.HasValue ? Vector3.Lerp(c.rel, rel, 1f - Mathf.Exp(-12f * Time.deltaTime)) : rel;
+            c.world = c.worldTarget.HasValue ? want : owner.TransformPoint(c.rel);
             c.started = true;
         }
 
@@ -705,7 +753,7 @@ namespace Together.Avatars
             Aim(upper, E - S, (elbowWant - S).normalized, w);
             E = lower.position; H = HandPosition(right) ?? hand.position;
             c.missMid = (E - elbowWant).magnitude;
-            Aim(lower, H - E, (S + dir * d - E).normalized, w);
+            AimHinged(lower, H - E, (S + dir * d - E).normalized, Vector3.Cross(dir, bend), w);
             c.armLength = a + b;
             c.targetDistance = toT.magnitude;
             c.miss = ((HandPosition(right) ?? hand.position) - c.world).magnitude;
@@ -856,9 +904,13 @@ namespace Together.Avatars
                 var axis = transform.right;      // turning about +right by a positive angle tips the face down, matching the camera
                 float p = Mathf.Clamp(pitch * (1f - 0.75f * _swimGo * _swimW) * (1f - 0.8f * flyFlat * _flyW) + _turnPitch, -70f, 70f);
                 var up = transform.up;
-                if (_neck != null) _neck.rotation = Quaternion.AngleAxis(_turnYaw * 0.4f, up) * Quaternion.AngleAxis(p * 0.4f, axis) * _neck.rotation;
-                _head.rotation = Quaternion.AngleAxis(_turnYaw * 0.6f, up) * Quaternion.AngleAxis(p * 0.6f, axis) * _head.rotation;
+                // a neck turns so far; past that the shoulders come round (looking over one's shoulder)
+                float neckYaw = Mathf.Clamp(_turnYaw, -70f, 70f), chestYaw = _turnYaw - neckYaw;
+                if (Mathf.Abs(chestYaw) > 0.1f) { Turn(HumanBodyBones.Spine, up, chestYaw * 0.45f); Turn(HumanBodyBones.Chest, up, chestYaw * 0.55f); }
+                if (_neck != null) _neck.rotation = Quaternion.AngleAxis(neckYaw * 0.4f, up) * Quaternion.AngleAxis(p * 0.4f, axis) * _neck.rotation;
+                _head.rotation = Quaternion.AngleAxis(neckYaw * 0.6f, up) * Quaternion.AngleAxis(p * 0.6f, axis) * _head.rotation;
             }
+            TurnSteps();
             Gesture();
             Hug();
             ArmsAndHands();
@@ -892,7 +944,9 @@ namespace Together.Avatars
             }
             else { _lean = 0f; _hasEye = false; }
             if (Rising) LimpView(1f - Mathf.SmoothStep(0, 1, _rise));
+            HandstandArms();
             Tumble();
+            HandstandPlant();
             OwnersView();
         }
 

@@ -60,7 +60,7 @@ namespace Together.Games
             // a player that isn't a person: throws the lone honour, not a tile from a run
             var h = new List<int> { 0, 4, 8, 12, 16, 20, 24, 28, 32, 36, 40, 120, 128, 132 };      // 1C..9C, 1D 2D, wind N(120: kind 30), RD (128: 32), GD? (132: 33 white)
             int out1 = ChooseDiscard(h, 0, null, 0, 0);
-            Check($"rules: a hand of runs throws a lone honour first (threw {Name(Kind(out1))})", IsHonour(Kind(out1)));
+            Check($"rules: a hand of runs throws a lone honor first (threw {Name(Kind(out1))})", IsHonour(Kind(out1)));
         }
 
         IEnumerator Start()

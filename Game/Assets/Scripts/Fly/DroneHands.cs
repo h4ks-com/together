@@ -44,7 +44,7 @@ namespace Together.Fly
     public class DroneHud : MonoBehaviour
     {
         static DroneHud _i;
-        Canvas _canvas; Text _top, _keys, _rec; Image _flash, _cross;
+        Canvas _canvas; Together.UI.Look.Line _top, _keys, _rec; Image _flash;
         static float _flashAt = -9f;
         public static void Flash() => _flashAt = Time.unscaledTime;
 
@@ -54,17 +54,6 @@ namespace Together.Fly
             if (Net.NetGame.Headless) return;
             _i = new GameObject("Drone hud").AddComponent<DroneHud>();
             DontDestroyOnLoad(_i.gameObject);
-        }
-
-        Text T(string name, int size, TextAnchor a, Vector2 lo, Vector2 hi)
-        {
-            var t = new GameObject(name).AddComponent<Text>();
-            t.transform.SetParent(_canvas.transform, false);
-            t.font = Resources.Load<Font>("Fredoka"); t.fontSize = size; t.alignment = a; t.color = Color.white; t.raycastTarget = false;
-            t.horizontalOverflow = HorizontalWrapMode.Wrap; t.verticalOverflow = VerticalWrapMode.Overflow;
-            var r = t.rectTransform; r.anchorMin = lo; r.anchorMax = hi; r.offsetMin = new Vector2(40, 24); r.offsetMax = new Vector2(-40, -24);
-            var sh = t.gameObject.AddComponent<Shadow>(); sh.effectColor = new Color(0, 0, 0, 0.65f); sh.effectDistance = new Vector2(1.5f, -1.5f);
-            return t;
         }
 
         void LateUpdate()
@@ -77,21 +66,22 @@ namespace Together.Fly
                 _canvas.transform.SetParent(transform, false);
                 _canvas.renderMode = RenderMode.ScreenSpaceOverlay; _canvas.sortingOrder = 40;
                 var sc = _canvas.gameObject.AddComponent<CanvasScaler>(); sc.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize; sc.referenceResolution = new Vector2(1920, 1080); sc.matchWidthOrHeight = 0.5f;
-                _top = T("Top", 30, TextAnchor.UpperCenter, Vector2.zero, Vector2.one);
-                _keys = T("Keys", 24, TextAnchor.LowerCenter, Vector2.zero, Vector2.one);
-                _rec = T("Film", 30, TextAnchor.UpperRight, Vector2.zero, Vector2.one); _rec.color = new Color(1f, 0.4f, 0.45f); _rec.text = "● REC";
+                // (each on a panel of the game's look, as big as its words: never bare writing over the picture)
+                _top = new Together.UI.Look.Line(_canvas.transform, "Top", new Vector2(0.5f, 1f), new Vector2(0, -22), 28, 0, 1500f);
+                _keys = new Together.UI.Look.Line(_canvas.transform, "Keys", new Vector2(0.5f, 0f), new Vector2(0, 22), 22, 0, 1700f);
+                _rec = new Together.UI.Look.Line(_canvas.transform, "Film", new Vector2(1f, 1f), new Vector2(-30, -22), 28);
                 _flash = new GameObject("Flash").AddComponent<Image>(); _flash.transform.SetParent(_canvas.transform, false); _flash.raycastTarget = false;
                 _flash.rectTransform.anchorMin = Vector2.zero; _flash.rectTransform.anchorMax = Vector2.one; _flash.rectTransform.offsetMin = _flash.rectTransform.offsetMax = Vector2.zero;
             }
             if (!_canvas.gameObject.activeSelf) _canvas.gameObject.SetActive(true);
             var d = Drone.Mine; var j = d.ToJson();
             string doing = d.State == Drone.Doing.Crashed ? "CRASHED" : d.State == Drone.Doing.Returning ? "COMING BACK" : d.State == Drone.Doing.Landing ? "LANDING" : d.State == Drone.Doing.Following ? "FOLLOWING " + (string.IsNullOrEmpty(d.Follows) ? "YOU" : d.Follows.ToUpperInvariant()) : d.Sport ? "SPORT" : "STEADY";
-            _top.text = $"{doing}     {(float)j["height"]:0.0} m up     {(float)j["away"]:0} m away     {(float)j["speed"]:0.0} m/s";
+            _top.Say($"{doing}     {(float)j["height"]:0.0} m up     {(float)j["away"]:0} m away     {(float)j["speed"]:0.0} m/s");
             string K(string id) => Controls.Name(id);
-            _keys.text = d.Sport
+            _keys.Say(d.Sport
                 ? $"Mouse tips and rolls it   ·   {K("forward")} / {K("back")} more and less power   ·   {K("left")} / {K("right")} turn   ·   F steady\nClick photo   ·   R film   ·   H come back   ·   {K("drone_view")} back to the phone   ·   {K("use")} let go"
-                : $"{K("forward")} {K("left")} {K("back")} {K("right")} fly   ·   {K("jump")} / {K("dive")} up and down   ·   {K("run")} faster   ·   mouse turns and tilts   ·   F sport mode\nClick photo   ·   R film   ·   G follow me   ·   H come back   ·   {K("drone_view")} back to the phone   ·   {K("use")} let go";
-            _rec.enabled = PhoneCamera.Recording && Time.unscaledTime % 1.2f < 0.8f;
+                : $"{K("forward")} {K("left")} {K("back")} {K("right")} fly   ·   {K("jump")} / {K("dive")} up and down   ·   {K("run")} faster   ·   mouse turns and tilts   ·   F sport mode\nClick photo   ·   R film   ·   G follow me   ·   H come back   ·   {K("drone_view")} back to the phone   ·   {K("use")} let go");
+            if (PhoneCamera.Recording && Time.unscaledTime % 1.2f < 0.8f) _rec.Say("● REC", null, true); else _rec.Hide();
             _flash.color = new Color(1, 1, 1, Mathf.Clamp01(0.75f - (Time.unscaledTime - _flashAt) * 3f));
         }
     }

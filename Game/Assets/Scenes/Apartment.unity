@@ -277699,7 +277699,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Together::Together.Player.FirstPersonController
   head: {fileID: 1896689583}
   walkSpeed: 2
-  runSpeed: 4.2
+  runSpeed: 8.4
   lookSensitivity: 0.09
   eyeHeight: 1.5
   seatedEyeHeight: 0.72

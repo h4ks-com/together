@@ -64,6 +64,14 @@ namespace Together.UI
             return Mathf.Sqrt(Mathf.Min(a, b)) * Mathf.Sign(x - y) * 0.9f;
         }
 
+        /// <summary>A triangle (its corners in either order): under 0 inside.</summary>
+        static float Tri(float x, float y, float ax, float ay, float bx, float by, float cx, float cy)
+        {
+            float E(float px, float py, float qx, float qy) { float ex = qx - px, ey = qy - py, l = Mathf.Sqrt(ex * ex + ey * ey); return ((x - px) * ey - (y - py) * ex) / Mathf.Max(l, 1e-5f); }
+            float turn = (bx - ax) * (cy - ay) - (by - ay) * (cx - ax) > 0 ? -1 : 1;
+            return Mathf.Max(E(ax, ay, bx, by) * -turn, Mathf.Max(E(bx, by, cx, cy) * -turn, E(cx, cy, ax, ay) * -turn));
+        }
+
         static float Star(float x, float y, int points, float inner)
         {
             float ang = Mathf.Atan2(x, y), rad = Mathf.Sqrt(x * x + y * y);
@@ -183,6 +191,24 @@ namespace Together.UI
                     d = Or(d, Line(x, y, -0.4f, -0.4f, -0.74f, -0.06f, 0.12f));
                     return d;
                 }
+                // ---- the map's marks
+                case "arrow": return Or(Tri(x, y, 0, 0.92f, -0.7f, -0.8f, 0, -0.38f), Tri(x, y, 0, 0.92f, 0, -0.38f, 0.7f, -0.8f));      // (me: an arrowhead, its point the way I face)
+                case "diamond": return (Mathf.Abs(x) + Mathf.Abs(y) - 0.9f) * 0.7071f;
+                case "square": return Box(x, y, 0, 0, 0.66f, 0.66f, 0.2f);
+                case "paw":
+                {
+                    float d = Circle(x, y, 0, -0.3f, 0.44f);
+                    d = Or(d, Circle(x, y, -0.62f, 0.06f, 0.2f)); d = Or(d, Circle(x, y, -0.24f, 0.5f, 0.22f)); d = Or(d, Circle(x, y, 0.24f, 0.5f, 0.22f)); d = Or(d, Circle(x, y, 0.62f, 0.06f, 0.2f));
+                    return d;
+                }
+                case "pin": return Cut(Or(Circle(x, y, 0, 0.3f, 0.58f), Tri(x, y, -0.5f, 0.02f, 0, -0.95f, 0.5f, 0.02f)), Circle(x, y, 0, 0.3f, 0.22f));      // (a waypoint: a pin, its point on the spot)
+                case "station":      // (the underground's way down: a big round hood and a small one beside it, a doorway in each)
+                {
+                    float big = Mathf.Max(Circle(x, y, -0.3f, -0.42f, 0.62f), -0.5f - y), small = Mathf.Max(Circle(x, y, 0.58f, -0.42f, 0.36f), -0.5f - y);
+                    big = Cut(big, Or(Circle(x, y, -0.3f, -0.3f, 0.26f), Box(x, y, -0.3f, -0.55f, 0.26f, 0.25f, 0f))); small = Cut(small, Or(Circle(x, y, 0.58f, -0.34f, 0.14f), Box(x, y, 0.58f, -0.55f, 0.14f, 0.21f, 0f)));
+                    return Or(big, small);
+                }
+                case "stop": return Ring(x, y, 0, 0, 0.6f, 0.2f);
                 default: return Star(x, y, 4, 0.22f);
             }
         }

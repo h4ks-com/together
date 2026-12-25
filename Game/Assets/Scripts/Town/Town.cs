@@ -36,17 +36,16 @@ namespace Together.Town
         }
         public static bool Blind => SystemInfo.graphicsDeviceType == GraphicsDeviceType.Null;
 
-        Material _town, _dress, _ground, _quay, _sea; PlanDoc.Rect4 _hole; Transform _groundRoot, _bodies;
-        readonly Dictionary<(int, int), GameObject> _tiles = new Dictionary<(int, int), GameObject>();
-        class House { public TownPlan.Building b; public GameObject go; public BoxCollider box; public MeshFilter mf; public MeshRenderer mr; public Mesh mid, near; public bool midAsked, nearAsked, hidden; public Vector3 at; public float seen; public Mesh[] lod; public bool[] ask; public List<Spot> spots; public GameObject extras; public MeshFilter shade; }
+        Material _town, _dress, _ground, _quay, _sea; Transform _bodies;
+        class House { public TownPlan.Building b; public GameObject go; public BoxCollider box; public MeshFilter mf; public MeshRenderer mr; public Mesh mid, near; public bool midAsked, nearAsked, hidden; public Vector3 at; public float seen; public Mesh[] lod; public bool[] ask; public List<Spot> spots; public GameObject extras; public MeshFilter shade; public Opened.Made open; public Mesh farWalls; }
         readonly Dictionary<string, House> _houses = new Dictionary<string, House>(); List<House> _list = new List<House>();
         readonly Dictionary<(int, int), GameObject> _far = new Dictionary<(int, int), GameObject>();
         const float FarTile = 256f;
+        /// <summary>Ink lines round the marked panels of the plain wall pieces, their windows, shutters, doors and bands
+        /// (off only for the test that measures what the marks add).</summary>
+        public static bool WallMarks = true;
         public static float NearAt = 130f, MidAt = 560f, ShadowAt = 230f;      // (high things throw long shadows: from further off than they are cast on)
 
-        /// <summary>Where the street's own lawn is: next to it the island's grass is that very grass (TownGround.shader).</summary>
-        void HomeLand() => Shader.SetGlobalVector("_TgHomeLand", new Vector4(_hole.x0, _hole.y0, _hole.x1, _hole.y1));
-        static PlanDoc.Rect4 StreetGround() => StreetBuilder.LastLand != null ? StreetBuilder.LastLand.ext : new PlanDoc.Rect4(-72, -96, 120, 72);
         static Matrix4x4 Where(TownPlan.Building b) { var o = b.Out; return Matrix4x4.TRS(PlanDoc.World(b.x, b.y, b.z), Quaternion.LookRotation(new Vector3(-o.x, 0, -o.y)), Vector3.one); }
         static (int, int) FarOf(TownPlan.Building b) => (Mathf.FloorToInt(b.x / FarTile), Mathf.FloorToInt(b.y / FarTile));
 
@@ -68,8 +67,8 @@ namespace Together.Town
         void Awake()
         {
             Together.UI.StartupClock.Mark("the island is begun"); _clock = System.Diagnostics.Stopwatch.StartNew();
-            TownEdits.Path(); TownKit.Colours();
-            _think = Task.Run(() => { var p = TownPlan.Make(); TownEdits.Apply(p); var l = new TownLand(p); l.Walks(); return (p, l); });
+            TownEdits.Path(); TownKit.Colours(); Opened.Hook(); BigLand.Load(); Ground.LoadKept(); Together.UI.StartupClock.Mark("the big land is read");
+            _think = Task.Run(() => { BigLand.Warm(); var p = TownPlan.Make(); if (Together.World.Deep.There) p.props.RemoveAll(q => Together.World.Deep.Slab(-q.x, -q.y, 0.6f)); TownEdits.Apply(p); var l = new TownLand(p); Together.World.SeaLines.Plan(p, l); l.Walks(); return (p, l); });
         }
 
         IEnumerator Start()
@@ -91,14 +90,19 @@ namespace Together.Town
                 for (int i = 0; i < ids.Count; i++) { TownKit.Read(ids[i]); Step("Getting the town's shapes ready", 0.08f, 0.12f, i, ids.Count); if (Spent) { yield return null; _slice.Restart(); } }
             }
             Took("shapes");
-            _groundRoot = new GameObject("Ground").transform; _groundRoot.SetParent(transform, false); _bodies = new GameObject("Buildings").transform; _bodies.SetParent(transform, false);
-            _hole = StreetGround(); HomeLand();
-            yield return LayGround(null); Took("ground");
+            _bodies = new GameObject("Buildings").transform; _bodies.SetParent(transform, false);
+            // the ground: one for the island and the street together (World/Ground.cs), standing before anything on it
+            Step("Laying the island's land", 0.12f, 0.36f, 0, 1);
+            var lay = Ground.TakeIsland(Land, _ground, _quay, f => Step("Laying the island's land", 0.12f, 0.36f, Mathf.RoundToInt(f * 100), 100));
+            while (lay.MoveNext()) { yield return lay.Current; _slice.Restart(); }
+            Took("ground");
             foreach (var b in Plan.buildings) Stand(b);
             Step($"Building the island: 0 of {_list.Count:N0} houses", 0.4f, 0.4f, 0, 1);
             while (!walk.IsCompleted) yield return null; Took("steps and stairs"); _slice.Restart();
             for (int i = 0; i < _list.Count; i++) { Solid(_list[i], steps.TryGetValue(_list[i].b.id, out var st) ? st : null); if (Spent || i == _list.Count - 1) { Step($"Building the island: {i + 1:N0} of {_list.Count:N0} houses", 0.4f, 0.62f, i + 1, _list.Count); yield return null; _slice.Restart(); } }
             Took("houses");
+            if (Ground.HasBig) { var calm = BigWater.Think(Land); while (!calm.IsCompleted) yield return null; if (calm.IsFaulted) Debug.LogError("[Water] " + calm.Exception.InnerException); } else Shallows();
+            _slice.Restart();
             if (!Blind)
             {
                 // every tile's far-off shapes thought out side by side, each put up as soon as it is ready
@@ -109,12 +113,18 @@ namespace Together.Town
                     Step($"Building the island: the far-off streets, {all - jobs.Count} of {all}", 0.62f, 0.9f, all - jobs.Count, all);
                     if (jobs.Count > 0) { yield return null; _slice.Restart(); }
                 }
-                Sea();
+                if (Ground.HasBig)
+                {
+                    Step("Letting the sea and the rivers in", 0.88f, 0.9f, 0, 1);
+                    var pictures = BigWater.Pictures(_ground); while (pictures.MoveNext()) yield return pictures.Current;
+                    var draw = BigWater.One.Draw(_sea); while (draw.MoveNext()) yield return draw.Current; _slice.Restart();
+                }
+                else Sea();
             }
             Deep(); Took("far-off streets");
             Step("Putting out the trees, lamps and benches", 0.9f, 0.97f, 0, 1); yield return null;
-            things = gameObject.AddComponent<TownThings>(); things.Begin(this, _town); Took("trees, lamps and benches");
-            Water.Bodies.Add(this); Street.Changed += StreetMoved; Ready = true; TownEdits.Ready(); ClearHills();
+            things = gameObject.AddComponent<TownThings>(); things.Begin(this, _town); Took("trees, lamps and benches"); Together.World.Forest.Begin(transform); Together.World.Meadow.Begin(transform); Together.World.FarWays.Warm(); Together.World.FarOff.Begin(transform); Together.World.Gather.Begin(transform); Together.World.Crossings.Begin(transform, _town); Together.World.SeaLines.Begin(transform); Together.World.Weather.Begin(transform); Together.World.LandSounds.Begin(transform); Together.World.FireMountain.Begin(transform); Together.World.Shrines.Begin(transform); Together.World.DeepRoad.Begin(transform); Together.World.WaySigns.Begin(transform); Together.World.Landmarks.Begin(transform); Together.World.Finds.Begin(transform);
+            Water.Bodies.Add(this); if (BigWater.One != null) Water.Bodies.Add(BigWater.One); Ready = true; TownEdits.Ready();
             Shader.SetGlobalFloat("_TgIsland", 1);
             gameObject.AddComponent<TownRounds>().Begin(this);
             Debug.Log($"[Town] the island stands: {Plan.buildings.Count} buildings, {Plan.props.Count} things; thought out in {thought} ms, up after {clock.ElapsedMilliseconds} ms ({took}while {(Together.UI.LoadingScreen.WorldHidden ? "hidden" : "in view")}), {Time.realtimeSinceStartup:0.0} s after the game started");
@@ -122,6 +132,7 @@ namespace Together.Town
             if (Array.IndexOf(Environment.GetCommandLineArgs(), "-tg-loading") >= 0) Task.Run(() => StepsCheck(steps));      // (off to the side: the loading itself is being timed)
             Step("Painting the far-off trees and lamps", 0.97f, 1f, 0, 1);
             while (things != null && !things.Baked) yield return null;
+            while (Together.World.Forest.One != null && !Together.World.Forest.One.Baked) { Step("Growing the woods", 0.98f, 1f, 0, 1); yield return null; }
             Progress = 1; Doing = null; Together.UI.StartupClock.Mark("the island stands, far-off pictures and all");
         }
         public TownThings things;
@@ -162,34 +173,6 @@ namespace Together.Town
         }
         public void Repaint() { if (_ctl == null) return; _ctl.SetPixels32(Land.map); _ctl.Apply(false, false); }
 
-        IEnumerator LayGround(HashSet<(int, int)> only)
-        {
-            var hole = _hole;
-            if (only == null)
-            {      // the whole island: every tile thought out side by side, each put up as soon as it is ready
-                var jobs = new List<(int x, int y, Task<TownLand.Piece> job)>(); for (int ty = 0; ty < Land.TY; ty++) for (int tx = 0; tx < Land.TX; tx++) { int x = tx, y = ty; jobs.Add((x, y, Task.Run(() => Land.Mesh(x, y, hole)))); }
-                int all = jobs.Count; _slice.Restart();
-                while (jobs.Count > 0)
-                {
-                    for (int i = 0; i < jobs.Count && !Spent; i++) if (jobs[i].job.IsCompleted) { var j = jobs[i]; jobs.RemoveAt(i--); Tile(j.x, j.y, j.job.Result); }
-                    Step("Laying the island's land", 0.12f, 0.36f, all - jobs.Count, all);
-                    if (jobs.Count > 0) { yield return null; _slice.Restart(); }
-                }
-                yield break;
-            }
-            for (int ty = 0; ty < Land.TY; ty++) for (int tx = 0; tx < Land.TX; tx++) if (only.Contains((tx, ty))) Tile(tx, ty, Land.Mesh(tx, ty, hole));
-        }
-
-        /// <summary>One tile of ground put up (in place of what stood there).</summary>
-        void Tile(int x, int y, TownLand.Piece p)
-        {
-            if (_tiles.TryGetValue((x, y), out var old)) { if (old != null) Destroy(old); _tiles.Remove((x, y)); }
-            if (p.deep && p.wt.Length == 0) return;
-            var go = new GameObject($"Land {x} {y}") { isStatic = false }; go.transform.SetParent(_groundRoot, false); _tiles[(x, y)] = go;
-            void Part(GameObject on, Vector3[] v, Vector3[] n, int[] t, Material m) { if (t.Length == 0) return; var me = new Mesh { name = on.name, vertices = v, normals = n, triangles = t }; me.RecalculateBounds(); on.AddComponent<MeshFilter>().sharedMesh = me; if (m != null) { var r = on.AddComponent<MeshRenderer>(); r.sharedMaterial = m; r.shadowCastingMode = ShadowCastingMode.Off; } on.AddComponent<MeshCollider>().sharedMesh = me; }
-            Part(go, p.v, p.n, p.t, _ground); var q = new GameObject("Quay"); q.transform.SetParent(go.transform, false); Part(q, p.wv, p.wn, p.wt, _quay);
-        }
-
         /// <summary>A tile's far-off shapes: every kit building's plain shape, and its dress (TownKit.Far.cs).</summary>
         (TownMesh body, TownMesh dress) FarMesh(List<TownPlan.Building> bs)
         {
@@ -215,26 +198,48 @@ namespace Together.Town
         void Solid(House h, List<Spot> steps = null)
         {
             var b = h.b; var go = new GameObject("Building " + b.id); go.transform.SetParent(_bodies, false); var m = Where(b); go.transform.SetPositionAndRotation(m.GetPosition(), m.rotation); h.go = go;
-            h.box = go.AddComponent<BoxCollider>(); float top = TownKit.RoofHigh(b); h.box.center = new Vector3(0, top / 2 - 2, 0); h.box.size = new Vector3(b.W, top + 4, b.D); go.AddComponent<TownHouse>().b = b; bool built = Built(b); if (built) { steps ??= StepsOf(b); Solids(go, steps); } bool kirk = b.style == TownPlan.Style.church; if (kirk) { h.box.center = new Vector3(0, b.Height / 2 - 6, Church.TowerAt(b)); h.box.size = new Vector3(3.6f, b.Height - 8, 3.6f); }
+            bool opened = b.Open && !Built(b);      // (opened up: its walls, roof and doorways are solid, and its rooms: Opened.cs)
+            if (!opened) { h.box = go.AddComponent<BoxCollider>(); float top = TownKit.RoofHigh(b); h.box.center = new Vector3(0, top / 2 - 2, 0); h.box.size = new Vector3(b.W, top + 4, b.D); }
+            go.AddComponent<TownHouse>().b = b; bool built = Built(b); if (built) { steps ??= StepsOf(b); Solids(go, steps); } bool kirk = b.style == TownPlan.Style.church; if (kirk) { h.box.center = new Vector3(0, b.Height / 2 - 6, Church.TowerAt(b)); h.box.size = new Vector3(3.6f, b.Height - 8, 3.6f); }
+            if (opened) h.open = Opened.Build(b, go, Hidden(b), _town);
             if (Blind) return;
             h.mf = go.AddComponent<MeshFilter>(); h.mr = go.AddComponent<MeshRenderer>(); h.mr.sharedMaterial = built ? _house : _town; h.mr.shadowCastingMode = ShadowCastingMode.Off; h.mr.enabled = false; if (built) { h.lod = new Mesh[4]; h.ask = new bool[4]; } if (kirk) go.AddComponent<ChurchBells>().Begin(steps, _house);
         }
 
         // ------------------------------------------------------------------ the sea
 
+        /// <summary>How much of the swell reaches each corner of the sea's squares (worked out whether or not the sea is drawn: a game
+        /// with no picture still has swimmers and boats on it).</summary>
+        void Shallows()
+        {
+            // The swell dies away towards the shore, as it does in shallows: where the land comes up to the sea's height it lies
+            // nearly level, and a swell of two hand's breadths there slid the water's edge metres up the land and back (her
+            // "puddle that rises up and goes back down"). Each corner of the sea's squares takes the shallowest water within
+            // a square of it: none of the swell at 25 cm deep or less, all of it from 2 m. What rides the water asks the same (Calm).
+            const int S = 4; int cx = Land.nx / S, cy = Land.ny / S;
+            _calmS = S * TownLand.C; _calmW = cx + 1; _calmH = cy + 1; _calm = new float[_calmW * _calmH];
+            for (int j = 0; j <= cy; j++) for (int i = 0; i <= cx; i++)
+            {
+                float top = float.MinValue;
+                for (int b = -S; b <= S; b++) for (int a = -S; a <= S; a++) { int gi = i * S + a, gj = j * S + b; if (gi < 0 || gj < 0 || gi > Land.nx || gj > Land.ny) continue; top = Mathf.Max(top, Land.z[gj * (Land.nx + 1) + gi]); }
+                bool edge = i == 0 || j == 0 || i == cx || j == cy;      // (the open sea beyond, in big squares, has all of it)
+                _calm[j * _calmW + i] = edge ? 1f : Mathf.SmoothStep(0, 1, Mathf.InverseLerp(0.25f, 2f, TownPlan.Sea - top));
+            }
+        }
+
         void Sea()
         {
             // sixteen metre squares wherever there is ground under the water, and big ones beyond
             const int S = 4; var v = new List<Vector3>(); var t = new List<int>(); var ids = new Dictionary<(int, int), int>(); int cx = Land.nx / S, cy = Land.ny / S;
-            int At(int i, int j) { if (!ids.TryGetValue((i, j), out int k)) { ids[(i, j)] = k = v.Count; v.Add(PlanDoc.World(TownPlan.X0 + i * S * TownLand.C, TownPlan.Y0 + j * S * TownLand.C, TownPlan.Sea)); } return k; }
+            var col = new List<Color>();
+            int At(int i, int j) { if (!ids.TryGetValue((i, j), out int k)) { ids[(i, j)] = k = v.Count; v.Add(PlanDoc.World(TownPlan.X0 + i * S * TownLand.C, TownPlan.Y0 + j * S * TownLand.C, TownPlan.Sea)); float f = _calm[j * _calmW + i]; col.Add(new Color(f, f, f, 1)); } return k; }
             for (int j = 0; j < cy; j++) for (int i = 0; i < cx; i++)
             {
-                float x = TownPlan.X0 + (i + 0.5f) * 16, y = TownPlan.Y0 + (j + 0.5f) * 16; if (x > _hole.x0 - 8 && x < _hole.x1 + 8 && y > _hole.y0 - 8 && y < _hole.y1 + 8) continue;
                 bool wet = false; for (int b = 0; b <= S && !wet; b++) for (int a = 0; a <= S && !wet; a++) { int gi = i * S + a, gj = j * S + b; wet = Land.z[gj * (Land.nx + 1) + gi] < TownPlan.Sea + 0.2f || (a < S && b < S && Land.cut[gj * Land.nx + gi]); }
                 if (!wet) continue;
                 int p = At(i, j), q = At(i + 1, j), r = At(i + 1, j + 1), s = At(i, j + 1); t.AddRange(new[] { p, r, q, p, s, r });
             }
-            Surface("Sea", v, t);
+            Surface("Sea", v, t, col);
             v = new List<Vector3>(); t = new List<int>(); float[] xs = { -9000, -5000, -3000, TownPlan.X0, -1200, -600, 0, TownPlan.X1, 2000, 4500, 8000 }, ys = { -8000, -4500, -2000, TownPlan.Y0, 200, 1050, 1900, TownPlan.Y1, 4200, 7000, 10000 };
             for (int i = 0; i + 1 < xs.Length; i++) for (int j = 0; j + 1 < ys.Length; j++)
             {
@@ -246,14 +251,34 @@ namespace Together.Town
             var bed = GameObject.CreatePrimitive(PrimitiveType.Quad); Destroy(bed.GetComponent<Collider>()); bed.name = "Deep"; bed.transform.SetParent(transform, false); bed.transform.SetPositionAndRotation(PlanDoc.World(-600, 1050, TownPlan.Sea - 6.3f), Quaternion.Euler(90, 0, 0)); bed.transform.localScale = new Vector3(18000, 18000, 1); bed.GetComponent<Renderer>().sharedMaterial = _ground; bed.GetComponent<Renderer>().shadowCastingMode = ShadowCastingMode.Off;
             bed.SetActive(false);      // (the water hides everything that far down by itself)
         }
-        void Surface(string name, List<Vector3> v, List<int> t)
+        float[] _calm; int _calmW, _calmH; float _calmS;
+        /// <summary>How much of the swell reaches this spot of the map (0 by the shore to 1 in open water): the same as is drawn.</summary>
+        public float Calm(Vector2 map)
         {
-            var go = new GameObject(name); go.transform.SetParent(transform, false); var m = new Mesh { name = name, indexFormat = IndexFormat.UInt32 }; m.SetVertices(v); m.SetTriangles(t, 0); m.RecalculateBounds(); var b = m.bounds; b.Expand(2); m.bounds = b;
+            if (BigWater.One != null) return BigWater.One.Calm(-map.x, -map.y);
+            if (_calm == null) return 1f; float x = (map.x - TownPlan.X0) / _calmS, y = (map.y - TownPlan.Y0) / _calmS;
+            if (x < 0 || y < 0 || x >= _calmW - 1 || y >= _calmH - 1) return 1f;
+            int i = (int)x, j = (int)y; float fx = x - i, fy = y - j;
+            float a = _calm[j * _calmW + i], b = _calm[j * _calmW + i + 1], c = _calm[(j + 1) * _calmW + i + 1], d = _calm[(j + 1) * _calmW + i];
+            // (as the square is drawn: two triangles, split from its first corner to the one across)
+            return fx >= fy ? a + (b - a) * fx + (c - b) * fy : a + (c - d) * fx + (d - a) * fy;
+        }
+        void Surface(string name, List<Vector3> v, List<int> t, List<Color> col = null)
+        {
+            var go = new GameObject(name); go.transform.SetParent(transform, false); var m = new Mesh { name = name, indexFormat = IndexFormat.UInt32 }; m.SetVertices(v); m.SetTriangles(t, 0); if (col != null) m.SetColors(col); m.RecalculateBounds(); var b = m.bounds; b.Expand(2); m.bounds = b;
             go.AddComponent<MeshFilter>().sharedMesh = m; var r = go.AddComponent<MeshRenderer>(); r.sharedMaterial = _sea; r.shadowCastingMode = ShadowCastingMode.Off; r.receiveShadows = false;
         }
         // the bottom far out, where no ground was laid
         void Deep()
         {
+            if (Ground.HasBig)
+            {
+                // (inside the big land's square its own ground is the bottom of the sea: only what lies beyond it, as deep as its edge)
+                float a0 = BigLand.X0, a1 = a0 + BigLand.Size, b0 = BigLand.Z0, b1 = b0 + BigLand.Size; const float R = 16000f, Y = -47.5f;
+                foreach (var (x0, z0, x1, z1) in new[] { (a0 - R, b0 - R, a0, b1 + R), (a1, b0 - R, a1 + R, b1 + R), (a0, b0 - R, a1, b0), (a0, b1, a1, b1 + R) })
+                { var go = new GameObject("Sea bed"); go.transform.SetParent(transform, false); go.transform.position = new Vector3((x0 + x1) / 2, Y - 0.5f, (z0 + z1) / 2); go.AddComponent<BoxCollider>().size = new Vector3(x1 - x0, 1, z1 - z0); }
+                return;
+            }
             foreach (var (x0, y0, x1, y1) in new[] { (-9000f, -8000f, TownPlan.X0, 10000f), (TownPlan.X1, -8000f, 8000f, 10000f), (TownPlan.X0, -8000f, TownPlan.X1, TownPlan.Y0), (TownPlan.X0, TownPlan.Y1, TownPlan.X1, 10000f) })
             { var go = new GameObject("Sea bed"); go.transform.SetParent(transform, false); go.transform.position = PlanDoc.World((x0 + x1) / 2, (y0 + y1) / 2, TownPlan.Sea - 6.7f); go.AddComponent<BoxCollider>().size = new Vector3(x1 - x0, 1, y1 - y0); }
         }
@@ -263,20 +288,8 @@ namespace Together.Town
         bool Water.IBody.At(Vector3 p, out float surface, out float bed)
         {
             surface = bed = 0; var m = PlanDoc.Plan(p);
-            if (m.x > _hole.x0 && m.x < _hole.x1 && m.y > _hole.y0 && m.y < _hole.y1) return false;
             bed = Land.At(m); if (bed > TownPlan.Sea - 0.02f) return false;
-            surface = TownPlan.Sea + Water.Swell(p, Swell); return surface > bed;
-        }
-
-        // ------------------------------------------------------------------ the street's own ground moved
-
-        static void ClearHills() { if (Street.Root == null) return; var h = Street.Root.transform.Find("Hills"); if (h != null) Destroy(h.gameObject); }
-        void StreetMoved()
-        {
-            ClearHills(); var now = StreetGround(); if (now.x0 == _hole.x0 && now.x1 == _hole.x1 && now.y0 == _hole.y0 && now.y1 == _hole.y1) return;
-            var was = _hole; _hole = now; HomeLand(); var only = new HashSet<(int, int)>(); float T = TownLand.Tile * TownLand.C;
-            foreach (var r in new[] { was, now }) for (float x = r.x0 - 1; x <= r.x1 + T; x += T) for (float y = r.y0 - 1; y <= r.y1 + T; y += T) only.Add((Mathf.Clamp(Mathf.FloorToInt((Mathf.Min(x, r.x1) - TownPlan.X0) / T), 0, Land.TX - 1), Mathf.Clamp(Mathf.FloorToInt((Mathf.Min(y, r.y1) - TownPlan.Y0) / T), 0, Land.TY - 1)));
-            var e = LayGround(only); while (e.MoveNext()) { }
+            surface = TownPlan.Sea + Water.Swell(p, Swell) * Calm(m); return surface > bed;
         }
 
         // ------------------------------------------------------------------ near and far
@@ -291,11 +304,12 @@ namespace Together.Town
                 _next = Time.unscaledTime + 0.2f;
                 foreach (var h in _list)
                 {
-                    float d = Distance(h, eye); if (h.lod != null) { House4(h, d); continue; } bool near = d < NearAt, mid = d < MidAt, soon = d < MidAt + 60;      // (soon: made ahead, so the far dress hands over without a bare moment)
+                    float d = Distance(h, eye); if (h.open != null) Seen(h, d); if (h.lod != null) { House4(h, d); continue; } bool near = d < NearAt, mid = d < MidAt, soon = d < MidAt + 60;      // (soon: made ahead, so the far dress hands over without a bare moment)
                     if (soon) h.seen = Time.unscaledTime;
                     if (near && h.near == null && !h.nearAsked && _making < (d < 60 ? 14 : 8)) Ask(h, true);
                     if (soon && h.mid == null && !h.midAsked && _making < 24) Ask(h, false);
                     var want = near && h.near != null ? h.near : mid ? h.mid : null; if (want == null && near) want = h.near;
+                    if (want == null && h.b.Open) want = FarWalls(h);      // (opened up: far off, its painted walls, which the far shape leaves out for it)
                     if (h.mf != null && h.mf.sharedMesh != want) h.mf.sharedMesh = want; if (h.mr != null) { if (h.mr.enabled != (want != null)) h.mr.enabled = want != null; var sh = d < ShadowAt ? ShadowCastingMode.On : ShadowCastingMode.Off; if (h.mr.shadowCastingMode != sh) h.mr.shadowCastingMode = sh; }
                     if (d > NearAt + 30 && h.near != null) { Destroy(h.near); h.near = null; }
                     if (h.mid != null && Time.unscaledTime - h.seen > 25) { Destroy(h.mid); h.mid = null; }
@@ -311,7 +325,7 @@ namespace Together.Town
             }
         }
         /// <summary>How far up each side (front, left as you face it, back, right) a joined neighbour hides it.</summary>
-        float[] Hidden(TownPlan.Building b)
+        public float[] Hidden(TownPlan.Building b)
         {
             var hid = new float[4]; Vector2 o = b.Out, s = b.Side;
             for (int k = 0; k < 4; k++)
@@ -335,10 +349,10 @@ namespace Together.Town
         // the air, and how many windows are lit, go with the sky of the moment
         static void Air(Vector3 eye)
         {
-            Shader.SetGlobalVector("_TgTownEye", eye); Shader.SetGlobalFloat("_TgDressAt", MidAt);      // (the far dress shows only beyond where the middle walls are drawn: the same eye, the same reach)
+            Shader.SetGlobalVector("_TgTownEye", eye); Shader.SetGlobalFloat("_TgDressAt", MidAt); Shader.SetGlobalFloat("_TgWallMarks", WallMarks ? 1f : 0f);      // (the far dress shows only beyond where the middle walls are drawn: the same eye, the same reach)
             var sky = RenderSettings.skybox; if (sky == null || !sky.HasProperty("_Horizon")) return;
             var look = Together.World.Looks.Now;      // (the air of the look on this computer: Painted's is the horizon's colour, as always)
-            float lit = sky.GetFloat("_WindowLit"); Shader.SetGlobalColor("_TgTownFar", Together.World.Looks.Far(sky.GetColor("_Horizon"), sky.GetColor("_Zenith"))); Shader.SetGlobalColor("_TgTownSky", sky.GetColor("_Zenith")); Shader.SetGlobalFloat("_TgTownHaze", Map ? 0 : 0.00033f * look.haze); Shader.SetGlobalFloat("_TgTownLit", lit * 0.75f); Shader.SetGlobalColor("_TgTownGlow", lit > 0.01f ? new Color(1.25f, 0.88f, 0.46f) : Color.black);
+            float lit = sky.GetFloat("_WindowLit"); var far = Together.World.Looks.Far(sky.GetColor("_Horizon"), sky.GetColor("_Zenith")); if (Together.World.Weather.Veiled > 0.001f) { var veil = Together.World.Weather.Veil * Mathf.Max(0.05f, far.maxColorComponent); far = Color.Lerp(far, veil, Together.World.Weather.Veiled); } Shader.SetGlobalColor("_TgTownFar", far); Shader.SetGlobalColor("_TgTownSky", sky.GetColor("_Zenith")); Shader.SetGlobalFloat("_TgTownHaze", Map ? 0 : 0.00033f * look.haze * Together.World.Weather.Thick); Shader.SetGlobalFloat("_TgTownLit", lit * 0.75f); Shader.SetGlobalColor("_TgTownGlow", lit > 0.01f ? new Color(1.25f, 0.88f, 0.46f) : Color.black);
         }
 
         // ------------------------------------------------------------------ changing it
@@ -347,18 +361,46 @@ namespace Together.Town
         public void SetBuilding(string id, TownPlan.Building b) => SetBuildings(new[] { (id, b) });
         public void SetBuildings(IEnumerable<(string id, TownPlan.Building b)> all)
         {
-            var tiles = new HashSet<(int, int)>(); float T = TownLand.Tile * TownLand.C; var fars = new HashSet<(int, int)>();
-            void Touch(TownPlan.Building q) { fars.Add(FarOf(q)); for (int i = -1; i <= 1; i++) for (int j = -1; j <= 1; j++) tiles.Add((Mathf.Clamp(Mathf.FloorToInt((q.x + i * (q.Reach + 8) - TownPlan.X0) / T), 0, Land.TX - 1), Mathf.Clamp(Mathf.FloorToInt((q.y + j * (q.Reach + 8) - TownPlan.Y0) / T), 0, Land.TY - 1))); }
+            var fars = new HashSet<(int, int)>(); var moved = new List<PlanDoc.Rect4>(); bool opens = false;
+            void Touch(TownPlan.Building q) { fars.Add(FarOf(q)); float r = q.Reach + 12; moved.Add(new PlanDoc.Rect4(q.x - r, q.y - r, q.x + r, q.y + r)); }
             foreach (var (id, b) in all)
             {
-            if (_houses.TryGetValue(id, out var h)) { Touch(h.b); Plan.buildings.Remove(h.b); _houses.Remove(id); _list.Remove(h); if (h.go != null) Destroy(h.go); if (h.near != null) Destroy(h.near); if (h.mid != null) Destroy(h.mid); if (h.lod != null) foreach (var q in h.lod) if (q != null) Destroy(q); }
+            if (b != null && _houses.TryGetValue(id, out var same) && Opened.SameOutside(same.b, b)) { Plan.buildings.Remove(same.b); Plan.buildings.Add(b); b.z = same.b.z; same.b = b; if (same.go != null) same.go.GetComponent<TownHouse>().b = b; Inside(same); continue; }      // (only what is inside changed)
+            opens |= b != null && b.Open || _houses.TryGetValue(id, out var was) && was.b.Open;
+            if (_houses.TryGetValue(id, out var h)) { Touch(h.b); Opened.Gone(h.b, h.open); Plan.buildings.Remove(h.b); _houses.Remove(id); _list.Remove(h); if (h.go != null) DestroyImmediate(h.go); if (h.farWalls != null) Destroy(h.farWalls); if (h.near != null) Destroy(h.near); if (h.mid != null) Destroy(h.mid); if (h.lod != null) foreach (var q in h.lod) if (q != null) Destroy(q); }
             if (b != null) { Plan.buildings.Add(b); Land.Level(b); Touch(b); Solid(Stand(b)); }
             }
             Plan.Reindex();
-            var e = LayGround(tiles); while (e.MoveNext()) { }
+            foreach (var r in moved) Ground.Relevel(r);      // (the ground worked out again: level where they stand now, the land's own where they went)
             if (!Blind) foreach (var f in fars) { var fm = FarMesh(Plan.buildings.Where(q => FarOf(q) == f).ToList()); SetFar(f, fm.body, fm.dress); }
             _walksAt = Time.unscaledTime + 2f; _next = 0;
+            if (opens) OpenedChanged?.Invoke();
         }
+        /// <summary>What is inside an opened building, made again (its plan changed, or it was opened or closed).</summary>
+        void Inside(House h)
+        {
+            if (h.open != null) { foreach (var k in h.open.keys) Together.Build.HousePlan.Also(k, null, null); if (h.open.root != null) DestroyImmediate(h.open.root); h.open = null; }
+            if (h.b.Open && h.go != null && !Built(h.b)) h.open = Opened.Build(h.b, h.go, Hidden(h.b), _town); else Opened.Gone(h.b, null);
+            _walksAt = Time.unscaledTime + 2f; OpenedChanged?.Invoke();
+        }
+        /// <summary>An opened building was built, changed inside, or closed (the companions draw their maps again).</summary>
+        public static event Action OpenedChanged;
+        /// <summary>Its rooms show only near enough to be seen into, and are lit only near enough to matter.</summary>
+        static void Seen(House h, float d)
+        {
+            var m = h.open; bool seen = d < 190f, lit = d < 45f;
+            if (seen != m.seen) { m.seen = seen; foreach (var r in m.shown) if (r != null) r.enabled = seen; }
+            if (lit != m.lit) { m.lit = lit; foreach (var l in m.lights) if (l != null) l.enabled = lit; }
+        }
+        Mesh FarWalls(House h)
+        {
+            if (h.farWalls != null) return h.farWalls;
+            var m = new TownMesh(); TownKit.Body(m, h.b, Matrix4x4.identity, true); h.farWalls = m.Make("far walls"); return h.farWalls;
+        }
+        /// <summary>The rooms of every opened building, as Opened made them.</summary>
+        public IEnumerable<(TownPlan.Building b, Opened.Made m)> OpenedUp() { foreach (var h in _list) if (h.open != null) yield return (h.b, h.open); }
+        public Opened.Made OpenedOf(string id) => _houses.TryGetValue(id, out var h) ? h.open : null;
+
         public void WalksChanged() => _walksAt = Time.unscaledTime + 2f;
         Task _paving; bool _paveAgain;
         /// <summary>The paving changed: one strip more, or (null) all of it thought out again.</summary>
@@ -367,7 +409,7 @@ namespace Together.Town
         void LateUpdate() { if (_paving != null && _paving.IsCompleted) { _paving = null; if (_paveAgain) { _paveAgain = false; Pave(null); } else Repaint(); }
              if (_walksAt > 0 && Time.unscaledTime > _walksAt) { _walksAt = -1; Task.Run(() => Land.Walks()); } }
         public TownPlan.Building Building(string id) => _houses.TryGetValue(id, out var h) ? h.b : null;
-        void OnDestroy() { Water.Bodies.Remove(this); Street.Changed -= StreetMoved; }
+        void OnDestroy() { Water.Bodies.Remove(this); }
     }
 
     /// <summary>On a building's solid shape: which one it is.</summary>

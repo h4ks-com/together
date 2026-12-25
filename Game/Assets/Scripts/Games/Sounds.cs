@@ -12,7 +12,7 @@ namespace Together.Games
         static readonly Dictionary<string, AudioClip> _clips = new Dictionary<string, AudioClip>();
         const int Rate = 44100;
 
-        public static void Play(string what, Vector3 at, float volume, float pitch = 1f)
+        public static void Play(string what, Vector3 at, float volume, float pitch = 1f, float reach = 20f)
         {
             if (NetGame.Headless || Application.isBatchMode) return;
             if (!_clips.TryGetValue(what, out var clip)) _clips[what] = clip = Make(what);
@@ -23,13 +23,21 @@ namespace Together.Games
             s.clip = clip;
             s.spatialBlend = 1f;
             s.minDistance = 1.2f;
-            s.maxDistance = 20f;
+            s.maxDistance = reach;
             s.rolloffMode = AudioRolloffMode.Linear;
             s.dopplerLevel = 0;
             s.pitch = pitch * Random.Range(0.94f, 1.06f);
             s.volume = Mathf.Clamp01(volume) * UI.Settings.Volume;
             s.Play();
             Object.Destroy(go, clip.length / Mathf.Max(0.3f, s.pitch) + 0.1f);
+        }
+
+        /// <summary>One of the sounds, to loop or play by hand (null in a game with no window).</summary>
+        public static AudioClip Clip(string what)
+        {
+            if (NetGame.Headless || Application.isBatchMode) return null;
+            if (!_clips.TryGetValue(what, out var clip)) _clips[what] = clip = Make(what);
+            return clip;
         }
 
         static AudioClip Make(string what)
@@ -118,6 +126,41 @@ namespace Together.Games
                     len = 0.5f; f = t => { float n = Noise(); lp += (n - lp) * 0.22f; return lp * 1.5f * Mathf.Clamp01(t * 40f) * Mathf.Exp(-t * 11f) + Mathf.Sin(2 * Mathf.PI * (420f + 900f * t) * t) * 0.12f * Mathf.Exp(-Mathf.Abs(t - 0.12f) * 40f); }; break;
                 case "board":       // a diving board let go: a thump and a shudder
                     len = 0.7f; f = t => { float shake = Mathf.Sin(2 * Mathf.PI * 26f * t); return (Mathf.Sin(2 * Mathf.PI * 120 * t) * 0.5f + Noise() * 0.08f) * Mathf.Exp(-t * 18f) + Mathf.Sin(2 * Mathf.PI * 88 * t) * 0.4f * Mathf.Abs(shake) * Mathf.Exp(-t * 6f); }; break;
+                // ---- lifts
+                case "chime":       // a lift arriving: two soft bell notes, the second lower
+                    len = 1.6f; f = t =>
+                    {
+                        float a = t < 0f ? 0f : (Mathf.Sin(2 * Mathf.PI * 1319 * t) * 0.45f + Mathf.Sin(2 * Mathf.PI * 2638 * t) * 0.1f) * Mathf.Exp(-t * 5f) * Mathf.Clamp01(t * 400f);
+                        float u = t - 0.34f;
+                        float b = u < 0f ? 0f : (Mathf.Sin(2 * Mathf.PI * 1047 * u) * 0.45f + Mathf.Sin(2 * Mathf.PI * 2094 * u) * 0.1f) * Mathf.Exp(-u * 3.6f) * Mathf.Clamp01(u * 400f);
+                        return a + b;
+                    }; break;
+                case "press":       // a lift button: a small, firm click
+                    len = 0.05f; f = t => (Mathf.Sin(2 * Mathf.PI * 2300 * t) * 0.35f + Noise() * 0.25f) * Mathf.Exp(-t * 150f); break;
+                case "slide":       // lift doors running on their track, meeting with a soft bump
+                    len = 1.3f; f = t => { float n = Noise(); lp += (n - lp) * 0.04f; float run = Mathf.Sin(Mathf.PI * Mathf.Clamp01(t / 1.15f)); return lp * 1.6f * run + Mathf.Sin(2 * Mathf.PI * 140 * t) * 0.05f * run + (t > 1.12f ? Mathf.Sin(2 * Mathf.PI * 95 * (t - 1.12f)) * 0.35f * Mathf.Exp(-(t - 1.12f) * 40f) : 0f); }; break;
+                case "gate":        // a folding iron gate drawn across: a run of light clanks and a latch
+                    len = 0.9f; f = t =>
+                    {
+                        float k = Mathf.Repeat(t * 15f + 0.3f * Mathf.Sin(t * 23f), 1f);
+                        float clank = (Mathf.Sin(2 * Mathf.PI * 1730 * t) * 0.3f + Mathf.Sin(2 * Mathf.PI * 2870 * t) * 0.2f + Noise() * 0.15f) * Mathf.Exp(-k * 14f) * (t < 0.7f ? 1f : 0f);
+                        float latch = t > 0.72f ? (Mathf.Sin(2 * Mathf.PI * 820 * t) * 0.5f + Noise() * 0.3f) * Mathf.Exp(-(t - 0.72f) * 35f) : 0f;
+                        return clank * 0.8f + latch;
+                    }; break;
+                case "alarm":       // a lift's alarm: an electric bell ringing hard
+                    len = 2.2f; f = t => (Mathf.Sin(2 * Mathf.PI * 1210 * t) * 0.45f + Mathf.Sin(2 * Mathf.PI * 2980 * t) * 0.2f + Mathf.Sin(2 * Mathf.PI * 4310 * t) * 0.08f) * (0.55f + 0.45f * Mathf.Abs(Mathf.Sin(2 * Mathf.PI * 9f * t))) * Mathf.Clamp01(t * 60f) * Mathf.Clamp01((2.2f - t) * 4f); break;
+                case "hum":         // a lift's motor, to loop: a steady electric hum with a little air in it
+                    len = 2f; f = t => { float n = Noise(); lp += (n - lp) * 0.03f; return Mathf.Sin(2 * Mathf.PI * 100 * t) * 0.3f + Mathf.Sin(2 * Mathf.PI * 200 * t) * 0.12f + Mathf.Sin(2 * Mathf.PI * 350 * t) * 0.04f + lp * 0.9f; }; break;
+                case "hum_old":     // the old cage lift's motor and cables: lower, with the gears ticking over
+                    len = 2f; f = t => { float n = Noise(); lp += (n - lp) * 0.05f; float tick = Mathf.Exp(-Mathf.Repeat(t * 6f, 1f) * 18f); return Mathf.Sin(2 * Mathf.PI * 75 * t) * 0.28f + Mathf.Sin(2 * Mathf.PI * 150 * t) * 0.1f * (0.7f + 0.3f * Mathf.Sin(2 * Mathf.PI * 3 * t)) + lp * 1.1f + (Mathf.Sin(2 * Mathf.PI * 1400 * t) * 0.06f + n * 0.05f) * tick; }; break;
+                case "deep_hum":    // the Deep, humming under the ground: a low note that swells and dies
+                    len = 3.2f; f = t => { float swell = Mathf.Sin(Mathf.PI * Mathf.Clamp01(t / 3.2f)); return (Mathf.Sin(2 * Mathf.PI * 98 * t) * 0.4f + Mathf.Sin(2 * Mathf.PI * 147 * t) * 0.22f + Mathf.Sin(2 * Mathf.PI * 196.7f * t) * 0.12f) * swell * swell * (0.85f + 0.15f * Mathf.Sin(2 * Mathf.PI * 4.5f * t)); }; break;
+                case string shrine when shrine.StartsWith("shrine_"):      // a Maker's bell: a low note and two over it, each Maker's own
+                {
+                    int who = System.Array.FindIndex(World.Makers.All, m => shrine.EndsWith("_" + m.id)); float low = 196f * Mathf.Pow(2f, new[] { 12, 7, 9, 0, 4, 2, -5, 14 }[Mathf.Max(0, who)] / 12f);
+                    float Bell(float t, float hz) => t < 0 ? 0 : (Mathf.Sin(2 * Mathf.PI * hz * t) * 0.5f + Mathf.Sin(2 * Mathf.PI * hz * 2.76f * t) * 0.14f * Mathf.Exp(-t * 3f) + Mathf.Sin(2 * Mathf.PI * hz * 5.4f * t) * 0.05f * Mathf.Exp(-t * 8f)) * Mathf.Exp(-t * 1.5f) * Mathf.Clamp01(t * 200f);
+                    len = 3.6f; f = t => (Bell(t, low) + Bell(t - 0.22f, low * 1.5f) * 0.7f + Bell(t - 0.44f, low * 2f) * 0.55f) * 0.55f * Mathf.Clamp01((3.6f - t) * 2f); break;
+                }
                 default: return null;
             }
             int n = Mathf.CeilToInt(len * Rate);

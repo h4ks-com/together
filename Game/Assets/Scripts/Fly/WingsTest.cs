@@ -23,6 +23,41 @@ namespace Together.Fly
             return $"back {Vector3.Angle(spine, Vector3.up):0} degrees from upright, legs {Vector3.Angle(feet, -spine):0} off straight behind it, head {(P(HumanBodyBones.Head) - root.position).y:0.00} m up";
         }
 
+        /// <summary>Wings as their wearer designs them (the phone's Wings app): size, reach, feathers, paint, light, ribbons, what drifts
+        /// off, the way they beat; and as made again afterwards. One game, about half a minute.</summary>
+        IEnumerator Looks(Together.Player.FirstPersonController me, NetGame net)
+        {
+            string had = WingLook.Mine; var big = StreetDoc.Home; var spot = PlanDoc.World((big.x0 + big.x1) / 2, Mathf.Min(big.y0, big.y1) - 4f, 0.05f);
+            if (Physics.Raycast(spot + Vector3.up * 4, Vector3.down, out var gh, 9f, ~0, QueryTriggerInteraction.Ignore)) spot = gh.point;
+            const string all = "sz:1.5|sp:1.2|fl:1.3|tp:0.5|up:1.2|lo:0.8|li:10|sw:-5|c:ff0000,00ff00,0000ff|p:bars|f:2|g:1.5|gc:ffee88|pu:twinkle|t:1|tw:0.8|ts:3|e:✨|m:2|d:swirl|w:fly|b:1.5|s:0.8|v:0.5|r:0.6|st:grand";
+            var read = WingLook.Read(all); Say(read.code == all && WingLook.Read(read.code).code == all && WingLook.Read("").code == "" && WingLook.Read("sz:99|c:zz|p:nonsense|st:").code == "sz:4", $"written and read back the same: {read.code}; in words: {read.Words()}");
+            foreach (var id in new[] { "wings_angel", "wings_fairy" })
+            {
+                WingLook.Mine = "r:1"; me.Warp(spot + Vector3.up * 0.05f); me.SetLook(90, 0); yield return null; string key = HouseLayout.NewKey();
+                net.SendHandPlace(new HouseLayout.State { key = key, id = id, present = true, pos = spot + Vector3.right * 1.2f, rot = Quaternion.identity }); yield return new WaitForSeconds(0.8f);
+                var w = Wings.ByKey(key); if (w == null || w.kind == null) { Say(false, id + ": can't be worn"); continue; }
+                w.Use(me); yield return new WaitForSeconds(1.6f); yield return new WaitForEndOfFrame();
+                float tip0 = w.TipOut, reach0 = w.Reach; Say(me.Worn == w && !w.Own && tip0 > 0.5f * w.BodyScale, $"{id} held spread on the ground, as made: tip to tip {tip0:0.00} m, root to tip {reach0:0.00} m; {w.Paint}");
+                IEnumerator Now(string code) { WingLook.Mine = code; yield return new WaitForSeconds(0.25f); yield return new WaitForEndOfFrame(); }
+                yield return Now("r:1|sz:2"); Say(Mathf.Abs(w.TipOut / tip0 - 2f) < 0.2f, $"twice the size: tip to tip {w.TipOut:0.00} m ({w.TipOut / tip0:0.00} times)");
+                yield return Now("r:1|sp:1.5"); Say(w.TipOut / tip0 > 1.2f && w.TipOut / tip0 < 1.6f, $"half as wide again: tip to tip {w.TipOut:0.00} m ({w.TipOut / tip0:0.00} times)");
+                yield return Now("r:1|fl:1.5"); float longer = w.Reach / reach0; yield return Now("r:1|fl:0.6"); Say(longer > 1.12f && w.Reach / reach0 < 0.92f && w.Off < 0.02f, $"feathers half as long again: root to tip {longer:0.00} times; at six tenths: {w.Reach / reach0:0.00} times");
+                yield return Now("r:1|c:ff0000,0000ff|p:span"); int two = w.Colours; bool own = w.Own; yield return Now("r:1|c:ff0000"); Say(own && two > 4 && w.Colours >= 1 && w.Colours < two, $"painted red to blue from the body to the tips: {two} colors on its points, own materials {own}; all red: {w.Colours}");
+                yield return Now("r:1|g:2"); float lit = w.Lit; bool plain = w.Colours <= 1; yield return Now("r:1"); Say(lit > 0.3f && plain && !w.Own && w.Lit == 0, $"glowing, unpainted: light {lit:0.00}; then as made again: {w.Paint}");
+                if (id == "wings_angel")
+                {
+                    yield return Now("t:1|e:✨|st:flutter|b:1.2"); me.aiFly = true; me.aiClimb = 2f; me.aiMove = new Vector3(0, 0, 8f); yield return new WaitForSeconds(3.5f); yield return new WaitForEndOfFrame();
+                    Say(me.Winging && w.Flutters && w.TipTrail != null && w.TipTrail.Long > 3f && w.Look.bits.Count == 1 && w.Flurry != null && w.Flurry.Count > 3, $"flying, fluttering at {w.BeatRate:0.0} beats a second: a ribbon {(w.TipTrail != null ? w.TipTrail.Long : 0):0.0} m long from each tip, {(w.Flurry != null ? w.Flurry.Count : 0)} emoji in the air");
+                    yield return Now(""); Say(!w.Flutters && Mathf.Abs(w.BeatRate - w.kind.beat) < 0.01f, $"as made again in the air: {w.BeatRate:0.0} beats a second");
+                    me.aiMove = Vector3.zero; me.aiClimb = -3f; float t0 = Time.time; while (me.Winging && Time.time - t0 < 20) yield return null; yield return new WaitForSeconds(0.5f);
+                }
+                me.aiFly = false; me.aiClimb = 0; me.WingsOff(); yield return new WaitForSeconds(0.6f);
+                net.SendHandPlace(new HouseLayout.State { key = key, id = id, present = false }); yield return null;
+            }
+            WingLook.Mine = had;
+            Debug.Log(_bad == 0 ? "[Wings] done: everything right" : $"[Wings] done: {_bad} wrong");
+        }
+
         IEnumerator Start()
         {
             HouseLayout.SaveEnabled = false; _role = Role(); yield return new WaitForSeconds(9f);
@@ -35,15 +70,18 @@ namespace Together.Fly
                     yield return new WaitForEndOfFrame(); var o = net.Others.FirstOrDefault(); if (o == null) continue;
                     var w = Wings.ByKey(o.wingKey); if (w == null) { if (seen != "" && !put) { put = true; var last = Wings.All.FirstOrDefault(); Say(last == null || !last.Taken, $"they took them off ({seen})"); seen = ""; } continue; }
                     put = false; if (seen != w.kind.id) { seen = w.kind.id; flew = false; }
-                    if (o.winging && w.Out >= 1f && w.Flat > 0.8f && !flew && Time.time > told) { flew = true; told = Time.time + 2f; Say(w.TipOut > 1.8f && w.Off < 0.02f, w.Report() + "; " + Body(o.body, w)); }
+                    if (o.winging && w.Out >= 1f && w.Flat > 0.8f && !flew && Time.time > told) { flew = true; told = Time.time + 2f; Say(w.TipOut > 1.8f * w.BodyScale && w.Off < 0.02f && (seen != "wings_angel" || w.Look.code == "c:ff8fb8,ffffff|p:tips|g:0.5"), w.Report() + "; " + Body(o.body, w) + "; designed: " + (w.Look.code == "" ? "as made" : w.Look.code)); }
                 }
                 yield break;
             }
+            if (_role == "look") { yield return Looks(me, net); yield break; }
             float wait = Time.time + 45f; while (net.Others.Count() < 1 && Time.time < wait) yield return null; yield return new WaitForSeconds(2f);
             var big = StreetDoc.Home; var spot = PlanDoc.World((big.x0 + big.x1) / 2, Mathf.Min(big.y0, big.y1) - 4f, 0.05f);
             if (Physics.Raycast(spot + Vector3.up * 4, Vector3.down, out var gh, 9f, ~0, QueryTriggerInteraction.Ignore)) spot = gh.point;
+            string mine = WingLook.Mine;
             foreach (var id in new[] { "wings_angel", "wings_dark", "wings_dragon", "wings_fairy" })
             {
+                WingLook.Mine = id == "wings_angel" ? "c:ff8fb8,ffffff|p:tips|g:0.5" : "";      // (the one watching must see the first pair as designed)
                 me.Warp(spot + Vector3.up * 0.05f); me.SetLook(90, 0); yield return null; string key = HouseLayout.NewKey(); var ware = Cooking.Wares.Get(Cooking.Wares.Home + id);
                 net.SendHandPlace(new HouseLayout.State { key = key, id = id, present = true, pos = spot + Vector3.right * 1.2f, rot = Quaternion.identity }); yield return new WaitForSeconds(0.8f);
                 var w = Wings.ByKey(key); if (w == null || w.kind == null) { Say(false, id + ": can't be worn"); continue; }
@@ -52,7 +90,7 @@ namespace Together.Fly
                 // up
                 me.aiFly = true; me.aiClimb = 3f; me.aiMove = Vector3.zero; float wide = 0, small = 9, lo = 9, hi = -9, y0 = me.transform.position.y; float t0 = Time.time; var sw = new System.Diagnostics.Stopwatch();
                 while (Time.time - t0 < 6f) { yield return new WaitForEndOfFrame(); if (Time.time - t0 > 1.5f) { if (w.Going < -0.7f) wide = Mathf.Max(wide, w.Reach); if (w.Going > 0.7f) small = Mathf.Min(small, w.Reach); var m = System.Text.RegularExpressions.Regex.Match(w.Report(), @"out, (-?[\d.]+) up"); if (m.Success) { float h = float.Parse(m.Groups[1].Value, System.Globalization.CultureInfo.InvariantCulture); lo = Mathf.Min(lo, h); hi = Mathf.Max(hi, h); } } }
-                Say(me.Winging && me.transform.position.y - y0 > 10f && w.TipOut > (w.kind.flutter ? 1.2f : 1.5f), $"hovering up {me.transform.position.y - y0:0.0} m in 6 s; {w.Report()}; its tip beats between {lo:0.00} and {hi:0.00} m; {Body(net.MyBody, w)}");
+                Say(me.Winging && me.transform.position.y - y0 > 10f && w.TipOut > (w.kind.flutter ? 1.2f : 1.5f) * w.BodyScale, $"hovering up {me.transform.position.y - y0:0.0} m in 6 s; wearer {w.BodyScale:0.00} of a grown-up; {w.Report()}; its tip beats between {lo:0.00} and {hi:0.00} m; {Body(net.MyBody, w)}");
                 float part = small / Mathf.Max(wide, 0.01f); Say(w.kind.flutter ? part > 0.9f : part > 0.5f && part < 0.75f, $"a beat: {wide:0.00} m from root to tip pushing down, {small:0.00} m coming up ({part * 100:0} %)");
                 // fast, round and round
                 me.aiClimb = 0; me.aiMove = new Vector3(0, 0, 12f); t0 = Time.time; lo = 9; hi = -9;
@@ -65,6 +103,7 @@ namespace Together.Fly
                 Say(me.Worn == null && !w.Taken && (HouseLayout.Current(key).pos - w.transform.position).magnitude < 0.02f && Vector3.Angle(w.transform.up, Vector3.up) < 1f, "off again, on their stand");
                 net.SendHandPlace(new HouseLayout.State { key = key, id = id, present = false }); yield return null;
             }
+            WingLook.Mine = mine;
             Debug.Log(_bad == 0 ? "[Wings] done: everything right" : $"[Wings] done: {_bad} wrong");
         }
     }

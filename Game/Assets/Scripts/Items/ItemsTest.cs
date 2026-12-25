@@ -212,7 +212,7 @@ namespace Together.Items
             float off = Mathf.Max(Mathf.Abs(lb.size.x - want.x), Mathf.Abs(lb.size.y - want.y), Mathf.Abs(lb.size.z - want.z));
             Say(off < 0.01f, $"{f}: size in the game {lb.size.x * 100:0} wide x {lb.size.y * 100:0} high x {lb.size.z * 100:0} deep cm; the add-on said {want.x * 100:0} x {want.y * 100:0} x {want.z * 100:0} (off by {off * 100:0.0} cm)");
             float bottom = p.Bounds.min.y - floor;
-            Say(Mathf.Abs(bottom) < 0.005f && Mathf.Abs(lb.center.x) < 0.01f && Mathf.Abs(lb.center.z) < 0.01f, $"{f}: rests on the floor (its bottom {bottom * 1000:0.0} mm from it), standing on its middle (centre {lb.center.x * 100:0.0}, {lb.center.z * 100:0.0} cm off)");
+            Say(Mathf.Abs(bottom) < 0.005f && Mathf.Abs(lb.center.x) < 0.01f && Mathf.Abs(lb.center.z) < 0.01f, $"{f}: rests on the floor (its bottom {bottom * 1000:0.0} mm from it), standing on its middle (center {lb.center.x * 100:0.0}, {lb.center.z * 100:0.0} cm off)");
             // collision: from in front, at half height, the thing is what is hit
             Vector3 mid = t.TransformPoint(new Vector3(lb.center.x, lb.center.y, lb.center.z));
             Vector3 from = mid + t.forward * (lb.extents.z + 0.5f);

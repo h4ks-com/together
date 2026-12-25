@@ -60,13 +60,15 @@ namespace Together.Player
             _orbHands = true; Hands.ToolGrip = Hands.ToolLeftGrip = 0.04f; var t = transform; Vector3 r = t.right, f = t.forward, u = Vector3.up;
             if (Charge > 0f)
             {
-                var mid = Orb.Palms(t, Size); float gap = Mathf.Lerp(0.10f, 0.25f, Mathf.Clamp01(Charge / 2.5f)) * Size, a = Time.time * Mathf.Lerp(2.2f, 4.5f, Charge / Orb.Longest), shake = Mathf.InverseLerp(5f, 10f, Charge) * 0.012f * Size;
+                var mid = Orb.Palms(t, Size, eyeHeight); float body = Mathf.Clamp(eyeHeight, 0.1f, 5f) / 1.5f, gap = Mathf.Lerp(0.10f, 0.25f, Mathf.Clamp01(Charge / 2.5f)) * Size * body, a = Time.time * 1.1f, shake = Mathf.InverseLerp(5f, 10f, Charge) * 0.012f * Size * body;
                 var tremble = new Vector3(Mathf.PerlinNoise(Time.time * 17f, 0) - 0.5f, Mathf.PerlinNoise(0, Time.time * 17f) - 0.5f, 0) * 2f * shake;
-                Hands.ToolRight = mid - u * gap * 0.75f + r * gap * 0.35f + tremble; Hands.ToolLeft = mid + u * gap * 0.8f + (r * Mathf.Cos(a) + f * Mathf.Sin(a)) * gap * 0.7f - r * gap * 0.2f - tremble;
+                Hands.ToolRight = mid - u * gap * 0.75f + r * gap * 0.35f + tremble; // the left hand cups the ball from above, drifting a little and slowly (it went round and round over it once: the
+                // whole forearm swung with it, and it looked like the arm flapping)
+                Hands.ToolLeft = mid + u * gap * 0.8f + (r * Mathf.Cos(a) + f * Mathf.Sin(a)) * gap * 0.1f - r * gap * 0.2f - tremble;
             }
             else
             {
-                float k = Mathf.SmoothStep(0, 1, _sweep); var low = t.position + (u * 0.82f + f * 0.08f + r * 0.16f) * Size; var up = t.position + (u * 1.42f + f * 0.62f) * Size; var at = Vector3.Lerp(low, up, k) + f * Mathf.Sin(k * Mathf.PI) * 0.16f * Size; Hands.ToolRight = at + r * 0.1f * Size; Hands.ToolLeft = at - r * 0.1f * Size;
+                float k = Mathf.SmoothStep(0, 1, _sweep), s = Size * Mathf.Clamp(eyeHeight, 0.1f, 5f) / 1.5f; var low = t.position + (u * 0.82f + f * 0.08f + r * 0.16f) * s; var up = t.position + (u * 1.42f + f * 0.62f) * s; var at = Vector3.Lerp(low, up, k) + f * Mathf.Sin(k * Mathf.PI) * 0.16f * s; Hands.ToolRight = at + r * 0.1f * s; Hands.ToolLeft = at - r * 0.1f * s;
             }
         }
 
@@ -94,7 +96,7 @@ namespace Together.Player
             float dt = Time.deltaTime; _hurlFor += dt; var hips = body.FlopPlace; _hurlV = body.FlopVelocity;
             float under = Wings.Under(hips, out bool water), gap = hips.y - under; var at = new Vector3(hips.x, Mathf.Max(hips.y - 0.9f, under + 0.02f), hips.z); if (gap < -0.5f) at.y = hips.y;
             _cc.enabled = false; transform.position = at; _cc.enabled = true; _groundAt = -9f;
-            if (at.y < FallBelow) { Back(body); _cc.enabled = false; transform.position = _lastSafe + Vector3.up * 0.1f; _cc.enabled = true; body.GetUp(true); NetGame.Instance.GotUp(); Down = false; _fall = -1f; _velocity = Vector3.zero; return false; }
+            if (FellOut(at)) { Debug.Log($"[Orb] fell out of the world at {hips} (the ground under it: {under:0.0}; water: {World.Water.Over(hips, out float wt, out _)}), {_hurlFor:0.0} s after: back to {_lastSafe}"); Back(body); _cc.enabled = false; transform.position = _lastSafe + Vector3.up * 0.1f; _cc.enabled = true; body.GetUp(true); NetGame.Instance.GotUp(); Down = false; _fall = -1f; _velocity = Vector3.zero; return false; }
             if (World.Water.Over(hips, out float top, out _) && hips.y < top - 0.15f && under < top)      // into the water: that wakes anybody
             {
                 World.Water.Splash(new Vector3(hips.x, top, hips.z), Mathf.Clamp01(_hurlV.magnitude / 22f)); Rouse(body); _velocity = Vector3.ClampMagnitude(new Vector3(_hurlV.x, 0, _hurlV.z), 3f); _fall = -2f; return false;

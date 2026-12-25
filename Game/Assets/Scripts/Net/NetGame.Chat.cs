@@ -115,9 +115,9 @@ namespace Together.Net
             {
                 _typeStyle = new GUIStyle(GUI.skin.textField);
                 foreach (var st in new[] { _typeStyle.normal, _typeStyle.hover, _typeStyle.active, _typeStyle.focused, _typeStyle.onNormal, _typeStyle.onHover, _typeStyle.onActive, _typeStyle.onFocused })
-                    st.textColor = Color.clear;
+                    { st.textColor = Color.clear; st.background = null; }      // (the panel behind it is the box: no grey field of the engine's)
                 _typeInk = new GUIStyle(GUI.skin.label) { font = _typeStyle.font, fontSize = _typeStyle.fontSize, padding = new RectOffset(), margin = new RectOffset(), wordWrap = false, clipping = TextClipping.Overflow };
-                _typeInk.normal.textColor = _typeInk.hover.textColor = Color.white;
+                _typeInk.normal.textColor = _typeInk.hover.textColor = Together.UI.Look.Bright;
             }
             // Unity's field throws away every character its font hasn't got, which is every emoji: those are put in by
             // PictureTyped, straight from the keyboard, and kept from the field. (Blanked, not used up: a used event has no

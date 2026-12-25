@@ -17,8 +17,10 @@ namespace Together.Cooking
         public bool rawOk;           // can be eaten as it is
         public bool needsWater;      // must be boiled before anything else (rice, dried noodles, dried beans)
         public int uses = 1;         // a bag or a bottle gives several measures
-        public float price;          // at the shop, in pounds
+        public float price;          // at the store, in coins (shown as ¢1.49)
         public string aisle = "", origin = "", pack = "", flags = "", native, brand;
+        /// <summary>The shop's own thing it can stand in for in a dish (wild blueberries: blueberries), or null.</summary>
+        public string like;
 
         public bool Seasoning => flags.IndexOf('s') >= 0;      // a splash or a pinch: flavours a dish, takes no room
         public bool Soaks => flags.IndexOf('k') >= 0;          // soaks soft in just-boiled water
@@ -51,16 +53,19 @@ namespace Together.Cooking
         {
             ["chicken"] = "chicken", ["chicken_thighs"] = "chicken", ["whole_chicken"] = "chicken",
             ["steak"] = "beef", ["beef_strips"] = "beef", ["beef_mince"] = "beef", ["beef_joint"] = "beef", ["carne_seca"] = "beef",
-            ["pork_mince"] = "pork", ["pork_belly"] = "pork", ["gammon"] = "gammon", ["kolbasa"] = "kolbasa", ["calabresa"] = "calabresa",
+            ["pork_mince"] = "pork", ["pork_belly"] = "pork", ["gammon"] = "ham", ["kolbasa"] = "kolbasa", ["calabresa"] = "calabresa",
             ["bacon"] = "bacon", ["sausage"] = "sausage", ["chipolatas"] = "sausage", ["pigs_in_blankets"] = "pigs in blankets",
             ["turkey"] = "turkey", ["turkey_crown"] = "turkey", ["lamb_leg"] = "lamb", ["duck"] = "duck",
-            ["prawns"] = "prawn", ["fish"] = "salmon", ["cod"] = "cod", ["smoked_salmon"] = "smoked salmon", ["tuna"] = "tuna",
-            ["herring"] = "herring", ["sprats"] = "sprat", ["fish_fingers"] = "fish finger",
+            ["prawns"] = "shrimp", ["fish"] = "salmon", ["cod"] = "cod", ["smoked_salmon"] = "smoked salmon", ["tuna"] = "tuna",
+            ["herring"] = "herring", ["sprats"] = "sprat", ["fish_fingers"] = "fish stick",
             ["jasmine_rice"] = "rice", ["basmati_rice"] = "rice", ["short_rice"] = "rice", ["sticky_rice"] = "sticky rice",
             ["fresh_egg_noodles"] = "egg noodles", ["egg_noodles"] = "egg noodles", ["instant_noodles"] = "noodles",
             ["spaghetti_wholewheat"] = "penne", ["pasta"] = "spaghetti", ["cheese"] = "cheese", ["queijo_coalho"] = "cheese",
-            ["sprouts"] = "sprouts", ["peas_fresh"] = "peas", ["chinese_cabbage"] = "Chinese leaf", ["red_cabbage"] = "red cabbage",
-            ["sweet_potato"] = "sweet potato", ["oven_chips"] = "chips", ["roast_potatoes_frozen"] = "roast potatoes",
+            ["sprouts"] = "sprouts", ["peas_fresh"] = "peas", ["chinese_cabbage"] = "napa cabbage", ["red_cabbage"] = "red cabbage",
+            ["sweet_potato"] = "sweet potato", ["oven_chips"] = "fries", ["roast_potatoes_frozen"] = "roast potatoes",
+            ["hot_dogs"] = "hot dog", ["hot_dog_buns"] = "hot dog bun", ["bagels"] = "bagel", ["marshmallows"] = "marshmallow",
+            ["graham_crackers"] = "graham cracker", ["american_cheese"] = "cheese", ["mac_and_cheese"] = "macaroni",
+            ["pumpkin_pie_filling"] = "pumpkin", ["ranch_dressing"] = "ranch", ["yellow_mustard"] = "mustard",
         };
 
         static Food()
@@ -95,7 +100,8 @@ namespace Together.Cooking
             int at = id.IndexOf('@');
             if (at >= 0) id = id.Substring(0, at);
             if (id.StartsWith("food_")) id = id.Substring(5);
-            return _all.TryGetValue(id, out var i) ? i : null;
+            // (a fish from the rod and what grows wild are food too, though no shop sells them)
+            return _all.TryGetValue(id, out var i) ? i : Together.Games.Fish.AsFood(id) ?? Together.World.WildFood.Get(id);
         }
 
         public static string AisleName(string id) { foreach (var a in Aisles) if (a.id == id) return a.name; return id; }
@@ -185,8 +191,8 @@ namespace Together.Cooking
         }
 
         public static string Money(float pounds) => Money((double)pounds);
-        /// <summary>"£1,000,033.50": thousands grouped once there are any.</summary>
-        public static string Money(double pounds) => "£" + System.Math.Round(pounds, 2, System.MidpointRounding.AwayFromZero).ToString(System.Math.Abs(pounds) >= 1000 ? "#,0.00" : "0.00", System.Globalization.CultureInfo.InvariantCulture);
+        /// <summary>"¢1,000,033.50" (her choice of 2026-12-23: coins, a cent sign in front, the numbers as they were): thousands grouped once there are any.</summary>
+        public static string Money(double pounds) => "¢" + System.Math.Round(pounds, 2, System.MidpointRounding.AwayFromZero).ToString(System.Math.Abs(pounds) >= 1000 ? "#,0.00" : "0.00", System.Globalization.CultureInfo.InvariantCulture);
     }
 
     [System.Serializable]

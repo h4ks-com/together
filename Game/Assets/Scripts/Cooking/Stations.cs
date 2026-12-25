@@ -72,7 +72,14 @@ namespace Together.Cooking
                 case "hot_chocolate": return "Hot chocolate: a spoonful in a mug, then hot water from the kettle (or warm milk in a pan).";
                 case "double_cream": case "custard": return "Pour it over something: put a bowl or a plate of pudding or fruit beside it.";
                 case "mayonnaise": return "Mayonnaise goes with something: on a plate of salad, potatoes, a sandwich.";
-                case "golden_syrup": return "Golden syrup goes on or in something: pancakes, porridge, a sponge.";
+                case "golden_syrup": return "Golden syrup goes on or in something: pancakes, oatmeal, a sponge.";
+                case "maple_syrup": return "Maple syrup goes on something: pancakes, oatmeal, a bagel.";
+                case "ranch_dressing": return "Ranch goes with something: a salad, tater tots, a plate of vegetables.";
+                case "yellow_mustard": case "bbq_sauce": return "It goes on something: a hot dog, a sandwich, meat on a plate (BBQ sauce in the pan with meat makes it BBQ).";
+                case "pancake_mix": return "Pancake mix: pour some in the frying pan (or whisk it in the mixer first), with an egg or milk if you like.";
+                case "cornbread_mix": return "Cornbread mix goes in the oven dish, with an egg and milk if you like.";
+                case "grape_jelly": return "Grape jelly goes on something: bread with peanut butter, toast, a bagel.";
+                case "pumpkin_pie_filling": return "Pumpkin pie filling goes in the oven dish with flour or graham crackers for the crust.";
                 case "cranberry_sauce": return "Cranberry sauce goes on the plate with a roast dinner.";
                 case "smetana": return "Smetana goes with something: on borscht, pelmeni, blini.";
                 case "ready_icing": return "Ready-to-roll icing goes on a cake.";

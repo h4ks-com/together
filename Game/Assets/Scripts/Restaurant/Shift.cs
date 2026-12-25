@@ -18,6 +18,8 @@ namespace Together.Restaurant
         public string signKey, place, openedBy;
         public float started, length;            // length 0: open until someone closes it
         public bool closing, paidOut;
+        /// <summary>Opened by the restaurant's own cook in its hours, not by a player at the sign.</summary>
+        public bool byStaff;
         public float closingAt = -1;
         public string closeWhy;
         public float takings, tips, costs;

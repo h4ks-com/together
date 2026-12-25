@@ -55,11 +55,29 @@ namespace Together.Player
             return false;
         }
 
+        float _height0 = -1f, _radiusMade; Vector3 _centre0;
+        /// <summary>How tall my body is for bumping into things, feet to the top of the head (before any mushroom).</summary>
+        public float BodyHeight => _height0 < 0f ? _cc != null ? _cc.height : 1.6f : Swimming ? _ccHeight : _cc.height;
+        /// <summary>My body for bumping into things, made the size my avatar really is: a small one is small, so it passes under
+        /// what a small body passes under (the top of a doorway, floating through it) and between what it fits between. Never
+        /// bigger than a grown-up's, which is what the house was built round.</summary>
+        public void FitBody(float eye)
+        {
+            if (_cc == null) _cc = GetComponent<CharacterController>(); if (_cc == null) return;
+            if (_radius0 < 0f) { _radius0 = _cc.radius; _step0 = _cc.stepOffset; _wasY = transform.position.y; }
+            if (_height0 < 0f) { _height0 = _cc.height; _centre0 = _cc.center; _radiusMade = _cc.radius; }
+            float h = Mathf.Clamp(eye * (_height0 / 1.5f), 0.26f, _height0), r = Mathf.Clamp(h * (_radiusMade / _height0), 0.12f, _radiusMade);
+            h = Mathf.Max(h, 2f * r + 0.02f); var centre = new Vector3(_centre0.x, h / 2f + (_centre0.y - _height0 / 2f), _centre0.z);
+            _radius0 = r; _cc.radius = Mathf.Min(r, 1f / Mathf.Max(Size, 0.01f));
+            if (Swimming) { _ccHeight = h; _ccCentre = centre; } else { _cc.height = h; _cc.center = centre; }
+            Debug.Log($"[Body] {h:0.00} m tall, {r * 2:0.00} m across (eyes {eye:0.00} m up)");
+        }
+
         void GrowStep()
         {
             float dt = Time.deltaTime;
             if (_radius0 < 0f) { _radius0 = _cc.radius; _step0 = _cc.stepOffset; _wasY = transform.position.y; }
-            if (Mushrooms == 0 && Size == 1f && _faint <= 0f) return;
+            if (Mushrooms == 0 && Size == 1f && _faint <= 0f && WearSize == 1f) return;      /* Together.Wear.Wearables: pixie brooch */
             bool was = _squeezed; _squeezed = Mushrooms > 0 && Squeezed();
             if (Mushrooms > 0 && !_squeezed)
             {
@@ -67,7 +85,7 @@ namespace Together.Player
                 if (_growLeft < 6f && !_warned) { _warned = true; Tell("It's wearing off…"); }
                 if (_growLeft <= 0f) { Mushrooms = 0; Debug.Log("[Grow] worn off"); Grew?.Invoke(this, "small"); }
             }
-            float to = _squeezed ? 1f : SizeFor(Mushrooms), rate = _squeezed || was ? 3.2f : _faint > 0f ? 5f : 0.9f;
+            float to = _squeezed ? 1f : Mushrooms == 0 ? WearSize : SizeFor(Mushrooms), rate = _squeezed || was ? 3.2f : _faint > 0f ? 5f : 0.9f;
             if (Size != to) SetSize(Mathf.Exp(Mathf.MoveTowards(Mathf.Log(Size), Mathf.Log(to), rate * dt)));
             if (Mathf.Abs(Size - to) < 0.002f) SetSize(to);
             // a step up on to a wall or a roof is a metre or ten in one go: the view is eased up after it

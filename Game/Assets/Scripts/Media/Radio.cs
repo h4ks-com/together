@@ -40,7 +40,7 @@ namespace Together.Media
             var holder = new GameObject("Radio sound");
             holder.transform.SetParent(transform, false);
             holder.transform.localPosition = new Vector3(0, 0.15f, 0);
-            _audio = holder.AddComponent<AudioSource>();
+            _audio = holder.AddComponent<AudioSource>(); Together.World.DeepEcho.Dry(_audio);
             _audio.spatialBlend = 1f;
             Falloff.Music(_audio);      // a fair level up close, carrying gently across the house
             _audio.dopplerLevel = 0;
@@ -161,6 +161,9 @@ namespace Together.Media
         }
 
         /// <summary>Looking at a radio: the mouse wheel or + and - turn it up and down (E still changes the station).</summary>
+        public static int WheelFrame = -9;
+        /// <summary>For checking: how loud this radio is in my ears' mix right now (0: silent for me).</summary>
+        public float HeardLevel => _audio != null ? _audio.volume : 0f;
         static void LookControls()
         {
             if (Net.NetGame.Headless) return;
@@ -172,6 +175,7 @@ namespace Together.Media
             var radio = hit.collider.GetComponentInParent<Radio>();
             var tv = radio != null ? null : hit.collider.GetComponentInParent<TvScreen>() ?? hit.collider.GetComponentInParent<Together.Build.Placed>()?.GetComponentInChildren<TvScreen>();
             if (radio == null && tv == null) return;
+            WheelFrame = Time.frameCount;      // (the wheel is the radio's or the TV's while I look at one: it doesn't move my camera)
             float step = 0;
             var mouse = UnityEngine.InputSystem.Mouse.current;
             if (mouse != null)
@@ -234,7 +238,7 @@ namespace Together.Media
         {
             if (All.Count > 0 && All[0] == this) { LookControls(); NearWatch(); }
             if (_muffle == null) _muffle = _audio.GetComponent<Muffle>();
-            _audio.volume = Level * UI.Settings.Volume * (_muffle != null ? _muffle.Gain : 1f);      // (60% to start: a fair level standing next to it)
+            _audio.volume = Level * UI.Settings.Volume * (_muffle != null ? _muffle.Gain : 1f) * PocketRadio.OthersGain;      // (my own radio playing: the world's are silent for me)      // (60% to start: a fair level standing next to it)
             if (_stream != null && Time.unscaledTime > _logAt)
             {
                 _logAt = Time.unscaledTime + 5f;

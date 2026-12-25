@@ -67,6 +67,7 @@ namespace Together.Net
 
         void IdentityReset()
         {
+            MuteForget();
             _vouched.Clear(); _turnedAway.Clear(); _waiting.Clear(); _askedToSign.Clear(); _printOf.Clear(); _held.Clear(); _heldBytes.Clear();
             _askedWhoIAm = _oldHost = _knownToHost = _hostNoted = false;
             _joinedAt = Time.unscaledTime;

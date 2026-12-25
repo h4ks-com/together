@@ -366,7 +366,7 @@ namespace Together.AI
                 await Ask("Val asks: can I have a snack with nuts in it?", "peanuts");
                 await Ask("Bob says: fancy a game on the table with the cues?", "pool");
                 if (ready) await Ask("Val says: there is a huge creepy crawly with eight legs in the bath", "spiders", true);
-                await Ask("Bob has come into the shop on Saturday morning", "loaf");
+                await Ask("Bob has come into the store on Saturday morning", "loaf");
                 // read again from the file, as on another day
                 _stores.Clear();
                 var again = For("tester", folder);

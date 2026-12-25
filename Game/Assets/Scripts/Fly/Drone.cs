@@ -430,7 +430,7 @@ namespace Together.Fly
             {
                 if (d == null || d.State == Doing.Off || owner == null) continue;
                 float far = (d.transform.position - me).magnitude;
-                if (far < 30f) s += $"{owner}'s camera drone is buzzing {(far < 4 ? "right by you" : "about, " + Mathf.RoundToInt(far) + " metres off")}{((int)d.State == (int)Doing.Crashed ? " (it has crashed)" : "")}.\n";
+                if (far < 30f) s += $"{owner}'s camera drone is buzzing {(far < 4 ? "right by you" : "about, " + Mathf.RoundToInt(far) + " meters off")}{((int)d.State == (int)Doing.Crashed ? " (it has crashed)" : "")}.\n";
             }
             return s;
         }

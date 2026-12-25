@@ -80,7 +80,7 @@ namespace Together.Avatars
             yield return Reset();
             me.Warp(spot + Vector3.up * 6f);
             for (float t = 0; t < 1.6f; t += Time.deltaTime) yield return null;
-            Say(me.Down, "a six metre drop ends in a heap: " + me.LastLanding);
+            Say(me.Down, "a six meter drop ends in a heap: " + me.LastLanding);
             for (float t = 0; t < 8f && me.Down; t += Time.deltaTime) yield return null;
 
             // ---- kicks

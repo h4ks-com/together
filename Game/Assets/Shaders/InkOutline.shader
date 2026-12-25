@@ -49,24 +49,40 @@ Shader "Together/InkOutline"
                 return LinearEyeDepth(SampleSceneDepth(uv), _ZBufferParams);
             }
 
+            // Which way a pixel faces (xyz), and how strongly it is marked (w; nought for nearly everything). Marked: a flat
+            // panel that stands for a thing with a shape of its own: the windows, shutters, doors and bands of the plain
+            // wall pieces the town uses above a tall building's tenth floor and far off (Town.shader). Nothing in such a
+            // panel's shape tells the rules below where it is (a finger's width off the wall, facing the same way), so those
+            // floors had no lines round their windows while the floors under them, whole pieces with real depth, had. Where
+            // the mark changes a line is drawn as at a crease, as strong as the mark is.
+            half4 facing(float2 uv)
+            {
+            #if defined(_GBUFFER_NORMALS_OCT)
+                return half4(SampleSceneNormals(uv), 0);
+            #else
+                return SAMPLE_TEXTURE2D_X(_CameraNormalsTexture, sampler_PointClamp, ClampAndScaleUVForBilinear(UnityStereoTransformScreenSpaceTex(uv), _CameraNormalsTexture_TexelSize.xy));
+            #endif
+            }
+
             // a crease on one side only: the normal a step and two steps further along differs, and the surface there is not
             // something standing in front (that is an outline, drawn on the nearer thing's own rim)
-            float creaseAhead(float2 uv, float2 dir, half3 n, float d, float threshold)
+            // (x: the crease; y: a marked thing begins or ends there, 0..1)
+            float2 creaseAhead(float2 uv, float2 dir, half4 n, float d, float threshold)
             {
                 float da = eyeDepth(uv + dir);
                 if ((d - da) / max(d, 0.001) > threshold) return 0;
-                half3 a = SampleSceneNormals(uv + dir);
-                half3 b = SampleSceneNormals(uv + dir * 2.0);
-                return min(length(a - n), length(b - n));
+                half4 a = facing(uv + dir);
+                half4 b = facing(uv + dir * 2.0);
+                return float2(min(length(a.xyz - n.xyz), length(b.xyz - n.xyz)), saturate(min(abs(a.w - n.w), abs(b.w - n.w)) * 2.5));
             }
 
             // A crease in one direction: the normal must stay different at one step AND two steps out.
             // A sub-pixel bevel strip is only caught by one of the two, which is what used to draw dashes.
-            float creaseAlong(float2 uv, float2 dir, half3 n)
+            float2 creaseAlong(float2 uv, float2 dir, half4 n)
             {
-                half3 a = SampleSceneNormals(uv + dir);
-                half3 b = SampleSceneNormals(uv + dir * 2.0);
-                return min(length(a - n), length(b - n));
+                half4 a = facing(uv + dir);
+                half4 b = facing(uv + dir * 2.0);
+                return float2(min(length(a.xyz - n.xyz), length(b.xyz - n.xyz)), saturate(min(abs(a.w - n.w), abs(b.w - n.w)) * 2.5));
             }
 
             half4 frag(Varyings input, out float outDepth : SV_Depth) : SV_Target
@@ -85,14 +101,14 @@ Shader "Together/InkOutline"
                 float d = eyeDepth(uv);
                 float d0 = eyeDepth(uv + float2(-px.x, -px.y)), d1 = eyeDepth(uv + float2(px.x, px.y));
                 float d2 = eyeDepth(uv + float2(px.x, -px.y)), d3 = eyeDepth(uv + float2(-px.x, px.y));
-                half3 n = SampleSceneNormals(uv);
+                half4 n = facing(uv);
 
                 // depth edge, relative to distance and relaxed on surfaces seen at a grazing angle
                 float3 viewDirVS = normalize(float3((uv * 2 - 1) / float2(UNITY_MATRIX_P._m00, UNITY_MATRIX_P._m11), -1));
-                half3 nVS = mul((float3x3)UNITY_MATRIX_V, n);
+                half3 nVS = mul((float3x3)UNITY_MATRIX_V, n.xyz);
                 float grazing = 1.0 - saturate(dot(nVS, -viewDirVS));
                 float threshold = _DepthThreshold * (1.0 + grazing * grazing * 12.0);
-                float depthDiff, c;
+                float depthDiff; float2 c;
                 UNITY_BRANCH if (_TgInk2.x > 0.5)
                 {
                     // one side only: an outline sits on the nearer thing's own rim (something further off just beside it),
@@ -107,7 +123,7 @@ Shader "Together/InkOutline"
                             max(creaseAlong(uv, float2(0, px.y), n), creaseAlong(uv, float2(0, -px.y), n)));
                 }
                 float depthEdge = smoothstep(threshold, threshold * 2.0, depthDiff);
-                float normalEdge = smoothstep(_NormalThreshold, _NormalThreshold * 1.5, c);
+                float normalEdge = max(smoothstep(_NormalThreshold, _NormalThreshold * 1.5, c.x), c.y);
 
                 float edge = saturate(max(depthEdge, normalEdge));
                 edge *= saturate(_Strength + _TgInk.z) * saturate(1.0 - d / (_FadeDistance * (1.0 + _TgInk.x)) * 0.6);

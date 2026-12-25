@@ -67,7 +67,7 @@ namespace Together.Avatars
             {
                 float stand = HipHeight * 0.97f - r.bend * size;
                 at += up * stand;
-                at.y = Mathf.Max(at.y, r.left.y + stand * 0.9f);      // (a foot down to push doesn't drop the whole body)
+                if (up.y > 0.8f) at.y = Mathf.Max(at.y, r.left.y + stand * 0.9f);      // (a foot down to push doesn't drop the whole body; not on a ramp's wall, where up is not up)
             }
             // short arms: if leaning as far as a back goes still leaves the hands off the bars, they sit further forward
             if (r.reach && !r.standing && _rideW >= 1f && _rideLean > 55f)

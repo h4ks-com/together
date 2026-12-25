@@ -44,8 +44,9 @@ namespace Together.Player
             _fall = 0; _lastFall = 0; _velocity = Vector3.zero;
             // swimming, I am as long as I am tall but lying down: only the space round my head and shoulders has to be free
             _ccHeight = _cc.height; _ccCentre = _cc.center;
-            _cc.height = Mathf.Max(0.6f, _cc.radius * 2f);
-            _cc.center = new Vector3(0, eyeHeight - 0.22f, 0);
+            float small = Mathf.Min(1f, _ccHeight / 1.6f);      // (a small body is small in the water too)
+            _cc.height = Mathf.Max(0.6f * small, _cc.radius * 2f);
+            _cc.center = new Vector3(0, eyeHeight - 0.22f * small, 0);
             if (Water.Testing) Debug.Log($"[Water] swimming at {transform.position}, in at {down:0.0} m/s");
         }
 
@@ -65,6 +66,7 @@ namespace Together.Player
             if (ChuteStep(dt)) return true;
             if (_climbT > 0f) { ClimbStep(dt); return true; }
             if (Seated || OnRide) { StopSwim(); return false; }
+            if (UpFromRails(wish)) return true;
             bool wet = Water.At(transform.position, out float surface, out float bed);
             float upTo = wet ? surface - transform.position.y : 0f;
             if (!Swimming)
@@ -96,7 +98,7 @@ namespace Together.Player
             float under = surface - (transform.position.y + eyeHeight);      // how far my eyes are under (below 0: over)
             bool up = aiDriven ? aiRise > 0.1f : active && Controls.Held("jump"), down = aiDriven ? aiRise < -0.1f : active && Controls.Held("dive");
             bool diving = aiDriven ? aiDive : under > 0.2f || (_pitch > 24f && wish.z > 0.1f);
-            var go = (diving ? Quaternion.Euler(_pitch, _yaw, 0) : Quaternion.Euler(0, _yaw, 0)) * wish * 0.64f;
+            var go = (diving ? Quaternion.Euler(_pitch, _yaw, 0) : Quaternion.Euler(0, _yaw, 0)) * wish * (0.64f * WearSwim);      /* Together.Wear.Wearables: mermaid's pearl */
             if (!diving) go.y = 0;
             if (up) go.y = Mathf.Max(go.y, 1.3f);
             if (down) go.y = Mathf.Min(go.y, -1.3f);
@@ -139,7 +141,7 @@ namespace Together.Player
         static readonly RaycastHit[] _ledges = new RaycastHit[12];
 
         /// <summary>Is there an edge ahead I can get up onto? Then up I go.</summary>
-        bool ClimbOut(Vector3 way, float surface)
+        bool ClimbOut(Vector3 way, float surface, bool wet = true)
         {
             way.y = 0; way.Normalize();
             for (float d = 0.4f; d <= 1.05f; d += 0.15f)
@@ -160,12 +162,20 @@ namespace Together.Player
                     if (!c.transform.IsChildOf(transform)) { free = false; break; }
                 if (!free) continue;
                 _climbFrom = transform.position; _climbTo = at; _climbT = 1f;
-                Water.Splash(new Vector3(transform.position.x, surface, transform.position.z), 0.25f);
+                if (wet) Water.Splash(new Vector3(transform.position.x, surface, transform.position.z), 0.25f);
                 StopSwim();
                 _cc.enabled = false;
                 return true;
             }
             return false;
+        }
+
+        /// <summary>Down on the rails of the underground, walking at the platform's edge (it is over a meter up): up onto it.</summary>
+        bool UpFromRails(Vector3 wish)
+        {
+            if (!Deep.There || Aboard != null || Down || wish.sqrMagnitude < 0.04f || !_cc.enabled) return false; var s = Deep.StationAt(transform.position + Vector3.up * 0.5f); if (s == null) return false; var l = s.L(transform.position);
+            if (Mathf.Abs(l.x) > Deep.Half || l.z > Deep.Platform - 0.45f || Mathf.Abs(l.y) < Deep.Edge - 0.1f || Mathf.Abs(l.y) > Deep.Edge + _cc.radius + 0.4f) return false;
+            var to = s.y * -Mathf.Sign(l.y); return Vector3.Dot((Quaternion.Euler(0, _yaw, 0) * wish).normalized, to) > 0.5f && ClimbOut(to, s.at.y + Deep.Platform - 0.3f, false);
         }
 
         void ClimbStep(float dt)

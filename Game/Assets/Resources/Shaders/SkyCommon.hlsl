@@ -73,8 +73,18 @@ half3 tgSkyColour(TgSky s, float3 d, bool nearCity, float time)
     // sun or moon
     float3 sd3 = normalize(s.sunDir);
     float sd = saturate(dot(d, sd3));
-    col += s.sunColor * (smoothstep(1.0 - s.sunSize, 1.0 - s.sunSize * 0.5, sd) + pow(sd, 24.0) * 0.18 + pow(sd, 4.0) * 0.06);
-    if (anime) col += s.sunColor * (pow(sd, 10.0) * 0.16 + pow(sd, 2.0) * 0.05);      // (a big soft glow round it)
+    half disc = smoothstep(1.0 - s.sunSize, 1.0 - s.sunSize * 0.5, sd);
+    half wide = pow(sd, 24.0) * 0.18 + pow(sd, 4.0) * 0.06;
+    if (anime)
+    {
+        // a big soft glow round it while it is low (the whole west glows at dusk); high in the sky the glow draws in close,
+        // or a noon sun whites out a quarter of the sky and the clouds in it (a tenth of the way out it is half as strong,
+        // a sixth of the way out a third)
+        half big = wide + pow(sd, 10.0) * 0.16 + pow(sd, 2.0) * 0.05;
+        half close = pow(sd, 80.0) * 0.30 + pow(sd, 24.0) * 0.10 + pow(sd, 5.0) * 0.035 + pow(sd, 2.0) * 0.015;
+        wide = lerp(big, close, smoothstep(0.12, 0.4, sd3.y));
+    }
+    col += s.sunColor * (disc + wide);
 
     // stars
     float3 sp = floor(d * 190.0);

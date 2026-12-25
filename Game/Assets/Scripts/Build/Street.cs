@@ -50,15 +50,20 @@ namespace Together.Build
             if (doc != null)
                 foreach (var p in doc.plots)
                 {
-                    var plan = p.shop ? CornerShop.Plan(p) : p.Doc;
+                    var plan = p.shop ? Supermarket.Plan(p) : p.Doc;
                     if (plan == null || plan.rooms.Count == 0) continue;
                     keep.Add(p.id);
-                    string sig = (p.shop ? plan.ToJson() : p.house) + "|" + p.wall + "|" + p.roof + "|" + p.name;
+                    string sig = (p.shop ? plan.ToJson() : p.house) + "|" + p.wall + "|" + p.roof + "|" + p.name + "|" + p.door;
                     if (!_houses.TryGetValue(p.id, out var h) || h.sig != sig || h.go == null)
                     {
                         if (h != null && h.go != null) UnityEngine.Object.DestroyImmediate(h.go);
                         ColorUtility.TryParseHtmlString("#" + p.wall, out var wall);
                         ColorUtility.TryParseHtmlString("#" + p.roof, out var roof);
+                        // (a house called "Number 6" has a 6 by its door)
+                        var digits = p.shop ? "" : new string((p.name ?? "").Where(char.IsDigit).ToArray());
+                        HouseBuilder.DoorNumber = digits.Length > 0 && digits.Length <= 4 ? digits : null;
+                        // (its front door: the paint chosen for the plot, or one of its own until somebody chooses)
+                        HouseBuilder.FrontDoor = p.shop ? null : string.IsNullOrEmpty(p.door) ? HouseBuilder.DoorPaintFor(p.id, p.wall) : p.door;
                         var go = HouseBuilder.Make(plan, "House " + p.id, wall, roof);
                         if (go == null) { _houses.Remove(p.id); keep.Remove(p.id); continue; }
                         var b = new Bounds(PlanDoc.World(p.Centre.x, p.Centre.y, 1.3f), Vector3.one);
@@ -75,6 +80,7 @@ namespace Together.Build
                 HousePlan.Also(id, null, null);
             }
             if (_root != null) { UnityEngine.Object.DestroyImmediate(_root); _root = null; }
+            if (doc == null) Together.World.Ground.StreetBuilt(null, null);      // (its land back to the island's own)
             if (doc != null)
             {
                 try { _root = StreetBuilder.Build(doc, rooms); }
@@ -82,8 +88,8 @@ namespace Together.Build
                 if (_root != null)
                     foreach (var p in doc.plots.Where(x => x.shop))
                     {
-                        try { CornerShop.Build(p, _root.transform); }
-                        catch (Exception e) { Debug.LogError("[Street] couldn't build the shop: " + e); }
+                        try { Supermarket.Build(p, _root.transform); }
+                        catch (Exception e) { Debug.LogError("[Street] couldn't build the store: " + e); }
                     }
                 StreetKeeper.Ensure();
                 var cam = Camera.main;
@@ -216,7 +222,7 @@ namespace Together.Build
             _next = Time.unscaledTime + 0.4f;
             var cam = Camera.main;
             if (cam == null) return;
-            if (cam.farClipPlane < 5000f && !Together.Fly.Drone.Full) cam.farClipPlane = 5000f;
+            { float far = Together.World.BigLand.There ? 13000f : 5000f; if (cam.farClipPlane < far && !Together.Fly.Drone.Full) cam.farClipPlane = far; }
             Street.Cull(Together.Fly.Drone.Eye);
         }
     }

@@ -30,6 +30,9 @@ namespace Together.Restaurant
         public string plateKey;
         public bool stormedOff, sentAway;
         public AvatarBody body;
+        /// <summary>One of the street's people, here as a customer: this walks them through the meal, and they are
+        /// themselves all the while (their own body, voice and mind; no body is made here).</summary>
+        public Build.Npc person;
         public float scale = 1f;
         public int walkStyle;
 
@@ -81,6 +84,9 @@ namespace Together.Restaurant
             return free.Count > 0 ? free[rnd.Next(free.Count)] : Names[rnd.Next(Names.Length)];
         }
 
+        void OnEnable() { Together.World.Door.Walkers.Add(transform); }
+        void OnDisable() { Together.World.Door.Walkers.Remove(transform); }
+
         void OnDestroy()
         {
             if (body != null) Destroy(body.gameObject);
@@ -91,6 +97,7 @@ namespace Together.Restaurant
 
         void Dress()
         {
+            if (person != null || string.IsNullOrEmpty(look)) return;
             if (body != null || !Looks.Shown || Time.time < _bodyTry) return;
             _bodyTry = Time.time + 1f;
             body = Looks.BodyFor(look, dinerName);
@@ -108,6 +115,7 @@ namespace Together.Restaurant
         {
             if (string.IsNullOrEmpty(text)) return;
             Debug.Log($"[Restaurant] {dinerName}: \"{text}\"");
+            if (person != null) { person.SayAtTable(text); return; }
             if (NetGame.Headless || Application.isBatchMode) return;
             var me = Media.Radio.LocalPlayer();
             if (me == null || !Media.Hearing.Heard(HeadPoint, Media.Hearing.Head(me.transform))) return;
@@ -121,7 +129,7 @@ namespace Together.Restaurant
             _speech.Say(text, !Media.Hearing.HeardClearly(HeadPoint, Media.Hearing.Head(me.transform)));
         }
 
-        void Feel(string face, float secs) { if (body != null) body.SetFace(face, secs); }
+        void Feel(string face, float secs) { if (person != null) person.TableFace(face, secs); else if (body != null) body.SetFace(face, secs); }
 
         static Mesh _pillMesh;
         static Material _pillBack;
@@ -144,7 +152,7 @@ namespace Together.Restaurant
                 _fill.AddComponent<MeshFilter>().sharedMesh = RoundBar(0.31f, 0.045f);
                 var fr = _fill.AddComponent<MeshRenderer>(); fr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
                 _fill.transform.localPosition = new Vector3(0, 0, -0.004f);
-                _label = CornerShop.Words(_pill.transform, "", Vector3.zero, Quaternion.identity, 0.06f, new Color(1f, 0.96f, 0.9f), "Order");
+                _label = Supermarket.Words(_pill.transform, "", Vector3.zero, Quaternion.identity, 0.06f, new Color(1f, 0.96f, 0.9f), "Order");
                 _label.transform.localPosition = new Vector3(0, 0.085f, 0); _label.transform.localRotation = Quaternion.identity;
             }
             _pill.SetActive(show);

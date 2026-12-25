@@ -31,7 +31,8 @@ namespace Together.Build
         const float DrawerW = 640f, CatW = 168f;
 
         /// <summary>Is the search box being typed in (then keys are letters, not build mode's keys)?</summary>
-        bool Typing => _search != null && _search.isFocused;
+        bool Typing => _search != null && _search.isFocused || _named != null && _named.isFocused;
+        InputField _named;
 
         void ReadMeta(JToken it)
         {
@@ -53,11 +54,11 @@ namespace Together.Build
             return char.ToUpper(s[0]) + s.Substring(1);
         }
 
-        string CatLabel(string c) => c == null ? "" : char.ToUpper(c[0]) + c.Substring(1);
+        string CatLabel(string c) => c == null ? "" : c == "park" ? "Skate park" : c == "wild" ? "Wild trees" : c == "wildplants" ? "Wild plants and rocks" : char.ToUpper(c[0]) + c.Substring(1);
 
         void BuildDrawer()
         {
-            var d = new GameObject("Catalogue drawer").AddComponent<Image>();
+            var d = new GameObject("Catalog drawer").AddComponent<Image>();
             d.transform.SetParent(_canvas.transform, false);
             d.color = Plate;
             _drawer = d.rectTransform;
@@ -67,13 +68,13 @@ namespace Together.Build
             // the search box across the top
             var box = new GameObject("Search").AddComponent<Image>();
             box.transform.SetParent(_drawer, false);
-            box.color = new Color(0.97f, 0.93f, 0.95f, 1f);
+            box.color = Together.UI.Look.Tile;
             var brt = box.rectTransform;
             brt.anchorMin = new Vector2(0, 1); brt.anchorMax = new Vector2(1, 1); brt.pivot = new Vector2(0.5f, 1);
             brt.offsetMin = new Vector2(12, -60); brt.offsetMax = new Vector2(-12, -12);
-            var text = MakeText(box.transform, "Text", 24, new Color(0.3f, 0.08f, 0.26f), TextAnchor.MiddleLeft);
+            var text = MakeText(box.transform, "Text", 24, Together.UI.Look.Bright, TextAnchor.MiddleLeft);
             text.supportRichText = false;
-            var hint = MakeText(box.transform, "Placeholder", 24, new Color(0.55f, 0.35f, 0.5f), TextAnchor.MiddleLeft);
+            var hint = MakeText(box.transform, "Placeholder", 24, Together.UI.Look.Faint, TextAnchor.MiddleLeft);
             hint.text = "Search everything…";
             hint.fontStyle = FontStyle.Italic;
             foreach (var t in new[] { text, hint }) { t.rectTransform.offsetMin = new Vector2(16, 0); t.rectTransform.offsetMax = new Vector2(-56, 0); }
@@ -142,7 +143,7 @@ namespace Together.Build
             _preview.sizeDelta = new Vector2(400, 500); _preview.anchoredPosition = new Vector2(DrawerW + 22, 10);
             var bg = new GameObject("Back").AddComponent<Image>();
             bg.transform.SetParent(_preview, false);
-            bg.color = new Color(0.97f, 0.93f, 0.95f, 1f);
+            bg.color = Together.UI.Look.Tile;
             bg.raycastTarget = false;
             var bgr = bg.rectTransform;
             bgr.anchorMin = new Vector2(0, 1); bgr.anchorMax = new Vector2(1, 1); bgr.pivot = new Vector2(0.5f, 1);
@@ -169,6 +170,7 @@ namespace Together.Build
             var t = new GameObject(name).AddComponent<Text>();
             t.transform.SetParent(parent, false);
             t.font = _font; t.fontSize = size; t.color = colour; t.alignment = align; t.raycastTarget = false;
+            t.gameObject.AddComponent<Together.UI.UnitsFollow>();      // (measurements as this player reads them)
             t.horizontalOverflow = HorizontalWrapMode.Wrap; t.verticalOverflow = VerticalWrapMode.Truncate;
             var rt = t.rectTransform;
             rt.anchorMin = Vector2.zero; rt.anchorMax = Vector2.one; rt.offsetMin = rt.offsetMax = Vector2.zero;
@@ -271,7 +273,7 @@ namespace Together.Build
                 var img = t.GetComponent<Image>();
                 if (img == null || !t.name.StartsWith("Tab_")) continue;
                 bool chosen = (_mode == "things" || _mode == "paint") && Query == "" && t.name == on;
-                img.color = chosen ? Hot : new Color(0.3f, 0.1f, 0.28f, 0.9f);
+                img.color = chosen ? Hot : Together.UI.Look.Deep;
             }
         }
 
@@ -310,7 +312,7 @@ namespace Together.Build
                 var id = it.id;
                 var tile = new GameObject(id).AddComponent<Image>();
                 tile.transform.SetParent(_drawerGrid, false);
-                tile.color = new Color(0.97f, 0.93f, 0.95f, 1f);
+                tile.color = Together.UI.Look.Tile;
                 var pic = new GameObject("Picture").AddComponent<RawImage>();
                 pic.transform.SetParent(tile.transform, false);
                 pic.texture = Thumb(id);
@@ -318,7 +320,7 @@ namespace Together.Build
                 var prt = pic.rectTransform;
                 prt.anchorMin = new Vector2(0, 1); prt.anchorMax = new Vector2(1, 1); prt.pivot = new Vector2(0.5f, 1);
                 prt.sizeDelta = new Vector2(-8, 124); prt.anchoredPosition = new Vector2(0, -4);
-                var label = MakeText(tile.transform, "Name", 15, new Color(0.35f, 0.12f, 0.3f), TextAnchor.MiddleCenter);
+                var label = MakeText(tile.transform, "Name", 15, Together.UI.Look.Bright, TextAnchor.MiddleCenter);
                 label.text = ShortName(it.name);
                 var lrt = label.rectTransform;
                 lrt.anchorMin = new Vector2(0, 0); lrt.anchorMax = new Vector2(1, 0); lrt.pivot = new Vector2(0.5f, 0);
@@ -374,7 +376,7 @@ namespace Together.Build
             if (m != null && m.size != Vector3.zero)
             {
                 // width x depth x height, in the units people use for furniture
-                string U(float v) => v >= 1f ? $"{v:0.##} m" : $"{v * 100f:0} cm";
+                string U(float v) => Together.UI.Units.Length(v);
                 bits.Add($"{U(m.size.x)} wide, {U(m.size.y)} deep, {U(m.size.z)} high");
             }
             bits.Add(CatLabel(it.cat) + (m?.set != null ? " · " + Sets.FirstOrDefault(s => s.id == m.set).label : ""));

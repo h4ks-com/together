@@ -36,7 +36,7 @@ namespace Together.Net
             }
             if (SpeechText.Pop == null) SpeechText.Pop = MakePop();
             if (Accessibility.Instance == null) gameObject.AddComponent<Accessibility>();
-            Together.Build.Shopkeeper.Hook();
+            Together.Build.Npc.Hook();
             if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-tg-memorytest") >= 0) Together.AI.MemoryStore.Test();
 
             var args = Environment.GetCommandLineArgs();
@@ -99,6 +99,7 @@ namespace Together.Net
         {
             text = Emoji.ForSending(text, 300).Trim();
             if (text.Length == 0) return;
+            if (IAmMuted) { Together.UI.Toasts.Say("person", "The host has muted you: nobody can hear or read you just now.", "muted"); return; }
             Say($"{playerName}: {text}");
             MySpeech()?.Say(text);
             Spoke?.Invoke((byte)MyId, text, true);
@@ -204,7 +205,7 @@ namespace Together.Net
         {
             if (_ttsHear == null)
             {
-                _ttsHear = gameObject.AddComponent<AudioSource>();
+                _ttsHear = gameObject.AddComponent<AudioSource>(); Together.World.DeepEcho.Dry(_ttsHear);
                 _ttsHear.spatialBlend = 0f;
             }
             _ttsHear.volume = Together.UI.Settings.VoiceVolume;

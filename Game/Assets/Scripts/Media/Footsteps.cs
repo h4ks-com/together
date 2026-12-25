@@ -8,13 +8,13 @@ namespace Together.Media
 {
     /// <summary>
     /// Footsteps. Sits on a body and sounds a step each time one of its feet comes down, on whatever is under it: boards
-    /// creak a little, carpet and rugs hush, tiles click, grass rustles, gravel crunches, sand and water give. Each
+    /// creak a little, carpet and rugs hush, tiles click, grass rustles, gravel crunches, snow creaks, sand and water give. Each
     /// surface has several steps of its own (never the same one twice running), louder for a run, softer for oneself.
     /// Walls dampen them as they do any other sound. Nothing plays in a game with no window.
     /// </summary>
     public class Footsteps : MonoBehaviour
     {
-        public enum Under { Wood, Carpet, Stone, Tile, Grass, Gravel, Sand, Metal, Water }
+        public enum Under { Wood, Carpet, Stone, Tile, Grass, Gravel, Sand, Metal, Water, Snow }
         const int Variants = 6, Rate = 44100;
 
         AvatarBody _body;
@@ -105,6 +105,7 @@ namespace Together.Media
 
         public static Material MaterialAt(RaycastHit hit)
         {
+            if (Together.World.Ground.Is(hit.collider)) return Together.World.Ground.MaterialAt(hit.point);      // (the ground: grass, sand or paving, by what covers it there)
             var r = hit.collider.GetComponent<Renderer>();
             if (r == null) r = hit.collider.GetComponentInChildren<Renderer>();
             if (r == null && hit.collider.transform.parent != null) r = hit.collider.transform.parent.GetComponent<Renderer>();
@@ -127,7 +128,7 @@ namespace Together.Media
             ("grass", Under.Grass), ("lawn", Under.Grass), ("hedge", Under.Grass), ("leaf", Under.Grass), ("moss", Under.Grass), ("hill", Under.Grass), ("soil", Under.Grass), ("earth", Under.Grass),
             ("floor_tiles", Under.Tile), ("hex", Under.Tile), ("penny", Under.Tile), ("checker", Under.Tile), ("marble", Under.Tile), ("terrazzo", Under.Tile), ("mosaic", Under.Tile), ("tile", Under.Tile), ("ceramic", Under.Tile), ("boards", Under.Wood), ("herringbone", Under.Wood), ("chevron", Under.Wood), ("basket", Under.Wood),
             ("flag", Under.Stone), ("stone", Under.Stone), ("pav", Under.Stone), ("tarmac", Under.Stone), ("road", Under.Stone), ("kerb", Under.Stone), ("walk", Under.Stone), ("concrete", Under.Stone), ("brick", Under.Stone), ("plaster", Under.Stone), ("gutter", Under.Stone), ("asphalt", Under.Stone), ("cobble", Under.Stone),
-            ("gravel", Under.Gravel), ("pebble", Under.Gravel), ("sand", Under.Sand), ("water", Under.Water),
+            ("snow", Under.Snow), ("gravel", Under.Gravel), ("pebble", Under.Gravel), ("sand", Under.Sand), ("water", Under.Water),
             ("metal", Under.Metal), ("steel", Under.Metal), ("iron", Under.Metal), ("grate", Under.Metal),
         };
 
@@ -211,6 +212,7 @@ namespace Together.Media
                 case Under.Grass: notes = new[] { 75f }; knock = 0.3f; ring = 70f; scuff = 0.42f; low = 900f; high = 5200f; length = 0.28f; toe = 0.09f; grains = 0.25f; break;
                 case Under.Gravel: notes = new[] { 110f }; knock = 0.25f; ring = 80f; scuff = 0.3f; low = 900f; high = 6500f; length = 0.3f; toe = 0.1f; grains = 1f; break;
                 case Under.Sand: notes = new[] { 62f }; knock = 0.28f; ring = 55f; scuff = 0.4f; low = 350f; high = 2600f; length = 0.3f; toe = 0.1f; grains = 0.12f; break;
+                case Under.Snow: notes = new[] { 58f, 88f }; knock = 0.24f; ring = 48f; scuff = 0.46f; low = 420f; high = 2100f; length = 0.36f; toe = 0.13f; grains = 0.6f; break;
                 case Under.Metal: notes = new[] { 210f, 530f, 890f, 1430f }; knock = 0.6f; ring = 20f; scuff = 0.12f; low = 700f; high = 5000f; length = 0.35f; break;
                 case Under.Water: notes = new[] { 95f, 160f }; knock = 0.25f; ring = 35f; scuff = 0.6f; low = 350f; high = 3800f; length = 0.42f; toe = 0.12f; grains = 0.2f; break;
             }
@@ -244,7 +246,7 @@ namespace Together.Media
                 d[i] = v * end;
             }
             float peak = 1e-4f; foreach (var x in d) peak = Mathf.Max(peak, Mathf.Abs(x));
-            float level = under == Under.Carpet ? 0.4f : under == Under.Grass || under == Under.Sand ? 0.5f : under == Under.Wood ? 0.8f : 0.7f;
+            float level = under == Under.Carpet ? 0.4f : under == Under.Grass || under == Under.Sand || under == Under.Snow ? 0.5f : under == Under.Wood ? 0.8f : 0.7f;
             for (int i = 0; i < n; i++) d[i] *= level / peak;
             var clip = AudioClip.Create("step " + under + variant, n, 1, Rate, false);
             clip.SetData(d, 0);

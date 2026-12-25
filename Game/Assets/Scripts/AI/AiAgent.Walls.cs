@@ -72,7 +72,7 @@ namespace Together.AI
             string where = t.kind == "room" ? t.name : RoomOf(t.point);
             if (InShutRoom(t.point + Vector3.up * 0.1f))
                 return t.kind == "room" ? $"{t.name} is locked: you can't get in unless someone unlocks it" : $"{t.name} is in {where}, which is locked: you can't get in or reach it unless someone unlocks the door";
-            return $"there is a wall between you and {t.name} (it is in the {where}), and you can't see a way round to it";
+            return $"there is a wall between you and {t.name} (it is in the {where}), and you can't see a way around to it";
         }
 
         readonly Dictionary<string, (float at, bool shut)> _shutRooms = new Dictionary<string, (float, bool)>();

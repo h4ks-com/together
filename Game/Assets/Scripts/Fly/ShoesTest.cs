@@ -86,6 +86,36 @@ namespace Together.Fly
                 Say(top > v * 0.95f && c.Trail != null && c.Trail.Long > v * 1.6f && c.Trail.Stickers > 3 && c.Unseen, $"asked for {v:0}: {top:0.0} m/s; {c.Report()}; {Body(net.MyBody)}; tipped {net.MyBody?.FlyTilt:0}");
             }
             me.aiMove = Vector3.zero; var s0 = me.transform.position; yield return new WaitForSeconds(2f); Say((me.transform.position - s0).magnitude < 17f && c.Speed < 0.6f, $"lets go at {Shoes.Dash:0} m/s: stops in {(me.transform.position - s0).magnitude:0.0} m");
+            // ---- the autopilot (her ask of 2026-12-24): my own flight, hands off the keys, held as it was; and the phone out
+            // in flight, level, climbing and diving: the body does not fold up to reach it (her report of the same day)
+            {
+                string Arm(string when)
+                {
+                    var b = net.MyBody; if (b == null || b.Animator == null || !b.Animator.isHuman) return null;
+                    Vector3 P(HumanBodyBones x) => b.Animator.GetBoneTransform(x).position;
+                    var hand = b.HandPosition(true) ?? P(HumanBodyBones.RightHand); Vector3 hips = P(HumanBodyBones.Hips), head = P(HumanBodyBones.Head);
+                    var ax = head - hips; float k = Mathf.Clamp01(Vector3.Dot(hand - hips, ax) / ax.sqrMagnitude); float off = (hand - (hips + ax * k)).magnitude, fromHead = (hand - head).magnitude;
+                    bool ok = b.rightHand.on && b.BendNow < 2f && b.CrouchNow < 0.02f && off > 0.12f && b.rightHand.miss < 0.1f && fromHead < 0.45f;
+                    Say(ok, $"the phone out {when}: in the hand {b.rightHand.on}, bent {b.BendNow:0.0} degrees at the waist, crouched {b.CrouchNow:0.00} m, the hand {off:0.00} m out from the line of the body, {fromHead:0.00} m from the head, {b.rightHand.miss:0.00} m off where it is held; tipped {b.FlyTilt:0}");
+                    return when;
+                }
+                foreach (var (name, climb) in new[] { ("flying level", 0f), ("climbing", 13f), ("diving", -13f) })
+                {
+                    me.aiFly = true; me.SetLook(90f, 0); me.aiMove = new Vector3(0, 0, 30f); me.aiClimb = climb; yield return new WaitForSeconds(3f);
+                    var v0 = (me.transform.position); yield return new WaitForSeconds(0.5f); var vel = (me.transform.position - v0) / 0.5f;
+                    bool on = me.AutopilotForTest(true); me.aiMove = Vector3.zero; me.aiClimb = 0;      // (still flown by script: a game with no screen has no mouse, and without one nobody's own keys are read)
+                    Together.Player.Hands.PhonePose = Avatars.AvatarBody.PhoneLocal;
+                    var a0 = me.transform.position; float ta = Time.time; yield return new WaitForSeconds(3f); yield return new WaitForEndOfFrame();
+                    var went = (me.transform.position - a0) / (Time.time - ta);
+                    Say(on && me.Autopilot && me.Soaring && Mathf.Abs(went.magnitude - vel.magnitude) < vel.magnitude * 0.12f && Vector3.Angle(went, vel) < (climb == 0 ? 6f : 14f),
+                        $"autopilot, {name}: nothing held for 3 s and it goes on at {went.magnitude:0.0} m/s (it had {vel.magnitude:0.0}), {Vector3.Angle(went, vel):0.0} degrees off its way; heading {Together.Player.FirstPersonController.Heading(went)}");
+                    if (Arm(name) == null) Debug.Log("[Shoes] (no body here: the arm with the phone is not looked at)");
+                    Together.Player.Hands.PhonePose = null;
+                    me.AutopilotForTest(false);
+                    Say(!me.Autopilot, "the key again: it is mine again");
+                }
+                me.aiMove = Vector3.zero; me.aiClimb = 0; yield return new WaitForSeconds(2f);
+            }
             // into the ground at speed: back over the garden first
             me.Warp(spot + Vector3.up * 45f); me.aiFly = true; yield return null; me.aiDriven = true; float t1 = Time.time; int rings = c.Rings; me.aiClimb = -5f; while (me.Soaring && Time.time - t1 < 40f) yield return null;
             yield return new WaitForSeconds(1f); Say(!me.Soaring && me.transform.position.y - y0 < 3f, $"comes down on their feet in {Time.time - t1 - 1:0} s at {me.transform.position}; {Body(net.MyBody)}");

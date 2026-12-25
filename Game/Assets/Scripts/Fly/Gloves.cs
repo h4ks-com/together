@@ -25,11 +25,12 @@ namespace Together.Fly
         void OnDisable() { All.Remove(this); var me = Media.Radio.LocalPlayer(); if (me != null && me.Gloved == this) me.GlovesGone(); Let(); }
         void OnDestroy() { if (_light != null) Destroy(_light.gameObject); }
 
-        bool Who(out Transform root, out float charge, out float size, out string look)
+        bool Who(out Transform root, out float charge, out float size, out string look) => Who(out root, out charge, out size, out look, out _);
+        bool Who(out Transform root, out float charge, out float size, out string look, out float eye)
         {
-            root = null; charge = 0; size = 1; look = null; var me = Media.Radio.LocalPlayer(); var net = NetGame.Instance;
-            if (me != null && me.Gloved == this) { root = me.transform; charge = me.Charge; size = me.Size; look = StreakLook.Mine; return true; }
-            if (net != null && placed != null) foreach (var o in net.Others) if (o != null && o.gloveKey == placed.key) { root = o.transform; charge = o.charge; size = o.transform.localScale.x; look = o.orbLook; return true; }
+            root = null; charge = 0; size = 1; look = null; eye = 1.5f; var me = Media.Radio.LocalPlayer(); var net = NetGame.Instance;
+            if (me != null && me.Gloved == this) { root = me.transform; charge = me.Charge; size = me.Size; look = StreakLook.Mine; eye = me.eyeHeight; return true; }
+            if (net != null && placed != null) foreach (var o in net.Others) if (o != null && o.gloveKey == placed.key) { root = o.transform; charge = o.charge; size = o.transform.localScale.x; look = o.orbLook; if (o.body != null) eye = o.body.EyeHeight; return true; }
             return false;
         }
         public bool Taken => Who(out _, out _, out _, out _);
@@ -62,7 +63,7 @@ namespace Together.Fly
         void LateUpdate()
         {
             if (placed == null) return;
-            if (!Who(out var root, out float charge, out float size, out string look))
+            if (!Who(out var root, out float charge, out float size, out string look, out float eye))
             {
                 if (_light != null) { Destroy(_light.gameObject); _light = null; }
                 if (!_worn) return; _alone += Time.deltaTime; var now = HouseLayout.Current(placed.key);
@@ -79,7 +80,7 @@ namespace Together.Fly
             transform.position = root.position;
             if (charge <= 0.02f) { if (_light != null) { Destroy(_light.gameObject); _light = null; } return; }
             float across = Orb.Across(charge, Ride.Outside(root.position)); if (_light == null) _light = Starheart.Make(false);
-            _light.Show(Orb.Centre(root, size, across / 2), across, StreakLook.Of(look), charge / Orb.Longest, Orb.Palms(root, size), Vector3.zero);
+            _light.Show(Orb.Centre(root, size, eye, across / 2), across, StreakLook.Of(look), charge / Orb.Longest, Orb.Palms(root, size, eye), Vector3.zero);
         }
         public bool Unseen => _worn && _hid.Count > 0 && _hid.TrueForAll(r => r == null || !r.enabled);
     }

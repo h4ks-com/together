@@ -48,6 +48,9 @@ namespace Together.Player
         // tests: looking this way, pressing the control, turning the wheel
         Vector3? _testDir; bool _testPress, _testThrow; int _testWheel;
 
+        /// <summary>For the tests: look this way (null: as the view looks), and press the control.</summary>
+        public void TestAim(Vector3? dir, bool press) { _testDir = dir; _testPress = press; }
+
         /// <summary>Carrying something taken with the pick-up control.</summary>
         public bool QuickHolding => _quick && _quickClosed && _held != null;
 
@@ -58,6 +61,7 @@ namespace Together.Player
             {
                 if (_quick && _quickClosed && _held != null)
                     return _setting ? null : !_heavy && _spotOk ? "place" : "drop";
+                if (!_quick && _held == null && World.Gather.Aimed is World.Wild.Spot wild) return World.Gather.Word(wild);
                 if (_quick || _aimed == null || _aimFar) return null;
                 return _aimHeavy ? "drag" : "take";
             }
@@ -168,7 +172,7 @@ namespace Together.Player
                 _aimSized = p;
                 string id = p.catalogueId ?? "";
                 bool weight = id.StartsWith("dumbbell_neoprene") || id.StartsWith("dumbbell_iron") || id.StartsWith("kettlebell") || id.StartsWith("barbell") || id.StartsWith("weight_plate");
-                _aimSizedHeavy = !weight && (IsHeavy(p.Bounds) || id.StartsWith("chess_") || id.StartsWith("delivery_crate") || id.StartsWith("wheelie_bin"));
+                _aimSizedHeavy = !weight && (!Together.Wear.Wearables.Strong && IsHeavy(p.Bounds) || id.StartsWith("chess_") || id.StartsWith("delivery_crate") || id.StartsWith("wheelie_bin"));
             }
             return _aimSizedHeavy;
         }
@@ -203,6 +207,22 @@ namespace Together.Player
             _aimFar = _aimHeavy && (touch - _me.EyePoint).magnitude > DragReach;
         }
 
+        /// <summary>Something ripe, or lying there to be taken, out in the land (World/Gather.cs): what I look at, if nothing nearer is in the way.</summary>
+        World.Wild.Spot? FindWild()
+        {
+            if (World.Gather.One == null) return null; Vector3 from, dir; if (_testDir.HasValue) { from = _me.EyePoint; dir = _testDir.Value; } else { if (_me.head == null || _me.Cine) return null; from = _me.head.position; dir = _me.head.forward; }
+            float near = 60f; if (LookRay(out var hit, TakeReach + 1f)) near = Vector3.Dot(hit.point - from, dir); var w = World.Gather.Pointed(from, dir, _me.EyePoint, near); if (w == null || _aimed == null) return w;
+            // (a thing of somebody's right there is meant before the bush behind it)
+            return Vector3.Dot(_aimTouch - from, dir) < Vector3.Dot(w.Value.at - from, dir) - 0.05f || hit.collider != null && hit.collider.GetComponentInParent<Placed>() == _aimed ? null : w;
+        }
+        readonly List<Renderer> _wildLit = new List<Renderer>(); GameObject _wildOn;
+        /// <summary>What simply lies there, lit a little (as Glow does for things of the house).</summary>
+        void GlowWild(GameObject go)
+        {
+            if (go == _wildOn) return; foreach (var r in _wildLit) if (r != null) r.SetPropertyBlock(null); _wildLit.Clear(); _wildOn = go; if (go == null) return; if (_glowBlock == null) _glowBlock = new MaterialPropertyBlock();
+            foreach (var r in go.GetComponentsInChildren<Renderer>()) { if (r.sharedMaterial == null || !r.sharedMaterial.HasProperty(Emission)) continue; _glowBlock.Clear(); _glowBlock.SetColor(Emission, r.sharedMaterial.GetColor(Emission) + GlowAdd); r.SetPropertyBlock(_glowBlock); _wildLit.Add(r); }
+        }
+
         // ------------------------------------------------------------------ each frame, before the hands are placed
 
         /// <summary>Runs the pick-up. Gives the point in the world the right hand is sent to (null: not mine to say).</summary>
@@ -222,10 +242,15 @@ namespace Together.Player
                 bool looking = can && !using_ && _held == null && !_aiPose
                     && (testing || (Cursor.lockState == CursorLockMode.Locked && !_me.inputCaptured && !Controls.Suspended));
                 if (looking) FindAim(); else _aimed = null;
+                var wild = looking ? FindWild() : null; World.Gather.Aimed = wild; if (wild != null) { _aimed = null; GlowWild(World.Gather.LyingOne(wild.Value)); } else GlowWild(null);
                 Glow(_aimed != null && !_aimFar ? _aimed : null);
                 Mark(false);
-                if (!down || _aimed == null || _aimFar) return null;
-                Begin(_aimed, _aimTouch);
+                if (down && wild != null)
+                {
+                    // picked: from now on it is a thing like any other, and the hand closes on it
+                    GlowWild(null); World.Gather.Aimed = null; var picked = World.Gather.Pick(wild.Value); if (picked == null) return null; Physics.SyncTransforms(); Begin(picked, picked.Bounds.center);
+                }
+                else { if (!down || _aimed == null || _aimFar) return null; Begin(_aimed, _aimTouch); }
             }
             Glow(null);
             _aimed = null;

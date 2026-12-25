@@ -256,7 +256,7 @@ namespace Together.Restaurant
 
         public Seat SeatOf(string key) => seats.FirstOrDefault(s => s.Key == key);
 
-        public override string ToString() => $"{name}: {tables.Count} tables, {seats.Count} seats, {cookers.Count} cookers, {sinks.Count} sinks, {fridges.Count} fridges, pass {(pass != null ? "yes" : "no")}, rail {(rail != null ? "yes" : "no")}, door {(hasDoor ? "yes" : "no")}, cooks {string.Join("/", Ways())}";
+        public override string ToString() => $"{name}: {tables.Count} tables, {seats.Count} seats, {cookers.Count} stoves, {sinks.Count} sinks, {fridges.Count} fridges, pass {(pass != null ? "yes" : "no")}, rail {(rail != null ? "yes" : "no")}, door {(hasDoor ? "yes" : "no")}, cooks {string.Join("/", Ways())}";
     }
 }
 

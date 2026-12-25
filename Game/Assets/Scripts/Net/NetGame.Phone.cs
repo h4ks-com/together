@@ -55,8 +55,8 @@ namespace Together.Net
             return 0xFE;      // nobody
         }
 
-        public Together.Avatars.AvatarBody BodyOfPlayer(byte id) => id == Together.Build.Shopkeeper.Id ? Together.Build.Shopkeeper.BodyNow : id == MyId ? _myBody : (_players.TryGetValue(id, out var p) && p != null ? p.body : null);
-        public Transform TransformOfPlayer(byte id) => id == Together.Build.Shopkeeper.Id ? Together.Build.Shopkeeper.RootNow : id == MyId ? (_me != null ? _me.transform : null) : (_players.TryGetValue(id, out var p) && p != null ? p.transform : null);
+        public Together.Avatars.AvatarBody BodyOfPlayer(byte id) => Together.Build.NpcDoc.IsPerson(id) ? Together.Build.Npc.ByNum(id)?.BodyNow : id == MyId ? _myBody : (_players.TryGetValue(id, out var p) && p != null ? p.body : null);
+        public Transform TransformOfPlayer(byte id) => Together.Build.NpcDoc.IsPerson(id) ? Together.Build.Npc.TransformOf(id) : id == MyId ? (_me != null ? _me.transform : null) : (_players.TryGetValue(id, out var p) && p != null ? p.transform : null);
 
         // ------------------------------------------------------------------ sending
 

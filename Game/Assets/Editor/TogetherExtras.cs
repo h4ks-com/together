@@ -115,6 +115,25 @@ public static partial class TogetherExtras
         Debug.Log(put > 0 ? $"[Together] the browser beside the game was missing {put} file(s): put in" : "[Together] the browser beside the game is whole");
     }
 
+    /// <summary>Which release this build is and when it was made, for the game's own updater (Scripts/UI/Updater.cs),
+    /// written into Resources (not kept in git) just before the game is built. The tag comes from GitHub's build of a
+    /// version tag (v...); a build made anywhere else has none, and is told apart by when it was made.</summary>
+    public static void Stamp()
+    {
+        string tag = "";
+        string full = System.Environment.GetEnvironmentVariable("GITHUB_REF") ?? "";
+        if (full.StartsWith("refs/tags/")) tag = full.Substring("refs/tags/".Length);
+        if (tag == "" && System.Environment.GetEnvironmentVariable("GITHUB_REF_TYPE") == "tag") tag = System.Environment.GetEnvironmentVariable("GITHUB_REF_NAME") ?? "";
+        var file = Path.Combine(Application.dataPath, "..", "build_tag.txt");      // (written by the workflow, in case the build's container is told nothing)
+        if (tag == "" && File.Exists(file)) tag = File.ReadAllText(file).Trim();
+        if (!tag.StartsWith("v")) tag = "";
+        Directory.CreateDirectory(Path.Combine(Application.dataPath, "Resources"));
+        string when = System.DateTime.UtcNow.ToString("yyyy-MM-dd'T'HH:mm:ss'Z'", System.Globalization.CultureInfo.InvariantCulture);
+        File.WriteAllText(Path.Combine(Application.dataPath, "Resources", "build_stamp.txt"), "tag=" + tag + "\nbuilt=" + when + "\n");
+        AssetDatabase.ImportAsset("Assets/Resources/build_stamp.txt", ImportAssetOptions.ForceUpdate);
+        Debug.Log("[Together] build stamp: " + (tag == "" ? "no release tag (a build made here)" : tag) + ", " + when);
+    }
+
     [MenuItem("Together/5. Build the game (Windows)")]
     public static void BuildGame()
     {
@@ -129,7 +148,7 @@ public static partial class TogetherExtras
         PlayerSettings.defaultScreenHeight = 900;
         PlayerSettings.resizableWindow = true;
         PlayerSettings.SetScriptingBackend(UnityEditor.Build.NamedBuildTarget.Standalone, ScriptingImplementation.Mono2x);
-        var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions
+        Stamp(); var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions
         {
             scenes = new[] { "Assets/Scenes/Apartment.unity" },
             locationPathName = Path.Combine(dir, "Together.exe"),
@@ -189,7 +208,7 @@ public static partial class TogetherExtras
             foreach (var need in new[] { "ffmpeg/ffmpeg", "node/node", "whisper/whisper-server" }) if (!File.Exists(Path.Combine(root, "Tools_linux", need))) throw new System.Exception("run tools/fetch_linux.sh first: no " + need);
             PlayerSettings.productName = "Together"; PlayerSettings.companyName = "Together"; PlayerSettings.fullScreenMode = FullScreenMode.Windowed; PlayerSettings.defaultScreenWidth = 1600; PlayerSettings.defaultScreenHeight = 900; PlayerSettings.resizableWindow = true;
             PlayerSettings.SetScriptingBackend(UnityEditor.Build.NamedBuildTarget.Standalone, ScriptingImplementation.Mono2x);
-            var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions { scenes = new[] { "Assets/Scenes/Apartment.unity" }, locationPathName = Path.Combine(dir, "Together.x86_64"), target = BuildTarget.StandaloneLinux64, options = BuildOptions.None });
+            Stamp(); var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions { scenes = new[] { "Assets/Scenes/Apartment.unity" }, locationPathName = Path.Combine(dir, "Together.x86_64"), target = BuildTarget.StandaloneLinux64, options = BuildOptions.None });
             if (report.summary.result != BuildResult.Succeeded) throw new System.Exception("Linux build failed: " + report.summary.result + ", errors: " + report.summary.totalErrors);
             int CopyAll(string src, string to)
             {
@@ -249,7 +268,7 @@ public static partial class TogetherExtras
             .Select(a => a.GetType("UnityEditor.OSXStandalone.UserBuildSettings")).FirstOrDefault(t => t != null);
         macSettings?.GetProperty("architecture", System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Static)?.SetValue(null, osArch);
         EditorUserBuildSettings.SetPlatformSettings("Standalone", "OSXUniversal", "Architecture", arch);
-        var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions
+        Stamp(); var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions
         {
             scenes = new[] { "Assets/Scenes/Apartment.unity" },
             locationPathName = Path.Combine(dir, "Together.app"),

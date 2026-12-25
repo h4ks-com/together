@@ -73,13 +73,60 @@ namespace Together.Cooking
             if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-tg-appliancetest") >= 0) gameObject.AddComponent<AppliancesTest>();
             if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-tg-storetest") >= 0) gameObject.AddComponent<StoreTest>();
             if (Together.Fly.WingsTest.Role() != null) gameObject.AddComponent<Together.Fly.WingsTest>();
+            if (Together.Town.SeaTest.Role() != null) gameObject.AddComponent<Together.Town.SeaTest>();
             if (Together.Fly.WornTest.Role() != null) gameObject.AddComponent<Together.Fly.WornTest>();
             if (Together.Fly.ShoesTest.Role() != null) gameObject.AddComponent<Together.Fly.ShoesTest>();
             if (Together.Player.TradeTest.Role() != null) gameObject.AddComponent<Together.Player.TradeTest>();
+            if (Together.Tricks.TrickHost.Role() != null) gameObject.AddComponent<Together.Tricks.TrickHost>();
             if (Together.Player.RewearTest.Role() != null) gameObject.AddComponent<Together.Player.RewearTest>();
             if (Together.Town.ViewTest.Role() != null) gameObject.AddComponent<Together.Town.ViewTest>();
             if (Together.World.LookTest.Role() != null) gameObject.AddComponent<Together.World.LookTest>();
+            if (Together.Town.GroundTest.Role() != null) gameObject.AddComponent<Together.Town.GroundTest>();
+            if (Together.Town.LandDump.Role() != null) gameObject.AddComponent<Together.Town.LandDump>();
+            if (Together.Town.LandBake.Role() != null) gameObject.AddComponent<Together.Town.LandBake>();
+            if (Together.Town.BigLandTest.Role() != null) gameObject.AddComponent<Together.Town.BigLandTest>();
+            if (Together.Town.FloraTest.Role() != null) gameObject.AddComponent<Together.Town.FloraTest>();
+            if (Together.Town.LandShots.Role() != null) gameObject.AddComponent<Together.Town.LandShots>();
+            if (LiftTest.Role() != null) gameObject.AddComponent<LiftTest>();
             if (Together.Player.OrbTest.Role() != null) gameObject.AddComponent<Together.Player.OrbTest>();
+            if (Together.Player.JumpOutTest.Role() != null) gameObject.AddComponent<Together.Player.JumpOutTest>();
+            if (Together.Player.FloatTest.Role() != null) gameObject.AddComponent<Together.Player.FloatTest>();
+            if (Together.Town.OpenedTest.Role() != null) gameObject.AddComponent<Together.Town.OpenedTest>();
+            if (Together.Town.EditCostTest.Role() != null) gameObject.AddComponent<Together.Town.EditCostTest>();
+            if (Together.Player.RoofTest.Role() != null) gameObject.AddComponent<Together.Player.RoofTest>();
+            if (Together.Build.SecretTest.Role() != null) gameObject.AddComponent<Together.Build.SecretTest>();
+            if (Together.Player.CameraTest.Role() != null) gameObject.AddComponent<Together.Player.CameraTest>();
+            if (Together.Player.CineTest.Role() != null) gameObject.AddComponent<Together.Player.CineTest>();
+            if (Together.Media.RadioTest.Role() != null) gameObject.AddComponent<Together.Media.RadioTest>();
+            if (Together.Fly.PlaneTest.Role() != null) gameObject.AddComponent<Together.Fly.PlaneTest>();
+            if (Together.Fly.HeliTest.Role() != null) gameObject.AddComponent<Together.Fly.HeliTest>();
+            if (Together.Tricks.ToyTest.Role() != null) gameObject.AddComponent<Together.Tricks.ToyTest>();
+            if (Together.Animals.AnimalTest.Role() != null) gameObject.AddComponent<Together.Animals.AnimalTest>();
+            if (Together.Animals.FindTest.Role() != null) gameObject.AddComponent<Together.Animals.FindTest>();
+            if (Together.World.GatherTest.Role() != null) gameObject.AddComponent<Together.World.GatherTest>();
+            if (Together.World.ShrineTest.Role() != null) gameObject.AddComponent<Together.World.ShrineTest>();
+            if (Together.World.SeaLineTest.Asked()) gameObject.AddComponent<Together.World.SeaLineTest>();
+            if (Together.World.DeepTest.Asked()) gameObject.AddComponent<Together.World.DeepTest>();
+            if (Together.Animals.PondLifeTest.Role() != null) gameObject.AddComponent<Together.Animals.PondLifeTest>();
+            if (Together.Animals.FlockTest.Asked()) gameObject.AddComponent<Together.Animals.FlockTest>();
+            if (Together.Animals.CallTest.Asked()) gameObject.AddComponent<Together.Animals.CallTest>();
+if (Together.Wear.WearTest.Role() != null) gameObject.AddComponent<Together.Wear.WearTest>();
+            if (Together.Games.FightTest.Asked()) gameObject.AddComponent<Together.Games.FightTest>();
+            if (Together.Park.SkateTest.Asked()) gameObject.AddComponent<Together.Park.SkateTest>();
+            if (Together.Games.FishingTest.Role() != null) gameObject.AddComponent<Together.Games.FishingTest>();
+            if (Together.Animals.FishKeepTest.Role() != null) gameObject.AddComponent<Together.Animals.FishKeepTest>();
+            if (Together.Net.MuteTest.Role() != null) gameObject.AddComponent<Together.Net.MuteTest>();
+            if (Together.Build.PondTest.Role() != null) gameObject.AddComponent<Together.Build.PondTest>();
+            if (Together.UI.LookTest.Role() != null) gameObject.AddComponent<Together.UI.LookTest>();
+            if (Together.UI.ConsoleTest.Role() != null) gameObject.AddComponent<Together.UI.ConsoleTest>();
+            if (Together.UI.MapTest.Role() != null) gameObject.AddComponent<Together.UI.MapTest>();
+            if (Together.Love.HeartsNetTest.On) gameObject.AddComponent<Together.Love.HeartsNetTest>();
+            if (Together.Love.SocksTest.Role() != null) gameObject.AddComponent<Together.Love.SocksTest>();
+            if (Together.UI.UpdateTest.Asked()) gameObject.AddComponent<Together.UI.UpdateTest>();
+            if (Together.World.DayNightTest.Role() != null) gameObject.AddComponent<Together.World.DayNightTest>();
+            if (Together.Animals.AnimalShots.Asked()) gameObject.AddComponent<Together.Animals.AnimalShots>();
+            if (Together.Animals.MotionShots.Asked()) gameObject.AddComponent<Together.Animals.MotionShots>();
+            if (Together.Build.HouseShots.Asked()) gameObject.AddComponent<Together.Build.HouseShots>();
             if (Together.Player.GrowTest.Role() != null) gameObject.AddComponent<Together.Player.GrowTest>();
             if (RideThree.Role() != null) gameObject.AddComponent<RideThree>();
             if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-tg-ridetest") >= 0) gameObject.AddComponent<RideTest>();
@@ -142,7 +189,7 @@ namespace Together.Cooking
                 case "panela_barro": return "clay pot";
                 case "chugunok": return "chugunok";
                 case "cuscuzeira": return "cuscuzeira";
-                case "cook_roasting_tin": return "roasting tin";
+                case "cook_roasting_tin": return "roasting pan";
                 case "cook_platter": return "platter";
                 case "cook_gravy_boat": return "gravy boat";
                 case "cook_jug": return "jug";
@@ -252,7 +299,7 @@ namespace Together.Cooking
                     if (s.scrubs >= 3)
                     {
                         s.dirty = false; s.scrubs = 0;
-                        Wallet.Earn(who, 0.5f, "washing up");
+                        Wallet.Earn(who, 0.5f, "washing dishes");
                         Fx("clean", k, null, by);
                     }
                     else Fx("scrub", k, null, by);
@@ -567,7 +614,10 @@ namespace Together.Cooking
                 s.bites = s.bitesOf = Mathf.Clamp(2 + s.bits.Count, 3, 6);
             }
             if (s.bites == s.bitesOf && s.cookName != null && s.cookName != who && Food.Doneness(s) >= 0)
+            {
                 Wallet.Earn(s.cookName, 2f, "cooking " + s.dish + " for " + who);
+                Together.Love.Hearts.Fed(s.cookName, who);      // (and the two are a little closer for it)
+            }
             s.bites--;
             if (s.bites <= 0)
             {
@@ -630,7 +680,7 @@ namespace Together.Cooking
                 _net.EnvelopeReceived += OnEnvelope;
                 _net.PlayerJoined += (id, _) => { if (_net.IsHost) { _net.SendEnvelope(id, "cook", new JObject { ["all"] = Snapshot() }.ToString(Formatting.None)); Wallet.Tell(id); } };
             }
-            Together.Player.Inventory.Listen(); Together.Player.Trade.Tick(); Together.Player.WornSave.Tick(); Together.Fly.Orb.Listen();
+            Together.Player.Inventory.Listen(); Together.Player.Trade.Tick(); Together.Love.Hearts.Tick(); Together.Player.WornSave.Tick(); Together.Fly.Orb.Listen();
             bool guest = _net != null && _net.InRoom && !_net.IsHost;
             if (guest && !_wasGuest) { ReadAll(null); _helloAt = Time.unscaledTime + 1.5f; }
             if (_helloAt > 0 && Time.unscaledTime > _helloAt && guest) { _helloAt = -1; _net.SendEnvelope(RelayProtocol.HostId, "cookhello", "{}"); }
@@ -847,7 +897,7 @@ namespace Together.Cooking
                 case "grow": if (mine) Media.Radio.LocalPlayer()?.AteMushroom(); break;
                 case "hint": if (mine && text != null) Games.GamesHub.Hint(text, 3.5f); break;
                 case "binin": Games.Sounds.Play("flap", at, 0.45f, 0.7f); LidFlap(k); break;
-                case "bag": Games.Sounds.Play("flap", at, 0.5f, 0.55f); if (mine) Games.GamesHub.Hint("Bag tied. It goes out in the wheelie bin at the front.", 3.5f); break;
+                case "bag": Games.Sounds.Play("flap", at, 0.5f, 0.55f); if (mine) Games.GamesHub.Hint("Bag tied. It goes out in the wheeled trash can at the front.", 3.5f); break;
                 case "pour": Games.Sounds.Play("wash", at, 0.55f, 0.8f); foreach (var s in Sink.All) if (s != null && s.Key == k) s.Splash(); if (mine && text != null) Games.GamesHub.Hint(text, 2f); break;
                 case "news": if (text != null) Together.UI.Toasts.Say("home", text, "binday"); break;
                 case "baste": Games.Sounds.Play("sizzle", at, 0.5f, 0.8f); if (mine) Games.GamesHub.Hint("Basted.", 1.5f); break;

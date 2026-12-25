@@ -26,7 +26,7 @@ namespace Together.Build
         string _sExtend; bool _sExtendStart;             // ... onto the end of this road
         float _sLastClick;
 
-        class StreetStep { public string json; public List<(string key, Vector3 by)> moved; public List<(HouseLayout.State was, HouseLayout.State now)> things; public string starter; public Together.Town.TownEdits.Doc town; }      // (starter: the plot this step put a furnished restaurant on)
+        class StreetStep { public string json; public List<(string key, Vector3 by)> moved; public List<(HouseLayout.State was, HouseLayout.State now)> things; public string starter; public Together.Town.TownEdits.Doc town; public List<string> carried; public Matrix4x4 cFrom, cTo; }      // (carried: the things in an opened building that was moved, and from where to where)      // (starter: the plot this step put a furnished restaurant on)
         readonly List<StreetStep> _sUndo = new List<StreetStep>();
         readonly List<StreetStep> _sRedo = new List<StreetStep>();
 
@@ -34,7 +34,7 @@ namespace Together.Build
         {
             ("move", "Choose and move", "Click a plot, a road or a thing to choose it; drag it to move it. Drag a plot's edge to resize it, a road's points to bend it. Delete removes what is chosen."),
             ("road", "Road", "Click along where the road should run, then press Enter (or double-click) to finish. Start on the end of a road to carry it on, or on a road to branch off it. A dead end gets a turning circle."),
-            ("plot", "Plot of land", "Drag out a plot beside a road. It gets a fence, a gate towards the road and a postbox; choose it to put a house on it."),
+            ("plot", "Plot of land", "Drag out a plot beside a road. It gets a fence, a gate towards the road and a mailbox; choose it to put a house on it."),
             ("hedge", "Hedges", "Drag along the grid to lay hedge; take it away, put in arches and gates, choose its height (panel)."),
             ("maze", "Hedge maze", "Drag out a rectangle of free land and it fills with a hedge maze you can always walk through."),
             ("street_tree_maple", "Maple", "Click to plant a maple."),
@@ -47,10 +47,12 @@ namespace Together.Build
             ("street_lamp_lantern", "Lantern", "Click to stand one more lantern, wherever you like."),
             ("street_lamp_crook", "Crook lamp", "Click to stand one more crook lamp."),
             ("street_lamp_globe", "Globe lamp", "Click to stand one more globe lamp."),
-            ("street_postbox", "Postbox", "Click to stand one more postbox."),
+            ("street_postbox", "Mailbox", "Click to stand one more mailbox."),
         };
         static readonly (string id, string name)[] LampStyles = { ("street_lamp_lantern", "lanterns"), ("street_lamp_crook", "crook lamps"), ("street_lamp_globe", "globe lamps") };
-        static readonly string[] WallColours = { "F6E3C4", "E8D5E4", "D9E6EE", "F3D9CF", "E2ECD6", "F7EBD0", "E9DCCB", "DDE3F0", "F4C9C0", "CFE3DA", "FFFFFF", "D8C3A5" };
+        // (painted brick in the pale colors; after them bare brick: red, orange, buff, dark red, brown, blue-grey)
+        static readonly string[] WallColours = { "F6E3C4", "E8D5E4", "D9E6EE", "F3D9CF", "E2ECD6", "F7EBD0", "E9DCCB", "DDE3F0", "F4C9C0", "CFE3DA", "FFFFFF", "D8C3A5",
+                                                 "B5573F", "C97B4E", "D2A56F", "8E4A3A", "9C7358", "767C88" };
         static readonly string[] RoofColours = { "9A5B4E", "6F7F8F", "8A5A66", "7A6A52", "5F7A6A", "4E5560", "B0705A", "6A4E7A" };
 
         static float Half(float v) => Mathf.Round(v * 2f) / 2f;
@@ -160,7 +162,11 @@ namespace Together.Build
             bool starter = step.starter != null;
             if (step.town != null)
             {
-                to.Add(new StreetStep { json = step.json, town = Together.Town.TownEdits.Now }); Together.Town.TownEdits.Commit(step.town);
+                to.Add(new StreetStep { json = step.json, town = Together.Town.TownEdits.Now, things = step.things, carried = step.carried, cFrom = step.cTo, cTo = step.cFrom });
+                if (redo && step.things != null) foreach (var (_, now) in step.things) HouseLayout.Apply(now, true);
+                Together.Town.TownEdits.Commit(step.town);
+                if (!redo && step.things != null) foreach (var (was, _) in step.things) HouseLayout.Apply(was, true);
+                if (step.carried != null) Together.Town.Opened.Carry(step.carried.Where(k => Placed.All.ContainsKey(k)).Select(k => Placed.All[k]).ToList(), step.cTo, step.cFrom);
                 if (_sKind == "tb" && TB == null || _sKind == "tp" && TP == null) { _sKind = null; _sSel = null; } FillTabs(); return true;
             }
             if (starter && !redo)      // its furniture goes with it, as it stands now
@@ -271,7 +277,7 @@ namespace Together.Build
             // ---- the map, drawn
             var h = StreetDoc.Home;
             POutline(h, 2, new Color(0.35f, 0.75f, 0.45f, 0.8f));
-            PLabel((h.x0 + h.x1) / 2, h.y1 + 1.2f * _sOrtho / 38f, "your house and its garden", 14, new Color(0.2f, 0.45f, 0.28f));
+            PLabel((h.x0 + h.x1) / 2, h.y1 + 1.2f * _sOrtho / 38f, "your house and its yard", 14, new Color(0.2f, 0.45f, 0.28f));
             foreach (var r in _street.roads)
             {
                 bool sel = _sKind == "road" && _sSel == r.id;
@@ -324,7 +330,7 @@ namespace Together.Build
             {
                 // a thing to stand
                 if (_street.Field(m) < StreetDoc.Kerb) Say("Not on the road.");
-                else if (StreetDoc.Home.x0 < m.x && m.x < StreetDoc.Home.x1 && StreetDoc.Home.y0 < m.y && m.y < StreetDoc.Home.y1) Say("That is your own garden: things go there in Furnish.");
+                else if (StreetDoc.Home.x0 < m.x && m.x < StreetDoc.Home.x1 && StreetDoc.Home.y0 < m.y && m.y < StreetDoc.Home.y1) Say("That is your own yard: things go there in Furnish.");
                 else
                 {
                     string before = _street.ToJson();
@@ -413,7 +419,7 @@ namespace Together.Build
             _sDraw = null;
             if (no != null) { _street = StreetDoc.FromJson(before); Say(no); return; }
             _sKind = "road"; _sSel = road.id; _sPt = -1;
-            StreetCommit(before, $"Road built, {road.Length:0} m{(road.bulbA || road.bulbB ? ", with a turning circle at its dead end" : "")}. Its kerbs, sidewalks, lamps and drains are in.");
+            StreetCommit(before, $"Road built, {road.Length:0} m{(road.bulbA || road.bulbB ? ", with a turning circle at its dead end" : "")}. Its curbs, sidewalks, lamps and drains are in.");
         }
 
         // ------------------------------------------------------------------ dragging
@@ -493,7 +499,7 @@ namespace Together.Build
                     _street.FaceRoad(p);
                     _street.plots.Add(p);
                     _sKind = "plot"; _sSel = p.id; _sMoved = true;
-                    said = $"{p.name} marked out, with a fence, a gate and a postbox. Choose \"Put a cottage here\" or \"Design a house\" above.";
+                    said = $"{p.name} marked out, with a fence, a gate and a mailbox. Choose \"Put a cottage here\" or \"Design a house\" above.";
                 }
             }
             // let go
@@ -572,6 +578,15 @@ namespace Together.Build
             StreetCommit(before, said);
         }
 
+        bool _peopleUp;
+
+        /// <summary>What a place's People button says: who lives or works there.</summary>
+        static string PeopleHere(string place)
+        {
+            var names = NpcDoc.All.Where(p => p.home == place || (p.work == place && p.job != NpcDoc.Jobs.None)).Select(p => p.name).ToList();
+            return names.Count == 0 ? "People: nobody here yet" : "People: " + (names.Count <= 3 ? string.Join(", ", names) : names.Count + " of them");
+        }
+
         void FillStreetTabs()
         {
             if (_street == null) return;
@@ -589,17 +604,23 @@ namespace Together.Build
                     Button(_tabs, plot.house == null ? "Design a house" : "Design this house", () => PlanSite(id)).name = "Tab_design";
                     if (plot.house != null) Button(_tabs, "Take the house away", () => StreetAskHouseOut(SPlot, false)).name = "Tab_nohouse";
                 }
+                if (plot.shop || plot.house != null) { string place = plot.shop ? NpcDoc.Store : "plot:" + id; Button(_tabs, PeopleHere(place), () => UI.PeopleScreen.Open(place)).name = "Tab_people"; }
                 Button(_tabs, "Edging: " + (plot.edge == "picket" ? "picket fence" : plot.edge == "hedge" ? "hedge" : "none"), () => StreetChange("Edging changed.", d => { var p = P(d); p.edge = p.edge == "picket" ? "hedge" : p.edge == "hedge" ? "none" : "picket"; })).name = "Tab_edge";
                 if (!plot.shop && plot.house != null)
                 {
-                    Button(_tabs, "Walls: next colour", () => StreetChange("Walls painted.", d => { var p = P(d); p.wall = WallColours[(Array.IndexOf(WallColours, p.wall) + 1) % WallColours.Length]; })).name = "Tab_wall";
-                    Button(_tabs, "Roof: next colour", () => StreetChange("Roof changed.", d => { var p = P(d); p.roof = RoofColours[(Array.IndexOf(RoofColours, p.roof) + 1) % RoofColours.Length]; })).name = "Tab_roof";
+                    Button(_tabs, "Walls: next color", () => StreetChange("Walls painted.", d => { var p = P(d); p.wall = WallColours[(Array.IndexOf(WallColours, p.wall) + 1) % WallColours.Length]; })).name = "Tab_wall";
+                    Button(_tabs, "Roof: next color", () => StreetChange("Roof changed.", d => { var p = P(d); p.roof = RoofColours[(Array.IndexOf(RoofColours, p.roof) + 1) % RoofColours.Length]; })).name = "Tab_roof";
+                    Button(_tabs, "Front door: next color", () => StreetChange("Front door painted.", d =>
+                    {
+                        var p = P(d); string now = string.IsNullOrEmpty(p.door) ? HouseBuilder.DoorPaintFor(p.id, p.wall) : p.door;
+                        p.door = HouseBuilder.DoorPaints[(Array.IndexOf(HouseBuilder.DoorPaints, now) + 1) % HouseBuilder.DoorPaints.Length];
+                    })).name = "Tab_door";
                 }
                 if (plot.shop || plot.house == null)
-                    Button(_tabs, plot.shop ? "Not the shop any more" : "Make it the corner shop", () =>
+                    Button(_tabs, plot.shop ? "Not the store any more" : "Make it the supermarket", () =>
                     {
-                        if (!SPlot.shop && _street.plots.Any(x => x.shop)) { Say("There is a corner shop already: one is enough for a street."); return; }
-                        StreetChange(SPlot.shop ? "The shop is gone; the plot is empty." : "The corner shop stands here now.", d => { var p = P(d); p.shop = !p.shop; p.name = p.shop ? "The corner shop" : "Number " + (d.plots.IndexOf(p) + 1); });
+                        if (!SPlot.shop && _street.plots.Any(x => x.shop)) { Say("There is a supermarket already: one is enough for a street."); return; }
+                        StreetChange(SPlot.shop ? "The store is gone; the plot is empty." : "The supermarket stands here now.", d => { var p = P(d); p.shop = !p.shop; p.name = p.shop ? "The supermarket" : "Number " + (d.plots.IndexOf(p) + 1); });
                     }).name = "Tab_shop";
                 Button(_tabs, "Remove the plot", () => StreetAskHouseOut(SPlot, true)).name = "Tab_remove";
             }
@@ -658,17 +679,17 @@ namespace Together.Build
                 tile.rectTransform.sizeDelta = new Vector2(190, 176);
                 var size = tile.gameObject.AddComponent<LayoutElement>();
                 size.preferredWidth = 190; size.preferredHeight = 176;
-                tile.color = _sTool == id ? new Color(1f, 0.8f, 0.92f, 1f) : new Color(0.97f, 0.93f, 0.95f, 1f);
+                tile.color = _sTool == id ? Together.UI.Look.Hot : Together.UI.Look.Tile;
                 var label = new GameObject("Name").AddComponent<Text>();
                 label.transform.SetParent(tile.transform, false);
-                label.font = _font; label.fontSize = 21; label.color = new Color(0.35f, 0.12f, 0.3f); label.alignment = TextAnchor.UpperCenter;
+                label.font = _font; label.fontSize = 21; label.color = Together.UI.Look.Bright; label.alignment = TextAnchor.UpperCenter;
                 label.text = tool.name; label.raycastTarget = false;
                 var lrt = label.rectTransform;
                 lrt.anchorMin = new Vector2(0, 1); lrt.anchorMax = new Vector2(1, 1); lrt.pivot = new Vector2(0.5f, 1);
                 lrt.sizeDelta = new Vector2(-14, 62); lrt.anchoredPosition = new Vector2(0, -10);
                 var about = new GameObject("About").AddComponent<Text>();
                 about.transform.SetParent(tile.transform, false);
-                about.font = _font; about.fontSize = 14; about.color = new Color(0.45f, 0.25f, 0.42f); about.alignment = TextAnchor.LowerCenter;
+                about.font = _font; about.fontSize = 14; about.color = Together.UI.Look.Ink; about.alignment = TextAnchor.LowerCenter;
                 about.text = tool.about; about.raycastTarget = false;
                 var art = about.rectTransform;
                 art.anchorMin = new Vector2(0, 0); art.anchorMax = new Vector2(1, 0); art.pivot = new Vector2(0.5f, 0);

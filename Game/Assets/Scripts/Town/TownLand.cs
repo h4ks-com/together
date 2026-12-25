@@ -15,52 +15,126 @@ namespace Together.Town
         public const int MW = 2048, MH = 2048;
         public readonly Color32[] map = new Color32[MW * MH];
 
+        /// <summary>The island's heights every half metre (Together.World.GroundField: the one ground, drawn and stood on, the
+        /// street laid into it by Ground). z (every 4 m) is read from it, for the ways on foot and the sea.</summary>
+        public readonly Together.World.DenseField F;
+
         public TownLand(TownPlan p)
         {
             plan = p; nx = Mathf.RoundToInt((TownPlan.X1 - TownPlan.X0) / C); ny = Mathf.RoundToInt((TownPlan.Y1 - TownPlan.Y0) / C);
             z = new float[(nx + 1) * (ny + 1)]; cut = new bool[nx * ny];
-            for (int j = 0; j <= ny; j++) for (int i = 0; i <= nx; i++) z[j * (nx + 1) + i] = TownPlan.Wild(P(i, j));
             foreach (var b in p.buildings) Level(b);
-            foreach (var f in p.flats)
-                for (int j = 0; j <= ny; j++) for (int i = 0; i <= nx; i++) { float d = (P(i, j) - f.p).magnitude; if (d > f.r + 12) continue; int k = j * (nx + 1) + i; z[k] = Mathf.Lerp(f.z, z[k], Mathf.SmoothStep(0, 1, (d - f.r) / 12f)); }
-            // at a footbridge's feet the ground comes up to the path, so the planks start level with it
-            foreach (var (at, r) in p.level)
-                for (int j = 0; j <= ny; j++) for (int i = 0; i <= nx; i++) { float d = (P(i, j) - at).magnitude; if (d > r + 5) continue; int k = j * (nx + 1) + i; z[k] = Mathf.Lerp(TownPlan.Street, z[k], Mathf.SmoothStep(0, 1, (d - r) / 5f)); }
             foreach (var q in p.cuts)
             {
                 int i0 = Mathf.RoundToInt((q.x0 - TownPlan.X0) / C), i1 = Mathf.RoundToInt((q.x1 - TownPlan.X0) / C), j0 = Mathf.RoundToInt((q.y0 - TownPlan.Y0) / C), j1 = Mathf.RoundToInt((q.y1 - TownPlan.Y0) / C);
                 for (int j = j0; j < j1; j++) for (int i = i0; i < i1; i++) if (In(i, j)) cut[j * nx + i] = true;
-                // the banks stand at street height, even where the land would have sloped into the lagoon
-                for (int j = j0 - 2; j <= j1 + 2; j++) for (int i = i0 - 2; i <= i1 + 2; i++)
-                    if (i >= 0 && j >= 0 && i <= nx && j <= ny) { int k = j * (nx + 1) + i; if (TownPlan.Shore(P(i, j)) > 6) z[k] = Mathf.Max(z[k], TownPlan.Street); }
             }
+            // laid out the world's way round (x and z), which is the map's turned about: world x = -map x, world z = -map y
+            float S = Together.World.GroundField.S;
+            F = new Together.World.DenseField(-TownPlan.X1, -TownPlan.Y1, Mathf.RoundToInt((TownPlan.X1 - TownPlan.X0) / S) + 1, Mathf.RoundToInt((TownPlan.Y1 - TownPlan.Y0) / S) + 1);
+            System.Threading.ThreadPool.GetMinThreads(out int minW, out int minIo);      // (every core at once, not a few more each half second)
+            if (minW < System.Environment.ProcessorCount) System.Threading.ThreadPool.SetMinThreads(System.Environment.ProcessorCount, minIo);
+            const int Band = 64; var sw = System.Diagnostics.Stopwatch.StartNew();
+            System.Threading.Tasks.Parallel.For(0, (F.H + Band - 1) / Band, s => Fill(new RectInt(0, s * Band, F.W - 1, Mathf.Min(F.H - 1, s * Band + Band - 1) - s * Band)));
+            Debug.Log($"[Ground] the island's heights every half meter ({F.W * (long)F.H / 1000000f:0.0} million) worked out in {sw.ElapsedMilliseconds} ms on {System.Environment.ProcessorCount} threads");
+            Resample();
             Paint();
         }
 
         Vector2 P(int i, int j) => new Vector2(TownPlan.X0 + i * C, TownPlan.Y0 + j * C);
         bool In(int i, int j) => i >= 0 && j >= 0 && i < nx && j < ny;
 
-        /// <summary>The ground made flat under a building, at the height of its doorstep.</summary>
+        /// <summary>How high a building stands: at its doorstep.</summary>
         public void Level(TownPlan.Building b)
         {
             var step = b.Centre + b.Out * (b.D / 2 + 1.2f);
-            b.z = Mathf.Max(TownPlan.Street, TownPlan.Wild(step));
-            float r = b.Reach + 6; int i0 = Mathf.FloorToInt((b.x - r - TownPlan.X0) / C), i1 = Mathf.CeilToInt((b.x + r - TownPlan.X0) / C), j0 = Mathf.FloorToInt((b.y - r - TownPlan.Y0) / C), j1 = Mathf.CeilToInt((b.y + r - TownPlan.Y0) / C);
-            for (int j = Mathf.Max(0, j0); j <= Mathf.Min(ny, j1); j++) for (int i = Mathf.Max(0, i0); i <= Mathf.Min(nx, i1); i++)
-            {
-                var l = b.Local(P(i, j));
-                if (Mathf.Abs(l.x) < b.W / 2 + 2.4f && l.y < b.D / 2 + 3.4f && l.y > -b.D / 2 - 0.5f) z[j * (nx + 1) + i] = b.z;
-            }
+            b.z = Mathf.Max(TownPlan.Street, Bare(step));
         }
 
-        /// <summary>The height of the ground (or the bed, in the water) at a spot on the map, the same two triangles a cell that are drawn.</summary>
+        const float Blend = 4f;      // (how far a building's level ground runs back into the land round it)
+        /// <summary>How far outside a building's level ground a point is (0 inside it).</summary>
+        static float PadOut(TownPlan.Building b, Vector2 p)
+        {
+            var l = b.Local(p);
+            float dx = Mathf.Max(Mathf.Abs(l.x) - (b.W / 2 + 2.4f), 0), dy = Mathf.Max(Mathf.Max(l.y - (b.D / 2 + 3.4f), -b.D / 2 - 0.5f - l.y), 0);
+            return Mathf.Sqrt(dx * dx + dy * dy);
+        }
+
+        /// <summary>The island's heights worked out over some samples of F (inclusive): the wild land; each building's
+        /// ground made level at its doorstep's height (to just beyond its front step) and run smoothly back into the land
+        /// round it over four metres (never into another's level ground); the flat places; the ground brought up to the
+        /// footbridges' feet; the canals' banks at street height, easing back into the land beyond them. Every point from
+        /// where it is and the plan alone, so any part can be worked out again and come out the same.</summary>
+        public void Fill(RectInt r)
+        {
+            int w = r.width + 1, h = r.height + 1; var zz = new float[w * h]; var pad = new bool[w * h];
+            float S = Together.World.GroundField.S;
+            Vector2 Pl(int k) => new Vector2(-F.X(r.xMin + k % w), -F.Z(r.yMin + k / w));
+            // the land itself: the island's own where it is that, the big land's where it is that, and run into each other
+            // between (Together.World.BigLand: `own` says how much), with the rivers and roads that come in from outside
+            var big = Together.World.BigLand.There ? Together.World.BigLand.ReaderHere() : null;
+            for (int k = 0; k < zz.Length; k++) zz[k] = Bare(big, Pl(k));
+            // the map's own box round these samples
+            float mx0 = -F.X(r.xMax), mx1 = -F.X(r.xMin), my0 = -F.Z(r.yMax), my1 = -F.Z(r.yMin);
+            // (the samples within a reach of a point on the map)
+            void Near(Vector2 c, float reach, System.Action<int, Vector2> each)
+            {
+                if (c.x + reach < mx0 || c.x - reach > mx1 || c.y + reach < my0 || c.y - reach > my1) return;
+                int i0 = Mathf.Max(r.xMin, F.I(-c.x - reach)), i1 = Mathf.Min(r.xMax, F.I(-c.x + reach) + 1), j0 = Mathf.Max(r.yMin, F.J(-c.y - reach)), j1 = Mathf.Min(r.yMax, F.J(-c.y + reach) + 1);
+                for (int j = j0; j <= j1; j++) for (int i = i0; i <= i1; i++) { int k = (j - r.yMin) * w + (i - r.xMin); each(k, Pl(k)); }
+            }
+            var bs = plan.buildings;
+            foreach (var b in bs) Near(b.Centre, b.Reach + 6, (k, p) => { if (PadOut(b, p) <= 0) pad[k] = true; });
+            foreach (var b in bs) Near(b.Centre, b.Reach + 6 + Blend, (k, p) => { if (pad[k]) return; float d = PadOut(b, p); if (d < Blend) zz[k] = Mathf.Lerp(b.z, zz[k], Mathf.SmoothStep(0, 1, d / Blend)); });
+            foreach (var b in bs) Near(b.Centre, b.Reach + 6, (k, p) => { if (PadOut(b, p) <= 0) zz[k] = b.z; });
+            foreach (var f in plan.flats) Near(f.p, f.r + 12, (k, p) => { float d = (p - f.p).magnitude; if (d <= f.r + 12) zz[k] = Mathf.Lerp(f.z, zz[k], Mathf.SmoothStep(0, 1, (d - f.r) / 12f)); });
+            // a skate park's floor: level to its edge, and eased back into the land round it
+            foreach (var q in plan.pads) Near(q.c, q.Reach + TownPlan.PadBlend, (k, p) => { float d = q.Out(p); if (d < TownPlan.PadBlend) zz[k] = Mathf.Lerp(q.z, zz[k], Mathf.SmoothStep(0, 1, d / TownPlan.PadBlend)); });
+            // at a footbridge's feet the ground comes up to the path, so the planks start level with it
+            foreach (var (at, rr) in plan.level) Near(at, rr + 5, (k, p) => { float d = (p - at).magnitude; if (d <= rr + 5) zz[k] = Mathf.Lerp(TownPlan.Street, zz[k], Mathf.SmoothStep(0, 1, (d - rr) / 5f)); });
+            // the banks stand at street height, even where the land would have sloped into the lagoon
+            foreach (var q in plan.cuts)
+            {
+                var c = new Vector2((q.x0 + q.x1) / 2, (q.y0 + q.y1) / 2); float reach = Mathf.Max(q.x1 - q.x0, q.y1 - q.y0) / 2 + 12;
+                Near(c, reach, (k, p) =>
+                {
+                    float d = Mathf.Max(Mathf.Max(q.x0 - p.x, p.x - q.x1), Mathf.Max(q.y0 - p.y, p.y - q.y1)); if (d > 12 || TownPlan.Shore(p) <= 6) return;
+                    zz[k] = Mathf.Max(zz[k], d <= 8 ? TownPlan.Street : Mathf.Lerp(TownPlan.Street, zz[k], Mathf.SmoothStep(0, 1, (d - 8) / 4f)));
+                });
+            }
+            for (int k = 0; k < zz.Length; k++) F.Set(r.xMin + k % w, r.yMin + k / w, zz[k]);
+        }
+
+        /// <summary>The land at a spot of the map before anything is built on it: the island and the big land as one.</summary>
+        public static float Bare(Vector2 p) => Bare(Together.World.BigLand.There ? Together.World.BigLand.ReaderHere() : null, p);
+        static float Bare(Together.World.BigLand.Reader big, Vector2 p)
+        {
+            if (big == null) return TownPlan.Wild(p);
+            float x = -p.x, z = -p.y, own = Together.World.BigLand.Own(x, z), y = own > 0f ? TownPlan.Wild(p) : 0f;
+            if (own < 1f) { float o = big.Natural(x, z); y = own > 0f ? o + (y - o) * own : o; }
+            return Together.World.BigLand.Cut(x, z, y);
+        }
+
+        /// <summary>z (every 4 m) read again from F, everywhere or over some of its samples.</summary>
+        public void Resample() => Resample(new RectInt(0, 0, F.W - 1, F.H - 1));
+        public void Resample(RectInt r)
+        {
+            for (int j = 0; j <= ny; j++)
+                for (int i = 0; i <= nx; i++)
+                {
+                    var p = P(i, j); int fi = F.I(-p.x), fj = F.J(-p.y);
+                    if (fi < r.xMin - 8 || fi > r.xMax + 8 || fj < r.yMin - 8 || fj > r.yMax + 8) continue;
+                    z[j * (nx + 1) + i] = F.Get(fi, fj);
+                }
+        }
+
+        /// <summary>The height of the ground (or the bed, in the water) at a spot on the map: the very triangles drawn and stood on.</summary>
         public float At(Vector2 p)
         {
-            float u = (p.x - TownPlan.X0) / C, v = (p.y - TownPlan.Y0) / C; int i = Mathf.FloorToInt(u), j = Mathf.FloorToInt(v);
-            if (!In(i, j)) return TownPlan.Sea - 6.2f;
+            int i = Mathf.FloorToInt((p.x - TownPlan.X0) / C), j = Mathf.FloorToInt((p.y - TownPlan.Y0) / C);
+            if (!In(i, j)) return Together.World.BigLand.At(-p.x, -p.y);      // (the big land; with none, the bottom of the sea)
             if (cut[j * nx + i]) return TownPlan.BedCut;
-            u -= i; v -= j; int k = j * (nx + 1) + i; float a = z[k], b = z[k + 1], c = z[k + nx + 2], d = z[k + nx + 1];
-            return u >= v ? a + (b - a) * u + (c - b) * v : a + (c - d) * u + (d - a) * v;
+            return F.At(-p.x, -p.y);
         }
         public Vector3 On(Vector2 p, float up = 0) => PlanDoc.World(p.x, p.y, At(p) + up);
 
@@ -100,44 +174,10 @@ namespace Together.Town
             }
         }
 
-        // ------------------------------------------------------------------ as meshes
-
-        public const int Tile = 32;      // cells a side (128 m)
-        public int TX => (nx + Tile - 1) / Tile; public int TY => (ny + Tile - 1) / Tile;
-
-        public class Piece { public Vector3[] v, n; public int[] t; public Vector3[] wv, wn; public int[] wt; public bool deep; }
-        /// <summary>One tile's ground and quay walls (none where the street's own land is). Safe away from the main thread.</summary>
-        public Piece Mesh(int tx, int ty, PlanDoc.Rect4 hole)
-        {
-            int i0 = tx * Tile, j0 = ty * Tile, i1 = Mathf.Min(nx, i0 + Tile), j1 = Mathf.Min(ny, j0 + Tile), w = i1 - i0 + 1;
-            var v = new List<Vector3>(); var n = new List<Vector3>(); var t = new List<int>(); var wv = new List<Vector3>(); var wn = new List<Vector3>(); var wt = new List<int>(); float hi = -99;
-            for (int j = j0; j <= j1; j++) for (int i = i0; i <= i1; i++)
-            {
-                float h = z[j * (nx + 1) + i]; hi = Mathf.Max(hi, h); v.Add(PlanDoc.World(TownPlan.X0 + i * C, TownPlan.Y0 + j * C, h));
-                float G(int a, int b) => z[Mathf.Clamp(b, 0, ny) * (nx + 1) + Mathf.Clamp(a, 0, nx)];
-                n.Add(new Vector3((G(i + 1, j) - G(i - 1, j)) / (2 * C), 1, (G(i, j + 1) - G(i, j - 1)) / (2 * C)).normalized);
-            }
-            bool Cut(int i, int j) => In(i, j) && cut[j * nx + i];
-            void Quad(Vector3 a, Vector3 b, Vector3 c, Vector3 d, Vector3 nn) { int k = wv.Count; wv.Add(a); wv.Add(b); wv.Add(c); wv.Add(d); for (int q = 0; q < 4; q++) wn.Add(nn); if (Vector3.Dot(Vector3.Cross(b - a, c - a), nn) < 0) wt.AddRange(new[] { k, k + 2, k + 1, k, k + 3, k + 2 }); else wt.AddRange(new[] { k, k + 1, k + 2, k, k + 2, k + 3 }); }
-            for (int j = j0; j < j1; j++) for (int i = i0; i < i1; i++)
-            {
-                float cx = TownPlan.X0 + (i + 0.5f) * C, cy = TownPlan.Y0 + (j + 0.5f) * C;
-                if (cx > hole.x0 && cx < hole.x1 && cy > hole.y0 && cy < hole.y1) continue;
-                int a = (j - j0) * w + (i - i0), b = a + 1, c = a + w + 1, d = a + w;
-                if (!Cut(i, j)) { t.Add(a); t.Add(c); t.Add(b); t.Add(a); t.Add(d); t.Add(c); continue; }
-                Vector3 B(int q) { var o = v[q]; o.y = TownPlan.BedCut; return o; }
-                Quad(B(a), B(b), B(c), B(d), Vector3.up);
-                if (!Cut(i - 1, j)) Quad(v[a], v[d], B(d), B(a), Vector3.left); if (!Cut(i + 1, j)) Quad(v[b], v[c], B(c), B(b), Vector3.right);      // (map x runs the other way in the world)
-                if (!Cut(i, j - 1)) Quad(v[a], v[b], B(b), B(a), Vector3.back); if (!Cut(i, j + 1)) Quad(v[d], v[c], B(c), B(d), Vector3.forward);
-            }
-            // which way round is up: the map is turned about in the world, so look
-            if (t.Count > 2 && Vector3.Cross(v[t[1]] - v[t[0]], v[t[2]] - v[t[0]]).y < 0) for (int k = 0; k < t.Count; k += 3) (t[k + 1], t[k + 2]) = (t[k + 2], t[k + 1]);
-            return new Piece { v = v.ToArray(), n = n.ToArray(), t = t.ToArray(), wv = wv.ToArray(), wn = wn.ToArray(), wt = wt.ToArray(), deep = hi < TownPlan.Sea - 5.9f };
-        }
-
         // ------------------------------------------------------------------ the way on foot
 
-        byte[] _walk;      // 0 no, 1 yes, 2 a bridge
+        byte[] _walk;      // 0 no, 1 yes, 2 a bridge (and the ground at each end of it)
+        ushort[] _span;      // the bridge whose own length a square is part of (its number + 1; 0: none). A bridge has sides: it is walked along, not across
         public void Walks()
         {
             var w = new byte[nx * ny];
@@ -151,9 +191,28 @@ namespace Together.Town
                 float r = b.Reach + 3; int i0 = Mathf.FloorToInt((b.x - r - TownPlan.X0) / C), i1 = Mathf.CeilToInt((b.x + r - TownPlan.X0) / C), j0 = Mathf.FloorToInt((b.y - r - TownPlan.Y0) / C), j1 = Mathf.CeilToInt((b.y + r - TownPlan.Y0) / C);
                 for (int j = j0; j <= j1; j++) for (int i = i0; i <= i1; i++) if (In(i, j) && b.Contains(P(i, j) + new Vector2(C / 2, C / 2), 0.9f)) w[j * nx + i] = 0;
             }
-            foreach (var b in plan.bridges) { int n = Mathf.CeilToInt((b.b - b.a).magnitude / 2) + 2; var d = (b.b - b.a).normalized; for (int k = -1; k <= n; k++) { var p = b.a + d * (k * 2); int i = Mathf.FloorToInt((p.x - TownPlan.X0) / C), j = Mathf.FloorToInt((p.y - TownPlan.Y0) / C); if (In(i, j) && (p - b.a).magnitude < (b.b - b.a).magnitude + 3) w[j * nx + i] = 2; } }
-            _walk = w;
+            // (every square its middle line goes through, and where that line passes from one to the next by a corner one of the two beside it: a step over a corner needs both)
+            foreach (var b in plan.bridges)
+            {
+                float all = (b.b - b.a).magnitude; var d = (b.b - b.a).normalized; int i0 = -1, j0 = -1; for (float t = -2f; t < all + 3f; t += 0.5f)
+                {
+                    var p = b.a + d * t; int i = Mathf.FloorToInt((p.x - TownPlan.X0) / C), j = Mathf.FloorToInt((p.y - TownPlan.Y0) / C); if (!In(i, j)) continue; w[j * nx + i] = 2;
+                    if (i0 >= 0 && i != i0 && j != j0 && t > 0 && t < all && In(i0, j) && w[j * nx + i0] == 0 && w[j0 * nx + i] == 0) w[j * nx + i0] = 2; i0 = i; j0 = j;
+                }
+            }
+            var sp = new ushort[nx * ny];
+            for (int bi = 0; bi < plan.bridges.Count && bi < ushort.MaxValue - 1; bi++)
+            {
+                var b = plan.bridges[bi]; float l = (b.b - b.a).magnitude; if (l < 2f) continue; var d = (b.b - b.a) / l;
+                var side = new Vector2(-d.y, d.x) * (b.w / 2 + 0.4f);      // (out to its sides: the walls or rails stand a little beyond the deck)
+                for (float t = 1f; t <= l - 0.99f; t += 1f) for (int e = -1; e <= 1; e++) { var p = b.a + d * t + side * e; int i = Mathf.FloorToInt((p.x - TownPlan.X0) / C), j = Mathf.FloorToInt((p.y - TownPlan.Y0) / C); if (In(i, j) && w[j * nx + i] != 0 && sp[j * nx + i] == 0) sp[j * nx + i] = (ushort)(bi + 1); }
+            }
+            _span = sp; _walk = w;
         }
+        /// <summary>Not inside a building, nor right up against one (for a corner of a way put down close to something).</summary>
+        bool Roomy(Vector2 p) { foreach (var b in plan.buildings) { float r = b.Reach + 1f; if ((p.x - b.x) * (p.x - b.x) + (p.y - b.y) * (p.y - b.y) < r * r && b.Contains(p, 0.3f)) return false; } return true; }
+        /// <summary>Ground to walk on that is no part of a bridge's length (a straight line over such ground meets no bridge's side).</summary>
+        public bool Plain(Vector2 p) { int i = Mathf.FloorToInt((p.x - TownPlan.X0) / C), j = Mathf.FloorToInt((p.y - TownPlan.Y0) / C); return _walk != null && In(i, j) && _walk[j * nx + i] != 0 && _span[j * nx + i] == 0; }
         public bool Walkable(Vector2 p) { int i = Mathf.FloorToInt((p.x - TownPlan.X0) / C), j = Mathf.FloorToInt((p.y - TownPlan.Y0) / C); return _walk != null && In(i, j) && _walk[j * nx + i] != 0; }
 
         int Near(Vector2 p)
@@ -163,11 +222,33 @@ namespace Together.Town
             return -1;
         }
 
-        /// <summary>The way on foot from one spot of the map to another: corners, or null if there is none.</summary>
-        public List<Vector2> Route(Vector2 from, Vector2 to)
+        /// <summary>The way on foot from one spot of the map to another: corners, or null if there is none. around: land
+        /// the way keeps out of and goes round (the street's own, for a way that is shown: it has a map of its own,
+        /// Town/FootWays.cs).</summary>
+        public List<Vector2> Route(Vector2 from, Vector2 to, PlanDoc.Rect4? around = null)
+            => Together.World.Lie.Wild(from) || Together.World.Lie.Wild(to) ? Together.World.FarWays.Route(this, from, to, around) : RouteHere(from, to, around);
+        /// <summary>The same with both ends on the island: by the town's own map alone.</summary>
+        public List<Vector2> RouteHere(Vector2 from, Vector2 to, PlanDoc.Rect4? around = null)
         {
             if (_walk == null) return null;
-            int s = Near(from), g = Near(to); if (s < 0 || g < 0) return null;
+            bool keepOut = around.HasValue; var shut = around ?? default;
+            bool Shut(Vector2 p) => keepOut && p.x > shut.x0 && p.x < shut.x1 && p.y > shut.y0 && p.y < shut.y1;
+            Vector2 Mid(int k) => new Vector2(TownPlan.X0 + (k % nx + 0.5f) * C, TownPlan.Y0 + (k / nx + 0.5f) * C);
+            bool Open(int k) => _walk[k] != 0 && !(keepOut && Shut(Mid(k)));
+            int NearOpen(Vector2 p)
+            {
+                if (!keepOut) return Near(p);
+                int i = Mathf.FloorToInt((p.x - TownPlan.X0) / C), j = Mathf.FloorToInt((p.y - TownPlan.Y0) / C);
+                for (int r = 0; r < 12; r++) { int best = -1; float bd = 1e9f; for (int a = -r; a <= r; a++) for (int b = -r; b <= r; b++) { if (Mathf.Max(Mathf.Abs(a), Mathf.Abs(b)) != r || !In(i + a, j + b) || !Open((j + b) * nx + i + a)) continue; float d = a * a + b * b; if (d < bd) { bd = d; best = (j + b) * nx + i + a; } } if (best >= 0) return best; }
+                return -1;
+            }
+            // a bridge has a wall or a rail down each side: onto it and off it at its ends. A step across its length sideways
+            // counts as sixteen meters more: where its foot lies across a narrow quay that is still the way (round the end of
+            // the foot, see the corners below), and where there is room to pass in front of it the way goes there instead
+            const float Sideways = 4f;
+            bool InLine(int cell, int other) { int n = _span[cell]; if (n == 0) return true; var b = plan.bridges[n - 1]; var d = (b.b - b.a).normalized; var m = Mid(other) - b.a; var step = (Mid(other) - Mid(cell)).normalized; return Mathf.Abs(Vector2.Dot(step, d)) > 0.6f && Mathf.Abs(m.x * d.y - m.y * d.x) <= C * 0.75f; }
+            bool Beside(int corner, int k, int q) => _span[corner] != 0 && _span[corner] != _span[k] && _span[corner] != _span[q];      // (cutting the corner of a bridge's end)
+            int s = NearOpen(from), g = NearOpen(to); if (s < 0 || g < 0) return null;
             int N = nx * ny; var cost = new float[N]; var came = new int[N]; for (int k = 0; k < N; k++) cost[k] = float.MaxValue;
             var heap = new List<(float f, int k)>();
             void Push(float f, int k) { heap.Add((f, k)); int c = heap.Count - 1; while (c > 0) { int q = (c - 1) / 2; if (heap[q].f <= heap[c].f) break; (heap[q], heap[c]) = (heap[c], heap[q]); c = q; } }
@@ -179,14 +260,13 @@ namespace Together.Town
                 int k = Pop(); if (k == g) break; if (done[k]) continue; done[k] = true; int i = k % nx, j = k / nx;
                 for (int a = -1; a <= 1; a++) for (int b = -1; b <= 1; b++)
                 {
-                    if ((a == 0 && b == 0) || !In(i + a, j + b)) continue; int q = k + b * nx + a; if (_walk[q] == 0 || done[q]) continue;
-                    if (a != 0 && b != 0 && (_walk[k + a] == 0 || _walk[k + b * nx] == 0)) continue;
-                    float c = cost[k] + (a != 0 && b != 0 ? 1.414f : 1f); if (c < cost[q]) { cost[q] = c; came[q] = k; Push(c + H(q), q); }
+                    if ((a == 0 && b == 0) || !In(i + a, j + b)) continue; int q = k + b * nx + a; if (done[q] || !Open(q)) continue;
+                    if (a != 0 && b != 0 && (!Open(k + a) || !Open(k + b * nx) || Beside(k + a, k, q) || Beside(k + b * nx, k, q))) continue;
+                    float c = cost[k] + (a != 0 && b != 0 ? 1.414f : 1f) + (InLine(k, q) && InLine(q, k) ? 0f : Sideways); if (c < cost[q]) { cost[q] = c; came[q] = k; Push(c + H(q), q); }
                 }
             }
             if (cost[g] == float.MaxValue) return null;
             var path = new List<int>(); for (int k = g; k != s; k = came[k]) path.Add(k); path.Add(s); path.Reverse();
-            Vector2 Mid(int k) => new Vector2(TownPlan.X0 + (k % nx + 0.5f) * C, TownPlan.Y0 + (k / nx + 0.5f) * C);
             // straight on as long as the line between is all good ground
             var outp = new List<Vector2> { from }; int at = 0;
             while (at < path.Count - 1)
@@ -197,11 +277,25 @@ namespace Together.Town
                     if (bridge || _walk[path[k]] == 2) break;
                     Vector2 p = Mid(path[at]), q = Mid(path[k]); int n = Mathf.CeilToInt((q - p).magnitude / 1.3f); bool ok = true;
                     var side = new Vector2(-(q - p).y, (q - p).x).normalized * 0.8f;
-                    for (int m = 0; m <= n && ok; m++) { var c = Vector2.Lerp(p, q, m / (float)n); ok = Walkable(c + side) && Walkable(c - side); }
+                    for (int m = 0; m <= n && ok; m++) { var c = Vector2.Lerp(p, q, m / (float)n); ok = Plain(c + side) && Plain(c - side) && !Shut(c + side) && !Shut(c - side); }
                     if (ok) far = k; else break;
                 }
                 at = far; var c2 = Mid(path[at]);
-                if (_walk[path[at]] == 2) foreach (var b in plan.bridges) { var d = (b.b - b.a).normalized; float l = (b.b - b.a).magnitude, t = Vector2.Dot(c2 - b.a, d); var on = b.a + d * Mathf.Clamp(t, 0, l); if ((on - c2).magnitude < 4.2f && t > -4 && t < l + 4) { c2 = on; break; } }      // (along the middle of the bridge)
+                if (_walk[path[at]] == 2)
+                {      // (along the middle of the bridge; at its foot, a couple of steps out from its end and in line with it, to walk onto it between its sides)
+                    float near = C * 0.73f; Vector2 on = c2;
+                    foreach (var b in plan.bridges) { float l = (b.b - b.a).magnitude; if (l < 0.5f) continue; var d = (b.b - b.a) / l; float t = Vector2.Dot(c2 - b.a, d), off = Mathf.Abs((c2 - b.a).x * d.y - (c2 - b.a).y * d.x); if (t > -4 && t < l + 4 && off < near) { near = off; on = b.a + d * Mathf.Clamp(t, -2.2f, l + 2.2f); } }
+                    // (its foot lying across the way, with no way in front of it: round the end of the foot, close by its two
+                    // corners, as near as the houses there leave room for. With no room at all: its end, and over its sides)
+                    int n = _span[path[at]];
+                    if (n != 0 && at > 0 && at < path.Count - 1 && (!InLine(path[at], path[at - 1]) || !InLine(path[at], path[at + 1])))
+                    {
+                        var b = plan.bridges[n - 1]; float l = (b.b - b.a).magnitude; var d = (b.b - b.a) / l; bool first = Vector2.Dot(c2 - b.a, d) < l / 2; var end = first ? b.a : b.b; var beyond = first ? -d : d; var across = new Vector2(-d.y, d.x);
+                        float half = b.w / 2 + 1.15f; if (Vector2.Dot(Mid(path[at - 1]) - end, across) < 0) across = -across; on = end + beyond * 0.9f;
+                        foreach (float e in new[] { 0.8f, 0.55f, 0.35f }) { Vector2 p1 = end + beyond * e + across * half, p2 = end + beyond * e - across * half; if (Roomy(p1) && Roomy(p2)) { outp.Add(p1); on = p2; break; } }
+                    }
+                    c2 = on;
+                }
                 outp.Add(c2);
             }
             if ((outp[outp.Count - 1] - to).magnitude < 7) outp.Add(to);

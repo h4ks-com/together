@@ -95,7 +95,7 @@ namespace Together.Cooking
                 {
                     if (s.dirty) { if (AtSink(out var sink)) { Kitchen.Do("scrub", new JObject { ["k"] = key }); sink.Splash(); } else Hint("It's dirty. Take it to the sink to wash it."); }
                     else Hint(id == Drinks.Gourd ? "Fill the gourd with erva-mate (hold the maté and press E on it), then fill its thermos with hot water from the kettle."
-                            : Drinks.IsGlass(id) ? "It's empty: pour something into it (hold the carton and press E on it), or fill it at the tap." : "It's empty: put a tea bag in (hold the box and press E on it), then pour on hot water from the kettle.");
+                            : Drinks.IsGlass(id) ? "It's empty: pour something into it (hold the carton and press E on it), or fill it at the faucet." : "It's empty: put a tea bag in (hold the box and press E on it), then pour on hot water from the kettle.");
                     return;
                 }
                 if (id == Drinks.Gourd) { Hint(s.bits.Count == 0 ? "Fill the gourd with erva-mate first." : "Its thermos is empty: pour in hot water from the kettle."); return; }

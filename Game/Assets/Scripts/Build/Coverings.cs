@@ -46,7 +46,7 @@ namespace Together.Build
                 // "Name:paper:ink:ink2" (inks optional)
                 var p = w.Split(':');
                 var paper = H(p[1]);
-                c.ways.Add(new Way { id = p[0].ToLowerInvariant().Replace(' ', '_'), name = p[0], paper = paper, ink = p.Length > 2 ? H(p[2]) : paper, ink2 = p.Length > 3 ? H(p[3]) : (p.Length > 2 ? H(p[2]) : paper) });
+                c.ways.Add(new Way { id = p[0].ToLowerInvariant().Replace(' ', '_'), name = p[0].Replace("Grey", "Gray").Replace("grey", "gray"), paper = paper, ink = p.Length > 2 ? H(p[2]) : paper, ink2 = p.Length > 3 ? H(p[3]) : (p.Length > 2 ? H(p[2]) : paper) });
             }
             _all.Add(c);
             return c;
@@ -66,7 +66,7 @@ namespace Together.Build
             // ---- plain paints
             Add(P, Kind.Wall, "paint", "Matt paint", null, Plain);
             Add(P, Kind.Wall, "paint_brushed", "Brushed paint", null, Plain).paint = 0.06f;
-            Add(P, Kind.Wall, "two_tone", "Two colours and a rail", "two_tone",
+            Add(P, Kind.Wall, "two_tone", "Two colors and a rail", "two_tone",
                 "Blush over rose:FBD5DA:F2A9BA:FFF8F4", "Cream over sage:F3E9D7:B9CDB4:FFFBF2", "White over sky:F7F4F0:A9CDE8:FFFFFF", "Butter over peach:F8ECC2:F5C2A0:FFF8EC",
                 "Lilac over plum:E4D9F2:6A4670:F6EEFA", "Mint over teal:D6ECD9:6FB7B0:F5FFF8", "Cream over navy:F3E9D7:2F3A5F:FFF8EA", "Dove over charcoal:CFCFD6:3E3A40:ECECF0");
             Add(P, Kind.Wall, "ombre", "Ombré", "ombre",
@@ -130,7 +130,7 @@ namespace Together.Build
             Add(F, Kind.Floor, "herringbone", "Herringbone", "herringbone", "Honey:D9AA74", "Oak:C8A078", "Walnut:7B5540", "White-washed:E9E0D2", "Grey:B9B2AA", "Pink-washed:EFC9CC", "Ebony:3F3336");
             Add(F, Kind.Floor, "chevron", "Chevron", "chevron", "Honey:D9AA74", "Oak:C8A078", "Walnut:7B5540", "White-washed:E9E0D2", "Grey:B9B2AA", "Ebony:3F3336");
             Add(F, Kind.Floor, "basket", "Basket-weave parquet", "basket", "Honey:D9AA74", "Oak:C8A078", "Redwood:A47460", "Walnut:7B5540", "White-washed:E9E0D2");
-            Add(F, Kind.Floor, "checker", "Chequered tiles", "checker", "Black and white:F4F1EC:2E2A2E", "Pink and white:F8F4F2:F5B4C3", "Mint and white:F4F8F4:B5E0C4", "Lilac and cream:F6EEDD:CDBDEB", "Red and white:F8F4F2:D9475C", "Blue and white:F4F7FB:A9CDE8", "Butter and white:F9F6EC:F3E2A0", "Sage and cream:F6EEDD:A9C2A4");
+            Add(F, Kind.Floor, "checker", "Checkered tiles", "checker", "Black and white:F4F1EC:2E2A2E", "Pink and white:F8F4F2:F5B4C3", "Mint and white:F4F8F4:B5E0C4", "Lilac and cream:F6EEDD:CDBDEB", "Red and white:F8F4F2:D9475C", "Blue and white:F4F7FB:A9CDE8", "Butter and white:F9F6EC:F3E2A0", "Sage and cream:F6EEDD:A9C2A4");
             var tiles = Add(F, Kind.Floor, "floor_tiles", "Floor tiles", null, "Cream:F1D5B2", "Terracotta:CC7F5E", "Seafoam:BFD8D2", "White:F1EEE8", "Blush:F2C6CC", "Slate:7F838C", "Sand:E0CBA6", "Sky:BCD3E6");
             tiles.builtin = 2; tiles.builtinScale = 0.3f; tiles.paint = 0.03f; tiles.paintScale = 2f;
             Add(F, Kind.Floor, "hex", "Honeycomb tiles", "hex", "White and grey:F4F1EC:CFCBC5:D9D5CE", "White and pink:F8F4F2:E1DDD6:F5B4C3", "White and mint:F4F8F4:DDE3DD:B5E0C4", "White and black:F4F1EC:CFCBC5:3E3A40", "Blush:F8CCD3:FFFFFF:F2A9BA", "Sage:B4C9AF:E9EEE4:9FB89A", "Navy and gold:2F3A5F:1F2740:D9B25A", "Terracotta:CC7F5E:E9D9C8:B56A4B");

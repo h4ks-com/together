@@ -113,8 +113,10 @@ namespace Together.Phone
                 else
                 {
                     transform.position = t.position + t.up * 0.06f + t.forward * 0.01f;
-                    // the back camera looks where the holder looks (steadier than following the hand)
-                    transform.rotation = main != null ? main.transform.rotation : t.rotation;
+                    // the back camera looks where the holder looks (steadier than following the hand): the game's camera
+                    // through their own eyes; with that camera behind their head, the way their face is turned
+                    var holder = Radio.LocalPlayer();
+                    transform.rotation = holder != null ? holder.LookFrame : main != null ? main.transform.rotation : t.rotation;
                 }
                 return true;
             }

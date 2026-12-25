@@ -22,7 +22,7 @@ namespace Together.AI
             Fn("wear_gloves", "Put on the comet gloves if a pair stands about, or take yours off. With them on you can gather a ball of light and throw it (throw_light).", ("which", "'on' or 'off'")),
             Fn("throw_light", "With the comet gloves on: gather a crackling ball of light between your hands and throw it at somebody. It knocks them off their feet, and a big one sends them flying far through the air, limp; nobody is hurt, and whoever can fly catches themselves and may throw one back. For play, with people who are playing. Then you rest ten seconds.", ("person", "at whom"), ("seconds", "how long to gather it: 1 is a marble that topples them, 5 is as wide as a car is long, 10 is as big as a block of flats and throws them across the city")),
             Fn("trade", "Trade with somebody: a cloth unrolls between you, each lays out what they would give from their inventory (and coins), and each presses a seal; with both pressed the things change hands. Any change lifts both seals. You may say no, ask for more, or stop: only trade what you would really part with, and look at what they offer before you seal.",
-                ("action", "'ask' (who: the person), 'agree' or 'refuse' when you are asked, 'offer' (things and coins: all that you lay out now, instead of what was there), 'seal', 'lift' your seal, or 'stop'"), ("person", "for ask: who"), ("things", "for offer: names from your inventory, with commas"), ("coins", "for offer: pounds, e.g. 2.50"), ("why", "for refuse: a few words, if you like")),
+                ("action", "'ask' (who: the person), 'agree' or 'refuse' when you are asked, 'offer' (things and coins: all that you lay out now, instead of what was there), 'seal', 'lift' your seal, or 'stop'"), ("person", "for ask: who"), ("things", "for offer: names from your inventory, with commas"), ("coins", "for offer: how many coins, e.g. 2.50 (shown as ¢2.50)"), ("why", "for refuse: a few words, if you like")),
         };
         static readonly HashSet<string> BagToolNames = new HashSet<string> { "trade", "put_away", "take_from_inventory", "wear_gloves", "throw_light" };
 
@@ -47,7 +47,7 @@ namespace Together.AI
             Orb.Hit += (by, across, who) =>
             {
                 if (this == null || _me == null) return;
-                Observe($"{who} hit you with a crackling ball of light {(across < 1f ? "no bigger than a melon" : $"{across:0} metres across")}, and you {(across < 1.5f ? "were knocked off your feet" : "went flying through the air")}. It tingles; you aren't hurt.{(_me.Gloved != null ? " You have comet gloves on too: you could throw one back (throw_light)." : "")}", 3);
+                Observe($"{who} hit you with a crackling ball of light {(across < 1f ? "no bigger than a melon" : $"{across:0} meters across")}, and you {(across < 1.5f ? "were knocked off your feet" : "went flying through the air")}. It tingles; you aren't hurt.{(_me.Gloved != null ? " You have comet gloves on too: you could throw one back (throw_light)." : "")}", 3);
             };
         }
 
@@ -69,7 +69,7 @@ namespace Together.AI
             if (act.Contains("ask"))
             {
                 string want = Arg("person").ToLowerInvariant(); var p = People().Where(x => want.Length > 0 && (x.name.ToLowerInvariant().Contains(want) || want.Contains(x.name.ToLowerInvariant()))).OrderBy(x => x.dist).FirstOrDefault(); if (p == null) return $"{(want.Length > 0 ? Arg("person") : "nobody")} isn't here";
-                if (Trade.AskedBy == p.name) return Trade.Agree(); if (p.dist > 2.6f) { var went = await WalkTo(p, 1.8f); if (!went.StartsWith("you are")) return went; } var rp = p.transform != null ? p.transform.GetComponent<RemotePlayer>() : null; return rp == null ? $"you can't trade with {p.name}: they deal only in the shop" : Trade.Ask(rp.id);
+                if (Trade.AskedBy == p.name) return Trade.Agree(); if (p.dist > 2.6f) { var went = await WalkTo(p, 1.8f); if (!went.StartsWith("you are")) return went; } var rp = p.transform != null ? p.transform.GetComponent<RemotePlayer>() : null; return rp == null ? $"you can't trade with {p.name}: they deal only in the store" : Trade.Ask(rp.id);
             }
             if (t == null) return "you aren't trading with anybody (trade: ask)"; _lookPoint = t.at;
             if (act.Contains("stop")) { Trade.Stop("you rolled the cloth up"); return "you rolled the cloth up: no trade, and everybody keeps their own things"; }
@@ -78,7 +78,7 @@ namespace Together.AI
             if (act.Contains("offer") || act.Contains("lay"))
             {
                 while (t.My.things.Count > 0) Trade.TakeBack(0); var not = new List<string>(); foreach (var want in Arg("things").Split(',').Select(x => x.Trim()).Where(x => x.Length > 0)) { var all = Inventory.All; string w = want.ToLowerInvariant(); int i = all.FindIndex(e => e.Name.ToLowerInvariant() == w); if (i < 0 || Inventory.OnCloth(i)) i = Enumerable.Range(0, all.Count).Where(k => !Inventory.OnCloth(k) && (all[k].Name.ToLowerInvariant().Contains(w) || w.Contains(all[k].Name.ToLowerInvariant()))).DefaultIfEmpty(-1).First(); string no = i < 0 ? "it isn't in your inventory" : Trade.Lay(i); if (no != null) not.Add($"{want} ({no})"); }
-                float.TryParse(Arg("coins").Replace("£", ""), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out float pounds); string money = Trade.Coins(Mathf.RoundToInt(pounds * 100)); if (money != null) not.Add(money); _lookAt = null;
+                float.TryParse(Arg("coins").Replace("¢", "").Replace("£", "").Replace("$", ""), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out float pounds); string money = Trade.Coins(Mathf.RoundToInt(pounds * 100)); if (money != null) not.Add(money); _lookAt = null;
                 return $"you have laid out {Trade.List(t.My.things, t.My.pence)}; {t.Theirs.name} has laid out {Trade.List(t.Theirs.things, t.Theirs.pence)}{(not.Count > 0 ? ". Not laid: " + string.Join("; ", not) : "")}. Press your seal (trade: seal) when it is fair to you";
             }
             return "ask, agree, refuse, offer, seal, lift or stop";
@@ -144,12 +144,12 @@ namespace Together.AI
                     var now = who.transform.position; float dt = Time.time - lastT; if (dt > 0.15f) { v = Vector3.Lerp(v, (now - last) / dt, 0.6f); last = now; lastT = Time.time; }
                     var d = now - _me.transform.position; _yaw = Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg; _lookAt = who.transform;
                     // where they will be when it gets there
-                    float far = (now - Orb.Centre(_me.transform, _me.Size, Orb.Across(_me.Charge, true) / 2)).magnitude; _me.aiOrbAt = now + Vector3.up * 1.0f + Vector3.ClampMagnitude(v, 50f) * (far / Orb.Speed);
+                    float far = (now - Orb.Centre(_me.transform, _me.Size, _me.eyeHeight, Orb.Across(_me.Charge, true) / 2)).magnitude; _me.aiOrbAt = now + Vector3.up * 1.0f + Vector3.ClampMagnitude(v, 50f) * (far / Orb.Speed);
                 }
             }
             finally { if (_me != null) _me.aiCharge = false; }
             float wide = Orb.Across(_me.Charge, Ride.Outside(_me.transform.position)); float told = Time.time; await Task.Delay(2500);
-            return Orb.ToldAt > told - 0.5f ? $"you threw a ball of light {wide:0.0} metres across at {who.name}, and it hit: {Orb.LastTold} went flying" : $"you threw a ball of light {wide:0.0} metres across at {who.name}; it missed";
+            return Orb.ToldAt > told - 0.5f ? $"you threw a ball of light {wide:0.0} meters across at {who.name}, and it hit: {Orb.LastTold} went flying" : $"you threw a ball of light {wide:0.0} meters across at {who.name}; it missed";
         }
     }
 }

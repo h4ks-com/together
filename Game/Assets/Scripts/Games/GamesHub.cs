@@ -38,6 +38,7 @@ namespace Together.Games
         {
             LoadMine();
             gameObject.AddComponent<Together.Build.Flush>();      // flat things never lie level with what they are against (that flickers)
+            if (!NetGame.Headless) { gameObject.AddComponent<GunHud>(); gameObject.AddComponent<FightHud>(); }
             if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-tg-gametest") >= 0) gameObject.AddComponent<GamesTest>();
             if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-tg-drawertest") >= 0) StartCoroutine(DrawerTest());
             if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-tg-mahjongtest") >= 0) gameObject.AddComponent<MahjongTest>();
@@ -63,6 +64,8 @@ namespace Together.Games
             string id = GunSpec.BaseId(catalogueId);
             Glow.Attach(go, id);      // lamps and fires that light the room
             if (id == "pool_table") { if (go.GetComponent<PoolTable>() == null) go.AddComponent<PoolTable>(); return; }
+            if (Together.Animals.FishTank.Kinds.ContainsKey(id)) { Together.Animals.FishTank.Attach(go, id); return; }
+            if (id == "fishing_rod") { if (go.GetComponent<Tool>() == null) go.AddComponent<Tool>().rod = true; return; }
             if (id == "pool_cue") { if (go.GetComponent<Tool>() == null) go.AddComponent<Tool>(); return; }
             var gun = GunSpec.For(id);
             if (gun != null) { if (go.GetComponent<Tool>() == null) go.AddComponent<Tool>().gun = gun; return; }
@@ -107,7 +110,7 @@ namespace Together.Games
                 _net = NetGame.Instance;
                 _net.EnvelopeReceived += OnEnvelope;
                 _net.PlayerJoined += OnJoined;
-                _net.PlayerLeft += (id, _) => { Mess.Forget(id); foreach (var t in PoolTable.All) t.Forget(id); foreach (var m in MahjongTable.All.ToArray()) m.Forget(id); };
+                _net.PlayerLeft += (id, _) => { Fight.Left(id); Mess.Forget(id); foreach (var t in PoolTable.All) t.Forget(id); foreach (var m in MahjongTable.All.ToArray()) m.Forget(id); };
             }
             if (Hands.Instance != null && Hands.Instance.GetComponent<Pusher>() == null) Hands.Instance.gameObject.AddComponent<Pusher>();
 
@@ -115,6 +118,7 @@ namespace Together.Games
             bool guest = _net != null && _net.InRoom && !_net.IsHost;
             if (guest && !_wasGuest)
             {
+                Fight.Reset();
                 Mess.Unpack(null, false); PaintGuns.Ammo.Clear(); DiscoBall.States.Clear(); SmokeMachine.States.Clear(); LaserMachine.States.Clear(); Glow.States.Clear();
                 _helloAt = Time.unscaledTime + 1f;      // then ask the host how everything stands
             }
@@ -124,10 +128,13 @@ namespace Together.Games
                 Debug.Log("[Games] asking the host how the games stand");
                 _net.SendEnvelope(RelayProtocol.HostId, "gameshello", "{}");
             }
-            if (!guest && _wasGuest) LoadMine();
+            if (!guest && _wasGuest) { Fight.Reset(); LoadMine(); }
             _wasGuest = guest;
 
             PaintGuns.Tick();
+            Fight.Tick();
+            Disguise.Tick();
+            Fishing.Tick();
             PaintGuns.Fly(Time.deltaTime);
             Confetti.Fly(Time.deltaTime);
             Mess.Tick();
@@ -180,13 +187,14 @@ namespace Together.Games
                     Glow.Heard(JObject.Parse(header));
                     break;
                 case "shot": PaintGuns.OnShot(from, JObject.Parse(header)); break;
+                case "fight": Fight.OnMessage(from, JObject.Parse(header)); break;
                 case "painted": Mess.OnPainted(JObject.Parse(header)); break;
                 case "splats": Mess.OnSplats(data); break;
                 case "washed":
                 {
                     var h = JObject.Parse(header);
                     byte who = (byte)(int)h["p"];
-                    if (who == from || (who == Together.Build.Shopkeeper.Id && from == RelayProtocol.HostId)) Mess.Wash(who, false);      // nobody washes someone else
+                    if (who == from || (Together.Build.NpcDoc.IsPerson(who) && from == RelayProtocol.HostId)) Mess.Wash(who, false);      // nobody washes someone else
                     break;
                 }
                 case "refill": PaintGuns.Refill((string)JObject.Parse(header)["k"] ?? "", false); break;
@@ -260,6 +268,7 @@ namespace Together.Games
             _net.SendEnvelope(id, "gamesall", Extras().ToString(Newtonsoft.Json.Formatting.None), Mess.Pack(true));
             foreach (var t in PoolTable.All) t.SendStateTo(id);
             foreach (var m in MahjongTable.All) m.SendStateTo(id);
+            Fight.Greet(id);
         }
 
         static JObject Extras()
@@ -359,14 +368,15 @@ namespace Together.Games
 
         // ------------------------------------------------------------------ the line of text, and the aiming dot
 
-        static Text _hint;
+        static Together.UI.Look.Line _hint;
         static float _hintUntil;
         static string _hintText;
 
+        /// <summary>A line near the bottom of the screen for a few seconds, on a panel of the game's look.</summary>
         public static void Hint(string text, float seconds)
         {
             _hintText = text;
-            _hintUntil = Time.unscaledTime + seconds;
+            _hintUntil = Time.unscaledTime + Mathf.Max(seconds, 1.6f + 0.05f * (text ?? "").Length);      // (long enough to read all of it)
             if (NetGame.Headless) Debug.Log("[Games] hint: " + text);
         }
 
@@ -384,29 +394,10 @@ namespace Together.Games
                 scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
                 scaler.referenceResolution = new Vector2(1920, 1080);
                 scaler.matchWidthOrHeight = 1f;
-                var font = Resources.Load<Font>("Fredoka") ?? Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-                Text MakeText(string n, Vector2 anchor, Vector2 pos, int size)
-                {
-                    var go = new GameObject(n);
-                    go.transform.SetParent(canvasGo.transform, false);
-                    var t = go.AddComponent<Text>();
-                    t.font = font; t.fontSize = size; t.alignment = TextAnchor.MiddleCenter; t.color = Color.white;
-                    t.horizontalOverflow = HorizontalWrapMode.Wrap; t.verticalOverflow = VerticalWrapMode.Overflow;
-                    t.raycastTarget = false;
-                    var sh = go.AddComponent<Shadow>(); sh.effectColor = new Color(0, 0, 0, 0.7f); sh.effectDistance = new Vector2(2, -2);
-                    var rt = t.rectTransform;
-                    rt.anchorMin = rt.anchorMax = anchor; rt.anchoredPosition = pos; rt.sizeDelta = new Vector2(1100, 80);
-                    return t;
-                }
-                _hint = MakeText("Hint", new Vector2(0.5f, 0f), new Vector2(0, 150), 30);
+                _hint = new Together.UI.Look.Line(canvasGo.transform, "Hint", new Vector2(0.5f, 0f), new Vector2(0, 132), 28, 0, 1000f);
             }
-            bool show = Time.unscaledTime < _hintUntil;
-            _hint.enabled = show;
-            if (show)
-            {
-                _hint.text = _hintText;
-                var c = _hint.color; c.a = Mathf.Clamp01((_hintUntil - Time.unscaledTime) / 0.5f); _hint.color = c;
-            }
+            if (Time.unscaledTime < _hintUntil) _hint.Say(_hintText, null, false, Mathf.Clamp01((_hintUntil - Time.unscaledTime) / 0.5f));
+            else _hint.Hide();
             // (the aiming dot is the centre pointer's: Together.UI.Reticle)
         }
     }

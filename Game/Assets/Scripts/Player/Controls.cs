@@ -23,11 +23,13 @@ namespace Together.Player
         {
             public Kind kind;
             public int code;      // Key number, or mouse button 0 left, 1 right, 2 middle, 3 back, 4 forward
+            public bool alt;      // a key pressed with Alt held (Alt+1): a different binding from the key alone
             public static Bind K(Key k) => new Bind { kind = Kind.Key, code = (int)k };
+            public static Bind Alt(Key k) => new Bind { kind = Kind.Key, code = (int)k, alt = true };
             public static Bind M(int b) => new Bind { kind = Kind.Mouse, code = b };
             public static readonly Bind None = new Bind();
             public bool IsSet => kind != Kind.None;
-            public bool Same(Bind o) => kind == o.kind && code == o.code;
+            public bool Same(Bind o) => kind == o.kind && code == o.code && alt == o.alt;
         }
 
         public class Action
@@ -38,6 +40,8 @@ namespace Together.Player
         }
 
         /// <summary>The game's own actions, in the order the Controls page lists them.</summary>
+        // (before All: what stands first here is made first)
+        static readonly string[] EmoteNames = { "wave", "nod", "shake head", "dance", "chat away", "crouch", "kneel", "faint", "bonk", "jump", "roll", "playful punch", "magic", "pick up" };
         public static readonly Action[] All =
         {
             A("forward", "WALK FORWARD", "", Bind.K(Key.W), Bind.K(Key.UpArrow)),
@@ -57,17 +61,30 @@ namespace Together.Player
             A("stow", "PUT IN INVENTORY", "What you are holding, or what you look at close by, goes into your inventory", Bind.K(Key.K)),
             A("trade", "TRADE", "Look at somebody near you to ask them, or agree when they ask you; while the cloth is down, roll it up", Bind.K(Key.N)),
             A("orb", "GATHER LIGHT (HOLD)", "With the comet gloves on: hold to gather a ball of light, bigger the longer you hold; let go to throw it where you look", Bind.K(Key.F)),
+            A("power", "USE A POWER", "With one of the twenty things to wear on: uses the chosen one's power; some are held (the goggles), some pressed", Bind.K(Key.Q)),      // Together.Wear.Wearables
+            A("next_power", "NEXT POWER", "Chooses which worn thing the power key uses, when you wear more than one", Bind.K(Key.O)),
             A("hands", "USE YOUR HANDS (HOLD)", "The mouse moves your hand, the wheel reaches, the grab button closes it", Bind.M(1)),
             A("grab", "CLOSE HAND (HOLD)", "While using your hands: grab, carry, throw on release. While carrying something you picked up: throw it", Bind.M(0)),
             A("mahjong", "PLAY A MAHJONG TILE", "Sitting in at a mahjong table: throw the tile you point at, or choose a token over your tiles (E does too)", Bind.M(0)),
             A("fire", "SHOOT / CUE STROKE (HOLD)", "With a paint or confetti gun: shoot. With a cue at a pool table: hold, pull the mouse back, push it forward", Bind.M(0)),
-            A("paint_colour", "NEXT PAINT COLOUR", "With a paint gun in your hand", new Bind { kind = Kind.WheelUp }, new Bind { kind = Kind.WheelDown }),
+            A("paint_colour", "NEXT PAINT COLOR / SCOPE NEARER, FURTHER", "With a paint gun in your hand. Looking through a scope, the wheel sets how far in it looks", new Bind { kind = Kind.WheelUp }, new Bind { kind = Kind.WheelDown }),
+            A("aim", "AIM / SCOPE (HOLD)", "With a paint gun in your hand: it comes up to your eye and shoots truer. A rifle's scope fills the view; Run holds your breath", Bind.M(1)),
+            A("reload", "LOAD THE GUN AGAIN", "With a paint gun in your hand: loads it from the pouch of paint you carry", Bind.K(Key.R)),
+            A("fight", "PAINT FIGHT: OPEN OR JOIN", "Opens a paint fight for everyone to join, or joins the one that is open. Again to leave it", Bind.K(Key.J)),
+            A("scores", "PAINT FIGHT: SCORES (HOLD)", "", Bind.K(Key.Tab)),
             A("hand_left", "LEFT HAND", "While using your hands; with the right hand's key held, both", Bind.K(Key.Q)),
             A("hand_right", "RIGHT HAND", "While using your hands; with the left hand's key held, both", Bind.K(Key.E)),
-            A("phone", "PHONE", "Raise or lower your phone; while it's up, the mouse uses its screen", Bind.K(Key.P)),
+            A("phone", "PHONE", "Raise or lower your phone; while it's up, the mouse uses its screen. Tab puts it away even while you type on it. In a paint fight Tab is the scores", Bind.K(Key.P), Bind.K(Key.Tab)),
+            A("autopilot", "FLYING: AUTOPILOT", "In the air (shoes, wings, plane wings, the helicopter hat, the flying bicycle): holds the speed and direction you have, so your hands are free for the phone. Again, or any flying key, takes it back", Bind.K(Key.U)),
+            A("map", "MAP", "The whole island, with everybody you may see on it. Click a spot, a person or a place for a waypoint; drag and the wheel move it. Again, or Esc, closes it", Bind.K(Key.M)),
+            A("waypoint", "WAYPOINT ON WHAT YOU LOOK AT", "A waypoint on the person, animal or thing in the middle of your view (it follows them), or on that spot of the ground. On something already marked: takes its waypoint away", Bind.K(Key.Period)),
+            A("waypoint_clear", "CLEAR ALL WAYPOINTS", "", Bind.K(Key.Comma)),
             A("drone_view", "DRONE: FILL THE SCREEN", "While your camera drone is up: its picture over the whole screen, and back to the phone", Bind.K(Key.Y)),
             A("lock", "LOCK / UNLOCK DOOR", "Host only", Bind.K(Key.L)),
-            A("camera", "CAMERA VIEW", "First person, or behind your head", Bind.K(Key.C)),
+            A("camera", "CAMERA VIEW", "First person, or behind your head. The mouse wheel does it too: the camera nearer and further, all the way in to your own eyes", Bind.K(Key.C)),
+            A("cine", "CINEMATIC CAMERA", "You are filmed like a race: each camera stands still at its own spot and turns to follow you, then the next one ahead takes over. Black bars, and everything else on the screen is put away. You go on walking, riding and flying. This key again, the mouse, or any key that is not for moving, talking or typing gives your own camera back", Bind.K(Key.F6)),
+            A("look", "LOOK AROUND (HOLD)", "Look over your shoulder while your body stays as it is and walks on the way it faces; let go and the view comes back. (Behind your head, the camera always goes all around you while you stand)", Bind.M(2)),
+            A("handstand", "HANDSTAND", "Kick up onto your hands and keep your balance with the mouse; the walking keys walk you on your hands; again to come down", Bind.K(Key.H)),
             A("build", "BUILD MODE", "Host only: rearrange the house, add furniture", Bind.K(Key.B)),
             A("talk", "TALK (HOLD)", "Hold to talk when the microphone is set to Hold", Bind.K(Key.V)),
             A("mic", "MICROPHONE OPEN / HOLD", "Switch between an open microphone and hold to talk"),
@@ -76,9 +93,16 @@ namespace Together.Player
             A("mood_dusk", "DUSK", "Host only", Bind.K(Key.F2)),
             A("mood_night", "NIGHT", "Host only", Bind.K(Key.F3)),
             A("mood_eerie", "EERIE", "Host only", Bind.K(Key.F4)),
-            A("look_next", "NEXT LOOK", "Painted, Realistic or Stylised: the light, air and colour on this computer (Game Settings, LOOK)", Bind.K(Key.F5)),
+            A("console", "CONSOLE", "Host only: a line to type commands on (teleport, sizes, the game's own numbers). help in it lists them all", Bind.K(Key.Backquote), Bind.K(Key.F10)),
             A("menu", "MENU", "Esc always opens the menu as well", Bind.K(Key.Escape)),
+            // the emotes, each on a key of its own: the number row, then Alt with the number row
+            E(0, Bind.K(Key.Digit1)), E(1, Bind.K(Key.Digit2)), E(2, Bind.K(Key.Digit3)), E(3, Bind.K(Key.Digit4)), E(4, Bind.K(Key.Digit5)),
+            E(5, Bind.K(Key.Digit6)), E(6, Bind.K(Key.Digit7)), E(7, Bind.K(Key.Digit8)), E(8, Bind.K(Key.Digit9)), E(9, Bind.K(Key.Digit0)),
+            E(10, Bind.Alt(Key.Digit1)), E(11, Bind.Alt(Key.Digit2)), E(12, Bind.Alt(Key.Digit3)), E(13, Bind.Alt(Key.Digit4)),
         };
+        static Action E(int i, Bind key) => A("emote_" + i, "EMOTE: " + EmoteNames[i].ToUpperInvariant(), "", key);
+        /// <summary>The emote an action id stands for ("emote_3"), or null.</summary>
+        public static string EmoteOf(string id) => id != null && id.StartsWith("emote_") && int.TryParse(id.Substring(6), out int i) && i >= 0 && i < EmoteNames.Length ? EmoteNames[i] : null;
 
         static Action A(string id, string label, string help, params Bind[] d)
         {
@@ -88,7 +112,7 @@ namespace Together.Player
         }
 
         /// <summary>Things a custom action can make your avatar do.</summary>
-        public static readonly string[] Emotes = { "wave", "nod", "shake head", "dance", "chat away", "crouch", "kneel", "faint", "bonk", "jump", "roll", "playful punch", "magic", "pick up" };
+        public static string[] Emotes => EmoteNames;
 
         // ------------------------------------------------------------------ custom actions
 
@@ -115,7 +139,9 @@ namespace Together.Player
             public List<Bind> first = new List<Bind>();
             public List<Bind> second = new List<Bind>();
             public List<Custom> custom = new List<Custom>();
+            public int version;     // 1: the phone has Tab as its second key
         }
+        const int Version = 1;
 
         static Dictionary<string, Bind[]> _map;
         public static List<Custom> CustomActions { get; private set; } = new List<Custom>();
@@ -134,14 +160,59 @@ namespace Together.Player
                     if (_map.ContainsKey(s.ids[i])) _map[s.ids[i]] = new[] { s.first[i], s.second[i] };
                 CustomActions = s.custom ?? new List<Custom>();
                 foreach (var c in CustomActions) if (c.binds == null || c.binds.Length != 2) c.binds = new Bind[2];
+                string told = Newer(s.version);
+                // (a test copy reads the player's own saved controls: it changes them in its head only)
+                if (told != null && !TestRun) { Save(); if (told.Length > 0) News = told; }
             }
             catch (Exception e) { Debug.LogWarning("[Controls] could not read saved controls: " + e.Message); }
+        }
+
+        /// <summary>Controls saved by an older game get the keys added since. Tab is the phone's second key (her ask of
+        /// 2026-12-24): it comes off any action of the player's own making that had it, and they are told so once. A
+        /// second key they chose for the phone, or Tab on one of the game's own actions by their choice, is left as it is
+        /// (the paint fight's scores share Tab). Gives what to tell the player ("" for nothing), or null when nothing changed.</summary>
+        static string Newer(int saved)
+        {
+            if (saved >= 1) return null;
+            var tab = Bind.K(Key.Tab);
+            var phone = _map["phone"];
+            if (phone[1].IsSet || phone[0].Same(tab)) return null;
+            foreach (var a in All) if (a.id != "phone" && a.id != "scores" && _map[a.id].Any(x => x.Same(tab))) return null;
+            var lost = new List<string>();
+            foreach (var c in CustomActions)
+                for (int i = 0; i < c.binds.Length; i++)
+                    if (c.binds[i].Same(tab)) { c.binds[i] = Bind.None; if (!lost.Contains(c.name)) lost.Add(c.name); }
+            phone[1] = tab;
+            if (lost.Count == 0) return "";
+            string names = string.Join(", ", lost.Select(n => "\"" + n + "\""));
+            return $"Tab was the key of your own action {names}. That action is still there, with no key now: give it one under Menu, Settings, Controls.";
+        }
+
+        /// <summary>Something about the controls the player should be told once they are in the game (then it is null).</summary>
+        public static string News;
+        static readonly bool TestRun = Array.IndexOf(Environment.GetCommandLineArgs(), "-tg-autotest") >= 0;
+
+        /// <summary>For the tests: what controls saved by an older game come out as (nothing is written). One action's keys
+        /// can be set first, and one action of the player's own making added; says what the player would be told.</summary>
+        public static Bind[] OlderForTest(string id, Bind first, Bind second, string askFor, Custom own, out string told)
+        {
+            var keep = _map; var keepCustom = CustomActions;
+            try
+            {
+                _map = All.ToDictionary(a => a.id, a => (Bind[])a.defaults.Clone());
+                _map["phone"] = new[] { Bind.K(Key.P), Bind.None };
+                if (id != null) _map[id] = new[] { first, second };
+                CustomActions = new List<Custom>(); if (own != null) CustomActions.Add(own);
+                told = Newer(0);
+                return (Bind[])_map[askFor].Clone();
+            }
+            finally { _map = keep; CustomActions = keepCustom; }
         }
 
         public static void Save()
         {
             Ensure();
-            var s = new Saved { custom = CustomActions };
+            var s = new Saved { custom = CustomActions, version = Version };
             foreach (var kv in _map) { s.ids.Add(kv.Key); s.first.Add(kv.Value[0]); s.second.Add(kv.Value[1]); }
             PlayerPrefs.SetString(Pref, JsonUtility.ToJson(s));
             PlayerPrefs.Save();
@@ -188,6 +259,17 @@ namespace Together.Player
 
         public static bool Down(string id) => !Suspended && !Stilled(id) && (Virtual(id) || Get(id).Any(BindDown));
         public static bool Held(string id) => !Suspended && !Stilled(id) && (Virtual(id) || Get(id).Any(BindHeld));
+        /// <summary>Pressed this frame by a custom action (not by a button of its own).</summary>
+        public static bool PressedByAction(string id) => Virtual(id);
+        /// <summary>A button that types nothing (Tab, the F keys, the mouse's wheel and side buttons): the way out of
+        /// something you are typing in.</summary>
+        public static bool Wordless(Bind b)
+        {
+            if (b.kind == Kind.Mouse) return b.code >= 2;
+            if (b.kind != Kind.Key || b.alt) return false;
+            var k = (Key)b.code;
+            return k == Key.Tab || (k >= Key.F1 && k <= Key.F12) || k == Key.Insert || k == Key.Pause || k == Key.ScrollLock || k == Key.PrintScreen || k == Key.ContextMenu;
+        }
         /// <summary>The drone has the keys: everything but talking, the chat and the menu keeps still.</summary>
         public static bool DroneHasThem;
         static bool Stilled(string id) => DroneHasThem && id != "talk" && id != "mic" && id != "chat" && id != "menu" && id != "phone";
@@ -201,7 +283,7 @@ namespace Together.Player
         {
             switch (b.kind)
             {
-                case Kind.Key: var k = KeyOf(b); return k != null && k.wasPressedThisFrame;
+                case Kind.Key: var k = KeyOf(b); return k != null && k.wasPressedThisFrame && AltFits(b);
                 case Kind.Mouse: var m = MouseOf(b.code); return m != null && m.wasPressedThisFrame;
                 case Kind.WheelUp: return Mouse.current != null && Mouse.current.scroll.ReadValue().y > 0.1f;
                 case Kind.WheelDown: return Mouse.current != null && Mouse.current.scroll.ReadValue().y < -0.1f;
@@ -213,10 +295,23 @@ namespace Together.Player
         {
             switch (b.kind)
             {
-                case Kind.Key: var k = KeyOf(b); return k != null && k.isPressed;
+                case Kind.Key: var k = KeyOf(b); return k != null && k.isPressed && AltFits(b);
                 case Kind.Mouse: var m = MouseOf(b.code); return m != null && m.isPressed;
                 default: return BindDown(b);
             }
+        }
+
+        /// <summary>A binding with Alt wants Alt held. One without it, on a key some binding uses with Alt, wants it not held
+        /// (1 and Alt+1 are two things); any other key doesn't care, so nothing that worked with Alt down stops working.</summary>
+        static bool AltFits(Bind b)
+        {
+            var kb = Keyboard.current; bool held = kb != null && (kb.leftAltKey.isPressed || kb.rightAltKey.isPressed);
+            if (b.alt) return held;
+            if (!held) return true;
+            Ensure();
+            foreach (var v in _map.Values) foreach (var x in v) if (x.kind == Kind.Key && x.alt && x.code == b.code) return false;
+            foreach (var c in CustomActions) foreach (var x in c.binds) if (x.kind == Kind.Key && x.alt && x.code == b.code) return false;
+            return true;
         }
 
         static KeyControl KeyOf(Bind b)
@@ -251,7 +346,7 @@ namespace Together.Player
                     var k = KeyOf(b);
                     string name = k != null ? k.displayName : ((Key)b.code).ToString();
                     if (string.IsNullOrEmpty(name)) name = ((Key)b.code).ToString();
-                    return name.Length == 1 ? name.ToUpperInvariant() : name;
+                    return (b.alt ? "Alt+" : "") + (name.Length == 1 ? name.ToUpperInvariant() : name);
                 case Kind.Mouse: return b.code >= 0 && b.code < MouseNames.Length ? MouseNames[b.code] : "Mouse " + (b.code + 1);
                 case Kind.WheelUp: return "Wheel up";
                 case Kind.WheelDown: return "Wheel down";
@@ -273,7 +368,13 @@ namespace Together.Player
             var kb = Keyboard.current;
             if (kb != null)
                 foreach (var k in kb.allKeys)
-                    if (k != null && k.wasPressedThisFrame && k.keyCode != Key.Escape) { b = Bind.K(k.keyCode); return true; }
+                    if (k != null && k.wasPressedThisFrame && k.keyCode != Key.Escape)
+                    {
+                        // (Alt by itself is a key like any other; Alt held with another key is that key with Alt)
+                        bool isAlt = k.keyCode == Key.LeftAlt || k.keyCode == Key.RightAlt, held = kb.leftAltKey.isPressed || kb.rightAltKey.isPressed;
+                        if (isAlt) continue;
+                        b = held ? Bind.Alt(k.keyCode) : Bind.K(k.keyCode); return true;
+                    }
             var m = Mouse.current;
             if (m != null)
             {

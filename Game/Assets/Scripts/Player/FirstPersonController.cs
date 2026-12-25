@@ -20,7 +20,7 @@ namespace Together.Player
     {
         public Transform head;
         public float walkSpeed = 2.4f;
-        public float runSpeed = 4.2f;
+        public float runSpeed = 8.4f;      // (twice what it was: her ask of 2026-12-21)
         public float lookSensitivity = 0.09f;
         public float eyeHeight = 1.5f;
         public float seatedEyeHeight = 0.72f;
@@ -39,10 +39,14 @@ namespace Together.Player
 
         /// <summary>Walked by the AI instead of the mouse and keyboard (the AI's own copy of the game).</summary>
         [System.NonSerialized] public bool aiDriven;
+        /// <summary>Played by a test as a person plays (keys through Controls.Press, the view through SetLook), with no window to have the mouse.</summary>
+        [System.NonSerialized] public bool scripted;
         /// <summary>The AI's wish to move, in the body's own space (x right, z forward), metres a second.</summary>
         [System.NonSerialized] public Vector3 aiMove;
         /// <summary>Lower than this is out of the world (the house's builder moves it down when basements are dug).</summary>
         public static float FallBelow = -12f;
+        /// <summary>Out of the world, below everything (the underground line lies deeper than any cellar: down there is not out).</summary>
+        static bool FellOut(Vector3 at) => at.y < FallBelow && (at.y < -60f || !World.Deep.Under(at));
         public float Yaw => _yaw;
 
         CharacterController _cc;
@@ -57,6 +61,20 @@ namespace Together.Player
             _yaw = transform.eulerAngles.y;
             _eye = eyeHeight;
             SetCursor(true);
+            MakeEars();
+        }
+
+        Transform _ears;
+        /// <summary>My ears are on my own head. They were on the camera, which is the same place through my own eyes; with
+        /// the camera behind my head they hung out there with it, as far as 14 m from me: I heard the room from where the
+        /// camera was (my own footsteps from far off, a wall between the camera and a radio dulling it), while the words I
+        /// am given go by where I stand (her rule: words reach exactly as far as sound). They are still turned as the
+        /// camera is, so that what is on the left of the picture is heard on the left.</summary>
+        void MakeEars()
+        {
+            var on = head != null ? head.GetComponent<AudioListener>() : null; if (on == null) return;
+            var go = new GameObject("Ears"); go.transform.SetParent(head, false);
+            DestroyImmediate(on); go.AddComponent<AudioListener>(); _ears = go.transform;
         }
 
         /// <summary>Point the view (used by scripted tests and cut-ins).</summary>
@@ -80,6 +98,28 @@ namespace Together.Player
         public static bool LookFrozen;
         /// <summary>Where my eyes are (the camera may be behind my head).</summary>
         public Vector3 EyePoint => transform.position + Vector3.up * (_eye * Size);
+        /// <summary>Where my own head is, wherever the camera may be: through my own eyes it is the camera's place, behind my
+        /// head it is not. Whatever goes by ME (an animal looking at me, birds round my head, somebody's eyes on me) goes by
+        /// this and never by <see cref="head"/>, which is the camera. (Her report of 2026-12-24: pets that "react to my
+        /// camera... not my character".)</summary>
+        public Vector3 HeadPoint
+        {
+            get
+            {
+                float lift = _lift + ToyLift;      // (a toy holds me higher than my own feet would)
+                var at = transform.TransformPoint(new Vector3(0, _eye, 0));
+                // on a ramp I stand out from its surface, not straight up: my head is out there with me
+                if (_sk) return transform.position + _skUp * ((at - transform.position).magnitude + lift);
+                return Mathf.Abs(lift) > 0.01f ? at + Vector3.up * lift : at;
+            }
+        }
+        /// <summary>The way I myself look: the camera's way through my own eyes. Behind my head the camera can be anywhere
+        /// round me while my body is held (in a seat, or with the autopilot flying me); my face then turns with it only as
+        /// far as a neck does, and is to the front when the camera has come round to look at it (see HeadTurn).</summary>
+        public Quaternion LookFrame => head != null && !ThirdPerson ? head.rotation : transform.rotation * Quaternion.Euler(HeadPitch, HeadTurn, 0);
+        /// <summary>How far my head is tipped (+ down): as the view is; but with the camera swung round to my front it is
+        /// looking at me, not I with it, and my face comes level as it comes to the front.</summary>
+        public float HeadPitch => !ThirdPerson ? _pitch : _pitch * (1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(100f, 140f, Mathf.Abs(LookTurn))));
         public static bool PointerTurning { get; private set; }
         bool _wasPointer;
 
@@ -90,7 +130,8 @@ namespace Together.Player
         public void SetThirdPerson(bool on)
         {
             ThirdPerson = on;
-            if (!aiDriven && !Together.Net.NetGame.Headless) PlayerPrefs.SetInt("tg.thirdperson", on ? 1 : 0);
+            // (never from a test: on 2026-12-22 the camera test's last view was left as hers)
+            if (!aiDriven && !scripted && !Together.Net.NetGame.Headless && Together.Build.HouseLayout.SaveEnabled) PlayerPrefs.SetInt("tg.thirdperson", on ? 1 : 0);
         }
 
         void Start() => ThirdPerson = !aiDriven && !Together.Net.NetGame.Headless && PlayerPrefs.GetInt("tg.thirdperson", 0) == 1;      // an AI looks out of her own eyes
@@ -100,6 +141,8 @@ namespace Together.Player
             var mouse = Mouse.current;
             if (mouse == null && !aiDriven) return;
             GrowStep();
+            ToyStep();
+            _wasOnFoot = _onFoot; _onFoot = false;
 
             // the phone is up: the mouse is a pointer for its screen; holding the right button (or Alt) turns the view
             bool pointer = PointerMode && !aiDriven && !Together.Fly.Drone.Full;
@@ -118,39 +161,43 @@ namespace Together.Player
             }
             _wasPointer = pointer;
 
-            bool active = aiDriven || ((Cursor.lockState == CursorLockMode.Locked || pointer) && !inputCaptured);
+            bool active = aiDriven || scripted || ((Cursor.lockState == CursorLockMode.Locked || pointer) && !inputCaptured);
             if (!aiDriven) Controls.Suspended = !active;
+            CineStep(active, pointer);      // (the cinematic camera: on, off, and its next shot)
             bool flying = !aiDriven && active && Together.Fly.Drone.Steering;      // (my camera drone has the keys; I stand where I am)
             if (!aiDriven) Controls.DroneHasThem = flying;
             if (flying) Together.Fly.DroneHands.Fly(mouse.delta.ReadValue() * lookSensitivity, !pointer || PointerTurning);
             if (!active || aiDriven) HandsHeld = HandsTurning = false;
             Vector3 wish = Vector3.zero;
-            if (aiDriven) { if (!Seated && !OnRide && !AtHelm) wish = Vector3.ClampMagnitude(aiMove * Mathf.Min(Pace, 3f), RunNow); }
+            if (aiDriven) { if (!Seated && !OnRide && !AtHelm) wish = Vector3.ClampMagnitude(aiMove * Mathf.Min(Pace, 3f), OnPogo ? 3.4f * Pace : RunNow); }
             else if (active && !flying)
             {
                 // using your hands: the mouse moves the hand instead of the view, and E picks a hand instead of using things
-                bool hands = Controls.Held("hands") && !Down && !Together.Build.BuildMode.Active && !pointer && Together.Games.Holder.Current == null;     // (a cue or gun in hand keeps the hand busy)
+                bool hands = Controls.Held("hands") && !Down && !Together.Build.BuildMode.Active && !pointer && Together.Games.Holder.Current == null && !Together.Games.Disguise.On;     // (a cue or gun in hand keeps the hand busy)
                 HandsHeld = hands;
                 // holding Run (Shift) or Alt as well gives the mouse back to the view, so you can turn round with something in your hands
                 var kb = Keyboard.current;
                 bool alt = kb != null && (kb.leftAltKey.isPressed || kb.rightAltKey.isPressed);
                 HandsTurning = hands && (Controls.Held("run") || alt);
-                Vector2 look = (hands && !HandsTurning) || (pointer && !PointerTurning) ? Vector2.zero : mouse.delta.ReadValue() * lookSensitivity;
+                Vector2 look = (hands && !HandsTurning) || (pointer && !PointerTurning) ? Vector2.zero : mouse.delta.ReadValue() * (lookSensitivity * LookScale);
                 if (LookFrozen || (Hands.Instance != null && Hands.Instance.FootHeld)) look = Vector2.zero;      // (a foot held by its key has the mouse, as a hand does)
+                if (Balancing) { _balance += look; look = Vector2.zero; }      // (on a unicycle, on my hands: the mouse keeps my balance)
                 if (Aboard == null) JumpKeys(true, ref look, mouse.delta.ReadValue());
                 if (_hugFor > 0f || Down) look.x = 0f;
                 if (LookLocked) look = new Vector2(look.x * 0.12f, 0);      // drawing a cue: the mouse's up and down is the stroke; side to side fine-tunes the aim
-                _yaw += look.x;
+                _yaw += look.x * SkateLookGain;      // (in the air off a ramp the mouse turns me further: a whole turn fits in a jump)
                 _pitch = Mathf.Clamp(_pitch - look.y, -85f, 85f);
                 if (!hands && !Down && Controls.Down("use")) ToggleSeat();
                 if (Controls.Down("lock")) ToggleLock();
-                if (Controls.Down("camera")) SetThirdPerson(!ThirdPerson);
+                if (Controls.Down("camera") && !CineAteKey) CameraKey();      // (pressed with the cinematic camera on, it gave my own camera back: that is all it did)
+                if (Controls.Down("handstand")) HandstandKey();
+                if (!WearZooming && !CineAteKey) ZoomKeys(active, pointer);
                 if (Controls.Down("inventory")) UI.InventoryMenu.Open();
                 if (Controls.Down("stow")) Inventory.PutAwayWhatIHave();
                 if (Controls.Down("trade")) Trade.Key(this);
                 if (Controls.Down("hang"))      // wings or shoes off, or hang my jacket back up
                 {
-                    if (TakeWingsOff() || TakeShoesOff() || TakeGlovesOff()) { }
+                    if (TakeWingsOff() || TakeShoesOff() || TakeGlovesOff() || TakeWearOff()) { }
                     else if (Together.Net.NetGame.Instance != null) Together.Net.NetGame.Instance.RequestWear(null);
                     else if (Wardrobe.Instance != null) Wardrobe.Instance.TakeOff(playerId);
                 }
@@ -159,29 +206,30 @@ namespace Together.Player
                     float x = (Controls.Held("right") ? 1 : 0) - (Controls.Held("left") ? 1 : 0);
                     float z = (Controls.Held("forward") ? 1 : 0) - (Controls.Held("back") ? 1 : 0);
                     wish = Vector3.ClampMagnitude(new Vector3(x, 0, z), 1f) * (Controls.Held("run") ? RunNow : walkSpeed * Pace);
+                    if (OnPogo) wish = PogoWish(wish);
                 }
             }
 
             OrbStep(active && !flying);
+            if (ConsoleStep(wish, active && !flying)) return;      // (the host's console: held still, flying, my size)
+            WearStep(active && !flying, ref wish);      // (Together.Wear.Wearables: the twenty things to wear)
             if (AboardStep(wish, active)) return;
             if (aiDriven || !active) { var none = Vector2.zero; JumpKeys(false, ref none, Vector2.zero); }
             if (Seated || OnRide) { if (Airborne || Tumble != Quaternion.identity) StopTumbling(); }
-            else Straighten();
+            else if (!Handstanding) Straighten();
+            AutopilotStep(active);
             if (DownStep(active)) return;
             if (RideStep(active)) return;
+            if (UniStep(active)) return;
+            if (HandstandStep(active, wish)) return;
             if (SoarStep(active)) return;
             if (WingStep(active)) return;
             if (HugStep(wish)) return;
             if (SwimStep(ref wish, active)) return;
 
-            // sitting: the body faces out from the seat and stays put; only the head turns (as far as a neck goes)
-            float headTurn = 0;
-            if (Seated)
-            {
-                headTurn = Mathf.Clamp(Mathf.DeltaAngle(_seatYaw, _yaw), -115f, 115f);
-                _yaw = _seatYaw + headTurn;
-            }
-            transform.rotation = Quaternion.Euler(0, Seated ? _seatYaw : _yaw, 0);
+            // which way my body faces (FirstPersonController.Look): sitting, out from the seat; on my feet, the way I
+            // walk, with the head turning first and the camera free to go round me
+            float headTurn = FaceBody(wish, active);
             _eye = Mathf.Lerp(_eye, Seated ? seatedEyeHeight : eyeHeight, 1f - Mathf.Exp(-9f * Time.deltaTime));
             PlaceHead(headTurn);
 
@@ -195,11 +243,11 @@ namespace Together.Player
 
             // ease in and out so stopping doesn't feel like hitting a wall
             // (in the air you go on the way you were going, more or less)
-            _velocity = Vector3.Lerp(_velocity, transform.TransformDirection(wish), 1f - Mathf.Exp(-(Airborne ? 1.6f : 12f) * Time.deltaTime));
+            _velocity = Vector3.Lerp(_velocity, Quaternion.Euler(0, MoveYaw, 0) * (Airborne || OnPogo ? wish : wish * World.Gifts.Stride(transform.position)), 1f - Mathf.Exp(-(OnPogo ? 2.4f : Airborne ? 1.6f : 12f) * Time.deltaTime));
             JumpStep();
             if (Down) return;
             if (_cc.isGrounded) _lastSafe = transform.position;
-            if (transform.position.y < FallBelow)     // fell out of the world somehow (well below the basement floor): put them back where they last stood
+            if (FellOut(transform.position))     // fell out of the world somehow (well below the basement floor): put them back where they last stood
             {
                 _cc.enabled = false;
                 transform.position = _lastSafe + Vector3.up * 0.1f;
@@ -210,25 +258,32 @@ namespace Together.Player
             }
             var hit = _cc.Move((_velocity + Vector3.up * _fall) * Time.deltaTime);
             if ((hit & CollisionFlags.Above) != 0) Bumped();
+            if (OnPogo) PogoTold();
         }
 
         /// <summary>The camera: at my eyes, turned this far from the way my body faces, or behind my head.</summary>
         void PlaceHead(float headTurn)
         {
             if (head == null) return;
+            _lastHeadTurn = headTurn;
             head.localPosition = new Vector3(0, _eye, 0);
             head.localRotation = Quaternion.Euler(_pitch, headTurn, 0);
-            if (!ThirdPerson) { _camDist = 0; if (Mathf.Abs(_lift) > 0.01f) head.position += Vector3.up * _lift; return; }
+            float lift = _lift + ToyLift;      // (a toy holds me higher than my own feet would)
+            // on a ramp I stand out from its surface, not straight up: my head is out there with me
+            var upNow = _sk ? _skUp : Vector3.up;
+            if (!ThirdPerson) { _camDist = 0; if (_sk || Mathf.Abs(lift) > 0.01f) head.position = HeadPoint; if (_ears != null) _ears.localPosition = Vector3.zero; return; }      // (at my own head)
             // behind and a little above the head, pulled in when a wall or ceiling is in the way
-            var pivot = transform.position + Vector3.up * ((_eye + 0.12f) * Size + _lift);
+            var pivot = transform.position + upNow * ((_eye + 0.12f) * Size + lift);
             var back = -(head.rotation * Vector3.forward);
             float want = Soaring ? Mathf.Lerp(4.2f, 7f, Mathf.InverseLerp(6f, Together.Fly.Shoes.Dash, SoarSpeed)) : Winging ? 4.6f : OnRide ? 3.4f : 2.6f;
-            want *= Size;
+            want = Mathf.Min(want * (ZoomNow / ZoomUsual), Mathf.Max(14f, ZoomFarNow)) * Size;      // (the wheel: nearer and further)
             float dist = want;
             if (Physics.SphereCast(pivot, 0.2f * Mathf.Min(Size, 4f), back, out var hitBack, want, ~0, QueryTriggerInteraction.Ignore) && !hitBack.collider.transform.IsChildOf(transform))
                 dist = Mathf.Max(0.35f, hitBack.distance - 0.05f);
             _camDist = dist < _camDist ? dist : Mathf.Lerp(_camDist, dist, 1f - Mathf.Exp(-6f * Time.deltaTime));
             head.position = pivot + back * _camDist + Vector3.up * (0.15f * Size);
+            if (_ears != null) _ears.position = HeadPoint;
+            if (Cine) CinePlace(false);      // (the cinematic camera has the picture: it stands where it stands)
         }
 
         /// <summary>The first thing in my line of sight, within reach, that isn't me.</summary>
@@ -236,7 +291,7 @@ namespace Together.Player
         {
             if (range < 0) range = reach * Mathf.Min(Size, 6f);
             hit = default;
-            if (head == null) return false;
+            if (head == null || Cine) return false;      // (a camera across the road has the picture: nothing is pointed at from there)
             float nearest = float.MaxValue;
             // behind the head, the ray still starts at the camera (where the player is aiming) but reaches as far past
             // the character as it would from the eyes, and ignores whatever is between the camera and the character
@@ -254,6 +309,8 @@ namespace Together.Player
         void ToggleLock()
         {
             if (Seated || !LookedAt(out var hit)) return;
+            var lift = hit.collider.GetComponentInParent<Together.Build.LiftCar>();
+            if (lift != null) { lift.AskLock(); return; }
             var door = hit.collider.GetComponentInParent<Door>();
             if (door == null || door.secret) return;
             door = door.Target;
@@ -264,12 +321,17 @@ namespace Together.Player
 
         void ToggleSeat()
         {
+            if (OnToy != null) { ToyOff(); return; }
+            if (Handstanding) { HandstandKey(); return; }
             if (Seated) { StandUp(); return; }
             if (Aboard != null) { UseAboard(); return; }
             if (Riding != null) { UseRide(); return; }
             if (_hugFor > 0f) { StopHugging(); return; }
             var person = PersonAhead();
             if (person != null) { HugSomeone(person); return; }
+            var beast = Together.Animals.Creature.Pointed(this, LookedAt(out var past) ? past.distance : float.MaxValue);
+            if (beast != null && beast.use != null) { beast.use(this); return; }
+            if (Together.Animals.FishKeep.UseHeld(this)) return;      // a caught fish in my hand, water in front of me: into the pond, or let go
             // pushing a trolley: Use on something with its own use (goods on a shelf, a till, a door) does that; on
             // anything else (the floor, a wall, nothing) it lets go. (The trolley itself can't be pointed at while it is
             // pushed: it gives up its colliders so it doesn't trip you.)
@@ -285,6 +347,16 @@ namespace Together.Player
 
         /// <summary>The first thing in my line of sight within reach (for tools that need to know what I'm looking at).</summary>
         public bool LookingAt(out RaycastHit hit) => LookedAt(out hit);
+        /// <summary>Am I pointing at this ball (an animal: they have nothing for a ray to hit), within my reach? How far off it is.</summary>
+        public bool PointsAt(Vector3 centre, float radius, out float distance)
+        {
+            distance = 0; if (head == null || Cine) return false;
+            float skip = ThirdPerson ? _camDist : 0f, range = reach * Mathf.Min(Size, 6f) + skip;
+            var to = centre - head.position; float along = Vector3.Dot(to, head.forward);
+            if (along < skip * 0.85f || along > range + radius) return false;
+            if ((to - head.forward * along).sqrMagnitude > radius * radius) return false;
+            distance = along; return true;
+        }
         /// <summary>The same, as far as this many metres from my eyes.</summary>
         public bool LookingAt(out RaycastHit hit, float range) => LookedAt(out hit, range);
 
@@ -302,6 +374,17 @@ namespace Together.Player
             _fall = 0;
             _velocity = Vector3.zero;
         }
+
+        /// <summary>Taken along by something moving that I stand in (a lift's car): moved by this much, as is where I
+        /// last stood safely and where I'd stand up from a seat. (The lift tells the physics once everything is moved.)</summary>
+        public void Carry(Vector3 by)
+        {
+            transform.position += by;
+            _lastSafe += by; _standAt += by; _seat += by;
+        }
+
+        /// <summary>What the last thing I used had to say (a companion hears it as her answer).</summary>
+        public string LastUseSaid;
 
         public void StandUp()
         {
@@ -333,12 +416,12 @@ namespace Together.Player
                 if (door.secret)
                 {
                     // a secret door is only a wall, a bookcase, a mirror: unless you press its one hidden spot
-                    var spot = door.GetComponentInChildren<Together.Build.SecretSpot>();
-                    if (spot == null || !spot.Near(hit.point)) return false;
+                    var spot = Together.Build.SecretSpot.On(door, hit.point);
+                    if (spot == null) return false;
                     spot.Use(this);
                     return true;
                 }
-                if (door.locked && Together.Build.Shopkeeper.IsHers(door)) { Together.Build.Shopkeeper.Knock(door); return true; }      // somebody's own door: knock
+                if (door.locked && Together.Build.Npc.IsHers(door)) { Together.Build.Npc.Knock(door); return true; }      // somebody's own door: knock
                 if (door.locked) { if (net != null) net.Notice("It's locked."); return false; }
                 // doors open by walking into them; Use props one open so it stays, and lets a propped one shut
                 if (net != null) net.UseDoor(door, transform.position);

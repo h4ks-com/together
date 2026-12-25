@@ -134,7 +134,7 @@ namespace Together.AI
                     ["messages"] = new JArray(new JObject
                     {
                         ["role"] = "user",
-                        ["content"] = "Describe this picture for someone who can't see it, in two to four plain sentences: who and what is in it, where, colours, anything written, what's happening. Only what you can really see.",
+                        ["content"] = "Describe this picture for someone who can't see it, in two to four plain sentences: who and what is in it, where, colors, anything written, what's happening. Only what you can really see.",
                         ["images"] = new JArray(base64),
                     }),
                 };

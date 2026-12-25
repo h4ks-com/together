@@ -128,7 +128,7 @@ namespace Together.Build
             foreach (var p in new[] { a, (a + b) / 2, b })
                 if (d.Field(p) < StreetDoc.Walk + Thick / 2) return "A hedge can't go on the road or its sidewalk.";
             var h = StreetDoc.Home;
-            if (lo.x < h.x1 + 0.8f && hi.x > h.x0 - 0.8f && lo.y < h.y1 + 0.8f && hi.y > h.y0 - 0.8f) return "That is your own garden: hedges go in the street's open land.";
+            if (lo.x < h.x1 + 0.8f && hi.x > h.x0 - 0.8f && lo.y < h.y1 + 0.8f && hi.y > h.y0 - 0.8f) return "That is your own yard: hedges go in the street's open land.";
             foreach (var pl in d.plots)
             {
                 bool inter = lo.x < pl.x1 + 0.8f && hi.x > pl.x0 - 0.8f && lo.y < pl.y1 + 0.8f && hi.y > pl.y0 - 0.8f;

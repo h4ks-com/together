@@ -19,7 +19,7 @@ namespace Together.Town
             Tr("coffee", 13, "The Copper Kettle|Lock Keeper's Coffee|Second Cup", "teapot_set mug tea_set_01 cake_stand mug_tall coffee_machine teacup gzhel_teapot food_coffee"),
             Tr("china", 12, "Blue & White|The Delft Cupboard|Old Glaze", "vase_meiping antique_ceramic_vase_01 ceramic_vase_01 brass_vase_02 ceramic_vase_03 gzhel_teapot ceramic_vase_04 brass_vase_04 vase_ceramic"),
             Tr("toys", 14, "The Tin Whale|Button & Bear|Upstairs Toys", "plush_bear dollhouse plush_bunny rubber_duck_toy plush_cat dymkovo_toys plush_bear plush_bunny"),
-            Tr("music", 15, "Six Strings|The Humming Shop|Low Note Music", "ukulele record_player radio_retro guitar_acoustic ukulele_01 vintage_radio_transceiver record_player"),
+            Tr("music", 15, "Six Strings|The Humming Store|Low Note Music", "ukulele record_player radio_retro guitar_acoustic ukulele_01 vintage_radio_transceiver record_player"),
             Tr("lamps", 12, "Glow|The Lamplighter|Evening Light", "lamp_table_ceramic lamp_table_mushroom lamp_moon lamp_lava vintage_oil_lamp lantern_01 lamp_desk"),
             Tr("sweets", 9, "Sugar Lock|The Lemon Drop|Kisses & Caramel", "food_chocolate strawberry_chocolate_cake food_milk_candy cake_stand food_chocolate_coins food_christmas_cake food_mince_pies"),
             Tr("pictures", 11, "The Crooked Frame|Canal Light Gallery|Wet Paint", "standing_picture_frame_02 bronze_whale_statue easel_painting horse_statue_01 standing_picture_frame_01 bronze_ray_statue frame_desk_small"),

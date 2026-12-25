@@ -22,7 +22,7 @@ namespace Together.Restaurant
     {
         public const int Most = 6;
 
-        class Look { public string hash, file; public byte[] bytes; public AvatarBody pattern; public bool loading, asked, failed; }
+        class Look { public string hash, file; public long stamp; public byte[] bytes; public AvatarBody pattern; public bool loading, asked, failed; }
         static readonly Dictionary<string, Look> _looks = new Dictionary<string, Look>();
         static readonly List<string> _pool = new List<string>();
         static bool _choosing;
@@ -55,8 +55,7 @@ namespace Together.Restaurant
             var net = NetGame.Instance;
             if (net != null) Worn(net.avatarPath);
             for (int i = 0; i < AI.AiSpawner.Slots; i++) { var s = AI.AiSpawner.Slot(i); if (s != null) Worn(s.avatar); }
-            try { Worn(ShopkeeperSettings.AvatarPath); } catch (Exception) { }
-            try { Worn(ShopMateSettings.AvatarPath); } catch (Exception) { }
+            foreach (var p in NpcDoc.All) Worn(p.avatar);
             var files = new List<string>();
             foreach (var f in folders.Where(f => !string.IsNullOrEmpty(f)).Distinct(StringComparer.OrdinalIgnoreCase))
             {
@@ -100,9 +99,30 @@ namespace Together.Restaurant
         // ------------------------------------------------------------------ a body to wear
 
         /// <summary>A body in this look, if it is ready (else it is fetched or loaded, and null for now).</summary>
-        public static AvatarBody BodyFor(string hash, string label)
+        /// <summary>The host: a file one of the street's people wears is one of the looks (read on a thread, once),
+        /// and this is its fingerprint. Null if it can't be read.</summary>
+        public static async Task<string> Register(string file)
         {
-            if (!Shown || string.IsNullOrEmpty(hash)) return null;
+            try
+            {
+                string full = Path.GetFullPath(file);
+                var known = _looks.Values.FirstOrDefault(l => l.file != null && l.bytes != null && string.Equals(l.file, full, StringComparison.OrdinalIgnoreCase) && l.stamp == File.GetLastWriteTimeUtc(full).Ticks);
+                if (known != null) return known.hash;
+                long stamp = File.GetLastWriteTimeUtc(full).Ticks;
+                var (bytes, hash) = await Task.Run(() => { var b = File.ReadAllBytes(full); using (var sha = SHA1.Create()) return (b, BitConverter.ToString(sha.ComputeHash(b)).Replace("-", "")); });
+                if (bytes.Length > 80 * 1024 * 1024) { Debug.LogWarning("[People] that avatar is too big to wear (over 80 MB): " + Path.GetFileName(full)); return null; }
+                if (!_looks.TryGetValue(hash, out var look)) _looks[hash] = look = new Look { hash = hash };
+                look.file = full; look.bytes = bytes; look.stamp = stamp;
+                return hash;
+            }
+            catch (Exception e) { Debug.LogWarning("[People] couldn't read an avatar (" + Path.GetFileName(file) + "): " + e.Message); return null; }
+        }
+
+        /// <summary>A body in this look, if it is ready (else it is fetched or loaded, and null for now). force: even in
+        /// a game with no screen (a test wants a body to check).</summary>
+        public static AvatarBody BodyFor(string hash, string label, bool force = false)
+        {
+            if ((!Shown && !force) || string.IsNullOrEmpty(hash)) return null;
             if (!_looks.TryGetValue(hash, out var look)) _looks[hash] = look = new Look { hash = hash };
             if (look.failed) return null;
             if (look.pattern != null) return look.pattern.Copy(label);

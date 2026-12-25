@@ -131,6 +131,7 @@ namespace Together.Net
         void HugBoth(byte a, byte b)
         {
             _hugs[a] = (b, Time.time + 60f);
+            if (_hugs.TryGetValue(b, out var both) && both.who == a && Time.time <= both.until) { string N(byte i) => i == MyId ? playerName : NameOf(i); Together.Love.Hearts.Hugged(N(a), N(b)); }      // (closer for it)
             if (!_hugs.TryGetValue(b, out var back) || back.who != a || Time.time > back.until || Headless) return;
             foreach (var id in new[] { a, b })
             {
@@ -224,7 +225,7 @@ namespace Together.Net
                     HugBoth(from, who);
                     if (who == MyId)
                     {
-                        AiSaw(from, mine ? "hugged you back" : "put their arms round you and is hugging you", 3);
+                        AiSaw(from, mine ? "hugged you back" : "put their arms around you and is hugging you", 3);
                         if (!mine && !Headless) Together.UI.Toasts.Tell("heart", _names.TryGetValue(from, out var n) ? n : "Someone", $"is hugging you. Look at them and press {Together.Player.Controls.Describe(Together.Player.Controls.Get("use")[0])} to hug back.", "hug");
                     }
                     break;

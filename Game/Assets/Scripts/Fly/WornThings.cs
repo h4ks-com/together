@@ -12,7 +12,7 @@ namespace Together.Fly
         /// <summary>Somebody has this on.</summary>
         public static bool On(Placed p)
         {
-            if (p == null) return false; if (p.TryGetComponent<Shoes>(out var s)) return s.Taken; if (p.TryGetComponent<Gloves>(out var g)) return g.Taken; return p.TryGetComponent<Wings>(out var w) && w.Taken;
+            if (p == null) return false; if (p.TryGetComponent<Together.Wear.Wearable>(out var x)) return x.Taken; if (p.TryGetComponent<Shoes>(out var s)) return s.Taken; if (p.TryGetComponent<Gloves>(out var g)) return g.Taken; if (p.TryGetComponent<Together.Tricks.Toy>(out var t)) return t.Taken; return p.TryGetComponent<Wings>(out var w) && w.Taken;
         }
 
         /// <summary>It has just been put on: whatever was carrying it, or letting it fall, lets it be.</summary>

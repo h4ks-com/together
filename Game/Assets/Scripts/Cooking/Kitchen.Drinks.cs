@@ -33,7 +33,7 @@ namespace Together.Cooking
                 if (id == Drinks.Gourd)
                 {
                     if (ing.id != "mate_tea") { Fx("hint", k, "Only erva-mate goes in the gourd.", by); return; }
-                    if (s.bits.Any(b => b.id == "mate_tea")) { Fx("hint", k, Used.TryGetValue("mate:" + k, out int r) && r >= 12 ? "That erva is washed out: tip it into the bin first." : "The gourd is full of erva already.", by); return; }
+                    if (s.bits.Any(b => b.id == "mate_tea")) { Fx("hint", k, Used.TryGetValue("mate:" + k, out int r) && r >= 12 ? "That erva is washed out: tip it into the trash can first." : "The gourd is full of erva already.", by); return; }
                     s.bits.Add(new Bit { id = ing.id, cut = true });
                     Used["mate:" + k] = 0; OthersChanged();
                     s.cookId = by; s.cookName = who; s.dirty = false;
@@ -136,7 +136,7 @@ namespace Together.Cooking
             Changed(k);
             Fx("drank", k, drink + ". " + Food.Verdict(q, false), by);
             Finished?.Invoke(by, who, drink, q, false, s.cookName);
-            if (n == 12) Fx("hint", k, "The erva is washed out now (lavado): tip it into the bin and fill the gourd again.", by);
+            if (n == 12) Fx("hint", k, "The erva is washed out now (lavado): tip it into the trash can and fill the gourd again.", by);
             else if (s.water <= 0.05f) Fx("hint", k, "The thermos is empty: fill it from the kettle.", by);
         }
 
@@ -225,8 +225,8 @@ namespace Together.Cooking
             }
             if (!Thing(to, out var bin) || !IsBin(bin.catalogueId)) return;
             if (s.bits.Count == 0) { Fx("hint", k, "There's nothing in it to tip out.", by); return; }
-            if (id != Drinks.Gourd && s.water > 0.05f) { Fx("hint", k, "A drink goes down the sink, not in the bin.", by); return; }
-            if (Full(bin)) { Fx("hint", to, IsWheelie(bin.catalogueId) ? "The wheelie bin is full." : "The bin is full. Take the bag out first (Use on the bin).", by); return; }
+            if (id != Drinks.Gourd && s.water > 0.05f) { Fx("hint", k, "A drink goes down the sink, not in the trash can.", by); return; }
+            if (Full(bin)) { Fx("hint", to, IsWheelie(bin.catalogueId) ? "The wheeled trash can is full." : "The trash can is full. Take the bag out first (Use on the trash can).", by); return; }
             string old = id == Drinks.Gourd ? "old erva" : Food.DishName(s);
             if (id == Drinks.Gourd) { s.bits.Clear(); s.dish = null; s.bites = s.bitesOf = 0; Used.Remove("mate:" + k); OthersChanged(); }
             else Empty(s);

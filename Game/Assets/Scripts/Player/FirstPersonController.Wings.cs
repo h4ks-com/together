@@ -38,9 +38,13 @@ namespace Together.Player
         bool TakeWingsOff()
         {
             if (Worn == null) return false;
-            if (Winging && Worn.Gap > 1.2f) { if (Time.time > _wingToldAt) { _wingToldAt = Time.time + 3f; UI.Toasts.Say("coin", $"Not {Worn.Gap:0} metres up! Land first.", "wings"); } return true; }
+            if (Winging && Worn.Gap > 1.2f) { if (Time.time > _wingToldAt) { _wingToldAt = Time.time + 3f; UI.Toasts.Say("coin", $"Not {Worn.Gap:0} meters up! Land first.", "wings"); } return true; }
             WingsOff(); return true;
         }
+
+        /// <summary>Room to spread them here: out of doors always; indoors when they are small enough (a small wearer's, or made
+        /// small in the Wings app).</summary>
+        bool WingRoom(out bool outside) { outside = Ride.Outside(transform.position); return outside || Worn.Span <= Wings.IndoorSpan; }
 
         void Fold() { Winging = false; aiFly = false; aiClimb = 0; _velocity = Vector3.ClampMagnitude(new Vector3(_wingV.x, 0, _wingV.z), runSpeed); _fall = -1f; _lastFall = 0; _wingV = Vector3.zero; }
 
@@ -52,35 +56,40 @@ namespace Together.Player
             float dt = Time.deltaTime; bool keys = active && !aiDriven;
             if (!Winging)
             {
-                if (Swimming || Down || Seated || Aboard != null || OnRide) return false;
+                if (Swimming || Down || Seated || Aboard != null || OnRide || OnToy != null || Handstanding) return false;
                 bool again = keys && Controls.Down("jump") && Airborne && _airFor > 0.1f, caught = Airborne && _fall < -8.5f && Worn.Gap > 2f;
                 if (!again && !caught && !(aiDriven && aiFly)) return false;
-                if (!Ride.Outside(transform.position))
+                if (!WingRoom(out _))
                 {
-                    if (again && Time.time > _wingToldAt) { _wingToldAt = Time.time + 5f; UI.Toasts.Say("coin", "There's no room to spread them in here. Outside!", "wings"); }
+                    if (again && Time.time > _wingToldAt) { _wingToldAt = Time.time + 5f; UI.Toasts.Say("coin", $"They're {Worn.Span:0.0} m across: no room to spread them in here. Outside! (Or make them smaller in the Wings app on your phone.)", "wings"); }
                     return false;
                 }
-                _wingV = new Vector3(_velocity.x, caught ? _fall * 0.8f : Mathf.Max(_fall, 2.2f), _velocity.z);
+                _wingV = Worn.kind.plane && !aiDriven ? new Vector3(_velocity.x, _fall, _velocity.z) : new Vector3(_velocity.x, caught ? _fall * 0.8f : Mathf.Max(_fall, 2.2f), _velocity.z);
+                if (Worn.kind.plane && !aiDriven) PlaneStart();
                 StopTumbling(); Winging = true; _jumpAsked = -9f; Debug.Log($"[Wings] up at {transform.position}");
             }
             if (Swimming || Down || Seated || OnRide) { Fold(); return false; }
-            if (!Ride.Outside(transform.position)) { Fold(); return false; }
+            if (!WingRoom(out bool outside)) { Fold(); return false; }
+            if (Worn.kind.plane && !aiDriven) return PlaneStep(keys, outside, dt);
+            if (Worn.kind.heli) return HeliStep(keys, outside, dt);
 
             float gap = Worn.Gap; bool climb = keys && Controls.Held("jump"), sink = keys && Controls.Held("dive"), fast = keys && Controls.Held("run");
             Vector3 want = Vector3.zero; bool going = false;
-            if (aiDriven) { want = Quaternion.Euler(0, _yaw, 0) * new Vector3(0, 0, Mathf.Clamp(aiMove.z, 0, 12f)); want.y = aiClimb; going = true; }
+            if (aiDriven) { want = Quaternion.Euler(0, _yaw, 0) * new Vector3(0, 0, Mathf.Clamp(aiMove.z, 0, outside ? 12f : 3.2f)); want.y = aiClimb; going = true; }
             else if (keys)
             {
                 float x = (Controls.Held("right") ? 1 : 0) - (Controls.Held("left") ? 1 : 0), z = (Controls.Held("forward") ? 1 : 0) - (Controls.Held("back") ? 1 : 0);
                 if (x != 0 || z != 0)
                 {
                     float tilt = Mathf.Abs(_pitch) < 5f ? 0 : _pitch - Mathf.Sign(_pitch) * 5f;      // (looking about level keeps level)
-                    want = Quaternion.Euler(tilt, _yaw, 0) * Vector3.ClampMagnitude(new Vector3(x * 0.7f, 0, z < 0 ? z * 0.4f : z), 1f) * (fast ? 17f : 10f); going = true;
+                    want = Quaternion.Euler(tilt, _yaw, 0) * Vector3.ClampMagnitude(new Vector3(x * 0.7f, 0, z < 0 ? z * 0.4f : z), 1f) * (!outside ? fast ? 4.5f : 3.2f : fast ? 17f : 10f); going = true;
                 }
-                if (climb) { want.y = Mathf.Max(want.y, 0) + 4.2f; going = true; }
-                if (sink) { want.y = Mathf.Min(want.y, 0) - 5f; going = true; }
+                if (climb) { want.y = Mathf.Max(want.y, 0) + (outside ? 4.2f : 2f); going = true; }
+                if (sink) { want.y = Mathf.Min(want.y, 0) - (outside ? 5f : 2f); going = true; }
             }
-            if (!going) want = new Vector3(_wingV.x * 0.5f, -1.3f, _wingV.z * 0.5f);
+            if (outside && World.Gifts.Wind > 1f) { want.x *= World.Gifts.Wind; want.z *= World.Gifts.Wind; }      // (the Wanderer's wind behind me)
+            if (AutoOn) { want = !outside ? Vector3.ClampMagnitude(_autoV, 3.2f) : _autoV; going = true; climb = sink = false; }      // (the autopilot holds what it was given)
+            if (!going) want = new Vector3(_wingV.x * 0.5f, outside ? -1.3f : -0.5f, _wingV.z * 0.5f);
             if (gap > WingCeiling - 12f) want.y = Mathf.Min(want.y, (WingCeiling - gap) * 0.4f);
             if (want.y < 0) want.y = Mathf.Max(want.y, -(0.7f + gap * 1.1f));                        // (a soft landing, whatever the dive)
             bool water = World.Water.Over(transform.position, out float top, out _) && Mathf.Abs(transform.position.y - gap - top) < 0.3f;
@@ -89,13 +98,16 @@ namespace Together.Player
             float k = going ? 2.1f : 0.8f, kv = going ? 2.8f : 1.7f;
             _wingV.x = Mathf.Lerp(_wingV.x, want.x, 1f - Mathf.Exp(-k * dt)); _wingV.z = Mathf.Lerp(_wingV.z, want.z, 1f - Mathf.Exp(-k * dt)); _wingV.y = Mathf.Lerp(_wingV.y, want.y, 1f - Mathf.Exp(-kv * dt));
 
-            transform.rotation = Quaternion.Euler(0, _yaw, 0);
-            _eye = Mathf.Lerp(_eye, eyeHeight, 1f - Mathf.Exp(-9f * dt)); PlaceHead(0);
+            // indoors: gently, and through a doorway at the height that fits it, as in the flying shoes
+            if (!outside && _wingV.magnitude > 4.5f) _wingV = Vector3.Lerp(_wingV, Vector3.ClampMagnitude(_wingV, 4.5f), 1f - Mathf.Exp(-14f * dt));
+            if (!outside && going) { float fit = FitThrough(new Vector3(want.x, 0, want.z)); if (fit != 0) { _fitUntil = Time.time + 0.35f; _wingV.y = fit < 0 ? Mathf.Min(_wingV.y, Mathf.Max(fit * 5f, -3f)) : Mathf.Max(_wingV.y, Mathf.Min(fit * 5f, 3f)); } }
+            float turned = FaceAir(dt);      // (my body the way I look; locked, with only the view turning, while the autopilot has it)
+            _eye = Mathf.Lerp(_eye, eyeHeight, 1f - Mathf.Exp(-9f * dt)); PlaceHead(turned);
             var before = transform.position; _cc.Move(_wingV * dt); var did = (transform.position - before) / Mathf.Max(dt, 1e-4f);
             if (did.magnitude < _wingV.magnitude * 0.6f) _wingV = Vector3.Lerp(_wingV, did, 1f - Mathf.Exp(-12f * dt));      // up against something
-            if (transform.position.y < FallBelow) { _cc.enabled = false; transform.position = _lastSafe + Vector3.up * 0.1f; _cc.enabled = true; Fold(); return true; }
+            if (FellOut(transform.position)) { _cc.enabled = false; transform.position = _lastSafe + Vector3.up * 0.1f; _cc.enabled = true; Fold(); return true; }
             _velocity = Vector3.zero; _fall = 0;
-            if (_cc.isGrounded && _wingV.y <= 0.1f && !climb && !(aiDriven && aiClimb > 0.1f)) { Debug.Log($"[Wings] down at {transform.position}, {did.magnitude:0.0} m/s"); _lastSafe = transform.position; Fold(); _groundAt = Time.time; }
+            if (_cc.isGrounded && _wingV.y <= 0.1f && !climb && !(aiDriven && aiClimb > 0.1f) && !(Time.time < _fitUntil && !sink)) { Debug.Log($"[Wings] down at {transform.position}, {did.magnitude:0.0} m/s"); _lastSafe = transform.position; Fold(); _groundAt = Time.time; }
             return true;
         }
     }

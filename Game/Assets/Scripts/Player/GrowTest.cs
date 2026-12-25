@@ -39,7 +39,7 @@ namespace Together.Player
             for (int m = 1; m <= 5; m++)
             {
                 string key = HouseLayout.NewKey(); HouseLayout.Apply(new HouseLayout.State { key = key, id = "food_moonring", present = true, pos = me.transform.position + me.transform.right, rot = Quaternion.identity }, true); yield return new WaitForSeconds(0.4f);
-                if (m == 1) { var ing = Cooking.Food.Get("food_moonring"); Say(ing != null && Placed.All.ContainsKey(key), $"there is one: {ing?.name}, {ing?.price:0.00} pounds"); }
+                if (m == 1) { var ing = Cooking.Food.Get("food_moonring"); Say(ing != null && Placed.All.ContainsKey(key), $"there is one: {ing?.name}, {Cooking.Food.Money(ing?.price ?? 0)}"); }
                 for (int b = 0; b < 3; b++) { Cooking.Kitchen.Do("eatraw", new Newtonsoft.Json.Linq.JObject { ["f"] = key }); yield return new WaitForSeconds(0.1f); }
                 float t0 = Time.time; float want = FirstPersonController.SizeFor(m); while (me.Size != want && Time.time - t0 < 8f) yield return null;
                 float took = Time.time - t0, y0 = me.transform.position.y, v = 0, top = 0; yield return Walk(me, m * 90f, 2f, x => v = x); yield return new WaitForSeconds(0.5f); y0 = me.transform.position.y;

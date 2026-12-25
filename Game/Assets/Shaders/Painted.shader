@@ -11,7 +11,7 @@ Shader "Together/Painted"
         _TexLum ("Picture's average brightness", Float) = 0.5
         _Paint ("Paint variation", Range(0, 0.3)) = 0.05
         _PaintScale ("Paint scale", Float) = 3
-        [Enum(None,0,Floorboards,1,Tiles,2,Fabric,3,Wallpaper,4,WoodGrain,5)] _Pattern ("Pattern", Float) = 0
+        [Enum(None,0,Floorboards,1,Tiles,2,Fabric,3,Wallpaper,4,WoodGrain,5,Brickwork,6,RoofTiles,7)] _Pattern ("Pattern", Float) = 0
         _PatternScale ("Pattern size (m)", Float) = 0.14
         _PatternStrength ("Pattern strength", Range(0, 2)) = 1
         _Checker ("Tile checker contrast", Range(0, 0.4)) = 0
@@ -26,7 +26,10 @@ Shader "Together/Painted"
         _Bands ("Painted light bands", Range(0, 1)) = 0.15
         _SelfLight ("Cloth light floor", Range(0, 1)) = 0
         [Toggle] _Soft ("Soft: sinks under weight", Float) = 0
+        _VertexPaint ("Painted by its points (wings somebody designed): 1, its glow in those colours too; 2, the glow its own", Float) = 0
         [Enum(UnityEngine.Rendering.CullMode)] _Cull ("Cull", Float) = 2
+        _OffsetF ("Depth offset, slope (paving drawn over the ground it lies on)", Float) = 0
+        _OffsetU ("Depth offset, units", Float) = 0
     }
 
     SubShader
@@ -59,6 +62,7 @@ Shader "Together/Painted"
             half _SelfLight;
             half _Soft;
             half _Cull;
+            half _VertexPaint;
         CBUFFER_END
         TEXTURE2D(_BaseMap); SAMPLER(sampler_BaseMap);
         TEXTURE2D(_CoverMap); SAMPLER(sampler_CoverMap);
@@ -67,6 +71,19 @@ Shader "Together/Painted"
         // the look on this computer (_TgLook, _TgLook2, _TgCel: World/Looks.cs), all nought in Painted
         #include "Assets/Resources/Shaders/LookCommon.hlsl"
         half3 tg_lookTint(half3 painted) { return lookShadeTint(painted); }
+
+        // The island's air (Town.Air sets it; TownLight.hlsl townAir is the same sum): the further off, the more a thing
+        // is lost toward the colour of the distance, thinner up high. The island has always had it; her street and house
+        // had none, so from above or far off they stood out from the island as a sharper square. Across a room it is
+        // under 1%; with no island (or the map open) the haze is nought and nothing changes.
+        half4 _TgTownFar; float _TgTownHaze;
+        half3 tg_air(half3 c, float3 ws)
+        {
+            if (_TgTownHaze <= 0) return c;
+            float d = distance(_WorldSpaceCameraPos, ws);
+            float low = exp(-max(0, (ws.y + _WorldSpaceCameraPos.y) * 0.5) * 0.004);
+            return lerp(c, _TgTownFar.rgb, (1 - exp(-d * _TgTownHaze * low)) * (0.9 + _TgLook.w));
+        }
 
         // Rooms dimmed for a mirror ball (DiscoBall.TickRooms): up to four boxes; min.w = how much the light goes down.
         float4 _TgDimMin[4];
@@ -227,6 +244,46 @@ Shader "Together/Painted"
                 float dot_ = smoothstep(0.09, 0.07, length(d * float2(1.0, 2.0)));
                 value *= 1.0 - stripe * 0.05 * s + dot_ * 0.07 * s;
             }
+            else if (_Pattern > 5.5 && _Pattern < 6.5)     // 6: brickwork, stretcher bond: courses level and at one height on every wall
+            {
+                // (_PatternScale: one course, brick and joint; a brick is three courses long)
+                float2 q = uv / float2(_PatternScale * 3.0, _PatternScale);
+                float row = floor(q.y);
+                q.x += 0.5 * fmod(abs(row), 2.0);
+                float2 f = frac(q), id = float2(floor(q.x), row), px = fwidth(uv / float2(_PatternScale * 3.0, _PatternScale));
+                const float jx = 0.045, jy = 0.15;                             // the joint's share of a brick's length and of a course
+                float bx = saturate((min(f.x, 1.0 - f.x) - jx * 0.5) / max(px.x, 1e-4) + 0.5);
+                float by = saturate((min(f.y, 1.0 - f.y) - jy * 0.5) / max(px.y, 1e-4) + 0.5);
+                float brick = bx * by;                                         // 1 on a brick, 0 in the joint
+                float fade = saturate(1.6 - max(px.x * 0.5, px.y) * 2.2);      // far off, where a course is less than a pixel, it melts into the wall's color
+                float tone = tg_hash2(id);
+                float vary = (tone - 0.5) * 0.15 - step(0.9, tone) * 0.09;     // every brick its own shade; one in ten fired darker
+                // light from above catches each brick's top edge, and its bottom edge is in its own shade
+                float lit = smoothstep(1.0 - jy * 0.5 - 0.16, 1.0 - jy * 0.5, f.y) * 0.05 - smoothstep(jy * 0.5 + 0.16, jy * 0.5, f.y) * 0.07;
+                half lum = dot(base, half3(0.2126, 0.7152, 0.0722));
+                // painted brick (a pale wall): the joint is the wall's own color in shade; bare brick: pale lime mortar
+                half3 mortar = lerp(lerp(base, half3(0.80, 0.77, 0.70), 0.72), base * half3(0.72, 0.70, 0.71), smoothstep(0.42, 0.62, lum));
+                half3 laid = lerp(mortar, base * (1.0 + (vary + lit) * s), brick);
+                base = lerp(lerp(mortar, base, 0.84), laid, fade);
+            }
+            else if (_Pattern > 6.5 && _Pattern < 7.5)     // 7: roof tiles in courses, by the roof's own measure (uv0: x across in metres, y in courses)
+            {
+                if (abs(uv0.x) + abs(uv0.y) > 1e-5)        // (a flat slab has no courses: it stays plain)
+                {
+                    float row = floor(uv0.y), fy = frac(uv0.y);
+                    float qx = uv0.x / _PatternScale + 0.5 * fmod(abs(row), 2.0);
+                    float fx = frac(qx);
+                    float2 px = float2(fwidth(uv0.x / _PatternScale), fwidth(uv0.y));
+                    float joint = saturate((min(fx, 1.0 - fx) - 0.03) / max(px.x, 1e-4) + 0.5);       // the gap between two tiles of a course
+                    float fade = saturate(1.6 - max(px.x, min(px.y, 1.0)) * 2.2);
+                    float tone = tg_hash2(float2(floor(qx), row));
+                    float vary = (tone - 0.5) * 0.17 + step(0.93, tone) * 0.09 - step(tone, 0.07) * 0.12;   // weathered, a new one, a mossy one
+                    // each tile's lower edge catches the light; its top lies in the shade of the course above; its lower corners are rounded off
+                    float shade = smoothstep(0.5, 1.0, fy) * -0.15 + smoothstep(0.14, 0.0, fy) * 0.06;
+                    float corner = smoothstep(0.10, 0.0, fy) * smoothstep(0.10, 0.03, min(fx, 1.0 - fx)) * 0.2;
+                    value *= lerp(1.0, (1.0 + (vary + shade) * s) * lerp(0.62, 1.0, joint) * (1.0 - corner), fade);
+                }
+            }
             else if (_Pattern > 4.5)                       // 5: furniture wood grain
             {
                 float2 g = abs(normalWS.y) < 0.5 ? uv.yx : uv;   // on upright faces the grain runs up the piece
@@ -242,6 +299,7 @@ Shader "Together/Painted"
             Name "ForwardLit"
             Tags { "LightMode" = "UniversalForward" }
             Cull [_Cull]
+            Offset [_OffsetF], [_OffsetU]
 
             HLSLPROGRAM
             #pragma vertex vert
@@ -309,7 +367,8 @@ Shader "Together/Painted"
                 UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(input);
                 half3 n = normalize(input.normalWS) * (facing >= 0 ? 1 : -1);
                 half3 albedo = tg_albedo(input.positionWS, n, input.uv0);
-                albedo *= lerp(tg_lookTint(half3(0.60, 0.50, 0.72)), half3(1, 1, 1), saturate(input.color.r));   // folds and creases, tinted violet
+                if (_VertexPaint > 0.5) albedo *= input.color.rgb;      // (wings somebody designed: each point carries its colour)
+                else albedo *= lerp(tg_lookTint(half3(0.60, 0.50, 0.72)), half3(1, 1, 1), saturate(input.color.r));   // folds and creases, tinted violet
                 float2 screenUV = GetNormalizedScreenSpaceUV(input.positionCS);
 
             #if defined(LIGHTMAP_ON)
@@ -372,7 +431,7 @@ Shader "Together/Painted"
                 color *= lerp(tg_lookTint(_AOTint.rgb), half3(1, 1, 1), ao);
             #endif
 
-                color += _EmissionColor.rgb;
+                color += _EmissionColor.rgb * (abs(_VertexPaint - 1.0) < 0.5 ? input.color.rgb : half3(1, 1, 1));
                 // a smoke machine's haze: the further away, the more it's lost in a soft glow (darker where the room's dimmed)
                 half haze = tg_haze(input.positionWS);
                 if (haze > 0.001)
@@ -382,6 +441,7 @@ Shader "Together/Painted"
                     half3 hazeLit = _TgHazeColour.rgb * lerp(1.0, 0.22, dim);
                     color = lerp(color, hazeLit, veil);
                 }
+                color = tg_air(color, input.positionWS);      // (the island's air over distance, as on every island thing)
                 return half4(color, 1);
             }
             ENDHLSL
@@ -441,6 +501,7 @@ Shader "Together/Painted"
             ZWrite On
             ColorMask R
             Cull [_Cull]
+            Offset [_OffsetF], [_OffsetU]
 
             HLSLPROGRAM
             #pragma vertex vert
@@ -469,6 +530,7 @@ Shader "Together/Painted"
             Tags { "LightMode" = "DepthNormals" }
             ZWrite On
             Cull [_Cull]
+            Offset [_OffsetF], [_OffsetU]
 
             HLSLPROGRAM
             #pragma vertex vert

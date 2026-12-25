@@ -14,6 +14,7 @@ Shader "Together/Water"
         _Foam ("Foam at the edge (metres deep)", Float) = 0
         _Net ("Net of light", Range(0, 2)) = 0.7
         _Glow ("Lit from within", Color) = (0, 0, 0, 0)
+        _Flow ("A river (its corners say which way it runs, and where it breaks white)", Float) = 0
     }
     SubShader
     {
@@ -38,16 +39,16 @@ Shader "Together/Water"
             half4 _TgLook2;     // the look on this computer (World/Looks.cs): z, the very sky of the moment lies on the water
             CBUFFER_START(UnityPerMaterial)
                 half4 _Shallow, _Deep, _Glow;
-                float _Fade, _Max, _Ripple, _Wave, _Foam, _Net;
+                float _Fade, _Max, _Ripple, _Wave, _Foam, _Net, _Flow;
             CBUFFER_END
-            struct A { float4 positionOS : POSITION; UNITY_VERTEX_INPUT_INSTANCE_ID };
-            struct V { float4 positionCS : SV_POSITION; float3 ws : TEXCOORD0; float fog : TEXCOORD1; UNITY_VERTEX_OUTPUT_STEREO };
+            struct A { float4 positionOS : POSITION; half4 color : COLOR; UNITY_VERTEX_INPUT_INSTANCE_ID };      // (color.r: how much of the swell reaches this point; the sea says, and it dies away towards the shore)
+            struct V { float4 positionCS : SV_POSITION; float3 ws : TEXCOORD0; float fog : TEXCOORD1; half4 color : TEXCOORD2; UNITY_VERTEX_OUTPUT_STEREO };
             V vert(A i)
             {
                 V o; UNITY_SETUP_INSTANCE_ID(i); UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO(o);
                 o.ws = TransformObjectToWorld(i.positionOS.xyz);
-                if (_Wave > 0) o.ws.y += TgSwell(o.ws.xz, _TgWaterTime, _Wave);
-                o.positionCS = TransformWorldToHClip(o.ws);
+                if (_Wave > 0) o.ws.y += TgSwell(o.ws.xz, _TgWaterTime, _Wave) * i.color.r;
+                o.positionCS = TransformWorldToHClip(o.ws); o.color = i.color;
                 o.fog = ComputeFogFactor(o.positionCS.z);
                 return o;
             }
@@ -61,7 +62,15 @@ Shader "Together/Water"
                 half3 v = toEye / max(dist, 1e-4);
                 bool above = v.y > 0;
                 float t = _TgWaterTime;
-                float2 slope = TgRipples(i.ws.xz, t) * _Ripple * saturate(1.3 - dist * 0.012);
+                float2 slope = TgRipples(i.ws.xz, t) * _Ripple * saturate(1.3 - dist * 0.012); half white = 0;
+                UNITY_BRANCH if (_Flow > 0)
+                {
+                    // carried along by the stream: the ripples slide with it, two lots by turns so neither is ever seen to jump back
+                    float2 run = (i.color.gb * 2 - 1) * 3.0; float a0 = frac(t * 0.45), a1 = frac(t * 0.45 + 0.5); half even = abs(1 - 2 * a0);
+                    float2 q0 = i.ws.xz - run * (a0 / 0.45), q1 = i.ws.xz - run * (a1 / 0.45);
+                    slope = lerp(TgRipples(q0, t * 0.5), TgRipples(q1 + 7.7, t * 0.5), even) * _Ripple * (0.7 + 0.5 * length(run)) * saturate(1.3 - dist * 0.012);
+                    float lace2 = lerp(TgCaustic(q0 * 0.9, t * 0.3), TgCaustic(q1 * 0.9 + 3.1, t * 0.3), even); white = saturate(i.color.a * (0.35 + 1.1 * lace2) + smoothstep(0.75, 1, i.color.a) * 0.5);
+                }
                 if (_Wave > 0) slope += TgRipples(i.ws.xz * 0.23, t * 0.6) * _Ripple * 0.8;
                 float3 ring = TgRings(i.ws.xz);
                 slope += ring.xy * 0.9;
@@ -112,6 +121,7 @@ Shader "Together/Water"
                     half f = saturate(smoothstep(0.55, 0.8, edge) + edge * lace * 0.9) * 0.85;
                     c = lerp(c, half3(0.96, 0.98, 1) * lit, f); a = lerp(a, 1, f);
                 }
+                c = lerp(c, half3(0.95, 0.98, 1) * lit, white * 0.9); a = lerp(a, 1, white * 0.9);
                 c = MixFogColor(c, unity_FogColor.rgb * a, i.fog);
                 return half4(c, a);
             }

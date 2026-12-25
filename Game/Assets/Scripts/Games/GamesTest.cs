@@ -213,7 +213,7 @@ namespace Together.Games
 
         static Placed Build(string id, Vector3 at, float yaw = 0)
         {
-            if (Resources.Load<GameObject>("Catalogue/" + id) == null) { Log($"no {id} in the catalogue yet: skipped"); return null; }
+            if (Resources.Load<GameObject>("Catalogue/" + id) == null) { Log($"no {id} in the catalog yet: skipped"); return null; }
             var key = HouseLayout.NewKey();
             HouseLayout.Do(new HouseLayout.State { key = key, id = id, present = true, pos = at, rot = Quaternion.Euler(0, yaw, 0) });
             return Placed.All.TryGetValue(key, out var p) ? p : null;
@@ -319,7 +319,7 @@ namespace Together.Games
                 Holder.Take(cues[0].GetComponent<Tool>());
                 Check("tools: E on a cue takes it into the hand", Holder.Current == cues[0].GetComponent<Tool>());
                 yield return null;
-                Check("tools: the hand closes round it", Hands.ToolRight.HasValue);
+                Check("tools: the hand closes around it", Hands.ToolRight.HasValue);
                 rack.Use(_me);
                 Check("racks: E on the rack hangs the cue back up", Holder.Current == null);
                 var (pos, _) = rack.PoseFor(cues[0].GetComponent<Tool>(), rack.Slots[0]);
@@ -559,7 +559,7 @@ namespace Together.Games
                 var C = typeof(Together.Build.Coverings);
                 var wall = Together.Build.Coverings.SurfaceNamed("G_Living_wall_N");
                 var floor = Together.Build.Coverings.SurfaceNamed("G_Living_floor");
-                Check($"decorate: {Together.Build.Coverings.All.Count(c => c.kind == Together.Build.Coverings.Kind.Wall)} wall coverings, {Together.Build.Coverings.All.Count(c => c.kind == Together.Build.Coverings.Kind.Floor)} floors, every one with its drawing and colours",
+                Check($"decorate: {Together.Build.Coverings.All.Count(c => c.kind == Together.Build.Coverings.Kind.Wall)} wall coverings, {Together.Build.Coverings.All.Count(c => c.kind == Together.Build.Coverings.Kind.Floor)} floors, every one with its drawing and colors",
                     Together.Build.Coverings.All.Count(c => c.kind == Together.Build.Coverings.Kind.Wall) >= 40 && Together.Build.Coverings.All.All(c => c.ways.Count >= 4 && (c.pattern == null || Together.Build.CoverPatterns.Get(c.pattern) != null)));
                 Check("decorate: the living room has its walls and floor to paint", wall != null && floor != null);
                 if (wall != null && floor != null)
@@ -572,7 +572,7 @@ namespace Together.Games
                     Check("decorate: the skirting keeps its own wood", wall.renderers[0].sharedMaterials.Any(m => m != null && !m.name.StartsWith("wall_")) || wall.renderers[0].sharedMaterials.Length == 1);
                     Check("decorate: a wall paint does nothing to a floor", floor.renderers[0].sharedMaterials.All(m => m == null || !m.name.StartsWith("wall_")));
                     Together.Build.Coverings.Paint(new[] { floor }, "checker@pink_and_white");
-                    Check("decorate: the floor is chequered", floor.renderers[0].sharedMaterials.Any(m => m != null && m.name == "floor_checker_pink_and_white"));
+                    Check("decorate: the floor is checkered", floor.renderers[0].sharedMaterials.Any(m => m != null && m.name == "floor_checker_pink_and_white"));
                     Together.Build.Coverings.Paint(new[] { wall }, "damask@rose");
                     Together.Build.Coverings.Undo();
                     Check("decorate: undo puts the hearts back on that wall", Together.Build.Coverings.WornBy("G_Living_wall_N") == "hearts@pink_on_white");
@@ -617,10 +617,10 @@ namespace Together.Games
                 Check($"house: a door, a window and the four secret doors go into walls ({(door != null ? 1 : 0)}{(window != null ? 1 : 0)}{(bookcase != null ? 1 : 0)}{(panel != null ? 1 : 0)}{(mirror != null ? 1 : 0)}{(through != null ? 1 : 0)})", door != null && bookcase != null && panel != null && mirror != null && through != null && window != null);
                 Check("house: nothing goes where a door already is", Together.Build.PlanOps.CantPlace(doc, clash) != null);
                 Check("house: a wall against the built stairs can't be moved", Together.Build.PlanOps.BuiltIn(doc, Together.Build.PlanOps.LineOf(doc, doc.rooms.First(r => r.id == "U_HallW"), 'E')) != null);
-                Check("house: the built storeys can't be taken off", Together.Build.PlanOps.RemoveTopStorey(doc) != null && doc.storeys.Count == 4);
-                Check("house: a storey is added on top", Together.Build.PlanOps.AddStorey(doc) == null && doc.storeys.Count == 5);
+                Check("house: the built stories can't be taken off", Together.Build.PlanOps.RemoveTopStorey(doc) != null && doc.storeys.Count == 4);
+                Check("house: a story is added on top", Together.Build.PlanOps.AddStorey(doc) == null && doc.storeys.Count == 5);
                 Check("house: only a level that was dug can be filled in", Together.Build.PlanOps.RemoveBottomStorey(doc) != null && doc.storeys.Count == 5);
-                Check($"house: a level is dug underneath, below the built stairwell ({doc.storeys.Count} storeys)", Together.Build.PlanOps.AddStoreyBelow(doc) == null && doc.storeys.Count == 6 && doc.storeys[0].z < -6f && doc.ShaftOn("B") && doc.ShaftOn("A") && !doc.ShaftOn(doc.storeys[0].id) && !doc.RoomsOn(doc.storeys[0].id).Any());
+                Check($"house: a level is dug underneath, below the built stairwell ({doc.storeys.Count} stories)", Together.Build.PlanOps.AddStoreyBelow(doc) == null && doc.storeys.Count == 6 && doc.storeys[0].z < -6f && doc.ShaftOn("B") && doc.ShaftOn("A") && !doc.ShaftOn(doc.storeys[0].id) && !doc.RoomsOn(doc.storeys[0].id).Any());
                 var cellar = Together.Build.PlanOps.NewRoom(doc, doc.storeys[0].id, 20f, 1f, 34f, 8f);      // half under the house, half under the garden
                 cellar.name = "Storage";
                 doc.stairs.Add(new Together.Build.PlanDoc.Stair { id = doc.NewId("stairs_"), storey = doc.storeys[0].id, x = 22f, y = 1.5f, dir = 0 });
@@ -628,7 +628,7 @@ namespace Together.Games
                 {
                     var past = Together.Build.PlanDoc.FromJson(doc.ToJson());
                     Together.Build.PlanOps.NewRoom(past, past.storeys[0].id, 36f, 10f, 42f, 14f);
-                    Check("house: a room can reach under the garden, but not past the hedge", Together.Build.PlanOps.Problem(doc) == null && Together.Build.PlanOps.Problem(past) != null);
+                    Check("house: a room can reach under the yard, but not past the hedge", Together.Build.PlanOps.Problem(doc) == null && Together.Build.PlanOps.Problem(past) != null);
                 }
                 var stairs = new Together.Build.PlanDoc.Stair { id = doc.NewId("stairs_"), storey = "A", x = 7f, y = 2f, dir = 0 };
                 doc.stairs.Add(stairs);
@@ -642,7 +642,7 @@ namespace Together.Games
                 var newWall = GameObject.Find("U_Bed1_wall_N");
                 Check("house: it is built: your walls stand and the built ones are put away", Together.Build.HouseBuilder.Yours && newWall != null && newWall.transform.root.name == "Your house");
                 Check($"house: the dug level's room is built, with no roof poking through the lawn", GameObject.Find(cellar.id + "_floor") != null && GameObject.Find("Rooftop_" + cellar.id) == null);
-                Check($"house: six storeys now ({Together.Build.HousePlan.Storeys.Count}), and the new half of bedroom 3 is a room", Together.Build.HousePlan.Storeys.Count == 6 && Together.Build.HousePlan.At(new Vector3(-5f, 3.3f + 1f, -19f))?.id == half.id);
+                Check($"house: six stories now ({Together.Build.HousePlan.Storeys.Count}), and the new half of bedroom 3 is a room", Together.Build.HousePlan.Storeys.Count == 6 && Together.Build.HousePlan.At(new Vector3(-5f, 3.3f + 1f, -19f))?.id == half.id);
                 Check("house: the stairs, the hatch and its ladder are there", GameObject.Find("Stairs_" + stairs.id + "_Steps") != null && GameObject.Find("Secret_" + hatch.id + "_Lid") != null && GameObject.Find("Hatch_" + hatch.id + "_Ladder") != null);
                 Check("house: the living room keeps its hearts on the new walls", Together.Build.Coverings.SurfaceNamed("G_Living_wall_N")?.renderers.Any(r => r != null && r.transform.root.name == "Your house" && r.sharedMaterials.Any(m => m != null && m.name == "wall_hearts_pink_on_white")) ?? false);
                 var leaf = GameObject.Find("Secret_" + bookcase.id + "_Leaf");
@@ -787,7 +787,7 @@ namespace Together.Games
                 var bk = _heard.FirstOrDefault(x => x.StartsWith("house="))?.Substring(6);
                 var leaf = GameObject.Find("Secret_" + bk + "_Leaf");
                 Log($"house: {Together.Build.YourHouse.Fingerprint()}");
-                Check($"guest: the host's house is built here ({Together.Build.HousePlan.Storeys.Count} storeys)", Together.Build.HouseBuilder.Yours && Together.Build.HousePlan.Storeys.Count == 6);
+                Check($"guest: the host's house is built here ({Together.Build.HousePlan.Storeys.Count} stories)", Together.Build.HouseBuilder.Yours && Together.Build.HousePlan.Storeys.Count == 6);
                 Check("guest: the host's secret bookcase stands open here too", leaf != null && leaf.GetComponent<Together.World.Door>().State != 0);
                 Check("guest: the hearts are on the host's new walls", Together.Build.Coverings.SurfaceNamed("G_Living_wall_N")?.renderers.Any(r => r != null && r.transform.root.name == "Your house" && r.sharedMaterials.Any(m => m != null && m.name == "wall_hearts_pink_on_white")) ?? false);
             }
@@ -824,7 +824,7 @@ namespace Together.Games
             {
                 for (float w = 0; w < 20f && !Together.Build.HouseBuilder.Yours; w += Time.deltaTime) yield return null;
                 Log($"house: {Together.Build.YourHouse.Fingerprint()}");
-                Check($"late: the host's house was handed over ({Together.Build.HousePlan.Storeys.Count} storeys)", Together.Build.HouseBuilder.Yours && Together.Build.HousePlan.Storeys.Count == 6);
+                Check($"late: the host's house was handed over ({Together.Build.HousePlan.Storeys.Count} stories)", Together.Build.HouseBuilder.Yours && Together.Build.HousePlan.Storeys.Count == 6);
                 Check("late: with its secret bookcase standing open", Together.World.Door.All.Any(d => d != null && d.secret && d.name.Contains("bookcase") && d.State != 0));
             }
             if (Together.Media.Radio.All.Count > 0) Check($"late: the radio's volume was handed over ({Together.Media.Radio.All[0].Level:0.00})", Mathf.Abs(Together.Media.Radio.All[0].Level - 0.35f) < 1e-3f);
