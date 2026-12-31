@@ -76,7 +76,7 @@ jobs:
       - name: List LFS files
         run: git lfs ls-files -l | cut -d' ' -f1 | sort > .lfs-assets-id
       - name: Restore LFS cache
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         id: lfs-cache
         with:
           path: .git/lfs
@@ -94,7 +94,7 @@ jobs:
       # kept in git; Unity builds inside a container that has no Node, so they are painted here first (about a minute;
       # the same pictures every time) and kept between builds until the script changes
       - name: Restore the town's painted surfaces
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: Art/town/skins
           key: town-skins-${{ hashFiles('Art/town/skins.js') }}
@@ -107,7 +107,7 @@ jobs:
           echo "$n surfaces"
       # the helpers are kept between builds and only fetched again when the script that fetches them changes
       - name: Restore the bundled helper programs
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: |
             Tools_src/ffmpeg
@@ -121,7 +121,7 @@ jobs:
       # the Linux version ships Linux builds of ffmpeg, Node and whisper (whisper is compiled in Docker), also kept
       - name: Restore the Linux helper programs
         if: matrix.name == 'Linux'
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: Tools_linux
           key: helpers-linux-${{ hashFiles('tools/fetch_linux.sh') }}
@@ -132,7 +132,7 @@ jobs:
           sudo chown -R "$(id -u):$(id -g)" Tools_linux
 
       - name: Restore Unity's Library cache
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: Game/Library
           key: Library-${{ matrix.targetPlatform }}-${{ hashFiles('Game/Packages/packages-lock.json') }}
