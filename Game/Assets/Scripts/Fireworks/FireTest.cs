@@ -49,6 +49,7 @@ namespace Together.Fireworks
         IEnumerator Start()
         {
             string to = Arg("-tg-firetest"); Directory.CreateDirectory(to); float t0 = Time.realtimeSinceStartup; while ((!Town.Town.Ready || Media.Radio.LocalPlayer() == null) && Time.realtimeSinceStartup - t0 < 300) yield return null; yield return new WaitForSecondsRealtime(12);
+            if (Arg("-tg-firelagoon") != null) { yield return Lagoon(to); yield break; }
             if (Arg("-tg-firemidnight") != null) { yield return WholeWay(); yield break; }
             var shows = new List<Show> { Own() }; var ready = Type.GetType("Together.Fireworks.Ready"); if (ready != null) { var p = ready.GetProperty("All"); object all = p != null ? p.GetValue(null) : ready.GetField("All")?.GetValue(null); if (all is IEnumerable<Show> q) shows.AddRange(q); }
             var want = (Arg("-tg-fireshow") ?? "").Split(';').Where(x => x.Trim() != "").ToArray(); if (want.Length > 0) shows = shows.Where(s => want.Any(x => s.name.IndexOf(x.Trim(), StringComparison.OrdinalIgnoreCase) >= 0)).ToList();

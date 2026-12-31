@@ -41,7 +41,7 @@ namespace Together.Fireworks
         public static (Vector3 at, float yaw)[] Stand(Show s, Vector3 from, float yaw)
         {
             var r = new (Vector3, float)[Mathf.Max(1, s.boxes.Count)];
-            for (int i = 0; i < r.Length; i++) { var k = i < s.boxes.Count ? s.boxes[i].key : null; if (!string.IsNullOrEmpty(k) && Placed.All.TryGetValue(k, out var p) && p != null) r[i] = (Mouth(p.transform), p.transform.eulerAngles.y); else { var side = Quaternion.Euler(0, yaw, 0) * Vector3.right * (i == 0 ? 0 : (i % 2 == 1 ? 1 : -1) * 5f * ((i + 1) / 2)); r[i] = (from + side, yaw); } }
+            for (int i = 0; i < r.Length; i++) { var k = i < s.boxes.Count ? s.boxes[i].key : null; if (!string.IsNullOrEmpty(k) && Placed.All.TryGetValue(k, out var p) && p != null) r[i] = (Mouth(p.transform), p.transform.eulerAngles.y); else { var side = Quaternion.Euler(0, yaw, 0) * Vector3.right * (i < s.boxes.Count && s.boxes[i].aside != 0 ? s.boxes[i].aside : i == 0 ? 0 : (i % 2 == 1 ? 1 : -1) * 5f * ((i + 1) / 2)); r[i] = (from + side, yaw); } }
             return r;
         }
         public static Vector3 Mouth(Transform t) { var box = t.GetComponent<FireBox>(); if (box != null) return box.Position; var r = t.GetComponentInChildren<Renderer>(); return r != null ? new Vector3(r.bounds.center.x, r.bounds.max.y, r.bounds.center.z) : t.position + Vector3.up * 0.6f; }
@@ -98,6 +98,14 @@ namespace Together.Fireworks
         public static bool Held => _hold;
         public static void Night(bool on) { Hold(on); var net = NetGame.Instance; if (net != null && net.InRoom) net.SendEnvelope(RelayProtocol.Everyone, "fireworks", on ? "{\"op\":\"night\"}" : "{\"op\":\"day\"}"); }
         static void Hold(bool on) { if (_hold == on) return; _hold = on; Want(on || Playing != null && Playing.night, Now); Changed?.Invoke(); }
+        // (a look of the day that somebody holds, "day" say, would keep the night away: it is let go for as long as the show has its night, and held again after. Whoever sets the room's time of day does it for all)
+        static string _heldWas; static World.MoodController _moods; float _lookAt;
+        void LetGo()
+        {
+            if (Time.unscaledTime < _lookAt) return; _lookAt = Time.unscaledTime + 0.5f; if (!OwnNight && _heldWas == null) return; if (_moods == null) _moods = FindFirstObjectByType<World.MoodController>(); if (_moods == null || !_moods.keysEnabled) return;
+            if (_want) { if (_moods.Held != null && _moods.Held != "night") { _heldWas = _moods.Held; _moods.Set("auto"); } }
+            else if (_heldWas != null && !OwnNight) { string was = _heldWas; _heldWas = null; if (_moods.Held == null) _moods.Set(was); }
+        }
         static float Real(double now) => (float)(now % 3600.0 / 60.0);
         static bool IsNight(double now) { float m = Real(now); return m >= World.DayCycle.NightFull && m < World.DayCycle.DawnFrom - 0.7f; }
         static float S(double x) { float f = Mathf.Clamp01((float)x); return f * f * f * (f * (f * 6 - 15) + 10); }
@@ -113,7 +121,7 @@ namespace Together.Fireworks
         void Update()
         {
             if (_net == null && NetGame.Instance != null) { _net = NetGame.Instance; _net.EnvelopeReceived += Got; _net.PlayerJoined += (id, _) => { if (_hold && _net.IsHost) _net.SendEnvelope(id, "fireworks", "{\"op\":\"night\"}"); if (Playing != null && _sent != null && By == _net.MyId) _net.SendEnvelope(id, "fireworks", _head, _sent, false, true); }; }
-            if (Playing == null && _work.Count == 0 && _noise.Count == 0) return; Craft.Tick(); double now = Now;
+            LetGo(); if (Playing == null && _work.Count == 0 && _noise.Count == 0) return; Craft.Tick(); double now = Now;
             if (Playing != null)
             {
                 float t = (float)(now - Start); var s = Playing; if (s.night && !_want && now >= _due) Want(true, now);
@@ -134,7 +142,7 @@ namespace Together.Fireworks
                 var all = w.Result; bool left = false; foreach (var x in all) { foreach (var n in x.noises) _noise.Add((n, zero)); x.noises.Clear(); while (x.bursts.Count > 0) { if (put >= 3) { left = true; break; } var b = x.bursts[0]; x.bursts.RemoveAt(0); if (zero + b.start + b.Life > now) { Sky.Put(b, zero, bright); put++; } } if (left) break; }
                 if (!left) _work.RemoveAt(i--);
             }
-            for (int i = _noise.Count - 1; i >= 0; i--) { var (n, zero) = _noise[i]; var cam = Camera.main; float late = cam != null ? Vector3.Distance(cam.transform.position, n.at) / 340f : 0f; double due = zero + n.start + late; if (now < due) continue; _noise.RemoveAt(i); if (now < due + 0.5) FireSounds.Play(n); }
+            for (int i = _noise.Count - 1; i >= 0; i--) { var (n, zero) = _noise[i]; var cam = Camera.main; float late = cam != null ? Vector3.Distance(cam.transform.position, n.at) / 340f : 0f; double due = zero + n.start + late; if (now < due) continue; _noise.RemoveAt(i); if (now < due + 0.5) { FireTest.Heard?.Invoke(n); FireSounds.Play(n); } }
         }
         static bool Headless => NetGame.Headless || Application.isBatchMode && !Sky.Drawn;
 

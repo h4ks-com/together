@@ -65,6 +65,8 @@ namespace Together.AI
                 if ((g - s).magnitude < 40) { bool ok = true; int n = Mathf.CeilToInt((g - s).magnitude / 1.5f); for (int i = 0; i <= n && ok; i++) ok = Together.World.FarWays.Plain(isle, Vector2.Lerp(s, g, n == 0 ? 0 : i / (float)n)); if (ok && isle.At(s) > TownPlan.Sea - 0.2f && isle.At(g) > TownPlan.Sea - 0.2f) return new List<Vector3> { TownAt(s), TownAt(g) }; }
                 var r = isle.Route(s, g); if (r == null) return null; var l = r.Select(TownAt).ToList(); if (Together.World.FarWays.Plain(isle, g)) l.Add(TownAt(g)); return l;
             }
+            // (another island: no way on foot, and known at once; looked for street corner by street corner it held her game up for twenty seconds)
+            int la = Together.World.FarWays.Land(from.x, from.z), lb = Together.World.FarWays.Land(dest.x, dest.z); if (la != 0 && lb != 0 && la != lb) { why = "there is no way there on foot" + BySea(from, dest); return null; }
             if (a && b) { var l = Out(pf, pd); if (l == null) why = "there is no way there on foot" + BySea(from, dest); return l?.ToArray(); }
             // across the edge of the street's land: the spot on it nearest the straight way that her own map reaches
             var inside = a ? dest : from; Vector2 pi = a ? pd : pf, po = a ? pf : pd;
@@ -78,14 +80,14 @@ namespace Together.AI
             }
             // (the spots on the street's edge her map reaches, nearest the straight way first: Town/FootWays.cs, which
             // the way shown to a waypoint is joined by too)
-            int tried = 0;
+            int tried = 0, dead = 0;
             foreach (var x in FootWays.Exits(start.position, pi, po, false))
             {
                 if (tried++ > 90) break; if (x == null) continue;
-                var beyond = x.Value.beyond; var l = Out(a ? po : beyond, a ? beyond : po); if (l == null) continue;
+                var beyond = x.Value.beyond; var l = Out(a ? po : beyond, a ? beyond : po); if (l == null) { if (++dead >= 3) break; continue; }      // (three corners of the street with no way there: nor has any other)
                 var home = new List<Vector3>(yard); home.AddRange(x.Value.corners); if (a) { home.Reverse(); l.AddRange(home); return l.ToArray(); } home.AddRange(l); return home.ToArray();
             }
-            why = "you can't find a way between the street and the town"; return null;
+            why = dead > 0 ? "there is no way there on foot" + BySea(from, dest) : "you can't find a way between the street and the town"; return null;
         }
 
         /// <summary>For Plan: a way through the town, if it takes one. True: it did (and corners are set, or why not).</summary>
@@ -160,7 +162,7 @@ namespace Together.AI
         /// <summary>Where a spot of the town is, in words; null if it isn't in the town.</summary>
         static string TownWhere(Vector3 w)
         {
-            string deep = DeepWhere(w); if (deep != null) return deep; if (!InTown(w)) return null; var p = PlanDoc.Plan(w); var n = Nearest(p, out float d); string q = Quarter(p); return d < 14 ? $"at {n.name}, {q}" : d < 90 ? $"{q}, near {n.name}" : q;
+            string deep = DeepWhere(w); if (deep != null) return deep; if (!InTown(w)) return null; var p = PlanDoc.Plan(w); string q = Quarter(p); if (HarborWhere(w) is string harbor) return $"{harbor}, {q}"; var (n, d) = PlacesNear(w).First(); return d < 14 ? $"at {n}, {q}" : d < 300 ? $"{q}, {(d < 90 ? "near" : $"{d:0} m from")} {n}" : q;
         }
         /// <summary>Whose day it is, what gift she carries, and the shrine she can see from here.</summary>
         static string MakersLine(Vector3 me)
@@ -172,8 +174,8 @@ namespace Together.AI
         {
             if (Isle == null || _me.Aboard != null) return ""; var me = _me.transform.position; var p = PlanDoc.Plan(me);
             if (!InTown(me)) return "Beyond your street lies a whole island town with no cars: the canals, the beach and the big wheel, the towers, the old town, the harbor, the lighthouse, the balloon field, trams, boats and cable cars (walk_to any of them by name; it is a long walk).\n";
-            var near = Town.Town.One.Plan.places.Select(q => (q.name, d: (q.at - p).magnitude)).OrderBy(q => q.d).Take(7).Select(q => $"{q.name} ({q.d:0} m)");
-            string air = Together.World.Weather.Said(me); if (Together.World.Lie.Wild(p)) return $"You are out in the big land beyond the city, {Quarter(p)}{(air != null ? "; " + air : "")}.{(Together.World.Gather.About(me) is string ripe ? " Ripe near you, for you to gather: " + ripe + "." : "")}{MakersLine(me)} Home is {(StreetDoc.Home is var hm ? (new Vector2((hm.x0 + hm.x1) / 2, (hm.y0 + hm.y1) / 2) - p).magnitude / 1000f : 0):0.0} km away (walk_to the front gate). Places near: " + string.Join(", ", near.Take(3)) + ".\n" + Together.World.Telling.Known + "\n";
+            var near = PlacesNear(me).Take(8).Select(q => $"{q.name} ({q.d:0} m)");
+            string air = Together.World.Weather.Said(me); if (Together.World.Lie.Wild(p)) return $"You are out in the big land beyond the city, {Quarter(p)}{(air != null ? "; " + air : "")}.{(Together.World.Gather.About(me) is string ripe ? " Ripe near you, for you to gather: " + ripe + "." : "")}{MakersLine(me)} Home is {(StreetDoc.Home is var hm ? (new Vector2((hm.x0 + hm.x1) / 2, (hm.y0 + hm.y1) / 2) - p).magnitude / 1000f : 0):0.0} km away (walk_to the front gate). Places near: " + string.Join(", ", near.Take(6)) + " (walk_to any place by its name, near or far).\n" + Together.World.Telling.Known + "\n";
             return "You are out in the town. Places near here you can walk_to: " + string.Join(", ", near) + ", or home: the front gate.\n" + Together.World.Telling.Known + "\n";
         }
 

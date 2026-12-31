@@ -19,6 +19,30 @@ namespace Together.AI
     {
         int _detours; readonly List<GameObject> _shut = new List<GameObject>(); float _roundUntil; Vector3 _roundWay; readonly RaycastHit[] _roundHits = new RaycastHit[16];
 
+        Vector3[] _seenWay, _gainWay; int _seenCorner = -1, _gainCorner = -1, _noGain; float _gainBest, _gainAt;
+        /// <summary>A way through the town is worked out from afar, when the bridges on it are not there yet to be measured: such a corner lies on the water under the bridge, and on the hump of an
+        /// arch she never came to it and went to and fro there for good. So each is measured again as she comes near.</summary>
+        void CornerAsItIs(Vector3 pos)
+        {
+            while (_corner < _corners.Length && (_seenWay != _corners || _seenCorner != _corner))
+            {
+                var c = _corners[_corner]; if (Isle == null || !InTown(c) || Flat(c - pos).magnitude > 9f) return; _seenWay = _corners; _seenCorner = _corner;
+                var p = PlanDoc.Plan(c); if (Mathf.Abs(c.y - Mathf.Max(Isle.At(p), Town.TownPlan.Sea)) < 0.2f) { float y = TownAt(p).y; if (y > c.y) _corners[_corner].y = y; }
+            }
+        }
+        /// <summary>Eight seconds and no nearer to the next corner, though she moves: past it if she is all but there, else round what holds her; and if that is no use either, she says so.</summary>
+        bool NoNearer(Vector3 pos, Vector3 to)
+        {
+            float d = to.magnitude; if (_gainWay != _corners) { _gainWay = _corners; _gainCorner = -1; }
+            if (_corner != _gainCorner || d < _gainBest - 0.25f) { if (_corner != _gainCorner || _gainBest - d > 1f) _noGain = 0; _gainCorner = _corner; _gainBest = d; _gainAt = Time.time; return false; }
+            if (Time.time - _gainAt < 8f) return false; _gainAt = Time.time; _gainBest = d + 0.3f; _noGain++;
+            Debug.Log($"[AI] no nearer to corner {_corner} of {_corners.Length} on the way to {_walkTarget?.name}: at {PlanDoc.Plan(pos)} {pos.y:0.00}, it is at {PlanDoc.Plan(_corners[_corner])} {_corners[_corner].y:0.00}");
+            if (d < 1.8f && _corner < _corners.Length - 1) { _corner++; return true; }
+            if (d < 1.3f && _corner >= _corners.Length - 1) { Finish(_walkTarget != null ? Arrived(_walkTarget) : "you are at the place"); return true; }
+            if (_noGain >= 4) { Finish("you got stuck on the way to " + (_walkTarget != null ? _walkTarget.name : "it")); return true; }
+            return GoRound(pos, to);
+        }
+
         /// <summary>In the middle of a step back or aside.</summary>
         bool GoingRound(Vector3 pos)
         {

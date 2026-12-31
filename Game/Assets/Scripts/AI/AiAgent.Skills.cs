@@ -321,7 +321,7 @@ namespace Together.AI
             if (SwimToolNames.Contains(name)) return await DoSwim(name, a);
             if (name == "take_underground") return await DoUnderground(a);
             if (name == "take_ferry") return await DoFerry(a);
-            if (ShipToolNames.Contains(name)) return await DoShip(name, a);
+            if (ShipToolNames.Contains(name)) return await DoShip(name, a); if (name == "buy_ship") return await BuyShip(a);
             if (CraftToolNames.Contains(name)) return await DoCraft(name, a);
             if (GunnerToolNames.Contains(name)) return await DoGunner(name, a);
             if (RideToolNames.Contains(name)) return await DoRide(name, a);

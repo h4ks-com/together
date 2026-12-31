@@ -92,6 +92,13 @@ namespace Together
             return l;
         }
 
+        /// <summary>The same list for whoever lives here (companions): without the ships, towns that aren't built, and what nobody has found yet.</summary>
+        public static List<(string name, string kind, Func<Vector3> at, Vector3 near)> KnownPlaces()
+        {
+            var open = new HashSet<string> { "isle", "harbor", "railway station", "ferry stop", "small island", "town" }; var found = new HashSet<string>(Finds.Found.Select(f => f.name));
+            return FarPlaces().Where(p => found.Contains(p.name) || open.Contains(p.kind) && p.name != SkyTown.Name && p.name != SeaTown.Name).ToList();
+        }
+
         /// <summary>The ship whose deck, cabins or hold a spot is in (null: none).</summary>
         static Ship ShipAt(Vector3 p)
         {

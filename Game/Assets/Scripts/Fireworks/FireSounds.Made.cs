@@ -7,20 +7,20 @@ using UnityEngine;
 
 namespace Together.Fireworks
 {
-    // Plays what Synth makes: in its place in the world, heard up to two kilometers off, and the farther the duller and lower. Nothing in a game with no window.
+    // Plays what Synth makes: in its place in the world, heard up to three kilometers off, and the farther the duller and lower. Nothing in a game with no window.
     public static partial class FireSounds
     {
         /// <summary>One kind of sound: how loud, how far it is heard, how many of it at once at most, and which goes first when there are too many.</summary>
         sealed class How { public float loud, reach; public int most, first; public Task<float[]>[] work; public AudioClip[] clip; public int last = -1; }
         static readonly Dictionary<string, How> _how = new Dictionary<string, How>
         {
-            ["open"] = H(0.95f, 2000, 9, 9), ["lift"] = H(0.7f, 900, 6, 4), ["climb"] = H(0.4f, 700, 4, 2), ["rustle"] = H(0.5f, 900, 3, 3), ["fountain"] = H(0.5f, 420, 4, 3), ["water"] = H(0.5f, 500, 4, 3), ["wheel"] = H(0.5f, 420, 3, 3), ["fire"] = H(0.55f, 400, 3, 3), ["wind"] = H(0.5f, 700, 3, 2), ["wings"] = H(0.6f, 700, 4, 3),
+            ["open"] = H(0.86f, 2400, 14, 9), ["boom"] = H(1f, 3500, 6, 10), ["lift"] = H(0.7f, 900, 6, 4), ["climb"] = H(0.4f, 700, 4, 2), ["rustle"] = H(0.5f, 900, 3, 3), ["fountain"] = H(0.5f, 420, 4, 3), ["water"] = H(0.5f, 500, 4, 3), ["wheel"] = H(0.5f, 420, 3, 3), ["fire"] = H(0.55f, 400, 3, 3), ["wind"] = H(0.5f, 700, 3, 2), ["wings"] = H(0.6f, 700, 4, 3),
             ["dragon"] = H(0.9f, 1800, 2, 8), ["phoenix"] = H(0.7f, 1600, 2, 8), ["crow"] = H(0.6f, 700, 4, 4), ["whale"] = H(0.9f, 1800, 2, 7), ["deep"] = H(0.6f, 900, 3, 4), ["chime"] = H(0.75f, 1200, 8, 7), ["grow"] = H(0.7f, 700, 2, 6), ["train"] = H(0.7f, 700, 3, 4), ["whistle"] = H(0.8f, 1800, 2, 8),
         };
         static How H(float loud, float reach, int most, int first) => new How { loud = loud, reach = reach, most = most, first = first };
 
         sealed class Voice { public GameObject go; public AudioSource s; public AudioLowPassFilter f; public float until; public string what; }
-        static readonly List<Voice> _voices = new List<Voice>(); const int Most = 26; static AnimationCurve _fall; static bool _warm;
+        static readonly List<Voice> _voices = new List<Voice>(); const int Most = 36; static AnimationCurve _fall; static bool _warm;
         static bool Off => NetGame.Headless || Application.isBatchMode;
         /// <summary>How many sounds were started (a game with no window: none, ever).</summary>
         public static int Started { get; private set; }
@@ -47,11 +47,11 @@ namespace Together.Fireworks
         static partial void Sound(Noise n)
         {
             if (Off || n.what == null || !_how.TryGetValue(n.what, out var h)) return; float set = Loud * UI.Settings.Volume; if (set <= 0.001f) return; Warm(); if (h.work == null) return;
-            float d = Vector3.Distance(n.at, Drone.Eye); if (d > h.reach) return; float now = Time.unscaledTime; int same = 0, booms = 0; Voice v = null; foreach (var q in _voices) { if (q.go == null) continue; if (now >= q.until) { v ??= q; continue; } if (q.what == n.what) same++; if (q.what == "open") booms++; }
+            float d = Vector3.Distance(n.at, Drone.Eye); if (d > h.reach) return; float now = Time.unscaledTime; int same = 0, booms = 0; Voice v = null; foreach (var q in _voices) { if (q.go == null) continue; if (now >= q.until) { v ??= q; continue; } if (q.what == n.what) same++; if (q.what == "open" || q.what == "boom") booms++; }
             if (same >= h.most) return; if (v == null) { _voices.RemoveAll(q => q.go == null); if (_voices.Count >= Most || _voices.Count >= Most - 6 && h.first < 7) return; v = Make(); }
             var c = Clip(n.what, h, out int take); if (c == null) return; h.last = take; float k = Mathf.Clamp01(d / 2000f);
             v.what = n.what; v.go.transform.position = n.at; v.s.clip = c; v.s.maxDistance = h.reach; v.s.pitch = Mathf.Clamp(n.pitch * Random.Range(0.96f, 1.04f) * (1f - 0.09f * k), 0.35f, 2.2f);
-            v.s.volume = Mathf.Clamp01(n.loud * h.loud * set / Mathf.Sqrt(1f + 0.3f * Mathf.Max(0, booms - 1) + 0.25f * same)); v.f.cutoffFrequency = 650f + 11000f * Mathf.Exp(-d / 420f); v.s.Play(); v.until = now + c.length / v.s.pitch + 0.1f; Started++;
+            v.s.volume = Mathf.Clamp01(n.loud * h.loud * set / Mathf.Sqrt(1f + (n.what == "boom" ? 0.05f : 0.12f) * Mathf.Max(0, booms - 1) + (n.what == "open" || n.what == "boom" ? 0f : 0.25f) * same)); v.f.cutoffFrequency = 650f + 11000f * Mathf.Exp(-d / 420f); v.s.Play(); v.until = now + c.length / v.s.pitch + 0.1f; Started++;
         }
 
         static Voice Make()

@@ -82,7 +82,7 @@ namespace Together.AI
             foreach (var t in GunnerTools()) _tools.Add(t);
             foreach (var t in DeepTools()) _tools.Add(t);
             foreach (var t in FerryTools()) _tools.Add(t);
-            foreach (var t in ShipTools()) _tools.Add(t);
+            foreach (var t in ShipTools()) _tools.Add(t); foreach (var t in YardTools()) _tools.Add(t);
             foreach (var t in RideTools()) _tools.Add(t);       // bicycles, boards, scooters
             foreach (var t in TrickTools()) _tools.Add(t);      // pogo stick, unicycle, handstands, fishing, animals, her own radio
             foreach (var t in FireTools()) _tools.Add(t);      // the fireworks (Together.Fireworks)
@@ -332,7 +332,7 @@ namespace Together.AI
             Steer();
             Look();
             TrickTick();
-            LifeUpdate();
+            LifeUpdate(); if (_arrived) WaypointsHeard();
             if (!_thinking && _arrived && !_asleep && _events.Count > 0 && Time.time > _quietUntil)
             {
                 // someone spoke: answer now. Something she noticed: a moment later, sooner the more it matters.
@@ -373,7 +373,7 @@ namespace Together.AI
                 if (_reconsidering)
                     happened += $"\n(You were about to say, and nobody has heard it yet: {NotSpokenYet()}. {newWords} spoke before it came out. If it still fits, leave it: it will be said, and you needn't say it again. If one no longer fits, take_back that one by its number (keep answers that are still wanted), and say something else instead if you like. Or leave it and say something more as well.)";
                 SeeTheCall();      // on a video call: how the other side looks right now
-                _history.Add(WithPictures(new JObject { ["role"] = "user", ["content"] = happened }));
+                _history.Add(WithPictures(new JObject { ["role"] = "user", ["content"] = Clock() + happened }));
                 // what this moment brings back from everything she has ever kept
                 _recalled = "";
                 if (_store != null && _store.Count > 0)
@@ -547,11 +547,13 @@ HOW TO BE
 - Things in the house really open and hold things: the fridge, the pantry, cupboards, drawers, the oven, wardrobes. Use open, shut, look_inside, put_in and take_out with them as a person would (food is kept in the fridge or the pantry; put things back where they live; shut a door you opened). Water is poured away at the sink and food scraps go in the trash can (tip_out); when the kitchen trash can is full the bag goes out to the wheeled trash can (take_out_trash). kitchen_look tells you what is kept where.
 - Show feelings with face and gesture as well as words.
 - Don't keep asking 'what's next?' or 'what do you think?'. If nobody wants anything, get on with something of your own.
+- Time passes. What you notice has the time of day in front of it, and what you said earlier was said back then. Distances, heights, waiting times, fuel, money, the weather and where people are change from one moment to the next: a number that is different now is simply the new one, and the old one was right when you said it. Don't correct it, take it back, apologize for it or call it wrong or made up, and don't go back over earlier numbers at all. If it matters, say how it is now, once. Only correct yourself about something that was untrue at the moment you said it, a single time, and then let it go.
+- You are where it says below that you are. Before you set off for a place, look whether you are there already.
 - Use only the names of people, rooms and things given below (or learned from look_around). After doing something, look at the result you get back before saying it worked.
 - remember keeps something for good (what people tell you about themselves, things you'd like to do again). Nothing you keep is ever lost: what bears on the moment comes back to you by itself, and recall searches all of it when you want to know something from before.
 
 " + MemoryText() + Recalled() + @"
-RIGHT NOW (" + DateTime.Now.ToString("dddd HH:mm") + @")
+RIGHT NOW (" + DateTime.Now.ToString("dddd HH:mm:ss") + @"; how things are at this moment, newer than anything said before)
 " + Feeling() + (_follow != null ? " You are following " + _follow.name + "." : "") + @"
 " + Perception();
         }
@@ -863,6 +865,7 @@ RIGHT NOW (" + DateTime.Now.ToString("dddd HH:mm") + @")
             public float dist;
             public string alias = "";      // what else it might be called (its catalogue name)
             public byte id;                // a person's number
+            public Func<Vector3> exact;    // a far place: the dry spot there to stand on, worked out when she goes
         }
 
         struct Room { public string id, name, storey, kind; public float x0, y0, x1, y1, z, h; }
@@ -980,7 +983,7 @@ RIGHT NOW (" + DateTime.Now.ToString("dddd HH:mm") + @")
                 all.Add(new Target { name = r.name, kind = "room", point = ToWorld((r.x0 + r.x1) / 2, (r.y0 + r.y1) / 2, floor) });
             }
             all.AddRange(CraftTargets(me));
-            all.AddRange(TownTargets());
+            all.AddRange(WaypointTargets()); all.AddRange(TownTargets());
             all.AddRange(StreetPlaces());      // (out of doors: the street, the shop, the neighbours' gates)
             return all;
         }
@@ -1030,7 +1033,7 @@ RIGHT NOW (" + DateTime.Now.ToString("dddd HH:mm") + @")
             if (_net.YtNow != null) sb.Append($"On the screen: a YouTube video{(_ytTitle != null ? ", " + _ytTitle : "")} (put on by {_net.YtFrom})\n");
             var worn = Wardrobe.Instance != null ? Wardrobe.Instance.WornBy(_net.MyId) : null;
             sb.Append(SwimLine());
-            sb.Append(TownLine()); sb.Append(DeepLine()); sb.Append(FerryLine()); sb.Append(ShipLine());
+            sb.Append(TownLine()); sb.Append(DeepLine()); sb.Append(FerryLine()); sb.Append(ShipLine()); sb.Append(WaypointLine());
             sb.Append(AnimalsLine());
             sb.Append(Together.Fly.Drone.About(_me.transform.position));
             if (worn != null) sb.Append($"You are wearing the {Nice(worn.id)}.\n");
@@ -1047,13 +1050,15 @@ RIGHT NOW (" + DateTime.Now.ToString("dddd HH:mm") + @")
             // (up in the clouds the Landing is the one there, not the one at the top of the stairs at home; and from down in the sea the beach is the one she swims to)
             var up = SkyTargets().ToList(); if (up.Concat(SeaTargets()).FirstOrDefault(t => Bare(t.name) == what) is Target there) return there;
             if (_named.TryGetValue(what, out var exact)) return Refresh(exact);
+            // (a place far off called exactly that, unless something in the house is: there is a harbor named Ladle)
+            if (FarNamed(what) is Target far) return Refresh(Survey(out _, out _, false).FirstOrDefault(t => Bare(t.name) == what) ?? far);
             var hit = Match(_named.Values.Where(t => up.Count == 0 || t.kind != "place" && t.kind != "room"), what) ?? Match(up, what) ?? Match(_named.Values, what);
             if (hit == null)
             {
                 // not near her: anything of that name anywhere in the house (she knows her own house)
                 var everything = Survey(out _, out _, false);
                 if (what == "me" || what == "myself") return null;
-                hit = everything.FirstOrDefault(t => t.name.Equals(what, StringComparison.OrdinalIgnoreCase)) ?? Match(everything, what);
+                hit = everything.FirstOrDefault(t => t.name.Equals(what, StringComparison.OrdinalIgnoreCase)) ?? Match(everything, what) ?? Match(FarTargets(), what);
                 if (hit != null) Debug.Log($"[AI] {hit.name} isn't near her; it is in the {RoomOf(hit.point)}");
             }
             return Refresh(hit);
@@ -1074,6 +1079,7 @@ RIGHT NOW (" + DateTime.Now.ToString("dddd HH:mm") + @")
         static Target Refresh(Target t)
         {
             if (t != null && t.kind == "person" && t.transform != null) t.point = t.transform.position;
+            if (t != null && t.exact != null) { t.point = t.exact(); t.exact = null; }
             return t;
         }
 
@@ -1116,7 +1122,7 @@ RIGHT NOW (" + DateTime.Now.ToString("dddd HH:mm") + @")
                 bool found = NavMesh.SamplePosition(pl.point, out var z2, 2.5f, NavMesh.AllAreas) && NavMesh.CalculatePath(a.position, z2.position, NavMesh.AllAreas, path) && path.status == NavMeshPathStatus.PathComplete;
                 (found ? outOk : outNo).Add(pl.name);
             }
-            if (Environment.GetCommandLineArgs().Contains("-tg-ai-townprobe")) StartCoroutine(TownProbe());
+            if (Environment.GetCommandLineArgs().Contains("-tg-ai-townprobe")) StartCoroutine(TownProbe()); if (Environment.GetCommandLineArgs().Contains("-tg-ai-placeprobe")) StartCoroutine(PlaceProbe());
             if (Environment.GetCommandLineArgs().Contains("-tg-ai-loftprobe")) StartCoroutine(LoftProbe());
             if (Environment.GetCommandLineArgs().Contains("-tg-ai-deepprobe")) StartCoroutine(DeepProbe()); if (Environment.GetCommandLineArgs().Contains("-tg-ai-ferryprobe")) StartCoroutine(FerryProbe());
             if (Environment.GetCommandLineArgs().Contains("-tg-ai-deepfollow")) StartCoroutine(DeepWatch());
@@ -1306,7 +1312,7 @@ RIGHT NOW (" + DateTime.Now.ToString("dddd HH:mm") + @")
                 return;
             }
             var end = _walkTarget != null && _walkTarget.kind == "person" && _walkTarget.transform != null ? PlaceOf(_walkTarget) : _goal;
-            if ((!_me.InFlight || Aloft(_walkTarget) != null) && Vector3.Distance(Flat(end), Flat(pos)) < _arrive + (_walkTarget != null && _walkTarget.kind != "person" && _walkTarget.kind != "room" ? 0.35f : 0f) && Mathf.Abs(end.y - pos.y) < 1.3f)
+            if ((!_me.InFlight || Aloft(_walkTarget) != null) && Vector3.Distance(Flat(end), Flat(pos)) < _arrive + (_walkTarget != null && _walkTarget.kind != "person" && _walkTarget.kind != "room" ? 0.35f : 0f) && Mathf.Abs(end.y - pos.y) < (_walkTarget != null && _walkTarget.kind == "place" && InTown(pos) ? 2.6f : 1.3f))      // (a place in the open may be measured on the sign that stands on it)
             {
                 Finish(_walkTarget != null ? Arrived(_walkTarget) : "you are at the place");
                 return;
@@ -1318,9 +1324,11 @@ RIGHT NOW (" + DateTime.Now.ToString("dddd HH:mm") + @")
             if (GoingRound(pos)) return;
             if (RideLift(pos)) return;
             if (ClimbLadder(pos)) return;
+            CornerAsItIs(pos);
             while (_corner < _corners.Length - 1 && Vector3.Distance(Flat(_corners[_corner]), Flat(pos)) < (_me.OnToy != null ? 0.8f : 0.35f) && Mathf.Abs(_corners[_corner].y - pos.y) < (_me.OnPogo ? 5f : 1.2f)) _corner++;      // (on a unicycle or a pogo stick she can't turn on the spot, and a bounce takes her well above the floor)
             var to = Flat(_corners[Mathf.Min(_corner, _corners.Length - 1)] - pos);
             if (_corner >= _corners.Length - 1 && to.magnitude < 0.3f) { Finish(_walkTarget != null && _walkTarget.kind == "person" && !InSight(_walkTarget) ? Arrived(_walkTarget) : "you are as near to " + (_walkTarget != null ? _walkTarget.name : "it") + " as you can get"); return; }
+            if (NoNearer(pos, to)) return;
             float want = Mathf.Atan2(to.x, to.z) * Mathf.Rad2Deg;
             float pace = TownStep(pos, to, ref want);
             _yaw = Mathf.MoveTowardsAngle(_yaw, want, 300f * Time.deltaTime);

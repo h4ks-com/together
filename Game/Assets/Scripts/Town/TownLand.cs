@@ -262,6 +262,9 @@ namespace Together.Town
             // the foot, see the corners below), and where there is room to pass in front of it the way goes there instead
             const float Sideways = 4f;
             bool InLine(int cell, int other) { int n = _span[cell]; if (n == 0) return true; var b = _over[n - 1]; var d = (b.b - b.a).normalized; var m = Mid(other) - b.a; var step = (Mid(other) - Mid(cell)).normalized; return Mathf.Abs(Vector2.Dot(step, d)) > 0.6f && Mathf.Abs(m.x * d.y - m.y * d.x) <= C * 0.75f; }
+            // (only by its foot: farther along there is the rail, also where the bridge goes on over dry land for a good way)
+            float Off(int cell) { var b = _over[_span[cell] - 1]; float l = (b.b - b.a).magnitude, t = Vector2.Dot(Mid(cell) - b.a, (b.b - b.a) / Mathf.Max(0.1f, l)); return t > 5f && t < l - 5f ? 500f : Sideways; }
+            float Side(int k, int q) => Mathf.Max(InLine(k, q) ? 0f : Off(k), InLine(q, k) ? 0f : Off(q));
             bool Beside(int corner, int k, int q) => _span[corner] != 0 && _span[corner] != _span[k] && _span[corner] != _span[q];      // (cutting the corner of a bridge's end)
             int s = NearOpen(from), g = NearOpen(to); if (s < 0 || g < 0) return null;
             int N = nx * ny; var rough = this.rough; var cost = new float[N]; var came = new int[N]; for (int k = 0; k < N; k++) cost[k] = float.MaxValue;
@@ -277,7 +280,7 @@ namespace Together.Town
                 {
                     if ((a == 0 && b == 0) || !In(i + a, j + b)) continue; int q = k + b * nx + a; if (done[q] || !Open(q)) continue;
                     if (a != 0 && b != 0 && (!Open(k + a) || !Open(k + b * nx) || Beside(k + a, k, q) || Beside(k + b * nx, k, q))) continue;
-                    float c = cost[k] + (a != 0 && b != 0 ? 1.414f : 1f) + (InLine(k, q) && InLine(q, k) ? 0f : Sideways) + (rough != null ? rough[q] * 0.1f : 0f); if (c < cost[q]) { cost[q] = c; came[q] = k; Push(c + H(q), q); }
+                    float c = cost[k] + (a != 0 && b != 0 ? 1.414f : 1f) + Side(k, q) + (rough != null ? rough[q] * 0.1f : 0f); if (c < cost[q]) { cost[q] = c; came[q] = k; Push(c + H(q), q); }
                 }
             }
             if (cost[g] == float.MaxValue) return null;

@@ -2,15 +2,15 @@ using System;
 
 namespace Together.Fireworks
 {
-    /// <summary>The fireworks' sounds as sums, worked out away from the main thread. Everything begins soft (some 15 ms at the least, twice that for most) and ends in silence, and nothing goes over 0.9.
+    /// <summary>The fireworks' sounds as sums, worked out away from the main thread. The booms begin at once, as a blow does; everything else begins soft (some 15 ms at the least, twice that for most). All of it ends in silence, and nothing goes over 0.9.
     /// Each has several takes: the same thing, never quite the same.</summary>
     internal sealed class Synth
     {
         public const int Rate = 24000; const float Tau = 6.2831853f; readonly Random _r; readonly float[] _d; readonly int _n;
         Synth(int seed, float len) { _r = new Random(seed); _n = (int)(len * Rate); _d = new float[_n]; }
 
-        public static readonly string[] Names = { "open", "lift", "climb", "rustle", "fountain", "water", "wheel", "fire", "wind", "wings", "dragon", "phoenix", "crow", "whale", "deep", "chime", "grow", "train", "whistle" };
-        public static int Takes(string what) => what switch { "open" => 5, "lift" => 4, "climb" => 4, "rustle" => 3, "water" => 3, "crow" => 4, "whale" => 3, "chime" => 3, _ => 2 };
+        public static readonly string[] Names = { "open", "boom", "lift", "climb", "rustle", "fountain", "water", "wheel", "fire", "wind", "wings", "dragon", "phoenix", "crow", "whale", "deep", "chime", "grow", "train", "whistle" };
+        public static int Takes(string what) => what switch { "open" => 6, "boom" => 3, "lift" => 4, "climb" => 4, "rustle" => 3, "water" => 3, "crow" => 4, "whale" => 3, "chime" => 3, _ => 2 };
 
         float Any(float a, float b) => a + (b - a) * (float)_r.NextDouble();
         float N() => (float)(_r.NextDouble() * 2 - 1);
@@ -28,6 +28,24 @@ namespace Together.Fireworks
         void Add(Func<float, float> f) { for (int i = 0; i < _n; i++) _d[i] += f((float)i / Rate); }
         /// <summary>A soft struck or plucked tone from second "at" on.</summary>
         void Tone(float at, float hz, float loud, float fall, float attack = 0.018f, float bend = 0f) { int i0 = (int)(at * Rate); float ph = Any(0, Tau); for (int i = Math.Max(0, i0); i < _n; i++) { float t = (float)(i - i0) / Rate, e = Up(0, attack, t) * Exp(-t * fall); if (t > attack && e < 0.0004f) break; ph += Tau * hz * (1 + bend * Exp(-t * 6)) / Rate; _d[i] += Sin(ph) * e * loud; } }
+        /// <summary>One blow at second "at": a crack of air, a drum that falls quickly to "hz" and is driven so hard that small loudspeakers have something of it to play, and the air it pushes aside.</summary>
+        void Blow(float hz, float loud, float attack, float at = 0f)
+        {
+            float ph = 0; var a = new Low(); var b = new Low(); var c = new Low(); int i0 = (int)(at * Rate);
+            for (int i = i0; i < _n; i++)
+            {
+                float t = (float)(i - i0) / Rate; ph += Tau * (hz + hz * 2.6f * Exp(-t * 17f) + hz * 0.5f * Exp(-t * 3f)) / Rate; float x = N();
+                float drum = (float)Math.Tanh(Sin(ph) * 2.8f * Exp(-t * 3.4f)) * Exp(-t * 2.4f), crack = a.Do(x, 3400) * 1.9f * Exp(-t * 34f), air = b.Do(x, 900) * 2.4f * Exp(-t * 11f), body = c.Do(x, 260) * 4.2f * Exp(-t * 5f);
+                _d[i] += Up(0, attack, t) * loud * (drum * 0.95f + crack + air + body);
+            }
+        }
+        /// <summary>What was there comes back: after so many seconds, so loud, with the highs above so many hertz taken off on the way.</summary>
+        void Echoes((float at, float loud, float hz)[] back)
+        {
+            var dry = (float[])_d.Clone(); foreach (var (at, loud, hz) in back) { var l = new Low(); int o = (int)(at * Any(0.93f, 1.07f) * Rate); float g = loud * Any(0.88f, 1.12f); for (int i = o; i < _n; i++) _d[i] += l.Do(dry[i - o], hz) * g; }
+        }
+        /// <summary>The roll after it, as of thunder far off: it swells within half a second, wanders, and dies away by "fall".</summary>
+        void Roll(float loud, float fall) { var a = new Low(); var b = new Low(); var w = new Wander(this, 0.23f); var v = new Wander(this, 0.6f); Add(t => { float x = N(); return loud * Up(0.1f, 0.6f, t) * Exp(-t * fall) * (0.3f + 0.7f * w.Next()) * (0.5f + 0.5f * v.Next()) * (a.Do(x, 190) * 5f + b.Do(x, 520) * 1.1f); }); }
         /// <summary>The open country's answer: what was heard again, softer, duller, and running together.</summary>
         void Room(float wet, float lasts, float dull)
         {
@@ -42,8 +60,10 @@ namespace Together.Fireworks
         {
             int seed = take * 7919 + 17; foreach (char c in what) seed = unchecked(seed * 31 + c); switch (what)
             {
-                // a round, warm boom: a low drum that sinks, air pushed aside, a long roll that comes back from the hills
-                case "open": { var s = new Synth(seed, 6.5f); float ph = 0, f0 = s.Any(30, 36), f1 = s.Any(34, 44); var a = new Low(); var b = new Low(); var c = new Low(); var w = new Wander(s, 0.4f); s.Add(t => { ph += Tau * (f0 + f1 * Exp(-t * 5.5f)) / Rate; float x = s.N(); return Up(0, 0.075f, t) * (Sin(ph) * 0.95f * Exp(-t * 2.6f) + Sin(ph * 1.51f) * 0.22f * Exp(-t * 4f)) + a.Do(x, 130) * 5.5f * Up(0, 0.09f, t) * Exp(-t * 2.2f) + b.Do(x, 520) * 0.75f * Up(0, 0.08f, t) * Exp(-t * 6.5f) + c.Do(x, 80) * 5f * (0.5f + 0.5f * w.Next()) * Up(0.15f, 0.9f, t) * Exp(-t * 0.85f); }); s.Room(0.5f, 3.2f, 0.16f); return s.Done(0.88f, 0.03f, 1.2f); }
+                // a boom: the crack of it, the blow one feels, then the same again from the houses, the hills and the far shore, each time later, softer and duller, and a long roll that dies away
+                case "open": { var s = new Synth(seed, 8.5f); s.Blow(s.Any(52, 62), 1f, 0.004f); s.Echoes(new[] { (0.31f, 0.42f, 1500f), (0.57f, 0.34f, 1050f), (0.94f, 0.3f, 760f), (1.46f, 0.23f, 560f), (2.2f, 0.17f, 430f), (3.1f, 0.11f, 340f) }); s.Roll(0.34f, 0.62f); s.Room(0.3f, 3.4f, 0.2f); return s.Done(0.92f, 0.003f, 1.8f); }
+                // the great one: three blows that run into one, deeper, and an answer from all round that takes its time
+                case "boom": { var s = new Synth(seed, 12.5f); s.Blow(s.Any(40, 46), 1f, 0.004f); s.Blow(s.Any(54, 62), 0.6f, 0.004f, s.Any(0.05f, 0.08f)); s.Blow(s.Any(34, 38), 0.55f, 0.006f, s.Any(0.13f, 0.17f)); s.Echoes(new[] { (0.43f, 0.5f, 1300f), (0.81f, 0.42f, 900f), (1.35f, 0.36f, 680f), (2.1f, 0.29f, 520f), (3.05f, 0.21f, 420f), (4.3f, 0.15f, 340f), (5.9f, 0.09f, 280f) }); s.Roll(0.5f, 0.42f); s.Room(0.38f, 4.6f, 0.18f); return s.Done(0.97f, 0.003f, 2.6f); }
                 case "lift": { var s = new Synth(seed, 1.8f); float ph = 0, f = s.Any(42, 52); var a = new Low(); var b = new Low(); s.Add(t => { ph += Tau * (f + 48 * Exp(-t * 13)) / Rate; float x = s.N(); return Up(0, 0.055f, t) * (Sin(ph) * 0.9f * Exp(-t * 7f) + a.Do(x, 260) * 2.2f * Exp(-t * 9) + b.Do(x, 1100) * 0.35f * Up(0, 0.08f, t) * Exp(-t * 5)); }); s.Room(0.25f, 1.2f, 0.25f); return s.Done(0.8f, 0.018f); }
                 case "climb": { var s = new Synth(seed, 2.7f); var a = new Band(); var b = new Low(); var w = new Wander(s, 0.12f); float ph = 0, f = s.Any(820, 1050), g = s.Any(1.25f, 1.6f); s.Add(t => { float k = t / 2.7f, e = Up(0, 0.35f, t) * (1 - Up(1.5f, 2.6f, t)); ph += Tau * f * (1 + (g - 1) * k + 0.006f * Sin(t * 31)) / Rate; return e * (a.Do(s.N(), 900 + 900 * k, 0.75f) * (0.75f + 0.25f * w.Next()) + b.Do(s.N(), 700) * 0.35f + Sin(ph) * 0.05f * (0.6f + 0.4f * w.Next())); }); s.Room(0.3f, 1.4f, 0.4f); return s.Done(0.6f, 0.05f); }
                 // gold: a dry, fine rustle, like a great silk curtain let go

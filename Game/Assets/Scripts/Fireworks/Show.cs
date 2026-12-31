@@ -72,7 +72,12 @@ namespace Together.Fireworks
     }
 
     /// <summary>A box of a show: which one of the world's (a placed thing's key), and what it is called on the timeline.</summary>
-    public sealed class BoxOf { public string key = "", name = "Box"; }
+    public sealed class BoxOf
+    {
+        public string key = "", name = "Box";
+        /// <summary>When it is no placed thing: how many meters to the right of where the show is started it stands (0: a few steps beside the first).</summary>
+        public float aside;
+    }
 
     public sealed class Show
     {
@@ -113,8 +118,16 @@ namespace Together.Fireworks
 
         public static IReadOnlyList<Frame> Frames { get { Load(); return _frames; } }
         public static IReadOnlyList<Show> Shows { get { Load(); return _shows; } }
-        public static Frame FrameOf(string id) { Load(); return _frames.Find(f => f.id == id); }
-        public static Show ShowOf(string id) { Load(); return _shows.Find(s => s.id == id); }
+        public static Frame FrameOf(string id) { Load(); return _frames.Find(f => f.id == id) ?? OfReady(id); }
+        /// <summary>One of mine, or one of the ready ones.</summary>
+        public static Show ShowOf(string id) { Load(); return _shows.Find(s => s.id == id) ?? Ready.Of(id); }
+        static readonly Dictionary<string, Frame> _ready = new Dictionary<string, Frame>();
+        /// <summary>The pictures the ready shows have come with the game (Resources/Fireworks).</summary>
+        static Frame OfReady(string id)
+        {
+            if (id == null || !id.StartsWith("ready_")) return null; if (_ready.TryGetValue(id, out var f)) return f; var t = Resources.Load<TextAsset>("Fireworks/" + id);
+            return _ready[id] = t == null ? null : new Frame { id = id, name = char.ToUpperInvariant(id[6]) + id.Substring(7), made = 0, Stars = Stars.Unpack(t.bytes) };
+        }
 
         /// <summary>Read again from the folder when it is next asked for (a companion's game: somebody may have made something since).</summary>
         public static void Fresh() { _frames = null; _shows = null; }

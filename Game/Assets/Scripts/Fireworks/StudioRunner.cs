@@ -74,7 +74,7 @@ namespace Together.Fireworks
             if (s == null || s.items.Count == 0) { if ((w.midnight - DateTime.Now).TotalSeconds < -60) { Disarm(); Toasts.Say("star", s == null ? "The show that was to begin at midnight isn't in your library any more." : $"\"{s.name}\" was to begin at midnight, but there is nothing in it.", "fireworks"); } return; }
             double until = Until; if (until < -s.Length) { Disarm(); Toasts.Say("star", $"\"{s.name}\" was to begin at midnight, but the game wasn't open then. You can still press Go.", "fireworks"); return; }
             if (s.midnight < 0 && !_told) { _told = true; Toasts.Say("star", $"\"{s.name}\" has no midnight mark now, so its beginning falls on midnight.", "fireworks"); } if (until > Early) return;
-            Studio.Kept(s); Craft.Tick(); var from = new Vector3(w.x, w.y, w.z); until = Until; if (!Display.Go(s, from, w.yaw, Craft.Now + until)) { Disarm(); return; }
+            if (Studio.IsOpen) Studio.Kept(s); Craft.Tick(); var from = new Vector3(w.x, w.y, w.z); until = Until; if (!Display.Go(s, from, w.yaw, Craft.Now + until)) { Disarm(); return; }
             _begun = true; _near = false; From(0); Started(false); Debug.Log($"[Fireworks] {s.name} begins in {until:0.0} s, so that its second {Mathf.Max(0, s.midnight):0.0} falls on midnight"); if (until > 1) Studio.Word("Your show begins in " + Kit.Clock(Mathf.Ceil((float)until)) + ". Close this screen to see it.");
         }
         static bool _near;

@@ -37,6 +37,17 @@ namespace Together.Fireworks
                 var b = s.Add(s.box, 0); b.joints = 14; b.light = 0.35f; var w = Points(s); foreach (var (v, z, l) in new[] { (118f, 2.6f, 5.2f), (115f, 1.7f, 4.9f), (111f, 1.2f, 4.6f) }) b.stars.Add(new Star { way = w * v * Mathf.Sqrt(s.size), drag = 0.62f, fall = 0.75f, life = l, size = z * s.size, tail = 1.9f, a = z > 2 ? s.C : s.A, b = s.B });
                 var p = b.stars[0]; for (int i = 0; i < 170; i++) { float t = 0.05f + 3.2f * i / 170f; b.stars.Add(new Star { from = Fly(p, t), way = s.Way() * 2.6f + w * 5f, drag = 1.1f, fall = 0.35f, delay = t, life = s.Any(1.5f, 2.6f), size = 0.42f * s.size, a = s.A, b = s.B * 0.6f }); } s.Sound("lift", 0, s.box, 0.8f, 0.9f); s.Sound("climb", 0.1f, s.box + w * 50, 0.4f, 0.8f);
             });
+            Stand(to, G, "thunder", "Thunder", "The deepest boom there is, over a wide low dome of gold: light it a moment early, for sound takes its time.", "#FFC870", "#FF8A4A", "#FFF2D0", 5.8f, s =>
+            {
+                var at = s.box + Vector3.up * 34f * Mathf.Sqrt(s.size); var b = s.Add(at, 0); b.open = 0.85f; b.joints = 7; b.light = 0.75f; b.drawn = 0.1f; float v = 62f * s.size; const int n = 190;
+                for (int i = 0; i < n; i++) { var w = s.Even(i, n); w.y = Mathf.Abs(w.y) * 0.95f - 0.05f; b.stars.Add(new Star { way = w * v * s.Any(0.92f, 1.06f), drag = 1.7f, fall = 0.5f, life = s.Any(3.8f, 5.6f), size = 0.7f * s.size, tail = 1f, a = i % 5 == 0 ? s.C : s.A, b = s.B }); }
+                s.Sound("boom", 0f, at, 1f, Mathf.Clamp(1.1f - 0.1f * s.size, 0.85f, 1.05f));
+            });
+            Stand(to, G, "drum", "Drum", "A boom with hardly anything to see, only a breath of sparks: for a count.", "#FFD98A", "#E08A3E", "#FFF2D0", 2.6f, s =>
+            {
+                var b = s.Add(s.box, 0); b.light = 0f; b.open = 0.9f; b.bright = 0.7f; for (int i = 0; i < 26; i++) b.stars.Add(new Star { way = (Vector3.up * 1.6f + s.Way()).normalized * s.Any(8f, 22f), drag = 1.4f, fall = 0.4f, life = s.Any(1.6f, 2.5f), size = 0.45f, a = s.A, b = s.B });
+                s.Sound("open", 0f, s.box + Vector3.up * 20f, 0.45f + 0.55f * Mathf.Clamp01(s.size), 0.85f);
+            });
             Stand(to, G, "mine", "Mine", "A whole bouquet thrown straight up off the ground.", "#7FE0FF", "#FF8AC0", "#FFE09A", 5.2f, s =>
             {
                 var b = s.Add(s.box, 0); b.light = 0.7f; b.joints = 6; b.drawn = 0.18f; b.bright = 0.9f; var w = Points(s); for (int i = 0; i < 210; i++) { var d = (w + s.Way() * 0.3f * Mathf.Sqrt(s.Any(0, 1))).normalized; bool c = i % 5 == 0; b.stars.Add(new Star { way = d * s.Any(38f, 74f) * Mathf.Sqrt(s.size) * (c ? 1.12f : 1f), drag = 0.95f, fall = 0.85f, delay = s.Any(0, 0.25f), life = s.Any(3.2f, 4.7f), size = (c ? 1.1f : 0.75f) * s.size, tail = c ? 0.9f : 0.3f, a = c ? s.C : s.A, b = c ? s.C : s.B }); } s.Sound("lift", 0, s.box, 1f, 0.75f);

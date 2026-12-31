@@ -25,7 +25,12 @@ namespace Together.Fireworks
 
         /// <summary>A burst that opens "after" seconds from the lighting.</summary>
         public Burst Add(Vector3 at, float after) { var b = new Burst { at = at, start = lit + after, glow = A }; bursts.Add(b); return b; }
-        public void Sound(string what, float after, Vector3 at, float loud = 1f, float pitch = 1f) => noises.Add(new Noise { what = what, start = lit + after, at = at, loud = loud, pitch = pitch });
+        public void Sound(string what, float after, Vector3 at, float loud = 1f, float pitch = 1f)
+        {
+            // (a small round cracks higher, a large one booms lower, a giant has the great boom)
+            if (what == "open") { if (size >= 1.35f) { what = "boom"; pitch *= Mathf.Clamp(1.12f - 0.08f * size, 0.85f, 1f); loud = Mathf.Max(loud, 1f); } else pitch *= Mathf.Clamp(1.34f - 0.34f * size, 0.9f, 1.25f); }
+            noises.Add(new Noise { what = what, start = lit + after, at = at, loud = loud, pitch = pitch });
+        }
 
         /// <summary>The climb from the box to "to", with sparks let fall on the way; arrives "rise" seconds after "after".</summary>
         public void Climb(Vector3 to, float after = 0f, Color? of = null, float thick = 1f)
