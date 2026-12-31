@@ -62,7 +62,7 @@ jobs:
           if [ -n "$missing" ]; then echo "::error::Add these secrets to the 'unity' environment:$missing"; exit 1; fi
 
       - name: Make room on the runner (the Unity image is large)
-        uses: jlumbroso/free-disk-space@v1.3.1
+        uses: jlumbroso/free-disk-space@v1.3.2
         with:
           tool-cache: false
           android: true
