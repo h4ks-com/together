@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Together.Avatars;
 using Together.Cooking;
+using Together.Moving;
 using Together.Net;
 using Together.Player;
 using UnityEngine;
@@ -27,6 +28,8 @@ namespace Together.Build
             public float gear = 0.42f;          // turns of the pedals for one of the wheels
             public char bar = 'b';              // how the hands hold: b straight bars, s swept back, d the road bike's hoods
             public bool board, scooter, bell, fly;
+            /// <summary>It has no wheels and touches nothing: it goes over water as over the ground.</summary>
+            public bool hover;
             public bool Foot => board || scooter;
         }
 
@@ -42,6 +45,7 @@ namespace Together.Build
             new Kind { id = "bike_swallow", name = "flying bicycle", top = 7.6f, lean = 6f, bar = 's', bell = true, fly = true },
             new Kind { id = "skateboard", name = "skateboard", top = 7.4f, board = true },
             new Kind { id = "longboard", name = "longboard", top = 8f, board = true },
+            new Kind { id = "hoverboard", name = "hoverboard", top = 9f, board = true, hover = true },
             new Kind { id = "penny_board", name = "penny board", top = 7.2f, board = true },
             new Kind { id = "scooter_kick", name = "scooter", top = 7.2f, scooter = true, lean = 8f },
         }.ToDictionary(k => k.id);
@@ -102,13 +106,17 @@ namespace Together.Build
         bool _steers, _forked;
 
         // how it is going, worked out from where its rider is (the same for my own and everyone else's)
-        float _speed, _steer, _roll, _pitch, _rolled, _crank, _push = 9f, _accel, _stand;
+        float _speed, _pitch, _rolled, _crank, _push = 9f, _accel;
+        Spring _lean, _bars, _nose;      // (how far over it is; how far its front wheel is turned; a hoverboard's nose, down to gather speed)
+        Ease01 _stand, _footDown, _busyNow; float _pedal, _wander, _part = 1f;
+        float _roll => _lean.x; float _steer => _bars.x;
         float _lastYaw, _yawRate, _lastSpeed;
         SkateShow _sk;
-        Vector3 _lastAt, _from;
+        Vector3 _lastAt, _from; Quaternion _fromRot, _wasRot; bool _lifted;
         bool _going, _parked = true;
         float _alone;
         AudioSource _noise;
+        float _float; Vector3 _rest, _settled; Light _under;      // (a hoverboard: how far it has come up, where it lies, the light on the ground beneath it)
         readonly List<Collider> _off = new List<Collider>();
         readonly List<(Placed p, Transform parent)> _load = new List<(Placed, Transform)>();
         readonly AvatarBody[] _posed = new AvatarBody[4];
@@ -142,7 +150,7 @@ namespace Together.Build
         }
 
         void OnEnable() { if (!All.Contains(this)) All.Add(this); }
-        void OnDisable() { All.Remove(this); LetBodiesGo(); if (Me != null && Me.Riding == this) Me.GetOff(); }
+        void OnDisable() { All.Remove(this); if (_free) Ends(); LetBodiesGo(); if (Me != null && Me.Riding == this) Me.GetOff(); }
 
         static FirstPersonController Me => Media.Radio.LocalPlayer();
 
@@ -193,19 +201,21 @@ namespace Together.Build
         /// <summary>My own game has just put me on it (or I have just got off).</summary>
         public void Took(FirstPersonController me, int seat)
         {
+            Ends();
             if (!Carried(seat))
             {
                 _load.Clear();
                 if (seat == Rider || !kind.board) Hands.TakeRiders(placed, _load);      // what is in the basket comes too
                 _off.Clear();
                 foreach (var c in GetComponentsInChildren<Collider>()) if (c.enabled) { c.enabled = false; _off.Add(c); }
-                NetGame.Instance?.SendHandGrab(placed.key, true);
+                NetGame.Instance?.SendHandGrab(placed.key, true, _load);
             }
             if (me.aiDriven) return;
             string use = Key("use");
             if (seat == Wheeled) UI.Toasts.Say("coin", $"You're wheeling the {kind.name}. Outside, {use} gets on; in here, {use} lets go of it.", "ride");
             else if (Carried(seat)) UI.Toasts.Say("coin", $"You're on the {kind.name} with {RiderName()}. {use} gets off.", "ride");
             else if (kind.fly) UI.Toasts.Say("coin", $"{Key("forward")} to pedal, look where you want to go. Space spreads the wings and takes off; in the air, pedal and look up to climb, let go to glide down. {use} gets off on the ground.", "ride");
+            else if (kind.hover) UI.Toasts.Say("coin", $"{Key("forward")} and it goes, {Key("back")} brakes, look where you want to turn. Water is as good as a road to it. {Key("jump")} hops (hold it to go higher); in the air {Key("left")}, {Key("right")}, {Key("back")} and {Key("forward")} flip the board and the mouse spins you; hold {Key("run")} to glide along a rail. {use} gets off.", "ride");
             else if (me.SkateKind == FirstPersonController.SkateSet.None || me.SkateKind == FirstPersonController.SkateSet.Heavy) UI.Toasts.Say("coin", $"{Key("forward")} to go, {Key("back")} to brake, look where you want to turn{(kind.bell ? $", {Key("fire")} for the bell" : "")}. {use} or Space gets off.", "ride");
             else if (kind.board) UI.Toasts.Say("coin", $"{Key("forward")} to push, {Key("back")} to brake, look where you want to turn. {Key("jump")} is an ollie (hold it to go higher); in the air {Key("left")}, {Key("right")}, {Key("back")} and {Key("forward")} flip the board and the mouse spins you; hold {Key("run")} to grind a rail or ride a manual. {use} gets off.", "ride");
             else UI.Toasts.Say("coin", $"{Key("forward")} to go, {Key("back")} to brake, look where you want to turn{(kind.bell ? $", {Key("fire")} for the bell" : "")}. {Key("jump")} hops (hold it to go higher). {use} gets off.", "ride");
@@ -222,7 +232,8 @@ namespace Together.Build
         public void Left(int seat)
         {
             if (Carried(seat)) return;
-            Park();
+            if (seat == Rider && RollOn()) { _load.Clear(); return; }      // (its colliders come back when it lies still: Ride.Alone.cs)
+            _leaves = null; Park();
             foreach (var c in _off) if (c != null) c.enabled = true;
             _off.Clear();
             Commit(placed);
@@ -234,7 +245,7 @@ namespace Together.Build
         public void SetDown(Vector3 at)
         {
             if (kind == null || placed == null) return;
-            transform.position = at;
+            Ends(); transform.position = at;
             Park();
             Commit(placed);
         }
@@ -254,11 +265,66 @@ namespace Together.Build
             if (f.sqrMagnitude > 1e-4f) transform.rotation = Facing(f);
             transform.position = kind.fly ? Down(transform.position) : OnGround(transform.position);
             FlyPark();
-            foreach (var p in _pieces.Values) p.t.SetPositionAndRotation(transform.TransformPoint(p.at), transform.rotation * p.rot);
-            _speed = _steer = _roll = _pitch = _accel = _stand = _yawRate = _lastSpeed = 0; _push = 9f;
+            if (!_going) { _bars.Set(0); _stand.Set(0); }
+            AtRest();
+            _speed = _pitch = _accel = _yawRate = _lastSpeed = _pedal = 0; _push = 9f; _nose.Set(0); _lean.Set(0); _axled = false; _footDown.Set(1); _wasOn = false; _over.Set(Quaternion.identity);
             _going = false; _parked = true;
+            _rest = _settled = transform.position;
             if (_noise != null) _noise.Stop();
             LetBodiesGo();
+        }
+
+        Quaternion Rolled(Piece wheel) => Quaternion.AngleAxis(_rolled / Mathf.Max(0.02f, wheel.at.y) * Mathf.Rad2Deg % 360f, _right);
+        /// <summary>Got off, its stand comes down and its bars come round to the front: nothing else of it moves any more.</summary>
+        void AtRest()
+        {
+            var steer = _steers ? Quaternion.AngleAxis(_steer, _headAxis) : Quaternion.identity; var steer2 = _forked ? Quaternion.AngleAxis(_steer, _head2Axis) : Quaternion.identity;
+            foreach (var kv in _pieces)
+            {
+                var p = kv.Value; Vector3 lp = p.at; Quaternion lr = p.rot;
+                switch (kv.Key)
+                {
+                    case "wheel_b": lp.y += _trB; if (!kind.hover) lr = Rolled(p) * lr; break;
+                    case "wheel_f": lp.y += _trF; if (!kind.hover) lr = Rolled(p) * lr; if (_forked) { lp = _head2Top + steer2 * (lp - _head2Top); lr = steer2 * lr; } else if (_steers) { lp = _headTop + steer * (lp - _headTop); lr = steer * lr; } break;
+                    case "fork": lp = _head2Top + steer2 * (lp - _head2Top); lr = steer2 * lr; break;
+                    case "steer": case "needle": lp = _headTop + steer * (lp - _headTop); lr = steer * lr; break;
+                    case "crank": case "crank2": lr = Quaternion.AngleAxis(_crank, _right) * lr; break;
+                    case "pedal_l": case "pedal_r": lp = OnCrank("crank", lp); break;
+                    case "pedal2_l": case "pedal2_r": lp = OnCrank("crank2", lp); break;
+                    case "shaft": lr = Quaternion.AngleAxis(_crank * 1.4f, _right) * lr; break;
+                    case "gear_l": case "gear_r": lr = Quaternion.AngleAxis(-_crank * 1.4f * 22f / 15f, _right) * lr; break;
+                    case "stand": lr = Quaternion.AngleAxis(_stand * 82f, _right) * lr; break;
+                }
+                p.t.SetPositionAndRotation(transform.TransformPoint(lp), transform.rotation * lr);
+            }
+        }
+
+        /// <summary>How far a hoverboard hangs over what is under it: a hand's breadth, breathing a little.</summary>
+        public float Lift => kind == null || !kind.hover ? 0 : Mathf.SmoothStep(0, 1, _float) * (0.12f + Mathf.Sin(Time.time * 2.1f) * 0.007f);
+
+        /// <summary>Let go of, a hoverboard sinks to the ground. (Its place is the ground already, for everybody: only what is
+        /// seen of it comes down. Taken up or moved meanwhile, it is left to whoever has it.)</summary>
+        void Settle()
+        {
+            bool taken = (transform.position - _settled).sqrMagnitude > 1e-6f && (transform.position - _rest).sqrMagnitude > 1e-6f;
+            _float = taken ? 0 : Mathf.MoveTowards(_float, 0, Time.deltaTime * 1.7f);
+            if (!taken) transform.position = _settled = _rest + Vector3.up * Lift;
+            Under();
+        }
+
+        /// <summary>The light its rings throw on the ground.</summary>
+        void Under()
+        {
+            if (_under == null)
+            {
+                if (_float <= 0) return;
+                _under = new GameObject("under").AddComponent<Light>();
+                _under.transform.SetParent(transform, false);
+                _under.type = LightType.Point; _under.shadows = LightShadows.None; _under.range = 1.7f; _under.color = new Color(0.36f, 0.95f, 0.88f);
+            }
+            _under.enabled = _float > 0.01f;
+            _under.transform.position = transform.position + Vector3.up * 0.1f;
+            _under.intensity = _float * 0.055f;
         }
 
         Quaternion Facing(Vector3 f) => Quaternion.LookRotation(f, Vector3.up) * Quaternion.Inverse(Quaternion.LookRotation(_fwd, Vector3.up));
@@ -283,26 +349,34 @@ namespace Together.Build
             int n = Physics.RaycastNonAlloc(at + Vector3.up * 0.7f, Vector3.down, _hits, 1.6f, ~0, QueryTriggerInteraction.Ignore);
             float best = float.MaxValue; float y = at.y;
             for (int i = 0; i < n; i++) if (_hits[i].distance < best && !Ignored(_hits[i].collider)) { best = _hits[i].distance; y = _hits[i].point.y; }
+            if (kind != null && kind.hover && World.Water.Over(at, out float sea, out _) && sea > y && sea < at.y + 0.7f) y = sea;
             at.y = y;
             return at;
         }
 
         void LateUpdate()
         {
+            using var tookHere = Hitches.Took("bikes");
             if (kind == null || placed == null) return;
             float dt = Mathf.Max(Time.deltaTime, 1e-4f);
             bool wheeled = false;
             bool on = Who(Rider, out var root, out var body, out bool mine);
             if (!on) on = wheeled = Who(Wheeled, out root, out body, out mine);
+            if (_free) { if (!on) { AloneStep(dt); return; } Ends(); }
             if (!on)
             {
-                if (_parked) return;
+                if (_parked) { if (_float > 0) Settle(); if (_stand > 0 || _steer != 0) { _stand.To(0, 0.4f, dt); _bars.To(0, 1.6f, 0.8f, dt); if (Mathf.Abs(_bars.x) < 0.02f && Mathf.Abs(_bars.v) < 0.1f) _bars.Set(0); AtRest(); } return; }
                 // whoever had it is gone (their game closed): it stays where it was, and the host keeps that
                 if (!_going) return;
                 Free(Rider); Free(Wheeled);
                 _alone += dt;
                 var now = HouseLayout.Current(placed.key);
-                if ((now.pos - _from).sqrMagnitude > 1e-6f) { transform.SetPositionAndRotation(now.pos, now.rot); Park(); return; }      // they said where they left it
+                if ((now.pos - _from).sqrMagnitude > 1e-6f || Quaternion.Angle(now.rot, _fromRot) > 25f && Lies(now.rot))      // they said where they left it
+                {
+                    // (jumped off as it went: it rolls there and lies down here too)
+                    float way = Vector3.Distance(now.pos, transform.position); if (way < 22f && (Lies(now.rot) || way > 1.2f && _speed > 1.5f && !kind.fly && Outside(now.pos))) { SetOff(transform.rotation * _fwd, now.pos, now.rot, false); AloneStep(dt); return; }
+                    transform.SetPositionAndRotation(now.pos, now.rot); Park(); return;
+                }
                 if (_alone < 1.5f) return;
                 Park();
                 if (Kitchen.Decides && (now.pos - transform.position).sqrMagnitude > 0.01f) Commit(placed);
@@ -327,8 +401,8 @@ namespace Together.Build
             if (!_going)
             {
                 _going = true; _parked = false;
-                _from = HouseLayout.Current(placed.key).pos;
-                _lastAt = at; _lastYaw = root.eulerAngles.y; _speed = _lastSpeed = 0;
+                { var was = HouseLayout.Current(placed.key); _from = was.pos; _fromRot = was.rot; } _wasRot = transform.rotation; _lifted = Lies(_wasRot);      // (it lay on its side: it is lifted up under whoever gets on)
+                _lastAt = at; _lastYaw = root.eulerAngles.y; _speed = _lastSpeed = 0; _axled = false;
             }
 
             // how fast, which way it is turning
@@ -339,37 +413,51 @@ namespace Together.Build
             float turned = Mathf.DeltaAngle(_lastYaw, yaw); _lastYaw = yaw;
             float k = 1f - Mathf.Exp(-10f * dt);
             _speed = Mathf.Lerp(_speed, moved / dt, k);
-            _yawRate = Mathf.Lerp(_yawRate, turned / dt, k);
+            _yawRate = Mathf.Lerp(_yawRate, turned / dt, 1f - Mathf.Exp(-16f * dt));
             _accel = Mathf.Lerp(_accel, (_speed - _lastSpeed) / dt, 1f - Mathf.Exp(-5f * dt)); _lastSpeed = _speed;
             if (kind.fly) FlyFirst(at, Mathf.Abs(step.y) > 3f ? 0 : step.y / dt, mine, wheeled, dt);
             bool air = InAir || sk.on && (sk.air || sk.grind);
             _rolled += air ? moved * 0.15f : moved;
-            float wantSteer = Mathf.Clamp(Mathf.Atan2(_base * _yawRate * Mathf.Deg2Rad, Mathf.Max(Mathf.Abs(_speed), 0.6f)) * Mathf.Rad2Deg * 1.3f, -38f, 38f);
-            _steer = Mathf.Lerp(_steer, wantSteer, k);
-            float wantRoll = wheeled ? 0 : Mathf.Clamp(-Mathf.Atan(_speed * _yawRate * Mathf.Deg2Rad / 9.81f) * Mathf.Rad2Deg * 0.85f, -30f, 30f) * (kind.board ? 0.4f : 1f);
-            _roll = Mathf.Lerp(_roll, wantRoll, 1f - Mathf.Exp(-7f * dt));
             bool rolling = Mathf.Abs(_speed) > 0.35f;
-            _stand = Mathf.MoveTowards(_stand, 1f, dt * 3f);
+            float quick = Mathf.InverseLerp(1.5f, 5f, Mathf.Abs(_speed));
+            // over into a bend by as much as it takes to hold it, a little past, and still. (hz, damp: Moving/Springs.cs)
+            float wantRoll = wheeled ? 0 : Springs.Soft(-Mathf.Atan(_speed * _yawRate * Mathf.Deg2Rad / 9.81f) * Mathf.Rad2Deg * 0.95f, 36f) * (kind.hover ? 0.7f : kind.board ? 0.4f : 1f);
+            // hardly moving, nobody holds a bicycle quite straight: a slow wander of the bars, gone when it stands and when it goes
+            float slow = wheeled || kind.board || air ? 0 : Mathf.InverseLerp(0.3f, 0.7f, _speed) * Mathf.InverseLerp(2.4f, 1.2f, _speed); _wander += dt * 0.75f;
+            float off = slow > 0 ? (Mathf.PerlinNoise(_wander, _headTop.x + 3.7f) - 0.5f) * slow : 0;
+            _lean.To(wantRoll - off * 2.4f, kind.board ? 2.3f : 1.9f, 0.65f, dt);
+            float wantSteer = Mathf.Clamp(Mathf.Atan2(_base * _yawRate * Mathf.Deg2Rad, Mathf.Max(Mathf.Abs(_speed), 0.6f)) * Mathf.Rad2Deg * 1.3f, -38f, 38f);
+            // (a bicycle is steered into a bend by a touch the other way first, which lets it fall into its lean; and out of it alike)
+            if (!wheeled && !kind.board && !air) wantSteer += Mathf.Clamp(_lean.v * 0.05f, -5f, 5f) * quick;
+            _bars.To(Mathf.Clamp(wantSteer + off * 9f, -38f, 38f), 3.4f, 0.75f, dt);
+            _stand.To(1f, 0.45f, dt);
 
             // on the road: both wheels on the ground
-            if (sk.on) _pitch = 0;
-            else if (air) _pitch = Mathf.Lerp(_pitch, Mathf.Clamp(-Mathf.Atan2(_vy, Mathf.Max(_speed, 3f)) * Mathf.Rad2Deg * 0.6f, -20f, 16f), 1f - Mathf.Exp(-3f * dt));
-            else
-            {
-                Vector3 gf = OnGround(at + f * _base * 0.5f), gb = OnGround(at - f * _base * 0.5f);
-                float wantPitch = Mathf.Clamp(-Mathf.Atan2(gf.y - gb.y, _base) * Mathf.Rad2Deg, -24f, 24f);
-                _pitch = Mathf.Lerp(_pitch, wantPitch, 1f - Mathf.Exp(-12f * dt));
-                float groundY = (gf.y + gb.y) * 0.5f;
-                at.y = Mathf.Abs(groundY - at.y) < 0.45f ? groundY : at.y;
-            }
-            var level = Quaternion.LookRotation(f, Vector3.up) * Quaternion.Euler(_pitch, 0, 0);      // the way it faces, along the ground
+            float travelF = 0, travelB = 0;      // (how far each wheel stands from its place on the frame, up)
+            if (sk.on) { _pitch = -Mathf.Asin(Mathf.Clamp(skFwd.y, -1f, 1f)) * Mathf.Rad2Deg; _axled = false; }
+            else if (air) { _pitch = Mathf.Lerp(_pitch, Mathf.Clamp(-Mathf.Atan2(_vy, Mathf.Max(_speed, 3f)) * Mathf.Rad2Deg * 0.6f, -20f, 16f) - _flare.x * 6f, 1f - Mathf.Exp(-3f * dt)); Axles(at.y); }
+            else at.y = OnWheels(at, f, step.y / dt, dt, out travelF, out travelB);
+            _nose.To(kind.hover && !air ? Mathf.Clamp(_accel * 1.7f, -8f, 8f) : 0, 1.5f, 0.6f, dt);      // (its nose goes down to gather speed, and up to brake)
+            var level = Quaternion.LookRotation(f, Vector3.up) * Quaternion.Euler(_pitch + (sk.on ? 0 : _nose.x), 0, 0);      // the way it faces, along the ground
             if (sk.on)
             {
                 // across a rail; its front wheels up in a manual (about the back ones); laid over in a tabletop
                 level = Quaternion.LookRotation(skFwd, skUp) * Quaternion.Euler(0, sk.turn, 0) * Quaternion.Euler(-sk.nose, 0, 0);
                 if (sk.nose > 0.5f) at += skUp * (Mathf.Sin(sk.nose * Mathf.Deg2Rad) * _base * 0.5f);
             }
-            var frame = level * Quaternion.Euler(0, 0, sk.on ? _roll * 0.5f + sk.roll - sk.lean : _roll);
+            // onto a ramp and off it, up a rail and down: it comes over from the way it stood, it isn't thrown
+            if (_wasOn && _wasSk != sk.on) { _over.x = _over.x * _wasLevel * Quaternion.Inverse(level); if (Quaternion.Angle(_over.x, Quaternion.identity) > 60f) _over.Set(Quaternion.identity); }
+            if (_lifted) { _lifted = false; _over.Set(_wasRot * Quaternion.LookRotation(_fwd, Vector3.up) * Quaternion.Inverse(level)); }
+            _wasSk = sk.on; _wasOn = true; _wasLevel = level;
+            _over.To(Quaternion.identity, 2.6f, 1f, dt); level = _over.x * level;
+            if (kind.hover)
+            {
+                _float = Mathf.MoveTowards(_float, wheeled ? 0.4f : 1f, dt * 2.2f);
+                _crank = (_crank + dt * Mathf.Lerp(250f, 1500f, _float)) % 360f;
+                at += skUp * Lift;
+            }
+            _part = Mathf.Lerp(_part, sk.on ? 0.5f : 1f, 1f - Mathf.Exp(-8f * dt));
+            var frame = level * Quaternion.Euler(0, 0, _roll * _part + (sk.on ? sk.roll - sk.lean : 0));
             var own = Quaternion.Inverse(Quaternion.LookRotation(_fwd, Vector3.up));
             transform.SetPositionAndRotation(at, frame * own);
 
@@ -380,9 +468,10 @@ namespace Together.Build
             var hands = steer;      // (where the hands are: the bars as they were before a barspin threw them round)
             if (sk.on && _steers && (Mathf.Abs(sk.bar) > 0.5f || Mathf.Abs(sk.whip) > 0.5f)) steer = Quaternion.AngleAxis(_steer + sk.bar - sk.whip, _headAxis);
             bool pedalling = !wheeled && !kind.Foot && _speed > 0.3f && _accel > -0.7f;
+            _pedal = Mathf.MoveTowards(Mathf.Lerp(_pedal, pedalling ? 1f : 0f, 1f - Mathf.Exp(-7f * dt)), pedalling ? 1f : 0f, dt * 0.2f);      // (the legs take the weight up, and ease off)
             float wheelR = Mathf.Max(0.02f, _pieces["wheel_b"].at.y);
             if (air) pedalling = _pedalling;
-            else if (pedalling) _crank += moved / wheelR * Mathf.Rad2Deg * kind.gear;
+            else _crank += _pedal * moved / wheelR * Mathf.Rad2Deg * kind.gear;
             foreach (var kv in _pieces)
             {
                 var p = kv.Value; Vector3 lp = p.at; Quaternion lr = p.rot;
@@ -390,7 +479,9 @@ namespace Together.Build
                 {
                     case "wheel_f":
                     case "wheel_b":
+                        if (!kind.hover) lp.y += kv.Key == "wheel_f" ? travelF : travelB;
                         lr = Quaternion.AngleAxis(_rolled / Mathf.Max(0.02f, p.at.y) * Mathf.Rad2Deg % 360f, _right) * lr;
+                        if (kind.hover) { lp = p.at; lr = Quaternion.AngleAxis(kv.Key == "wheel_f" ? _crank : -_crank, Vector3.up) * p.rot; break; }      // (a hoverboard's are fans: they lean with the deck and turn round their own middles)
                         if (kv.Key == "wheel_f" && _forked) { lp = _head2Top + steer2 * (lp - _head2Top); lr = steer2 * lr; }
                         else if (kv.Key == "wheel_f" && _steers) { lp = _headTop + steer * (lp - _headTop); lr = steer * lr; }
                         if (kind.board) { p.t.SetPositionAndRotation(at + flat * lp, flat * lr); continue; }
@@ -409,6 +500,7 @@ namespace Together.Build
             }
 
             if (kind.fly) FlyPieces(wheeled);
+            if (kind.hover) Under();
 
             // the people
             if (wheeled) Wheel(body, frame, steer);
@@ -439,9 +531,44 @@ namespace Together.Build
                 var q = Quaternion.AngleAxis(sk.whip, axis);
                 transform.SetPositionAndRotation(pivot + q * (transform.position - pivot), q * transform.rotation);
             }
-            Noise(rolling && !air || air && pedalling || sk.on && sk.grind, pedalling, sk.on && sk.grind);
+            Noise(kind.hover || rolling && !air || air && pedalling || sk.on && sk.grind, pedalling, !kind.hover && sk.on && sk.grind);
         }
         static readonly int[] Places = { Passenger, Third };
+
+        // Two ends stand on the ground, each on its wheel: the wheels take the ground as it comes, and the frame with everybody on it comes after, a
+        // little softer (so a kerb is a give of the knees, not a jump). There is no more way in it than a fork and a tire have.
+        Spring _wheelF, _wheelB, _endF, _endB; bool _axled, _wasSk, _wasOn; SpringTurn _over = new SpringTurn(Quaternion.identity); Quaternion _wasLevel = Quaternion.identity;
+        /// <summary>Off the ground: both ends are where the frame has them, falling as it falls.</summary>
+        void Axles(float y)
+        {
+            float half = Mathf.Sin(-_pitch * Mathf.Deg2Rad) * _base * 0.5f; float v = Mathf.Clamp(_vy, -4f, 4f);
+            _wheelF.x = _endF.x = y + half; _wheelB.x = _endB.x = y - half; _wheelF.v = _wheelB.v = _endF.v = _endB.v = v; _axled = true;
+        }
+        float OnWheels(Vector3 at, Vector3 f, float vy, float dt, out float travelF, out float travelB)
+        {
+            travelF = travelB = 0; float half = _base * 0.5f; var ahead = f * Mathf.Clamp(_speed * 0.03f, -0.1f, 0.25f);      // (a wheel is round: it begins to climb a little before)
+            float gf = OnGround(at + f * half + ahead).y, gb = OnGround(at - f * half + ahead).y;
+            // (over an edge the one ray falls away: no steeper than it can stand)
+            float mid = Mathf.Abs((gf + gb) * 0.5f - at.y) < 0.45f ? (gf + gb) * 0.5f : at.y, tip = Mathf.Clamp((gf - gb) * 0.5f, -half * 0.445f, half * 0.445f); gf = mid + tip; gb = mid - tip;
+            if (!_axled || Mathf.Abs(mid - (_wheelF.x + _wheelB.x) * 0.5f) > 0.6f) { _wheelF.Set(gf); _wheelB.Set(gb); _endF.Set(gf); _endB.Set(gb); _axled = true; }
+            float climb = _speed * Mathf.Clamp((_wheelF.x - _wheelB.x) / _base, -0.4f, 0.4f);      // (up a hill it goes up with it, and doesn't trail)
+            float hz = kind.hover ? 2.2f : 8f, damp = kind.hover ? 0.7f : 0.9f;
+            _wheelF.x = Follow.To(_wheelF.x, gf, climb, ref _wheelF.v, hz, damp, dt); _wheelB.x = Follow.To(_wheelB.x, gb, climb, ref _wheelB.v, hz, damp, dt);
+            if (kind.board) { _endF = _wheelF; _endB = _wheelB; }
+            else
+            {
+                float dive = kind.scooter ? 0 : Mathf.Clamp(_accel * 0.0032f, -0.024f, 0.010f);      // (braking, the fork goes in; pulling away it comes out)
+                End(ref _endF, _wheelF, dive, 2.7f, 0.55f, 0.045f, climb, dt); End(ref _endB, _wheelB, 0, 4.5f, 0.75f, 0.014f, climb, dt);
+                travelF = _wheelF.x - _endF.x; travelB = _wheelB.x - _endB.x;
+            }
+            _pitch = -Mathf.Atan2(_endF.x - _endB.x, _base) * Mathf.Rad2Deg;
+            return (_endF.x + _endB.x) * 0.5f;
+        }
+        static void End(ref Spring end, in Spring wheel, float way, float hz, float damp, float most, float climb, float dt)
+        {
+            end.x = Follow.To(end.x, wheel.x + way, climb, ref end.v, hz, damp, dt); float off = end.x - wheel.x;
+            if (Mathf.Abs(off) > most) { end.x = wheel.x + Mathf.Sign(off) * most; end.v = off > 0 ? Mathf.Min(end.v, wheel.v) : Mathf.Max(end.v, wheel.v); }      // (all the way in, or out: the wheel takes it along)
+        }
 
         Vector3 Down(Vector3 at) { at.y = Under(at); return at; }
 
@@ -500,11 +627,17 @@ namespace Together.Build
             pose.left = pegs ? Mark("peg2_l", steer, false) : _pieces[ped + "l"].t.position + up * 0.014f;
             pose.right = pegs ? Mark("peg2_r", steer, false) : _pieces[ped + "r"].t.position + up * 0.014f;
             // (standing still, the rider's left foot is on the ground)
-            if (!rolling && !second)
+            if (!second)
             {
-                var l = OnGround(pose.seat - rt * 0.28f + fw * 0.1f);
-                if (pose.seat.y - l.y < body.HipHeight * 1.12f) { pose.left = l; pose.leftFrame = level; }
+                float down = _footDown.To(rolling ? 0 : 1, 0.38f, dt);
+                if (down > 0)
+                {
+                    var l = OnGround(pose.seat - rt * 0.28f + fw * 0.1f);
+                    if (pose.seat.y - l.y < body.HipHeight * 1.12f) { pose.left = Vector3.Lerp(pose.left, l, down) - rt * (Mathf.Sin(down * Mathf.PI) * 0.05f); pose.leftFrame = Quaternion.Slerp(frame, level, down); }
+                }
             }
+            // braking, the arms take the weight and the back comes up; gathering speed it goes down to it; in a bend the hips go to the inside
+            pose.lean = Mathf.Max(0, kind.lean + Springs.Soft(_accel * 1.5f, 7f) + _sk.crouch * 14f); pose.seat -= rt * (_roll * 0.0011f);
             string g = second ? "grip2_" : "grip_";
             Vector3 gl = Mark(g + "l", steer, !second), gr = Mark(g + "r", steer, !second);
             Vector3 al = kind.bar == 's' ? (fw * 0.8f + rt * 0.6f).normalized : kind.bar == 'd' ? (fw + up * 0.5f).normalized : rt;
@@ -522,15 +655,16 @@ namespace Together.Build
             // a push lasts most of a second; they come quicker while gathering speed, and stop when slowing down
             bool going = _speed > 0.25f && _accel > -0.6f;
             bool busy = _sk.on && (_sk.air || _sk.grind || _sk.nose > 3f || (frame * Vector3.up).y < 0.94f) || _sk.crouch > 0.02f;      // (no foot comes off to push on a ramp, in the air, or crouched to hop)
-            if (busy) { going = false; _push = 9f; rolling = true; }
+            if (busy || kind.hover) { going = false; if (_push > 0.8f) _push = 9f; rolling = true; }      // (a hoverboard goes by itself: both feet stay on)
+            float held = _busyNow.To(busy ? 1 : 0, 0.16f, dt);      // (a push cut short: the foot comes back on, quickly)
             float gap = _accel > 0.5f ? 0.95f : 2.6f;
             _push += dt;
             if (going && _push > gap) _push = 0;
             float q = Mathf.Clamp01(_push / 0.8f);
-            float off = Mathf.SmoothStep(0, 1, Mathf.Clamp01(q / 0.22f)) * Mathf.SmoothStep(0, 1, Mathf.Clamp01((1f - q) / 0.25f));      // how far the foot is off the board
+            float off = Mathf.SmoothStep(0, 1, Mathf.Clamp01(q / 0.22f)) * Mathf.SmoothStep(0, 1, Mathf.Clamp01((1f - q) / 0.25f)) * (1f - held);      // how far the foot is off the board
             pose.standing = true; pose.reach = kind.scooter;
             pose.turn = kind.scooter ? 12f : Mathf.Lerp(72f, 18f, off);
-            pose.lean = kind.scooter ? 8f + off * 8f : 6f + off * 12f;
+            pose.lean = kind.scooter ? 8f + off * 8f : kind.hover ? 6f + Mathf.Clamp(_accel * 2.4f, -9f, 13f) : 6f + off * 12f;
             pose.bend = 0.06f + off * 0.06f + Mathf.Abs(_roll) * 0.004f + _sk.crouch * 0.24f;
             Vector3 front = Mark("foot_f", steer, false), back = Mark("foot_b", steer, false);
             var turned = frame * Quaternion.Euler(0, kind.scooter ? 8f : Mathf.Lerp(62f, 12f, off), 0);
@@ -542,9 +676,11 @@ namespace Together.Build
             pose.right = Vector3.Lerp(back, down, off) + up * (Mathf.Sin(off * Mathf.PI) * 0.06f);
             pose.rightFrame = Quaternion.Slerp(frame * Quaternion.Euler(0, kind.scooter ? 10f : 80f, 0), level, off);
             pose.rightToe = off * Mathf.Lerp(0f, 30f, sweep);
-            if (!rolling && !going)      // standing still: one foot down beside it
+            float down1 = _footDown.To(!rolling && !going ? 1 : 0, 0.38f, dt);
+            if (down1 > 0)      // standing still: one foot down beside it
             {
-                pose.right = ground; pose.rightFrame = level; pose.rightToe = 0; pose.turn = 10f; pose.leftFrame = frame * Quaternion.Euler(0, 10f, 0);
+                pose.right = Vector3.Lerp(pose.right, ground, down1) + up * (Mathf.Sin(down1 * Mathf.PI) * 0.05f); pose.rightFrame = Quaternion.Slerp(pose.rightFrame, level, down1); pose.rightToe *= 1f - down1;
+                pose.turn = Mathf.Lerp(pose.turn, 10f, down1); pose.leftFrame = Quaternion.Slerp(pose.leftFrame, frame * Quaternion.Euler(0, 10f, 0), down1);
             }
             if (kind.scooter)
             {
@@ -553,7 +689,7 @@ namespace Together.Build
                 return;
             }
             var mid = (front + back) * 0.5f + up * (body.HipHeight * 1.12f - _sk.crouch * 0.24f * size);
-            float sway = Mathf.Sin(Time.time * 1.7f) * 0.03f;
+            float sway = Mathf.Sin(Time.time * 1.7f) * 0.03f + Springs.Soft(_lean.v * 0.0012f, 0.12f);      // (thrown over, the arms go out against it)
             Hand(body.leftHand, mid + (fw * 0.36f + rt * 0.1f) * size + up * (0.06f + sway - _roll * 0.006f), up, 0.1f);
             Hand(body.rightHand, mid + (-fw * 0.33f + rt * 0.14f) * size + up * (0.02f - sway + _roll * 0.006f), up, 0.1f);
             // a grab: a hand down on the board's edge (toe side between the feet, heel side, or the tail)
@@ -566,7 +702,7 @@ namespace Together.Build
         /// <summary>Where my eyes are above the ground while I ride (until my own model says better).</summary>
         public float EyeAbove(float eyeHeight, int seat)
         {
-            if (kind.Foot) return eyeHeight + 0.06f;
+            if (kind.Foot) return eyeHeight + 0.06f + (kind.hover ? 0.12f : 0);
             return _marks.TryGetValue(SeatMark(seat), out var s) ? s.y + eyeHeight * 0.46f : eyeHeight;
         }
 
@@ -574,11 +710,14 @@ namespace Together.Build
         public float Front => _front;
         public float HeadingNow { get { var f = transform.rotation * _fwd; return Mathf.Atan2(f.x, f.z) * Mathf.Rad2Deg; } }
 
+        /// <summary>How far over it leans (degrees, + to its right).</summary>
+        public float LeanNow => -_lean.x;
+
         /// <summary>For checking: how far the back wheel is off the road (its middle should be its own radius above it): how
         /// far the wheel is from where it was made on the frame, and how far the frame is from the height it is held at on
         /// the road, which is the ground under its two wheels (not the ground under its middle: across a kerb or a hump
         /// that is another height, and a bicycle standing right would read as off the road).</summary>
-        public float WheelOff => kind == null ? 0 : WheelLoose + Mathf.Abs(WheelGround - transform.position.y);
+        public float WheelOff => kind == null ? 0 : WheelLoose + Mathf.Abs(WheelGround + Lift - transform.position.y);
         /// <summary>For checking: how far the back wheel has come from its place on the frame.</summary>
         public float WheelLoose => kind == null ? 0 : Mathf.Abs(Vector3.Dot(_pieces["wheel_b"].t.position - transform.position, transform.up) - _pieces["wheel_b"].at.y);
         /// <summary>For checking: the height of the ground under its two wheels, and under its middle.</summary>
@@ -601,23 +740,24 @@ namespace Together.Build
 
         // ------------------------------------------------------------------ its sound
 
-        static AudioClip _tick, _rumble, _scrape;
+        static AudioClip _tick, _rumble, _scrape, _hum;
+        AudioClip Goes() => kind.hover ? _hum != null ? _hum : _hum = Hum() : kind.Foot ? _rumble != null ? _rumble : _rumble = Rumble() : _tick != null ? _tick : _tick = Ticks();
         void Noise(bool rolling, bool pedalling, bool grinding = false)
         {
             if (!rolling) { if (_noise != null && _noise.isPlaying) _noise.volume = Mathf.MoveTowards(_noise.volume, 0, Time.deltaTime * 2f); return; }
             if (_noise == null)
             {
                 _noise = gameObject.AddComponent<AudioSource>();
-                _noise.clip = kind.Foot ? _rumble != null ? _rumble : _rumble = Rumble() : _tick != null ? _tick : _tick = Ticks();
+                _noise.clip = Goes();
                 _noise.loop = true; _noise.spatialBlend = 1f; _noise.minDistance = 1.2f; _noise.maxDistance = 22f; _noise.rolloffMode = AudioRolloffMode.Linear; _noise.volume = 0;
             }
             // along a rail or a lip: wood and steel on steel, in place of the wheels
-            var clip = grinding ? _scrape != null ? _scrape : _scrape = Scrape() : kind.Foot ? _rumble != null ? _rumble : _rumble = Rumble() : _tick != null ? _tick : _tick = Ticks();
+            var clip = grinding ? _scrape != null ? _scrape : _scrape = Scrape() : Goes();
             if (_noise.clip != clip) { _noise.clip = clip; _noise.volume *= 0.5f; _noise.Play(); }
             if (!_noise.isPlaying) _noise.Play();
             float v = Mathf.Clamp01(Mathf.Abs(_speed) / kind.top);
-            _noise.pitch = grinding ? Mathf.Lerp(0.8f, 1.25f, v) : Mathf.Lerp(0.6f, 1.5f, v);
-            float want = grinding ? (Mathf.Abs(_speed) < 0.3f ? 0f : 0.1f + v * 0.3f) : kind.Foot ? 0.1f + v * 0.3f : pedalling ? 0.03f : 0.05f + v * 0.12f;      // (a freewheel ticks when you stop pedalling; stopped on a lip, a grind is silent)
+            _noise.pitch = grinding ? Mathf.Lerp(0.8f, 1.25f, v) : kind.hover ? Mathf.Lerp(0.86f, 1.32f, v) : Mathf.Lerp(0.6f, 1.5f, v);
+            float want = grinding ? (Mathf.Abs(_speed) < 0.3f ? 0f : 0.1f + v * 0.3f) : kind.hover ? 0.045f + v * 0.12f : kind.Foot ? 0.1f + v * 0.3f : pedalling ? 0.03f : 0.05f + v * 0.12f;      // (a freewheel ticks when you stop pedalling; stopped on a lip, a grind is silent)
             _noise.volume = Mathf.MoveTowards(_noise.volume, want, Time.deltaTime);
         }
 
@@ -632,6 +772,21 @@ namespace Together.Build
                 d[i] = low * 0.12f + Mathf.Sin(2 * Mathf.PI * 3900f * t) * Mathf.Exp(-t * 900f) * 0.5f + Mathf.Sin(2 * Mathf.PI * 2300f * t) * Mathf.Exp(-t * 600f) * 0.25f;
             }
             return Clip("freewheel", d, rate);
+        }
+
+        /// <summary>Two fans in their rings: a soft low chord with air going through it.</summary>
+        static AudioClip Hum()
+        {
+            const int rate = 44100; int n = rate * 2; var d = new float[n]; var rng = new System.Random(17); float a = 0, b = 0;
+            for (int i = 0; i < n + 4000; i++)
+            {
+                float w = (float)rng.NextDouble() * 2 - 1, t = i / (float)rate;
+                a += (w - a) * 0.09f; b += (w - b) * 0.012f;      // (a - b: the air)
+                float beat = 0.8f + 0.2f * Mathf.Sin(2 * Mathf.PI * 1.5f * t);      // (whole turns in two seconds, as every tone here: its end runs into its start)
+                float s = (Mathf.Sin(2 * Mathf.PI * 98f * t) * 0.34f + Mathf.Sin(2 * Mathf.PI * 147f * t) * 0.2f + Mathf.Sin(2 * Mathf.PI * 196.5f * t) * 0.13f + Mathf.Sin(2 * Mathf.PI * 392f * t) * 0.04f) * beat + (a - b) * 0.55f;
+                if (i < n) d[i] += s * Mathf.Min(1f, i / 4000f); else d[i - n] += s * (1f - (i - n) / 4000f);
+            }
+            return Clip("fans", d, rate);
         }
 
         /// <summary>Hard little wheels on tarmac: a low rumble with a grain to it.</summary>

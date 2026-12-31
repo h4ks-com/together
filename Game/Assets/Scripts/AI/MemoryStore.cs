@@ -188,7 +188,7 @@ namespace Together.AI
 
         void SaveAll()
         {
-            try
+            using var savingHere = Hitches.Took("saving", "a long memory"); try
             {
                 Directory.CreateDirectory(Path.GetDirectoryName(_path));
                 string tmp = _path + ".tmp";

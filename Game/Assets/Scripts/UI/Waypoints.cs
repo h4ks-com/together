@@ -27,7 +27,7 @@ namespace Together.UI
     }
 
     /// <summary>
-    /// Waypoints (her ask of 2026-12-24: "add waypoints, which can be anything, even moving targets, which doesn't work
+    /// Waypoints (asked for on 2026-12-24: "add waypoints, which can be anything, even moving targets, which doesn't work
     /// when in a gun fight or anything else that makes the name invisible, now or in future"). Up to six at once, each
     /// its own colour; the newest that can be seen is the one the way is drawn to. A waypoint on a person asks
     /// NameRule every frame: while their name is hidden it is quiet (no mark, no beam, no distance, no way), and it
@@ -78,7 +78,7 @@ namespace Together.UI
         /// <summary>A waypoint on a spot of the world.</summary>
         public static Waypoint OnSpot(Vector3 spot, string name = null, bool say = true)
         {
-            var wp = New(string.IsNullOrWhiteSpace(name) ? Where(spot) : name); wp.spot = spot;
+            var wp = New(string.IsNullOrWhiteSpace(name) ? Where(spot) : name); wp.spot = Together.World.DeepDoor.Called(name, spot);
             if (say) Tell("Waypoint set", Cap(wp.name)); Changed?.Invoke(); return wp;
         }
 
@@ -199,6 +199,9 @@ namespace Together.UI
             Ways(me, flying);
         }
 
+        /// <summary>Where the way over the ground leads to: the spot itself, or for one under the ground the way down to it.</summary>
+        static Vector3 Goal(Waypoint w) => Together.World.Deep.StationAt(w.spot + Vector3.up * 0.5f) is Together.World.Deep.Station s ? s.Front : w.spot;
+
         static void Ways(Vector3 me, bool flying)
         {
             // (under the ground the way goes on from the station one is in, or comes to next)
@@ -219,8 +222,8 @@ namespace Together.UI
             if (_hunt != null && _huntFor != cur) _hunt = null;
             if (_routeJob != null) return;
             if (_hunt != null) { Hunt(me, cur, land); return; }
-            Vector2 from = MapPaint.XZ(me), to = MapPaint.XZ(cur.spot);
-            bool street = FootWays.Ready, sa = FootWays.OnStreet(me), sb = FootWays.OnStreet(cur.spot);
+            var goal = Goal(cur); Vector2 from = MapPaint.XZ(me), to = MapPaint.XZ(goal);
+            bool street = FootWays.Ready, sa = FootWays.OnStreet(me), sb = FootWays.OnStreet(goal);
             if (!street && (sa || sb) && FootWays.Coming) return;      // (the street's map is being drawn: the way waits for it)
             int kind = !street ? 0 : sa && sb ? 1 : sa ? 2 : sb ? 3 : 0;
             // (on the way by train: it stays as it is, unless one goes somewhere else than it says)
@@ -243,9 +246,9 @@ namespace Together.UI
             if (Time.unscaledTime - _routeAt < 1.5f) return;
             _routeAt = Time.unscaledTime; _routeFrom = from; _routeTo = to;
             // (out in the town the way goes round the street's land, which the town's ways know nothing of)
-            if (kind == 0) { TownPart(cur, 0, default, PlanDoc.Plan(me), PlanDoc.Plan(cur.spot), land, sa || sb ? null : FootWays.Land); return; }
+            if (kind == 0) { TownPart(cur, 0, default, PlanDoc.Plan(me), PlanDoc.Plan(goal), land, sa || sb ? null : FootWays.Land); return; }
             // where the street's land is left (or come onto): looked for from the end that is on it
-            _hunt = FootWays.ExitsFrom(kind == 2 ? me : cur.spot, PlanDoc.Plan(kind == 2 ? cur.spot : me)).GetEnumerator(); _huntFor = cur; _huntKind = kind; _hunted = 0; _huntFound = 0; _huntSince = 0;
+            _hunt = FootWays.ExitsFrom(kind == 2 ? me : goal, PlanDoc.Plan(kind == 2 ? goal : me)).GetEnumerator(); _huntFor = cur; _huntKind = kind; _hunted = 0; _huntFound = 0; _huntSince = 0;
             Hunt(me, cur, land);
         }
 
@@ -255,7 +258,7 @@ namespace Together.UI
         static void Hunt(Vector3 me, Waypoint cur, TownLand land)
         {
             double until = Time.realtimeSinceStartupAsDouble + 0.0015;
-            Vector2 town = PlanDoc.Plan(_huntKind == 2 ? cur.spot : me);
+            Vector2 town = PlanDoc.Plan(_huntKind == 2 ? Goal(cur) : me);
             while (true)
             {
                 bool over = _hunted++ > 120 || (_huntFound > 0 && (_huntFound >= 5 || _huntSince++ > 24)) || !_hunt.MoveNext();
@@ -265,7 +268,7 @@ namespace Together.UI
                     if (_huntFound > 0)
                     {
                         var x = _huntBest;
-                        if (_huntKind == 2) TownPart(cur, 2, x, x.beyond, PlanDoc.Plan(cur.spot), land, FootWays.Land); else TownPart(cur, 3, x, PlanDoc.Plan(me), x.beyond, land, FootWays.Land);
+                        if (_huntKind == 2) TownPart(cur, 2, x, x.beyond, PlanDoc.Plan(Goal(cur)), land, FootWays.Land); else TownPart(cur, 3, x, PlanDoc.Plan(me), x.beyond, land, FootWays.Land);
                         return;
                     }
                     // (no spot of the edge that the map reaches from there: no way on foot to show, until something moves)
@@ -299,13 +302,13 @@ namespace Together.UI
         /// <summary>The way is put together from its parts; the street's part is worked out here, from where I (or they) are now.</summary>
         static void Join(Vector3 me, Waypoint cur)
         {
-            _nearAt = Time.unscaledTime; _nearFrom = MapPaint.XZ(me); _nearTo = MapPaint.XZ(cur.spot);
-            List<Vector2> o = null; Vector2 to = MapPaint.XZ(cur.spot);
+            _nearAt = Time.unscaledTime; _nearFrom = MapPaint.XZ(me); _nearTo = MapPaint.XZ(Goal(cur));
+            List<Vector2> o = null; Vector2 to = MapPaint.XZ(Goal(cur));
             void Add(Vector3[] corners) { foreach (var c in corners) { var p = MapPaint.XZ(c); if (o.Count == 0 || (o[o.Count - 1] - p).sqrMagnitude > 0.0025f) o.Add(p); } }
             if (_routeKind == 0) o = _town;
             else if (_routeKind == 1)
             {
-                var s = FootWays.Along(me, cur.spot, out _);
+                var s = FootWays.Along(me, Goal(cur), out _);
                 if (s != null) { o = new List<Vector2>(s.Length + 1); Add(s); if ((o[o.Count - 1] - to).magnitude > 0.6f) o.Add(to); }
             }
             else if (_routeKind == 2 && _town != null)
@@ -316,7 +319,7 @@ namespace Together.UI
             }
             else if (_routeKind == 3 && _town != null)
             {
-                var s = FootWays.Along(_exit.on, cur.spot, out _);
+                var s = FootWays.Along(_exit.on, Goal(cur), out _);
                 if (s != null) { o = new List<Vector2>(_town.Count + s.Length + 1); o.AddRange(_town); Add(s); if ((o[o.Count - 1] - to).magnitude > 0.6f) o.Add(to); }
             }
             Route = o != null && o.Count >= 2 ? o : null;

@@ -16,7 +16,9 @@ namespace Together.World
     public static class FarWays
     {
         const int M = BigLand.N - 1; const float C = BigLand.Cell;
-        const byte Shut = 0, Open = 1, Road = 2, Isle = 3, Wade = 4;
+        const byte Shut = 0, Open = 1, Road = 2, Isle = 3, Wade = 4, Steep = 5;      // (Steep: too steep to go up, but one can scramble down it)
+        /// <summary>For checking: with this on nobody scrambles down steep ground (how it was before).</summary>
+        public static bool NoScramble;
         static byte[] _go; static float[] _y; static Dictionary<int, Vector2> _via; static Task _making; static readonly object Lock = new object();
 
         /// <summary>For checking: how long the last way took to find (ms), and how many squares were looked at.</summary>
@@ -39,8 +41,8 @@ namespace Together.World
                 {
                     int k = j * M + i; float a = BigLand.Node(i, j), b = BigLand.Node(i + 1, j), c = BigLand.Node(i, j + 1), d = BigLand.Node(i + 1, j + 1), h = (a + b + c + d) / 4; y[k] = h; var m = Mid(k);
                     if (BigLand.Own(m.x, m.y) >= 0.5f) { go[k] = Isle; continue; }
-                    float gx = (b + d - a - c) / (2 * C), gz = (c + d - a - b) / (2 * C); if (gx * gx + gz * gz > 0.9f) continue;
                     float top = TownPlan.Sea; var lake = BigLand.LakeAt(m.x, m.y); if (lake != null) top = Mathf.Max(top, lake.y);
+                    float gx = (b + d - a - c) / (2 * C), gz = (c + d - a - b) / (2 * C), g2 = gx * gx + gz * gz; if (g2 > 0.9f) { if (g2 < 4f && h > top + 0.2f) go[k] = Steep; continue; }      // (a cliff of over 63 degrees stays shut both ways)
                     go[k] = top - h > 0.9f ? Shut : top - h > 0.15f ? Wade : Open;
                 }
             });
@@ -51,7 +53,7 @@ namespace Together.World
                 for (int q = 0; q <= n; q++)
                 {
                     float t = q / (float)n, half = Mathf.Lerp(r.half[s], r.half[s + 1], t), deep = Mathf.Lerp(r.deep[s], r.deep[s + 1], t); byte how = deep > 0.9f ? Shut : Wade;
-                    for (float o = -half; ; o = Mathf.Min(o + 3f, half)) { int k = At(r.x[s] + dx * t + side.x * o, r.z[s] + dz * t + side.y * o); if (k >= 0 && go[k] != Isle && go[k] != Shut) go[k] = how; if (o >= half) break; }
+                    for (float o = -half; ; o = Mathf.Min(o + 3f, half)) { int k = At(r.x[s] + dx * t + side.x * o, r.z[s] + dz * t + side.y * o); if (k >= 0 && go[k] != Isle && go[k] != Shut && go[k] != Steep) go[k] = how; if (o >= half) break; }
                 }
             }
             // and roads open it, over their bridges too
@@ -69,8 +71,12 @@ namespace Together.World
             {
                 var e = p.head - p.foot; int n = Mathf.CeilToInt(e.magnitude); for (int q = -4; q <= n; q++) { var w = p.foot + e * q / Mathf.Max(1, n); int k = At(w.x, w.y); if (k < 0) continue; go[k] = Road; if (q >= 0) y[k] = TownPlan.Street; if (!via.TryGetValue(k, out var had) || (w - Mid(k)).sqrMagnitude < (had - Mid(k)).sqrMagnitude) via[k] = w; }
             }
+            foreach (var (foot, head, ya, yb) in Together.Ships.IslesHarbor.Ways())
+            {
+                var e = head - foot; int n = Mathf.CeilToInt(e.magnitude), was = -1; for (int q = -4; q <= n; q++) { var w = foot + e * q / Mathf.Max(1, n); int k = At(w.x, w.y); if (k < 0) continue; if (was >= 0 && k % M != was % M && k / M != was / M) { int c = was / M * M + k % M; go[c] = Road; if (q >= 0) y[c] = yb; } was = k; go[k] = Road; if (q >= 0) y[k] = q > 9 ? yb : Mathf.Lerp(ya, yb, q / 9f); if (!via.TryGetValue(k, out var had) || (w - Mid(k)).sqrMagnitude < (had - Mid(k)).sqrMagnitude) via[k] = w; }
+            }
             // which land each square is part of (an isle is one of its own: over the sea goes a ferry)
-            var part = new int[M * M]; int lands = 0; var q0 = new int[M * M]; for (int s = 0; s < part.Length; s++) { if (part[s] != 0 || go[s] == Shut) continue; lands++; int head = 0, tail = 0; q0[tail++] = s; part[s] = lands; while (head < tail) { int k = q0[head++], i = k % M, j = k / M; if (i > 0) Go(k - 1); if (i < M - 1) Go(k + 1); if (j > 0) Go(k - M); if (j < M - 1) Go(k + M); void Go(int e) { if (part[e] == 0 && go[e] != Shut) { part[e] = lands; q0[tail++] = e; } } } }
+            var part = new int[M * M]; int lands = 0; var q0 = new int[M * M]; for (int s = 0; s < part.Length; s++) { if (part[s] != 0 || go[s] == Shut || go[s] == Steep) continue; lands++; int head = 0, tail = 0; q0[tail++] = s; part[s] = lands; while (head < tail) { int k = q0[head++], i = k % M, j = k / M; if (i > 0) Go(k - 1); if (i < M - 1) Go(k + 1); if (j > 0) Go(k - M); if (j < M - 1) Go(k + M); void Go(int e) { if (part[e] == 0 && go[e] != Shut && go[e] != Steep) { part[e] = lands; q0[tail++] = e; } } } }
             _part = part; _y = y; _via = via; _go = go; MadeIn = sw.ElapsedMilliseconds;
         }
 
@@ -114,13 +120,13 @@ namespace Together.World
                 foreach (var n in not) if ((m.x - n.x) * (m.x - n.x) + (m.y - n.y) * (m.y - n.y) < n.z * n.z) return false;
                 for (int q = 0; q < 4; q++) if (isle.Walkable(new Vector2(-m.x + ((q & 1) * 2 - 1) * 2f, -m.y + ((q >> 1) * 2 - 1) * 2f))) return true; return false;
             }
-            int Near(Vector2 p)
+            int Near(Vector2 p, bool steep)
             {
                 int i = Mathf.FloorToInt((p.x - BigLand.X0) / C), j = Mathf.FloorToInt((p.y - BigLand.Z0) / C);
-                for (int o = 0; o < 7; o++) { int best = -1; float bd = 1e9f; for (int q = -o; q <= o; q++) for (int w = -o; w <= o; w++) { if (Mathf.Max(Mathf.Abs(q), Mathf.Abs(w)) != o) continue; int ii = i + q, jj = j + w; if (ii < 0 || jj < 0 || ii >= M || jj >= M || !Pass(jj * M + ii)) continue; float d = (Mid(jj * M + ii) - p).sqrMagnitude; if (d < bd) { bd = d; best = jj * M + ii; } } if (best >= 0) return best; }
+                for (int o = 0; o < 7; o++) { int best = -1; float bd = 1e9f; for (int q = -o; q <= o; q++) for (int w = -o; w <= o; w++) { if (Mathf.Max(Mathf.Abs(q), Mathf.Abs(w)) != o) continue; int ii = i + q, jj = j + w; if (ii < 0 || jj < 0 || ii >= M || jj >= M || !Pass(jj * M + ii) || go[jj * M + ii] == Steep && !steep) continue; float d = (Mid(jj * M + ii) - p).sqrMagnitude; if (d < bd) { bd = d; best = jj * M + ii; } } if (best >= 0) return best; }
                 return -1;
             }
-            int s = Near(a), g = Near(b); if (s < 0 || g < 0) return null; if (s == g) return new List<int> { s };
+            int s = Near(a, !NoScramble), g = Near(b, false); if (s < 0 || g < 0) return null; if (s == g) return new List<int> { s };
             var cost = _cost ??= new float[M * M]; var came = _came ??= new int[M * M]; Array.Fill(cost, float.MaxValue);
             var hf = new float[4096]; var hk = new int[4096]; int hn = 0;
             void Push(float f, int k) { if (hn == hf.Length) { Array.Resize(ref hf, hn * 2); Array.Resize(ref hk, hn * 2); } int c = hn++; while (c > 0) { int q = (c - 1) / 2; if (hf[q] <= f) break; hf[c] = hf[q]; hk[c] = hk[q]; c = q; } hf[c] = f; hk[c] = k; }
@@ -133,9 +139,11 @@ namespace Together.World
                 for (int q = -1; q <= 1; q++) for (int w = -1; w <= 1; w++)
                 {
                     if (q == 0 && w == 0) continue; int ii = i + q, jj = j + w; if (ii < 0 || jj < 0 || ii >= M || jj >= M) continue; int n = jj * M + ii; if (done[n] || !Pass(n)) continue; byte there = go[n];
+                    // down a steep slope one can scramble; up it there is no going
+                    bool steep = there == Steep || here == Steep, down = !NoScramble && y[n] < y[k] - 0.05f; if (steep && !down) continue;
                     bool road = here == Road && there == Road; if (q != 0 && w != 0 && !road && (!Pass(j * M + ii) || !Pass(jj * M + i))) continue;
-                    float len = (q != 0 && w != 0 ? 1.414f : 1f) * C, up = Mathf.Abs(y[n] - y[k]) / len; if (!road && here != Isle && there != Isle && up > 0.95f) continue;
-                    float by = road ? 0.55f : there == Isle ? 0.8f : there == Wade ? 2.6f : 1f; float c = cost[k] + len * by * (road ? 1f + up * 2f : there == Isle ? 1f : 1f + 9f * up * up);
+                    float len = (q != 0 && w != 0 ? 1.414f : 1f) * C, up = Mathf.Abs(y[n] - y[k]) / len; if (!road && here != Isle && there != Isle && up > 0.95f && !(down && up < 2f)) continue;
+                    float by = road ? 0.55f : there == Isle ? 0.8f : there == Wade ? 2.6f : steep || up > 0.95f ? 4f : 1f; float c = cost[k] + len * by * (road ? 1f + up * 2f : there == Isle ? 1f : steep || up > 0.95f ? 1f + 2f * up : 1f + 9f * up * up);
                     if (c < cost[n]) { cost[n] = c; came[n] = k; Push(c + H(n), n); }
                 }
             }
@@ -174,7 +182,7 @@ namespace Together.World
             bool road = true, any = false; for (int k = a; k <= b; k++) { if (_go[cells[k]] != Road) road = false; else any = true; } var d = q - p; float l = d.magnitude; if (l < 0.1f) return true; d /= l;
             if (road) { for (int k = a + 1; k < b; k++) { var m = Spot(cells[k]) - p; if (Mathf.Abs(m.x * d.y - m.y * d.x) > 0.8f) return false; } return true; }      // (within a step of the road's middle)
             if (any && b - a > 3) return false;
-            for (float s = 0; s <= l; s += 3f) { var m = p + d * s; int k = At(m.x, m.y); if (k < 0 || _go[k] == Shut || _go[k] == Isle || _go[k] == Wade && _go[cells[a]] != Wade) return false; }
+            for (float s = 0; s <= l; s += 3f) { var m = p + d * s; int k = At(m.x, m.y); if (k < 0 || _go[k] == Shut || _go[k] == Steep || _go[k] == Isle || _go[k] == Wade && _go[cells[a]] != Wade) return false; }
             // (not over a hill the way went round)
             float up = 0, was = _y[cells[a]]; for (float s = C; s <= l; s += C) { var m = p + d * s; float h = _y[At(m.x, m.y)]; up += Mathf.Abs(h - was); was = h; } float went = 0; for (int k = a + 1; k <= b; k++) went += Mathf.Abs(_y[cells[k]] - _y[cells[k - 1]]);
             return up < went * 1.25f + 1.5f;

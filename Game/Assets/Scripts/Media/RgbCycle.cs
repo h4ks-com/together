@@ -28,6 +28,7 @@ namespace Together.Media
 
         void Update()
         {
+            using var tookHere = Hitches.Took("screens");
             var c = Color.HSVToRGB(Mathf.Repeat(Time.time * cyclesPerSecond, 1f), 0.75f, 1f);
             foreach (var m in _materials)
             {

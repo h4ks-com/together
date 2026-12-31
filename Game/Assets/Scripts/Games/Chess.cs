@@ -307,6 +307,7 @@ namespace Together.Games
 
         void Update()
         {
+            using var tookHere = Hitches.Took("games");
             var net = NetGame.Instance;
             if (_moving)
             {

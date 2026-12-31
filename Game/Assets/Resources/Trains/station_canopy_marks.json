@@ -1,0 +1,141 @@
+{
+ "name": "station_canopy",
+ "axes": "Blender: +y forward, +x right, +z up. Unity after import: (x, z, y), +z forward.",
+ "origin": "track level in the middle of the double track, middle of the length; stands over the +x platform",
+ "platform_top": 1.25,
+ "ground": -0.35,
+ "triangles": 30696,
+ "bounds": [
+  [
+   3.762,
+   -5.0,
+   1.25
+  ],
+  [
+   7.95,
+   5.0,
+   5.715
+  ]
+ ],
+ "size": [
+  4.188,
+  10.0,
+  4.465
+ ],
+ "parts": {
+  "station_canopy_body": {
+   "origin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "parent": null,
+   "triangles": 28320
+  },
+  "valance_end_rear": {
+   "origin": [
+    6.2,
+    -5.0,
+    4.36
+   ],
+   "parent": null,
+   "triangles": 1188
+  },
+  "valance_end_front": {
+   "origin": [
+    6.2,
+    5.0,
+    4.36
+   ],
+   "parent": null,
+   "triangles": 1188
+  }
+ },
+ "marks": {
+  "light_1": {
+   "at": [
+    5.0,
+    0.0,
+    3.845
+   ],
+   "yaw": 0.0,
+   "parent": null
+  },
+  "light_2": {
+   "at": [
+    7.2,
+    0.0,
+    3.845
+   ],
+   "yaw": 0.0,
+   "parent": null
+  }
+ },
+ "materials": {
+  "station_brass": {
+   "color": "#D9AE55",
+   "rough": 0.28,
+   "metal": 1,
+   "glow": 0
+  },
+  "station_cream": {
+   "color": "#F3E6C8",
+   "rough": 0.55,
+   "metal": 0,
+   "glow": 0
+  },
+  "station_glass": {
+   "color": "#CFE6EE",
+   "rough": 0.06,
+   "metal": 0,
+   "glow": 0
+  },
+  "station_iron": {
+   "color": "#3A2E3C",
+   "rough": 0.5,
+   "metal": 0,
+   "glow": 0
+  },
+  "station_lamp": {
+   "color": "#FFF1C2",
+   "rough": 0.5,
+   "metal": 0,
+   "glow": 2.5
+  },
+  "station_plum": {
+   "color": "#5B2348",
+   "rough": 0.4,
+   "metal": 0,
+   "glow": 0
+  }
+ },
+ "colliders": [
+  [
+   6.05,
+   -2.65,
+   1.25,
+   6.35,
+   -2.35,
+   4.36
+  ],
+  [
+   6.05,
+   2.35,
+   1.25,
+   6.35,
+   2.65,
+   4.36
+  ],
+  [
+   3.8,
+   -5.0,
+   4.36,
+   7.95,
+   5.0,
+   5.425
+  ]
+ ],
+ "optional_parts": "valance_end_front (y = +5) and valance_end_rear (y = -5): show them only where the canopy ends.",
+ "mirror": "For the other platform turn the piece half round about z; it is the same both ways along y.",
+ "triangles_mid": 8164
+}

@@ -460,6 +460,7 @@ GameObject:
   - component: {fileID: 965443880375438908}
   - component: {fileID: 2721285720817248123}
   - component: {fileID: 6012444475159077273}
+  - component: {fileID: 6633656664530753402}
   m_Layer: 0
   m_Name: vanity_table
   m_TagString: Untagged
@@ -541,6 +542,18 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!114 &6633656664530753402
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4728241743667554627}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 226b9044d53980c4db0d1ae313469304, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Together::Together.World.MirrorGlass
 --- !u!1 &5625759634248775160
 GameObject:
   m_ObjectHideFlags: 0

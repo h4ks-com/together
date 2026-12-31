@@ -74,12 +74,12 @@ namespace Together.World
         static void Read()
         {
             if (_read) return; _read = true; if (!Kept) return;
-            try { if (File.Exists(FilePath)) foreach (var p in ((JObject)JObject.Parse(File.ReadAllText(FilePath))["picked"]).Properties()) _mine[int.Parse(p.Name)] = (double)p.Value; } catch (Exception e) { Debug.LogWarning("[Gather] couldn't read what was picked: " + e.Message); }
+            try { if (File.Exists(FilePath)) { var all = JObject.Parse(File.ReadAllText(FilePath)); foreach (var p in ((JObject)all["picked"]).Properties()) _mine[int.Parse(p.Name)] = (double)p.Value; if (all["lost"] is JArray l) { _lost.Clear(); _lost.AddRange(l.Select(q => (string)q)); } } } catch (Exception e) { Debug.LogWarning("[Gather] couldn't read what was picked: " + e.Message); }
         }
         static void Save()
         {
             if (!Kept) return; Old(_mine);
-            try { var o = new JObject(); foreach (var kv in _mine) o[kv.Key.ToString()] = Math.Round(kv.Value); string tmp = FilePath + ".new"; File.WriteAllText(tmp, new JObject { ["picked"] = o }.ToString(Newtonsoft.Json.Formatting.None)); if (File.Exists(FilePath)) File.Replace(tmp, FilePath, null); else File.Move(tmp, FilePath); }
+            try { var o = new JObject(); foreach (var kv in _mine) o[kv.Key.ToString()] = Math.Round(kv.Value); string tmp = FilePath + ".new"; File.WriteAllText(tmp, new JObject { ["picked"] = o, ["lost"] = new JArray(_lost) }.ToString(Newtonsoft.Json.Formatting.None)); if (File.Exists(FilePath)) File.Replace(tmp, FilePath, null); else File.Move(tmp, FilePath); }
             catch (Exception e) { Debug.LogWarning("[Gather] couldn't write down what was picked: " + e.Message); }
         }
         static Wild.Sort SortOf(int id) { int k = id / 512 % 128; return k < Wild.All.Count ? Wild.All[k] : null; }
@@ -96,7 +96,7 @@ namespace Together.World
 
         // ------------------------------------------------------------------ told to the others
 
-        const string PickedKind = "wild.pick", AskKind = "wild.ask", BookKind = "wild.book", NoKind = "wild.no";
+        const string PickedKind = "wild.pick", AskKind = "wild.ask", BookKind = "wild.book", NoKind = "wild.no", LostKind = "wild.lost", BackKind = "wild.back";
         NetGame _heard; bool _wasGuest, _has; float _askAt;
         void Listen()
         {
@@ -119,6 +119,12 @@ namespace Together.World
                     }
                     Mark(id, Now); break;
                 }
+                case LostKind:
+                {
+                    var q = (head ?? "").Split(' ').Select(v => float.TryParse(v, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out float f) ? f : float.NaN).ToArray(); if (!net.IsHost || q.Length != 4 || q.Any(float.IsNaN)) return;
+                    var (id, left) = HandOut(new Vector3(q[0], q[1], q[2]), q[3]); net.SendEnvelope(from, BackKind, left + " " + id); break;
+                }
+                case BackKind: { var q = (head ?? "").Split(new[] { ' ' }, 2); if (from == RelayProtocol.HostId && q.Length == 2 && int.TryParse(q[0], out int left)) Back?.Invoke(q[1], left); break; }
                 case AskKind:
                     if (!net.IsHost) return; Read(); Old(_mine);
                     using (var m = new MemoryStream()) { using (var w = new BinaryWriter(m)) foreach (var kv in _mine) { w.Write(kv.Key); w.Write((float)(Now - kv.Value)); } net.SendEnvelope(from, BookKind, "", m.ToArray()); } break;
@@ -181,7 +187,8 @@ namespace Together.World
 
         // ------------------------------------------------------------------ to be seen
 
-        void LateUpdate()
+        void LateUpdate() { using (Hitches.Took("things to gather")) After(); }
+        void After()
         {
             Listen(); if (_saveAt > 0 && Time.unscaledTime > _saveAt) { _saveAt = -1; Save(); } Tidy();
             if (Wild.Here == null || !Ground.HasBig || Ground.Field == null) return; var me = Media.Radio.LocalPlayer(); var eye = Town.Town.Blind ? me != null ? me.transform.position : Vector3.one * 1e7f : Fly.Drone.Eye;
@@ -249,10 +256,25 @@ namespace Together.World
             foreach (var (age, p) in old.OrderByDescending(q => q.age))
             {
                 if (age < stay) break; if (feet == null) { feet = new List<Vector3>(); People(feet); } var at = p.transform.position; if (feet.Any(f => (f - at).sqrMagnitude < 28f * 28f)) continue;
-                var s = HouseLayout.Current(p.key); s.present = false; HouseLayout.ApplyBy(HouseLayout.Nobody, s, true); Tidied++; Debug.Log($"[Gather] tidied away: {s.id} ({s.key}), left lying for {age:0} s");
+                var s = HouseLayout.Current(p.key); s.present = false; HouseLayout.ApplyBy(HouseLayout.Nobody, s, true); Lose(s.id); Tidied++; Debug.Log($"[Gather] tidied away: {s.id} ({s.key}), left lying for {age:0} s");
             }
         }
         public static int Tidied { get; private set; }
+        /// <summary>What was tidied away waits at a counter, the longest there first. Whoever has the room keeps the list; a guest asks.</summary>
+        static readonly List<string> _lost = new List<string>();
+        /// <summary>The answer to AskBack: what lies there now ("": nothing waits), and how much more there is.</summary>
+        public static event Action<string, int> Back;
+        public static void Lose(string id) { _lost.Add(id); if (_lost.Count > 60) _lost.RemoveAt(0); _saveAt = Time.unscaledTime + 2f; }
+        public static void AskBack(Vector3 at, float yaw)
+        {
+            if (Guest) { NetGame.Instance.SendEnvelope(RelayProtocol.HostId, LostKind, string.Format(System.Globalization.CultureInfo.InvariantCulture, "{0:0.###} {1:0.###} {2:0.###} {3:0.#}", at.x, at.y, at.z, yaw)); return; }
+            var (id, left) = HandOut(at, yaw); Back?.Invoke(id, left);
+        }
+        static (string, int) HandOut(Vector3 at, float yaw)
+        {
+            if (_lost.Count == 0) return ("", 0); string id = _lost[0]; _lost.RemoveAt(0); _saveAt = Time.unscaledTime + 2f;
+            var st = new HouseLayout.State { key = HouseLayout.NewKey(true), id = id, present = true, pos = at, rot = Quaternion.Euler(0, yaw, 0) }; var net = NetGame.Instance; if (net != null) net.SendHandPlace(st); else HouseLayout.Apply(st, true); return (id, _lost.Count);
+        }
         static void People(List<Vector3> into)
         {
             var me = Media.Radio.LocalPlayer(); if (me != null && !NetGame.Headless) into.Add(me.transform.position); foreach (var r in FindObjectsByType<RemotePlayer>(FindObjectsSortMode.None)) into.Add(r.transform.position);

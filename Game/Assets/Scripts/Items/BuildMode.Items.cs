@@ -18,6 +18,7 @@ namespace Together.Build
         void MergeUserItems()
         {
             if (_catalogue == null) return;
+            MergeRest();      // what only the host finds (Build/BuildMode.Rest.cs)
             if (!_itemsHooked)
             {
                 _itemsHooked = true;
@@ -39,7 +40,7 @@ namespace Together.Build
         }
 
         /// <summary>A thing's picture for the drawer: the catalogue's own, or one drawn for a thing someone made.</summary>
-        static Texture Thumb(string id) => UserItems.Is(id) ? UserItems.Thumb(id) : Resources.Load<Texture2D>("CatalogueThumbs/" + id);
+        static Texture Thumb(string id) => UserItems.Is(id) ? UserItems.Thumb(id) : RestThumb(id) ?? Resources.Load<Texture2D>("CatalogueThumbs/" + id);
 
         /// <summary>Under the categories: everything of your own, a way to add to it, and the folder it is kept in.</summary>
         void UserItemsButton()

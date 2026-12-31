@@ -8,6 +8,8 @@ namespace Together.Avatars
     {
         /// <summary>Set by the wings (Fly/Wings.cs) every frame they are worn.</summary>
         [System.NonSerialized] public bool flying;
+        /// <summary>Taken along by the air of the sky town, and how fast: laid out along the way it goes, like flying, with nothing to fly by.</summary>
+        [System.NonSerialized] public bool carried; [System.NonSerialized] public Vector3 carriedV;
         [System.NonSerialized] public Vector3 flyVelocity;
         [System.NonSerialized] public float flyFlat, flyTurn, flyBeat;
         /// <summary>In flying shoes, not on wings: 1, one fist ahead when fast; 2, both.</summary>
@@ -33,7 +35,8 @@ namespace Together.Avatars
 
         void FlyPose()
         {
-            _flyW = Mathf.MoveTowards(_flyW, flying ? 1f : 0f, Time.deltaTime * (flying ? 3f : 2.6f));
+            if (carried && !flying) { flyVelocity = carriedV; flyFlat = Mathf.InverseLerp(3f, 12f, carriedV.magnitude) * 0.86f; flyTurn = flyBeat = flySoar = 0; }
+            _flyW = Mathf.MoveTowards(_flyW, flying || carried ? 1f : 0f, Time.deltaTime * (flying || carried ? 3f : 2.6f));
             if (_flyW <= 0f || _hips == null || _head == null || Animator == null || !Animator.isHuman) { _flyTilt = _flyRoll = 0; return; }
             var owner = transform.parent != null ? transform.parent : transform; float w = Mathf.SmoothStep(0, 1, _flyW), ease = 1f - Mathf.Exp(-5f * Time.deltaTime);
             var v = flyVelocity; float ahead = Vector3.Dot(v, owner.forward), across = new Vector2(v.x, v.z).magnitude, rise = Mathf.Atan2(v.y, Mathf.Max(across, 0.5f)) * Mathf.Rad2Deg;
@@ -75,28 +78,33 @@ namespace Together.Avatars
         void HandstandArms()
         {
             if (handstand <= 0.001f || Animator == null || !Animator.isHuman) return;
-            var o = transform.parent != null ? transform.parent : transform; Vector3 up = o.up, fwd = o.forward, rt = o.right; float w = Mathf.Clamp01(handstand);
+            var o = transform.parent != null ? transform.parent : transform; Vector3 up = o.up, fwd = o.forward, rt = o.right; float w = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(handstand));
+            // up it goes one leg first, the other after it; and down again the same way
+            float split = 0.62f * Bow(handstand);
             float ph = handWalk * 9f, sway = Mathf.Sin(ph) * 0.05f * w;      // (walking: the weight goes from hand to hand)
             if (!leftHand.on) FlyLimb(HumanBodyBones.LeftUpperArm, HumanBodyBones.LeftLowerArm, HumanBodyBones.LeftHand, up - rt * (0.1f + sway) + fwd * 0.04f, up - rt * 0.03f, w);
             if (!rightHand.on) FlyLimb(HumanBodyBones.RightUpperArm, HumanBodyBones.RightLowerArm, HumanBodyBones.RightHand, up + rt * (0.1f - sway) + fwd * 0.04f, up + rt * 0.03f, w);
-            FlyLimb(HumanBodyBones.LeftUpperLeg, HumanBodyBones.LeftLowerLeg, HumanBodyBones.LeftFoot, -up - rt * 0.03f + fwd * sway, -up - rt * 0.02f, w);
-            FlyLimb(HumanBodyBones.RightUpperLeg, HumanBodyBones.RightLowerLeg, HumanBodyBones.RightFoot, -up + rt * 0.03f - fwd * sway, -up + rt * 0.02f, w);
+            FlyLimb(HumanBodyBones.LeftUpperLeg, HumanBodyBones.LeftLowerLeg, HumanBodyBones.LeftFoot, -up - rt * 0.03f + fwd * (sway + split), -up - rt * 0.02f + fwd * (split * 0.55f), w);
+            FlyLimb(HumanBodyBones.RightUpperLeg, HumanBodyBones.RightLowerLeg, HumanBodyBones.RightFoot, -up + rt * 0.03f - fwd * (sway + split), -up + rt * 0.02f - fwd * (split * 1.5f), w);
             FlyPoint(HumanBodyBones.LeftFoot, HumanBodyBones.LeftToes, -up + fwd * 0.12f, w); FlyPoint(HumanBodyBones.RightFoot, HumanBodyBones.RightToes, -up + fwd * 0.12f, w);
             if (_neck != null) _neck.rotation = Quaternion.AngleAxis(-14f * w, rt) * _neck.rotation;
             if (_head != null) _head.rotation = Quaternion.AngleAxis(-16f * w, rt) * _head.rotation;
         }
 
-        /// <summary>Turned over: the palms go to the ground under where the body stands, so it turns and leans about its hands.</summary>
+        /// <summary>Turned over: the palms go to the ground under where the body stands, so it turns and leans about its hands.
+        /// Only as far as it really is turned over: somebody upright with their arms still up would be pulled into the
+        /// ground by them. (And only what Tumble has moved is put back upright by the next frame: Untumble.)</summary>
         void HandstandPlant()
         {
-            if (handstand <= 0.3f) { PalmsOff = 0; FeetUp = 0; return; }
+            float over = _tumbled ? Mathf.Clamp01(Vector3.Angle(tumble * Vector3.up, Vector3.up) / 180f * 1.25f) : 0f, on = Mathf.Min(handstand, over);
+            if (on <= 0.3f) { PalmsOff = 0; FeetUp = 0; return; }
             var pl = HandPosition(false); var pr = HandPosition(true); if (!pl.HasValue || !pr.HasValue) return;
-            var o = transform.parent != null ? transform.parent : transform; float k = Mathf.InverseLerp(0.3f, 0.85f, handstand);
+            var o = transform.parent != null ? transform.parent : transform; float k = Mathf.InverseLerp(0.3f, 0.85f, on);
             var shift = (o.position - (pl.Value + pr.Value) / 2f) * k;
             transform.position += shift;
             if (ownerCamera != null && viewTumbles) ownerCamera.position += shift;
             PalmsOff = Mathf.Abs(((pl.Value + pr.Value) / 2f + shift - o.position).y);
-            var lf = Animator.GetBoneTransform(HumanBodyBones.LeftFoot); var rf = Animator.GetBoneTransform(HumanBodyBones.RightFoot);
+            var lf = Bone(HumanBodyBones.LeftFoot); var rf = Bone(HumanBodyBones.RightFoot);
             if (lf != null && rf != null) FeetUp = (lf.position.y + rf.position.y) / 2f - o.position.y;
         }
 
@@ -120,7 +128,7 @@ namespace Together.Avatars
         void FlyLimb(HumanBodyBones a, HumanBodyBones b, HumanBodyBones c, Vector3 upper, Vector3 lower, float w) { FlyPoint(a, b, upper, w); FlyPoint(b, c, lower, w); }
         void FlyPoint(HumanBodyBones bone, HumanBodyBones child, Vector3 way, float w)
         {
-            var b = Animator.GetBoneTransform(bone); var c = Animator.GetBoneTransform(child); if (b == null || c == null) return;
+            var b = Bone(bone); var c = Bone(child); if (b == null || c == null) return;
             b.rotation = Quaternion.Slerp(Quaternion.identity, Quaternion.FromToRotation(c.position - b.position, way), w) * b.rotation;
         }
     }

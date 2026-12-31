@@ -41,8 +41,9 @@ namespace Together.AI
             string model = (o.Model ?? "").ToLowerInvariant();
             if (Kitchen.IsBin(p != null ? p.catalogueId : null)) return p.catalogueId == "wheelie_bin" ? "wheeled trash can" : "kitchen trash can";
             if (model.Contains("fridge") || low.Contains("fridge")) return "fridge";
+            if (model.Contains("icebox")) return "icebox";
             if (model.Contains("pantry") || low.Contains("pantry")) return "pantry";
-            if (model.Contains("cooker") || model.Contains("oven") || model.Contains("stove")) return "oven";
+            if (model.Contains("cooker") || model.Contains("oven") || model.Contains("stove") || model.Contains("range_iron")) return "oven";
             if (model.Contains("kitchen_wall") || low.Contains("kitchen wall")) return "wall cupboard";
             if (model.Contains("kitchen_run") || model.Contains("kitchen_base") || model.Contains("island") || low.Contains("kitchen run")) return "kitchen cupboards";
             if (model.Contains("wardrobe") || low.Contains("wardrobe")) return "wardrobe";
@@ -80,6 +81,7 @@ namespace Together.AI
             // "the freezer", "the cupboard under the sink": a piece by one of its parts, or by a word in its name
             foreach (var x in near) if (x.o.Parts.Any(p => what.Contains(p.name.Replace('_', ' ')) || p.name.Replace('_', ' ').Contains(what))) return x;
             if (what.Contains("freezer")) foreach (var x in near) if (x.name.StartsWith("fridge")) return x;
+            if (what.Contains("fridge") || what.Contains("refrigerator") || what.Contains("freezer")) foreach (var x in near) if (x.name.StartsWith("icebox")) return x;      // (what kept the milk cold before there was one)
             if (what.Contains("cupboard") || what.Contains("drawer")) foreach (var x in near) if (x.name.Contains("cupboard")) return x;
             var words = what.Split(' ').Where(w => w.Length > 3).ToList();
             foreach (var x in near) if (words.Any(w => x.name.Contains(w))) return x;

@@ -10,7 +10,7 @@ using UnityEngine;
 namespace Together.Animals
 {
     /// <summary>The Pets app's orders and what a search does when it has found somebody (Pets.Orders.cs, Pets.Home.cs;
-    /// her words of 2026-12-24: "how can I send one or more pets home? how can I select all dogs? ... options to
+    /// the wish of 2026-12-24: "how can I send one or more pets home? how can I select all dogs? ... options to
     /// follow/stalk, keep waypoint updated, options to make lots of noise around them").
     /// -tg-findtest home: one game, in the house as she has it (read, never written). Two dogs and three crows are sent
     /// home through the phone's own bridge, live there for a while, are called from far off, told to wait, sent home

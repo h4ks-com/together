@@ -141,7 +141,7 @@ namespace Together.Cooking
         Transform _knife;
         Vector3 _restPos, _strokeAt;
         Quaternion _restRot;
-        float _strokeTime = -10;
+        float _top;
 
         void Awake() { All.Add(this); }
         void OnDestroy() { All.Remove(this); }
@@ -151,7 +151,7 @@ namespace Together.Cooking
             _p = GetComponent<Placed>();
             if (_p != null) _p.label = "chopping board";
             foreach (var t in GetComponentsInChildren<Transform>(true)) if (t.name.EndsWith("__knife")) _knife = t;
-            if (_knife != null) { _restPos = _knife.localPosition; _restRot = _knife.localRotation; }
+            if (_knife != null) { _restPos = _knife.localPosition; _restRot = _knife.localRotation; _top = transform.InverseTransformPoint(new Vector3(0, Top().max.y, 0)).y; }
         }
 
         Bounds Top()
@@ -163,6 +163,9 @@ namespace Together.Cooking
             foreach (var r in rs) b.Encapsulate(r.bounds);
             return b;
         }
+
+        /// <summary>Where a thing is put on it to be chopped.</summary>
+        public Vector3 Middle { get { var b = Top(); return new Vector3(b.center.x, b.max.y + 0.002f, b.center.z); } }
 
         /// <summary>Is this thing lying on the board?</summary>
         public bool Holds(Placed food)
@@ -199,26 +202,72 @@ namespace Together.Cooking
             else Games.GamesHub.Hint("Put something on the board to chop it.", 3f);
         }
 
-        /// <summary>The knife comes down there (everyone sees it).</summary>
-        public void Stroke(Vector3 at) { _strokeAt = at; _strokeTime = Time.time; }
+        Avatars.AvatarBody _by; bool _right, _sounded = true; float _upAt, _hitAt = -10f, _until = -10f, _begun, _taken, _lift, _liftFrom, _haftSign = 1f, _yaw; int _more, _slice; Vector3 _haft; Together.Moving.Spring _along;
+
+        /// <summary>The knife comes down there (everyone sees it): taken by the hand that chops, which keeps it between strokes and lays it back after the last.</summary>
+        public void Stroke(Vector3 at, Avatars.AvatarBody by = null)
+        {
+            _strokeAt = at; float now = Time.time;
+            if (now > _until && _taken <= 0.02f || by != _by)
+            {
+                _by = null; _more = 0; _begun = now;
+                if (by != null && by.CanReach(at)) { var free = by.FreeHand(true); if (free != null) { _by = by; _right = free.Value; } }
+                if (_knife != null) Haft();
+                Down(now + (_by != null ? 0.36f : 0.21f));
+            }
+            else if (now < _hitAt) _more = Mathf.Min(_more + 1, 2);
+            else Down(now + 0.17f);
+            _until = Mathf.Max(_until, _hitAt + 0.17f * _more + 0.8f);
+        }
+        /// <summary>When the last cut asked for has come down (in the past: none is on its way).</summary>
+        public float LandsAt => _sounded ? -1f : _hitAt + 0.17f * _more;
+        /// <summary>Is this where it is cutting?</summary>
+        public bool Near(Vector3 p) { var d = p - _strokeAt; return new Vector2(d.x, d.z).sqrMagnitude < 0.45f * 0.45f && Mathf.Abs(d.y) < 0.3f; }
+        void Down(float hit) { _liftFrom = _lift; _upAt = Time.time; _hitAt = hit; _sounded = false; _slice++; }
+
+        /// <summary>Where the handle is on it, and how it is turned in use: the point away from whoever chops, the handle by their hand.</summary>
+        void Haft()
+        {
+            var mf = _knife.GetComponentInChildren<MeshFilter>();
+            if (mf != null && mf.sharedMesh != null)
+            {
+                var b = mf.sharedMesh.bounds; _haftSign = b.center.x >= 0f ? 1f : -1f;
+                _haft = _knife.InverseTransformPoint(mf.transform.TransformPoint(new Vector3(b.center.x + _haftSign * b.extents.x * 0.62f, b.center.y, b.center.z)));
+            }
+            _yaw = 0f; if (_by == null) return;
+            var to = transform.InverseTransformDirection(_by.Stands * new Vector3(_right ? 0.55f : -0.55f, 0f, -1f)); to.y = 0f; if (to.sqrMagnitude < 1e-4f) return;
+            _yaw = Vector3.SignedAngle(Vector3.right * _haftSign, to, Vector3.up);
+        }
 
         void Update()
         {
+            using var tookHere = Hitches.Took("kitchen");
             if (_knife == null) return;
-            float t = (Time.time - _strokeTime) / 0.32f;
-            if (t >= 1f) { _knife.localPosition = _restPos; _knife.localRotation = _restRot; return; }
-            // up over the food, then down through it
-            float lift = t < 0.4f ? Mathf.SmoothStep(0, 1, t / 0.4f) : Mathf.SmoothStep(1, 0, (t - 0.4f) / 0.25f);
-            if (t > 0.65f) lift = 0;
-            Vector3 over = transform.InverseTransformPoint(_strokeAt);
-            over.y = transform.InverseTransformPoint(new Vector3(0, Top().max.y, 0)).y + 0.003f + lift * 0.09f;
-            float back = t > 0.8f ? Mathf.SmoothStep(0, 1, (t - 0.8f) / 0.2f) : 0f;
-            float take = Mathf.SmoothStep(0, 1, t / 0.15f);
+            float now = Time.time, dt = Time.deltaTime;
+            if (now >= _hitAt && !_sounded)
+            {
+                _sounded = true; Games.Sounds.Play("chop", _strokeAt, 0.5f);
+                if (_more > 0) { _more--; Down(now + 0.17f); }
+            }
+            if (_by != null && (_by.HandsBusy || !_by.CanReach(_strokeAt))) _by = null;
+            bool on = now < _until;
+            _taken = Mathf.MoveTowards(_taken, on && (_by == null || _by.Sent(_right) > 0.8f || now > _begun + 0.24f) ? 1f : 0f, dt / (on ? 0.11f : 0.3f));
+            if (_taken <= 0f && !on) { if (_by != null) { _by = null; } _knife.localPosition = _restPos; _knife.localRotation = _restRot; _lift = 0f; return; }
+            // up over the food, down through it, and a little up again to wait for the next
+            float u = Mathf.InverseLerp(_upAt, _hitAt, now), v = Mathf.InverseLerp(0.5f, 1f, u);
+            _lift = now < _hitAt ? u < 0.5f ? Mathf.Lerp(_liftFrom, 0.08f, Mathf.SmoothStep(0f, 1f, u * 2f)) : 0.08f * (1f - v * v) : 0.045f * Mathf.SmoothStep(0f, 1f, (now - _hitAt - 0.05f) / 0.25f);
+            _along.To((_slice % 4 - 1.5f) * 0.013f, 5f, 1f, dt);      // (each cut beside the last)
             // (the knife is modelled on its edge, the way it cuts, and lies on its side when put down: _restRot.
             // Picked up it turns onto its edge, rocks tip-down through the food, and is laid back.)
-            var cutting = Quaternion.Euler(0, 0, lift * 18f);
-            _knife.localPosition = Vector3.Lerp(Vector3.Lerp(_restPos, over, take), _restPos, back);
-            _knife.localRotation = Quaternion.Slerp(Quaternion.Slerp(_restRot, cutting, take), _restRot, back);
+            var turned = Quaternion.Euler(0f, _yaw, 0f); var cutting = turned * Quaternion.Euler(0f, 0f, _haftSign * _lift * 200f);
+            Vector3 over = transform.InverseTransformPoint(_strokeAt); over.y = _top + 0.003f + _lift; over += turned * new Vector3(0f, 0f, _along.x);
+            float k = Mathf.SmoothStep(0f, 1f, _taken);
+            _knife.localPosition = Vector3.Lerp(_restPos, over, k) + Vector3.up * (0.05f * 4f * k * (1f - k)); _knife.localRotation = Quaternion.Slerp(_restRot, cutting, k);
+            if (_by == null) return;
+            _by.Send(_right, _knife.TransformPoint(_haft), 0.95f, null, _knife.TransformDirection(Vector3.left * _haftSign));
+            _by.Watch(_strokeAt);
+            // the other hand keeps the food where it is, its fingers out of the way
+            if (on && !_by.Holding(!_right)) _by.Send(!_right, _strokeAt + _by.Stands * new Vector3(_right ? -0.065f : 0.065f, 0.03f, 0.01f), 0.55f, Vector3.down);
         }
     }
 
@@ -236,7 +285,20 @@ namespace Together.Cooking
         Light _ovenLight;
         float _ovenCheck;
         bool _baking;
-        static Material _flameMat;
+        static Material _blue, _yellow;
+
+        /// <summary>What a stove's heat looks like. Gas burns in a blue ring under the pan; over a wood fire the flames come up through the hole; a barbecue is one bed
+        /// of fire. An electric coil, and the crack round an iron lid with a fire under it, are pieces of the model itself (their paint is called ..._heat_1 and up): they
+        /// get hot, glow, and cool down slowly.</summary>
+        public enum Heats { Gas, Wood, Coil, Lid }
+        static readonly Dictionary<string, Heats> Kinds = new Dictionary<string, Heats> { ["cooker_house"] = Heats.Gas, ["stove_retro"] = Heats.Gas, ["bbq_grill"] = Heats.Wood, ["fogao_lenha"] = Heats.Wood, ["pechka"] = Heats.Wood, ["stove_electric"] = Heats.Coil, ["range_iron"] = Heats.Lid };
+        public static bool Is(string id) => id != null && Kinds.ContainsKey(id);
+        public static void Attach(GameObject go, string id) => (go.GetComponent<Cooker>() ?? go.AddComponent<Cooker>()).by = Kinds[id];
+        public Heats by;
+        readonly List<(Renderer r, int slot, int ring)> _hot = new List<(Renderer, int, int)>();
+        float[] _heat; Light[] _shine; static MaterialPropertyBlock _block; static readonly int EmissionId = Shader.PropertyToID("_EmissionColor");
+        /// <summary>How hot a ring of the kind that glows is, 0 to 1 (for the test).</summary>
+        public float HeatOf(int i) => _heat != null && i >= 0 && i < _heat.Length ? _heat[i] : 0; public int Glowing => _hot.Count;
 
         public string Key => Kitchen.KeyOf(this);
         int Mask { get { Kitchen.Rings.TryGetValue(Key ?? "", out int m); return m; } }
@@ -251,6 +313,11 @@ namespace Together.Cooking
             _open = GetComponent<Openable>();
             var marks = GetComponentsInChildren<Transform>(true).Where(t => t.name.Contains("__at_burner_") || t.name.Contains("__at_hob_")).OrderBy(t => t.name, System.StringComparer.Ordinal).ToList();
             foreach (var m in marks) _rings.Add(transform.InverseTransformPoint(m.position));
+            if (by == Heats.Coil || by == Heats.Lid)
+            {
+                foreach (var r in GetComponentsInChildren<Renderer>(true)) { var ms = r.sharedMaterials; for (int s = 0; s < ms.Length; s++) { if (ms[s] == null) continue; int k = ms[s].name.IndexOf("_heat_", System.StringComparison.Ordinal); if (k >= 0 && int.TryParse(ms[s].name.Substring(k + 6).Split(' ')[0], out int n) && n >= 1 && n <= _rings.Count) _hot.Add((r, s, n - 1)); } }
+                _heat = new float[_rings.Count]; _shine = new Light[_rings.Count];
+            }
             if (_rings.Count == 0)
             {
                 // no rings marked on the model: one in the middle of its top (a barbecue's grate)
@@ -303,7 +370,7 @@ namespace Together.Cooking
         {
             int i = RingLookedAt(me);
             if (i < 0) return null;
-            return Lit(i) ? "off" : "light";
+            return Lit(i) ? (by == Heats.Gas || by == Heats.Coil ? "off" : "put out") : by == Heats.Coil ? "on" : "light";
         }
 
         public void Use(FirstPersonController by)
@@ -313,13 +380,14 @@ namespace Together.Cooking
             Kitchen.Do("ring", new JObject { ["c"] = Key, ["i"] = i, ["on"] = !Lit(i) });
         }
 
-        Openable.Part OvenDoor => _open != null ? _open.Parts.Find(p => p.kind == "flap" || p.name.Contains("oven") || p.kind == "lid") : null;
+        Openable.Part OvenDoor => _open != null ? _open.Parts.Find(p => p.name.Contains("oven")) ?? _open.Parts.Find(p => p.kind == "flap") ?? _open.Parts.Find(p => p.kind == "lid") : null;
 
         bool InOven(Vessel v)
         {
             if (_open == null || _rings.Count == 1) return false;      // (a barbecue has no oven)
-            var door = OvenDoor;
-            return door != null && door.at < 0.05f && _open.Holds(v.FloorPoint + Vector3.up * 0.02f);
+            var door = OvenDoor; if (door == null || door.at >= 0.05f) return false; var at = v.FloorPoint + Vector3.up * 0.02f;
+            // (a cookstove has more in it than its oven: the closet that keeps the bread warm, the drawer for the ash or the pans)
+            return _open.Spaces.Exists(s => s.name.Contains("oven")) ? _open.HoldsIn("oven", at) : _open.Holds(at);
         }
 
         /// <summary>The game that decides: heat for what stands on a lit ring or sits in the shut oven.</summary>
@@ -349,25 +417,27 @@ namespace Together.Cooking
             {
                 if ((mask & (1 << i)) == 0) continue;
                 if (!LitAt.TryGetValue(key + "/" + i, out float at)) { LitAt[key + "/" + i] = Time.time; continue; }
-                if (Time.time - at > 180f) Kitchen.Do("ring", new JObject { ["c"] = key, ["i"] = i, ["on"] = false });
+                if (Time.time - at > 180f) Kitchen.DoAs("ring", new JObject { ["c"] = key, ["i"] = i, ["on"] = false }, -1, "");      // (by itself: nobody's hand)
             }
         }
 
         void Update()
         {
-            if (NetGame.Headless) return;
+            using var tookHere = Hitches.Took("kitchen");
+            if (NetGame.Headless && _heat == null) return;
             int mask = Mask;
             while (_flames.Count < _rings.Count) _flames.Add(null);
             for (int i = 0; i < _rings.Count; i++)
             {
                 bool on = (mask & (1 << i)) != 0;
+                if (_heat != null) { Warm(i, on); continue; }
                 if (on && _flames[i] == null) _flames[i] = MakeFlame(i);
                 if (_flames[i] != null)
                 {
                     if (_flames[i].activeSelf != on) _flames[i].SetActive(on);
                     if (on)
                     {
-                        float f = 0.85f + 0.2f * Mathf.PerlinNoise(Time.time * 9f, i * 3.1f);
+                        float f = 0.85f + 0.2f * Mathf.PerlinNoise(Time.time * 1.6f, i * 3.1f);
                         _flames[i].transform.localScale = new Vector3(1f, f, 1f);
                     }
                 }
@@ -392,33 +462,43 @@ namespace Together.Cooking
             }
         }
 
+        /// <summary>A coil or the crack round a lid gets hot (in a few seconds) and cools (slower): it glows from a dull red up to orange, and lights the pan from below.</summary>
+        void Warm(int i, bool on)
+        {
+            float was = _heat[i]; if (!on && was <= 0) return; float h = _heat[i] = Mathf.MoveTowards(was, on ? 1 : 0, Time.deltaTime / (on ? 4.5f : 11f)); if (h == was && by == Heats.Coil) return;
+            var c = by == Heats.Coil ? new Color(1f, 0.10f + 0.12f * h, 0.02f) * (h * h * 2.2f) : new Color(1f, 0.30f + 0.10f * h, 0.06f) * (h * 2.4f * (0.85f + 0.3f * Mathf.PerlinNoise(Time.time * 0.5f, i * 7.7f)));
+            _block ??= new MaterialPropertyBlock(); foreach (var (r, slot, ring) in _hot) { if (ring != i || r == null) continue; if (h <= 0) { r.SetPropertyBlock(null, slot); continue; } _block.Clear(); _block.SetVector(EmissionId, new Vector4(c.r, c.g, c.b, 1)); r.SetPropertyBlock(_block, slot); }
+            if (_shine[i] == null) { var go = new GameObject("shine " + i); go.transform.SetParent(transform, false); go.transform.localPosition = _rings[i] + Vector3.up * 0.05f; var l = _shine[i] = go.AddComponent<Light>(); l.type = LightType.Point; l.range = 0.55f; l.color = new Color(1f, 0.42f, 0.16f); l.shadows = LightShadows.None; }
+            _shine[i].enabled = h > 0.02f; _shine[i].intensity = 0.42f * h;
+        }
+
         GameObject MakeFlame(int ring)
         {
-            if (_flameMat == null) _flameMat = Shapes.Glow(_rings.Count == 1 ? new Color(1f, 0.55f, 0.15f) : new Color(0.35f, 0.6f, 1f));
+            bool gas = by == Heats.Gas && _rings.Count > 1; if (_blue == null) _blue = Shapes.Glow(new Color(0.35f, 0.6f, 1f)); if (_yellow == null) _yellow = Shapes.Glow(new Color(1f, 0.55f, 0.15f));
             var root = new GameObject("Flame " + ring);
             root.transform.SetParent(transform, false);
             root.transform.localPosition = _rings[ring];
             bool fire = _rings.Count == 1;
-            int n = fire ? 9 : 14;
+            int n = fire ? 9 : gas ? 14 : 11;
             for (int k = 0; k < n; k++)
             {
                 float a = k * Mathf.PI * 2f / n;
                 var go = new GameObject("flame");
                 go.transform.SetParent(root.transform, false);
-                float rad = fire ? 0.05f + 0.07f * ((k * 7) % 3) / 2f : 0.062f;
+                float rad = fire ? 0.05f + 0.07f * ((k * 7) % 3) / 2f : gas ? 0.062f : 0.040f + 0.022f * ((k * 7) % 3) / 2f;
                 go.transform.localPosition = new Vector3(Mathf.Cos(a) * rad, fire ? 0f : -0.006f, Mathf.Sin(a) * rad);
-                go.transform.localRotation = Quaternion.Euler(0, -a * Mathf.Rad2Deg, fire ? 0 : -24f);
-                go.transform.localScale = Vector3.one * (fire ? 2.4f : 0.8f);
+                go.transform.localRotation = Quaternion.Euler(0, -a * Mathf.Rad2Deg, fire ? 0 : gas ? -24f : -9f);
+                go.transform.localScale = Vector3.one * (fire ? 2.4f : gas ? 0.8f : 1.35f);
                 go.AddComponent<MeshFilter>().sharedMesh = Shapes.Mesh("flame");
                 var r = go.AddComponent<MeshRenderer>();
-                r.sharedMaterial = fire ? Shapes.Glow(new Color(1f, 0.55f, 0.15f)) : _flameMat;
+                r.sharedMaterial = gas ? _blue : _yellow;
                 r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             }
             var lg = new GameObject("light");
             lg.transform.SetParent(root.transform, false);
             lg.transform.localPosition = Vector3.up * 0.03f;
             var l = lg.AddComponent<Light>();
-            l.type = LightType.Point; l.range = 0.6f; l.intensity = 0.5f; l.color = fire ? new Color(1f, 0.6f, 0.25f) : new Color(0.5f, 0.7f, 1f);
+            l.type = LightType.Point; l.range = 0.6f; l.intensity = 0.5f; l.color = gas ? new Color(0.5f, 0.7f, 1f) : new Color(1f, 0.6f, 0.25f);
             l.shadows = LightShadows.None;
             return root;
         }
@@ -560,11 +640,12 @@ namespace Together.Cooking
                 Kitchen.Heated(v.Key);
             }
             if (!RunningSince.TryGetValue(key, out float since)) RunningSince[key] = since = Time.time;
-            if (Time.time - since > 25f) Kitchen.Do("tap", new JObject { ["s"] = key, ["on"] = false });
+            if (Time.time - since > 25f) Kitchen.DoAs("tap", new JObject { ["s"] = key, ["on"] = false }, -1, "");
         }
 
         void Update()
         {
+            using var tookHere = Hitches.Took("kitchen");
             if (NetGame.Headless) return;
             bool on = Running || Time.time < _splashUntil;
             if (on && _stream == null)
@@ -585,7 +666,7 @@ namespace Together.Cooking
                     _stream.transform.position = Spout;
                     _stream.transform.rotation = Quaternion.identity;
                     Vector3 ls = transform.lossyScale;
-                    _stream.transform.localScale = new Vector3((0.9f + 0.1f * Mathf.Sin(Time.time * 31f)) / Mathf.Max(1e-4f, ls.x), drop / 0.5f / Mathf.Max(1e-4f, ls.y), 1f / Mathf.Max(1e-4f, ls.z));
+                    _stream.transform.localScale = new Vector3((0.97f + 0.03f * Mathf.Sin(Time.time * 1.7f)) / Mathf.Max(1e-4f, ls.x), drop / 0.5f / Mathf.Max(1e-4f, ls.y), 1f / Mathf.Max(1e-4f, ls.z));
                     if (Time.time > _soundAt) { _soundAt = Time.time + 0.45f; Games.Sounds.Play("tap", Spout, 0.18f); }
                 }
             }

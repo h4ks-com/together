@@ -206,7 +206,7 @@ namespace Together.Phone
 
         static void Save()
         {
-            try
+            using var savingHere = Hitches.Took("saving", "the apps"); try
             {
                 Directory.CreateDirectory(RootNow);
                 var tmp = StateFile + ".tmp";

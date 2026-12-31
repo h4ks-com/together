@@ -1,0 +1,123 @@
+{
+ "name": "great_clock",
+ "axes": "Blender: +y along the tracks, +x right, +z up, rail top z = 0. Unity after import: (x, z, y), +z along the tracks.",
+ "platform_top": 1.25,
+ "ground": -0.35,
+ "triangles": 6144,
+ "triangles_mid": 1752,
+ "box": [
+  [
+   -0.521,
+   -0.192,
+   -1.922
+  ],
+  [
+   0.521,
+   0.192,
+   0.0
+  ]
+ ],
+ "parts": {
+  "great_clock_body": {
+   "origin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "parent": null,
+   "triangles": 5672
+  },
+  "clock_hand_hour_1": {
+   "origin": [
+    0.0,
+    -0.142,
+    -1.15
+   ],
+   "parent": null,
+   "triangles": 118
+  },
+  "clock_hand_minute_1": {
+   "origin": [
+    0.0,
+    -0.142,
+    -1.15
+   ],
+   "parent": null,
+   "triangles": 118
+  },
+  "clock_hand_hour_2": {
+   "origin": [
+    0.0,
+    0.142,
+    -1.15
+   ],
+   "parent": null,
+   "triangles": 118
+  },
+  "clock_hand_minute_2": {
+   "origin": [
+    0.0,
+    0.142,
+    -1.15
+   ],
+   "parent": null,
+   "triangles": 118
+  }
+ },
+ "marks": {
+  "clock_1": {
+   "at": [
+    0.0,
+    -0.17,
+    -1.15
+   ],
+   "yaw": 180,
+   "parent": null
+  },
+  "clock_2": {
+   "at": [
+    0.0,
+    0.17,
+    -1.15
+   ],
+   "yaw": 0,
+   "parent": null
+  }
+ },
+ "materials": {
+  "great_iron": {
+   "color": "#5B2348",
+   "rough": 0.5,
+   "metal": 0,
+   "glow": 0
+  },
+  "great_iron_deep": {
+   "color": "#3C1631",
+   "rough": 0.55,
+   "metal": 0,
+   "glow": 0
+  },
+  "great_brass": {
+   "color": "#D9AE55",
+   "rough": 0.42,
+   "metal": 1,
+   "glow": 0
+  },
+  "great_dial": {
+   "color": "#FBF7EA",
+   "rough": 0.6,
+   "metal": 0,
+   "glow": 0.5
+  }
+ },
+ "colliders": [
+  [
+   -0.55,
+   -0.17,
+   -1.9,
+   0.55,
+   0.17,
+   -0.6
+  ]
+ ]
+}

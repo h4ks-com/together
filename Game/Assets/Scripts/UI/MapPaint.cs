@@ -21,7 +21,7 @@ namespace Together.UI
         public static readonly Color32 Deep = C(56, 78, 138), Shallow = C(104, 144, 196), Sand = C(234, 217, 176), Grass = C(136, 182, 126), High = C(182, 176, 132),
             Flag = C(218, 210, 220), Cobble = C(192, 180, 186), Road = C(120, 112, 132), Pavement = C(208, 202, 210), Lawn = C(158, 202, 138), Home = C(246, 208, 180),
             Mine = C(240, 110, 170), Wood = C(152, 114, 86), Tree = C(88, 140, 96), Rail = C(110, 48, 104), Cable = C(84, 70, 110), Boat = C(236, 240, 250), Park = C(172, 172, 186), Below = C(122, 62, 20), Edge = C(84, 60, 92);
-        static readonly Color32[] Styles = { C(224, 164, 132), C(242, 224, 230), C(208, 136, 122), C(160, 160, 182), C(178, 190, 216), C(246, 236, 206) };      // old, deco, canal, port, tall, church
+        static readonly Color32[] Styles = { C(224, 164, 132), C(242, 224, 230), C(208, 136, 122), C(160, 160, 182), C(178, 190, 216), C(246, 236, 206), C(226, 186, 128) };      // old, deco, canal, port, tall, church
 
         /// <summary>The world (x, z) of a point on the plan.</summary>
         public static Vector2 XZ(Vector2 plan) => new Vector2(-plan.x, -plan.y);
@@ -35,7 +35,7 @@ namespace Together.UI
         /// <summary>What a picture is painted from: taken on the game's thread, read on any.</summary>
         public class Shot
         {
-            public TownLand land;
+            public TownLand land; public int stamp;
             public (Vector2 c, Vector2 side, Vector2 outw, float hw, float hd, float reach, byte style, bool open)[] buildings;
             public (Vector2 a, Vector2 b, float half, Color32 col, float dash)[] strokes;
             public Vector2[] trees;
@@ -52,39 +52,60 @@ namespace Together.UI
         public static Shot Take()
         {
             // (a picture that can't be made is not worth more than itself: the small map, the key for the big one and the waypoints go on without it)
-            if (Time.unscaledTime < _shotRetry) return null; try { return Read(); } catch (Exception e) { _shotRetry = Time.unscaledTime + 10f; Debug.LogError("[Map] WRONG: the island could not be read for its picture: " + e); return null; }
+            if (Time.unscaledTime < _shotRetry) return null; try { return Read(); } catch (Exception e) { _reading = null; _shotRetry = Time.unscaledTime + 10f; Debug.LogError("[Map] WRONG: the island could not be read for its picture: " + e); return null; }
         }
         static Shot Read()
         {
             var town = Together.Town.Town.One; if (town == null || !Together.Town.Town.Ready || town.Land == null || town.Plan == null) return null;
-            if (_shot != null && _shot.land == town.Land && _shotStamp == MapPictures.Stamp && Time.unscaledTime - _shotAt < 30f) return _shot;
-            var p = town.Plan; var s = new Shot { land = town.Land }; int stamp = MapPictures.Stamp;
-            s.buildings = p.buildings.Select(b => (XZ(b.Centre), -b.Side, -b.Out, b.W / 2, b.D / 2, b.Reach, (byte)b.style, b.Open)).ToArray();
+            bool same = _shot != null && _shot.land == town.Land && _shotStamp == MapPictures.Stamp;
+            if (same && _reading == null && Time.unscaledTime - _shotAt < 30f) return _shot;
+            if (_reading == null || _next.land != town.Land) { _next = new Shot { land = town.Land, stamp = MapPictures.Stamp }; _reading = Pieces(_next, town.Plan); }
+            return Go() || same ? _shot : null;      // (while it is read again only because it is half a minute old, the one there will do; the next is there a few frames on)
+        }
+        // Reading it takes some forty milliseconds: a little of it a frame. True when that has made it whole.
+        static IEnumerator<bool> _reading; static Shot _next; static int _readIn = -1;
+        static bool Go()
+        {
+            if (_reading == null || _readIn == Time.frameCount) return false; _readIn = Time.frameCount;
+            long until = System.Diagnostics.Stopwatch.GetTimestamp() + System.Diagnostics.Stopwatch.Frequency * (LoadingScreen.Up ? 30 : 2) / 1000;
+            while (_reading.MoveNext()) if (System.Diagnostics.Stopwatch.GetTimestamp() > until) return false;
+            _reading = null; _shot = _next; _shotStamp = _next.stamp; _shotAt = Time.unscaledTime; return true;
+        }
+        /// <summary>Every frame: what is half read is read on.</summary>
+        internal static void ReadOn() { if (_reading != null) Take(); }
+        static IEnumerator<bool> Pieces(Shot s, TownPlan p)
+        {
+            int k0 = 0; bool Some() => (++k0 & 31) == 0;
+            var built = new List<(Vector2, Vector2, Vector2, float, float, float, byte, bool)>();
+            foreach (var b in p.buildings.ToArray()) { if (b.style != Together.Town.TownPlan.Style.shore || Together.World.TownLays.Known(-b.x, -b.y)) built.Add((XZ(b.Centre), -b.Side, -b.Out, b.W / 2, b.D / 2, b.Reach, (byte)b.style, b.Open)); if (Some()) yield return true; }
+            s.buildings = built.ToArray(); yield return true;
             var strokes = new List<(Vector2, Vector2, float, Color32, float)>();
             foreach (var b in p.bridges) strokes.Add((XZ(b.a), XZ(b.b), b.w / 2 + 0.3f, Wood, 0));
-            foreach (var l in p.lines)
+            foreach (var l in p.lines.ToArray())
             {
-                int n = l.loop ? l.pts.Count : l.pts.Count - 1;
+                yield return true; int n = l.loop ? l.pts.Count : l.pts.Count - 1;
                 for (int i = 0; i < n; i++) strokes.Add((XZ(l.pts[i]), XZ(l.pts[(i + 1) % l.pts.Count]), l.kind == "tram" ? 0.9f : 0.7f, l.kind == "tram" ? Rail : l.kind == "cable" ? Cable : Boat, l.kind == "tram" ? 0 : l.kind == "cable" ? 9f : 5f));
             }
             foreach (var l in Together.World.SeaLines.All) for (int i = 0; i < l.pts.Count; i++) strokes.Add((l.pts[i], l.pts[(i + 1) % l.pts.Count], 1.4f, Boat, 16f));      // (the sea ferries)
-            s.strokes = strokes.ToArray(); s.below = MapPictures.Lines();
-            s.trees = p.props.Where(q => Tall(q.kind)).Select(q => XZ(q.P)).ToArray();
+            s.strokes = strokes.ToArray(); yield return true; s.below = MapPictures.Lines(); yield return true;
+            var tall = new Dictionary<string, bool>(); var trees = new List<Vector2>();
+            foreach (var q in p.props.ToArray()) { if (q.kind != null && !tall.TryGetValue(q.kind, out bool yes)) tall[q.kind] = yes = Tall(q.kind); else yes = q.kind != null && tall[q.kind]; if (yes) trees.Add(XZ(q.P)); if (Some()) yield return true; }
+            s.trees = trees.ToArray();
             s.pads = p.pads.Select(q => (XZ(q.c), -q.R, -q.F, q.hw, q.hd)).ToArray();
             var k = TownPlan.Keep; s.street = XZ(k.x0, k.y0, k.x1, k.y1);
             var doc = Street.Doc;
             s.roads = doc == null ? new (Vector2[], float, bool, bool)[0] : doc.roads.Select(r => (r.pts.Select(XZ).ToArray(), r.Half, r.bulbA, r.bulbB)).ToArray();
             var lawns = new List<Rect>(); var h = StreetDoc.Home; lawns.Add(XZ(h.x0, h.y0, h.x1, h.y1));
             if (doc != null) foreach (var q in doc.plots) lawns.Add(XZ(q.x0, q.y0, q.x1, q.y1));
-            s.lawns = lawns.ToArray();
+            s.lawns = lawns.ToArray(); yield return true;
             var houses = new List<(Rect, bool)>();
-            foreach (var r in HousePlan.EveryRoom)
+            foreach (var r in HousePlan.EveryRoom.ToArray())
             {
+                if (Some()) yield return true;
                 if (r == null || r.turned || r.kind == "outdoor" || (r.house != null && r.house.StartsWith("town:"))) continue;      // (a town building is on the plan already)
                 houses.Add((Rect.MinMaxRect(r.box.min.x, r.box.min.z, r.box.max.x, r.box.max.z), r.house == null));
             }
-            s.houses = houses.ToArray();
-            _shot = s; _shotStamp = stamp; _shotAt = Time.unscaledTime; return s;      // (kept only once it is whole)
+            s.houses = houses.ToArray();      // (kept only once it is whole)
         }
 
         // ------------------------------------------------------------------ the ground
@@ -128,6 +149,7 @@ namespace Together.UI
         }
         static Color32 Ground(Shot s, float x, float z, float res)
         {
+            if (Together.World.BigLand.OpenSea(x, z)) return Deep;
             if (Together.World.BigLand.There && Together.World.BigLand.Own(x, z) < 0.5f)
             {
                 float hh = s.land.At(new Vector2(-x, -z)), wet2 = Mathf.Clamp01((TownPlan.Sea - 0.03f - hh) * 16f + 0.5f); if (wet2 >= 1) return Mix(Shallow, Deep, Mathf.Clamp01((TownPlan.Sea - hh) / 4.5f));
@@ -255,7 +277,7 @@ namespace Together.UI
         /// <summary>Called every frame by the minimap: paints what is owed, a piece at a time.</summary>
         public static void Tick()
         {
-            Hook();
+            Hook(); MapPaint.ReadOn();
             if (_job != null)
             {
                 if (!_job.IsCompleted) return;
@@ -270,7 +292,7 @@ namespace Together.UI
             if (Far != null && _farStamp == Stamp) return;
             if (Time.unscaledTime < _retry) return;      // (not more than once in twenty seconds, however fast the island is being changed)
             var shot = MapPaint.Take(); if (shot == null) return;
-            int w = FarW, h = FarH; var px = new Color32[w * h]; _px = px; _farAsked = Stamp; var sw = System.Diagnostics.Stopwatch.StartNew();
+            int w = FarW, h = FarH; var px = new Color32[w * h]; _px = px; _farAsked = shot.stamp; var sw = System.Diagnostics.Stopwatch.StartNew();
             var kept = FarDots; float res = Res; var world = MapPaint.World; var isle = MapPaint.Island; _belowAsked = new HashSet<string>(shot.below.Select(q => q.id)); var fresh = shot.below.Where(q => !_below.Contains(q.id)).ToArray();
             _job = Task.Run(() =>
             {
@@ -315,7 +337,7 @@ namespace Together.UI
                 bool off = _has && (Mathf.Abs(c.x - centre.x) > (span - wide) / 2 || Mathf.Abs(c.y - centre.y) > (span - wide) / 2 || span > wide * 3.2f || span < wide);
                 if (!stale && !off) return;
                 var shot = MapPaint.Take(); if (shot == null) return;
-                float s = wide * 1.9f, res = s / N; var px = new Color32[N * N]; _px = px; _c = c; _s = s; _asked = Stamp;
+                float s = wide * 1.9f, res = s / N; var px = new Color32[N * N]; _px = px; _c = c; _s = s; _asked = shot.stamp;
                 _job = Task.Run(() => MapPaint.Paint(shot, c.x - s / 2, c.y - s / 2, res, N, N, px));
             }
             public void Drop() { if (tex != null) UnityEngine.Object.Destroy(tex); tex = null; _has = false; }

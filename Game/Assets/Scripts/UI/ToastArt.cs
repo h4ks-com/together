@@ -12,7 +12,20 @@ namespace Together.UI
         {
             if (_made.TryGetValue(name, out var s) && s != null) return s;
             const int S = 96;
+            _ahead.TryRemove(name, out var px); px ??= Dots(name, S);
             var tex = new Texture2D(S, S, TextureFormat.RGBA32, false) { filterMode = FilterMode.Bilinear, wrapMode = TextureWrapMode.Clamp };
+            tex.SetPixels32(px);
+            tex.Apply();
+            s = Sprite.Create(tex, new Rect(0, 0, S, S), new Vector2(0.5f, 0.5f), 100);
+            _made[name] = s;
+            return s;
+        }
+
+        /// <summary>These will be wanted: worked out on another thread meanwhile.</summary>
+        public static void Ahead(params string[] names) => System.Threading.Tasks.Task.Run(() => { foreach (var n in names) _ahead[n] = Dots(n, 96); });
+        static readonly System.Collections.Concurrent.ConcurrentDictionary<string, Color32[]> _ahead = new System.Collections.Concurrent.ConcurrentDictionary<string, Color32[]>();
+        static Color32[] Dots(string name, int S)
+        {
             var px = new Color32[S * S];
             for (int y = 0; y < S; y++)
                 for (int x = 0; x < S; x++)
@@ -26,11 +39,7 @@ namespace Together.UI
                     }
                     px[y * S + x] = new Color32(255, 255, 255, (byte)(a * 0.25f * 255));
                 }
-            tex.SetPixels32(px);
-            tex.Apply();
-            s = Sprite.Create(tex, new Rect(0, 0, S, S), new Vector2(0.5f, 0.5f), 100);
-            _made[name] = s;
-            return s;
+            return px;
         }
 
         // ---- distances (negative inside), in a square from -1 to 1, y up
@@ -208,7 +217,18 @@ namespace Together.UI
                     big = Cut(big, Or(Circle(x, y, -0.3f, -0.3f, 0.26f), Box(x, y, -0.3f, -0.55f, 0.26f, 0.25f, 0f))); small = Cut(small, Or(Circle(x, y, 0.58f, -0.34f, 0.14f), Box(x, y, 0.58f, -0.55f, 0.14f, 0.21f, 0f)));
                     return Or(big, small);
                 }
+                case "anchor":      // (a harbor: the ring, the stock, the shank, and the arms curving up)
+                {
+                    float d = Or(Ring(x, y, 0, 0.68f, 0.17f, 0.1f), Or(Box(x, y, 0, -0.14f, 0.09f, 0.68f, 0.03f), Box(x, y, 0, 0.3f, 0.42f, 0.085f, 0.05f)));
+                    d = Or(d, Mathf.Max(Ring(x, y, 0, -0.12f, 0.64f, 0.1f), y + 0.24f)); return Or(d, Or(Tri(x, y, -0.92f, -0.3f, -0.64f, 0.06f, -0.4f, -0.3f), Tri(x, y, 0.4f, -0.3f, 0.64f, 0.06f, 0.92f, -0.3f)));
+                }
                 case "stop": return Ring(x, y, 0, 0, 0.6f, 0.2f);
+                case "cloud": return Mathf.Max(Or(Or(Circle(x, y, -0.46f, -0.16f, 0.42f), Circle(x, y, 0.02f, 0.18f, 0.52f)), Or(Circle(x, y, 0.54f, -0.18f, 0.38f), Box(x, y, 0.02f, -0.4f, 0.6f, 0.2f, 0.1f))), -0.56f - y);      // (heaped on top, flat underneath)
+                case "shell":      // (a scallop: a fan of five ribs, narrow at the hinge)
+                {
+                    float a = Mathf.Atan2(x, y + 0.80f), r = Mathf.Sqrt(x * x + (y + 0.80f) * (y + 0.80f)), rib = Mathf.Abs(Mathf.Cos(a * 10.1f)), fan = Mathf.Max(r - 1.50f - 0.10f * rib, (Mathf.Abs(a) - 0.62f) * r), groove = Mathf.Max(r * rib / 10.1f - 0.035f, 0.55f - r);
+                    return Or(Cut(fan, groove), Box(x, y, 0, -0.72f, 0.36f, 0.12f, 0.06f));
+                }
                 default: return Star(x, y, 4, 0.22f);
             }
         }

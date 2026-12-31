@@ -62,6 +62,7 @@ namespace Together.Fly
 
         void LateUpdate()
         {
+            using var tookHere = Hitches.Took("worn things");
             if (placed == null) return;
             if (!Who(out var root, out float charge, out float size, out string look, out float eye))
             {

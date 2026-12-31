@@ -38,7 +38,7 @@ namespace Together.Build
             var made = new List<MeshCollider>();
             foreach (var mf in meshes)
             {
-                var mc = mf.gameObject.AddComponent<MeshCollider>();
+                Together.World.Solids.Now(mf.sharedMesh); var mc = mf.gameObject.AddComponent<MeshCollider>();
                 mc.sharedMesh = mf.sharedMesh;
                 made.Add(mc);
             }

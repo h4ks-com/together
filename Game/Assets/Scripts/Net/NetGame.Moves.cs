@@ -10,7 +10,7 @@ namespace Together.Net
     public partial class NetGame
     {
         const byte MsgMoves = 39;
-        const byte MoveFlop = 1, MoveUp = 2, MoveLanded = 3, MoveHug = 4, MoveLeap = 5, MoveDrone = 6, MoveCraft = 7, MoveClock = 8;
+        const byte MoveFlop = 1, MoveUp = 2, MoveLanded = 3, MoveHug = 4, MoveLeap = 5, MoveDrone = 6, MoveCraft = 7, MoveClock = 8, MoveHaul = 9, MoveThrow = 10, MoveShip = 40;
 
         // ------------------------------------------------------------------ in the movement update
 
@@ -20,7 +20,7 @@ namespace Together.Net
             var (lon, lswing, lside) = h != null ? h.FootNow(false) : default;
             var (ron, rswing, rside) = h != null ? h.FootNow(true) : default;
             bool turned = Quaternion.Angle(_me.Tumble, Quaternion.identity) > 0.2f;
-            _w.Put((byte)((_me.Airborne ? 1 : 0) | (turned ? 2 : 0) | (lon ? 4 : 0) | (ron ? 8 : 0) | (_me.Down ? 16 : 0) | (_me.Swimming ? 32 : 0) | (_me.Aboard != null ? 64 : 0)));
+            _w.Put((byte)((_me.Airborne ? 1 : 0) | (turned ? 2 : 0) | (lon ? 4 : 0) | (ron ? 8 : 0) | (_me.Down ? 16 : 0) | (_me.Swimming ? 32 : 0) | (_me.Aboard != null ? 64 : 0) | (_me.Carried ? 128 : 0)));
             if (_me.Airborne) _w.Put((byte)Mathf.RoundToInt(_me.Tuck * 255));
             if (turned) { var q = _me.Tumble; foreach (float f in new[] { q.x, q.y, q.z, q.w }) _w.Put((short)Mathf.RoundToInt(f * 32000)); }
             if (lon) { _w.Put((sbyte)Mathf.RoundToInt(lswing)); _w.Put((sbyte)Mathf.RoundToInt(lside)); }
@@ -34,6 +34,7 @@ namespace Together.Net
             p.airborne = (bits & 1) != 0;
             p.down = (bits & 16) != 0;
             p.swimming = (bits & 32) != 0;
+            p.carried = (bits & 128) != 0;      // (by the air of the sky town)
             p.tuck = p.airborne ? r.GetByte() / 255f : 0f;
             p.tumble = Quaternion.identity;
             if ((bits & 2) != 0)
@@ -87,7 +88,24 @@ namespace Together.Net
             _client.SendToOthers(_w, DeliveryMethod.Unreliable);
         }
 
+        /// <summary>News of a ship (Ships/Ship.cs), to everybody else.</summary>
+        public void ShipNews(byte what, string key, System.Action<NetDataWriter> write) { if (!Begin(MoveShip)) return; _w.Put(what); _w.Put(key); write?.Invoke(_w); _client.SendToOthers(_w, DeliveryMethod.ReliableOrdered); }
         public void ClockIs(double t) { if (!Begin(MoveClock)) return; _w.Put(t); _client.SendToOthers(_w, DeliveryMethod.Unreliable); }
+
+        /// <summary>I pull myself up over an edge, that way.</summary>
+        public void Hauled(Vector3 edge, Vector3 way, float takes)
+        {
+            if (_myBody != null) _myBody.Haul(edge, way, takes); if (!Begin(MoveHaul)) return;
+            _w.Put(edge.x); _w.Put(edge.y); _w.Put(edge.z); _w.Put((short)Mathf.RoundToInt(Mathf.Atan2(way.x, way.z) * Mathf.Rad2Deg * 100)); _w.Put((byte)Mathf.Clamp(Mathf.RoundToInt(takes * 50), 1, 255));
+            _client.SendToOthers(_w, DeliveryMethod.ReliableOrdered);
+        }
+
+        /// <summary>I have thrown something out of this hand, this fast: my arm goes on after it, in everybody's game.</summary>
+        public void Threw(bool right, Vector3 v)
+        {
+            if (_myBody != null) _myBody.Threw(right, v); if (v.sqrMagnitude < 4f || !Begin(MoveThrow)) return;
+            _w.Put(right); _w.Put(S8(v.x * 8f)); _w.Put(S8(v.y * 8f)); _w.Put(S8(v.z * 8f)); _client.SendToOthers(_w, DeliveryMethod.ReliableOrdered);
+        }
 
         public void GotUp() { if (Begin(MoveUp)) _client.SendToOthers(_w, DeliveryMethod.ReliableOrdered); }
 
@@ -203,6 +221,14 @@ namespace Together.Net
                     Together.Fly.Drone.Hear(from, _names.TryGetValue(from, out var whose) ? whose : "somebody", state, at, q.normalized, look, yaw);
                     break;
                 }
+                case MoveHaul:
+                {
+                    var edge = new Vector3(r.GetFloat(), r.GetFloat(), r.GetFloat()); float yaw = r.GetShort() / 100f, takes = r.GetByte() / 50f;
+                    if (body != null) body.Haul(edge, Quaternion.Euler(0, yaw, 0) * Vector3.forward, takes);
+                    break;
+                }
+                case MoveThrow: { bool right = r.GetBool(); var v = new Vector3(r.GetSByte(), r.GetSByte(), r.GetSByte()) / 8f; if (body != null) body.Threw(right, v); break; }
+                case MoveShip: Together.Ships.Ship.Heard(from, r); break;
                 case MoveCraft: Together.Fly.Craft.Heard(r.GetString(80), r); break;
                 case MoveClock: if (from == RelayProtocol.HostId) Together.Fly.Craft.ClockHeard(r.GetDouble()); break;
                 case MoveUp:

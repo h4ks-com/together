@@ -45,7 +45,7 @@ namespace Together.Town
         static void Save()
         {
             if (!HouseLayout.SaveEnabled || _path == null) return;
-            try { File.WriteAllText(_path + ".new", ToJson(Now)); if (File.Exists(_path)) File.Replace(_path + ".new", _path, _path + ".old"); else File.Move(_path + ".new", _path); }
+            using var savingHere = Hitches.Took("saving", "the island"); try { File.WriteAllText(_path + ".new", ToJson(Now)); if (File.Exists(_path)) File.Replace(_path + ".new", _path, _path + ".old"); else File.Move(_path + ".new", _path); }
             catch (Exception e) { Debug.LogWarning("[Town] couldn't save what was changed on the island: " + e.Message); }
         }
 
@@ -67,7 +67,7 @@ namespace Together.Town
             var o = new Doc { paving = d.paving };
             foreach (var kv in d.things)
             {
-                string id = kv.Key; var w = kv.Value.was;
+                string id = kv.Key; var w = kv.Value.was; if (id.StartsWith("green-")) { o.things[id] = new Entry { was = w, b = kv.Value.b?.Copy(), p = kv.Value.p?.Copy() }; continue; }      // (known by its place, and put out later: Also)
                 if (w != null)
                 {
                     bool same = _b.TryGetValue(id, out var b) ? b.style.ToString() == w.kind && Mathf.Abs(b.x - w.x) + Mathf.Abs(b.y - w.y) < 0.5f : _p.TryGetValue(id, out var p) && p.kind == w.kind && Mathf.Abs(p.x - w.x) + Mathf.Abs(p.y - w.y) < 0.5f;
@@ -120,8 +120,13 @@ namespace Together.Town
             if (bs.Count > 0) t.SetBuildings(bs); else if (many) t.WalksChanged();
             bool paved = d.paving.Count != Now.paving.Count || d.paving.Where((s, i) => !s.Same(Now.paving[i])).Any();
             if (paved) { t.Plan.strips.RemoveAll(s => s.top); t.Plan.strips.AddRange(d.paving); t.Pave(d.paving.Count == Now.paving.Count + 1 && d.paving.Take(Now.paving.Count).Zip(Now.paving, (x, y) => x.Same(y)).All(x => x) ? d.paving.Last() : (TownPlan.Strip?)null); }
-            Now = d;
+            Now = d; Together.World.Vistas.CityEdited();
         }
+        /// <summary>The city's buildings (its things) as they came, whatever was made of them since.</summary>
+        public static List<TownPlan.Building> Came(List<TownPlan.Building> now) { var l = new List<TownPlan.Building>(now.Count); foreach (var b in now) if (!Now.things.ContainsKey(b.id)) l.Add(b); foreach (var id in Now.things.Keys) if (_b.TryGetValue(id, out var b)) l.Add(b); return l; }
+        public static List<TownPlan.Prop> Came(List<TownPlan.Prop> now) { var l = new List<TownPlan.Prop>(now.Count); foreach (var p in now) if (!Now.things.ContainsKey(p.id)) l.Add(p); foreach (var id in Now.things.Keys) if (_p.TryGetValue(id, out var p)) l.Add(p); return l; }
+        /// <summary>Another thing that came with the city (a bench of its gardens, put out later than the rest). True: it stands there still as it came.</summary>
+        public static bool Also(TownPlan.Prop p) { _p[p.id] = p; return !Now.things.ContainsKey(p.id); }
 
         // ------------------------------------------------------------------ in a room
 

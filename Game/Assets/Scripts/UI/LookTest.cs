@@ -18,7 +18,7 @@ namespace Together.UI
         int _bad;
         void Say(bool ok, string s) { if (!ok) _bad++; Debug.Log($"[UiTest] {(ok ? "ok" : "WRONG")}: {s}"); }
 
-        // Tab raises and lowers the phone as well as P (her ask of 2026-12-24); in a paint fight Tab is the scores
+        // Tab raises and lowers the phone as well as P (asked for on 2026-12-24); in a paint fight Tab is the scores
         void PhoneKeys()
         {
             var tab = Together.Player.Controls.Bind.K(UnityEngine.InputSystem.Key.Tab);

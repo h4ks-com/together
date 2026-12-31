@@ -177,7 +177,7 @@ namespace Together.Build
         /// <summary>Sets off for their place at a wedding and stays there. False: there is no way there on foot.</summary>
         public bool Attend(Vector3 at, Vector3 look, float seconds)
         {
-            if (!Present || _atTable || OutThere) return false;
+            if (!Present || _atTable || OutThere || _far != null) return false;
             if (UnityEngine.AI.NavMesh.SamplePosition(at, out var floor, 3f, UnityEngine.AI.NavMesh.AllAreas)) at = floor.position;      // (where they can really stand)
             if (FlatDistance(_pos, at) > 0.6f && !HandGo(at, look, false, "a wedding")) return false;
             _riteAt = at; _riteUntil = Time.time + seconds; _quietArrival = true; _lookAfter = look;

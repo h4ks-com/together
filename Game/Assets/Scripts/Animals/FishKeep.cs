@@ -184,7 +184,7 @@ namespace Together.Animals
         void Save()
         {
             if (Wildlife.Testing || !Kitchen.Decides) return;
-            try { var s = new Saved(); foreach (var kv in _homes) if (kv.Value.Count > 0) s.homes.Add(new Entry { key = kv.Key, fish = kv.Value }); s.ponds.AddRange(_ponds); File.WriteAllText(PathOf, JsonUtility.ToJson(s)); }
+            using var savingHere = Hitches.Took("saving", "the fish"); try { var s = new Saved(); foreach (var kv in _homes) if (kv.Value.Count > 0) s.homes.Add(new Entry { key = kv.Key, fish = kv.Value }); s.ponds.AddRange(_ponds); File.WriteAllText(PathOf, JsonUtility.ToJson(s)); }
             catch (Exception e) { Debug.LogWarning("[Fish] could not write fishkeep.json: " + e.Message); }
         }
 
@@ -408,7 +408,8 @@ namespace Together.Animals
 
         // ------------------------------------------------------------------ every frame: who decides, and the swimming
         float _nextScan;
-        void Update()
+        void Update() { using (Hitches.Took("fish")) Every(); }
+        void Every()
         {
             var net = NetGame.Instance;
             if (_net == null && net != null) { _net = net; net.EnvelopeReceived += OnEnvelope; net.PlayerJoined += (id, _) => { if (net.IsHost) Changed(id); }; }

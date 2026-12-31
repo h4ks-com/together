@@ -58,7 +58,8 @@ Shader "Together/Sky"
                 s.cloudColor = _CloudColor.rgb; s.cloudShade = _CloudShade.rgb; s.cityNear = _CityNear.rgb; s.cityFar = _CityFar.rgb; s.windowColor = _WindowColor.rgb;
                 s.sunDir = _SunDir.xyz; s.sunSize = _SunSize; s.cloudAmount = _CloudAmount; s.windowLit = _WindowLit; s.stars = _Stars;
                 s.aloft = _TgAloft; s.island = _TgIsland; s.anime = _TgSkyAnime;
-                return half4(tgSkyColour(s, normalize(input.dir), true, _Time.y), 1);
+                float3 d = normalize(input.dir); float px = max(length(ddx(d)), length(ddy(d)));      // (how wide a pixel is here, for the stars)
+                return half4(tgSafe(tgSkyDrawn(s, d, true, _Time.y, px, true)), 1);
             }
             ENDHLSL
         }

@@ -101,9 +101,9 @@ jobs:
       - name: Paint the town's surfaces (Art/town/skins.js)
         run: |
           n=$(ls Art/town/skins/*_a.png 2>/dev/null | wc -l)
-          if [ "$n" -lt 14 ]; then node Art/town/skins.js; fi
+          if [ "$n" -lt 19 ]; then node Art/town/skins.js; fi
           n=$(ls Art/town/skins/*_a.png 2>/dev/null | wc -l)
-          [ "$n" -ge 14 ] || { echo "::error::only $n of the town's surfaces were painted"; exit 1; }
+          [ "$n" -ge 19 ] || { echo "::error::only $n of the town's surfaces were painted"; exit 1; }
           echo "$n surfaces"
       # the helpers are kept between builds and only fetched again when the script that fetches them changes
       - name: Restore the bundled helper programs

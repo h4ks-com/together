@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Together.Moving;
 using Together.Player;
 using Together.World;
 using UnityEngine;
@@ -18,7 +19,8 @@ namespace Together.Build
         public float WingsOut { get; private set; }
         public float NeedleAt { get; private set; }
 
-        float _vy, _beat, _effort, _flapWas;
+        float _vy, _beat, _effort, _flapWas, _vyWas;
+        Ease01 _spread; Spring _flare, _press;      // (its wings held up and cupped to set down; how hard the air pushes them up)
         bool _pedalling;
         Fan _wingL, _wingR, _tail;
         Links _chain, _chain2;
@@ -29,12 +31,12 @@ namespace Together.Build
         /// <summary>What is under this spot, however far down: ground, a roof, water.</summary>
         public float Under(Vector3 at)
         {
-            int n = Physics.RaycastNonAlloc(at + Vector3.up * 0.7f, Vector3.down, _below, 400f, ~0, QueryTriggerInteraction.Ignore);
+            int n = Physics.RaycastNonAlloc(at + Vector3.up * 0.7f, Vector3.down, _below, Together.Fly.Heights.Look, ~0, QueryTriggerInteraction.Ignore);
             float y = float.MinValue;
             for (int i = 0; i < n; i++) if (_below[i].point.y > y && !Ignored(_below[i].collider)) y = _below[i].point.y;
             var p = at; if (y > float.MinValue && p.y - y > 3.5f) p.y = y + 1f;
             if (Water.Over(p, out float s, out _) && s > y && s < at.y + 0.7f) y = s;
-            return y > float.MinValue ? y : at.y;
+            return y > float.MinValue ? y : Together.Fly.Heights.Land(at);
         }
 
         void SetFly()
@@ -70,26 +72,30 @@ namespace Together.Build
             bool up = mine && Me != null ? Me.Flying : Gap > (InAir ? 0.12f : 0.4f);
             if (wheeled) up = false;
             InAir = up;
-            WingsOut = Mathf.MoveTowards(WingsOut, up ? 1f : 0f, dt / (up ? 0.6f : 1.1f));
+            WingsOut = _spread.To(up ? 1f : 0f, up ? 0.8f : 1.2f, dt);
             _pedalling = up && (mine && Me != null ? Me.FlyPedalling : _vy > -0.45f);
             _effort = Mathf.Lerp(_effort, _pedalling ? 1f + Mathf.Clamp(_vy, 0, 3f) * 0.15f : 0f, 1f - Mathf.Exp(-5f * dt));
             _beat = Mathf.Lerp(_beat, _pedalling ? 1f : 0.06f, 1f - Mathf.Exp(-3.5f * dt));
             if (up) _crank += _effort * 1.15f * 360f * dt;
+            float pull = Mathf.Clamp((_vy - _vyWas) / dt, -8f, 8f) + (1f / Mathf.Max(0.6f, Mathf.Cos(_roll * Mathf.Deg2Rad)) - 1f) * 9.81f; _vyWas = _vy;
+            _press.To(up ? pull : 0, 1.6f, 0.6f, dt);
+            _flare.To(up ? Mathf.InverseLerp(2.6f, 0.5f, Gap) * Mathf.InverseLerp(-0.25f, -0.9f, _vy) : 0, 1.1f, 0.8f, dt);
         }
 
         /// <summary>After it is in its place: wings, tail and chains.</summary>
         void FlyPieces(bool wheeled)
         {
-            float ph = _crank * Mathf.Deg2Rad, open = Mathf.SmoothStep(0, 1, WingsOut);
-            float flap = Mathf.Lerp(9f, 14f, 1f - _beat) + 27f * _beat * Mathf.Sin(ph);
-            float bend = 0.26f * _beat * Mathf.Cos(ph) - 0.05f;
+            float ph = _crank * Mathf.Deg2Rad, open = WingsOut;
+            float flap = Mathf.Lerp(9f, 14f, 1f - _beat) + 27f * _beat * Mathf.Sin(ph) + Mathf.Clamp(_press.x * 0.8f, -4f, 6f) + _flare.x * 9f;
+            float bend = 0.26f * _beat * Mathf.Cos(ph) - 0.05f - Mathf.Clamp(_press.x * 0.012f, -0.05f, 0.09f);      // (pulled up or round a bend, the tips go up)
+            float late = Mathf.Clamp(_lean.v * 0.07f, -7f, 7f);      // (going over into a bend, each wing comes a moment after the frame)
             var cam = Camera.main;
             float far = cam != null ? (cam.transform.position - transform.position).sqrMagnitude : 0;
             if (far < 180f * 180f)
             {
-                var wl = Quaternion.AngleAxis(-flap, _fwd); var wr = Quaternion.AngleAxis(flap, _fwd);
-                _wingL?.Pose(open, wl, bend, 0.09f); _wingR?.Pose(open, wr, bend, 0.09f);
-                _tail?.Pose(open, Quaternion.AngleAxis(-_steer * 0.9f, _fwd) * Quaternion.AngleAxis(Mathf.Clamp(_vy * 5f, -14f, 14f), _right), 0, 0.03f);
+                var wl = Quaternion.AngleAxis(-(flap + late), _fwd); var wr = Quaternion.AngleAxis(flap - late, _fwd);
+                _wingL?.Pose(open, wl, bend - late * 0.008f, 0.09f + _flare.x * 0.05f); _wingR?.Pose(open, wr, bend + late * 0.008f, 0.09f + _flare.x * 0.05f);
+                _tail?.Pose(open, Quaternion.AngleAxis(-_steer * 0.9f, _fwd) * Quaternion.AngleAxis(Springs.Soft(_vy * 5f, 14f) - _flare.x * 12f, _right), 0, 0.03f);
             }
             if (far < 16f * 16f) { _chain?.Run(_crank); _chain2?.Run(_crank); }
             // a beat is heard on every stroke down, and the air going by
@@ -130,7 +136,7 @@ namespace Together.Build
 
         void FlyPark()
         {
-            InAir = false; WingsOut = 0; _vy = _effort = 0; _beat = 0.06f; Gap = 0; NeedleAt = 0;
+            InAir = false; WingsOut = 0; _spread.Set(0); _flare.Set(0); _press.Set(0); _vyWas = 0; _vy = _effort = 0; _beat = 0.06f; Gap = 0; NeedleAt = 0;
             _wingL?.Shut(); _wingR?.Shut(); _tail?.Shut();
             if (_wind != null) _wind.Stop();
         }
@@ -138,7 +144,7 @@ namespace Together.Build
         /// <summary>The needle on the gauge: a tick for every ten metres.</summary>
         Quaternion Needle(float dt)
         {
-            NeedleAt = Mathf.Lerp(NeedleAt, Mathf.Clamp(Gap, 0, 104f) + (InAir ? Mathf.Sin(Time.time * 23f) * 0.15f : 0), 1f - Mathf.Exp(-5f * dt));
+            NeedleAt = Mathf.Lerp(NeedleAt, Mathf.Clamp(Gap, 0, 104f) + (InAir ? Mathf.Sin(Time.time * 1.7f) * 0.25f : 0), 1f - Mathf.Exp(-5f * dt));
             return _marks.TryGetValue("dial", out var d) && _marks.TryGetValue("dial_out", out var o) ? Quaternion.AngleAxis(NeedleAt * 2.7f, (o - d).normalized) : Quaternion.identity;
         }
 

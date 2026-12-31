@@ -20,7 +20,7 @@ namespace Together.Player
         /// <summary>Counts up whenever what I wear changes (WearHub tells the others).</summary>
         public int WearChanges { get; private set; }
 
-        public bool HasOn(string id) { for (int i = 0; i < _wear.Count; i++) if (_wear[i] != null && _wear[i].kind != null && _wear[i].kind.id == id) return true; return false; }
+        public bool HasOn(string id) { if (id == Wearables.RedCap) return RedCap; for (int i = 0; i < _wear.Count; i++) if (_wear[i] != null && _wear[i].kind != null && _wear[i].kind.id == id) return true; return false; }
         public bool HasOn(Wearable w) => w != null && _wear.Contains(w);
         /// <summary>I have it on and its power may be used (not during a paint fight).</summary>
         public bool Wears(string id) => !Wearables.Banned && HasOn(id);
@@ -52,7 +52,10 @@ namespace Together.Player
         /// <summary>The key that takes shoes off takes the last of these off, one at each press.</summary>
         bool TakeWearOff()
         {
-            if (_wear.Count == 0) return false; string why = TakeOff(_wear[_wear.Count - 1]);
+            if (RedCap) { Cap(false); return true; }
+            if (_wear.Count == 0) return false; var last = _wear[_wear.Count - 1]; string why = TakeOff(last);
+            // (taken off in deep water it would lie somewhere at the bottom of the sea: into the inventory with it)
+            if (why == null && Swimming && !aiDriven && last != null && last.placed != null) { string name = last.kind != null ? Wearables.The(last.kind) : "it"; if (Inventory.PutIn(last.placed) == null) UI.Toasts.Say("hand", $"{Inventory.Cap(name)} is in your inventory.", "wear"); }
             if (why != null && Time.time > _wearToldAt) { _wearToldAt = Time.time + 3f; UI.Toasts.Say("star", "There isn't room here to be your own size. Step out into the open first.", "wear"); }
             return true;
         }
@@ -80,8 +83,10 @@ namespace Together.Player
 
         /// <summary>The springheel boots: how many times as fast I leave the ground (as high: the square of it).</summary>
         float WearJump => Wears(Wearables.Boots) ? Mathf.Sqrt(Wearables.JumpTimes) : 1f;
-        /// <summary>The mermaid's pearl: how many times as fast I swim.</summary>
-        float WearSwim => Wears(Wearables.Pearl) ? Wearables.SwimTimes : 1f;
+        /// <summary>One of the tails from Undertow is on me.</summary>
+        public bool Tailed => !Wearables.Banned && WornAt("legs") != null;
+        /// <summary>The mermaid's pearl, a tail: how many times as fast I swim.</summary>
+        float WearSwim { get { bool pearl = Wears(Wearables.Pearl); return Tailed ? pearl ? Wearables.TailPearlTimes : Wearables.TailTimes : pearl ? Wearables.SwimTimes : 1f; } }
         /// <summary>The pixie brooch: the size I am with no mushroom in me.</summary>
         float WearSize => Wears(Wearables.Brooch) ? Wearables.PixieSize : 1f;
         /// <summary>Looking through the hawk-eye goggles now (the wheel is theirs meanwhile), and how many times nearer.</summary>
@@ -103,8 +108,8 @@ namespace Together.Player
         /// <summary>The power the POWER key uses now.</summary>
         public string Power => _power != null && HasOn(_power) ? _power : null;
 
-        string _power; float _blinkNext = -9f, _recallNext = -9f, _thunderNext = -9f, _powerDownAt = -1f, _zoomFov, _pondSkip, _pondRing, _geckoPush, _geckoRest, _geckoPhase, _trailAsked = -9f;
-        bool _powerFired, _marked, _markRead, _scarfed, _gecko, _geckoHands; Vector3 _mark, _geckoN; float _markYaw; int _trailNo = -1;
+        string _power; float _blinkNext = -9f, _recallNext = -9f, _thunderNext = -9f, _powerDownAt = -1f, _zoomFov, _pondSkip, _pondRing, _geckoPush, _geckoRest, _geckoOut, _trailAsked = -9f;
+        bool _powerFired, _marked, _markRead, _scarfed, _gecko; Vector3 _mark, _geckoN; float _markYaw; int _trailNo = -1;
         static readonly Collider[] WearHits = new Collider[24];
 
         /// <summary>Seconds until this one's power can be used again (0: now).</summary>
@@ -172,7 +177,7 @@ namespace Together.Player
             }
             if (first == null) { _power = null; if (WearZooming) ZoomOff(); return; }
             if (chosen == null) { chosen = first; _power = first.kind.id; }
-            bool busy = HandsHeld || BuildMode.Active || PointerMode;      // (the power key is the left hand's key while the hands are used)
+            bool busy = HandsHeld || BuildMode.Active || PointerMode || Aboard is Together.Ships.Ship && AtHelm;      // (the power key is the left hand's key while the hands are used)
             if (!busy && Controls.Down("next_power"))
             {
                 chosen = next ?? first; _power = chosen.kind.id; if (WearZooming) ZoomOff(); _powerDownAt = -1f;
@@ -451,16 +456,25 @@ namespace Together.Player
             var p = col.GetComponentInParent<Placed>(); if (p != null && !Hands.IsHeavy(p.Bounds)) return false;
             return true;
         }
+        /// <summary>Would I be in something, standing there?</summary>
+        bool Tight(Vector3 at)
+        {
+            float s = Size, r = _cc.radius * s, h = Mathf.Max(_cc.height * s, 2.2f * r); var c = at + _cc.center * s; var held = Hands.Instance != null ? Hands.Instance.Held : null;
+            foreach (var q in Physics.OverlapCapsule(c + Vector3.up * (h / 2 - r), c - Vector3.up * (h / 2 - r - 0.08f * s), r * 0.92f, ~0, QueryTriggerInteraction.Ignore)) if (!q.transform.IsChildOf(transform) && (held == null || !q.transform.IsChildOf(held.transform))) return true;
+            return false;
+        }
+        Vector3 _geckoAt; float _geckoDeep;
+        /// <summary>On a wall by the gloves: where it is before my chest, which way it faces, and how much further in it is at my feet.</summary>
+        internal bool OnWall(out Vector3 at, out Vector3 n, out float deeper) { at = _geckoAt; n = _geckoN; deeper = _geckoDeep; return _gecko && _geckoAt != Vector3.zero; }
         void GeckoOff()
         {
-            _gecko = false; _geckoPush = 0;
-            if (_geckoHands) { _geckoHands = false; Hands.ToolRight = Hands.ToolLeft = null; Hands.ToolGrip = Hands.ToolLeftGrip = 0.85f; }
+            _gecko = false; _geckoPush = 0; _geckoOut = 0; _geckoAt = Vector3.zero;
         }
         void Gecko(bool active, ref Vector3 wish)
         {
             float dt = Time.deltaTime, s = Size, r = _cc.radius * s;
             bool handsFree = Games.Holder.Current == null && (Hands.Instance == null || Hands.Instance.Held == null) && !HandsHeld && Charge <= 0f;
-            if (!Wears(Wearables.Gecko) || !handsFree || OnPogo) { if (_gecko) GeckoOff(); return; }
+            if (!Wears(Wearables.Gecko) || !handsFree || OnPogo || OnLadder != null) { if (_gecko) GeckoOff(); return; }
             var t = transform; Vector3 chest = t.position + Vector3.up * 1.0f * s, feetUp = t.position + Vector3.up * 0.22f * s, brow = t.position + Vector3.up * 1.5f * s;
             float reach = r + 0.38f * s;
             if (!_gecko)
@@ -468,11 +482,11 @@ namespace Together.Player
                 var go = wish.sqrMagnitude > 0.04f ? (Quaternion.Euler(0, MoveYaw, 0) * wish).normalized : Vector3.zero;
                 bool into = Time.time > _geckoRest && go != Vector3.zero && WallAt(chest, go, reach, out var w) && Vector3.Dot(go, -Flat(w.normal).normalized) > 0.5f && WallAt(brow, -Flat(w.normal).normalized, reach + 0.15f * s, out _);
                 _geckoPush = into ? _geckoPush + dt : 0f; if (!into || _geckoPush < 0.22f) return;
-                WallAt(chest, go, reach, out var start); _geckoN = Flat(start.normal).normalized; _gecko = true; _geckoPush = 0; _geckoPhase = 0;
+                WallAt(chest, go, reach, out var start); _geckoN = Flat(start.normal).normalized; _gecko = true; _geckoPush = 0;
                 StopTumbling(); _fall = 0; _velocity = Vector3.zero; Debug.Log($"[Wear] onto a wall at {t.position}");
             }
             // still a wall in front of my chest or my feet?
-            bool atChest = WallAt(chest, -_geckoN, reach + 0.2f * s, out var hc), atFeet = WallAt(feetUp, -_geckoN, reach + 0.2f * s, out var hf);
+            bool atChest = WallAt(chest, -_geckoN, reach + 0.2f * s + _geckoOut, out var hc), atFeet = WallAt(feetUp, -_geckoN, reach + 0.2f * s + _geckoOut, out var hf);
             float up = Mathf.Clamp(wish.z / Mathf.Max(walkSpeed * Pace, 0.01f), -1f, 1f), side = Mathf.Clamp(wish.x / Mathf.Max(walkSpeed * Pace, 0.01f), -1f, 1f);
             bool jump = Time.time - _jumpAsked < Mathf.Max(0.05f, dt * 1.5f), drop = aiDriven ? aiRise < -0.1f : active && Controls.Held("dive");
             if (jump)      // off the wall, backwards and up
@@ -489,15 +503,20 @@ namespace Together.Player
             var along = Vector3.Cross(Vector3.up, -_geckoN);      // my right as I face the wall
             float speed = Wearables.ClimbSpeed * Pace;
             var want = along * side * speed * 0.8f - _geckoN * (Mathf.Max(0f, hitNow.distance - r * 0.2f) > 0.12f * s ? 1.2f : 0.25f);
+            // a ledge over my head (a sill, a string of stones, a gutter): out along under it, up past its edge, and in again above it
+            if (up > 0.05f)
+            {
+                var here = t.position + Vector3.up * 0.16f * s; float off = Mathf.Max(0, hitNow.distance + 0.1f * Mathf.Min(s, 1f) - r);      // (how far my front is from the wall)
+                if (Tight(here)) { for (float d = 0.1f; d <= 1.2f - off / s; d += 0.1f) if (!Tight(t.position + _geckoN * (d * s)) && !Tight(here + _geckoN * (d * s))) { _geckoOut = 1.3f * s; want = along * side * speed * 0.8f + _geckoN * speed; up = 0; break; } }
+                else if (_geckoOut > 0 && off > 0.04f * s && Tight(here - _geckoN * Mathf.Min(0.14f * s, off * 0.6f))) want = along * side * speed * 0.8f;
+                else if (off < 0.12f * s) _geckoOut = 0;
+            }
             wish = Quaternion.Inverse(Quaternion.Euler(0, MoveYaw, 0)) * want;
             _fall = up * speed + Gravity * dt;      // (JumpStep takes gravity off again: so this is the speed I go up the wall)
             if (_cc.isGrounded && up <= 0f) _fall = -1f;
             Airborne = false; _spin = Vector3.zero; AirJumped = 0;
-            // hands on the wall, one after the other
-            _geckoPhase += (Mathf.Abs(up) + Mathf.Abs(side) * 0.7f) * dt * 5.2f; _geckoHands = true; Hands.ToolGrip = Hands.ToolLeftGrip = 0.12f;
-            var wallAt = chest - _geckoN * (hitNow.distance + 0.02f);
-            Hands.ToolRight = wallAt + along * 0.2f * s + Vector3.up * (0.42f + 0.16f * Mathf.Sin(_geckoPhase)) * s;
-            Hands.ToolLeft = wallAt - along * 0.2f * s + Vector3.up * (0.42f - 0.16f * Mathf.Sin(_geckoPhase)) * s;
+            // hands and feet on the wall, one pair after the other (AvatarBody.Cling)
+            _geckoAt = hitNow.point; _geckoDeep = atChest && atFeet ? Mathf.Clamp(Vector3.Dot(hc.point - hf.point, _geckoN), -0.25f, 0.25f) : 0f;
         }
 
         // ------------------------------------------------------------------ pond-skater sandals

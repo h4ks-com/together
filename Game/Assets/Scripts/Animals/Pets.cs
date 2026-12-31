@@ -17,6 +17,7 @@ namespace Together.Animals
     /// sends them out to find somebody (Pets.Find.cs).
     /// My game moves mine and tells everyone else where they are.
     /// </summary>
+    [DefaultExecutionOrder(5)]      // (after I have moved: what flies with me goes by where I am this very frame)
     public partial class Pets : MonoBehaviour
     {
         public static Pets One { get; private set; }
@@ -37,13 +38,16 @@ namespace Together.Animals
             public bool home;
             /// <summary>It waits in another world than the one I am in: it is there, not here.</summary>
             [NonSerialized] public bool away;
-            [NonSerialized] public Creature body; [NonSerialized] public Vector3 pos; [NonSerialized] public float yaw, still, happy; [NonSerialized] public byte state; [NonSerialized] public bool put; [NonSerialized] public Bird bird; [NonSerialized] public Crossing sea; [NonSerialized] public Below below; [NonSerialized] public float spin;
+            [NonSerialized] public Creature body; [NonSerialized] public Vector3 pos; [NonSerialized] public float yaw, still, happy; [NonSerialized] public byte state; [NonSerialized] public bool put; [NonSerialized] public Bird bird; [NonSerialized] public Crossing sea; [NonSerialized] public Below below; [NonSerialized] public float spin, go, hop; [NonSerialized] public Vector3 hopFrom; [NonSerialized] public byte place, placed;      // (0 on its own feet, 1 on a seat of my ride, 2 on its deck, 3 in what carries me)
+           
             /// <summary>Sent out to find somebody (Pets.Find.cs): the search it is on, and how it is getting on.</summary>
             [NonSerialized] public Hunt hunt; [NonSerialized] public Scout scout;
             /// <summary>At home: where it is wandering to, or how it is resting (Pets.Home.cs).</summary>
             [NonSerialized] public Roam roam;
             /// <summary>Told to make all the noise it can, and near enough to the one it was sent after to do it.</summary>
             [NonSerialized] public bool rowdy;
+            /// <summary>How much of my own way it is taken along as I fly (0 to 1).</summary>
+            [NonSerialized] public float with;
         }
         [Serializable] class Saved { public List<Pet> pets = new List<Pet>(); }
         static Saved _saved;
@@ -129,7 +133,7 @@ namespace Together.Animals
 
         // ------------------------------------------------------------------ the way I went
         readonly List<Vector3> _trail = new List<Vector3>();
-        Vector3 _lastMe; float _mySpeed, _aloft, _myUp;
+        Vector3 _lastMe; float _mySpeed, _aloft, _myUp; Vector3 _myStep;
         static bool InLift(FirstPersonController me)
         {
             var at = me.transform.position;
@@ -144,8 +148,12 @@ namespace Together.Animals
         void Trail(FirstPersonController me, float dt)
         {
             var at = me.transform.position;
-            _mySpeed = Mathf.Lerp(_mySpeed, (at - _lastMe).magnitude / Mathf.Max(dt, 1e-4f), 1f - Mathf.Exp(-6f * dt));
-            var went = (at - _lastMe) / Mathf.Max(dt, 1e-4f); _myVel = went.sqrMagnitude > 60f * 60f ? Vector3.zero : Vector3.Lerp(_myVel, went, 1f - Mathf.Exp(-6f * dt)); _lastMe = at;
+            // (by the time that has really gone by: when the game stops for a moment I am as much further on as that took,
+            // and going by a shorter time made that look like a leap and forgot how fast I was)
+            float real = Mathf.Max(Time.deltaTime, 1e-4f); var step = at - _lastMe; float gone = step.magnitude; _lastMe = at;
+            bool put = gone > 3f && gone > Mathf.Max(60f, _mySpeed * 3f) * real + 1f;      // (I was put somewhere else: nobody flies that fast)
+            _myStep = put ? Vector3.zero : step; var went = _myStep / real;
+            _mySpeed = Mathf.Lerp(_mySpeed, went.magnitude, 1f - Mathf.Exp(-6f * real)); _myVel = Vector3.Lerp(_myVel, went, 1f - Mathf.Exp(-6f * real));
             if (_trail.Count == 0 || (_trail[_trail.Count - 1] - at).sqrMagnitude > 0.3f * 0.3f) { _trail.Add(at); if (_trail.Count > 500) _trail.RemoveRange(0, 100); }
             if (_trail.Count > 0 && (_trail[_trail.Count - 1] - at).sqrMagnitude > 30f * 30f) { _trail.Clear(); _trail.Add(at); }      // (I was put somewhere else)
             bool floor = FloorBelow(at + Vector3.up * 0.3f, 1.1f, me.transform, out _);
@@ -191,7 +199,8 @@ namespace Together.Animals
 
         static string Model(Placed p) { if (p == null || p.catalogueId == null) return ""; int cut = p.catalogueId.IndexOfAny(new[] { '@', '#', '~' }); return cut < 0 ? p.catalogueId : p.catalogueId.Substring(0, cut); }
 
-        void Update()
+        void Update() { using (Hitches.Took("pets")) Every(); }
+        void Every()
         {
             var net = NetGame.Instance; var me = Media.Radio.LocalPlayer();
             if (net == null || me == null) { foreach (var p in Mine) if (p.body != null) { Destroy(p.body.gameObject); p.body = null; p.put = false; } ClearOthers(); _trail.Clear(); ForgetHunts(); _homeFrom = -1f; return; }
@@ -199,7 +208,7 @@ namespace Together.Animals
             string world = TestWorld ?? World(net) ?? _world;
             if (world != _world) { string was = _world; _world = world; WorldChanged(was); }
             if (_homeFrom < 0f) _homeFrom = Time.time + HomeAfter;
-            Trail(me, dt); BirdsLook(me, dt); HuntsTick(me, net, dt); HomeTick(dt); ErrandsTick();
+            Trail(me, dt); ShipLook(me, dt); BirdsLook(me, dt); HuntsTick(me, net, dt); HomeTick(dt); ErrandsTick();
             string shoes = me.Feet != null ? Model(me.Feet.placed) : "", wings = me.Worn != null ? Model(me.Worn.placed) : "";
             string gloves = me.Gloved != null ? Model(me.Gloved.placed) : "";
             if (shoes != _shoes || wings != _wings || gloves != _gloves) { _shoes = shoes; _wings = wings; _gloves = gloves; _version++; }
@@ -223,9 +232,18 @@ namespace Together.Animals
                 }
                 p.body.called = p.name; p.body.Wear(_shoes, _wings, _gloves);
                 p.rowdy = false;
-                Step(me, p, sp, i, ride, ref seat, dt);
+                var was = p.pos; float yawWas = p.yaw; Step(me, p, sp, i, ride, ref seat, dt);
+                // (off the railway: it waits at the side while a train is due, and gets off the rails when one comes. World/RailSafe.cs)
+                if (me.Aboard == null || p.stay || p.home)
+                {
+                    p.pos = Together.World.RailSafe.Keep(was, p.pos, dt, p.stay || p.home, out bool held);
+                    if (held) { var go = p.pos - was; go.y = 0; bool moves = go.sqrMagnitude > 1e-6f; if (p.state != Creature.Fly && p.state != Creature.Float) p.state = moves ? Creature.Run : sp.bird || sp.hog ? Creature.Idle : Creature.Sit; p.yaw = moves ? Mathf.Atan2(go.x, go.z) * Mathf.Rad2Deg : yawWas; }
+                }
                 p.body.rowdy = p.rowdy;
-                p.body.transform.SetPositionAndRotation(p.pos, Quaternion.Euler(0, p.yaw, 0));
+                // (into the basket, onto the deck, off again: it hops there, it isn't simply there)
+                var leap = p.pos - was - _myStep; float leapt = leap.magnitude; bool other = p.place != p.placed; p.placed = p.place; if (other && leapt > 0.08f && leapt < 3f) { p.hopFrom = p.hopFrom * p.hop - leap; p.hop = 1f; }
+                var seen = p.pos; if (p.hop > 0f) { p.hop = Mathf.Max(0f, p.hop - dt / 0.34f); float left = p.hop * p.hop * (3f - 2f * p.hop); seen += p.hopFrom * left + Vector3.up * (Mathf.Sin(p.hop * Mathf.PI) * Mathf.Min(0.22f, p.hopFrom.magnitude * 0.3f)); if (p.hop <= 0f) p.hopFrom = Vector3.zero; }
+                p.body.transform.SetPositionAndRotation(seen, Quaternion.Euler(0, p.yaw, 0));
                 p.body.state = p.state; p.body.aloft = p.state == Creature.Fly || p.state == Creature.Float;
             }
             if (net.InRoom)
@@ -265,7 +283,7 @@ namespace Together.Animals
             var owner = me.transform.position; var body = p.body;
             // (my own head, wherever the camera is: her report of 2026-12-24, "the dogs and crows etc always looking and
             // reacting to the camera not my character". Everything below goes by me.HeadPoint and my body, never me.head.)
-            body.lookAt = me.HeadPoint;
+            body.lookAt = me.HeadPoint; p.place = 0;
             // ---- sent out to find somebody: looking, watching them, or on its way home (Pets.Find.cs)
             // (one that is shut in with no way out is simply with me, as below, until there is a way: Pets.Find.cs, ShutIn)
             if (p.scout != null && !p.scout.waiting) { HuntStep(me, p, sp, i, dt); if (i == 0) How = "out"; return; }
@@ -277,6 +295,8 @@ namespace Together.Animals
             // ---- a bird that perches: in the air round me or up on something high, never on the floor (Pets.Perch.cs)
             if (Perches(sp))
             {
+                // ---- I am on a sailing ship: round the whole of her, or up on her rails and masts while I am inside (Pets.Ship.cs)
+                if (!p.stay && ShipStep(me, p, sp, i, dt)) return;
                 if (Time.time < p.happy && p.bird != null && p.bird.mode == Perched) { p.state = Creature.Happy; return; }
                 if (!p.stay && InLift(me))
                 {
@@ -284,6 +304,8 @@ namespace Together.Animals
                     var head = me.HeadPoint;
                     var by = head + Quaternion.Euler(0, i * 67f + Time.time * 40f, 0) * Vector3.forward * (0.35f + 0.07f * (i % 3)) + Vector3.up * (0.1f + 0.1f * (i % 3));
                     by.y = Mathf.Min(by.y, _near.ceil - 0.3f);
+                    // (left far behind, it is simply there, as it is everywhere else: Pets.Perch.cs)
+                    if ((p.pos - head).sqrMagnitude > 35f * 35f) p.pos = by;
                     p.pos = Vector3.Lerp(p.pos, by, 1f - Mathf.Exp(-9f * dt)); p.yaw = Mathf.MoveTowardsAngle(p.yaw, i * 67f + Time.time * 40f + 90f, 300f * dt); p.state = Creature.Fly; p.still = 0;
                     if (p.bird != null) { p.bird.mode = Following; p.bird.vel = Vector3.zero; }
                     if (i == 0) How = "carried";
@@ -291,7 +313,7 @@ namespace Together.Animals
                 }
                 if (!p.stay && ride != null && RideSeat(ride, sp, seat, out var bars, out float byaw))
                 {
-                    seat++; p.pos = bars; p.yaw = byaw; p.state = Creature.Idle; p.still = 0; body.lookAt = null;
+                    p.place = 1; seat++; p.pos = bars; p.yaw = byaw; p.state = Creature.Idle; p.still = 0; body.lookAt = null;
                     if (p.bird != null) { p.bird.mode = Following; p.bird.vel = Vector3.zero; }
                     if (i == 0) How = "seat";
                     return;
@@ -305,7 +327,7 @@ namespace Together.Animals
                 if ((owner - p.pos).sqrMagnitude > 10f * 10f) body.lookAt = null;
                 return;
             }
-            // ---- in whatever carries me (her words: 'join my bike, or whatever'): a balloon's basket, a tram, a boat,
+            // ---- in whatever carries me (the wish: 'join my bike, or whatever'): a balloon's basket, a tram, a boat,
             //      a cable car, a cabin of the big wheel, a lift: beside my feet, on its floor, going where it goes
             if (me.Aboard != null || InLift(me))
             {
@@ -313,14 +335,14 @@ namespace Together.Animals
                 var turn = Quaternion.Euler(0, facing, 0); float side = (i % 2 == 0 ? 1f : -1f) * (0.3f + 0.22f * (i / 2));
                 var by = me.transform.position + turn * new Vector3(side, 0, 0.05f);
                 if (FloorBelow(by + Vector3.up * 0.5f, 1.8f, me.transform, out var deck)) by.y = deck.point.y;
-                p.pos = by; p.yaw = facing; p.state = sp.bird || sp.hog ? Creature.Idle : Creature.Sit; p.still = 0; body.lookAt = null;
+                p.place = 3; p.pos = by; p.yaw = facing; p.state = sp.bird || sp.hog ? Creature.Idle : Creature.Sit; p.still = 0; body.lookAt = null;
                 if (i == 0) How = "carried";
                 return;
             }
             // ---- on my bike: in the basket, behind the saddle, on the bars
             if (ride != null && RideSeat(ride, sp, seat, out var at, out float ryaw))
             {
-                seat++; p.pos = at; p.yaw = ryaw; p.state = sp.bird || sp.hog ? Creature.Idle : Creature.Sit; p.still = 0; body.lookAt = null;
+                p.place = 1; seat++; p.pos = at; p.yaw = ryaw; p.state = sp.bird || sp.hog ? Creature.Idle : Creature.Sit; p.still = 0; body.lookAt = null;
                 if (i == 0) How = "seat";
                 return;
             }
@@ -331,7 +353,7 @@ namespace Together.Animals
                 if (seat + need <= 2)
                 {
                     float sideways = little ? (seat == 0 ? -0.07f : 0.07f) : 0f; seat += need;
-                    p.pos = me.transform.position + ride.transform.forward * 0.32f + ride.transform.right * sideways;
+                    p.place = 2; p.pos = me.transform.position + ride.transform.forward * 0.32f + ride.transform.right * sideways;
                     p.yaw = ride.transform.eulerAngles.y; p.state = sp.bird || sp.hog ? Creature.Idle : Creature.Sit; p.still = 0; body.lookAt = null;
                     if (i == 0) How = "deck";
                     return;
@@ -352,9 +374,12 @@ namespace Together.Animals
                 && (_aloft > 0.35f || FloorBelow(want + aside + Vector3.up * 0.4f, 1.5f, me.transform, out _))) want += aside;
             bool pogo = me.OnPogo && !sp.bird;      // (it bounces along with me, it doesn't drift up after me)
             bool aloft = !pogo && !me.Swimming && _aloft > 0.35f && !FloorBelow(want + Vector3.up * 0.3f, 1.2f, me.transform, out _);
+            // (through the air at speed it goes with me, and only has its own place beside me to keep)
+            p.with = Mathf.MoveTowards(p.with, aloft ? With(_mySpeed) : 0f, 2.5f * dt); p.pos += _myStep * p.with;
             var d = want - p.pos; var flat = new Vector3(d.x, 0, d.z); float dist = flat.magnitude;
             if (d.magnitude > 35f) { p.pos = want; return; }
-            float top = Mathf.Max(sp.run, _mySpeed * 1.3f + 1.5f), speed = Mathf.Min(top, dist * 4f);
+            // (one that is well behind hurries: with me put somewhere else and standing there, a hedgehog came at its own pace, a quarter of a minute later)
+            float top = Mathf.Max(sp.run, _mySpeed * 1.3f + 1.5f, dist > 3f ? Mathf.Min(17f, 2.5f + dist * 0.95f) : 0f), aim = Mathf.Min(top, dist * 4f), speed = p.go = Mathf.MoveTowards(p.go, aim, (aim > p.go ? Mathf.Max(5f, top * 2.5f) * (1f + 2f * Mathf.Clamp01((dist - 2f) / 6f)) : Mathf.Max(12f, top * 5f)) * dt);      // (it gathers speed and loses it; well behind, it is off at once, and with me as soon as it ever was)
             if (dist > 0.05f) { p.pos += flat / dist * Mathf.Min(dist, speed * dt); p.yaw = Mathf.SmoothDampAngle(p.yaw, Mathf.Atan2(flat.x, flat.z) * Mathf.Rad2Deg, ref p.spin, 0.11f, 700f, dt); }
             // ---- I am swimming: it paddles after me at the top of the water (a bird flies low over it)
             if (me.Swimming && !FloorBelow(want + Vector3.up * 0.3f, 0.9f, me.transform, out _))
@@ -373,6 +398,7 @@ namespace Together.Animals
                 if (i == 0) How = "fly";
                 float y = want.y + (sp.bird ? 0.35f : 0.05f) + (wing && !aloft ? 0.8f : 0f);
                 p.pos.y = Mathf.Lerp(p.pos.y, y, 1f - Mathf.Exp(-5f * dt));
+                if (p.with > 0.5f) p.yaw = Mathf.MoveTowardsAngle(p.yaw, Mathf.Atan2(_myVel.x, _myVel.z) * Mathf.Rad2Deg, 260f * dt);      // (facing where we are going, not the little way it has to its place)
                 p.state = sp.bird ? Creature.Fly : Creature.Float; p.still = 0;
                 return;
             }
@@ -431,8 +457,8 @@ namespace Together.Animals
         }
 
         // ------------------------------------------------------------------ other people's
-        class Theirs { public Creature body; public Vector3 to; public float yaw; public string name; }
-        class Owner { public readonly List<Theirs> pets = new List<Theirs>(); public string shoes = "", wings = "", gloves = ""; public float heard; }
+        class Theirs { public readonly Moving.NetGlide glide = new Moving.NetGlide(0.12f); public Creature body; public Vector3 to, off, local, shown, shownV; public bool onShip; public Together.Ships.Ship shownOn; public float yaw, still = 1f; public string name; }
+        class Owner { public readonly List<Theirs> pets = new List<Theirs>(); public string shoes = "", wings = "", gloves = ""; public float heard, speed; public Vector3 at; public bool has; }
         readonly Dictionary<byte, Owner> _others = new Dictionary<byte, Owner>();
         public int OthersCount(byte id) => _others.TryGetValue(id, out var o) ? o.pets.Count : 0;
         public Creature OthersBody(byte id, int i) => _others.TryGetValue(id, out var o) && i < o.pets.Count ? o.pets[i].body : null;
@@ -461,10 +487,10 @@ namespace Together.Animals
         public void HeardPet(byte from, int i, Vector3 at, float yaw, byte state)
         {
             if (!_others.TryGetValue(from, out var o) || i >= o.pets.Count || o.pets[i].body == null) return;
-            var t = o.pets[i]; o.heard = Time.time;
+            var t = o.pets[i]; o.heard = Time.time; t.onShip = false;
             if (state == Creature.Gone) { if (t.body.gameObject.activeSelf) t.body.gameObject.SetActive(false); return; }      // (it waits in another world)
-            if (!t.body.gameObject.activeSelf) { t.body.gameObject.SetActive(true); t.body.transform.SetPositionAndRotation(at, Quaternion.Euler(0, yaw, 0)); }
-            t.to = at; t.yaw = yaw; t.body.state = state; t.body.aloft = state == Creature.Fly || state == Creature.Float;
+            if (!t.body.gameObject.activeSelf) { t.body.gameObject.SetActive(true); t.body.transform.SetPositionAndRotation(at, Quaternion.Euler(0, yaw, 0)); t.glide.Forget(); }
+            t.glide.Hear(at, yaw, Time.time, 10f); t.to = at; t.off = at - (Person(from) is RemotePlayer who ? who.HeardAt : at); t.yaw = yaw; t.body.state = state; t.body.aloft = state == Creature.Fly || state == Creature.Float;
         }
         /// <summary>What else is known of somebody's pet: 1, it has been told to make all the noise it can.</summary>
         public void HeardPetFlags(byte from, int i, bool rowdy)
@@ -474,18 +500,33 @@ namespace Together.Animals
         public void HeardPetHearts(byte from, int i) { if (_others.TryGetValue(from, out var o) && i >= 0 && i < o.pets.Count && o.pets[i].body != null) o.pets[i].body.Hearts(); }
         public void Left(byte id) { if (!_others.TryGetValue(id, out var o)) return; foreach (var t in o.pets) if (t.body != null) Destroy(t.body.gameObject); _others.Remove(id); }
 
+        static RemotePlayer Person(byte id) { var net = NetGame.Instance; if (net == null) return null; foreach (var x in net.Others) if (x != null && x.id == id) return x; return null; }
         void ShowOthers(float dt)
         {
             foreach (byte id in _others.Keys.ToList())
             {
                 var o = _others[id];
                 if (Time.time - o.heard > 12f) { Left(id); continue; }
+                // (whoever they belong to is flying fast: they go with them as they are drawn here, or they would trail
+                // behind by however long word of them takes)
+                var who = Person(id); Vector3 step = Vector3.zero; float with = 0f;
+                if (who != null)
+                {
+                    var here = who.transform.position; float real = Mathf.Max(Time.deltaTime, 1e-4f); if (o.has) step = here - o.at; o.at = here; o.has = true;
+                    if (step.magnitude > 3f && step.magnitude > Mathf.Max(60f, o.speed * 3f) * real + 1f) step = Vector3.zero;
+                    o.speed = Mathf.Lerp(o.speed, step.magnitude / real, 1f - Mathf.Exp(-6f * real)); with = who.soaring || who.winging || who.rideKey != null ? With(o.speed) : 0f;
+                }
                 foreach (var t in o.pets)
                 {
                     if (t.body == null || !t.body.gameObject.activeSelf) continue;
+                    if (ShowOnShip(who, t, dt)) continue;
                     var tr = t.body.transform;
-                    var p = (t.to - tr.position).sqrMagnitude > 100f ? t.to : Vector3.Lerp(tr.position, t.to, 1f - Mathf.Exp(-10f * dt));
-                    tr.SetPositionAndRotation(p, Quaternion.Euler(0, Mathf.LerpAngle(tr.eulerAngles.y, t.yaw, 1f - Mathf.Exp(-10f * dt)), 0));
+                    var to = with > 0f && t.off.sqrMagnitude < 45f * 45f ? Vector3.Lerp(t.to, o.at + t.off, with) : t.to; var from = tr.position + step * with;
+                    var p = (to - from).sqrMagnitude > 100f * (1f + 8f * with) ? to : Vector3.Lerp(from, to, 1f - Mathf.Exp(-Mathf.Lerp(10f, 3.5f, with) * dt));
+                    float turned = Mathf.LerpAngle(tr.eulerAngles.y, t.yaw, 1f - Mathf.Exp(-10f * dt));
+                    // (on foot, or about by itself: along the way it really went, a moment later)
+                    if (with < 1f) { t.glide.Behind(Time.time, dt, out var gone, out float faced); t.still = with > 0f ? 0f : Mathf.Min(1f, t.still + dt / 0.4f); float s = t.still * (1f - with); if ((gone - tr.position).sqrMagnitude > 100f) { p = gone; turned = faced; } else { p = Vector3.Lerp(p, gone, s); turned = Mathf.LerpAngle(turned, faced, s); } }
+                    tr.SetPositionAndRotation(p, Quaternion.Euler(0, turned, 0));
                 }
             }
         }

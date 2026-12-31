@@ -52,7 +52,7 @@ namespace Together.Cooking
         static void Save()
         {
             if (!HouseLayout.SaveEnabled) return;
-            try { File.WriteAllText(FilePath, JsonUtility.ToJson(Books, true)); }
+            using var savingHere = Hitches.Took("saving", "the wallets"); try { File.WriteAllText(FilePath, JsonUtility.ToJson(Books, true)); }
             catch (System.Exception e) { Debug.LogWarning("[Wallet] couldn't save the wallets: " + e.Message); }
         }
 
@@ -72,6 +72,7 @@ namespace Together.Cooking
             if (a == null) { a = new Account { name = name, balance = StartingMoney }; Books.accounts.Add(a); Note(name, StartingMoney, "a little to start with"); }
             return a;
         }
+        public static string PartnerOf(string name) => Partner(name);
         /// <summary>Who shares one account with this name (null: nobody).</summary>
         static string Partner(string name)
         {
@@ -220,6 +221,7 @@ namespace Together.Cooking
         public static void Rename(string from, string to)
         {
             if (!Kitchen.Decides || string.IsNullOrEmpty(from) || string.IsNullOrEmpty(to) || from == to) return;
+            Together.Ships.ShipBook.Rename(from, to);
             var a = Books.accounts.Find(x => x.name == from);
             if (a == null) return;
             var b = Books.accounts.Find(x => x.name == to);
@@ -365,12 +367,18 @@ namespace Together.Cooking
             if (h["builddo"] is JObject bd) { Together.Build.Property.Request(from, bd); return; }
             if (h["paintdo"] is JObject pd) { Together.Build.Property.PaintRequest(from, pd); return; }
             if (h["property"] is JArray prop) { if (from == RelayProtocol.HostId) Together.Build.Property.Heard(prop); return; }
+            if (h["street"] is JValue street && h["at"] is JArray sa && sa.Count == 3)
+            {
+                if (net != null && net.IsHost) Shop.Street(net.NameOf(from) ?? "Someone", (string)street, (int?)h["n"] ?? 0, from, new Vector3((float)sa[0], (float)sa[1], (float)sa[2]), Quaternion.Euler(0, (float?)h["yaw"] ?? 0, 0));
+                return;
+            }
             if (h["buy"] is JArray buy && h["at"] is JArray ba && ba.Count == 3)
             {
                 Vector3? fl = h["fl"] is JArray fa && fa.Count == 3 ? new Vector3((float)fa[0], (float)fa[1], (float)fa[2]) : (Vector3?)null;
                 if (net != null && net.IsHost) Shop.Buy(net.NameOf(from) ?? "Someone", buy.Select(x => (string)x).ToList(), from, new Vector3((float)ba[0], (float)ba[1], (float)ba[2]), Quaternion.Euler(0, (float?)h["yaw"] ?? 0, 0), fl);
                 return;
             }
+            if (h["bag"] is JValue bag) { if (net != null && net.IsHost) Shop.Bag(net.NameOf(from) ?? "Someone", (string)bag, (string)h["place"], from); return; }
             if (h["trolley"] != null)
             {
                 // a trolley brought back to the shop: it goes back in the row
@@ -391,7 +399,7 @@ namespace Together.Cooking
                 if (_sending.TryGetValue((string)h["sent"], out var wait)) { _sending.Remove((string)h["sent"]); wait.TrySetResult(((bool?)h["ok"] ?? false, (string)h["said"])); }
                 return;
             }
-            if (h["said"] != null) { Together.UI.Toasts.Say("coin", (string)h["said"], "wallet"); return; }
+            if (h["said"] != null) { Together.UI.Toasts.Say("coin", (string)h["said"], "wallet"); if (from == RelayProtocol.HostId && h["bagged"] != null && (string)h["bagged"] is string mine) Shop.Bagged(mine); return; }
             if (from != RelayProtocol.HostId) return;
             if (h["people"] is JArray people)
             {
@@ -451,6 +459,41 @@ namespace Together.Cooking
             var j = new JObject { ["buy"] = new JArray(ids.ToArray()), ["at"] = new JArray(at.x, at.y, at.z), ["yaw"] = rot.eulerAngles.y };
             if (floor.HasValue) j["fl"] = new JArray(floor.Value.x, floor.Value.y, floor.Value.z);
             net.SendEnvelope(RelayProtocol.HostId, "wallet", j.ToString(Formatting.None));
+        }
+
+        /// <summary>I buy one thing where nothing can be set down (the market under the sea): paid, and into my inventory.</summary>
+        public static void BagMine(string id, string place)
+        {
+            var net = NetGame.Instance; if (Kitchen.Decides) { Bag(net != null ? net.playerName : "Player", id, place, 255); return; }
+            net.SendEnvelope(RelayProtocol.HostId, "wallet", new JObject { ["bag"] = id, ["place"] = place }.ToString(Formatting.None));
+        }
+        public static bool Bag(string name, string id, string place, byte from)
+        {
+            var w = Wares.Get(id); if (w == null) return false; bool ok = Wallet.Spend(name, w.price, string.IsNullOrEmpty(place) ? "a market" : place); string said = ok ? $"Paid {Food.Money(w.price)} for the {w.name}. It is in your inventory." : $"The {w.name} is {Food.Money(w.price)}, and that is more than you have.";
+            if (from == 255) { Together.UI.Toasts.Say("coin", said, "wallet"); if (ok) Bagged(id); }
+            else { var net = NetGame.Instance; var j = new JObject { ["said"] = said }; if (ok) j["bagged"] = id; if (net != null && net.InRoom) net.SendEnvelope(from, "wallet", j.ToString(Formatting.None)); }
+            Debug.Log($"[Shop] {name}: {said}"); return ok;
+        }
+        /// <summary>In the buyer's own game: here it is. A tail goes straight on.</summary>
+        public static void Bagged(string id)
+        {
+            var w = Wares.Get(id); var me = Together.Media.Radio.LocalPlayer(); if (w == null || me == null || !Together.Player.Inventory.Add(new Together.Player.Inventory.Entry { id = w.model, key = "", label = "" })) return;
+            if (!Together.Wear.Wearables.IsTail(w.model)) return; string no = Together.Player.Inventory.Wear(Together.Player.Inventory.Count - 1, me); if (no != null) Debug.Log("[Shop] the tail is in the inventory: " + no);
+        }
+
+        /// <summary>One thing out of a machine or an honor box along a village's lanes (Town/StreetSeller.cs).</summary>
+        public static void StreetMine(string kind, int n, Vector3 at, Quaternion rot)
+        {
+            var net = NetGame.Instance; if (Kitchen.Decides) { Street(net != null ? net.playerName : "Player", kind, n, 255, at, rot); return; }
+            net.SendEnvelope(RelayProtocol.HostId, "wallet", new JObject { ["street"] = kind, ["n"] = n, ["at"] = new JArray(at.x, at.y, at.z), ["yaw"] = rot.eulerAngles.y }.ToString(Formatting.None));
+        }
+        public static string Street(string name, string kind, int n, byte from, Vector3 at, Quaternion rot)
+        {
+            var (w, price, place) = Together.Town.StreetSeller.Next(kind, n); if (w == null) return null; string said;
+            if (!Wallet.Spend(name, price, place)) said = $"The {w.name} is {Food.Money(price)}, and that is more than you have.";
+            else { said = $"Paid {Food.Money(price)} at {place}."; if (Kitchen.Instance != null) Kitchen.Instance.StartCoroutine(StandOut(new List<string> { w.id }, at, rot)); }
+            var net = NetGame.Instance; if (from != 255 && net != null && net.InRoom) net.SendEnvelope(from, "wallet", new JObject { ["said"] = said }.ToString(Formatting.None)); else if (from == 255) Together.UI.Toasts.Say("coin", said, "wallet");
+            Debug.Log($"[Shop] {name}: {said}"); return said;
         }
 
         public static string Buy(string name, List<string> ids, byte from, Vector3 at, Quaternion rot, Vector3? floor = null)

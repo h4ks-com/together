@@ -68,7 +68,8 @@ namespace Together.Build
         /// <summary>Makes a thing be as described: placed, moved or removed. share: tell everyone (host) and save.</summary>
         public static void Apply(State s, bool share)
         {
-            bool isNew = !_states.ContainsKey(s.key) && !s.key.StartsWith("F:");      // never placed before (just built)
+            if (Together.Ships.ShipRooms.Keeps(s, share)) return;      // (a thing aboard a ship, or made over her deck: she keeps it)
+            bool isNew = !_states.ContainsKey(s.key) && !Placed.CameWithAHouse(s.key);      // never placed before (just built)
             _states[s.key] = Copy(s);
             Placed.All.TryGetValue(s.key, out var p);
             if (!s.present)
@@ -76,6 +77,8 @@ namespace Together.Build
                 if (p != null)
                 {
                     string was = p.catalogueId;
+                    // (what goes along with it in somebody's hands is not taken out with it)
+                    Together.Net.NetGame.Instance?.FreeRiders(s.key); Together.Player.Hands.Instance?.Leaving(p);
                     if (p.IsHouseFurniture) p.gameObject.SetActive(false);
                     else Remove(p);
                     if (share) Together.Games.GamesHub.Removed(s.key, was);      // a chess board's pieces go with it
@@ -109,7 +112,8 @@ namespace Together.Build
         }
 
         /// <summary>Makes a placed thing from the catalogue, ready to be used (radios play, TVs show casts).</summary>
-        public static Placed Spawn(string catalogueId, string key)
+        public static Placed Spawn(string catalogueId, string key) { using (Hitches.Took("a thing put up", catalogueId)) return Make(catalogueId, key); }
+        static Placed Make(string catalogueId, string key)
         {
             GameObject go;
             if (PoolSpec.Is(catalogueId))      // a swimming pool (Build/Pools.cs)
@@ -123,6 +127,7 @@ namespace Together.Build
                 dug.Register(key);
                 return dug;
             }
+            if (Together.Ships.ShipSmall.Is(catalogueId)) return Together.Ships.ShipSmall.Thing(catalogueId, key);      // (crates, a treasure map, a shovel)
             if (catalogueId.StartsWith("clone:"))
             {
                 // a copy of one of the house's own pieces of furniture
@@ -187,6 +192,9 @@ namespace Together.Build
             UnityEngine.Object.Destroy(p.gameObject);
         }
 
+        /// <summary>A thing that came with a town's house and that nobody has touched is cleared away with the house's rooms: nothing is kept of it (Town/Town.Furnish.cs).</summary>
+        public static void Gone(Placed p) { if (p != null && !Has(p.key)) Remove(p); }
+
         /// <summary>Everything that differs from the house as built (to send to someone who has just arrived).</summary>
         public static List<State> All() => _states.Values.Select(Copy).ToList();
 
@@ -218,7 +226,7 @@ namespace Together.Build
         public static void Save()
         {
             if (!SaveEnabled) return;
-            try
+            using var savingHere = Hitches.Took("saving", "the things in the house"); try
             {
                 File.WriteAllText(FilePath, JsonUtility.ToJson(new Saved { states = _states.Values.ToList(), next = _next }, true));
             }

@@ -47,6 +47,7 @@ public static class TogetherFitted
         try
         {
             TogetherCatalogueBatch.ImportNewer();
+            TogetherRemade.Prepare();
             EditorSceneManager.OpenScene(TogetherBuild.ScenePath);
             Swap();
             EditorSceneManager.MarkSceneDirty(UnityEngine.SceneManagement.SceneManager.GetActiveScene());      // (or nothing is written)
@@ -86,9 +87,9 @@ public static class TogetherFitted
             PrefabUtility.UnpackPrefabInstance(go, PrefabUnpackMode.Completely, InteractionMode.AutomatedAction);
             go.name = oldNames[0];
             go.transform.SetParent(olds[0].parent, true);
-            // catalogue models face -z in the game; turn the front the way the solid piece faced
+            // catalogue models face +z in the game (measured: BuildMode.FrontOf; it was taken for -z here, and every one of these stood with its front to the wall); turn the front the way the solid piece faced
             Vector3 face = TogetherBuild.B(front.x, front.y, front.z).normalized;
-            go.transform.SetPositionAndRotation(Vector3.zero, Quaternion.LookRotation(-face, Vector3.up));
+            go.transform.SetPositionAndRotation(Vector3.zero, Quaternion.LookRotation(face, Vector3.up));
             var rs = go.GetComponentsInChildren<Renderer>();
             var nb = rs[0].bounds;
             foreach (var r in rs) nb.Encapsulate(r.bounds);
@@ -127,5 +128,6 @@ public static class TogetherFitted
             Debug.Log($"[Together] fitted: {n} (for show) put away; a real one starts at {spot.transform.position}");
         }
         Debug.Log($"[Together] fitted: {made} of {Plan.Length} solid pieces swapped for ones that open");
+        TogetherRemade.Swap();      // (and single things of the house made finer: lampshades, the beanbag, pictures)
     }
 }

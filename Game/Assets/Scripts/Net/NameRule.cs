@@ -6,7 +6,7 @@ namespace Together.Net
     /// <summary>
     /// Whose name is not to be seen in my game right now. The ONE place that says so: the name over a head
     /// (RemotePlayer), the dots on the map, and waypoints on people all ask here and nowhere else, so whatever hides a
-    /// name also takes its owner off the map and makes a waypoint on them go quiet (her ask of 2026-12-24: "which
+    /// name also takes its owner off the map and makes a waypoint on them go quiet (asked for on 2026-12-24: "which
     /// doesn't work when in a gun fight or anything else that makes the name invisible, now or in future").
     /// Anything new that hides a name is added HERE (NameRule.Add, or a line in the list below), never at the label.
     /// </summary>

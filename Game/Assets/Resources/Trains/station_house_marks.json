@@ -1,0 +1,1100 @@
+{
+ "name": "station_house",
+ "axes": "Blender: +y forward, +x right, +z up. Unity after import: (x, z, y), +z forward.",
+ "origin": "track level in the middle of the double track, middle of the length; the house stands behind the +x platform, x 8.15 to 14.15, y -7 to 7. Put its middle on the middle of a platform module",
+ "platform_top": 1.25,
+ "ground": -0.35,
+ "triangles": 119672,
+ "bounds": [
+  [
+   7.713,
+   -7.449,
+   -0.7
+  ],
+  [
+   18.56,
+   7.449,
+   9.79
+  ]
+ ],
+ "size": [
+  10.847,
+  14.898,
+  10.49
+ ],
+ "parts": {
+  "station_house_body": {
+   "origin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "parent": null,
+   "triangles": 110562
+  },
+  "door_platform_L": {
+   "origin": [
+    8.37,
+    0.661,
+    1.25
+   ],
+   "parent": null,
+   "triangles": 744
+  },
+  "door_platform_R": {
+   "origin": [
+    8.37,
+    -0.661,
+    1.25
+   ],
+   "parent": null,
+   "triangles": 744
+  },
+  "clock_hour": {
+   "origin": [
+    8.046,
+    0.0,
+    3.98
+   ],
+   "parent": null,
+   "triangles": 52
+  },
+  "clock_minute": {
+   "origin": [
+    8.046,
+    0.0,
+    3.98
+   ],
+   "parent": null,
+   "triangles": 52
+  },
+  "door_street_L": {
+   "origin": [
+    13.93,
+    -0.661,
+    1.25
+   ],
+   "parent": null,
+   "triangles": 744
+  },
+  "door_street_R": {
+   "origin": [
+    13.93,
+    0.661,
+    1.25
+   ],
+   "parent": null,
+   "triangles": 744
+  },
+  "street_steps": {
+   "origin": [
+    14.15,
+    0.0,
+    1.25
+   ],
+   "parent": null,
+   "triangles": 5670
+  },
+  "door_office": {
+   "origin": [
+    12.338,
+    1.57,
+    1.25
+   ],
+   "parent": null,
+   "triangles": 360
+  }
+ },
+ "marks": {
+  "door_platform": {
+   "at": [
+    8.15,
+    0.0,
+    1.25
+   ],
+   "yaw": 90.0,
+   "parent": null
+  },
+  "clock": {
+   "at": [
+    8.044,
+    0.0,
+    3.98
+   ],
+   "yaw": 90.0,
+   "parent": null
+  },
+  "door_street": {
+   "at": [
+    14.15,
+    0.0,
+    1.25
+   ],
+   "yaw": 270.0,
+   "parent": null
+  },
+  "seat_1": {
+   "at": [
+    8.92,
+    -3.12,
+    1.685
+   ],
+   "yaw": -90.0,
+   "parent": null
+  },
+  "seat_2": {
+   "at": [
+    8.92,
+    -3.8,
+    1.685
+   ],
+   "yaw": -90.0,
+   "parent": null
+  },
+  "seat_3": {
+   "at": [
+    8.92,
+    -4.48,
+    1.685
+   ],
+   "yaw": -90.0,
+   "parent": null
+  },
+  "seat_4": {
+   "at": [
+    13.38,
+    -4.48,
+    1.685
+   ],
+   "yaw": 90.0,
+   "parent": null
+  },
+  "seat_5": {
+   "at": [
+    13.38,
+    -3.8,
+    1.685
+   ],
+   "yaw": 90.0,
+   "parent": null
+  },
+  "seat_6": {
+   "at": [
+    13.38,
+    -3.12,
+    1.685
+   ],
+   "yaw": 90.0,
+   "parent": null
+  },
+  "seat_7": {
+   "at": [
+    10.77,
+    -4.03,
+    1.685
+   ],
+   "yaw": 90.0,
+   "parent": null
+  },
+  "seat_8": {
+   "at": [
+    10.77,
+    -3.35,
+    1.685
+   ],
+   "yaw": 90.0,
+   "parent": null
+  },
+  "seat_9": {
+   "at": [
+    10.77,
+    -2.67,
+    1.685
+   ],
+   "yaw": 90.0,
+   "parent": null
+  },
+  "seat_10": {
+   "at": [
+    11.53,
+    -2.67,
+    1.685
+   ],
+   "yaw": -90.0,
+   "parent": null
+  },
+  "seat_11": {
+   "at": [
+    11.53,
+    -3.35,
+    1.685
+   ],
+   "yaw": -90.0,
+   "parent": null
+  },
+  "seat_12": {
+   "at": [
+    11.53,
+    -4.03,
+    1.685
+   ],
+   "yaw": -90.0,
+   "parent": null
+  },
+  "light_waiting_1": {
+   "at": [
+    11.15,
+    -3.8,
+    3.935
+   ],
+   "yaw": 0.0,
+   "parent": null
+  },
+  "light_waiting_2": {
+   "at": [
+    11.15,
+    -0.3,
+    3.935
+   ],
+   "yaw": 0.0,
+   "parent": null
+  },
+  "light_office": {
+   "at": [
+    11.15,
+    4.0,
+    3.935
+   ],
+   "yaw": 0.0,
+   "parent": null
+  },
+  "seat_office": {
+   "at": [
+    9.95,
+    2.9,
+    1.905
+   ],
+   "yaw": 180.0,
+   "parent": null
+  }
+ },
+ "materials": {
+  "station_black": {
+   "color": "#26232B",
+   "rough": 0.6,
+   "metal": 0,
+   "glow": 0
+  },
+  "station_brass": {
+   "color": "#D9AE55",
+   "rough": 0.28,
+   "metal": 1,
+   "glow": 0
+  },
+  "station_brick": {
+   "color": "#B5654A",
+   "rough": 0.85,
+   "metal": 0,
+   "glow": 0
+  },
+  "station_brick_dark": {
+   "color": "#9A5140",
+   "rough": 0.85,
+   "metal": 0,
+   "glow": 0
+  },
+  "station_brick_light": {
+   "color": "#C67C5B",
+   "rough": 0.85,
+   "metal": 0,
+   "glow": 0
+  },
+  "station_cream": {
+   "color": "#F3E6C8",
+   "rough": 0.55,
+   "metal": 0,
+   "glow": 0
+  },
+  "station_dial": {
+   "color": "#FBF7EA",
+   "rough": 0.5,
+   "metal": 0,
+   "glow": 0
+  },
+  "station_glass": {
+   "color": "#CFE6EE",
+   "rough": 0.06,
+   "metal": 0,
+   "glow": 0
+  },
+  "station_iron": {
+   "color": "#3A2E3C",
+   "rough": 0.5,
+   "metal": 0,
+   "glow": 0
+  },
+  "station_joint": {
+   "color": "#8F7C67",
+   "rough": 0.95,
+   "metal": 0,
+   "glow": 0
+  },
+  "station_lamp": {
+   "color": "#FFF1C2",
+   "rough": 0.5,
+   "metal": 0,
+   "glow": 2.5
+  },
+  "station_leaf": {
+   "color": "#5F8A4C",
+   "rough": 0.8,
+   "metal": 0,
+   "glow": 0
+  },
+  "station_mortar": {
+   "color": "#CDB9A0",
+   "rough": 0.95,
+   "metal": 0,
+   "glow": 0
+  },
+  "station_oak": {
+   "color": "#B98A56",
+   "rough": 0.7,
+   "metal": 0,
+   "glow": 0
+  },
+  "station_paper": {
+   "color": "#F6F0E2",
+   "rough": 0.9,
+   "metal": 0,
+   "glow": 0
+  },
+  "station_plaster": {
+   "color": "#F6ECD8",
+   "rough": 0.9,
+   "metal": 0,
+   "glow": 0
+  },
+  "station_plum": {
+   "color": "#5B2348",
+   "rough": 0.4,
+   "metal": 0,
+   "glow": 0
+  },
+  "station_plum_deep": {
+   "color": "#3C1631",
+   "rough": 0.5,
+   "metal": 0,
+   "glow": 0
+  },
+  "station_red": {
+   "color": "#C23A3A",
+   "rough": 0.45,
+   "metal": 0,
+   "glow": 0
+  },
+  "station_render": {
+   "color": "#F1E3C6",
+   "rough": 0.9,
+   "metal": 0,
+   "glow": 0
+  },
+  "station_slate": {
+   "color": "#6A5C70",
+   "rough": 0.7,
+   "metal": 0,
+   "glow": 0
+  },
+  "station_slate_dark": {
+   "color": "#594C60",
+   "rough": 0.72,
+   "metal": 0,
+   "glow": 0
+  },
+  "station_soot": {
+   "color": "#2B2529",
+   "rough": 0.95,
+   "metal": 0,
+   "glow": 0
+  },
+  "station_steel": {
+   "color": "#AEB4BE",
+   "rough": 0.35,
+   "metal": 1,
+   "glow": 0
+  },
+  "station_stone": {
+   "color": "#C9B394",
+   "rough": 0.85,
+   "metal": 0,
+   "glow": 0
+  },
+  "station_stone_dark": {
+   "color": "#AD977B",
+   "rough": 0.88,
+   "metal": 0,
+   "glow": 0
+  },
+  "station_stone_light": {
+   "color": "#E6D8BE",
+   "rough": 0.8,
+   "metal": 0,
+   "glow": 0
+  },
+  "station_terracotta": {
+   "color": "#B8663F",
+   "rough": 0.8,
+   "metal": 0,
+   "glow": 0
+  },
+  "station_wood": {
+   "color": "#9A6238",
+   "rough": 0.55,
+   "metal": 0,
+   "glow": 0
+  },
+  "station_wood_dark": {
+   "color": "#643A26",
+   "rough": 0.6,
+   "metal": 0,
+   "glow": 0
+  }
+ },
+ "colliders": [
+  [
+   8.15,
+   0.665,
+   1.25,
+   8.5,
+   7.0,
+   5.75
+  ],
+  [
+   8.15,
+   -7.0,
+   1.25,
+   8.5,
+   -0.665,
+   5.75
+  ],
+  [
+   8.15,
+   -0.7,
+   3.385,
+   8.5,
+   0.7,
+   5.75
+  ],
+  [
+   13.8,
+   -7.0,
+   1.25,
+   14.15,
+   -0.665,
+   5.75
+  ],
+  [
+   13.8,
+   0.665,
+   1.25,
+   14.15,
+   7.0,
+   5.75
+  ],
+  [
+   13.8,
+   -0.7,
+   3.385,
+   14.15,
+   0.7,
+   5.75
+  ],
+  [
+   8.15,
+   -7.0,
+   1.25,
+   14.15,
+   -6.65,
+   5.75
+  ],
+  [
+   8.15,
+   6.65,
+   1.25,
+   14.15,
+   7.0,
+   5.75
+  ],
+  [
+   7.85,
+   -7.36,
+   5.75,
+   14.45,
+   7.36,
+   5.9
+  ],
+  [
+   8.5,
+   -7.0,
+   4.85,
+   13.8,
+   7.0,
+   4.95
+  ],
+  [
+   10.6,
+   -7.36,
+   5.75,
+   11.15,
+   7.36,
+   7.6799
+  ],
+  [
+   11.15,
+   -7.36,
+   5.75,
+   11.7,
+   7.36,
+   7.6799
+  ],
+  [
+   10.05,
+   -7.36,
+   5.75,
+   10.6,
+   7.36,
+   7.2804
+  ],
+  [
+   11.7,
+   -7.36,
+   5.75,
+   12.25,
+   7.36,
+   7.2804
+  ],
+  [
+   9.5,
+   -7.36,
+   5.75,
+   10.05,
+   7.36,
+   6.8808
+  ],
+  [
+   12.25,
+   -7.36,
+   5.75,
+   12.8,
+   7.36,
+   6.8808
+  ],
+  [
+   8.95,
+   -7.36,
+   5.75,
+   9.5,
+   7.36,
+   6.4812
+  ],
+  [
+   12.8,
+   -7.36,
+   5.75,
+   13.35,
+   7.36,
+   6.4812
+  ],
+  [
+   8.4,
+   -7.36,
+   5.75,
+   8.95,
+   7.36,
+   6.0816
+  ],
+  [
+   13.35,
+   -7.36,
+   5.75,
+   13.9,
+   7.36,
+   6.0816
+  ],
+  [
+   7.85,
+   -7.36,
+   5.6821,
+   8.4,
+   7.36,
+   5.75
+  ],
+  [
+   13.9,
+   -7.36,
+   5.6821,
+   14.45,
+   7.36,
+   5.75
+  ],
+  [
+   8.15,
+   -7.0,
+   -0.7,
+   14.15,
+   7.0,
+   1.25
+  ],
+  [
+   10.3,
+   -6.65,
+   1.25,
+   12.0,
+   -6.25,
+   4.85
+  ],
+  [
+   10.23,
+   -6.25,
+   2.45,
+   12.07,
+   -6.03,
+   2.57
+  ],
+  [
+   10.3,
+   6.25,
+   1.25,
+   12.0,
+   6.65,
+   4.85
+  ],
+  [
+   10.23,
+   6.03,
+   2.45,
+   12.07,
+   6.25,
+   2.57
+  ],
+  [
+   8.5,
+   1.49,
+   1.25,
+   12.33,
+   1.61,
+   4.85
+  ],
+  [
+   13.33,
+   1.49,
+   1.25,
+   13.8,
+   1.61,
+   4.85
+  ],
+  [
+   12.33,
+   1.49,
+   3.33,
+   13.33,
+   1.61,
+   4.85
+  ],
+  [
+   9.07,
+   1.19,
+   1.25,
+   10.83,
+   1.95,
+   2.27
+  ],
+  [
+   8.65,
+   -4.9,
+   1.25,
+   9.15,
+   -2.7,
+   1.69
+  ],
+  [
+   8.55,
+   -4.9,
+   1.25,
+   8.69,
+   -2.7,
+   2.18
+  ],
+  [
+   13.15,
+   -4.9,
+   1.25,
+   13.65,
+   -2.7,
+   1.69
+  ],
+  [
+   13.61,
+   -4.9,
+   1.25,
+   13.75,
+   -2.7,
+   2.18
+  ],
+  [
+   10.54,
+   -4.45,
+   1.25,
+   11.04,
+   -2.25,
+   1.69
+  ],
+  [
+   11.0,
+   -4.45,
+   1.25,
+   11.14,
+   -2.25,
+   2.18
+  ],
+  [
+   11.26,
+   -4.45,
+   1.25,
+   11.76,
+   -2.25,
+   1.69
+  ],
+  [
+   11.16,
+   -4.45,
+   1.25,
+   11.3,
+   -2.25,
+   2.18
+  ],
+  [
+   13.34,
+   0.94,
+   1.25,
+   13.7,
+   1.3,
+   2.25
+  ],
+  [
+   9.1,
+   1.95,
+   1.25,
+   10.8,
+   2.57,
+   2.03
+  ],
+  [
+   9.77,
+   2.72,
+   1.25,
+   10.13,
+   3.08,
+   1.9
+  ],
+  [
+   13.3,
+   3.32,
+   1.25,
+   13.8,
+   4.52,
+   3.38
+  ],
+  [
+   13.15,
+   5.82,
+   1.25,
+   13.76,
+   6.38,
+   2.05
+  ]
+ ],
+ "part_colliders": {
+  "street_steps": [
+   [
+    14.15,
+    -1.05,
+    -0.7,
+    15.4,
+    1.05,
+    1.25
+   ],
+   [
+    15.4,
+    -1.05,
+    -0.7,
+    15.7,
+    1.05,
+    1.09
+   ],
+   [
+    15.7,
+    -1.05,
+    -0.7,
+    16.0,
+    1.05,
+    0.93
+   ],
+   [
+    16.0,
+    -1.05,
+    -0.7,
+    16.3,
+    1.05,
+    0.77
+   ],
+   [
+    16.3,
+    -1.05,
+    -0.7,
+    16.6,
+    1.05,
+    0.61
+   ],
+   [
+    16.6,
+    -1.05,
+    -0.7,
+    16.9,
+    1.05,
+    0.45
+   ],
+   [
+    16.9,
+    -1.05,
+    -0.7,
+    17.2,
+    1.05,
+    0.29
+   ],
+   [
+    17.2,
+    -1.05,
+    -0.7,
+    17.5,
+    1.05,
+    0.13
+   ],
+   [
+    17.5,
+    -1.05,
+    -0.7,
+    17.8,
+    1.05,
+    -0.03
+   ],
+   [
+    17.8,
+    -1.05,
+    -0.7,
+    18.1,
+    1.05,
+    -0.19
+   ],
+   [
+    14.15,
+    -1.31,
+    -0.6,
+    14.6562,
+    -1.05,
+    2.22
+   ],
+   [
+    14.6562,
+    -1.31,
+    -0.6,
+    15.1625,
+    -1.05,
+    2.22
+   ],
+   [
+    15.1625,
+    -1.31,
+    -0.6,
+    15.6687,
+    -1.05,
+    2.22
+   ],
+   [
+    15.6687,
+    -1.31,
+    -0.6,
+    16.175,
+    -1.05,
+    2.0767
+   ],
+   [
+    16.175,
+    -1.31,
+    -0.6,
+    16.6812,
+    -1.05,
+    1.8067
+   ],
+   [
+    16.6812,
+    -1.31,
+    -0.6,
+    17.1875,
+    -1.05,
+    1.5367
+   ],
+   [
+    17.1875,
+    -1.31,
+    -0.6,
+    17.6938,
+    -1.05,
+    1.2667
+   ],
+   [
+    17.6938,
+    -1.31,
+    -0.6,
+    18.2,
+    -1.05,
+    0.9967
+   ],
+   [
+    18.16,
+    -1.31,
+    -0.6,
+    18.52,
+    -1.05,
+    0.7
+   ],
+   [
+    14.15,
+    1.05,
+    -0.6,
+    14.6562,
+    1.31,
+    2.22
+   ],
+   [
+    14.6562,
+    1.05,
+    -0.6,
+    15.1625,
+    1.31,
+    2.22
+   ],
+   [
+    15.1625,
+    1.05,
+    -0.6,
+    15.6687,
+    1.31,
+    2.22
+   ],
+   [
+    15.6687,
+    1.05,
+    -0.6,
+    16.175,
+    1.31,
+    2.0767
+   ],
+   [
+    16.175,
+    1.05,
+    -0.6,
+    16.6812,
+    1.31,
+    1.8067
+   ],
+   [
+    16.6812,
+    1.05,
+    -0.6,
+    17.1875,
+    1.31,
+    1.5367
+   ],
+   [
+    17.1875,
+    1.05,
+    -0.6,
+    17.6938,
+    1.31,
+    1.2667
+   ],
+   [
+    17.6938,
+    1.05,
+    -0.6,
+    18.2,
+    1.31,
+    0.9967
+   ],
+   [
+    18.16,
+    1.05,
+    -0.6,
+    18.52,
+    1.31,
+    0.7
+   ]
+  ]
+ },
+ "ramps": [
+  {
+   "corners": [
+    [
+     15.4,
+     -1.05,
+     1.25
+    ],
+    [
+     15.4,
+     1.05,
+     1.25
+    ],
+    [
+     18.4,
+     1.05,
+     -0.35
+    ],
+    [
+     18.4,
+     -1.05,
+     -0.35
+    ]
+   ],
+   "slope_deg": 28.07,
+   "part": "street_steps"
+  }
+ ],
+ "doors": {
+  "platform": {
+   "clear_width": 1.238,
+   "clear_height": 2.132,
+   "leaves": "door_platform_L and _R, hung on their outer edges, open 90 degrees into the building"
+  },
+  "street": {
+   "clear_width": 1.238,
+   "clear_height": 2.132,
+   "leaves": "door_street_L and _R, hung on their outer edges, open 90 degrees into the building"
+  },
+  "office": {
+   "clear_width": 0.95,
+   "clear_height": 2.07,
+   "leaf": "door_office, hung at its -x edge, opens into the office (+y)"
+  }
+ },
+ "footprint": [
+  8.15,
+  -7.0,
+  14.15,
+  7.0
+ ],
+ "fence": "With its middle at the middle of a platform module it stands behind fences 1 to 5 of that module and the nearest length (1 or 5) of the module on either side: hide those seven.",
+ "optional_parts": "street_steps leads down 1.6 m to the ground at z = -0.35; hide it (and its part_colliders and ramp) if the street lies at floor height.",
+ "clock": "clock_hour and clock_minute turn about the clock mark's facing axis; both rest at twelve.",
+ "triangles_mid": 33330
+}

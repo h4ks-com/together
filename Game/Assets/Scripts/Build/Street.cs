@@ -214,9 +214,11 @@ namespace Together.Build
             DontDestroyOnLoad(_one.gameObject);
             Clouds.Ensure();
             Together.Town.Town.Ensure();
+            SkyTown.Ensure(); SeaTown.Ensure();
         }
 
-        void Update()
+        void Update() { using (Hitches.Took("street")) Every(); }
+        void Every()
         {
             if (Time.unscaledTime < _next) return;
             _next = Time.unscaledTime + 0.4f;

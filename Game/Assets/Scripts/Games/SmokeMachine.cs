@@ -170,6 +170,7 @@ namespace Together.Games
 
         void Update()
         {
+            using var tookHere = Hitches.Took("games");
             if (S.on != _wasOn) Refresh();
             if (NetGame.Headless) return;
             float dt = Mathf.Min(Time.deltaTime, 0.05f);

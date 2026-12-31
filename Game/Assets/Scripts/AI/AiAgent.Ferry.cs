@@ -58,7 +58,7 @@ namespace Together.AI
         {
             foreach (var r in Round.All)
             {
-                if (r == null || r.route != t.line.route || r.AtStop < 0 || r.route.stops[r.AtStop].name != t.on.stop || r.NotIn() != null || r.LeavesIn < 2.5f) continue; float s = r.route.stops[r.AtStop].s, go = r.route.length; foreach (var (n, e) in r.route.stops) if (n == t.off.stop) go = Mathf.Min(go, Mathf.Repeat(e - s, r.route.length)); if (go < r.route.length * 0.5f + 20f) return r;
+                if (r == null || r.route != t.line.route || r.AtStop < 0 || r.route.stops[r.AtStop].name != t.on.stop || r.Wait() != null || r.LeavesIn < 2.5f) continue; float s = r.route.stops[r.AtStop].s, go = r.route.length; foreach (var (n, e) in r.route.stops) if (n == t.off.stop) go = Mathf.Min(go, Mathf.Repeat(e - s, r.route.length)); if (go < r.route.length * 0.5f + 20f) return r;
             }
             return null;
         }

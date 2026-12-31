@@ -36,10 +36,11 @@ namespace Together.World
 
         void LateUpdate()
         {
+            using var tookHere = Hitches.Took("places");
             Feet(); if (_mat == null) return; var cam = Camera.main; if (cam == null) return; double now = Craft.Now; float day = 0, dusk = 0, night = 0; if (DayCycle.On) DayCycle.Weights(DayCycle.Minute, out day, out dusk, out night); bool feast = Makers.Today == Makers.Kiln;
             var right = cam.transform.right; var up = cam.transform.up; var eye = cam.transform.position; if ((eye - _vent).sqrMagnitude > 11000f * 11000f) return;
             // (the furthest first, so the near ones lie over them)
-            var order = new List<(float d, int i, Vector3 at, float size, float a, float seed)>(Puffs);
+            var order = _order; order.Clear();
             for (int i = 0; i < Puffs; i++)
             {
                 double turn = now / Climb + i / (double)Puffs; float a = (float)(turn - System.Math.Floor(turn)); int which = (int)(System.Math.Floor(turn) % 997) * Puffs + i; float seed = Rnd(which), side = Rnd(which + 7) - 0.5f, h = High * Mathf.Pow(a, 0.78f) * (feast ? 1.15f : 1f);
@@ -52,7 +53,7 @@ namespace Together.World
                 var (_, i, at, size, a, seed) = order[k]; int v = k * 4; float turn = (seed - 0.5f) * 1.4f + a * (seed - 0.5f) * 2f, co = Mathf.Cos(turn), si = Mathf.Sin(turn); var r = (right * co + up * si) * size; var u = (up * co - right * si) * size; _v[v] = at - r - u; _v[v + 1] = at + r - u; _v[v + 2] = at + r + u; _v[v + 3] = at - r + u;
                 var col = Color.Lerp(new Color(0.30f, 0.26f, 0.30f), new Color(0.80f, 0.77f, 0.80f), Mathf.Pow(a, 0.6f)); col.a = Mathf.SmoothStep(0, 1, a / 0.05f) * Mathf.Pow(1 - a, 0.85f) * 0.92f; float glow = Mathf.Exp(-a * 11f) * (0.35f + 0.9f * night + 0.35f * dusk) * (feast ? 1.4f : 1f); for (int q = 0; q < 4; q++) { _c[v + q] = col; _uv1[v + q] = new Vector2(seed * 13f, size); _uv2[v + q] = new Vector2(glow, 0); }
             }
-            _smoke.vertices = _v; _smoke.colors = _c; _smoke.uv2 = _uv1; _smoke.uv3 = _uv2; var rp = new RenderParams(_mat) { worldBounds = _smoke.bounds, shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off, receiveShadows = false }; Graphics.RenderMesh(rp, _smoke, 0, Matrix4x4.identity); Ring(now, feast, rp);
+            _smoke.vertices = _v; _smoke.colors = _c; _smoke.uv2 = _uv1; _smoke.uv3 = _uv2; var rp = new RenderParams(_mat) { worldBounds = _smoke.bounds, shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off, receiveShadows = false }; Graphics.RenderMesh(rp, _smoke, 0, Matrix4x4.identity); Ring(now, feast, rp, (eye - _vent).sqrMagnitude > 1500f * 1500f);
         }
         static float Rnd(int n) { uint h = (uint)n * 2654435761u; h ^= h >> 15; h *= 2246822519u; h ^= h >> 13; return (h & 0xffffff) / 16777216f; }
 
@@ -60,9 +61,13 @@ namespace Together.World
 
         /// <summary>Is a ring blown in that stretch of the clock? At dawn one after another; on Kilnday every few of them.</summary>
         static bool Blown(long n, bool feast) { float m = Mathf.Repeat((float)(n * RingEvery / 60.0 % 60.0), 60f); return m >= 55.5f || m < 4.5f || feast && n % 5 == 0; }
-        void Ring(double now, bool feast, RenderParams rp)
+        // (kept: two rings made anew at every frame were two hundred thousand bytes each time, and memory was tidied all the oftener. From far off a ring, which rises slower than one walks up a hill, is shaped ten times a second)
+        readonly List<(float d, int i, Vector3 at, float size, float a, float seed)> _order = new List<(float, int, Vector3, float, float, float)>(Puffs);
+        readonly List<Vector3> _rv = new List<Vector3>(), _rn = new List<Vector3>(); readonly List<Vector2> _ru = new List<Vector2>(), _ru1 = new List<Vector2>(), _ru2 = new List<Vector2>(); readonly List<Color> _rc = new List<Color>(); readonly List<int> _rt = new List<int>(); float _ringAt = -9f;
+        void Ring(double now, bool feast, RenderParams rp, bool far)
         {
-            Rings = 0; long n0 = (long)System.Math.Floor(now / RingEvery); var v = new List<Vector3>(); var no = new List<Vector3>(); var uv = new List<Vector2>(); var u1 = new List<Vector2>(); var u2 = new List<Vector2>(); var c = new List<Color>(); var t = new List<int>();
+            if (far && Time.time - _ringAt < 0.1f && Time.time >= _ringAt) { if (Rings > 0) Graphics.RenderMesh(rp, _ringMesh, 0, Matrix4x4.identity); return; }
+            _ringAt = Time.time; Rings = 0; long n0 = (long)System.Math.Floor(now / RingEvery); var v = _rv; var no = _rn; var uv = _ru; var u1 = _ru1; var u2 = _ru2; var c = _rc; var t = _rt; v.Clear(); no.Clear(); uv.Clear(); u1.Clear(); u2.Clear(); c.Clear(); t.Clear();
             for (long n = n0; n > n0 - 2; n--)
             {
                 float age = (float)(now - n * RingEvery) / RingFor; if (age < 0 || age >= 1 || !Blown(n, feast)) continue; Rings++; int from = v.Count; const int A = 40, B = 10; float seed = Rnd((int)(n % 100000)), R = Mathf.Lerp(20f, 92f, Mathf.Pow(age, 0.7f)), tube = Mathf.Lerp(8f, 15f, age), al = Mathf.SmoothStep(0, 1, age / 0.06f) * Mathf.SmoothStep(1, 0, (age - 0.45f) / 0.55f) * 0.95f;

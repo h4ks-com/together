@@ -30,7 +30,10 @@ namespace Together.Net
         public event Action<string> TvWebChanged;
 
         class Piece { public byte to; public byte[] data; public bool unreliable; }
-        readonly Queue<Piece> _phoneOut = new Queue<Piece>();
+        readonly Queue<Piece> _phoneOut = new Queue<Piece>(), _bigOut = new Queue<Piece>();
+        /// <summary>The lane of the big files that nobody stands waiting for (what the neighbors look like, things made from
+        /// files, printed photos): in one line with the rest, tens of megabytes held up everything said and done after them.</summary>
+        const byte BigLane = 2;
         class Assembly { public string kind, header; public byte[] data; public int got; public float at; }
         readonly Dictionary<string, Assembly> _assemblies = new Dictionary<string, Assembly>();
         readonly Dictionary<byte, (bool up, string colour)> _phonesUp = new Dictionary<byte, (bool, string)>();
@@ -60,16 +63,19 @@ namespace Together.Net
 
         // ------------------------------------------------------------------ sending
 
-        /// <summary>Sends an envelope to one player (or Everyone). Unreliable is for live video frames (late ones are useless).</summary>
-        public void SendEnvelope(byte to, string kind, string header, byte[] data = null, bool unreliable = false)
+        /// <summary>Sends an envelope to one player (or Everyone). Unreliable is for live video frames (late ones are useless).
+        /// big: a file that may take its time; it goes by a lane of its own (so it can arrive later than what is sent after it),
+        /// and after my avatar if somebody is being sent that.</summary>
+        public void SendEnvelope(byte to, string kind, string header, byte[] data = null, bool unreliable = false, bool big = false)
         {
             data ??= Array.Empty<byte>();
             if (!InRoom || to == MyId) { if (to == MyId) Deliver((byte)MyId, kind, header, data); return; }
             byte me = (byte)MyId;
+            var line = big ? _bigOut : _phoneOut;
             if (data.Length <= PieceSize || unreliable)
             {
                 if (unreliable && data.Length > 60000) return;      // a frame that big would never arrive whole
-                _phoneOut.Enqueue(new Piece { to = to, data = Pack(to, me, kind, header, data, null, 0, 1), unreliable = unreliable });
+                line.Enqueue(new Piece { to = to, data = Pack(to, me, kind, header, data, null, 0, 1), unreliable = unreliable });
                 return;
             }
             string tid = Guid.NewGuid().ToString("N");
@@ -79,7 +85,7 @@ namespace Together.Net
                 int len = Math.Min(PieceSize, data.Length - i * PieceSize);
                 var part = new byte[len];
                 Buffer.BlockCopy(data, i * PieceSize, part, 0, len);
-                _phoneOut.Enqueue(new Piece { to = to, data = Pack(to, me, i == 0 ? kind : "", i == 0 ? header : "", part, tid, i, n, data.Length) });
+                line.Enqueue(new Piece { to = to, data = Pack(to, me, i == 0 ? kind : "", i == 0 ? header : "", part, tid, i, n, data.Length) });
             }
         }
 
@@ -101,11 +107,16 @@ namespace Together.Net
 
         void PhoneNetUpdate()
         {
-            if (!InRoom) { _phoneOut.Clear(); return; }
+            if (!InRoom) { _phoneOut.Clear(); _bigOut.Clear(); return; }
             for (int n = 0; n < 10 && _phoneOut.Count > 0; n++)
             {
                 var p = _phoneOut.Dequeue();
                 Route(p.to, p.data, p.unreliable);
+            }
+            while (_bigOut.Count > 0 && !AvatarGoing && _client.Waiting(BigLane) < 500)      // (packets; some two seconds' worth)
+            {
+                var p = _bigOut.Dequeue();
+                Route(p.to, p.data, p.unreliable, BigLane);
             }
             // give up on pieces that stopped arriving
             if (_assemblies.Count > 0)
@@ -116,18 +127,17 @@ namespace Together.Net
             }
         }
 
-        void Route(byte to, byte[] packed, bool unreliable)
+        void Route(byte to, byte[] packed, bool unreliable, byte lane = 0)
         {
             var w = new NetDataWriter();
             w.Put(packed);
             var method = unreliable ? DeliveryMethod.ReliableUnordered : DeliveryMethod.ReliableOrdered;
             if (IsHost)
             {
-                if (to == Everyone) _client.SendToOthers(w, method, 0);
-                else if (to != MyId) _client.SendToPeer(to, w, method, 0);
+                if (to == Everyone) _client.SendToOthers(w, method, lane);
+                else if (to != MyId) _client.SendToPeer(to, w, method, lane);
             }
-            else if (to == RelayProtocol.HostId) _client.SendToHost(w, method, 0);
-            else _client.SendToHost(w, method, 0);      // the host passes it on
+            else _client.SendToHost(w, method, lane);      // (what isn't for the host it passes on, in the lane of the rest)
         }
 
         // ------------------------------------------------------------------ receiving

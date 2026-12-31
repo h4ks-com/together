@@ -50,6 +50,7 @@ namespace Together.Restaurant
 
         void Update()
         {
+            using var tookHere = Hitches.Took("restaurants");
             if (_boardWords[0] == null || Time.time < _redrawAt) return;
             _redrawAt = Time.time + 0.5f;
             string big, small;
@@ -120,6 +121,7 @@ namespace Together.Restaurant
 
         void Update()
         {
+            using var tookHere = Hitches.Took("restaurants");
             if (Time.time < _at2) return;
             _at2 = Time.time + 3f;
             var plot = Street.PlotAt(PlanDoc.Plan(transform.position));

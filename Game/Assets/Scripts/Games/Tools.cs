@@ -17,7 +17,9 @@ namespace Together.Games
         public GunSpec gun;              // null for a cue
         /// <summary>A fishing rod (see Fishing): neither a cue nor a gun.</summary>
         public bool rod;
-        public bool IsCue => gun == null && !rod;
+        /// <summary>A sparkler (Fireworks/Sparkler.cs): neither of those.</summary>
+        public bool wand;
+        public bool IsCue => gun == null && !rod && !wand;
 
         /// <summary>The model's box in its own space (worked out once).</summary>
         public Bounds Local { get; private set; }
@@ -174,7 +176,7 @@ namespace Together.Games
             }
             // a cue lies across in front of me; a gun lies on its side, pointing away
             // (a rod lies along the way I face, the reel underneath)
-            var rot = t.IsCue ? Quaternion.Euler(0, yaw, 0) : t.rod ? Quaternion.Euler(0, yaw, 0) * Quaternion.FromToRotation(Fishing.Of(t).Axis, Vector3.forward) : Quaternion.Euler(0, yaw, 0) * Quaternion.Euler(0, 0, 90);
+            var rot = t.IsCue || t.wand ? Quaternion.Euler(0, yaw, 0) : t.rod ? Quaternion.Euler(0, yaw, 0) * Quaternion.FromToRotation(Fishing.Of(t).Axis, Vector3.forward) : Quaternion.Euler(0, yaw, 0) * Quaternion.Euler(0, 0, 90);
             var lb = t.Local;
             var centre = rot * lb.center;
             // its lowest point on the spot: the lowest corner of its box once turned
@@ -216,6 +218,7 @@ namespace Together.Games
                 Fishing.Pose(t, me, eyes, _eyeUp > 0 ? _eyeUp : me.eyeHeight, yawRot, out var rh, out var ra, out var lh, out var la);
                 Hands.ToolRight = rh; Hands.ToolRightAlong = ra; Hands.ToolLeft = lh; Hands.ToolLeftAlong = la; Hands.ToolNoBend = true;
             }
+            else if (t.wand) { Together.Fireworks.Sparkler.Pose(t, eyes, look, out var sh, out var sa); Hands.ToolRight = sh; Hands.ToolRightAlong = sa; Hands.ToolLeft = null; Hands.ToolNoBend = true; }
             else if (t.IsCue)
             {
                 var axis = t.TipLocal - t.ButtLocal;
@@ -359,7 +362,7 @@ namespace Together.Games
             {
                 if (p == null || !p.gameObject.activeInHierarchy) continue;
                 var t = p.GetComponent<Tool>();
-                if (t == null || t == Holder.Current || t.rod || t.IsCue == forGuns) continue;
+                if (t == null || t == Holder.Current || t.rod || t.wand || t.IsCue == forGuns) continue;
                 if ((p.transform.position - transform.position).sqrMagnitude > 4f) continue;
                 int i = SlotOf(t);
                 if (i >= 0) yield return (t, i);
@@ -373,6 +376,7 @@ namespace Together.Games
             Vector3 look = by != null && by.LookingAt(out var hit) ? hit.point : transform.position + Vector3.up;
             if (held != null)
             {
+                if (held.wand) { net?.Notice("A sparkler doesn't hang here: put it down anywhere."); return; }
                 if (held.rod) { net?.Notice("A fishing rod doesn't hang here: put it down anywhere."); return; }
                 if (held.IsCue == forGuns) { net?.Notice(held.IsCue ? "Cues go on the cue rack." : "Guns go on the gun rack."); return; }
                 var used = new HashSet<int>();

@@ -30,6 +30,8 @@ namespace Together.Media
             }
         }
         static TvScreen _engine;
+        /// <summary>Something plays on it right now.</summary>
+        public static bool Showing => _engine != null && _engine.Live != null;
         static bool _making;
 
         [Tooltip("Shown while nothing plays (the TV's home screen).")]
@@ -194,6 +196,7 @@ namespace Together.Media
 
         void LateUpdate()
         {
+            using var tookHere = Hitches.Took("screens");
             if (this != _engine || _audio == null) return;
             var at = ScreenMirror.Chosen;
             if (at != null) _audio.transform.position = at.Centre;
@@ -201,6 +204,7 @@ namespace Together.Media
 
         void Update()
         {
+            using var tookHere = Hitches.Took("screens");
             if (_decoder == null) return;
             if (_muffle == null) _muffle = _audio.GetComponent<Muffle>();
             _audio.volume = Volume * UI.Settings.Volume * (_muffle != null ? _muffle.Gain : 1f);

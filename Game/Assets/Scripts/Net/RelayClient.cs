@@ -12,7 +12,7 @@ namespace Together.Net
     /// The game's connection to the relay. The host opens a room and gets an invite code; guests join with it.
     /// Everything the players say to each other goes through the relay as opaque packets.
     /// </summary>
-    public class RelayClient : INetEventListener
+    public class RelayClient : INetEventListener, IDeliveryEventListener
     {
         public bool Connected { get; private set; }
         public bool IsHost { get; private set; }
@@ -37,7 +37,7 @@ namespace Together.Net
             IsHost = host;
             MyId = host ? RelayProtocol.HostId : (byte)255;
             Code = host ? "" : (code ?? "").Trim().ToUpperInvariant();
-            _net = new NetManager(this) { AutoRecycle = true, ChannelsCount = 4, DisconnectTimeout = 15000, UpdateTime = 10 };
+            _net = new NetManager(this) { AutoRecycle = true, ChannelsCount = 4, DisconnectTimeout = 15000, UpdateTime = 10, UnsyncedDeliveryEvent = true };
             _net.Start();
 
             var w = new NetDataWriter();
@@ -113,6 +113,32 @@ namespace Together.Net
             _w.Put(payload.Data, 0, payload.Length);
             _relay.Send(_w, channel, method);
         }
+
+        readonly NetDataWriter _pw = new NetDataWriter();
+        /// <summary>To everyone else in the room, a piece of a file. arrived is called on the network's thread once the relay
+        /// has it. Can be called on any thread. False: there is no line any more.</summary>
+        public bool SendPiece(NetDataWriter payload, byte channel, DeliveryMethod method, Action arrived)
+        {
+            var relay = _relay;
+            if (!Connected || relay == null) return false;
+            lock (_pw)
+            {
+                _pw.Reset();
+                _pw.Put(RelayProtocol.SendToOthers);
+                _pw.Put(payload.Data, 0, payload.Length);
+                relay.SendWithDeliveryEvent(_pw, channel, method, arrived);
+            }
+            return true;
+        }
+
+        public void OnMessageDelivered(NetPeer peer, object userData)
+        {
+            try { (userData as Action)?.Invoke(); }
+            catch (Exception e) { UnityEngine.Debug.LogException(e); }
+        }
+
+        /// <summary>How many packets sent for certain and in order on this channel are still waiting for their turn to go out.</summary>
+        public int Waiting(byte channel) => Connected ? _relay.GetPacketsCountInReliableQueue(channel, true) : 0;
 
         // ---------------------------------------------------------------- receiving
 

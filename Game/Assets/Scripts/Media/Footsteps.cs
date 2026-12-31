@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Threading.Tasks;
 using Together.Avatars;
 using Together.Build;
 using Together.Net;
@@ -29,6 +30,7 @@ namespace Together.Media
         public static void On(AvatarBody body)
         {
             if (body == null || body.Animator == null || !body.Animator.isHuman || body.GetComponent<Footsteps>() != null) return;
+            if (!NetGame.Headless && !Application.isBatchMode) Ahead();
             var f = body.gameObject.AddComponent<Footsteps>();
             f._body = body;
             f._left = body.Animator.GetBoneTransform(HumanBodyBones.LeftFoot);
@@ -38,8 +40,9 @@ namespace Together.Media
 
         void LateUpdate()
         {
+            using var tookHere = Hitches.Took("sounds");
             if (_body == null || Time.deltaTime <= 0f) return;
-            bool walking = _body.speed > 0.45f && !_body.seated && !_body.Flopped && !_body.swimming;
+            bool walking = _body.speed > 0.45f && !_body.seated && !_body.Flopped && !_body.swimming && _body.ClimbNow < 0.3f;
             for (int i = 0; i < 2; i++)
             {
                 var foot = i == 0 ? _left : _right;
@@ -54,6 +57,13 @@ namespace Together.Media
                 Step(foot.position, Mathf.InverseLerp(0.5f, 4.5f, _body.speed));
             }
             _seen = walking ? _seen + Time.deltaTime : 0f;
+        }
+
+        /// <summary>A foot set down on a rung, there: wood under a shoe, softly.</summary>
+        public static void Rung(AvatarBody body, Vector3 at)
+        {
+            if (NetGame.Headless || Application.isBatchMode || !body.TryGetComponent<Footsteps>(out var f)) return;
+            bool mine = NetGame.Instance != null && NetGame.Instance.MyBody == body; Play(Under.Wood, at, mine ? 0.17f : 0.3f, 0.1f, ref f._last);
         }
 
         static readonly bool Testing = System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-tg-steptest") >= 0;
@@ -153,13 +163,10 @@ namespace Together.Media
             float loud = UI.Settings.Footsteps;
             if (loud <= 0.001f || NetGame.Headless || Application.isBatchMode) return;
             if (!Clips.TryGetValue(under, out var clips))
-            {
                 Clips[under] = clips = new AudioClip[Variants];
-                for (int i = 0; i < Variants; i++) clips[i] = Make(under, i);
-            }
             int pick = Random.Range(0, Variants);
             if (pick == last) pick = (pick + 1) % Variants;
-            last = pick;
+            last = pick; if (clips[pick] == null) clips[pick] = Make(under, pick);
             if (Pool.Count < 20)
             {
                 var go = new GameObject("Footstep");
@@ -196,6 +203,14 @@ namespace Together.Media
         /// <summary>A step on one kind of floor: the heel, then the rest of the foot a moment later, each a knock of the
         /// floor's own notes with the scuff of the sole over it.</summary>
         static AudioClip Make(Under under, int variant)
+        {
+            float[] d; if (_worked != null && _worked.IsCompleted && !_worked.IsFaulted) d = _worked.Result[(int)under][variant]; else d = Sound(under, variant);
+            var clip = AudioClip.Create("step " + under + variant, d.Length, 1, Rate, false); clip.SetData(d, 0); return clip;
+        }
+        static Task<float[][][]> _worked;
+        /// <summary>Every step there is, worked out on another thread before the first foot comes down.</summary>
+        static void Ahead() { if (_worked == null) _worked = Task.Run(() => { var o = new float[System.Enum.GetValues(typeof(Under)).Length][][]; for (int u = 0; u < o.Length; u++) { o[u] = new float[Variants][]; for (int i = 0; i < Variants; i++) o[u][i] = Sound((Under)u, i); } return o; }); }
+        static float[] Sound(Under under, int variant)
         {
             var rng = new System.Random(((int)under + 1) * 7919 + variant * 104729);
             float R(float a, float b) => a + (float)rng.NextDouble() * (b - a);
@@ -248,9 +263,7 @@ namespace Together.Media
             float peak = 1e-4f; foreach (var x in d) peak = Mathf.Max(peak, Mathf.Abs(x));
             float level = under == Under.Carpet ? 0.4f : under == Under.Grass || under == Under.Sand || under == Under.Snow ? 0.5f : under == Under.Wood ? 0.8f : 0.7f;
             for (int i = 0; i < n; i++) d[i] *= level / peak;
-            var clip = AudioClip.Create("step " + under + variant, n, 1, Rate, false);
-            clip.SetData(d, 0);
-            return clip;
+            return d;
         }
     }
 }

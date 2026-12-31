@@ -73,10 +73,17 @@ namespace Together.Town
         static readonly Dictionary<string, Part> Parts = new Dictionary<string, Part>();
         public static Part Get(string id) => Parts.TryGetValue(id, out var p) ? p : null;
         static readonly string[] Names = { "g_door", "g_shop", "g_window", "u_window", "u_window2", "u_balcony", "g_corner", "u_corner", "top", "top_corner", "roof_a", "roof_b" };
-        public static IEnumerable<string> Ids() { foreach (TownPlan.Style s in System.Enum.GetValues(typeof(TownPlan.Style))) if (s != TownPlan.Style.church) foreach (var n in Names) { yield return $"city_{s}_{n}"; if (!n.StartsWith("roof")) yield return $"city_{s}_{n}_far"; } }
+        public static IEnumerable<string> Ids() { foreach (TownPlan.Style s in System.Enum.GetValues(typeof(TownPlan.Style))) if (s != TownPlan.Style.church && s != TownPlan.Style.shore) foreach (var n in Names) { yield return $"city_{s}_{n}"; if (!n.StartsWith("roof")) yield return $"city_{s}_{n}_far"; } }
 
         static Slot SlotOf(string m) => m.StartsWith("city_wall") ? Slot.Wall : m.StartsWith("city_trim") ? Slot.Trim : m.StartsWith("city_accent") ? Slot.Accent : m.StartsWith("city_glass") ? Slot.Glass : m.StartsWith("paint_city_door") ? Slot.Door : m.StartsWith("paint_city_shutter") ? Slot.Shutter : m.StartsWith("ceramic_city_roof") ? Slot.Roof : m.StartsWith("lamp") ? Slot.Lamp : Slot.Fixed;
 
+        /// <summary>Clear foil and panes, for the shape drawn from afar, which is all of one opaque piece: what one sees through them there. Soil and leaves low down, then the green beyond, the pale sheet itself
+        /// only toward the top, and a rib of the frame every so often (ribs: how far apart).</summary>
+        static Color32 Foil(Vector3 p, float ribs)
+        {
+            Color c = Color.Lerp(new Color(0.36f, 0.33f, 0.25f), new Color(0.44f, 0.53f, 0.33f), Mathf.InverseLerp(0.05f, 0.55f, p.y + 0.13f * Mathf.Sin(p.z * 7.3f + p.x * 5f))); c = Color.Lerp(c, new Color(0.74f, 0.80f, 0.76f), 0.12f + 0.62f * Mathf.SmoothStep(0, 1, Mathf.InverseLerp(0.5f, 2.15f, p.y)));
+            if (ribs > 0) { float q = Mathf.Max(Mathf.Abs(p.x) > 1.6f ? p.x : p.z, -1e3f) / ribs; if (Mathf.Abs(q - Mathf.Round(q)) < 0.06f) c = Color.Lerp(c, new Color(0.40f, 0.44f, 0.44f), 0.6f); } return c;
+        }
         /// <summary>Reads a model into plain arrays (the game's own thread only).</summary>
         public static Part Read(string id)
         {
@@ -90,7 +97,7 @@ namespace Together.Town
                 bool mirror = mx.determinant < 0;
                 for (int sub = 0; sub < m.subMeshCount && sub < r.sharedMaterials.Length; sub++)
                 {
-                    var mat = r.sharedMaterials[sub]; if (mat == null) continue; var slot = SlotOf(mat.name); var col = mat.HasProperty("_BaseColor") ? mat.GetColor("_BaseColor") : Color.white; var at = new Dictionary<int, int>(); var tr = m.GetTriangles(sub);
+                    var mat = r.sharedMaterials[sub]; if (mat == null) continue; var slot = SlotOf(mat.name); var col = mat.HasProperty("_BaseColor") ? mat.GetColor("_BaseColor") : Color.white; bool own = mat.HasProperty("_VertexPaint") && mat.GetFloat("_VertexPaint") > 0.5f; bool foil = mat.name.StartsWith("glass") && (id == "shore_polytunnel" || id == "shore_greenhouse"); var at = new Dictionary<int, int>(); var tr = m.GetTriangles(sub);      // (own: painted by its points)
                     for (int q = 0; q < tr.Length; q++)
                     {
                         int i = tr[mirror ? (q % 3 == 1 ? q + 1 : q % 3 == 2 ? q - 1 : q) : q];
@@ -98,7 +105,7 @@ namespace Together.Town
                         {
                             at[i] = k = v.Count; v.Add(mx.MultiplyPoint3x4(mv[i])); n.Add(mn.Length > i ? mx.MultiplyVector(mn[i]).normalized : Vector3.up); s.Add(slot);
                             float sh = mc.Length > i ? mc[i].r / 255f : 1f; var tint = Color.Lerp(new Color(0.60f, 0.50f, 0.72f), Color.white, sh);
-                            c.Add(slot == Slot.Fixed || slot == Slot.Lamp ? (Color)(col * tint) : tint);
+                            c.Add(foil ? Foil(v[k], id == "shore_polytunnel" ? 0.9917f : 0) : own && mc.Length > i ? (Color32)((Color)mc[i]).gamma : slot == Slot.Fixed || slot == Slot.Lamp ? (Color)(col * tint) : tint);
                         }
                         t.Add(k);
                     }
@@ -262,6 +269,6 @@ namespace Together.Town
             float W = b.W / 2, Dp = b.D / 2, y = b.Height + 0.5f, up = Mathf.Min(W, Dp) * 0.52f, r = Mathf.Abs(W - Dp); bool along = W >= Dp; float e = (along ? Dp : W) + 0.5f;
             float d = along ? Mathf.Max(Mathf.Abs(pz), Mathf.Abs(px) - r) : Mathf.Max(Mathf.Abs(px), Mathf.Abs(pz) - r); return y + up * Mathf.Clamp01(1 - d / e);
         }
-        public static float RoofHigh(TownPlan.Building b) => b.style == TownPlan.Style.canal ? CanalHouse.High(b) - 2.2f : b.Height + (b.style == TownPlan.Style.old ? 1.6f : b.style == TownPlan.Style.canal ? 1.8f : 0.9f);
+        public static float RoofHigh(TownPlan.Building b) => b.style == TownPlan.Style.shore ? b.Eaves : b.style == TownPlan.Style.canal ? CanalHouse.High(b) - 2.2f : b.Height + (b.style == TownPlan.Style.old ? 1.6f : b.style == TownPlan.Style.canal ? 1.8f : 0.9f);
     }
 }

@@ -60,51 +60,9 @@ namespace Together.Avatars
             ownerCamera.SetPositionAndRotation(mid + turn * (ownerCamera.position - mid), turn * ownerCamera.rotation);
         }
 
-        void AirPose()
-        {
-            _airW = Mathf.MoveTowards(_airW, airborne ? 1f : 0f, Time.deltaTime * (airborne ? 7f : 5f));
-            _tuckNow = Mathf.Lerp(_tuckNow, tuck, 1f - Mathf.Exp(-11f * Time.deltaTime));
-            _dipFor -= Time.deltaTime;
-            if (_airW < 0.001f || _hips == null || Animator == null || !Animator.isHuman) return;
-            var owner = transform.parent != null ? transform.parent : transform;
-            Vector3 up = owner.up, fwd = owner.forward, right = owner.right;
-            float w = Mathf.SmoothStep(0, 1, _airW), size = HipHeight / 0.85f, k = _tuckNow;
-            // the back rounds into the tuck
-            Turn(HumanBodyBones.Spine, right, 26f * k * w);
-            Turn(HumanBodyBones.Chest, right, 18f * k * w);
-            Turn(HumanBodyBones.Neck, right, 22f * k * w);
-            for (int i = 0; i < 2; i++)
-            {
-                float s = i == 0 ? -1f : 1f;
-                var thigh = Animator.GetBoneTransform(i == 0 ? HumanBodyBones.LeftUpperLeg : HumanBodyBones.RightUpperLeg);
-                if (thigh == null) continue;
-                // stretched: one leg a little before the other. Tucked: heels up under the seat, knees to the chest
-                var loose = thigh.position - up * (HipHeight * 0.84f) + fwd * ((i == 0 ? 0.16f : -0.14f) * size) + right * (s * 0.05f * size);
-                var tight = thigh.position - up * (0.26f * size) + fwd * (0.24f * size) + right * (s * 0.03f * size);
-                Leg(i, Vector3.Lerp(loose, tight, k), owner.rotation, Mathf.Lerp(30f, 38f, k), owner.rotation, w);
-            }
-            _windmill += Time.deltaTime * 9f;
-            foreach (var (c, isRight) in new[] { (rightHand, true), (leftHand, false) })
-            {
-                float free = w * (1f - Mathf.Clamp01(c.weight));      // (a hand that is holding something keeps hold of it)
-                var upper = Animator.GetBoneTransform(isRight ? HumanBodyBones.RightUpperArm : HumanBodyBones.LeftUpperArm);
-                var lower = Animator.GetBoneTransform(isRight ? HumanBodyBones.RightLowerArm : HumanBodyBones.LeftLowerArm);
-                var hand = Animator.GetBoneTransform(isRight ? HumanBodyBones.RightHand : HumanBodyBones.LeftHand);
-                if (free < 0.001f || upper == null || lower == null || hand == null) continue;
-                var side = isRight ? right : -right;
-                float a = _windmill + (isRight ? 0f : 2.1f);
-                var flail = (side * 1.1f + up * (0.45f + 0.5f * Mathf.Sin(a)) + fwd * (0.45f * Mathf.Cos(a))).normalized;
-                var hug = (fwd * 0.9f - up * 0.5f + side * 0.32f).normalized;
-                Aim(upper, lower.position - upper.position, Vector3.Slerp(flail, hug, k), free);
-                var flail2 = (side * 0.8f + up * (0.9f + 0.4f * Mathf.Sin(a + 0.8f)) + fwd * 0.2f).normalized;
-                var hug2 = (fwd * 0.35f - up * 0.75f - side * 0.55f).normalized;
-                Aim(lower, hand.position - lower.position, Vector3.Slerp(flail2, hug2, k), free);
-            }
-        }
-
         void Turn(HumanBodyBones b, Vector3 axis, float degrees)
         {
-            var t = Animator.GetBoneTransform(b);
+            var t = Bone(b);
             if (t != null) t.rotation = Quaternion.AngleAxis(degrees, axis) * t.rotation;
         }
 
@@ -164,7 +122,7 @@ namespace Together.Avatars
             foreach (HumanBodyBones b in System.Enum.GetValues(typeof(HumanBodyBones)))
             {
                 if (b == HumanBodyBones.LastBone) continue;
-                var t = Animator.GetBoneTransform(b);
+                var t = Bone(b);
                 if (t != null) { _restLocal.Add((t, t.localRotation)); _restWorld.Add((t, Quaternion.Inverse(transform.rotation) * t.rotation)); }
             }
             if (_hips != null) _hipsRestWorld = Quaternion.Inverse(transform.rotation) * _hips.rotation;
@@ -199,6 +157,7 @@ namespace Together.Avatars
         bool GoLimp(Vector3 velocity, Vector3 turning)
         {
             if (Flopped || seated || Animator == null || !Animator.isHuman || _hips == null || _restLocal.Count == 0) return false;
+            TrueElbow(HumanBodyBones.LeftUpperArm, HumanBodyBones.LeftLowerArm, HumanBodyBones.LeftHand, Vector3.up); TrueElbow(HumanBodyBones.RightUpperArm, HumanBodyBones.RightLowerArm, HumanBodyBones.RightHand, Vector3.down);
             // how they are this moment, turned over as they are
             var owner = transform.parent != null ? transform.parent : transform;
             var now = new List<(Transform t, Quaternion r)>();
@@ -214,25 +173,24 @@ namespace Together.Avatars
             _limbs = new List<Limb>();
             Vector3 up = transform.up, right = transform.right, fwd = transform.forward;
             float size = HipHeight / 0.85f;
-            Transform B(HumanBodyBones b) => Animator.GetBoneTransform(b);
-            var chest = B(HumanBodyBones.Chest) != null ? HumanBodyBones.Chest : HumanBodyBones.Spine;
+            var chest = Bone(HumanBodyBones.Chest) != null ? HumanBodyBones.Chest : HumanBodyBones.Spine;
             Add(HumanBodyBones.Hips, 14f, null, 0, default, default, 0, 0, 0);
-            Add(chest, 18f, B(HumanBodyBones.Neck) ?? _head, 0.105f * size, right, fwd, -35, 35, 22, HumanBodyBones.Hips);
+            Add(chest, 18f, Bone(HumanBodyBones.Neck) ?? _head, 0.105f * size, right, fwd, -35, 35, 22, HumanBodyBones.Hips);
             Add(HumanBodyBones.Head, 5f, null, 0, right, fwd, -45, 40, 30, chest);
             for (int i = 0; i < 2; i++)
             {
                 bool l = i == 0;
                 var thigh = l ? HumanBodyBones.LeftUpperLeg : HumanBodyBones.RightUpperLeg; var shin = l ? HumanBodyBones.LeftLowerLeg : HumanBodyBones.RightLowerLeg; var foot = l ? HumanBodyBones.LeftFoot : HumanBodyBones.RightFoot;
                 var arm = l ? HumanBodyBones.LeftUpperArm : HumanBodyBones.RightUpperArm; var fore = l ? HumanBodyBones.LeftLowerArm : HumanBodyBones.RightLowerArm; var hand = l ? HumanBodyBones.LeftHand : HumanBodyBones.RightHand;
-                Add(thigh, 7f, B(shin), 0.066f * size, right, fwd, -25, 110, 32, HumanBodyBones.Hips);
-                Add(shin, 3.5f, B(foot), 0.05f * size, right, fwd, -125, 0, 3, thigh);
-                Add(arm, 2f, B(fore), 0.04f * size, up, fwd, -80, 80, 75, chest);
-                Add(fore, 1.4f, B(hand), 0.034f * size, up, fwd, l ? -135 : 0, l ? 0 : 135, 4, arm);
+                Add(thigh, 7f, Bone(shin), 0.066f * size, right, fwd, -25, 110, 32, HumanBodyBones.Hips);
+                Add(shin, 3.5f, Bone(foot), 0.05f * size, right, fwd, -125, 0, 3, thigh);
+                Add(arm, 2f, Bone(fore), 0.04f * size, up, fwd, -80, 80, 75, chest);
+                Add(fore, 1.4f, Bone(hand), 0.034f * size, up, fwd, l ? -135 : 0, l ? 0 : 135, 4, arm);
             }
 
             void Add(HumanBodyBones bone, float mass, Transform to, float radius, Vector3 axis, Vector3 swing, float low, float high, float swingLimit, HumanBodyBones parent = HumanBodyBones.LastBone)
             {
-                var t = B(bone);
+                var t = Bone(bone);
                 if (t == null) return;
                 var l = new Limb { bone = bone, t = t, rb = t.gameObject.AddComponent<Rigidbody>() };
                 var holder = new GameObject("limp " + bone);      // (the shape is a child of its own, so it can be turned any way the bone isn't)
@@ -304,6 +262,18 @@ namespace Together.Avatars
         }
         static PhysicsMaterial _limpSkin;
 
+        /// <summary>The arm points where it did, but rolled so that the elbow is bent about its own hinge: a joint that starts outside its limits can settle the wrong way round.</summary>
+        void TrueElbow(HumanBodyBones upper, HumanBodyBones lower, HumanBodyBones hand, Vector3 hinge, float part = 1f)
+        {
+            Transform u = Bone(upper), l = Bone(lower), h = Bone(hand); if (u == null || l == null || h == null || part <= 0f) return;
+            Quaternion ru = Quaternion.identity, rl = Quaternion.identity; foreach (var (t, rest) in _restWorld) { if (t == u) ru = rest; if (t == l) rl = rest; }
+            Vector3 du = (l.position - u.position).normalized, dl = (h.position - l.position).normalized; float bend = Vector3.Angle(du, dl);
+            var turned = u.rotation * Quaternion.Inverse(ru); Vector3 axis = Vector3.ProjectOnPlane(turned * hinge, du), want = Vector3.Cross(du, dl);
+            if (axis.sqrMagnitude < 1e-6f) return;
+            float w = Mathf.InverseLerp(3f, 14f, bend); if (w > 0f && want.sqrMagnitude > 1e-6f) turned = Quaternion.AngleAxis(Vector3.SignedAngle(axis, want, du) * w, du) * turned;
+            Quaternion lu = u.rotation, ll = l.rotation; u.rotation = Quaternion.Slerp(lu, turned * ru, part); l.rotation = Quaternion.Slerp(ll, turned * Quaternion.AngleAxis(Mathf.Min(bend, 130f), hinge) * rl, part);
+        }
+
         /// <summary>Pulls themself together and gets up, from however they lie. (The owner has moved under them by now.)</summary>
         public void GetUp(bool inAir = false)
         {
@@ -326,9 +296,11 @@ namespace Together.Avatars
             if (_rise >= 1f) return;
             _rise = Mathf.Min(1f, _rise + Time.deltaTime / 0.95f);
             if (_kneeling && _rise > 0.5f) { _kneeling = false; Animator.CrossFadeInFixedTime("Move", 0.45f); }
-            float w = 1f - Mathf.SmoothStep(0, 1, Mathf.Clamp01(_rise / 0.62f));
-            if (w <= 0f) return;
-            foreach (var kv in _fellAs) if (kv.Key != null && kv.Key != _hips) kv.Key.localRotation = Quaternion.Slerp(kv.Key.localRotation, kv.Value, w);
+            // a hand to the ground first, then the hips come up over the knees, the back after them and the head last
+            if (_kneeling && _rise > 0.08f && _rise < 0.55f && _arms != null) { var o = transform.parent != null ? transform.parent : transform; bool r = _own > 1f; Send(r, o.position + o.rotation * new Vector3((r ? 0.24f : -0.24f) * Size, 0.015f, 0.26f * Size), 0.1f, Vector3.down, null, null, false); }
+            float w = 1f - Ease(_rise / 0.66f), limbs = 1f - Ease((_rise - 0.03f) / 0.66f), head = 1f - Ease((_rise - 0.1f) / 0.72f);
+            if (head <= 0f) return;
+            foreach (var kv in _fellAs) if (kv.Key != null && kv.Key != _hips) kv.Key.localRotation = Quaternion.Slerp(kv.Key.localRotation, kv.Value, kv.Key == _head || kv.Key == _neck ? head : kv.Key == _spine || kv.Key == _chest ? w : limbs);
             if (_hips != null) _hips.SetPositionAndRotation(Vector3.Lerp(_hips.position, _fellHips, w), Quaternion.Slerp(_hips.rotation, _fellHipsRot, w));
         }
 
@@ -346,7 +318,7 @@ namespace Together.Avatars
         /// <summary>For checking: how far a knee (or an elbow) is bent the way it bends, in degrees; less than 0 is the wrong way.</summary>
         public float BendOf(HumanBodyBones upper, HumanBodyBones lower, bool knee)
         {
-            Transform u = Animator.GetBoneTransform(upper), l = Animator.GetBoneTransform(lower);
+            Transform u = Bone(upper), l = Bone(lower);
             Quaternion ru = Quaternion.identity, rl = Quaternion.identity;
             foreach (var (t, rest) in _restWorld) { if (t == u) ru = rest; if (t == l) rl = rest; }
             // each bone's turn from how it was made; the lower one's seen from the upper
@@ -376,8 +348,8 @@ namespace Together.Avatars
         public Vector3? FootPosition(bool right)
         {
             if (Animator == null || !Animator.isHuman) return null;
-            var foot = Animator.GetBoneTransform(right ? HumanBodyBones.RightFoot : HumanBodyBones.LeftFoot);
-            var toes = Animator.GetBoneTransform(right ? HumanBodyBones.RightToes : HumanBodyBones.LeftToes);
+            var foot = Bone(right ? HumanBodyBones.RightFoot : HumanBodyBones.LeftFoot);
+            var toes = Bone(right ? HumanBodyBones.RightToes : HumanBodyBones.LeftToes);
             if (foot == null) return null;
             return toes != null ? Vector3.Lerp(foot.position, toes.position, 0.75f) : foot.position;
         }
@@ -398,7 +370,10 @@ namespace Together.Avatars
                 // leaning away from the leg, for balance
                 Turn(HumanBodyBones.Spine, owner.right, -Mathf.Max(0, c.swingNow) * 0.16f * w);
                 Turn(HumanBodyBones.Spine, owner.forward, c.sideNow * s * 0.22f * w);
-                var thigh = Animator.GetBoneTransform(i == 0 ? HumanBodyBones.LeftUpperLeg : HumanBodyBones.RightUpperLeg);
+                // the hip goes with it, the shoulders the other way, and so does the other arm
+                Turn(HumanBodyBones.Spine, owner.up, -s * c.swingNow * 0.10f * w); Turn(HumanBodyBones.Chest, owner.up, s * c.swingNow * 0.22f * w); if (_head != null) Turn(HumanBodyBones.Neck, owner.up, -s * c.swingNow * 0.12f * w);
+                for (int j = 0; j < 2 && _arms != null; j++) { var a = _arms[j]; float free = w * (1f - Taken(j)) * _detail; if (a.upper == null || free <= 0.01f) continue; float with = j == i ? 1f : -1f, t = c.swingNow; Lean(a.upper, owner.right, with * t * 0.42f * free); Lean(a.upper, owner.forward, (j == 0 ? -1f : 1f) * Mathf.Abs(t) * 0.24f * free); }
+                var thigh = Bone(i == 0 ? HumanBodyBones.LeftUpperLeg : HumanBodyBones.RightUpperLeg);
                 if (thigh == null) continue;
                 var turn = Quaternion.AngleAxis(c.sideNow * s, owner.forward) * Quaternion.AngleAxis(-c.swingNow, owner.right);
                 // drawn back the knee is bent; swung through, the leg is all but straight
@@ -413,7 +388,7 @@ namespace Together.Avatars
         /// <summary>Whose shoulders these arms are round (null: nobody's).</summary>
         [System.NonSerialized] public AvatarBody hugging;
         AvatarBody _hugged;
-        float _hugW;
+        float _hugW, _hugFor;
         public bool Hugging => hugging != null;
         /// <summary>For checking: how far each palm is from where it should lie on their back.</summary>
         public Vector2 HugMiss => new Vector2(leftHand.miss, rightHand.miss);
@@ -422,13 +397,13 @@ namespace Together.Avatars
         {
             var t = hugging;
             if (t != null && (t._hips == null || Flopped || airborne || seated)) t = null;
-            _hugW = Mathf.MoveTowards(_hugW, t != null ? 1f : 0f, Time.deltaTime * 3f);
+            _hugW = Mathf.MoveTowards(_hugW, t != null ? 1f : 0f, Time.deltaTime * 2.2f); _hugFor = t != null ? _hugFor + Time.deltaTime : 0f;
             if (t == null)
             {
                 if (_hugged != null)
                 {
                     _hugged = null;
-                    foreach (var c in new[] { rightHand, leftHand }) { c.on = false; c.worldTarget = null; c.noBend = false; c.around = false; }
+                    for (int i = 0; i < 2; i++) { var c = i == 0 ? rightHand : leftHand; c.on = false; c.worldTarget = null; c.noBend = false; c.around = false; c.leave = 2.6f; }
                 }
             }
             else
@@ -446,14 +421,17 @@ namespace Together.Avatars
                     c.on = true; c.grip = 0.12f; c.noBend = true; c.around = true;
                     c.worldTarget = Vector3.Lerp(hips, neck, high) + through * (0.115f * theirs) + across * (side * theirs);
                 }
-                Put(rightHand, 0.78f, -0.03f);
-                Put(leftHand, 0.42f, 0.04f);
+                // (a pat or two on the back, once settled; and both rock a little, as one)
+                float pat = _hugFor > 1.1f ? Mathf.Max(0f, Mathf.Sin((_hugFor - 1.1f) * 7.5f)) * 0.03f * Smooth(1.1f, 1.4f, _hugFor) * (1f - Smooth(2.1f, 2.5f, _hugFor)) : 0f;
+                Put(rightHand, 0.78f, -0.03f); if (_own > 1f) rightHand.worldTarget -= through * -pat * theirs;
+                if (_hugFor > 0.12f) Put(leftHand, 0.42f, 0.04f);
             }
             if (_hugW <= 0.001f) return;
             float w = Mathf.SmoothStep(0, 1, _hugW);
             var o = transform.parent != null ? transform.parent : transform;
             // leaning in, head laid to one side (both to their own right, so two heads pass each other)
             Turn(HumanBodyBones.Spine, o.right, 7f * w);
+            Turn(HumanBodyBones.Spine, o.forward, 1.6f * w * Mathf.Sin(_hugFor * 1.7f) * Smooth(0.5f, 1.5f, _hugFor) * (hugging != null && hugging.GetInstanceID() < GetInstanceID() ? 1f : -1f));
             if (_neck != null) _neck.rotation = Quaternion.AngleAxis(-13f * w, o.forward) * Quaternion.AngleAxis(6f * w, o.up) * _neck.rotation;
             if (_head != null) _head.rotation = Quaternion.AngleAxis(-12f * w, o.forward) * _head.rotation;
         }

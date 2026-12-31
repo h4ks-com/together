@@ -112,6 +112,7 @@ namespace Together.Cooking
 
         void Update()
         {
+            using var tookHere = Hitches.Took("kitchen");
             if (NetGame.Headless || Key == null) return;
             bool on = Making || (_startedAt.TryGetValue(Key, out float at) && Time.time - at < Kitchen.CoffeeSeconds);
             if (!on) return;
@@ -202,9 +203,10 @@ namespace Together.Cooking
 
         void Update()
         {
+            using var tookHere = Hitches.Took("kitchen");
             if (NetGame.Headless || Key == null) return;
             bool on = Running, spark = Time.time < _sparkUntil;
-            // the light inside (blue flashes when it sparks), the turntable going round, the hum
+            // the light inside (a cold blue glow that comes and goes softly when it sparks: never a flash), the turntable going round, the hum
             if ((on || spark) && _light == null && _open != null && _open.Insides.Count > 0)
             {
                 var box = _open.Insides[0];
@@ -212,13 +214,13 @@ namespace Together.Cooking
                 go.transform.SetParent(transform, false);
                 go.transform.localPosition = new Vector3(box.center.x, box.max.y - 0.02f, box.center.z);
                 _light = go.AddComponent<Light>();
-                _light.type = LightType.Point; _light.range = 0.45f; _light.shadows = LightShadows.None;
+                _light.type = LightType.Point; _light.range = 0.45f; _light.shadows = LightShadows.None; _light.intensity = 0;
             }
             if (_light != null)
             {
-                _light.enabled = on || spark;
-                _light.color = spark ? new Color(0.75f, 0.85f, 1f) : new Color(1f, 0.92f, 0.7f);
-                _light.intensity = spark ? (Random.value > 0.5f ? 3f : 0.2f) : 0.9f;
+                _light.enabled = on || spark || _light.intensity > 0.02f;
+                _light.color = Color.Lerp(_light.color, spark ? new Color(0.75f, 0.85f, 1f) : new Color(1f, 0.92f, 0.7f), 1f - Mathf.Exp(-Time.deltaTime * 3f));
+                _light.intensity = Mathf.MoveTowards(_light.intensity, on || spark ? 0.9f : 0f, Time.deltaTime * 1.8f);
             }
             if (on)
             {

@@ -1,0 +1,87 @@
+{
+ "name": "great_hall_inlay",
+ "axes": "Blender: +y along the tracks, +x right, +z up, rail top z = 0. Unity after import: (x, z, y), +z along the tracks.",
+ "platform_top": 1.25,
+ "ground": -0.35,
+ "triangles": 11108,
+ "triangles_mid": 1540,
+ "box": [
+  [
+   -3.0,
+   -0.0,
+   -0.3
+  ],
+  [
+   3.0,
+   14.0,
+   -0.0
+  ]
+ ],
+ "origin_height": 1.25,
+ "closes": [
+  -43.5,
+  13.0,
+  -37.5,
+  27.0
+ ],
+ "parts": {
+  "great_hall_inlay_body": {
+   "origin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "parent": null,
+   "triangles": 11108
+  }
+ },
+ "marks": {},
+ "materials": {
+  "great_stone_b": {
+   "color": "#D0B892",
+   "rough": 0.85,
+   "metal": 0,
+   "glow": 0
+  },
+  "great_brass": {
+   "color": "#D9AE55",
+   "rough": 0.42,
+   "metal": 1,
+   "glow": 0
+  },
+  "great_marble": {
+   "color": "#EFE6D6",
+   "rough": 0.4,
+   "metal": 0,
+   "glow": 0
+  },
+  "great_marble_b": {
+   "color": "#E4D7C2",
+   "rough": 0.4,
+   "metal": 0,
+   "glow": 0
+  },
+  "great_marble_plum": {
+   "color": "#744060",
+   "rough": 0.4,
+   "metal": 0,
+   "glow": 0
+  },
+  "great_marble_joint": {
+   "color": "#B9A98F",
+   "rough": 0.7,
+   "metal": 0,
+   "glow": 0
+  }
+ },
+ "colliders": [
+  [
+   -3.0,
+   0,
+   -0.3,
+   3.0,
+   14.0,
+   0
+  ]
+ ]
+}

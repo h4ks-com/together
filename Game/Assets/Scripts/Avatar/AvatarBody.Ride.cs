@@ -41,8 +41,8 @@ namespace Together.Avatars
             if (Animator == null || !Animator.isHuman) return;
             for (int i = 0; i < 2; i++)
             {
-                var foot = Animator.GetBoneTransform(i == 0 ? HumanBodyBones.LeftFoot : HumanBodyBones.RightFoot);
-                var toes = Animator.GetBoneTransform(i == 0 ? HumanBodyBones.LeftToes : HumanBodyBones.RightToes);
+                var foot = Bone(i == 0 ? HumanBodyBones.LeftFoot : HumanBodyBones.RightFoot);
+                var toes = Bone(i == 0 ? HumanBodyBones.LeftToes : HumanBodyBones.RightToes);
                 if (foot == null) continue;
                 _footRest[i] = Quaternion.Inverse(transform.rotation) * foot.rotation;
                 _ankle[i] = Mathf.Clamp(foot.position.y - transform.position.y, 0.03f, 0.22f);
@@ -50,13 +50,39 @@ namespace Together.Avatars
             }
         }
 
+        // how it sat last, by where its owner was then: what it comes out of when it gets off
+        readonly RidingPose _keptRide = new RidingPose(), _outRide = new RidingPose(); bool _rideOut;
+        void KeepRide(RidingPose r, Transform o)
+        {
+            var k = _keptRide; var q = Quaternion.Inverse(o.rotation); k.frame = q * r.frame; k.leftFrame = q * r.leftFrame; k.rightFrame = q * r.rightFrame; k.seat = q * (r.seat - o.position); k.left = q * (r.left - o.position); k.right = q * (r.right - o.position);
+            k.standing = r.standing; k.turn = r.turn; k.bend = r.bend; k.lean = r.lean; k.leftToe = r.leftToe; k.rightToe = r.rightToe;
+        }
+        RidingPose LastRide(Transform o)
+        {
+            var r = _outRide; var k = _keptRide; var q = o.rotation; r.frame = q * k.frame; r.leftFrame = q * k.leftFrame; r.rightFrame = q * k.rightFrame; r.seat = o.position + q * k.seat; r.left = o.position + q * k.left; r.right = o.position + q * k.right;
+            r.standing = k.standing; r.turn = k.turn; r.bend = k.bend; r.lean = k.lean; r.leftToe = k.leftToe; r.rightToe = k.rightToe; r.reach = false; return r;
+        }
+        /// <summary>Work that goes on by itself once begun.</summary>
+        void WorkStep() { DigStep(); }
+
         void RidePose()
         {
-            if (riding == null || _hips == null || Animator == null || !Animator.isHuman) { _wasRiding = null; _rideW = 0; return; }
-            if (_wasRiding != riding) { _wasRiding = riding; _rideW = 0; _rideLean = riding.lean; _rideSlide = 0; }
-            _rideW = Mathf.MoveTowards(_rideW, 1f, Time.deltaTime * 3.5f);
+            WorkStep(); WorkPose();
+            if (_hips == null || Animator == null || !Animator.isHuman) { _wasRiding = null; _rideW = 0; return; }
+            var place = transform.parent != null ? transform.parent : transform;
+            if (riding == null)
+            {
+                // off it: the body comes out of the seat as it went into it, taken along by whoever's body it is
+                if (_wasRiding == null || _rideW <= 0f || Flopped || seated || _swimW > 0.3f) { _wasRiding = null; _rideW = 0; return; }
+                _rideW = Mathf.MoveTowards(_rideW, 0f, Time.deltaTime * 3.8f); _rideOut = true;
+            }
+            else
+            {
+                if (_wasRiding != riding || _rideOut) { if (_wasRiding != riding) { _rideW = 0; _rideLean = riding.lean; _rideSlide = 0; } _wasRiding = riding; _rideOut = false; }
+                _rideW = Mathf.MoveTowards(_rideW, 1f, Time.deltaTime * 3.5f); KeepRide(riding, place);
+            }
             float w = Mathf.SmoothStep(0, 1, _rideW);
-            var r = riding;
+            var r = riding ?? LastRide(place);
             float size = HipHeight / 0.85f;
             var body = r.frame * Quaternion.Euler(0, r.turn, 0);
             Vector3 up = r.frame * Vector3.up, across = body * Vector3.right;
@@ -79,15 +105,15 @@ namespace Together.Avatars
             _hips.rotation = Quaternion.Slerp(_hips.rotation, body * rel, w);
 
             // the back: as far forward as it takes for the hands to reach what they hold
-            var spine = Animator.GetBoneTransform(HumanBodyBones.Spine);
-            var chest = Animator.GetBoneTransform(HumanBodyBones.Chest);
+            var spine = Bone(HumanBodyBones.Spine);
+            var chest = Bone(HumanBodyBones.Chest);
             float lean = r.lean;
             if (r.reach)
                 for (int i = 0; i < 2; i++)
                 {
                     var c = i == 0 ? leftHand : rightHand;
-                    var sh = Animator.GetBoneTransform(i == 0 ? HumanBodyBones.LeftUpperArm : HumanBodyBones.RightUpperArm);
-                    var el = Animator.GetBoneTransform(i == 0 ? HumanBodyBones.LeftLowerArm : HumanBodyBones.RightLowerArm);
+                    var sh = Bone(i == 0 ? HumanBodyBones.LeftUpperArm : HumanBodyBones.RightUpperArm);
+                    var el = Bone(i == 0 ? HumanBodyBones.LeftLowerArm : HumanBodyBones.RightLowerArm);
                     var palm = HandPosition(i == 1);
                     if (!c.worldTarget.HasValue || sh == null || el == null || !palm.HasValue) continue;
                     float arm = ((el.position - sh.position).magnitude + (palm.Value - el.position).magnitude) * 0.95f;
@@ -113,39 +139,21 @@ namespace Together.Avatars
         /// the spot, heel lifting if the leg is short. Returns how far short it fell.</summary>
         float Leg(int i, Vector3 sole, Quaternion footFrame, float toe, Quaternion body, float w)
         {
-            var upper = Animator.GetBoneTransform(i == 0 ? HumanBodyBones.LeftUpperLeg : HumanBodyBones.RightUpperLeg);
-            var lower = Animator.GetBoneTransform(i == 0 ? HumanBodyBones.LeftLowerLeg : HumanBodyBones.RightLowerLeg);
-            var foot = Animator.GetBoneTransform(i == 0 ? HumanBodyBones.LeftFoot : HumanBodyBones.RightFoot);
-            if (upper == null || lower == null || foot == null) return 0;
-            Vector3 S = upper.position, E = lower.position, F = foot.position;
-            float a = (E - S).magnitude, b = (F - E).magnitude;
-            if (a < 1e-4f || b < 1e-4f) return 0;
+            var l = _legs != null ? _legs[i] : null;
+            if (l == null || !l.Whole) return 0;
+            Vector3 S = l.upper.position, E = l.lower.position, F = l.foot.position;
+            float full = (E - S).magnitude + (F - E).magnitude;
             Quaternion turned; Vector3 ankle;
             while (true)
             {
                 turned = footFrame * Quaternion.Euler(toe, 0, 0);
                 ankle = sole + turned * new Vector3(0, _ankle[i], -_ball[i]);
-                if ((ankle - S).magnitude <= (a + b) * 0.995f || toe >= 44f) break;
+                if ((ankle - S).magnitude <= full * 0.995f || toe >= 44f) break;
                 toe += 4f;
             }
-            float miss = Mathf.Max(0, (ankle - S).magnitude - (a + b));
-            ankle = Vector3.Lerp(F, ankle, w);
-            var to = ankle - S;
-            float d = Mathf.Clamp(to.magnitude, Mathf.Abs(a - b) + 0.01f, a + b - 0.002f);
-            var dir = to.normalized;
-            Vector3 across = body * Vector3.right;
-            var knee = Vector3.ProjectOnPlane(body * new Vector3(i == 0 ? -0.16f : 0.16f, 0.25f, 1f), dir);
-            if (knee.sqrMagnitude < 1e-6f) knee = body * Vector3.up;
-            knee.Normalize();
-            float cosA = Mathf.Clamp((a * a + d * d - b * b) / (2f * a * d), -1f, 1f);
-            var kneeAt = S + dir * (a * cosA) + knee * (a * Mathf.Sqrt(1f - cosA * cosA));
-            var hinge = Vector3.Cross(dir, knee).normalized;
-            upper.rotation = Quaternion.LookRotation(kneeAt - S, hinge) * Quaternion.Inverse(Quaternion.LookRotation(E - S, -across)) * upper.rotation;
-            E = lower.position; F = foot.position;
-            var toFoot = S + dir * d - E;
-            if (toFoot.sqrMagnitude > 1e-8f && (F - E).sqrMagnitude > 1e-8f)
-                lower.rotation = Quaternion.LookRotation(toFoot, hinge) * Quaternion.Inverse(Quaternion.LookRotation(F - E, hinge)) * lower.rotation;
-            foot.rotation = Quaternion.Slerp(foot.rotation, turned * _footRest[i], w);
+            float miss = Mathf.Max(0, (ankle - S).magnitude - full);
+            BendLimb(l.upper, l.lower, F, Vector3.Lerp(F, ankle, w), body * new Vector3(i == 0 ? -0.16f : 0.16f, 0.25f, 1f), body * Vector3.left, body * Vector3.up);
+            l.foot.rotation = Quaternion.Slerp(l.foot.rotation, turned * _footRest[i], w);
             return miss;
         }
     }

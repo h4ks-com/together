@@ -20,13 +20,14 @@ namespace Together.Build
             public string id;
             public float w, h;          // one repeat, in metres
             public Draw draw;
-            Texture2D _tex;
+            Texture2D _tex; Color32[] _px; int _tw, _th; readonly object _gate = new object();
 
-            public Texture2D Texture
+            /// <summary>Draws it, on whichever thread asks (a big one takes over a second: whoever knows it will be wanted asks ahead).</summary>
+            public void Drawn()
             {
-                get
+                lock (_gate)
                 {
-                    if (_tex != null) return _tex;
+                    if (_px != null || _done) return;
                     // about a millimetre to the pixel, within reason (a wall is looked at from arm's length)
                     int tw = Mathf.Clamp(Mathf.NextPowerOfTwo(Mathf.RoundToInt(w * 900f)), 64, 1024), th = Mathf.Clamp(Mathf.NextPowerOfTwo(Mathf.RoundToInt(h * 900f)), 64, 1024);
                     if (h > 2.5f) { th = 2048; tw = Mathf.Min(tw, 512); }
@@ -38,16 +39,27 @@ namespace Together.Build
                             var m = draw((i + 0.5f) * sx, (j + 0.5f) * sy, soft);
                             px[j * tw + i] = new Color32((byte)(Mathf.Clamp01(m.a) * 255f), (byte)(Mathf.Clamp01(m.b) * 255f), (byte)(Mathf.Clamp01(m.s) * 255f), 255);
                         }
-                    _tex = new Texture2D(tw, th, TextureFormat.RGBA32, true, true) { name = "cover " + id, wrapMode = TextureWrapMode.Repeat, filterMode = FilterMode.Trilinear, anisoLevel = 6 };
-                    _tex.SetPixels32(px);
+                    _tw = tw; _th = th; _px = px;
+                }
+            }
+            bool _done;
+
+            public Texture2D Texture
+            {
+                get
+                {
+                    if (_tex != null) return _tex;
+                    _done = false; Drawn();
+                    _tex = new Texture2D(_tw, _th, TextureFormat.RGBA32, true, true) { name = "cover " + id, wrapMode = TextureWrapMode.Repeat, filterMode = FilterMode.Trilinear, anisoLevel = 6 };
+                    _tex.SetPixels32(_px); _px = null; _done = true;
                     _tex.Apply(true, false);
                     return _tex;
                 }
             }
         }
 
-        static Dictionary<string, Pattern> _all;
-        public static Pattern Get(string id) { if (_all == null) Make(); return id != null && _all.TryGetValue(id, out var p) ? p : null; }
+        static volatile Dictionary<string, Pattern> _all; static Dictionary<string, Pattern> _new; static readonly object _making = new object();
+        public static Pattern Get(string id) { if (_all == null) lock (_making) if (_all == null) Make(); return id != null && _all.TryGetValue(id, out var p) ? p : null; }
 
         // ------------------------------------------------------------------ shapes (signed distances: below 0 is inside)
 
@@ -139,7 +151,7 @@ namespace Together.Build
             return new M(Mathf.Max(m1.a, m2.a), Mathf.Max(m1.b, m2.b), 0.5f);
         };
 
-        static void Add(string id, float w, float h, Draw d) => _all[id] = new Pattern { id = id, w = w, h = h, draw = d };
+        static void Add(string id, float w, float h, Draw d) => _new[id] = new Pattern { id = id, w = w, h = h, draw = d };
 
         /// <summary>Bricks, tiles or blocks laid in courses, each course half a brick along from the one below: how far
         /// the point is inside its own brick's edge, and which brick it is.</summary>
@@ -156,7 +168,7 @@ namespace Together.Build
 
         static void Make()
         {
-            _all = new Dictionary<string, Pattern>();
+            _new = new Dictionary<string, Pattern>();
 
             // ---- paints with something to them
             Add("two_tone", 0.5f, 3.4f, (x, y, px) =>
@@ -671,6 +683,7 @@ namespace Together.Build
                 float rough = (Noise(x / 1.2f * 16, y / 0.8f * 11, 16, 17) - 0.5f) * 0.08f;
                 return new M(joint, 0, 0.5f + (1f - joint) * (tone + rough));
             });
+            _all = _new;      // (whole before anybody sees it: other threads ask too)
         }
 
         /// <summary>Fish-scale rows (each row of rounds overlapping the one below): a plain outline to each, or (fans)

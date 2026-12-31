@@ -57,6 +57,8 @@ namespace Together.Town
             im.props = new MaterialPropertyBlock();
             im.props.SetTexture("_Albedo", im.colour); im.props.SetTexture("_Normal", im.facing);
             im.props.SetVector("_Card", new Vector4(b.center.x, b.center.y, b.center.z, r));
+            // (the town's trees lean in the same wind as their real shapes, which hang by their corners: Painted.shader)
+            string id = m.name; if (id.Contains("tree") || id.Contains("palm") || id.Contains("pine") || id.Contains("cypress")) im.props.SetFloat("_Sway", 0.24f);
             im.props.SetFloat("_Px", px); im.props.SetFloat("_MaxLod", Mathf.Max(0, Mathf.Log(px, 2) - 3));
             return im;
         }

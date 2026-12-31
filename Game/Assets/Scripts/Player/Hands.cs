@@ -22,6 +22,8 @@ namespace Together.Player
         public bool rightOn, leftOn;
         /// <summary>While the phone is up: where the right hand holds it (from the shoulders, standard-arm units).</summary>
         public static Vector3? PhonePose;
+        /// <summary>Is the phone in my right hand just now (nothing else is in it, and the hands are not in use)?</summary>
+        public static bool PhoneHeld { get; private set; }
         /// <summary>While a tool is held (Together.Games.Holder): where each hand holds it, in the world (null: that hand is free).</summary>
         public static Vector3? ToolRight, ToolLeft;
         public static float ToolGrip = 0.85f, ToolLeftGrip = 0.85f;
@@ -63,6 +65,8 @@ namespace Together.Player
         {
             Instance = this;
             _me = GetComponent<FirstPersonController>();
+            if (GetComponent<HandsLate>() == null) gameObject.AddComponent<HandsLate>();
+            if (GetComponent<Climbers>() == null) gameObject.AddComponent<Climbers>();
         }
 
         void Start()
@@ -80,7 +84,8 @@ namespace Together.Player
 
         float Shoulders => (_me.Seated ? _me.seatedEyeHeight : _me.eyeHeight) - 0.25f;
 
-        void Update()
+        void Update() { using (Hitches.Took("hands")) Every(); }
+        void Every()
         {
             bool using_ = _me.HandsHeld || _testUsing;
             if (using_)
@@ -109,9 +114,10 @@ namespace Together.Player
             // picked up with the pick-up key: the hand goes to the thing, then holds it out where I am looking
             Vector3? quickWorld = QuickStep(using_);
             rightOn = (using_ && _useRight) || _quick;
-            leftOn = (using_ && _useLeft) || (_quick && _twoHands && _held != null);
+            var other = OtherSide();
+            leftOn = (using_ && _useLeft) || (_quick && _twoHands && _held != null) || other.HasValue;
             rightLocal = _offset;
-            leftLocal = new Vector3(-_offset.x, _offset.y, _offset.z);
+            leftLocal = other.HasValue ? OffsetFor(other.Value) : new Vector3(-_offset.x, _offset.y, _offset.z);
             if (_aiPose && _held == null)      // the AI holds her arms in a pose (pointing, cheering, clapping)
             {
                 rightOn = _aiRight.HasValue; leftOn = _aiLeft.HasValue;
@@ -134,9 +140,9 @@ namespace Together.Player
                 if (ToolLeft.HasValue) leftLocal = Off(ToolLeft.Value);
             }
             bool closing = (using_ && (Controls.Held("grab") || _testGrip)) || _quickClosed;
-            bool phoneInHand = PhonePose.HasValue && !using_ && _held == null && !_aiPose && !toolInHand;
+            bool phoneInHand = PhonePose.HasValue && !using_ && _held == null && !_aiPose && !toolInHand; PhoneHeld = phoneInHand;
             // holding the phone: fingers wrapped round its sides, not a flat hand
-            grip = Mathf.MoveTowards(grip, closing ? 1f : toolInHand ? ToolGrip : phoneInHand ? 0.55f : 0f, Time.deltaTime * 8f);
+            grip = Mathf.MoveTowards(grip, closing ? (_held != null ? _closeTo : 1f) : toolInHand ? ToolGrip : phoneInHand ? 0.55f : 0f, Time.deltaTime * 8f);
 
             var body = Together.Net.NetGame.Instance != null ? Together.Net.NetGame.Instance.MyBody : null;
             if (body != null)
@@ -145,10 +151,11 @@ namespace Together.Player
                 Set(body.leftHand, leftOn, leftLocal, toolInHand ? Mathf.Min(grip, ToolLeftGrip) : grip);
                 // a tool: the palms go to exact points on it (local above is still what the others are sent)
                 body.rightHand.worldTarget = toolInHand ? ToolRight : quickWorld;
-                body.leftHand.worldTarget = toolInHand ? ToolLeft : null;
+                body.leftHand.worldTarget = toolInHand ? ToolLeft : other;
                 body.rightHand.along = toolInHand ? ToolRightAlong : null;
                 body.leftHand.along = toolInHand ? ToolLeftAlong : null;
                 body.rightHand.noBend = body.leftHand.noBend = toolInHand && ToolNoBend;
+                Palms(body, toolInHand);
             }
 
             // where the working hand really is (the model's hand once it has moved there; the aim point without a model)
@@ -166,7 +173,7 @@ namespace Together.Player
             if (_held != null)
             {
                 if (!closing) Release();
-                else Carry(hand);
+                else { _carryNow = true; _workRight = right; }      // (put into the palm once the arm is where it goes: Late)
             }
             Fly();
             _slapCooldown -= Time.deltaTime;
@@ -229,8 +236,10 @@ namespace Together.Player
             for (float t = 0; t < 1.3f && _held != null; t += Time.deltaTime)
             {
                 _offset = Vector3.Lerp(_offset, body != null ? body.HandOffsetFor(restOn + Vector3.up * half) : _offset, 1f - Mathf.Exp(-6f * Time.deltaTime));
+                if (body != null) body.lookAt = restOn;
                 yield return null;
             }
+            if (body != null) body.lookAt = null;
             if (_held == p)
             {
                 _held = null;
@@ -275,12 +284,14 @@ namespace Together.Player
             {
                 var at = p.Bounds.center;
                 _offset = body != null ? body.HandOffsetFor(at) : transform.InverseTransformPoint(at) - new Vector3(0, Shoulders, 0);
+                if (body != null) body.lookAt = at;
                 yield return null;
                 var hand = body != null ? body.HandPosition(true) : null;
                 if (t > 0.8f && hand.HasValue && Vector3.Distance(hand.Value, p.Bounds.ClosestPoint(hand.Value)) < 0.12f) break;
             }
             _testGrip = true;
             yield return new WaitForSeconds(0.5f);
+            if (body != null) body.lookAt = null;
             _aiWant = null;
             if (_held == null)
             {
@@ -351,7 +362,7 @@ namespace Together.Player
             var net = Together.Net.NetGame.Instance;
             _held = best;
             Carried = best;
-            _heldRight = right;
+            _heldRight = right; _weight = _twoHands = false;
             var b = best.Bounds;
             _heavy = !Together.Wear.Wearables.Strong && IsHeavy(b) || (best.catalogueId ?? "").StartsWith("chess_") || (best.catalogueId ?? "").StartsWith("delivery_crate") || (best.catalogueId ?? "").StartsWith("wheelie_bin");      // (a crate of shopping is dragged, and what is in it goes with it)      // giant chess pieces are pushed and dragged, not lifted
             _grabPos = best.transform.position;
@@ -367,9 +378,11 @@ namespace Together.Player
             string what = best.catalogueId ?? "";
             _weight = what.StartsWith("dumbbell_neoprene") || what.StartsWith("dumbbell_iron") || what.StartsWith("kettlebell") || what.StartsWith("barbell") || what.StartsWith("weight_plate");
             _twoHands = what.StartsWith("barbell");
+            Fit(b);
             // where the hand has it, and how far that is from its middle
             {
                 Vector3 touch = touchAt ?? Together.Items.UserItems.Grip(best) ?? b.ClosestPoint(hand);
+                if (_both) touch = b.center + me.right * _halfWide;      // (a wide thing is taken by its sides)
                 _gripAt = Quaternion.Inverse(best.transform.rotation) * (touch - best.transform.position);
                 Vector3 arm = b.center - touch;
                 _armLen = arm.magnitude;
@@ -396,7 +409,7 @@ namespace Together.Player
                 foreach (var c in best.GetComponentsInChildren<Collider>()) if (c.enabled) { c.enabled = false; _offColliders.Add(c); }
                 TakeContents(best, _riders, _offColliders);
             }
-            if (net != null) net.SendHandGrab(best.key, true);
+            if (net != null) net.SendHandGrab(best.key, true, _riders);
             Debug.Log($"[Hands] holding {best.key} ({best.label}){(_heavy ? ", dragging (heavy)" : "")}");
         }
 
@@ -507,6 +520,7 @@ namespace Together.Player
                 Quaternion turn = Quaternion.FromToRotation(firmArm, arm);
                 HangTurn = Quaternion.Angle(Quaternion.identity, turn);
                 Quaternion rot = turn * firm;
+                if (_setting) rot = Quaternion.Slerp(rot, _setRot, Mathf.SmoothStep(0f, 1f, _setT / 0.22f));      // (stood upright on the way down)
                 t.SetPositionAndRotation(pivot - rot * _gripAt, rot);
             }
         }
@@ -527,6 +541,7 @@ namespace Together.Player
             // nobody throws a dumbbell far, or a cast-iron pan as far as a cushion
             float heft = Stuff.Mass(p, p.Bounds);
             StartFlight(p, Together.Wear.Wearables.Throw * Vector3.ClampMagnitude(_aiGentle ? Vector3.zero : _quickThrow ?? _handVelocity, _weight ? 2.5f : Mathf.Lerp(12f, 3.5f, Mathf.Clamp01((heft - 1f) / 11f))));
+            if (!_weight && _flying != null && Together.Net.NetGame.Instance != null && Together.Net.NetGame.Instance.MyBody != null) Together.Net.NetGame.Instance.Threw(HeldRight, _flying.linearVelocity);      // (the arm goes on after it)
             _quickThrow = null;
             // let go mid-swing, it goes on turning the way it was swinging
             if (_flying != null && !_weight && _hang > 0.01f && _armLen > 0.01f)
@@ -651,7 +666,7 @@ namespace Together.Player
                 k.t += Time.deltaTime;
                 bool still = k.rb.linearVelocity.magnitude < 0.06f && k.rb.angularVelocity.magnitude < 0.15f;
                 k.still = still ? k.still + Time.deltaTime : 0f;
-                bool lost = k.rb.position.y < -15f;
+                bool lost = k.rb.position.y < -15f && !World.SeaTown.OverBottom(k.rb.position);
                 if (!lost && k.still < 0.3f && k.t < 6f) continue;
                 Destroy(k.rb); Destroy(k.box); if (k.knocker != null) Destroy(k.knocker);
                 foreach (var col in k.off) if (col != null) col.enabled = true;
@@ -679,7 +694,7 @@ namespace Together.Player
             }
             bool still = _flying.linearVelocity.magnitude < 0.06f && _flying.angularVelocity.magnitude < 0.15f;
             _stillT = still ? _stillT + Time.deltaTime : 0f;
-            bool lost = _flying.position.y < -15f;
+            bool lost = _flying.position.y < -15f && !World.SeaTown.OverBottom(_flying.position);
             if (!lost && _stillT < 0.3f && _flyT < 6f) return;
             Destroy(_flying);
             Destroy(_flyingBox);
@@ -756,6 +771,9 @@ namespace Together.Player
             }
             return list;
         }
+
+        /// <summary>This is about to be taken out of the house: what goes along with it in my hands stays behind.</summary>
+        public void Leaving(Placed p) { Together.Cooking.Doing.Vanishing(p); if (p != null && Carried == p && _riders.Count > 0) DropRiders(_riders, true); }
 
         /// <summary>Lets riders go where they now are; commit: tell everyone where each one is now.</summary>
         public void DropRiders(List<(Placed p, Transform parent)> riders, bool commit)

@@ -237,6 +237,8 @@ namespace Together.Phone
 
                 // ---- my pets: orders for any number of them at once (come to me, go home, wait here), sending them to
                 //      find somebody and what they do then, calling them back; and for one: a new name, set free
+                case "ships": return Ok(Together.Ships.ShipPhone.Do(a));
+                case "fireworks": { string fire = Together.Fireworks.FirePhone.Do(a); hub.Changed(); return Ok(fire); }
                 case "pets":
                 {
                     var pets = Together.Animals.Pets.One; int i = (int?)a["index"] ?? -1;
@@ -491,7 +493,7 @@ namespace Together.Phone
                     ["muted"] = hub.Call.muted, ["seconds"] = hub.Call.state == "talking" ? Time.unscaledTime - hub.Call.since : 0,
                 },
                 ["notes"] = hub.TakeNotes(), ["openAt"] = hub.TakeOpenAt(),
-                ["radios"] = radios, ["stations"] = stations, ["myradio"] = myRadio, ["pets"] = myPets, ["hearts"] = Together.Love.HeartsPhone.State(), ["doors"] = doors, ["discos"] = discos, ["smokes"] = smokes, ["lasers"] = lasers, ["mood"] = moods != null ? moods.Current : null, ["moodHeld"] = moods != null ? moods.Held : null, ["dayNight"] = Together.World.DayCycle.On || (moods != null && moods.Cycling), ["dayWord"] = moods != null && moods.Cycling ? Together.World.DayCycle.Said(Together.World.DayCycle.Minute, out _) : null,
+                ["radios"] = radios, ["stations"] = stations, ["myradio"] = myRadio, ["pets"] = myPets, ["ships"] = Together.Ships.ShipPhone.State(), ["fire"] = Together.Fireworks.FirePhone.State(), ["hearts"] = Together.Love.HeartsPhone.State(), ["doors"] = doors, ["discos"] = discos, ["smokes"] = smokes, ["lasers"] = lasers, ["mood"] = moods != null ? moods.Current : null, ["moodHeld"] = moods != null ? moods.Held : null, ["dayNight"] = Together.World.DayCycle.On || (moods != null && moods.Cycling), ["dayWord"] = moods != null && moods.Cycling ? Together.World.DayCycle.Said(Together.World.DayCycle.Minute, out _) : null,
                 ["mess"] = new JObject { ["paint"] = Together.Games.Mess.PaintMarks, ["confetti"] = Together.Games.Mess.Flakes },
                 ["tv"] = new JObject { ["playing"] = net != null && net.TvPlaying, ["status"] = net?.TvStatus, ["web"] = net?.TvWebUrl, ["volume"] = net != null ? Mathf.Round(net.TvVolume * 100f) / 100f : 0.6f, ["near"] = Together.Media.Radio.NearATv(mePos) },
                 ["sites"] = hub.SitesBase, ["token"] = hub.Token,

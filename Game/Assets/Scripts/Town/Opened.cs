@@ -30,7 +30,7 @@ namespace Together.Town
         /// <summary>The key its rooms and its owner go by: "town:b123", or "town:b123/1" for the second house on a plot of several.</summary>
         public static string Key(string id, int i, int of) => of > 1 ? $"town:{id}/{i}" : "town:" + id;
         /// <summary>Both opened up, and the same outside (only their insides or names differ).</summary>
-        public static bool SameOutside(TownPlan.Building a, TownPlan.Building b) => a != null && b != null && a.Open && b.Open && a.id == b.id && a.style == b.style && a.x == b.x && a.y == b.y && a.ang == b.ang && a.w == b.w && a.d == b.d && a.floors == b.floors && a.wall == b.wall && a.accent == b.accent && a.seed == b.seed && a.shop == b.shop;
+        public static bool SameOutside(TownPlan.Building a, TownPlan.Building b) => a != null && b != null && (a.Open && b.Open || ShoreHouse.Roomy(a) && ShoreHouse.Roomy(b)) && a.id == b.id && a.style == b.style && a.x == b.x && a.y == b.y && a.ang == b.ang && a.w == b.w && a.d == b.d && a.floors == b.floors && a.wall == b.wall && a.accent == b.accent && a.seed == b.seed && a.shop == b.shop && a.kind == b.kind && a.l == b.l && a.t == b.t && a.hi == b.hi && a.pitch == b.pitch && a.roof == b.roof && a.form == b.form && a.trade == b.trade;
 
         // ------------------------------------------------------------------ the openings in its front
 
@@ -163,7 +163,7 @@ namespace Together.Town
         public static string StoreyName(int f) => Floors.Name(f);
 
         /// <summary>The rooms' outline: the building inside its walls.</summary>
-        public static PlanDoc.Rect4 Inner(TownPlan.Building b) => new PlanDoc.Rect4(-b.W / 2 + Band, -b.D / 2 + Band, b.W / 2 - Band, b.D / 2 - Band);
+        public static PlanDoc.Rect4 Inner(TownPlan.Building b) => ShoreHouse.Roomy(b) ? ShoreLand(b) : new PlanDoc.Rect4(-b.W / 2 + Band, -b.D / 2 + Band, b.W / 2 - Band, b.D / 2 - Band);
 
         // ------------------------------------------------------------------ the plan it starts with
 
@@ -190,7 +190,7 @@ namespace Together.Town
         /// <summary>The plans a building starts with when it is opened up (one for each house it holds).</summary>
         public static List<string> Shells(TownPlan.Building b, float[] hid)
         {
-            if (b.style == TownPlan.Style.canal || b.style == TownPlan.Style.church) return null;
+            if (b.style == TownPlan.Style.canal || b.style == TownPlan.Style.church || b.style == TownPlan.Style.shore) return null;
             return new List<string> { Shell(b, hid).ToJson() };
         }
 
@@ -287,18 +287,46 @@ namespace Together.Town
         {
             public GameObject root; public List<GameObject> houses = new List<GameObject>(); public List<PlanDoc> plans = new List<PlanDoc>(); public List<string> keys = new List<string>();
             public Renderer[] shown; public Light[] lights; public bool seen = true, lit = true;
+            /// <summary>What stands in it now and is big enough to be in somebody's way.</summary>
+            public List<Placed> Things()
+            {
+                var l = new List<Placed>(); if (root == null || plans.Count == 0) return l; var c = plans[0].frame.MultiplyPoint3x4(Vector3.zero);
+                foreach (var p in Placed.All.Values) { if (p == null || !p.gameObject.activeInHierarchy || (p.transform.position - c).sqrMagnitude > 60 * 60) continue; var b = p.Bounds; if (Mathf.Max(b.size.x, b.size.z) > 0.28f && plans.Any(d => YourHouse.RoomHolding(d, b) != null)) l.Add(p); }
+                return l;
+            }
         }
 
-        public static string NameOf(TownPlan.Building b) => string.IsNullOrEmpty(b.name) ? "A building in the town" : b.name;
+        public static string NameOf(TownPlan.Building b)
+        {
+            if (!string.IsNullOrEmpty(b.name)) return b.name; if (b.style != TownPlan.Style.shore) return "A building in the town";
+            var l = Together.World.TownLays.At(-b.x, -b.y); return l != null ? ShoreHouse.Called(b) + " in " + l.name : ShoreHouse.Called(b);
+        }
+        /// <summary>Can one go into it: a building of the city that was opened up, or any house of the big land's towns with rooms?</summary>
+        public static bool Enterable(TownPlan.Building b) => b != null && (b.Open || ShoreHouse.Roomy(b));
 
         /// <summary>The plans a building's inside is (with where it stands set; with hid, its front's windows and doors
         /// as the front is now: the front decides them).</summary>
         public static List<PlanDoc> Plans(TownPlan.Building b, float[] hid = null)
         {
-            var l = new List<PlanDoc>(); if (!b.Open) return l;
+            var l = new List<PlanDoc>(); if (ShoreHouse.Roomy(b)) { l.Add(ShoreDoc(b)); return l; } if (!b.Open) return l;
             foreach (var j in b.inside) { PlanDoc d; try { d = PlanDoc.FromJson(j); } catch (Exception e) { Debug.LogWarning($"[Opened] {b.id}: its plan can't be read: {e.Message}"); d = null; } if (d != null) { d.frame = Frame(b); if (hid != null && b.inside.Count == 1) { Fronts(d, b, hid); d.DropStrays(); } l.Add(d); } }
             return l;
         }
+
+        // ------------------------------------------------------------------ the houses of the big land's towns
+
+        // (their rooms are thought out from the house as it stands, ShoreHouse.Rooms.cs, until somebody changes them; the last one asked about is kept)
+        static TownPlan.Building _shoreOf, _shoreLandOf; static string _shoreJson; static PlanDoc _shorePlain;
+        static PlanDoc ShoreDoc(TownPlan.Building b)
+        {
+            if (!ReferenceEquals(_shoreOf, b)) { _shoreJson = ShoreHouse.Inside(b, Town.Ready ? Town.One.Hidden(b) : null).plan.ToJson(); _shoreOf = b; }
+            var d = PlanDoc.FromJson(_shoreJson); d.frame = Frame(b); return d;
+        }
+        static PlanDoc ShorePlain(TownPlan.Building b)
+        {
+            if (!ReferenceEquals(_shoreLandOf, b)) { var c = b.Copy(); c.inside = null; _shorePlain = ShoreHouse.Inside(c, null).plan; _shoreLandOf = b; } return _shorePlain;
+        }
+        static PlanDoc.Rect4 ShoreLand(TownPlan.Building b) { var r = ShorePlain(b).rooms; return new PlanDoc.Rect4(r.Min(q => q.x0), r.Min(q => q.y0), r.Max(q => q.x1), r.Max(q => q.y1)); }
 
         /// <summary>Makes it, under the building's own object (go, standing where the building does).</summary>
         public static Made Build(TownPlan.Building b, GameObject go, float[] hid, Material town)
@@ -468,7 +496,7 @@ namespace Together.Town
         {
             if (site == null || !site.StartsWith("town:") || !Town.Ready) return (null, 0);
             var s = site.Substring(5); int slash = s.IndexOf('/'); int i = 0; if (slash >= 0) { int.TryParse(s.Substring(slash + 1), out i); s = s.Substring(0, slash); }
-            var b = Town.One.Building(s); return b != null && b.Open && i < b.inside.Count ? (b, i) : (null, 0);
+            var b = Town.One.Building(s); return b != null && (ShoreHouse.Roomy(b) ? i == 0 : b.Open && i < b.inside.Count) ? (b, i) : (null, 0);
         }
         static string _frameSite, _frameId;
         /// <summary>Where a site's plan stands in the world. The floor plan tools ask this for every point they draw and
@@ -483,7 +511,7 @@ namespace Together.Town
                 if (site.StartsWith("town:")) { var s = site.Substring(5); int slash = s.IndexOf('/'); _frameId = slash >= 0 ? s.Substring(0, slash) : s; }
             }
             var b = _frameId != null ? Town.One.Building(_frameId) : null;
-            return b != null && b.Open ? Frame(b) : Matrix4x4.identity;
+            return Enterable(b) ? Frame(b) : Matrix4x4.identity;
         }
         /// <summary>The plan of a site ("town:b123" or "town:b123/1"), as it stands now; null if there is none.</summary>
         public static PlanDoc SiteDoc(string site)
@@ -498,20 +526,21 @@ namespace Together.Town
         public static bool SetPlan(string site, PlanDoc d)
         {
             var (b, i) = OfSite(site); if (b == null || d == null) return false;
-            var c = b.Copy(); c.inside[i] = d.ToJson();
+            var c = b.Copy(); if (c.inside == null || c.inside.Count == 0) c.inside = new List<string> { null }; c.inside[i] = d.ToJson();
             return TownEdits.Commit(TownEdits.With(b.id, c));
         }
         /// <summary>Whether a wall line of a site's plan is the building's outside wall (it can't be moved: the front stands there).</summary>
         public static bool OutsideWall(string site, char axis, float pos)
         {
-            var land = SiteLand(site); if (land == null) return false; var r = land.Value;
+            var land = SiteLand(site); if (land == null) return false; var r = land.Value; var sb = SiteBuilding(site);
+            if (ShoreHouse.Roomy(sb)) { var p = ShorePlain(sb); foreach (var q in p.rooms) foreach (char c in axis == 'x' ? "WE" : "SN") if (Mathf.Abs(q.Side(c) - pos) < 0.02f && p.OutsideStretches(q, c).Any()) return true; return false; }
             return axis == 'x' ? Mathf.Abs(pos - r.x0) < 0.02f || Mathf.Abs(pos - r.x1) < 0.02f : Mathf.Abs(pos - r.y0) < 0.02f || Mathf.Abs(pos - r.y1) < 0.02f;
         }
 
         /// <summary>A name for a building as it is opened: what it is and where.</summary>
         public static string NameFor(TownPlan.Building b, TownPlan plan)
         {
-            string kind = b.style switch { TownPlan.Style.deco => "The hotel", TownPlan.Style.canal => "The canal house", TownPlan.Style.port => "The warehouse", TownPlan.Style.tall => "The tower", TownPlan.Style.church => "The church", _ => b.shop ? "The store" : "The old town house" };
+            string kind = b.style switch { TownPlan.Style.deco => "The hotel", TownPlan.Style.canal => "The canal house", TownPlan.Style.port => "The warehouse", TownPlan.Style.tall => "The tower", TownPlan.Style.church => "The church", TownPlan.Style.shore => ShoreHouse.Called(b), _ => b.shop ? "The store" : "The old town house" };
             TownPlan.Place near = null; float bd = 1e9f; foreach (var p in plan.places) { float e = (p.at - b.Centre).magnitude; if (e < bd) { bd = e; near = p; } }
             string n = near != null ? $"{kind} {(bd < 40 ? "on" : "near")} {near.name}" : kind;
             var taken = new HashSet<string>(plan.buildings.Where(x => x.Open && x.id != b.id).Select(x => x.name ?? ""));
@@ -527,6 +556,14 @@ namespace Together.Town
         public static string Refit(TownPlan.Building was, TownPlan.Building now, float[] hid, out List<string> inside)
         {
             inside = null;
+            if (ShoreHouse.Roomy(was))
+            {
+                // (made for the house as it is: another size or kind has other rooms; rooms somebody drew stay as they are, where it goes)
+                bool same = was.kind == now.kind && was.l == now.l && was.t == now.t && was.floors == now.floors && was.form == now.form && was.hi == now.hi && was.pitch == now.pitch && was.shop == now.shop && was.roof > 0 == now.roof > 0; inside = was.inside; if (same) return null;
+                if (was.Open) return "Its rooms were changed by hand: put them back as they were first.";
+                var next = ShoreHouse.Roomy(now) ? ShoreHouse.Inside(now, hid).plan : null; if (next != null) next.frame = Frame(was); int out_ = ThingsInside(was, hid).Count(p => next == null || YourHouse.RoomHolding(next, p.Bounds) == null);
+                return out_ > 0 ? $"{out_} thing{(out_ == 1 ? " stands" : "s stand")} where no room would be: take {(out_ == 1 ? "it" : "them")} out first." : null;
+            }
             if (!was.Open) return null;
             var plans = Plans(was, hid); if (plans.Count != 1) return "Close it up first: its houses are made from its front.";
             var d = PlanDoc.FromJson(plans[0].ToJson()); d.frame = Frame(now);
@@ -594,7 +631,7 @@ namespace Together.Town
         /// <summary>The things standing in a building's rooms.</summary>
         public static List<Placed> ThingsInside(TownPlan.Building b, float[] hid)
         {
-            var l = new List<Placed>(); if (!b.Open) return l; var plans = Plans(b, hid);
+            var l = new List<Placed>(); if (!Enterable(b)) return l; var plans = Plans(b, hid);
             foreach (var p in Placed.All.Values)
                 if (p != null && p.gameObject.activeInHierarchy && plans.Any(d => YourHouse.RoomHolding(d, p.Bounds) != null)) l.Add(p);
             return l;

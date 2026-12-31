@@ -152,11 +152,11 @@ namespace Together.World
             var picks = new List<Town.TownPlan.Building>();
             foreach (Town.TownPlan.Style st in Enum.GetValues(typeof(Town.TownPlan.Style)))
             {
-                if (st == Town.TownPlan.Style.church) continue; bool built = st == Town.TownPlan.Style.canal;
+                if (st == Town.TownPlan.Style.church || st == Town.TownPlan.Style.shore) continue; bool built = st == Town.TownPlan.Style.canal;
                 picks.AddRange(plan.buildings.Where(b => b.style == st && b.floors >= (built ? 3 : 5) && b.floors <= 10 && b.w >= 3 && !b.Open && Free(b, 26.5f)).OrderBy(b => b.Centre.sqrMagnitude).Take(st == Town.TownPlan.Style.canal ? 2 : 1));
             }
             // (the tall ones: their walls above the tenth floor are the plain versions of the pieces, even close by)
-            picks.AddRange(plan.buildings.Where(b => b.style != Town.TownPlan.Style.canal && b.style != Town.TownPlan.Style.church && b.floors >= 14 && b.w >= 3 && !b.Open && Free(b, 26.5f)).OrderBy(b => b.Centre.sqrMagnitude).Take(3));
+            picks.AddRange(plan.buildings.Where(b => b.style != Town.TownPlan.Style.canal && b.style != Town.TownPlan.Style.church && b.style != Town.TownPlan.Style.shore && b.floors >= 14 && b.w >= 3 && !b.Open && Free(b, 26.5f)).OrderBy(b => b.Centre.sqrMagnitude).Take(3));
             Log($"facades: of {plan.buildings.Count} buildings, {plan.buildings.Count(b => b.floors > 10)} have more than ten floors ({string.Join(", ", plan.buildings.Where(b => b.floors > 10).GroupBy(b => b.style).Select(g => g.Count() + " " + g.Key))}; the tallest {plan.buildings.Max(b => b.floors)} floors)");
             Log($"facades: {picks.Count} buildings to look at ({string.Join(", ", picks.Select(b => b.id + " " + b.style + " " + b.floors + " floors"))}); the picture is {W} x {H}, the view {cam.fieldOfView:0} degrees high; ink {Y.ink}, one side {Y.inkOneSide}");
             cam.aspect = W / (float)H; var rnd = new System.Random(7);

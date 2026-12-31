@@ -55,7 +55,7 @@ namespace Together.Items
         public static string Folder { get; private set; }
         public static string CacheFolder { get; private set; }
 
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)] static void AheadOfBoot() => Together.GameScene.WhenIn(Boot);
         static void Boot()
         {
             if (_i != null) return;
@@ -87,6 +87,7 @@ namespace Together.Items
 
         void Update()
         {
+            using var tookHere = Hitches.Took("own items");
             ItemShare.Tick();
             if (Time.unscaledTime >= _scanAt)
             {

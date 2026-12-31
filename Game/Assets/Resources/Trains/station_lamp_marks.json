@@ -1,0 +1,84 @@
+{
+ "name": "station_lamp",
+ "axes": "Blender: +y forward, +x right, +z up. Unity after import: (x, z, y), +z forward.",
+ "origin": "its own foot",
+ "platform_top": 1.25,
+ "ground": -0.35,
+ "triangles": 2714,
+ "bounds": [
+  [
+   -0.363,
+   -0.186,
+   0.0
+  ],
+  [
+   0.363,
+   0.186,
+   3.57
+  ]
+ ],
+ "size": [
+  0.726,
+  0.372,
+  3.57
+ ],
+ "parts": {
+  "station_lamp_body": {
+   "origin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "parent": null,
+   "triangles": 2714
+  }
+ },
+ "marks": {
+  "light": {
+   "at": [
+    0.0,
+    0.0,
+    3.1
+   ],
+   "yaw": 0.0,
+   "parent": null
+  }
+ },
+ "materials": {
+  "station_brass": {
+   "color": "#D9AE55",
+   "rough": 0.28,
+   "metal": 1,
+   "glow": 0
+  },
+  "station_glass": {
+   "color": "#CFE6EE",
+   "rough": 0.06,
+   "metal": 0,
+   "glow": 0
+  },
+  "station_lamp": {
+   "color": "#FFF1C2",
+   "rough": 0.5,
+   "metal": 0,
+   "glow": 2.5
+  },
+  "station_plum": {
+   "color": "#5B2348",
+   "rough": 0.4,
+   "metal": 0,
+   "glow": 0
+  }
+ },
+ "colliders": [
+  [
+   -0.12,
+   -0.12,
+   0.0,
+   0.12,
+   0.12,
+   3.5
+  ]
+ ],
+ "triangles_mid": 856
+}

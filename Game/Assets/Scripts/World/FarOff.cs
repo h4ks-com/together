@@ -35,7 +35,17 @@ namespace Together.World
             r.forceRenderingOff = off; _off[i] = off;
         }
 
-        void LateUpdate()
+        readonly List<int> _forNow = new List<int>();
+        /// <summary>A picture is about to be taken from somewhere else than where anybody looks from: what can be seen from there is brought back for it, until Again().</summary>
+        public static void For(Vector3 eye, float fov, int high)
+        {
+            var o = One; if (o == null) return; o._forNow.Clear(); float far = Mathf.Max(720, high) / (2f * Mathf.Tan(Mathf.Clamp(fov, 1f, 170f) * 0.5f * Mathf.Deg2Rad)) / Dots;
+            for (int i = 0; i < o._n; i++) if (o._off[i]) { float reach = Mathf.Max(Near, o._size[i] * far); if ((o._c[i] - eye).sqrMagnitude < reach * reach) { o.Turn(i, false); o._forNow.Add(i); } }
+        }
+        public static void Again() { var o = One; if (o == null) return; foreach (int i in o._forNow) if (i < o._n) o.Turn(i, true); o._forNow.Clear(); }
+
+        void LateUpdate() { using (Hitches.Took("small things far off")) After(); }
+        void After()
         {
             // ---- who is looking, and through what
             int n = Camera.allCamerasCount; if (_cams.Length < n) _cams = new Camera[n]; n = Camera.GetAllCameras(_cams); _eyes = 0;

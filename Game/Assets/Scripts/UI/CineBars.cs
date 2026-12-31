@@ -66,6 +66,7 @@ namespace Together.UI
 
         void Update()
         {
+            using var tookHere = Hitches.Took("screens on top");
             _part = Mathf.MoveTowards(_part, Wanted ? 1f : 0f, Time.unscaledDeltaTime / 0.45f);
             bool any = _part > 0.001f;
             if (_canvas.enabled != any) _canvas.enabled = any;

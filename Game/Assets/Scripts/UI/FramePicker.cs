@@ -19,7 +19,7 @@ namespace Together.UI
     {
         static FramePicker _open;
         /// <summary>Open, or shut by a key press this very moment (which isn't for the menu as well).</summary>
-        public static bool IsOpen => InventoryMenu.IsOpen || _open != null || Time.frameCount - _shut <= 1 || Together.Games.FightHud.Busy;
+        public static bool IsOpen => InventoryMenu.IsOpen || Together.Ships.ShipScreen.IsOpen || Together.Fireworks.Studio.IsOpen || _open != null || Time.frameCount - _shut <= 1 || Together.Games.FightHud.Busy || Together.Ships.ShipOrders.IsOpen;
         static int _shut = -10;
 
         PhotoFrame _frame;
@@ -112,6 +112,7 @@ namespace Together.UI
 
         void Update()
         {
+            using var tookHere = Hitches.Took("screens on top");
             if (_frame == null || _me == null) { Close(); return; }
             _me.inputCaptured = true;      // (kept while this is open, whatever else lets go of it)
             if (_pickDone)

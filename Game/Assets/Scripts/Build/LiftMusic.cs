@@ -93,6 +93,7 @@ namespace Together.Build
 
         void Update()
         {
+            using var tookHere = Hitches.Took("elevators");
             if (_car == null) return;
             float hear = Heard();
             bool near = hear > 0f;

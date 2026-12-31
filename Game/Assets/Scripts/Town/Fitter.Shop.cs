@@ -24,6 +24,30 @@ namespace Together.Town
             Tr("sweets", 9, "Sugar Lock|The Lemon Drop|Kisses & Caramel", "food_chocolate strawberry_chocolate_cake food_milk_candy cake_stand food_chocolate_coins food_christmas_cake food_mince_pies"),
             Tr("pictures", 11, "The Crooked Frame|Canal Light Gallery|Wet Paint", "standing_picture_frame_02 bronze_whale_statue easel_painting horse_statue_01 standing_picture_frame_01 bronze_ray_statue frame_desk_small"),
         };
+        /// <summary>What came to the villages later than the canal city's twelve (their number goes on after those).</summary>
+        public static readonly Trade[] Later =
+        {
+            Tr("store", 8, "General Store", "vintage_oil_lamp food_honey wicker_basket_01 jug_01 food_black_tea brass_pot_01 coal_scuttle food_bread pot_enamel_01 food_sugar metal_jug food_cocoa"),
+            Tr("market", 8, "Market", "fruit_bowl food_cola food_pineapple food_orange_juice food_crisps food_banana food_milk food_baked_beans food_grapes food_bread food_ketchup food_lemonade food_tomato"),
+            Tr("barber", 12, "Barber", "perfume_set metal_jug cook_bowl brass_candleholders perfume_set jug_01"),
+            Tr("hair", 13, "Hair", "perfume_set flowers_vase_roses plant_succulent perfume_set diffuser vase_ceramic plant_cactus_set"),
+            Tr("post", 11, "Post Office", "cardboard_box_01 globe gift_boxes books_stack cardboard_box_01 mantel_clock_01 gift_boxes standing_picture_frame_01"),
+            Tr("tea", 13, "Tea Room", "teapot_set tea_set_01 cake_stand food_black_tea gzhel_teapot food_honey teacup strawberry_chocolate_cake"),
+            Tr("diner", 13, "Diner", "cake_stand food_cola mug strawberry_chocolate_cake fruit_bowl food_root_beer mug_tall carrot_cake radio_kitchen"),
+            Tr("laundry", 12, "Laundry", "laundry_basket plant_succulent throw_blanket_folded laundry_basket rubber_duck_toy plant_cactus_set"),
+            Tr("video", 14, "Video", "tv_retro vintage_video_camera food_popcorn filmstrip_projector_8mm game_console projector food_popcorn"),
+            Tr("electronics", 15, "TV & Radio", "tv_retro radio_boombox radio_retro cassette_player speaker_bookshelf record_player microwave clock_alarm"),
+            Tr("phones", 15, "Phones", "smart_speaker laptop camera_01 game_console router_plant smart_speaker laptop"),
+            Tr("bikes", 12, "Bikes", "penny_board skateboard hat_heli metal_tool_chest penny_board"),
+            Tr("noodles", 13, "Noodles", "bamboo_steamer rice_bowls_set food_ramen lucky_bamboo teapot_set food_chilli_oil wok food_udon"),
+            Tr("pharmacy", 12, "Pharmacy", "diffuser perfume_set plant_succulent food_honey perfume_set plant_cactus_set food_jasmine_tea"),
+            Tr("vintage", 12, "Vintage", "record_player vintage_suitcase phone_rotary globe radio_retro sewing_machine camera_01 tea_set_01 clock_alarm birdcage"),
+        };
+        /// <summary>The trade with this number (below nought: the repair shop).</summary>
+        public static Trade TradeAt(int t) => t < 0 ? Mending : t < Trades.Length ? Trades[t] : Later[(t - Trades.Length) % Later.Length];
+        public static Trade TradeBy(string id) { foreach (var q in Trades) if (q.id == id) return q; foreach (var q in Later) if (q.id == id) return q; return id == Mending.id ? Mending : null; }
+        /// <summary>What stands in the window of a village's repair shop: mended, and waiting to be fetched.</summary>
+        public static readonly Trade Mending = Tr("repairs", 12, "Repairs", "radio_retro lamp_desk alarm_clock_01 sewing_machine clock_alarm vintage_radio_transceiver record_player lamp_table_ceramic radio_retro kettle");
         static readonly (string paint, string trim, string words, string cloth)[] ShopPaints = { ("1F4A44", "E8DFC8", "F0D48A", "2F6B60"), ("7C2A2C", "F1E6D0", "F3DDA0", "A93B3A"), ("22395A", "EDE6D6", "F0D48A", "34588A"), ("3A3430", "D9C7A0", "E8C673", "C8A04A"), ("E9DCC2", "FBF6EA", "6A3B2E", "C9724E"), ("5F7F6C", "F1EAD8", "FFF3D2", "7FA088"), ("B9572F", "F3E6CF", "FFEFC6", "D07A44"), ("5C3A5E", "EFE3DC", "F2CFE0", "8A5A8E") };
 
         /// <summary>A whole shop front between x0 and x1, from the pavement up to top (where the wall above begins). Returns where its door is.</summary>
@@ -74,14 +98,14 @@ namespace Together.Town
             float low = y0 + 0.75f; m.Box(a, b, y0, low, back - 0.04f, back, wood, 0.01f, Mason.Up); Portal(new Hole(a, b, low, y1), back - 0.02f, new Hole(-2.9f, 2.9f, 0.05f, 3.35f), t.room, id);
             var bulb = new Stuff(Stuff.Hex("FFE7B8"), Stuff.Lamp); if (det == 3) { m.Bar(new Vector3(a, y1 - 0.05f, -0.14f), new Vector3(b, y1 - 0.05f, -0.14f), 0.009f, 5, Brass); for (int i = 0; i < n * 3; i++) { float x = Mathf.Lerp(a, b, (i + 0.5f) / (n * 3)); m.Turned(new Vector3(x, y1 - 0.125f, -0.14f), Mason.Cut(0.034f, 0, 0.012f, 0.065f), 8, Brass); m.Ball(new Vector3(x, y1 - 0.118f, -0.14f), 0.017f, bulb, 6, 4); } }
             void Shelf(float y, float z, float deep, float high, int n2) => spots.Add(new Spot { what = Spot.Is.Goods, at = m.At(new Vector3((a + b) / 2, y, z)), size = new Vector3(b - a - 0.16f, high, deep), text = t.id, n = n2 });
-            Shelf(y0 + 0.002f, -0.28f, 0.36f, 0.75f, side * 3); Shelf(y0 + 0.172f, -0.60f, 0.18f, 0.80f, side * 3 + 1); Shelf(y0 + 0.382f, -0.78f, 0.14f, 1.1f, side * 3 + 2); spots.Add(new Spot { what = Spot.Is.Light, at = m.At(new Vector3((a + b) / 2, y1 - 0.2f, -0.2f)), c = bulb.c, n = 2 });
+            Shelf(y0 + 0.002f, -0.28f, 0.36f, 0.75f, side * 3); Shelf(y0 + 0.172f, -0.60f, 0.18f, 0.80f, side * 3 + 1); Shelf(y0 + 0.382f, -0.78f, 0.14f, 1.1f, side * 3 + 2); spots.Add(new Spot { what = Spot.Is.Light, at = m.At(new Vector3((a + b) / 2, y1 - 0.2f, -0.2f)), c = bulb.c, n = 2, yaw = Facing });
         }
         /// <summary>A swan-necked lamp over a shop's name.</summary>
-        void Swan(Vector3 p)
+        protected void Swan(Vector3 p)
         {
             var q = new List<Vector3>(); for (int i = 0; i <= 9; i++) { float a = i / 9f * 2.7f; q.Add(p + new Vector3(0, 0.02f + 0.20f * Mathf.Sin(a) , 0.16f * (1 - Mathf.Cos(a)))); } m.Bar(q, 0.010f, 5, Iron); var e = q[q.Count - 1]; m.Turned(e + Vector3.down * 0.10f, Mason.Cut(0.095f, 0, 0.085f, 0.03f, 0.03f, 0.08f, 0.014f, 0.11f), 10, Iron); m.Ball(e + Vector3.down * 0.085f, 0.03f, new Stuff(Stuff.Hex("FFE7B8"), Stuff.Lamp), 7, 5);
         }
-        void Awning(float x0, float x1, float y, float z, in Stuff a, in Stuff b)
+        protected void Awning(float x0, float x1, float y, float z, in Stuff a, in Stuff b)
         {
             float reach = 1.22f, drop = 0.60f; int n = Mathf.Max(6, Mathf.RoundToInt((x1 - x0) / 0.24f)); if (n % 2 == 0) n++; int k = det == 3 ? 5 : det == 2 ? 3 : 1; float w = (x1 - x0) / n, ye = y - drop, ze = z + reach;
             for (int i = 0; i < n; i++)
@@ -106,13 +130,15 @@ namespace Together.Town
                 var ring = new List<Vector3>(); for (int i = 0; i < n; i++) { float a = -i / (float)n * Mathf.PI * 2; ring.Add(new Vector3(Mathf.Cos(a) * (r0 - 0.035f), Mathf.Sin(a) * (r0 - 0.035f), 0.022f)); } m.Run(ring, Out, Mason.Cut(0.035f, 0, 0.033f, 0.012f, 0.006f, 0.012f, 0, 0), gold, false, true); Emblem(trade, r0 * 0.66f, 0.024f, gold, board); m.Here = was;
             }
         }
-        /// <summary>The gilded picture on a trade's sign (r: half its size).</summary>
-        void Emblem(int t, float r, float z, in Stuff g, in Stuff back)
+        /// <summary>The gilded picture on a trade's sign (r: half its size; t below nought: the repair shop's).</summary>
+        protected void Emblem(int t, float r, float z, in Stuff g, in Stuff back)
         {
             Vector2 V(float x, float y) => new Vector2(x * r, y * r); var gg = g; void L(float w, params float[] a) { var p = new Vector2[a.Length / 2]; for (int i = 0; i < p.Length; i++) p[i] = V(a[i * 2], a[i * 2 + 1]); m.Curl(p, w * r, w * r, z, z + 0.012f, gg); } void Pl(params float[] a) { var p = new Vector2[a.Length / 2]; for (int i = 0; i < p.Length; i++) p[i] = V(a[i * 2], a[i * 2 + 1]); m.Plate(p, z, z + 0.012f, gg); }
             void Arcs(float cx, float cy, float rx, float ry, float a0, float a1, float w, int n = 14) { var p = new List<Vector2>(); for (int i = 0; i <= n; i++) { float a = Mathf.Lerp(a0, a1, i / (float)n) * Mathf.Deg2Rad; p.Add(V(cx + Mathf.Sin(a) * rx, cy + Mathf.Cos(a) * ry)); } m.Curl(p, w * r, w * r, z, z + 0.012f, gg); }
             void Disc(float cx, float cy, float rr, Stuff s, float up, int n = 14) { var p = new Vector2[n]; for (int i = 0; i < n; i++) { float a = i / (float)n * Mathf.PI * 2; p[i] = V(cx + Mathf.Sin(a) * rr, cy + Mathf.Cos(a) * rr); } m.Plate(p, z, z + up, s); }
-            switch (Trades[t].id)
+            // the repair shop's: a spanner across a cogwheel
+            if (t < 0) { Arcs(0, 0, 0.56f, 0.56f, 0, 360, 0.20f, 24); for (int i = 0; i < 8; i++) { float a = (i * 45 + 22) * Mathf.Deg2Rad; L(0.22f, Mathf.Sin(a) * 0.62f, Mathf.Cos(a) * 0.62f, Mathf.Sin(a) * 0.86f, Mathf.Cos(a) * 0.86f); } L(0.40f, -0.80f, -0.80f, 0.55f, 0.55f); L(0.22f, -0.74f, -0.74f, 0.55f, 0.55f); Arcs(0.72f, 0.72f, 0.24f, 0.24f, 85, 365, 0.20f, 12); Disc(-0.72f, -0.72f, 0.20f, g, 0.02f, 12); Disc(-0.72f, -0.72f, 0.09f, back, 0.026f, 10); return; }
+            switch (TradeAt(t).id)
             {
                 case "cheese": Pl(-0.95f, -0.5f, 0.95f, -0.5f, 0.95f, 0.05f, -0.95f, 0.05f); Pl(-0.95f, 0.12f, 0.95f, 0.12f, 0.1f, 0.75f, -0.5f, 0.6f); Disc(-0.4f, -0.25f, 0.13f, back, 0.015f, 10); Disc(0.2f, -0.1f, 0.1f, back, 0.015f, 10); Disc(0.6f, -0.32f, 0.12f, back, 0.015f, 10); break;
                 case "bakery": { var p = new List<Vector2>(); for (int i = 0; i <= 34; i++) { float a = Mathf.Lerp(-0.62f, 3.76f, i / 34f); p.Add(V(0.92f * Mathf.Cos(a) * (0.55f + 0.45f * Mathf.Abs(Mathf.Cos(a * 0.5f - 0.785f))) , 0.15f + 0.75f * Mathf.Sin(a) - 0.1f * Mathf.Cos(2 * a))); } m.Curl(p, 0.19f * r, 0.19f * r, z, z + 0.014f, gg); L(0.17f, -0.75f, -0.35f, 0.05f, 0.1f, 0.5f, 0.75f); L(0.17f, 0.75f, -0.35f, -0.05f, 0.1f, -0.5f, 0.75f); break; }
@@ -125,6 +151,21 @@ namespace Together.Town
                 case "music": Disc(-0.45f, -0.5f, 0.25f, g, 0.012f, 12); Disc(0.4f, -0.35f, 0.25f, g, 0.012f, 12); L(0.1f, -0.23f, -0.5f, -0.23f, 0.6f); L(0.1f, 0.62f, -0.35f, 0.62f, 0.78f); Pl(-0.28f, 0.45f, -0.28f, 0.7f, 0.67f, 0.9f, 0.67f, 0.65f); break;
                 case "lamps": Pl(-0.6f, -0.05f, 0.6f, -0.05f, 0.3f, 0.75f, -0.3f, 0.75f); L(0.12f, 0, -0.05f, 0, -0.6f); Pl(-0.4f, -0.75f, 0.4f, -0.75f, 0.3f, -0.58f, -0.3f, -0.58f); break;
                 case "sweets": { var p = new List<Vector2>(); for (int i = 0; i <= 30; i++) { float a = i / 30f * 12.5f, q = 0.06f + 0.52f * i / 30f; p.Add(V(Mathf.Cos(a) * q, 0.3f + Mathf.Sin(a) * q)); } m.Curl(p, 0.10f * r, 0.12f * r, z, z + 0.012f, gg); L(0.1f, 0, -0.28f, 0, -0.95f); break; }
+                case "store": L(0.11f, 0, 0.88f, 0, -0.72f); L(0.10f, -0.78f, 0.56f, 0.78f, 0.56f); Pl(-0.42f, -0.88f, 0.42f, -0.88f, 0.26f, -0.70f, -0.26f, -0.70f); foreach (int e in new[] { -1, 1 }) { L(0.045f, e * 0.76f, 0.54f, e * 0.50f, -0.12f); L(0.045f, e * 0.76f, 0.54f, e * 1.0f, -0.12f); Arcs(e * 0.75f, -0.10f, 0.27f, 0.24f, 90, 270, 0.11f, 8); } Disc(0, 0.86f, 0.11f, g, 0.016f, 10); break;
+                case "market": Pl(-0.86f, 0.02f, 0.86f, 0.02f, 0.62f, -0.76f, -0.62f, -0.76f); Arcs(0, 0.02f, 0.62f, 0.80f, -90, 90, 0.11f, 12); for (int i = 0; i < 3; i++) { gg = back; L(0.055f, -0.46f + i * 0.46f, -0.12f, -0.38f + i * 0.38f, -0.60f); gg = g; } break;
+                case "barber": Pl(0, 0.16f, -0.14f, 0.34f, -0.42f, 0.38f, -0.68f, 0.16f, -0.95f, 0.30f, -0.88f, -0.08f, -0.56f, -0.26f, -0.18f, -0.14f, 0, 0.0f); Pl(0, 0.0f, 0.18f, -0.14f, 0.56f, -0.26f, 0.88f, -0.08f, 0.95f, 0.30f, 0.68f, 0.16f, 0.42f, 0.38f, 0.14f, 0.34f, 0, 0.16f); break;
+                case "hair": L(0.13f, -0.46f, 0.90f, 0.30f, -0.34f); L(0.13f, 0.46f, 0.90f, -0.30f, -0.34f); Arcs(-0.44f, -0.60f, 0.24f, 0.28f, 0, 360, 0.12f, 14); Arcs(0.44f, -0.60f, 0.24f, 0.28f, 0, 360, 0.12f, 14); Disc(0, 0.16f, 0.075f, back, 0.018f, 8); break;
+                case "post": Pl(-0.90f, -0.58f, 0.90f, -0.58f, 0.90f, 0.58f, -0.90f, 0.58f); { var was = gg; gg = back; L(0.075f, -0.90f, 0.54f, 0, -0.10f, 0.90f, 0.54f); L(0.05f, -0.88f, -0.54f, -0.30f, 0.06f); L(0.05f, 0.88f, -0.54f, 0.30f, 0.06f); gg = was; } break;
+                case "tea": { var p = new Vector2[18]; for (int i = 0; i < 18; i++) { float a = i / 18f * Mathf.PI * 2; p[i] = V(-0.04f + Mathf.Sin(a) * 0.54f, -0.18f + Mathf.Cos(a) * 0.46f); } m.Plate(p, z, z + 0.012f, gg); Pl(-0.32f, -0.72f, 0.24f, -0.72f, 0.18f, -0.56f, -0.26f, -0.56f); Arcs(-0.56f, -0.12f, 0.28f, 0.30f, 180, 360, 0.11f, 10); L(0.17f, 0.40f, -0.30f, 0.66f, -0.02f, 0.88f, 0.34f); Pl(-0.36f, 0.26f, 0.28f, 0.26f, 0.12f, 0.42f, -0.20f, 0.42f); Disc(-0.04f, 0.52f, 0.10f, g, 0.014f, 10); break; }
+                case "diner": { var p = new List<Vector2>(); for (int i = 0; i <= 12; i++) { float a = Mathf.PI * i / 12; p.Add(V(Mathf.Cos(a) * 0.84f, 0.16f + Mathf.Sin(a) * 0.60f)); } m.Plate(p.ToArray(), z, z + 0.012f, gg); L(0.15f, -0.88f, 0.0f, -0.45f, -0.08f, 0, 0.0f, 0.45f, -0.08f, 0.88f, 0.0f); L(0.17f, -0.80f, -0.26f, 0.80f, -0.26f); Pl(-0.84f, -0.44f, 0.84f, -0.44f, 0.70f, -0.74f, -0.70f, -0.74f); foreach (var (x, y) in new[] { (-0.36f, 0.46f), (0.06f, 0.58f), (0.42f, 0.42f) }) Disc(x, y, 0.055f, back, 0.018f, 6); break; }
+                case "laundry": Pl(-0.68f, -0.88f, 0.68f, -0.88f, 0.68f, 0.88f, -0.68f, 0.88f); Disc(0, -0.18f, 0.50f, back, 0.016f, 20); Arcs(0, -0.18f, 0.36f, 0.36f, 0, 360, 0.07f, 18); for (int i = 0; i < 3; i++) Disc(-0.44f + i * 0.24f, 0.64f, 0.075f, back, 0.016f, 8); L(0.07f, -0.22f, -0.20f, -0.08f, -0.12f, 0.08f, -0.24f, 0.22f, -0.16f); break;
+                case "video": Pl(-0.92f, -0.56f, 0.92f, -0.56f, 0.92f, 0.56f, -0.92f, 0.56f); Pl(-0.70f, -0.56f, -0.62f, -0.70f, 0.62f, -0.70f, 0.70f, -0.56f); foreach (int e in new[] { -1, 1 }) { Disc(e * 0.40f, 0.04f, 0.25f, back, 0.016f, 14); Disc(e * 0.40f, 0.04f, 0.10f, g, 0.020f, 10); } gg = back; L(0.06f, -0.10f, 0.10f, 0.10f, 0.10f); L(0.06f, -0.10f, -0.04f, 0.10f, -0.04f); break;
+                case "electronics": Pl(0.18f, 0.95f, -0.52f, -0.12f, -0.06f, -0.12f, -0.26f, -0.95f, 0.54f, 0.24f, 0.06f, 0.24f, 0.44f, 0.95f); break;
+                case "phones": Pl(-0.46f, -0.92f, 0.46f, -0.92f, 0.52f, -0.86f, 0.52f, 0.86f, 0.46f, 0.92f, -0.46f, 0.92f, -0.52f, 0.86f, -0.52f, -0.86f); { var p = new[] { V(-0.42f, -0.62f), V(0.42f, -0.62f), V(0.42f, 0.74f), V(-0.42f, 0.74f) }; m.Plate(p, z, z + 0.016f, back); } L(0.13f, -0.20f, 0.06f, 0.20f, 0.06f); L(0.13f, 0, -0.14f, 0, 0.26f); Disc(0, -0.77f, 0.07f, back, 0.018f, 8); break;
+                case "bikes": foreach (int e in new[] { -1, 1 }) Arcs(e * 0.56f, -0.36f, 0.38f, 0.38f, 0, 360, 0.085f, 18); L(0.075f, -0.56f, -0.36f, -0.24f, 0.26f, 0.36f, 0.26f, 0.0f, -0.36f, -0.56f, -0.36f); L(0.075f, 0.0f, -0.36f, -0.30f, 0.46f); L(0.075f, 0.56f, -0.36f, 0.30f, 0.52f, 0.56f, 0.62f); L(0.11f, -0.46f, 0.48f, -0.14f, 0.48f); break;
+                case "noodles": { var p = new List<Vector2>(); for (int i = 0; i <= 12; i++) { float a = -Mathf.PI * i / 12; p.Add(V(Mathf.Cos(a) * 0.86f, -0.10f + Mathf.Sin(a) * 0.62f)); } m.Plate(p.ToArray(), z, z + 0.012f, gg); Pl(-0.34f, -0.84f, 0.34f, -0.84f, 0.28f, -0.68f, -0.28f, -0.68f); L(0.07f, -0.10f, 0.0f, 0.62f, 0.92f); L(0.07f, 0.12f, 0.0f, 0.86f, 0.80f); for (int i = 0; i < 3; i++) L(0.075f, -0.66f + i * 0.22f, 0.02f, -0.60f + i * 0.22f, 0.20f, -0.44f + i * 0.22f, 0.20f, -0.38f + i * 0.22f, 0.02f); break; }
+                case "pharmacy": Pl(-0.28f, -0.84f, 0.28f, -0.84f, 0.28f, -0.28f, 0.84f, -0.28f, 0.84f, 0.28f, 0.28f, 0.28f, 0.28f, 0.84f, -0.28f, 0.84f, -0.28f, 0.28f, -0.84f, 0.28f, -0.84f, -0.28f, -0.28f, -0.28f); break;
+                case "vintage": Arcs(0.02f, 0.60f, 0.17f, 0.18f, -100, 150, 0.085f, 10); L(0.085f, 0.0f, 0.42f, 0.0f, 0.22f); L(0.11f, 0.0f, 0.22f, -0.90f, -0.36f, 0.90f, -0.36f, 0.0f, 0.22f); break;
                 default: Arcs(0, 0, 0.9f, 0.9f, 45, 405, 0.16f, 4); Pl(-0.45f, -0.35f, 0.45f, -0.35f, 0.15f, 0.1f, -0.1f, -0.1f); Disc(0.2f, 0.28f, 0.11f, g, 0.012f, 8); break;
             }
         }

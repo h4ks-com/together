@@ -31,7 +31,7 @@ namespace Together.Net
             door.Set(state, propped);      // at once here; the host's word follows
             _w.Reset();
             _w.Put(MsgDoorRequest);
-            _w.Put((byte)door.Id);
+            PutDoor(door);
             _w.Put((sbyte)state);
             _w.Put(propped);
             _client.SendToHost(_w, DeliveryMethod.ReliableOrdered);
@@ -184,6 +184,7 @@ namespace Together.Net
                 bool someone = d.SomeoneAt(pos);
                 if (!someone) foreach (var n in Together.Build.Npc.All) if (n != null && n.Present && d.SomeoneAt(n.Position)) { someone = true; break; }
                 if (!someone) foreach (var p in _players.Values) if (p != null && d.SomeoneAt(p.transform.position)) { someone = true; break; }
+                if (!someone) foreach (var t in Door.Walkers) if (t != null && d.SomeoneAt(t.position)) { someone = true; break; }      // (a restaurant's customers)
                 if (someone) { d.clearSince = -1f; continue; }
                 if (d.clearSince < 0f) d.clearSince = Time.time;
                 if (d.Moving || Time.time - d.clearSince < 0.9f) continue;
@@ -218,11 +219,28 @@ namespace Together.Net
 
         float _closedToldAt = -99f;
 
+        // The doors of houses that stand only while somebody is near go by name, not by number: one game may have such a house
+        // up a moment before another does. What was said about a door that isn't here yet waits for it.
+        const byte FarDoor = 255;
+        readonly System.Collections.Generic.Dictionary<int, (int state, bool locked, bool propped)> _doorSaid = new System.Collections.Generic.Dictionary<int, (int, bool, bool)>();
+        void PutDoor(Door door) { if (door.streamed) { _w.Put(FarDoor); _w.Put(door.Far); } else _w.Put((byte)door.Id); }
+        static Door FarOne(int far) { foreach (var d in Door.All) if (d != null && d.streamed && d.Far == far) return d; return null; }
+        /// <summary>A house has just been put up here: its doors stand as they were last said to.</summary>
+        public void DoorsCame(System.Collections.Generic.IEnumerable<Door> came)
+        {
+            if (_doorSaid.Count == 0) return; foreach (var d in came) if (d != null && _doorSaid.TryGetValue(d.Far, out var s)) { d.SetLocked(s.locked); if (s.state != d.State || s.propped != d.Propped) d.Set(s.state, s.propped); }
+        }
+        /// <summary>A house is about to be taken down here, nobody near it: the game that decides shuts its doors for everyone.</summary>
+        public void DoorsGo(System.Collections.Generic.IEnumerable<Door> gone)
+        {
+            foreach (var d in gone) { if (d == null || !d.streamed) continue; if (InRoom && !IsHost) continue; if (d.State != 0) { d.Set(0); if (InRoom) BroadcastDoor(d, RelayProtocol.Everyone); } if (!d.locked) _doorSaid.Remove(d.Far); }
+        }
+
         void BroadcastDoor(Door door, byte to)
         {
             _w.Reset();
             _w.Put(MsgDoorState);
-            _w.Put((byte)door.Id);
+            PutDoor(door);
             _w.Put((sbyte)door.State);
             _w.Put(door.locked);
             _w.Put(door.Propped);
@@ -238,9 +256,19 @@ namespace Together.Net
         bool DoorData(byte type, byte from, NetDataReader r)
         {
             if (type != MsgDoorRequest && type != MsgDoorState && type != MsgDoorLock) return false;
-            int id = r.GetByte();
-            if (id >= Door.All.Count) return true;
-            var door = Door.All[id];
+            int id = r.GetByte(); Door door;
+            if (id == FarDoor)
+            {
+                int far = r.GetInt(); door = FarOne(far);
+                if (type == MsgDoorState && from == RelayProtocol.HostId) { int at = r.GetSByte(); bool shutIn = r.GetBool(), held = r.GetBool(); if (at == 0 && !shutIn) _doorSaid.Remove(far); else _doorSaid[far] = (at, shutIn, held); if (door == null) return true; door.SetLocked(shutIn); if (at != door.State || held != door.Propped) door.Set(at, held); return true; }
+                if (door == null)
+                {
+                    // (whoever asks stands at it; here its house is a moment behind)
+                    if (type == MsgDoorRequest && IsHost) { int at = r.GetSByte(); bool held = r.AvailableBytes > 0 && r.GetBool(); if (_doorSaid.TryGetValue(far, out var was) && was.locked) return true; _doorSaid[far] = (at, false, held); }
+                    return true;
+                }
+            }
+            else { if (id >= Door.All.Count) return true; door = Door.All[id]; if (door.streamed) return true; }
             if (type == MsgDoorRequest)
             {
                 int state = r.GetSByte();

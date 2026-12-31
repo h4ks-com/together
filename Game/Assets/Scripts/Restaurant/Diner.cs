@@ -44,7 +44,7 @@ namespace Together.Restaurant
         Vector3 _pos; float _yaw, _speed;
         bool _seated;
         List<Vector3> _route; int _routeAt;
-        float _phaseAt, _nextBite, _bodyTry, _stuckAt;
+        float _phaseAt, _nextBite, _bodyTry, _stuckAt, _toldAt;
         Vector3 _platePos;
         int _routeTries;
         Vector3 _goal;
@@ -101,7 +101,7 @@ namespace Together.Restaurant
             if (body != null || !Looks.Shown || Time.time < _bodyTry) return;
             _bodyTry = Time.time + 1f;
             body = Looks.BodyFor(look, dinerName);
-            if (body == null) return;
+            if (body == null) { if (Looks.Coming(look)) _bodyTry = 0; return; }
             body.transform.SetParent(transform, false);
             body.transform.localPosition = Vector3.zero; body.transform.localRotation = Quaternion.identity;
             body.transform.localScale = Vector3.one * scale;
@@ -235,12 +235,12 @@ namespace Together.Restaurant
                 else
                 {
                     var dir = flat.normalized;
-                    bool hold = false;
+                    bool hold = false, back = false; Door by = null;
                     var net = NetGame.Instance;
                     foreach (var d in Door.All)
                     {
                         if (d == null || d.worksAnother != null || !d.InTheWay(_pos, dir * WalkSpeed)) continue;
-                        if (d.State != 0) { if (d.Moving) hold = true; continue; }
+                        if (d.State != 0) { if (d.WaitFor(_pos, out bool b)) { hold = true; back |= b; by = d; } continue; }
                         if (d.locked || !d.WalkThrough)
                         {
                             // a locked door: wait a little, then try another way round, then give up the trip
@@ -249,8 +249,10 @@ namespace Together.Restaurant
                             continue;
                         }
                         if (Time.time - d.askedAt > 0.6f && net != null) { net.RequestDoor(d, d.StateWanted(_pos)); d.askedAt = Time.time; }
-                        hold = true;
+                        hold = true; by = d;
                     }
+                    if (hold && by != null && Time.time - _stuckAt > 5f && Time.time - _toldAt > 10f) { _toldAt = Time.time; Debug.Log($"[Restaurant] {dinerName} has been held up for {Time.time - _stuckAt:0} s at {_pos} by {by.How()}"); }
+                    if (hold && back) { var was = _pos; _pos -= dir * (WalkSpeed * 0.6f * dt); speed = WalkSpeed * 0.6f; CheckWall(was, _pos); }      // (a step back, out of the way of a door that opens towards them)
                     if (!hold)
                     {
                         var before = _pos;

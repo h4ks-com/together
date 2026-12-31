@@ -1,0 +1,1514 @@
+[
+ {
+  "id": "nobodys_1",
+  "isle": "nobodys",
+  "at": [
+   -5348.0,
+   170.17,
+   1968.0
+  ],
+  "hint": "75 paces east of the Post Tree, where letters fell when the box was full.",
+  "difficulty": 1
+ },
+ {
+  "id": "nobodys_2",
+  "isle": "nobodys",
+  "at": [
+   -5212.0,
+   2.6,
+   1792.0
+  ],
+  "hint": "55 paces south of Rumor Falls. Bring dry socks.",
+  "difficulty": 1
+ },
+ {
+  "id": "nobodys_3",
+  "isle": "nobodys",
+  "at": [
+   -4936.0,
+   238.58,
+   2016.0
+  ],
+  "hint": "15 paces southwest of the Gooseneck, where the wind takes your hat.",
+  "difficulty": 1
+ },
+ {
+  "id": "nobodys_4",
+  "isle": "nobodys",
+  "at": [
+   -5568.0,
+   57.51,
+   1608.0
+  ],
+  "hint": "From Nosy Point, turn your back on the west and count 175 paces northeast.",
+  "difficulty": 2
+ },
+ {
+  "id": "nobodys_5",
+  "isle": "nobodys",
+  "at": [
+   -4472.0,
+   152.87,
+   1472.0
+  ],
+  "hint": "275 paces east of the shipyard, higher than any mast they ever built there.",
+  "difficulty": 2
+ },
+ {
+  "id": "nobodys_6",
+  "isle": "nobodys",
+  "at": [
+   -4388.0,
+   98.59,
+   1560.0
+  ],
+  "hint": "150 paces west of the Smugglers' Gate, on the side the tide never sees.",
+  "difficulty": 2
+ },
+ {
+  "id": "nobodys_7",
+  "isle": "nobodys",
+  "at": [
+   -4652.0,
+   0.12,
+   876.0
+  ],
+  "hint": "160 paces northeast of the Old Impatience. The crew walked it in the dark.",
+  "difficulty": 2
+ },
+ {
+  "id": "nobodys_8",
+  "isle": "nobodys",
+  "at": [
+   -5132.0,
+   173.61,
+   1980.0
+  ],
+  "hint": "275 paces west of the Gooseneck, just under the ridge.",
+  "difficulty": 2
+ },
+ {
+  "id": "nobodys_9",
+  "isle": "nobodys",
+  "at": [
+   -5420.0,
+   30.5,
+   1088.0
+  ],
+  "hint": "It stops a bottle nobody can drink from. Climb it.",
+  "difficulty": 3
+ },
+ {
+  "id": "nobodys_10",
+  "isle": "nobodys",
+  "at": [
+   -5436.0,
+   17.28,
+   2092.0
+  ],
+  "hint": "Behind the oldest mailbox on the isle, downhill, until you hear the outer sea.",
+  "difficulty": 3
+ },
+ {
+  "id": "nobodys_11",
+  "isle": "nobodys",
+  "at": [
+   -4416.0,
+   64.38,
+   1232.0
+  ],
+  "hint": "Follow the cliff south from the arch until the bay and the sea are both in sight.",
+  "difficulty": 3
+ },
+ {
+  "id": "nobodys_12",
+  "isle": "nobodys",
+  "at": [
+   -4920.0,
+   0.43,
+   744.0
+  ],
+  "hint": "She was in a hurry to leave. Look where she would have landed if she had waited.",
+  "difficulty": 3
+ },
+ {
+  "id": "kaamos_1",
+  "isle": "kaamos",
+  "at": [
+   5944.0,
+   237.51,
+   6072.0
+  ],
+  "hint": "30 paces east of the Listener's Hut. Walk softly, somebody may be listening.",
+  "difficulty": 1
+ },
+ {
+  "id": "kaamos_2",
+  "isle": "kaamos",
+  "at": [
+   7204.0,
+   274.74,
+   5040.0
+  ],
+  "hint": "60 paces east of the Mitten Stone, on the thumb's side.",
+  "difficulty": 1
+ },
+ {
+  "id": "kaamos_3",
+  "isle": "kaamos",
+  "at": [
+   6880.0,
+   95.73,
+   4560.0
+  ],
+  "hint": "95 paces northwest of the Nine Hats. Lift nobody's hat.",
+  "difficulty": 1
+ },
+ {
+  "id": "kaamos_4",
+  "isle": "kaamos",
+  "at": [
+   5900.0,
+   131.43,
+   5588.0
+  ],
+  "hint": "170 paces northeast of the Steam House, as far as one runs before the cold bites.",
+  "difficulty": 2
+ },
+ {
+  "id": "kaamos_5",
+  "isle": "kaamos",
+  "at": [
+   6016.0,
+   108.05,
+   4432.0
+  ],
+  "hint": "160 paces southwest of the Hare Stair, down where hares leave the steps.",
+  "difficulty": 2
+ },
+ {
+  "id": "kaamos_6",
+  "isle": "kaamos",
+  "at": [
+   6500.0,
+   266.49,
+   5432.0
+  ],
+  "hint": "165 paces southeast of the Slow River, beside the ice and not on it.",
+  "difficulty": 2
+ },
+ {
+  "id": "kaamos_7",
+  "isle": "kaamos",
+  "at": [
+   6988.0,
+   0.89,
+   5796.0
+  ],
+  "hint": "100 paces west of the Boat in the Ice, where the crew sat down to wait for spring.",
+  "difficulty": 2
+ },
+ {
+  "id": "kaamos_8",
+  "isle": "kaamos",
+  "at": [
+   7100.0,
+   224.79,
+   4720.0
+  ],
+  "hint": "435 paces south of the Mitten Stone, above the southern water.",
+  "difficulty": 2
+ },
+ {
+  "id": "kaamos_9",
+  "isle": "kaamos",
+  "at": [
+   6780.0,
+   455.67,
+   5628.0
+  ],
+  "hint": "As high as you can go, and then a little to the morning side.",
+  "difficulty": 3
+ },
+ {
+  "id": "kaamos_10",
+  "isle": "kaamos",
+  "at": [
+   6876.0,
+   4.56,
+   4304.0
+  ],
+  "hint": "Nine wore hats. The tenth went down to the shore bareheaded.",
+  "difficulty": 3
+ },
+ {
+  "id": "kaamos_11",
+  "isle": "kaamos",
+  "at": [
+   6128.0,
+   105.85,
+   6268.0
+  ],
+  "hint": "Where the snow makes no sound at all, north of the one who came to hear it.",
+  "difficulty": 3
+ },
+ {
+  "id": "kaamos_12",
+  "isle": "kaamos",
+  "at": [
+   5548.0,
+   2.44,
+   5404.0
+  ],
+  "hint": "West of the steam, where the long water lets go of the land.",
+  "difficulty": 3
+ },
+ {
+  "id": "tamsal_1",
+  "isle": "tamsal",
+  "at": [
+   -6320.0,
+   102.75,
+   -7052.0
+  ],
+  "hint": "130 paces northeast of the Seven Palms, in the shade of the eighth, which fell over.",
+  "difficulty": 1
+ },
+ {
+  "id": "tamsal_2",
+  "isle": "tamsal",
+  "at": [
+   -6976.0,
+   1.87,
+   -7108.0
+  ],
+  "hint": "120 paces south of the Mirror Pans. Do not trust your own reflection.",
+  "difficulty": 1
+ },
+ {
+  "id": "tamsal_3",
+  "isle": "tamsal",
+  "at": [
+   -7512.0,
+   33.66,
+   -6572.0
+  ],
+  "hint": "50 paces east of the First Glasshouse, where the ashes were raked.",
+  "difficulty": 1
+ },
+ {
+  "id": "tamsal_4",
+  "isle": "tamsal",
+  "at": [
+   -7392.0,
+   188.94,
+   -6732.0
+  ],
+  "hint": "100 paces north of the Broken Dial, where its shadow lies at noon.",
+  "difficulty": 2
+ },
+ {
+  "id": "tamsal_5",
+  "isle": "tamsal",
+  "at": [
+   -6072.0,
+   220.72,
+   -6992.0
+  ],
+  "hint": "175 paces south of the Lamp's Table, near the edge but not over it.",
+  "difficulty": 2
+ },
+ {
+  "id": "tamsal_6",
+  "isle": "tamsal",
+  "at": [
+   -6428.0,
+   0.26,
+   -7244.0
+  ],
+  "hint": "85 paces northeast of the Ribs, above the reach of the highest tide.",
+  "difficulty": 2
+ },
+ {
+  "id": "tamsal_7",
+  "isle": "tamsal",
+  "at": [
+   -6184.0,
+   147.25,
+   -7080.0
+  ],
+  "hint": "210 paces southwest of the Whispering Slot. If it whispers a number, ignore it.",
+  "difficulty": 2
+ },
+ {
+  "id": "tamsal_8",
+  "isle": "tamsal",
+  "at": [
+   -7636.0,
+   87.45,
+   -6812.0
+  ],
+  "hint": "355 paces south of the First Glasshouse, on the way he walked home.",
+  "difficulty": 2
+ },
+ {
+  "id": "tamsal_9",
+  "isle": "tamsal",
+  "at": [
+   -5892.0,
+   111.29,
+   -6712.0
+  ],
+  "hint": "Where the first light of the morning touches the red rock.",
+  "difficulty": 3
+ },
+ {
+  "id": "tamsal_10",
+  "isle": "tamsal",
+  "at": [
+   -7560.0,
+   126.99,
+   -6924.0
+  ],
+  "hint": "A clock that broke at sunset still points the way.",
+  "difficulty": 3
+ },
+ {
+  "id": "tamsal_11",
+  "isle": "tamsal",
+  "at": [
+   -7160.0,
+   27.73,
+   -7020.0
+  ],
+  "hint": "West of the mirrors, where sand turns into stone.",
+  "difficulty": 3
+ },
+ {
+  "id": "tamsal_12",
+  "isle": "tamsal",
+  "at": [
+   -6100.0,
+   56.45,
+   -7176.0
+  ],
+  "hint": "Leave the palms with the sea on your right until the rock stops you.",
+  "difficulty": 3
+ },
+ {
+  "id": "moroa_1",
+  "isle": "moroa",
+  "at": [
+   -2716.0,
+   175.97,
+   -6820.0
+  ],
+  "hint": "55 paces northeast of the Umbrella Tree, just out of its rain.",
+  "difficulty": 1
+ },
+ {
+  "id": "moroa_2",
+  "isle": "moroa",
+  "at": [
+   -2104.0,
+   -0.02,
+   -7536.0
+  ],
+  "hint": "70 paces north of Bead Beach, where the string must have broken.",
+  "difficulty": 1
+ },
+ {
+  "id": "moroa_3",
+  "isle": "moroa",
+  "at": [
+   -2260.0,
+   216.45,
+   -6484.0
+  ],
+  "hint": "85 paces southwest of the Parrot Stage, behind the worst seats.",
+  "difficulty": 1
+ },
+ {
+  "id": "moroa_4",
+  "isle": "moroa",
+  "at": [
+   -2488.0,
+   181.9,
+   -7072.0
+  ],
+  "hint": "145 paces north of the Drowned Eye. The frogs know.",
+  "difficulty": 2
+ },
+ {
+  "id": "moroa_5",
+  "isle": "moroa",
+  "at": [
+   -1924.0,
+   229.84,
+   -6916.0
+  ],
+  "hint": "130 paces south of the Long Veil, above the noise.",
+  "difficulty": 2
+ },
+ {
+  "id": "moroa_6",
+  "isle": "moroa",
+  "at": [
+   -1860.0,
+   188.02,
+   -7352.0
+  ],
+  "hint": "185 paces north of the Wet Steps, further than the steps go.",
+  "difficulty": 2
+ },
+ {
+  "id": "moroa_7",
+  "isle": "moroa",
+  "at": [
+   -1552.0,
+   -0.66,
+   -7196.0
+  ],
+  "hint": "125 paces west of the Radio Boat, the last place the music reached.",
+  "difficulty": 2
+ },
+ {
+  "id": "moroa_8",
+  "isle": "moroa",
+  "at": [
+   -2896.0,
+   35.42,
+   -6740.0
+  ],
+  "hint": "230 paces northwest of the Umbrella Tree, toward the evening sea.",
+  "difficulty": 2
+ },
+ {
+  "id": "moroa_9",
+  "isle": "moroa",
+  "at": [
+   -2080.0,
+   427.29,
+   -6988.0
+  ],
+  "hint": "The song says the elbow. It means just past the elbow.",
+  "difficulty": 3
+ },
+ {
+  "id": "moroa_10",
+  "isle": "moroa",
+  "at": [
+   -2620.0,
+   3.19,
+   -7320.0
+  ],
+  "hint": "It cannot blink. Stand behind it, where it never looks.",
+  "difficulty": 3
+ },
+ {
+  "id": "moroa_11",
+  "isle": "moroa",
+  "at": [
+   -2316.0,
+   68.78,
+   -6248.0
+  ],
+  "hint": "The singer bowed to the north and kept walking.",
+  "difficulty": 3
+ },
+ {
+  "id": "moroa_12",
+  "isle": "moroa",
+  "at": [
+   -1832.0,
+   57.81,
+   -7636.0
+  ],
+  "hint": "South of the steps, where it is wet from both sides.",
+  "difficulty": 3
+ },
+ {
+  "id": "kettle_1",
+  "isle": "kettle",
+  "at": [
+   -6904.0,
+   19.85,
+   -1672.0
+  ],
+  "hint": "75 paces east of the Lid's top. It is warm, dig quickly.",
+  "difficulty": 1
+ },
+ {
+  "id": "kettle_2",
+  "isle": "kettle",
+  "at": [
+   -6800.0,
+   23.17,
+   -856.0
+  ],
+  "hint": "85 paces south of the First Oven, behind where the loaves stood.",
+  "difficulty": 1
+ },
+ {
+  "id": "kettle_3",
+  "isle": "kettle",
+  "at": [
+   -6360.0,
+   6.94,
+   -1372.0
+  ],
+  "hint": "35 paces east of the Bath Stairs, up the dry stairs.",
+  "difficulty": 1
+ },
+ {
+  "id": "kettle_4",
+  "isle": "kettle",
+  "at": [
+   -7656.0,
+   32.23,
+   -1428.0
+  ],
+  "hint": "215 paces north of the Handle, along the rim.",
+  "difficulty": 2
+ },
+ {
+  "id": "kettle_5",
+  "isle": "kettle",
+  "at": [
+   -7648.0,
+   12.88,
+   -1804.0
+  ],
+  "hint": "285 paces south of the Handle, along the rim the other way.",
+  "difficulty": 2
+ },
+ {
+  "id": "kettle_6",
+  "isle": "kettle",
+  "at": [
+   -7536.0,
+   43.35,
+   -1140.0
+  ],
+  "hint": "1455 paces west of Whistling Holes. Wait for the low note.",
+  "difficulty": 2
+ },
+ {
+  "id": "kettle_7",
+  "isle": "kettle",
+  "at": [
+   -7720.0,
+   1.36,
+   -1872.0
+  ],
+  "hint": "215 paces east of the Black Pipes, over the shoulder of the hill.",
+  "difficulty": 2
+ },
+ {
+  "id": "kettle_8",
+  "isle": "kettle",
+  "at": [
+   -6660.0,
+   64.44,
+   -2360.0
+  ],
+  "hint": "160 paces north of the Tea Clipper. They saved the tea.",
+  "difficulty": 2
+ },
+ {
+  "id": "kettle_9",
+  "isle": "kettle",
+  "at": [
+   -7060.0,
+   0.57,
+   -2412.0
+  ],
+  "hint": "Pour to the left of the spout and you will spill on it.",
+  "difficulty": 3
+ },
+ {
+  "id": "kettle_10",
+  "isle": "kettle",
+  "at": [
+   -7316.0,
+   131.79,
+   -964.0
+  ],
+  "hint": "Where the hill whistles, but on the side that only hums.",
+  "difficulty": 3
+ },
+ {
+  "id": "kettle_11",
+  "isle": "kettle",
+  "at": [
+   -6128.0,
+   80.28,
+   -1612.0
+  ],
+  "hint": "Past the last bath, where the crack in the ring begins.",
+  "difficulty": 3
+ },
+ {
+  "id": "kettle_12",
+  "isle": "kettle",
+  "at": [
+   -6988.0,
+   0.47,
+   -736.0
+  ],
+  "hint": "The baker who forgot it always walked home along the outer sea.",
+  "difficulty": 3
+ },
+ {
+  "id": "hollin_1",
+  "isle": "hollin",
+  "at": [
+   -6420.0,
+   121.97,
+   5796.0
+  ],
+  "hint": "20 paces south of the Oldest Oak, between two roots.",
+  "difficulty": 1
+ },
+ {
+  "id": "hollin_2",
+  "isle": "hollin",
+  "at": [
+   -5956.0,
+   114.85,
+   5336.0
+  ],
+  "hint": "60 paces northeast of the Roofless Hall, where the coats were hung.",
+  "difficulty": 1
+ },
+ {
+  "id": "hollin_3",
+  "isle": "hollin",
+  "at": [
+   -5028.0,
+   158.97,
+   5820.0
+  ],
+  "hint": "50 paces west of the Kind Well. Say thank you.",
+  "difficulty": 1
+ },
+ {
+  "id": "hollin_4",
+  "isle": "hollin",
+  "at": [
+   -6128.0,
+   187.19,
+   6612.0
+  ],
+  "hint": "185 paces east of the Standing Aunts, by the tree of the aunt who liked sunrises.",
+  "difficulty": 2
+ },
+ {
+  "id": "hollin_5",
+  "isle": "hollin",
+  "at": [
+   -6280.0,
+   189.13,
+   6472.0
+  ],
+  "hint": "260 paces south of the Standing Aunts, by the tree of the aunt who liked nobody.",
+  "difficulty": 2
+ },
+ {
+  "id": "hollin_6",
+  "isle": "hollin",
+  "at": [
+   -5992.0,
+   85.68,
+   6552.0
+  ],
+  "hint": "125 paces northwest of the Leaning Bridge, on the side it leans away from.",
+  "difficulty": 2
+ },
+ {
+  "id": "hollin_7",
+  "isle": "hollin",
+  "at": [
+   -5216.0,
+   207.82,
+   6688.0
+  ],
+  "hint": "215 paces southwest of the Listening Pines. They heard you coming.",
+  "difficulty": 2
+ },
+ {
+  "id": "hollin_8",
+  "isle": "hollin",
+  "at": [
+   -4908.0,
+   40.4,
+   5536.0
+  ],
+  "hint": "180 paces northwest of the Green Sow, up out of the salt.",
+  "difficulty": 2
+ },
+ {
+  "id": "hollin_9",
+  "isle": "hollin",
+  "at": [
+   -5620.0,
+   32.72,
+   6120.0
+  ],
+  "hint": "A king's worth of quiet water all round it, and no king.",
+  "difficulty": 3
+ },
+ {
+  "id": "hollin_10",
+  "isle": "hollin",
+  "at": [
+   -6676.0,
+   68.13,
+   5864.0
+  ],
+  "hint": "Older than the oldest was the one that stood west of it.",
+  "difficulty": 3
+ },
+ {
+  "id": "hollin_11",
+  "isle": "hollin",
+  "at": [
+   -5068.0,
+   -0.78,
+   6880.0
+  ],
+  "hint": "Go where the pines are listening to.",
+  "difficulty": 3
+ },
+ {
+  "id": "hollin_12",
+  "isle": "hollin",
+  "at": [
+   -6016.0,
+   59.31,
+   5144.0
+  ],
+  "hint": "The roof went this way when it left, toward the open sea.",
+  "difficulty": 3
+ },
+ {
+  "id": "scatters_1",
+  "isle": "scatters",
+  "at": [
+   -5212.0,
+   3.72,
+   -4132.0
+  ],
+  "hint": "50 paces north of Otters' Slide, at the top, where they line up.",
+  "difficulty": 1
+ },
+ {
+  "id": "scatters_2",
+  "isle": "scatters",
+  "at": [
+   -4136.0,
+   2.51,
+   -4872.0
+  ],
+  "hint": "50 paces east of the House Nobody Moved. It is still in the way.",
+  "difficulty": 1
+ },
+ {
+  "id": "scatters_3",
+  "isle": "scatters",
+  "at": [
+   -5024.0,
+   4.27,
+   -4852.0
+  ],
+  "hint": "60 paces west of the Knee Woods, between the wettest knees.",
+  "difficulty": 1
+ },
+ {
+  "id": "scatters_4",
+  "isle": "scatters",
+  "at": [
+   -3772.0,
+   2.1,
+   -4492.0
+  ],
+  "hint": "30 paces south of the Little Light, where the keeper dries towels.",
+  "difficulty": 1
+ },
+ {
+  "id": "scatters_5",
+  "isle": "scatters",
+  "at": [
+   -4640.0,
+   -0.23,
+   -4908.0
+  ],
+  "hint": "85 paces west of the Walk at Low Water. Mind the tide.",
+  "difficulty": 2
+ },
+ {
+  "id": "scatters_6",
+  "isle": "scatters",
+  "at": [
+   -5268.0,
+   1.69,
+   -4328.0
+  ],
+  "hint": "225 paces south of Otters' Slide, over the hump and down.",
+  "difficulty": 2
+ },
+ {
+  "id": "scatters_7",
+  "isle": "scatters",
+  "at": [
+   -4172.0,
+   0.14,
+   -4740.0
+  ],
+  "hint": "170 paces north of the House Nobody Moved, on the lagoon side.",
+  "difficulty": 2
+ },
+ {
+  "id": "scatters_8",
+  "isle": "scatters",
+  "at": [
+   -4832.0,
+   1.69,
+   -4824.0
+  ],
+  "hint": "200 paces east of the Knee Woods, before the sand gets thin.",
+  "difficulty": 2
+ },
+ {
+  "id": "scatters_9",
+  "isle": "scatters",
+  "at": [
+   -5612.0,
+   1.13,
+   -4292.0
+  ],
+  "hint": "It rings when nobody is there. Go and be nobody.",
+  "difficulty": 3
+ },
+ {
+  "id": "scatters_10",
+  "isle": "scatters",
+  "at": [
+   -5212.0,
+   0.22,
+   -3692.0
+  ],
+  "hint": "Swim to the music, then dry off on the nearest beach and dig.",
+  "difficulty": 3
+ },
+ {
+  "id": "scatters_11",
+  "isle": "scatters",
+  "at": [
+   -4020.0,
+   0.04,
+   -4876.0
+  ],
+  "hint": "The far end of the island whose owner would not move.",
+  "difficulty": 3
+ },
+ {
+  "id": "scatters_12",
+  "isle": "scatters",
+  "at": [
+   -3732.0,
+   -0.02,
+   -4652.0
+  ],
+  "hint": "One rock further than the little light bothers to shine.",
+  "difficulty": 3
+ },
+ {
+  "id": "delve_1",
+  "isle": "delve",
+  "at": [
+   2564.0,
+   172.86,
+   5928.0
+  ],
+  "hint": "60 paces east of the Winding Wheel, where the lunch pails stood.",
+  "difficulty": 1
+ },
+ {
+  "id": "delve_2",
+  "isle": "delve",
+  "at": [
+   2240.0,
+   215.39,
+   6220.0
+  ],
+  "hint": "55 paces north of Shining Heap. The shiny ones are worth nothing, dig lower.",
+  "difficulty": 1
+ },
+ {
+  "id": "delve_3",
+  "isle": "delve",
+  "at": [
+   1772.0,
+   158.65,
+   5380.0
+  ],
+  "hint": "60 paces northeast of the Last Crane, just out of its reach.",
+  "difficulty": 1
+ },
+ {
+  "id": "delve_4",
+  "isle": "delve",
+  "at": [
+   1960.0,
+   57.44,
+   5828.0
+  ],
+  "hint": "200 paces west of the Big Spoon's middle, on one of the steps.",
+  "difficulty": 2
+ },
+ {
+  "id": "delve_5",
+  "isle": "delve",
+  "at": [
+   2276.0,
+   139.5,
+   5924.0
+  ],
+  "hint": "255 paces northeast of the Big Spoon's middle, nearly out of it.",
+  "difficulty": 2
+ },
+ {
+  "id": "delve_6",
+  "isle": "delve",
+  "at": [
+   2988.0,
+   9.33,
+   5780.0
+  ],
+  "hint": "105 paces west of the Door with No Mine, over its head.",
+  "difficulty": 2
+ },
+ {
+  "id": "delve_7",
+  "isle": "delve",
+  "at": [
+   2940.0,
+   177.64,
+   6208.0
+  ],
+  "hint": "160 paces southwest of the Basalt Stair, back from the edge.",
+  "difficulty": 2
+ },
+ {
+  "id": "delve_8",
+  "isle": "delve",
+  "at": [
+   2420.0,
+   215.68,
+   6120.0
+  ],
+  "hint": "305 paces northwest of the Winding Wheel, in the heather.",
+  "difficulty": 2
+ },
+ {
+  "id": "delve_9",
+  "isle": "delve",
+  "at": [
+   2108.0,
+   40.36,
+   5728.0
+  ],
+  "hint": "Down, and then not quite down.",
+  "difficulty": 3
+ },
+ {
+  "id": "delve_10",
+  "isle": "delve",
+  "at": [
+   1916.0,
+   196.35,
+   6236.0
+  ],
+  "hint": "Stand on the shining heap and walk at the three gentlemen in the sea.",
+  "difficulty": 3
+ },
+ {
+  "id": "delve_11",
+  "isle": "delve",
+  "at": [
+   2888.0,
+   198.01,
+   6000.0
+  ],
+  "hint": "Two edges meet up there. Between them the heather is thinner.",
+  "difficulty": 3
+ },
+ {
+  "id": "delve_12",
+  "isle": "delve",
+  "at": [
+   1760.0,
+   157.84,
+   5568.0
+  ],
+  "hint": "North of the last crane, where it would have liked to go.",
+  "difficulty": 3
+ },
+ {
+  "id": "farewell_1",
+  "isle": "farewell",
+  "at": [
+   -1660.0,
+   64.03,
+   5224.0
+  ],
+  "hint": "55 paces north of the Stopped Mill, where the flour dust still shows.",
+  "difficulty": 1
+ },
+ {
+  "id": "farewell_2",
+  "isle": "farewell",
+  "at": [
+   -1756.0,
+   116.91,
+   5504.0
+  ],
+  "hint": "60 paces north of Dewpond. The sheep walk round it.",
+  "difficulty": 1
+ },
+ {
+  "id": "farewell_3",
+  "isle": "farewell",
+  "at": [
+   -1352.0,
+   16.49,
+   4780.0
+  ],
+  "hint": "80 paces west of the Waving Bench, behind everybody who ever waved.",
+  "difficulty": 1
+ },
+ {
+  "id": "farewell_4",
+  "isle": "farewell",
+  "at": [
+   -1676.0,
+   52.6,
+   5812.0
+  ],
+  "hint": "50 paces southeast of the Long Light, in the lee of the wall.",
+  "difficulty": 1
+ },
+ {
+  "id": "farewell_5",
+  "isle": "farewell",
+  "at": [
+   -1920.0,
+   80.04,
+   5120.0
+  ],
+  "hint": "150 paces north of the Net Loft, as long as one net.",
+  "difficulty": 2
+ },
+ {
+  "id": "farewell_6",
+  "isle": "farewell",
+  "at": [
+   -1744.0,
+   103.16,
+   5680.0
+  ],
+  "hint": "220 paces south of the Long Light, near enough the cliff to hear it.",
+  "difficulty": 2
+ },
+ {
+  "id": "farewell_7",
+  "isle": "farewell",
+  "at": [
+   -1312.0,
+   1.3,
+   3760.0
+  ],
+  "hint": "225 paces east of the Beggar's Arm, in the crook of the elbow.",
+  "difficulty": 2
+ },
+ {
+  "id": "farewell_8",
+  "isle": "farewell",
+  "at": [
+   -1252.0,
+   2.1,
+   3968.0
+  ],
+  "hint": "125 paces west of the Good Reason. She had one for stopping here.",
+  "difficulty": 2
+ },
+ {
+  "id": "farewell_9",
+  "isle": "farewell",
+  "at": [
+   -1740.0,
+   0.39,
+   3716.0
+  ],
+  "hint": "An open hand holds nothing. Look at the fingertips.",
+  "difficulty": 3
+ },
+ {
+  "id": "farewell_10",
+  "isle": "farewell",
+  "at": [
+   -1776.0,
+   109.67,
+   4996.0
+  ],
+  "hint": "The mill stopped facing the wind that takes you to it.",
+  "difficulty": 3
+ },
+ {
+  "id": "farewell_11",
+  "isle": "farewell",
+  "at": [
+   -1292.0,
+   71.23,
+   4576.0
+  ],
+  "hint": "They waved until the boat was gone, then walked on a little so nobody would see.",
+  "difficulty": 3
+ },
+ {
+  "id": "farewell_12",
+  "isle": "farewell",
+  "at": [
+   -1988.0,
+   29.19,
+   4972.0
+  ],
+  "hint": "Below the loft, where the white cliff begins and the grass gives up.",
+  "difficulty": 3
+ },
+ {
+  "id": "nobodys_post_chest",
+  "isle": "nobodys",
+  "at": [
+   -5402.42,
+   179.96,
+   1946.32
+  ],
+  "hint": "In the Post Tree, Nobody's Isle.",
+  "difficulty": 2,
+  "kind": "hidden"
+ },
+ {
+  "id": "nobodys_lookout_chest",
+  "isle": "nobodys",
+  "at": [
+   -5679.06,
+   3.43,
+   1541.5
+  ],
+  "hint": "In Nosy Point, Nobody's Isle.",
+  "difficulty": 2,
+  "kind": "hidden"
+ },
+ {
+  "id": "nobodys_mine0_chest",
+  "isle": "nobodys",
+  "at": [
+   -4702.01,
+   16.02,
+   1814.92
+  ],
+  "hint": "In the old mine, Nobody's Isle.",
+  "difficulty": 3,
+  "kind": "hidden"
+ },
+ {
+  "id": "kaamos_hut_chest",
+  "isle": "kaamos",
+  "at": [
+   5925.63,
+   249.39,
+   6081.64
+  ],
+  "hint": "In the Listener's Hut, Kaamos.",
+  "difficulty": 2,
+  "kind": "hidden"
+ },
+ {
+  "id": "kaamos_cave0_chest",
+  "isle": "kaamos",
+  "at": [
+   6682.59,
+   16.26,
+   5215.57
+  ],
+  "hint": "In the hollow, Kaamos.",
+  "difficulty": 3,
+  "kind": "hidden"
+ },
+ {
+  "id": "kaamos_cave1_chest",
+  "isle": "kaamos",
+  "at": [
+   5681.45,
+   89.99,
+   5514.85
+  ],
+  "hint": "In the hollow, Kaamos.",
+  "difficulty": 3,
+  "kind": "hidden"
+ },
+ {
+  "id": "tamsal_slot_chest",
+  "isle": "tamsal",
+  "at": [
+   -6067.75,
+   221.88,
+   -6973.25
+  ],
+  "hint": "In the Whispering Slot, Tamsal.",
+  "difficulty": 3,
+  "kind": "hidden"
+ },
+ {
+  "id": "tamsal_mine0_chest",
+  "isle": "tamsal",
+  "at": [
+   -6620.75,
+   8.94,
+   -6926.43
+  ],
+  "hint": "In the old mine, Tamsal.",
+  "difficulty": 3,
+  "kind": "hidden"
+ },
+ {
+  "id": "tamsal_cave1_chest",
+  "isle": "tamsal",
+  "at": [
+   -7276.13,
+   31.5,
+   -6360.12
+  ],
+  "hint": "In the hollow, Tamsal.",
+  "difficulty": 3,
+  "kind": "hidden"
+ },
+ {
+  "id": "moroa_steps_chest",
+  "isle": "moroa",
+  "at": [
+   -1809.46,
+   158.34,
+   -7481.31
+  ],
+  "hint": "In the Wet Steps, Moroa.",
+  "difficulty": 2,
+  "kind": "hidden"
+ },
+ {
+  "id": "moroa_cave0_chest",
+  "isle": "moroa",
+  "at": [
+   -1913.92,
+   16.72,
+   -6377.59
+  ],
+  "hint": "In the hollow, Moroa.",
+  "difficulty": 3,
+  "kind": "hidden"
+ },
+ {
+  "id": "moroa_cave1_chest",
+  "isle": "moroa",
+  "at": [
+   -2172.27,
+   3.41,
+   -7572.22
+  ],
+  "hint": "In the hollow, Moroa.",
+  "difficulty": 3,
+  "kind": "hidden"
+ },
+ {
+  "id": "kettle_steam_chest",
+  "isle": "kettle",
+  "at": [
+   -6446.62,
+   8.08,
+   -1254.87
+  ],
+  "hint": "In Whistling Holes, the Kettle.",
+  "difficulty": 3,
+  "kind": "hidden"
+ },
+ {
+  "id": "kettle_mine0_chest",
+  "isle": "kettle",
+  "at": [
+   -6582.39,
+   10.91,
+   -1027.63
+  ],
+  "hint": "In the old mine, the Kettle.",
+  "difficulty": 3,
+  "kind": "hidden"
+ },
+ {
+  "id": "hollin_holm_chest",
+  "isle": "hollin",
+  "at": [
+   -5611.68,
+   33.18,
+   6122.13
+  ],
+  "hint": "In Crown Holm, Hollin.",
+  "difficulty": 2,
+  "kind": "hidden"
+ },
+ {
+  "id": "hollin_oak_chest",
+  "isle": "hollin",
+  "at": [
+   -6418.91,
+   126.12,
+   5809.8
+  ],
+  "hint": "In the Oldest Oak, Hollin.",
+  "difficulty": 2,
+  "kind": "hidden"
+ },
+ {
+  "id": "hollin_mine0_chest",
+  "isle": "hollin",
+  "at": [
+   -5547.66,
+   12.15,
+   6407.74
+  ],
+  "hint": "In the old mine, Hollin.",
+  "difficulty": 3,
+  "kind": "hidden"
+ },
+ {
+  "id": "hollin_cave1_chest",
+  "isle": "hollin",
+  "at": [
+   -5798.02,
+   47.34,
+   6781.75
+  ],
+  "hint": "In the hollow, Hollin.",
+  "difficulty": 3,
+  "kind": "hidden"
+ },
+ {
+  "id": "scatters_house_chest",
+  "isle": "scatters",
+  "at": [
+   -4173.68,
+   3.49,
+   -4870.6
+  ],
+  "hint": "In the House Nobody Moved, the Scatters.",
+  "difficulty": 2,
+  "kind": "hidden"
+ },
+ {
+  "id": "scatters_cave0_chest",
+  "isle": "scatters",
+  "at": [
+   -5034.63,
+   3.66,
+   -4132.2
+  ],
+  "hint": "In the hollow, the Scatters.",
+  "difficulty": 3,
+  "kind": "hidden"
+ },
+ {
+  "id": "scatters_cave1_chest",
+  "isle": "scatters",
+  "at": [
+   -3990.42,
+   3.39,
+   -4087.35
+  ],
+  "hint": "In the hollow, the Scatters.",
+  "difficulty": 3,
+  "kind": "hidden"
+ },
+ {
+  "id": "delve_door_chest",
+  "isle": "delve",
+  "at": [
+   3058.46,
+   4.21,
+   5801.18
+  ],
+  "hint": "In the Door with No Mine, the Delve.",
+  "difficulty": 3,
+  "kind": "hidden"
+ },
+ {
+  "id": "delve_mine0_chest",
+  "isle": "delve",
+  "at": [
+   2405.51,
+   218.53,
+   6143.29
+  ],
+  "hint": "In the old mine, the Delve.",
+  "difficulty": 3,
+  "kind": "hidden"
+ },
+ {
+  "id": "delve_mine1_chest",
+  "isle": "delve",
+  "at": [
+   1842.17,
+   159.42,
+   5529.86
+  ],
+  "hint": "In the old mine, the Delve.",
+  "difficulty": 3,
+  "kind": "hidden"
+ },
+ {
+  "id": "farewell_chapel_chest",
+  "isle": "farewell",
+  "at": [
+   -1939.36,
+   71.04,
+   5008.75
+  ],
+  "hint": "In the Net Loft, Farewell.",
+  "difficulty": 2,
+  "kind": "hidden"
+ },
+ {
+  "id": "farewell_cave0_chest",
+  "isle": "farewell",
+  "at": [
+   -1309.78,
+   4.51,
+   4145.34
+  ],
+  "hint": "In the hollow, Farewell.",
+  "difficulty": 3,
+  "kind": "hidden"
+ },
+ {
+  "id": "farewell_cave1_chest",
+  "isle": "farewell",
+  "at": [
+   -1794.55,
+   106.33,
+   5726.87
+  ],
+  "hint": "In the hollow, Farewell.",
+  "difficulty": 3,
+  "kind": "hidden"
+ }
+]

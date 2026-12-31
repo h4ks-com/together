@@ -40,6 +40,7 @@ namespace Together.Restaurant
 
         void Update()
         {
+            using var tookHere = Hitches.Took("restaurants");
             if (!Kitchen.Decides || R == null || Time.time < _tickAt) return;
             _tickAt = Time.time + 0.5f;
             var r = R;
@@ -177,6 +178,7 @@ namespace Together.Restaurant
         {
             if (Flat(n.Position, to) >= within && n.StaffGo(to))
             {
+                Kitchen.Fx("carry", key, null, n.who.num);      // (seen in both their hands, all the way)
                 float end = Time.time + 45f, next = 0;
                 yield return null;
                 while (n != null && n.StaffWalking && Time.time < end)
@@ -185,6 +187,7 @@ namespace Together.Restaurant
                     if (Time.time > next) { next = Time.time + 0.12f; Move(key, n.Position + n.transform.forward * 0.34f + Vector3.up * 1.02f * n.who.size); }
                     yield return null;
                 }
+                if (n != null) Kitchen.Fx("carried", key, null, n.who.num);
             }
         }
 
@@ -258,7 +261,15 @@ namespace Together.Restaurant
                 string fk = food.key; bool cut = Food.IsChopped(food.catalogueId);
                 if (ing != null && ing.chops && ing.uses == 1 && !cut)
                 {
-                    var at = food.transform.position;
+                    // on the board, if the place has one: taken there first
+                    var board = ChopBoard.All.FirstOrDefault(b => b != null && b.gameObject.activeInHierarchy && site.OnLand(b.transform.position));
+                    if (board != null)
+                    {
+                        yield return Carry(n, fk, board.transform.position, 0.8f);
+                        if (n == null || !Placed.All.TryGetValue(fk, out food) || food == null) { Over(); _plates.Remove(plateKey); yield break; }
+                        Move(fk, board.Middle); yield return null;
+                    }
+                    var at = food.transform.position; n.StaffFace(at);
                     for (int i = 0; i < 4; i++) { Do("chop", new JObject { ["f"] = fk }); yield return new WaitForSeconds(0.35f); }
                     yield return null;
                     var bits = Placed.All.Values.Where(p => p != null && p.catalogueId == "food_bits~" + ingId).OrderBy(p => (p.transform.position - at).sqrMagnitude).FirstOrDefault();
@@ -281,6 +292,7 @@ namespace Together.Restaurant
                 }
             }
             yield return Go(n, home);
+            n.StaffFace(home);
             AddDue(0f);
             yield return null;
             Cooker cooker = null; int ring = 0;
@@ -304,7 +316,7 @@ namespace Together.Restaurant
             float until = Time.time + 420f; int tick = 0; bool done = false;
             while (Time.time < until && n != null)
             {
-                n.StaffHold(6f);
+                n.StaffHold(6f); if (!n.StaffWalking) n.StaffFace(pan.transform.position);
                 if (oven) pan.Heat(0.5f, true);
                 else if (tick % 10 == 5) Do("stir", new JObject { ["k"] = panKey });
                 var firstBits = s.bits.Where(b => b.id == firstId).ToList();
@@ -366,11 +378,19 @@ namespace Together.Restaurant
             string key = plate.Key;
             _plates.Add(key);
             var sink = site.sinks.FirstOrDefault();
-            yield return Go(n, sink != null ? sink.transform.position : plate.transform.position);
+            if (sink != null)
+            {
+                // fetched, taken to the sink, washed there, and carried back to where it lives
+                yield return Go(n, plate.transform.position);
+                yield return Carry(n, key, sink.transform.position, 0.9f);
+                if (n != null) { n.StaffFace(sink.Basin); Move(key, sink.Basin + Vector3.up * 0.01f); Kitchen.Fx("wash", key, null, n.who.num); }
+            }
+            else yield return Go(n, plate.transform.position);
             for (float t = 0; t < 2.5f; t += 0.5f) { if (n != null) n.StaffHold(6f); yield return new WaitForSeconds(0.5f); }
             Empty(key);
-            if (_plateHome.TryGetValue(key, out var home)) Move(key, home);
-            else Move(key, PassSlot());
+            var home = _plateHome.TryGetValue(key, out var h) ? h : PassSlot();
+            if (sink != null && n != null) yield return Carry(n, key, home);
+            Move(key, home);
             Washed++;
             _plates.Remove(key);
         }

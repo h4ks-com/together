@@ -247,12 +247,28 @@ namespace Together.Phone
 
         public void Listen(bool on)
         {
-            var kb = Keyboard.current;
-            if (kb == null || on == _listening) return;
+            if (on == _listening) return;
+            var kb = on ? Keyboard.current : _heard;
+            if (on && kb == null) return;
             _listening = on;
-            if (on) kb.onTextInput += OnChar; else kb.onTextInput -= OnChar;
+            if (on) { _heard = kb; kb.onTextInput += OnChar; } else { if (kb != null) kb.onTextInput -= OnChar; _heard = null; }
             _typed = "";
+            LetGo(on);
         }
+        Keyboard _heard;
+        // The browser adds up which of Shift, Ctrl and Alt are down from what it is told, and takes no letters while it thinks Ctrl or Alt is. So every key it was
+        // told of is let go of again: when it comes up, and also when that was never seen here (I switched to another program, or put the phone away, with it down).
+        readonly System.Collections.Generic.HashSet<Key> _held = new System.Collections.Generic.HashSet<Key>();
+        static readonly Key[] Shifts = { Key.LeftShift, Key.RightShift, Key.LeftCtrl, Key.RightCtrl, Key.LeftAlt, Key.RightAlt };
+        void LetGo(bool shifts)
+        {
+            var up = new System.Collections.Generic.List<WindowsKey>(); foreach (var k in _held) Add(up, k); if (shifts) foreach (var k in Shifts) if (!_held.Contains(k)) Add(up, k);
+            _held.Clear(); if (up.Count == 0 || !Live) return; try { browserClient.SendKeyboardControls(Array.Empty<WindowsKey>(), up.ToArray(), Array.Empty<char>()); } catch (Exception) { }
+        }
+        static void Add(System.Collections.Generic.List<WindowsKey> to, Key k) { try { to.Add(k.UnityKeyToWindowKey()); } catch (Exception) { } }      // (a key the browser has no code for)
+        /// <summary>Keys the page is never told of: Alt and the Windows key are for changing programs, and what AltGr types comes as the letter itself; the locks
+        /// are in the letters already.</summary>
+        public static bool ToPage(Key k, bool altGr) => !(k is Key.LeftAlt or Key.RightAlt or Key.LeftMeta or Key.RightMeta or Key.CapsLock or Key.NumLock or Key.ScrollLock) && !(altGr && k is Key.LeftCtrl or Key.RightCtrl && altGr);
 
         void OnChar(char c) => _typed += c;
 
@@ -264,15 +280,13 @@ namespace Together.Phone
             var kb = Keyboard.current;
             if (kb == null) return;
             Down.Clear(); Up.Clear();
+            if (!Application.isFocused) { if (_held.Count > 0) LetGo(true); _typed = ""; return; }
+            bool altGr = kb.rightAltKey.isPressed; if (altGr && (_held.Contains(Key.LeftCtrl) || _held.Contains(Key.RightCtrl))) LetGo(true);
             foreach (KeyControl k in kb.allKeys)
             {
                 if (k == null) continue;      // the keyboard's list has empty slots
-                try
-                {
-                    if (k.wasPressedThisFrame) Down.Add(k.keyCode.UnityKeyToWindowKey());
-                    else if (k.wasReleasedThisFrame) Up.Add(k.keyCode.UnityKeyToWindowKey());
-                }
-                catch (Exception) { }      // a key the browser has no code for
+                if (k.wasPressedThisFrame && ToPage(k.keyCode, altGr)) { Add(Down, k.keyCode); _held.Add(k.keyCode); }
+                else if (!k.isPressed && _held.Remove(k.keyCode)) Add(Up, k.keyCode);
             }
             string chars = _typed;
             _typed = "";

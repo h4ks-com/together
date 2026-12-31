@@ -1,13 +1,15 @@
 // Together: a town thing seen from far off (Town/Impostor.cs). A card turned to the eye shows the thing as drawn from the
-// nearest of 8 sides and 5 heights (a dither mixes the two nearest of each, so walking or flying round it never jumps),
+// nearest of 8 sides and 5 heights (the two nearest of each mixed, so walking or flying round it never jumps),
 // lit by the town's light of the moment from the way each bit faces, with its lit windows and lamps, and the air between.
 Shader "Together/TownImpostor"
 {
     Properties { [HideInInspector] _Albedo ("", 2D) = "black" {} [HideInInspector] _Normal ("", 2D) = "black" {} }
     HLSLINCLUDE
     #include "TownLight.hlsl"
+    #include "Flora.hlsl"
     TEXTURE2D(_Albedo); SAMPLER(sampler_Albedo); TEXTURE2D(_Normal); SAMPLER(sampler_Normal);
     float4 _Card;           // xyz: the middle of the thing in its own frame; w: the card's half size
+    float _Sway;            // how far its top goes in a gust (0: not a thing that bends)
     float _Px, _MaxLod;     // pixels a side of one view in the pictures; the smallest picture to use
     struct A { float4 p : POSITION; float2 uv : TEXCOORD0; UNITY_VERTEX_INPUT_INSTANCE_ID };
     struct V
@@ -30,6 +32,7 @@ Shader "Together/TownImpostor"
         side = dot(side, side) > 1e-6 ? normalize(side) : normalize(R._m00_m10_m20);  // (straight down: any level way will do)
         float3 up = cross(fwd, side);
         float2 s = i.uv * 2 - 1; o.ws = c + (side * s.x + up * s.y) * r;
+        if (_Sway > 0) { float3 foot = M._m03_m13_m23; o.ws += tgWind(float3(foot.x, o.ws.y, foot.z), pow(saturate((o.ws.y - foot.y) / max(1.7 * r, 0.1)), 2) * _Sway, 0, dot(foot.xz, float2(0.31, 0.23))); }
         o.cs = TransformWorldToHClip(o.ws); o.uv = i.uv;
         o.fr = float4(floor(fa), floor(fe), frac(fa), frac(fe));
         o.rx = R._m00_m10_m20; o.ry = R._m01_m11_m21; o.rz = R._m02_m12_m22;
@@ -37,21 +40,29 @@ Shader "Together/TownImpostor"
         o.lod = clamp(log2(_Px / max(tall, 1)), 0, _MaxLod);
         return o;
     }
-    // which view this pixel shows: the dither picks between the two nearest sides and the two nearest heights
-    half4 Sample(V i, out half4 facing)
+    // How the thing looks from here: its pictures from the nearest two sides and the nearest two heights, mixed (a sieve that took each dot from one or the other was sand that ran over
+    // the thing as the eye moved). c: its color, glow: the light of its windows and lamps, n: which way it faces, in its own frame, cover: how much of the dot it fills.
+    struct Look { half3 c, glow, n; half cover; };
+    Look Seen(V i)
     {
-        float d = frac(52.9829189 * frac(dot(i.cs.xy, float2(0.06711056, 0.00583715)))), d2 = frac(d * 7.31 + 0.37);
-        float col = fmod(i.fr.x + (d < i.fr.z ? 1 : 0), 8), row = min(i.fr.y + (d2 < i.fr.w ? 1 : 0), 4);
-        float2 a = (float2(col, row) + i.uv) / float2(8, 5);
-        facing = SAMPLE_TEXTURE2D_LOD(_Normal, sampler_Normal, a, i.lod);
-        half4 c = SAMPLE_TEXTURE2D_LOD(_Albedo, sampler_Albedo, a, i.lod);
+        Look o = (Look)0; float all = 0;
+        [unroll] for (int k = 0; k < 4; k++)
+        {
+            float w = ((k & 1) ? i.fr.z : 1 - i.fr.z) * ((k & 2) ? i.fr.w : 1 - i.fr.w);
+            [branch] if (w > 0.04)
+            {
+                float2 a = (float2(fmod(i.fr.x + (k & 1), 8), min(i.fr.y + (k >> 1), 4)) + i.uv) / float2(8, 5); half4 f = SAMPLE_TEXTURE2D_LOD(_Normal, sampler_Normal, a, i.lod), c = SAMPLE_TEXTURE2D_LOD(_Albedo, sampler_Albedo, a, i.lod);
+                half code = c.a / max(f.a, 1e-3) * 255.0; if (code > 0.5 && code < 250.0) o.glow += w * f.a * smoothstep(0, 0.03, min(0.82, _TgTownLit * 2.5) * 1.03 - 1 + (code - 1) / 199.0) * (0.55 + 0.4 * frac(code * 0.37)) * _TgTownGlow.rgb; if (code > 250.0) o.glow += w * c.rgb * _TgTownGlow.rgb * 1.6;
+                o.c += w * c.rgb; o.n += w * f.xyz; o.cover += w * f.a; all += w;
+            }
+        }
         // the pictures were drawn on nothing, so their smaller copies (and the edges between pixels) are mixed with
         // nothing: take the thing's own colour and facing back out of the mix
-        half cover = max(facing.a, 1e-3); c /= cover; facing.xyz /= cover;
+        half cover = max(o.cover, 1e-3); o.c /= cover; o.glow /= cover; o.n = o.n / cover * 2 - 1;
         // and keep a thin outline as wide as it was: the smaller the copy, the more each bit of cover counts
-        facing.a = saturate(facing.a * (1 + i.lod * 0.6));
-        return c;
+        o.cover = saturate(o.cover / all * (1 + i.lod * 0.6)); return o;
     }
+    half3 Turned(V i, half3 n) { n = tgUnit(n, float3(0, 1, 0)); return normalize(i.rx * n.x + i.ry * n.y + i.rz * n.z); }
     ENDHLSL
     SubShader
     {
@@ -62,17 +73,14 @@ Shader "Together/TownImpostor"
             Tags { "LightMode" = "UniversalForward" }
             Cull Off
             HLSLPROGRAM
+            #pragma target 4.5
             #pragma vertex vert
             #pragma fragment frag
             #pragma multi_compile_instancing
-            half4 frag(V i) : SV_Target
+            half4 frag(V i, out uint parts : SV_Coverage) : SV_Target
             {
-                half4 f; half4 a = Sample(i, f); clip(f.a - 0.45);
-                half3 n = normalize(f.xyz * 2 - 1); n = normalize(i.rx * n.x + i.ry * n.y + i.rz * n.z);
-                half code = a.a * 255.0; half3 c = a.rgb * townLight(i.ws, n, i.cs);
-                if (code > 0.5 && code < 250.0) c += step(1 - _TgTownLit, (code - 1) / 199.0) * (0.55 + 0.4 * frac(code * 0.37)) * _TgTownGlow.rgb;
-                if (code > 250.0) c += a.rgb * _TgTownGlow.rgb * 1.6;
-                return half4(townAir(c, i.ws), 1);
+                Look o = Seen(i); parts = tgParts(i.cs.xy, 0, saturate((o.cover - 0.22) * 2.1) * 1.001); if (parts == 0) discard;
+                return half4(tgSafe(townAir(o.c * townLight(i.ws, Turned(i, o.n), i.cs) + o.glow, i.ws)), 1);
             }
             ENDHLSL
         }
@@ -85,7 +93,7 @@ Shader "Together/TownImpostor"
             #pragma vertex vert
             #pragma fragment frag
             #pragma multi_compile_instancing
-            half frag(V i) : SV_Target { half4 f; Sample(i, f); clip(f.a - 0.45); return i.cs.z; }
+            half frag(V i) : SV_Target { clip(Seen(i).cover - 0.45); return i.cs.z; }
             ENDHLSL
         }
         Pass
@@ -99,8 +107,7 @@ Shader "Together/TownImpostor"
             #pragma multi_compile_instancing
             half4 frag(V i) : SV_Target
             {
-                half4 f; Sample(i, f); clip(f.a - 0.45);
-                half3 n = normalize(f.xyz * 2 - 1); return half4(normalize(i.rx * n.x + i.ry * n.y + i.rz * n.z), 0);
+                Look o = Seen(i); clip(o.cover - 0.45); return half4(Turned(i, o.n), 0);
             }
             ENDHLSL
         }

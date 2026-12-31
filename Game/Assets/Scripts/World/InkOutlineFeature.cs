@@ -7,10 +7,13 @@ using UnityEngine.Rendering.Universal;
 namespace Together.World
 {
     /// <summary>
-    /// Draws the ink outline over the finished room. The lines come from the scene's depth and normal pictures, which
+    /// Draws the ink outline over everything solid. The lines come from the scene's depth and normal pictures, which
     /// hold only the room; avatars use their own shaders and are missing from them. So the pass draws on top of the
     /// existing picture (keeping it where it draws nothing) and is depth-tested against the real depth buffer: wherever
     /// an avatar or anything else stands in front, the lines are hidden behind it.
+    /// It comes after the sky and before all that one can see through (clouds, mist, glass, water): those lie over the
+    /// lines of what is behind them just as they lie over the things themselves. Drawn last of all, the lines of a whole
+    /// town shone through the cloud it is hidden in.
     /// </summary>
     public class InkOutlineFeature : ScriptableRendererFeature
     {
@@ -19,7 +22,7 @@ namespace Together.World
 
         public override void Create()
         {
-            _pass = new InkPass { renderPassEvent = RenderPassEvent.BeforeRenderingPostProcessing };
+            _pass = new InkPass { renderPassEvent = RenderPassEvent.BeforeRenderingTransparents };
         }
 
         public override void AddRenderPasses(ScriptableRenderer renderer, ref RenderingData renderingData)

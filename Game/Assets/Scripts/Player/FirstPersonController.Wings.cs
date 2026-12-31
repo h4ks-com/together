@@ -18,7 +18,6 @@ namespace Together.Player
         public bool CanFly => OwnWay && !OnRide && !Seated && Aboard == null && !Swimming || Steering && Riding.kind.fly;
         public float FlyGap => Soaring ? Feet.Gap : Winging ? Worn.Gap : Riding != null ? Riding.Gap : 0f;
         Vector3 _wingV; float _wingToldAt;
-        const float WingCeiling = 160f;
 
         public void WingsOn(Wings w)
         {
@@ -90,7 +89,7 @@ namespace Together.Player
             if (outside && World.Gifts.Wind > 1f) { want.x *= World.Gifts.Wind; want.z *= World.Gifts.Wind; }      // (the Wanderer's wind behind me)
             if (AutoOn) { want = !outside ? Vector3.ClampMagnitude(_autoV, 3.2f) : _autoV; going = true; climb = sink = false; }      // (the autopilot holds what it was given)
             if (!going) want = new Vector3(_wingV.x * 0.5f, outside ? -1.3f : -0.5f, _wingV.z * 0.5f);
-            if (gap > WingCeiling - 12f) want.y = Mathf.Min(want.y, (WingCeiling - gap) * 0.4f);
+            want.y = Fly.Heights.Climb(transform.position.y, want.y);
             if (want.y < 0) want.y = Mathf.Max(want.y, -(0.7f + gap * 1.1f));                        // (a soft landing, whatever the dive)
             bool water = World.Water.Over(transform.position, out float top, out _) && Mathf.Abs(transform.position.y - gap - top) < 0.3f;
             if (water && gap < 3f && !sink) want.y = Mathf.Max(want.y, (0.6f - gap) * 2.5f);
@@ -101,7 +100,7 @@ namespace Together.Player
             // indoors: gently, and through a doorway at the height that fits it, as in the flying shoes
             if (!outside && _wingV.magnitude > 4.5f) _wingV = Vector3.Lerp(_wingV, Vector3.ClampMagnitude(_wingV, 4.5f), 1f - Mathf.Exp(-14f * dt));
             if (!outside && going) { float fit = FitThrough(new Vector3(want.x, 0, want.z)); if (fit != 0) { _fitUntil = Time.time + 0.35f; _wingV.y = fit < 0 ? Mathf.Min(_wingV.y, Mathf.Max(fit * 5f, -3f)) : Mathf.Max(_wingV.y, Mathf.Min(fit * 5f, 3f)); } }
-            float turned = FaceAir(dt);      // (my body the way I look; locked, with only the view turning, while the autopilot has it)
+            float turned = FaceAir(dt, !going);      // (my body the way I look; locked, with only the view turning, while the autopilot has it)
             _eye = Mathf.Lerp(_eye, eyeHeight, 1f - Mathf.Exp(-9f * dt)); PlaceHead(turned);
             var before = transform.position; _cc.Move(_wingV * dt); var did = (transform.position - before) / Mathf.Max(dt, 1e-4f);
             if (did.magnitude < _wingV.magnitude * 0.6f) _wingV = Vector3.Lerp(_wingV, did, 1f - Mathf.Exp(-12f * dt));      // up against something

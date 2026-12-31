@@ -1,0 +1,1732 @@
+{
+ "harbors": [
+  {
+   "id": "nobodys",
+   "name": "Crook Harbor",
+   "kind": "pirate",
+   "isle": "Nobody's Isle",
+   "town": "Crook Harbor",
+   "people": "shore",
+   "era": "1900s",
+   "at": [
+    -4707.0,
+    -0.48,
+    1620.0
+   ],
+   "yaw": 252.0,
+   "berths": [
+    {
+     "at": [
+      -4799.3,
+      -1.0,
+      1590.0
+     ],
+     "yaw": 162.0,
+     "size": "galleon",
+     "depth": 8.5
+    },
+    {
+     "at": [
+      -4730.5,
+      -1.0,
+      1424.4
+     ],
+     "yaw": 342.0,
+     "size": "galleon",
+     "depth": 7.8
+    }
+   ],
+   "shop": [
+    -4703.3,
+    -0.32,
+    1624.8
+   ],
+   "shipyard": true,
+   "yard": [
+    -4701.2,
+    1.55,
+    1453.4
+   ],
+   "tavern": [
+    -4767.82,
+    3.2,
+    1742.45
+   ],
+   "makes": [
+    "rope",
+    "sailcloth",
+    "ginger_beer",
+    "spices"
+   ],
+   "wants": [
+    "oak",
+    "iron",
+    "flour",
+    "coffee",
+    "cider",
+    "mushrooms"
+   ],
+   "piers": [
+    {
+     "foot": [
+      -4707.0,
+      -1.12,
+      1620.0
+     ],
+     "head": [
+      -4788.8,
+      0.8,
+      1593.4
+     ],
+     "out": 252.0,
+     "length": 86,
+     "land": [
+      -4704.15,
+      -0.539,
+      1620.93
+     ],
+     "slope": 0.17
+    },
+    {
+     "foot": [
+      -4701.0,
+      -1.56,
+      1434.0
+     ],
+     "head": [
+      -4720.0,
+      0.8,
+      1427.8
+     ],
+     "out": 252.0,
+     "length": 20,
+     "land": [
+      -4699.1,
+      -0.425,
+      1434.62
+     ],
+     "slope": 0.17
+    }
+   ],
+   "planned": true,
+   "houses": [
+    {
+     "id": "yard",
+     "at": [
+      -4688.0,
+      0.0,
+      1468.0
+     ],
+     "yaw": 270.0,
+     "r": 26.0
+    },
+    {
+     "id": "tavern",
+     "at": [
+      -4770.8,
+      3.2,
+      1739.8
+     ],
+     "yaw": 252.0,
+     "r": 10.5
+    }
+   ]
+  },
+  {
+   "id": "kaamos",
+   "name": "Talvi",
+   "kind": "isle",
+   "isle": "Kaamos",
+   "town": "Talvi",
+   "people": "lumi",
+   "era": "1980s",
+   "at": [
+    6528.0,
+    0.61,
+    4960.0
+   ],
+   "yaw": 252.0,
+   "berths": [
+    {
+     "at": [
+      6498.5,
+      -1.0,
+      4950.4
+     ],
+     "yaw": 342.0,
+     "size": "galleon",
+     "depth": 10.5
+    },
+    {
+     "at": [
+      6488.5,
+      -1.0,
+      4828.4
+     ],
+     "yaw": 342.0,
+     "size": "galleon",
+     "depth": 9.5
+    }
+   ],
+   "shop": [
+    6530.8,
+    0.69,
+    4964.5
+   ],
+   "shipyard": false,
+   "yard": null,
+   "tavern": null,
+   "makes": [
+    "socks",
+    "cloudberry_jam",
+    "snow_cheese",
+    "spruce"
+   ],
+   "wants": [
+    "bananas",
+    "glass",
+    "stoneware",
+    "coffee",
+    "dyes"
+   ],
+   "piers": [
+    {
+     "foot": [
+      6528.0,
+      1.44,
+      4960.0
+     ],
+     "head": [
+      6509.0,
+      0.8,
+      4953.8
+     ],
+     "out": 252.0,
+     "length": 20,
+     "land": [
+      6528.0,
+      1.494,
+      4960.0
+     ],
+     "slope": 0.25
+    },
+    {
+     "foot": [
+      6518.0,
+      1.72,
+      4838.0
+     ],
+     "head": [
+      6499.0,
+      0.8,
+      4831.8
+     ],
+     "out": 252.0,
+     "length": 20,
+     "land": [
+      6518.0,
+      1.768,
+      4838.0
+     ],
+     "slope": 0.17
+    }
+   ],
+   "planned": true
+  },
+  {
+   "id": "tamsal",
+   "name": "Issil",
+   "kind": "isle",
+   "isle": "Tamsal",
+   "town": "Issil",
+   "people": "zerda",
+   "era": "2030",
+   "at": [
+    -6546.0,
+    -0.24,
+    -6748.0
+   ],
+   "yaw": 336.0,
+   "berths": [
+    {
+     "at": [
+      -6585.5,
+      -1.0,
+      -6659.4
+     ],
+     "yaw": 246.0,
+     "size": "galleon",
+     "depth": 7.8
+    },
+    {
+     "at": [
+      -6581.0,
+      -1.0,
+      -6690.2
+     ],
+     "yaw": 156.0,
+     "size": "brig",
+     "depth": 4.7
+    },
+    {
+     "at": [
+      -6565.5,
+      -1.0,
+      -6683.3
+     ],
+     "yaw": 156.0,
+     "size": "brig",
+     "depth": 4.9
+    },
+    {
+     "at": [
+      -6706.9,
+      -1.0,
+      -6680.0
+     ],
+     "yaw": 78.0,
+     "size": "galleon",
+     "depth": 7.7
+    },
+    {
+     "at": [
+      -6709.0,
+      -1.0,
+      -6711.1
+     ],
+     "yaw": 168.0,
+     "size": "brig",
+     "depth": 6.0
+    },
+    {
+     "at": [
+      -6692.3,
+      -1.0,
+      -6707.6
+     ],
+     "yaw": 168.0,
+     "size": "brig",
+     "depth": 6.0
+    }
+   ],
+   "shop": [
+    -6541.3,
+    0.12,
+    -6750.3
+   ],
+   "shipyard": false,
+   "yard": null,
+   "tavern": null,
+   "makes": [
+    "glass",
+    "sea_salt",
+    "sand_lamps",
+    "dates"
+   ],
+   "wants": [
+    "oak",
+    "bananas",
+    "socks",
+    "cider",
+    "kelp",
+    "books"
+   ],
+   "piers": [
+    {
+     "foot": [
+      -6546.0,
+      -1.15,
+      -6748.0
+     ],
+     "head": [
+      -6581.0,
+      0.8,
+      -6669.4
+     ],
+     "out": 336.0,
+     "length": 86,
+     "land": [
+      -6545.19,
+      -0.379,
+      -6749.83
+     ],
+     "slope": 0.17
+    },
+    {
+     "foot": [
+      -6678.0,
+      -0.19,
+      -6816.0
+     ],
+     "head": [
+      -6704.6,
+      0.8,
+      -6690.8
+     ],
+     "out": 348.0,
+     "length": 128,
+     "land": [
+      -6678.0,
+      -0.14,
+      -6816.0
+     ],
+     "slope": 0.17
+    }
+   ],
+   "planned": true
+  },
+  {
+   "id": "moroa",
+   "name": "Tica",
+   "kind": "isle",
+   "isle": "Moroa",
+   "town": "Tica",
+   "people": "ara",
+   "era": "2010s",
+   "at": [
+    -1782.0,
+    0.07,
+    -6436.0
+   ],
+   "yaw": 108.0,
+   "berths": [
+    {
+     "at": [
+      -1729.7,
+      -1.0,
+      -6453.0
+     ],
+     "yaw": 18.0,
+     "size": "galleon",
+     "depth": 7.8
+    },
+    {
+     "at": [
+      -1698.5,
+      -1.0,
+      -6332.4
+     ],
+     "yaw": 162.0,
+     "size": "galleon",
+     "depth": 8.4
+    }
+   ],
+   "shop": [
+    -1785.0,
+    0.56,
+    -6438.6
+   ],
+   "shipyard": false,
+   "yard": null,
+   "tavern": null,
+   "makes": [
+    "cocoa",
+    "coffee",
+    "dyes",
+    "bananas"
+   ],
+   "wants": [
+    "clockwork",
+    "socks",
+    "sand_lamps",
+    "iron",
+    "flour"
+   ],
+   "piers": [
+    {
+     "foot": [
+      -1782.0,
+      0.28,
+      -6436.0
+     ],
+     "head": [
+      -1740.2,
+      0.8,
+      -6449.6
+     ],
+     "out": 108.0,
+     "length": 44,
+     "land": [
+      -1782.0,
+      0.332,
+      -6436.0
+     ],
+     "slope": 0.17
+    },
+    {
+     "foot": [
+      -1728.0,
+      -0.93,
+      -6342.0
+     ],
+     "head": [
+      -1709.0,
+      0.8,
+      -6335.8
+     ],
+     "out": 72.0,
+     "length": 20,
+     "land": [
+      -1728.95,
+      -0.423,
+      -6342.31
+     ],
+     "slope": 0.17
+    }
+   ],
+   "planned": true
+  },
+  {
+   "id": "kettle",
+   "name": "Ladle",
+   "kind": "isle",
+   "isle": "the Kettle",
+   "town": "Ladle",
+   "people": "brasa",
+   "era": "1960s",
+   "at": [
+    -6752.0,
+    -0.53,
+    -1212.0
+   ],
+   "yaw": 216.0,
+   "berths": [
+    {
+     "at": [
+      -6791.4,
+      -1.0,
+      -1266.2
+     ],
+     "yaw": 126.0,
+     "size": "galleon",
+     "depth": 8.3
+    },
+    {
+     "at": [
+      -6873.0,
+      -1.0,
+      -1215.8
+     ],
+     "yaw": 114.0,
+     "size": "galleon",
+     "depth": 8.3
+    }
+   ],
+   "shop": [
+    -6751.2,
+    -0.2,
+    -1205.1
+   ],
+   "shipyard": false,
+   "yard": null,
+   "tavern": null,
+   "makes": [
+    "stoneware",
+    "copper_pans",
+    "basalt_tiles",
+    "flour"
+   ],
+   "wants": [
+    "cocoa",
+    "sea_salt",
+    "sailcloth",
+    "spruce",
+    "pearls"
+   ],
+   "piers": [
+    {
+     "foot": [
+      -6752.0,
+      -1.3,
+      -1212.0
+     ],
+     "head": [
+      -6784.9,
+      0.8,
+      -1257.3
+     ],
+     "out": 216.0,
+     "length": 56,
+     "land": [
+      -6749.65,
+      -0.471,
+      -1208.76
+     ],
+     "slope": 0.17
+    },
+    {
+     "foot": [
+      -6858.0,
+      1.26,
+      -1182.0
+     ],
+     "head": [
+      -6868.6,
+      0.8,
+      -1205.8
+     ],
+     "out": 204.0,
+     "length": 26,
+     "land": [
+      -6858.0,
+      1.311,
+      -1182.0
+     ],
+     "slope": 0.17
+    }
+   ],
+   "planned": true
+  },
+  {
+   "id": "hollin",
+   "name": "Fernmouth",
+   "kind": "isle",
+   "isle": "Hollin",
+   "town": "Fernmouth",
+   "people": "cerva",
+   "era": "1910s",
+   "at": [
+    -5473.0,
+    1.08,
+    6134.0
+   ],
+   "yaw": 240.0,
+   "berths": [
+    {
+     "at": [
+      -5499.8,
+      -1.0,
+      6118.5
+     ],
+     "yaw": 150.0,
+     "size": "galleon",
+     "depth": 8.8
+    },
+    {
+     "at": [
+      -5461.8,
+      -1.0,
+      6028.5
+     ],
+     "yaw": 330.0,
+     "size": "galleon",
+     "depth": 10.4
+    }
+   ],
+   "shop": [
+    -5473.0,
+    1.22,
+    6137.9
+   ],
+   "shipyard": false,
+   "yard": null,
+   "tavern": null,
+   "makes": [
+    "oak",
+    "honey",
+    "mushrooms",
+    "books"
+   ],
+   "wants": [
+    "stoneware",
+    "sand_lamps",
+    "sea_salt",
+    "spices",
+    "copper_pans"
+   ],
+   "piers": [
+    {
+     "foot": [
+      -5473.0,
+      1.0,
+      6134.0
+     ],
+     "head": [
+      -5490.3,
+      0.8,
+      6124.0
+     ],
+     "out": 240.0,
+     "length": 20,
+     "land": [
+      -5473.0,
+      1.048,
+      6134.0
+     ],
+     "slope": 0.25
+    },
+    {
+     "foot": [
+      -5435.0,
+      0.04,
+      6044.0
+     ],
+     "head": [
+      -5452.3,
+      0.8,
+      6034.0
+     ],
+     "out": 240.0,
+     "length": 20,
+     "land": [
+      -5435.0,
+      0.088,
+      6044.0
+     ],
+     "slope": 0.17
+    }
+   ],
+   "planned": true
+  },
+  {
+   "id": "scatters",
+   "name": "Low Tern",
+   "kind": "isle",
+   "isle": "the Scatters",
+   "town": "Low Tern",
+   "people": "lutra",
+   "era": "2000s",
+   "at": [
+    -4338.0,
+    -0.79,
+    -4025.0
+   ],
+   "yaw": 168.0,
+   "berths": [
+    {
+     "at": [
+      -4322.8,
+      -1.0,
+      -4096.4
+     ],
+     "yaw": 258.0,
+     "size": "galleon",
+     "depth": 9.6
+    },
+    {
+     "at": [
+      -4178.4,
+      -1.0,
+      -4194.9
+     ],
+     "yaw": 306.0,
+     "size": "galleon",
+     "depth": 8.7
+    }
+   ],
+   "shop": [
+    -4342.0,
+    -0.3,
+    -4022.8
+   ],
+   "shipyard": false,
+   "yard": null,
+   "tavern": null,
+   "makes": [
+    "kelp",
+    "pearls",
+    "carvings",
+    "rope"
+   ],
+   "wants": [
+    "flour",
+    "spruce",
+    "bananas",
+    "ginger_beer",
+    "sailcloth"
+   ],
+   "piers": [
+    {
+     "foot": [
+      -4338.0,
+      -0.75,
+      -4025.0
+     ],
+     "head": [
+      -4325.1,
+      0.8,
+      -4085.6
+     ],
+     "out": 168.0,
+     "length": 62,
+     "land": [
+      -4338.21,
+      -0.501,
+      -4024.02
+     ],
+     "slope": 0.17
+    },
+    {
+     "foot": [
+      -4132.0,
+      -1.27,
+      -4131.0
+     ],
+     "head": [
+      -4172.0,
+      0.8,
+      -4186.0
+     ],
+     "out": 216.0,
+     "length": 68,
+     "land": [
+      -4119.66,
+      -0.505,
+      -4114.01
+     ],
+     "slope": 0.17
+    }
+   ],
+   "planned": true
+  },
+  {
+   "id": "delve",
+   "name": "Lowlight",
+   "kind": "isle",
+   "isle": "the Delve",
+   "town": "Lowlight",
+   "people": "talpa",
+   "era": "1930s",
+   "at": [
+    2429.0,
+    -0.47,
+    5352.0
+   ],
+   "yaw": 240.0,
+   "berths": [
+    {
+     "at": [
+      2402.2,
+      -1.0,
+      5336.5
+     ],
+     "yaw": 150.0,
+     "size": "galleon",
+     "depth": 10.5
+    },
+    {
+     "at": [
+      2428.0,
+      -1.0,
+      5233.3
+     ],
+     "yaw": 138.0,
+     "size": "galleon",
+     "depth": 8.2
+    }
+   ],
+   "shop": [
+    2429.0,
+    -0.2,
+    5355.9
+   ],
+   "shipyard": false,
+   "yard": null,
+   "tavern": null,
+   "makes": [
+    "iron",
+    "clockwork",
+    "crystals"
+   ],
+   "wants": [
+    "flour",
+    "honey",
+    "books",
+    "snow_cheese",
+    "ginger_beer",
+    "dates"
+   ],
+   "piers": [
+    {
+     "foot": [
+      2429.0,
+      -0.22,
+      5352.0
+     ],
+     "head": [
+      2411.7,
+      0.8,
+      5342.0
+     ],
+     "out": 240.0,
+     "length": 20,
+     "land": [
+      2429.0,
+      -0.173,
+      5352.0
+     ],
+     "slope": 0.17
+    },
+    {
+     "foot": [
+      2451.0,
+      -0.75,
+      5254.0
+     ],
+     "head": [
+      2436.1,
+      0.8,
+      5240.6
+     ],
+     "out": 228.0,
+     "length": 20,
+     "land": [
+      2451.74,
+      0.068,
+      5254.67
+     ],
+     "slope": 0.17
+    }
+   ],
+   "planned": true
+  },
+  {
+   "id": "farewell",
+   "name": "Lantern Cove",
+   "kind": "isle",
+   "isle": "Farewell",
+   "town": "Lantern Cove",
+   "people": "shore",
+   "era": "1950s",
+   "at": [
+    -1792.0,
+    -0.51,
+    4203.0
+   ],
+   "yaw": 228.0,
+   "berths": [
+    {
+     "at": [
+      -1846.2,
+      -1.0,
+      4154.2
+     ],
+     "yaw": 318.0,
+     "size": "galleon",
+     "depth": 8.2
+    },
+    {
+     "at": [
+      -1922.0,
+      -1.0,
+      4230.5
+     ],
+     "yaw": 330.0,
+     "size": "galleon",
+     "depth": 8.1
+    }
+   ],
+   "shop": [
+    -1792.8,
+    -0.18,
+    4206.9
+   ],
+   "shipyard": false,
+   "yard": null,
+   "tavern": null,
+   "makes": [
+    "apples",
+    "cider",
+    "flour",
+    "sailcloth"
+   ],
+   "wants": [
+    "cocoa",
+    "glass",
+    "oak",
+    "carvings",
+    "coffee"
+   ],
+   "piers": [
+    {
+     "foot": [
+      -1792.0,
+      -0.2,
+      4203.0
+     ],
+     "head": [
+      -1838.1,
+      0.8,
+      4161.5
+     ],
+     "out": 228.0,
+     "length": 62,
+     "land": [
+      -1792.0,
+      -0.152,
+      4203.0
+     ],
+     "slope": 0.17
+    },
+    {
+     "foot": [
+      -1890.0,
+      -0.1,
+      4249.0
+     ],
+     "head": [
+      -1912.5,
+      0.8,
+      4236.0
+     ],
+     "out": 240.0,
+     "length": 26,
+     "land": [
+      -1890.0,
+      -0.048,
+      4249.0
+     ],
+     "slope": 0.17
+    }
+   ],
+   "planned": true
+  },
+  {
+   "id": "leftover",
+   "name": "Leftover Dock",
+   "kind": "town",
+   "isle": "",
+   "town": "Leftover",
+   "people": "shore",
+   "at": [
+    742.0,
+    -0.76,
+    874.0
+   ],
+   "yaw": 312.0,
+   "berths": [
+    {
+     "at": [
+      701.1,
+      -1.0,
+      910.8
+     ],
+     "yaw": 222.0,
+     "size": "galleon",
+     "depth": 7.5
+    }
+   ],
+   "shop": [
+    774.0,
+    -0.43,
+    849.8
+   ],
+   "shipyard": false,
+   "yard": null,
+   "tavern": null,
+   "makes": [
+    "rope",
+    "cider",
+    "sailcloth",
+    "books"
+   ],
+   "wants": [
+    "cocoa",
+    "spices",
+    "pearls",
+    "oak",
+    "iron",
+    "honey"
+   ],
+   "piers": [
+    {
+     "foot": [
+      742.0,
+      -0.71,
+      874.0
+     ],
+     "head": [
+      709.3,
+      0.8,
+      903.4
+     ],
+     "out": 312.0,
+     "length": 44,
+     "land": [
+      770.24,
+      -0.592,
+      848.57
+     ],
+     "slope": 0.17
+    }
+   ],
+   "planned": false,
+   "signs": [
+    {
+     "at": [
+      715.8,
+      492.6
+     ],
+     "arms": [
+      [
+       "Leftover Dock",
+       0.0,
+       1.0,
+       373
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "goosegreen",
+   "name": "Goosegreen Dock",
+   "kind": "town",
+   "isle": "",
+   "town": "Goosegreen",
+   "people": "shore",
+   "at": [
+    2496.0,
+    -0.7,
+    -307.0
+   ],
+   "yaw": 300.0,
+   "berths": [
+    {
+     "at": [
+      2375.6,
+      -1.0,
+      -237.5
+     ],
+     "yaw": 30.0,
+     "size": "galleon",
+     "depth": 6.3
+    },
+    {
+     "at": [
+      2397.4,
+      -1.0,
+      -259.9
+     ],
+     "yaw": 120.0,
+     "size": "brig",
+     "depth": 5.0
+    },
+    {
+     "at": [
+      2405.9,
+      -1.0,
+      -245.1
+     ],
+     "yaw": 120.0,
+     "size": "brig",
+     "depth": 5.0
+    }
+   ],
+   "shop": [
+    2499.4,
+    -0.53,
+    -305.1
+   ],
+   "shipyard": false,
+   "yard": null,
+   "tavern": null,
+   "makes": [
+    "apples",
+    "flour",
+    "cider"
+   ],
+   "wants": [
+    "coffee",
+    "sand_lamps",
+    "carvings",
+    "copper_pans"
+   ],
+   "piers": [
+    {
+     "foot": [
+      2496.0,
+      -0.62,
+      -307.0
+     ],
+     "head": [
+      2385.1,
+      0.8,
+      -243.0
+     ],
+     "out": 300.0,
+     "length": 128,
+     "land": [
+      2496.0,
+      -0.566,
+      -307.0
+     ],
+     "slope": 0.17
+    }
+   ],
+   "planned": false,
+   "crossing": {
+    "name": "Goosegreen Dock Walk",
+    "s": 25626,
+    "at": [
+     2523.197,
+     1.582,
+     -329.442
+    ]
+   },
+   "signs": [
+    {
+     "at": [
+      2473.4,
+      -445.3
+     ],
+     "arms": [
+      [
+       "Goosegreen Dock",
+       0.124,
+       0.992,
+       159
+      ]
+     ]
+    },
+    {
+     "at": [
+      2530.2,
+      -349.8
+     ],
+     "arms": [
+      [
+       "Goosegreen Dock",
+       0.351,
+       0.936,
+       43
+      ],
+      [
+       "Goosegreen",
+       -0.351,
+       -0.936,
+       181
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "suvi",
+   "name": "Suvi Dock",
+   "kind": "town",
+   "isle": "",
+   "town": "Suvi",
+   "people": "lumi",
+   "at": [
+    3318.0,
+    2.72,
+    1640.0
+   ],
+   "yaw": 228.0,
+   "berths": [
+    {
+     "at": [
+      3290.5,
+      -1.0,
+      1615.2
+     ],
+     "yaw": 318.0,
+     "size": "galleon",
+     "depth": 7.5
+    }
+   ],
+   "shop": [
+    3317.2,
+    4.78,
+    1643.9
+   ],
+   "shipyard": false,
+   "yard": null,
+   "tavern": null,
+   "makes": [
+    "socks",
+    "cloudberry_jam",
+    "spruce"
+   ],
+   "wants": [
+    "bananas",
+    "dyes",
+    "flour",
+    "glass"
+   ],
+   "piers": [
+    {
+     "foot": [
+      3318.0,
+      4.03,
+      1640.0
+     ],
+     "head": [
+      3298.7,
+      0.8,
+      1622.6
+     ],
+     "out": 228.0,
+     "length": 26,
+     "land": [
+      3318.0,
+      4.081,
+      1640.0
+     ],
+     "slope": 0.17
+    }
+   ],
+   "planned": false,
+   "crossing": {
+    "name": "Suvi Dock Walk",
+    "s": 23072,
+    "at": [
+     3403.453,
+     12.437,
+     1711.689
+    ]
+   },
+   "signs": [
+    {
+     "at": [
+      3730.1,
+      1218.9
+     ],
+     "arms": [
+      [
+       "Suvi Dock",
+       0.447,
+       0.894,
+       1024
+      ]
+     ]
+    },
+    {
+     "at": [
+      3425.6,
+      1708.3
+     ],
+     "arms": [
+      [
+       "Suvi Dock",
+       -0.97,
+       0.243,
+       144
+      ],
+      [
+       "Suvi",
+       0.97,
+       -0.243,
+       930
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "tessel",
+   "name": "Tessel Dock",
+   "kind": "town",
+   "isle": "",
+   "town": "Tessel",
+   "people": "zerda",
+   "at": [
+    5860.0,
+    -0.7,
+    -3536.0
+   ],
+   "yaw": 144.0,
+   "berths": [
+    {
+     "at": [
+      5945.2,
+      -1.0,
+      -3653.3
+     ],
+     "yaw": 54.0,
+     "size": "galleon",
+     "depth": 6.2
+    },
+    {
+     "at": [
+      5934.5,
+      -1.0,
+      -3624.0
+     ],
+     "yaw": 324.0,
+     "size": "brig",
+     "depth": 4.8
+    },
+    {
+     "at": [
+      5920.7,
+      -1.0,
+      -3634.0
+     ],
+     "yaw": 324.0,
+     "size": "brig",
+     "depth": 4.8
+    }
+   ],
+   "shop": [
+    5856.1,
+    -0.7,
+    -3536.4
+   ],
+   "shipyard": false,
+   "yard": null,
+   "tavern": null,
+   "makes": [
+    "glass",
+    "spices",
+    "dates"
+   ],
+   "wants": [
+    "oak",
+    "socks",
+    "apples",
+    "kelp"
+   ],
+   "piers": [
+    {
+     "foot": [
+      5860.0,
+      -0.64,
+      -3536.0
+     ],
+     "head": [
+      5938.8,
+      0.8,
+      -3644.4
+     ],
+     "out": 144.0,
+     "length": 134,
+     "land": [
+      5860.0,
+      -0.589,
+      -3536.0
+     ],
+     "slope": 0.17
+    }
+   ],
+   "planned": false,
+   "crossing": {
+    "name": "Tessel Dock Walk",
+    "s": 15510,
+    "at": [
+     5613.961,
+     31.563,
+     -3359.99
+    ]
+   },
+   "signs": [
+    {
+     "at": [
+      5567.3,
+      -3325.7
+     ],
+     "arms": [
+      [
+       "Tessel Dock",
+       0.707,
+       -0.707,
+       367
+      ]
+     ]
+    },
+    {
+     "at": [
+      5591.3,
+      -3349.7
+     ],
+     "arms": [
+      [
+       "Tessel Dock",
+       0.707,
+       -0.707,
+       330
+      ],
+      [
+       "Tessel",
+       -0.707,
+       0.707,
+       113
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "simmer",
+   "name": "Simmer Dock",
+   "kind": "town",
+   "isle": "",
+   "town": "Simmer",
+   "people": "brasa",
+   "at": [
+    5188.0,
+    0.64,
+    -4176.0
+   ],
+   "yaw": 48.0,
+   "berths": [
+    {
+     "at": [
+      5211.0,
+      -1.0,
+      -4155.3
+     ],
+     "yaw": 138.0,
+     "size": "galleon",
+     "depth": 6.5
+    }
+   ],
+   "shop": [
+    5182.1,
+    -0.54,
+    -4185.9
+   ],
+   "shipyard": false,
+   "yard": null,
+   "tavern": null,
+   "makes": [
+    "stoneware",
+    "copper_pans",
+    "basalt_tiles"
+   ],
+   "wants": [
+    "cocoa",
+    "snow_cheese",
+    "mushrooms",
+    "spruce"
+   ],
+   "piers": [
+    {
+     "foot": [
+      5188.0,
+      1.18,
+      -4176.0
+     ],
+     "head": [
+      5202.9,
+      0.8,
+      -4162.6
+     ],
+     "out": 48.0,
+     "length": 20,
+     "land": [
+      5188.0,
+      1.227,
+      -4176.0
+     ],
+     "slope": 0.17
+    }
+   ],
+   "planned": false,
+   "signs": [
+    {
+     "at": [
+      5206.7,
+      -4369.3
+     ],
+     "arms": [
+      [
+       "Simmer Dock",
+       -0.707,
+       0.707,
+       245
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "pepa",
+   "name": "Pepa Landing Dock",
+   "kind": "town",
+   "isle": "",
+   "town": "Pepa Landing",
+   "people": "ara",
+   "at": [
+    2422.0,
+    -0.7,
+    -5616.0
+   ],
+   "yaw": 240.0,
+   "berths": [
+    {
+     "at": [
+      2327.6,
+      -1.0,
+      -5670.5
+     ],
+     "yaw": 150.0,
+     "size": "galleon",
+     "depth": 6.6
+    }
+   ],
+   "shop": [
+    2422.0,
+    -0.46,
+    -5612.1
+   ],
+   "shipyard": false,
+   "yard": null,
+   "tavern": null,
+   "makes": [
+    "cocoa",
+    "coffee",
+    "dyes"
+   ],
+   "wants": [
+    "clockwork",
+    "cider",
+    "stoneware",
+    "sea_salt"
+   ],
+   "piers": [
+    {
+     "foot": [
+      2422.0,
+      -0.63,
+      -5616.0
+     ],
+     "head": [
+      2337.1,
+      0.8,
+      -5665.0
+     ],
+     "out": 240.0,
+     "length": 98,
+     "land": [
+      2422.0,
+      -0.579,
+      -5616.0
+     ],
+     "slope": 0.17
+    }
+   ],
+   "planned": false,
+   "crossing": {
+    "name": "Pepa Landing Dock Walk",
+    "s": 7970,
+    "at": [
+     2605.318,
+     1.506,
+     -5624.2
+    ]
+   },
+   "signs": [
+    {
+     "at": [
+      2805.6,
+      -5428.0
+     ],
+     "arms": [
+      [
+       "Pepa Landing Dock",
+       0.0,
+       -1.0,
+       489
+      ]
+     ]
+    },
+    {
+     "at": [
+      2617.7,
+      -5606.0
+     ],
+     "arms": [
+      [
+       "Pepa Landing Dock",
+       -0.848,
+       -0.53,
+       211
+      ],
+      [
+       "Pepa Landing",
+       0.848,
+       0.53,
+       383
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "otter",
+   "name": "Otter Cove Dock",
+   "kind": "town",
+   "isle": "",
+   "town": "Otter Cove",
+   "people": "lutra",
+   "at": [
+    -68.0,
+    1.43,
+    -3306.0
+   ],
+   "yaw": 228.0,
+   "berths": [
+    {
+     "at": [
+      -95.5,
+      -1.0,
+      -3330.8
+     ],
+     "yaw": 318.0,
+     "size": "galleon",
+     "depth": 6.9
+    }
+   ],
+   "shop": [
+    -68.8,
+    2.7,
+    -3302.1
+   ],
+   "shipyard": false,
+   "yard": null,
+   "tavern": null,
+   "makes": [
+    "kelp",
+    "pearls",
+    "carvings"
+   ],
+   "wants": [
+    "honey",
+    "iron",
+    "bananas",
+    "flour"
+   ],
+   "piers": [
+    {
+     "foot": [
+      -68.0,
+      1.62,
+      -3306.0
+     ],
+     "head": [
+      -87.3,
+      0.8,
+      -3323.4
+     ],
+     "out": 228.0,
+     "length": 26,
+     "land": [
+      -68.0,
+      1.667,
+      -3306.0
+     ],
+     "slope": 0.17
+    }
+   ],
+   "planned": false,
+   "signs": [
+    {
+     "at": [
+      23.4,
+      -3365.0
+     ],
+     "arms": [
+      [
+       "Otter Cove Dock",
+       0.0,
+       1.0,
+       114
+      ]
+     ]
+    }
+   ]
+  }
+ ]
+}

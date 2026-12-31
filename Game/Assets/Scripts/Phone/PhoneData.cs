@@ -116,7 +116,7 @@ namespace Together.Phone
         public void SaveIfDirty(bool now = false)
         {
             if (_dirtyAt < 0 || (!now && Time.unscaledTime - _dirtyAt < 1f)) return;
-            _dirtyAt = -1;
+            using var savingHere = Hitches.Took("saving", "the phone"); _dirtyAt = -1;
             try
             {
                 var tmp = FilePath + ".tmp";

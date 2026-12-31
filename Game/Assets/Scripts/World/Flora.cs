@@ -17,7 +17,8 @@ namespace Together.World
         /// <summary>One kind of thing that stands on the land.</summary>
         public sealed class Sp
         {
-            public string id, stand; public float trunk, tall = 4f, wide = 2f; public bool rock, small, giant, lean; public float lo = 0.8f, hi = 1.25f, steep = 0.80f, top = 480f, sink;
+            public string id, stand; /// <summary>Its grown shape's name, if that isn't its own (it has no model of its own then: measured by what stands in for it).</summary>
+            public string shape; public float trunk, tall = 4f, wide = 2f; public bool rock, small, giant, lean; public float lo = 0.8f, hi = 1.25f, steep = 0.80f, top = 480f, sink;
             /// <summary>How many of them to a hectare in each kind of country: in the open, and where its woods are thick.</summary>
             public readonly float[] open = new float[BigLand.Kinds], thick = new float[BigLand.Kinds];
             public int index;
@@ -25,9 +26,9 @@ namespace Together.World
             public float drift = 0.6f, driftAt = 90f;
         }
         /// <summary>One of them: where its foot is, which way it is turned, how big.</summary>
-        public struct Item { public Vector3 at; public byte kind, turn, size; public float Yaw => turn * (360f / 256f); public float Size(Sp s) => Mathf.Lerp(s.lo, s.hi, size / 255f); }
+        public struct Item { public Vector3 at; public byte kind, turn, size, own; /* (own: planted by hand, just this big) */ public float Yaw => turn * (360f / 256f); public float Size(Sp s) => own > 0 ? own / 160f : Mathf.Lerp(s.lo, s.hi, size / 255f); }
 
-        static readonly List<Sp> _all = new List<Sp>();
+        static readonly List<Sp> _all = new List<Sp>(); static readonly int _firA, _firB, _greenA, _greenB;
         public static IReadOnlyList<Sp> All => _all;
         /// <summary>grows: "wood 30 95, farm 1 12": in the open and in the thick, to a hectare.</summary>
         static Sp Add(string id, string stand, string grows, float trunk, Action<Sp> more = null)
@@ -87,6 +88,16 @@ namespace Together.World
             Add("wild_lava", "", "fire 16", 1.0f, s => { s.small = true; s.rock = true; s.steep = 0.64f; s.top = 2000; s.lean = true; s.sink = 0.15f; s.lo = 0.5f; s.hi = 1.5f; s.drift = 0.8f; });
             Add("wild_log", "", "wood 3.5 6, jungle 1.5", 0f, s => { s.small = true; s.rock = true; s.steep = 0.88f; s.lean = true; });
             Add("wild_stump", "", "wood 2.5 3, farm 0.1 1.5", 0.4f, s => { s.small = true; s.rock = true; });
+            // ---- fruit trees: the orchards of the towns (TownLays), and here and there one that has gone wild. (New sorts go to the end: where
+            // the others keep to is worked out from their place in the list.)
+            Add("wild_apple", "street_tree_maple", "farm 0.10 1.0, city 0.10 1.0", 0.17f, s => { s.lo = 0.75f; s.hi = 1.1f; });
+            Add("wild_pear", "city_cypress", "farm 0.04 0.4", 0.15f, s => { s.lo = 0.8f; s.hi = 1.1f; });
+            Add("wild_plum", "street_tree_maple", "farm 0.06 0.6", 0.13f, s => { s.lo = 0.8f; s.hi = 1.1f; });
+            Add("wild_cherry", "street_tree_cherry", "farm 0.06 0.8, wood 0.3 1.2", 0.18f, s => { s.lo = 0.8f; s.hi = 1.25f; });
+            // ---- the two firs without snow, for below the snow line: never sown by themselves (Try puts them where the snowy ones would stand)
+            Add("wild_spruce_c", "wild_spruce_a", "frost 0 0", 0.24f, s => { s.shape = s.id; s.steep = 0.70f; s.top = 430; s.lo = 0.6f; });
+            Add("wild_spruce_d", "wild_spruce_b", "frost 0 0", 0.32f, s => { s.shape = s.id; s.steep = 0.74f; s.top = 380; });
+            int At(string id) => _all.FindIndex(s => s.id == id); _firA = At("wild_spruce_a"); _firB = At("wild_spruce_b"); _greenA = At("wild_spruce_c"); _greenB = At("wild_spruce_d");
         }
 
         // ------------------------------------------------------------------ chance, the same everywhere
@@ -109,14 +120,16 @@ namespace Together.World
         public static Task Warm()
         {
             if (_task != null || !BigLand.There) return _task;
-            return _task = Task.Run(() =>
+            Vistas.Look(); return _task = Task.Run(() =>
             {
-                var sw = System.Diagnostics.Stopwatch.StartNew(); BigLand.Warm(); var cells = new Item[Cells * Cells][]; int n = 0;
+                BigLand.Warm(); TownLays.Wait(); Vistas.CityThink(); var sw = System.Diagnostics.Stopwatch.StartNew(); var cells = new Item[Cells * Cells][]; int n = 0;
                 Parallel.For(0, Cells, new ParallelOptions { MaxDegreeOfParallelism = Mathf.Max(1, Environment.ProcessorCount - 2) }, j => { int m = 0; for (int i = 0; i < Cells; i++) { var c = Place(i, j); cells[j * Cells + i] = c; m += c.Length; } System.Threading.Interlocked.Add(ref n, m); });
                 _cells = cells; Count = n; Took = sw.ElapsedMilliseconds; Debug.Log($"[Flora] {n} trees, bushes and rocks stand on the big land, placed in {sw.ElapsedMilliseconds} ms");
             });
         }
         static readonly Item[] None = new Item[0];
+        /// <summary>Some cells planted anew (somebody built in the city's gardens: Vistas.City.cs).</summary>
+        public static void Again(IEnumerable<(int i, int j)> which) { if (!Ready) return; foreach (var (i, j) in which) if (i >= 0 && j >= 0 && i < Cells && j < Cells) _cells[j * Cells + i] = Place(i, j); }
         /// <summary>What stands in a cell (64 m a side, counted from the land's southwest corner); nothing until it is worked out.</summary>
         public static Item[] In(int i, int j) => !Ready || i < 0 || j < 0 || i >= Cells || j >= Cells ? None : _cells[j * Cells + i];
         public static int CellX(float x) => Mathf.FloorToInt((x - BigLand.X0) / Cell);
@@ -127,7 +140,7 @@ namespace Together.World
         /// <summary>May something stand here? (Its height, how level it is; not in water, on a road, in a town or on the island's own ground.)</summary>
         static bool Free(float x, float z, float room, out float y, out float level)
         {
-            y = 0; level = 1; if (BigLand.Own(x, z) > 0.32f) return false; if (BigLand.InTown(x, z, room) || Shrines.On(x, z, room)) return false;
+            y = 0; level = 1; if (BigLand.Own(x, z) > 0.32f) return false; if (Rail.Near(x, z, room + 7.5f)) return false; if (BigLand.InTown(x, z, room) || Shrines.On(x, z, room) || Together.Ships.IslesHarbor.On(x, z, room)) return false;
             if (BigLand.Lined(x, z)) { if (BigLand.RoadOut(x, z) < 1.2f + room || BigLand.TrailOut(x, z) < room - 0.3f || BigLand.RiverOut(x, z) < 0.4f + room * 0.5f || BigLand.UnderBridge(x, z, room)) return false; }
             y = BigLand.At(x, z); if (y < TownPlan.Sea + 1.3f) return false; var lake = BigLand.LakeAt(x, z); if (lake != null && y < lake.y + 0.35f) return false;
             float ex = BigLand.At(x + 1.5f, z) - BigLand.At(x - 1.5f, z), ez = BigLand.At(x, z + 1.5f) - BigLand.At(x, z - 1.5f); level = 3f / Mathf.Sqrt(9f + ex * ex + ez * ez); return true;
@@ -139,21 +152,28 @@ namespace Together.World
             float x0 = BigLand.X0 + ci * Cell, z0 = BigLand.Z0 + cj * Cell; var list = _list ??= new List<Item>(); list.Clear();
             // (far out at sea, or all the island's: nothing, quickly)
             bool any = false; for (int b = 0; b <= 4 && !any; b++) for (int a = 0; a <= 4 && !any; a++) { float x = x0 + a * Cell / 4, z = z0 + b * Cell / 4; any = BigLand.Own(x, z) < 0.5f && BigLand.Node(Mathf.RoundToInt((x - BigLand.X0) / BigLand.Cell), Mathf.RoundToInt((z - BigLand.Z0) / BigLand.Cell)) > TownPlan.Sea; }
-            if (!any) return None;
+            if (!any && !Vistas.Plants(x0, z0)) return None; if (!any) { Vistas.Plant(list, x0, z0); return list.ToArray(); }
             Layer(list, x0, z0, GiantStep, 0, 71); Layer(list, x0, z0, TreeStep, 1, 137); Layer(list, x0, z0, SmallStep, 2, 211);
-            return list.ToArray();
+            Together.Ships.IslesThings.Plant(list, x0, z0, Cell, id => _all.FindIndex(s => s.id == id));
+            // what is planted in a town: its orchards and hedges, the trees between its houses
+            foreach (var l in TownLays.All) if (l.Has(x0 + Cell / 2, z0 + Cell / 2, Cell / 2 + 1)) foreach (var t in l.trees)
+            {
+                if (t.p.x < x0 || t.p.x >= x0 + Cell || t.p.y < z0 || t.p.y >= z0 + Cell) continue; int k = _all.FindIndex(s => s.id == t.id); if (k < 0 || l.LaneOut(t.p.x, t.p.y) < 0.1f || l.Under(t.p.x, t.p.y, 0.3f)) continue; float y = BigLand.At(t.p.x, t.p.y); if (y < l.water + 0.25f || Rail.OnBed(t.p.x, y, t.p.y, 5.5f)) continue;
+                list.Add(new Item { at = new Vector3(t.p.x, y - _all[k].sink - 0.05f, t.p.y), kind = (byte)k, turn = (byte)Mathf.RoundToInt(Mathf.Repeat(t.yaw, 360) / 360f * 255f), own = (byte)Mathf.Clamp(Mathf.RoundToInt(t.size * 160f), 1, 255) });
+            }
+            Vistas.Plant(list, x0, z0); return list.ToArray();
         }
         static int LayerOf(Sp s) => s.giant ? 0 : s.small ? 2 : 1;
 
         /// <summary>A layer's places in a square: one try to a square of its grid, moved about inside it.</summary>
         static void Layer(List<Item> list, float x0, float z0, float step, int layer, uint seed)
         {
-            int i0 = Mathf.CeilToInt((x0 - BigLand.X0) / step - 1f), i1 = Mathf.FloorToInt((x0 + Cell - BigLand.X0) / step) + 1, j0 = Mathf.CeilToInt((z0 - BigLand.Z0) / step - 1f), j1 = Mathf.FloorToInt((z0 + Cell - BigLand.Z0) / step) + 1;
+            int i0 = Mathf.CeilToInt((x0 - BigLand.OldX) / step - 1f), i1 = Mathf.FloorToInt((x0 + Cell - BigLand.OldX) / step) + 1, j0 = Mathf.CeilToInt((z0 - BigLand.OldZ) / step - 1f), j1 = Mathf.FloorToInt((z0 + Cell - BigLand.OldZ) / step) + 1;
             for (int j = j0; j <= j1; j++) for (int i = i0; i <= i1; i++)
             {
-                float x = BigLand.X0 + (i + 0.08f + 0.84f * Rnd(i, j, seed)) * step, z = BigLand.Z0 + (j + 0.08f + 0.84f * Rnd(i, j, seed + 1)) * step;
+                float x = BigLand.OldX + (i + 0.08f + 0.84f * Rnd(i, j, seed)) * step, z = BigLand.OldZ + (j + 0.08f + 0.84f * Rnd(i, j, seed + 1)) * step;
                 if (x < x0 || x >= x0 + Cell || z < z0 || z >= z0 + Cell) continue;
-                if (Try(layer, i, j, step, seed, x, z, out var it)) list.Add(it);
+                if (Try(layer, i, j, step, seed, x, z, out var it) && Vistas.Stays(it)) list.Add(it);
             }
         }
         static bool Try(int layer, int i, int j, float step, uint seed, float x, float z, out Item it)
@@ -163,12 +183,13 @@ namespace Together.World
             // (sharper than the ground's own mixing: a kind of country has its own trees up to near its edge)
             float all = 0; for (int q = 0; q < BigLand.Kinds; q++) { w[q] = w[q] * w[q] * w[q]; all += w[q]; } if (all <= 0) return false; for (int q = 0; q < BigLand.Kinds; q++) w[q] /= all;
             // groves in open country: most of it bare, here and there close together
-            float grove = Drift(x, z, 210f, 901); grove = Mathf.Lerp(0.25f, 2.6f, grove * grove);
+            float grove = Drift(x, z, 210f, 901); { float g = Mathf.Clamp01((grove * 0.62f + Drift(x, z, 68f, 905) * 0.38f - 0.45f) / 0.40f); grove = 0.04f + 3.9f * g * g * (3 - 2 * g); }      // (as many trees as ever, but together, with open land between)
+            float glade = thick > 0.25f ? Glade(x, z, w[(int)BigLand.Kind.wood] + w[(int)BigLand.Kind.jungle]) : 1f; if (glade <= 0.002f && layer != 2) return false;
             for (int s = 0; s < _all.Count; s++)
             {
                 var sp = _all[s]; if (LayerOf(sp) != layer) { d[s] = 0; continue; } float open = 0, full = 0; for (int q = 0; q < BigLand.Kinds; q++) { open += w[q] * sp.open[q]; full += w[q] * sp.thick[q]; }
                 float n = open * (sp.rock ? 1f : grove) * (1 - thick) + full * thick; if (n > 0 && sp.drift > 0) { float r = Drift(x, z, sp.driftAt, 300 + (uint)s * 17); n *= Mathf.Lerp(1f, Mathf.Clamp(r * 5f - 1.4f, 0.03f, 2.6f), sp.drift); }
-                d[s] = n; sum += n;
+                if (!sp.rock && glade < 1f) n *= sp.small ? 0.25f + 0.75f * glade : glade; d[s] = n; sum += n;
             }
             float want = sum * step * step / 10000f, roll = Rnd(i, j, seed + 2); if (roll >= want) return false;
             float pick = Rnd(i, j, seed + 3) * sum; int k = -1; for (int s = 0; s < _all.Count; s++) { if (d[s] <= 0) continue; k = s; pick -= d[s]; if (pick <= 0) break; } if (k < 0) return false; var sk = _all[k];
@@ -177,15 +198,23 @@ namespace Together.World
             if (!sk.rock && level < sk.steep + 0.05f && Rnd(i, j, seed + 7) > (level - sk.steep) / 0.05f) return false;
             if (layer == 0) { if (Rnd(i, j, seed + 8) > 0.96f) return false; }
             else if (Crowded(x, z, layer == 1 ? 0.55f : 0.4f)) return false;
+            if ((k == _firA || k == _firB) && cover.x < 0.34f + 0.22f * Rnd(i, j, seed + 9)) { k = k == _firA ? _greenA : _greenB; sk = _all[k]; }      // (snow lies on firs only where it lies on the ground)
             it = new Item { at = new Vector3(x, y - sk.sink, z), kind = (byte)k, turn = (byte)(Hash(i, j, seed + 4) & 255), size = (byte)(Hash(i, j, seed + 5) & 255) }; return true;
+        }
+        /// <summary>In thick woods, here and there, a glade: a round open place some fifteen meters wide, never two alike, where the sun comes down to the ground
+        /// (0 in the middle of one, 1 outside).</summary>
+        static float Glade(float x, float z, float woods)
+        {
+            if (woods < 0.35f) return 1f; const float Wide = 140f; int i = Mathf.FloorToInt(x / Wide), j = Mathf.FloorToInt(z / Wide); float gx = (i + 0.14f + 0.72f * Rnd(i, j, 58197)) * Wide - x, gz = (j + 0.14f + 0.72f * Rnd(i, j, 58198)) * Wide - z, far = Mathf.Sqrt(gx * gx + gz * gz); if (far > 22f) return 1f;
+            float r = 12f + 5f * Rnd(i, j, 58199) + 3f * BigLand.Noise(x / 9f, z / 9f, 907); float t = Mathf.Clamp01((far - r * 0.86f) / (r * 0.22f)); return t * t * (3 - 2 * t);
         }
         /// <summary>Is a giant's own room here? (Its nearest few squares are looked at, each worked out anew: always the same.)</summary>
         static bool Crowded(float x, float z, float share)
         {
-            int ci = Mathf.FloorToInt((x - BigLand.X0) / GiantStep), cj = Mathf.FloorToInt((z - BigLand.Z0) / GiantStep); var keepW = _w; var keepD = _d; bool got = false; _w = _w2 ??= new float[BigLand.Kinds]; _d = _d2 ??= new float[_all.Count];
+            int ci = Mathf.FloorToInt((x - BigLand.OldX) / GiantStep), cj = Mathf.FloorToInt((z - BigLand.OldZ) / GiantStep); var keepW = _w; var keepD = _d; bool got = false; _w = _w2 ??= new float[BigLand.Kinds]; _d = _d2 ??= new float[_all.Count];
             for (int b = -1; b <= 1 && !got; b++) for (int a = -1; a <= 1 && !got; a++)
             {
-                int i = ci + a, j = cj + b; float gx = BigLand.X0 + (i + 0.08f + 0.84f * Rnd(i, j, 71)) * GiantStep, gz = BigLand.Z0 + (j + 0.08f + 0.84f * Rnd(i, j, 72)) * GiantStep; float dx = gx - x, dz = gz - z, d2 = dx * dx + dz * dz;
+                int i = ci + a, j = cj + b; float gx = BigLand.OldX + (i + 0.08f + 0.84f * Rnd(i, j, 71)) * GiantStep, gz = BigLand.OldZ + (j + 0.08f + 0.84f * Rnd(i, j, 72)) * GiantStep; float dx = gx - x, dz = gz - z, d2 = dx * dx + dz * dz;
                 if (d2 > 81f) continue; if (Rnd(i, j, 73) > 0.75f) continue; if (Try(0, i, j, GiantStep, 71, gx, gz, out var g)) { float r = _all[g.kind].wide * share; if (d2 < r * r) got = true; }
             }
             _w = keepW; _d = keepD; return got;

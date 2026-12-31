@@ -57,6 +57,14 @@ namespace Together.Tricks
         readonly Dictionary<string, Piece> _p = new Dictionary<string, Piece>();
         Vector3 _u, _b, _scale, _right, _springAxis; Quaternion _own;
         string _footL, _footR, _gripL, _gripR;
+        // what is seen of it: the spring giving a little past straight as it lets go, the stick tipped the way it is going, the arms a moment behind the lean
+        Moving.Spring _coil, _tipF, _tipR, _seenA, _seenB, _arms; Moving.Felt _felt; float _come; Vector3 _comeAt; Quaternion _comeRot;
+        /// <summary>Got on, it comes under them from where it stood; it is not suddenly there.</summary>
+        void Stand(Vector3 at, Quaternion rot)
+        {
+            if (_come > 0) { _come = Mathf.Max(0, _come - Time.deltaTime / 0.3f); float k = Mathf.SmoothStep(0, 1, _come); at += _comeAt * k; rot = Quaternion.Slerp(rot, _comeRot, k); }
+            transform.SetPositionAndRotation(at, rot);
+        }
         bool _on; float _alone, _wheel; Vector3 _from, _lastAt; AvatarBody _body; Transform _root; Quaternion _tumble = Quaternion.identity;
         readonly AvatarBody.RidingPose _pose = new AvatarBody.RidingPose();
         readonly List<Collider> _off = new List<Collider>();
@@ -143,6 +151,7 @@ namespace Together.Tricks
 
         void LateUpdate()
         {
+            using var tookHere = Hitches.Took("tricks");
             if (kind == null || placed == null) return;
             float dt = Mathf.Max(Time.deltaTime, 1e-4f);
             if (!Who(out var root, out var body, out bool mine, out float a, out float b, out var tumble))
@@ -153,19 +162,25 @@ namespace Together.Tricks
                 return;
             }
             _alone = 0;
-            if (!_on) { _on = true; _from = HouseLayout.Current(placed.key).pos; _lastAt = root.position; WornThings.PutOn(placed); }
+            if (!_on) { _comeAt = transform.position - root.position; _comeRot = transform.rotation; _come = _comeAt.sqrMagnitude < 6f ? 1f : 0; _coil = _tipF = _tipR = _arms = default; _seenA.Set(a); _seenB.Set(b); _felt.Forget(); _on = true; _from = HouseLayout.Current(placed.key).pos; _lastAt = root.position; WornThings.PutOn(placed); }
             WornThings.Keep(this, null, _off);
             if (_body != body) { Free(); _body = body; }
             _root = root; _tumble = tumble;
             float grown = Mathf.Max(root.lossyScale.y, 0.01f); Scale = body != null ? Mathf.Clamp(body.HipHeight / 0.88f, 0.03f, 30f) * grown : grown;
             transform.localScale = _scale * Scale;
             var face = Quaternion.Euler(0, root.eulerAngles.y, 0);
-            if (kind.pogo) Pogo(root, body, face, Mathf.Clamp01(a)); else Uni(root, body, face, a, b);
+            if (!mine) { a = _seenA.To(a, kind.pogo ? 8f : 3.6f, 0.9f, dt); b = _seenB.To(b, 3.6f, 0.9f, dt); }      // (heard of twenty times a second: eased from one to the next)
+            if (kind.pogo) Pogo(root, body, face, Mathf.Clamp01(a), dt); else Uni(root, body, face, a, b, dt);
         }
 
-        void Pogo(Transform root, AvatarBody body, Quaternion face, float squash)
+        void Pogo(Transform root, AvatarBody body, Quaternion face, float squash, float dt)
         {
-            transform.SetPositionAndRotation(root.position, face * Quaternion.Inverse(_own));
+            if (squash > 0.02f) { _coil.v = Mathf.Clamp((squash - _coil.x) / dt, -16f, 16f) * 0.3f; _coil.x = squash; } else _coil.To(0, 4.5f, 0.55f, dt);
+            squash = _coil.x;
+            _felt.Step(root.position, dt); var going = Quaternion.Inverse(face) * _felt.Velocity / Mathf.Max(Scale, 0.2f);
+            _tipF.To(Moving.Springs.Soft(going.z * 1.5f, 9f), 1.5f, 0.7f, dt); _tipR.To(Moving.Springs.Soft(going.x * 1.5f, 9f), 1.5f, 0.7f, dt);
+            face *= Quaternion.Euler(_tipF.x, 0, -_tipR.x);
+            Stand(root.position, face * Quaternion.Inverse(_own));
             var down = -_u * (squash * PogoTravel);
             var fr = _p["frame"]; fr.t.position = transform.TransformPoint(fr.pos + down);
             var sp = _p["spring"]; float k = (PogoSpring - squash * PogoTravel) / PogoSpring;
@@ -179,11 +194,11 @@ namespace Together.Tricks
             Hand(body.leftHand, transform.TransformPoint(_m[_gripL] + down), rt, 0.85f); Hand(body.rightHand, transform.TransformPoint(_m[_gripR] + down), -rt, 0.85f);
         }
 
-        void Uni(Transform root, AvatarBody body, Quaternion face, float pitch, float roll)
+        void Uni(Transform root, AvatarBody body, Quaternion face, float pitch, float roll, float dt)
         {
             // leaning about where the tyre meets the ground: forward and back, and to the side
             var frame = Quaternion.AngleAxis(pitch, face * Vector3.right) * Quaternion.AngleAxis(-roll, face * Vector3.forward) * face;
-            transform.SetPositionAndRotation(root.position, frame * Quaternion.Inverse(_own));
+            Stand(root.position, frame * Quaternion.Inverse(_own));
             var step = root.position - _lastAt; _lastAt = root.position; if (step.magnitude > 3f) step = Vector3.zero;
             _wheel = Mathf.Repeat(_wheel + Vector3.Dot(step, face * Vector3.forward) / (WheelRadius * Scale) * Mathf.Rad2Deg + 3600f, 360f);
             var spin = Quaternion.AngleAxis(_wheel, _right);
@@ -197,7 +212,7 @@ namespace Together.Tricks
             _pose.leftFrame = _pose.rightFrame = frame; _pose.leftToe = _pose.rightToe = 0;
             body.riding = _pose;
             // arms out to the sides, the one on the high side lifted: as anyone holds them to keep a balance
-            Vector3 up = frame * Vector3.up, rt = frame * Vector3.right, fw = frame * Vector3.forward; float s = Scale, tip = Mathf.Clamp(roll, -26f, 26f) * 0.011f;
+            Vector3 up = frame * Vector3.up, rt = frame * Vector3.right, fw = frame * Vector3.forward; float s = Scale, tip = Mathf.Clamp(_arms.To(roll, 2.2f, 0.55f, dt), -30f, 30f) * 0.011f + Mathf.Clamp(_arms.v * 0.0012f, -0.09f, 0.09f);
             Hand(body.leftHand, _pose.seat + (-rt * 0.5f + up * (0.5f + tip) + fw * 0.08f) * s, null, 0.1f);
             Hand(body.rightHand, _pose.seat + (rt * 0.5f + up * (0.5f - tip) + fw * 0.08f) * s, null, 0.1f);
         }
@@ -219,6 +234,6 @@ namespace Together.Tricks
     public class ToyAfter : MonoBehaviour
     {
         public Toy toy;
-        void LateUpdate() { if (toy != null) toy.After(); }
+        void LateUpdate() { using var tookHere = Hitches.Took("tricks"); if (toy != null) toy.After(); }
     }
 }

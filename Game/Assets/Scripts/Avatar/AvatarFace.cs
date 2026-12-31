@@ -52,6 +52,7 @@ namespace Together.Avatars
 
         void LateUpdate()
         {
+            using var tookHere = Hitches.Took("faces");
             if (_driven.Count == 0) return;
             foreach (var d in _driven.Values) { d.accPos = Vector3.zero; d.accTurn = Vector3.zero; }
             foreach (var kv in _boneBinds)

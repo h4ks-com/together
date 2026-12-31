@@ -12,7 +12,7 @@ namespace Together.Town
     {
         int _bad;
         void Say(bool ok, string what) { if (!ok) _bad++; Debug.Log("[TownTest] " + (ok ? "ok: " : "WRONG: ") + what); }
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)] static void AheadOfBegin() => Together.GameScene.WhenIn(Begin);
         static void Begin() { if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-tg-towntest") >= 0) new GameObject("Town test").AddComponent<TownTest>(); }
 
         // a small picture's average colours: the top third, the middle, the bottom; and how much is the pink of a broken shader

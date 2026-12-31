@@ -59,7 +59,7 @@ namespace Together.AI
         static string BySea(Vector3 from, Vector3 dest) => Together.World.SeaLines.Over(new Vector2(from.x, from.z), new Vector2(dest.x, dest.z)) is Together.World.SeaLines.Trip t ? $": it is over the sea. {char.ToUpperInvariant(t.Words[0]) + t.Words.Substring(1)} goes there (take_ferry does all of it)" : "";
         Vector3[] TownWayOutside(Vector3 from, Vector3 dest, out string why)
         {
-            why = null; var isle = Isle; bool a = InTown(from), b = InTown(dest); Vector2 pf = PlanDoc.Plan(from), pd = PlanDoc.Plan(dest);
+            why = null; if (Together.World.SeatLand.Under(from) || Together.World.SeatLand.Under(dest)) return Together.World.SeatLand.Between(from, dest, (p, q) => TownWay(p, q, out _), out why); var isle = Isle; bool a = InTown(from), b = InTown(dest); Vector2 pf = PlanDoc.Plan(from), pd = PlanDoc.Plan(dest);
             List<Vector3> Out(Vector2 s, Vector2 g)
             {
                 if ((g - s).magnitude < 40) { bool ok = true; int n = Mathf.CeilToInt((g - s).magnitude / 1.5f); for (int i = 0; i <= n && ok; i++) ok = Together.World.FarWays.Plain(isle, Vector2.Lerp(s, g, n == 0 ? 0 : i / (float)n)); if (ok && isle.At(s) > TownPlan.Sea - 0.2f && isle.At(g) > TownPlan.Sea - 0.2f) return new List<Vector3> { TownAt(s), TownAt(g) }; }
@@ -102,7 +102,7 @@ namespace Together.AI
         /// she climbs out and goes on with her walk from there. True while that is what she is doing.</summary>
         bool FellIn(Vector3 pos)
         {
-            if (_climbingOut) return true;
+            if (_climbingOut) return true; if (_seaWay != null || Together.World.SeaTown.There && Together.World.SeaTown.Holds(pos)) { _wetFor = 0; return false; }      // (where the water is the way)
             if (_me.Aboard != null || _me.OnRide || _me.InFlight || !Together.World.Water.At(pos, out float top, out _) || !(_me.Swimming || top - pos.y > 0.9f)) { _wetFor = 0; return false; }
             _wetFor += Time.deltaTime; if (_wetFor < 1.2f) return false;
             _wetFor = 0; _climbingOut = true; _me.aiMove = Vector3.zero; OutAndOn(); return true;
@@ -127,7 +127,9 @@ namespace Together.AI
         {
             if (!InTown(pos)) return _me.walkSpeed; float left = 0; for (int i = _corner + 1; i < _corners.Length && left < 60; i++) left += Vector3.Distance(_corners[i - 1], _corners[i]); left += to.magnitude;
             var dir = to.normalized; var chest = pos + Vector3.up * 0.75f; float far = Mathf.Min(1.5f, to.magnitude);
-            bool Blocked(float by) { var d = Quaternion.Euler(0, by, 0) * dir; int n = Physics.SphereCastNonAlloc(chest, 0.26f, d, Down, far, ~0, QueryTriggerInteraction.Ignore); for (int i = 0; i < n; i++) if (Down[i].distance > 0 && Down[i].collider.transform != _me.transform && Mathf.Abs(Down[i].normal.y) < 0.5f && !(Down[i].collider is CharacterController)) return true; return false; }
+            // (in a house her map knows what stands where; and a shut door is no wall: she goes up to it and opens it)
+            if (Build.HousePlan.At(pos + Vector3.up * 0.3f) != null) { _dodge = 0; return left > 25 ? Mathf.Lerp(_me.walkSpeed, _me.RunNow, 0.8f) : _me.walkSpeed; }
+            bool Blocked(float by) { var d = Quaternion.Euler(0, by, 0) * dir; int n = Physics.SphereCastNonAlloc(chest, 0.26f, d, Down, far, ~0, QueryTriggerInteraction.Ignore); for (int i = 0; i < n; i++) if (Down[i].distance > 0 && Down[i].collider.transform != _me.transform && Mathf.Abs(Down[i].normal.y) < 0.5f && !(Down[i].collider is CharacterController) && Down[i].collider.GetComponentInParent<Together.World.Door>() == null) return true; return false; }
             // (a step to one side is taken only onto ground: never off a quay into the canal, or over a drop)
             bool Ground(float by) { var d = Quaternion.Euler(0, by, 0) * dir; foreach (float s in new[] { 0.7f, 1.3f }) { var p = pos + d * s; if (!Physics.Raycast(p + Vector3.up * 1.2f, Vector3.down, out var g, 2.1f, ~0, QueryTriggerInteraction.Ignore) || g.point.y < pos.y - 0.7f || (Together.World.Water.At(g.point + Vector3.up * 0.05f, out float top, out _) && top > g.point.y + 0.3f)) return false; } return true; }
             if (Time.time > _dodgeUntil) _dodge = 0;
@@ -140,12 +142,12 @@ namespace Together.AI
         static IEnumerable<Target> TownTargets()
         {
             if (Isle == null) yield break; foreach (var t in OpenedTargets()) yield return t; foreach (var p in Town.Town.One.Plan.places) yield return new Target { name = p.name, kind = "place", point = TownAt(p.at), alias = (p.alias + " " + p.name + " town").ToLowerInvariant() };
-            foreach (var t in DeepTargets()) yield return t;
+            foreach (var t in DeepTargets()) yield return t; foreach (var t in SkyTargets()) yield return t; foreach (var t in SeaTargets()) yield return t;
             foreach (var (name, at, alias) in Quarters) yield return new Target { name = name, kind = "place", point = TownAt(at), alias = alias };
             // the big land: its towns, the ferries' piers, and whatever has been found out there
             foreach (var t in Together.World.BigLand.Towns) yield return new Target { name = t.name, kind = "place", point = TownAt(new Vector2(-t.at.x, -t.at.z)), alias = (t.name + " town village").ToLowerInvariant() };
             foreach (var t in PierTargets()) yield return t;
-            foreach (var f in Together.World.Finds.Found) if (f.kind != Together.World.Finds.Kind.Station) yield return new Target { name = f.name, kind = "place", point = TownAt(new Vector2(-f.at.x, -f.at.z)), alias = f.name.ToLowerInvariant() };
+            foreach (var f in Together.World.Finds.Found) if (f.kind != Together.World.Finds.Kind.Station && f.kind != Together.World.Finds.Kind.Town) yield return new Target { name = f.name, kind = "place", point = f.name == Together.World.SkyTown.Name ? Together.World.SkyTown.LandingAt : Together.World.DeepDoor.Holds(f.at) ? Together.World.Shrines.All.Find(s => s.under)?.Foot ?? f.at : TownAt(new Vector2(-f.at.x, -f.at.z)), alias = f.name.ToLowerInvariant() };
         }
         static readonly (string name, Vector2 at, string alias)[] Quarters = { ("the sea front", new Vector2(330, 1640), "beach sand seaside promenade sea"), ("the canal quarter", new Vector2(-262, 1030), "canals canal houses") };
         static TownPlan.Place Nearest(Vector2 p, out float d) { TownPlan.Place b = null; d = 1e9f; foreach (var q in Town.Town.One.Plan.places) { float e = (q.at - p).magnitude; if (e < d) { d = e; b = q; } } return b; }
@@ -184,13 +186,13 @@ namespace Together.AI
         {
             if (like is WheelCabin)
             {
-                for (int i = 0; i < 40; i++) { var c = Craft.ByKey.Values.OfType<WheelCabin>().Where(x => x != null && x.NotIn() == null && x.High < 0.3f).OrderBy(x => x.High).FirstOrDefault(); if (c != null) return Flat(c.transform.position - _me.transform.position).magnitude < 14 ? (c, (string)null) : (null, "the big wheel isn't near you: walk_to it first"); await Wait(1f); } return (null, "no cabin came down");
+                for (int i = 0; i < 40; i++) { var c = Craft.ByKey.Values.OfType<WheelCabin>().Where(x => x != null && x.Wait() == null && x.High < 0.3f).OrderBy(x => x.High).FirstOrDefault(); if (c != null) return Flat(c.transform.position - _me.transform.position).magnitude < 14 ? (c, (string)null) : (null, "the big wheel isn't near you: walk_to it first"); await Wait(1f); } return (null, "no cabin came down");
             }
-            if (!(like is Round r)) return (like, null); var me = _me.transform.position; if (r.NotIn() == null && HullTo(r, me) < 6f) return (r, null);
+            if (!(like is Round r)) return (like, null); var me = _me.transform.position; if (r.Wait() == null && HullTo(r, me) < 6f) return (r, null);
             int stop = -1; float bd = 1e9f; TownRoute way = null; foreach (var o in Craft.ByKey.Values.OfType<Round>().Where(x => x != null && x.label == r.label).Select(x => x.route).Distinct()) for (int i = 0; i < o.stops.Count; i++) { float d = Flat(o.At(o.stops[i].s) - me).magnitude; if (d < bd) { bd = d; stop = i; way = o; } }
             if (bd > 25 && r.Ship) return (null, $"the nearest pier of the sea ferries is at {way.stops[stop].name}, {bd:0} meters off: take_ferry goes wherever they go, by yourself"); if (bd > 25) return (null, $"the nearest stop of the {r.label} is {way.stops[stop].name}, {bd:0} meters off: walk_to it first, then get_aboard");
             // (trams and boats keep the clock's time, whatever the game's own is doing: so does the waiting for one)
-            float began = Time.unscaledTime; while (Time.unscaledTime - began < 280f) { var c = Craft.ByKey.Values.OfType<Round>().FirstOrDefault(x => x != null && x.route == way && x.AtStop == stop && x.NotIn() == null); if (c != null) return (c, null); _lookPoint = way.At(way.stops[stop].s - 15) + Vector3.up; await Wait(0.5f); if (_me.Aboard != null) return (null, "you are aboard already"); if (Flat(way.At(way.stops[stop].s) - _me.transform.position).magnitude > 45f) return (null, $"you left the stop before a {r.label} came"); }
+            float began = Time.unscaledTime; while (Time.unscaledTime - began < 280f) { var c = Craft.ByKey.Values.OfType<Round>().FirstOrDefault(x => x != null && x.route == way && x.AtStop == stop && x.Wait() == null); if (c != null) return (c, null); _lookPoint = way.At(way.stops[stop].s - 15) + Vector3.up; await Wait(0.5f); if (_me.Aboard != null) return (null, "you are aboard already"); if (Flat(way.At(way.stops[stop].s) - _me.transform.position).magnitude > 45f) return (null, $"you left the stop before a {r.label} came"); }
             return (null, $"no {r.label} came");
         }
 
@@ -208,7 +210,7 @@ namespace Together.AI
         float _steerUntil; Vector3 _steerTo; bool _steerSpot; int _steerDir;
         async Task<string> DoSteer(JObject a)
         {
-            var c = _me.Aboard; if (!(c is Round) && !(c is RowBoat)) return c is Balloon ? "use fly_balloon" : "you aren't in anything you can steer (get_aboard first)";
+            var c = _me.Aboard; if (!(c is Round) && !(c is RowBoat) && !(c is Together.Ships.SmallCraft)) return c is Together.Ships.Ship ? "ship_sail and ship_go sail a ship" : c is Balloon ? "use fly_balloon" : "you aren't in anything you can steer (get_aboard first)";
             string what = ((string)a["do"] ?? "go").ToLowerInvariant(), to = ((string)a["towards"] ?? "").Trim().ToLowerInvariant(); if (what.Contains("let") || what.Contains("leave")) { if (_me.AtHelm) _me.LeaveSpot(); _steerUntil = 0; return $"you let go of the controls; {(c is Round ? "it finds its own way again" : "it drifts to a stop")}"; }
             if (!_me.AtHelm) { if (c.Steered) return "somebody else has the controls"; if (_me.AboardSpot >= 0) _me.LeaveSpot(); _me.TakeSpot(c.HelmSpot); } if (what.Contains("ring") || what.Contains("bell")) { (c as Round)?.Bell(); return "you rang the bell"; }
             float sec = Mathf.Clamp(float.TryParse(((string)a["seconds"] ?? "").Trim(), out float v) ? v : 20, 3, 90); _steerDir = what.Contains("stop") ? 0 : what.Contains("back") ? -1 : 1; _steerSpot = false; _steerTo = Vector3.zero;
@@ -245,15 +247,22 @@ namespace Together.AI
             Via(me, to.Value); var at = to.Value; int more = how.Contains("length") || how.Contains("far") ? 4 : 2; for (int i = 0; i < more; i++) { for (int k = 0; k < 20; k++) { var p = at + Random.insideUnitCircle * 18; if (!DeepWater(p) || TownPlan.Shore(p) < -90 && !Together.World.Lie.Wild(p)) continue; Via(at, p); at = p; break; } } if (how.Contains("dive")) _strokes.Enqueue(new Stroke { to = PlanDoc.World(at.x + 4, at.y, TownPlan.Sea), dive = true });
             float began = Time.time; while (_strokes != null && Time.time - began < 100f) await Task.Yield(); _bored = Mathf.Max(0f, _bored - 0.4f); return InWater ? "you are swimming in " + (Together.World.BigLand.LakeAt(_me.transform.position.x, _me.transform.position.z) is Together.World.BigLand.Lake lake && !string.IsNullOrEmpty(lake.name) ? lake.name : Quarter(PlanDoc.Plan(_me.transform.position)) == "on the lagoon" ? "the lagoon" : TownPlan.Shore(PlanDoc.Plan(_me.transform.position)) > 20 ? "a canal" : "the sea") + ". Swim again, or get_out_of_water" : "you didn't manage to get into the water";
         }
+        /// <summary>Dry where she stands: on the bank, or on something that stands in the water (a pier, a quay's steps).</summary>
+        bool HighAndDry()
+        {
+            if (_me.Swimming || _me.ClimbingOut || InWater) return false; var at = _me.transform.position; var p = PlanDoc.Plan(at);
+            return Bank(p) || at.y > Isle.At(p) + 0.5f && !(Together.World.Water.At(at, out float top, out _) && top > at.y - 0.02f);
+        }
         async Task<bool> OutOfSea()
         {
             if (Isle == null) return !_me.Swimming;
             for (int tries = 0; tries < 4; tries++)
             {
                 var me = PlanDoc.Plan(_me.transform.position); int skip = tries * 5; var to = Look(me, 400, p => Bank(p) && skip-- <= 0); if (to == null) return false; var over = to.Value + (to.Value - me).normalized * 1.2f; _inPool = null; _strokes = new Queue<Stroke>(); _strokeFor = 0; int n = Mathf.Max(1, Mathf.CeilToInt((over - me).magnitude / 12)); for (int i = 1; i <= n; i++) { var p = Vector2.Lerp(me, over, i / (float)n); _strokes.Enqueue(new Stroke { to = PlanDoc.World(p.x, p.y, 0), climb = true }); }
-                float began = Time.time, far = 14 * n + 4; while (Time.time - began < far) { if (!_me.Swimming && !_me.ClimbingOut && !InWater) { _strokes = null; _me.aiMove = Vector3.zero; _me.aiRise = 0; return true; } if (_strokes == null) break; await Task.Yield(); }
+                float began = Time.time, far = 14 * n + 4; while (Time.time - began < far) { if (HighAndDry()) { _strokes = null; _me.aiMove = Vector3.zero; _me.aiRise = 0; return true; } if (_strokes == null) break; await Task.Yield(); }
             }
-            _strokes = null; return false;
+            // (out of the water after all, if only just: nothing dry could be reached from here)
+            _strokes = null; return !_me.Swimming && !_me.ClimbingOut && !InWater;
         }
 
         // ------------------------------------------------------------------ for checking (-tg-ai-townprobe)
@@ -375,7 +384,7 @@ namespace Together.AI
             foreach (var (name, spot) in wet)
             {
                 var bank = Look(spot, 600, Bank); if (bank == null) { Say(false, $"{name}: no bank to stand on within 600 m"); continue; } var stand = PlanDoc.World(bank.Value.x, bank.Value.y, Isle.At(bank.Value) + 0.3f); Together.World.Ground.FirmNow(stand); _me.Warp(stand); yield return new WaitForSeconds(1.5f);
-                yield return Try("swim", new JObject { ["how"] = "lengths" }, 200, Keep); Say(_me.Swimming, $"{name}: \"{said}\""); yield return Try("get_out_of_water", new JObject(), 200, Keep); Say(!_me.Swimming && !InWater && Bank(PlanDoc.Plan(_me.transform.position)), $"{name}, and out: \"{said}\" at {_me.transform.position:0.0}");
+                yield return Try("swim", new JObject { ["how"] = "lengths" }, 200, Keep); Say(_me.Swimming, $"{name}: \"{said}\""); yield return Try("get_out_of_water", new JObject(), 200, Keep); Say(HighAndDry(), $"{name}, and out: \"{said}\" at {_me.transform.position:0.0}");
             }
             var row = RowBoat.All[0]; _me.Warp(PlanDoc.World(PlanDoc.Plan(row.transform.position).x + 2.9f, PlanDoc.Plan(row.transform.position).y, 0.2f)); yield return new WaitForSeconds(1); yield return Try("get_aboard", new JObject { ["what"] = "rowing boat" }, 30, Keep); string in_ = said; yield return Try("steer", new JObject { ["do"] = "go", ["seconds"] = "15" }, 40, Keep); Say(_me.Aboard is RowBoat, $"\"{in_}\"; \"{said}\"");
             Time.timeScale = 1; Debug.Log(bad == 0 ? "[TownAi] done: everything as it should be" : $"[TownAi] done: {bad} wrong");

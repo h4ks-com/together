@@ -114,7 +114,8 @@ namespace Together.Net
             if (Array.IndexOf(args, "-tg-emojitype") >= 0) StartCoroutine(EmojiTypeTest());
             if (Array.IndexOf(args, "-tg-emojipick") >= 0) StartCoroutine(EmojiPickTest());
             if (Array.IndexOf(args, "-tg-loading") >= 0) StartCoroutine(LoadingForTest());
-            if (!_autoTest && !InRoom && Array.IndexOf(args, "-tg-host") < 0 && Arg("-tg-join") == null) Together.UI.MainMenu.Instance.Open(false);
+            if (GameScene.Asked != null) StartCoroutine(AskedFor(GameScene.Asked, GameScene.Code));      // (what was pressed at the start menu)
+            else if (!_autoTest && !InRoom && Array.IndexOf(args, "-tg-host") < 0 && Arg("-tg-join") == null) Together.UI.MainMenu.Instance.Open(false);
         }
 
         void OnDestroy()
@@ -177,7 +178,7 @@ namespace Together.Net
             _client.Data += OnData;
             _client.Disconnected += why =>
             {
-                Status = why;
+                Status = _goneWhy = why;
                 Debug.Log("[Net] disconnected: " + why);
                 ClearRoom();
                 if (Headless) AiLostRoom(why); else LostRoom(host, why);
@@ -268,6 +269,13 @@ namespace Together.Net
         void ClearRoom()
         {
             HostName = null;
+            // Everybody is gone from here, as if each had left: what was kept of them must not outlive the room. (Their
+            // numbers are given out again in the next one, and coming back into this one they'd be taken for people whose
+            // body I already have, and stand there as plain stand-ins.)
+            foreach (var id in _players.Keys.Union(_names.Keys).ToList())
+                try { Forget(id, _names.TryGetValue(id, out var name) ? name : null); }
+                catch (System.Exception e) { Debug.LogException(e); }
+            AvatarsForget();
             foreach (var p in _players.Values)
                 if (p != null) Destroy(p.gameObject);
             foreach (var id in new List<byte>(_speech.Keys)) TalkForget(id);
@@ -310,6 +318,16 @@ namespace Together.Net
             OnPeerLeftNow(id);
         }
 
+        /// <summary>What was kept of someone who is no longer in the room with me.</summary>
+        void Forget(byte id, string name)
+        {
+            AvatarForget(id);
+            VoiceForget(id);
+            TalkForget(id);
+            HandsForget(id);
+            PhoneOnLeft(id, name);
+        }
+
         void OnPeerLeftNow(byte id)
         {
             MuteOnLeft(id);
@@ -320,11 +338,7 @@ namespace Together.Net
             if (_names.TryGetValue(id, out var name)) { Together.UI.Toasts.Tell("person", name, "has left", "join:" + name); AiNotice($"{name} has left the house."); }
             _names.Remove(id);
             Debug.Log($"[Net] peer left {id}");
-            AvatarForget(id);
-            VoiceForget(id);
-            TalkForget(id);
-            HandsForget(id);
-            PhoneOnLeft(id, name);
+            Forget(id, name);
             if (IsHost && Wardrobe.Instance != null)
             {
                 var j = Wardrobe.Instance.WornBy(id);
@@ -334,7 +348,8 @@ namespace Together.Net
 
         // ------------------------------------------------------------------ every frame
 
-        void Update()
+        void Update() { using (Hitches.Took("the others")) Every(); }
+        void Every()
         {
             _client?.Poll();
             IdentityUpdate();
@@ -344,6 +359,7 @@ namespace Together.Net
             YtUpdate();
             if (_autoTest) { AutoTestWalk(); if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-tg-nojacket") < 0) AutoTestActions(); }
             AvatarUpdate();
+            AvatarsAskAgain();
             HandsUpdate();
             VoiceUpdate();
             AwayUpdate();
@@ -489,7 +505,7 @@ namespace Together.Net
                     byte sbits = r.GetByte();
                     p.SetTarget(pos, syaw, spitch, (sbits & 1) != 0);
                     p.Walk = sbits >> 1;
-                    ReadHands(p, r);
+                    ReadHands(p, r, syaw);
                     ReadRide(p, r);
                     ReadMoves(p, r);
                     ReadWings(p, r);

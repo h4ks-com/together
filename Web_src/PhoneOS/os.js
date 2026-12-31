@@ -78,7 +78,7 @@ $('#sheet').addEventListener('click', e => { if (e.target.classList.contains('gr
 // ------------------------------------------------------------------ apps on the home screen
 const APPS = [
   ['messages', 'Messages'], ['phoneapp', 'Phone', 'phone'], ['camera', 'Camera'], ['drone', 'Drone'], ['streak', 'Streak'], ['wings', 'Wings'], ['gallery', 'Photos'],
-  ['voice', 'Voice notes'], ['appstore', 'App Store'], ['profile', 'Profile'], ['music', 'Music'], ['myradio', 'Radio', 'radio'], ['pets', 'Pets'], ['hearts', 'Hearts'], ['guide', 'Guide'],
+  ['voice', 'Voice notes'], ['appstore', 'App Store'], ['profile', 'Profile'], ['music', 'Music'], ['myradio', 'Radio', 'radio'], ['pets', 'Pets'], ['ships', 'Ships'], ['hearts', 'Hearts'], ['fireworks', 'Fireworks'], ['guide', 'Guide'],
   ['house', 'Smart home'], ['shop', 'Groceries'], ['store', 'Home store'], ['wallet', 'Bank', 'bank'], ['admin', 'Room'], ['settings', 'Settings'],
 ];
 const DOCK = ['phoneapp', 'messages', 'appstore', 'camera'];
@@ -128,7 +128,7 @@ function drawChrome() {
   $('#lockMoney').innerHTML = S && S.wallet ? `<span class="ic">${I.bank}</span><b>${money(S.wallet.balance)}</b><span>in the bank</span>` : '';
   const island = $('#island');
   const c = S && S.call;
-  if (c && c.state === 'talking' && screen !== 'call') { island.classList.add('wide'); island.innerHTML = `<span class="dot"></span><span>${esc(c.with)} · ${secs(c.seconds)}</span>`; island.onclick = () => go('call'); }
+  if (c && c.state === 'talking' && screen !== 'call') { island.classList.add('wide'); island.innerHTML = `<span class="dot"></span><span>${esc(c.with)} · ${secs(c.seconds + (performance.now() - (S.gotAt || performance.now())) / 1000)}</span>`; island.onclick = () => go('call'); }
   else if (S && S.recording.voice) { island.classList.add('wide'); island.innerHTML = `<span class="dot" style="background:var(--bad);box-shadow:0 0 12px var(--bad)"></span><span>Recording ${secs(S.recording.voiceSeconds)}</span>`; }
   else { island.classList.remove('wide'); island.innerHTML = ''; island.onclick = null; }
 }
@@ -372,7 +372,7 @@ function drawCall() {
   if (c.state === 'idle') { if (screen === 'call' && callShown !== 'idle' && callShown !== 'starting') back(); if (callShown !== 'starting') callShown = 'idle'; return; }
   if (callShown === 'idle' && screen !== 'call') go('call');      // a call has just begun, either way: show it
   el.classList.toggle('ringing', c.state !== 'talking');
-  const what = c.state === 'ringing-in' ? (c.theirVideo ? 'Video call…' : 'Calling you…') : c.state === 'ringing-out' ? 'Ringing…' : secs(c.seconds);
+  const what = c.state === 'ringing-in' ? (c.theirVideo ? 'Video call…' : 'Calling you…') : c.state === 'ringing-out' ? 'Ringing…' : secs(c.seconds + (performance.now() - (S.gotAt || performance.now())) / 1000);
   const sig = c.state + c.video + c.theirVideo + c.muted + c.rear;
   if (callShown === sig) { const w = $('#call .what'); if (w) w.textContent = what; return; }
   callShown = sig;
@@ -864,6 +864,47 @@ function drawRadio() {
     if (res && res.said === 'Added to your stations') { rdName = rdUrl = ''; if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); drawRadio(); }
   };
 }
+// >>> fireworks
+// ------------------------------------------------------------------ fireworks: what is on, starting and ending a show, how calm and how loud
+let fireBusy = false, fireSig = null, fireTick = 0;
+const fireTime = s => { s = Math.max(0, Math.round(s)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+const fireInto = f => f.on ? f.on.into + (performance.now() - S.gotAt) / 1000 : 0;
+function fireClock() {
+  if (screen !== 'fireworks' || !S || !S.fire || !S.fire.on) { clearInterval(fireTick); fireTick = 0; return; }
+  const f = S.fire, t = fireInto(f), bar = $('#fireBar'), say = $('#fireSay');
+  if (bar) bar.style.width = Math.max(0, Math.min(100, t / Math.max(1, f.on.length) * 100)) + '%';
+  if (say) say.textContent = t < -9 ? 'Night is coming. Starts in ' + fireTime(-t) : t < 0 ? 'The fuse is burning' : t < f.on.length ? 'Another ' + fireTime(f.on.length - t) : 'The last stars fade';
+}
+function drawFireworks() {
+  if (fireBusy || !S.fire) return; const f = S.fire;
+  if (f.on && !fireTick) fireTick = setInterval(fireClock, 1000);
+  const sig = JSON.stringify([f.on && [f.on.name, f.on.by, f.on.stop, f.on.length], f.shows, f.box, Math.round(f.far / 10), f.calm, f.loud, f.night, f.host]); if (sig === fireSig && $('#fireBody').children.length) { fireClock(); return; } fireSig = sig;
+  const row = s => `<button class="firerow" data-fplay="${esc(s.id)}" ${f.on || !f.box ? 'disabled' : ''}><b>${esc(s.name)}</b><span>${fireTime(s.length)}</span></button>`;
+  const mine = f.shows.filter(s => !s.ready), ready = f.shows.filter(s => s.ready);
+  let h = f.on ? `<div class="card firenow"><b>${esc(f.on.name)}</b><span>${f.on.by ? (f.on.by === 'you' ? 'You started it' : 'Started by ' + esc(f.on.by)) : ''}</span><div class="firebar"><i id="fireBar"></i></div><span id="fireSay"></span>${f.on.stop ? '<div class="pills"><button class="pill pbig" id="fireStop">End the show</button></div>' : ''}</div>`
+    : `<div class="card firenow"><b>${f.box ? 'Ready when you are' : 'No box near you'}</b><span>${f.box ? `The nearest ${esc(f.box)} is ${f.far} m away. A show starts from it, for everybody.` : 'Put a box of fireworks outside first. The supermarket and the Home store have them.'}</span>${f.box ? '<div class="pills"><button class="pill accent pbig" id="fireGo">Light it</button></div>' : ''}</div>`;
+  h += `<div class="section">Your shows</div>` + (mine.length ? mine.map(row).join('') : '<div class="card"><span class="firenote">None yet. Look at a box and press Use to make one.</span></div>');
+  if (ready.length) h += `<div class="section">Ready to play</div>` + ready.map(row).join('');
+  h += `<div class="section">The sky</div><div class="card">
+    <div class="dlabel" style="margin-top:0">Calmer <span>${f.calm < 0.01 ? 'as made' : pct(f.calm)}</span></div><input type="range" class="slider" aria-label="Calmer" min="0" max="100" value="${Math.round(f.calm * 100)}" data-frange="calm">
+    <div class="firenote">Softer, slower and dimmer. Only on your screen.</div>
+    <div class="dlabel">Loudness <span>${f.loud < 0.01 ? 'silent' : pct(f.loud)}</span></div><input type="range" class="slider" aria-label="Loudness" min="0" max="100" value="${Math.round(f.loud * 100)}" data-frange="loud">
+    ${f.host ? `<div class="row" style="padding:14px 0 0;cursor:default"><div class="meta"><b>Night now</b><span>For everybody, until you switch it off</span></div><div class="toggle ${f.night ? 'on' : ''}" id="fireNight" role="switch" tabindex="0" aria-label="Night now" aria-checked="${!!f.night}"></div></div>` : ''}</div>`;
+  $('#fireBody').innerHTML = h; fireClock();
+  const ask = async b => { fireSig = null; said(await api('fireworks', b)); };
+  if ($('#fireStop')) $('#fireStop').onclick = () => ask({ stop: true });
+  if ($('#fireGo')) $('#fireGo').onclick = () => ask({ go: true });
+  if ($('#fireNight')) { const n = $('#fireNight'); n.onclick = () => ask({ night: !f.night }); n.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); n.onclick(); } }; }
+  $$('#fireBody [data-fplay]').forEach(b => b.onclick = () => ask({ play: b.dataset.fplay }));
+  $$('#fireBody [data-frange]').forEach(r => {
+    r.onpointerdown = () => { fireBusy = true; };
+    r.oninput = () => { r.previousElementSibling.querySelector('span').textContent = +r.value === 0 ? (r.dataset.frange === 'calm' ? 'as made' : 'silent') : r.value + '%'; };
+    r.onpointerup = r.onpointercancel = () => { fireBusy = false; };
+    r.onchange = () => { fireBusy = false; ask({ [r.dataset.frange]: r.value / 100 }); };
+  });
+}
+// <<< fireworks
+
 // ------------------------------------------------------------------ the guide: how everything in the game is done (the same pages as the pause menu's Help)
 let guideData = null, guideAt = null, guideQ = '', guideSig = null;
 async function openGuide() {
@@ -924,8 +965,39 @@ function drawGuide() {
   $('#guideBody [data-gall]').onclick = () => { guideAt = null; drawGuide(); };
   $$('#guideBody [data-gto]').forEach(b => b.onclick = () => { guideAt = b.dataset.gto; drawGuide(); });
 }
+// ------------------------------------------------------------------ my ships: where each lies, how she fares, what she carries; and the prices last seen in each harbor
+// (Ships/ShipPhone.cs makes the state; nothing is bought or sold from here: that is done at a harbor's board)
+let shipTab = 'mine', shipsDrawn = '';
+function drawShips(force) {
+  const p = S.ships || { mine: [], harbors: [] }, sig = JSON.stringify([p, shipTab]);
+  if (!force && sig === shipsDrawn) return;
+  shipsDrawn = sig;
+  $('#shipTabs').innerHTML = [['mine', 'Ships'], ['prices', 'Prices']].map(([id, name]) => `<button role="tab" aria-selected="${shipTab === id}" class="${shipTab === id ? 'on' : ''}" data-shtab="${id}">${name}</button>`).join('');
+  $$('#shipTabs [data-shtab]').forEach(b => b.onclick = () => { shipTab = b.dataset.shtab; const sc = $('#ships .scroll'); if (sc) sc.scrollTop = 0; drawShips(); });
+  const line = (a, b) => `<div class="shline"><span>${esc(a)}</span><b>${esc(b)}</b></div>`, muted = t => `<div class="shnote">${t}</div>`;
+  let html = '';
+  if (shipTab === 'mine') {
+    if (!p.mine.length) html += `<div class="card">${muted('No ship yet. A shipyard builds them, and one can be paid off out of what her cargo brings. Until then, crates can be carried by hand and sold in the next harbor.')}</div>`;
+    p.mine.forEach(s => {
+      const meter = (name, v, bad) => `<div class="shmeter" role="img" aria-label="${esc(name)}: ${Math.round(v * 100)} percent"><span>${esc(name)}</span><i><u class="${bad ? 'bad' : ''}" style="width:${Math.round(v * 100)}%"></u></i></div>`;
+      html += `<div class="card shcard"><h2>${esc(s.name)}</h2><div class="shkind">${esc(s.kind)}, ${esc(s.where)}</div>${meter('Hull', s.hull, s.hull < .5)}${s.water > .01 ? meter('Water in her', s.water, true) : ''}${meter('Hold', s.load, false)}
+        ${s.harm ? line('Damage', s.harm) : ''}${line('Crew', s.crew)}${line('Spares', s.spares)}${line('Fairy Dust', s.dust)}${s.owed ? line('Owed to the yard', s.owed) : ''}
+        ${s.cargo.length ? `<div class="shsub">In the hold</div>${s.cargo.map(c => line(c.name, c.n)).join('')}` : muted('Her hold is empty.')}
+        <div class="pills" style="padding-top:16px"><button class="pill accent" data-shgo="${esc(s.key)}">Show me the way to her</button></div></div>`;
+    });
+    (p.yards || []).forEach(y => { html += `<div class="card shcard"><h2>${esc(y.name)}</h2><div class="shkind">Shipyard${y.far ? ', ' + esc(y.far) : ''}</div>${muted('Builds ' + esc(y.builds) + '.')}<div class="pills" style="padding-top:16px"><button class="pill accent" data-shyard="${esc(y.id)}">Show me the way there</button></div></div>`; });
+  } else {
+    html += `<div class="card">${muted('What each harbor paid and asked when you were last there. Prices move from day to day, and with what is sold.')}</div>`;
+    if (!p.harbors.length) html += `<div class="card">${muted('You haven\'t been to a harbor yet.')}</div>`;
+    p.harbors.forEach(h => { html += `<div class="card shcard"><h2>${esc(h.name)}</h2><div class="shkind">${esc(h.when)}</div>${h.sells.length ? `<div class="shsub">Cheap there</div>${h.sells.map(g => line(g.name, g.price)).join('')}` : ''}${h.pays.length ? `<div class="shsub">Paid well there</div>${h.pays.map(g => line(g.name, g.price)).join('')}` : ''}</div>`; });
+  }
+  $('#shipsBody').innerHTML = html;
+  $$('#shipsBody [data-shyard]').forEach(b => b.onclick = async () => said(await api('ships', { yard: b.dataset.shyard })));
+  $$('#shipsBody [data-shgo]').forEach(b => b.onclick = async () => said(await api('ships', { go: b.dataset.shgo })));
+}
+
 // ------------------------------------------------------------------ my pets: pick some, give them an order; the ones out after somebody; the wild
-// Her words, 2026-12-24: "the pets app sucks, a massive list of something to painstakingly scroll through, and what a lack
+// The wish, 2026-12-24: "the pets app sucks, a massive list of something to painstakingly scroll through, and what a lack
 // of options. how can I send one or more pets home? how can I select all dogs? how can I select all who are already at
 // home? how can I do anything, options to follow/stalk, keep waypoint updated, options to make lots of noise around them."
 // Three pages. Pets: a tile each, pick buttons made by the game from the pets there are (all, each kind, each place they
@@ -1648,7 +1720,9 @@ function draw() {
   if (screen === 'music') drawMusic();
   if (screen === 'myradio') drawRadio();
   if (screen === 'pets') drawPets();
+  if (screen === 'ships') drawShips();
   if (screen === 'hearts') drawHearts();
+  if (screen === 'fireworks') drawFireworks();
   if (screen === 'guide') drawGuide();
   if (screen === 'house') drawHouse();
   if (screen === 'wallet') drawWallet();
@@ -1664,7 +1738,7 @@ function draw() {
 }
 async function refresh() {
   try {
-    S = await api('state');
+    S = await api('state'); S.gotAt = performance.now();      // (the call clock runs on from here between one state and the next)
     for (const n of S.notes) noteArrived(n);
     // a toast on the game's screen was clicked (or the phone key pressed on one): open where it points
     if (S.openAt) {

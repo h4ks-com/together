@@ -21,7 +21,7 @@ namespace Together.Build
 
         // ------------------------------------------------------------------ what the ground is made of
 
-        static Material _asphalt, _cobble, _stone, _flag, _grass;
+        static Material _asphalt, _cobble, _stone, _flag, _grass; static readonly Material[] _paved = new Material[4];      // (_paved: the same four as they lie on the street, drawn by the land's own painter)
         static readonly Dictionary<string, GameObject> _prefabs = new Dictionary<string, GameObject>();
         static readonly HashSet<string> _missing = new HashSet<string>();
 
@@ -29,10 +29,16 @@ namespace Together.Build
         public static bool Known(string id) => _prefabs.ContainsKey(id);
         /// <summary>A model that was read in the background: from here on it is at hand.</summary>
         public static void Keep(string id, GameObject p) { _prefabs[id] = p; if (p == null && _missing.Add(id)) Debug.LogWarning("[Street] no model called " + id); }
+        static readonly Dictionary<string, ResourceRequest> _coming = new Dictionary<string, ResourceRequest>();
+        /// <summary>Is this model at hand? The first time it is asked for it begins to be read in the background; true once it is there (or known not to be).</summary>
+        public static bool Here(string id)
+        {
+            if (Known(id)) return true; if (!_coming.TryGetValue(id, out var q)) _coming[id] = q = Resources.LoadAsync<GameObject>("Catalogue/" + id); if (!q.isDone) return false; Keep(id, q.asset as GameObject); _coming.Remove(id); return true;
+        }
         public static GameObject Prefab(string id)
         {
             if (_prefabs.TryGetValue(id, out var p)) return p;
-            p = Resources.Load<GameObject>("Catalogue/" + id);
+            using (Hitches.Took("a model from the disk", id)) p = Resources.Load<GameObject>("Catalogue/" + id);
             if (p == null && _missing.Add(id)) Debug.LogWarning("[Street] no model called " + id);
             _prefabs[id] = p;
             return p;
@@ -130,6 +136,12 @@ namespace Together.Build
             _flag = Covered("street_flagstones", "DCCDB6", Stones(512, 6, 0.035f, 0.95f, 3), 3.0f, "8F8474", 0.8f, "C9B79E", 0.5f, 0.05f, 0.6f);
             // the paving lies on the ground, which is level with a pavement away from the kerb: the paving wins where they meet
             foreach (var m in new[] { _asphalt, _cobble, _stone, _flag }) { m.SetFloat("_OffsetF", -1f); m.SetFloat("_OffsetU", -1f); }
+            var painter = Resources.Load<Shader>("Shaders/TownGround"); var plain = new[] { _asphalt, _cobble, _stone, _flag };
+            for (int i = 0; i < 4; i++)
+            {
+                if (painter == null) { _paved[i] = plain[i]; continue; }
+                _paved[i] = new Material(painter) { name = plain[i].name }; _paved[i].SetFloat("_Wall", 2 + i); _paved[i].SetFloat("_OffsetF", -1f); _paved[i].SetFloat("_OffsetU", -1f);      // (the names: footsteps know them by those)
+            }
             // the street's grass is the island's grass, drawn by the island's own ground painter (TownGround.shader: with
             // nothing marked on its map it is grass all over), so the two meet without a line seen from any height; it was
             // painted like the house, which had the same colour but none of the island's air, so from above or far off the
@@ -210,10 +222,10 @@ namespace Together.Build
             public readonly List<int>[] t;
             public Soup(int subs) { t = new List<int>[subs]; for (int i = 0; i < subs; i++) t[i] = new List<int>(); }
 
-            public void Poly(int sub, List<Vector3> pts, List<Vector3> normals, List<byte> shade)
+            public void Poly(int sub, List<Vector3> pts, List<Vector3> normals, List<byte> shade, Vector2 outward = default)
             {
                 int b = v.Count;
-                for (int i = 0; i < pts.Count; i++) { v.Add(pts[i]); n.Add(normals[i]); c.Add(new Color32(shade[i], shade[i], shade[i], 255)); }
+                for (int i = 0; i < pts.Count; i++) { v.Add(pts[i]); n.Add(normals[i]); c.Add(new Color32(shade[i], (byte)Mathf.RoundToInt(127.5f + 127.5f * outward.x), (byte)Mathf.RoundToInt(127.5f + 127.5f * outward.y), 255)); }
                 for (int i = 1; i + 1 < pts.Count; i++)
                 {
                     var cr = Vector3.Cross(pts[i] - pts[0], pts[i + 1] - pts[0]);
@@ -296,7 +308,7 @@ namespace Together.Build
             int per = Mathf.RoundToInt(Chunk / Cell);
             var soups = new Dictionary<(int, int), Soup>();
             var poly = new List<V>(8); var a1 = new List<V>(8); var a2 = new List<V>(8);
-            var pts = new List<Vector3>(8); var nrm = new List<Vector3>(8); var shade = new List<byte>(8);
+            var pts = new List<Vector3>(8); var nrm = new List<Vector3>(8); var shade = new List<byte>(8); Vector2 outward = default;      // (outward: away from the road, for the joints of the curb)
             void Emit(Soup soup, int band, List<V> pl, Vector3 faceNormal)
             {
                 if (pl.Count < 3) return;
@@ -310,7 +322,7 @@ namespace Together.Build
                     float sh = band == 1 ? Mathf.Lerp(0.8f, 1f, Mathf.Clamp01(-q.s / StreetDoc.Gutter)) : band == 2 ? 0.86f : band == 4 ? Mathf.Lerp(0.93f, 1f, Mathf.Clamp01((q.s - StreetDoc.Kerb) / 0.35f)) : 1f;
                     shade.Add((byte)(sh * 255));
                 }
-                soup.Poly(BandMat[band], pts, nrm, shade);
+                soup.Poly(BandMat[band], pts, nrm, shade, outward);
             }
             for (int i = 0; i < nx; i++)
                 for (int j = 0; j < ny; j++)
@@ -324,7 +336,7 @@ namespace Together.Build
                     {
                         if (b0 == 5) continue;      // (grass: the ground's own, World/Ground.cs)
                         poly.Clear(); poly.Add(At(i, j)); poly.Add(At(i + 1, j)); poly.Add(At(i + 1, j + 1)); poly.Add(At(i, j + 1));
-                        Emit(soup, b0, poly, Vector3.up);
+                        outward = default; Emit(soup, b0, poly, Vector3.up);
                         continue;
                     }
                     for (int tri = 0; tri < 2; tri++)
@@ -335,7 +347,7 @@ namespace Together.Build
                         float det = ab.x * ac.y - ab.y * ac.x;
                         var grad = new Vector2(((vb.s - va.s) * ac.y - (vc.s - va.s) * ab.y) / det, ((vc.s - va.s) * ab.x - (vb.s - va.s) * ac.x) / det);
                         float rise = (StreetDoc.GroundZ - StreetDoc.RoadZ) / StreetDoc.KerbFace;
-                        var face = new Vector3(grad.x * rise, 1, grad.y * rise).normalized;
+                        var face = new Vector3(grad.x * rise, 1, grad.y * rise).normalized; outward = grad.normalized;
                         float lo = Mathf.Min(va.s, Mathf.Min(vb.s, vc.s)), hi = Mathf.Max(va.s, Mathf.Max(vb.s, vc.s));
                         for (int band = 0; band < 6; band++)
                         {
@@ -349,7 +361,7 @@ namespace Together.Build
                     }
                 }
             Materials();
-            var mats = new[] { _asphalt, _cobble, _stone, _flag, _grass };
+            var mats = new[] { _paved[0], _paved[1], _paved[2], _paved[3], _grass };
             var ground = new GameObject("Ground").transform;
             ground.SetParent(parent, false);
             foreach (var kv in soups) kv.Value.Make($"Land_{kv.Key.Item1}_{kv.Key.Item2}", ground, mats, true);
@@ -445,7 +457,9 @@ namespace Together.Build
             float unit = 2f;
             int n = Mathf.Max(1, Mathf.RoundToInt(len / unit));
             float each = len / n, yaw = YawAlong(dir);
-            for (int i = 0; i < n; i++)
+            // (a hedge is of real leaves: World/Hedges.cs)
+            bool leafy = hedge && Together.World.Hedges.Along(colliders, a, b, 0.62f, zUp, 1.16f);
+            for (int i = 0; i < n && !leafy; i++)
             {
                 var c = a + dir * ((i + 0.5f) * each);
                 // (every other length of hedge is turned about, so the same bumps don't march along it)
@@ -530,16 +544,16 @@ namespace Together.Build
             // the way in: from the sidewalk to the gate, and on to the front door with a step up to it
             Materials();
             float reach = ToSidewalk(d, gate, outward);
-            if (reach > 0.05f) Strip(holder, "Path_out_" + p.id, gate + outward * reach, gate, 1.25f, _flag);
+            if (reach > 0.05f) Strip(holder, "Path_out_" + p.id, gate + outward * reach, gate, 1.25f, _paved[3]);
             var door = p.Front();
             if (door.HasValue)
             {
                 var foot = door.Value + outward * (HouseBuilder.FT + 0.5f);
                 var inGate = new Vector2(p.face == 'N' || p.face == 'S' ? door.Value.x : gate.x, p.face == 'N' || p.face == 'S' ? gate.y : door.Value.y);
-                Strip(holder, "Path_" + p.id, gate, foot, 1.25f, _flag);
+                Strip(holder, "Path_" + p.id, gate, foot, 1.25f, _paved[3]);
                 Block(holder, "Step_" + p.id, door.Value + outward * (HouseBuilder.FT + 0.28f), along, 1.5f, 0.56f, StreetDoc.GroundZ - 0.05f, -0.015f, _stone);
             }
-            else Strip(holder, "Path_" + p.id, gate, gate - outward * 1.2f, 1.25f, _flag);
+            else Strip(holder, "Path_" + p.id, gate, gate - outward * 1.2f, 1.25f, _paved[3]);
             // the postbox by the gate, facing the road
             var box = gate + along * (GateW / 2 + 0.75f) + outward * 0.28f;
             Things(holder, "street_postbox", box, YawTo("street_postbox", outward), land.Z(box), "Postbox_" + p.id);
@@ -653,7 +667,7 @@ namespace Together.Build
             var hg = HomeGate;
             float reach = ToSidewalk(d, hg, Vector2.down);
             Materials();
-            Strip(home, "Path_home", hg + Vector2.down * Mathf.Max(reach, 0), hg + Vector2.up * 0.85f, 1.6f, _flag);
+            Strip(home, "Path_home", hg + Vector2.down * Mathf.Max(reach, 0), hg + Vector2.up * 0.85f, 1.6f, _paved[3]);
             var hb = hg + Vector2.right * 1.9f + Vector2.down * 0.3f;
             if (reach >= 0) Things(home, "street_postbox", hb, YawTo("street_postbox", Vector2.down), land.Z(hb), "Postbox_home");
             Along(land, root.transform);
@@ -665,11 +679,13 @@ namespace Together.Build
                 var at = new Vector2(p.x, p.y);
                 var go = UnityEngine.Object.Instantiate(prefab, PlanDoc.World(p.x, p.y, land.Z(at)), Quaternion.Euler(0, p.rot, 0), props);
                 go.name = "Prop_" + p.id;
-                if (p.kind.StartsWith("street_tree")) Slim(go, 0.22f, 2.4f);
+                if (p.kind.StartsWith("street_tree")) { Slim(go, 0.22f, 2.4f); Together.World.StreetTrees.Dress(go, p.kind); }
                 else if (p.kind.StartsWith("street_lamp")) { Slim(go, 0.13f, 3.2f); go.AddComponent<StreetLamp>(); }
             }
             try { HedgeBuilder.Build(d, land, root.transform); }
             catch (Exception e) { Debug.LogError("[Street] hedges: " + e); }
+            try { StreetWalk.Lay(d, land, root.transform); }
+            catch (Exception e) { Debug.LogError("[Street] the walk to the station: " + e); }
             Debug.Log($"[Street] built in {(Time.realtimeSinceStartup - t0) * 1000:0} ms: {d.roads.Count} roads ({d.roads.Sum(r => r.Length):0} m), {d.plots.Count} plots, {d.props.Count} things; land {land.ext.x1 - land.ext.x0:0} x {land.ext.y1 - land.ext.y0:0} m");
             Together.UI.StartupClock.Mark("the street is built");
             return root;
@@ -681,8 +697,11 @@ namespace Together.Build
     {
         /// <summary>How strong beside a street lamp (a lantern by a door is a good deal softer).</summary>
         public float power = 1f;
+        /// <summary>How far off its light has faded out altogether.</summary>
+        public float reach = 54f;
+        float _heat, _goal, _strong, _tall = 1f;      // (how far it has come on, 0 to 1; where that is going; how strong it is when wholly on)
         Light _light; MoodController _moods; string _mood = "?"; float _next; bool _on;
-        readonly List<Material> _glow = new List<Material>();
+        readonly List<Material> _glow = new List<Material>(); readonly List<Color> _own = new List<Color>();      // (its glass, and the color of its light)
 
         void Start()
         {
@@ -690,18 +709,34 @@ namespace Together.Build
             foreach (var t in GetComponentsInChildren<Transform>(true)) if (t.name.EndsWith("__at_light")) at = t.position;
             _light = new GameObject("Light").AddComponent<Light>();
             _light.transform.SetParent(transform, true);
+            // (one on a wall lights from a step before it, or it burns the wall white and nothing else; a tall one has further to the ground, and is as much the stronger)
+            if (power < 1f) { var o = at - transform.position; o.y = 0; if (o.sqrMagnitude > 1e-6f) { World.Wonder.Hung[_light] = at; at += o.normalized * 0.75f; } } else _tall = Mathf.Clamp((at.y - transform.position.y) / 2.9f, 1f, 2.2f);
             _light.transform.position = at;
-            _light.type = LightType.Point; _light.range = Mathf.Lerp(4.5f, 11f, Mathf.Clamp01(power)); _light.color = new Color(1f, 0.8f, 0.55f); _light.shadows = LightShadows.None; _light.intensity = 0;
+            _light.type = LightType.Point; _light.range = Mathf.Lerp(4.5f, 13f, Mathf.Clamp01(power)) * _tall; _light.enabled = false; _light.color = new Color(1f, 0.8f, 0.55f); _light.shadows = LightShadows.None; _light.intensity = 0;
             foreach (var r in GetComponentsInChildren<Renderer>())
             {
                 var shared = r.sharedMaterials;
                 if (!shared.Any(m => m != null && m.name.StartsWith("lamp_street"))) continue;
                 var mine = r.materials;
-                foreach (var m in mine) if (m.name.StartsWith("lamp_street")) _glow.Add(m);
+                foreach (var m in mine) if (m.name.StartsWith("lamp_street")) { _glow.Add(m); _own.Add(m.GetColor(Glass)); }
             }
         }
 
+        Color _shine = Color.clear, _from, _to; float _turn = 1f;
+        static readonly int Glass = Shader.PropertyToID("_BaseColor");
+        /// <summary>Put out, its glass is gray and a little see-through to look at, with only a breath of its light's color: in that color by day too, an orange lamp seemed to burn at noon.</summary>
+        void Shine(Color c)
+        {
+            _shine = new Color(c.r, c.g, c.b, 1f); float lit = Mathf.InverseLerp(0.16f, 1.2f, c.maxColorComponent);
+            for (int i = 0; i < _glow.Count; i++) { _glow[i].SetColor("_EmissionColor", _shine); _glow[i].SetColor(Glass, Color.Lerp(Color.Lerp(new Color(0.58f, 0.60f, 0.61f), _own[i], 0.16f), _own[i], lit)); }
+        }
         void Update()
+        {
+            using (Hitches.Took("street lamps")) Every(); if (_light == null) return; if (_turn < 1f) { _turn = Mathf.Min(1f, _turn + Time.deltaTime * 0.4f); Shine(Color.Lerp(_from, _to, Mathf.SmoothStep(0, 1, _turn))); }
+            float on = Mathf.MoveTowards(_heat, _goal, Time.deltaTime * 0.45f), much = on * _strong; if (on == _heat && Mathf.Abs(much - _light.intensity) < 0.002f) return;
+            _heat = on; much = Mathf.MoveTowards(_light.intensity, much, Time.deltaTime * 0.6f * Mathf.Max(3f, _strong)); _light.intensity = much; bool lit = much > 0.001f; if (_light.enabled != lit) _light.enabled = lit;
+        }
+        void Every()
         {
             if (Time.unscaledTime < _next) return;
             _next = Time.unscaledTime + 0.5f + (GetInstanceID() & 7) * 0.02f;
@@ -713,14 +748,15 @@ namespace Together.Build
                 string m = mood.ToLowerInvariant();
                 _on = m.Contains("night") || m.Contains("dusk") || m.Contains("eerie") || m.Contains("evening");
                 var glow = _on ? (m.Contains("eerie") ? new Color(0.7f, 0.9f, 1f) * 2.2f : new Color(1f, 0.78f, 0.45f) * 2.6f) : new Color(0.16f, 0.14f, 0.1f);
-                foreach (var g in _glow) g.SetColor("_EmissionColor", glow);
+                _from = _shine; _to = glow; _turn = _shine.a < 0.5f ? 1f : 0f; if (_turn >= 1f) Shine(glow);      // (as found; from then on it warms up and cools down over seconds)
                 _light.color = m.Contains("eerie") ? new Color(0.62f, 0.82f, 0.95f) : new Color(1f, 0.8f, 0.55f);
-                _light.intensity = _on ? (m.Contains("dusk") ? 1.6f : 2.2f) * Mathf.Lerp(0.55f, 1f, Mathf.Clamp01(power)) : 0;
+                if (_on) _strong = (m.Contains("dusk") ? 6f : 6.5f) * _tall * _tall * Mathf.Lerp(-0.35f, 1f, Mathf.Clamp01(power));
             }
             var cam = Camera.main;
-            _light.enabled = _on && cam != null && (cam.transform.position - transform.position).sqrMagnitude < 55f * 55f;
+            // (nearer than two thirds of its reach wholly on, from there less and less)
+            _goal = _on && cam != null ? 1f - Mathf.SmoothStep(0, 1, Mathf.InverseLerp(reach * 0.66f, reach, (cam.transform.position - transform.position).magnitude)) : 0f;
         }
 
-        void OnDestroy() { foreach (var g in _glow) if (g != null) Destroy(g); }
+        void OnDestroy() { if (!ReferenceEquals(_light, null)) World.Wonder.Hung.Remove(_light); foreach (var g in _glow) if (g != null) Destroy(g); }
     }
 }

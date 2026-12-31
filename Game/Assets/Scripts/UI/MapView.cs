@@ -55,7 +55,7 @@ namespace Together.UI
         public bool HasPicture => _far.enabled && _far.texture != null;
 
         class Mark { public RectTransform rt; public Image img; public Text words; public Look.Behind plate; public int frame; public string shape, said; }
-        readonly Dictionary<string, Mark> _made = new Dictionary<string, Mark>(); int _frame;
+        readonly Dictionary<string, Mark> _made = new Dictionary<string, Mark>(); int _frame, _late;
 
         public MapView(Transform parent, string name, bool round)
         {
@@ -141,7 +141,8 @@ namespace Together.UI
             if (outside && rim) at = ToRim(at, size * 0.62f); else at.y += lift;      // (a pin stands with its point on the spot)
             if (!_made.TryGetValue(key, out var m))
             {
-                m = new Mark { rt = Rt(key, _marks) }; _made[key] = m;
+                bool place = key.StartsWith("sp", System.StringComparison.Ordinal); if (place && outside && !rim) return at;      // (a place's is made when it is first to be seen: the whole land has more than a screen holds)
+                m = new Mark { rt = Rt(key, _marks) }; _made[key] = m; if (place && _frame > 1) m.rt.SetSiblingIndex(_late++);      // (under the people and me, as if it had been there from the start)
                 m.img = m.rt.gameObject.AddComponent<Image>(); m.img.raycastTarget = false;
             }
             m.frame = _frame;

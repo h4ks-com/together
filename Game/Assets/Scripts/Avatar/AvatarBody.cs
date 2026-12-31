@@ -51,23 +51,28 @@ namespace Together.Avatars
             static int _frame = -1;
             static float _frameStart;
             readonly float _budget;
+            readonly Whose _whose;
             /// <summary>The longest the screen was held up by avatars in one frame (seconds).</summary>
             public float Longest;
-            public BudgetCaller(float budget) { _budget = budget; Begin(); }
+            public BudgetCaller(Whose whose) { _whose = whose; _budget = whose == Whose.Mine ? 0.05f : 0.008f; Begin(); }
             /// <summary>Notes when avatar work began in this frame, the first time any avatar works in it.</summary>
             static void Begin() { if (Time.frameCount != _frame) { _frame = Time.frameCount; _frameStart = Time.realtimeSinceStartup; } }
             async Task Frame()
             {
                 Longest = Mathf.Max(Longest, Time.realtimeSinceStartup - _frameStart);
-                await Task.Yield();
+                do await Task.Yield(); while (!TurnOf(_whose));      // (somebody who goes first has come in meanwhile)
                 Begin();
             }
-            /// <summary>Much longer while nobody can see the world (the start menu or the loading screen is over it).</summary>
-            float Budget => Together.UI.LoadingScreen.Covered ? Mathf.Max(_budget, 0.04f) : _budget;
+            /// <summary>Much longer while nobody can see the world (the start menu or the loading screen is over it). And
+            /// never less than a share of what a frame takes anyway: when frames last seconds, because the world is being
+            /// loaded or the computer is busy, a few hundredths of each would leave a body a minute in the making.</summary>
+            float Budget => !Together.GameScene.In && !Together.UI.LoadingScreen.Up ? 0.003f      // (beside the start menu, which moves smoothly whatever comes in)
+                : Together.UI.LoadingScreen.Covered ? Mathf.Clamp(0.5f * Time.unscaledDeltaTime, Mathf.Max(_budget, 0.04f), 0.5f)
+                : Mathf.Clamp(0.2f * Time.unscaledDeltaTime, _budget, 0.05f);
             public Task NextFrame() { Begin(); return Time.realtimeSinceStartup - _frameStart >= Budget ? Frame() : Task.CompletedTask; }
             public Task NextFrameIfTimedOut() => NextFrame();
-            public Task Run(Action action) { action(); return NextFrame(); }
-            public async Task<T> Run<T>(Func<T> action) { var r = action(); await NextFrame(); return r; }
+            public Task Run(Action action) { using (Hitches.Took("an avatar coming in")) action(); return NextFrame(); }
+            public async Task<T> Run<T>(Func<T> action) { T r; using (Hitches.Took("an avatar coming in")) r = action(); await NextFrame(); return r; }
         }
 
         /// <summary>What reading a VRM file gives: plain data, with nothing of the game's in it, so it is made on a thread.</summary>
@@ -100,22 +105,35 @@ namespace Together.Avatars
             }
         }
 
-        /// <summary>How many of my own avatar's loads (mine, and the menu's picture of me) are under way: everyone
-        /// else's wait for them, so mine is never queued behind the shopkeeper's.</summary>
-        static int _mineLoading;
+        /// <summary>Whose body it is, in the order they are built: my own (and the menu's picture of me), then those of
+        /// the people in the room, then everybody else's (the neighbors, whoever eats out), of whom there are many.</summary>
+        public enum Whose { Mine, Player, Anyone }
+        /// <summary>How many of each are under way.</summary>
+        static readonly int[] _underWay = new int[3];
+        /// <summary>Nobody who goes before them is waiting for a body.</summary>
+        static bool TurnOf(Whose whose) { for (int i = 0; i < (int)whose; i++) if (_underWay[i] > 0) return false; return true; }
+
+        /// <summary>A quick look whether this can be a VRM file: a binary glTF whose description speaks of VRM.</summary>
+        public static bool LooksLikeVrm(byte[] bytes)
+        {
+            if (bytes == null || bytes.Length < 20 || BitConverter.ToUInt32(bytes, 0) != 0x46546C67 || BitConverter.ToUInt32(bytes, 16) != 0x4E4F534A) return false;
+            long n = BitConverter.ToUInt32(bytes, 12);
+            return n > 0 && n <= bytes.Length - 20 && System.Text.Encoding.ASCII.GetString(bytes, 20, (int)n).IndexOf("\"VRM", StringComparison.Ordinal) >= 0;
+        }
 
         /// <summary>Loads a VRM (0.x or 1.0) from its bytes. Returns null and reports why if it isn't a usable model.
         /// The file is read on a thread of its own, at once, while the game goes on (at startup, while the house, the
         /// street and the supermarket are built); then the avatar is built from it, a share of each frame at a time.
-        /// Mine (my own body, and the menu's picture of me) is built first and fast: up to 50 ms of a frame. Anyone
-        /// else's is built after mine, up to 8 ms of a frame, so a friend arriving mid-game doesn't make it stutter.
+        /// Mine (my own body, and the menu's picture of me) is built first and fast: up to 50 ms of a frame. Then those
+        /// of the people in the room, and then everybody else's, up to 8 ms of a frame (more when frames are long), so
+        /// a friend arriving mid-game doesn't make it stutter, and doesn't stand in line behind the neighbors.
         /// (The library's own way went back and forth between the thread and the game for every step of the reading,
         /// and at startup each trip waited for the world to finish building: two seconds for a quarter of a second
         /// of reading.)</summary>
-        public static async Task<AvatarBody> LoadAsync(byte[] bytes, string label, bool mine = false)
+        public static async Task<AvatarBody> LoadAsync(byte[] bytes, string label, Whose whose = Whose.Anyone)
         {
             float t0 = Time.realtimeSinceStartup; int f0 = Time.frameCount;
-            if (mine) _mineLoading++;
+            _underWay[(int)whose]++;
             ReadVrm read = null;
             try
             {
@@ -125,9 +143,10 @@ namespace Together.Avatars
                 read = await Task.Factory.StartNew(() => ReadVrm.From(copy), System.Threading.CancellationToken.None,
                     TaskCreationOptions.LongRunning, TaskScheduler.Default);
                 float tRead = Time.realtimeSinceStartup;
-                if (!mine) while (_mineLoading > 0) await Task.Delay(50);
+                while (!TurnOf(whose)) await Task.Delay(50);
+                if (_motion == null) { var ask = Resources.LoadAsync<RuntimeAnimatorController>("AvatarMotion"); while (!ask.isDone) await Task.Yield(); if (_motion == null) _motion = ask.asset as RuntimeAnimatorController; }      // (every movement there is: read on the way, not in one go at the end)
                 float tBuild = Time.realtimeSinceStartup;
-                var caller = new BudgetCaller(mine ? 0.05f : 0.008f);
+                var caller = new BudgetCaller(whose);
                 Vrm10Instance vrm;
                 // no control rig: the animation system drives the model's real bones and does the retargeting itself
                 using (var loader = new Vrm10Importer(read.Data, useControlRig: false))
@@ -141,10 +160,11 @@ namespace Together.Avatars
                     }
                     built.ShowMeshes();
                 }
-                float tVrm = Time.realtimeSinceStartup;
+                float tVrm = Time.realtimeSinceStartup; using var tookHere = Hitches.Took("an avatar put together", label);
                 vrm.gameObject.name = "Avatar (" + label + ")";
                 AvatarProbe.Stage(vrm.gameObject, label, "1 just loaded, nothing touched");
                 var body = vrm.gameObject.AddComponent<AvatarBody>();
+                AvatarLight.Soften(vrm.gameObject);
                 body.Vrm = vrm;
                 body.Animator = vrm.GetComponent<Animator>();
                 if (body.Animator == null || body.Animator.avatar == null || !body.Animator.avatar.isHuman)
@@ -153,19 +173,13 @@ namespace Together.Avatars
                 }
                 else
                 {
-                    var head = body.Animator.GetBoneTransform(HumanBodyBones.Head);
-                    var hips = body.Animator.GetBoneTransform(HumanBodyBones.Hips);
+                    var head = body.Bone(HumanBodyBones.Head);
+                    var hips = body.Bone(HumanBodyBones.Hips);
                     body._head = head;
                     body._hips = hips;
-                    body._neck = body.Animator.GetBoneTransform(HumanBodyBones.Neck);
+                    body._neck = body.Bone(HumanBodyBones.Neck);
                     // the model arrives standing with flat, open hands: remember each finger like that, as "open"
-                    foreach (var set in new[] { RightFingers, LeftFingers })
-                        foreach (var finger in set)
-                            foreach (var joint in finger)
-                            {
-                                var t = body.Animator.GetBoneTransform(joint);
-                                if (t != null) body._openFingers[t] = t.localRotation;
-                            }
+                    body.RememberMade();
                     if (head != null) body.EyeHeight = head.position.y - vrm.transform.position.y + 0.07f;
                     body.RememberRest();
                     body.RememberFeet();
@@ -179,7 +193,7 @@ namespace Together.Avatars
                     body.Animator.applyRootMotion = false;
                     body.Animator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
                     body.Animator.updateMode = AnimatorUpdateMode.Normal;
-                    Together.Media.Footsteps.On(body);
+                    if (label != "preview") Together.Media.Footsteps.On(body);      // (the one beside the menu goes nowhere)
                 }
                 AvatarProbe.Stage(vrm.gameObject, label, "2 animation controller assigned");
                 foreach (var r in vrm.GetComponentsInChildren<Renderer>(true))
@@ -198,7 +212,7 @@ namespace Together.Avatars
             }
             finally
             {
-                if (mine) _mineLoading--;
+                _underWay[(int)whose]--;
                 read?.Dispose();
             }
         }
@@ -215,6 +229,8 @@ namespace Together.Avatars
         {
             if (seated || Flopped || string.IsNullOrEmpty(name)) return;
             string id = name.Replace(' ', '_');
+            if (_sneak) { _sneak = false; if (id == "crouch") return; }      // (the same again: up)
+            if (id == "crouch" && _lasting == "crouch" && (mine || _person)) id = "stand";
             // (up again from a lasting one, without having to walk off: the wedding says so when the kneeling is done)
             if (id == "stand")
             {
@@ -236,6 +252,7 @@ namespace Together.Avatars
         string _face = "neutral";
         float _faceUntil, _blinkAt, _blinkFor;
         readonly float[] _faceNow = new float[5];
+        static readonly UniVRM10.ExpressionKey[] FaceKeys = { UniVRM10.ExpressionKey.Happy, UniVRM10.ExpressionKey.Angry, UniVRM10.ExpressionKey.Sad, UniVRM10.ExpressionKey.Relaxed, UniVRM10.ExpressionKey.Surprised };
         static readonly string[] FaceNames = { "happy", "angry", "sad", "relaxed", "surprised" };
 
         /// <summary>Shows a feeling on the face for a while: happy, angry, sad, relaxed, surprised; "sleep" shuts the eyes;
@@ -243,6 +260,10 @@ namespace Together.Avatars
         /// <summary>Posing for a selfie someone's game is taking for this avatar: the head and eyes turn to this point (the
         /// lens) and the right hand holds the phone up at photoHand. Null when not posing.</summary>
         public Vector3? photoFocus, photoHand;
+        /// <summary>What this body is busy with: the head and the eyes go to it (null: they look where their owner looks).
+        /// Not for somebody who sees out of these eyes: their head is their own.</summary>
+        public Vector3? lookAt;
+        Vector3? Focus => photoFocus ?? (ownerCamera == null || !mine ? lookAt ?? _watch : null);
         bool _hadPhotoHand;
 
         public void SetFace(string name, float seconds)
@@ -335,10 +356,12 @@ namespace Together.Avatars
                 _gazePos = EyesWorld + transform.forward * 2f;
             }
             var owner = transform.parent != null ? transform.parent : transform;
+            var focus = Focus;
             var eyes = EyesWorld;
             // (the look may be turned from the way the body faces: the head, then the shoulders, go with it)
             float look = Mathf.Clamp(headYaw, -115f, 115f);
             var view = Quaternion.AngleAxis(look, owner.up) * (Quaternion.AngleAxis(Mathf.Clamp(pitch, -70f, 70f), owner.right) * owner.forward);
+            if (_lie > 0.01f && !mine) view = Quaternion.AngleAxis(-68f * _lie, owner.right) * view;      // (lying on one's back it is the ceiling)
             AvatarBody best = null;
             float bestAngle = 30f;
             foreach (var o in All)
@@ -355,8 +378,11 @@ namespace Together.Avatars
             // looking into a mirror: the eyes go to their own reflection (unless someone's face is nearer the middle)
             _inMirror = false;
             if (World.Mirrors.Reflection(eyes, view, out var image, out float off) && off < bestAngle) { best = null; _meeting = null; target = image; _inMirror = true; }
-            if (photoFocus.HasValue) { best = null; target = photoFocus.Value; }
-            _gazePos = Vector3.Lerp(_gazePos, target, 1f - Mathf.Exp(-12f * Time.deltaTime));
+            if (focus.HasValue) { best = null; target = focus.Value; }
+            // (an eye jumps and then stays; my own go as they always have)
+            Glances(best != null, focus.HasValue);
+            if (!mine && _glance != Vector2.zero) { var way = target - eyes; target = eyes + Quaternion.AngleAxis(_glance.x, owner.up) * (Quaternion.AngleAxis(_glance.y, Vector3.Cross(owner.up, way).normalized) * way); }
+            _gazePos = Vector3.Lerp(_gazePos, target, 1f - Mathf.Exp((mine ? -12f : -26f) * Time.deltaTime));
             _gaze.position = _gazePos;
 
             // the head turns some of the way towards them (not the owner's own: their view is the camera)
@@ -370,19 +396,22 @@ namespace Together.Avatars
                 float upAngle = -Mathf.Atan2(Vector3.Dot(to, owner.up), flatTo.magnitude) * Mathf.Rad2Deg;      // + is down, like pitch
                 wantPitch = Mathf.Clamp(upAngle - Mathf.Clamp(pitch, -70f, 70f), -30f, 30f) * (_eyesMove ? 0.8f : 1f);
             }
-            if (photoFocus.HasValue)
+            if (focus.HasValue)
             {
                 // posing for a selfie: the whole face turns to the lens, not just some of the way
-                var to = photoFocus.Value - eyes;
+                var to = focus.Value - eyes;
                 var flatTo = Vector3.ProjectOnPlane(to, owner.up);
                 wantYaw = Mathf.Clamp(Vector3.SignedAngle(owner.forward, flatTo, owner.up), -60f, 60f);
                 float upAngle = -Mathf.Atan2(Vector3.Dot(to, owner.up), flatTo.magnitude) * Mathf.Rad2Deg;
                 wantPitch = Mathf.Clamp(upAngle - Mathf.Clamp(pitch, -70f, 70f), -80f, 80f);
             }
-            float k = 1f - Mathf.Exp((photoFocus.HasValue ? -14f : -6f) * Time.deltaTime);
-            // (their own turn of the head is as quick as they make it; turning to meet someone's eyes is unhurried)
-            _turnYaw = Mathf.Lerp(_turnYaw, wantYaw, best == null && !photoFocus.HasValue ? 1f - Mathf.Exp(-14f * Time.deltaTime) : k);
-            _turnPitch = Mathf.Lerp(_turnPitch, wantPitch, k);
+            // their own turn of the head is as quick as they make it; turning to somebody, or after what the eyes have found, is unhurried:
+            // it sets off a moment after the eyes, comes round and settles without a stop to be seen
+            float dt = Time.deltaTime, quick = photoFocus.HasValue ? 2.2f : focus.HasValue ? 1.35f : 1.1f;
+            _lookNow = Mathf.Lerp(_lookNow, look, 1f - Mathf.Exp(-14f * dt));
+            float easy = mine ? 0f : _detail;
+            _meetYaw.To(wantYaw - look + _headTo + easy * 1.3f * Wander(14, 0.1f), quick, 1f, dt); _meetUp.To(wantPitch + _headToUp + easy * 0.9f * Wander(15, 0.12f), quick, 1f, dt);
+            _turnYaw = _lookNow + _meetYaw.x; _turnPitch = _meetUp.x;
         }
 
         void Faces()
@@ -390,12 +419,11 @@ namespace Together.Avatars
             if (Vrm == null || Vrm.Runtime == null) return;
             var ex = Vrm.Runtime.Expression;
             string want = Time.time < _faceUntil ? _face : "neutral";
-            var keys = new[] { UniVRM10.ExpressionKey.Happy, UniVRM10.ExpressionKey.Angry, UniVRM10.ExpressionKey.Sad, UniVRM10.ExpressionKey.Relaxed, UniVRM10.ExpressionKey.Surprised };
             for (int i = 0; i < 5; i++)
             {
                 _faceNow[i] = Mathf.MoveTowards(_faceNow[i], want == FaceNames[i] ? 1f : 0f, Time.deltaTime * 3f);
                 if (Face != null && Face.Moves(FaceNames[i])) Face.Set(FaceNames[i], _faceNow[i]);
-                else ex.SetWeight(keys[i], _faceNow[i]);
+                else ex.SetWeight(FaceKeys[i], _faceNow[i]);
             }
             // eyes: shut while asleep, otherwise a blink every few seconds
             float blink = 0f;
@@ -409,18 +437,23 @@ namespace Together.Avatars
             else ex.SetWeight(UniVRM10.ExpressionKey.Blink, blink);
         }
 
-        void Update()
+        void Update() { using (Hitches.Took("bodies")) Every(); }
+        void Every()
         {
             Faces();
             if (Animator == null || Animator.runtimeAnimatorController == null) return;
             if (Flopped) return;
+            if (_sneak && (speed > 3f || seated || airborne || swimming || flying || carried || riding != null || _climbW > 0f)) _sneak = false;
             if (_lasting != null && (speed > 0.4f || seated))
             {
+                _sneak = _lasting == "crouch" && (mine || _person) && !seated && speed < 3f;      // (crouched and off: they go on crouched, until they run, jump, sit or do something else)
                 Animator.CrossFadeInFixedTime("Move", 0.25f);
                 _lasting = null;
             }
+            // off at once out of a chair: nobody goes on getting up while they walk
+            if (!seated && speed > 0.5f && Animator.GetCurrentAnimatorStateInfo(0).IsName("Stand up") && !Animator.IsInTransition(0)) Animator.CrossFadeInFixedTime("Move", 0.3f);
             SwimDrive();
-            Animator.speed = !seated && !flying && speed > 4.7f ? Mathf.Min(2.2f, speed / 4.2f) : 1f;      // (in running shoes the legs really do go faster)
+            Animator.speed = !seated && !flying && speed > 4.7f ? Mathf.Min(2.2f, speed / 4.2f) : _living ? OwnPace : 1f;      // (in running shoes the legs really do go faster)
             Animator.SetFloat(SpeedId, seated || flying ? 0f : speed, 0.12f, Time.deltaTime);
             Animator.SetBool(SeatedId, seated);
             Animator.SetFloat(StyleId, Mathf.Clamp(walk, 0, Walks.Length - 1));
@@ -478,25 +511,29 @@ namespace Together.Avatars
                 // Aim the bones at where a waving arm is: the upper arm out to the side and a little up and forward,
                 // the forearm standing upright and rocking side to side (towards the head and away), the hand open
                 // to the front. Aiming by direction works the same whatever way each avatar's bones are built.
-                var upper = Animator.GetBoneTransform(HumanBodyBones.RightUpperArm);
-                var lower = Animator.GetBoneTransform(HumanBodyBones.RightLowerArm);
-                var hand = Animator.GetBoneTransform(HumanBodyBones.RightHand);
+                var upper = Bone(HumanBodyBones.RightUpperArm);
+                var lower = Bone(HumanBodyBones.RightLowerArm);
+                var hand = Bone(HumanBodyBones.RightHand);
                 if (upper == null || lower == null || hand == null) return;
                 Vector3 right = transform.right, up = transform.up, fwd = transform.forward;
-                float rock = Mathf.Sin(_gestureT * 8f);
-                Vector3 upperWant = (right * 0.9f + up * 0.32f + fwd * 0.28f).normalized;
-                Vector3 lowerWant = (up * 1f + right * (0.12f + rock * 0.42f) + fwd * 0.12f).normalized;
+                // (the shoulder starts it, the forearm follows, the hand comes last; it begins wide and dies away)
+                float pace = 7.6f * _own, wide = Mathf.Lerp(1f, 0.55f, _gestureT / length), rock = Mathf.Sin(_gestureT * pace) * wide, late = Mathf.Sin(_gestureT * pace - 0.75f) * wide, first = Mathf.Sin(_gestureT * pace + 0.5f) * wide;
+                Turn(HumanBodyBones.Spine, fwd, (3f + 1.2f * first) * w); Turn(HumanBodyBones.Neck, fwd, -4f * w);
+                Vector3 upperWant = (right * 0.9f + up * (0.32f - 0.07f * first) + fwd * 0.28f).normalized;
+                Vector3 lowerWant = (up * 1f + right * (0.12f + rock * 0.4f) + fwd * 0.12f).normalized;
                 Aim(upper, lower.position - upper.position, upperWant, w);
                 Aim(lower, hand.position - lower.position, lowerWant, w);
                 // the palm faces forward: turn the hand so its back faces the player's own face
-                var fingers = Animator.GetBoneTransform(HumanBodyBones.RightMiddleProximal);
-                if (fingers != null) Aim(hand, fingers.position - hand.position, (lowerWant + up * 0.2f).normalized, w);
+                var fingers = Bone(HumanBodyBones.RightMiddleProximal);
+                if (fingers != null) Aim(hand, fingers.position - hand.position, (lowerWant + up * 0.2f + right * ((late - rock) * 0.45f)).normalized, w);
+                CurlFingers(true, w * (0.35f + 0.25f * late), null, null, 0f);
             }
             else if (_head != null)
             {
                 var axis = _gesture == "nod" ? transform.right : transform.up;
-                float amp = _gesture == "nod" ? 14f : 22f;
-                _head.rotation = Quaternion.AngleAxis(Mathf.Sin(_gestureT * (_gesture == "nod" ? 8f : 10f)) * amp * w, axis) * _head.rotation;
+                float amp = (_gesture == "nod" ? 14f : 21f) * Mathf.Lerp(1.05f, 0.45f, _gestureT / length), at = Mathf.Sin(_gestureT * (_gesture == "nod" ? 7.6f : 8.6f) * _own) * amp * w;
+                if (_neck != null) _neck.rotation = Quaternion.AngleAxis(at * 0.35f, axis) * _neck.rotation;
+                _head.rotation = Quaternion.AngleAxis(at * 0.65f, axis) * _head.rotation; if (_gesture == "nod") Turn(HumanBodyBones.Chest, transform.right, at * 0.08f);
             }
         }
 
@@ -516,12 +553,17 @@ namespace Together.Avatars
             public Vector3? worldTarget;
             /// <summary>The way the held thing runs through the fist (towards the thumb): the hand turns to wrap round it.</summary>
             public Vector3? along;
+            /// <summary>Which way the palm faces (null: however the arm brings it): pressed on a button, laid on a rung, under a plate.</summary>
+            public Vector3? face;
             /// <summary>Don't bend over or crouch to reach (carrying something at your side while walking).</summary>
             public bool noBend;
+            /// <summary>Holding the phone before my own eyes: where it is just now (its middle, its way, how big it is), asked while the arm is posed, so hand and phone move as one.</summary>
+            public System.Func<(Vector3 at, Quaternion rot, float size)?> phone;
+            internal (Vector3 at, Quaternion rot, float size)? phoneNow;
             /// <summary>Going round somebody: the elbow out to the side rather than down.</summary>
             public bool around;
-            internal float weight, gripNow;
-            internal Vector3 world, rel;      // (rel: where it is going, from whoever's body it is: the easing is done there)
+            internal float weight, gripNow, leave = 5f, rolled;      // (leave: how quickly it comes away, a fifth of a second as a rule; rolled: how far the forearm is turned for `along`)
+            internal Vector3 world; internal Together.Moving.Spring3 rel;      // (rel: where it is going, from whoever's body it is: the easing is done there)
             internal bool started;
             /// <summary>For checking: the arm's length, how far the target was from the shoulder, and how far the
             /// wrist ended up from the target right after reaching (last frame).</summary>
@@ -533,313 +575,45 @@ namespace Together.Avatars
         /// <summary>The arm length hand positions are written for; each avatar scales them by its own.</summary>
         public const float StandardArm = 0.55f;
 
-        /// <summary>The other way round: the hand control position that would put the hand at this point.</summary>
-        public Vector3 HandOffsetFor(Vector3 world)
-        {
-            var owner = transform.parent != null ? transform.parent : transform;
-            var zero = HandTargetWorld(Vector3.zero);
-            var unit = (HandTargetWorld(Vector3.forward) - zero).magnitude;
-            return Quaternion.Inverse(owner.rotation) * (world - zero) / Mathf.Max(unit, 1e-4f);
-        }
-
-        /// <summary>Where a hand control position is in the world, on this avatar.</summary>
-        public Vector3 HandTargetWorld(Vector3 fromShoulders)
-        {
-            var owner = transform.parent != null ? transform.parent : transform;
-            if (Animator == null || !Animator.isHuman) return owner.TransformPoint(new Vector3(0, EyeHeight - 0.25f, 0) + fromShoulders);
-            var ru = Animator.GetBoneTransform(HumanBodyBones.RightUpperArm);
-            var lu = Animator.GetBoneTransform(HumanBodyBones.LeftUpperArm);
-            var rl = Animator.GetBoneTransform(HumanBodyBones.RightLowerArm);
-            var rh = Animator.GetBoneTransform(HumanBodyBones.RightHand);
-            if (ru == null || lu == null || rl == null || rh == null) return owner.TransformPoint(new Vector3(0, EyeHeight - 0.25f, 0) + fromShoulders);
-            float arm = (rl.position - ru.position).magnitude + (rh.position - rl.position).magnitude;
-            var mid = (ru.position + lu.position) * 0.5f;
-            return mid + owner.rotation * (fromShoulders * (arm / StandardArm));
-        }
-
         /// <summary>Where a hand really is now (its palm), or null if the model has no such bone.</summary>
         public Vector3? HandPosition(bool right)
         {
             if (Animator == null) return null;
-            var hand = Animator.GetBoneTransform(right ? HumanBodyBones.RightHand : HumanBodyBones.LeftHand);
-            var mid = Animator.GetBoneTransform(right ? HumanBodyBones.RightMiddleProximal : HumanBodyBones.LeftMiddleProximal);
+            var hand = Bone(right ? HumanBodyBones.RightHand : HumanBodyBones.LeftHand);
+            var mid = Bone(right ? HumanBodyBones.RightMiddleProximal : HumanBodyBones.LeftMiddleProximal);
             if (hand == null) return null;
             return mid != null ? Vector3.Lerp(hand.position, mid.position, 0.6f) : hand.position;
         }
-
-        float _bend;
-        /// <summary>For checking: how far the body is bent forward to reach (degrees).</summary>
-        public float BendNow => _bend;
 
         /// <summary>For checking: how far the middle fingertip joint is from the wrist, in lengths of the palm
         /// (about 1.8 with the hand flat open, under 1 in a fist).</summary>
         public float FingerSpread(bool right)
         {
             if (Animator == null) return -1;
-            var hand = Animator.GetBoneTransform(right ? HumanBodyBones.RightHand : HumanBodyBones.LeftHand);
-            var knuckle = Animator.GetBoneTransform(right ? HumanBodyBones.RightMiddleProximal : HumanBodyBones.LeftMiddleProximal);
-            var tip = Animator.GetBoneTransform(right ? HumanBodyBones.RightMiddleDistal : HumanBodyBones.LeftMiddleDistal);
+            var hand = Bone(right ? HumanBodyBones.RightHand : HumanBodyBones.LeftHand);
+            var knuckle = Bone(right ? HumanBodyBones.RightMiddleProximal : HumanBodyBones.LeftMiddleProximal);
+            var tip = Bone(right ? HumanBodyBones.RightMiddleDistal : HumanBodyBones.LeftMiddleDistal);
             if (hand == null || knuckle == null || tip == null) return -1;
             return (tip.position - hand.position).magnitude / Mathf.Max((knuckle.position - hand.position).magnitude, 1e-4f);
         }
 
-        void ArmsAndHands()
+        /// <summary>How big a phone sits in my hand as a phone does in a grown-up's (1), by the length of the model's own palm: a small body has a small phone.</summary>
+        public float PhoneSize { get { var h = Animator != null ? Bone(HumanBodyBones.RightHand) : null; var m = h != null ? Bone(HumanBodyBones.RightMiddleProximal) : null; return m == null ? 0 : Mathf.Min(1.25f * Mathf.Max(1f, transform.lossyScale.y), (m.position - h.position).magnitude / 0.075f); } }
+        static readonly float[] PhoneFingers = { 6f, 48f, 46f }, PhoneThumb = { 6f, 10f, 14f };
+        /// <summary>Where my view will be once this body has put it before its eyes this frame (its arms are posed before that).</summary>
+        public Vector3 EyesSoon(Transform view) { var owner = transform.parent != null ? transform.parent : transform; return ownerCamera == view && _hasEye ? owner.TransformPoint(_eyeLocal) : view.position; }
+        /// <summary>How the hand goes round a phone held up to be read: the palm behind its lower half, the fingers slanting across its back and round its far edge, the
+        /// thumb up along the near one. Worked out from the model's own knuckles, so a small hand and a big one both hold it. Leaves in c.world where the wrist goes.</summary>
+        bool PhoneInPalm(HandControl c, bool right, Transform hand, out Quaternion held)
         {
-            if (Animator == null || !Animator.isHuman) return;
-            var owner = transform.parent != null ? transform.parent : transform;
-            // posing for a selfie: the right hand holds the phone up where the picture is taken from
-            if (photoHand.HasValue) { rightHand.on = true; rightHand.worldTarget = photoHand; rightHand.grip = 0.55f; rightHand.noBend = true; }
-            else if (_hadPhotoHand) { rightHand.on = false; rightHand.worldTarget = null; rightHand.noBend = false; }
-            _hadPhotoHand = photoHand.HasValue;
-            // where each hand is going, measured from the shoulders as they stand (before any bending)
-            Target(rightHand);
-            Target(leftHand);
-            // reaching low or far: bend forward at the waist, just as far as it takes to bring the shoulder within reach
-            // of the hand's target (up to 80 degrees, enough to touch the floor)
-            float want = 0, wantCrouch = 0;
-            var spineBone = Animator.GetBoneTransform(HumanBodyBones.Spine);
-            if (spineBone != null)
-                foreach (var (c, isRight) in new[] { (rightHand, true), (leftHand, false) })
-                {
-                    if (c.weight <= 0.001f || !c.on || c.noBend) continue;
-                    if (flying && _flyW > 0.999f) continue;      // (in the air nobody bends at the waist or squats to reach: there is no floor to reach down to)
-                    var up =Animator.GetBoneTransform(isRight ? HumanBodyBones.RightUpperArm : HumanBodyBones.LeftUpperArm);
-                    var lo = Animator.GetBoneTransform(isRight ? HumanBodyBones.RightLowerArm : HumanBodyBones.LeftLowerArm);
-                    var palm = HandPosition(isRight);
-                    if (up == null || lo == null || !palm.HasValue) continue;
-                    float reach = ((lo.position - up.position).magnitude + (palm.Value - lo.position).magnitude) * 0.92f;
-                    // only for reaching down (a target well below the shoulder): reaching up or out just stretches the arm
-                    if (c.world.y > up.position.y - reach * 0.5f) continue;
-                    var pivot = spineBone.position;
-                    float need = 0f, nearest = float.MaxValue;
-                    for (float ang = 0; ang <= 65f; ang += 5f)
-                    {
-                        var shoulder = pivot + Quaternion.AngleAxis(ang, owner.right) * (up.position - pivot);
-                        float dist = (c.world - shoulder).magnitude;
-                        if (dist <= reach) { need = ang; break; }
-                        if (dist < nearest) { nearest = dist; need = ang; }      // can't quite get there: as near as bending gets
-                    }
-                    float grounded = flying ? 1f - Mathf.SmoothStep(0, 1, _flyW) : 1f;      // (less and less as the flying pose comes on; down again, at once: a hand goes to the ground in a hard landing)
-                    want = Mathf.Max(want, need * Mathf.SmoothStep(0, 1, c.weight) * grounded);
-                    // still short after bending as far as a back goes: the knees do the rest (down to the floor)
-                    if (nearest < float.MaxValue && nearest > reach) wantCrouch = Mathf.Max(wantCrouch, (nearest - reach) * 1.2f * Mathf.SmoothStep(0, 1, c.weight) * grounded);
-                }
-            if (_dipFor > 0) wantCrouch = Mathf.Max(wantCrouch, _dip);      // (the knees give on landing)
-            Crouch(wantCrouch, owner);
-            _bend = Mathf.Lerp(_bend, want, 1f - Mathf.Exp(-8f * Time.deltaTime));
-            if (_bend > 0.1f && !seated)
-            {
-                var spine = Animator.GetBoneTransform(HumanBodyBones.Spine);
-                var chest = Animator.GetBoneTransform(HumanBodyBones.Chest);
-                if (spine != null) spine.rotation = Quaternion.AngleAxis(_bend * (chest != null ? 0.6f : 1f), owner.right) * spine.rotation;
-                if (chest != null) chest.rotation = Quaternion.AngleAxis(_bend * 0.4f, owner.right) * chest.rotation;
-            }
-            Arm(rightHand, true, owner);
-            Arm(leftHand, false, owner);
-        }
-
-        float _crouch;
-        public float CrouchNow => _crouch;
-        /// <summary>A measurement of the legs in the last squat (for the self-test).</summary>
-        public string LegsNow { get; private set; } = "";
-
-        /// <summary>Lowers the hips by bending the knees, feet staying where they stand.</summary>
-        void Crouch(float want, Transform owner)
-        {
-            if (_hips == null || seated) { _crouch = 0; return; }
-            float hipsUp = _hips.position.y - owner.position.y;
-            want = Mathf.Clamp(want, 0f, Mathf.Max(0f, hipsUp * 0.78f));
-            _crouch = Mathf.Lerp(_crouch, want, 1f - Mathf.Exp(-8f * Time.deltaTime));
-            if (_crouch < 0.004f) return;
-            var legs = new[]
-            {
-                (Animator.GetBoneTransform(HumanBodyBones.LeftUpperLeg), Animator.GetBoneTransform(HumanBodyBones.LeftLowerLeg), Animator.GetBoneTransform(HumanBodyBones.LeftFoot), -1f),
-                (Animator.GetBoneTransform(HumanBodyBones.RightUpperLeg), Animator.GetBoneTransform(HumanBodyBones.RightLowerLeg), Animator.GetBoneTransform(HumanBodyBones.RightFoot), 1f),
-            };
-            var feet = new (Vector3 pos, Quaternion rot)[2];
-            for (int i = 0; i < 2; i++) if (legs[i].Item3 != null) feet[i] = (legs[i].Item3.position, legs[i].Item3.rotation);
-            // the hips go down and a little back, as they do when you squat
-            _hips.position += Vector3.down * _crouch - owner.forward * (_crouch * 0.22f);
-            for (int i = 0; i < 2; i++)
-            {
-                var (upper, lower, foot, sideSign) = legs[i];
-                if (upper == null || lower == null || foot == null) continue;
-                Vector3 S = upper.position, E = lower.position, F = foot.position;
-                float a = (E - S).magnitude, b = (F - E).magnitude;
-                if (a < 1e-4f || b < 1e-4f) continue;
-                var toT = feet[i].pos - S;
-                float d = Mathf.Clamp(toT.magnitude, Mathf.Abs(a - b) + 0.01f, a + b - 0.003f);
-                var dir = toT.sqrMagnitude > 1e-8f ? toT.normalized : Vector3.down;
-                // knees forward and turned out, further out the deeper the squat (as real knees go, over the toes)
-                float deep = Mathf.Clamp01(_crouch / Mathf.Max(0.05f, hipsUp * 0.78f));
-                // which side this leg is on is read from the body itself (its hip joint against the middle of the hips)
-                float sideOf = Mathf.Sign(Vector3.Dot(S - _hips.position, owner.right));
-                if (Mathf.Abs(Vector3.Dot(S - _hips.position, owner.right)) < 0.005f) sideOf = sideSign;
-                var knee = Vector3.ProjectOnPlane(owner.forward + owner.right * (sideOf * Mathf.Lerp(0.35f, 0.75f, deep)), dir);
-                if (knee.sqrMagnitude < 1e-6f) knee = owner.forward;
-                knee.Normalize();
-                float cosA = Mathf.Clamp((a * a + d * d - b * b) / (2f * a * d), -1f, 1f);
-                var kneeWant = S + dir * (a * cosA) + knee * (a * Mathf.Sqrt(1f - cosA * cosA));
-                // Each bone is turned with its hinge kept in hand: the thigh to point at the knee with the knee's hinge square
-                // to the leg's plane, then the shin to point at the foot about that same hinge. (Turning a bone "the
-                // shortest way" instead leaves its roll to chance, and near a fully bent knee the shin flipped round the
-                // inside: the legs looked crossed.)
-                var hinge = Vector3.Cross(dir, knee).normalized;
-                if (hinge.sqrMagnitude < 0.5f) hinge = -owner.right;
-                upper.rotation = Quaternion.LookRotation(kneeWant - S, hinge) * Quaternion.Inverse(Quaternion.LookRotation(E - S, -owner.right)) * upper.rotation;
-                E = lower.position; F = foot.position;
-                var toFoot = S + dir * d - E;
-                if (toFoot.sqrMagnitude > 1e-8f && (F - E).sqrMagnitude > 1e-8f)
-                    lower.rotation = Quaternion.LookRotation(toFoot, hinge) * Quaternion.Inverse(Quaternion.LookRotation(F - E, hinge)) * lower.rotation;
-                foot.rotation = feet[i].rot;      // flat on the floor, as it was
-            }
-            if (legs[0].Item2 != null && legs[1].Item2 != null && legs[0].Item1 != null && legs[1].Item1 != null && legs[0].Item3 != null && legs[1].Item3 != null)
-                LegsNow = $"across the body, left to right: hips {Vector3.Dot(legs[1].Item1.position - legs[0].Item1.position, owner.right):0.00} m apart, knees {Vector3.Dot(legs[1].Item2.position - legs[0].Item2.position, owner.right):0.00}, feet {Vector3.Dot(legs[1].Item3.position - legs[0].Item3.position, owner.right):0.00}; feet moved {(legs[0].Item3.position - feet[0].pos).magnitude:0.000} and {(legs[1].Item3.position - feet[1].pos).magnitude:0.000}";
-        }
-
-        void Target(HandControl c)
-        {
-            c.weight = Mathf.MoveTowards(c.weight, c.on ? 1f : 0f, Time.deltaTime * 5f);
-            c.gripNow = Mathf.Lerp(c.gripNow, c.on ? c.grip : 0f, 1f - Mathf.Exp(-20f * Time.deltaTime));
-            if (c.weight <= 0.001f) { c.started = false; return; }
-            var want = c.worldTarget ?? HandTargetWorld(c.local);
-            bool phone = !c.worldTarget.HasValue && (c.local - PhoneLocal).sqrMagnitude < 0.0009f;
-            // the phone is held the way I look: where my head is turned from my body (in a seat, or with the autopilot
-            // flying me) the hand takes it round with my face, as far as an arm does
-            var round = phone ? Quaternion.Euler(0, Mathf.Clamp(headYaw, -75f, 75f), 0) : Quaternion.identity;
-            if (phone && Mathf.Abs(headYaw) > 0.5f) want = HandTargetWorld(round * c.local);
-            // flying with the phone out: it is held before the face, wherever the body's tip has put the face
-            if (phone && _flyW > 0.001f && _head != null)
-            {
-                float scale = (HandTargetWorld(Vector3.forward) - HandTargetWorld(Vector3.zero)).magnitude;
-                want = Vector3.Lerp(want, _head.position + _flyFace * (round * PhoneFromHead * scale), Mathf.SmoothStep(0, 1, _flyW));
-            }
-            // The hand eases to where it is going, and the easing rides with the body. (Until 2026-12-24 it was eased in the
-            // world: the point trailed behind by a twelfth of a second of travel, a hand's breadth at a walk but 2.5 m
-            // at 30 m/s in the flying shoes, so the arm reached back through the body for it and the body bent and squatted
-            // after it. Her report: the avatar "trying to insert its phone into unwanted places on itself".)
-            var owner = transform.parent != null ? transform.parent : transform;
-            var rel = owner.InverseTransformPoint(want);
-            c.rel = c.started && !c.worldTarget.HasValue ? Vector3.Lerp(c.rel, rel, 1f - Mathf.Exp(-12f * Time.deltaTime)) : rel;
-            c.world = c.worldTarget.HasValue ? want : owner.TransformPoint(c.rel);
-            c.started = true;
-        }
-
-        void Arm(HandControl c, bool right, Transform owner)
-        {
-            if (c.weight <= 0.001f) return;
-            float w = Mathf.SmoothStep(0, 1, c.weight);
-
-            var upper = Animator.GetBoneTransform(right ? HumanBodyBones.RightUpperArm : HumanBodyBones.LeftUpperArm);
-            var lower = Animator.GetBoneTransform(right ? HumanBodyBones.RightLowerArm : HumanBodyBones.LeftLowerArm);
-            var hand = Animator.GetBoneTransform(right ? HumanBodyBones.RightHand : HumanBodyBones.LeftHand);
-            if (upper == null || lower == null || hand == null) return;
-
-            // two-bone reach: the elbow goes where a real elbow would (down, out to the side, a little back), the
-            // forearm then points the palm at the target (the palm, not the wrist: that's what you reach with).
-            // Aimed by direction, so it works on every skeleton.
-            Vector3 S = upper.position, E = lower.position, H = HandPosition(right) ?? hand.position;
-            float a = (E - S).magnitude, b = (H - E).magnitude;
-            if (a < 1e-4f || b < 1e-4f) return;
-            var toT = c.world - S;
-            float d = Mathf.Clamp(toT.magnitude, Mathf.Abs(a - b) + 0.01f, a + b - 0.005f);
-            var dir = toT.sqrMagnitude > 1e-8f ? toT.normalized : owner.forward;
-            var side = right ? owner.right : -owner.right;
-            var bend = Vector3.ProjectOnPlane(c.around ? side * 1.5f - owner.up * 0.35f : -owner.up + side * 0.6f - owner.forward * 0.25f, dir);
-            if (bend.sqrMagnitude < 1e-6f) bend = Vector3.ProjectOnPlane(-owner.up, dir);
-            bend.Normalize();
-            float cosA = Mathf.Clamp((a * a + d * d - b * b) / (2f * a * d), -1f, 1f);
-            var elbowWant = S + dir * (a * cosA) + bend * (a * Mathf.Sqrt(1f - cosA * cosA));
-            Aim(upper, E - S, (elbowWant - S).normalized, w);
-            E = lower.position; H = HandPosition(right) ?? hand.position;
-            c.missMid = (E - elbowWant).magnitude;
-            AimHinged(lower, H - E, (S + dir * d - E).normalized, Vector3.Cross(dir, bend), w);
-            c.armLength = a + b;
-            c.targetDistance = toT.magnitude;
-            c.miss = ((HandPosition(right) ?? hand.position) - c.world).magnitude;
-
-            // holding something: roll the hand about its own length (as a forearm turns) so the thing runs through the
-            // fist the way it should: thumb towards `along`. Rolling about the line through the palm barely moves the palm.
-            if (c.along.HasValue)
-            {
-                var idx = Animator.GetBoneTransform(right ? HumanBodyBones.RightIndexProximal : HumanBodyBones.LeftIndexProximal);
-                var mid = Animator.GetBoneTransform(right ? HumanBodyBones.RightMiddleProximal : HumanBodyBones.LeftMiddleProximal);
-                var lit = Animator.GetBoneTransform(right ? HumanBodyBones.RightLittleProximal : HumanBodyBones.LeftLittleProximal);
-                if (idx != null && mid != null && lit != null)
-                {
-                    var length = (mid.position - hand.position).normalized;
-                    var thumbNow = Vector3.ProjectOnPlane(idx.position - lit.position, length);
-                    var thumbWant = Vector3.ProjectOnPlane(c.along.Value, length);
-                    if (thumbNow.sqrMagnitude > 1e-6f && thumbWant.sqrMagnitude > 1e-6f)
-                        hand.rotation = Quaternion.AngleAxis(Vector3.SignedAngle(thumbNow, thumbWant, length) * w, length) * hand.rotation;
-                }
-            }
-
-            // the fingers: open (as the model was made, whatever the animation is doing with them), then closed by the grip
-            foreach (var finger in right ? RightFingers : LeftFingers)
-                foreach (var joint in finger)
-                {
-                    var t = Animator.GetBoneTransform(joint);
-                    if (t != null && _openFingers.TryGetValue(t, out var open)) t.localRotation = Quaternion.Slerp(t.localRotation, open, w);
-                }
-            if (c.gripNow > 0.01f) CurlFingers(right, c.gripNow * w);
-        }
-
-        readonly Dictionary<Transform, Quaternion> _openFingers = new Dictionary<Transform, Quaternion>();
-
-        static readonly HumanBodyBones[][] RightFingers =
-        {
-            new[] { HumanBodyBones.RightIndexProximal, HumanBodyBones.RightIndexIntermediate, HumanBodyBones.RightIndexDistal },
-            new[] { HumanBodyBones.RightMiddleProximal, HumanBodyBones.RightMiddleIntermediate, HumanBodyBones.RightMiddleDistal },
-            new[] { HumanBodyBones.RightRingProximal, HumanBodyBones.RightRingIntermediate, HumanBodyBones.RightRingDistal },
-            new[] { HumanBodyBones.RightLittleProximal, HumanBodyBones.RightLittleIntermediate, HumanBodyBones.RightLittleDistal },
-            new[] { HumanBodyBones.RightThumbProximal, HumanBodyBones.RightThumbIntermediate, HumanBodyBones.RightThumbDistal },
-        };
-        static readonly HumanBodyBones[][] LeftFingers =
-        {
-            new[] { HumanBodyBones.LeftIndexProximal, HumanBodyBones.LeftIndexIntermediate, HumanBodyBones.LeftIndexDistal },
-            new[] { HumanBodyBones.LeftMiddleProximal, HumanBodyBones.LeftMiddleIntermediate, HumanBodyBones.LeftMiddleDistal },
-            new[] { HumanBodyBones.LeftRingProximal, HumanBodyBones.LeftRingIntermediate, HumanBodyBones.LeftRingDistal },
-            new[] { HumanBodyBones.LeftLittleProximal, HumanBodyBones.LeftLittleIntermediate, HumanBodyBones.LeftLittleDistal },
-            new[] { HumanBodyBones.LeftThumbProximal, HumanBodyBones.LeftThumbIntermediate, HumanBodyBones.LeftThumbDistal },
-        };
-
-        /// <summary>Closes the fingers towards the palm, joint by joint, by g (0 open, 1 a fist). The palm's facing is
-        /// worked out from the knuckles, so it works whatever way the model's finger bones are set up.</summary>
-        void CurlFingers(bool right, float g)
-        {
-            var fingers = right ? RightFingers : LeftFingers;
-            var hand = Animator.GetBoneTransform(right ? HumanBodyBones.RightHand : HumanBodyBones.LeftHand);
-            var index = Animator.GetBoneTransform(fingers[0][0]);
-            var middle = Animator.GetBoneTransform(fingers[1][0]);
-            var little = Animator.GetBoneTransform(fingers[3][0]);
-            if (hand == null || index == null || middle == null || little == null) return;
-            var along = (middle.position - hand.position).normalized;      // wrist to knuckles
-            var thumbward = (index.position - little.position).normalized;
-            var palm = Vector3.Cross(along, thumbward).normalized * (right ? 1f : -1f);
-            // Each finger folds about its own knuckle line: one axis per finger, worked out once from the open hand
-            // (across the finger, in the plane of the palm), and used for all three of its joints, so the finger rolls
-            // up on itself the way a real one does. The thumb folds across the front of the palm.
-            float[] angles = { 75f, 95f, 65f };
-            float[] thumbAngles = { 30f, 25f, 45f };
-            for (int f = 0; f < fingers.Length; f++)
-            {
-                bool thumb = f == 4;
-                var first = Animator.GetBoneTransform(fingers[f][0]);
-                var second = Animator.GetBoneTransform(fingers[f][1]);
-                if (first == null || second == null) continue;
-                var pointing = (second.position - first.position).normalized;
-                var axis = Vector3.Cross(pointing, palm);
-                if (axis.sqrMagnitude < 1e-6f) continue;
-                axis.Normalize();
-                for (int j = 0; j < 3; j++)
-                {
-                    var bone = Animator.GetBoneTransform(fingers[f][j]);
-                    if (bone == null) continue;
-                    float ang = (thumb ? thumbAngles[j] : angles[j]) * g;
-                    bone.rotation = Quaternion.AngleAxis(ang, axis) * bone.rotation;
-                }
-            }
+            if (right && grip != null && GripHold(c, hand, out held)) return true;
+            held = hand.rotation; var set = right ? RightFingers : LeftFingers; Transform idx = Bone(set[0][0]), mid = Bone(set[1][0]), next = Bone(set[1][1]), lit = Bone(set[3][0]);
+            if (idx == null || mid == null || next == null || lit == null) return false;
+            var (at, rot, size) = c.phoneNow.Value; float sd = right ? 1 : -1; Vector3 length = (mid.position - hand.position).normalized, palm = Vector3.Cross(length, idx.position - lit.position).normalized * sd; if (palm.sqrMagnitude < 0.5f) return false;
+            var slant = new Vector3(-0.8f * sd, 0.6f, 0); held = Quaternion.LookRotation(rot * Vector3.back, rot * slant) * Quaternion.Inverse(Quaternion.LookRotation(palm, length)) * hand.rotation;
+            // (the middle finger's second joint lies at the far edge, its last two bend round it)
+            float hl = (mid.position - hand.position).magnitude, reach = 0.4f * hl + (next.position - mid.position).magnitude * 0.92f; var inPhone = new Vector3((-0.037f * size + 0.8f * reach) * sd, -0.03f * size, 0.0052f * size + 0.17f * hl);
+            var palmAt = Quaternion.Inverse(hand.rotation) * ((HandPosition(right) ?? hand.position) - hand.position); c.world = at + rot * inPhone - held * palmAt; return true;
         }
 
         // ------------------------------------------------------------------ being slapped
@@ -863,47 +637,36 @@ namespace Together.Avatars
             // sharp away, eased back
             float e = _flinchT < 0.08f ? _flinchT / 0.08f : Mathf.Exp(-(_flinchT - 0.08f) * 7f);
             var axis = Vector3.Cross(Vector3.up, _flinchDir);
-            var chest = Animator.GetBoneTransform(HumanBodyBones.Chest) ?? Animator.GetBoneTransform(HumanBodyBones.Spine);
+            var chest = Bone(HumanBodyBones.Chest) ?? Bone(HumanBodyBones.Spine);
             if (chest != null) chest.rotation = Quaternion.AngleAxis(8f * e, axis) * chest.rotation;
             if (_head != null) _head.rotation = Quaternion.AngleAxis(22f * e, axis) * Quaternion.AngleAxis(18f * e * Mathf.Sign(Vector3.Dot(_flinchDir, transform.right)), transform.up) * _head.rotation;
         }
 
-        float _drop, _dropApplied;
-
-        void LateUpdate()
+        void Pose()      // (every frame near by: AvatarBody.Far.cs)
         {
             if (Flopped) { LimpView(1f); OwnersView(); return; }      // limp: the limbs are where they have fallen
             Untumble();
+            { if (!_living) Begin(); Moved(transform.parent != null ? transform.parent : transform, Mathf.Max(Time.deltaTime, 1e-4f)); }
             Rise();
-            // Sitting: whoever owns this body puts it at the seat's surface, but the sitting animation is made for a
-            // figure standing on the floor in front of a chair. Lower the model so its hips rest on the seat (feet
-            // then reach down to the floor, as they would).
-            float want = 0f;
-            if (seated && _hips != null)
-            {
-                float hipsUp = _hips.position.y - transform.position.y;      // how high the animation holds the hips
-                want = -(hipsUp - 0.11f * (HipHeight / 0.85f));                // leave the thickness of a thigh above the seat
-            }
-            _drop = Mathf.Lerp(_drop, want, 1f - Mathf.Exp(-9f * Time.deltaTime));
-            if (!Mathf.Approximately(_drop, _dropApplied))
-            {
-                transform.localPosition += new Vector3(0, _drop - _dropApplied, 0);
-                _dropApplied = _drop;
-            }
+            // Sitting: whoever owns this body puts it at the seat's surface, but the sitting animation is made for a figure
+            // standing on the floor in front of a chair: the hips are brought to rest on the seat, and the feet to the floor (AvatarBody.Sit)
+            var whose = transform.parent != null ? transform.parent : transform; if (Animator != null && Animator.isHuman && _hips != null) { if (_arms == null) Bone(HumanBodyBones.Hips); SitWatch(whose, Mathf.Max(Time.deltaTime, 1e-4f)); }
 
             // look up and down: turn the neck and head about the body's own left-right axis, after the animation,
             // so it works the same on every skeleton
             if (_swimW < 0.5f) Straighten();
+            if (Animator != null && Animator.isHuman) SitPose(whose, Time.deltaTime);
             SwimPose();
             RidePose();
             FlyPose();
             HeroPose();
+            if (Animator != null && Animator.isHuman && _hips != null) { if (_arms == null) Bone(HumanBodyBones.Hips); Breathe(transform.parent != null ? transform.parent : transform, Time.deltaTime); }
             Gaze();
             if (_head != null && (Mathf.Abs(pitch) > 0.01f || Mathf.Abs(_turnYaw) > 0.1f || Mathf.Abs(_turnPitch) > 0.1f))
             {
                 var axis = transform.right;      // turning about +right by a positive angle tips the face down, matching the camera
-                float p = Mathf.Clamp(pitch * (1f - 0.75f * _swimGo * _swimW) * (1f - 0.8f * flyFlat * _flyW) + _turnPitch, -70f, 70f);
-                var up = transform.up;
+                float p = (1f - 0.8f * _lie) * Mathf.Clamp(pitch * (1f - 0.75f * _swimGo * _swimW) * (1f - 0.8f * flyFlat * _flyW) + _turnPitch, -70f, 70f);
+                var up = _lie > 0.001f ? Vector3.Slerp(transform.up, -whose.forward, _lie).normalized : transform.up;      // (lying, the head rolls on its pillow)
                 // a neck turns so far; past that the shoulders come round (looking over one's shoulder)
                 float neckYaw = Mathf.Clamp(_turnYaw, -70f, 70f), chestYaw = _turnYaw - neckYaw;
                 if (Mathf.Abs(chestYaw) > 0.1f) { Turn(HumanBodyBones.Spine, up, chestYaw * 0.45f); Turn(HumanBodyBones.Chest, up, chestYaw * 0.55f); }
@@ -911,8 +674,10 @@ namespace Together.Avatars
                 _head.rotation = Quaternion.AngleAxis(neckYaw * 0.6f, up) * Quaternion.AngleAxis(p * 0.6f, axis) * _head.rotation;
             }
             TurnSteps();
+            if (_arms != null) Ground(whose, Mathf.Max(Time.deltaTime, 1e-4f));
             Gesture();
             Hug();
+            if (_arms != null) Loose(transform.parent != null ? transform.parent : transform, Time.deltaTime);
             ArmsAndHands();
             AirPose();
             Feet();
@@ -923,13 +688,13 @@ namespace Together.Avatars
             // when the back bends to reach low the view goes with the head and leans too.
             if (ownerCamera != null && _head != null)
             {
-                float target = seated || riding != null ? 0f : Mathf.Clamp01(_bend / 6f);
-                _lean = Mathf.MoveTowards(_lean, target, Time.deltaTime * 6f);
-                if (_lean > 0.001f)
+                _lean = Mathf.MoveTowards(_lean, seated || riding != null ? 0f : 1f, Time.deltaTime * 4f);
+                float bend = BendNow;
+                if (_lean > 0.001f && bend > 0.001f)
                 {
-                    // lean the view with the back, without tipping past straight down
+                    // lean the view with the back, without tipping past straight down (forward only: it never rolls)
                     float down = Mathf.Asin(Mathf.Clamp(-ownerCamera.forward.y, -1f, 1f)) * Mathf.Rad2Deg;
-                    float add = Mathf.Min(_bend * 0.6f * _lean, Mathf.Max(0f, 82f - down));
+                    float add = Mathf.Min(bend * 0.52f * _lean * Mathf.SmoothStep(0f, 1f, bend / 8f), Mathf.Max(0f, 82f - down));
                     ownerCamera.rotation = Quaternion.AngleAxis(add, transform.right) * ownerCamera.rotation;
                 }
                 // the eyes: up and forward from the head's joint, along the way the view now faces
@@ -1056,14 +821,14 @@ namespace Together.Avatars
         {
             // (the animation system's skeleton often leaves the eyes out; the model's own list has them)
             var human = Vrm != null ? Vrm.GetComponent<UniHumanoid.Humanoid>() : null;
-            _eyeL = human != null && human.LeftEye != null ? human.LeftEye : Animator.GetBoneTransform(HumanBodyBones.LeftEye);
-            _eyeR = human != null && human.RightEye != null ? human.RightEye : Animator.GetBoneTransform(HumanBodyBones.RightEye);
+            _eyeL = human != null && human.LeftEye != null ? human.LeftEye : Bone(HumanBodyBones.LeftEye);
+            _eyeR = human != null && human.RightEye != null ? human.RightEye : Bone(HumanBodyBones.RightEye);
             var inv = Quaternion.Inverse(transform.rotation);
             foreach (var b in new[] { HumanBodyBones.Hips, HumanBodyBones.Spine, HumanBodyBones.Chest, HumanBodyBones.UpperChest, HumanBodyBones.Neck, HumanBodyBones.Head,
                 HumanBodyBones.LeftShoulder, HumanBodyBones.RightShoulder, HumanBodyBones.LeftUpperArm, HumanBodyBones.RightUpperArm, HumanBodyBones.LeftLowerArm, HumanBodyBones.RightLowerArm,
                 HumanBodyBones.LeftHand, HumanBodyBones.RightHand })
             {
-                var t = Animator.GetBoneTransform(b);
+                var t = Bone(b);
                 if (t != null) _rest[t] = inv * t.rotation;
             }
             FindEyes();
@@ -1176,8 +941,9 @@ namespace Together.Avatars
             }
             if (!_eyesMove || _eyeL == null || _eyeR == null || _head == null || _gaze == null) return;
             var facing = HeadFacing;
-            foreach (var eye in new[] { _eyeL, _eyeR })
+            for (int i = 0; i < 2; i++)
             {
+                var eye = i == 0 ? _eyeL : _eyeR;
                 if (!_rest.TryGetValue(eye, out var rest)) continue;
                 var local = Quaternion.Inverse(facing) * (_gazePos - eye.position);
                 if (local.sqrMagnitude < 1e-6f) continue;
@@ -1194,7 +960,7 @@ namespace Together.Avatars
             if (t == null || !_rest.TryGetValue(t, out var rest)) return Quaternion.identity;
             return Quaternion.Inverse(transform.rotation) * t.rotation * Quaternion.Inverse(rest);
         }
-        Quaternion FromRest(HumanBodyBones b) => FromRest(Animator.GetBoneTransform(b));
+        Quaternion FromRest(HumanBodyBones b) => FromRest(Bone(b));
 
         static string Tip(Quaternion q)
         {
@@ -1210,7 +976,7 @@ namespace Together.Avatars
             var sb = new System.Text.StringBuilder();
             sb.Append($"[Measure] {name} mine={(transform.parent != null && transform.parent.GetComponent<Together.Player.FirstPersonController>() != null)} hideHead={hideHeadForOwner} walk={walk} speed={speed:0.00} seated={seated} pitch={pitch:0.0} meeting={(_meeting != null ? _meeting.name : _inMirror ? "own reflection" : "nobody")} split={Split} face=[{(Face != null ? Face.Report : "none")}] straightened by yaw {_biasYaw * _straight:0.0} nod {_biasNod * _straight:0.0}; {_eyeNote}\n");
             foreach (var b in new[] { HumanBodyBones.Hips, HumanBodyBones.Spine, HumanBodyBones.Chest, HumanBodyBones.UpperChest, HumanBodyBones.Neck, HumanBodyBones.Head })
-                if (Animator.GetBoneTransform(b) != null) sb.Append($"   {b}: {Tip(FromRest(b))}\n");
+                if (Bone(b) != null) sb.Append($"   {b}: {Tip(FromRest(b))}\n");
             if (Face != null && _head != null && Face.Iris(out var iris))
             {
                 var off = iris - _head.position;
@@ -1259,7 +1025,7 @@ namespace Together.Avatars
     public class AvatarEyes : MonoBehaviour
     {
         public AvatarBody body;
-        void LateUpdate() { if (body != null) body.TurnEyes(); }
+        void LateUpdate() { using var tookHere = Hitches.Took("bodies: eyes and feet"); if (body != null) body.TurnEyes(); }
     }
 
     /// <summary>Test only (-tg-gazetest): writes the body's measurements after everything else has moved it this frame.</summary>
@@ -1267,6 +1033,6 @@ namespace Together.Avatars
     public class AvatarMeasure : MonoBehaviour
     {
         public AvatarBody body;
-        void LateUpdate() { if (body != null) body.Measure(); }
+        void LateUpdate() { using var tookHere = Hitches.Took("bodies: eyes and feet"); if (body != null) body.Measure(); }
     }
 }

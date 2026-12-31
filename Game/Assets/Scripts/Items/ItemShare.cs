@@ -93,7 +93,7 @@ namespace Together.Items
             if (b.files + 1 > FilesPerMinute || b.bytes + bytes.Length > BytesPerMinute) { Debug.Log($"[Items] not sending {hash} to {to} yet: they have had enough this minute"); return; }
             _budget[to] = (b.since, b.files + 1, b.bytes + bytes.Length);
             _lastSent[k] = Time.unscaledTime;
-            _net.SendEnvelope(to, "item.file", new JObject { ["h"] = hash }.ToString(Newtonsoft.Json.Formatting.None), bytes);
+            _net.SendEnvelope(to, "item.file", new JObject { ["h"] = hash }.ToString(Newtonsoft.Json.Formatting.None), bytes, big: true);
             Sent++;
             Debug.Log($"[Items] sending {hash} to {to}: {bytes.Length} bytes in {(bytes.Length + 14999) / 15000} pieces");
         }

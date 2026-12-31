@@ -236,6 +236,7 @@ namespace Together.Media
 
         void Update()
         {
+            using var tookHere = Hitches.Took("sounds");
             if (All.Count > 0 && All[0] == this) { LookControls(); NearWatch(); }
             if (_muffle == null) _muffle = _audio.GetComponent<Muffle>();
             _audio.volume = Level * UI.Settings.Volume * (_muffle != null ? _muffle.Gain : 1f) * PocketRadio.OthersGain;      // (my own radio playing: the world's are silent for me)      // (60% to start: a fair level standing next to it)

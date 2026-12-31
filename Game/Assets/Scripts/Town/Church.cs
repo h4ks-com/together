@@ -11,7 +11,7 @@ namespace Together.Town
         static readonly Stuff Brick = S("A5604A", Stuff.Brick, 160), Stone = S("EADFC8", Stuff.Stone), Slate = S("56616E", Stuff.Slate), Verdigris = S("6FB39B", Stuff.Copper), Bronze = S("9A7440", Stuff.Metal), Oak = S("6B3F2C", Stuff.Boards), Dial = S("22335A", Stuff.Metal), Gilt = S("F0C65A", Stuff.Metal), Leading = S("30343A", Stuff.Metal);
         static readonly Color32[] Panes = Stuff.Hexes("F6E3A8 3F6FB5 C8463E F0B546 2F8F78 8C5AA8 FBF3DC 5FA0D8");
         const byte Lit = 55;      // (the window number that is lit first of all when it gets dark)
-        Church(TownPlan.Building b, int det, Mason m) { this.b = b; this.det = det; this.m = m; dice = new Dice(b.seed + 5); }
+        Church(TownPlan.Building b, int det, Mason m) { this.b = b; this.det = det; this.m = m; dice = new Dice(b.seed + 5); m.edges = true; m.coat = 0; }
         public static float Stage(TownPlan.Building b) => 18.6f + (b.floors - 4) * 2.4f;
         public static float High(TownPlan.Building b) => Stage(b) + 31f;
         public static float Nave(TownPlan.Building b) => 9f + Mathf.Min(b.W / 2 * 1.25f, 9f);

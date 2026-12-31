@@ -8,6 +8,7 @@ using Together.Net;
 using Together.Town;
 using Together.World;
 using UnityEngine;
+using UnityEngine.AI;
 
 namespace Together.AI
 {
@@ -37,6 +38,28 @@ namespace Together.AI
             yield return Trip(Deep.Of("dornhal"), "walk_to", new JObject { ["target"] = "Dornhal station" }, Deep.Of("dornhal"), false, 300);
             yield return Trip(Deep.Of("dornhal"), "take_underground", new JObject { ["to"] = "Tolo station" }, Deep.Of("tolo"), true, 500);
             Debug.Log(bad == 0 ? "[DeepAi] done: everything right" : $"[DeepAi] done: {bad} WRONG");
+        }
+
+        /// <summary>Up a town's ladders on her own feet (-tg-ai-loftprobe): from before the door of a mill to what stands in its cap and out again, and up into the hay of a round barn.</summary>
+        IEnumerator LoftProbe()
+        {
+            if (_deepProbing) yield break; _deepProbing = true; HouseLayout.SaveEnabled = false; NetGame.AutoWalkPaused = true; _me.GetComponent<CharacterController>().enabled = true; int bad = 0; void Say(bool ok, string s) { if (!ok) bad++; Debug.Log("[LoftAi] " + (ok ? "ok: " : "WRONG: ") + s); }
+            float t0 = Time.time; while ((!Town.Town.Ready || !_navBuilt || _navStale) && Time.time - t0 < 120) yield return null; yield return new WaitForSeconds(4); Application.targetFrameRate = 60; var town = Town.Town.One;
+            foreach (var id in new[] { "stillmere-5", "stillmere-9", "mill_hollow-0" })
+            {
+                var b = town.Plan.buildings.FirstOrDefault(q => q.id == id); if (b == null) { Say(false, id + " isn't there"); continue; }
+                var front = b.Centre + b.Out * (b.D / 2 + 2.2f); var at = PlanDoc.World(front.x, front.y, 0); at.y = Ground.Field.At(at.x, at.z) + 0.1f; Ground.FirmNow(at); _me.Warp(at); var c0 = PlanDoc.World(b.Centre.x, b.Centre.y, 0); var b0at = new Vector3(c0.x, at.y, c0.z); float b0 = Time.time; while ((town.RoomsOf(id) == null || !town.Furnished(id) || !_rungs.Any(r => r.home == id && r.linked)) && Time.time - b0 < 40) yield return null; yield return new WaitForSeconds(2);
+                Say(_rungs.Any(r => r.home == id && r.linked), $"{id}: its ladder is on her map after {Time.time - b0:0} s");
+                foreach (var r in _rungs.Where(r => r.home == id)) { string On(Vector3 q) => NavMesh.SamplePosition(q, out var z, 1f, NavMesh.AllAreas) ? $"{(z.position - q).magnitude:0.00} off" : "off her map"; string Way(Vector3 a, Vector3 z) { var w = new NavMeshPath(); return NavMesh.SamplePosition(a, out var u, 1f, NavMesh.AllAreas) && NavMesh.SamplePosition(z, out var v, 1f, NavMesh.AllAreas) && NavMesh.CalculatePath(u.position, v.position, NavMesh.AllAreas, w) ? w.status.ToString() : "none"; } Debug.Log($"[LoftAi]   ladder: foot {r.ladder.bottom - b0at:0.00} {On(r.ladder.bottom)}, head {r.ladder.top - b0at:0.00} {On(r.ladder.top)}; to its foot {Way(at, r.ladder.bottom)}, up it {Way(r.ladder.bottom, r.ladder.top)}"); }
+                var things = Placed.All.Where(k => k.Key.StartsWith(Town.Town.Fitted + id + ":", System.StringComparison.Ordinal) && k.Value != null).Select(k => k.Value).OrderByDescending(p => p.transform.position.y).ToList(); if (things.Count == 0) { Say(false, id + ": nothing stands in it"); continue; }
+                var top = things.First(p => things[0].transform.position.y - p.transform.position.y < 1.2f && !things.Any(q => q != p && Flat(q.transform.position - p.transform.position).magnitude < 0.5f && q.transform.position.y < p.transform.position.y - 0.05f && p.transform.position.y - q.transform.position.y < 1f)); float up = top.transform.position.y;
+                foreach (var (what, goal) in new[] { ("up to " + top.name, top.transform.position), ("out again", at) })
+                {
+                    var job = Walk(new Target { name = what, kind = "thing", point = goal, transform = what == "out again" ? null : top.transform, placed = what == "out again" ? null : top }, 1.1f); float b1 = Time.time, next = 0; while ((!job.IsCompleted || _corners != null) && Time.time - b1 < 90) { if (Time.time > next) { next = Time.time + (Time.time - b1 < 10 ? 0.4f : 3); var p = _me.transform.position; Debug.Log("[LoftAi]   doors: " + string.Join(", ", Door.All.Where(q => q != null && Flat(q.transform.position - p).magnitude < 3).Select(q => $"{q.name} {q.State} {q.transform.localEulerAngles.y:0}")) + $" move {_me.aiMove:0.0}"); Debug.Log($"[LoftAi]   at {b.Centre.x - 0:0.0} {p:0.00}, corner {_corner} of {_corners?.Length ?? 0}: {(_corners == null ? "" : string.Join(" ", _corners.Select(c => (c - b0at).ToString("0.00"))))}; she {p - b0at:0.00}"); } yield return null; }
+                    var e = _me.transform.position; Debug.Log($"[LoftAi]   it stands at {goal - b0at:0.00}"); Say(Mathf.Abs(e.y - goal.y) < 1.3f && Flat(e - goal).magnitude < 2f, $"{id}: {what}: \"{(job.IsCompleted ? job.IsFaulted ? "FAULT " + job.Exception.InnerException : job.Result : "(still busy)")}\" after {Time.time - b1:0} s, {Flat(e - goal).magnitude:0.0} m from it and {e.y - goal.y:0.0} m over it");
+                }
+            }
+            Debug.Log(bad == 0 ? "[LoftAi] done: everything right" : $"[LoftAi] done: {bad} WRONG");
         }
 
         /// <summary>Over the sea by herself, doing just what her own directions say (-tg-ai-ferryprobe): asked to walk to a place on another shore she is told which ferry goes.</summary>

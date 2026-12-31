@@ -7,8 +7,9 @@ using UnityEngine.SceneManagement;
 namespace Together.World
 {
     /// <summary>
-    /// Mirrors that really reflect. Every piece of mirror glass in the house and on placed furniture (anything drawn
-    /// with the "mirror" material) is found, and each frame the nearest three that I can actually see are filmed from
+    /// Mirrors that really reflect. Every piece of mirror glass (anything drawn with the "mirror" material) says so when it
+    /// comes: a model's own by its MirrorGlass, what is built or made at the moment through Look, and what the scene brought
+    /// is looked through once, as it opens. Each frame the nearest three that I can actually see are filmed from
     /// behind the glass and shown in it: the room, the others, and me (my own head is shown whole while a mirror has me
     /// in it). The rest keep their soft stand-in shine until I get closer. Other cameras (phone photos, Cappie's eyes,
     /// the reflections themselves) see the stand-in.
@@ -19,7 +20,7 @@ namespace Together.World
         public const int Live = 3;
         const float Reach = 16f;
 
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)] static void AheadOfBoot() => Together.GameScene.WhenIn(Boot);
         static void Boot()
         {
             if (NetGame.Headless || SystemInfo.graphicsDeviceType == GraphicsDeviceType.Null) return;
@@ -58,7 +59,7 @@ namespace Together.World
         readonly Glass[] _showing = new Glass[Live];
         Camera _cam;
         Shader _shader;
-        float _scan;
+        float _scan, _tidy;
         bool _liveIn;
 
         /// <summary>How many mirrors there are, and how many are live right now (for tests).</summary>
@@ -83,6 +84,22 @@ namespace Together.World
         }
 
         void Loaded(Scene s, LoadSceneMode m) { _scan = 0.5f; }
+
+        static readonly List<MirrorGlass> _came = new List<MirrorGlass>();
+        /// <summary>Glass that came with a model. It is looked at when everything has been put where it belongs this frame.</summary>
+        public static void Came(MirrorGlass g) { if (!NetGame.Headless && SystemInfo.graphicsDeviceType != GraphicsDeviceType.Null) _came.Add(g); }
+
+        /// <summary>For tests: mirror glass that nobody told of, by name (there should be none).</summary>
+        public static List<string> Untold(Transform under)
+        {
+            var l = new List<string>();
+            foreach (var r in under.GetComponentsInChildren<MeshRenderer>(true))
+            {
+                bool glass = false; foreach (var m in r.sharedMaterials) glass |= IsMirror(m) || m != null && m.name.StartsWith("cc0_ornate_mirror");
+                if (glass && r.GetComponent<MirrorGlass>() == null && !Known.Contains(r)) l.Add(r.name);
+            }
+            return l;
+        }
 
         /// <summary>Something was placed or changed: any mirror glass on it joins in.</summary>
         public static void Look(GameObject go)
@@ -199,10 +216,14 @@ namespace Together.World
 
         // ------------------------------------------------------------------ each frame
 
-        void LateUpdate()
+        void LateUpdate() { using (Hitches.Took("mirrors")) After(); }
+        void After()
         {
-            _scan -= Time.unscaledDeltaTime;
-            if (_scan <= 0f) { _scan = 6f; ScanAll(); }
+            // (what the scene itself brought: once. It used to go through everything in the world every six seconds, and with a world this
+            // big that held up the picture for a twentieth of a second and more each time)
+            if (_scan > 0f && (_scan -= Time.unscaledDeltaTime) <= 0f) ScanAll();
+            if (_came.Count > 0) { foreach (var g in _came) if (g != null && g.TryGetComponent<MeshRenderer>(out var r)) Consider(r); _came.Clear(); }
+            if ((_tidy -= Time.unscaledDeltaTime) <= 0f) { _tidy = 6f; All.RemoveAll(g => g.r == null); Known.RemoveWhere(r => r == null); }
 
             var main = Camera.main;
             LiveNow = 0;
@@ -342,11 +363,11 @@ namespace Together.World
             bool mine = cam == Camera.main;
             if (mine == _liveIn && !mine) return;
             _liveIn = mine;
-            foreach (var g in All)
-            {
-                if (g.r == null) continue;
-                g.r.sharedMaterials = mine && g.slot >= 0 ? g.live : g.plain;
-            }
+            foreach (var g in _lit) if (g.r != null) g.r.sharedMaterials = g.plain;
+            _lit.Clear();
+            if (mine) foreach (var g in _showing) if (g != null && g.r != null) { g.r.sharedMaterials = g.live; _lit.Add(g); }
         }
+        /// <summary>Those that have the mirror in just now.</summary>
+        readonly List<Glass> _lit = new List<Glass>();
     }
 }

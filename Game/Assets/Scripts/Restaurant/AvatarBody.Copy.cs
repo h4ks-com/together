@@ -1,3 +1,4 @@
+using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using UniVRM10;
@@ -21,41 +22,47 @@ namespace Together.Avatars
         /// what it is made of.</summary>
         public AvatarBody Copy(string label)
         {
+            AvatarBody got = null; var work = CopySteps(b => got = b); while (work.MoveNext()) { }
+            got.WakeCopy(label); return got;
+        }
+
+        /// <summary>The same, a step at a time, for whoever makes it while the game goes on (Restaurant/Looks.cs): all of it in one frame held the
+        /// game up for a tenth of a second whenever somebody came into sight. The body is asleep, far under the world, till WakeCopy.</summary>
+        internal IEnumerator CopySteps(System.Action<AvatarBody> done)
+        {
             bool was = gameObject.activeSelf;
             if (was) gameObject.SetActive(false);      // (the copy starts put away too, so nothing of it runs before it is set up)
             var go = Instantiate(gameObject, transform.position, Quaternion.identity);
             if (was) gameObject.SetActive(true);
-            go.name = "Avatar (" + label + ")";
+            go.name = "Avatar (being made)"; var body = go.GetComponent<AvatarBody>(); body.enabled = false; body.Vrm = go.GetComponent<Vrm10Instance>(); if (body.Vrm != null) body.Vrm.enabled = false;
+            yield return null; if (go == null) { done(null); yield break; }
             // what the loader left on the pattern is the pattern's: the copy owns none of it (else taking a diner away
             // would destroy the textures every copy shares), and its eyes and face are found again for itself
             foreach (var mb in go.GetComponentsInChildren<MonoBehaviour>(true))
-                if (mb != null && (mb.GetType().Name == "RuntimeGltfInstance" || mb is AvatarEyes || mb is AvatarMeasure || mb is AvatarFace)) DestroyImmediate(mb);
-            go.SetActive(true);
-            var body = go.GetComponent<AvatarBody>();
-            body.Vrm = go.GetComponent<Vrm10Instance>();
-            body.Animator = go.GetComponent<Animator>();
-            body._openFingers.Clear(); body._rest.Clear();
+                if (mb != null && (mb.GetType().Name == "RuntimeGltfInstance" || mb is AvatarEyes || mb is AvatarMeasure || mb is AvatarFace || mb is Strands)) DestroyImmediate(mb);
+            // (without its movements till the end, so that it stands as it was made while its bones and face are being learned)
+            body.Animator = go.GetComponent<Animator>(); if (body.Animator != null) body.Animator.runtimeAnimatorController = null;
+            go.SetActive(true); yield return null; if (go == null) { done(null); yield break; }
+            body.ForgetBones(); body._rest.Clear();
             body._eyesMove = false; body._lookByFace = false; body._eyeNote = "";
-            BindPose(go.transform);
+            BindPose(go.transform); yield return null; if (go == null) { done(null); yield break; }
             if (body.Animator != null && body.Animator.avatar != null && body.Animator.avatar.isHuman)
             {
-                var head = body.Animator.GetBoneTransform(HumanBodyBones.Head);
-                var hips = body.Animator.GetBoneTransform(HumanBodyBones.Hips);
+                var head = body.Bone(HumanBodyBones.Head);
+                var hips = body.Bone(HumanBodyBones.Hips);
                 body._head = head; body._hips = hips;
-                body._neck = body.Animator.GetBoneTransform(HumanBodyBones.Neck);
-                foreach (var set in new[] { RightFingers, LeftFingers })
-                    foreach (var finger in set)
-                        foreach (var joint in finger)
-                        {
-                            var t = body.Animator.GetBoneTransform(joint);
-                            if (t != null) body._openFingers[t] = t.localRotation;
-                        }
+                body._neck = body.Bone(HumanBodyBones.Neck);
+                body.RememberMade();
                 if (head != null) body.EyeHeight = head.position.y - go.transform.position.y + 0.07f;
                 body.RememberRest();
-                body.RememberFeet();
+                body.RememberFeet(); yield return null; if (go == null) { done(null); yield break; }
                 body.Face = AvatarFace.Build(body.Vrm, head, body._eyesMove);
                 if (!body._eyesMove && body.Face.CanLook) { body._eyesMove = true; body._lookByFace = true; }
                 if (hips != null) body.HipHeight = hips.position.y - go.transform.position.y;
+                yield return null; if (go == null) { done(null); yield break; }
+                // (its springs and expressions: the model's own part would make them all when it first wakes)
+                if (body.Vrm != null && body.Vrm.Vrm != null) { var _ = body.Vrm.Runtime; }
+                yield return null; if (go == null) { done(null); yield break; }
                 if (_motion == null) _motion = Resources.Load<RuntimeAnimatorController>("AvatarMotion");
                 body.Animator.runtimeAnimatorController = _motion;
                 body.Animator.applyRootMotion = false;
@@ -63,8 +70,11 @@ namespace Together.Avatars
                 body.Animator.Rebind();
                 Together.Media.Footsteps.On(body);
             }
-            return body;
+            done(body);
         }
+
+        /// <summary>A copy that is ready goes to whoever wears it.</summary>
+        internal void WakeCopy(string label) { gameObject.name = "Avatar (" + label + ")"; if (Vrm != null) Vrm.enabled = true; enabled = true; }
 
         /// <summary>Stands a model's bones as its skin was made on them (the pose it loads in), whatever pose it was copied in.</summary>
         static void BindPose(Transform root)

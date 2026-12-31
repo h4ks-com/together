@@ -93,7 +93,15 @@ namespace Together.Player
             if (ground)
             {
                 if (OnPogo) { PogoGround(dt); return; }      // (the spring takes the landing, and throws me again)
-                if (Airborne) Land(-_lastFall);
+                if (Airborne)
+                {
+                    float hit = -_lastFall; bool soft = hit > 2.6f && OnCloud(); Land(soft ? 2f : hit);
+                    if (soft && !Down)
+                    {
+                        _fall = Mathf.Min(9f, hit * 0.7f); _lastFall = 0; _jumped = true; _boosting = false; Airborne = true; _airFor = 0; if (_stepOffset < 0) { _stepOffset = _cc.stepOffset; _cc.stepOffset = 0.03f; }
+                        Together.Games.Sounds.Play("rustle", transform.position, 0.22f, 0.65f); NetGame.Instance?.Leapt(); return;
+                    }
+                }
                 _fall = -1f;
                 _lastFall = 0;
                 return;

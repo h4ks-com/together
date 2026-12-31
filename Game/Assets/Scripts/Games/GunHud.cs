@@ -127,6 +127,7 @@ namespace Together.Games
 
         void Update()
         {
+            using var tookHere = Hitches.Took("games");
             var t = Holder.Current;
             var g = t != null ? t.gun : null;
             var me = Media.Radio.LocalPlayer();

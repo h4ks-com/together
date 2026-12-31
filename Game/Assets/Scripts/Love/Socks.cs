@@ -249,6 +249,7 @@ namespace Together.Love
         /// And what was being worked out on another thread is put on the moment it is ready.</summary>
         void LateUpdate()
         {
+            using var tookHere = Hitches.Took("worn things");
             if ((_cut[0] != null && _cut[0].IsCompleted) || (_cut[1] != null && _cut[1].IsCompleted) || (_painting != null && _painting.IsCompleted)) Wear(Worn, false);
             for (int leg = 0; leg < 2; leg++)
             {
@@ -362,6 +363,7 @@ namespace Together.Love
         /// <summary>It hangs from the hand, straight down whichever way the hand is turned, swinging a little as they move.</summary>
         void LateUpdate()
         {
+            using var tookHere = Hitches.Took("worn things");
             if (_painting != null && _painting.IsCompleted)
             {
                 var done = _painting; _painting = null;

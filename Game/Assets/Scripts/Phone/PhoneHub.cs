@@ -90,12 +90,13 @@ namespace Together.Phone
             _store.SaveSoon(true);
         }
 
-        void Update()
+        void Update() { using (Hitches.Took("phone")) Every(); }
+        void Every()
         {
-            MainThread.Pump();
+            using (Hitches.Took("what the phone's pages asked for")) MainThread.Pump();
             Data?.SaveIfDirty();
-            _store.SaveSoon();
-            CallUpdate();
+            using (Hitches.Took("saving", "what the phone's pages keep")) _store.SaveSoon();
+            using (Hitches.Took("calls")) CallUpdate();
             // the owner's name can change (menu): the phone follows the player's name
             if (Data != null && Data.Owner != Me && !string.IsNullOrWhiteSpace(Me)) { Data.SaveIfDirty(true); Data = new PhoneData(Me); Changed(); }
         }
@@ -1009,7 +1010,7 @@ namespace Together.Phone
                 foreach (var hash in hashes.Split(','))
                 {
                     var bytes = PhotoPrints.Bytes(hash);
-                    if (bytes != null) _net.SendEnvelope(id, "print", new JObject { ["hash"] = hash }.ToString(Formatting.None), bytes);
+                    if (bytes != null) _net.SendEnvelope(id, "print", new JObject { ["hash"] = hash }.ToString(Formatting.None), bytes, big: true);
                 }
             }
         }
@@ -1058,7 +1059,7 @@ namespace Together.Phone
                 if (!System.Text.RegularExpressions.Regex.IsMatch(id, "^[a-z0-9_]+$")) return HttpResponse.NotFound();
                 // (trim: cut down to the thing in it, for a pet's face in the Pets app)
                 bool trim = req.Param("trim") == "1";
-                var png = await MainThread.Run(() => trim ? Together.Cooking.Thumbs.PngTrim(id) : Together.Cooking.Thumbs.Png(id));
+                var png = await Together.Cooking.Thumbs.PngSoon(id, trim);
                 if (png == null) return HttpResponse.NotFound();
                 var res = HttpResponse.Bytes(png, "image/png");
                 res.Headers["Cache-Control"] = "max-age=86400";

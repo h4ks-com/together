@@ -16,8 +16,8 @@ namespace Together.World
     /// </summary>
     public static partial class BigLand
     {
-        public const float X0 = -3072f, Z0 = -7168f, Size = 10240f, Cell = 8f, Sea = -1f;
-        public const int N = 1281, K = 641;
+        public const float X0 = -8192f, Z0 = -8192f, Size = 16384f, Cell = 8f, Sea = -1f;
+        public const int N = 2049, K = 1025;
         public enum Kind { city, farm, moor, frost, canyon, dunes, savanna, jungle, wood, marsh, fire, isle }
         public const int Kinds = 12;
 
@@ -39,9 +39,9 @@ namespace Together.World
             string J(string n) { var t = Resources.Load<TextAsset>("World/" + n); return t == null ? null : t.text; }
             _rawH = B("heights"); if (_rawH == null) { Debug.Log("[Land] no big land in this build"); return; }
             _own = B("own"); _kinds = B("kinds"); _cover = B("cover"); _lake = B("lake"); _waterJ = J("water"); _roadsJ = J("roads");
-            if (_rawH.Length != N * N * 2 || _own == null || _own.Length != N * N || _kinds == null || _kinds.Length != K * K * Kinds || _cover == null || _cover.Length != N * N * 4 || _lake == null || _lake.Length != N * N || _waterJ == null || _roadsJ == null)
+            if (!Widen(B, J) || _rawH.Length != N * N * 2 || _own == null || _own.Length != N * N || _kinds == null || _kinds.Length != K * K * Kinds || _cover == null || _cover.Length != N * N * 4 || _lake == null || _lake.Length != N * N || _waterJ == null || _roadsJ == null)
             { Debug.LogError("[Land] the big land's files are not whole: left out"); return; }
-            There = true; ReadPlaces(J("places")); _railJ = J("rail"); Deep.Read(_railJ); _ready = new Lazy<bool>(Prepare, true);
+            There = true; ReadPlaces(IslePlaces(J("places"))); _towns = TownLays.Load(); _railJ = J("rail"); Deep.Read(_railJ); _ready = new Lazy<bool>(Prepare, true);
         }
         /// <summary>Ready to be asked (worked out by whoever asks first).</summary>
         static bool Go => There && _ready.Value;
@@ -83,7 +83,7 @@ namespace Together.World
                 var w = new float[Kinds];
                 for (int i = 0; i < N; i++)
                 {
-                    int k = j * N + i; KindsAt(i * 0.5f, j * 0.5f, w);
+                    int k = j * N + i; if (Flat(i, j, h[k])) continue; KindsAt(i * 0.5f, j * 0.5f, w);
                     float gx = (h[j * N + Math.Min(i + 1, N - 1)] - h[j * N + Math.Max(i - 1, 0)]) / (2 * Cell), gz = (h[Math.Min(j + 1, N - 1) * N + i] - h[Math.Max(j - 1, 0) * N + i]) / (2 * Cell);
                     float steep = Smooth((Mathf.Sqrt(gx * gx + gz * gz) - 0.42f) / 0.45f), r = 0;
                     // (calmer on sand, in lakes and under the sea, where water and wind have smoothed it)
@@ -111,17 +111,20 @@ namespace Together.World
             _amp = amp; _rough = rough; _h = h; _rawH = null;
             Lines();
             uint st = 2166136261; void Mix(byte[] b) { for (int k = 0; k < b.Length; k += 7) st = (st ^ b[k]) * 16777619; } void MixS(string s) { for (int k = 0; k < s.Length; k++) st = (st ^ s[k]) * 16777619; }
-            for (int k = 0; k < h.Length; k += 3) st = (st ^ (uint)Mathf.RoundToInt(h[k] * 50)) * 16777619; Mix(_own); Mix(_kinds); Mix(_cover); Mix(_lake); MixS(_waterJ); MixS(_roadsJ); if (_railJ != null) MixS(_railJ); st = (st ^ Shape) * 16777619; Stamp = st;
+            for (int k = 0; k < h.Length; k += 3) st = (st ^ (uint)Mathf.RoundToInt(h[k] * 50)) * 16777619; Mix(_own); Mix(_kinds); Mix(_cover); Mix(_lake); MixS(_waterJ); MixS(_roadsJ); if (Rail.Go) st = (st ^ Rail.Mark) * 16777619; if (_railJ != null) MixS(_railJ); st = (st ^ Shape) * 16777619; if (_towns != 0) st = (st ^ _towns) * 16777619; Stamp = st;
             _waterJ = null; _roadsJ = null;
             return true;
         }
         /// <summary>The number of this way of working the ground out: one more whenever the sums below change.</summary>
-        const uint Shape = 3;
+        const uint Shape = 7; static uint _towns;
 
         /// <summary>The shares of each kind of country at a place on the 16 m grid (u, v in its squares).</summary>
         static void KindsAt(float u, float v, float[] w)
         {
-            int i = Mathf.Clamp((int)u, 0, K - 2), j = Mathf.Clamp((int)v, 0, K - 2); float fu = Mathf.Clamp01(u - i), fv = Mathf.Clamp01(v - j);
+            int i = Mathf.Clamp((int)u, 0, K - 2), j = Mathf.Clamp((int)v, 0, K - 2); KindsIn(i, j, Mathf.Clamp01(u - i), Mathf.Clamp01(v - j), w);
+        }
+        static void KindsIn(int i, int j, float fu, float fv, float[] w)
+        {
             int a = (j * K + i) * Kinds, b = a + Kinds, c = a + K * Kinds, d = c + Kinds;
             for (int q = 0; q < Kinds; q++) w[q] = ((_kinds[a + q] * (1 - fu) + _kinds[b + q] * fu) * (1 - fv) + (_kinds[c + q] * (1 - fu) + _kinds[d + q] * fu) * fv) / 255f;
         }
@@ -151,9 +154,8 @@ namespace Together.World
             /// <summary>The land itself, with its small shape, before rivers and roads.</summary>
             public float Natural(float x, float z)
             {
-                var h = _h; float u = (x - X0) / Cell, v = (z - Z0) / Cell;
-                int i = (int)u, j = (int)v; if (i < 0) i = 0; else if (i > N - 2) i = N - 2; if (j < 0) j = 0; else if (j > N - 2) j = N - 2;
-                float fu = u - i, fv = v - j; if (fu < 0) fu = 0; else if (fu > 1) fu = 1; if (fv < 0) fv = 0; else if (fv > 1) fv = 1;
+                var h = _h; float u = (x - OldX) / Cell, v = (z - OldZ) / Cell; int i = Mathf.FloorToInt(u), j = Mathf.FloorToInt(v); u -= i; v -= j; i += Oi; j += Oj; if (i < 0) i = 0; else if (i > N - 2) i = N - 2; if (j < 0) j = 0; else if (j > N - 2) j = N - 2;
+                float fu = u, fv = v; if (fu < 0) fu = 0; else if (fu > 1) fu = 1; if (fv < 0) fv = 0; else if (fv > 1) fv = 1;
                 bool other = i != _ci || j != _cj || _was != h;
                 if (other)
                 {
@@ -192,7 +194,7 @@ namespace Together.World
         public static float Own(float x, float z)
         {
             if (!There) return 1f;
-            float u = (x - X0) / Cell, v = (z - Z0) / Cell; int i = Mathf.Clamp((int)u, 0, N - 2), j = Mathf.Clamp((int)v, 0, N - 2); float fu = Mathf.Clamp01(u - i), fv = Mathf.Clamp01(v - j); int k = j * N + i;
+            In(x, z, Cell, Oi, Oj, N, out int i, out int j, out float fu, out float fv); int k = j * N + i;
             return ((_own[k] * (1 - fu) + _own[k + 1] * fu) * (1 - fv) + (_own[k + N] * (1 - fu) + _own[k + N + 1] * fu) * fv) / 255f;
         }
         public static Reader ReaderHere() { Warm(); return Mine; }
@@ -209,7 +211,7 @@ namespace Together.World
         public static Bridge[] Bridges { get; private set; } = new Bridge[0];
 
         struct Seg { public float ax, az, bx, bz, ya, yb, ha, hb, da, db; public byte what, stop; public int of; }      // what: 0 river, 1 road, 2 a trail (trodden, not laid: it leaves the ground as it is); stop: 1 a bridge begins at its a, 2 at its b
-        const float Box = 32f; const int Boxes = 320;
+        const float Box = 32f; const int Boxes = 512;
         static Seg[] _seg = new Seg[0]; static int[] _from, _list;
         const float RiverReach = 24f, RoadReach = 9f;
 
@@ -255,9 +257,12 @@ namespace Together.World
                 var b = bridges[k]; float c = Mathf.Cos(b.dir), s = Mathf.Sin(b.dir); b.w = 5f; float High(float x, float z) { float best = 1e9f, y = b.y; foreach (var q in roads) for (int p = 0; p + 1 < q.x.Length; p++) { float ex = q.x[p + 1] - q.x[p], ez = q.z[p + 1] - q.z[p], l2 = ex * ex + ez * ez; if (l2 < 1e-6f) continue; float t = Mathf.Clamp01(((x - q.x[p]) * ex + (z - q.z[p]) * ez) / l2), dx = x - q.x[p] - ex * t, dz = z - q.z[p] - ez * t, d = dx * dx + dz * dz; if (d < best) { best = d; y = Mathf.Lerp(q.y[p], q.y[p + 1], t); b.w = q.half * 2; } } return y; }
                 b.ya = High(b.x - c * b.len / 2, b.z - s * b.len / 2); b.yb = High(b.x + c * b.len / 2, b.z + s * b.len / 2); bridges[k] = b;
             }
+            foreach (var l in TownLays.All) foreach (var b in l.bridges) bridges.Add(new Bridge { x = b.x, z = b.z, dir = b.dir, len = b.len, y = (b.ya + b.yb) / 2, ya = b.ya, yb = b.yb, w = 4.8f, road = b.lane, over = b.over });      // (and those of the towns' lanes)
             // the trails to the Makers' Seats, up to the level ground of each
             foreach (var s in Seats) for (int k = 0; k + 1 < s.way.Length; k++)
                 { Vector2 a = s.way[k], b2 = s.way[k + 1]; if ((b2 - new Vector2(s.at.x, s.at.z)).magnitude < s.level) break; seg.Add(new Seg { what = 2, ax = a.x, az = a.y, bx = b2.x, bz = b2.y, ha = Trail, hb = Trail }); }
+            // the paths from the railway's stations into their villages
+            foreach (var rp in Rail.Paths) for (int k = 0; k + 1 < rp.way.Length; k++) seg.Add(new Seg { what = 2, ax = rp.way[k].x, az = rp.way[k].y, bx = rp.way[k + 1].x, bz = rp.way[k + 1].y, ha = 1.25f, hb = 1.25f });
             // which of them come near each square of 32 m
             var count = new int[Boxes * Boxes + 1]; var sg = seg.ToArray();
             void Over(in Seg s, Action<int> each)
@@ -275,9 +280,10 @@ namespace Together.World
         static bool Near(List<Bridge> bs, float x, float z, float len) { foreach (var b in bs) { float r = b.len / 2 + len + 6; if ((b.x - x) * (b.x - x) + (b.z - z) * (b.z - z) < r * r) return true; } return false; }
 
         /// <summary>The ground at a spot with the rivers' beds and banks cut into it and the roads laid on it.</summary>
-        public static float Cut(float x, float z, float y)
+        public static float Cut(float x, float z, float y) => Rail.Level(x, z, TownLays.On(x, z, Carve(x, z, y)));      // (then, where a town was laid out, its lanes and floors; and last of all the railway's way)
+        internal static float Carve(float x, float z, float y)
         {
-            if (Deep.There) y = Deep.Level(x, z, y);
+            if (Deep.There) y = Deep.Level(x, z, y); if (z > _digBox.yMin && z < _digBox.yMax && x > _digBox.xMin && x < _digBox.xMax && !Undug) y = Dug(x, z, y);
             int bi = (int)((x - X0) / Box), bj = (int)((z - Z0) / Box); if (x < X0 || z < Z0 || bi >= Boxes || bj >= Boxes) return y;
             int b = bj * Boxes + bi, k0 = _from[b], k1 = _from[b + 1]; if (k0 == k1) return y;
             float cap = float.MaxValue, bank = float.MinValue, road = float.MaxValue, roadY = 0;
@@ -316,16 +322,16 @@ namespace Together.World
         /// <summary>The kind of country most of a spot is.</summary>
         public static Kind KindOf(float x, float z)
         {
-            if (!There) return Kind.city; var w = _w12 ??= new float[Kinds]; KindsAt((x - X0) / 16f, (z - Z0) / 16f, w); int best = 0; for (int q = 1; q < Kinds; q++) if (w[q] > w[best]) best = q; return (Kind)best;
+            if (!There) return Kind.city; var w = _w12 ??= new float[Kinds]; Shares(x, z, w); int best = 0; for (int q = 1; q < Kinds; q++) if (w[q] > w[best]) best = q; return (Kind)best;
         }
         [ThreadStatic] static float[] _w12;
         /// <summary>How much of a spot is each kind of country (twelve numbers that add up to one).</summary>
-        public static void Shares(float x, float z, float[] into) => KindsAt((x - X0) / 16f, (z - Z0) / 16f, into);
+        public static void Shares(float x, float z, float[] into) { In(x, z, 16f, Oi / 2, Oj / 2, K, out int i, out int j, out float fu, out float fv); KindsIn(i, j, fu, fv, into); }
         /// <summary>What covers a spot, each 0 to 1: snow, trees, beach sand, bare rock.</summary>
         public static Vector4 CoverAt(float x, float z)
         {
             if (!There) return Vector4.zero;
-            float u = (x - X0) / Cell, v = (z - Z0) / Cell; int i = Mathf.Clamp((int)u, 0, N - 2), j = Mathf.Clamp((int)v, 0, N - 2); float fu = Mathf.Clamp01(u - i), fv = Mathf.Clamp01(v - j); int k = (j * N + i) * 4;
+            In(x, z, Cell, Oi, Oj, N, out int i, out int j, out float fu, out float fv); int k = (j * N + i) * 4;
             Vector4 r = default; for (int q = 0; q < 4; q++) r[q] = ((_cover[k + q] * (1 - fu) + _cover[k + 4 + q] * fu) * (1 - fv) + (_cover[k + N * 4 + q] * (1 - fu) + _cover[k + N * 4 + 4 + q] * fu) * fv) / 255f; return r;
         }
         /// <summary>The files as they are, for the ground's pictures (TownGround.shader).</summary>
@@ -368,7 +374,7 @@ namespace Together.World
         /// <summary>The lake whose water stands over this spot (none: null), going by the drawn lakes and the true ground.</summary>
         public static Lake LakeAt(float x, float z)
         {
-            if (!Go) return null; int i = Mathf.RoundToInt((x - X0) / Cell), j = Mathf.RoundToInt((z - Z0) / Cell); if (i < 0 || j < 0 || i >= N || j >= N) return null;
+            if (!Go) return null; int i = Mathf.RoundToInt((x - OldX) / Cell) + Oi, j = Mathf.RoundToInt((z - OldZ) / Cell) + Oj; if (i < 0 || j < 0 || i >= N || j >= N) return null;
             for (int b = -1; b <= 1; b++) for (int a = -1; a <= 1; a++) { int ii = i + a, jj = j + b; if (ii < 0 || jj < 0 || ii >= N || jj >= N) continue; int id = _lake[jj * N + ii]; if (id == 0) continue; foreach (var l in Lakes) if (l.id == id) return l; }
             return null;
         }

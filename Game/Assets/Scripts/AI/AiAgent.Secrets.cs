@@ -18,7 +18,8 @@ namespace Together.AI
     public partial class AiAgent
     {
         class Through { public PlanDoc.Opening o; public NavMeshObstacle wall; public string key; public readonly Dictionary<Transform, float> side = new Dictionary<Transform, float>(); }
-        class Rungs { public Ladder ladder; public string key; public NavMeshLinkInstance link; public bool linked; }
+        /// <summary>A ladder: under a hatch she has to know of (key), or in the open in a house of the towns (home: its building; no secret at all).</summary>
+        class Rungs { public Ladder ladder; public string key, home; public NavMeshLinkInstance link; public bool linked; }
 
         readonly Dictionary<Door, int> _secretWas = new Dictionary<Door, int>();
         readonly List<Through> _throughs = new List<Through>();
@@ -132,7 +133,7 @@ namespace Together.AI
                 if (id == null || KnowsKey(SecretKey(id))) continue;
                 var c = d.GetComponent<Collider>();
                 var at = c != null ? c.bounds.center : d.transform.position;
-                if (!CanSee(at) && !(TestRun && Array.IndexOf(Environment.GetCommandLineArgs(), "-tg-seeall") >= 0)) continue;
+                if (!CanSee(at, d.transform) && !(TestRun && Array.IndexOf(Environment.GetCommandLineArgs(), "-tg-seeall") >= 0)) continue;
                 string who = NearestTo(at, 3f);
                 bool opened = had && was == 0 && d.State != 0;
                 LearnSecret(id, opened ? (who != null ? $"You just saw {who} open a hidden door." : "You just saw a hidden door swing open.") : d.State != 0 ? "You can see a hidden door standing open." : (who != null ? $"You just saw {who} shut a hidden door." : "You just saw a hidden door shut."));
@@ -157,7 +158,7 @@ namespace Together.AI
                         if (!within) { t.side.Remove(p.transform); continue; }
                         if (Mathf.Abs(off) > 0.12f) t.side[p.transform] = Mathf.Sign(off);
                         if (!had || Mathf.Abs(off) <= 0.12f || Mathf.Sign(off) == before) continue;
-                        if (!CanSee(p.transform.position)) continue;
+                        if (!InSight(p)) continue;
                         LearnSecret(t.o.id, $"You just saw {p.name} walk straight through a wall.");
                         break;
                     }
@@ -198,8 +199,8 @@ namespace Together.AI
         {
             if (_throughRoot != null) Destroy(_throughRoot);
             _throughs.Clear();
-            foreach (var r in _rungs) if (r.linked) NavMesh.RemoveLink(r.link);
-            _rungs.Clear();
+            foreach (var r in _rungs) if (r.linked && r.home == null) NavMesh.RemoveLink(r.link);
+            _rungs.RemoveAll(r => r.home == null);
             var doc = HouseBuilder.Doc;
             if (!HouseBuilder.Yours || doc == null) return;
             _throughRoot = new GameObject("Walls she takes for walls");
@@ -231,10 +232,10 @@ namespace Together.AI
         {
             foreach (var r in _rungs)
             {
-                if (r.linked || r.ladder == null || !KnowsKey(r.key)) continue;
+                if (r.linked || r.ladder == null || r.home == null && !KnowsKey(r.key)) continue;
                 r.link = NavMesh.AddLink(new NavMeshLinkData { startPosition = r.ladder.bottom, endPosition = r.ladder.top, width = 0.3f, bidirectional = true, area = 0, agentTypeID = 0, costModifier = -1 });
                 r.linked = NavMesh.IsLinkValid(r.link);
-                Debug.Log($"[AI] the ladder under a hatch she knows is {(r.linked ? "on" : "not on")} her map");
+                if (r.home == null) Debug.Log($"[AI] the ladder under a hatch she knows is {(r.linked ? "on" : "not on")} her map");
             }
         }
 
@@ -242,6 +243,8 @@ namespace Together.AI
         /// opens the hatch and climbs. True while she is busy with it.</summary>
         bool ClimbLadder(Vector3 pos)
         {
+            // on one already: her hands and feet do the rest; off it, on along her way from there
+            if (_me.OnLadder != null) { _me.aiMove = Vector3.zero; _stuckFor = 0; _lastPos = pos; return true; }
             if (_rungs.Count == 0 || _corners == null || _corner >= _corners.Length) return false;
             var next = _corners[_corner];
             foreach (var r in _rungs)
@@ -261,10 +264,10 @@ namespace Together.AI
                         return true;
                     }
                     if (Time.time - _ladderTried < 0.7f) return true;      // (the lid is still sliding)
-                    _me.Warp(to);
+                    _me.TakeLadder(r.ladder);
                     _corner = Mathf.Min(_corner + 1, _corners.Length - 1);
                     _lastPos = to; _stuckFor = 0;
-                    Debug.Log($"[AI] climbed {(up ? "up" : "down")} a hatch ladder");
+                    Debug.Log($"[AI] climbed {(up ? "up" : "down")} a {(r.home == null ? "hatch " : "")}ladder");
                     return true;
                 }
             }

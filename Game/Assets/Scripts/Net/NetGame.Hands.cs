@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using LiteNetLib;
 using LiteNetLib.Utils;
 using Together.Avatars;
@@ -21,9 +22,18 @@ namespace Together.Net
 
         public AvatarBody MyBody => _myBody;
         public IEnumerable<RemotePlayer> Others => _players.Values;
+        /// <summary>The same, for what goes through them every frame (this way it costs no memory).</summary>
+        internal Dictionary<byte, RemotePlayer>.ValueCollection Fellows => _players.Values;
 
         readonly Dictionary<string, byte> _heldBy = new Dictionary<string, byte>();
-        readonly Dictionary<string, (Vector3 pos, Quaternion rot)> _carriedTo = new Dictionary<string, (Vector3, Quaternion)>();
+        /// <summary>Something somebody else carries: where they say it is, and how it lies in their hand.</summary>
+        sealed class Borne
+        {
+            public RemotePlayer by; public Vector3 pos; public Quaternion rot;
+            public bool inHand, inHandBefore, right, seen; public Vector3 fromHand; public Quaternion turn = Quaternion.identity;      // (from the palm, in the space of whoever carries it)
+            public Vector3 at; public Quaternion atRot; public Together.Moving.Spring3 off; public Quaternion turnNow; public float held;
+        }
+        readonly Dictionary<string, Borne> _carriedTo = new Dictionary<string, Borne>();
         readonly Dictionary<string, List<(Placed p, Transform parent)>> _remoteRiders = new Dictionary<string, List<(Placed, Transform)>>();
         static AudioClip _smack;
 
@@ -83,7 +93,7 @@ namespace Together.Net
             if (trick != 0)
             {
                 _w.Put(_me.TrickKey);
-                float a = trick == 1 ? _me.ToyA * 100f : trick == 2 ? _me.ToyA * 3f : _me.HandUp ? 100f : 0f, b = trick == 2 ? _me.ToyB * 3f : 0f;
+                float a = trick == 1 ? _me.ToyA * 100f : trick == 2 ? _me.ToyA * 3f : _me.HandUp ? 100f : 0f, b = trick == 2 ? _me.ToyB * 3f : trick == Together.Tricks.Toy.Handstand ? _me.HandWeight * 100f : 0f;      // (on my hands: how far over I am)
                 _w.Put((sbyte)Mathf.Clamp(Mathf.RoundToInt(a), -127, 127)); _w.Put((sbyte)Mathf.Clamp(Mathf.RoundToInt(b), -127, 127));
             }
             // on a ramp, in the air off one, on a rail, crouched to hop (after everything an older version reads)
@@ -115,7 +125,7 @@ namespace Together.Net
             p.wingLook = r.AvailableBytes > 0 ? r.GetString(400) : "";
             p.headTurn = r.AvailableBytes > 0 ? r.GetSByte() : 0;
             p.trick = r.AvailableBytes > 0 ? r.GetByte() : (byte)0;
-            if (p.trick != 0) { p.trickKey = r.GetString(64); float a = r.GetSByte(), b = r.GetSByte(); p.trickA = p.trick == 2 ? a / 3f : a / 100f; p.trickB = p.trick == 2 ? b / 3f : 0f; }
+            if (p.trick != 0) { p.trickKey = r.GetString(64); float a = r.GetSByte(), b = r.GetSByte(); p.trickA = p.trick == 2 ? a / 3f : a / 100f; p.trickB = p.trick == 2 ? b / 3f : p.trick == Together.Tricks.Toy.Handstand ? b / 100f : 0f; }
             else { p.trickKey = null; p.trickA = p.trickB = 0; }
             byte fl = r.AvailableBytes > 0 ? r.GetByte() : (byte)0;
             if ((fl & 0x80) == 0) { p.skate = default; return; }
@@ -144,7 +154,8 @@ namespace Together.Net
 
         static Vector3 GetLocal(NetDataReader r) => new Vector3(r.GetShort() / 1000f, r.GetShort() / 1000f, r.GetShort() / 1000f);
 
-        void ReadHands(RemotePlayer p, NetDataReader r)
+        /// <param name="yaw">Which way they face, as just said (not a number: as they are seen to).</param>
+        void ReadHands(RemotePlayer p, NetDataReader r, float yaw = float.NaN)
         {
             if (r.AvailableBytes < 1) return;      // someone on an older version
             byte mask = r.GetByte();
@@ -161,34 +172,72 @@ namespace Together.Net
             p.carrying = key;
             var pos = new Vector3(r.GetFloat(), r.GetFloat(), r.GetFloat());
             var rot = new Quaternion(r.GetFloat(), r.GetFloat(), r.GetFloat(), r.GetFloat());
-            _carriedTo[key] = (pos, rot);
+            if (!_carriedTo.TryGetValue(key, out var b)) _carriedTo[key] = b = new Borne();
+            b.by = p; b.pos = pos; b.rot = rot; b.right = (mask & 1) != 0; b.inHand = false;
+            var body = p.body;
+            if (mask == 0 || body == null || body.Flopped || !Placed.All.TryGetValue(key, out var thing) || thing == null) return;
+            if (!b.seen) b.held = 0f;
+            if (b.seen && b.inHandBefore && body.Working(b.right)) { b.inHand = true; return; }      // (their hand is pouring or drinking with it: it is so here too, and how it lay in the hand before still holds)
+            var facing = Quaternion.Euler(0, float.IsNaN(yaw) ? p.transform.eulerAngles.y : yaw, 0);
+            var hand = Quaternion.Inverse(p.transform.rotation) * (body.HandTargetWorld(b.right ? right : left) - p.transform.position);
+            b.fromHand = Quaternion.Inverse(facing) * (pos - p.HeardAt) - hand; b.turn = Quaternion.Inverse(facing) * rot;
+            // (a table dragged over the floor, or a thing still flying from the hand, isn't in it)
+            b.inHand = b.inHandBefore = b.fromHand.sqrMagnitude < 0.8f * 0.8f && !Hands.IsHeavy(thing.Bounds);
+        }
+
+        /// <summary>What somebody else's body has in its hand, and in which (null: nothing).</summary>
+        public Placed CarriedBy(AvatarBody body, out bool right)
+        {
+            right = true;
+            foreach (var kv in _carriedTo)
+                if (kv.Value.inHand && kv.Value.by != null && kv.Value.by.body == body && kv.Value.by.carrying == kv.Key && Placed.All.TryGetValue(kv.Key, out var p) && p != null) { right = kv.Value.right; return p; }
+            return null;
         }
 
         /// <summary>It is on somebody now: it goes where they go.</summary>
         public void CarriedNoMore(string key) { if (key != null) _carriedTo.Remove(key); }
 
-        /// <summary>Every frame: things other people carry glide to where they last said.</summary>
-        void HandsUpdate()
+        void HandsUpdate() { }      // (what others carry is placed once their arms are: CarriedLate, from Player/Hands.Late.cs)
+
+        /// <summary>Every frame, once everybody's arms are where they go: what others carry is in the palm it is seen in; what
+        /// they drag or have just thrown glides to where they last said.</summary>
+        public void CarriedLate()
         {
             if (_carriedTo.Count == 0) return;
-            float k = 1f - Mathf.Exp(-14f * Time.deltaTime);
+            float dt = Time.deltaTime, k = 1f - Mathf.Exp(-14f * dt);
             foreach (var kv in _carriedTo)
             {
                 if (!Placed.All.TryGetValue(kv.Key, out var p) || p == null) continue;
-                var t = p.transform;
-                t.SetPositionAndRotation(Vector3.Lerp(t.position, kv.Value.pos, k), Quaternion.Slerp(t.rotation, kv.Value.rot, k));
+                var t = p.transform; var b = kv.Value;
+                if (!b.seen) { b.seen = true; b.at = t.position; b.atRot = t.rotation; b.off.Set(b.fromHand); b.turnNow = b.turn; }
+                b.at = Vector3.Lerp(b.at, b.pos, k); b.atRot = Quaternion.Slerp(b.atRot, b.rot, k);
+                var palm = b.inHand && b.by != null && b.by.body != null ? b.by.body.HandPosition(b.right) : null;
+                b.held = Mathf.MoveTowards(b.held, palm.HasValue ? 1f : 0f, dt * 4f);
+                b.off.To(b.fromHand, 5f, 1f, dt); b.turnNow = Quaternion.Slerp(b.turnNow, b.turn, k);
+                if (!palm.HasValue || b.held <= 0f) { t.SetPositionAndRotation(b.at, b.atRot); continue; }
+                float w = Mathf.SmoothStep(0f, 1f, b.held); var q = b.by.transform.rotation;
+                if (b.by.body.Working(b.right)) q = b.by.body.HeldTurn(b.right) * q;      // (poured, drunk from)
+                var inPalm = palm.Value + q * b.off.x; var turned = q * b.turnNow;
+                if (b.held >= 1f) { b.at = inPalm; b.atRot = turned; }      // (let go, it goes on from there)
+                t.SetPositionAndRotation(Vector3.Lerp(b.at, inPalm, w), Quaternion.Slerp(b.atRot, turned, w));
             }
         }
 
         // ------------------------------------------------------------------ taking hold and letting go
 
-        public void SendHandGrab(string key, bool holding)
+        /// <summary>I have hold of this, or it is on me. riders: what goes along with it (the lamp on a table that is being
+        /// dragged, the shopping in a bag). Only the game it happens in knows that: the others are told, and never work it
+        /// out themselves. (They used to, from its size: wings somebody put on in a kitchen took the kitchen with them.)</summary>
+        public void SendHandGrab(string key, bool holding, List<(Placed p, Transform parent)> riders = null)
         {
             if (!InRoom) return;
             _w.Reset();
             _w.Put(MsgHandGrab);
             _w.Put(key);
             _w.Put(holding);
+            var with = riders == null ? new List<string>() : riders.Where(q => q.p != null).Select(q => q.p.key).Take(2000).ToList();
+            _w.Put((ushort)with.Count);
+            foreach (var k in with) _w.Put(k);
             _client.SendToOthers(_w, DeliveryMethod.ReliableOrdered);
         }
 
@@ -197,6 +246,7 @@ namespace Together.Net
         /// <summary>byMe: false when it is the game's doing, not the person's (so nobody is told they moved it).</summary>
         public void SendHandPlace(HouseLayout.State s, bool byMe = true)
         {
+            if (Together.Ships.ShipRooms.SetDown(s)) return;      // (set down aboard a ship: it stays aboard)
             HouseLayout.ApplyBy(byMe ? (byte)MyId : HouseLayout.Nobody, s, !InRoom || IsHost);
             if (!InRoom) return;
             _w.Reset();
@@ -208,6 +258,9 @@ namespace Together.Net
             _w.Put(byMe);
             _client.SendToOthers(_w, DeliveryMethod.ReliableOrdered);
         }
+
+        /// <summary>Nobody has hold of this any longer (it was set down aboard a ship).</summary>
+        public void HandLet(string key) { _carriedTo.Remove(key); Unride(key); FreeRiders(key); _heldBy.Remove(key); }
 
         // ------------------------------------------------------------------ slaps
 
@@ -309,11 +362,19 @@ namespace Together.Net
                     if (holding)
                     {
                         _heldBy[key] = from;
-                        if (Placed.All.TryGetValue(key, out var p) && p != null && Hands.IsHeavy(p.Bounds))
+                        FreeRiders(key);
+                        // (nothing said of what goes along, by a game from before this: then nothing does)
+                        int n = r.AvailableBytes >= 2 ? r.GetUShort() : 0;
+                        Placed.All.TryGetValue(key, out var p);
+                        for (; n > 0 && r.AvailableBytes > 0; n--)
                         {
-                            var riders = new List<(Placed, Transform)>();
-                            Hands.TakeRiders(p, riders);
-                            _remoteRiders[key] = riders;
+                            string with = r.GetString();
+                            if (p == null || with == key || !Placed.All.TryGetValue(with, out var rider) || rider == null) continue;
+                            if (_heldBy.ContainsKey(with) || p.transform.IsChildOf(rider.transform) || Hands.Instance != null && Hands.Instance.Carried == rider) continue;
+                            Unride(with);
+                            if (!_remoteRiders.TryGetValue(key, out var riders)) _remoteRiders[key] = riders = new List<(Placed, Transform)>();
+                            riders.Add((rider, rider.transform.parent));
+                            rider.transform.SetParent(p.transform, true);
                         }
                     }
                     return true;
@@ -328,14 +389,12 @@ namespace Together.Net
                     };
                     if (string.IsNullOrEmpty(s.id)) s.id = null;
                     _carriedTo.Remove(s.key);
-                    if (_remoteRiders.TryGetValue(s.key, out var riders))
-                    {
-                        foreach (var (rp, parent) in riders) if (rp != null) rp.transform.SetParent(parent, true);
-                        _remoteRiders.Remove(s.key);
-                    }
+                    Unride(s.key); FreeRiders(s.key);
                     _heldBy.Remove(s.key);
                     bool theirs = r.AvailableBytes < 1 || r.GetBool();
-                    HouseLayout.ApplyBy(theirs ? from : HouseLayout.Nobody, s, IsHost);      // the host keeps it in the arrangement and passes it on
+                    Together.Ships.ShipRooms.ToHand = !theirs;      // (somebody took it out of their inventory: it is on its way to their hand)
+                    try { HouseLayout.ApplyBy(theirs ? from : HouseLayout.Nobody, s, IsHost); }      // the host keeps it in the arrangement and passes it on
+                    finally { Together.Ships.ShipRooms.ToHand = false; }
                     return true;
                 }
             }
@@ -351,12 +410,23 @@ namespace Together.Net
             {
                 _heldBy.Remove(k);
                 _carriedTo.Remove(k);
-                if (_remoteRiders.TryGetValue(k, out var riders))
-                {
-                    foreach (var (rp, parent) in riders) if (rp != null) rp.transform.SetParent(parent, true);
-                    _remoteRiders.Remove(k);
-                }
+                FreeRiders(k);
             }
+        }
+
+        /// <summary>What goes along with this thing somebody else has hold of stays where it now is.</summary>
+        public void FreeRiders(string key)
+        {
+            if (key == null || !_remoteRiders.TryGetValue(key, out var riders)) return;
+            foreach (var (p, parent) in riders) if (p != null) p.transform.SetParent(parent, true);
+            _remoteRiders.Remove(key);
+        }
+        /// <summary>This one goes along with nothing anymore (it has been put somewhere itself).</summary>
+        void Unride(string key)
+        {
+            foreach (var riders in _remoteRiders.Values)
+                for (int i = riders.Count - 1; i >= 0; i--)
+                    if (riders[i].p != null && riders[i].p.key == key) { riders[i].p.transform.SetParent(riders[i].parent, true); riders.RemoveAt(i); }
         }
     }
 }

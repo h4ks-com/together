@@ -1,0 +1,328 @@
+{
+ "goods": [
+  {
+   "id": "sea_salt",
+   "name": "Sea salt",
+   "base": 3,
+   "kind": "sack",
+   "size": 1,
+   "people": "Shorefolk",
+   "line": "raked from the pans behind the dunes"
+  },
+  {
+   "id": "apples",
+   "name": "Orchard apples",
+   "base": 4,
+   "kind": "crate_fruit",
+   "size": 1,
+   "people": "Shorefolk",
+   "line": "Orchard Rise reds, packed in straw"
+  },
+  {
+   "id": "flour",
+   "name": "Mill flour",
+   "base": 3.5,
+   "kind": "sack",
+   "size": 1,
+   "people": "Shorefolk",
+   "line": "stone-ground at Mill Hollow"
+  },
+  {
+   "id": "cider",
+   "name": "Barrel cider",
+   "base": 7,
+   "kind": "barrel",
+   "size": 1,
+   "people": "Shorefolk",
+   "line": "last fall's pressing"
+  },
+  {
+   "id": "sailcloth",
+   "name": "Sailcloth",
+   "base": 11,
+   "kind": "bale",
+   "size": 1,
+   "people": "Shorefolk",
+   "line": "tight canvas by the roll"
+  },
+  {
+   "id": "socks",
+   "name": "Wool socks",
+   "base": 12,
+   "kind": "bale",
+   "size": 1,
+   "people": "Lumi",
+   "line": "thick ones, always in pairs. Go warm"
+  },
+  {
+   "id": "cloudberry_jam",
+   "name": "Cloudberry jam",
+   "base": 9,
+   "kind": "crate",
+   "size": 1,
+   "people": "Lumi",
+   "line": "gold in jars, picked on the high bogs"
+  },
+  {
+   "id": "snow_cheese",
+   "name": "Snow cheese",
+   "base": 10,
+   "kind": "crate_round",
+   "size": 1,
+   "people": "Lumi",
+   "line": "wheels aged in an ice cellar"
+  },
+  {
+   "id": "spruce",
+   "name": "Spruce boards",
+   "base": 6,
+   "kind": "timber",
+   "size": 2,
+   "people": "Lumi",
+   "line": "straight, slow-grown, smells of winter"
+  },
+  {
+   "id": "glass",
+   "name": "Blown glass",
+   "base": 22,
+   "kind": "crate_straw",
+   "size": 1,
+   "people": "Zerda",
+   "line": "from the furnaces of Mirra. This side up"
+  },
+  {
+   "id": "spices",
+   "name": "Spices",
+   "base": 26,
+   "kind": "sack_small",
+   "size": 1,
+   "people": "Zerda",
+   "line": "saffron, cumin and red pepper"
+  },
+  {
+   "id": "dates",
+   "name": "Dates",
+   "base": 7,
+   "kind": "crate_fruit",
+   "size": 1,
+   "people": "Zerda",
+   "line": "soft and sweet as toffee"
+  },
+  {
+   "id": "sand_lamps",
+   "name": "Sand lamps",
+   "base": 18,
+   "kind": "crate_straw",
+   "size": 1,
+   "people": "Zerda",
+   "line": "lamps of colored sand glass"
+  },
+  {
+   "id": "cocoa",
+   "name": "Cocoa beans",
+   "base": 14,
+   "kind": "sack",
+   "size": 1,
+   "people": "Ara",
+   "line": "from under the tall trees of the Steam"
+  },
+  {
+   "id": "coffee",
+   "name": "Coffee",
+   "base": 13,
+   "kind": "sack",
+   "size": 1,
+   "people": "Ara",
+   "line": "roasted dark at Pepa Landing"
+  },
+  {
+   "id": "dyes",
+   "name": "Bright dyes",
+   "base": 24,
+   "kind": "barrel_small",
+   "size": 1,
+   "people": "Ara",
+   "line": "colors loud enough for a macaw"
+  },
+  {
+   "id": "bananas",
+   "name": "Bananas",
+   "base": 3.5,
+   "kind": "crate_fruit",
+   "size": 1,
+   "people": "Ara",
+   "line": "sell them before they freckle"
+  },
+  {
+   "id": "stoneware",
+   "name": "Stoneware",
+   "base": 9,
+   "kind": "crate_straw",
+   "size": 1,
+   "people": "Brasa",
+   "line": "fired in the mountain's own heat"
+  },
+  {
+   "id": "copper_pans",
+   "name": "Copper pans",
+   "base": 20,
+   "kind": "crate",
+   "size": 1,
+   "people": "Brasa",
+   "line": "hammered in Dornhal, bright as a sunset"
+  },
+  {
+   "id": "basalt_tiles",
+   "name": "Basalt tiles",
+   "base": 8,
+   "kind": "crate",
+   "size": 2,
+   "people": "Brasa",
+   "line": "black, smooth, and very heavy"
+  },
+  {
+   "id": "oak",
+   "name": "Oak timber",
+   "base": 8,
+   "kind": "timber",
+   "size": 2,
+   "people": "Cerva",
+   "line": "only from trees the wind brought down"
+  },
+  {
+   "id": "honey",
+   "name": "Forest honey",
+   "base": 12,
+   "kind": "barrel_small",
+   "size": 1,
+   "people": "Cerva",
+   "line": "dark, from the Great Wood"
+  },
+  {
+   "id": "mushrooms",
+   "name": "Dried mushrooms",
+   "base": 10,
+   "kind": "sack",
+   "size": 1,
+   "people": "Cerva",
+   "line": "strung and dried in Alderhall"
+  },
+  {
+   "id": "books",
+   "name": "Bound books",
+   "base": 19,
+   "kind": "crate",
+   "size": 1,
+   "people": "Cerva",
+   "line": "leaf-green covers, sewn by hand"
+  },
+  {
+   "id": "rope",
+   "name": "Tarred rope",
+   "base": 6,
+   "kind": "coil",
+   "size": 1,
+   "people": "Lutra",
+   "line": "laid in the long shed at Isel"
+  },
+  {
+   "id": "kelp",
+   "name": "Kelp chips",
+   "base": 4,
+   "kind": "sack",
+   "size": 1,
+   "people": "Lutra",
+   "line": "crisp and salty"
+  },
+  {
+   "id": "pearls",
+   "name": "Pearls",
+   "base": 48,
+   "kind": "chest_small",
+   "size": 1,
+   "people": "Lutra",
+   "line": "found, one at a time, by patient divers"
+  },
+  {
+   "id": "carvings",
+   "name": "Driftwood carvings",
+   "base": 15,
+   "kind": "crate",
+   "size": 1,
+   "people": "Lutra",
+   "line": "every one of them looks like an otter"
+  },
+  {
+   "id": "iron",
+   "name": "Iron bars",
+   "base": 12,
+   "kind": "crate_iron",
+   "size": 2,
+   "people": "Talpa",
+   "line": "from the deep forges of Tockhollow"
+  },
+  {
+   "id": "clockwork",
+   "name": "Clockwork",
+   "base": 34,
+   "kind": "crate",
+   "size": 1,
+   "people": "Talpa",
+   "line": "ticks quietly in the hold"
+  },
+  {
+   "id": "crystals",
+   "name": "Lantern crystals",
+   "base": 40,
+   "kind": "chest_small",
+   "size": 1,
+   "people": "Talpa",
+   "line": "they keep a soft light for years"
+  },
+  {
+   "id": "ginger_beer",
+   "name": "Ginger beer",
+   "base": 6,
+   "kind": "barrel",
+   "size": 1,
+   "people": "Freeport",
+   "line": "brewed at the pirate harbor, fizzy enough to sail on"
+  },
+  {
+   "id": "silk",
+   "name": "Bolts of silk",
+   "base": 38,
+   "kind": "bale",
+   "size": 1,
+   "people": "",
+   "line": "nobody asks where it came from"
+  },
+  {
+   "id": "silver_plate",
+   "name": "Silver plate",
+   "base": 44,
+   "kind": "chest_small",
+   "size": 1,
+   "people": "",
+   "line": "a dinner service for forty"
+  },
+  {
+   "id": "jewelry",
+   "name": "Jewelry",
+   "base": 60,
+   "kind": "chest_small",
+   "size": 1,
+   "people": "",
+   "line": "rings, brooches and one tiny crown"
+  },
+  {
+   "id": "fairy_dust",
+   "name": "Fairy Dust",
+   "base": 180,
+   "kind": "canister",
+   "size": 1,
+   "people": "",
+   "line": "a canister of it. Plug it into your ship, and she flies"
+  }
+ ]
+}

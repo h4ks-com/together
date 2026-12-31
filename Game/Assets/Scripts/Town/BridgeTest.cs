@@ -10,7 +10,7 @@ namespace Together.Town
     /// other end, without ever jumping.</summary>
     public class BridgeTest : MonoBehaviour
     {
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)] static void AheadOfBegin() => Together.GameScene.WhenIn(Begin);
         static void Begin() { if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-tg-bridgetest") >= 0) new GameObject("Bridge test").AddComponent<BridgeTest>(); }
         int _bad;
         void Say(bool ok, string what) { if (!ok) _bad++; Debug.Log("[BridgeTest] " + (ok ? "ok: " : "WRONG: ") + what); }

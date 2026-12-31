@@ -111,6 +111,8 @@ namespace Together.Animals
         /// <summary>Drawn bending (its joints used), or as the stiff piece it was modelled as.</summary>
         public void Show(bool jointed) { if (jointed == _on) return; _on = jointed; _skin.enabled = jointed; _still.enabled = !jointed; }
         public bool Jointed => _on;
+        /// <summary>Not drawn at all (a leg folded away among the feathers of a bird a few dots high), or as it was.</summary>
+        public void Away(bool away) { bool on = _on && !away; if (_skin.enabled != on) _skin.enabled = on; }
 
         /// <summary>Joint i turned this way (in the animal's space: no turn is how it was modelled). Turning a joint
         /// carries every joint beyond it, so say them from the root outwards.</summary>

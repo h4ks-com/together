@@ -40,6 +40,7 @@ namespace Together.Build
     /// shopping in it stays where it was let go of; once it is empty and left standing by the bay with nobody beside
     /// it, it goes back in the row by itself.
     /// </summary>
+    [DefaultExecutionOrder(-20)]      // (where the cart is, before the hands on its bar are posed)
     public class ShopTrolley : MonoBehaviour, IUsable, IWorded
     {
         public static readonly List<ShopTrolley> All = new List<ShopTrolley>();
@@ -56,6 +57,8 @@ namespace Together.Build
         readonly List<(Placed p, Vector3 pos, Quaternion rot)> _riders = new List<(Placed, Vector3, Quaternion)>();
         readonly List<GameObject> _unpaid = new List<GameObject>();
         readonly List<Collider> _off = new List<Collider>();
+
+        static readonly RaycastHit[] _under = new RaycastHit[24]; Vector3 _cartV, _cartTurn, _myV, _myAt; int _pushed = -9;
 
         void Awake()
         {
@@ -87,7 +90,7 @@ namespace Together.Build
 
         public void Push()
         {
-            Mine = this;
+            Mine = this; if (_gliding) { transform.SetPositionAndRotation(_heardAt, _heardRot); Ride(true); _gliding = false; }
             Gather();
             _off.Clear();
             foreach (var c in GetComponentsInChildren<Collider>()) if (c.enabled) { c.enabled = false; _off.Add(c); }
@@ -125,6 +128,7 @@ namespace Together.Build
 
         void Update()
         {
+            using var tookHere = Hitches.Took("shopping carts");
             // an empty trolley left standing by the bay (or just inside the door), with nobody beside it, goes back in
             // the row by itself (the game that decides does it, for everyone)
             if (Mine == this || !Kitchen.Decides || Time.time < _parkCheckAt) return;
@@ -200,9 +204,76 @@ namespace Together.Build
             _unpaid.Clear();
         }
 
+        // Somebody else is pushing it: its place is heard four times a second, and it is shown going from one to the next, a moment later, with what is in it.
+        readonly Moving.NetGlide _far = new Moving.NetGlide(0.25f); readonly List<(Placed p, Vector3 pos, Quaternion rot, Vector3 put)> _load = new List<(Placed, Vector3, Quaternion, Vector3)>();
+        Vector3 _seenAt, _heardAt; Quaternion _seenRot = Quaternion.identity, _heardRot = Quaternion.identity; float _heardWhen, _loadAt; bool _known, _gliding;
+        void Farther()
+        {
+            var at = transform.position; var rot = transform.rotation; float now = Time.time;
+            Hold(null);
+            if (!_known) { _known = true; _seenAt = _heardAt = at; _seenRot = _heardRot = rot; return; }
+            if ((at - _seenAt).sqrMagnitude > 1e-8f || Quaternion.Angle(rot, _seenRot) > 0.02f)
+            {
+                _rolled = now;
+                // (moved every frame, it is pushed in this very game, by one of the shop's people: it goes smoothly as it is)
+                bool here = Time.frameCount - _newsFrame <= 1; _newsFrame = Time.frameCount; if (here) { _hereTill = now + 0.6f; if (_gliding) { _gliding = false; _load.Clear(); } } if (now < _hereTill) { _seenAt = at; _seenRot = rot; return; }
+                bool far = (at - _seenAt).sqrMagnitude > 9f;
+                if (!_gliding) { _far.Forget(); _load.Clear(); if (!far) { _far.Hear(_seenAt, _seenRot.eulerAngles.y, now - 0.3f); _gliding = true; } }
+                _far.Hear(at, rot.eulerAngles.y, now, 3f); _heardAt = at; _heardRot = rot; _heardWhen = now;
+                if (_gliding && now > _loadAt) { _loadAt = now + 1.5f; Loaded(); }
+            }
+            if (!_gliding) { _seenAt = at; _seenRot = rot; return; }
+            if (now - _heardWhen > 0.9f) { transform.SetPositionAndRotation(_heardAt, _heardRot); Ride(true); _gliding = false; _loadAt = 0; _seenAt = transform.position; _seenRot = transform.rotation; return; }      // (it stands where it was left)
+            _far.Behind(now, Time.deltaTime, out var p, out float yaw); transform.SetPositionAndRotation(p, Quaternion.Euler(0, yaw, 0)); _seenAt = transform.position; _seenRot = transform.rotation; Ride(false);
+        }
+        int _newsFrame = -9; float _hereTill, _rolled = -9f, _lookAt; Vector3 _bar; Avatars.AvatarBody _pusher;
+        /// <summary>Whoever is behind it as it rolls has both hands on its bar and pushes: me, or (null) whoever stands there.</summary>
+        void Hold(Avatars.AvatarBody who)
+        {
+            if (who == null)
+            {
+                if (Time.time - _rolled > 0.8f || NetGame.Headless) { _pusher = null; return; } var f = Quaternion.Euler(0, _ownYaw, 0) * Vector3.forward; f = transform.rotation * f;
+                bool Behind(Avatars.AvatarBody b) { if (b == null || !b.gameObject.activeInHierarchy) return false; var o = transform.position - b.transform.position; float up = o.y; o.y = 0; float l = o.magnitude; return l > 0.5f && l < 1.75f && Mathf.Abs(up) < 0.6f && Vector3.Dot(o / l, f) > 0.8f && Vector3.Dot(b.Stands * Vector3.forward, f) > 0.6f; }
+                if (!Behind(_pusher)) { _pusher = null; if (Time.time < _lookAt) return; _lookAt = Time.time + 0.2f; foreach (var b in Avatars.AvatarBody.All) if (Behind(b)) { _pusher = b; break; } } who = _pusher; if (who == null) return;
+            }
+            if (_bar == Vector3.zero)
+            {
+                var ahead = Quaternion.Euler(0, _ownYaw, 0) * Vector3.forward; _bar = -ahead * 0.42f + Vector3.up * 0.98f; float far = -9f, top = 0; var back = Quaternion.Inverse(transform.rotation);
+                foreach (var r in GetComponentsInChildren<MeshFilter>()) { if (r.sharedMesh == null) continue; var b = r.sharedMesh.bounds; for (int i = 0; i < 8; i++) { var c = b.center + Vector3.Scale(b.extents, new Vector3((i & 1) == 0 ? -1 : 1, (i & 2) == 0 ? -1 : 1, (i & 4) == 0 ? -1 : 1)); var p = back * (r.transform.TransformPoint(c) - transform.position); far = Mathf.Max(far, -Vector3.Dot(p, ahead)); top = Mathf.Max(top, p.y); } }
+                if (far > 0.2f && far < 0.8f && top > 0.7f && top < 1.3f) _bar = -ahead * (far - 0.02f) + Vector3.up * (top - 0.02f);
+            }
+            var mid = transform.position + transform.rotation * _bar; var side = who.Stands * Vector3.right * 0.19f; float full = Mathf.Clamp01((_riders.Count + _load.Count + _unpaid.Count * 0.3f) / 8f); who.Push(mid - side, mid + side, full);
+        }
+        /// <summary>What lies in it, by where it and the cart were last heard to be.</summary>
+        void Loaded()
+        {
+            var back = Quaternion.Inverse(_heardRot); var b = _basket; b.Expand(new Vector3(0.12f, 0.4f, 0.12f)); float size = Mathf.Max(0.01f, transform.lossyScale.x);
+            foreach (var p in Placed.All.Values)
+            {
+                if (p == null || p == _placed || p.catalogueId == "sm_trolley" || (p.transform.position - _heardAt).sqrMagnitude > 4f || !p.gameObject.activeInHierarchy) continue; bool had = false; for (int i = 0; i < _load.Count && !had; i++) had = _load[i].p == p; if (had) continue;
+                var l = back * (p.transform.position - _heardAt) / size; if (b.Contains(l)) _load.Add((p, l * size, back * p.transform.rotation, p.transform.position));
+            }
+        }
+        void Ride(bool last)
+        {
+            for (int i = _load.Count - 1; i >= 0; i--)
+            {
+                var (p, l, r, put) = _load[i]; if (p == null || !p.gameObject.activeInHierarchy) { _load.RemoveAt(i); continue; }
+                if ((p.transform.position - put).sqrMagnitude > 1e-6f)
+                {
+                    // (heard of again: in the cart still, or taken out of it)
+                    var now = Quaternion.Inverse(_heardRot) * (p.transform.position - _heardAt); if ((now - l).sqrMagnitude > 0.02f) { _load.RemoveAt(i); continue; }
+                }
+                var to = transform.position + transform.rotation * l; p.transform.SetPositionAndRotation(to, transform.rotation * r); _load[i] = (p, l, r, p.transform.position);
+            }
+            if (last) _load.Clear();
+        }
+
         void LateUpdate()
         {
-            if (Mine != this) return;
+            using var tookHere = Hitches.Took("shopping carts");
+            if (Mine != this) { Farther(); return; }
+            _known = _gliding = false;
             if (_placed == null || !gameObject.activeInHierarchy) { Mine = null; return; }
             var me = Together.Media.Radio.LocalPlayer();
             if (me == null) return;
@@ -211,15 +282,21 @@ namespace Together.Build
             var want = me.transform.position + fwd * (0.55f + _basket.size.z / 2f + 0.25f);
             // on the floor under it (whatever is there that is not the trolley or its load)
             float y = me.transform.position.y;
-            foreach (var hit in Physics.RaycastAll(want + Vector3.up * 0.8f, Vector3.down, 2.5f, ~0, QueryTriggerInteraction.Ignore).OrderBy(h => h.distance))
+            int hits = Physics.RaycastNonAlloc(want + Vector3.up * 0.8f, Vector3.down, _under, 2.5f, ~0, QueryTriggerInteraction.Ignore); float near = float.MaxValue;
+            for (int i = 0; i < hits; i++)
             {
-                if (hit.collider.transform.IsChildOf(transform) || _riders.Any(r => r.p != null && hit.collider.transform.IsChildOf(r.p.transform))) continue;
-                if (hit.collider.GetComponentInParent<FirstPersonController>() != null) continue;
-                y = hit.point.y; break;
+                var hit = _under[i]; var ht = hit.collider.transform; if (hit.distance >= near || ht.IsChildOf(transform)) continue; bool load = false;
+                for (int j = 0; j < _riders.Count && !load; j++) load = _riders[j].p != null && ht.IsChildOf(_riders[j].p.transform);
+                if (load || hit.collider.GetComponentInParent<FirstPersonController>() != null) continue;
+                near = hit.distance; y = hit.point.y;
             }
             want.y = y;
             var rot = Quaternion.Euler(0, yaw - _ownYaw, 0);
-            transform.SetPositionAndRotation(Vector3.Lerp(transform.position, want, 1f - Mathf.Exp(-14f * Time.deltaTime)), Quaternion.Slerp(transform.rotation, rot, 1f - Mathf.Exp(-10f * Time.deltaTime)));
+            // it has a weight: it keeps up with me going straight, comes round a moment after me, and rolls on a hand's breadth when I stop
+            float dt = Time.deltaTime; var body = me.transform.position; if (_pushed != Time.frameCount - 1) { _cartV = Vector3.zero; _cartTurn = Vector3.zero; _myV = Vector3.zero; _myAt = body; }
+            _pushed = Time.frameCount; if (dt > 0) { var v = (body - _myAt) / dt; v.y = 0; if (v.sqrMagnitude > 200f) v = Vector3.zero; _myV = Vector3.Lerp(_myV, v, 1f - Mathf.Exp(-10f * dt)); } _myAt = body;
+            if ((transform.position - want).sqrMagnitude > 16f) { transform.position = want; _cartV = Vector3.zero; }
+            transform.SetPositionAndRotation(Moving.Follow.To(transform.position, want, _myV, ref _cartV, 2.6f, 0.8f, dt), Moving.Springs.To(transform.rotation, rot, ref _cartTurn, 1.9f, 0.75f, dt));
             if (_gatherUntil > 0 && Time.time > _gatherAt)
             {
                 Gather();
@@ -232,6 +309,7 @@ namespace Together.Build
                 if (p == null) { _riders.RemoveAt(i); continue; }
                 p.transform.SetPositionAndRotation(transform.TransformPoint(lp), transform.rotation * lr);
             }
+            if (NetGame.Instance != null && NetGame.Instance.MyBody != null) Hold(NetGame.Instance.MyBody);
             if (Time.time > _sendAt) { _sendAt = Time.time + 0.25f; Send(); }
         }
 
@@ -262,6 +340,7 @@ namespace Together.Build
 
         void Update()
         {
+            using var tookHere = Hitches.Took("shopping carts");
             if (_o == null || Time.time < _next) return;
             _next = Time.time + 0.15f;
             var floor = ShopFloor.Current;

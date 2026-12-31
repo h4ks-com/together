@@ -28,6 +28,7 @@ namespace Together.World
                 F("wild_strawberries", "wild strawberries", "fruit", "pea", 2, "#D82A36", "#B02030", 12, "r", "strawberry", 1.5f);
                 F("cloudberries", "cloudberries", "fruit", "pea", 2, "#F0A03A", "#D8862A", 14, "r", null, 2.5f);
                 F("prickly_pear", "prickly pear", "fruit", "chunk", 1, "#C8306A", "#A82458", 15, "cr");
+                F("plum", "plums", "fruit", "chunk", 2, "#7A4A8A", "#8A2E4E", 18, "cr");
                 F("dates", "dates", "fruit", "chunk", 3, "#7A4A22", "#6A3C1A", 20, "cr");
                 F("cocoa_pod", "cocoa pod", "fruit", "chunk", 2, "#F2E6D8", "#7A4A2A", 40, "c", "cocoa", 2f);
                 F("coconut", "coconut", "fruit", "chunk", 3, "#FBF8F0", "#E8D8B8", 20, "cr", "desiccated_coconut", 1.5f);
@@ -39,6 +40,9 @@ namespace Together.World
                 F("morels", "morels", "veg", "chunk", 2, "#B89A6A", "#8A6A40", 35, "c", "mushroom", 3f);
                 F("samphire", "samphire", "veg", "strand", 2, "#6E9A4A", "#5E8A3A", 12, "crt");
                 F("kelp", "kelp", "veg", "slice", 2, "#5A5A2A", "#3E5A2E", 30, "ct");
+                // (what the market under the sea has to eat)
+                F("sea_grapes", "sea grapes", "veg", "pea", 2, "#7FB04A", "#6A9A3E", 10, "re", null, 2.4f);
+                F("kelp_chips", "kelp chips", "snack", "leaf", 3, "#3F6A3A", "#345A30", 6, "re", null, 1.9f);
                 F("watercress", "watercress", "veg", "leaf", 2, "#3E8A3A", "#357A34", 8, "crt");
                 F("cockles", "cockles", "fish", "chunk", 2, "#F0C89A", "#E8A86A", 25, "t");
                 F("ember_pepper", "ember pepper", "veg", "herb", 3, "#E8541A", "#B8380E", 8, "cs", "chilli", 1.5f);

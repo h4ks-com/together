@@ -1,0 +1,276 @@
+fileFormatVersion: 2
+guid: ee54fa6f03d1e664986e32215df0c5a9
+ModelImporter:
+  serializedVersion: 24300
+  internalIDToNameTable: []
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: fabric_land_rope1
+    second: {fileID: 2100000, guid: 8bbfb63aa9525174e84488fa33037b4d, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: glass_land_pane3
+    second: {fileID: 2100000, guid: 5acd978550e6d1e4699b625ed3c76a01, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: metal_land_iron2
+    second: {fileID: 2100000, guid: 86216bb174e999249838cdc7432ffb53, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: plant_land_moss1
+    second: {fileID: 2100000, guid: e16687221eeafcd4d8b7a49c9d3b622f, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: plant_land_moss2
+    second: {fileID: 2100000, guid: e4a7a87188942624d8457da246f49cb1, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: plant_land_moss3
+    second: {fileID: 2100000, guid: c8a8e1d8b2f09e44b9bf823dc941ebdf, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: stone_land_brickdark1
+    second: {fileID: 2100000, guid: 69ecd738865ad62489f9bb8bddfcc172, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: stone_land_flint1
+    second: {fileID: 2100000, guid: ca9fd525adc77d248a097215d2c2a8cb, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: stone_land_flint2
+    second: {fileID: 2100000, guid: 246ea814be3c8454daee736e42e30836, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: stone_land_flint3
+    second: {fileID: 2100000, guid: 9d1ab80c9fac53d4eab5f99f2ceda379, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: stone_land_flint4
+    second: {fileID: 2100000, guid: 6ffe4ef2a4d7d5f438866e0e2ef0081a, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: stone_land_flint5
+    second: {fileID: 2100000, guid: 0c5d9fd003a6fd44dba8d44fd803805e, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: stone_land_flint6
+    second: {fileID: 2100000, guid: 59012b15571ece143a40c336d8a74575, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: stone_land_mortar1
+    second: {fileID: 2100000, guid: 64d77b0bef0d67345a27a5364cc6c4fe, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: stone_land_slab1
+    second: {fileID: 2100000, guid: 6e86a2211603c2f4991a762a1f2dc734, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: stone_land_slab2
+    second: {fileID: 2100000, guid: e9cfc446b2c5cc749840004c8d1310d3, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: stone_land_slab3
+    second: {fileID: 2100000, guid: c0ad54152b9291143abcc13dc5f9ef9f, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: stone_land_slab4
+    second: {fileID: 2100000, guid: ee3b30a9b49c82347bab60afd1045a0b, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: stone_land_tile1
+    second: {fileID: 2100000, guid: 861b4979c8303434c83e2af8eabb8e27, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: stone_land_tile2
+    second: {fileID: 2100000, guid: 4948d2bc6ea77b4499829137e230c963, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: stone_land_tile3
+    second: {fileID: 2100000, guid: b46ded990d255ed4f9746b0e2d3f5fe4, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: stone_land_tile4
+    second: {fileID: 2100000, guid: 2257e472da0b66544bc9fe47d98546bf, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: stone_land_tile5
+    second: {fileID: 2100000, guid: 4c2207967a7deaa43b6483a597bb6f57, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: wood_land_dark2
+    second: {fileID: 2100000, guid: e088763f10018104ba8212c5055890de, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: wood_land_dark4
+    second: {fileID: 2100000, guid: 6aa6c2dbcc064f74686793edb0414e3d, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: wood_land_oak1
+    second: {fileID: 2100000, guid: 0dd5c4c528df5c44dad5643466fadab2, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: wood_land_oak2
+    second: {fileID: 2100000, guid: 11a9f9cfc9a00364ca911dc60ced1275, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: wood_land_oak3
+    second: {fileID: 2100000, guid: f491392b39429d740b62f574cf8a28e6, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: wood_land_oak4
+    second: {fileID: 2100000, guid: c28f039b38d82a748af083554ceb17e8, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: wood_land_plank1
+    second: {fileID: 2100000, guid: a1fdb8e2b1d0b8b48b887ec1ac8f7de4, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: wood_land_plank2
+    second: {fileID: 2100000, guid: d13b784162e81924aad61ff7b13e6195, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: wood_land_plank3
+    second: {fileID: 2100000, guid: d636c03756a91fb43bce440508810563, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: wood_land_plank4
+    second: {fileID: 2100000, guid: 23d6a99c41779a34a80d1c37e35e3aa6, type: 2}
+  materials:
+    materialImportMode: 1
+    materialName: 0
+    materialSearch: 1
+    materialLocation: 1
+    searchTexturesGlobally: 0
+  animations:
+    legacyGenerateAnimations: 4
+    bakeSimulation: 0
+    resampleCurves: 1
+    optimizeGameObjects: 0
+    removeConstantScaleCurves: 0
+    motionNodeName: 
+    animationImportErrors: 
+    animationImportWarnings: 
+    animationRetargetingWarnings: 
+    animationDoRetargetingWarnings: 0
+    importAnimatedCustomProperties: 0
+    importConstraints: 0
+    animationCompression: 1
+    animationRotationError: 0.5
+    animationPositionError: 0.5
+    animationScaleError: 0.5
+    animationWrapMode: 0
+    extraExposedTransformPaths: []
+    extraUserProperties: []
+    clipAnimations: []
+    isReadable: 1
+  meshes:
+    lODScreenPercentages: []
+    globalScale: 1
+    meshCompression: 0
+    addColliders: 0
+    useSRGBMaterialColor: 1
+    sortHierarchyByName: 1
+    importPhysicalCameras: 1
+    importVisibility: 1
+    importBlendShapes: 1
+    importCameras: 0
+    importLights: 0
+    nodeNameCollisionStrategy: 1
+    fileIdsGeneration: 2
+    swapUVChannels: 0
+    generateSecondaryUV: 0
+    useFileUnits: 1
+    keepQuads: 0
+    weldVertices: 1
+    bakeAxisConversion: 0
+    preserveHierarchy: 0
+    skinWeightsMode: 0
+    maxBonesPerVertex: 4
+    minBoneWeight: 0.001
+    optimizeBones: 1
+    generateMeshLods: 0
+    meshLodGenerationFlags: 0
+    maximumMeshLod: -1
+    meshOptimizationFlags: -1
+    indexFormat: 0
+    secondaryUVAngleDistortion: 8
+    secondaryUVAreaDistortion: 15.000001
+    secondaryUVHardAngle: 88
+    secondaryUVMarginMethod: 1
+    secondaryUVMinLightmapResolution: 40
+    secondaryUVMinObjectScale: 1
+    secondaryUVPackMargin: 4
+    useFileScale: 1
+    strictVertexDataChecks: 0
+  tangentSpace:
+    normalSmoothAngle: 60
+    normalImportMode: 0
+    tangentImportMode: 3
+    normalCalculationMode: 4
+    legacyComputeAllNormalsFromSmoothingGroupsWhenMeshHasBlendShapes: 0
+    blendShapeNormalImportMode: 1
+    normalSmoothingSource: 0
+  referencedClips: []
+  importAnimation: 0
+  humanDescription:
+    serializedVersion: 3
+    human: []
+    skeleton: []
+    armTwist: 0.5
+    foreArmTwist: 0.5
+    upperLegTwist: 0.5
+    legTwist: 0.5
+    armStretch: 0.05
+    legStretch: 0.05
+    feetSpacing: 0
+    globalScale: 1
+    rootMotionBoneName: 
+    hasTranslationDoF: 0
+    hasExtraRoot: 0
+    skeletonHasParents: 1
+  lastHumanDescriptionAvatarSource: {instanceID: 0}
+  autoGenerateAvatarMappingIfUnspecified: 1
+  animationType: 0
+  humanoidOversampling: 1
+  avatarSetup: 0
+  addHumanoidExtraRootOnlyWhenUsingAvatar: 1
+  importBlendShapeDeformPercent: 1
+  remapMaterialsIfMaterialImportModeIsNone: 0
+  additionalBone: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

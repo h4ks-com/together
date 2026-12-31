@@ -70,7 +70,7 @@ namespace Together.Media
             _seen = "";
             var mine = transform.parent != null ? transform.parent : transform;
             Hearing.Through(from, d / dist, dist - 0.15f, mine, out _seen);
-            // (the same count as decides whether words said here are heard there: sound and words agree)
+            // (the same count as decides whetthe wish said here are heard there: sound and words agree)
             return Hearing.Walls(from, to, mine);
         }
 

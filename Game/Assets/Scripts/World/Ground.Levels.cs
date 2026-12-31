@@ -11,7 +11,7 @@ namespace Together.World
     /// pieces are shown (Ground.Split). Worked out exactly, from every height under a piece (the two are flat between them),
     /// in blocks of 256 by 256 squares: a piece of up to a block's size from its own squares, a larger one as the worst of
     /// its blocks. For the big land that is 420 million heights, so it is worked out once, when the land is made
-    /// (-tg-landbake, Town/LandBake.cs), and kept beside it (Resources/World/levels); the island's blocks are worked out when
+    /// (-tg-landbake: Art/world/bake_levels.sh), and kept beside it (Resources/World/levels); the island's blocks are worked out when
     /// the game starts, and again wherever something is built. Kept ones that are of another land than this are not used.
     /// </summary>
     public partial class Ground
@@ -118,6 +118,10 @@ namespace Together.World
         static byte[] _kept;
         /// <summary>The kept ones read (on the main thread, before the island's ground is taken).</summary>
         public static void LoadKept() { if (!BigLand.There) return; var t = Resources.Load<TextAsset>("World/levels"); if (t != null) { _kept = t.bytes; Resources.UnloadAsset(t); } }
+
+        /// <summary>For the build: which land the kept ones are of (0: there are none). If it isn't BigLand.Stamp every game works
+        /// them all out again each time it starts: twenty seconds and more on every core, with the game standing still.</summary>
+        public static uint KeptLand { get { var t = Resources.Load<TextAsset>("World/levels"); var b = t != null ? t.bytes : null; return b == null || b.Length < KeptHead || BitConverter.ToUInt32(b, 0) != KeptMark ? 0 : BitConverter.ToUInt32(b, 4); } }
 
         // (lows rounded down and highs up to 2 cm, errors up to a millimetre: never less than they are)
         static ushort Down(float y) => (ushort)Mathf.Clamp(Mathf.FloorToInt((y + 80f) / 0.02f), 0, 65535);

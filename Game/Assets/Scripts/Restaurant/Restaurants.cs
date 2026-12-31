@@ -31,7 +31,7 @@ namespace Together.Restaurant
             if (Testing) HouseLayout.SaveEnabled = false;      // a test never reads or writes anyone's street, house or bank
         }
 
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)] static void AheadOfBoot() => Together.GameScene.WhenIn(Boot);
         static void Boot()
         {
             if (Instance != null) return;
@@ -82,6 +82,7 @@ namespace Together.Restaurant
 
         void Update()
         {
+            using var tookHere = Hitches.Took("restaurants");
             if (_net == null && NetGame.Instance != null)
             {
                 _net = NetGame.Instance;

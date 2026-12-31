@@ -1,0 +1,184 @@
+{
+ "name": "cross_bay_canopy",
+ "axes": "Blender: +y along the tracks, +x right, +z up, rail top z = 0. Unity after import: (x, z, y), +z along the tracks.",
+ "platform_top": 1.25,
+ "ground": -0.35,
+ "triangles": 42476,
+ "triangles_mid": 9964,
+ "box": [
+  [
+   -9.24,
+   -6.05,
+   1.25
+  ],
+  [
+   9.24,
+   6.05,
+   10.91
+  ]
+ ],
+ "parts": {
+  "cross_bay_canopy_ribs": {
+   "origin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "parent": null,
+   "triangles": 24408
+  },
+  "cross_bay_canopy_roof": {
+   "origin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "parent": null,
+   "triangles": 18068
+  }
+ },
+ "marks": {
+  "light_La": {
+   "at": [
+    -7.93,
+    -3.0,
+    4.55
+   ],
+   "yaw": 0.0,
+   "parent": null
+  },
+  "light_Lb": {
+   "at": [
+    -7.93,
+    3.0,
+    4.55
+   ],
+   "yaw": 0.0,
+   "parent": null
+  },
+  "light_Ra": {
+   "at": [
+    7.93,
+    -3.0,
+    4.55
+   ],
+   "yaw": 0.0,
+   "parent": null
+  },
+  "light_Rb": {
+   "at": [
+    7.93,
+    3.0,
+    4.55
+   ],
+   "yaw": 0.0,
+   "parent": null
+  }
+ },
+ "materials": {
+  "great_iron": {
+   "color": "#5B2348",
+   "rough": 0.5,
+   "metal": 0,
+   "glow": 0
+  },
+  "great_cream": {
+   "color": "#F3E6C8",
+   "rough": 0.55,
+   "metal": 0,
+   "glow": 0
+  },
+  "great_brass": {
+   "color": "#D9AE55",
+   "rough": 0.42,
+   "metal": 1,
+   "glow": 0
+  },
+  "great_glass": {
+   "color": "#CFE6EE",
+   "rough": 0.15,
+   "metal": 0,
+   "glow": 0,
+   "alpha": 0.28
+  },
+  "great_lead": {
+   "color": "#7C7584",
+   "rough": 0.75,
+   "metal": 0,
+   "glow": 0
+  },
+  "great_lamp": {
+   "color": "#FFF1C2",
+   "rough": 0.5,
+   "metal": 0,
+   "glow": 2.5
+  }
+ },
+ "colliders": [
+  [
+   -8.7513,
+   -3.2013,
+   1.25,
+   -8.3488,
+   -2.7987,
+   1.87
+  ],
+  [
+   -8.665,
+   -3.115,
+   1.87,
+   -8.435,
+   -2.885,
+   5.45
+  ],
+  [
+   -8.7513,
+   2.7987,
+   1.25,
+   -8.3488,
+   3.2013,
+   1.87
+  ],
+  [
+   -8.665,
+   2.885,
+   1.87,
+   -8.435,
+   3.115,
+   5.45
+  ],
+  [
+   8.3488,
+   -3.2013,
+   1.25,
+   8.7513,
+   -2.7987,
+   1.87
+  ],
+  [
+   8.435,
+   -3.115,
+   1.87,
+   8.665,
+   -2.885,
+   5.45
+  ],
+  [
+   8.3488,
+   2.7987,
+   1.25,
+   8.7513,
+   3.2013,
+   1.87
+  ],
+  [
+   8.435,
+   2.885,
+   1.87,
+   8.665,
+   3.115,
+   5.45
+  ]
+ ],
+ "part_colliders": {}
+}

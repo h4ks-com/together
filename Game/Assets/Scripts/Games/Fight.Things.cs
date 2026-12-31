@@ -15,6 +15,7 @@ namespace Together.Games
     public class FlagCloth : MonoBehaviour
     {
         Mesh _mesh; Vector3[] _rest, _now;
+        float _gust = 0.4f, _ran;
         const int NX = 10, NY = 6;
         public const float Wide = 0.9f, High = 0.55f;
 
@@ -46,13 +47,15 @@ namespace Together.Games
 
         void Update()
         {
+            using var tookHere = Hitches.Took("games");
             if (_mesh == null || NetGame.Headless) return;
-            float t = Time.time;
+            // (the wind that goes through the grass: in a gust it stands out and runs quicker, in a lull it hangs and only stirs)
+            float g = Together.World.Winds.At(transform.position.x, transform.position.z); _gust = Mathf.Lerp(_gust, g, 1f - Mathf.Exp(-1.5f * Time.deltaTime)); _ran = (_ran + Time.deltaTime * (0.45f + 0.65f * _gust)) % 628.3185f; float t = _ran, wave = 0.45f + 0.75f * _gust, sag = 0.30f * (1f - _gust);
             for (int i = 0; i < _rest.Length; i++)
             {
                 var p = _rest[i]; float along = p.x / Wide;
-                p.z = Mathf.Sin(p.x * 7f - t * 5.2f + p.y * 2f) * 0.07f * along + Mathf.Sin(p.x * 3.1f - t * 3.1f) * 0.05f * along;
-                p.y += Mathf.Sin(p.x * 5f - t * 4.1f) * 0.025f * along - 0.06f * along * along;
+                p.z = (Mathf.Sin(p.x * 7f - t * 5.2f + p.y * 2f) * 0.07f + Mathf.Sin(p.x * 3.1f - t * 3.1f) * 0.05f) * along * wave;
+                p.y += Mathf.Sin(p.x * 5f - t * 4.1f) * 0.025f * along * wave - (0.06f + sag) * along * along; p.x *= 1f - 0.35f * sag * along;
                 _now[i] = p;
             }
             _mesh.vertices = _now; _mesh.RecalculateNormals(); _mesh.RecalculateBounds();

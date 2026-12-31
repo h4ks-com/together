@@ -14,7 +14,7 @@ namespace Together.Town
         int _bad, _errors; readonly HashSet<string> _said = new HashSet<string>();
         void Say(bool ok, string what) { if (!ok) _bad++; Debug.Log("[HouseTest] " + (ok ? "ok: " : "WRONG: ") + what); }
         static bool Arg(string a) => System.Array.IndexOf(System.Environment.GetCommandLineArgs(), a) >= 0;
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)] static void AheadOfBegin() => Together.GameScene.WhenIn(Begin);
         static void Begin() { if (Arg("-tg-housetest")) new GameObject("House test").AddComponent<HouseTest>(); }
         void Heard(string a, string b, LogType t) { if (t == LogType.Log || a.StartsWith("[HouseTest]")) return; bool mine = a.Contains("[Town]") || a.Contains("[Street] no model") || b.Contains("Together.Town"); if (t == LogType.Warning && !mine) return; _errors++; string s = a.Length > 160 ? a.Substring(0, 160) : a; if (_said.Add(s) && _said.Count < 14) Debug.Log($"[HouseTest] heard ({t}): {s} | {b.Split('\n').FirstOrDefault(x => x.Contains("Together."))}"); }
 

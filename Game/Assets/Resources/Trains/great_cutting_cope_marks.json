@@ -1,0 +1,77 @@
+{
+ "name": "great_cutting_cope",
+ "axes": "Blender: +y along the tracks, +x right, +z up, rail top z = 0. Unity after import: (x, z, y), +z along the tracks.",
+ "platform_top": 1.25,
+ "ground": -0.35,
+ "triangles": 4824,
+ "triangles_mid": 524,
+ "box": [
+  [
+   -0.13,
+   -5.052,
+   0.0
+  ],
+  [
+   1.03,
+   5.052,
+   1.575
+  ]
+ ],
+ "place": "right wall: x = 5.0, not turned; left wall: x = -5.0, turned 180",
+ "parts": {
+  "great_cutting_cope_body": {
+   "origin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "parent": null,
+   "triangles": 4824
+  }
+ },
+ "marks": {},
+ "materials": {
+  "great_trim": {
+   "color": "#EADBBE",
+   "rough": 0.8,
+   "metal": 0,
+   "glow": 0
+  },
+  "great_coping": {
+   "color": "#DCD1BC",
+   "rough": 0.85,
+   "metal": 0,
+   "glow": 0
+  },
+  "great_iron": {
+   "color": "#5B2348",
+   "rough": 0.5,
+   "metal": 0,
+   "glow": 0
+  },
+  "great_brass": {
+   "color": "#D9AE55",
+   "rough": 0.42,
+   "metal": 1,
+   "glow": 0
+  }
+ },
+ "colliders": [
+  [
+   -0.05,
+   -5,
+   0,
+   0.98,
+   5,
+   0.32
+  ],
+  [
+   0.4,
+   -5,
+   0.32,
+   0.5,
+   5,
+   1.42
+  ]
+ ]
+}

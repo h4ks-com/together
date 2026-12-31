@@ -163,6 +163,7 @@ namespace Together.Fly
         }
         void Update()
         {
+            using var tookHere = Hitches.Took("flying things");
             _t += Time.deltaTime; float u = _t / _for; if (u >= 1) { Destroy(gameObject); return; }
             float R = _big * (1f - Mathf.Pow(1f - u, 2.6f)) + 0.2f, w = _big * 0.16f * (1f - u) + 0.02f;
             var v = new Vector3[(N + 1) * 2]; var n = new Vector3[v.Length]; var uv = new Vector2[v.Length]; var off = new Vector2[v.Length]; var c = new Color[v.Length]; var t = new int[N * 6]; var col = _c; col.a = 0.75f * (1f - u);

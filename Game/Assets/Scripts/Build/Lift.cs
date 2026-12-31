@@ -658,6 +658,7 @@ namespace Together.Build
 
         void Update()
         {
+            using var tookHere = Hitches.Took("elevators");
             if (plan == null || _y == null) return;
             double now = Craft.Now;
             float dt = Time.deltaTime;
@@ -717,6 +718,7 @@ namespace Together.Build
         /// <summary>Remote people in the car are drawn standing on its floor (what they send comes a moment late).</summary>
         void LateUpdate()
         {
+            using var tookHere = Hitches.Took("elevators");
             if (!_run) return;
             var net = NetGame.Instance;
             if (net == null) return;

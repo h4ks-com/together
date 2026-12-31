@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using Newtonsoft.Json;
 using Together.Build;
 using UnityEngine;
 
@@ -18,19 +19,30 @@ namespace Together.Town
         /// <summary>Nothing of the town comes in here: our street and its fields.</summary>
         public static readonly PlanDoc.Rect4 Keep = new PlanDoc.Rect4(-150, -180, 200, 140);
 
-        public enum Style { old, deco, canal, port, tall, church }
+        public enum Style { old, deco, canal, port, tall, church, shore }
         public enum Cover { Flag, Cobble, Sand, Grass, None }
 
         public class Building
         {
+            /// <summary>Nobody lives in it: no light, no fire (Town.Evening).</summary>
+            [JsonIgnore] public bool cold;
             public string id; public Style style; public float x, y, ang;      // the middle, and which way its front looks (degrees on the map, 0 east)
             public int w = 3, d = 3, floors = 3, wall, accent, seed; public bool shop;
-            public float W => w * 3f; public float D => d * 3f;
+            /// <summary>The houses of the big land's towns (style shore: ShoreHouse) are no two alike: which kind it is, its own length and depth in
+            /// meters, how high its eaves are and how much its roof rises over them (0: what is usual for its kind), what is on its roof (0 tiles,
+            /// 1 thatch, 2 old thatch), which form of its kind, and what is sold in it (0: whatever its seed says).</summary>
+            [JsonProperty(DefaultValueHandling = DefaultValueHandling.Ignore)] public string kind; [JsonProperty(DefaultValueHandling = DefaultValueHandling.Ignore)] public float l, t, hi, pitch; [JsonProperty(DefaultValueHandling = DefaultValueHandling.Ignore)] public int roof, form, trade;
+            /// <summary>The year its village lives in (0: as long ago as can be): what is painted, laid, glazed and hung on it goes by that (ShoreHouse.Era.cs).</summary>
+            [JsonProperty(DefaultValueHandling = DefaultValueHandling.Ignore)] public int era;
+            /// <summary>What stands over its shop window: "its name|a second line|its color|its second color|the letters' color|whose hand|which front" (ShoreHouse.Fronts.cs; whatever is left out is as was usual in its year).</summary>
+            [JsonProperty(DefaultValueHandling = DefaultValueHandling.Ignore)] public string sign;
+            public float W => l > 0 ? l : w * 3f; public float D => t > 0 ? t : d * 3f;
+            public float Eaves => hi > 0 ? hi : ShoreHouse.EavesOf(kind, floors, seed); public float Ridge => pitch > 0 ? pitch : ShoreHouse.RiseOf(kind, seed);
             public Vector2 Centre => new Vector2(x, y);
             public Vector2 Out => new Vector2(Mathf.Cos(ang * Mathf.Deg2Rad), Mathf.Sin(ang * Mathf.Deg2Rad));
             /// <summary>Along the front, to the left as you stand in the door looking out.</summary>
             public Vector2 Side { get { var o = Out; return new Vector2(-o.y, o.x); } }
-            public float Height => style == Style.church ? Church.High(this) : 4f + (floors - 1) * 3.2f;
+            public float Height => style == Style.shore ? Eaves : style == Style.church ? Church.High(this) : 4f + (floors - 1) * 3.2f;
             public Vector2 Local(Vector2 p) { p -= Centre; return new Vector2(Vector2.Dot(p, Side), Vector2.Dot(p, Out)); }
             public bool Contains(Vector2 p, float m = 0) { var l = Local(p); return Mathf.Abs(l.x) < W / 2 + m && Mathf.Abs(l.y) < D / 2 + m; }
             public float Reach => Mathf.Sqrt(W * W + D * D) / 2;
@@ -52,7 +64,9 @@ namespace Together.Town
         /// <summary>The cable car's pylons: where, and along which line.</summary>
         public readonly List<(Vector2 p, Vector2 dir, string line)> pylons = new List<(Vector2, Vector2, string)>();
         /// <summary>late: added to the island after the wild ponds' places were chosen (they are not drawn towards it, so they stay where they are).</summary>
-        public class Place { public string name, alias; public Vector2 at; public bool late; }
+        public class Place { public string name, alias; public Vector2 at; public bool late; /* a road's name: on its sign, known to who is asked the way, not a place to search */ [JsonIgnore] public bool road; }
+        /// <summary>The name plates at the mouths of the town's roads: where, which way they look, what they say (RoadSigns).</summary>
+        public readonly List<(Vector2 p, float rot, string name)> signs = new List<(Vector2, float, string)>();
         /// <summary>A humpback bridge: half its length, how high its crest stands over its feet, and its curve between
         /// (the same one its model is made by: citythings.py).</summary>
         public const float ArchHalf = 7.6f, ArchRise = 1.72f;
@@ -140,6 +154,7 @@ namespace Together.Town
         /// <summary>Is there room for it? (Land, no canal, no other building, our own fields left alone.)</summary>
         public string Problem(Building b, Building not = null)
         {
+            if (Abroad(b.Centre)) { foreach (int i in new[] { -1, 1 }) foreach (int j in new[] { -1, 1 }) { string no = Wet(b.Centre + b.Side * (i * b.W / 2) + b.Out * (j * b.D / 2)); if (no != null) return no; } return Taken(b, not); }
             foreach (int i in new[] { -1, 1 }) foreach (int j in new[] { -1, 1 })
             {
                 var c = b.Centre + b.Side * (i * (b.W / 2 + 1f)) + b.Out * (j * (b.D / 2 + 1f));
@@ -148,20 +163,33 @@ namespace Together.Town
                 foreach (var q in cuts) if (c.x > q.x0 - 1 && c.x < q.x1 + 1 && c.y > q.y0 - 1 && c.y < q.y1 + 1) return "That's on a canal.";
             }
             foreach (var f in _free) for (int k = 0; k <= 4; k++) if (Seg(b.Centre + b.Side * ((k - 2) / 4f * b.W), f.a, f.b) < f.w + b.D / 2) return "Trams or cable cars pass there.";
+            return Taken(b, not);
+        }
+        /// <summary>Not on the island: out on the big land.</summary>
+        public static bool Abroad(Vector2 p) => Together.World.BigLand.There && (p.x < X0 || p.x > X1 || p.y < Y0 || p.y > Y1);
+        static string Wet(Vector2 p)
+        {
+            float x = -p.x, z = -p.y; if (Together.World.TownLays.At(x, z) == null) return "Out here only the towns can be built in."; float y = Together.World.BigLand.At(x, z); var lake = Together.World.BigLand.LakeAt(x, z); if (y < Sea + 0.4f || lake != null && y < lake.y + 0.25f) return "That's too near the water."; return null;
+        }
+        string Taken(Building b, Building not)
+        {
             var (cx, cy) = Cell(b.Centre);
             for (int i = -1; i <= 1; i++) for (int j = -1; j <= 1; j++) if (_near.TryGetValue((cx + i, cy + j), out var l)) foreach (var o in l) if (o != not && o.id != b.id && Overlap(b, o)) return "Another building is there.";
             return null;
         }
         /// <summary>The building at a spot on the map.</summary>
         public Building At(Vector2 p, float m = 0) { var (cx, cy) = Cell(p); for (int i = -1; i <= 1; i++) for (int j = -1; j <= 1; j++) if (_near.TryGetValue((cx + i, cy + j), out var l)) foreach (var b in l) if (b.Contains(p, m)) return b; return null; }
-        public static bool OnWater(string kind) => kind == "city_bridge_arch" || kind == "city_footbridge_span" || kind == "city_landing";
+        public static bool OnWater(string kind) => kind.StartsWith("shore_boat_") && kind != "shore_boat_stocks" || kind.StartsWith("shore_sail_") || kind == "city_bridge_arch" || kind == "city_footbridge_span" || kind == "city_landing";
         public static bool Ours(Vector2 p, float m = 0) => p.x > Keep.x0 + m && p.x < Keep.x1 - m && p.y > Keep.y0 + m && p.y < Keep.y1 - m;
+        /// <summary>The home street's own land, well away from the shore. Its lawns roll, and some of their hollows lie lower than the sea: they are dry all the same
+        /// (the sea used to show through them as thin blue films on the grass).</summary>
+        public static bool Inland(Vector2 p, float m = 0) => Ours(p, m) && Shore(p) > 40f;
         /// <summary>May a thing stand here? Null: yes; else why not.</summary>
         public string Problem(Prop q)
         {
-            if (OnWater(q.kind)) return null; if (Ours(q.P)) return "That belongs to the street: use its own things there.";
+            if (OnWater(q.kind)) return null; if (Abroad(q.P)) return Wet(q.P); if (Ours(q.P)) return "That belongs to the street: use its own things there.";
             if (Shore(q.P) < 0.5f) return "That's in the water."; foreach (var c in cuts) if (q.x > c.x0 && q.x < c.x1 && q.y > c.y0 && q.y < c.y1) return "That's in a canal.";
-            var tram = lines[0]; for (int i = 0; i < tram.pts.Count; i++) if (Seg(q.P, tram.pts[i], tram.pts[(i + 1) % tram.pts.Count]) < 1.9f) return "The tram runs there."; return null;
+            var tram = lines.Find(l => l.kind == "tram"); if (tram != null) for (int i = 0; i < tram.pts.Count; i++) if (Seg(q.P, tram.pts[i], tram.pts[(i + 1) % tram.pts.Count]) < 1.9f) return "The tram runs there."; return null;
         }
         static Vector2 Way(Prop q) => Dir(q.rot);
         /// <summary>A piece of bridge put down by hand can be walked over; one taken away can't any more.</summary>
@@ -248,7 +276,8 @@ namespace Together.Town
         public static TownPlan Make()
         {
             var t = new TownPlan { _rnd = new System.Random(20261216) };
-            t.Ways(); t.Centre(); t.Harbour(); t.Canals(); t.OldTown(); t.Coast(); t.CountrySide(); t.Dress(); t.Unlike();
+            if (GrownText != null) { t._grow = true; t.Ways(); t.GrownTown(); t.buildings.AddRange(Together.World.TownLays.Houses()); t.props.AddRange(Together.World.TownLays.Props()); t.Reindex(); return t; }
+            t.Ways(); t.Centre(); t.Harbour(); t.Canals(); t.OldTown(); t.Coast(); t.CountrySide(); t.Dress(); t.Unlike(); t.buildings.AddRange(Together.World.TownLays.Houses()); t.props.AddRange(Together.World.TownLays.Props()); t.Reindex();
             return t;
         }
 
@@ -258,7 +287,7 @@ namespace Together.Town
         {
             var tram = new Line { id = "tram", kind = "tram", name = "the tram", loop = true };
             Rounded(tram.pts, 24, new Vector2(-1160, 1600), new Vector2(-860, 1600), new Vector2(-860, 560), new Vector2(-1160, 560));
-            lines.Add(tram);
+            if (!_grow) lines.Add(tram);      // (the town that grew has no tram: trains go round the island's edge)
             foreach (var (n, p) in new[] { ("Old Town Foot", new Vector2(-1010, 1600)), ("Market Street", new Vector2(-860, 1320)), ("Lagoon Side", new Vector2(-860, 960)), ("Harbor Gate", new Vector2(-1010, 560)), ("West Gardens", new Vector2(-1160, 840)), ("Towers", new Vector2(-1160, 1220)) }) tram.stops.Add((n, Along(tram, p)));
             var cable = new Line { id = "cable", kind = "cable", name = "the cable car" };
             cable.pts.AddRange(new[] { new Vector2(-1010, 1735), new Vector2(-1230, 2060) });
@@ -271,15 +300,15 @@ namespace Together.Town
                 // the first pylon a little way out, then one every seventy metres or so; none in deep water
                 float s = 26; while (s < len - 24) { var p = a + d * s; if (Shore(p) > 4) pylons.Add((p, d, l.id)); s += len - 26 - s < 40 ? 1e6f : Mathf.Min(70, len - 26 - s); }
             }
-            for (int i = 0; i < tram.pts.Count; i++) _free.Add((tram.pts[i], tram.pts[(i + 1) % tram.pts.Count], 5f));
-            // the canals: 8 m wide, on the 4 m grid
-            for (int k = 0; k <= 6; k++) cuts.Add(new PlanDoc.Rect4(-304 + 72 * k, 744, -296 + 72 * k, 1328));
-            foreach (float y in new[] { 748f, 1036f, 1324f }) cuts.Add(new PlanDoc.Rect4(y == 1036f ? -420 : -304, y - 4, 136, y + 4));
-            cuts.Add(new PlanDoc.Rect4(-420, 744, -296, 752));
+            if (!_grow) for (int i = 0; i < tram.pts.Count; i++) _free.Add((tram.pts[i], tram.pts[(i + 1) % tram.pts.Count], 5f));
+            // the canals: 8 m wide, on the 4 m grid (the town that grew has none: water meadows lie there)
+            if (!_grow) for (int k = 0; k <= 6; k++) cuts.Add(new PlanDoc.Rect4(-304 + 72 * k, 744, -296 + 72 * k, 1328));
+            if (!_grow) foreach (float y in new[] { 748f, 1036f, 1324f }) cuts.Add(new PlanDoc.Rect4(y == 1036f ? -420 : -304, y - 4, 136, y + 4));
+            if (!_grow) cuts.Add(new PlanDoc.Rect4(-420, 744, -296, 752));
             var boat = new Line { id = "boat", kind = "boat", name = "the canal boat", loop = true };
             Rounded(boat.pts, 4, new Vector2(-300, 748), new Vector2(60, 748), new Vector2(60, 1324), new Vector2(-300, 1324));
             foreach (var (n, p) in new[] { ("Lily Quay", new Vector2(-300, 956)), ("South Lock", new Vector2(-120, 748)), ("Baker's Bend", new Vector2(60, 1115)), ("North Lock", new Vector2(-120, 1324)) }) { float s = Along(boat, p); boat.stops.Add((n, s)); At(boat, s, out var d); boat.quays.Add((new Vector2(-d.y, d.x), 2.58f, 15f)); }
-            lines.Add(boat);
+            if (!_grow) lines.Add(boat);
             // the harbour's basins, open to the channel
             cuts.Add(new PlanDoc.Rect4(-880, 100, -584, 180)); cuts.Add(new PlanDoc.Rect4(-880, 320, -584, 400));
             var ferry = new Line { id = "ferry", kind = "boat", name = "the lagoon boat", loop = true };
@@ -463,7 +492,7 @@ namespace Together.Town
             foreach (var (p, d, _) in pylons) { buildings.RemoveAll(b => (b.Centre - p).magnitude < b.Reach + 3.5f); props.RemoveAll(q => !q.afloat && (q.P - p).magnitude < 3.6f); }
             bool Tall(string k) => k.Contains("tree") || k.Contains("palm") || k == "city_pine" || k == "city_cypress" || k.Contains("lamp") || k == "city_statue";
             foreach (var l in lines) if (l.kind == "cable") props.RemoveAll(q => !q.afloat && Tall(q.kind) && Seg(q.P, l.pts[0], l.pts[1]) < 5.5f);
-            var tram = lines[0]; for (int i = 0; i < tram.pts.Count; i++) { Vector2 a = tram.pts[i], b = tram.pts[(i + 1) % tram.pts.Count]; props.RemoveAll(q => !q.afloat && Seg(q.P, a, b) < (q.kind.Contains("tree") ? 3.4f : 2.4f)); }
+            var tram = lines.Find(l => l.kind == "tram"); if (tram != null) for (int i = 0; i < tram.pts.Count; i++) { Vector2 a = tram.pts[i], b = tram.pts[(i + 1) % tram.pts.Count]; props.RemoveAll(q => !q.afloat && Seg(q.P, a, b) < (q.kind.Contains("tree") ? 3.4f : 2.4f)); }
             // nothing stands on a bridge, or in the way onto one
             foreach (var b in bridges) if (b.arch) { var d = (b.b - b.a).normalized; float l = (b.b - b.a).magnitude; props.RemoveAll(q => { if (q.afloat || q.kind == "city_bridge_arch") return false; float t = Vector2.Dot(q.P - b.a, d); return t > -1.6f && t < l + 1.6f && Mathf.Abs(Vector2.Dot(q.P - b.a, new Vector2(-d.y, d.x))) < 2.3f; }); }
             SkateParks();

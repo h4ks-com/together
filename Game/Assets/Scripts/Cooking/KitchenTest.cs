@@ -47,7 +47,7 @@ namespace Together.Cooking
                 var rs = h.GetComponentsInChildren<Renderer>();
                 if (rs.Length == 0) continue;
                 var hb = rs[0].bounds; foreach (var r in rs) hb.Encapsulate(r.bounds);
-                Vector3 f = -h.transform.forward;
+                Vector3 f = h.transform.forward;      // (their front is +z)
                 float half = Mathf.Abs(f.x) * hb.extents.x + Mathf.Abs(f.z) * hb.extents.z;
                 bool frontFree = !Physics.CheckSphere(hb.center + f * (half + 0.45f), 0.1f, ~0, QueryTriggerInteraction.Ignore);
                 bool backFree = !Physics.CheckSphere(hb.center - f * (half + 0.3f), 0.1f, ~0, QueryTriggerInteraction.Ignore);

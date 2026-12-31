@@ -5,11 +5,11 @@ using UnityEngine.InputSystem;
 namespace Together.Player
 {
     /// <summary>
-    /// The cinematic camera (her ask of 2026-12-24: "please also add a cinematic camera option, you know the type I
+    /// The cinematic camera (asked for on 2026-12-24: "please also add a cinematic camera option, you know the type I
     /// mean?"). What she said yes to on the card: the film view where the game films ME and changes shot by itself;
     /// black bars at the top and bottom; the map, hints and everything else on the screen hidden while it is on; I keep
     /// walking and steering as normal; moving the mouse gives my own camera straight back; and it comes on by itself
-    /// when the autopilot has held a course for a while. And in her own words on that card: "make sure each cinematic
+    /// when the autopilot has held a course for a while. And in the wish on that card: "make sure each cinematic
     /// camera is from a fixed point, changing direction to point at the player, like you'd imagine the cameras at a
     /// racetrack".
     ///
@@ -398,8 +398,8 @@ namespace Together.Player
     public class CineFirst : MonoBehaviour
     {
         public FirstPersonController me;
-        void Update() { if (me != null) me.CineEarly(); }
-        void LateUpdate() { if (me != null) me.CinePlace(false); }
+        void Update() { using var tookHere = Hitches.Took("camera"); if (me != null) me.CineEarly(); }
+        void LateUpdate() { using var tookHere = Hitches.Took("camera"); if (me != null) me.CinePlace(false); }
     }
 
     /// <summary>Last thing before the picture is drawn: the cinematic camera turns to where I am now, and stands where it stands.</summary>
@@ -407,6 +407,6 @@ namespace Together.Player
     public class CineLast : MonoBehaviour
     {
         public FirstPersonController me;
-        void LateUpdate() { if (me != null) me.CinePlace(true); }
+        void LateUpdate() { using var tookHere = Hitches.Took("camera"); if (me != null) me.CinePlace(true); }
     }
 }

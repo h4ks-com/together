@@ -1,0 +1,104 @@
+{
+ "name": "great_nameboard",
+ "axes": "Blender: +y along the tracks, +x right, +z up, rail top z = 0. Unity after import: (x, z, y), +z along the tracks.",
+ "platform_top": 1.25,
+ "ground": -0.35,
+ "triangles": 2970,
+ "triangles_mid": 1256,
+ "box": [
+  [
+   -2.39,
+   -0.17,
+   0.0
+  ],
+  [
+   2.39,
+   0.17,
+   3.08
+  ]
+ ],
+ "text": {
+  "size": [
+   4.0,
+   0.7
+  ],
+  "note": "blank cream panel; marks text (looks to -y) and text_back (+y) lie 2 mm before its two faces, at its middle"
+ },
+ "parts": {
+  "great_nameboard_body": {
+   "origin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "parent": null,
+   "triangles": 2970
+  }
+ },
+ "marks": {
+  "text": {
+   "at": [
+    0.0,
+    -0.052,
+    2.1
+   ],
+   "yaw": 180,
+   "parent": null
+  },
+  "text_back": {
+   "at": [
+    0.0,
+    0.052,
+    2.1
+   ],
+   "yaw": 0,
+   "parent": null
+  }
+ },
+ "materials": {
+  "great_iron": {
+   "color": "#5B2348",
+   "rough": 0.5,
+   "metal": 0,
+   "glow": 0
+  },
+  "great_cream": {
+   "color": "#F3E6C8",
+   "rough": 0.55,
+   "metal": 0,
+   "glow": 0
+  },
+  "great_brass": {
+   "color": "#D9AE55",
+   "rough": 0.42,
+   "metal": 1,
+   "glow": 0
+  }
+ },
+ "colliders": [
+  [
+   -2.39,
+   -0.17,
+   0,
+   -2.05,
+   0.17,
+   2.7
+  ],
+  [
+   2.05,
+   -0.17,
+   0,
+   2.39,
+   0.17,
+   2.7
+  ],
+  [
+   -2.2,
+   -0.1,
+   1.65,
+   2.2,
+   0.1,
+   2.55
+  ]
+ ]
+}

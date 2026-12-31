@@ -1,0 +1,2767 @@
+{
+ "axes": "station coordinates: x across (inland +), y along the tracks, z up from the coast tracks' rail top; yaw counter-clockwise from above, 0 = looking to +y. unity: the same as (x, z, y) and Euler y.",
+ "tracks": {
+  "swift_x": 2.1,
+  "valeyard_x": -2.1,
+  "underground_x": 13.6,
+  "underground_rail_top": 0.3,
+  "ramp_begins_y": [
+   -113.7,
+   113.7
+  ],
+  "ramp": 0.04,
+  "portal_faces_y": [
+   -293.7,
+   293.7
+  ]
+ },
+ "pieces": [
+  {
+   "piece": "tri_platforms",
+   "at": [
+    0,
+    -60,
+    0
+   ],
+   "yaw": 0,
+   "unity": {
+    "position": [
+     0,
+     0,
+     -60
+    ],
+    "yaw": 0
+   }
+  },
+  {
+   "piece": "tri_platforms",
+   "at": [
+    0,
+    -40,
+    0
+   ],
+   "yaw": 0,
+   "unity": {
+    "position": [
+     0,
+     0,
+     -40
+    ],
+    "yaw": 0
+   }
+  },
+  {
+   "piece": "tri_platforms",
+   "at": [
+    0,
+    -20,
+    0
+   ],
+   "yaw": 0,
+   "unity": {
+    "position": [
+     0,
+     0,
+     -20
+    ],
+    "yaw": 0
+   }
+  },
+  {
+   "piece": "tri_platforms",
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "yaw": 0,
+   "unity": {
+    "position": [
+     0,
+     0,
+     0
+    ],
+    "yaw": 0
+   }
+  },
+  {
+   "piece": "tri_platforms",
+   "at": [
+    0,
+    20,
+    0
+   ],
+   "yaw": 0,
+   "unity": {
+    "position": [
+     0,
+     0,
+     20
+    ],
+    "yaw": 0
+   }
+  },
+  {
+   "piece": "tri_platforms",
+   "at": [
+    0,
+    40,
+    0
+   ],
+   "yaw": 0,
+   "unity": {
+    "position": [
+     0,
+     0,
+     40
+    ],
+    "yaw": 0
+   }
+  },
+  {
+   "piece": "tri_platforms",
+   "at": [
+    0,
+    60,
+    0
+   ],
+   "yaw": 0,
+   "unity": {
+    "position": [
+     0,
+     0,
+     60
+    ],
+    "yaw": 0
+   }
+  },
+  {
+   "piece": "tri_platforms_open",
+   "at": [
+    0,
+    -80,
+    0
+   ],
+   "yaw": 0,
+   "unity": {
+    "position": [
+     0,
+     0,
+     -80
+    ],
+    "yaw": 0
+   }
+  },
+  {
+   "piece": "tri_platforms_open",
+   "at": [
+    0,
+    80,
+    0
+   ],
+   "yaw": 0,
+   "unity": {
+    "position": [
+     0,
+     0,
+     80
+    ],
+    "yaw": 0
+   }
+  },
+  {
+   "piece": "tri_platform_end",
+   "at": [
+    0,
+    94,
+    0
+   ],
+   "yaw": 0,
+   "unity": {
+    "position": [
+     0,
+     0,
+     94
+    ],
+    "yaw": 0
+   }
+  },
+  {
+   "piece": "tri_platform_end_south",
+   "at": [
+    0,
+    -94,
+    0
+   ],
+   "yaw": 180,
+   "unity": {
+    "position": [
+     0,
+     0,
+     -94
+    ],
+    "yaw": 180
+   }
+  },
+  {
+   "piece": "tri_shed",
+   "at": [
+    0,
+    -60,
+    0
+   ],
+   "yaw": 0,
+   "unity": {
+    "position": [
+     0,
+     0,
+     -60
+    ],
+    "yaw": 0
+   }
+  },
+  {
+   "piece": "tri_shed",
+   "at": [
+    0,
+    -40,
+    0
+   ],
+   "yaw": 0,
+   "unity": {
+    "position": [
+     0,
+     0,
+     -40
+    ],
+    "yaw": 0
+   }
+  },
+  {
+   "piece": "tri_shed",
+   "at": [
+    0,
+    -20,
+    0
+   ],
+   "yaw": 0,
+   "unity": {
+    "position": [
+     0,
+     0,
+     -20
+    ],
+    "yaw": 0
+   }
+  },
+  {
+   "piece": "tri_shed",
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "yaw": 0,
+   "unity": {
+    "position": [
+     0,
+     0,
+     0
+    ],
+    "yaw": 0
+   }
+  },
+  {
+   "piece": "tri_shed",
+   "at": [
+    0,
+    20,
+    0
+   ],
+   "yaw": 0,
+   "unity": {
+    "position": [
+     0,
+     0,
+     20
+    ],
+    "yaw": 0
+   }
+  },
+  {
+   "piece": "tri_shed",
+   "at": [
+    0,
+    40,
+    0
+   ],
+   "yaw": 0,
+   "unity": {
+    "position": [
+     0,
+     0,
+     40
+    ],
+    "yaw": 0
+   }
+  },
+  {
+   "piece": "tri_shed",
+   "at": [
+    0,
+    60,
+    0
+   ],
+   "yaw": 0,
+   "unity": {
+    "position": [
+     0,
+     0,
+     60
+    ],
+    "yaw": 0
+   }
+  },
+  {
+   "piece": "tri_shed_wall",
+   "at": [
+    29,
+    -40,
+    0
+   ],
+   "yaw": 0,
+   "unity": {
+    "position": [
+     29,
+     0,
+     -40
+    ],
+    "yaw": 0
+   }
+  },
+  {
+   "piece": "tri_shed_wall",
+   "at": [
+    29,
+    -60,
+    0
+   ],
+   "yaw": 0,
+   "unity": {
+    "position": [
+     29,
+     0,
+     -60
+    ],
+    "yaw": 0
+   }
+  },
+  {
+   "piece": "tri_shed_wall",
+   "at": [
+    -11,
+    -30,
+    0
+   ],
+   "yaw": 180,
+   "unity": {
+    "position": [
+     -11,
+     0,
+     -30
+    ],
+    "yaw": 180
+   }
+  },
+  {
+   "piece": "tri_shed_wall",
+   "at": [
+    -11,
+    -50,
+    0
+   ],
+   "yaw": 180,
+   "unity": {
+    "position": [
+     -11,
+     0,
+     -50
+    ],
+    "yaw": 180
+   }
+  },
+  {
+   "piece": "tri_shed_wall_half",
+   "at": [
+    -11,
+    -65,
+    0
+   ],
+   "yaw": 180,
+   "unity": {
+    "position": [
+     -11,
+     0,
+     -65
+    ],
+    "yaw": 180
+   }
+  },
+  {
+   "piece": "tri_shed_wall",
+   "at": [
+    29,
+    40,
+    0
+   ],
+   "yaw": 0,
+   "unity": {
+    "position": [
+     29,
+     0,
+     40
+    ],
+    "yaw": 0
+   }
+  },
+  {
+   "piece": "tri_shed_wall",
+   "at": [
+    29,
+    60,
+    0
+   ],
+   "yaw": 0,
+   "unity": {
+    "position": [
+     29,
+     0,
+     60
+    ],
+    "yaw": 0
+   }
+  },
+  {
+   "piece": "tri_shed_wall",
+   "at": [
+    -11,
+    30,
+    0
+   ],
+   "yaw": 180,
+   "unity": {
+    "position": [
+     -11,
+     0,
+     30
+    ],
+    "yaw": 180
+   }
+  },
+  {
+   "piece": "tri_shed_wall",
+   "at": [
+    -11,
+    50,
+    0
+   ],
+   "yaw": 180,
+   "unity": {
+    "position": [
+     -11,
+     0,
+     50
+    ],
+    "yaw": 180
+   }
+  },
+  {
+   "piece": "tri_shed_wall_half",
+   "at": [
+    -11,
+    65,
+    0
+   ],
+   "yaw": 180,
+   "unity": {
+    "position": [
+     -11,
+     0,
+     65
+    ],
+    "yaw": 180
+   }
+  },
+  {
+   "piece": "tri_shed_end",
+   "at": [
+    0,
+    70,
+    0
+   ],
+   "yaw": 0,
+   "unity": {
+    "position": [
+     0,
+     0,
+     70
+    ],
+    "yaw": 0
+   }
+  },
+  {
+   "piece": "tri_shed_end",
+   "at": [
+    18,
+    -70,
+    0
+   ],
+   "yaw": 180,
+   "unity": {
+    "position": [
+     18,
+     0,
+     -70
+    ],
+    "yaw": 180
+   }
+  },
+  {
+   "piece": "great_hall",
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "yaw": 180,
+   "unity": {
+    "position": [
+     0,
+     0,
+     0
+    ],
+    "yaw": 180
+   }
+  },
+  {
+   "piece": "great_hall_inlay",
+   "at": [
+    40.5,
+    -13,
+    1.25
+   ],
+   "yaw": 180,
+   "unity": {
+    "position": [
+     40.5,
+     1.25,
+     -13
+    ],
+    "yaw": 180
+   }
+  },
+  {
+   "piece": "tri_lobby",
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "yaw": 0,
+   "unity": {
+    "position": [
+     0,
+     0,
+     0
+    ],
+    "yaw": 0
+   }
+  },
+  {
+   "piece": "tri_bridge_deep",
+   "at": [
+    13.6,
+    30,
+    0
+   ],
+   "yaw": 0,
+   "unity": {
+    "position": [
+     13.6,
+     0,
+     30
+    ],
+    "yaw": 0
+   }
+  },
+  {
+   "piece": "tri_bridge_coast",
+   "at": [
+    0,
+    60,
+    0
+   ],
+   "yaw": 180,
+   "unity": {
+    "position": [
+     0,
+     0,
+     60
+    ],
+    "yaw": 180
+   }
+  },
+  {
+   "piece": "sgl_level",
+   "at": [
+    13.6,
+    105.85,
+    0.3
+   ],
+   "yaw": 0,
+   "unity": {
+    "position": [
+     13.6,
+     0.3,
+     105.85
+    ],
+    "yaw": 0
+   }
+  },
+  {
+   "piece": "sgl_level",
+   "at": [
+    13.6,
+    -105.85,
+    0.3
+   ],
+   "yaw": 180,
+   "unity": {
+    "position": [
+     13.6,
+     0.3,
+     -105.85
+    ],
+    "yaw": 180
+   }
+  },
+  {
+   "piece": "great_lamp",
+   "at": [
+    22.6,
+    -84,
+    1.25
+   ],
+   "yaw": 0,
+   "unity": {
+    "position": [
+     22.6,
+     1.25,
+     -84
+    ],
+    "yaw": 0
+   },
+   "group": "lamps"
+  },
+  {
+   "piece": "great_lamp",
+   "at": [
+    22.6,
+    -66,
+    1.25
+   ],
+   "yaw": 0,
+   "unity": {
+    "position": [
+     22.6,
+     1.25,
+     -66
+    ],
+    "yaw": 0
+   },
+   "group": "lamps"
+  },
+  {
+   "piece": "great_lamp",
+   "at": [
+    22.6,
+    -46,
+    1.25
+   ],
+   "yaw": 0,
+   "unity": {
+    "position": [
+     22.6,
+     1.25,
+     -46
+    ],
+    "yaw": 0
+   },
+   "group": "lamps"
+  },
+  {
+   "piece": "great_lamp",
+   "at": [
+    22.6,
+    -25,
+    1.25
+   ],
+   "yaw": 0,
+   "unity": {
+    "position": [
+     22.6,
+     1.25,
+     -25
+    ],
+    "yaw": 0
+   },
+   "group": "lamps"
+  },
+  {
+   "piece": "great_lamp",
+   "at": [
+    22.6,
+    -5,
+    1.25
+   ],
+   "yaw": 0,
+   "unity": {
+    "position": [
+     22.6,
+     1.25,
+     -5
+    ],
+    "yaw": 0
+   },
+   "group": "lamps"
+  },
+  {
+   "piece": "great_lamp",
+   "at": [
+    22.6,
+    5,
+    1.25
+   ],
+   "yaw": 0,
+   "unity": {
+    "position": [
+     22.6,
+     1.25,
+     5
+    ],
+    "yaw": 0
+   },
+   "group": "lamps"
+  },
+  {
+   "piece": "great_lamp",
+   "at": [
+    22.6,
+    25,
+    1.25
+   ],
+   "yaw": 0,
+   "unity": {
+    "position": [
+     22.6,
+     1.25,
+     25
+    ],
+    "yaw": 0
+   },
+   "group": "lamps"
+  },
+  {
+   "piece": "great_lamp",
+   "at": [
+    22.6,
+    46,
+    1.25
+   ],
+   "yaw": 0,
+   "unity": {
+    "position": [
+     22.6,
+     1.25,
+     46
+    ],
+    "yaw": 0
+   },
+   "group": "lamps"
+  },
+  {
+   "piece": "great_lamp",
+   "at": [
+    22.6,
+    66,
+    1.25
+   ],
+   "yaw": 0,
+   "unity": {
+    "position": [
+     22.6,
+     1.25,
+     66
+    ],
+    "yaw": 0
+   },
+   "group": "lamps"
+  },
+  {
+   "piece": "great_lamp",
+   "at": [
+    22.6,
+    80,
+    1.25
+   ],
+   "yaw": 0,
+   "unity": {
+    "position": [
+     22.6,
+     1.25,
+     80
+    ],
+    "yaw": 0
+   },
+   "group": "lamps"
+  },
+  {
+   "piece": "great_lamp",
+   "at": [
+    7.83,
+    -84,
+    1.25
+   ],
+   "yaw": 0,
+   "unity": {
+    "position": [
+     7.83,
+     1.25,
+     -84
+    ],
+    "yaw": 0
+   },
+   "group": "lamps"
+  },
+  {
+   "piece": "great_lamp",
+   "at": [
+    7.83,
+    -66,
+    1.25
+   ],
+   "yaw": 0,
+   "unity": {
+    "position": [
+     7.83,
+     1.25,
+     -66
+    ],
+    "yaw": 0
+   },
+   "group": "lamps"
+  },
+  {
+   "piece": "great_lamp",
+   "at": [
+    7.83,
+    -50,
+    1.25
+   ],
+   "yaw": 0,
+   "unity": {
+    "position": [
+     7.83,
+     1.25,
+     -50
+    ],
+    "yaw": 0
+   },
+   "group": "lamps"
+  },
+  {
+   "piece": "great_lamp",
+   "at": [
+    7.83,
+    -32,
+    1.25
+   ],
+   "yaw": 0,
+   "unity": {
+    "position": [
+     7.83,
+     1.25,
+     -32
+    ],
+    "yaw": 0
+   },
+   "group": "lamps"
+  },
+  {
+   "piece": "great_lamp",
+   "at": [
+    7.83,
+    -16,
+    1.25
+   ],
+   "yaw": 0,
+   "unity": {
+    "position": [
+     7.83,
+     1.25,
+     -16
+    ],
+    "yaw": 0
+   },
+   "group": "lamps"
+  },
+  {
+   "piece": "great_lamp",
+   "at": [
+    7.83,
+    0,
+    1.25
+   ],
+   "yaw": 0,
+   "unity": {
+    "position": [
+     7.83,
+     1.25,
+     0
+    ],
+    "yaw": 0
+   },
+   "group": "lamps"
+  },
+  {
+   "piece": "great_lamp",
+   "at": [
+    7.83,
+    14,
+    1.25
+   ],
+   "yaw": 0,
+   "unity": {
+    "position": [
+     7.83,
+     1.25,
+     14
+    ],
+    "yaw": 0
+   },
+   "group": "lamps"
+  },
+  {
+   "piece": "great_lamp",
+   "at": [
+    7.83,
+    45,
+    1.25
+   ],
+   "yaw": 0,
+   "unity": {
+    "position": [
+     7.83,
+     1.25,
+     45
+    ],
+    "yaw": 0
+   },
+   "group": "lamps"
+  },
+  {
+   "piece": "great_lamp",
+   "at": [
+    7.83,
+    68,
+    1.25
+   ],
+   "yaw": 0,
+   "unity": {
+    "position": [
+     7.83,
+     1.25,
+     68
+    ],
+    "yaw": 0
+   },
+   "group": "lamps"
+  },
+  {
+   "piece": "great_lamp",
+   "at": [
+    7.83,
+    80,
+    1.25
+   ],
+   "yaw": 0,
+   "unity": {
+    "position": [
+     7.83,
+     1.25,
+     80
+    ],
+    "yaw": 0
+   },
+   "group": "lamps"
+  },
+  {
+   "piece": "great_lamp",
+   "at": [
+    -7.9,
+    -84,
+    1.25
+   ],
+   "yaw": 0,
+   "unity": {
+    "position": [
+     -7.9,
+     1.25,
+     -84
+    ],
+    "yaw": 0
+   },
+   "group": "lamps"
+  },
+  {
+   "piece": "great_lamp",
+   "at": [
+    -7.9,
+    -66,
+    1.25
+   ],
+   "yaw": 0,
+   "unity": {
+    "position": [
+     -7.9,
+     1.25,
+     -66
+    ],
+    "yaw": 0
+   },
+   "group": "lamps"
+  },
+  {
+   "piece": "great_lamp",
+   "at": [
+    -7.9,
+    -48,
+    1.25
+   ],
+   "yaw": 0,
+   "unity": {
+    "position": [
+     -7.9,
+     1.25,
+     -48
+    ],
+    "yaw": 0
+   },
+   "group": "lamps"
+  },
+  {
+   "piece": "great_lamp",
+   "at": [
+    -7.9,
+    -26,
+    1.25
+   ],
+   "yaw": 0,
+   "unity": {
+    "position": [
+     -7.9,
+     1.25,
+     -26
+    ],
+    "yaw": 0
+   },
+   "group": "lamps"
+  },
+  {
+   "piece": "great_lamp",
+   "at": [
+    -7.9,
+    -6,
+    1.25
+   ],
+   "yaw": 0,
+   "unity": {
+    "position": [
+     -7.9,
+     1.25,
+     -6
+    ],
+    "yaw": 0
+   },
+   "group": "lamps"
+  },
+  {
+   "piece": "great_lamp",
+   "at": [
+    -7.9,
+    5,
+    1.25
+   ],
+   "yaw": 0,
+   "unity": {
+    "position": [
+     -7.9,
+     1.25,
+     5
+    ],
+    "yaw": 0
+   },
+   "group": "lamps"
+  },
+  {
+   "piece": "great_lamp",
+   "at": [
+    -7.9,
+    24,
+    1.25
+   ],
+   "yaw": 0,
+   "unity": {
+    "position": [
+     -7.9,
+     1.25,
+     24
+    ],
+    "yaw": 0
+   },
+   "group": "lamps"
+  },
+  {
+   "piece": "great_lamp",
+   "at": [
+    -7.9,
+    44,
+    1.25
+   ],
+   "yaw": 0,
+   "unity": {
+    "position": [
+     -7.9,
+     1.25,
+     44
+    ],
+    "yaw": 0
+   },
+   "group": "lamps"
+  },
+  {
+   "piece": "great_lamp",
+   "at": [
+    -7.9,
+    66,
+    1.25
+   ],
+   "yaw": 0,
+   "unity": {
+    "position": [
+     -7.9,
+     1.25,
+     66
+    ],
+    "yaw": 0
+   },
+   "group": "lamps"
+  },
+  {
+   "piece": "great_lamp",
+   "at": [
+    -7.9,
+    80,
+    1.25
+   ],
+   "yaw": 0,
+   "unity": {
+    "position": [
+     -7.9,
+     1.25,
+     80
+    ],
+    "yaw": 0
+   },
+   "group": "lamps"
+  },
+  {
+   "piece": "great_bench",
+   "at": [
+    22.6,
+    -78,
+    1.25
+   ],
+   "yaw": 0,
+   "unity": {
+    "position": [
+     22.6,
+     1.25,
+     -78
+    ],
+    "yaw": 0
+   },
+   "group": "benches"
+  },
+  {
+   "piece": "great_bench",
+   "at": [
+    22.6,
+    -56,
+    1.25
+   ],
+   "yaw": 0,
+   "unity": {
+    "position": [
+     22.6,
+     1.25,
+     -56
+    ],
+    "yaw": 0
+   },
+   "group": "benches"
+  },
+  {
+   "piece": "great_bench",
+   "at": [
+    22.6,
+    -33,
+    1.25
+   ],
+   "yaw": 0,
+   "unity": {
+    "position": [
+     22.6,
+     1.25,
+     -33
+    ],
+    "yaw": 0
+   },
+   "group": "benches"
+  },
+  {
+   "piece": "great_bench",
+   "at": [
+    22.6,
+    -15,
+    1.25
+   ],
+   "yaw": 0,
+   "unity": {
+    "position": [
+     22.6,
+     1.25,
+     -15
+    ],
+    "yaw": 0
+   },
+   "group": "benches"
+  },
+  {
+   "piece": "great_bench",
+   "at": [
+    22.6,
+    15,
+    1.25
+   ],
+   "yaw": 0,
+   "unity": {
+    "position": [
+     22.6,
+     1.25,
+     15
+    ],
+    "yaw": 0
+   },
+   "group": "benches"
+  },
+  {
+   "piece": "great_bench",
+   "at": [
+    22.6,
+    37,
+    1.25
+   ],
+   "yaw": 0,
+   "unity": {
+    "position": [
+     22.6,
+     1.25,
+     37
+    ],
+    "yaw": 0
+   },
+   "group": "benches"
+  },
+  {
+   "piece": "great_bench",
+   "at": [
+    22.6,
+    53,
+    1.25
+   ],
+   "yaw": 0,
+   "unity": {
+    "position": [
+     22.6,
+     1.25,
+     53
+    ],
+    "yaw": 0
+   },
+   "group": "benches"
+  },
+  {
+   "piece": "great_bench",
+   "at": [
+    22.6,
+    74,
+    1.25
+   ],
+   "yaw": 0,
+   "unity": {
+    "position": [
+     22.6,
+     1.25,
+     74
+    ],
+    "yaw": 0
+   },
+   "group": "benches"
+  },
+  {
+   "piece": "great_bench",
+   "at": [
+    7.83,
+    -78,
+    1.25
+   ],
+   "yaw": 0,
+   "unity": {
+    "position": [
+     7.83,
+     1.25,
+     -78
+    ],
+    "yaw": 0
+   },
+   "group": "benches"
+  },
+  {
+   "piece": "great_bench",
+   "at": [
+    7.83,
+    -60,
+    1.25
+   ],
+   "yaw": 0,
+   "unity": {
+    "position": [
+     7.83,
+     1.25,
+     -60
+    ],
+    "yaw": 0
+   },
+   "group": "benches"
+  },
+  {
+   "piece": "great_bench",
+   "at": [
+    7.83,
+    -38,
+    1.25
+   ],
+   "yaw": 0,
+   "unity": {
+    "position": [
+     7.83,
+     1.25,
+     -38
+    ],
+    "yaw": 0
+   },
+   "group": "benches"
+  },
+  {
+   "piece": "great_bench",
+   "at": [
+    7.83,
+    -24,
+    1.25
+   ],
+   "yaw": 0,
+   "unity": {
+    "position": [
+     7.83,
+     1.25,
+     -24
+    ],
+    "yaw": 0
+   },
+   "group": "benches"
+  },
+  {
+   "piece": "great_bench",
+   "at": [
+    7.83,
+    7,
+    1.25
+   ],
+   "yaw": 0,
+   "unity": {
+    "position": [
+     7.83,
+     1.25,
+     7
+    ],
+    "yaw": 0
+   },
+   "group": "benches"
+  },
+  {
+   "piece": "great_bench",
+   "at": [
+    7.83,
+    74,
+    1.25
+   ],
+   "yaw": 0,
+   "unity": {
+    "position": [
+     7.83,
+     1.25,
+     74
+    ],
+    "yaw": 0
+   },
+   "group": "benches"
+  },
+  {
+   "piece": "great_bench",
+   "at": [
+    -7.9,
+    -78,
+    1.25
+   ],
+   "yaw": 0,
+   "unity": {
+    "position": [
+     -7.9,
+     1.25,
+     -78
+    ],
+    "yaw": 0
+   },
+   "group": "benches"
+  },
+  {
+   "piece": "great_bench",
+   "at": [
+    -7.9,
+    -58,
+    1.25
+   ],
+   "yaw": 0,
+   "unity": {
+    "position": [
+     -7.9,
+     1.25,
+     -58
+    ],
+    "yaw": 0
+   },
+   "group": "benches"
+  },
+  {
+   "piece": "great_bench",
+   "at": [
+    -7.9,
+    -35,
+    1.25
+   ],
+   "yaw": 0,
+   "unity": {
+    "position": [
+     -7.9,
+     1.25,
+     -35
+    ],
+    "yaw": 0
+   },
+   "group": "benches"
+  },
+  {
+   "piece": "great_bench",
+   "at": [
+    -7.9,
+    -18,
+    1.25
+   ],
+   "yaw": 0,
+   "unity": {
+    "position": [
+     -7.9,
+     1.25,
+     -18
+    ],
+    "yaw": 0
+   },
+   "group": "benches"
+  },
+  {
+   "piece": "great_bench",
+   "at": [
+    -7.9,
+    17,
+    1.25
+   ],
+   "yaw": 0,
+   "unity": {
+    "position": [
+     -7.9,
+     1.25,
+     17
+    ],
+    "yaw": 0
+   },
+   "group": "benches"
+  },
+  {
+   "piece": "great_bench",
+   "at": [
+    -7.9,
+    37,
+    1.25
+   ],
+   "yaw": 0,
+   "unity": {
+    "position": [
+     -7.9,
+     1.25,
+     37
+    ],
+    "yaw": 0
+   },
+   "group": "benches"
+  },
+  {
+   "piece": "great_bench",
+   "at": [
+    -7.9,
+    74,
+    1.25
+   ],
+   "yaw": 0,
+   "unity": {
+    "position": [
+     -7.9,
+     1.25,
+     74
+    ],
+    "yaw": 0
+   },
+   "group": "benches"
+  },
+  {
+   "piece": "great_nameboard",
+   "at": [
+    22.6,
+    -72,
+    1.25
+   ],
+   "yaw": 90,
+   "unity": {
+    "position": [
+     22.6,
+     1.25,
+     -72
+    ],
+    "yaw": 270
+   },
+   "group": "name boards"
+  },
+  {
+   "piece": "great_nameboard",
+   "at": [
+    22.6,
+    -40,
+    1.25
+   ],
+   "yaw": 90,
+   "unity": {
+    "position": [
+     22.6,
+     1.25,
+     -40
+    ],
+    "yaw": 270
+   },
+   "group": "name boards"
+  },
+  {
+   "piece": "great_nameboard",
+   "at": [
+    22.6,
+    30,
+    1.25
+   ],
+   "yaw": 90,
+   "unity": {
+    "position": [
+     22.6,
+     1.25,
+     30
+    ],
+    "yaw": 270
+   },
+   "group": "name boards"
+  },
+  {
+   "piece": "great_nameboard",
+   "at": [
+    22.6,
+    60,
+    1.25
+   ],
+   "yaw": 90,
+   "unity": {
+    "position": [
+     22.6,
+     1.25,
+     60
+    ],
+    "yaw": 270
+   },
+   "group": "name boards"
+  },
+  {
+   "piece": "great_nameboard",
+   "at": [
+    7.83,
+    -72,
+    1.25
+   ],
+   "yaw": 90,
+   "unity": {
+    "position": [
+     7.83,
+     1.25,
+     -72
+    ],
+    "yaw": 270
+   },
+   "group": "name boards"
+  },
+  {
+   "piece": "great_nameboard",
+   "at": [
+    7.83,
+    -44,
+    1.25
+   ],
+   "yaw": 90,
+   "unity": {
+    "position": [
+     7.83,
+     1.25,
+     -44
+    ],
+    "yaw": 270
+   },
+   "group": "name boards"
+  },
+  {
+   "piece": "great_nameboard",
+   "at": [
+    7.83,
+    -8,
+    1.25
+   ],
+   "yaw": 90,
+   "unity": {
+    "position": [
+     7.83,
+     1.25,
+     -8
+    ],
+    "yaw": 270
+   },
+   "group": "name boards"
+  },
+  {
+   "piece": "great_nameboard",
+   "at": [
+    7.83,
+    20,
+    1.25
+   ],
+   "yaw": 90,
+   "unity": {
+    "position": [
+     7.83,
+     1.25,
+     20
+    ],
+    "yaw": 270
+   },
+   "group": "name boards"
+  },
+  {
+   "piece": "great_nameboard",
+   "at": [
+    -7.9,
+    -72,
+    1.25
+   ],
+   "yaw": 90,
+   "unity": {
+    "position": [
+     -7.9,
+     1.25,
+     -72
+    ],
+    "yaw": 270
+   },
+   "group": "name boards"
+  },
+  {
+   "piece": "great_nameboard",
+   "at": [
+    -7.9,
+    -42,
+    1.25
+   ],
+   "yaw": 90,
+   "unity": {
+    "position": [
+     -7.9,
+     1.25,
+     -42
+    ],
+    "yaw": 270
+   },
+   "group": "name boards"
+  },
+  {
+   "piece": "great_nameboard",
+   "at": [
+    -7.9,
+    -12,
+    1.25
+   ],
+   "yaw": 90,
+   "unity": {
+    "position": [
+     -7.9,
+     1.25,
+     -12
+    ],
+    "yaw": 270
+   },
+   "group": "name boards"
+  },
+  {
+   "piece": "great_nameboard",
+   "at": [
+    -7.9,
+    30,
+    1.25
+   ],
+   "yaw": 90,
+   "unity": {
+    "position": [
+     -7.9,
+     1.25,
+     30
+    ],
+    "yaw": 270
+   },
+   "group": "name boards"
+  },
+  {
+   "piece": "great_clock",
+   "at": [
+    7.83,
+    30,
+    5.42
+   ],
+   "yaw": 0,
+   "unity": {
+    "position": [
+     7.83,
+     5.42,
+     30
+    ],
+    "yaw": 0
+   },
+   "group": "clocks"
+  },
+  {
+   "piece": "great_clock",
+   "at": [
+    19.37,
+    30,
+    5.42
+   ],
+   "yaw": 0,
+   "unity": {
+    "position": [
+     19.37,
+     5.42,
+     30
+    ],
+    "yaw": 0
+   },
+   "group": "clocks"
+  }
+ ],
+ "standing": [
+  {
+   "face": 1,
+   "at": [
+    16.55,
+    -22,
+    1.25
+   ],
+   "yaw": 90,
+   "track": [
+    13.6,
+    null
+   ]
+  },
+  {
+   "face": 2,
+   "at": [
+    10.65,
+    -22,
+    1.25
+   ],
+   "yaw": -90,
+   "track": [
+    13.6,
+    null
+   ]
+  },
+  {
+   "face": 1,
+   "at": [
+    16.55,
+    -17.5,
+    1.25
+   ],
+   "yaw": 90,
+   "track": [
+    13.6,
+    null
+   ]
+  },
+  {
+   "face": 2,
+   "at": [
+    10.65,
+    -17.5,
+    1.25
+   ],
+   "yaw": -90,
+   "track": [
+    13.6,
+    null
+   ]
+  },
+  {
+   "face": 1,
+   "at": [
+    16.55,
+    -13,
+    1.25
+   ],
+   "yaw": 90,
+   "track": [
+    13.6,
+    null
+   ]
+  },
+  {
+   "face": 2,
+   "at": [
+    10.65,
+    -13,
+    1.25
+   ],
+   "yaw": -90,
+   "track": [
+    13.6,
+    null
+   ]
+  },
+  {
+   "face": 1,
+   "at": [
+    16.55,
+    -8,
+    1.25
+   ],
+   "yaw": 90,
+   "track": [
+    13.6,
+    null
+   ]
+  },
+  {
+   "face": 2,
+   "at": [
+    10.65,
+    -8,
+    1.25
+   ],
+   "yaw": -90,
+   "track": [
+    13.6,
+    null
+   ]
+  },
+  {
+   "face": 1,
+   "at": [
+    16.55,
+    -3,
+    1.25
+   ],
+   "yaw": 90,
+   "track": [
+    13.6,
+    null
+   ]
+  },
+  {
+   "face": 2,
+   "at": [
+    10.65,
+    -3,
+    1.25
+   ],
+   "yaw": -90,
+   "track": [
+    13.6,
+    null
+   ]
+  },
+  {
+   "face": 1,
+   "at": [
+    16.55,
+    3,
+    1.25
+   ],
+   "yaw": 90,
+   "track": [
+    13.6,
+    null
+   ]
+  },
+  {
+   "face": 2,
+   "at": [
+    10.65,
+    3,
+    1.25
+   ],
+   "yaw": -90,
+   "track": [
+    13.6,
+    null
+   ]
+  },
+  {
+   "face": 1,
+   "at": [
+    16.55,
+    8,
+    1.25
+   ],
+   "yaw": 90,
+   "track": [
+    13.6,
+    null
+   ]
+  },
+  {
+   "face": 2,
+   "at": [
+    10.65,
+    8,
+    1.25
+   ],
+   "yaw": -90,
+   "track": [
+    13.6,
+    null
+   ]
+  },
+  {
+   "face": 1,
+   "at": [
+    16.55,
+    13,
+    1.25
+   ],
+   "yaw": 90,
+   "track": [
+    13.6,
+    null
+   ]
+  },
+  {
+   "face": 2,
+   "at": [
+    10.65,
+    13,
+    1.25
+   ],
+   "yaw": -90,
+   "track": [
+    13.6,
+    null
+   ]
+  },
+  {
+   "face": 1,
+   "at": [
+    16.55,
+    17.5,
+    1.25
+   ],
+   "yaw": 90,
+   "track": [
+    13.6,
+    null
+   ]
+  },
+  {
+   "face": 2,
+   "at": [
+    10.65,
+    17.5,
+    1.25
+   ],
+   "yaw": -90,
+   "track": [
+    13.6,
+    null
+   ]
+  },
+  {
+   "face": 1,
+   "at": [
+    16.55,
+    22,
+    1.25
+   ],
+   "yaw": 90,
+   "track": [
+    13.6,
+    null
+   ]
+  },
+  {
+   "face": 2,
+   "at": [
+    10.65,
+    22,
+    1.25
+   ],
+   "yaw": -90,
+   "track": [
+    13.6,
+    null
+   ]
+  },
+  {
+   "face": 3,
+   "at": [
+    5.0,
+    -62,
+    1.25
+   ],
+   "yaw": 90,
+   "track": [
+    2.1,
+    null
+   ]
+  },
+  {
+   "face": 4,
+   "at": [
+    -5.0,
+    -62,
+    1.25
+   ],
+   "yaw": -90,
+   "track": [
+    -2.1,
+    null
+   ]
+  },
+  {
+   "face": 3,
+   "at": [
+    5.0,
+    -52,
+    1.25
+   ],
+   "yaw": 90,
+   "track": [
+    2.1,
+    null
+   ]
+  },
+  {
+   "face": 4,
+   "at": [
+    -5.0,
+    -52,
+    1.25
+   ],
+   "yaw": -90,
+   "track": [
+    -2.1,
+    null
+   ]
+  },
+  {
+   "face": 3,
+   "at": [
+    5.0,
+    -43,
+    1.25
+   ],
+   "yaw": 90,
+   "track": [
+    2.1,
+    null
+   ]
+  },
+  {
+   "face": 4,
+   "at": [
+    -5.0,
+    -43,
+    1.25
+   ],
+   "yaw": -90,
+   "track": [
+    -2.1,
+    null
+   ]
+  },
+  {
+   "face": 3,
+   "at": [
+    5.0,
+    -34,
+    1.25
+   ],
+   "yaw": 90,
+   "track": [
+    2.1,
+    null
+   ]
+  },
+  {
+   "face": 4,
+   "at": [
+    -5.0,
+    -34,
+    1.25
+   ],
+   "yaw": -90,
+   "track": [
+    -2.1,
+    null
+   ]
+  },
+  {
+   "face": 3,
+   "at": [
+    5.0,
+    -25,
+    1.25
+   ],
+   "yaw": 90,
+   "track": [
+    2.1,
+    null
+   ]
+  },
+  {
+   "face": 4,
+   "at": [
+    -5.0,
+    -25,
+    1.25
+   ],
+   "yaw": -90,
+   "track": [
+    -2.1,
+    null
+   ]
+  },
+  {
+   "face": 3,
+   "at": [
+    5.0,
+    -16,
+    1.25
+   ],
+   "yaw": 90,
+   "track": [
+    2.1,
+    null
+   ]
+  },
+  {
+   "face": 4,
+   "at": [
+    -5.0,
+    -16,
+    1.25
+   ],
+   "yaw": -90,
+   "track": [
+    -2.1,
+    null
+   ]
+  },
+  {
+   "face": 3,
+   "at": [
+    5.0,
+    -7,
+    1.25
+   ],
+   "yaw": 90,
+   "track": [
+    2.1,
+    null
+   ]
+  },
+  {
+   "face": 4,
+   "at": [
+    -5.0,
+    -7,
+    1.25
+   ],
+   "yaw": -90,
+   "track": [
+    -2.1,
+    null
+   ]
+  },
+  {
+   "face": 3,
+   "at": [
+    5.0,
+    3,
+    1.25
+   ],
+   "yaw": 90,
+   "track": [
+    2.1,
+    null
+   ]
+  },
+  {
+   "face": 4,
+   "at": [
+    -5.0,
+    3,
+    1.25
+   ],
+   "yaw": -90,
+   "track": [
+    -2.1,
+    null
+   ]
+  },
+  {
+   "face": 3,
+   "at": [
+    5.0,
+    12,
+    1.25
+   ],
+   "yaw": 90,
+   "track": [
+    2.1,
+    null
+   ]
+  },
+  {
+   "face": 4,
+   "at": [
+    -5.0,
+    12,
+    1.25
+   ],
+   "yaw": -90,
+   "track": [
+    -2.1,
+    null
+   ]
+  },
+  {
+   "face": 3,
+   "at": [
+    5.0,
+    22,
+    1.25
+   ],
+   "yaw": 90,
+   "track": [
+    2.1,
+    null
+   ]
+  },
+  {
+   "face": 4,
+   "at": [
+    -5.0,
+    22,
+    1.25
+   ],
+   "yaw": -90,
+   "track": [
+    -2.1,
+    null
+   ]
+  },
+  {
+   "face": 3,
+   "at": [
+    5.0,
+    34,
+    1.25
+   ],
+   "yaw": 90,
+   "track": [
+    2.1,
+    null
+   ]
+  },
+  {
+   "face": 4,
+   "at": [
+    -5.0,
+    34,
+    1.25
+   ],
+   "yaw": -90,
+   "track": [
+    -2.1,
+    null
+   ]
+  },
+  {
+   "face": 3,
+   "at": [
+    5.0,
+    43,
+    1.25
+   ],
+   "yaw": 90,
+   "track": [
+    2.1,
+    null
+   ]
+  },
+  {
+   "face": 4,
+   "at": [
+    -5.0,
+    43,
+    1.25
+   ],
+   "yaw": -90,
+   "track": [
+    -2.1,
+    null
+   ]
+  },
+  {
+   "face": 3,
+   "at": [
+    5.0,
+    52,
+    1.25
+   ],
+   "yaw": 90,
+   "track": [
+    2.1,
+    null
+   ]
+  },
+  {
+   "face": 4,
+   "at": [
+    -5.0,
+    52,
+    1.25
+   ],
+   "yaw": -90,
+   "track": [
+    -2.1,
+    null
+   ]
+  },
+  {
+   "face": 3,
+   "at": [
+    5.0,
+    62,
+    1.25
+   ],
+   "yaw": 90,
+   "track": [
+    2.1,
+    null
+   ]
+  },
+  {
+   "face": 4,
+   "at": [
+    -5.0,
+    62,
+    1.25
+   ],
+   "yaw": -90,
+   "track": [
+    -2.1,
+    null
+   ]
+  }
+ ],
+ "marks_in_station": {
+  "great_hall/text_front": {
+   "at": [
+    51.285,
+    -0.0,
+    15.72
+   ],
+   "yaw": -90
+  },
+  "great_hall/board": {
+   "at": [
+    31.365,
+    -0.0,
+    9.3
+   ],
+   "yaw": -90
+  },
+  "great_hall/ticket_1": {
+   "at": [
+    46.7,
+    21.85,
+    1.25
+   ],
+   "yaw": 0
+  },
+  "great_hall/ticket_2": {
+   "at": [
+    44.3,
+    21.85,
+    1.25
+   ],
+   "yaw": 0
+  },
+  "great_hall/ticket_3": {
+   "at": [
+    41.9,
+    21.85,
+    1.25
+   ],
+   "yaw": 0
+  },
+  "great_hall/ticket_4": {
+   "at": [
+    39.5,
+    21.85,
+    1.25
+   ],
+   "yaw": 0
+  },
+  "great_hall/ticket_5": {
+   "at": [
+    37.1,
+    21.85,
+    1.25
+   ],
+   "yaw": 0
+  },
+  "great_hall/ticket_6": {
+   "at": [
+    34.7,
+    21.85,
+    1.25
+   ],
+   "yaw": 0
+  },
+  "great_hall/ticket_7": {
+   "at": [
+    32.3,
+    21.85,
+    1.25
+   ],
+   "yaw": 0
+  },
+  "great_hall/door_street_1": {
+   "at": [
+    51.0,
+    6.667,
+    1.25
+   ],
+   "yaw": -90
+  },
+  "great_hall/door_street_2": {
+   "at": [
+    51.0,
+    -0.0,
+    1.25
+   ],
+   "yaw": -90
+  },
+  "great_hall/door_street_3": {
+   "at": [
+    51.0,
+    -6.667,
+    1.25
+   ],
+   "yaw": -90
+  },
+  "great_hall/door_platform_1": {
+   "at": [
+    29.0,
+    20.0,
+    1.25
+   ],
+   "yaw": 90
+  },
+  "great_hall/door_platform_2": {
+   "at": [
+    29.0,
+    10.0,
+    1.25
+   ],
+   "yaw": 90
+  },
+  "great_hall/door_platform_3": {
+   "at": [
+    29.0,
+    -0.0,
+    1.25
+   ],
+   "yaw": 90
+  },
+  "great_hall/door_platform_4": {
+   "at": [
+    29.0,
+    -10.0,
+    1.25
+   ],
+   "yaw": 90
+  },
+  "great_hall/door_platform_5": {
+   "at": [
+    29.0,
+    -20.0,
+    1.25
+   ],
+   "yaw": 90
+  },
+  "great_hall/lamp_tower": {
+   "at": [
+    46.5,
+    -34.5,
+    45.45
+   ],
+   "yaw": -180.0
+  },
+  "great_hall/clock_1": {
+   "at": [
+    51.45,
+    -34.5,
+    29.5
+   ],
+   "yaw": -90
+  },
+  "great_hall/clock_2": {
+   "at": [
+    46.5,
+    -39.45,
+    29.5
+   ],
+   "yaw": -180
+  },
+  "great_hall/clock_3": {
+   "at": [
+    41.55,
+    -34.5,
+    29.5
+   ],
+   "yaw": 90
+  },
+  "great_hall/clock_4": {
+   "at": [
+    46.5,
+    -29.55,
+    29.5
+   ],
+   "yaw": 0
+  },
+  "tri_lobby/text_front": {
+   "at": [
+    -22.165,
+    0.0,
+    10.9
+   ],
+   "yaw": 90
+  },
+  "tri_lobby/clock_1": {
+   "at": [
+    -16.7,
+    14.0,
+    8.28
+   ],
+   "yaw": -180
+  },
+  "tri_lobby/ticket_1": {
+   "at": [
+    -17.95,
+    -6.85,
+    1.25
+   ],
+   "yaw": -180
+  },
+  "tri_lobby/ticket_2": {
+   "at": [
+    -15.75,
+    -6.85,
+    1.25
+   ],
+   "yaw": -180
+  },
+  "tri_lobby/ticket_3": {
+   "at": [
+    -13.55,
+    -6.85,
+    1.25
+   ],
+   "yaw": -180
+  },
+  "tri_lobby/door_street_1": {
+   "at": [
+    -22.0,
+    -5.8,
+    1.25
+   ],
+   "yaw": 90
+  },
+  "tri_lobby/door_street_2": {
+   "at": [
+    -22.0,
+    0.0,
+    1.25
+   ],
+   "yaw": 90
+  },
+  "tri_lobby/door_street_3": {
+   "at": [
+    -22.0,
+    5.8,
+    1.25
+   ],
+   "yaw": 90
+  },
+  "tri_lobby/door_platform_1": {
+   "at": [
+    -11.0,
+    0.0,
+    1.25
+   ],
+   "yaw": -90
+  },
+  "tri_lobby/door_platform_2": {
+   "at": [
+    -11.0,
+    10.0,
+    1.25
+   ],
+   "yaw": -90
+  },
+  "tri_bridge_deep/stair_1_top": {
+   "at": [
+    7.83,
+    32.6,
+    6.08
+   ],
+   "yaw": 0
+  },
+  "tri_bridge_deep/stair_1_bottom": {
+   "at": [
+    7.83,
+    42.4,
+    1.25
+   ],
+   "yaw": 0
+  },
+  "tri_bridge_deep/stair_2_top": {
+   "at": [
+    19.37,
+    32.6,
+    6.08
+   ],
+   "yaw": 0
+  },
+  "tri_bridge_deep/stair_2_bottom": {
+   "at": [
+    19.37,
+    42.4,
+    1.25
+   ],
+   "yaw": 0
+  },
+  "tri_bridge_coast/stair_1_top": {
+   "at": [
+    7.3,
+    57.4,
+    5.9
+   ],
+   "yaw": -180
+  },
+  "tri_bridge_coast/stair_1_bottom": {
+   "at": [
+    7.3,
+    48.2,
+    1.25
+   ],
+   "yaw": -180
+  },
+  "tri_bridge_coast/stair_2_top": {
+   "at": [
+    -7.3,
+    57.4,
+    5.9
+   ],
+   "yaw": -180
+  },
+  "tri_bridge_coast/stair_2_bottom": {
+   "at": [
+    -7.3,
+    48.2,
+    1.25
+   ],
+   "yaw": -180
+  }
+ }
+}

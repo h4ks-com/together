@@ -66,6 +66,10 @@ namespace Together.Animals
         public string[] never;
         /// <summary>Cured, smoked, salted and breaded things: not for an animal.</summary>
         static readonly string[] Salted = { "bacon", "sausage", "calabresa", "carne_seca", "kolbasa", "gammon", "pigs_in_blankets", "chipolatas", "smoked_salmon", "red_caviar", "fish_fingers" };
+        /// <summary>One of the farm's kinds: it is only ever where people keep it.</summary>
+        public bool Farm => home == "kept";
+        /// <summary>It crows as the light comes.</summary>
+        public bool dawnsong;
         public string Eats => eats == null || eats.Length == 0 ? "" : eats.Length == 1 ? eats[0] : string.Join(", ", eats, 0, eats.Length - 1) + " or " + eats[eats.Length - 1];
         /// <summary>Trust for one feed (1 is a friend for life); the most it will give in one real day; minutes before
         /// another feed counts.</summary>
@@ -177,6 +181,32 @@ namespace Together.Animals
             new Species { id = "seal", nightVoice = true, name = "seal", plural = "seals", model = "animal_seal", code = 31, head = 0.1f, body = 1.2f,
                 seal = true, swims = true, stays = true, home = "shore", where = "hauled out on the beach, and in the sea beside it", walk = 0.35f, run = 0.9f, stride = 0.5f, shy = 9f, call = "seal", callEvery = 35f,
                 likes = new[] { "fish" }, eats = new[] { "fresh fish" }, never = Salted, gain = 0.1f, perDay = 0.3f, gapMin = 10f, chance = 0.25f, most = 3 },
+
+            // ---- what the towns of the big land keep (each on its own ground: Wildlife.Kept.cs)
+            new Species { id = "sheep", name = "sheep", plural = "sheep", model = "animal_sheep", mother = "animal_sheep", young = "lamb", brood = 1, code = 32, head = 0.085f, body = 0.55f,
+                stays = true, home = "kept", where = "in the closes about the towns", walk = 0.55f, run = 4f, stride = 0.62f, shy = 1.3f, call = "baa", callEvery = 34f,
+                likes = new[] { "apple", "carrot", "cabbage", "oats", "pear", "swede" }, eats = new[] { "oats", "apple", "carrot", "cabbage", "pear" }, gain = 0.2f, perDay = 0.6f, gapMin = 6f },
+            new Species { id = "lamb", call = "lamb", callEvery = 26f, name = "lamb", plural = "lambs", model = "animal_lamb", little = true, code = 33, head = 0.06f, body = 0.28f, home = "kept", where = "beside its mother", walk = 0.7f, run = 4.6f, stride = 0.4f, shy = 0f },
+            new Species { id = "cow", name = "cow", plural = "cows", model = "animal_cow", mother = "animal_cow", young = "calf", brood = 1, code = 34, head = 0.15f, body = 1.0f,
+                stays = true, home = "kept", where = "in the meadows about the towns", walk = 0.6f, run = 3.4f, stride = 1.05f, shy = 0.4f, call = "moo", callEvery = 60f,
+                likes = new[] { "apple", "carrot", "cabbage", "sweetcorn", "oats", "beetroot", "swede" }, eats = new[] { "oats", "sweetcorn", "apple", "carrot", "cabbage" }, gain = 0.2f, perDay = 0.6f, gapMin = 6f },
+            new Species { id = "calf", call = "calf", callEvery = 45f, name = "calf", plural = "calves", model = "animal_calf", little = true, code = 35, head = 0.11f, body = 0.55f, home = "kept", where = "beside its mother", walk = 0.75f, run = 4.2f, stride = 0.75f, shy = 0f },
+            new Species { id = "donkey", name = "donkey", plural = "donkeys", model = "animal_donkey", code = 36, head = 0.11f, body = 0.72f,
+                stays = true, home = "kept", where = "in a meadow near the towns", walk = 0.75f, run = 5f, stride = 0.95f, shy = 0f, call = "heehaw", callEvery = 110f,
+                likes = new[] { "carrot", "apple", "pear", "oats", "parsnip" }, eats = new[] { "carrot", "apple", "pear", "oats" }, gain = 0.2f, perDay = 0.8f, gapMin = 5f },
+            new Species { id = "pig", name = "pig", plural = "pigs", model = "animal_pig", mother = "animal_pig", young = "piglet", brood = 5, code = 37, head = 0.12f, body = 0.68f,
+                stays = true, home = "kept", where = "about their sties in the towns", walk = 0.6f, run = 3.6f, stride = 0.6f, shy = 0.6f, call = "oink", callEvery = 36f,
+                likes = new[] { "apple", "pear", "cabbage", "carrot", "sweetcorn", "chestnuts", "parsnip", "swede", "beetroot", "oats" }, eats = new[] { "apple", "pear", "chestnuts", "cabbage", "sweetcorn", "carrot" }, gain = 0.25f, perDay = 1f, gapMin = 4f },
+            new Species { id = "piglet", call = "piglet", callEvery = 24f, name = "piglet", plural = "piglets", model = "animal_piglet", little = true, code = 38, head = 0.05f, body = 0.2f, home = "kept", where = "beside its mother", walk = 0.65f, run = 3.4f, stride = 0.26f, shy = 0f },
+            new Species { id = "hen", name = "hen", plural = "hens", model = "animal_hen", models = new[] { "animal_hen", "animal_hen_white", "animal_hen_speckled" }, mother = "animal_hen", young = "chick", brood = 5, code = 39, head = 0.032f, body = 0.2f,
+                bird = true, stays = true, home = "kept", where = "about their hen houses in the towns", walk = 0.5f, run = 2.2f, stride = 0.2f, flap = 7f, shy = 0.8f, call = "cluck", callEvery = 20f, alarm = "cackle",
+                likes = new[] { "bird_seed", "oats", "sweetcorn", "buckwheat", "lettuce", "cabbage", "peas_fresh" }, eats = new[] { "bird seed", "oats", "sweetcorn", "lettuce", "garden peas" }, gain = 0.25f, perDay = 1f, gapMin = 4f },
+            new Species { id = "chick", call = "cheep", callEvery = 9f, name = "chick", plural = "chicks", model = "animal_chick", bird = true, little = true, code = 40, head = 0.018f, body = 0.05f, home = "kept", where = "beside its mother", walk = 0.45f, run = 1.4f, stride = 0.07f, flap = 9f, shy = 0f },
+            new Species { id = "rooster", dawnsong = true, name = "rooster", plural = "roosters", model = "animal_rooster", code = 41, head = 0.036f, body = 0.22f,
+                bird = true, stays = true, home = "kept", where = "among the hens in the towns", walk = 0.55f, run = 2.4f, stride = 0.24f, flap = 6f, shy = 0.6f, call = "crow", callEvery = 32f,
+                likes = new[] { "bird_seed", "oats", "sweetcorn", "buckwheat", "peas_fresh" }, eats = new[] { "bird seed", "oats", "sweetcorn", "garden peas" }, gain = 0.2f, perDay = 0.8f, gapMin = 5f },
+            new Species { id = "sheepdog", glad = "woof", name = "sheepdog", plural = "sheepdogs", model = "animal_sheepdog", code = 42, head = 0.092f, body = 0.48f, dog = true, stays = true, home = "kept", where = "on the farms by the towns", walk = 1.0f, run = 7f, stride = 0.8f, shy = 0f, call = "woof", callEvery = 90f,
+                likes = new[] { "dog_food", "meat", "fish", "egg", "carrot", "apple", "banana", "blueberries", "sweet_potato", "green_beans", "peanut_butter" }, eats = new[] { "plain meat", "fish", "egg", "carrot", "apple" }, never = Salted, gain = 0.2f, perDay = 1f, gapMin = 5f },
         };
 
         public static Species Get(string id) { foreach (var s in All) if (s.id == id) return s; return null; }

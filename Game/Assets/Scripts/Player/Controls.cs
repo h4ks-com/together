@@ -61,12 +61,12 @@ namespace Together.Player
             A("stow", "PUT IN INVENTORY", "What you are holding, or what you look at close by, goes into your inventory", Bind.K(Key.K)),
             A("trade", "TRADE", "Look at somebody near you to ask them, or agree when they ask you; while the cloth is down, roll it up", Bind.K(Key.N)),
             A("orb", "GATHER LIGHT (HOLD)", "With the comet gloves on: hold to gather a ball of light, bigger the longer you hold; let go to throw it where you look", Bind.K(Key.F)),
-            A("power", "USE A POWER", "With one of the twenty things to wear on: uses the chosen one's power; some are held (the goggles), some pressed", Bind.K(Key.Q)),      // Together.Wear.Wearables
+            A("power", "USE A POWER", "At the wheel of a ship: the list of orders. With one of the twenty things to wear on: uses the chosen one's power; some are held (the goggles), some pressed", Bind.K(Key.Q)),      // Together.Wear.Wearables
             A("next_power", "NEXT POWER", "Chooses which worn thing the power key uses, when you wear more than one", Bind.K(Key.O)),
             A("hands", "USE YOUR HANDS (HOLD)", "The mouse moves your hand, the wheel reaches, the grab button closes it", Bind.M(1)),
             A("grab", "CLOSE HAND (HOLD)", "While using your hands: grab, carry, throw on release. While carrying something you picked up: throw it", Bind.M(0)),
             A("mahjong", "PLAY A MAHJONG TILE", "Sitting in at a mahjong table: throw the tile you point at, or choose a token over your tiles (E does too)", Bind.M(0)),
-            A("fire", "SHOOT / CUE STROKE (HOLD)", "With a paint or confetti gun: shoot. With a cue at a pool table: hold, pull the mouse back, push it forward", Bind.M(0)),
+            A("fire", "SHOOT / CUE STROKE (HOLD)", "With a paint or confetti gun: shoot. With a cue at a pool table: hold, pull the mouse back, push it forward. At a box of fireworks: light it", Bind.M(0)),
             A("paint_colour", "NEXT PAINT COLOR / SCOPE NEARER, FURTHER", "With a paint gun in your hand. Looking through a scope, the wheel sets how far in it looks", new Bind { kind = Kind.WheelUp }, new Bind { kind = Kind.WheelDown }),
             A("aim", "AIM / SCOPE (HOLD)", "With a paint gun in your hand: it comes up to your eye and shoots truer. A rifle's scope fills the view; Run holds your breath", Bind.M(1)),
             A("reload", "LOAD THE GUN AGAIN", "With a paint gun in your hand: loads it from the pouch of paint you carry", Bind.K(Key.R)),
@@ -75,7 +75,7 @@ namespace Together.Player
             A("hand_left", "LEFT HAND", "While using your hands; with the right hand's key held, both", Bind.K(Key.Q)),
             A("hand_right", "RIGHT HAND", "While using your hands; with the left hand's key held, both", Bind.K(Key.E)),
             A("phone", "PHONE", "Raise or lower your phone; while it's up, the mouse uses its screen. Tab puts it away even while you type on it. In a paint fight Tab is the scores", Bind.K(Key.P), Bind.K(Key.Tab)),
-            A("autopilot", "FLYING: AUTOPILOT", "In the air (shoes, wings, plane wings, the helicopter hat, the flying bicycle): holds the speed and direction you have, so your hands are free for the phone. Again, or any flying key, takes it back", Bind.K(Key.U)),
+            A("autopilot", "FLYING: AUTOPILOT", "At the wheel of a ship: she holds her course by herself. In the air (shoes, wings, plane wings, the helicopter hat, the flying bicycle): holds the speed and direction you have, so your hands are free for the phone. Again, or any flying key, takes it back", Bind.K(Key.U)),
             A("map", "MAP", "The whole island, with everybody you may see on it. Click a spot, a person or a place for a waypoint; drag and the wheel move it. Again, or Esc, closes it", Bind.K(Key.M)),
             A("waypoint", "WAYPOINT ON WHAT YOU LOOK AT", "A waypoint on the person, animal or thing in the middle of your view (it follows them), or on that spot of the ground. On something already marked: takes its waypoint away", Bind.K(Key.Period)),
             A("waypoint_clear", "CLEAR ALL WAYPOINTS", "", Bind.K(Key.Comma)),
@@ -93,6 +93,7 @@ namespace Together.Player
             A("mood_dusk", "DUSK", "Host only", Bind.K(Key.F2)),
             A("mood_night", "NIGHT", "Host only", Bind.K(Key.F3)),
             A("mood_eerie", "EERIE", "Host only", Bind.K(Key.F4)),
+            A("light_before", "OLD LIGHT / NEW LIGHT", "Shows the light as it was before, to compare; again brings the new light back", Bind.K(Key.F5)),
             A("console", "CONSOLE", "Host only: a line to type commands on (teleport, sizes, the game's own numbers). help in it lists them all", Bind.K(Key.Backquote), Bind.K(Key.F10)),
             A("menu", "MENU", "Esc always opens the menu as well", Bind.K(Key.Escape)),
             // the emotes, each on a key of its own: the number row, then Alt with the number row
@@ -167,7 +168,7 @@ namespace Together.Player
             catch (Exception e) { Debug.LogWarning("[Controls] could not read saved controls: " + e.Message); }
         }
 
-        /// <summary>Controls saved by an older game get the keys added since. Tab is the phone's second key (her ask of
+        /// <summary>Controls saved by an older game get the keys added since. Tab is the phone's second key (asked for on
         /// 2026-12-24): it comes off any action of the player's own making that had it, and they are told so once. A
         /// second key they chose for the phone, or Tab on one of the game's own actions by their choice, is left as it is
         /// (the paint fight's scores share Tab). Gives what to tell the player ("" for nothing), or null when nothing changed.</summary>

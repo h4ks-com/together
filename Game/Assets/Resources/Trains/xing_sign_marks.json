@@ -1,0 +1,93 @@
+{
+ "name": "xing_sign",
+ "axes": "Blender: +y along the tracks, +x right, +z up. Unity after import: (x, z, y), +z along the tracks.",
+ "origin": "on the ground, the middle of its post; the sign looks to -y",
+ "triangles": 1736,
+ "triangles_mid": 520,
+ "bounds": [
+  [
+   -0.36,
+   -0.104,
+   -0.02
+  ],
+  [
+   0.36,
+   0.104,
+   1.922
+  ]
+ ],
+ "size": [
+  0.72,
+  0.209,
+  1.942
+ ],
+ "parts": {
+  "xing_sign_body": {
+   "origin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "parent": null,
+   "triangles": 1736
+  }
+ },
+ "marks": {
+  "text": {
+   "at": [
+    0.0,
+    -0.085,
+    1.58
+   ],
+   "yaw": 180,
+   "parent": null
+  }
+ },
+ "materials": {
+  "station_black": {
+   "color": "#26232B",
+   "rough": 0.6,
+   "metal": 0,
+   "glow": 0
+  },
+  "station_iron": {
+   "color": "#3A2E3C",
+   "rough": 0.5,
+   "metal": 0,
+   "glow": 0
+  },
+  "station_white": {
+   "color": "#F7F1E4",
+   "rough": 0.6,
+   "metal": 0,
+   "glow": 0
+  }
+ },
+ "colliders": [
+  [
+   -0.05,
+   -0.05,
+   0,
+   0.05,
+   0.05,
+   1.88
+  ],
+  [
+   -0.36,
+   -0.097,
+   1.43,
+   0.36,
+   -0.056,
+   1.73
+  ]
+ ],
+ "part_colliders": {},
+ "ramps": [],
+ "text": {
+  "size": [
+   0.66,
+   0.24
+  ],
+  "note": "black field inside the white rim, looking to -y"
+ }
+}

@@ -17,7 +17,8 @@ namespace Together.Build
         public const float Grid = 0.25f;
         public const float T = 0.08f;           // each room's own wall panel; a wall between two rooms is two of them
 
-        public class Storey { public string id, name; public float z, h; }
+        /// <summary>thin: a loft's floor, boards on the beams of the room below.</summary>
+        public class Storey { public string id, name; public float z, h; public bool thin; public float Slab => thin ? 0.06f : 0.2f; }
 
         public class Room
         {
@@ -25,14 +26,18 @@ namespace Together.Build
             public float x0, y0, x1, y1;
             public string wall = "wall_cream", floor = "floor_honey", ceil = "ceiling";
             public bool trim = true;
+            /// <summary>A room of a round building: nothing of it lies further than this from the building's own middle (0: a room like any other).</summary>
+            public float round;
             public bool Outdoor => kind == "outdoor";
+            /// <summary>No ceiling of its own: open to the underside of the building's roof ("open"), or to whatever the building has over it ("none").</summary>
+            public bool Open => ceil == "open"; public bool Bare => ceil == "open" || ceil == "none";
             public float W => x1 - x0;
             public float D => y1 - y0;
             public float Side(char s) => s == 'N' ? y1 : s == 'S' ? y0 : s == 'E' ? x1 : x0;
             public void SetSide(char s, float v) { if (s == 'N') y1 = v; else if (s == 'S') y0 = v; else if (s == 'E') x1 = v; else x0 = v; }
             /// <summary>Where a side runs from and to, along its wall.</summary>
             public (float a, float b) Span(char s) => s == 'N' || s == 'S' ? (x0, x1) : (y0, y1);
-            public bool Contains(float x, float y, float margin = 0) => x >= x0 + margin && x <= x1 - margin && y >= y0 + margin && y <= y1 - margin;
+            public bool Contains(float x, float y, float margin = 0) => x >= x0 + margin && x <= x1 - margin && y >= y0 + margin && y <= y1 - margin && (round <= 0 || x * x + y * y <= (round - margin) * (round - margin));
         }
 
         /// <summary>A hole in a wall and what fills it. The wall is the line x = pos (axis 'x', running along y) or
@@ -60,10 +65,15 @@ namespace Together.Build
             public float x, y;
             public int dir;
             public const float Width = 1.1f, Tread = 0.27f;
+            /// <summary>The stairs of an old cottage: a little narrower and steeper, but never so steep that they can't be walked (people climb slopes of up to 45 degrees; these are 38).</summary>
+            public bool narrow;
+            public float Wide => narrow ? 1.0f : Width; public float Deep => narrow ? 0.25f : Tread;
+            public int Steps(float rise) => Mathf.Max(8, Mathf.RoundToInt(rise / (narrow ? 0.20f : 0.19f)));
         }
 
         /// <summary>A secret hatch in a floor with a ladder down to the storey below. (x, y) is its middle.</summary>
-        public class Hatch { public string id, storey; public float x, y; public const float Size = 0.8f; }
+        /// <summary>dir: the side its ladder leans on (0 north, 1 east, 2 south, 3 west); one climbs out on the other.</summary>
+        public class Hatch { public string id, storey; public float x, y; public int dir; public const float Size = 0.8f; }
 
         /// <summary>A lift: a shaft from the lowest storey it serves (from) up to the highest (to), with a car that
         /// rides it. (x, y) is the middle of the shaft. Each storey it serves has a door, on whichever side of the shaft
@@ -244,19 +254,19 @@ namespace Together.Build
             if (!string.IsNullOrEmpty(tag)) j["tag"] = tag;
             if (roof == "flat") j["roof"] = roof;      // (left out for a pitched one, so a house reads as it always did)
             if (shaftFrom != 0) j["shaftFrom"] = shaftFrom;      // (left out when nothing is dug, so a house without basements reads as it always did)
-            j["storeys"] = new JArray(storeys.Select(s => new JObject { ["id"] = s.id, ["name"] = s.name, ["z"] = s.z, ["h"] = s.h }).ToArray());
+            j["storeys"] = new JArray(storeys.Select(s => new JObject { ["id"] = s.id, ["name"] = s.name, ["z"] = s.z, ["h"] = s.h }.Also(s.thin, "thin", true)).ToArray());
             j["rooms"] = new JArray(rooms.Select(r => new JObject
             {
                 ["id"] = r.id, ["name"] = r.name, ["storey"] = r.storey, ["kind"] = r.kind, ["rect"] = new JArray(r.x0, r.y0, r.x1, r.y1),
                 ["wall"] = r.wall, ["floor"] = r.floor, ["ceil"] = r.ceil, ["trim"] = r.trim,
-            }).ToArray());
+            }.Also(r.round > 0, "round", r.round)).ToArray());
             j["openings"] = new JArray(openings.Select(o => Facade(o, new JObject
             {
                 ["id"] = o.id, ["storey"] = o.storey, ["kind"] = o.kind, ["axis"] = o.axis.ToString(), ["pos"] = o.pos, ["at"] = o.at, ["w"] = o.w, ["zb"] = o.zb, ["zt"] = o.zt,
                 ["leaf"] = o.leaf, ["hingeB"] = o.hingeB, ["locked"] = o.locked, ["mullions"] = o.mullions, ["flip"] = o.flip,
             })).ToArray());
-            j["stairs"] = new JArray(stairs.Select(s => new JObject { ["id"] = s.id, ["storey"] = s.storey, ["x"] = s.x, ["y"] = s.y, ["dir"] = s.dir }).ToArray());
-            j["hatches"] = new JArray(hatches.Select(h => new JObject { ["id"] = h.id, ["storey"] = h.storey, ["x"] = h.x, ["y"] = h.y }).ToArray());
+            j["stairs"] = new JArray(stairs.Select(s => new JObject { ["id"] = s.id, ["storey"] = s.storey, ["x"] = s.x, ["y"] = s.y, ["dir"] = s.dir }.Also(s.narrow, "narrow", true)).ToArray());
+            j["hatches"] = new JArray(hatches.Select(h => new JObject { ["id"] = h.id, ["storey"] = h.storey, ["x"] = h.x, ["y"] = h.y }.Also(h.dir != 0, "dir", h.dir)).ToArray());
             // (left out when there are none, so a house without lifts reads as it always did)
             if (lifts.Count > 0)
                 j["lifts"] = new JArray(lifts.Select(l =>
@@ -283,7 +293,7 @@ namespace Together.Build
             d.shaftFrom = (int?)j["shaftFrom"] ?? 0;
             d.next = (int?)j["next"] ?? 100;
             d.tag = (string)j["tag"] ?? "";
-            foreach (var s in j["storeys"] as JArray ?? new JArray()) d.storeys.Add(new Storey { id = (string)s["id"], name = (string)s["name"], z = (float)s["z"], h = (float)s["h"] });
+            foreach (var s in j["storeys"] as JArray ?? new JArray()) d.storeys.Add(new Storey { id = (string)s["id"], name = (string)s["name"], z = (float)s["z"], h = (float)s["h"], thin = (bool?)s["thin"] ?? false });
             foreach (var r in j["rooms"] as JArray ?? new JArray())
             {
                 var rect = (JArray)r["rect"];
@@ -291,7 +301,7 @@ namespace Together.Build
                 {
                     id = (string)r["id"], name = (string)r["name"], storey = (string)r["storey"], kind = (string)r["kind"] ?? "room",
                     x0 = (float)rect[0], y0 = (float)rect[1], x1 = (float)rect[2], y1 = (float)rect[3],
-                    wall = (string)r["wall"] ?? "wall_cream", floor = (string)r["floor"] ?? "floor_honey", ceil = (string)r["ceil"] ?? "ceiling", trim = (bool?)r["trim"] ?? true,
+                    wall = (string)r["wall"] ?? "wall_cream", floor = (string)r["floor"] ?? "floor_honey", ceil = (string)r["ceil"] ?? "ceiling", trim = (bool?)r["trim"] ?? true, round = (float?)r["round"] ?? 0,
                 });
             }
             foreach (var o in j["openings"] as JArray ?? new JArray())
@@ -301,8 +311,8 @@ namespace Together.Build
                     w = (float)o["w"], zb = (float?)o["zb"] ?? 0, zt = (float?)o["zt"] ?? 2.1f, leaf = (string)o["leaf"] ?? "door_cream", hingeB = (bool?)o["hingeB"] ?? false, locked = (bool?)o["locked"] ?? false,
                     mullions = (int?)o["mullions"] ?? 0, flip = (bool?)o["flip"] ?? false, facade = (bool?)o["facade"] ?? false,
                 });
-            foreach (var s in j["stairs"] as JArray ?? new JArray()) d.stairs.Add(new Stair { id = (string)s["id"], storey = (string)s["storey"], x = (float)s["x"], y = (float)s["y"], dir = (int)s["dir"] });
-            foreach (var h in j["hatches"] as JArray ?? new JArray()) d.hatches.Add(new Hatch { id = (string)h["id"], storey = (string)h["storey"], x = (float)h["x"], y = (float)h["y"] });
+            foreach (var s in j["stairs"] as JArray ?? new JArray()) d.stairs.Add(new Stair { id = (string)s["id"], storey = (string)s["storey"], x = (float)s["x"], y = (float)s["y"], dir = (int)s["dir"], narrow = (bool?)s["narrow"] ?? false });
+            foreach (var h in j["hatches"] as JArray ?? new JArray()) d.hatches.Add(new Hatch { id = (string)h["id"], storey = (string)h["storey"], x = (float)h["x"], y = (float)h["y"], dir = (int?)h["dir"] ?? 0 });
             foreach (var l in j["lifts"] as JArray ?? new JArray())
             {
                 var lift = new Lift
@@ -346,8 +356,7 @@ namespace Together.Build
         {
             int at = IndexOf(s.storey);
             float rise = at >= 0 && at + 1 < storeys.Count ? storeys[at + 1].z - storeys[at].z : 3.3f;
-            int steps = Mathf.Max(8, Mathf.RoundToInt(rise / 0.19f));
-            float run = steps * Stair.Tread, hw = Stair.Width / 2;
+            float run = s.Steps(rise) * s.Deep, hw = s.Wide / 2;
             switch (s.dir)
             {
                 case 0: return new Rect4(s.x - hw, s.y, s.x + hw, s.y + run);
@@ -544,4 +553,6 @@ namespace Together.Build
         /// <summary>Takes away doors and windows that are no longer in any wall (their wall was moved or removed). Returns how many.</summary>
         public int DropStrays() => openings.RemoveAll(o => !OnAWall(o));
     }
+    static class PlanJson { /// <summary>One thing more, only where it is so (a plan without reads as it always did).</summary>
+        public static JObject Also(this JObject j, bool so, string key, JToken v) { if (so) j[key] = v; return j; } }
 }

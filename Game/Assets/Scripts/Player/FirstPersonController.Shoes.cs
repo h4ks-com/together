@@ -15,7 +15,7 @@ namespace Together.Player
         /// <summary>How fast I run, with what is on my feet.</summary>
         public float RunNow => runSpeed * (Feet != null && Feet.kind != null ? Feet.kind.run : 1f) * Pace;
         public float SoarSpeed => Soaring ? _soarV.magnitude : 0f;
-        Vector3 _soarV; float _kneel, _swimTap, _fov, _fovWide; const float SoarCeiling = 260f;
+        Vector3 _soarV; float _kneel, _swimTap, _fov, _fovWide;
 
         public void ShoesOn(Shoes s)
         {
@@ -131,7 +131,7 @@ namespace Together.Player
             }
             if (outside && World.Gifts.Wind > 1f) { want.x *= World.Gifts.Wind; want.z *= World.Gifts.Wind; }      // (the Wanderer's wind behind me)
             if (AutoOn) { want = !outside ? Vector3.ClampMagnitude(_autoV, 3.2f) : _autoV; going = true; climb = sink = false; }      // (the autopilot holds what it was given)
-            if (gap > SoarCeiling - 20f) want.y = Mathf.Min(want.y, (SoarCeiling - gap) * 0.6f);
+            want.y = Fly.Heights.Climb(transform.position.y, want.y);
             if (want.y < 0 && sink && want.sqrMagnitude < 400f) want.y = Mathf.Max(want.y, -(1.2f + gap * 1.6f));      // (sinking on purpose ends on my feet; flying into the ground is my own affair)
             if (aiDriven && want.y < 0 && aiClimb > -18f) want.y = Mathf.Max(want.y, -(0.8f + gap * 1.2f));
             bool water = World.Water.Over(transform.position, out float surface, out _) && transform.position.y < surface + 0.1f && _soarV.y <= 0.5f;
@@ -141,7 +141,7 @@ namespace Together.Player
             _soarV = Vector3.Lerp(_soarV, want, 1f - Mathf.Exp(-k * dt)); if (!outside && _soarV.magnitude > 4f) _soarV = Vector3.Lerp(_soarV, Vector3.ClampMagnitude(_soarV, 4f), 1f - Mathf.Exp(-14f * dt));
 
             if (!outside && going) { float fit = FitThrough(new Vector3(want.x, 0, want.z)); if (fit != 0) { _fitUntil = Time.time + 0.35f; _soarV.y = fit < 0 ? Mathf.Min(_soarV.y, Mathf.Max(fit * 5f, -3f)) : Mathf.Max(_soarV.y, Mathf.Min(fit * 5f, 3f)); } }
-            float turned = FaceAir(dt); _eye = Mathf.Lerp(_eye, eyeHeight, 1f - Mathf.Exp(-9f * dt)); PlaceHead(turned);      // (my body the way I look; locked, with only the view turning, while the autopilot has it)
+            float turned = FaceAir(dt, !going); _eye = Mathf.Lerp(_eye, eyeHeight, 1f - Mathf.Exp(-9f * dt)); PlaceHead(turned);      // (my body the way I look; locked, with only the view turning, while the autopilot has it)
             var before = transform.position; var asked = _soarV; _cc.Move(_soarV * dt); var did = (transform.position - before) / Mathf.Max(dt, 1e-4f);
             if (FellOut(transform.position)) { _cc.enabled = false; transform.position = _lastSafe + Vector3.up * 0.1f; _cc.enabled = true; Alight(); return true; }
             _velocity = Vector3.zero; _fall = 0;

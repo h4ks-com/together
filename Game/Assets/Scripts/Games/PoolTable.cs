@@ -265,6 +265,7 @@ namespace Together.Games
 
         void Update()
         {
+            using var tookHere = Hitches.Took("games");
             if (_rolling)
             {
                 _accum += Mathf.Min(Time.deltaTime, 0.1f);

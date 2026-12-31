@@ -19,7 +19,7 @@ namespace Together.Net
 
         void BuildStart()
         {
-            BuildMode.Ensure();
+            BuildMode.Ensure(); Together.Ships.ShipBook.Hub.Ensure();
             HouseLayout.SaveEnabled = !_settingsFromArgs;
             BalconyPieces.Make();
             { var rn = GameObject.Find("Roof_N"); if (rn != null) InsideOut.Fix(rn.transform.root.gameObject); }      // (the north roof was inside out: stood on, it held you as if under it)

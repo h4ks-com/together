@@ -293,13 +293,24 @@ You are " + doing + @". " + doors.Trim() + @"
         // ------------------------------------------------------------------ thinking
 
         readonly List<string> _pictures = new List<string>();      // base64, for the next thing they are told
+        /// <summary>Where this person thinks: as the first companion does, unless the host gave them a mind of their own
+        /// (NpcData.mind, model, effort).</summary>
+        internal static AI.AiSpawner.Settings MindOf(NpcData p)
+        {
+            var first = AI.AiSpawner.Current;
+            if (p == null || string.IsNullOrWhiteSpace(p.mind)) return first;
+            return new AI.AiSpawner.Settings { name = p.name, mind = p.mind, model = string.IsNullOrWhiteSpace(p.model) ? (p.mind == first.mind ? first.model : "") : p.model, effort = string.IsNullOrWhiteSpace(p.effort) ? "low" : p.effort, ollama = first.ollama, eyes = first.eyes };
+        }
+
         static bool? _sees;
 
-        static async Task<bool> CanSee()
+        static async Task<bool> CanSee(NpcData p = null)
         {
+            // (someone with a Claude mind of their own takes pictures in, whatever the first companion's mind can do)
+            if (p != null && !string.IsNullOrWhiteSpace(p.mind)) { var own = MindOf(p); if (own.mind == "api" || own.mind == "claude" && AI.AiAgent.ClaudeExe() != null) return true; }
             if (_sees.HasValue) return _sees.Value;
             var ai = AI.AiSpawner.Current;
-            if (ai.mind == "claude" && AI.AiAgent.ClaudeExe() != null) _sees = true;
+            if (ai.mind == "api" || ai.mind == "claude" && AI.AiAgent.ClaudeExe() != null) _sees = true;
             else { try { _sees = (await AI.OllamaModels.Describe((ai.ollama ?? "").TrimEnd('/'), ai.model)).Sees; } catch (Exception) { _sees = false; } }
             return _sees.Value;
         }
@@ -351,7 +362,7 @@ You are " + doing + @". " + doors.Trim() + @"
                     try { _recalled = await _store.RecallText(happened, 6, recent); } catch (Exception) { }
                     if (this == null) return;
                 }
-                var ai = AI.AiSpawner.Current;
+                var ai = MindOf(who);
                 var tools = Tools();
                 bool said = false, ended = false;
                 for (int round = 0; round < 4 && !ended; round++)
@@ -359,7 +370,7 @@ You are " + doing + @". " + doors.Trim() + @"
                     var messages = new JArray { new JObject { ["role"] = "system", ["content"] = SystemPrompt() } };
                     foreach (var m in _history) messages.Add(m);
                     float asked = Time.realtimeSinceStartup;
-                    JObject msg = Testing && !RealMind ? TestMind(happened, round) : await AI.AiAgent.AskAs(ai.mind, ai.model, ai.ollama, messages, tools, 0.8, "person-mind.txt");
+                    JObject msg = Testing && !RealMind ? TestMind(happened, round) : await AI.AiAgent.AskAs(ai.mind, ai.model, ai.ollama, messages, tools, 0.8, "person-mind.txt", effort: ai.effort);
                     if (this == null) return;
                     string words = ((string)msg["content"] ?? "").Trim();
                     var calls = msg["tool_calls"] as JArray;
@@ -367,7 +378,7 @@ You are " + doing + @". " + doors.Trim() + @"
                     var keep = new JObject { ["role"] = "assistant", ["content"] = "" };
                     if (calls != null && calls.Count > 0) keep["tool_calls"] = calls;
                     // plain words are an answer when someone spoke to them (once); otherwise a private thought
-                    if ((calls == null || calls.Count == 0) && words.Length > 0 && answering && !said) { keep["content"] = words; _history.Add(keep); Say(words); break; }
+                    if ((calls == null || calls.Count == 0) && words.Length > 0 && answering && !said) { keep["content"] = words; _history.Add(keep); await WhenQuiet(); if (this == null) return; Say(words); break; }
                     if (calls == null || calls.Count == 0) break;
                     _history.Add(keep);
                     bool again = false;
@@ -397,7 +408,7 @@ You are " + doing + @". " + doors.Trim() + @"
             {
                 Debug.LogWarning($"[People] {Name} couldn't think: " + e.Message);
                 _mindDownUntil = Time.time + 30f;
-                if (!_toldMind && !Application.isBatchMode) { _toldMind = true; UI.Toasts.Say("home", Name + " can't think just now (" + (AI.AiSpawner.Current.mind == "claude" ? "Claude Code" : "Ollama") + " isn't answering). Their day still goes by the clock, and the registers still work.", "shop"); }
+                if (!_toldMind && !Application.isBatchMode) { _toldMind = true; UI.Toasts.Say("home", Name + " can't think just now (" + (MindOf(who).mind == "api" ? "the Anthropic API" : MindOf(who).mind == "claude" ? "Claude Code" : "Ollama") + " isn't answering). Their day still goes by the clock, and the registers still work.", "shop"); }
             }
             finally
             {
@@ -418,6 +429,16 @@ You are " + doing + @". " + doors.Trim() + @"
 
         static bool _toldMind;
 
+        /// <summary>Their answer is ready, but whoever spoke may still be speaking (a typed line's voice takes a while
+        /// to make and to say): they wait for the end of it, as anybody would, and a moment more.</summary>
+        async Task WhenQuiet()
+        {
+            if (Testing || Net == null || !Net.StillSaying) return;
+            float until = Time.unscaledTime + 30f;
+            while (this != null && Net != null && Net.StillSaying && Time.unscaledTime < until) await Task.Delay(100);
+            await Task.Delay(300);
+        }
+
         async Task<string> Do(string name, JObject a, bool saidAlready)
         {
             switch (name)
@@ -429,6 +450,8 @@ You are " + doing + @". " + doors.Trim() + @"
                     if (text.Length == 0) return "you said nothing";
                     if (!AnyoneNear()) return "nobody is near enough to hear, so you kept it to yourself";
                     if (_lastSaid.Any(x => string.Equals(x, text, StringComparison.OrdinalIgnoreCase))) return "you have already said that";
+                    await WhenQuiet();
+                    if (this == null) return "said";
                     Say(text);
                     return "said";
                 }
@@ -509,7 +532,7 @@ You are " + doing + @". " + doors.Trim() + @"
                     if (p != null) point = (p.look ?? p.at) + Vector3.up * (p.listed ? 1.0f : 1.3f);
                     if (point.HasValue) _lookAfter = point;
                     string words = "In words: you are " + WhereAmI() + ". " + PeopleNow().Trim();
-                    if (Application.isBatchMode || _body == null || !await CanSee()) return "(your mind takes no pictures in, so this is all you can tell) " + words;
+                    if (Application.isBatchMode || _body == null || !await CanSee(who)) return "(your mind takes no pictures in, so this is all you can tell) " + words;
                     await Task.Delay(500);      // (turned that way first)
                     if (this == null) return "";
                     var jpg = await Draw(point);
@@ -586,7 +609,7 @@ You are " + doing + @". " + doors.Trim() + @"
         void SaveMemory()
         {
             if (!Testing && !HouseLayout.SaveEnabled) return;
-            try
+            using var savingHere = Hitches.Took("saving", "a neighbor's memory"); try
             {
                 Directory.CreateDirectory(Path.GetDirectoryName(MemoryPath));
                 File.WriteAllText(MemoryPath, _memory.ToString(Formatting.Indented));
@@ -676,9 +699,9 @@ You are " + doing + @". " + doors.Trim() + @"
                     new JObject { ["role"] = "system", ["content"] = $"You keep {Name}'s diary. From the log, write two or three plain sentences, in the second person (\"you\"), of what actually happened: who was there, what was said or done that matters, anything promised. Only what the log shows. No preamble." },
                     new JObject { ["role"] = "user", ["content"] = log },
                 };
-                var ai = AI.AiSpawner.Current;
+                var ai = MindOf(who);
                 Thoughts++;
-                var reply = await AI.AiAgent.AskAs(ai.mind, ai.model, ai.ollama, asked, null, 0.2, "person-diary.txt");
+                var reply = await AI.AiAgent.AskAs(ai.mind, ai.model, ai.ollama, asked, null, 0.2, "person-diary.txt", effort: ai.effort);
                 if (this == null) return;
                 string sum = Clean((string)reply["content"] ?? "");
                 if (sum.Length < 10) return;
@@ -699,7 +722,7 @@ You are " + doing + @". " + doors.Trim() + @"
         /// the mind didn't answer with something usable.</summary>
         public static async Task<Dictionary<string, List<string>>> WriteLines(NpcData p)
         {
-            var ai = AI.AiSpawner.Current;
+            var ai = MindOf(p);
             string job = p.job == NpcDoc.Jobs.None ? "no job" : !string.IsNullOrWhiteSpace(p.title) ? p.title : NpcDoc.Jobs.Title(p.job);
             var moments = string.Join("\n", NpcDoc.Moments.Select(m => $"- {m.key}: {m.what}"));
             var asked = new JArray

@@ -422,6 +422,7 @@ namespace Together.UI
 
         void Update()
         {
+            using var tookHere = Hitches.Took("screens on top");
             if (_me != null) _me.inputCaptured = true;
             if (Cursor.lockState != CursorLockMode.None) { Cursor.lockState = CursorLockMode.None; Cursor.visible = true; }
             var kb = Keyboard.current;

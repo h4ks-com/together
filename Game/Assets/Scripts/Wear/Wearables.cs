@@ -8,7 +8,7 @@ using UnityEngine;
 namespace Together.Wear
 {
     /// <summary>
-    /// Twenty things to wear, each with a power of its own (her ask of 2026-12-23: "think of skyrim, and then think of 20
+    /// Twenty things to wear, each with a power of its own (asked for on 2026-12-23: "think of skyrim, and then think of 20
     /// extra wearables that all have some different power"). One is worn in each place of the body (one ring, one thing
     /// round the neck...). Like the shoes and the gloves, nobody sees them once they are on, only what they do. Use puts
     /// one on, the key that takes shoes off takes the last one off, and they go in and out of the inventory.
@@ -31,11 +31,13 @@ namespace Together.Wear
             Goggles = "wear_hawk_goggles", Blink = "wear_blink_ring", Locket = "wear_recall_locket", Magnet = "wear_magnet_bracelet",
             Torc = "wear_thunder_torc", Scarf = "wear_chameleon_scarf", Charm = "wear_beast_charm", Monocle = "wear_seer_monocle",
             Brooch = "wear_pixie_brooch", Belt = "wear_titan_belt", Hood = "wear_moon_hood", Compass = "wear_path_compass";
+        public const string RedCap = "wear_red_cap", TailTeal = "wear_tail_teal", TailCoral = "wear_tail_coral", TailViolet = "wear_tail_violet", TailGold = "wear_tail_gold";
 
         // numbers of the powers (the test measures against these)
         public const float JumpTimes = 5f, FallSpeed = 2.2f, SwimTimes = 3f, BlinkFar = 40f, BlinkRest = 4f, RecallRest = 6f, MagnetFar = 15f,
             ThunderFar = 9f, ThunderRest = 12f, ThunderHalfAngle = 35f, SeerFar = 60f, PixieSize = 0.25f, ThrowTimes = 4f, ClimbSpeed = 2.2f,
             LanternFar = 9f, ZoomLeast = 2f, ZoomMost = 12f;
+        public const float TailTimes = 3.4f, TailPearlTimes = 4.2f;
         public const int AirJumps = 2;
 
         /// <summary>The twenty, in the order the Home store and Help list them.</summary>
@@ -83,10 +85,28 @@ namespace Together.Wear
                 how = "You're wearing the pathfinder's compass. {power} chooses where to: home, a place on the island, a friend; a glowing trail on the ground leads there. Hold {power} to put the trail out. {hang} takes it off." },
         };
 
-        static readonly Dictionary<string, Kind> ById = All.ToDictionary(k => k.id);
+        /// <summary>From Undertow, the town under the sea (World/SeaTown.cs), and to be had nowhere else: four tails out of its market, and the red cap that is
+        /// only ever borrowed (it hangs in the Bell). Not of the twenty.</summary>
+        public static readonly Kind[] Sea =
+        {
+            new Kind { id = TailTeal, name = "teal tail", place = "legs", price = 549f, about = "in the water you have a fish's tail and swim more than three times as fast; on dry ground your own legs",
+                how = "You're wearing the teal tail. In the water it takes the place of your legs, and you swim more than three times as fast; on dry ground you have your own legs again. {hang} takes it off." },
+            new Kind { id = TailCoral, name = "coral tail", place = "legs", price = 549f, about = "in the water you have a fish's tail and swim more than three times as fast; on dry ground your own legs",
+                how = "You're wearing the coral tail. In the water it takes the place of your legs, and you swim more than three times as fast; on dry ground you have your own legs again. {hang} takes it off." },
+            new Kind { id = TailViolet, name = "violet tail", place = "legs", price = 599f, about = "in the water you have a fish's tail and swim more than three times as fast; on dry ground your own legs",
+                how = "You're wearing the violet tail. In the water it takes the place of your legs, and you swim more than three times as fast; on dry ground you have your own legs again. {hang} takes it off." },
+            new Kind { id = TailGold, name = "golden tail", place = "legs", price = 649f, about = "in the water you have a fish's tail and swim more than three times as fast; on dry ground your own legs",
+                how = "You're wearing the golden tail. In the water it takes the place of your legs, and you swim more than three times as fast; on dry ground you have your own legs again. {hang} takes it off." },
+            new Kind { id = RedCap, name = "red cap", place = "head", price = 0f, about = "borrowed in the Bell of Undertow: you breathe under water",
+                how = "You've borrowed a red cap: you breathe under water with it, see further down here, and stay where you stop. It goes back to its hook by itself when you have swum away from Undertow; {hang} takes it off sooner." },
+        };
+        public static bool IsTail(string id) => id != null && id.StartsWith("wear_tail_");
+        static readonly Kind[] Had = All.Concat(Sea.Where(k => k.id != RedCap)).ToArray();
+
+        static readonly Dictionary<string, Kind> ById = All.Concat(Sea).ToDictionary(k => k.id);
         /// <summary>The catalogue ids of all twenty.</summary>
         public static readonly string[] Ids = All.Select(k => k.id).ToArray();
-        public static IEnumerable<KeyValuePair<string, float>> Prices => All.Select(k => new KeyValuePair<string, float>(k.id, k.price));
+        public static IEnumerable<KeyValuePair<string, float>> Prices => Had.Select(k => new KeyValuePair<string, float>(k.id, k.price));
 
         public static Kind KindOf(string catalogueId)
         {
@@ -98,8 +118,8 @@ namespace Together.Wear
         public static Kind Named(string words)
         {
             string w = (words ?? "").Trim().ToLowerInvariant(); if (w.StartsWith("the ")) w = w.Substring(4); if (w.Length == 0) return null;
-            return All.FirstOrDefault(k => k.id == w || k.name == w) ?? All.FirstOrDefault(k => k.name.Contains(w) || w.Contains(k.name))
-                ?? All.FirstOrDefault(k => w.Split(' ').Any(x => x.Length > 3 && k.name.Split(' ', '-', '\'').Contains(x)));
+            return Had.FirstOrDefault(k => k.id == w || k.name == w) ?? Had.FirstOrDefault(k => k.name.Contains(w) || w.Contains(k.name))
+                ?? Had.FirstOrDefault(k => w.Split(' ').Any(x => x.Length > 3 && k.name.Split(' ', '-', '\'').Contains(x)));
         }
         public static string The(Kind k) => "the " + k.name;
         public static bool Plural(Kind k) => k.name.EndsWith("s") && k.id != Compass;

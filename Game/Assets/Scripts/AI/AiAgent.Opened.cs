@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using Together.Build;
@@ -17,12 +18,18 @@ namespace Together.AI
     /// </summary>
     public partial class AiAgent
     {
-        readonly Dictionary<string, NavMeshDataInstance> _openNav = new Dictionary<string, NavMeshDataInstance>();
+        /// <summary>One building's map: what it was drawn from, and the drawing (again), on other threads.</summary>
+        sealed class OpenMap { public Opened.Made of; public NavMeshDataInstance inst; public NavMeshData data; public AsyncOperation op; }
+        readonly Dictionary<string, OpenMap> _openNav = new Dictionary<string, OpenMap>();
         bool _openHooked, _openStale = true;
 
         void OpenedHook()
         {
             if (_openHooked) return; _openHooked = true;
+            // (the houses of the big land's towns have rooms only while somebody is near: their maps come and go with them)
+            Town.Town.RoomsCame += id => { if (this != null && _navBuilt && Town.Town.One != null && Town.Town.One.Building(id) is TownPlan.Building b) OpenMapOf(b, Town.Town.One.OpenedOf(id), true); if (this != null) _named.Clear(); };
+            Town.Town.ThingsCame += id => { if (this != null && _navBuilt && Town.Town.One != null && Town.Town.One.Building(id) is TownPlan.Building b && Town.Town.One.OpenedOf(id) is Opened.Made m) OpenMapOf(b, m, true); };
+            Town.Town.RoomsWent += id => { if (this == null) return; OpenMapGone(id); _named.Clear(); };
             Town.Town.OpenedChanged += () => { if (this == null) return; _openStale = true; _named.Clear(); _navDirtyAt = Mathf.Max(_navDirtyAt, Time.time + 1f); };
         }
 
@@ -32,32 +39,43 @@ namespace Together.AI
             OpenedHook();
             if (!_openStale || !Town.Town.Ready || Town.Town.One == null) return;
             _openStale = false;
-            foreach (var inst in _openNav.Values) if (inst.valid) NavMesh.RemoveNavMeshData(inst);
-            _openNav.Clear();
-            foreach (var (b, m) in Town.Town.One.OpenedUp())
+            var up = Town.Town.One.OpenedUp().ToList(); foreach (var id in _openNav.Keys.Where(k => !up.Any(u => u.b.id == k)).ToList()) OpenMapGone(id);
+            // (what was made again is drawn again, at once: whoever asked for it waits for it)
+            foreach (var (b, m) in up) if (!_openNav.TryGetValue(b.id, out var had) || had.of != m) OpenMapOf(b, m, ShoreHouse.Roomy(b));
+        }
+        void OpenMapGone(string id) { LaddersGone(id); if (!_openNav.TryGetValue(id, out var m)) return; _openNav.Remove(id); if (m.op != null && !m.op.isDone && m.data != null) NavMeshBuilder.Cancel(m.data); if (m.inst.valid) NavMesh.RemoveNavMeshData(m.inst); }
+
+        /// <summary>Draws a building's map: at once, or in the background (it is there a moment later).</summary>
+        void OpenMapOf(TownPlan.Building b, Opened.Made made, bool later)
+        {
+            if (made == null) return; OpenMapGone(b.id);
+            try
             {
-                try { var data = OpenNav(b, m); if (data != null) _openNav[b.id] = NavMesh.AddNavMeshData(data); }
-                catch (Exception e) { Debug.LogWarning($"[AI] couldn't draw a map of {Opened.NameOf(b)}: {e.Message}"); }
+                var sources = new List<NavMeshBuildSource>(); if (!OpenNavSources(made, sources, out var round)) return;
+                var settings = NavMesh.GetSettingsByID(0);
+                settings.agentRadius = 0.22f; settings.agentHeight = 1.5f; settings.agentClimb = 0.38f; settings.agentSlope = 60f;
+                float t0 = Time.realtimeSinceStartup; var m = new OpenMap { of = made, data = new NavMeshData(settings.agentTypeID) }; _openNav[b.id] = m;
+                if (later) { m.inst = NavMesh.AddNavMeshData(m.data); m.op = NavMeshBuilder.UpdateNavMeshDataAsync(m.data, settings, sources, round); StartCoroutine(Hitches.Each("a companion's map of a house", LaddersOf(b.id, m))); return; }
+                m.data = NavMeshBuilder.BuildNavMeshData(settings, sources, round, Vector3.zero, Quaternion.identity); m.inst = NavMesh.AddNavMeshData(m.data); StartCoroutine(LaddersOf(b.id, m));
+                Debug.Log($"[AI] drew a map of {Opened.NameOf(b)}: {sources.Count} shapes, {(Time.realtimeSinceStartup - t0) * 1000f:0} ms");
             }
+            catch (Exception e) { Debug.LogWarning($"[AI] couldn't draw a map of {Opened.NameOf(b)}: {e.Message}"); }
         }
 
-        NavMeshData OpenNav(TownPlan.Building b, Opened.Made m)
+        /// <summary>A building's open ladders (up to a loft, into a mill's cap) join its floors on her map, once that is drawn.</summary>
+        IEnumerator LaddersOf(string id, OpenMap m)
         {
-            var sources = new List<NavMeshBuildSource>();
-            if (!OpenNavSources(m, sources, out var round)) return null;
-            var settings = NavMesh.GetSettingsByID(0);
-            settings.agentRadius = 0.22f; settings.agentHeight = 1.5f; settings.agentClimb = 0.38f; settings.agentSlope = 60f;
-            float t0 = Time.realtimeSinceStartup;
-            var data = NavMeshBuilder.BuildNavMeshData(settings, sources, round, Vector3.zero, Quaternion.identity);
-            Debug.Log($"[AI] drew a map of {Opened.NameOf(b)}: {sources.Count} shapes, {(Time.realtimeSinceStartup - t0) * 1000f:0} ms");
-            return data;
+            while (m.op != null && !m.op.isDone) yield return null; yield return null; if (!_openNav.TryGetValue(id, out var now) || now != m || m.of?.root == null) yield break;
+            LaddersGone(id); foreach (var l in m.of.root.GetComponentsInChildren<Ladder>(true)) if (l.lid == null) _rungs.Add(new Rungs { ladder = l, home = id }); LinkLadders();
         }
+        void LaddersGone(string id) { foreach (var r in _rungs) if (r.home == id && r.linked) NavMesh.RemoveLink(r.link); _rungs.RemoveAll(r => r.home == id); }
 
         /// <summary>What a map of an opened building is drawn from (its floors, stairs, walls and what stands in it, and the
         /// ground a few steps out from every side), and the box it fills. The street's people draw theirs from the same
         /// (People/Npc.Town.cs). False: nothing of it stands.</summary>
         internal static bool OpenNavSources(Opened.Made m, List<NavMeshBuildSource> sources, out Bounds round)
         {
+            Bounds Reach(Matrix4x4 to, Bounds b) { var r = new Bounds(to.MultiplyPoint3x4(b.center), Vector3.zero); for (int i = 0; i < 8; i++) r.Encapsulate(to.MultiplyPoint3x4(b.center + Vector3.Scale(b.extents, new Vector3((i & 1) * 2 - 1, (i & 2) - 1, (i & 4) / 2 - 1)))); return r; }
             round = default;
             if (m == null || m.root == null) return false;
             Bounds box = default; bool any = false;
@@ -78,10 +96,11 @@ namespace Together.AI
                     else if (c is BoxCollider bc) { s.shape = NavMeshBuildSourceShape.Box; s.size = bc.size; s.transform = c.transform.localToWorldMatrix * Matrix4x4.Translate(bc.center); }
                     else continue;
                     sources.Add(s);
-                    if (!any) { box = c.bounds; any = true; } else box.Encapsulate(c.bounds);
+                    // (measured from its own shape: a collider that is switched off just now says it lies at the middle of the world, and the map would reach there)
+                    var on = s.shape == NavMeshBuildSourceShape.Mesh ? Reach(s.transform, ((Mesh)s.sourceObject).bounds) : Reach(s.transform, new Bounds(Vector3.zero, s.size)); if (!any) { box = on; any = true; } else box.Encapsulate(on);
                 }
             }
-            Take(m.root);
+            Take(m.root); foreach (var p in m.Things()) if (Player.Hands.Instance == null || Player.Hands.Instance.Carried != p) Take(p.gameObject);
             if (m.root.transform.parent != null) foreach (Transform t in m.root.transform.parent) if (t.gameObject != m.root && t.GetComponentInChildren<Collider>() != null) Take(t.gameObject);      // (its outside walls round it, and its roof)
             var own = m.root.transform.parent != null ? m.root.transform.parent.GetComponents<Collider>() : new Collider[0];
             foreach (var c in own) if (c != null && c.enabled && !c.isTrigger && c is BoxCollider bc) { sources.Add(new NavMeshBuildSource { shape = NavMeshBuildSourceShape.Box, size = bc.size, transform = c.transform.localToWorldMatrix * Matrix4x4.Translate(bc.center), area = 0, component = c }); if (!any) { box = c.bounds; any = true; } else box.Encapsulate(c.bounds); }
@@ -99,7 +118,7 @@ namespace Together.AI
         {
             var r = HousePlan.At(w); if (r == null || r.house == null || !r.house.StartsWith("town:", StringComparison.Ordinal) || Town.Town.One == null) return null;
             string id = r.house.Substring(5); int slash = id.IndexOf('/'); if (slash >= 0) id = id.Substring(0, slash);
-            return Town.Town.One.Plan.buildings.FirstOrDefault(x => x.id == id && x.Open);
+            return Town.Town.One.Plan.buildings.FirstOrDefault(x => x.id == id && Opened.Enterable(x));
         }
 
         /// <summary>From a spot inside an opened building out to the ground before one of its doors, the one that suits
@@ -132,7 +151,7 @@ namespace Together.AI
             if (Town.Town.One == null || Town.Town.One.Plan == null) yield break;
             foreach (var b in Town.Town.One.Plan.buildings)
             {
-                if (!b.Open) continue;
+                if (!b.Open && (!ShoreHouse.Roomy(b) || Town.Town.One.OpenedOf(b.id) == null)) continue;      // (a house of the big land: while its rooms stand, that is, while somebody is by it)
                 string name = Opened.NameOf(b), low = name.ToLowerInvariant();
                 var front = b.Centre + b.Out * (b.D / 2 + 1.4f);
                 yield return new Target { name = name, kind = "place", point = TownAt(front), alias = low + " building house" };

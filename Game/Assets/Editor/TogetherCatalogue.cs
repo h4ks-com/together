@@ -37,9 +37,10 @@ public static class TogetherCatalogue
     {
         var path = $"{MatDir}/{name}.mat";
         var m = AssetDatabase.LoadAssetAtPath<Material>(path);
-        if (m != null) return m;
+        bool sways = name.Contains("_land_");        // (what stands on the land: the wind moves the points that say so)
+        if (m != null) { if (sways && m.HasProperty("_Sway") && m.GetFloat("_Sway") < 0.5f) { m.SetFloat("_Sway", 1); EditorUtility.SetDirty(m); } return m; }
         // film and clear glass new to the house (cling film over a tray, a chiller's glass): see-through, faintly tinted
-        if (name.StartsWith("glass_film") || name.StartsWith("glass_sm_") || name.StartsWith("film_"))
+        if (name.StartsWith("glass_film") || name.StartsWith("glass_foil") || name.StartsWith("glass_sm_") || name.StartsWith("film_"))
         {
             var g = new Material(Shader.Find("Together/Glass"));
             var tint = Hex(hex);
@@ -59,7 +60,7 @@ public static class TogetherCatalogue
         }
         m = new Material(Shader.Find("Together/Painted"));
         m.SetColor("_BaseColor", Hex(hex));
-        m.SetFloat("_Paint", 0.04f);
+        m.SetFloat("_Paint", 0.04f); if (sways) m.SetFloat("_Sway", 1);
         TogetherExtras.ApplyPattern(m, name);
         bool glows = name.StartsWith("lamp_") || name.StartsWith("fairy_") || name == "tv_screen" || name == "pc_screen" || name.StartsWith("rgb_");
         if (glows)
@@ -139,6 +140,7 @@ public static class TogetherCatalogue
             box.center = b.center - root.transform.position;
             box.size = b.size;
         }
+        MarkMirrors(root);
         Directory.CreateDirectory(PrefabDir);
         var path = $"{PrefabDir}/{id}.prefab";
         var prefab = PrefabUtility.SaveAsPrefabAsset(root, path);
@@ -153,6 +155,26 @@ public static class TogetherCatalogue
             File.Copy(thumb, $"{ThumbDir}/{id}.png", true);
         }
         return prefab;
+    }
+
+    /// <summary>Its mirror glass says that it is some (World/MirrorGlass). True if any was marked.</summary>
+    static bool MarkMirrors(GameObject root)
+    {
+        bool any = false;
+        foreach (var r in root.GetComponentsInChildren<MeshRenderer>(true))
+            if (r.GetComponent<Together.World.MirrorGlass>() == null && r.sharedMaterials.Any(m => m != null && (m.name == "mirror" || m.name.StartsWith("cc0_ornate_mirror")))) { r.gameObject.AddComponent<Together.World.MirrorGlass>(); any = true; }
+        return any;
+    }
+    /// <summary>The same for the models that were taken in before there was such a mark.</summary>
+    public static void MarkAllMirrors()
+    {
+        var glass = new[] { $"{MatDir}/mirror.mat", "Assets/Art/Catalogue/Materials/cc0_ornate_mirror_01.mat" }.Select(AssetDatabase.AssetPathToGUID).Where(g => !string.IsNullOrEmpty(g)).ToArray(); int n = 0;
+        foreach (var f in Directory.GetFiles(PrefabDir, "*.prefab"))
+        {
+            var text = File.ReadAllText(f); if (!glass.Any(text.Contains)) continue; var path = f.Replace('\\', '/'); var root = PrefabUtility.LoadPrefabContents(path);
+            if (MarkMirrors(root)) { PrefabUtility.SaveAsPrefabAsset(root, path); n++; Debug.Log("[Together] its mirror is marked: " + path); } PrefabUtility.UnloadPrefabContents(root);
+        }
+        AssetDatabase.SaveAssets(); Debug.Log($"[Together] {n} models with mirror glass marked"); if (Application.isBatchMode) EditorApplication.Exit(0);
     }
 
     /// <summary>Every catalogue item as a ready-to-place prefab.</summary>

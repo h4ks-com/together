@@ -49,6 +49,8 @@ namespace Together.Animals
             if (_role == "guest2") { yield return Guest2(front, far); yield break; }
             if (_role == "host2") { yield return Options(front, far, plot); yield break; }
             if (_role == "home") { yield return Home(front, far); yield break; }
+            if (_role == "flock") { yield return Flock(front); yield break; }
+            if (_role == "high") { yield return High(front); yield break; }
             if (_role == "stairs") { yield return Stairs(front); yield break; }
             if (_role == "hall" || _role == "attic" || _role == "shut" || _role == "replay" || _role == "den" || _role == "denlocked") { yield return Hall(_role == "attic" || _role == "shut", _role == "shut", _role == "replay", _role.StartsWith("den"), _role == "denlocked"); yield break; }
             float wait = Time.time + 45f; while (net.Others.Count() < 1 && Time.time < wait) yield return null; yield return new WaitForSeconds(3f);

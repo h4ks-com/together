@@ -6,7 +6,7 @@ using UnityEngine;
 namespace Together.UI
 {
     /// <summary>
-    /// Measurements as each player reads them (her words of 2026-12-22: "user configurable"; and of 2026-12-23: it starts
+    /// Measurements as each player reads them (the wish of 2026-12-22: "user configurable"; and of 2026-12-23: it starts
     /// on whatever the computer's region uses). The game itself works in meters, grams, milliliters and degrees Celsius
     /// and its text is written that way; what a player is shown goes through here: metric as written, or US customary
     /// (feet and inches, miles, ounces and pounds, fluid ounces and quarts, Fahrenheit, miles an hour).
@@ -211,6 +211,7 @@ namespace Together.UI
         void Awake() { _t = GetComponent<UnityEngine.UI.Text>(); }
         void LateUpdate()
         {
+            using var tookHere = Hitches.Took("screens on top");
             if (!Units.US || _t == null || ReferenceEquals(_t.text, _seen)) return;
             string now = Units.Text(_t.text);
             if (now != _t.text) _t.text = now;

@@ -134,14 +134,15 @@ namespace Together.Games
         public float Dip { get; private set; }
 
         Tool _rod; Fish _fish; Pool _pool;
-        Vector3 _from, _to; float _t, _castFor, _biteAt, _until, _nibbleAt = -1, _nibbleUntil, _nextRun, _slack, _bear, _side = 1, _strength, _elev = 35f, _nextSend, _nextTick, _nextRing;
+        Vector3 _from, _to; float _t, _castFor, _biteAt, _until, _nibbleAt = -1, _nibbleUntil, _nextRun, _slack, _bear, _side = 1, _strength, _elev = 35f, _elevV, _reelW, _reelAt, _nextSend, _nextTick, _nextRing;
+        Vector3 _hold = new Vector3(0.14f, -0.42f, 0.3f);
         bool _was, _hinted, _noFish, _reeling;
         readonly List<float> _nibbles = new List<float>();
 
         static FirstPersonController Me => Hands.Instance != null ? Hands.Instance.GetComponent<FirstPersonController>() : null;
 
         /// <summary>Every frame, from the games' hub.</summary>
-        public static void Tick() { Ensure(); One.Run(); }
+        public static void Tick() { Ensure(); One.Run(); if (One._others.Count > 0 && !NetGame.Headless) One.Others(); }
 
         void Run()
         {
@@ -408,10 +409,13 @@ namespace Together.Games
                 var to = it.Float - me.transform.position; to.y = 0;
                 if (it.State != Cast && to.sqrMagnitude > 0.04f) { float want = Mathf.Atan2(to.x, to.z) * Mathf.Rad2Deg; face = Quaternion.Euler(0, me.Yaw + Mathf.Clamp(Mathf.DeltaAngle(me.Yaw, want), -70f, 70f), 0); }
                 // the cast: back over the shoulder, then forward; waiting: out over the water; a fish on: up, and further back the harder it pulls
-                float e = it.State == Cast ? (it._t < 0.2f ? Mathf.Lerp(40f, 115f, it._t / 0.2f) : Mathf.Lerp(115f, 22f, Mathf.Clamp01((it._t - 0.2f) / 0.2f)))
+                // (struck, it goes up at once and a little past; and it follows the fish's pull like something that bends)
+                float c = it.State == Cast ? it._t : 9f, over = Mathf.SmoothStep(0, 1, Mathf.Clamp01(c / 0.2f)) * (1f - Mathf.SmoothStep(0, 1, Mathf.Clamp01((c - 0.2f) / 0.2f)));
+                float e = it.State == Cast ? (c < 0.2f ? Mathf.Lerp(40f, 115f, Mathf.SmoothStep(0, 1, c / 0.2f)) : Mathf.Lerp(115f, 22f, Mathf.SmoothStep(0, 1, Mathf.Clamp01((c - 0.2f) / 0.2f))))
                     : it.State == Fight ? 48f + 34f * Mathf.Clamp01(it.Tension) : it.State == Bite ? 28f : 35f;
-                it._elev = it.State == Cast ? e : Mathf.Lerp(it._elev, e, 1f - Mathf.Exp(-9f * Time.deltaTime));
-                hand = eyes + Vector3.up * -0.42f * k + face * new Vector3(0.14f, 0, 0.3f) * k;
+                if (it.State == Cast) { it._elevV = (e - it._elev) / Mathf.Max(1e-3f, Time.deltaTime) * 0.2f; it._elev = e; } else it._elev = Moving.Springs.To(it._elev, e, ref it._elevV, it.State == Fight ? 2.6f : 1.6f, 0.62f, Time.deltaTime);
+                float pulled = it.State == Fight ? Mathf.Clamp01(it.Tension) : 0; it._hold = Vector3.Lerp(it._hold, new Vector3(0.14f, -0.42f - 0.05f * pulled, 0.3f - 0.07f * pulled), 1f - Mathf.Exp(-8f * Time.deltaTime));
+                hand = eyes + (Vector3.up * it._hold.y + face * new Vector3(it._hold.x + 0.05f * over, 0, it._hold.z - 0.16f * over) + Vector3.up * (0.2f * over)) * k;
                 dir = face * (Quaternion.Euler(-it._elev, 0, 0) * Vector3.forward);
                 left = null;
             }
@@ -420,13 +424,17 @@ namespace Together.Games
             var rot = Quaternion.LookRotation(dir, upRef) * Quaternion.Inverse(Quaternion.LookRotation(p.Axis, upL.normalized));
             t.transform.SetPositionAndRotation(hand - rot * p.grip, rot);
             if (busy) left = t.transform.TransformPoint(p.fore);
+            // (reeling, that hand is on the reel's handle and goes round with it)
+            it._reelW = Mathf.MoveTowards(it._reelW, busy && it.State == Fight && it._reeling && p.crank != null ? 1f : 0f, Time.deltaTime * 5f);
+            if (busy && it._reelW > 0 && p.crank != null) { var ax = Vector3.Cross(rot * p.Axis, rot * upL.normalized).normalized; it._reelAt = (it._reelAt + 720f * Time.deltaTime) % 360f; left = Vector3.Lerp(left.Value, p.crank.position + Quaternion.AngleAxis(it._reelAt, ax) * (rot * p.Axis) * 0.04f - ax * 0.02f, Mathf.SmoothStep(0, 1, it._reelW)); }
+            if (busy && NetGame.Instance != null && NetGame.Instance.MyBody != null) NetGame.Instance.MyBody.Angle(it.State, it.Tension, it._reeling);
             right = hand; rightAlong = dir; leftAlong = dir;
             // the reel's handle goes round while the line comes in
             if (busy && it.State == Fight && p.crank != null && it._reeling) p.crank.Rotate(Vector3.Cross(rot * p.Axis, rot * upL.normalized).normalized, 720f * Time.deltaTime, Space.World);
         }
 
         // ------------------------------------------------------------------ the line and the float, mine and other people's
-        class Theirs { public byte state; public Vector3 at, shown; public float heard; public Tool rod; public bool has; }
+        class Theirs { public byte state; public Vector3 at, shown; public float heard; public Tool rod; public bool has; public RemotePlayer by; public float far, pulls; }
         readonly Dictionary<byte, Theirs> _others = new Dictionary<byte, Theirs>();
         public byte OthersState(byte id) => _others.TryGetValue(id, out var o) ? o.state : None;
         public Vector3 OthersFloat(byte id) => _others.TryGetValue(id, out var o) ? o.shown : Vector3.zero;
@@ -479,8 +487,19 @@ namespace Together.Games
             p.line.SetPositions(_pts);
         }
 
+        /// <summary>What other people's bodies do as they fish (from Tick: before the bodies are posed). How hard their fish pulls is seen by whether the float goes out or comes in.</summary>
+        void Others()
+        {
+            foreach (var kv in _others)
+            {
+                var o = kv.Value; if (o.state == None || o.by == null || o.by.body == null) continue; float far = Plan(o.by.transform.position, o.shown), v = (far - o.far) / Mathf.Max(1e-3f, Time.deltaTime); o.far = far; if (Mathf.Abs(v) > 12f) v = 0;
+                o.pulls = Mathf.MoveTowards(o.pulls, o.state == Fight ? v > 0.2f ? 0.85f : 0.42f : 0f, Time.deltaTime * 0.9f); o.by.body.Angle(o.state, o.pulls, o.state == Fight && v < -0.2f);
+            }
+        }
+
         void LateUpdate()
         {
+            using var tookHere = Hitches.Took("games");
             // (after the hub has put the rod in my hands: its script runs before this one, see GamesHub.LateUpdate)
             if (State != None && _rod != null)
             {
@@ -508,6 +527,7 @@ namespace Together.Games
                     }
                     if (o.rod == null) continue;
                 }
+                if (o.by == null || o.by.id != kv.Key) o.by = net?.Others.FirstOrDefault(x => x != null && x.id == kv.Key);
                 var parts = Of(o.rod); float len = Vector3.Distance(parts.TipWorld, o.shown);
                 Draw(parts, o.shown, o.state == Fight ? len * 0.01f : len * 0.1f);
             }

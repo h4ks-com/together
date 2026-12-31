@@ -102,6 +102,7 @@ namespace Together.Restaurant
 
         void Update()
         {
+            using var tookHere = Hitches.Took("restaurants");
             if (!Make()) return;
             if (_end.activeSelf && Time.unscaledTime > _endUntil) _end.SetActive(false);
             if (Time.unscaledTime < _drawAt) return;
@@ -171,6 +172,7 @@ namespace Together.Restaurant
 
         void Update()
         {
+            using var tookHere = Hitches.Took("restaurants");
             if (NetGame.Headless || Application.isBatchMode) { enabled = false; return; }
             if (Time.time < _at) return;
             _at = Time.time + 0.5f;

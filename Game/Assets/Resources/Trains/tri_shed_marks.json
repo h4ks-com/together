@@ -1,0 +1,203 @@
+{
+ "name": "tri_shed",
+ "axes": "Blender: +y along the tracks, +x right, +z up, rail top z = 0. Unity after import: (x, z, y), +z along the tracks.",
+ "platform_top": 1.25,
+ "ground": -0.35,
+ "triangles": 77116,
+ "triangles_mid": 18756,
+ "box": [
+  [
+   -11.93,
+   -10.06,
+   1.25
+  ],
+  [
+   29.93,
+   10.06,
+   23.607
+  ]
+ ],
+ "parts": {
+  "tri_shed_ribs": {
+   "origin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "parent": null,
+   "triangles": 25360
+  },
+  "tri_shed_roof": {
+   "origin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "parent": null,
+   "triangles": 27368
+  },
+  "tri_shed_lantern": {
+   "origin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "parent": null,
+   "triangles": 7564
+  },
+  "tri_shed_columns": {
+   "origin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "parent": null,
+   "triangles": 16824
+  }
+ },
+ "marks": {
+  "light_La": {
+   "at": [
+    -9.02,
+    -5.0,
+    6.97
+   ],
+   "yaw": 0.0,
+   "parent": null
+  },
+  "light_Ra": {
+   "at": [
+    27.02,
+    -5.0,
+    6.97
+   ],
+   "yaw": 0.0,
+   "parent": null
+  },
+  "light_Lb": {
+   "at": [
+    -9.02,
+    5.0,
+    6.97
+   ],
+   "yaw": 0.0,
+   "parent": null
+  },
+  "light_Rb": {
+   "at": [
+    27.02,
+    5.0,
+    6.97
+   ],
+   "yaw": 0.0,
+   "parent": null
+  }
+ },
+ "materials": {
+  "great_iron": {
+   "color": "#5B2348",
+   "rough": 0.5,
+   "metal": 0,
+   "glow": 0
+  },
+  "great_cream": {
+   "color": "#F3E6C8",
+   "rough": 0.55,
+   "metal": 0,
+   "glow": 0
+  },
+  "great_brass": {
+   "color": "#D9AE55",
+   "rough": 0.42,
+   "metal": 1,
+   "glow": 0
+  },
+  "great_glass": {
+   "color": "#CFE6EE",
+   "rough": 0.15,
+   "metal": 0,
+   "glow": 0,
+   "alpha": 0.28
+  },
+  "great_lead": {
+   "color": "#7C7584",
+   "rough": 0.75,
+   "metal": 0,
+   "glow": 0
+  },
+  "great_lamp": {
+   "color": "#FFF1C2",
+   "rough": 0.5,
+   "metal": 0,
+   "glow": 2.5
+  }
+ },
+ "colliders": [
+  [
+   -10.565,
+   -5.385,
+   1.25,
+   -9.795,
+   -4.615,
+   2.55
+  ],
+  [
+   -10.4,
+   -5.22,
+   2.55,
+   -9.96,
+   -4.78,
+   8.45
+  ],
+  [
+   27.795,
+   -5.385,
+   1.25,
+   28.565,
+   -4.615,
+   2.55
+  ],
+  [
+   27.96,
+   -5.22,
+   2.55,
+   28.4,
+   -4.78,
+   8.45
+  ],
+  [
+   -10.565,
+   4.615,
+   1.25,
+   -9.795,
+   5.385,
+   2.55
+  ],
+  [
+   -10.4,
+   4.78,
+   2.55,
+   -9.96,
+   5.22,
+   8.45
+  ],
+  [
+   27.795,
+   4.615,
+   1.25,
+   28.565,
+   5.385,
+   2.55
+  ],
+  [
+   27.96,
+   4.78,
+   2.55,
+   28.4,
+   5.22,
+   8.45
+  ]
+ ],
+ "ramps": [],
+ "part_colliders": {}
+}

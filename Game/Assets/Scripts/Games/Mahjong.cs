@@ -779,6 +779,7 @@ namespace Together.Games
 
         void Update()
         {
+            using var tookHere = Hitches.Took("games");
             DriveBots();
             if (NetGame.Headless) return;
             Render();

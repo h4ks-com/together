@@ -209,6 +209,7 @@ namespace Together.Games
 
         void Update()
         {
+            using var tookHere = Hitches.Took("games");
             var p = Media.Radio.LocalPlayer();
             if (p == null) return;
             var me = Fight.Me; var now = Fight.Now; double clock = Fight.Clock;

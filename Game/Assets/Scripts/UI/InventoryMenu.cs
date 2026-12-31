@@ -130,7 +130,7 @@ namespace Together.UI
             row.back = Img(row.r, "Hit", new Color(0, 0, 0, 0.004f), null); Fill(row.back.rectTransform);
             var b = row.back.gameObject.AddComponent<Button>(); b.transition = Selectable.Transition.None; b.onClick.AddListener(() => Choose(at));
             var over = row.back.gameObject.AddComponent<EventTrigger>(); var en = new EventTrigger.Entry { eventID = EventTriggerType.PointerEnter }; en.callback.AddListener(_ => { if (_on != at) Choose(at); }); over.triggers.Add(en);
-            string bare = (row.e.id ?? "").Split('@', '#', '~')[0]; var pic = bare == "" ? null : Resources.Load<Texture2D>("CatalogueThumbs/" + bare);
+            string bare = (row.e.id ?? "").Split('@', '#', '~')[0]; var pic = bare == "" ? null : Resources.Load<Texture2D>("CatalogueThumbs/" + bare) ?? Together.Build.BuildMode.RestThumb(row.e.id);
             if (pic != null) { var ri = new GameObject("Picture").AddComponent<RawImage>(); ri.transform.SetParent(row.r, false); Place(ri.rectTransform, 6, 4, 44, 44); ri.texture = pic; ri.raycastTarget = false; }
             row.name = Txt(row.r, name, 29, TextAnchor.MiddleLeft); row.name.horizontalOverflow = HorizontalWrapMode.Wrap; row.name.verticalOverflow = VerticalWrapMode.Truncate; Place(row.name.rectTransform, 64, 0, where == null ? 560 : 420, 52);
             if (where != null) { var t = Txt(row.r, where, 22, TextAnchor.MiddleRight); t.color = Gold; Place(t.rectTransform, 470, 0, 150, 52); }
@@ -171,7 +171,7 @@ namespace Together.UI
                 if (Trade.Mine != null) _acts.Add(("Lay on the cloth", "E", () => Do(Trade.Lay(i), false)));
                 else if (Inventory.Edible(row.e.id)) _acts.Add(("Eat", "E", () => Do(Inventory.Eat(i, _me), true)));
                 else if (Inventory.Wearable(row.e.id)) _acts.Add(("Put on", "E", () => Do(Inventory.Wear(i, _me), false)));
-                _acts.Add(("Take out", _acts.Count == 0 ? "E" : "R", () => Do(Inventory.TakeOut(i, _me) != null ? null : "it belongs to another house: it can be taken out there", true)));
+                _acts.Add(("Take out", _acts.Count == 0 ? "E" : "R", () => Do(Inventory.TakeOut(i, _me) != null ? null : row.e.OfTheHouse ? "it belongs to another house: it can be taken out there" : "it can't be taken out here", true)));
             }
             else if (row.kind == "laid") _acts.Add(("Take back", "E", () => { var t = Trade.Mine; if (t != null) Do(Trade.TakeBack(t.My.things.LastIndexOf(row.e.Write())), false); }));
             else if (row.kind == "coins") { int had = Trade.Mine != null ? Trade.Mine.My.pence : 0; _acts.Add(("¢1 more", "E", () => Do(Trade.Coins(had + 100), false))); _acts.Add(("¢1 less", "R", () => Do(Trade.Coins(had - 100), false))); _acts.Add(("¢10 more", "T", () => Do(Trade.Coins(had + 1000), false))); }
@@ -193,6 +193,7 @@ namespace Together.UI
 
         void Update()
         {
+            using var tookHere = Hitches.Took("screens on top");
             if (_me == null) { Close(); return; }
             if (_trading && Trade.Mine == null) { Close(); return; } _trading = Trade.Mine != null;      // (done, or rolled up: out into the room to see it)
             _me.inputCaptured = true; var kb = Keyboard.current;

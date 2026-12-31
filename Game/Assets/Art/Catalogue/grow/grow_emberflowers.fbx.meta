@@ -7,6 +7,21 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: plant_flora
+    second: {fileID: 2100000, guid: 42a26d8f271df55f2fdd1d5029def3a1, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: plant_flora_ripe
+    second: {fileID: 2100000, guid: 785b0774ccbc419dc5a23f09babc9b0f, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: lamp_wild_ember_ripe_flora
+    second: {fileID: 2100000, guid: 82ca6b6d0553b97766b51d576f1e0f0b, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: lamp_wild_ember3
     second: {fileID: 2100000, guid: dc6880d369951694dbee652b313b6a76, type: 2}
   - first:

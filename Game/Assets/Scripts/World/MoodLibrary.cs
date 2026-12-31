@@ -22,6 +22,12 @@ namespace Together.World
         [ColorUsage(false, true)] public Color clothLight;
         [ColorUsage(false, true)] public Color flatLight;      // reaches every surface, shadowed or not, so nothing goes black
 
+        /// <summary>The fill in a room of an evening: the violet of dusk and the blue of night are out of doors, and in the lamps' light
+        /// a room keeps a quiet, rosier dusk and a softer night (by day, and in the eerie look, it is the mood's own).</summary>
+        public Color RoomFill => _mixed ? _roomFill : name == "night" ? NightIn : name == "dusk" ? DuskIn : flatLight;
+        [NonSerialized] bool _mixed; [NonSerialized] Color _roomFill; static readonly Color NightIn = Lit(0x6F, 0x74, 0xA0, 0.38f), DuskIn = Lit(0xA0, 0x7C, 0x98, 0.5f);
+        static Color Lit(int r, int g, int b, float k) { var c = new Color(r / 255f, g / 255f, b / 255f).linear * k; c.a = 1; return c; }
+
         public Color zenith, horizon, ground, cloudColor, cloudShade, cityNear, cityFar;
         [ColorUsage(false, true)] public Color sunColor;
         public Vector3 sunDir;
@@ -41,6 +47,7 @@ namespace Together.World
             cloudColor = C(a.cloudColor, b.cloudColor, c.cloudColor); cloudShade = C(a.cloudShade, b.cloudShade, c.cloudShade);
             cityNear = C(a.cityNear, b.cityNear, c.cityNear); cityFar = C(a.cityFar, b.cityFar, c.cityFar);
             cloudAmount = F(a.cloudAmount, b.cloudAmount, c.cloudAmount); windowLit = F(a.windowLit, b.windowLit, c.windowLit); stars = F(a.stars, b.stars, c.stars);
+            _mixed = true; _roomFill = C(a.RoomFill, b.RoomFill, c.RoomFill);
             ambient.a = zenith.a = horizon.a = ground.a = 1f;
         }
     }
@@ -66,9 +73,10 @@ namespace Together.World
         public void ApplyColours(Mood m)
         {
             RenderSettings.ambientMode = AmbientMode.Flat;
-            RenderSettings.ambientLight = Looks.Fill(m.ambient);      // (through the look on this computer: Painted leaves it as it is)
+            RenderSettings.ambientLight = Looks.Fill(m.ambient) * WaterEyes.Shade;      // (through the look on this computer: Painted leaves it as it is)
             Shader.SetGlobalColor("_TgClothLight", m.clothLight);
-            Shader.SetGlobalColor("_TgAmbient", Looks.Fill(m.flatLight));
+            Shader.SetGlobalColor("_TgAmbient", Looks.Fill(m.flatLight) * WaterEyes.Shade);
+            Shader.SetGlobalColor("_TgRoomFill", Looks.Fill(m.RoomFill) * WaterEyes.Shade);
             foreach (var x in lampMaterials) x.SetColor("_EmissionColor", m.lampEmission);
             foreach (var x in fairyMaterials) x.SetColor("_EmissionColor", m.fairyEmission);
             foreach (var x in windowMaterials) x.SetColor("_EmissionColor", m.windowEmission);

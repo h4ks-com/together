@@ -11,7 +11,7 @@ namespace Together.Net
     /// Who this computer is: a secret key made on it the first time the game runs, kept in a file that never leaves it.
     /// Coming into a room, the game shows the host it holds the key: the host sends a fresh random number, and the game
     /// signs it (with its name) and sends the public half of the key. The host ties each name to the first computer that
-    /// used it (People), so a second "Valerie" from another computer is turned away. Nobody learns the secret half (not
+    /// used it (People), so a second "Ann" from another computer is turned away. Nobody learns the secret half (not
     /// the host, the relay or the other players), so it can't be copied from anything that goes over the network; only
     /// someone who copied the file itself off this computer could pass as it.
     /// AI companions have keys of their own, made and kept by the game that brings them in (in its ai folder); test

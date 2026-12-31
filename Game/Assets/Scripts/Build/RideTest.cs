@@ -42,7 +42,7 @@ namespace Together.Build
             }
             Debug.Log($"[RideTest] the way along is {heading:0}, clear for {far:0} m");
 
-            foreach (var id in new[] { "bicycle", "bike_road", "bike_mountain", "bike_bmx", "bike_kids", "bike_tandem", "bike_cargo", "bike_swallow", "skateboard", "longboard", "penny_board", "scooter_kick" })
+            foreach (var id in new[] { "bicycle", "bike_road", "bike_mountain", "bike_bmx", "bike_kids", "bike_tandem", "bike_cargo", "bike_swallow", "skateboard", "longboard", "penny_board", "hoverboard", "scooter_kick" })
             {
                 var ware = Wares.Get(Wares.Home + id);
                 Flatpack.BoxSize(id, out var how);
@@ -122,11 +122,23 @@ namespace Together.Build
                 Say(Mathf.Abs(me.RideSpeed) < 0.1f, "stopped");
                 yield return new WaitForEndOfFrame();
                 Debug.Log("[RideTest]   standing: " + ride.Report());
+                if (ride.kind.hover) Say(ride.Lift > 0.1f && ride.transform.position.y - ride.MiddleGround > 0.08f, $"hangs {ride.transform.position.y - ride.MiddleGround:0.000} m over the road");
                 me.GetOff();
+                if (ride.kind.hover) { yield return new WaitForSeconds(1.2f); Say(ride.Lift < 0.001f && Mathf.Abs(ride.transform.position.y - ride.MiddleGround) < 0.02f, $"let go of, it settles: {ride.transform.position.y - ride.MiddleGround:0.000} m over the road"); }
                 yield return null;
                 Say(me.Riding == null && me.GetComponent<CharacterController>().enabled && (HouseLayout.Current(key).pos - ride.transform.position).magnitude < 0.02f && Vector3.Angle(ride.transform.up, Vector3.up) < 0.5f, "off it again; it stands upright where it was left, and that is kept");
                 HouseLayout.Apply(new HouseLayout.State { key = key, id = id, present = false }, true);
                 yield return null;
+            }
+            // the hoverboard over water: ridden across the sea it stays on top of it
+            {
+                Vector3? sea = null; for (float r = 260; r < 5200 && sea == null; r += 60) for (int a = 0; a < 36 && sea == null; a++) { var p = Quaternion.Euler(0, a * 10, 0) * Vector3.forward * r; bool all = true; for (int k = 0; k < 6 && all; k++) { var q = p + Vector3.forward * 12f * k; q.y = World.BigLand.Sea; all = World.Water.Over(q, out float s0, out float b0) && s0 - b0 > 2.5f; } if (all) sea = p; }
+                Say(sea != null, $"deep water to try it on: {sea}"); if (sea != null)
+                {
+                    var at = sea.Value; at.y = World.BigLand.Sea; World.Water.Over(at, out float top, out _); at.y = top + 0.02f; string key = HouseLayout.NewKey(); me.Warp(at + Vector3.up * 0.3f); HouseLayout.Apply(new HouseLayout.State { key = key, id = "hoverboard", present = true, pos = at, rot = Quaternion.identity }, true); yield return null; var ride = Ride.ByKey(key); ride.transform.rotation = Quaternion.Euler(0, -ride.HeadingNow, 0); ride.Use(me); me.SetLook(0, 0); Say(me.Steering, "got on over the water"); me.aiMove = new Vector3(0, 0, 99f); float lo = 9, hi = -9; var from = me.transform.position;
+                    for (float t = 0; t < 7f; t += Time.deltaTime) { me.SetLook(0, 0); yield return null; if (t < 1.5f) continue; World.Water.Over(me.transform.position, out float s, out _); lo = Mathf.Min(lo, me.transform.position.y - s); hi = Mathf.Max(hi, me.transform.position.y - s); }
+                    float went = (me.transform.position - from).magnitude; Say(went > 25f && lo > -0.12f && hi < 0.3f, $"rode {went:0} m over the sea, {lo:0.00} to {hi:0.00} m over it, {me.RideSpeed:0.0} m/s"); me.aiMove = Vector3.zero; me.GetOff(); yield return null; var gone = HouseLayout.Current(key); gone.present = false; HouseLayout.Apply(gone, true);
+                }
             }
 
             // indoors: wheeled, not ridden

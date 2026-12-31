@@ -201,7 +201,8 @@ namespace Together.Phone
             c._cam.fieldOfView = 62f;
             c.transform.SetPositionAndRotation(pos, rot);
             c._cam.cullingMask = Together.Avatars.AvatarBody.Mask(~0 & ~(1 << PhoneLayer), false);
-            c._cam.Render();
+            Together.World.FarOff.For(pos, 62f, h * 2);      // (walls and furniture too small to see from where I am, but not from there)
+            try { c._cam.Render(); } finally { Together.World.FarOff.Again(); }
             c._cam.targetTexture = c._rt;
             c.transform.SetPositionAndRotation(keepPos, keepRot);
             c._cam.fieldOfView = keepFov; c._cam.cullingMask = keepMask;
@@ -255,6 +256,7 @@ namespace Together.Phone
 
         void LateUpdate()
         {
+            using var tookHere = Hitches.Took("phone");
             _mode = Wanted();
             SelfieHead(_mode == Mode.Selfie || (_rec != null && _recSelfie) || _keepHead);
             bool anyWatching = false;

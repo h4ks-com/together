@@ -88,6 +88,7 @@ namespace Together.Net
 
         void Update()
         {
+            using var tookHere = Hitches.Took("voices");
             if (_source == null) return;
             if (_muffle == null) _muffle = _source.GetComponent<Together.Media.Muffle>();
             // on a phone call with them: their voice is in my ear, wherever they are

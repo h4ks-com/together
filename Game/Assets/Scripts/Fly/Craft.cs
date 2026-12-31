@@ -47,8 +47,14 @@ namespace Together.Fly
             var net = NetGame.Instance;
             if (net != null) foreach (var o in net.Others) if (o != null && o.aboard == key) yield return (o.aboardSpot, o.aboardAt, o.playerName ?? "somebody");
         }
-        public bool Taken(int spot) { foreach (var a in Aboard()) if (a.spot == spot) return true; return Together.Build.Npc.Sits(this, spot); }
-        public int HelmSpot => spots.FindIndex(s => s.helm);
+        // (asked for every vehicle there is several times a frame: gone over by hand, so that it leaves nothing behind to tidy up)
+        public bool Taken(int spot)
+        {
+            var me = Me; if (me != null && me.Aboard == this && me.AboardSpot == spot) return true;
+            var net = NetGame.Instance; if (net != null) foreach (var o in net.Others) if (o != null && o.aboard != null && o.aboardSpot == spot && o.aboard == key) return true;
+            return Together.Build.Npc.Sits(this, spot);
+        }
+        public int HelmSpot { get { for (int i = 0; i < spots.Count; i++) if (spots[i].helm) return i; return -1; } }
         public bool Steered { get { int h = HelmSpot; return h >= 0 && Taken(h); } }
         /// <summary>It is mine to move: I steer it, or nobody does and mine is the game that decides.</summary>
         public bool Mine { get { var me = Me; if (me != null && me.Aboard == this && me.AtHelm) return true; return !Steered && Kitchen.Decides; } }
@@ -77,13 +83,19 @@ namespace Together.Fly
         public virtual float TurnAt(Vector3 local) => transform.eulerAngles.y;
         /// <summary>Where somebody who uses it from outside comes in.</summary>
         public virtual Vector3 Enter(Vector3 local) => Walkable(local, true);
+        /// <summary>Use, by somebody walking about in it: true when it was for something of its own.</summary>
+        public virtual bool UseIn(FirstPersonController me) => false;
         /// <summary>Has whoever walks about in it walked out of it (by an open door)?</summary>
         public virtual bool WalkedOut(Vector3 local) => false;
         /// <summary>One can jump out over its side.</summary>
         public virtual bool Leapable => true;
 
-        /// <summary>Can I step in, or off, now? Null: yes; else why not.</summary>
-        public virtual string NotIn() => Velocity.magnitude > 1.5f ? $"The {label} is moving." : null;
+        /// <summary>Can I get in? Null: yes; else why not. Whoever can reach it can get in, also while it is moving or up in the air;
+        /// only one that is full says no.</summary>
+        public virtual string NotIn() => null;
+        /// <summary>What somebody who comes walking up to it had better wait for (null: nothing). Companions go by this.</summary>
+        public virtual string Wait() => NotIn() ?? (Velocity.magnitude > 1.5f ? $"The {label} is moving." : null);
+        /// <summary>Can I step off now? Null: yes; else why not.</summary>
         public virtual string NotOff() => Velocity.magnitude > 1.5f ? $"The {label} is moving." : null;
 
         static readonly RaycastHit[] Rays = new RaycastHit[16];
@@ -124,7 +136,7 @@ namespace Together.Fly
 
         /// <summary>Where someone jumping out lands just past the side (in the air if it is up there): the nearest way
         /// out from where they stand that nothing of it is in the way of, leaning towards where they look.</summary>
-        public Vector3 Over(Vector3 from, float yaw)
+        public virtual Vector3 Over(Vector3 from, float yaw)
         {
             var fwd = Quaternion.Euler(0, yaw, 0) * Vector3.forward; var chest = from + Vector3.up * 1.0f;
             Vector3 best = from; float score = float.MaxValue;
@@ -197,9 +209,12 @@ namespace Together.Fly
 
         // ------------------------------------------------------------------ one clock for everybody
 
-        static double _off; static bool _set; static float _tickAt;
+        static double _off, _owed, _owedAt; static bool _set; static float _tickAt;
+        // (put right a little at a time: a train whose clock jumps is a train that jumps)
+        const double Slew = 1.6;
+        static double Still(double t) { double u = (t - _owedAt) / Slew; return u >= 1 || u < 0 ? 0 : _owed * (1 - u * u * (3 - 2 * u)); }
         /// <summary>The room's time in seconds, the same in every game in it (the host's clock).</summary>
-        public static double Now => Time.unscaledTimeAsDouble + _off;
+        public static double Now { get { double t = Time.unscaledTimeAsDouble; return t + _off - Still(t); } }
         static double Utc => (DateTime.UtcNow - new DateTime(2026, 1, 1)).TotalSeconds;
         public static void Tick()
         {
@@ -212,7 +227,8 @@ namespace Together.Fly
         public static void ClockHeard(double t)
         {
             double d = t + 0.04 - Now; _set = true;
-            if (Math.Abs(d) > 1.0) _off += d; else _off += d * 0.2;
+            if (Math.Abs(d) > 1.0) { _off += d; _owed = 0; return; }
+            double at = Time.unscaledTimeAsDouble, left = Still(at); d *= 0.25; _off += d - left; _owed = d; _owedAt = at;
         }
     }
 }

@@ -121,6 +121,7 @@ namespace Together.Player
         }
         void Update()
         {
+            using var tookHere = Hitches.Took("trading");
             if (_open < 1 || _rolling) return; float k = 1 - Mathf.Exp(-11f * Time.deltaTime); foreach (var h in _h) foreach (var th in h.things) if (th.t != null) th.t.localPosition = Vector3.Lerp(th.t.localPosition, th.at, k);
         }
 

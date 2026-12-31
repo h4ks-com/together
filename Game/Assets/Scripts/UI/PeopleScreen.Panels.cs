@@ -177,6 +177,18 @@ namespace Together.UI
                 ? "When someone speaks to them, their mind wakes for that talk and goes back to sleep when it is over: they say goodbye and get on with their day. Until then they cost nothing. Their day runs by itself, and what they say comes from their own lines."
                 : "Their mind never wakes. Whoever speaks to them gets one of their own lines back, and they never cost anything at all.", 20, Faint, TextAnchor.UpperLeft, 0, y + 182, Wide, 130);
             why.verticalOverflow = VerticalWrapMode.Overflow;
+            if (!_draft.talks) return;
+            // where their mind is, when it wakes: as the first companion's, or Claude with the host's own API key (model and effort theirs)
+            Head(_panel, "WHERE THEY THINK", 0, y + 300);
+            bool api = _draft.mind == "api";
+            float m = Chip(_panel, "AS YOUR FIRST COMPANION DOES", !api, 0, y + 332, () => { _draft.mind = ""; _draft.model = ""; _draft.effort = ""; Panel(); Bar(); });
+            Chip(_panel, "CLAUDE, WITH YOUR API KEY", api, m + 8, y + 332, () => { _draft.mind = "api"; if (string.IsNullOrWhiteSpace(_draft.model)) _draft.model = Together.AI.AiAgent.ApiDefaultModel; if (string.IsNullOrWhiteSpace(_draft.effort)) _draft.effort = "low"; Panel(); Bar(); });
+            if (!api) return;
+            Field(_panel, _draft.model, "The model (" + Together.AI.AiAgent.ApiDefaultModel + ")", 0, y + 384, 400, 52, 60, false, v => { _draft.model = v.Trim(); Bar(); }, null);
+            float e = 416;
+            foreach (var (key, word) in new[] { ("low", "LIGHTLY"), ("medium", "SOME"), ("high", "HARD") })
+            { string k = key; e += 8 + Chip(_panel, word, (_draft.effort == "" ? "low" : _draft.effort) == k, e, y + 390, () => { _draft.effort = k; Panel(); Bar(); }); }
+            Say(_panel, Together.AI.AiAgent.ApiKey() == null ? "There is no API key yet: Menu, World settings, AI companions, Her mind." : "How hard they think: lighter is quicker and costs less. The key is the one under AI companions.", 19, Together.AI.AiAgent.ApiKey() == null ? Gold : Faint, TextAnchor.UpperLeft, 0, y + 444, Wide, 30);
         }
 
         void Hear()
@@ -236,6 +248,7 @@ namespace Together.UI
                 _draft.job = j;
                 if (NpcDoc.Jobs.AtStore(j)) _draft.work = NpcDoc.Store;
                 else if (j == NpcDoc.Jobs.None || j == NpcDoc.Jobs.Rounds || _draft.work == NpcDoc.Store) _draft.work = "";
+                if (j == NpcDoc.Jobs.Conductor) { if (_draft.work != NpcDoc.TheSwift) _draft.work = NpcDoc.TheValeyard; } else if (_draft.work == NpcDoc.TheSwift || _draft.work == NpcDoc.TheValeyard) _draft.work = "";
                 Touched();
             });
             string job = _draft.job ?? "";
@@ -249,6 +262,11 @@ namespace Together.UI
             Head(_panel, "WHERE", 0, y + 106);
             if (NpcDoc.Jobs.AtStore(job)) { Say(_panel, "At " + NpcDoc.PlaceName(NpcDoc.Store) + ": the register, the shelves, the deli counter and the carts, shared out between whoever is in.", 22, Faint, TextAnchor.UpperLeft, 0, y + 140, Wide, 90); return; }
             if (job == NpcDoc.Jobs.Rounds) { Say(_panel, "Up and down the street, from gate to gate.", 22, Faint, TextAnchor.UpperLeft, 0, y + 140, Wide, 60); return; }
+            if (job == NpcDoc.Jobs.Conductor)
+            {
+                float down = Flow(new[] { NpcDoc.TheValeyard, NpcDoc.TheSwift }, y + 140, p => NpcDoc.PlaceName(p).ToUpperInvariant(), p => _draft.work == p, p => { _draft.work = p; Touched(); });
+                Say(_panel, _draft.work == NpcDoc.TheSwift ? "Up and down The Swift, the bullet train: tickets, the doors, and the stops called out. They go to Valeyard Cross on foot or by the underground." : "Up and down The Valeyard, the steam train: tickets, the doors, and the stops called out. They go to Valeyard Cross on foot or by the underground.", 22, Faint, TextAnchor.UpperLeft, 0, down + 6, Wide, 100); return;
+            }
             float top = y + 140, high = 724 - top;
             var win = Window(_panel, 0, top, 716, high);
             float at = 0;
@@ -434,10 +452,10 @@ namespace Together.UI
             var houses = Places(false);
             if (!(_place != null && _draft.work == _place))
             {
-                var jobs = new List<string> { NpcDoc.Jobs.None, NpcDoc.Jobs.None, NpcDoc.Jobs.Rounds };
+                var jobs = new List<string> { NpcDoc.Jobs.None, NpcDoc.Jobs.None, NpcDoc.Jobs.Rounds, NpcDoc.Jobs.Conductor };
                 if (houses.Count > 0) { jobs.Add(NpcDoc.Jobs.Indoors); jobs.Add(NpcDoc.Jobs.Outdoors); }
                 _draft.job = Any(jobs); _draft.title = "";
-                _draft.work = _draft.job == NpcDoc.Jobs.Indoors || _draft.job == NpcDoc.Jobs.Outdoors ? Any(houses).place : "";
+                _draft.work = _draft.job == NpcDoc.Jobs.Indoors || _draft.job == NpcDoc.Jobs.Outdoors ? Any(houses).place : _draft.job == NpcDoc.Jobs.Conductor ? Any(new[] { NpcDoc.TheValeyard, NpcDoc.TheSwift }) : "";
                 if (_draft.job == NpcDoc.Jobs.Rounds) _draft.title = Any(new[] { "mail carrier", "milk carrier", "paper carrier", "window cleaner" });
                 if (_draft.job == NpcDoc.Jobs.Indoors) _draft.title = Any(new[] { "housekeeper", "painter", "piano teacher", "handyman", "babysitter" });
                 if (_draft.job == NpcDoc.Jobs.Outdoors) _draft.title = Any(new[] { "gardener", "window cleaner", "fence painter" });

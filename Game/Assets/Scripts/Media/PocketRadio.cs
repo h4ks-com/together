@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace Together.Media
 {
-    /// <summary>The radio on my phone (her ask of 2026-12-21: "tune into a radio station via my phone via an app and that makes
+    /// <summary>The radio on my phone (asked for on 2026-12-21: "tune into a radio station via my phone via an app and that makes
     /// a personal background noise for me that blocks out all other radios"). Only I hear it: it plays in my ears, not
     /// in the world, and nobody else's game is told. While it plays, every radio in the world is silent for me (the
     /// others still hear them). Tuned from the phone's Radio app.</summary>
@@ -57,6 +57,7 @@ namespace Together.Media
 
         void Update()
         {
+            using var tookHere = Hitches.Took("sounds");
             float dt = Time.unscaledDeltaTime;
             OthersGain = Mathf.MoveTowards(OthersGain, On ? 0f : 1f, dt * 2.5f);
             _in = Mathf.MoveTowards(_in, On ? 1f : 0f, dt * 2f);

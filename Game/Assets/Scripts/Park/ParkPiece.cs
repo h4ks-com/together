@@ -5,7 +5,7 @@ using UnityEngine;
 namespace Together.Park
 {
     /// <summary>
-    /// A piece of the skate park (her ask of 2026-12-23: "a skate park with individual buildable ramps that I can make
+    /// A piece of the skate park (asked for on 2026-12-23: "a skate park with individual buildable ramps that I can make
     /// something cool with, so bikes and skateboards and unicycles can do it"). Thirty-eight of them, each a thing from
     /// the catalog set down in build mode like any other: quarter pipes and their corners, a half pipe, a spine, bowls,
     /// banks, kickers, a fun box, a pyramid, rails, ledges, stairs, decks, a wall ride, a loop.

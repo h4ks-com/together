@@ -285,6 +285,7 @@ namespace Together.Build
             get
             {
                 if (!_placed) return false;
+                if (Conductor) return _rail != null && _in != null;
                 if (StoreStaff) return !_offStreet && (AmInShop || Work.Out);
                 // (work in a town building: at it; work nowhere the game knows: away is at work)
                 if (!WorksOnStreet) return TownOf(who.work) != null ? _town != null && TownWorkIs(_town) : _offStreet;
@@ -612,9 +613,9 @@ namespace Together.Build
         bool WorkNow(Hours h, int t, out Part part)
         {
             part = PartAt(t, h);
-            if (part == Part.Off) return false;
+            if (part == Part.Off) return !h.dayOff && t < h.start && t >= h.start - Mathf.Min(240, Mathf.CeilToInt(TheirMinutes(Lead())));      // (on the way there)
             if (part != Part.Break) return true;
-            bool longEnough = HomePlot() != null && NpcClock.RealSeconds(h.breakTo - h.breakFrom) > 2f * _commute + (NpcClock.ByGame ? 40f : 240f);
+            bool longEnough = HomePlot() != null && NpcClock.RealSeconds(h.breakTo - h.breakFrom) > 2f * Mathf.Max(_commute, Lead()) + (NpcClock.ByGame ? 40f : 240f);
             if (!longEnough) return true;
             return t >= h.breakTo - (Mathf.CeilToInt(TheirMinutes(_commute)) + 1);
         }
@@ -757,8 +758,13 @@ namespace Together.Build
             if (Walking || _following != null && Time.time < _ownUntil) return;
             if (Engaged || _thinking) return;       // in a talk: the day waits for it
             if (_outing != null) return;      // out for a ride on the underground (Npc.Deep.cs)
+            if (_far != null) return;         // on foot over the land, between the street and the town (Npc.Walk.cs)
             if (_riteAt != null && Time.time >= _riteUntil) _riteAt = null;
+            if (ShowHolds()) return;      // out to see the fireworks (Npc.Show.cs)
             if (RiteHolds) return;      // at a wedding, or on the way to one (Npc.Hearts.cs)
+
+            // on the railway, or due there (Npc.Rail.cs)
+            if (RailDay(work) || CoastDay(work)) return;
 
             // in the town, or due there (Npc.Town.cs)
             if (TownDay(work, t, h)) return;
@@ -847,6 +853,7 @@ namespace Together.Build
             if (_potterAt <= 0) _potterAt = Time.time + UnityEngine.Random.Range(40f, 120f) / Hurry;
             if (Time.time < _potterAt) return;
             _potterAt = Time.time + UnityEngine.Random.Range(150f, 320f) / Hurry;
+            if (UnityEngine.Random.value < 0.05f && CoastDue(t, h)) { CoastOut(); return; }
             if (UnityEngine.Random.value < 0.14f && RideDue(t, h, out var trip)) { RideOut(trip); return; }
             if (StrollDue(t, h) && UnityEngine.Random.value < 0.35f) { Stroll(); return; }
             var rooms = HomePlaces().Where(p => p.name.EndsWith(" at home", StringComparison.Ordinal) && FlatDistance(p.at, _pos) > 1.5f).ToList();

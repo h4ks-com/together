@@ -17,7 +17,7 @@ namespace Together.World
     public sealed class BigWater : MonoBehaviour, Water.IBody
     {
         public static BigWater One { get; private set; }
-        const int G = 640, Per = 32; const float C = 16f;      // squares a side in all, and in one chunk; metres a square
+        const int G = 1024, Per = 32; const float C = 16f;      // squares a side in all, and in one chunk; metres a square
         float[] _calm; bool[] _wet; Material _sea, _lake, _river;
 
         // ------------------------------------------------------------------ how much of the swell reaches a spot
@@ -41,7 +41,7 @@ namespace Together.World
                         float top = float.MinValue; for (int b = Mathf.Max(0, j * 2 - 2); b <= Mathf.Min(N - 1, j * 2 + 2); b++) for (int a = Mathf.Max(0, i * 2 - 2); a <= Mathf.Min(N - 1, i * 2 + 2); a++) if (h[b * N + a] > top) top = h[b * N + a];
                         calm[j * (G + 1) + i] = Mathf.SmoothStep(0, 1, Mathf.InverseLerp(0.25f, 2f, TownPlan.Sea - top));
                         if (i == G || j == G) continue;
-                        bool w = false; for (int b = 0; b <= 2 && !w; b++) for (int a = 0; a <= 2 && !w; a++) w = h[(j * 2 + b) * N + i * 2 + a] < TownPlan.Sea + 0.6f;
+                        bool w = false; for (int b = 0; b <= 2 && !w; b++) for (int a = 0; a <= 2 && !w; a++) w = h[(j * 2 + b) * N + i * 2 + a] < TownPlan.Sea + 0.6f && !TownPlan.Inland(new Vector2(-BigLand.X0 - (i + a * 0.5f) * C, -BigLand.Z0 - (j + b * 0.5f) * C), -16f);      // (no sea under the street's lawns)
                         if (!w) w = Canal(isle, BigLand.X0 + i * C, BigLand.Z0 + j * C); wet[j * G + i] = w;
                     }
                 });
@@ -80,7 +80,7 @@ namespace Together.World
             for (int k = 0; k < n * n; k++)
             {
                 while (!jobs[k].IsCompleted) yield return null; var (f, p) = jobs[k].Result; if (f.t.Count == 0) continue;
-                var c = new Chunk { fine = Put("Sea", f, _sea), mid = new Vector2(BigLand.X0 + (k % n + 0.5f) * Per * C, BigLand.Z0 + (k / n + 0.5f) * Per * C) }; if (p != null) { c.plain = Put("Sea, far off", p, _sea); c.plain.SetActive(false); } _chunks.Add(c);
+                var c = new Chunk { fine = p != null ? Open(f, k, false) : Put("Sea", f, _sea), mid = new Vector2(BigLand.X0 + (k % n + 0.5f) * Per * C, BigLand.Z0 + (k / n + 0.5f) * Per * C) }; if (p != null) { c.plain = Open(p, k, true); c.plain.SetActive(false); } _chunks.Add(c);
                 if (k % 24 == 23) yield return null;
             }
             // the open sea beyond, in big squares, out to where the eye's reach ends
@@ -96,6 +96,13 @@ namespace Together.World
             var rj = Task.Run(() => { var all = new List<(string, Shape)>(); foreach (var r in BigLand.Rivers) Ribbon(r, all); return all; }); while (!rj.IsCompleted) yield return null;
             if (rj.IsFaulted) Debug.LogError("[Water] the rivers: " + rj.Exception.InnerException); else foreach (var (name, s) in rj.Result) Put(name, s, _river);
         }
+        // (every piece of open sea is the same square of water: one shape for all of them, only put elsewhere)
+        readonly Mesh[] _open = new Mesh[2];
+        GameObject Open(Shape s, int k, bool far)
+        {
+            const float W = Per * C; int n = G / Per, i = far ? 1 : 0; var at = new Vector3(BigLand.X0 + k % n * W, 0, BigLand.Z0 + k / n * W); if (_open[i] == null) { for (int q = 0; q < s.v.Count; q++) s.v[q] -= at; var first = Put(far ? "Sea, far off" : "Sea", s, _sea); first.transform.position = at; _open[i] = first.GetComponent<MeshFilter>().sharedMesh; return first; }
+            var go = new GameObject(far ? "Sea, far off" : "Sea"); go.transform.SetParent(transform, false); go.transform.position = at; go.AddComponent<MeshFilter>().sharedMesh = _open[i]; var r = go.AddComponent<MeshRenderer>(); r.sharedMaterial = _sea; r.shadowCastingMode = ShadowCastingMode.Off; r.receiveShadows = false; return go;
+        }
         bool Deep(int a, int b) { for (int j = b * Per; j <= (b + 1) * Per; j++) for (int i = a * Per; i <= (a + 1) * Per; i++) if (_calm[j * (G + 1) + i] < 1f) return false; return true; }
         Shape SeaChunk(int a, int b, int step)
         {
@@ -109,7 +116,7 @@ namespace Together.World
             var s = new Shape(); var ids = new Dictionary<(int, int), int>(); const int N = BigLand.N; var b = BigLand.LakeBytes; bool Mine(int i, int j) => i >= 0 && j >= 0 && i < N && j < N && b[j * N + i] == l.id;
             int At(int i, int j) { if (!ids.TryGetValue((i, j), out int k)) { ids[(i, j)] = k = s.v.Count; s.v.Add(new Vector3(BigLand.X0 + i * BigLand.Cell, l.y, BigLand.Z0 + j * BigLand.Cell)); s.c.Add(new Color(0, 0.5f, 0.5f, 0)); } return k; }
             // (a square further than its drawn shore, so the water always reaches the ground that holds it)
-            for (int j = 0; j < N - 1; j++) for (int i = 0; i < N - 1; i++)
+            var box = BigLand.LakeBox(l.id); for (int j = box.yMin; j < box.yMax; j++) for (int i = box.xMin; i < box.xMax; i++)
             {
                 bool near = false; for (int q = -1; q <= 2 && !near; q++) for (int p = -1; p <= 2 && !near; p++) near = Mine(i + p, j + q); if (!near) continue;
                 int A = At(i, j), B = At(i + 1, j), D = At(i, j + 1), E = At(i + 1, j + 1); s.t.Add(A); s.t.Add(E); s.t.Add(B); s.t.Add(A); s.t.Add(D); s.t.Add(E);
@@ -132,7 +139,8 @@ namespace Together.World
         }
 
         float _next;
-        void Update()
+        void Update() { using (Hitches.Took("sea")) Every(); }
+        void Every()
         {
             if (_chunks.Count == 0 || Time.unscaledTime < _next) return; _next = Time.unscaledTime + 0.4f; var cam = Camera.main; if (cam == null) return; var e = cam.transform.position;
             foreach (var c in _chunks) { if (c.plain == null) continue; bool far = (new Vector2(e.x, e.z) - c.mid).sqrMagnitude > 1500f * 1500f; if (c.plain.activeSelf != far) { c.plain.SetActive(far); c.fine.SetActive(!far); } }
@@ -168,6 +176,7 @@ namespace Together.World
             yield return null; while (!lines.IsCompleted) yield return null;
             if (lines.IsFaulted) Debug.LogError("[Land] the roads' picture: " + lines.Exception.InnerException);
             else { var t = T(L, TextureFormat.RG16, true, "roads and rivers"); t.anisoLevel = 8; t.SetPixelData(lines.Result, 0); t.Apply(true, true); ground.SetTexture("_Lines", t); }
+            var isles = BigLand.IslePictures(); while (isles.MoveNext()) yield return isles.Current;
             ground.SetVector("_Big", new Vector4(BigLand.X0, BigLand.Z0, BigLand.Size, 1)); _pictured = ground;
         }
         static Material _pictured;
@@ -179,16 +188,16 @@ namespace Together.World
         /// <summary>How far inside a road's edge and a river's edge every spot is (16 m either way), 2.5 m apart.</summary>
         static byte[] Lines(int n)
         {
-            var o = new byte[n * n * 2]; float cell = BigLand.Size / n; const int Box = 13;      // (boxes of about 32 m with nothing near them: left at the far end of the scale)
+            var o = new byte[n * n * 2]; float cell = BigLand.OldSize / n; const int Box = 13;      // (boxes of about 32 m with nothing near them: left at the far end of the scale)
             Parallel.For(0, (n + Box - 1) / Box, bj =>
             {
                 for (int bi = 0; bi * Box < n; bi++)
                 {
-                    bool any = false; for (int q = 0; q < 9 && !any; q++) { float x = BigLand.X0 + (bi * Box + q % 3 * (Box - 1) / 2f + 0.5f) * cell, z = BigLand.Z0 + (bj * Box + q / 3 * (Box - 1) / 2f + 0.5f) * cell; any = BigLand.Lined(x, z); }
+                    bool any = false; for (int q = 0; q < 9 && !any; q++) { float x = BigLand.OldX + (bi * Box + q % 3 * (Box - 1) / 2f + 0.5f) * cell, z = BigLand.OldZ + (bj * Box + q / 3 * (Box - 1) / 2f + 0.5f) * cell; any = BigLand.Lined(x, z); }
                     if (!any) continue;
                     for (int j = bj * Box; j < Mathf.Min(n, (bj + 1) * Box); j++) for (int i = bi * Box; i < Mathf.Min(n, (bi + 1) * Box); i++)
                     {
-                        float x = BigLand.X0 + (i + 0.5f) * cell, z = BigLand.Z0 + (j + 0.5f) * cell; int k = (j * n + i) * 2;
+                        float x = BigLand.OldX + (i + 0.5f) * cell, z = BigLand.OldZ + (j + 0.5f) * cell; int k = (j * n + i) * 2;
                         o[k] = Enc(-Mathf.Min(BigLand.RoadOut(x, z), BigLand.TrailOut(x, z) - 0.15f)); o[k + 1] = Enc(-BigLand.RiverOut(x, z));
                     }
                 }

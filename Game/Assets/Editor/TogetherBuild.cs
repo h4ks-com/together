@@ -144,6 +144,7 @@ public static class TogetherBuild
         var sso = new SerializedObject(ssao);
         sso.FindProperty("m_Settings.Intensity").floatValue = 0.3f;      // soft, not dirty
         sso.FindProperty("m_Settings.Radius").floatValue = 0.07f;
+        sso.FindProperty("m_Settings.AOMethod").intValue = 1;       // (a pattern that stays the same from frame to frame)
         sso.FindProperty("m_Settings.Falloff").floatValue = 40f;
         sso.FindProperty("m_Settings.DirectLightingStrength").floatValue = 0.6f;
         sso.FindProperty("m_Settings.Samples").intValue = 0;        // high
@@ -176,7 +177,7 @@ public static class TogetherBuild
         asset.msaaSampleCount = 4;
         asset.shadowDistance = 170;      // (TogetherTown.Shadows: four steps)
         asset.supportsCameraDepthTexture = true;
-        asset.supportsCameraOpaqueTexture = false;
+        asset.supportsCameraOpaqueTexture = false; { var o = new SerializedObject(asset); o.FindProperty("m_OpaqueDownsampling").intValue = 0; o.ApplyModifiedPropertiesWithoutUndo(); }      // (what is seen through water is whole, where water asks for it)
         var aso = new SerializedObject(asset);
         var renderers = aso.FindProperty("m_RendererDataList");
         renderers.arraySize = 1;
@@ -473,7 +474,7 @@ public static class TogetherBuild
         TogetherExtras.BuildPlayer();
         TogetherWardrobe.Build();
         EditorSceneManager.SaveScene(scene, ScenePath);
-        EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(ScenePath, true) };
+        EditorBuildSettings.scenes = TogetherMenu.Scenes.Select(p => new EditorBuildSettingsScene(p, true)).ToArray();      // (the start menu first)
         AssetDatabase.SaveAssets();
         Debug.Log("[Together] scene built");
     }

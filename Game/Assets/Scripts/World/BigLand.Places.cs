@@ -11,7 +11,7 @@ namespace Together.World
     {
         /// <summary>A town or a village: whose it is, how big (1 village, 2 town), the ground kept for it.</summary>
         public sealed class TownSite { public string name, people; public int size; public Vector3 at; public bool station; public Vector2[] area; public float reach; }
-        public sealed class Named { public string name; public Vector3 at; public float size, yaw, level; public Vector2[] way = new Vector2[0]; }      // (yaw, level: a Seat's; which way whoever comes to it looks, how far round it the ground is level)
+        public sealed class Named { public string name; public Vector3 at; public bool under; public float size, yaw, level; public Vector2[] way = new Vector2[0]; }      // (under: it is under the ground and has no trail over it; yaw, level: a Seat's; which way whoever comes to it looks, how far round it the ground is level)
         public static TownSite[] Towns { get; private set; } = new TownSite[0];
         public static Named[] Seats { get; private set; } = new Named[0];
         /// <summary>A ferry's line over the open sea: its way through deep water (x, z), and the places it calls at (at: which point of the way).</summary>
@@ -31,7 +31,7 @@ namespace Together.World
                 var s = new TownSite { name = (string)t["name"], people = (string)t["people"], size = (int?)t["size"] ?? 1, at = new Vector3(F(t["x"]), F(t["y"]), F(t["z"])), station = (bool?)t["station"] ?? false }; var a = new List<Vector2>();
                 foreach (var p in t["area"] ?? new JArray()) { var q = new Vector2((float)p[0], (float)p[1]); a.Add(q); s.reach = Mathf.Max(s.reach, (q - new Vector2(s.at.x, s.at.z)).magnitude); } s.area = a.ToArray(); towns.Add(s);
             }
-            Towns = towns.ToArray(); Named[] Read(string key) { var l = new List<Named>(); foreach (var t in j[key] ?? new JArray()) l.Add(new Named { name = (string)t["name"], at = new Vector3(F(t["x"]), F(t["y"]), F(t["z"])), size = F(t["size"]), yaw = F(t["yaw"]), level = F(t["level"]), way = (t["way"] as JArray ?? new JArray()).Select(q => new Vector2((float)q[0], (float)q[1])).ToArray() }); return l.ToArray(); }
+            Towns = towns.ToArray(); Named[] Read(string key) { var l = new List<Named>(); foreach (var t in j[key] ?? new JArray()) l.Add(new Named { name = (string)t["name"], at = new Vector3(F(t["x"]), F(t["y"]), F(t["z"])), under = (bool?)t["under"] ?? false, size = F(t["size"]), yaw = F(t["yaw"]), level = F(t["level"]), way = (t["way"] as JArray ?? new JArray()).Select(q => new Vector2((float)q[0], (float)q[1])).ToArray() }); return l.ToArray(); }
             Seats = Read("seats"); Regions = Read("regions");
             var boats = new List<Ferry>(); foreach (var t in j["ferries"] ?? new JArray()) { var f = new Ferry { name = (string)t["name"] }; var p = new List<Vector2>(); foreach (var q in t["pts"]) p.Add(new Vector2((float)q[0], (float)q[1])); f.pts = p.ToArray(); var st = new List<(string, float, float, int)>(); foreach (var q in t["stops"]) st.Add(((string)q["name"], F(q["x"]), F(q["z"]), Mathf.Clamp((int)q["at"], 0, p.Count - 1))); f.stops = st.ToArray(); if (f.stops.Length > 1) boats.Add(f); } Ferries = boats.ToArray();
             HotLakes = (j["hot"] as JArray ?? new JArray()).Select(t => new Hot { name = (string)t["name"], at = new Vector3(F(t["x"]), F(t["y"]), F(t["z"])), r = F(t["r"]), shore = ((JArray)t["pts"]).Select(q => new Vector2(F(q[0]), F(q[1]))).ToArray() }).Where(t => t.shore.Length > 5).ToArray();
@@ -57,8 +57,8 @@ namespace Together.World
         /// <summary>On the ground kept for a town (or within some way of it), or right at one of the Seats.</summary>
         public static bool InTown(float x, float z, float room = 0)
         {
-            foreach (var s in Seats) { float dx = x - s.at.x, dz = z - s.at.z, r = 24f + room; if (dx * dx + dz * dz < r * r) return true; }
-            return TownAt(x, z, room) != null;
+            foreach (var s in Seats) { if (s.under) continue; float dx = x - s.at.x, dz = z - s.at.z, r = 24f + room; if (dx * dx + dz * dz < r * r) return true; }
+            return TownAt(x, z, room) != null || TownLays.Used(x, z, room);
         }
         public static TownSite TownAt(float x, float z, float room = 0)
         {

@@ -129,6 +129,9 @@ namespace Together.Player
         float _skS, _skAirFor, _skSpun, _skYawWas, _skCharge = -1f, _skViewTurn, _skFromY, _skTopY, _skKappa, _skPlain, _skNoRail, _skShown, _skLanded = -9f;
         ParkPiece _skPiece;
         SkateShow _show;
+        // what is seen of it has weight: the nose comes up and goes down on a spring, a rail is stepped round to, and a landing is taken in the knees
+        Moving.Spring _seeNose, _seeRoll, _seeTurn, _seeCrouch; Vector3 _skUpV;
+        float SeeCrouch(float aim, float dt) { _seeCrouch.To(aim, 2.4f, 0.75f, dt); return Mathf.Clamp01(_seeCrouch.x); }
         SkateTrick _trick; float _trickT; int _trickSign = 1;
         string _keyPending; float _keyAt;
         byte _grab; float _grabFor;
@@ -203,6 +206,7 @@ namespace Together.Player
             if (SkateTrace) Debug.Log($"[SkTrace] {Time.time:0.00} enter ground {ground} pop {pop:0.0} speed {SkSpeedNow:0.0} yaw {SkYawNow:0} at {transform.position.x:0.00} {transform.position.y:0.00} {transform.position.z:0.00}");
             var f = Quaternion.Euler(0, SkYawNow, 0) * Vector3.forward;
             _sk = true; _skGround = ground; _skGrind = false; _skSteep = false; _manual = false;
+            _seeNose.Set(0); _seeRoll.Set(0); _seeTurn.Set(0); _skUpV = Vector3.zero;
             _skN = n; _skUp = Vector3.up; _skF = OnPlane(f, n).normalized; _skS = SkSpeedNow; _skV = _skF * _skS + Vector3.up * pop;
             _skPiece = null; _skKappa = 0; _skPlain = 0; _skYawWas = _yaw;
             if (!ground) AirBegins(false);
@@ -277,7 +281,7 @@ namespace Together.Player
                 }
                 else
                 {
-                    _show = default; _show.crouch = _skCharge >= 0f ? Mathf.Clamp01(_skCharge / 0.5f) : 0f;
+                    _show = default; _show.crouch = SeeCrouch(_skCharge >= 0f ? Mathf.Clamp01(_skCharge / 0.5f) : 0f, dt); if (_show.crouch < 0.004f) _show.crouch = 0;
                     ComboIdle(dt, true);
                     return false;
                 }
@@ -292,7 +296,7 @@ namespace Together.Player
 
             // how it looks
             Vector3 wantUp = _skGrind ? Vector3.up : _skGround ? _skN : _skSteep ? _skN : Vector3.up;
-            _skUp = Vector3.Slerp(_skUp, wantUp, 1f - Mathf.Exp(-(_skGround ? 16f : 5f) * dt)).normalized;
+            var tipped = Moving.Springs.To(_skUp, wantUp, ref _skUpV, _skGround ? 4.8f : 1.7f, 0.9f, dt); if (tipped.sqrMagnitude > 0.04f) _skUp = tipped.normalized; else { _skUp = wantUp; _skUpV = Vector3.zero; }
             var fl = new Vector3(_skF.x, 0, _skF.z);
             float yaw = fl.sqrMagnitude > 0.1f ? Mathf.Atan2(fl.x, fl.z) * Mathf.Rad2Deg : SkYawNow;
             if (OnUni) _uniYaw = yaw; else _rideYaw = yaw;
@@ -591,7 +595,7 @@ namespace Together.Player
             float keep = 1f - Mathf.Clamp01((impact - 4.5f) / 16f);
             if (along > 0.25f) { _skF = (backwards ? -vt : vt) / along; _skS = (backwards ? -along : along) * keep; }
             else { _skF = fp.sqrMagnitude > 0.01f ? fp.normalized : OnPlane(Quaternion.Euler(0, _yaw, 0) * Vector3.forward, n).normalized; _skS = 0; }
-            _skV = _skF * _skS; _skSteep = false; _skCharge = -1f;
+            _skV = _skF * _skS; _skSteep = false; _skCharge = -1f; _seeCrouch.Push(Mathf.Min(15f, impact * 2.6f));
             if (keys.balance && n.y > 0.9f && Mathf.Abs(_skS) > 1.5f) ManualStart(kind);
             Games.Sounds.Play(kind == SkateSet.Board ? "knock" : "thud", hit.point, Mathf.Clamp01(0.25f + impact / 9f), kind == SkateSet.Board ? 1.15f : 0.9f, 16f);
             LastSkate = $"landed on {(isRamp ? "the " + piece.def.name : hit.collider.name)} after {LastAirFor:0.00} s and {LastAirHigh:0.00} m up, {impact:0.0} m/s into it, {(backwards ? "backwards" : "forwards")}, turned {_skSpun:0} degrees";
@@ -887,10 +891,10 @@ namespace Together.Player
                 s.flip = _trick.flip * e; s.shove = _trick.shove * e; s.bar = _trick.bar * e; s.whip = _trick.whip * e;
                 s.lean = _trick.lean * Mathf.Sin(Mathf.Clamp01(_trickT) * Mathf.PI);
             }
-            s.crouch = _skCharge >= 0f ? Mathf.Clamp01(_skCharge / 0.5f) : s.air ? Mathf.Clamp01(0.35f + (_grab != 0 ? 0.5f : 0f) + (_trick != null ? 0.25f : 0f)) : 0f;
-            if (_manual) s.nose = Mathf.Lerp(_show.nose, 16f + _manBal * 0.35f, 1f - Mathf.Exp(-10f * dt));
-            else s.nose = Mathf.Lerp(_show.nose, 0f, 1f - Mathf.Exp(-12f * dt));
-            if (_skGrind) { s.roll = _grBal * 0.5f; s.turn = _grYaw; s.up = Vector3.up; }
+            s.crouch = SeeCrouch(_skCharge >= 0f ? Mathf.Clamp01(_skCharge / 0.5f) : s.air ? Mathf.Clamp01(0.35f + (_grab != 0 ? 0.5f : 0f) + (_trick != null ? 0.25f : 0f)) : _skGrind ? 0.18f : 0f, dt);
+            s.nose = Mathf.Max(0, _seeNose.To(_manual ? 16f + _manBal * 0.35f : 0f, 3f, _manual ? 0.65f : 0.9f, dt));
+            s.roll = _seeRoll.To(_skGrind ? _grBal * 0.5f : 0, 3f, 0.8f, dt); s.turn = _seeTurn.To(_skGrind ? _grYaw : 0, 3.6f, 0.8f, dt);
+            if (_skGrind) s.up = Vector3.up;
             // (the board's own way in the air: across the surface's up, so a flip turns about its length)
             if (Vector3.Cross(s.up, s.fwd).sqrMagnitude < 0.01f) s.up = Vector3.Cross(s.fwd, transform.right).normalized;
             _show = s;

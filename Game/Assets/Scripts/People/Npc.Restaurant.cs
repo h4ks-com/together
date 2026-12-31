@@ -31,7 +31,7 @@ namespace Together.Build
             {
                 if (n == null || n.who == null || !n.Here || !n._placed) continue;
                 if (n._atTable || n._goingToEat || n.Engaged || n._thinking || n._held != null) continue;
-                if (n._town != null || n._outing != null || Time.time < n._townDueAt) continue;      // (in the town, or on the way: too far to come for dinner)
+                if (n._town != null || n._outing != null || n._rail != null || n._coast || n._far != null || Time.time < n._townDueAt) continue;      // (in the town, or on the way: too far to come for dinner)
                 if (Time.time - n._ateAt < again || Time.time < n._noEatUntil) continue;
                 if (n._shouldWork) continue;
                 if (!rush && (night || n.Asleep)) continue;
@@ -131,6 +131,10 @@ namespace Together.Build
 
         /// <summary>The work has them for a while: no pottering about meanwhile.</summary>
         public void StaffHold(float seconds) { _potterAt = Mathf.Max(_potterAt, Time.time + seconds); }
+
+        /// <summary>Turned to what their hands are doing, for a few seconds.</summary>
+        public void StaffFace(Vector3 at) { _workAt = at; _workUntil = Time.time + 3f; }
+        Vector3 _workAt; float _workUntil = -1f;
 
         public void StaffLine(string moment, string toName = null) { if (!Engaged) Line(moment, 0f, toName); }
     }

@@ -131,7 +131,7 @@ public static class TogetherMoods
             AssetDatabase.CreateAsset(lib, LibraryPath);
         }
         Material M(string n) => AssetDatabase.LoadAssetAtPath<Material>($"{MatDir}/{n}.mat");
-        lib.lampMaterials = new[] { "lamp_shade", "lamp_shade_pink", "lamp_bulb" }.Select(M).Where(x => x != null).ToArray();
+        lib.lampMaterials = new[] { "lamp_shade", "lamp_shade_pink", "lamp_bulb", "lamp_shade_lit", "lamp_shade_pink_lit" }.Select(M).Where(x => x != null).ToArray();
         lib.fairyMaterials = new[] { "fairy_light" }.Select(M).Where(x => x != null).ToArray();
         lib.windowMaterials = new[] { "glass_window", "glass_skylight" }.Select(M).Where(x => x != null).ToArray();
         lib.screenMaterials = new[] { "pc_screen" }.Select(M).Where(x => x != null).ToArray();

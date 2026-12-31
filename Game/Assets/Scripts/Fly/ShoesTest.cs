@@ -86,7 +86,7 @@ namespace Together.Fly
                 Say(top > v * 0.95f && c.Trail != null && c.Trail.Long > v * 1.6f && c.Trail.Stickers > 3 && c.Unseen, $"asked for {v:0}: {top:0.0} m/s; {c.Report()}; {Body(net.MyBody)}; tipped {net.MyBody?.FlyTilt:0}");
             }
             me.aiMove = Vector3.zero; var s0 = me.transform.position; yield return new WaitForSeconds(2f); Say((me.transform.position - s0).magnitude < 17f && c.Speed < 0.6f, $"lets go at {Shoes.Dash:0} m/s: stops in {(me.transform.position - s0).magnitude:0.0} m");
-            // ---- the autopilot (her ask of 2026-12-24): my own flight, hands off the keys, held as it was; and the phone out
+            // ---- the autopilot (asked for on 2026-12-24): my own flight, hands off the keys, held as it was; and the phone out
             // in flight, level, climbing and diving: the body does not fold up to reach it (her report of the same day)
             {
                 string Arm(string when)

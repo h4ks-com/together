@@ -1,0 +1,61 @@
+{
+ "name": "cross_bay_canopy_end",
+ "axes": "Blender: +y along the tracks, +x right, +z up, rail top z = 0. Unity after import: (x, z, y), +z along the tracks.",
+ "platform_top": 1.25,
+ "ground": -0.35,
+ "triangles": 13450,
+ "triangles_mid": 3214,
+ "box": [
+  [
+   -9.07,
+   -0.056,
+   5.39
+  ],
+  [
+   9.07,
+   0.602,
+   12.207
+  ]
+ ],
+ "parts": {
+  "cross_bay_canopy_end_body": {
+   "origin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "parent": null,
+   "triangles": 13450
+  }
+ },
+ "marks": {},
+ "materials": {
+  "great_iron": {
+   "color": "#5B2348",
+   "rough": 0.5,
+   "metal": 0,
+   "glow": 0
+  },
+  "great_cream": {
+   "color": "#F3E6C8",
+   "rough": 0.55,
+   "metal": 0,
+   "glow": 0
+  },
+  "great_brass": {
+   "color": "#D9AE55",
+   "rough": 0.42,
+   "metal": 1,
+   "glow": 0
+  },
+  "great_glass": {
+   "color": "#CFE6EE",
+   "rough": 0.15,
+   "metal": 0,
+   "glow": 0,
+   "alpha": 0.28
+  }
+ },
+ "colliders": [],
+ "part_colliders": {}
+}

@@ -4,7 +4,7 @@ using UnityEngine.InputSystem;
 namespace Together.Player
 {
     /// <summary>
-    /// Where the body faces, kept apart from where the view looks (her asks of 2026-12-21).
+    /// Where the body faces, kept apart from where the view looks (the wishs of 2026-12-21).
     ///
     /// Behind my head: the mouse swings the camera all round me and I stay as I am; I turn to the camera's way only
     /// when I walk. The wheel brings the camera nearer and further, all the way in to my own eyes and out to a
@@ -37,7 +37,7 @@ namespace Together.Player
         public float LookTurn => Mathf.DeltaAngle(transform.eulerAngles.y, _yaw);
         /// <summary>How far the camera is behind my head when it is (metres, for someone of the usual size).</summary>
         public float Zoom => ZoomNow;
-        /// <summary>I am on my own feet (not sitting, riding, flying, swimming, aboard): my body may face another way than I look.</summary>
+        /// <summary>I am on my own feet (not sitting, riding or flying; on a deck, in a tram and in the water too): my body may face another way than I look.</summary>
         public bool OnFoot => _onFoot || _wasOnFoot;
 
         /// <summary>How far my head (then my shoulders) show that turn. Through my own eyes, as far as a body can. With the
@@ -146,12 +146,13 @@ namespace Together.Player
 
         float _airYaw; bool _airTurning; int _airFrame = -9;
         /// <summary>In the air on wings, in the flying shoes or under the helicopter hat: turns my body as it should go this
-        /// frame, and says how far the view is turned from it. I face the way I look, as always. With the autopilot holding
+        /// frame, and says how far the view is turned from it. Going somewhere, I face the way I look. Hanging still (still), it is as
+        /// standing on the ground: the mouse turns my head, and the camera behind me goes round me. With the autopilot holding
         /// my flight my body is locked as it was when I gave it over, and only the view turns: all the way round me with the
-        /// camera behind my head, as far as a neck goes through my own eyes. (Her words of 2026-12-24: "the camera being
+        /// camera behind my head, as far as a neck goes through my own eyes. (The wish of 2026-12-24: "the camera being
         /// able to turn while in autopilot is expected... the character should LOCK when autopilot.") Taken back, my body
         /// comes round to the view: it does not jump.</summary>
-        float FaceAir(float dt)
+        float FaceAir(float dt, bool still = false)
         {
             bool lately = _airFrame >= Time.frameCount - 1; _airFrame = Time.frameCount;
             if (AutoOn)
@@ -161,6 +162,15 @@ namespace Together.Player
                 if (!ThirdPerson) { turn = Mathf.Clamp(turn, -115f, 115f); _yaw = _airYaw + turn; }
                 transform.rotation = Quaternion.Euler(0, _airYaw, 0);
                 return turn;
+            }
+            if (still && !BodyWithView())
+            {
+                if (!lately || !_airTurning) { _airYaw = transform.eulerAngles.y; _airTurning = true; _stepping = false; }
+                float off = Mathf.DeltaAngle(_airYaw, _yaw);
+                if (ThirdPerson) _stepping = false; else if (Mathf.Abs(off) > NeckRange) _stepping = true; else if (Mathf.Abs(off) < 3f) _stepping = false;
+                if (_stepping) { _airYaw = Mathf.MoveTowardsAngle(_airYaw, _yaw, Mathf.Lerp(200f, 420f, Mathf.InverseLerp(NeckRange, 110f, Mathf.Abs(off))) * dt); off = Mathf.DeltaAngle(_airYaw, _yaw); if (Mathf.Abs(off) > 100f) { _airYaw = _yaw - Mathf.Sign(off) * 100f; off = Mathf.Sign(off) * 100f; } }
+                transform.rotation = Quaternion.Euler(0, _airYaw, 0);
+                return off;
             }
             if (_airTurning && lately)
             {

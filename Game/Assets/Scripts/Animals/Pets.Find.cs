@@ -14,7 +14,7 @@ using UnityEngine.AI;
 namespace Together.Animals
 {
     /// <summary>
-    /// Pets sent out to find somebody. Her words, 2026-12-24: "can you make it so that I can use my animals to send them
+    /// Pets sent out to find somebody. The wish, 2026-12-24: "can you make it so that I can use my animals to send them
     /// out to go find someone in particular and set a waypoint to the target when found, if found. if I send my crows out
     /// to find someone, the crows should stalk the target and keep the waypoint updated."
     /// Her answers: sent from the Pets app (tick pets, Find someone, pick the person); it is a REAL search (they travel at
@@ -296,7 +296,7 @@ namespace Together.Animals
             }
             var home = StreetDoc.Home; Add(new Vector2((home.x0 + home.x1) / 2, Mathf.Min(home.y0, home.y1) - 4f), true, 12f); Add(new Vector2((home.x0 + home.x1) / 2, Mathf.Max(home.y0, home.y1) + 4f), true, 12f);
             if (Street.Doc != null) foreach (var p in Street.Doc.plots) Add(p.Gate + p.Out * 1.8f, true, 12f);
-            if (town != null && town.Plan != null) foreach (var q in town.Plan.places) Add(q.at, true, 25f);
+            if (town != null && town.Plan != null) foreach (var q in town.Plan.places) if (!q.road) Add(q.at, true, 25f);
             var keep = TownPlan.Keep;
             for (float x = keep.x0 + 20f; x < keep.x1; x += 45f) for (float y = keep.y0 + 20f; y < keep.y1; y += 45f) Add(new Vector2(x, y), false, 30f);
             if (land != null)

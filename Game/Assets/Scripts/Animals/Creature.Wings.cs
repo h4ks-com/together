@@ -101,7 +101,7 @@ namespace Together.Animals
             // fast and level it does not beat all the time
             bool level = flying && _slow < 0.5f && Mathf.Abs(_vy) < 1.3f;
             _bout = level ? _bout + dt : 0f;
-            float want = 0.42f + 0.6f * _slow + Mathf.Clamp(_vy * 0.24f, -0.5f, 0.5f), tuck = 0f;
+            float load = 1f / Mathf.Max(0.6f, Mathf.Cos(_bank * Mathf.Deg2Rad)) - 1f, want = 0.42f + 0.6f * _slow + Mathf.Clamp(_vy * 0.24f, -0.5f, 0.5f) + load * 0.9f, tuck = 0f;      // (banked round, it carries more than itself)
             if (flying && _vy < -1f && _slow < 0.6f) want = small ? want : 0f;                       // (coming down on spread wings)
             if (small) { if (_bout > 0.25f && Mathf.Repeat(_bout + (seed & 7) * 0.09f, 0.62f) > 0.38f) { want = 0f; tuck = 1f; } }
             else if (glides > 0f && _bout > 0.6f)
@@ -121,6 +121,7 @@ namespace Together.Animals
             float p = _wingPhase, s = Height(p), v = Rising(p), up = Mathf.Max(0, v), down = Mathf.Max(0, -v);
             float stir = Mathf.PerlinNoise(Time.time * 1.3f, (seed & 63) * 0.7f) * 2f - 1f;
             var k = Beat(p, _effort, hover, stir, small);
+            float bend = load * 22f * _air * (1f - _stand); k.raise1 += bend * 0.3f; k.raise2 += bend * 0.6f; k.raise3 += bend;      // (and the far parts of its wings bend up under it)
             _stroke = k; _raise = k.raise0;
             // the body rides the beat: lowest in the middle of the push, highest in the middle of the way back
             _lift = v * e * Mathf.Min(0.03f, species.body * (small ? 0.035f : 0.06f));
@@ -130,7 +131,7 @@ namespace Together.Animals
         void WingPose(int k, Piece wing, string name)
         {
             var limb = _wing[k]; float side = _wingSide[k];
-            float open = Mathf.SmoothStep(0, 1, Mathf.InverseLerp(0.1f, 0.85f, _air)), shut = Mathf.Max(1f - open, 0.88f * _tuck);
+            float open = Mathf.SmoothStep(0, 1, Mathf.InverseLerp(0.1f, 0.85f, _air)), shut = Mathf.Max(1f - open, 0.88f * Smooth(_tuck));
             // folded on the ground it is the folded wing the model has of its own; in the air this one
             bool spread = _air > 0.1f || !_p.ContainsKey("wingfold" + name.Substring(4));
             if (_p.TryGetValue("wingfold" + name.Substring(4), out var fold))

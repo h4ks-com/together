@@ -16,13 +16,15 @@ namespace Together.Fly
     /// </summary>
     public class Balloon : Craft
     {
-        public const float Top = 1200f;
+        public const float Top = Heights.Top;
         static readonly (string a, string b, string c)[] Liveries = { (null, null, null), ("F6C945", "E4572E", "2E4057"), ("7FB7D9", "F5F0E6", "2F5D8A"), ("8CC084", "F3E9D2", "C1440E"), ("B57EDC", "FBE4F0", "5B3A8C") };
 
         Placed _placed; Vector3 _v; float _yaw; bool _burn, _vent, _down = true; Vector3 _set; float _still;
-        Transform _burner, _flames; Light _light; AudioSource _roar, _wind; float _flame;
+        Transform _burner, _flames; Light _light; AudioSource _roar, _wind; float _flame; Moving.Ease01 _flameUp;
         readonly List<Material> _skin = new List<Material>();
-        Vector3 _wantPos, _wantV; float _wantYaw; bool _heard; Vector3 _sway, _swayV, _lastV;
+        Vector3 _wantPos, _wantV; float _wantYaw; bool _heard; Vector3 _lastV, _netV, _put, _was; Moving.Spring _swayX, _swayZ, _airy;
+        /// <summary>It swings about a point this far up in its envelope: the basket goes out to the side under it, as on a rope.</summary>
+        const float Hang = 6f;
 
         public bool Landed => _down;
         public bool Burning => _burn;
@@ -129,7 +131,7 @@ namespace Together.Fly
 
         // ------------------------------------------------------------------ flying
 
-        public override string NotIn() => !_down && Height() > 0.6f ? "It's too high up to climb in." : null;
+        public override string Wait() => !_down && Height() > 0.6f ? "It's too high up to climb in." : null;
         public override string NotOff() { float h = Height(); return h > 0.6f ? $"You're {h:0} m up. Come down first." : null; }
         public override string Help(bool helm)
         {
@@ -164,7 +166,7 @@ namespace Together.Fly
             bool manned = Steered; float h = Height();
             _burn = manned && Lift > 0.1f; _vent = manned && Lift < -0.1f;
             float want = _burn ? (Fast ? 10f : 5.5f) : _vent ? -5f : manned ? -0.25f : -1.6f;
-            if (transform.position.y > Top && want > 0) want = 0;
+            want = Heights.Climb(transform.position.y, want);
             if (want < 0) want = -Mathf.Min(-want, Mathf.Max(0.45f, h * 0.8f));      // (it settles, it doesn't drop)
             _v.y = Mathf.MoveTowards(_v.y, want, (_burn ? 2.2f : _v.y < want ? 4f : 1.5f) * dt);
             var across = manned && h > 0.25f ? Want * (Fast ? 16f : 8f) : Vector3.zero;
@@ -202,9 +204,11 @@ namespace Together.Fly
 
         void Update()
         {
+            using var tookHere = Hitches.Took("flying things");
             if (_placed != null && _placed.key != null && key != _placed.key) Register(_placed.key);
             if (key == null) return;
             float dt = Mathf.Min(Time.deltaTime, 0.05f);
+            if (transform.position == _put) transform.position = _was;      // (where it is, without its swing)
             if ((transform.position - _set).sqrMagnitude > 0.01f && _down) { _v = Vector3.zero; _yaw = transform.eulerAngles.y; _wantPos = transform.position; _wantYaw = _yaw; _wantV = Vector3.zero; }      // (put somewhere else by hand)
             if (Mine)
             {
@@ -212,22 +216,24 @@ namespace Together.Fly
                 if (!_down || Steered) Fly(dt);
                 Share();
                 if (_down && !was) _still = 0.001f;
-                if (_still > 0 && (_still += dt) > 1f) { _still = 0; if (Kitchen.Decides || Steered) Commit(); }
+                if (_still > 0 && (_still += dt) > 1.6f) { _still = 0; if (Kitchen.Decides || Steered) Commit(); }
                 _heard = false;
             }
             else if (_heard)
             {
-                _wantPos += _wantV * dt; _v = _wantV;
-                transform.position = Vector3.Lerp(transform.position, _wantPos, 1 - Mathf.Exp(-7 * dt)); _yaw = _wantYaw;
+                _wantPos += _wantV * dt; _v = Vector3.Lerp(_v, _wantV, 1 - Mathf.Exp(-6 * dt));
+                transform.position = Moving.Follow.To(transform.position, _wantPos, _wantV, ref _netV, 1.1f, 1f, dt); _yaw = Mathf.LerpAngle(_yaw, _wantYaw, 1 - Mathf.Exp(-6 * dt));
                 if ((transform.position - _wantPos).magnitude > 40f) transform.position = _wantPos;
             }
             Velocity = _v; _set = transform.position;
             // it hangs under its envelope like a bob: it swings a little when it sets off and stops
             var acc = (_v - _lastV) / Mathf.Max(dt, 1e-4f); _lastV = _v;
             float t = Time.time; bool air = !_down;
-            var target = air ? new Vector3(Mathf.Clamp(acc.z, -3, 3) * 1.1f + Mathf.Sin(t * 0.7f) * 0.35f, 0, -Mathf.Clamp(acc.x, -3, 3) * 1.1f + Mathf.Sin(t * 0.53f + 1) * 0.35f) : Vector3.zero;
-            _swayV += ((target - _sway) * 5f - _swayV * 2.2f) * dt; _sway += _swayV * dt;
-            transform.rotation = Quaternion.Euler(_sway.x, 0, _sway.z) * Quaternion.Euler(0, _yaw, 0);
+            float loose = Mathf.Clamp01(_airy.To(air ? 1 : 0, 0.8f, 1f, dt));
+            _swayX.To(air ? Moving.Springs.Soft(Mathf.Clamp(acc.z, -4, 4) * 1.5f, 5f) + Mathf.Sin(t * 0.7f) * 0.35f : 0, air ? 0.3f : 0.7f, 0.55f, dt); _swayZ.To(air ? -Moving.Springs.Soft(Mathf.Clamp(acc.x, -4, 4) * 1.5f, 5f) + Mathf.Sin(t * 0.53f + 1) * 0.35f : 0, air ? 0.3f : 0.7f, 0.55f, dt);
+            if (!air && Mathf.Abs(_swayX.x) + Mathf.Abs(_swayZ.x) < 0.02f && Mathf.Abs(_swayX.v) + Mathf.Abs(_swayZ.v) < 0.05f) { _swayX.Set(0); _swayZ.Set(0); }
+            var swung = Quaternion.Euler(_swayX.x, 0, _swayZ.x); _was = transform.position;
+            transform.SetPositionAndRotation(_was + (Vector3.up - swung * Vector3.up) * (Hang * loose), swung * Quaternion.Euler(0, _yaw, 0)); _put = transform.position;
             Show(dt);
         }
 
@@ -241,13 +247,13 @@ namespace Together.Fly
 
         void Show(float dt)
         {
-            _flame = Mathf.MoveTowards(_flame, _burn ? 1 : 0, dt * (_burn ? 9f : 5f));
+            _flameUp.To(_burn ? 1 : 0, _burn ? 0.55f : 0.8f, dt); _flame = _flameUp.x;      // (it swells up and dies down, and is never seen to waver: light that shakes is hard on the eyes)
             bool on = _flame > 0.01f;
             if (_flames.gameObject.activeSelf != on) _flames.gameObject.SetActive(on);
             if (_light.enabled != on) _light.enabled = on;
             if (on)
             {
-                float f = _flame * (0.85f + 0.3f * Mathf.PerlinNoise(Time.time * 14f, 2f));
+                float f = _flame * (0.97f + 0.06f * Mathf.PerlinNoise(Time.time * 0.5f, 2f));
                 _flames.localScale = new Vector3(1, f, 1); _flames.localPosition = new Vector3(0, 2.76f * (1 - f), 0);
                 _light.intensity = 3.2f * f;
             }

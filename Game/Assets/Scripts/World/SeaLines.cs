@@ -30,12 +30,12 @@ namespace Together.World
         {
             if (!BigLand.There || BigLand.Ferries.Length == 0) return; var clock = System.Diagnostics.Stopwatch.StartNew(); _plan = plan; _land = land; try { All = Make(); } catch (Exception e) { Debug.LogError("[Sea] couldn't be thought out: " + e); All = new List<Line>(); }
             foreach (var l in All) foreach (var p in l.piers) { if (BigLand.Own(p.head.x, p.head.y) < 0.5f && BigLand.Own(p.foot.x, p.foot.y) < 0.5f) continue; if (p.head != p.foot) plan.bridges.Add(new TownPlan.Bridge { a = -(p.head - p.toShore * 1f), b = -p.foot, deck = Deck }); plan.places.Add(new TownPlan.Place { name = p.stop.StartsWith("the ") ? p.stop.Substring(4) + " Ferry" : p.stop + " Ferry", alias = "sea ferry ship " + l.name + " landing pier", at = -(p.foot + p.toShore * 2f) }); }
-            Debug.Log($"[Sea] the ferries' ways in {clock.ElapsedMilliseconds} ms");
+            Together.Ships.IslesHarbor.Bridges(plan); Debug.Log($"[Sea] the ferries' ways in {clock.ElapsedMilliseconds} ms");
         }
 
         // ------------------------------------------------------------------ where they go
 
-        static float High(Vector2 p) => _land.At(-p);
+        static float High(Vector2 p) { BigLand.Undug = true; float y = _land.At(-p); BigLand.Undug = false; return y; }      // (the ferries go by the sea as it was before the channel was dug for the big ships)
         static bool Deep(Vector2 p, float by = 0.6f) => High(p) < TownPlan.Sea - Draft - by && !Stands(p);
         /// <summary>Is something of the city's standing in the water there (a landing, a bridge)?</summary>
         static bool Stands(Vector2 p)
@@ -336,6 +336,7 @@ namespace Together.World
             var go = new GameObject("Pier: " + p.stop); go.transform.SetParent(transform, false); float up = Deck - 0.4f; void Put(string id, Vector2 at, float yaw) { var q = new GameObject(id); q.transform.SetParent(go.transform, false); q.transform.SetPositionAndRotation(new Vector3(at.x, up, at.y), Quaternion.Euler(0, yaw, 0)); TownRounds.Dress(q, id, 0.05f, 0.003f, true); }
             // (as the lagoon's landings are put together: the head with the boat side outward, then bays to the shore)
             int bays = Mathf.RoundToInt(((p.foot - p.head).magnitude - HeadDeep / 2) / SpanLong); if (bays < 1) return; Put("city_landing", p.head, p.yaw + 180f); for (int i = 0; i < bays; i++) Put("city_footbridge_span", p.head + p.toShore * (HeadDeep / 2 + SpanLong * (i + 0.5f)), p.yaw + 90f);
+            FerryBoard.Make(p, All.First(l => l.piers.Contains(p)), go.transform);
         }
     }
 }

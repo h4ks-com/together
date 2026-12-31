@@ -65,6 +65,7 @@ GameObject:
   - component: {fileID: 4954990111658388201}
   - component: {fileID: 8968296584897939328}
   - component: {fileID: 1072117910647120216}
+  - component: {fileID: 4781755790244106614}
   m_Layer: 0
   m_Name: mirror_floor
   m_TagString: Untagged
@@ -146,3 +147,15 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!114 &4781755790244106614
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7389439952167939160}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 226b9044d53980c4db0d1ae313469304, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Together::Together.World.MirrorGlass

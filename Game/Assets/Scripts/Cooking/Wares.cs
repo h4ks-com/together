@@ -53,9 +53,10 @@ namespace Together.Cooking
             ["coffee_machine"] = 49f, ["samovar"] = 69f, ["pool_table"] = 449f, ["hot_tub"] = 299f, ["arcade_cabinet"] = 349f, ["piano"] = 299f,
             ["tv_wall_75"] = 349f, ["tv_wall_55"] = 249f, ["cinema_screen_wall"] = 299f, ["gaming_pc_glass"] = 299f, ["rubber_duck"] = 0.99f,
             ["bicycle"] = 149f, ["bike_road"] = 279f, ["bike_mountain"] = 249f, ["bike_bmx"] = 129f, ["bike_kids"] = 69f, ["bike_tandem"] = 289f, ["bike_cargo"] = 299f, ["bike_swallow"] = 649f, ["wings_angel"] = 499f, ["shoes_comet"] = 799f, ["gloves_comet"] = 899f, ["shoes_swift"] = 119f, ["wings_dark"] = 499f, ["wings_dragon"] = 459f, ["wings_fairy"] = 379f, ["wings_plane"] = 899f, ["hat_heli"] = 349f, ["pogo_stick"] = 59f, ["fishing_rod"] = 24.99f, ["fish_tank"] = 49f, ["fish_tank_big"] = 189f, ["unicycle"] = 119f,
-            ["skateboard"] = 34.99f, ["longboard"] = 49.99f, ["penny_board"] = 27.99f, ["scooter_kick"] = 39.99f,
+            ["fireworks_box"] = 24.99f, ["fireworks_crate"] = 149f, ["fireworks_tube"] = 4.99f, ["fireworks_wheel"] = 19.99f, ["fireworks_fountain"] = 5.99f, ["sky_lantern"] = 3.99f, ["sparkler"] = 1.49f, ["long_match"] = 2.49f,
+            ["skateboard"] = 34.99f, ["longboard"] = 49.99f, ["penny_board"] = 27.99f, ["hoverboard"] = 149.99f, ["scooter_kick"] = 39.99f,
             ["plant_succulent"] = 1.99f, ["candles_set"] = 2.99f, ["paper_bag"] = 0.10f,
-            ["pond_rock_a"] = 45f, ["pond_rock_b"] = 39f, ["pond_rock_c"] = 35f, ["pond_pebbles"] = 9.99f, ["pond_reeds"] = 14.99f, ["pond_iris"] = 12.99f,
+            ["pond_rock_a"] = 45f, ["pond_rock_b"] = 39f, ["pond_rock_c"] = 35f, ["pond_pebbles"] = 9.99f, ["sea_lamp_shell"] = 64.99f, ["sea_lamp_jar"] = 34.99f, ["sea_coral_pot"] = 22.99f, ["sea_pearl_dish"] = 27.99f, ["sea_sheep_plush"] = 24.99f, ["pond_reeds"] = 14.99f, ["pond_iris"] = 12.99f,
         };
 
         /// <summary>Never sold: the shop's own fittings, the cooking shapes, the street's road furniture, what crackers hold.</summary>
@@ -66,7 +67,7 @@ namespace Together.Cooking
             switch (catalogueId)
             {
                 case "cook_kit": case "food_bits": case "delivery_crate": case "flatpack_box": case "cracker": case "cracker_half":
-                case "paper_crown": case "bin_bag": case "paper_bag":
+                case "paper_crown": case "bin_bag": case "paper_bag": case Together.Wear.Wearables.RedCap:
                     return false;
             }
             Load();
@@ -88,7 +89,7 @@ namespace Together.Cooking
                 }
             // each sort, cheapest to dearest by how much of a thing it is
             _prices = new Dictionary<string, float>();
-            foreach (var g in _items.Values.Where(i => i.cat != "food").GroupBy(i => i.cat))
+            foreach (var g in _items.Values.Where(i => i.cat != "food" && !Fireworks(i.id)).GroupBy(i => i.cat))
             {
                 var r = Range.TryGetValue(g.Key, out var rr) ? rr : (2.99f, 99f);
                 var list = g.OrderBy(i => Bulk(i.size)).ToList();
@@ -102,6 +103,9 @@ namespace Together.Cooking
             foreach (var kv in Together.Wear.Wearables.Prices) _prices[kv.Key] = kv.Value;
             foreach (var d in Together.Park.ParkPiece.Defs.Values) _prices[d.id] = d.price;      // (the skate park's pieces say their own: Art/catalogue_gen/park.py)
         }
+
+        // (the fireworks have prices of their own above, and don't move the other games' prices)
+        static bool Fireworks(string id) => id.StartsWith("fireworks_") || id == "sky_lantern" || id == "sparkler" || id == "long_match";
 
         // (a flat rug is not as much as a wardrobe: what it holds and how far it reaches both count)
         static float Bulk(Vector3 s) => Mathf.Log(s.x * s.y * s.z + 0.0005f) + 1.5f * Mathf.Log(Mathf.Max(s.x, s.y, s.z) + 0.05f);
@@ -151,7 +155,9 @@ namespace Together.Cooking
         public static Vector3 Size(string catalogueId) { Load(); return catalogueId != null && _items.TryGetValue(catalogueId, out var it) ? it.size : Vector3.one * 0.3f; }
 
         /// <summary>Every catalogue thing that is sold, by sort.</summary>
-        public static IEnumerable<string> AllSold() { Load(); return _items.Keys.Where(Sold); }
+        public static IEnumerable<string> AllSold() { Load(); return _items.Keys.Where(id => Sold(id) && !Elsewhere(id)); }
+        /// <summary>Only its own shop has it (World/SkyGood.cs): the hoverboard in the clouds, what the clams under the sea sell.</summary>
+        public static bool Elsewhere(string id) => id == "hoverboard" || id == "sea_lamp_shell" || id == "sea_lamp_jar" || id == "sea_coral_pot" || id == "sea_pearl_dish" || id == "sea_sheep_plush" || Together.Wear.Wearables.IsTail(id);
 
         /// <summary>A ware by id: an ingredient id, or "home:" and a catalogue id.</summary>
         public static Ware Get(string id)
@@ -199,7 +205,7 @@ namespace Together.Cooking
         {
             Load();
             var ok = new HashSet<string> { "kitchen", "decor", "lights", "plants", "frames", "toys", "bathroom", "seasonal", "electronics", "fitness", "games" };
-            return _items.Values.Where(i => ok.Contains(i.cat) && Sold(i.id) && !Fitted(i.id) && !Weapon(i.id) && !FoodShaped(i.id) && !i.id.StartsWith("chess_")
+            return _items.Values.Where(i => ok.Contains(i.cat) && Sold(i.id) && !Elsewhere(i.id) && !Fitted(i.id) && !Weapon(i.id) && !FoodShaped(i.id) && !i.id.StartsWith("chess_")
                     && Mathf.Max(i.size.x, i.size.y, i.size.z) <= 0.62f && i.size.y <= 0.55f && i.size.x * i.size.y * i.size.z < 0.06f)
                 .Select(i => Get(Home + i.id)).Where(w => w != null).OrderBy(w => Order(w.cat)).ThenBy(w => w.name).ToList();
         }
@@ -210,7 +216,7 @@ namespace Together.Cooking
         {
             Load();
             var ok = new HashSet<string> { "seating", "tables", "storage", "lights", "plants", "frames", "decor", "bathroom" };
-            return _items.Values.Where(i => ok.Contains(i.cat) && Sold(i.id) && !Fitted(i.id) && !Hanging(i.id) && !Heavy(i.id) && !FoodShaped(i.id)
+            return _items.Values.Where(i => ok.Contains(i.cat) && Sold(i.id) && !Elsewhere(i.id) && !Fitted(i.id) && !Hanging(i.id) && !Heavy(i.id) && !FoodShaped(i.id)
                     && (Mathf.Max(i.size.x, i.size.y, i.size.z) > 0.62f || i.size.y > 0.55f || i.size.x * i.size.y * i.size.z >= 0.06f)
                     && Carried(i))
                 .Select(i => Get(Home + i.id)).Where(w => w != null).OrderBy(w => Order(w.cat)).ThenBy(w => w.name).ToList();
@@ -225,9 +231,9 @@ namespace Together.Cooking
         }
 
         static bool Fitted(string id) => id.Contains("_fitted") || id.StartsWith("kitchen_") || id == "pantry_tall" || id == "cooker_house" || id.StartsWith("curtains_")
-            || id == "scandinavian_masonry_heater" || id == "pechka" || id == "fogao_lenha" || id == "kamenka" || id == "shower_cubicle" || id == "toilet" || id == "sink_pedestal"
-            || id == "bathtub_clawfoot" || id == "ceiling_fan" || id.StartsWith("chandelier") || id.Contains("pendant") || id == "modern_ceiling_lamp_01" || id == "nalichnik";
-        static bool Hanging(string id) => id.Contains("hanging") || id.StartsWith("frame_wall") || id.Contains("_wall") && !id.Contains("wall_shelf") || id == "dreamcatcher" || id == "azulejo_panel" || id == "spring_couplets" || id == "scroll_landscape";
+            || id == "scandinavian_masonry_heater" || id == "pechka" || id == "fogao_lenha" || id == "kamenka" || id == "shower_cubicle" || id.StartsWith("toilet") || id == "sink_pedestal" || id == "range_iron"
+            || id.StartsWith("bathtub") || id == "ceiling_fan" || id.StartsWith("chandelier") || id.Contains("pendant") || id == "modern_ceiling_lamp_01" || id == "nalichnik";
+        static bool Hanging(string id) => id.Contains("hanging") || id.StartsWith("wall_light") || id == "phone_corded" || id.StartsWith("frame_wall") || id.Contains("_wall") && !id.Contains("wall_shelf") || id == "dreamcatcher" || id == "azulejo_panel" || id == "spring_couplets" || id == "scroll_landscape";
         /// <summary>Food made as a model to look at (a cake on a stand, a lemon, a basket of loaves): not homeware.</summary>
         static bool FoodShaped(string id) => id == "carrot_cake" || id == "croissant" || id == "hamburger_buns" || id == "strawberry_chocolate_cake" || id == "lemon"
             || id == "yellow_onion" || id == "russian_food_cans_01" || id == "bread_basket" || id == "fruit_bowl" || id == "karavai" || id == "kadka_cabbage" || id == "fruteira_tropical";

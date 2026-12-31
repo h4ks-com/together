@@ -160,6 +160,17 @@ namespace Together.UI
                 Say(Placed.All.Count >= n + 2, $"give me {thing} 2: {Since()}");
                 Do("undo; undo"); yield return null;
             }
+            // ---- the wide world: every isle, town and harbor is a place, and dry to stand on; the ships' things are things
+            if (Together.World.BigLand.There)
+            {
+                var far = Together.Console.Places(); var names = Together.World.BigLand.Isles.Select(i => i.name).Concat(Together.World.BigLand.Towns.Select(t => t.name)).Concat(Together.Ships.ShipHarbor.All.Select(h => h.name)).ToList();
+                var none = names.Where(q => !far.Any(p => p.name == q)).ToList(); Say(names.Count > 20 && none.Count == 0, $"{names.Count} isles, towns and harbors have their place{(none.Count > 0 ? ": not " + string.Join(", ", none) : "")}");
+                var wet = new List<string>(); foreach (var p in far.Where(p => p.kind == "isle" || p.kind == "harbor" || p.kind == "country" || p.kind == "railway station")) if (p.at().y < Together.Town.TownPlan.Sea + 0.3f) wet.Add(p.name); Say(wet.Count == 0, $"every one of them is dry to stand on{(wet.Count > 0 ? ": not " + string.Join(", ", wet) : "")}");
+                Mark(); Do("tp Hollin"); yield return new WaitForSeconds(3f); string there = Together.Console.Whereabouts(me.transform.position); Say(there.Contains("Hollin") && me.transform.position.y > Together.Town.TownPlan.Sea, $"tp Hollin: {there}, at {me.transform.position} ({Since()})"); Do("back"); yield return new WaitForSeconds(1f);
+                Mark(); Do("wind northeast 12"); Say(Mathf.Abs(Together.Ships.ShipWind.Fixed.GetValueOrDefault().magnitude - 12f) < 0.01f, $"wind northeast 12: {Since()}"); Do("wind auto"); Say(!Together.Ships.ShipWind.Fixed.HasValue, "wind auto: its own way again");
+            }
+            Say(Together.Console.AllItems.Any(i => i.id == "ship:fairy_dust") && Together.Console.AllItems.Any(i => i.id == "ship:shovel"), "Fairy Dust and the shovel are things to give");
+            foreach (var w in new[] { "ships", "ship", "shipgive", "merchant", "harbors", "prices", "treasure", "map", "wind", "weather", "maker", "gift", "trains", "waypoint", "finds", "drone", "pets", "pet", "adopt", "people", "close", "couples", "homes", "restaurant" }) if (Together.Console.Find(w) == null) Say(false, $"there is no command '{w}'");
             Mark(); Do("spawn zzzqqq");
             Say(Since().Contains("no thing called"), $"a thing there isn't: {Since()}");
             Mark(); Do("remove");
@@ -219,6 +230,11 @@ namespace Together.UI
             Say(wrong.Count == 0 && seen >= 5, $"the window: {seen} pieces of writing looked at, {wrong.Distinct().Count()} not of the game's look");
             ConsoleView.KeyForTest(Key.Escape); yield return null;
             Say(!ConsoleView.Open && !me.inputCaptured, "Esc puts it away and gives the keys back");
+            // (her report of 2026-12-31: moved somewhere with it while the big map was open, and no key worked any more)
+            BigMap.Open(me); yield return null; yield return null; yield return null; ConsoleView.Show(true); yield return null; yield return null; BigMap.Shut(); yield return null; ConsoleView.Show(false); yield return null; yield return null; yield return null;
+            Say(BigMap.Now == null && !ConsoleView.Open && !me.inputCaptured, "the big map shut while the console was open: the keys are given back");
+            BigMap.Open(me); yield return null; yield return null; yield return null; ConsoleView.Show(true); yield return null; yield return null; ConsoleView.Show(false); yield return null;
+            Say(BigMap.Now != null && me.inputCaptured, "the console opened and shut over the big map: the map still has them"); BigMap.Shut(); yield return null; yield return null; yield return null; Say(!me.inputCaptured, "and gives them back when it is shut");
             yield return null; yield return null;
             Say(!NetGame.ChatHasKeys, "two frames on, the keyboard is the game's again");
         }

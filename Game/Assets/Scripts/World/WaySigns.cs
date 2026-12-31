@@ -29,7 +29,7 @@ namespace Together.World
         static List<Node> Net()
         {
             var nodes = new List<Node>(); if (!BigLand.There) return nodes; BigLand.Warm();
-            Node At(Vector2 p) { foreach (var n in nodes) if ((n.p - p).sqrMagnitude < 18f * 18f) return n; var t = BigLand.TownAt(p.x, p.y, 40f); var m = new Node { p = p, name = BigLand.Own(p.x, p.y) > 0.3f ? City : t?.name }; nodes.Add(m); return m; }
+            Node At(Vector2 p) { foreach (var n in nodes) if ((n.p - p).sqrMagnitude < 18f * 18f) return n; var t = BigLand.TownAt(p.x, p.y, 40f); var m = new Node { p = p, name = BigLand.Own(p.x, p.y) > 0.3f ? City : t?.name ?? BigLand.TrailEnd(p) }; nodes.Add(m); return m; }
             var roads = BigLand.Roads.Where(r => r.x.Length > 1).ToList(); var ends = new List<Vector2>(); foreach (var r in roads) { ends.Add(new Vector2(r.x[0], r.z[0])); ends.Add(new Vector2(r.x[r.x.Length - 1], r.z[r.z.Length - 1])); }
             foreach (var r in roads)
             {
@@ -53,7 +53,7 @@ namespace Together.World
                 if (!said.Contains(City)) { var home = far.Where(q => q.Key.name == City).OrderBy(q => q.Value.d).FirstOrDefault(); if (home.Key != null && home.Value.by != null) sign.arms.Add(new Arm { way = home.Value.by.way, name = City, far = home.Value.d }); }
                 if (sign.arms.Count < 2 || !Place(f, out sign.at)) continue; l.Add(sign);
             }
-            return l;
+            Together.Ships.IslesHarbor.Signs(l); return l;
         }
         /// <summary>The way by road from one town (or the city) to another: its points, or none.</summary>
         public static List<Vector2> RoadWay(string from, string to)
@@ -78,7 +78,7 @@ namespace Together.World
         public static WaySigns One { get; private set; }
         public static void Begin(Transform under)
         {
-            if (One != null || !BigLand.There) return; var g = new GameObject("Way signs"); g.transform.SetParent(under, false); One = g.AddComponent<WaySigns>(); var post = StreetBuilder.Prefab("way_sign"); var arm = StreetBuilder.Prefab("way_sign_arm"); if (post == null || arm == null) { Debug.LogWarning("[Signs] no models yet: way_sign, way_sign_arm"); return; }
+            if (One != null || !BigLand.There) return; var g = new GameObject("Way signs"); g.transform.SetParent(under, false); One = g.AddComponent<WaySigns>(); var post = Standing.Has("way_sign") ? StreetBuilder.Prefab("way_sign") : null; var arm = Standing.Has("way_sign_arm") ? StreetBuilder.Prefab("way_sign_arm") : null; if (post == null || arm == null) { Debug.LogWarning("[Signs] no models yet: way_sign, way_sign_arm"); return; }
             foreach (var s in All) WaySign.Make(s, post, arm, g.transform);
         }
     }
@@ -89,15 +89,20 @@ namespace Together.World
         public WaySigns.Sign sign; readonly List<(TextMesh t, WaySigns.Arm a)> _words = new List<(TextMesh, WaySigns.Arm)>(); bool _us;
         public static void Make(WaySigns.Sign s, GameObject post, GameObject arm, Transform under)
         {
-            var go = new GameObject("Way sign" + (s.where != null ? " at " + s.where : "")); go.transform.SetParent(under, false); go.transform.position = s.at; var q = go.AddComponent<WaySign>(); q.sign = s; var p = Instantiate(post, go.transform); p.transform.localPosition = Vector3.zero; p.transform.localRotation = Quaternion.identity; var c = go.AddComponent<CapsuleCollider>(); c.center = new Vector3(0, 1.3f, 0); c.height = 2.6f; c.radius = 0.12f;
+            var go = new GameObject("Way sign" + (s.where != null ? " at " + s.where : "")); go.transform.SetParent(under, false); go.transform.position = s.at; var q = go.AddComponent<WaySign>(); q.sign = s; var c = go.AddComponent<CapsuleCollider>(); c.center = new Vector3(0, 1.3f, 0); c.height = 2.6f; c.radius = 0.12f;
+            var near = new List<Renderer>(); var far = new List<Renderer>(); GameObject Part(GameObject of, Transform to, List<Renderer> l) { var g = Instantiate(of, to); g.transform.localPosition = Vector3.zero; g.transform.localRotation = Quaternion.identity; foreach (var k in g.GetComponentsInChildren<Collider>()) { k.enabled = false; Destroy(k); } l.AddRange(g.GetComponentsInChildren<Renderer>()); return g; }
+            var post2 = Standing.Has("way_sign_mid") ? StreetBuilder.Prefab("way_sign_mid") : null; var arm2 = Standing.Has("way_sign_arm_mid") ? StreetBuilder.Prefab("way_sign_arm_mid") : null; Part(post, go.transform, near).name = "post"; if (post2 != null) Part(post2, go.transform, far).name = "post from further off";
             float y = 2.24f; foreach (var a in s.arms.OrderBy(a => a.far))
             {
-                // (an arm points along its own +X)
-                var g = Instantiate(arm, go.transform); g.name = "arm: " + a.name; g.transform.localPosition = new Vector3(0, y, 0); g.transform.localRotation = Quaternion.Euler(0, -Mathf.Atan2(a.way.y, a.way.x) * Mathf.Rad2Deg, 0); y -= 0.235f; var b = g.AddComponent<BoxCollider>(); b.center = new Vector3(0.5f, 0, 0); b.size = new Vector3(0.95f, 0.19f, 0.06f);
-                foreach (float side in new[] { 1f, -1f }) q._words.Add((Supermarket.Words(g.transform, "", g.transform.position + g.transform.right * 0.47f + g.transform.forward * (side * 0.026f), Quaternion.LookRotation(-g.transform.forward * side, Vector3.up), 0.088f, new Color(0.20f, 0.13f, 0.10f), "words"), a));
+                // (an arm's holder looks along the way with its own +X; the model in it is turned so that its point does)
+                var g = new GameObject("arm: " + a.name); g.transform.SetParent(go.transform, false); g.transform.localPosition = new Vector3(0, y, 0); g.transform.localRotation = Quaternion.Euler(0, -Mathf.Atan2(a.way.y, a.way.x) * Mathf.Rad2Deg, 0); y -= 0.235f; var b = g.AddComponent<BoxCollider>(); b.center = new Vector3(0.5f, 0, 0); b.size = new Vector3(0.95f, 0.19f, 0.06f);
+                var turn = Quaternion.Euler(0, Points(arm) ? 0 : 180, 0); Part(arm, g.transform, near).transform.localRotation = turn; if (arm2 != null) Part(arm2, g.transform, far).transform.localRotation = turn;
+                foreach (float side in new[] { 1f, -1f }) { var t = Supermarket.Words(g.transform, "", g.transform.position + g.transform.right * 0.44f + g.transform.forward * (side * 0.021f), Quaternion.LookRotation(-g.transform.forward * side, Vector3.up), 0.088f, new Color(0.20f, 0.13f, 0.10f), "words"); near.Add(t.GetComponent<Renderer>()); q._words.Add((t, a)); }
             }
-            q.Write();
+            q.Write(); var lod = go.AddComponent<LODGroup>(); lod.SetLODs(far.Count > 0 ? new[] { new LOD(0.09f, near.ToArray()), new LOD(0.006f, far.ToArray()) } : new[] { new LOD(0.006f, near.ToArray()) }); lod.RecalculateBounds();
         }
+        /// <summary>Does the arm's model point along its own +X?</summary>
+        static bool Points(GameObject arm) { var b = new Bounds(); bool any = false; foreach (var f in arm.GetComponentsInChildren<MeshFilter>(true)) if (f.sharedMesh != null) { var m = arm.transform.worldToLocalMatrix * f.transform.localToWorldMatrix; var c = m.MultiplyPoint3x4(f.sharedMesh.bounds.center); if (!any) { b = new Bounds(c, Vector3.zero); any = true; } else b.Encapsulate(c); } return b.center.x >= 0; }
         void Write() { _us = UI.Units.US; foreach (var (t, a) in _words) { t.text = a.name + "  " + UI.Units.Distance(a.far); t.transform.localScale = Vector3.one; float wide = t.GetComponent<Renderer>().bounds.size.magnitude; if (wide > 0.76f) t.transform.localScale = Vector3.one * (0.76f / wide); } }
         float _next; void Update() { if (Time.unscaledTime < _next) return; _next = Time.unscaledTime + 2f; if (_us != UI.Units.US) Write(); }
         public string Word(FirstPersonController me) => "read";

@@ -34,8 +34,9 @@ namespace Together.Tricks
             me.scripted = true; me.SetThirdPerson(false);
             var big = StreetDoc.Home; var spot = PlanDoc.World((big.x0 + big.x1) / 2, Mathf.Min(big.y0, big.y1) - 4f, 0.05f);
             if (Physics.Raycast(spot + Vector3.up * 4, Vector3.down, out var gh, 9f, ~0, QueryTriggerInteraction.Ignore)) spot = gh.point;
-            if (_role == "guest") { yield return Guest(spot); yield break; }
-            if (_role == "host") { float wait = Time.time + 45f; while (net.Others.Count() < 1 && Time.time < wait) yield return null; yield return new WaitForSeconds(2f); }
+            if (_role == "guest") { float tg = Time.time + 150f; while (!Together.Town.Town.Ready && Time.time < tg) yield return null; yield return Guest(spot); yield break; }
+            // (the one who watches has to be there, on their spot and with my body to look at, or they see none of it)
+            if (_role == "host") { float wait = Time.time + 240f; while (!net.Others.Any(o => Vector3.Distance(o.transform.position, spot + new Vector3(3f, 0, 2f)) < 1.5f) && Time.time < wait) yield return null; yield return new WaitForSeconds(4f); }
             // (not before the island stands: its ground comes up under the street as it finishes, and a bounce measured across that moment reads a metre high)
             { float tw = Time.time + 150f; while (!Together.Town.Town.Ready && Time.time < tw) yield return null; yield return new WaitForSeconds(2f); }
             me.Warp(spot + Vector3.up * 0.05f); me.SetLook(90, 0); yield return new WaitForSeconds(0.5f);
@@ -167,12 +168,16 @@ namespace Together.Tricks
                 me.Warp(spot + Vector3.up * 0.05f); me.SetLook(90, 0); yield return new WaitForSeconds(0.4f);
                 Controls.Press("handstand"); yield return new WaitForSeconds(0.8f); float worst = 0; t0 = Time.time; _pp = _pr = 0;
                 while (me.HandUp && Time.time - t0 < 9f) { Steady(me.HandPitch, me.HandRoll); worst = Mathf.Max(worst, Mathf.Max(Mathf.Abs(me.HandPitch), Mathf.Abs(me.HandRoll))); yield return null; }
+                float myLow = 9, myEnd = -1; var myHips = body != null && body.Animator != null && body.Animator.isHuman ? body.Animator.GetBoneTransform(HumanBodyBones.Hips) : null;
+                IEnumerator Watch() { for (float tw = Time.time + 9f; Time.time < tw && myHips != null;) { yield return new WaitForEndOfFrame(); myEnd = myHips.position.y - me.transform.position.y; myLow = Mathf.Min(myLow, myEnd); } }
+                StartCoroutine(Watch());
                 bool held = me.HandUp; var p0 = me.transform.position; t0 = Time.time; float worstW = 0;
                 while (me.HandUp && Time.time - t0 < 3f) { Steady(me.HandPitch, me.HandRoll); Controls.Press("forward"); worstW = Mathf.Max(worstW, Mathf.Max(Mathf.Abs(me.HandPitch), Mathf.Abs(me.HandRoll))); yield return null; }
                 float walked = Vector3.Distance(p0, me.transform.position); bool still = me.HandUp;
                 me.testBalance = Vector2.zero; Controls.Press("handstand"); yield return new WaitForSeconds(0.9f);
                 Say(held && worst < 13f && still && walked > 1.5f && !me.Handstanding && !me.Down && me.LastHand.StartsWith("came down on my feet"), $"a steady hand on the mouse: up for 9 s, never more than {worst:0.0} degrees over (down at {FirstPersonController.HandOverPitch:0} and {FirstPersonController.HandOverRoll:0}); then walked {walked:0.0} m on my hands in 3 s (up to {worstW:0.0} degrees over); the key again: {me.LastHand}");
                 yield return new WaitForSeconds(_role == "host" ? 7f : 0.5f);
+                if (myHips != null) Debug.Log($"[ToyTest] {_role}: to myself, my hips stand {myEnd:0.00} m over the ground after it, and were never lower than {myLow:0.00} on the way");
                 Say(_role != "host" || HandstandBoard.Last.StartsWith("Handstand contest") && HandstandBoard.Last.Contains("You win"), $"told to everyone: \"{HandstandBoard.Last}\"");
             }
             Debug.Log(_bad == 0 ? "[ToyTest] done: 0 wrong" : $"[ToyTest] done: {_bad} wrong");
@@ -182,9 +187,17 @@ namespace Together.Tricks
         {
             var me = _me; var net = NetGame.Instance; me.Warp(spot + new Vector3(3f, 0.05f, 2f)); me.SetLook(270, 0);
             float until = Time.time + 300f, squash = 0, over = 0, lean = 0, wheel = 0, lastW = 0, feetUp = 0; int saw = 0, hands = 0; bool pogoTold = false, uniTold = false, handTold = false, mine = false; Toy toy = null; float stood = 0;
+            float hipIdle = -1, hipLow = 9, busy = Time.time;      // (how high their hips are over the ground they stand on: between two handstands, and the lowest on their hands and coming down)
+            float Hips(RemotePlayer p) { var an = p.body != null ? p.body.Animator : null; var h = an != null && an.isHuman ? an.GetBoneTransform(HumanBodyBones.Hips) : null; return h != null ? h.position.y - p.transform.position.y : -1f; }
             while (Time.time < until && !handTold)
             {
                 yield return new WaitForEndOfFrame(); var o = net.Others.FirstOrDefault(); if (o == null) continue;
+                float hip = Hips(o); if (hip > -0.99f || o.body != null)
+                {
+                    if (o.trick != 0 || o.airborne || o.swimming || o.body == null || o.body.Flopped) busy = Time.time;
+                    if (Time.time - busy > 0.6f) hipIdle = hip;
+                    if (hands == 2 && o.body != null && !o.body.Flopped) hipLow = Mathf.Min(hipLow, hip);
+                }
                 if (o.trick == 1)
                 {
                     toy = Toy.ByKey(o.trickKey); saw |= 1; squash = Mathf.Max(squash, o.trickA); if (o.body != null) over = Mathf.Max(over, Quaternion.Angle(o.body.tumble, Quaternion.identity));
@@ -199,11 +212,11 @@ namespace Together.Tricks
                 if (o.trick == Toy.Handstand)
                 {
                     if (o.trickA > 0.5f && o.body != null) feetUp = Mathf.Max(feetUp, o.body.FeetUp);
-                    if (o.trickA > 0.5f && stood <= 0) { stood = Time.time; hands++; }
+                    if (o.trickA > 0.5f && stood <= 0) { stood = Time.time; hands++; if (hands == 2) Say(Mathf.Abs(hipIdle - o.body.HipHeight) < 0.04f + 0.05f * o.body.HipHeight, $"they fell off their hands and got up: their hips stand {hipIdle:0.00} m over the ground here (standing straight: {o.body.HipHeight:0.00})"); }
                     // their second handstand: I go up too, for four seconds, and come down: a contest
                     if (hands == 2 && !mine && Time.time - stood > 1f) { mine = true; StartCoroutine(MyHandstand()); }
                 }
-                else { if (stood > 0 && hands == 2 && !handTold && !me.Handstanding) { yield return new WaitForSeconds(1.5f); handTold = true; Say(feetUp > 0.1f && HandstandBoard.Last.StartsWith("Handstand contest") && HandstandBoard.Last.Contains(" wins"), $"saw them on their hands, feet {feetUp:0.00} m up; I went up beside them for four seconds; told: \"{HandstandBoard.Last}\""); } stood = 0; }
+                else { if (stood > 0 && hands == 2 && !handTold && !me.Handstanding) { yield return new WaitForSeconds(1.5f); yield return new WaitForEndOfFrame(); handTold = true; float hipNow = Hips(o); Say(Mathf.Abs(hipNow - o.body.HipHeight) < 0.04f + 0.05f * o.body.HipHeight && hipLow > 0.15f * o.body.HipHeight, $"they came down off their hands onto their feet: their hips stand {hipNow:0.00} m over the ground, (standing straight: {o.body.HipHeight:0.00}), and were never lower than {hipLow:0.00} on the way"); Say(feetUp > 0.1f && HandstandBoard.Last.StartsWith("Handstand contest") && HandstandBoard.Last.Contains(" wins"), $"saw them on their hands, feet {feetUp:0.00} m up; I went up beside them for four seconds; told: \"{HandstandBoard.Last}\""); } stood = 0; }
             }
             Debug.Log(_bad == 0 ? "[ToyTest] guest done: 0 wrong" : $"[ToyTest] guest done: {_bad} wrong");
         }

@@ -4,7 +4,7 @@ using UnityEngine;
 namespace Together.Build
 {
     /// <summary>
-    /// Setting down the skate park's pieces (her ask of 2026-12-23: "individual buildable ramps that I can make something
+    /// Setting down the skate park's pieces (asked for on 2026-12-23: "individual buildable ramps that I can make something
     /// cool with"). A ramp carried near another closes up to it: its side goes flush against the other's side, and where
     /// their ends nearly line up, they line up, so a row of quarter pipes is one wall with no gap for a wheel to drop
     /// into. It works from what is ridden (each piece's own description), not from the model's outline, so a rail's feet

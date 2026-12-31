@@ -51,6 +51,7 @@ namespace Together.AI
         /// arguments } } ] }. Throws with a short reason if the mind couldn't be reached.</summary>
         async Task<JObject> AskMind(JArray messages, JArray tools, double temperature)
         {
+            if (_mind == "api") return await AskApi(messages, tools, _model, _effort);
             if (_mind == "claude") return await AskClaude(messages, tools, _model, "her-mind-" + new string(Name.Where(char.IsLetterOrDigit).ToArray()).ToLowerInvariant() + ".txt");
             messages = await PicturesForOllama(messages);
             return await AskOllama(_url, _model, messages, tools, temperature);
@@ -60,8 +61,9 @@ namespace Together.AI
         /// answer shape, no pictures. promptFile: the name their instructions are kept under while Claude Code reads them.
         /// think: false asks Claude Code to answer straight away without thinking first (small, plain decisions: about half
         /// the tokens and a third of the time). Claude's answer carries "usage" (its token counts) when it says them.</summary>
-        public static async Task<JObject> AskAs(string mind, string model, string url, JArray messages, JArray tools, double temperature, string promptFile, bool think = true)
+        public static async Task<JObject> AskAs(string mind, string model, string url, JArray messages, JArray tools, double temperature, string promptFile, bool think = true, string effort = null)
         {
+            if (mind == "api") return await AskApi(messages, tools, model, think ? effort ?? AiSpawner.Current.effort : "low");
             if (mind == "claude")
             {
                 if (ClaudeExe() != null) return await AskClaude(messages, tools, model, promptFile, think);

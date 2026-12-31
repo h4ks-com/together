@@ -43,7 +43,7 @@ namespace Together.World
 
         static Dictionary<string, string> _categories;
         static readonly System.Text.RegularExpressions.Regex Sittable = new System.Text.RegularExpressions.Regex(
-            "toilet|bench|chair|sofa|stool|swing_seat|day_?bed|futon|hammock|ottoman|pouf|beanbag|cushion|^bed_|bed_frame|gothicbed|patio_set|picnic|lounger|lilo|street_seating|hot_tub|luohan_bed|canopy_bed|pechka");
+            "toilet|bench|hullseat|chair|sofa|stool|swing_seat|day_?bed|futon|hammock|ottoman|pouf|beanbag|cushion|^bed_|bed_frame|gothicbed|patio_set|picnic|lounger|lilo|street_seating|hot_tub|luohan_bed|canopy_bed|pechka");
 
         /// <summary>Whether this catalogue thing is something to sit on: everything under Seating, and toilets, benches,
         /// beds and the like from the other categories.</summary>
@@ -287,6 +287,8 @@ namespace Together.World
             yaw = playerYaw;
             if (!string.IsNullOrEmpty(placed.catalogueId) && placed.catalogueId.StartsWith("hot_tub") && InTub(t, looked, out point, out yaw)) return true;
             if (Together.Items.UserItems.SeatMark(placed, looked, out point, out yaw)) return true;      // its maker marked where to sit
+            var myself = Together.Media.Radio.LocalPlayer();
+            if (Beds.Find(placed, looked, myself != null ? myself.eyeHeight * 1.07f * myself.Size : 1.55f, false, out var bed)) { point = bed.hips; yaw = bed.yaw; return true; }      // (on the pillow's half of a bed, or well in from its edge: one lies down)
             var sh = Read(t);
             if (!sh.ok)
             {
@@ -318,6 +320,7 @@ namespace Together.World
         static bool OnTown(Transform t, Vector3 looked, float playerYaw, out Vector3 point, out float yaw)
         {
             point = looked; yaw = playerYaw;
+            if (t.name.StartsWith("shore_treebench")) { var o = t.InverseTransformPoint(looked); o.y = 0; if (o.sqrMagnitude < 0.01f) return false; o.Normalize(); point = t.TransformPoint(o * 1.36f + Vector3.up * 0.47f); var w = t.TransformDirection(o); yaw = Mathf.Atan2(w.x, w.z) * Mathf.Rad2Deg; return true; }      // (round a tree: one sits with one's back to it)
             var sh = Read(t); if (!sh.ok) return false;
             var spot = sh.seat; var local = t.InverseTransformPoint(looked); var side = new Vector3(Mathf.Abs(sh.front.z), 0, Mathf.Abs(sh.front.x));
             if (sh.halfWidth > 0.6f) spot += side * Mathf.Clamp(Vector3.Dot(local - sh.seat, side), -(sh.halfWidth - 0.38f), sh.halfWidth - 0.38f);

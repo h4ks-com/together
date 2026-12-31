@@ -91,8 +91,11 @@ namespace Together.UI
         /// <summary>What to do down there on the way to the waypoint, in a few words ("" when there is nothing to say). For the line over the minimap.</summary>
         public static string Guide(FirstPersonController me, Camera cam)
         {
-            if (me == null || Current == null || Legs.Count == 0) { _guide = ""; return _guide; } if (Time.unscaledTime < _guideAt) return _guide; _guideAt = Time.unscaledTime + 0.25f; _guide = "";
+            if (me == null || Current == null) { _guide = ""; return _guide; } if (Time.unscaledTime < _guideAt) return _guide; _guideAt = Time.unscaledTime + 0.25f; _guide = "";
             var pos = me.transform.position; var t = Train(me); var s = Below(pos, me);
+            // (a place in the station itself, or in the old way behind it: down, and then where)
+            if (t == null && Deep.StationAt(Current.spot + Vector3.up * 0.5f) is Deep.Station it) { bool behind = DeepDoor.Holds(Current.spot); if (s == it) { if (behind && !DeepDoor.Holds(pos)) _guide = "Behind the pendulum, at the end of the platform"; return _guide; } if (s == null && (it.Front - pos).sqrMagnitude < 45f * 45f) { _guide = $"Down here: {it.name} station"; return _guide; } }
+            if (Legs.Count == 0) return _guide;
             if (s == null)
             {
                 // (up in the street: at the way down it says so)

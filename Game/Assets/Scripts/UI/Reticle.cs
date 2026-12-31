@@ -21,7 +21,7 @@ namespace Together.UI
     {
         Image _ring, _ringShade, _dot, _dotShade;
         float _next, _open;
-        string _word, _take;
+        string _word, _take, _second;
 
         /// <summary>One line under the pointer: a key cap, perhaps a hand, and a few words.</summary>
         class Row
@@ -116,6 +116,7 @@ namespace Together.UI
 
         void Update()
         {
+            using var tookHere = Hitches.Took("screens on top");
             if (_ring == null) return;
             var me = Together.Media.Radio.LocalPlayer();
             bool aiming = me != null && !me.aiDriven && Cursor.lockState == CursorLockMode.Locked && !FirstPersonController.PointerMode && !BuildMode.Active && !me.inputCaptured;
@@ -129,7 +130,7 @@ namespace Together.UI
                 _word = me.HandsHeld ? null : WordFor(me, out _);
                 var hands = Hands.Instance;
                 _take = hands != null && (!me.HandsHeld || hands.QuickHolding) ? hands.TakeWord : null;
-                Word = _word;
+                Word = _word; _second = Together.Fireworks.FireThings.SecondWord(me);
                 Relabel();
             }
 
@@ -154,8 +155,8 @@ namespace Together.UI
             string K(string id) => Controls.Describe(Controls.Get(id)[0]);
             float y = -34;
             _rows[0].Set(K("use"), _word, false, y); if (!string.IsNullOrEmpty(_word)) y -= 44;
-            _rows[1].Set(K("take"), _take, true, y);
-            _rows[2].Set("", null, false, y);
+            _rows[1].Set(K("take"), _take, true, y); if (!string.IsNullOrEmpty(_take)) y -= 44;
+            _rows[2].Set(K("fire"), _second, false, y);
         }
 
         static void Put(RectTransform rt, float left, float width, float height)
@@ -168,19 +169,24 @@ namespace Together.UI
         /// too plain to need a label, a door or a seat). Follows
         /// FirstPersonController.UseHit, in the same order. hands: nothing for Use, but it is something the hands can
         /// take hold of.</summary>
-        public static string WordFor(FirstPersonController me, out bool hands)
+        public static string WordFor(FirstPersonController me, out bool hands) { try { return WordOf(me, out hands); } finally { me.Means(null); } }
+        static string WordOf(FirstPersonController me, out bool hands)
         {
             hands = false;
             if (me.Seated) return "";
+            if (me.Aboard is Together.Ships.Ship ship && ship.WordAboard(me) is string word) return word;
             if (me.PersonAhead() != null) return "hug";
             var beast = Together.Animals.Creature.Pointed(me, me.LookingAt(out var past) ? past.distance : float.MaxValue);
             if (beast != null) return beast.word != null ? beast.word(me) : "stroke";
             var fishWord = Together.Animals.FishKeep.WordHeld(me);
             if (fishWord != null) return fishWord;
+            var fireWord = Together.Fireworks.FireThings.WordHeld(me);
+            if (fireWord != null) return fireWord;
             var held = Holder.Current;
             const string letGo = "release";
             bool pushing = Together.Build.ShopTrolley.Mine != null;      // (Use on anything without its own use lets go)
-            if (!me.LookingAt(out var hit)) return pushing ? letGo : held != null ? "place" : null;
+            if (!me.LookingToUse(out var hit)) return pushing ? letGo : held != null ? "place" : null;
+            me.Means(hit);      // (a cooker is asked about the ring that is meant)
             var col = hit.collider;
             var tank = col.GetComponentInParent<Together.Animals.FishTank>();
             if (tank != null) return tank.Word();

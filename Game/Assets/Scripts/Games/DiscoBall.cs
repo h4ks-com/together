@@ -326,6 +326,7 @@ namespace Together.Games
 
         void Update()
         {
+            using var tookHere = Hitches.Took("games");
             var s = S;
             _show = Mathf.MoveTowards(_show, s.on ? 1f : 0f, Time.deltaTime * 1.4f);
             if (s.on) _angle = (_angle + Time.deltaTime * s.spin * 60f) % 360f;

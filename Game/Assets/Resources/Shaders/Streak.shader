@@ -39,7 +39,7 @@ Shader "Together/Streak"
                 float x = abs(i.uv.x * 2 - 1), soft = fwidth(i.uv.x * 2) + 0.10;
                 float edge = 1 - smoothstep(1 - soft, 1, x);                                       // a clean edge, only just soft
                 float core = 1 - smoothstep(0.0, 0.62, x);                                         // paler along the middle
-                float run = 0.5 + 0.5 * sin(i.uv.y * 1.1 + _Time.y * 9) * sin(i.uv.y * 0.37 - _Time.y * 4);      // light running down it
+                float run = 0.5 + 0.5 * sin(i.uv.y * 1.1 + _Time.y * 1.6) * sin(i.uv.y * 0.37 - _Time.y * 0.7);      // light running down it
                 half3 c = lerp(i.color.rgb, half3(1, 1, 1), core * (0.20 + 0.22 * run)) * _Glow;
                 return half4(MixFog(c, i.fog), i.color.a * edge);
             }

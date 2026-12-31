@@ -48,9 +48,15 @@ namespace Together.World
         /// <summary>The island's heights changed over these samples (of this field): what was kept of them read again.</summary>
         public void IsleChanged(RectInt r)
         {
-            Nodes(r);
-            foreach (var kv in _pages) { int i0 = (kv.Key % Pages) * Page, j0 = (kv.Key / Pages) * Page; if (i0 - Edge <= r.xMax && i0 + Page + Edge >= r.xMin && j0 - Edge <= r.yMax && j0 + Page + Edge >= r.yMin) _pages.TryRemove(kv.Key, out _); }
+            Nodes(r); Drop(r);
         }
+
+        /// <summary>The big land's ground changed over these samples (a house of one of its towns was put up, moved or taken away).</summary>
+        public void LandChanged(RectInt r)
+        {
+            int a0 = Mathf.CeilToInt(r.xMin / (float)Coarse), a1 = r.xMax / Coarse, b0 = Mathf.CeilToInt(r.yMin / (float)Coarse), b1 = r.yMax / Coarse; for (int b = b0; b <= b1; b++) for (int a = a0; a <= a1; a++) if (!InIsle(a * Coarse, b * Coarse)) _c[b * CN + a] = BigLand.At(X(a * Coarse), Z(b * Coarse)); Drop(r);
+        }
+        void Drop(RectInt r) { foreach (var kv in _pages) { int i0 = (kv.Key % Pages) * Page, j0 = (kv.Key / Pages) * Page; if (i0 - Edge <= r.xMax && i0 + Page + Edge >= r.xMin && j0 - Edge <= r.yMax && j0 + Page + Edge >= r.yMin) _pages.TryRemove(kv.Key, out _); } }
 
         public override float Get(int i, int j)
         {

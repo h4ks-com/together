@@ -69,10 +69,14 @@ namespace Together.UI
         void CloseNow()
         {
             Open = false; _keysFrame = Time.frameCount;
-            if (_me != null) _me.inputCaptured = _capturedBefore;
+            // (the keys go back to whatever had them, but only if it is still there: the big map may have been shut meanwhile, and then nobody would ever let go of them)
+            if (_me != null) { bool still = _capturedBefore && ScreenUp; if (_capturedBefore && !still && !FirstPersonController.PointerMode) { Cursor.lockState = CursorLockMode.Locked; Cursor.visible = false; } _me.inputCaptured = still; }
             Hear(null);
             if (_panel != null) _panel.SetActive(false);
         }
+
+        /// <summary>Something else is open that has the keys and the mouse.</summary>
+        static bool ScreenUp => Together.Build.BuildMode.Active || BigMap.Now != null || FramePicker.IsOpen || PeopleScreen.IsOpen || LoadingScreen.Up || Together.Games.Fight.Mine.Blind || Together.Phone.PhoneHub.KeyboardTaken || MainMenu.Instance != null && MainMenu.Instance.IsOpen;
 
         void Hear(Keyboard kb)
         {
@@ -234,6 +238,7 @@ namespace Together.UI
 
         void Update()
         {
+            using var tookHere = Hitches.Took("screens on top");
             Together.Console.Tick();
             _fpsN++; _fpsT += Time.unscaledDeltaTime;
             if (_fpsT >= 0.5f) { Fps = _fpsN / _fpsT; _fpsN = 0; _fpsT = 0; }
@@ -248,7 +253,7 @@ namespace Together.UI
                     if (key && Time.frameCount != _openedFrame && !(kb.backquoteKey.isPressed && (kb.leftShiftKey.isPressed || kb.rightShiftKey.isPressed))) CloseNow();
                     else { if (_hearing != kb) Hear(kb); Keys(kb); }
                 }
-                else if (key && Time.frameCount != _keysFrame && !NetGame.ChatHasKeys && !Together.Phone.PhoneHub.KeyboardTaken && !InventoryMenu.IsOpen && !(MainMenu.Instance != null && MainMenu.Instance.IsOpen))
+                else if (key && Time.frameCount != _keysFrame && !NetGame.ChatHasKeys && !Together.Phone.PhoneHub.KeyboardTaken && !FramePicker.IsOpen && !PeopleScreen.IsOpen && !(MainMenu.Instance != null && MainMenu.Instance.IsOpen))
                 {
                     if (Together.Console.Allowed) OpenNow();
                     else Toasts.Say("star", "Only the host has the console.", "console");
@@ -270,7 +275,7 @@ namespace Together.UI
             var canvasGo = new GameObject("Console window", typeof(RectTransform));
             canvasGo.transform.SetParent(transform, false);
             Canvas = canvasGo.AddComponent<Canvas>();
-            Canvas.renderMode = RenderMode.ScreenSpaceOverlay; Canvas.sortingOrder = 70;
+            Canvas.renderMode = RenderMode.ScreenSpaceOverlay; Canvas.sortingOrder = 97;      /* (over the big map: one can read a place's name there and type it) */
             var scaler = canvasGo.AddComponent<CanvasScaler>();
             scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize; scaler.referenceResolution = new Vector2(1920, 1080); scaler.matchWidthOrHeight = 1f;
 

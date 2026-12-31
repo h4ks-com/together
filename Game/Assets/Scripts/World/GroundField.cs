@@ -25,8 +25,8 @@ namespace Together.World
         /// <summary>The height at a spot in the world (x, z), on the same two triangles a square that are drawn and stood on.</summary>
         public float At(float x, float z)
         {
-            float u = (x - X0) / S, v = (z - Z0) / S; int i = Mathf.FloorToInt(u), j = Mathf.FloorToInt(v);
-            i = Mathf.Clamp(i, 0, W - 2); j = Mathf.Clamp(j, 0, H - 2); u = Mathf.Clamp01(u - i); v = Mathf.Clamp01(v - j);
+            bool big = X0 == BigLand.X0; float u = (x - (big ? BigLand.OldX : X0)) / S, v = (z - (big ? BigLand.OldZ : Z0)) / S; int i = Mathf.FloorToInt(u), j = Mathf.FloorToInt(v); u -= i; v -= j; if (big) { i += (int)((BigLand.OldX - BigLand.X0) / S); j += (int)((BigLand.OldZ - BigLand.Z0) / S); }
+            i = Mathf.Clamp(i, 0, W - 2); j = Mathf.Clamp(j, 0, H - 2);
             float a = Get(i, j), c = Get(i + 1, j + 1);
             if (u >= v) { float b = Get(i + 1, j); return a + (b - a) * u + (c - b) * v; }
             float d = Get(i, j + 1); return a + (c - d) * u + (d - a) * v;

@@ -39,10 +39,22 @@ namespace Together.Build
         }
 
         /// <summary>This wall color as brickwork; the same a good deal darker for the plinth; this roof color as tiles.</summary>
-        static Material Brickwork(Material wall) => Patterned(wall, "brick", 6, Course, 1f);
-        static Material PlinthBrick(Material wall) => Patterned(wall, "brick_plinth", 6, Course, 1f, 0.62f);
-        static Material RoofTiles(Material roof) => Patterned(roof, "tiles", 7, TileWide, 1f);
-        static Material Stone() => Mat("facade_stone", "E9E1D0");
+        static Material Brickwork(Material wall) => Weathered(wall, "brick", 0, 1f) ?? Patterned(wall, "brick", 6, Course, 1f);
+        static Material PlinthBrick(Material wall) => Weathered(wall, "brick_plinth", 0, 0.62f) ?? Patterned(wall, "brick_plinth", 6, Course, 1f, 0.62f);
+        static Material RoofTiles(Material roof) => Weathered(roof, "tiles", 7, 1f) ?? Patterned(roof, "tiles", 7, TileWide, 1f);
+        static Material Stone() { var s = Mat("facade_stone", "E9E1D0"); return Weathered(s, "stone", 2, 1f) ?? s; }
+
+        static Texture2DArray _sheetsA, _sheetsB; static Shader _outer;
+        /// <summary>This color as the town's own brick, stone or tiles, with their years on them (Shaders/HouseOuter; the sheets of the town's houses, the
+        /// same two pictures in memory). None where they are missing.</summary>
+        static Material Weathered(Material from, string tag, int sheet, float darker)
+        {
+            if (_outer == null) { _outer = Resources.Load<Shader>("Shaders/HouseOuter"); _sheetsA = Resources.Load<Texture2DArray>("Town/skins_a"); _sheetsB = Resources.Load<Texture2DArray>("Town/skins_b"); }
+            if (_outer == null || _sheetsA == null || _sheetsB == null) return null;
+            Color c = from != null && from.HasProperty("_BaseColor") ? from.GetColor("_BaseColor") : Color.white; c = new Color(c.r * darker, c.g * darker, c.b * darker, 1f);
+            string key = tag + "#" + ColorUtility.ToHtmlStringRGB(c); if (_outside.TryGetValue(key, out var m) && m != null) return m;
+            m = new Material(_outer) { name = tag + "_" + ColorUtility.ToHtmlStringRGB(c) }; m.SetColor("_BaseColor", c); m.SetFloat("_Sheet", sheet); m.SetTexture("_SkinA", _sheetsA); m.SetTexture("_SkinB", _sheetsB); _outside[key] = m; return m;
+        }
         static Material Leadwork() => Mat("metal_gutter", "3B3F45");
         static Material PotClay() => Mat("roof_pot", "C0714C");
 
@@ -98,10 +110,13 @@ namespace Together.Build
         /// how far the wall's outside face is from its line.</summary>
         static void DressWindow(Boxes b, Action<Boxes, float, float, float, float, float, float, int> box, float a, float w, float zb, float zt, float outSign, float face)
         {
-            float f0 = outSign * (face - 0.03f), f1 = outSign * (face + 0.055f), l1 = outSign * (face + 0.034f);
+            float f0 = outSign * (face - 0.03f), f1 = outSign * (face + 0.105f), l1 = outSign * (face + 0.046f), h1 = outSign * (face + 0.095f), j1 = outSign * (face + 0.030f);
             box(b, a - 0.07f, a + w + 0.07f, Mathf.Min(f0, f1), Mathf.Max(f0, f1), zb - 0.075f, zb + 0.012f, 0);
             box(b, a - 0.07f, a + w + 0.07f, Mathf.Min(outSign * (face + 0.012f), f1), Mathf.Max(outSign * (face + 0.012f), f1), zb - 0.1f, zb - 0.075f, 0);      // (the drip under the sill's nose)
             box(b, a - 0.11f, a + w + 0.11f, Mathf.Min(f0, l1), Mathf.Max(f0, l1), zt + 0.002f, zt + 0.19f, 0);
+            // (stones up its sides, and a hood over the lintel that throws shade)
+            box(b, a - 0.10f, a - 0.003f, Mathf.Min(f0, j1), Mathf.Max(f0, j1), zb + 0.013f, zt + 0.001f, 0); box(b, a + w + 0.003f, a + w + 0.10f, Mathf.Min(f0, j1), Mathf.Max(f0, j1), zb + 0.013f, zt + 0.001f, 0);
+            box(b, a - 0.14f, a + w + 0.14f, Mathf.Min(f0, h1), Mathf.Max(f0, h1), zt + 0.19f, zt + 0.232f, 0);
         }
 
         /// <summary>A stone lintel over a doorway or an arch in an outside wall.</summary>

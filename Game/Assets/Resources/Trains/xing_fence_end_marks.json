@@ -1,0 +1,56 @@
+{
+ "name": "xing_fence_end",
+ "axes": "Blender: +y along the tracks, +x right, +z up. Unity after import: (x, z, y), +z along the tracks.",
+ "origin": "on the ground, its middle",
+ "triangles": 172,
+ "triangles_mid": 172,
+ "bounds": [
+  [
+   -0.098,
+   -0.098,
+   -0.35
+  ],
+  [
+   0.098,
+   0.098,
+   1.25
+  ]
+ ],
+ "size": [
+  0.196,
+  0.196,
+  1.6
+ ],
+ "parts": {
+  "xing_fence_end_body": {
+   "origin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "parent": null,
+   "triangles": 172
+  }
+ },
+ "marks": {},
+ "materials": {
+  "station_white": {
+   "color": "#F7F1E4",
+   "rough": 0.6,
+   "metal": 0,
+   "glow": 0
+  }
+ },
+ "colliders": [
+  [
+   -0.088,
+   -0.088,
+   0,
+   0.088,
+   0.088,
+   1.2
+  ]
+ ],
+ "part_colliders": {},
+ "ramps": []
+}

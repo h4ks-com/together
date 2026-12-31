@@ -77,7 +77,7 @@ namespace Together.World
         public static bool Is(Component c) => c != null && One != null && c.transform.IsChildOf(One.transform);
 
         /// <summary>The height of the ground at a point on the map (NaN where there is none).</summary>
-        public static float Height(Vector2 plan) { var w = _w; return w == null || !w.F.Covers(-plan.x, -plan.y) ? float.NaN : w.F.At(-plan.x, -plan.y); }
+        public static float Height(Vector2 plan) { var w = _w; if (SeatLand.Hollow(-plan.x, -plan.y, out float low)) return low; return w == null || !w.F.Covers(-plan.x, -plan.y) ? float.NaN : w.F.At(-plan.x, -plan.y); }
 
         // ------------------------------------------------------------------ what it is made from
 
@@ -269,6 +269,10 @@ namespace Together.World
             foreach (var p in Together.Town.Opened.GroundHoles()) l.Add(Poly((Vector2[])p.Clone()));
             // where the stairs and lifts of the underground line come up
             foreach (var p in Deep.GroundHoles()) l.Add(Poly(p));
+            // and the cuttings by which it comes up into the open
+            foreach (var p in DeepCross.GroundHoles()) l.Add(Poly(p));
+            // and where two of the Makers' Seats stand in it
+            if (w.Big != null) foreach (var p in SeatLand.GroundHoles()) l.Add(Poly(p));
             foreach (var (tris, top, under) in _pools)
             {
                 if (tris.Length == 0) continue;
@@ -350,6 +354,13 @@ namespace Together.World
         void Relay(PlanDoc.Rect4 plan, bool street)
         {
             var w = _w; var t0 = Time.realtimeSinceStartup;
+            var lay = w.Big == null ? null : TownLays.At(-(plan.x0 + plan.x1) / 2, -(plan.y0 + plan.y1) / 2);
+            if (lay != null)
+            {
+                // (in one of the big land's towns)
+                lay.Again(Town.Town.One.Plan.buildings, UnityEngine.Rect.MinMaxRect(-plan.x1, -plan.y1, -plan.x0, -plan.y0)); var q = Samples(w.Big, -plan.x1 - 1, -plan.y1 - 1, -plan.x0 + 1, -plan.y0 + 1); w.Big.LandChanged(q); Levels(w, q); foreach (var t in Standing(w)) Solid(w, t, q); Invalidate(w, q); Physics.SyncTransforms();
+                Debug.Log($"[Ground] laid again over {q.width / 2} by {q.height / 2} m ({lay.name}) in {(Time.realtimeSinceStartup - t0) * 1000:0} ms"); Changed?.Invoke(); return;
+            }
             // (d: the same samples counted in the island's own field)
             var d = Samples(w.D, -plan.x1 - 14, -plan.y1 - 14, -plan.x0 + 14, -plan.y0 + 14); if (d.width <= 0 || d.height <= 0) return;
             var r = w.Big != null ? new RectInt(d.xMin + w.Big.Di, d.yMin + w.Big.Dj, d.width, d.height) : d;
@@ -860,7 +871,8 @@ namespace Together.World
         }
 
         Vector3 _lastEye = new Vector3(1e9f, 0, 0); float _lastK, _lastLook;
-        void Update()
+        void Update() { using (Hitches.Took("ground")) Every(); }
+        void Every()
         {
             var w = _w; if (w == null || w.lev == null) return;
             Underfoot(w);
@@ -950,6 +962,7 @@ namespace Together.World
             if (_snow == null) { _snow = new Material(StreetBuilder.Flagstones) { name = "snow" }; _grit = new Material(StreetBuilder.Flagstones) { name = "gravel" }; }
             var c = BigLand.CoverAt(at.x, at.z); if (c.x > 0.45f) return _snow;
             if (BigLand.RoadOut(at.x, at.z) < 0f || BigLand.TrailOut(at.x, at.z) < -0.3f) return _grit;
+            if (TownLays.At(at.x, at.z) is TownLay lay) { var use = lay.UseAt(at.x, at.z); if (use == TownLay.Use.Paved) return _cob; if (lay.LaneOut(at.x, at.z) < 0f || use == TownLay.Use.Yard || use == TownLay.Use.Kitchen || use == TownLay.Use.Allotments || use == TownLay.Use.Cabbages) return _grit; }      // (a town's squares, its lanes, and dug earth)
             if (c.z > 0.5f) return _sand; var k = BigLand.KindOf(at.x, at.z);
             if (k == BigLand.Kind.dunes || k == BigLand.Kind.canyon && c.y < 0.2f) return _sand;
             if (k == BigLand.Kind.fire) return _grit; if (c.w > 0.5f) return _cob;

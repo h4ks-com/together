@@ -59,7 +59,7 @@ namespace Together.Phone
             var body = Part("Body", Slab(W, H, D, Radius, Bevel, 6), _case);
             // the glass over the front, a touch inside the edge, and the lit screen under it
             Part("Glass", Slab(W - 0.0018f, H - 0.0018f, 0.0006f, Radius - 0.0009f, 0.0003f, 6), _glass).transform.localPosition = new Vector3(0, 0, -D / 2f - 0.0001f);
-            var scr = Part("Screen", Quad(W - 0.0052f, H - 0.0052f), _screen);
+            var scr = Part("Screen", Sheet(W - 0.0052f, H - 0.0052f, Radius - 0.0026f), _screen);
             scr.transform.localPosition = new Vector3(0, 0, -D / 2f - 0.0006f);
             _screenT = scr.transform;
             _screenR = scr.GetComponent<MeshRenderer>();
@@ -86,7 +86,7 @@ namespace Together.Phone
             foreach (var t in GetComponentsInChildren<Transform>(true)) t.gameObject.layer = PhoneCamera.PhoneLayer;
             // my own phone isn't drawn in the world for me: I read it from the big phone in the corner of the screen
             // (everyone else sees it in my hand, from their own copy of it)
-            if (_owner == 255) foreach (var r in GetComponentsInChildren<MeshRenderer>(true)) r.enabled = false;
+            if (_owner == 255) foreach (var r in GetComponentsInChildren<MeshRenderer>(true)) { r.enabled = false; foreach (var m in r.sharedMaterials) m.renderQueue = 2490; }      // (PhoneHand: in front of all that is solid)
             _audio = gameObject.AddComponent<AudioSource>(); Together.World.DeepEcho.Dry(_audio);
             _audio.playOnAwake = false;
             _audio.spatialBlend = _owner == 255 ? 0f : 1f;
@@ -195,8 +195,9 @@ namespace Together.Phone
             bool _tested;
             void Update()
             {
+                using var tookHere = Hitches.Took("phone");
                 if (Local == null) EnsureLocal();
-                HandleKey();
+                HandleKey(); if (NetGame.Instance != null) PhoneHand.Ready(NetGame.Instance.MyBody);
                 // told once, a little after the game is up, when an older game's controls were changed for the phone's Tab
                 if (Controls.News != null && NetGame.Instance != null && Time.timeSinceLevelLoad > 6f)
                 {
@@ -216,6 +217,7 @@ namespace Together.Phone
 
         void LateUpdate()
         {
+            using var tookHere = Hitches.Took("phone");
             if (_owner != 255) { FollowHand(); return; }
             if (!Up) { if (_ui != null && _ui.activeSelf) _ui.SetActive(false); return; }
             var cam = Camera.main;
@@ -232,14 +234,46 @@ namespace Together.Phone
             var holder = Media.Radio.LocalPlayer();
             var look = holder != null ? holder.LookFrame : ct.rotation;
             var eyes = body != null ? body.EyesWorld : holder != null ? holder.HeadPoint : ct.position;
-            var held = eyes + look * new Vector3(0.02f, -0.13f, 0.4f);
-            transform.position = held;
-            transform.rotation = look * Quaternion.Euler(-4f, 0, 0);
-
-            Overlay(ease);
-            Pointer();
+            _easeNow = ease; bool hand = InMyHand(body, holder, cam); if (body != null) body.rightHand.phone = hand ? Before : null;
+            if (hand) { var (at, rot, size) = Before().Value; transform.SetPositionAndRotation(at, rot); transform.localScale = Vector3.one * size; }
+            else { transform.position = eyes + look * new Vector3(0.02f, -0.13f, 0.4f); transform.rotation = look * Quaternion.Euler(-4f, 0, 0); transform.localScale = Vector3.one; }
+            Seen(hand); if (!hand) { _hand.Hide(); _handAt = 0; } else if (!_hand.Right(body) && Time.unscaledTime >= _handAt) { _handAt = Time.unscaledTime + 0.5f; PhoneHand.Ready(body, !_hand.On); if (body.grip != null) _hand.Show(this, body, _screenT, cam); }
+            if (hand) { if (_ui != null && _ui.activeSelf) _ui.SetActive(false); } else Overlay(ease);
+            Pointer(hand ? cam : null);
             Keys();
         }
+
+        // ------------------------------------------------------------------ through my own eyes: the phone itself, in my hand
+
+        float _easeNow; bool _seen; PhoneSettles _settler; readonly PhoneHand _hand = new PhoneHand(); float _handAt;
+        /// <summary>Seen through my own eyes, the phone is the thing in my hand; from behind (or with the hand busy, or a selfie being taken with it) it is the big one in the corner.</summary>
+        bool InMyHand(Together.Avatars.AvatarBody body, FirstPersonController me, Camera cam)
+            => body != null && me != null && !me.ThirdPerson && !me.Cine && !me.aiDriven && !Together.Fly.Drone.Full && Hands.PhoneHeld && !body.photoHand.HasValue && body.Animator != null && body.Animator.isHuman && body.PhoneSize > 0.4f;      // (a body as small as a doll: its phone would be nearer than an eye can see)
+        /// <summary>How much of the height of my view the phone fills.</summary>
+        const float Fills = 0.86f;
+        /// <summary>Where it is held: low on the right of my view and as near as makes it that big, facing my eyes; it rises into place.</summary>
+        (Vector3 at, Quaternion rot, float size)? Before()
+        {
+            var cam = Camera.main; if (cam == null) return null; var b = NetGame.Instance != null ? NetGame.Instance.MyBody : null; return BeforeEyes(cam, b != null ? b.PhoneSize : 1f, _easeNow, b != null ? b.EyesSoon(cam.transform) : cam.transform.position);
+        }
+        public static (Vector3 at, Quaternion rot, float size) BeforeEyes(Camera cam, float size, float ease, Vector3? from = null)
+        {
+            var ct = cam.transform; float tan = Mathf.Tan(cam.fieldOfView * 0.5f * Mathf.Deg2Rad), d = H * size / (Fills * 2f * tan);
+            float high = d * tan, wide = high * cam.aspect, x = wide - (W / 2f + 0.012f) * size - high * 0.07f, y = -high * (1f - Fills) * 0.35f - (1f - ease) * high * 2f;
+            return ((from ?? ct.position) + ct.rotation * new Vector3(x, y, d + D * 0.5f * size), ct.rotation, size);
+        }
+        /// <summary>Once my body has put my eyes where they are this frame, the phone goes exactly before them.</summary>
+        internal void Settle()
+        {
+            if (!_seen || Camera.main == null) return; var b = NetGame.Instance != null ? NetGame.Instance.MyBody : null; var (at, rot, _) = BeforeEyes(Camera.main, b != null ? b.PhoneSize : 1f, _easeNow); transform.SetPositionAndRotation(at, rot); _hand.Place(Camera.main.transform.position, at, rot, transform.localScale.x);
+        }
+        void Seen(bool on)
+        {
+            if (on && _settler == null) { _settler = gameObject.AddComponent<PhoneSettles>(); _settler.phone = this; } if (on != _seen) { _seen = on; foreach (var r in GetComponentsInChildren<MeshRenderer>(true)) { r.enabled = on; r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; } }
+            if (on && Screen != null && Screen.Texture != null && _screen.GetTexture("_BaseMap") != Screen.Texture) { _screen.SetTexture("_BaseMap", Screen.Texture); _screen.SetTextureScale("_BaseMap", new Vector2(1, -1)); _screen.SetTextureOffset("_BaseMap", new Vector2(0, 1)); }      // (the browser's picture comes upside down)
+        }
+        /// <summary>For a test: is it the phone in my hand that shows?</summary>
+        public bool InHandForTest => _seen;
 
         // ------------------------------------------------------------------ the big phone in the corner of my screen
 
@@ -330,17 +364,24 @@ namespace Together.Phone
             if (Screen != null && Screen.Texture != null && _uiPicture.texture != Screen.Texture) _uiPicture.texture = Screen.Texture;
         }
 
-        void OnDisable() { if (_ui != null) _ui.SetActive(false); }
+        void OnDisable() { if (_ui != null) _ui.SetActive(false); if (_owner == 255) { var b = NetGame.Instance != null ? NetGame.Instance.MyBody : null; if (b != null) b.rightHand.phone = null; _hand.Hide(); _handAt = 0; } }
 
-        void Pointer()
+        void Pointer(Camera held)
         {
-            if (Screen == null || _uiScreen == null || FirstPersonController.PointerTurning) return;
+            if (Screen == null || held == null && _uiScreen == null || FirstPersonController.PointerTurning) return;
             var mouse = Mouse.current;
             if (mouse == null) return;
-            if (!RectTransformUtility.ScreenPointToLocalPointInRectangle(_uiScreen, mouse.position.ReadValue(), null, out var lp)) return;
-            var rect = _uiScreen.rect;
-            // the page counts from its top left
-            var uv = new Vector2((lp.x - rect.xMin) / rect.width, 1f - (lp.y - rect.yMin) / rect.height);
+            Vector2 uv;      // (the page counts from its top left)
+            if (held != null)
+            {
+                var ray = held.ScreenPointToRay(mouse.position.ReadValue()); var glass = _hand.Glass != null ? _hand.Glass : _screenT; if (!new Plane(glass.forward, glass.position).Raycast(ray, out float far)) return;
+                var p = glass.InverseTransformPoint(ray.GetPoint(far)); uv = new Vector2(p.x / (W - 0.0052f) + 0.5f, 0.5f - p.y / (H - 0.0052f));
+            }
+            else
+            {
+                if (!RectTransformUtility.ScreenPointToLocalPointInRectangle(_uiScreen, mouse.position.ReadValue(), null, out var lp)) return;
+                var rect = _uiScreen.rect; uv = new Vector2((lp.x - rect.xMin) / rect.width, 1f - (lp.y - rect.yMin) / rect.height);
+            }
             bool inside = uv.x >= 0 && uv.x <= 1 && uv.y >= 0 && uv.y <= 1;
             if (inside && (uv - _lastUv).sqrMagnitude > 1e-7f) { Screen.PointerMove(uv); _lastUv = uv; }
             if (inside && mouse.leftButton.wasPressedThisFrame) { Screen.PointerButton(uv, true); _pressed = true; }
@@ -527,6 +568,15 @@ namespace Together.Phone
             return d.sqrMagnitude < 1e-12f ? Vector2.zero : d.normalized;
         }
 
+        /// <summary>The same with round corners (as the case has).</summary>
+        static Mesh Sheet(float w, float h, float r)
+        {
+            var v = new List<Vector3> { Vector3.zero }; var t = new List<int>(); const int seg = 8;
+            for (int c = 0; c < 4; c++) { float cx = (c == 0 || c == 3 ? 1 : -1) * (w / 2 - r), cy = (c < 2 ? 1 : -1) * (h / 2 - r); for (int i = 0; i <= seg; i++) { float a = (c + i / (float)seg) * Mathf.PI / 2; v.Add(new Vector3(cx + Mathf.Cos(a) * r, cy + Mathf.Sin(a) * r, 0)); } }
+            for (int i = 1; i < v.Count; i++) { t.Add(0); t.Add(i + 1 < v.Count ? i + 1 : 1); t.Add(i); }
+            var m = new Mesh { name = "screen" }; m.SetVertices(v); var uv = new List<Vector2>(); foreach (var p in v) uv.Add(new Vector2(p.x / w + 0.5f, p.y / h + 0.5f)); m.SetUVs(0, uv); m.SetTriangles(t, 0); m.RecalculateNormals(); return m;
+        }
+
         static Mesh Quad(float w, float h)
         {
             var m = new Mesh { name = "screen" };
@@ -559,4 +609,8 @@ namespace Together.Phone
             return m;
         }
     }
+
+    /// <summary>After the body has moved my view to where its eyes are (10000 and later), and before anything is drawn.</summary>
+    [DefaultExecutionOrder(12500)]
+    public class PhoneSettles : MonoBehaviour { internal PhoneDevice phone; void LateUpdate() { if (phone != null) phone.Settle(); } }
 }

@@ -68,9 +68,10 @@ namespace Together.AI
                 {
                     var t = Find(Arg("person"));
                     if (t == null || t.kind != "person") return $"there is nobody called \"{Arg("person")}\" in the house";
+                    if (!KnowsWay(t, out var dont)) return dont;
                     _follow = t; _followFails = 0; _followPlanAt = 0;
                     if (_me.Seated) _me.StandUp();
-                    return $"you are following {t.name} now, wherever they go, until you stay or go somewhere else";
+                    return $"you are following {t.name} now, wherever they go, until you stay or go somewhere else{(InSight(t) ? "" : " (you can't see them yet: you go by the map on your phone)")}";
                 }
                 case "stay":
                     _follow = null; TubeOff("she stays"); SailOff("she stays");
@@ -87,7 +88,7 @@ namespace Together.AI
                     _lookAt = t.transform;
                     var rp = t.transform.GetComponent<RemotePlayer>();
                     _lonely = Mathf.Max(0f, _lonely - 0.3f);
-                    return $"you are watching {t.name}: {(rp != null ? Activity(rp) : "standing there")}, in the {RoomOf(t.transform.position)}";
+                    return $"you are watching {t.name}: {(rp != null ? Activity(rp) : "standing there")}, {WhereIs(t.transform.position)}";
                 }
                 case "explore":
                 {
@@ -107,7 +108,7 @@ namespace Together.AI
                 {
                     if (Time.time - _lookedAt < 25f && _lookedIn == RoomOf(_me.transform.position)) return "you have only just looked around here: nothing has changed. Do something else.";
                     var text = LookAroundText();
-                    await SeeThroughMyEyes($"the {RoomOf(_me.transform.position)}, as you look around it", null);
+                    await SeeThroughMyEyes(Indoors(_me.transform.position) ? $"the {RoomOf(_me.transform.position)}, as you look around it" : $"what lies around you ({WhereIs(_me.transform.position)})", null);
                     return text + PictureComing();
                 }
 
@@ -163,6 +164,7 @@ namespace Together.AI
                 {
                     var t = Find(Arg("target"));
                     if (t == null) return $"there is nothing called \"{Arg("target")}\" near you";
+                    if (t.kind == "person" && !InSight(t)) return $"you can't see {t.name} from here: {LastKnown(t)}";
                     _lookAt = t.transform; _lookPoint = t.point;
                     var body = _net.MyBody;
                     await Wait(0.5f);
@@ -319,12 +321,16 @@ namespace Together.AI
             if (SwimToolNames.Contains(name)) return await DoSwim(name, a);
             if (name == "take_underground") return await DoUnderground(a);
             if (name == "take_ferry") return await DoFerry(a);
+            if (ShipToolNames.Contains(name)) return await DoShip(name, a);
             if (CraftToolNames.Contains(name)) return await DoCraft(name, a);
+            if (GunnerToolNames.Contains(name)) return await DoGunner(name, a);
             if (RideToolNames.Contains(name)) return await DoRide(name, a);
             if (TrickToolNames.Contains(name)) return await DoTricks(name, a);
+            if (name == "fireworks") return await DoFireworks(Arg("do").ToLowerInvariant(), Arg("show"));
             if (BagToolNames.Contains(name)) return await DoBag(name, a);
             if (WearToolNames.Contains(name)) return await DoWear(name, a);      // (Together.Wear.Wearables)
             if (MoveToolNames.Contains(name)) return await DoMove(name, a);
+            if (name == "find_on_map") return FindOnMap(Arg("person"));
             if (StorageToolNames.Contains(name)) return await DoStorage(name, a);
             if (GameToolNames.Contains(name)) return await DoGames(name, a);
             if (RestaurantToolNames.Contains(name)) return await DoRestaurant(name, a);
@@ -397,15 +403,16 @@ namespace Together.AI
             var me = _me.transform.position;
             string room = RoomOf(me);
             _lookedAt = Time.time; _lookedIn = room;
-            var sb = new StringBuilder($"You look around the {room}. ");
-            var here = ThingsIn(room).OrderBy(t => t.dist).Take(28).ToList();
+            bool inside = Indoors(me); LookAbout();
+            var sb = new StringBuilder(inside ? $"You look around the {room}. " : $"You look around. You are {WhereIs(me)}. ");
+            var here = ThingsIn(room).Where(t => inside || t.dist < 40f).OrderBy(t => t.dist).Take(28).ToList();
             foreach (var t in here) if (!_named.ContainsKey(t.name)) _named[t.name] = t;
-            if (here.Count == 0) sb.Append("It is empty. ");
-            else sb.Append("In it: " + string.Join(", ", here.Select(t => t.name + (t.kind != "thing" ? " (" + t.kind + ")" : ""))) + ". ");
-            var people = People().Where(p => RoomOf(p.transform.position) == room).ToList();
-            if (people.Count > 0) sb.Append("With you: " + string.Join("; ", people.Select(p => { var rp = p.transform.GetComponent<RemotePlayer>(); return p.name + " (" + (rp != null ? Activity(rp) : "there") + ")"; })) + ". ");
-            else sb.Append("Nobody else is in this room. ");
-            _roomHad[room] = new HashSet<string>(here.Where(t => t.placed != null && !t.placed.IsHouseFurniture).Select(t => t.placed.key));
+            if (here.Count > 0) sb.Append((inside ? "In it: " : "Near you: ") + string.Join(", ", here.Select(t => t.name + (t.kind != "thing" ? " (" + t.kind + ")" : ""))) + ". ");
+            else if (inside) sb.Append("It is empty. ");
+            var people = People().Where(InSight).OrderBy(p => p.dist).ToList();
+            if (people.Count > 0) sb.Append("You see: " + string.Join("; ", people.Select(p => { var rp = p.transform.GetComponent<RemotePlayer>(); return p.name + " (" + Off(p.dist) + " away, " + (p.dist > 4f ? Side(p.transform.position) + ", " : "") + (rp != null && p.dist < 45f ? Activity(rp) : "there") + ")"; })) + ". ");
+            else sb.Append("You don't see anybody. ");
+            _roomHad[room] = new HashSet<string>(here.Where(t => t.placed != null && !t.placed.CameWith).Select(t => t.placed.key));
             return sb.ToString().Trim();
         }
 
@@ -427,7 +434,7 @@ namespace Together.AI
             if (t.kind == "person")
             {
                 var rp = t.transform != null ? t.transform.GetComponent<RemotePlayer>() : null;
-                return $"{t.name}: {Knows(t.name)}. Right now: in the {RoomOf(t.transform.position)}, {(rp != null ? Activity(rp) : "standing there")}.";
+                return InSight(t) ? $"{t.name}: {Knows(t.name)}. Right now: {WhereIs(t.transform.position)}, {(rp != null ? Activity(rp) : "standing there")}." : $"{t.name}: {Knows(t.name)}. You can't see them from here: {LastKnown(t)}.";
             }
             if (t.kind == "room")
             {
@@ -447,7 +454,7 @@ namespace Together.AI
             }
             else if (t.placed != null) sb.Append("part of the house's own furniture. ");
             sb.Append(FoodWords(t.placed));
-            sb.Append($"About {Mathf.Max(b.size.x, b.size.z):0.0} m wide and {b.size.y:0.0} m tall, in the {RoomOf(t.point)}. ");
+            sb.Append($"About {Mathf.Max(b.size.x, b.size.z):0.0} m wide and {b.size.y:0.0} m tall, {WhereIs(t.point)}. ");
             if (t.kind == "seat") sb.Append("You can sit on it. ");
             if (t.kind == "radio")
             {

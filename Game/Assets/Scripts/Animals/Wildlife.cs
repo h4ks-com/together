@@ -26,7 +26,7 @@ namespace Together.Animals
     /// The host's game (or yours alone) runs them and remembers who they trust (animals.json); everyone else is told
     /// where they are a few times a second.
     /// </summary>
-    public class Wildlife : MonoBehaviour
+    public partial class Wildlife : MonoBehaviour
     {
         public static Wildlife One { get; private set; }
         public static void Ensure()
@@ -56,6 +56,10 @@ namespace Together.Animals
             public bool afloat; public byte shown;
             /// <summary>A young one: whose it is, and its place in the line behind her. A mother: how many follow her.</summary>
             public int mother, line, brood;
+            /// <summary>It is kept: the lot it belongs to, whose ground it stays on (Wildlife.Kept.cs).</summary>
+            public Lot kept;
+            /// <summary>Where it is really going, when its target is only a corner on the way.</summary>
+            public Vector2? then;
             public float nextCall;
             public Creature body; public Placed food; public string foodBy; public Vector3? look;
         }
@@ -123,7 +127,7 @@ namespace Together.Animals
         }
         public static float Trust(Wild w, string who) => w == null || who == null ? 0f : BondOf(w.id, w.sp.id, who, false)?.trust ?? 0f;
         /// <summary>How near this person may come before it moves off.</summary>
-        static float ShyOf(Wild w, string who) => Together.Wear.Wearables.Beastfriend(who) ? 0f : w.sp.shy * Mathf.Clamp01(1f - Trust(w, who) / 0.7f);
+        static float ShyOf(Wild w, string who) => w.kept != null ? Trust(w, who) >= GreetTrust ? 0f : Mathf.Min(w.sp.shy, 1.4f) : Together.Wear.Wearables.Beastfriend(who) ? 0f : w.sp.shy * Mathf.Clamp01(1f - Trust(w, who) / 0.7f);
 
         // ------------------------------------------------------------------ the squares of the map
         static long Key(int cx, int cy) => ((long)cx << 32) ^ (uint)cy;
@@ -131,15 +135,17 @@ namespace Together.Animals
 
         void Cells()
         {
-            if (OnlyPut) return;
-            var want = new HashSet<long>();
+            if (OnlyPut) return; Stock();
+            var want = _want; want.Clear();
             foreach (var p in _people)
             {
                 int cx = Mathf.FloorToInt(p.at.x / Cell), cy = Mathf.FloorToInt(p.at.z / Cell);
                 for (int dx = -3; dx <= 3; dx++) for (int dy = -3; dy <= 3; dy++)
                 {
-                    var c = new Vector3((cx + dx + 0.5f) * Cell, p.at.y, (cy + dy + 0.5f) * Cell);
-                    if ((c - p.at).sqrMagnitude < Near * Near) want.Add(Key(cx + dx, cy + dy));
+                    // (how far off its ground is, however high somebody is above it: from the clouds nobody sees a rabbit. Once this went by the map
+                    // alone, and under everybody who flew by up there whole herds were made and taken away again every second)
+                    float x = (cx + dx + 0.5f) * Cell, z = (cy + dy + 0.5f) * Cell, u = x - p.at.x, w = z - p.at.z; if (u * u + w * w >= Near * Near) continue;
+                    float ground = Ground.Height(PlanDoc.Plan(new Vector3(x, 0, z))), up = p.at.y - (float.IsNaN(ground) ? 0 : ground); if (u * u + w * w + up * up < Near * Near) want.Add(Key(cx + dx, cy + dy));
                 }
             }
             foreach (long k in want)
@@ -147,13 +153,14 @@ namespace Together.Animals
                 if (_cells.Contains(k)) continue; int kx = (int)(k >> 32), ky = (int)(uint)(k & 0xffffffff);
                 // (out on the big land: once the ground there stands at its full shape, or they would be put on its rough one)
                 bool firm = true; for (int c = 0; c < 4; c++) { var corner = new Vector3((kx + (c & 1)) * Cell, 0, (ky + (c >> 1)) * Cell); if (!Ground.Firm(corner)) { firm = false; Ground.Need(corner, 1f); } }
-                if (firm) { _cells.Add(k); Populate(kx, ky); }
+                if (firm) { _cells.Add(k); _arriving.Enqueue(Populate(kx, ky)); }
             }
             // far from everybody: gone until somebody comes back
             foreach (var w in _wild.Values.ToList())
             {
-                bool near = false; foreach (var p in _people) if ((p.at - w.pos).sqrMagnitude < Far * Far) { near = true; break; }
-                if (!near) { Remove(w); _cells.Remove(Key(Mathf.FloorToInt(w.home.x / Cell), Mathf.FloorToInt(w.home.z / Cell))); continue; }
+                if (w.kept != null) continue;      // (they come and go with their lot: Stock)
+                long home = Key(Mathf.FloorToInt(w.home.x / Cell), Mathf.FloorToInt(w.home.z / Cell)); bool near = want.Contains(home); if (!near) foreach (var p in _people) if ((p.at - w.pos).sqrMagnitude < Far * Far) { near = true; break; }
+                if (!near) { Remove(w); _cells.Remove(home); continue; }
                 // out at the wrong time of day: gone as soon as nobody is near enough to see it go
                 if (w.sp.night && !Dark || w.sp.day && Dark)
                 {
@@ -162,6 +169,21 @@ namespace Together.Animals
                 }
             }
         }
+
+        // ------------------------------------------------------------------ they come a few at a time
+        // One takes a millisecond or two to make, and a new square of the map can have twenty: they come one after another, as many in a frame as
+        // there is time for. Each of these goes on with its square, or its lot of kept ones, whenever it is asked; false: it waits for a model to
+        // come from the disk.
+        readonly HashSet<long> _want = new HashSet<long>(); readonly Queue<IEnumerator<bool>> _arriving = new Queue<IEnumerator<bool>>(); int _madeAt = -1; long _madeFor;
+        /// <summary>A millisecond and a half of a frame (behind the loading screen, forty).</summary>
+        static long Share => System.Diagnostics.Stopwatch.Frequency * (UI.LoadingScreen.Up ? 80 : 3) / 2000;
+        void Arrive()
+        {
+            long from = System.Diagnostics.Stopwatch.GetTimestamp(), share = Share;
+            while (_arriving.Count > 0) { var w = _arriving.Peek(); if (!w.MoveNext()) { _arriving.Dequeue(); continue; } if (!w.Current || System.Diagnostics.Stopwatch.GetTimestamp() - from > share) break; }
+        }
+        /// <summary>How many squares and lots are still coming (for tests).</summary>
+        public int Arriving => _arriving.Count;
 
         /// <summary>It is dark (the night and eerie moods): the night animals are out and the day birds are not.</summary>
         public static bool Dark { get { string m = NetGame.Instance != null ? NetGame.Instance.MoodNow : null; return m == "night" || m == "eerie"; } }
@@ -183,9 +205,9 @@ namespace Together.Animals
             return true;
         }
 
-        Land Survey(int cx, int cy)
+        IEnumerable<bool> Survey(Land l, int cx, int cy)
         {
-            var l = new Land(); var rnd = new System.Random(Hash("land:" + cx + ":" + cy));
+            var rnd = new System.Random(Hash("land:" + cx + ":" + cy));
             void Look(Vector3 p, bool byPond)
             {
                 var map = PlanDoc.Plan(p);
@@ -208,8 +230,10 @@ namespace Together.Animals
                 else if (country > 0.15f || Together.Town.TownPlan.Ours(map, -25f)) l.garden.Add(g);
                 else l.town.Add(g);
             }
-            for (int i = 0; i < 7; i++) for (int j = 0; j < 7; j++)
-                Look(new Vector3((cx + (i + (float)rnd.NextDouble()) / 7f) * Cell, 0, (cy + (j + (float)rnd.NextDouble()) / 7f) * Cell), false);
+            for (int i = 0; i < 7; i++)
+            {
+                for (int j = 0; j < 7; j++) Look(new Vector3((cx + (i + (float)rnd.NextDouble()) / 7f) * Cell, 0, (cy + (j + (float)rnd.NextDouble()) / 7f) * Cell), false); yield return true;
+            }
             // (a pond is small beside a square of the map: looked at by itself, and the ground round it)
             foreach (var pool in Pool.All)
             {
@@ -221,11 +245,11 @@ namespace Together.Animals
                     float a = (float)rnd.NextDouble() * Mathf.PI * 2f, r = 0.3f + (float)rnd.NextDouble() * 9f;
                     Look(c + new Vector3(Mathf.Cos(a), 0, Mathf.Sin(a)) * r, true);
                 }
+                yield return true;
             }
             // the ground within a few metres of fresh water is its bank
             foreach (var g in l.garden.Concat(l.town).Concat(l.woods).ToList())
                 foreach (var f in l.fresh) if ((f.x - g.x) * (f.x - g.x) + (f.z - g.z) * (f.z - g.z) < 36f) { l.bank.Add(g); break; }
-            return l;
         }
 
         /// <summary>Somewhere one of this kind can be: open ground, or water for one that swims.</summary>
@@ -236,13 +260,14 @@ namespace Together.Animals
         }
         static bool Afloat(Vector3 p, out float surface) { if (Water.Over(p + Vector3.up * 0.3f, out surface, out float bed) && surface - bed > 0.04f) return true; surface = 0; return false; }
 
-        void Populate(int cx, int cy)
+        IEnumerator<bool> Populate(int cx, int cy)
         {
+            long key = Key(cx, cy); if (!_want.Contains(key)) { _cells.Remove(key); yield break; }      // (somebody came by fast, and is gone again)
             var rnd = new System.Random(Hash(cx + ":" + cy) ^ 7919);
             long now = DateTime.UtcNow.Ticks; Land land = null; bool dark = Dark; int was = _wild.Count;
             foreach (var sp in Species.All)
             {
-                if (sp.little) continue;      // (the young come with their mother)
+                if (sp.little || sp.home == "kept") continue;      // (the young come with their mother; what people keep is Wildlife.Kept.cs)
                 // (the seven kinds that live anywhere share one run of numbers, as they always did, so each is where it was;
                 // every other kind has its own, so one kind staying away by night doesn't move the rest about)
                 bool own = sp.home != "ground"; var shared = rnd;
@@ -254,7 +279,7 @@ namespace Together.Animals
                 {
                     // where its kind lives in this square, if anywhere; all of a group near the same spot
                     pick = rnd.NextDouble(); double sea = rnd.NextDouble(), thin = rnd.NextDouble();
-                    if (land == null) land = Survey(cx, cy);
+                    if (land == null) { land = new Land(); foreach (bool b in Survey(land, cx, cy)) yield return b; }
                     places = sp.home == "water" ? land.fresh : sp.home == "bank" ? (sp.frog || sp.shell ? land.pond : land.bank) : sp.home == "shore" ? (sp.seal && sea < 0.35 && land.sea.Count > 0 ? land.sea : land.beach)
                            : sp.home == "garden" ? land.garden : sp.home == "town" ? land.town : land.woods;
                     if (places.Count == 0) some = false;
@@ -268,7 +293,7 @@ namespace Together.Animals
                     var off = new Vector3((float)rnd.NextDouble() - 0.5f, 0, (float)rnd.NextDouble() - 0.5f) * 5f;
                     int facing = own ? rnd.Next(360) : -1;
                     if (!some || i >= n) continue;
-                    if (sp.night && !dark || sp.day && dark) continue;
+                    if (sp.night && !dark || sp.day && dark) continue; if (dark != Dark || !_cells.Contains(key)) yield break;      // (night has fallen meanwhile, or day has come: the square is looked at anew)
                     string slot = $"{sp.id}:{cx}:{cy}:{i}";
                     var g = Memory.gone.Find(x => x.slot == slot);
                     if (g != null && g.until > now) continue;      // it went home with somebody: another one turns up there in time
@@ -277,7 +302,8 @@ namespace Together.Animals
                     else if (!Spot(centre + off, out at)) continue;
                     bool crowded = false; foreach (var p in _people) if ((p.at - at).sqrMagnitude < Mathf.Pow(Mathf.Max(8f, sp.shy + 4f), 2)) crowded = true;
                     if (crowded) continue;
-                    Add(sp, slot + ":" + (g != null ? g.gen : 0), slot, at, own ? facing : rnd.Next(360), i == 0);
+                    string id = slot + ":" + (g != null ? g.gen : 0); float yaw = own ? facing : rnd.Next(360); while (!StreetBuilder.Here(Model(sp, id))) yield return false;
+                    var one = Add(sp, id, slot, at, yaw); yield return true; if (i == 0 && one != null) foreach (bool b in Brood(one)) yield return b;
                 }
                 rnd = shared;
             }
@@ -294,12 +320,14 @@ namespace Together.Animals
             if (hit.point.y > gy + 0.45f || hit.point.y < gy - 0.4f || hit.normal.y < 0.8f) return false;      // a roof, a tree, a car; a hole; a bank
             if (hit.point.y < Together.Town.TownPlan.Sea + 0.3f) return false;      // (the shore: the sea rises and falls over it)
             if (Water.Over(hit.point + Vector3.up * 0.3f, out float surface, out _) && surface > hit.point.y - 0.3f) return false;
-            if (!Ride.Outside(hit.point)) return false;
+            if (!Ride.Outside(hit.point) || Together.World.RailSafe.On(hit.point)) return false;      // (indoors; on the railway)
             at = hit.point;
             return true;
         }
 
-        Wild Add(Species sp, string id, string slot, Vector3 at, float yaw, bool first = false)
+        /// <summary>Which model one of this name has.</summary>
+        static string Model(Species sp, string id) => sp.ModelFor(Hash(id) & 0x7fffffff);
+        Wild Add(Species sp, string id, string slot, Vector3 at, float yaw)
         {
             var w = new Wild { sp = sp, id = id, slot = slot, handle = Hash(id), seed = Hash(id) & 0x7fffffff, home = at, pos = at, yaw = yaw, think = Time.time + UnityEngine.Random.value };
             if (_wild.ContainsKey(w.handle)) return _wild[w.handle];
@@ -311,29 +339,32 @@ namespace Together.Animals
             w.body.transform.SetPositionAndRotation(at, Quaternion.Euler(0, yaw, 0));
             w.nextCall = Time.time + 3f + UnityEngine.Random.value * sp.callEvery;
             _wild[w.handle] = w;
-            // the first of a group, if it is a mother (the hen, the doe; two swans in three), has her young behind her
-            var young = sp.young != null ? Species.Get(sp.young) : null;
-            if (first && young != null && w.body.model == sp.mother && (sp.models != null || w.seed % 3 != 0))
-            {
-                int many = sp.brood <= 1 ? 1 : 2 + (w.seed / 7) % (sp.brood - 1);
-                var back = Quaternion.Euler(0, yaw, 0) * Vector3.back;
-                for (int k = 0; k < many; k++)
-                {
-                    var y = Add(young, id + ":y" + k, slot + ":y" + k, at + back * (0.35f + 0.3f * k), yaw);
-                    if (y == null) continue;
-                    y.mother = w.handle; y.line = k; w.brood++;
-                }
-            }
             return w;
+        }
+        /// <summary>The first of a group, if it is a mother (the hen, the doe; two swans in three), has her young behind her: they come one after another.</summary>
+        IEnumerable<bool> Brood(Wild w, bool now = false)
+        {
+            var sp = w.sp; var young = sp.young != null ? Species.Get(sp.young) : null; if (young == null || w.brood > 0 || w.body == null || w.body.model != sp.mother || sp.models == null && w.seed % 3 == 0) yield break;
+            int many = sp.brood <= 1 ? 1 : 2 + (w.seed / 7) % (sp.brood - 1);
+            for (int k = 0; k < many; k++)
+            {
+                string id = w.id + ":y" + k; if (!now) while (!StreetBuilder.Here(Model(young, id))) yield return false; if (!_wild.ContainsKey(w.handle)) yield break;
+                var y = Add(young, id, w.slot + ":y" + k, w.pos + Quaternion.Euler(0, w.yaw, 0) * Vector3.back * (0.35f + 0.3f * k), w.yaw); if (y == null) continue; y.mother = w.handle; y.line = k; w.brood++; yield return true;
+            }
         }
         /// <summary>The young following this one, in their order (for tests).</summary>
         public List<Wild> BroodOf(Wild m) => _wild.Values.Where(o => o.mother == m.handle && m.handle != 0).OrderBy(o => o.line).ToList();
         void Remove(Wild w) { if (w.body != null) Destroy(w.body.gameObject); _wild.Remove(w.handle); }
         /// <summary>Tests: nobody about (and nobody remembered).</summary>
-        public void Clear() { foreach (var w in _wild.Values.ToList()) Remove(w); _cells.Clear(); _left.Clear(); }
+        public void Clear() { Nobody(); _left.Clear(); }
+        /// <summary>None of them is here, and whoever was on its way does not come.</summary>
+        void Nobody()
+        {
+            foreach (var w in _wild.Values.ToList()) Remove(w); _cells.Clear(); _want.Clear(); _arriving.Clear(); if (_lots != null) foreach (var o in _lots) { o.up = o.coming = false; o.next = 0; }
+        }
 
         /// <summary>Tests: one of these, here.</summary>
-        public Wild Put(Species sp, Vector3 at, string id = null, bool mother = true) => Add(sp, id ?? sp.id + ":test:" + _wild.Count, sp.id + ":test", at, 0, mother);
+        public Wild Put(Species sp, Vector3 at, string id = null, bool mother = true) { var w = Add(sp, id ?? sp.id + ":test:" + _wild.Count, sp.id + ":test", at, 0); if (mother && w != null) foreach (bool _ in Brood(w, true)) { } return w; }
         public Wild Find(int handle) => _wild.TryGetValue(handle, out var w) ? w : null;
         /// <summary>Tests: it has eaten this, given by this person.</summary>
         public void TestFeed(Wild w, string who, string food) { People(); Fed(w, who, Food.Get(food), false); }
@@ -368,21 +399,23 @@ namespace Together.Animals
 
         // ------------------------------------------------------------------ every frame
         float _nextCells, _nextFood, _nextSend;
-        void Update()
+        void Update() { using (Hitches.Took("wild animals")) Every(); }
+        void Every()
         {
             var net = NetGame.Instance; var me = Media.Radio.LocalPlayer();
-            if (net == null || me == null) { foreach (var w in _wild.Values.ToList()) Remove(w); _cells.Clear(); ClearSeen(); return; }
-            if (!Kitchen.Decides) { foreach (var w in _wild.Values.ToList()) Remove(w); _cells.Clear(); Shown(); return; }
+            if (net == null || me == null) { Nobody(); ClearSeen(); return; }
+            if (!Kitchen.Decides) { if (_wild.Count > 0 || _cells.Count > 0) Nobody(); Shown(); return; }
             ClearSeen();
             People();
             bool dark = Dark;
             if (dark != _wasDark) { _wasDark = dark; _cells.Clear(); }      // (night has fallen, or day has come: who is about changes)
             if (Time.time > _nextCells) { _nextCells = Time.time + 1f; Cells(); }
+            Arrive();
             if (Time.time > _nextFood) { _nextFood = Time.time + 0.7f; FoodScan(); }
             float dt = Mathf.Min(Time.deltaTime, 0.1f);
             foreach (var w in _wild.Values.ToList())
             {
-                if (Time.time > w.think) { w.think = Time.time + 0.25f; if (w.sp.little) Follow(w); else Think(w); }
+                if (Time.time > w.think) { w.think = Time.time + 0.25f; if (w.sp.little) { if (w.kept != null) Young(w); else Follow(w); } else Think(w); }
                 Move(w, dt);
                 // (on the water, what it is doing shows as swimming, tipping up to feed, or dozing)
                 w.shown = !w.afloat || w.air ? w.state : w.state == Creature.Eat && w.sp.bird ? Creature.Dabble : w.state == Creature.Sleep ? Creature.Doze : Creature.Swim;
@@ -423,12 +456,13 @@ namespace Together.Animals
                         paddled = true; break;
                     }
                 if (paddled) return;
-                if (sp.bird && w.brood == 0) { FlyOff(w, away, 14f + UnityEngine.Random.value * 9f); return; }
+                if (sp.bird && w.brood == 0 && sp.fly > 0 && w.kept == null) { FlyOff(w, away, 14f + UnityEngine.Random.value * 9f); return; }
                 if (!w.run || !w.hasTarget)
                     foreach (float turn in new[] { 0f, 35f, -35f, 70f, -70f })
                     {
-                        var to = w.pos + Quaternion.Euler(0, turn, 0) * away * (sp.shy + 5f);
+                        var to = w.kept != null ? Keep(w, w.pos + Quaternion.Euler(0, turn, 0) * away * 2.6f) : w.pos + Quaternion.Euler(0, turn, 0) * away * (sp.shy + 5f); if (w.kept != null && (to - w.pos).sqrMagnitude < 0.5f) continue;
                         if (!Landing(sp, to, out var at)) continue;
+                        if (w.kept != null) { Go(w, Flat2(at), sp.bird); break; }
                         w.target = at; w.hasTarget = true; w.run = true; w.state = Creature.Run; break;
                     }
                 return;
@@ -444,7 +478,7 @@ namespace Together.Animals
                 w.food = null; float best = 16f * 16f;
                 foreach (var l in _left.Values)
                 {
-                    if (l.p == null || Time.time - l.since < 1.2f || !sp.Likes(Food.Get(l.p.catalogueId))) continue;
+                    if (l.p == null || Time.time - l.since < 1.2f || !sp.Likes(Food.Get(l.p.catalogueId)) || w.kept != null && (Flat2(l.at) - w.kept.Nearest(Flat2(l.at))).magnitude > 0.25f + w.body.Round) continue;
                     float d = (l.at - w.pos).sqrMagnitude;
                     if (d < best && !_wild.Values.Any(o => o != w && o.food == l.p)) { best = d; w.food = l.p; w.foodBy = l.by; }
                 }
@@ -459,7 +493,8 @@ namespace Together.Animals
                 if (d > 0.35f + w.body.Round)
                 {
                     if (w.state == Creature.Eat) w.state = Creature.Idle;
-                    if (sp.bird && w.brood == 0 && d > 6f) { FlyTo(w, at + (w.pos - at).normalized * 0.4f); return; }
+                    if (sp.bird && w.brood == 0 && d > 6f && sp.fly > 0 && w.kept == null) { FlyTo(w, at + (w.pos - at).normalized * 0.4f); return; }
+                    if (w.kept != null) { Go(w, w.kept.Nearest(Flat2(at))); return; }
                     w.target = at; w.hasTarget = true; w.state = Creature.Walk; return;
                 }
                 w.hasTarget = false;
@@ -476,15 +511,16 @@ namespace Together.Animals
             {
                 var p = friend.Value; w.look = p.at + Vector3.up * 0.4f;
                 float keep = Mathf.Max(ShyOf(w, p.name) + 0.6f, 0.9f + w.body.Round);
-                var to = p.at + (w.pos - p.at).normalized * keep;
+                var to = Keep(w, p.at + (w.pos - p.at).normalized * keep);
                 // (it comes right up, to within arm's reach: one that stopped a step short could not be fed from the hand)
-                if (friendAt > keep + 0.3f && (w.home - p.at).sqrMagnitude < 40f * 40f) { w.target = to; w.hasTarget = true; w.state = Creature.Walk; return; }
+                if (friendAt > keep + 0.3f && (w.kept == null || (to - w.pos).sqrMagnitude > 0.3f) && (w.home - p.at).sqrMagnitude < 40f * 40f) { if (w.kept != null) { Go(w, Flat2(to)); return; } w.target = to; w.hasTarget = true; w.state = Creature.Walk; return; }
                 if (Time.time - w.greeted > 45f) { w.greeted = Time.time; w.state = Creature.Happy; w.until = Time.time + 2.5f; w.hasTarget = false; if (Trust(w, p.name) >= StrokeTrust) Hearts(w); return; }
                 if (w.state == Creature.Happy && Time.time < w.until) return;
                 if (!w.hasTarget) w.state = sp.bird || sp.hog ? Creature.Idle : Creature.Sit;
                 return;
             }
 
+            if (w.kept != null) { Bide(w); return; }
             // ---- nothing in particular: wander about home
             w.look = null;
             if (w.hasTarget) return;
@@ -545,16 +581,29 @@ namespace Together.Animals
             w.flyFrom = w.pos; w.flyTo = to; w.flyT = 0; w.flyFor = Mathf.Max(0.6f, Vector3.Distance(w.pos, to) / w.sp.fly + 0.5f);
         }
 
+        /// <summary>It has changed its mind on its way: a step or so more, slowing, and it stands. (Only where it could walk.)</summary>
+        void Coast(Wild w, float dt)
+        {
+            if (w.speed <= 0.02f && Mathf.Abs(w.spin) < 1f) { w.speed = 0; w.spin = 0; return; } float size = w.body != null ? w.body.size : 1f;
+            w.spin = Mathf.MoveTowards(w.spin, 0, 900f * dt); w.yaw += w.spin * dt; w.speed = Mathf.MoveTowards(w.speed, 0, Mathf.Max(1.5f, (w.run ? w.sp.run : w.sp.walk) * size * 5f) * dt);
+            var want = w.pos + Quaternion.Euler(0, w.yaw, 0) * Vector3.forward * (w.speed * dt); if (w.kept != null && !w.kept.Has(Flat2(want)) || Together.World.RailSafe.Waits(w.pos, want, w.sp.run * size)) { w.speed = 0; return; }
+            if (w.afloat) { if (Afloat(want, out float top)) w.pos = new Vector3(want.x, top, want.z); else w.speed = 0; }
+            else if (Walk(w.pos, want, w.body != null ? w.body.Round : 0.1f, out var floor, w.sp.wader ? 0.3f : w.sp.swims ? 0.06f : 0f, w.sp.run * size)) w.pos = floor; else w.speed = 0;
+        }
+
         void Move(Wild w, float dt)
         {
+            // (never on the railway: only over it at a crossing, while no train is due)
+            if (!w.air && Together.World.RailSafe.Off(ref w.pos, dt, out float offYaw)) { w.yaw = offYaw; w.via = null; w.hasTarget = false; w.run = false; w.speed = 0; w.state = Creature.Run; w.until = Time.time + 1f; return; }
             if (w.air)
             {
                 w.flyT += dt / w.flyFor; float k = Mathf.Clamp01(w.flyT), e = k * k * (3f - 2f * k);
                 var flat = Vector3.Lerp(w.flyFrom, w.flyTo, e);
-                float high = Mathf.Min(6f, 1.2f + Vector3.Distance(w.flyFrom, w.flyTo) * 0.22f);
-                var next = flat + Vector3.up * Mathf.Sin(k * Mathf.PI) * high;
+                // (up in a curve and down in one: neither the first beat nor the landing is a corner)
+                float high = Mathf.Min(6f, 1.2f + Vector3.Distance(w.flyFrom, w.flyTo) * 0.22f) * Mathf.SmoothStep(0.25f, 1f, k / 0.2f) * Mathf.SmoothStep(0.1f, 1f, (1f - k) / 0.28f);
+                var next = flat + Vector3.up * Mathf.Sin(k * Mathf.PI) * high; next.y += Together.World.RailSafe.Lift(next) * Mathf.Clamp01(Mathf.Sin(k * Mathf.PI) * 2.5f);      // (well over any train)
                 var d = next - w.pos; d.y = 0;
-                if (d.sqrMagnitude > 1e-6f) w.yaw = Mathf.MoveTowardsAngle(w.yaw, Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg, 360f * dt);
+                if (d.sqrMagnitude > 1e-6f) w.yaw = Mathf.SmoothDampAngle(w.yaw, Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg, ref w.spin, 0.14f, 420f, dt);
                 w.pos = next;
                 if (k >= 1f)
                 {
@@ -563,19 +612,20 @@ namespace Together.Animals
                 }
                 return;
             }
-            if (!w.hasTarget) { w.via = null; w.viaTries = 0; w.speed = 0; w.spin = 0; if (w.state == Creature.Walk || w.state == Creature.Run) w.state = Creature.Idle; return; }
+            if (!w.hasTarget) { w.via = null; w.viaTries = 0; Coast(w, dt); if (w.state == Creature.Walk || w.state == Creature.Run) w.state = Creature.Idle; return; }
             if (w.via.HasValue && (w.viaFor - w.target).sqrMagnitude > 0.25f) { w.via = null; w.viaTries = 0; }      // (it is going somewhere else now)
             var goal = w.via ?? w.target;
             var to = goal - w.pos; to.y = 0; float dist = to.magnitude;
             if (dist < 0.12f)
             {
                 if (w.via.HasValue) { w.via = null; return; }      // round the corner of it: on to where it was going
-                w.hasTarget = false; w.run = false; w.viaTries = 0; w.state = Creature.Idle; return;
+                w.hasTarget = false; w.viaTries = 0; if (w.then.HasValue && w.kept != null) { Go(w, w.then.Value, w.run); if (w.hasTarget) return; }      // (a corner: on to where it was going)
+                w.run = false; w.state = Creature.Idle; return;
             }
-            float top = (w.run ? w.sp.run : w.sp.walk) * (w.body != null ? w.body.size : 1f);
+            bool deck = Together.World.RailSafe.On(w.pos); float size = w.body != null ? w.body.size : 1f, top = (w.run || deck ? w.sp.run : w.sp.walk) * size;      // (over a crossing at a run)
             var dir = to / dist;
             // it turns towards where it is going and goes the way it faces: round in a curve, slowly while it is still turning,
-            // gathering speed as it straightens, and easing off as it comes to the place (her words, 2026-12-24: animals
+            // gathering speed as it straightens, and easing off as it comes to the place (the wish, 2026-12-24: animals
             // "turn unnaturally, speed up and slow down unnaturally")
             float err = Mathf.DeltaAngle(w.yaw, Mathf.Atan2(dir.x, dir.z) * Mathf.Rad2Deg), most = (w.run ? 300f : 220f) / Mathf.Max(0.7f, Mathf.Sqrt(w.sp.body / 0.25f));
             w.spin = Mathf.MoveTowards(w.spin, Mathf.Clamp(err * 7f, -most, most), most * 7f * dt);
@@ -593,12 +643,14 @@ namespace Together.Animals
                 if (Afloat(want, out float surface) && (w.afloat || Mathf.Abs(surface - w.pos.y) < 0.6f)) { w.pos = new Vector3(want.x, surface, want.z); w.afloat = true; w.stuck = 0; return; }
                 if (Walk(w.pos, want, round, out var bank, 0.06f)) { w.pos = bank; w.afloat = false; w.stuck = 0; return; }
             }
-            else if (Walk(w.pos, want, round, out var floor, w.sp.wader ? 0.3f : 0f)) { w.pos = floor; w.stuck = 0; return; }
+            else if (Walk(w.pos, want, round, out var floor, w.sp.wader ? 0.3f : 0f, w.sp.run * size)) { w.pos = floor; w.stuck = 0; if (w.state == Creature.Idle || w.state == Creature.Walk || w.state == Creature.Run) w.state = w.run || deck ? Creature.Run : Creature.Walk; return; }
+            if (Together.World.RailSafe.Waits(w.pos, want + way * 0.3f, w.sp.run * size)) { w.stuck = 0; w.speed = 0; w.state = Creature.Idle; return; }
+            if (w.kept == null && w.viaTries < 5 && Together.World.RailSafe.Round(w.pos, w.target) is Vector3 cross) { w.viaTries++; w.via = cross; w.viaFor = w.target; w.stuck = 0; return; }
             if ((w.stuck += dt) < 0.25f) return;
             w.stuck = 0;
             // something is in the way. A bird flutters over it; anything else looks for a way round, a few times, before it gives up
             var rest = w.target - w.pos; rest.y = 0;
-            if (w.sp.bird && w.brood == 0 && !w.sp.little && rest.magnitude > 0.9f && Landing(w.sp, w.target - rest.normalized * 0.4f, out var land)) { w.via = null; w.viaTries = 0; FlyTo(w, land); return; }
+            if (w.sp.bird && w.brood == 0 && !w.sp.little && w.sp.fly > 0 && w.kept == null && rest.magnitude > 0.9f && Landing(w.sp, w.target - rest.normalized * 0.4f, out var land)) { w.via = null; w.viaTries = 0; FlyTo(w, land); return; }
             if (w.viaTries++ < 5)
             {
                 float first = (w.handle + w.viaTries) % 2 == 0 ? 1f : -1f, step = round * 2f + 0.7f;
@@ -608,7 +660,7 @@ namespace Together.Animals
                     // the whole of the side step has to be clear, not only where it ends
                     var at = w.pos; bool clear = true;
                     for (int k = 0; k < 4 && clear; k++) clear = w.sp.swims && Afloat(at + side * (step / 4f), out _) ? (at += side * (step / 4f)) == at : Walk(at, at + side * (step / 4f), round, out at, w.sp.swims ? 0.06f : w.sp.wader ? 0.3f : 0f);
-                    if (!clear) continue;
+                    if (!clear || w.kept != null && !w.kept.Has(Flat2(at))) continue;
                     w.via = at; w.viaFor = w.target; return;
                 }
             }
@@ -616,7 +668,7 @@ namespace Together.Animals
         }
 
         /// <summary>One step on foot: is there floor there, about level with here, dry, outdoors, and nothing in the way?</summary>
-        public static bool Walk(Vector3 from, Vector3 to, float round, out Vector3 floor, float wade = 0f)
+        public static bool Walk(Vector3 from, Vector3 to, float round, out Vector3 floor, float wade = 0f, float pace = 0.7f)
         {
             floor = to;
             if (!Physics.Raycast(to + Vector3.up * 0.5f, Vector3.down, out var hit, 1.3f, ~0, QueryTriggerInteraction.Ignore) || hit.normal.y < 0.6f) return false;
@@ -624,7 +676,7 @@ namespace Together.Animals
             if (hit.point.y < Together.Town.TownPlan.Sea + 0.25f) return false;
             // (water: not for most; one that wades goes in as deep as its legs, one that swims crosses the wet edge on foot)
             if (Water.Over(hit.point + Vector3.up * 0.3f, out float surface, out _) && surface > hit.point.y - 0.25f && (wade <= 0f || surface - hit.point.y > wade)) return false;
-            if (!Ride.Outside(hit.point)) return false;
+            if (!Ride.Outside(hit.point) || Together.World.RailSafe.Bars(from, hit.point, pace)) return false;
             var d = to - from; d.y = 0;
             if (d.sqrMagnitude > 1e-8f && Physics.SphereCast(from + Vector3.up * (round + 0.12f), round * 0.6f, d.normalized, out _, d.magnitude + round * 0.5f, ~0, QueryTriggerInteraction.Ignore)) return false;
             floor = hit.point;
@@ -645,11 +697,11 @@ namespace Together.Animals
                 float g = TestQuick ? sp.gain : Mathf.Min(sp.gain, sp.perDay - b.today);
                 b.trust = Mathf.Min(1f, b.trust + g * (World.Gifts.Has(who, World.Makers.Root) ? 2f : 1f)); b.today += g;      // (the Root's gift: twice as fast)
                 b.last = now; b.feeds++;
-                if (b.trust >= 0.999f && (sp.stays || w.brood > 0))
+                if (b.trust >= 0.999f && (sp.stays || w.brood > 0 || w.kept != null))
                 {
                     // it will not leave where it lives (or its young): a friend for life, but not one that follows
                     b.trust = 1f; Save(); Hearts(w);
-                    Tell(who, $"The {sp.name} ate the {food}{(hand ? " from your hand" : "")}. It will never leave {(w.brood > 0 ? "its little ones" : "where it lives")}, so it can't come home with you, but it is your friend for life: it comes to meet you, eats from your hand and likes to be stroked.");
+                    Tell(who, $"The {sp.name} ate the {food}{(hand ? " from your hand" : "")}. It will never leave {(w.kept != null ? "the people it belongs to" : w.brood > 0 ? "its little ones" : "where it lives")}, so it can't come home with you, but it is your friend for life: it comes to meet you, eats from your hand and likes to be stroked.");
                     Debug.Log($"[Animals] {w.id} is a friend for life of {who}, and stays where it lives");
                     return;
                 }
@@ -720,6 +772,7 @@ namespace Together.Animals
             float trust = Trust(w, p.name); var sp = w.sp;
             if (Vector3.Distance(p.at, w.pos) > 6f) return;
             if (sp.little) { var mum = Find(w.mother); Tell(p.name, $"The {sp.name} peeps and hurries after its mother. Make friends with her{(mum != null ? " (" + mum.sp.Eats + ")" : "")} and her little ones come too."); return; }
+            if (what == AskStroke && w.kept != null && trust < StrokeTrust) { w.state = Creature.Happy; w.until = Time.time + 2.5f; w.hasTarget = false; w.look = p.at + Vector3.up * 0.4f; Tell(p.name, Patted(sp)); return; }
             if (!sp.Fed) { Tell(p.name, sp.frog ? "The frog looks at you and stays where it is. It eats flies: there is nothing to give it, and it doesn't care to be stroked." : $"The {sp.name} takes no notice of you."); return; }
             if (what == AskFeed)
             {
@@ -738,7 +791,7 @@ namespace Together.Animals
         }
 
         // ------------------------------------------------------------------ in a game that is only told about them
-        class Seen { public Creature body; public Vector3 to; public float yaw, heard; }
+        class Seen { public readonly Moving.NetGlide glide = new Moving.NetGlide(0.18f); public Creature body; public Vector3 to; public float yaw, heard; }
         readonly Dictionary<int, Seen> _seen = new Dictionary<int, Seen>();
         public int SeenCount => _seen.Count;
         public Creature SeenBody(int handle) => _seen.TryGetValue(handle, out var s) ? s.body : null;
@@ -751,15 +804,18 @@ namespace Together.Animals
             if (Kitchen.Decides) return;
             if (!_seen.TryGetValue(handle, out var s))
             {
-                var sp = Species.ByCode(code); if (sp == null) return;
-                var body = Creature.Make(sp, handle & 0x7fffffff); if (body == null) return;
+                // (too far off to be seen from here; or its model is still coming from the disk; or there is no time left in this frame: the next word of it comes in a moment)
+                var sp = Species.ByCode(code); if (sp == null || !Within(at, 260f) || !StreetBuilder.Here(sp.ModelFor(handle & 0x7fffffff))) return; if (_madeAt != Time.frameCount) { _madeAt = Time.frameCount; _madeFor = 0; } if (_madeFor > Share) return;
+                long from = System.Diagnostics.Stopwatch.GetTimestamp(); var body = Creature.Make(sp, handle & 0x7fffffff); _madeFor += System.Diagnostics.Stopwatch.GetTimestamp() - from; if (body == null) return;
                 body.transform.SetPositionAndRotation(at, Quaternion.Euler(0, yaw, 0));
                 body.word = me => { var held = Holding(); var ing = held != null ? Food.Get(held.catalogueId) : null; return ing != null && sp.Likes(ing) ? "feed" : "stroke"; };
                 body.use = me => UseOn(handle, me);
                 _seen[handle] = s = new Seen { body = body };
             }
-            s.to = at; s.yaw = yaw; s.heard = Time.time; s.body.state = state;
+            s.glide.Hear(at, yaw, Time.time); s.to = at; s.yaw = yaw; s.heard = Time.time; s.body.state = state;
         }
+        /// <summary>Somewhere I, or my eyes, are no further from than this.</summary>
+        static bool Within(Vector3 at, float far) { var me = Media.Radio.LocalPlayer(); return me == null || (me.transform.position - at).sqrMagnitude < far * far || (Fly.Drone.Eye - at).sqrMagnitude < far * far; }
         public void HeardHearts(int handle) { if (_seen.TryGetValue(handle, out var s) && s.body != null) s.body.Hearts(); }
 
         void Shown()
@@ -768,10 +824,9 @@ namespace Together.Animals
             foreach (int h in _seen.Keys.ToList())
             {
                 var s = _seen[h];
-                if (s.body == null || Time.time - s.heard > 2.5f) { if (s.body != null) Destroy(s.body.gameObject); _seen.Remove(h); continue; }
+                if (s.body == null || Time.time - s.heard > 2.5f || !Within(s.to, 320f)) { if (s.body != null) Destroy(s.body.gameObject); _seen.Remove(h); continue; }
                 var t = s.body.transform;
-                var p = (s.to - t.position).sqrMagnitude > 64f ? s.to : Vector3.Lerp(t.position, s.to, 1f - Mathf.Exp(-9f * dt));
-                t.SetPositionAndRotation(p, Quaternion.Euler(0, Mathf.LerpAngle(t.eulerAngles.y, s.yaw, 1f - Mathf.Exp(-9f * dt)), 0));
+                s.glide.Behind(Time.time, dt, out var p, out float yaw); t.SetPositionAndRotation(p, Quaternion.Euler(0, yaw, 0));      // (the way it really went, a moment later)
             }
         }
 

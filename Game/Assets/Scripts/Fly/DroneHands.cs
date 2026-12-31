@@ -48,7 +48,7 @@ namespace Together.Fly
         static float _flashAt = -9f;
         public static void Flash() => _flashAt = Time.unscaledTime;
 
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)] static void AheadOfBegin() => Together.GameScene.WhenIn(Begin);
         static void Begin()
         {
             if (Net.NetGame.Headless) return;
@@ -58,6 +58,7 @@ namespace Together.Fly
 
         void LateUpdate()
         {
+            using var tookHere = Hitches.Took("flying things");
             bool on = Drone.Full;
             if (!on) { if (_canvas != null && _canvas.gameObject.activeSelf) _canvas.gameObject.SetActive(false); return; }
             if (_canvas == null)
@@ -82,7 +83,7 @@ namespace Together.Fly
                 ? $"Mouse tips and rolls it   ·   {K("forward")} / {K("back")} more and less power   ·   {K("left")} / {K("right")} turn   ·   F steady\nClick photo   ·   R film   ·   H come back   ·   {K("drone_view")} back to the phone   ·   {K("use")} let go"
                 : $"{K("forward")} {K("left")} {K("back")} {K("right")} fly   ·   {K("jump")} / {K("dive")} up and down   ·   {K("run")} faster   ·   mouse turns and tilts   ·   F sport mode\nClick photo   ·   R film   ·   G follow me   ·   H come back   ·   {K("drone_view")} back to the phone   ·   {K("use")} let go");
             if (PhoneCamera.Recording && Time.unscaledTime % 1.2f < 0.8f) _rec.Say("● REC", null, true); else _rec.Hide();
-            _flash.color = new Color(1, 1, 1, Mathf.Clamp01(0.75f - (Time.unscaledTime - _flashAt) * 3f));
+            _flash.color = Color.clear;      // (no white over the picture when a photo is taken: the click is heard)
         }
     }
 }

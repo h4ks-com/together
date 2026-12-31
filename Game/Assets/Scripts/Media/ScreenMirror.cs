@@ -18,6 +18,9 @@ namespace Together.Media
         /// <summary>The middle of its screen, in the world (where its sound comes from while it shows the TV's picture).</summary>
         public Vector3 Centre => _slots.Count > 0 && _slots[0].r != null ? _slots[0].r.bounds.center : transform.position;
 
+        /// <summary>How far it reaches from there.</summary>
+        public float Round => _slots.Count > 0 && _slots[0].r != null ? _slots[0].r.bounds.extents.magnitude : 1f;
+
         void OnEnable() => All.Add(this);
         void OnDisable() { All.Remove(this); if (Chosen == this) Chosen = null; }
 
@@ -139,6 +142,7 @@ namespace Together.Media
 
         void Update()
         {
+            using var tookHere = Hitches.Took("screens");
             var main = TvScreen.Main;
             var live = main != null ? main.Live : null;
             if (Override != null) { if (_showing != Override) { _showing = Override; Show(Override); } return; }

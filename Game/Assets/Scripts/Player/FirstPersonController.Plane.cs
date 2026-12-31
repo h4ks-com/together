@@ -75,7 +75,7 @@ namespace Together.Player
                 // hands off and looking about level, they settle into a glide as a trimmed plane does: the nose eases down
                 // to keep the speed. (Looking up is pulling the nose up, and that is how they are stalled.)
                 if (Throttle < 0.05f && wantClimb < 10f && wantClimb > -9f) wantClimb = Mathf.Lerp(-9f, wantClimb, Mathf.InverseLerp(vs * 1.25f, vs * 1.5f, V));
-                if (gap > WingCeiling - 15f) wantClimb = Mathf.Min(wantClimb, (WingCeiling - gap) * 2f);
+                wantClimb = Fly.Heights.Climb(transform.position.y, wantClimb, 30f, 2f);
             }
             PlaneBank += Mathf.Clamp((wantBank - PlaneBank) * 5f, -150f, 150f) * (Stalled ? 0.4f : 1f) * dt;
             float b = PlaneBank * Mathf.Deg2Rad, c = PlaneClimb * Mathf.Deg2Rad;

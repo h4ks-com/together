@@ -38,9 +38,21 @@ namespace Together.Talk
         bool _own;
         string _name;
         Style _style;
-        readonly Queue<(string text, bool faint)> _queue = new Queue<(string, bool)>();
+        /// <summary>Something waiting to float. secs over 0: spoken aloud over that long, word after word (at: when each
+        /// word starts, upto: how many letters are up from then on); with no text, a pause.</summary>
+        class Item { public string text; public bool faint; public float secs; public float[] at; public int[] upto; }
+        readonly Queue<Item> _queue = new Queue<Item>();
         Line _current;
-        float _wait, _nextBurst;
+        float _wait, _nextBurst, _pauseUntil, _chainAt = -10f;
+
+        static int _byWord = -1;
+        /// <summary>Spoken lines float a sentence at a time, each word joining the end of it as the voice says it.
+        /// Off: a row at a time at reading pace, as lines with no voice always are.</summary>
+        public static bool ByWord
+        {
+            get { if (_byWord < 0) _byWord = PlayerPrefs.GetInt("tg.speech.byword", 1); return _byWord == 1; }
+            set { _byWord = value ? 1 : 0; PlayerPrefs.SetInt("tg.speech.byword", _byWord); PlayerPrefs.Save(); }
+        }
         AudioSource _pop;
 
         class Letter
@@ -61,6 +73,9 @@ namespace Together.Talk
             public float started, finished = -1;
             public TextMesh nameTag;
             public bool faint;
+            public float secs;      // over 0: being spoken over this long, a word at a time
+            public float[] at;
+            public int[] upto;
         }
 
         public static SpeechText For(Transform anchor, string name, Style style, bool own)
@@ -87,7 +102,51 @@ namespace Together.Talk
         /// <summary>faint: only just heard, so written small.</summary>
         public void Say(string text, bool faint = false)
         {
-            foreach (var part in Split(Emoji.ForShowing(text))) _queue.Enqueue((part, faint));
+            foreach (var part in Split(Emoji.ForShowing(text))) _queue.Enqueue(new Item { text = part, faint = faint });
+            _nextBurst = EmojiBurst.Play(_anchor, text, _own, _nextBurst, _pop);
+        }
+
+        /// <summary>Something they are saying aloud right now, its voice lasting this many seconds (after lead seconds
+        /// of quiet): the sentence builds up as it is said, each word joining the end of it at its moment (its share of
+        /// the time by its length, a little longer where a comma or a full stop makes the voice rest). A sentence too
+        /// long for one row goes on in a fresh row. What was said stays up until the next sentence starts.</summary>
+        public void SayTimed(string text, float seconds, bool faint = false, float lead = 0f)
+        {
+            if (seconds <= 0f || !ByWord) { Say(text, faint); return; }
+            var words = Emoji.ForShowing(text ?? "").Replace('\n', ' ').Split(new[] { ' ' }, System.StringSplitOptions.RemoveEmptyEntries);
+            if (words.Length == 0) return;
+            var weight = new float[words.Length];
+            float total = 0f;
+            for (int w = 0; w < words.Length; w++)
+            {
+                int letters = 0;
+                foreach (char c in words[w]) if (char.IsLetterOrDigit(c)) letters++;
+                float k = Mathf.Max(1.5f, letters);
+                char end = words[w][words[w].Length - 1];
+                if (end == ',' || end == ';' || end == ':') k += 2.5f;
+                else if (end == '.' || end == '!' || end == '?' || end == '\u2026') k += 4f;
+                weight[w] = k;
+                total += k;
+            }
+            if (lead > 0.01f) _queue.Enqueue(new Item { text = "", faint = faint, secs = lead });
+            int i = 0;
+            while (i < words.Length)
+            {
+                var row = new System.Text.StringBuilder();
+                var at = new List<float>();
+                var upto = new List<int>();
+                float t = 0f;
+                while (i < words.Length && (row.Length == 0 || row.Length + 1 + words[i].Length <= MaxChars))
+                {
+                    if (row.Length > 0) row.Append(' ');
+                    row.Append(words[i]);
+                    at.Add(t);
+                    upto.Add(row.Length);
+                    t += seconds * weight[i] / total;
+                    i++;
+                }
+                _queue.Enqueue(new Item { text = row.ToString(), faint = faint, secs = t, at = at.ToArray(), upto = upto.ToArray() });
+            }
             _nextBurst = EmojiBurst.Play(_anchor, text, _own, _nextBurst, _pop);
         }
 
@@ -111,19 +170,52 @@ namespace Together.Talk
 
         void Update()
         {
+            using var tookHere = Hitches.Took("words over heads");
             if (_anchor == null) { Destroy(gameObject); return; }
             var cam = Camera.main;
             float now = Time.time;
 
-            if (_current == null)
+            // (a spoken row that has been said through stays up until the next spoken row is due, or a while)
+            bool said = _current != null && _current.secs > 0 && _current.finished >= 0;
+            if (_current == null || said)
             {
-                _wait -= Time.deltaTime;
-                if (_wait <= 0 && _queue.Count > 0) { var next = _queue.Dequeue(); _current = Build(next.text); _current.faint = next.faint; }
+                if (_current == null) _wait -= Time.deltaTime;
+                // a quiet moment before spoken words is waited out; spoken words never wait for the reading gap
+                while (_queue.Count > 0 && now >= _pauseUntil && _queue.Peek().secs > 0 && _queue.Peek().text.Length == 0) _pauseUntil = now + _queue.Dequeue().secs;
+                if (_queue.Count > 0 && now >= _pauseUntil && _queue.Peek().text.Length > 0 && (_queue.Peek().secs > 0 || (_current == null && _wait <= 0)))
+                {
+                    if (_current != null) Destroy(_current.root);
+                    var next = _queue.Dequeue();
+                    _current = Build(next.text);
+                    _current.faint = next.faint;
+                    _current.secs = next.secs;
+                    _current.at = next.at;
+                    _current.upto = next.upto;
+                    // (a row that follows straight on starts from the moment the one before ended: the words never fall behind the voice)
+                    if (next.secs > 0 && _chainAt <= now && now - _chainAt < 0.2f) _current.started = _chainAt;
+                }
             }
 
             if (_current != null)
             {
                 Place(_current, cam);
+                if (_current.secs > 0)
+                {
+                    // each word joins the row at its moment in the voice
+                    float into = now - _current.started;
+                    int upto = 0;
+                    for (int k = 0; k < _current.at.Length && _current.at[k] <= into; k++) upto = _current.upto[k];
+                    while (_current.shown < upto && _current.shown < _current.letters.Count)
+                    {
+                        var l = _current.letters[_current.shown];
+                        l.t.gameObject.SetActive(true);
+                        l.born = now;
+                        _current.shown++;
+                    }
+                    if (into >= _current.secs && _current.finished < 0) { _current.finished = now; _chainAt = _current.started + _current.secs; }
+                    if (_current.finished >= 0 && now - _current.finished > Hold) { Drop(_current); _current = null; _wait = Gap; }
+                    return;
+                }
                 // type it out
                 int want = Mathf.Min(_current.text.Length, Mathf.FloorToInt((now - _current.started) * LettersPerSecond) + 1);
                 while (_current.shown < want)
@@ -300,6 +392,7 @@ namespace Together.Talk
 
             void Update()
             {
+                using var tookHere = Hitches.Took("words over heads");
                 _age += Time.deltaTime;
                 for (int i = 0; i < _items.Count; i++)
                 {

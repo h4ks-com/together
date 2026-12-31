@@ -75,6 +75,7 @@ namespace Together.UI
 
             void Update()
             {
+                using var tookHere = Hitches.Took("screens on top");
                 if (!On || Time.unscaledTime < _next) return;
                 _next = Time.unscaledTime + 0.5f;
                 var menu = MainMenu.Instance;
@@ -104,6 +105,7 @@ namespace Together.UI
                 var tool = Together.Games.Holder.Current;
                 var held = Hands.Instance != null ? Hands.Instance.Held : null;
                 if (tool != null && tool.rod) Once("rod", "A fishing rod", $"Look at water and press {K("fire")} to cast. When the float goes right under, press {K("fire")} at once to hook the fish, then hold it to reel. Ease off while the fish runs.", "fishing");
+                else if (tool != null && tool.wand) Once("sparkler", "A sparkler", $"{K("use")} lights it. Then look about: its tip draws in the air, and the line stays for some four seconds. Write a name, or a heart.", "fireworks");
                 else if (tool != null && tool.IsCue) Once("cue", "A pool cue", $"At the table, hold {K("fire")}, pull the mouse back, then push it forward: the faster the push, the harder the shot. {K("use")} on the rack hangs the cue back.", "pool");
                 else if (tool != null && tool.gun != null) Once("gun", "A " + tool.gun.name, $"{K("fire")} shoots; with a paint gun {K("paint_colour")} changes the color. Nobody is hurt. When it is empty, hang it back on the gun rack to fill it.", "paintguns");
                 else if (held != null && held.GetComponent<Together.Cooking.FoodItem>() != null)
@@ -124,6 +126,7 @@ namespace Together.UI
                 if (shop != null && shop.Inside(at)) { Once("shop", "The supermarket", $"Take a basket or a cart by the door. {K("use")} on something on a shelf puts it in. Pay at a self-checkout, or at a register when someone is serving.", "supermarket"); return; }
 
                 if (tool == null && Near(Together.Games.PoolTable.All, at, 3f)) Once("pooltable", "A pool table", $"Take a cue from the cue rack with {K("use")}. {K("use")} on the table, then again, racks the balls for a new game.", "pool");
+                else if (Near(Together.Fireworks.FireBox.All, at, 3.5f)) Once("fireworks", "A box of fireworks", $"{K("use")} opens it: draw pictures or pick them, and they go up as stars. {K("fire")} lights it, and it plays the show it was last in. It needs open sky.", "fireworks");
                 else if (Near(Together.Games.MahjongTable.All, at, 2.5f)) Once("mahjong", "A mahjong table", $"{K("use")} at a free side of the table sits you in. The table plays any empty side.", "mahjong");
                 else if (Near(Together.Games.ChessBoard.All, at, 5f)) Once("chess", "Giant chess", $"Push a piece by walking into it. {K("use")} on the board, then again, sets every piece back.", "chess");
                 else if (Near(Together.Build.LiftCar.All, at, 3.5f)) Once("lift", "An elevator", $"Look at the button by its door and press {K("use")} to call it. Inside, {K("use")} on the button for your floor.", "lifts");

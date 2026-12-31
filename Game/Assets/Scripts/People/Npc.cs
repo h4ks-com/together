@@ -131,6 +131,7 @@ namespace Together.Build
             void Awake() { One = this; }
             void Update()
             {
+                using var tookHere = Hitches.Took("neighbors");
                 if (Net == null) return;
                 // me coming into the store and going, told to the game where its people live
                 var mine = Net.TransformOfPlayer((byte)Net.MyId);
@@ -146,8 +147,8 @@ namespace Together.Build
                     }
                 }
                 if (!Decides) return;
-                MapUpdate();
-                TownMaps();
+                using (Hitches.Took("the neighbors' map of the street")) { MapUpdate(); SpotsGo(1.5f); }
+                using (Hitches.Took("the neighbors' maps of houses")) TownMaps();
                 ShopBoard.Watch();
                 StoreTick();
                 SendWhere();
@@ -196,12 +197,14 @@ namespace Together.Build
                             if (n == null) break;
                             switch (kind)
                             {
+                                case "npc.float": n.Float(rest, 0f); break;      // (no voice came after all: the words, as written)
                                 case "npc.say":
-                                    n.Show(rest);
+                                case "npc.told":      // (told: a voice is coming, and the words float as it says them)
+                                    n.Show(rest, kind == "npc.say");
                                     // (a companion's own game: she hears them as she hears anyone)
                                     if (NetGame.Headless && AI.AiAgent.Instance != null && n._placed) AI.AiAgent.Instance.Heard(n.Name, n.transform, rest, false);
                                     break;
-                                case "npc.voice": n.Play(Decode(data)); break;
+                                case "npc.voice": { var heard = Decode(data); n.Play(heard); if (rest.Length > 0) n.Float(rest, heard.Length / (float)_speakingRate); break; }
                                 case "npc.face": if (n._body != null) n._body.SetFace(rest, 4f); break;
                                 case "npc.emote": if (n._body != null) n._body.PlayEmote(rest); break;
                             }
@@ -308,7 +311,7 @@ namespace Together.Build
             if (!want) return;
             if (_body == null)
             {
-                if (Time.time - _bodyAskedAt < 0.5f) return;
+                if (Time.time - _bodyAskedAt < 0.5f && !Restaurant.Looks.Coming(who.look)) return;
                 if (_bodyAskedAt <= 0) _bodyAskedAt = Time.time;
                 var body = Restaurant.Looks.BodyFor(who.look, Name, Testing);
                 if (body == null) return;
@@ -369,14 +372,15 @@ namespace Together.Build
         public static bool InShop(Transform t) => t != null && InShopAt(t.position);
         public static bool InShopAt(Vector3 p) => ShopFloor.Current != null && ShopFloor.Current.Inside(p);
 
-        void Update()
+        void Update() { using (Hitches.Took("neighbors")) Every(); }
+        void Every()
         {
             if (Net == null || who == null) return;
             if (!Here) { if (_body != null) Leave(); _placed = false; return; }
             if (Decides) { if (_atTable) Dine(); else Walk(); if (StoreStaff) Work.Carry(); HeartTick(); BigTick(); }
             else FollowHost();
-            transform.SetPositionAndRotation(_placed && !_offStreet ? _pos : Vector3.down * 50f, Quaternion.Euler(0, _yaw, 0));
-            Wear();
+            transform.SetPositionAndRotation(_placed && (!_offStreet || FarHeld) ? _pos : Vector3.down * 50f, Quaternion.Euler(0, _yaw, 0));
+            using (Hitches.Took("neighbors' bodies")) Wear();
             if (_body != null)
             {
                 _body.seated = _seated;
@@ -395,8 +399,7 @@ namespace Together.Build
             }
             if (Decides && _placed)
             {
-                Locks();
-                Routine();
+                using (Hitches.Took("neighbors' day")) { Locks(); Routine(); }
                 if (_offStreet) return;
                 if (StoreStaff) { Work.Tick(); Serve(); }
                 // paint on them: wiped off once nobody has been near for a little while
@@ -866,6 +869,7 @@ namespace Together.Build
             if (!Present) return;
             List<string> set = null;
             who.lines?.TryGetValue(moment, out set);
+            if (set == null && (moment == "tickets" || moment == "stop" || moment == "board")) set = NpcDoc.Usual(moment).ToList();      // (somebody made before there were conductors)
             set = (set ?? new List<string>()).Where(l => !string.IsNullOrWhiteSpace(l)).ToList();
             // (a hello to the one they married is its own kind of hello: Npc.Hearts.cs)
             if (moment == "hello" && toName != null && Together.Love.Hearts.Same(Together.Love.Hearts.SpouseOf(Name), toName)) { set = Together.Love.Lore.Hello.ToList(); _spouseHelloAt = Time.time; }
@@ -873,7 +877,7 @@ namespace Together.Build
             _lineAt.TryGetValue(moment, out int at);
             if (at == 0) at = UnityEngine.Random.Range(0, set.Count);
             _lineAt[moment] = at + 1;
-            string text = set[at % set.Count].Replace("{name}", toName ?? "").Replace("{dish}", dish ?? "that").Replace("  ", " ").Trim();
+            string text = set[at % set.Count].Replace("{name}", toName ?? "").Replace("{dish}", dish ?? "that").Replace("{place}", dish ?? "the next station").Replace("  ", " ").Trim();
             if (after > 0f) StartCoroutine(Later(after, text)); else Say(text, true);
         }
 
@@ -899,11 +903,12 @@ namespace Together.Build
             _quietUntil = Time.time + 1.5f + text.Length * 0.055f;
             Debug.Log($"[Shop] {Name} says: {text}");
             if (Decides) Together.Love.Hearts.Spoke(Name, text);      // (whoever hears them is a little closer to them)
-            Show(text);
-            if (Net.InRoom) Net.SendEnvelope(NetGame.Everyone, "npc.say", who.num + "|" + text);
             // aloud, in their own voice, for everyone near (nobody near enough to hear: no voice is made at all)
             var a = Accessibility.Instance;
-            if (a == null || Application.isBatchMode || Time.time < _voiceDownUntil || !AnyoneNear()) return;
+            bool aloud = !(a == null || Application.isBatchMode || Time.time < _voiceDownUntil || !AnyoneNear());
+            Show(text, !aloud);      // (with a voice coming, the words float as it says them)
+            if (Net.InRoom) Net.SendEnvelope(NetGame.Everyone, aloud ? "npc.told" : "npc.say", who.num + "|" + text);
+            if (!aloud) return;
             string voice = who.voice ?? "";
             if (_voiceClipOf != voice) { _voiceClipOf = voice; _voiceClip = AI.AiSpawner.VoiceClipOf(voice, VoiceKey); }
             string kept = null;
@@ -913,30 +918,78 @@ namespace Together.Build
                     kept = Path.Combine(LinesFolder, who.id + "-" + BitConverter.ToString(sha.ComputeHash(System.Text.Encoding.UTF8.GetBytes(voice + "\n" + text))).Replace("-", "").Substring(0, 20) + ".ulaw");
                 try
                 {
-                    if (File.Exists(kept)) { var s = Decode(File.ReadAllBytes(kept)); Play(s); if (Net.InRoom) Net.SendEnvelope(NetGame.Everyone, "npc.voice", who.num.ToString(), Encode(s)); return; }
+                    if (File.Exists(kept)) { Aloud(Decode(File.ReadAllBytes(kept)), text); return; }
                 }
                 catch (Exception) { }
+            }
+            if (kept == null)
+            {
+                // their own words, thought of just now: a sentence at a time, the first heard while the next is being made
+                a.SpeakParts(text, (samples, words, i, n) =>
+                {
+                    if (this == null) return;
+                    if (samples == null) { if (i == 0) _voiceDownUntil = Time.time + 300f; Unvoiced(words); return; }      // no speech service: text only, try again later
+                    StartCoroutine(PlayPart(Media.Leveller.Whole(samples), words, i > 0));
+                }, 1, null, _voiceClip ?? "");
+                return;
             }
             a.SpeakAs(text, _voiceClip ?? "", samples =>
             {
                 if (this == null) return;
-                if (samples == null) { _voiceDownUntil = Time.time + 300f; return; }      // no speech service: text only, try again later
+                if (samples == null) { _voiceDownUntil = Time.time + 300f; Unvoiced(text); return; }      // no speech service: text only, try again later
                 samples = Media.Leveller.Whole(samples);
-                var packed = Encode(samples);
-                if (kept != null && HouseLayout.SaveEnabled) { try { Directory.CreateDirectory(LinesFolder); File.WriteAllBytes(kept, packed); } catch (Exception) { } }
-                Play(samples);
-                if (Net.InRoom) Net.SendEnvelope(NetGame.Everyone, "npc.voice", who.num.ToString(), packed);
+                if (kept != null && HouseLayout.SaveEnabled) { try { Directory.CreateDirectory(LinesFolder); File.WriteAllBytes(kept, Encode(samples)); } catch (Exception) { } }
+                Aloud(samples, text);
             });
         }
 
-        void Show(string text)
+        /// <summary>Their voice saying these words, here and for everyone else: heard, and the words floating by them
+        /// as they are said.</summary>
+        void Aloud(float[] samples, string words)
+        {
+            Play(samples);
+            Float(words, samples.Length / (float)_speakingRate);
+            if (Net.InRoom) Net.SendEnvelope(NetGame.Everyone, "npc.voice", who.num + "|" + words, Encode(samples));
+        }
+
+        /// <summary>A voice was promised for these words and couldn't be made: they float as written, for everyone.</summary>
+        void Unvoiced(string words)
+        {
+            Float(words, 0f);
+            if (Net.InRoom) Net.SendEnvelope(NetGame.Everyone, "npc.float", who.num + "|" + words);
+        }
+
+        /// <summary>Their words by their head, for those near enough to hear: over these seconds as a voice says them,
+        /// or (0) as written.</summary>
+        void Float(string words, float seconds)
+        {
+            if (_speech == null || string.IsNullOrWhiteSpace(words)) return;
+            float level = !_placed || Testing ? 1f : Net.HearingOf(Mouth);
+            if (level < Media.Hearing.Faint) return;
+            _speech.Rename(Name);
+            _speech.SayTimed(words, seconds, level < Media.Hearing.Clear);
+        }
+
+        float _voiceFreeAt;      // when what they are saying now ends
+
+        /// <summary>One sentence of what they are saying, when the one before it is over (with a breath between): here,
+        /// and at the same moment for everyone else.</summary>
+        System.Collections.IEnumerator PlayPart(float[] samples, string words, bool breath)
+        {
+            while (Time.unscaledTime < _voiceFreeAt + (breath ? 0.25f : 0f)) yield return null;
+            _voiceFreeAt = Time.unscaledTime + samples.Length / (float)_speakingRate;
+            Aloud(samples, words);
+        }
+
+        /// <summary>floating: also by their head, as written (false when a voice is about to say it: see Float).</summary>
+        void Show(string text, bool floating = true)
         {
             // in the chat feed, as a player's words are: for those near enough to hear (they may be streets away, at home)
             float level = !_placed || Testing ? 1f : Net.HearingOf(Mouth);
             if (level < Media.Hearing.Faint) return;       // not heard here: not shown here
             bool faint = level < Media.Hearing.Clear;
             if (!NetGame.Headless) Net.ChatLine($"{Name}: {text}", faint);
-            if (_speech == null) return;
+            if (!floating || _speech == null) return;
             _speech.Rename(Name);
             _speech.Say(text, faint);
         }

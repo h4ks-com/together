@@ -22,6 +22,8 @@ namespace Together.World
             public string item, look, name; public int index, tries; public Where where; public string[] by; public float chance, off = 0.8f, up;
             /// <summary>In-game days until it has grown back (a day is an hour of real time).</summary>
             public float days = 2; public readonly float[] per = new float[BigLand.Kinds]; public float most, drift = 0.8f, wide = 40f, lo = 0.85f, hi = 1.2f; public bool snow, any, shade, steep;
+            /// <summary>It grows out of a trunk (a low bough): as big as its tree, at its tree's foot, and in a town's orchard too.</summary>
+            public bool limb;
             public bool Lies => look == null;
         }
         /// <summary>One of them in its place. id is the same for everybody.</summary>
@@ -114,7 +116,7 @@ namespace Together.World
             By("pick_feather_owl", null, "owl feather", "wild_beech_b|wild_scotspine|wild_greatoak", 0.025f, 3, s => s.off = 2.4f);
             On("pick_feather_gull", null, "gull feather", "city 10, farm 10, isle 24, wood 10, moor 12, frost 10, dunes 8", 1, s => { s.where = Where.Shore; s.drift = 0.6f; });
             By("pick_antler", null, "shed antler", "wild_beech_a|wild_birch", 0.004f, 6, s => s.off = 3.2f);
-            By("pick_pine_cone", null, "pine cone", "wild_scotspine|wild_spruce_a|wild_isle_pine", 0.05f, 1, s => s.off = 1.8f);
+            By("pick_pine_cone", null, "pine cone", "wild_scotspine|wild_spruce_a|wild_isle_pine|wild_spruce_c", 0.05f, 1, s => s.off = 1.8f);
             By("pick_acorns", null, "acorns", "wild_oak_a|wild_oak_b|wild_greatoak", 0.10f, 1, s => s.off = 2.8f);
             By("pick_wool", null, "tuft of wool", "wild_gorse|wild_hawthorn", 0.035f, 2, s => { s.off = 0.9f; });
 
@@ -123,6 +125,11 @@ namespace Together.World
             On("pick_bead", null, "glass bead", "dunes 9, canyon 5, savanna 4, farm 1, city 1", 3, s => { s.where = Where.Road; s.drift = 0; });
             On("pick_watch", null, "stopped watch", "moor 0.10, marsh 0.06, wood 0.03", 6, s => s.drift = 0);
             On("pick_sock", null, "odd sock", "farm 4, moor 5, wood 4, frost 5, marsh 3, savanna 3, canyon 3, dunes 2, jungle 3, fire 2, isle 3, city 3", 3, s => { s.where = Where.Road; s.drift = 0; s.any = true; });
+            // ---- from the trees of an orchard: a low bough of each, with fruit on it (new sorts always go here, at the end: what was picked is
+            // remembered by a sort's number). off: where the model has its trunk (picks_grow.py, ROOT_Y).
+            By("food_apple", "grow_apple", "apple", "wild_apple", 0.62f, 2, s => { s.off = 0.85f; s.limb = true; });
+            By("food_pear", "grow_pear", "pear", "wild_pear", 0.62f, 2, s => { s.off = 0.85f; s.limb = true; });
+            By("food_plum", "grow_plum", "plums", "wild_plum", 0.62f, 2, s => { s.off = 0.85f; s.limb = true; });
         }
 
         static readonly Dictionary<string, Sort> _by = new Dictionary<string, Sort>();
@@ -183,7 +190,7 @@ namespace Together.World
 
         static Spot[] Place(GroundField F, int ci, int cj)
         {
-            float x0 = BigLand.X0 + ci * Flora.Cell, z0 = BigLand.Z0 + cj * Flora.Cell; int cell = cj * Flora.Cells + ci; var list = new List<Spot>(); var w = new float[BigLand.Kinds];
+            float x0 = BigLand.X0 + ci * Flora.Cell, z0 = BigLand.Z0 + cj * Flora.Cell; int cell = BigLand.CellNo(ci, cj); if (cell < 0) return None; var list = new List<Spot>(); var w = new float[BigLand.Kinds];
             var stand = Flora.In(ci, cj); bool wild = false, coast = false;
             for (int b = 0; b <= 4; b++) for (int a = 0; a <= 4; a++) { float x = x0 + a * Flora.Cell / 4, z = z0 + b * Flora.Cell / 4; if (BigLand.Own(x, z) < 0.5f) wild = true; float y = F.At(x, z); if (y > TownPlan.Sea - 3f && y < TownPlan.Sea + 4f) coast = true; }
             foreach (var s in _all)
@@ -194,6 +201,14 @@ namespace Together.World
                     for (int k = 0; k < stand.Length && k < 512; k++)
                     {
                         var it = stand[k]; var sp = Flora.All[it.kind]; if (Array.IndexOf(s.by, sp.id) < 0 || Flora.Rnd(cell, k, seed) >= s.chance) continue;
+                        if (s.limb)
+                        {
+                            float big = it.Size(sp), out_ = s.off * big, at = Flora.Rnd(cell, k, seed + 1) * 6.2832f; bool ok = false; float lx = 0, lz = 0; var town = TownLays.At(it.at.x, it.at.z);
+                            // (over open ground: not into a wall, across a lane or into a bank)
+                            for (int a = 0; a < 8 && !ok; a++) { float t = at + a * 0.7854f; lx = it.at.x + Mathf.Cos(t) * out_; lz = it.at.z + Mathf.Sin(t) * out_; float ex = it.at.x + Mathf.Cos(t) * out_ * 1.8f, ez = it.at.z + Mathf.Sin(t) * out_ * 1.8f; ok = Mathf.Abs(F.At(ex, ez) - it.at.y) < 0.5f && (town == null ? Dry(lx, lz, F.At(lx, lz)) : town.LaneOut(ex, ez) > 0.3f && !town.Under(ex, ez, 0.4f) && !town.Under(lx, lz, 0.4f)); }
+                            if (ok) list.Add(new Spot { id = Id(cell, s.index, k), sort = (byte)s.index, at = new Vector3(lx, it.at.y + 0.05f, lz), yaw = Mathf.Atan2(lx - it.at.x, lz - it.at.z) * Mathf.Rad2Deg, size = big });
+                            continue;
+                        }
                         // (beside it, on the side where the ground is most level, so it is not under a root or in the air)
                         float r = s.off * (sp.giant ? 1f : it.Size(sp)), turn = Flora.Rnd(cell, k, seed + 1) * 6.2832f, bestRise = 9, bx = 0, bz = 0, by = 0;
                         for (int a = 0; a < 5; a++) { float t = turn + a * 1.2566f, x = it.at.x + Mathf.Cos(t) * r, z = it.at.z + Mathf.Sin(t) * r, y = F.At(x, z), rise = Mathf.Abs(y - F.At(it.at.x, it.at.z)); if (rise < bestRise - 0.05f) { bestRise = rise; bx = x; bz = z; by = y; } }
@@ -218,7 +233,7 @@ namespace Together.World
 
         static bool Dry(float x, float z, float y)
         {
-            if (BigLand.Own(x, z) > 0.32f || BigLand.InTown(x, z, 0.5f) || Shrines.On(x, z) || y < TownPlan.Sea + 0.5f) return false; var lake = BigLand.LakeAt(x, z); if (lake != null && y < lake.y + 0.08f) return false;
+            if (BigLand.Own(x, z) > 0.32f || BigLand.InTown(x, z, 0.5f) || Shrines.On(x, z) || y < TownPlan.Sea + 0.5f || Rail.OnBed(x, y, z, 3.6f)) return false; var lake = BigLand.LakeAt(x, z); if (lake != null && y < lake.y + 0.08f) return false;
             return !BigLand.Lined(x, z) || BigLand.RoadOut(x, z) > 0.4f && BigLand.RiverOut(x, z) > 0.2f && !BigLand.UnderBridge(x, z, 0.5f);
         }
         static float Level(GroundField F, float x, float z) { float ex = F.At(x + 0.5f, z) - F.At(x - 0.5f, z), ez = F.At(x, z + 0.5f) - F.At(x, z - 0.5f); return 1f / Mathf.Sqrt(1f + ex * ex + ez * ez); }
@@ -241,7 +256,7 @@ namespace Together.World
             if (BigLand.Own(x, z) > 0.32f) return false;
             if (s.where == Where.Stream || s.where == Where.Afloat)
             {
-                bool lined = BigLand.Lined(x, z); float river = lined ? BigLand.RiverOut(x, z) : 99f; if (lined && (BigLand.RoadOut(x, z) < 0.5f || BigLand.UnderBridge(x, z, 1f)) || BigLand.InTown(x, z, 1f)) return false;
+                bool lined = BigLand.Lined(x, z); float river = lined ? BigLand.RiverOut(x, z) : 99f; if (lined && (BigLand.RoadOut(x, z) < 0.5f || BigLand.UnderBridge(x, z, 1f)) || BigLand.InTown(x, z, 1f) || Rail.OnBed(x, y, z, 3.6f)) return false;
                 if (s.where == Where.Stream) { if (lake != null ? y < lake.y + 0.04f || y > lake.y + 0.5f : river < 0.1f || river > 2.2f) return false; return y > TownPlan.Sea + 0.5f && Level(F, x, z) > 0.8f; }
                 // (floating, rooted in the shallows)
                 float top; if (lake != null && y < lake.y) top = lake.y; else if (river < 0.3f && BigLand.RiverAt(x, z, out float rs, out _, out _)) top = rs; else return false; if (top - y < 0.05f || top - y > 0.55f || top < TownPlan.Sea + 0.4f) return false; y = top; return true;

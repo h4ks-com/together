@@ -12,7 +12,7 @@ namespace Together.Fly
         int _bad;
         void Say(bool ok, string what) { if (!ok) _bad++; Debug.Log("[BalloonTest] " + (ok ? "ok: " : "WRONG: ") + what); }
 
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)] static void AheadOfBegin() => Together.GameScene.WhenIn(Begin);
         static void Begin()
         {
             if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-tg-balloontest") >= 0) new GameObject("Balloon test").AddComponent<BalloonTest>();

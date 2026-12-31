@@ -93,6 +93,7 @@ namespace Together.Cooking
 
         void Update()
         {
+            using var tookHere = Hitches.Took("kitchen");
             if (Net.NetGame.Headless || State != 2) return;
             // steam from the spout while it boils
             _puffOwed += Time.deltaTime * 3f;
@@ -249,6 +250,7 @@ namespace Together.Cooking
 
         void LateUpdate()
         {
+            using var tookHere = Hitches.Took("kitchen");
             if (_p == null) return;
             if (_head == null && WearAt.TryGetValue(_p.key, out var at))
             {

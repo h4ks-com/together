@@ -117,7 +117,7 @@ namespace Together.Player
         {
             "bed", "sofa", "couch", "kitchen", "counter", "island", "worktop", "hatch", "wallcab", "fridge", "freezer", "cooker", "stove", "oven",
             "wardrobe", "sink", "bath", "bathtub", "toilet", "vanity", "shower", "piano", "fitted", "washer", "bookcase", "cabinet", "cupboard",
-            "chest", "dresser", "pool", "sill", "fireplace", "stairs", "tv",
+            "chest", "dresser", "pool", "sill", "fireplace", "stairs", "tv", "range", "icebox", "mangle",
         };
 
         /// <summary>Too big or too built-in for a hand to move at all (a bed, a sofa, a kitchen island, a wardrobe, the
@@ -263,7 +263,7 @@ namespace Together.Player
                 _quickT += dt;
                 if (!held) _quickKeyStill = false;      // a tap: it stays in the hand until the control is pressed again
                 var touch = _quickWant.transform.position + _quickWant.transform.rotation * _quickTouch;
-                _quickAt = Vector3.Lerp(_quickAt, Within(touch, 0.45f), 1f - Mathf.Exp(-16f * dt));
+                Ease(Within(touch, 0.45f), 4.8f, 1f);
                 _offset = OffsetFor(_quickAt);
                 return _quickAt;
             }
@@ -275,7 +275,7 @@ namespace Together.Player
             if (_quickManual && !wasManual && _heavy) { _dragOffset = _held.transform.position - _lastHand; _dragOffset.y = 0; }
             if (!_quickManual && wasManual)
             {
-                _quickAt = _lastHand;
+                EaseFrom(_lastHand);
                 if (_heavy) _dragRel = transform.InverseTransformPoint(_held.transform.position);
             }
 
@@ -324,9 +324,9 @@ namespace Together.Player
             {
                 _setT += dt;
                 var grip = _setPos + _setRot * (_weight ? _gripLocal : _gripAt);
-                _quickAt = Vector3.Lerp(_quickAt, grip, 1f - Mathf.Exp(-14f * dt));
+                Ease(grip, 4.2f, 1f);
                 _offset = OffsetFor(_quickAt);
-                if (_setT > 0.55f || (_setT > 0.12f && Vector3.Distance(_lastHand, grip) < 0.06f)) SetDown();
+                if (_setT > 0.55f || (_setT > 0.12f && Vector3.Distance(_lastHand, grip) < 0.015f)) SetDown();
                 Mark(false);
                 return _quick ? _quickAt : (Vector3?)null;
             }
@@ -358,7 +358,8 @@ namespace Together.Player
                 var mid = eye + dir * dist - up * _quickLow;
                 want = Within(mid + transform.TransformDirection(_quickGripFromMid), 0.25f);
             }
-            _quickAt = Vector3.Lerp(_quickAt, want, 1f - Mathf.Exp(-14f * dt));
+            // (it passes by a little as I swing round and settles, as a thing does that weighs something)
+            Ease(want, 4.2f, 0.82f);
             _offset = OffsetFor(_quickAt);
             return _quickAt;
         }
@@ -387,7 +388,8 @@ namespace Together.Player
             _useRight = true; _useLeft = false;
             var b = Body;
             var hand = b != null ? b.HandPosition(true) : null;
-            _quickAt = hand ?? Aim(new Vector3(0.2f, -0.45f, 0.15f));
+            EaseFrom(hand ?? Aim(new Vector3(0.2f, -0.45f, 0.15f)));
+            var toMid = p.Bounds.center - touch; _toMid = transform.InverseTransformDirection(toMid.sqrMagnitude > 1e-6f ? toMid.normalized : Vector3.down);
             _quickBegan = Time.time;
             _quickKeyStill = true;
             Debug.Log($"[Take] reaching for {p.key} ({p.label}), {(touch - _me.EyePoint).magnitude:0.00} m away{(near ? "" : " (it comes to the hand)")}");
@@ -431,7 +433,7 @@ namespace Together.Player
             else
             {
                 _hang = 0;      // held firm, as it stood: it goes back down the way it came up
-                _quickGripFromMid = me.InverseTransformDirection(touch - bounds.center);
+                _quickGripFromMid = me.InverseTransformDirection(p.transform.position + p.transform.rotation * _gripAt - bounds.center);
             }
             float big = Mathf.Max(bounds.extents.x, bounds.extents.z);
             _quickDist = Mathf.Clamp(0.42f + big * 0.7f, 0.4f, 0.8f);
@@ -463,6 +465,7 @@ namespace Together.Player
         void Turn(Vector2 by)
         {
             if (_held == null || by.sqrMagnitude < 1e-6f) return;
+            _both = false;      // (turned about in one hand)
             if (_heavy)
             {
                 var b = _held.Bounds;

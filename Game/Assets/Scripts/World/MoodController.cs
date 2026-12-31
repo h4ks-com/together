@@ -80,7 +80,8 @@ namespace Together.World
             if (m != null) ApplyNow(m);
         }
 
-        void Update()
+        void Update() { using (Hitches.Took("light")) Every(); }
+        void Every()
         {
             if (keysEnabled)
             {
@@ -132,6 +133,9 @@ namespace Together.World
             if (_grade != null) _grade.postExposure.Override(m.exposure + Looks.ExposureFor(m.name));
         }
 
+        /// <summary>The colors put on once more (what gets through to the eyes has changed: deep water).</summary>
+        public void Again() { if (Cycling && _live != null) library.ApplyColours(_live); else { var m = library.Find(Current); if (m != null) library.ApplyColours(m); } }
+
         /// <summary>A look's baked light (it can't be mixed: it is the one of whichever look there is most of).</summary>
         void Baked(Mood m)
         {
@@ -155,6 +159,7 @@ namespace Together.World
             Vector3 sun = DayCycle.Sun(min, _sets, _peak), moon = DayCycle.Moon(min, _night.sunDir, _sets, _peak);
             float el = DayCycle.Elevation(sun);
             Color sunCol = (_day.sunColor * _wDay + _dusk.sunColor * _wDusk) / Mathf.Max(1e-4f, _wDay + _wDusk);
+            sunCol = DayCycle.SunTint(sunCol, min);      // (dawn's peach, the gold of late afternoon)
             float moonUp = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.5f, 1f, _wNight));
             if (el > 0f)
             {
@@ -169,7 +174,7 @@ namespace Together.World
             if (!all && !renamed && Time.unscaledTime < _nextMix && DayCycle.TestMinute < 0) return;      // (a test's minute is mixed at once)
             _nextMix = Time.unscaledTime + 0.1f;
             _live.name = name; DayCycle.DawnNow = name == "dusk" && DayCycle.IsDawn(min);
-            _live.Mix(_day, _wDay, _dusk, _wDusk, _night, _wNight);
+            _live.Mix(_day, _wDay, _dusk, _wDusk, _night, _wNight); DayCycle.Tint(_live, min);
             // in the sky: the sun until it is well under, its glow going down with it; then the moon, out of nothing
             if (el > -7f) { _live.sunDir = sun; _live.sunColor = sunCol * Mathf.SmoothStep(0f, 1f, (el + 7f) / 6f); }
             else { _live.sunDir = moon; _live.sunColor = _night.sunColor * Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.15f, 0.9f, _wNight)); }

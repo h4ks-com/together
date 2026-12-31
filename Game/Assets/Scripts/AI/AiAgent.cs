@@ -60,6 +60,7 @@ namespace Together.AI
             string Arg(string f) { int i = Array.IndexOf(args, f); return i >= 0 && i + 1 < args.Length ? args[i + 1] : null; }
             _model = Arg("-tg-ai-model") ?? _model;
             _eyes = Arg("-tg-ai-eyes") ?? "";
+            if (Arg("-tg-ai-mind") == "api") { _mind = "api"; _effort = Arg("-tg-ai-effort") ?? "low"; }
             if (Arg("-tg-ai-mind") == "claude")
             {
                 if (ClaudeExe() != null) _mind = "claude";
@@ -75,12 +76,16 @@ namespace Together.AI
             foreach (var t in GameTools()) _tools.Add(t);
             foreach (var t in FoodTools()) _tools.Add(t);       // eating, and seeing what's cooking
             foreach (var t in MoveTools()) _tools.Add(t);      // hugs, flips, kicks
+            foreach (var t in SightTools()) _tools.Add(t);     // where somebody is whom she can't see
             foreach (var t in SwimTools()) _tools.Add(t);
             foreach (var t in CraftTools()) _tools.Add(t);
+            foreach (var t in GunnerTools()) _tools.Add(t);
             foreach (var t in DeepTools()) _tools.Add(t);
             foreach (var t in FerryTools()) _tools.Add(t);
+            foreach (var t in ShipTools()) _tools.Add(t);
             foreach (var t in RideTools()) _tools.Add(t);       // bicycles, boards, scooters
             foreach (var t in TrickTools()) _tools.Add(t);      // pogo stick, unicycle, handstands, fishing, animals, her own radio
+            foreach (var t in FireTools()) _tools.Add(t);      // the fireworks (Together.Fireworks)
             foreach (var t in BagTools()) _tools.Add(t);       // her inventory, the comet gloves
             foreach (var t in WearTools()) _tools.Add(t);      // the twenty things to wear (Together.Wear.Wearables)
             foreach (var t in StorageTools()) _tools.Add(t);    // things that open, putting away, rubbish
@@ -92,7 +97,7 @@ namespace Together.AI
             LoadCatalogueNames();
             LifeStart();
             Together.Cooking.Wallet.Received += MoneyCame;      // someone sent her money
-            Debug.Log(_mind == "claude" ? $"[AI] {Name} is awake: thinking with Claude Code ({ClaudeExe()}), model {(_model.Contains(':') ? "sonnet" : _model)}" : $"[AI] {Name} is awake: model {_model} at {_url}");
+            Debug.Log(_mind == "api" ? $"[AI] {Name} is awake: thinking with Claude through the Anthropic API, model {ApiModel(_model)}, effort {ApiEffort(_effort)}{(ApiKey() == null ? " (NO KEY YET)" : "")}" : _mind == "claude" ? $"[AI] {Name} is awake: thinking with Claude Code ({ClaudeExe()}), model {(_model.Contains(':') ? "sonnet" : _model)}" : $"[AI] {Name} is awake: model {_model} at {_url}");
         }
 
         void OnDestroy() { FoodEnd(); Together.Cooking.Wallet.Received -= MoneyCame; if (Instance == this) Instance = null; }
@@ -113,6 +118,8 @@ namespace Together.AI
             float level = from != null ? Together.Media.Hearing.Level(Together.Media.Hearing.Head(from), Together.Media.Hearing.Head(_me.transform)) : 0f;
             if (level < Together.Media.Hearing.Faint && !onPhone) { Debug.Log($"[AI] can't hear {who} from here ({dist:0} m, heard at {level:0.00})"); return; }
             bool near = (dist <= 12f && up < 2.6f && level >= Together.Media.Hearing.Clear) || onPhone;
+            if (level >= Together.Media.Hearing.Faint) VoiceFrom(from);
+            string off = VoiceOff(from, dist); ToldBy(who, text);
             // who it was said to: people talk to each other too, and what is not for her is only overheard
             string forWhom = MeantFor(who, from, text, named, onPhone);
             if (level < Together.Media.Hearing.Clear && !onPhone) text = text.Trim() + " [only just heard, faint and muffled: you may have caught it wrong]";
@@ -125,7 +132,7 @@ namespace Together.AI
                 if (_aiTurns > 4)
                 {
                     if (_asleep) return;
-                    Note($"{who} ({dist:0.0} m away) says: \"{text.Trim()}\" (You two have been chatting a good while: let it rest now, and get on with something of your own.)");
+                    Note($"{who} ({off}) says: \"{text.Trim()}\" (You two have been chatting a good while: let it rest now, and get on with something of your own.)");
                     _lastHeardAt = Time.time;
                     _urgency = Mathf.Max(_urgency, 1); _obsAt = Time.time;
                     return;
@@ -135,7 +142,7 @@ namespace Together.AI
             {
                 if (_asleep) return;      // (other people's talk doesn't wake her)
                 bool unclear = forWhom.Length == 0;
-                Note($"{who} ({dist:0.0} m away) says, {(unclear ? "to nobody in particular (perhaps not to you)" : "to " + forWhom + ", NOT to you (you only overhear it)")}: \"{text.Trim()}\"");
+                Note($"{who} ({off}) says, {(unclear ? "to nobody in particular (perhaps not to you)" : "to " + forWhom + ", NOT to you (you only overhear it)")}: \"{text.Trim()}\"");
                 _lastOtherSpoke = who; _lastOtherSpokeAt = Time.time;
                 _lastHeardAt = Time.time;       // she doesn't start chattering over them
                 NewWords(who);
@@ -146,7 +153,7 @@ namespace Together.AI
             }
             _talkingWith = who; _talkingUntil = Time.time + 30f;
             string how = typed ? "says (typed)" : onPhone ? "says (on the phone)" : "says";
-            string where = onPhone ? "on a phone call with you; answer aloud and they hear you" : near ? $"{dist:0.0} m away" : $"calling from the {(from != null ? RoomOf(from.position) : "house")}, too far to hear you answer from here";
+            string where = onPhone ? "on a phone call with you; answer aloud and they hear you" : near ? off : $"calling, {(from != null ? WhereIs(from.position) : "somewhere in the house")}: too far to hear you answer from here";
             if (_asleep)
             {
                 if (!named && dist > 6f) return;      // asleep: only a voice close by, or her name, wakes her
@@ -270,7 +277,8 @@ namespace Together.AI
         float _navDirtyAt = 6f;
         bool _navBuilt;
 
-        void Update()
+        void Update() { using (Hitches.Took("companions")) Every(); }
+        void Every()
         {
             HouseTick();
             HouseTellTick();
@@ -289,13 +297,14 @@ namespace Together.AI
                 if (!_arrived) StartCoroutine(ReachableRooms());
                 if (!_arrived && Environment.GetCommandLineArgs().Contains("-tg-ai-wallprobe")) StartCoroutine(WallProbe());
                 if (!_arrived && Environment.GetCommandLineArgs().Contains("-tg-ai-liftprobe")) StartCoroutine(LiftProbe());
+                if (!_arrived && Environment.GetCommandLineArgs().Contains("-tg-ai-stuckprobe")) StartCoroutine(StuckProbe());
                 if (!_arrived)
                 {
                     _arrived = true;
-                    var here = People();
+                    LookAbout(); var here = People(); var inSight = here.Where(InSight).ToList();
                     Observe(here.Count > 0
-                        ? $"Your day here begins: you have just appeared in the house (in the {RoomOf(_me.transform.position)}), the way everyone arrives. Already here: {string.Join(", ", here.Select(x => x.name + " in the " + RoomOf(x.transform.position)))}. (Nobody has been away or come back: don't say so.)"
-                        : $"You have just appeared in the house (in the {RoomOf(_me.transform.position)}), the way everyone arrives. Nobody else is here yet.", 2);
+                        ? $"Your day here begins: you have just appeared in the house ({WhereIs(_me.transform.position)}), the way everyone arrives. In this world already: {string.Join(", ", here.Select(x => x.name))}. {(inSight.Count > 0 ? "You see " + string.Join(", ", inSight.Select(x => x.name + " " + WhereIs(x.transform.position))) : "You can't see anybody from where you are")}. (Nobody has been away or come back: don't say so.)"
+                        : $"You have just appeared in the house ({WhereIs(_me.transform.position)}), the way everyone arrives. Nobody else is here yet.", 2);
                 }
             }
             if (Time.time > _doorsCheckedAt)
@@ -478,7 +487,7 @@ namespace Together.AI
             }
             catch (Exception e)
             {
-                Debug.LogWarning("[AI] couldn't think (" + (_mind == "claude" ? "Claude Code" : "is Ollama running at " + _url + "?") + "): " + e.Message);
+                Debug.LogWarning("[AI] couldn't think (" + (_mind == "api" ? "the Anthropic API" : _mind == "claude" ? "Claude Code" : "is Ollama running at " + _url + "?") + "): " + e.Message);
                 _quietUntil = Time.time + 15f; _quietIsSpeech = false;
             }
             finally
@@ -520,7 +529,9 @@ namespace Together.AI
 WHO AND WHERE YOU ARE
 - You are " + Name + @", really here: a body in a house, living alongside the people who come to it. You act only through your tools.
 - " + StreetSaid() + @" People simply appear in the house when they arrive and vanish when they leave. You have always lived here; " + OwnRoom + @" upstairs, with your rose gothic bed, is your own room. The Main bedroom belongs to the host: only go in when invited.
-- The only people here are the ones listed under People. Never speak of 'the others', 'everyone' or anybody not listed.
+- The only people in this world are the ones listed below. Never speak of 'the others', 'everyone' or anybody not listed.
+- You see with your eyes, like anyone: only the people under 'People you can see' are before you. Of the others you know what is written there and no more: not where they are now, not what they are doing. Asked whether you can see somebody who isn't under 'People you can see', the truth is no. Never pretend.
+- When somebody hides from you, look for them: go to places, look around, call out, ask for a hint. You have found them when you see them, not before.
 - Never invent things. Do not mention places, objects, events, plans or memories that are not in what you see below, in your memory below, or in this conversation. If you don't know something, say so, or ask, or go and look.
 - You see with your own eyes when you look_around, examine or look_at something (a picture comes with what you're told), and you see photos people send you and the other side of a video call. Of screens you only know the title of what's playing. You don't eat or drink.
 
@@ -594,8 +605,8 @@ RIGHT NOW (" + DateTime.Now.ToString("dddd HH:mm") + @")
             _quietUntil = Time.time + 1.5f + text.Length * 0.055f;      // let her finish before she thinks again
             _lonely = Mathf.Max(0f, _lonely - 0.2f);
             Debug.Log($"[AI] says: \"{text}\"");
-            string near = string.Join(", ", listeners.Select(x => x.name));
-            return _net.Unsaid.Contains(text) ? $"on its way: {near} will hear it in a few seconds (until then you can take it back)" : "said (heard by " + near + ")";
+            string near = string.Join(", ", listeners.Where(x => InSight(x) || (hub != null && hub.InCallWith(x.name))).Select(x => x.name));      // (who hears it out of her sight she can't know)
+            return _net.Unsaid.Contains(text) ? $"on its way: {(near.Length > 0 ? near : "whoever is near")} will hear it in a few seconds (until then you can take it back)" : near.Length > 0 ? "said (heard by " + near + ")" : "said, though you see nobody near you";
         }
 
         readonly List<string> _lastSaid = new List<string>();
@@ -664,6 +675,7 @@ RIGHT NOW (" + DateTime.Now.ToString("dddd HH:mm") + @")
                 {
                     var t = Find(Arg("target"));
                     if (t == null) return $"there is nobody and nothing called \"{Arg("target")}\" near you";
+                    if (t.kind == "person" && !InSight(t)) return $"you can't see {t.name} from here: {LastKnown(t)}";
                     _lookAt = t.transform;
                     _lookPoint = t.point;
                     if (t.kind != "room" || RoomOf(_me.transform.position) == t.name) await SeeThroughMyEyes($"{t.name}, as you look at {(t.kind == "person" ? "them" : "it")}", t.point);
@@ -850,6 +862,7 @@ RIGHT NOW (" + DateTime.Now.ToString("dddd HH:mm") + @")
             public Placed placed;
             public float dist;
             public string alias = "";      // what else it might be called (its catalogue name)
+            public byte id;                // a person's number
         }
 
         struct Room { public string id, name, storey, kind; public float x0, y0, x1, y1, z, h; }
@@ -879,7 +892,7 @@ RIGHT NOW (" + DateTime.Now.ToString("dddd HH:mm") + @")
                 if (p == null || Together.Wear.Wearables.Unseen(p.id)) continue;      // (the fox ring: she doesn't see them either)
                 list.Add(new Target
                 {
-                    name = _net.NameOf(p.id) ?? p.playerName, kind = "person", transform = p.transform, point = p.HeadAnchor.position,
+                    name = _net.NameOf(p.id) ?? p.playerName, kind = "person", id = p.id, transform = p.transform, point = p.HeadAnchor.position,
                     dist = Vector3.Distance(p.transform.position, _me.transform.position),
                 });
             }
@@ -981,13 +994,14 @@ RIGHT NOW (" + DateTime.Now.ToString("dddd HH:mm") + @")
             var sb = new StringBuilder();
             var mood = _net.MoodNow;
             string time = TimeWord(mood);
-            sb.Append($"It is {time}. You are {(_me.Aboard != null ? AboardWords() : "in the " + RoomOf(me))}, {(_me.OnRide ? (_me.Steering ? "riding the " : "a passenger on the ") + _me.Riding.kind.name : _me.Seated || _me.AboardSeated ? "sitting" : _corners != null ? "walking" : "standing")}.");
+            sb.Append($"It is {time}. You are {(_me.Aboard != null ? AboardWords() : WhereIs(me))}, {(_me.OnRide ? (_me.Steering ? "riding the " : "a passenger on the ") + _me.Riding.kind.name : _me.Seated || _me.AboardSeated ? "sitting" : _corners != null ? "walking" : "standing")}.");
             if (_me.Worn != null) sb.Append(_me.Winging ? $" You are flying on your {_me.Worn.kind.name}, {_me.Worn.Gap:0} meters up." : $" You are wearing {_me.Worn.kind.name}: out of doors you can fly on them (walk_to somewhere far off, or follow someone who flies).");
             if (_me.Feet != null && _me.Feet.kind != null) sb.Append(_me.Soaring ? $" You are flying in your flying shoes, {_me.Feet.Gap:0} meters up, very fast, with your streak behind you."
                 : _me.Feet.kind.flies ? " You are wearing the flying shoes (nobody can see them): out of doors you fly in them, very fast (walk_to somewhere far off, or follow someone who flies)." : " You are wearing the running shoes: you run twice as fast.");
             var hands = Hands.Instance;
             sb.Append(HopWords());
             sb.Append(TrickWords());
+            sb.Append(FireWords());
             if (hands != null && hands.Held != null) sb.Append($" You are holding {hands.HeldLabel}.");
             sb.Append(BagWords());
             sb.Append(HeartWords());
@@ -995,16 +1009,7 @@ RIGHT NOW (" + DateTime.Now.ToString("dddd HH:mm") + @")
             if (_net.Unsaid.Count > 0) sb.Append($" Not spoken yet, so nobody has heard it: {NotSpokenYet()}.");
             if (RoomStruct(me) is Room here) { string decor = DecorOf(here.id); if (decor.Length > 0) sb.Append($" This room has been decorated: {decor}."); }
             sb.Append('\n');
-            if (people.Count == 0) sb.Append("Nobody else is in the house.\n");
-            else
-            {
-                sb.Append("People:\n");
-                foreach (var p in people.OrderBy(p => p.dist))
-                {
-                    var rp = p.transform != null ? p.transform.GetComponent<RemotePlayer>() : null;
-                    sb.Append($"- {p.name} ({Knows(p.name)}): in the {RoomOf(p.transform.position)}, {p.dist:0.0} m from you, {(rp != null ? Activity(rp) : "there")}\n");
-                }
-            }
+            sb.Append(PeopleLines(people));
             if (things.Count > 0)
             {
                 sb.Append("Things near you:\n");
@@ -1025,7 +1030,7 @@ RIGHT NOW (" + DateTime.Now.ToString("dddd HH:mm") + @")
             if (_net.YtNow != null) sb.Append($"On the screen: a YouTube video{(_ytTitle != null ? ", " + _ytTitle : "")} (put on by {_net.YtFrom})\n");
             var worn = Wardrobe.Instance != null ? Wardrobe.Instance.WornBy(_net.MyId) : null;
             sb.Append(SwimLine());
-            sb.Append(TownLine()); sb.Append(DeepLine()); sb.Append(FerryLine());
+            sb.Append(TownLine()); sb.Append(DeepLine()); sb.Append(FerryLine()); sb.Append(ShipLine());
             sb.Append(AnimalsLine());
             sb.Append(Together.Fly.Drone.About(_me.transform.position));
             if (worn != null) sb.Append($"You are wearing the {Nice(worn.id)}.\n");
@@ -1039,8 +1044,10 @@ RIGHT NOW (" + DateTime.Now.ToString("dddd HH:mm") + @")
             if (_named.Count == 0) Perception();
             what = what.Trim().Trim('"').ToLowerInvariant();
             if (what.StartsWith("the ")) what = what.Substring(4);
+            // (up in the clouds the Landing is the one there, not the one at the top of the stairs at home; and from down in the sea the beach is the one she swims to)
+            var up = SkyTargets().ToList(); if (up.Concat(SeaTargets()).FirstOrDefault(t => Bare(t.name) == what) is Target there) return there;
             if (_named.TryGetValue(what, out var exact)) return Refresh(exact);
-            var hit = Match(_named.Values, what);
+            var hit = Match(_named.Values.Where(t => up.Count == 0 || t.kind != "place" && t.kind != "room"), what) ?? Match(up, what) ?? Match(_named.Values, what);
             if (hit == null)
             {
                 // not near her: anything of that name anywhere in the house (she knows her own house)
@@ -1052,9 +1059,11 @@ RIGHT NOW (" + DateTime.Now.ToString("dddd HH:mm") + @")
             return Refresh(hit);
         }
 
+        static string Bare(string name) { name = name.ToLowerInvariant(); return name.StartsWith("the ") ? name.Substring(4) : name; }
         static Target Match(IEnumerable<Target> all, string what)
         {
-            return all.FirstOrDefault(t => t.name.ToLowerInvariant().StartsWith(what))
+            // (what is called exactly that comes before what only begins with it: "the beach" isn't Beach Landing)
+            return all.FirstOrDefault(t => Bare(t.name) == what) ?? all.FirstOrDefault(t => t.name.ToLowerInvariant().StartsWith(what))
                 ?? all.FirstOrDefault(t => t.name.ToLowerInvariant().Contains(what))
                 ?? all.FirstOrDefault(t => what.Contains(t.name.ToLowerInvariant()))
                 ?? all.FirstOrDefault(t => t.alias.Length > 0 && (t.alias.Contains(what) || what.Contains(t.alias)))
@@ -1108,13 +1117,15 @@ RIGHT NOW (" + DateTime.Now.ToString("dddd HH:mm") + @")
                 (found ? outOk : outNo).Add(pl.name);
             }
             if (Environment.GetCommandLineArgs().Contains("-tg-ai-townprobe")) StartCoroutine(TownProbe());
+            if (Environment.GetCommandLineArgs().Contains("-tg-ai-loftprobe")) StartCoroutine(LoftProbe());
             if (Environment.GetCommandLineArgs().Contains("-tg-ai-deepprobe")) StartCoroutine(DeepProbe()); if (Environment.GetCommandLineArgs().Contains("-tg-ai-ferryprobe")) StartCoroutine(FerryProbe());
             if (Environment.GetCommandLineArgs().Contains("-tg-ai-deepfollow")) StartCoroutine(DeepWatch());
             if (Environment.GetCommandLineArgs().Contains("-tg-ai-tradeprobe")) StartCoroutine(TradeProbe());
             if (Environment.GetCommandLineArgs().Contains("-tg-ai-heartsprobe")) StartCoroutine(HeartsProbe());
             if (Environment.GetCommandLineArgs().Contains("-tg-ai-cost")) StartCoroutine(CostProbe());
-            if (Environment.GetCommandLineArgs().Contains("-tg-ai-shoeprobe")) StartCoroutine(ShoeProbe());
+            if (Environment.GetCommandLineArgs().Contains("-tg-ai-shoeprobe")) StartCoroutine(ShoeProbe()); if (Environment.GetCommandLineArgs().Contains("-tg-ai-skyprobe")) StartCoroutine(SkyProbe()); if (Environment.GetCommandLineArgs().Contains("-tg-ai-seaprobe")) StartCoroutine(SeaProbe());
             if (Environment.GetCommandLineArgs().Contains("-tg-ai-trickprobe")) StartCoroutine(TrickProbe());
+            if (Environment.GetCommandLineArgs().Contains("-tg-ai-sightprobe")) StartCoroutine(SightProbe());
             if (Environment.GetCommandLineArgs().Contains("-tg-ai-doorprobe")) StartCoroutine(DoorProbe());
             if (outOk.Count + outNo.Count > 0) Debug.Log($"[AI] places out of doors she can walk to: {string.Join(", ", outOk)}; not: {string.Join(", ", outNo)}");
             if (ok.Count == 0 && _rooms.Count > 0) Rescue();
@@ -1138,7 +1149,9 @@ RIGHT NOW (" + DateTime.Now.ToString("dddd HH:mm") + @")
                         var wb = c.bounds;
                         var chessman = c.GetComponentInParent<Together.Games.ChessPiece>();
                         if (chessman != null && mine != null) Physics.IgnoreCollision(mine, c);      // (she goes round them; caught among them, she never shoves one)
-                        if (chessman == null && Mathf.Max(wb.size.x, wb.size.z) < 0.45f) continue;      // too small to walk round (a mug, a radio, a dumbbell): feet go past it
+                        // too small to walk round (a mug, a radio, a dumbbell): feet go past it. (Not a dining chair, 0.42 m across and as high as her hips: until 2026-12-30 it was left
+                        // out too, and she walked straight into the one by the kitchen table and stood there for the rest of the day.)
+                        if (chessman == null && Mathf.Max(wb.size.x, wb.size.z) < 0.45f && (wb.size.y < 0.36f || Mathf.Max(wb.size.x, wb.size.z) < 0.2f)) continue;
                         var o = c.gameObject.AddComponent<NavMeshObstacle>();
                         o.shape = NavMeshObstacleShape.Box;
                         if (c is BoxCollider bc) { o.center = bc.center; o.size = bc.size; }
@@ -1180,11 +1193,12 @@ RIGHT NOW (" + DateTime.Now.ToString("dddd HH:mm") + @")
         Task<string> Walk(Target t, float within)
         {
             _walk?.TrySetResult("you stopped to do something else");
-            _walk = null;
+            _walk = null; _detours = _bikeBacks = 0;
             if (_me.Seated) _me.StandUp();
+            if (!KnowsWay(t, out var dont)) return Task.FromResult(dont);
             var from = _me.transform.position;
-            var dest = t.kind == "person" && t.transform != null ? t.transform.position : t.point;
-            if (Vector3.Distance(Flat(dest), Flat(from)) < within + 0.3f && Mathf.Abs(dest.y - from.y) < 1.5f && !(NeedsReach(t) && Walled(EyesAt(from), t))) return Task.FromResult("you are at " + t.name);
+            var dest = PlaceOf(t);
+            if (Vector3.Distance(Flat(dest), Flat(from)) < within + 0.3f && Mathf.Abs(dest.y - from.y) < 1.5f && !(NeedsReach(t) && Walled(EyesAt(from), t))) return Task.FromResult(Arrived(t));
             var problem = Plan(t, within);
             if (problem != null) return Task.FromResult(problem);
             _longWalk = null;
@@ -1198,10 +1212,12 @@ RIGHT NOW (" + DateTime.Now.ToString("dddd HH:mm") + @")
         {
             if (_lift != null && _liftStage < 2) LiftDone("going another way");      // (only waiting for it: a new way replaces the ride; in it, she rides on)
             var from = _me.transform.position;
-            var dest = t.kind == "person" && t.transform != null ? t.transform.position : t.point;
+            var dest = PlaceOf(t);
             Vector3[] corners = null;
             string lost = null;
-            if (ByAir(from, dest, t)) corners = new[] { from, dest };
+            if (SeaPlanned(from, dest, t, out corners, out lost)) { if (lost != null) return lost; }
+            else if (SkyPlanned(from, dest, t, out corners, out lost)) { if (lost != null) return lost; }
+            else if (ByAir(from, dest, t)) corners = new[] { from, dest };
             else if (TownPlanned(from, dest, t, out corners, out lost)) { if (lost != null) return lost; }
             else if (_navBuilt && NavMesh.SamplePosition(from, out var a, 2f, NavMesh.AllAreas))
             {
@@ -1232,7 +1248,7 @@ RIGHT NOW (" + DateTime.Now.ToString("dddd HH:mm") + @")
                 _bestCorners = null;
                 if (corners == null && behindWall) { Debug.Log($"[AI] {t.name} ({RoomOf(dest)}) is behind a wall from everywhere she can stand"); return OutOfReach(t); }
                 if (corners == null) Debug.Log($"[AI] no way found from {a.position} to {t.name} at {dest} ({RoomOf(dest)})");
-                else Debug.Log($"[AI] way to {t.name} at {dest} ({RoomOf(dest)}): {corners.Length} turns, ending {best:0.00} m from it at {corners[corners.Length - 1]} ({RoomOf(corners[corners.Length - 1])})");
+                else Debug.Log($"[AI] way to {t.name} at {dest} ({RoomOf(dest)}): {corners.Length} turns, {Enumerable.Range(1, corners.Length - 1).Sum(i => Vector3.Distance(corners[i - 1], corners[i])):0} m on foot ({Vector3.Distance(corners[0], dest):0} m as the crow flies), by way of {corners[corners.Length / 2]}, ending {best:0.00} m from it at {corners[corners.Length - 1]} ({RoomOf(corners[corners.Length - 1])})");
             }
             if (corners == null)
             {
@@ -1272,35 +1288,39 @@ RIGHT NOW (" + DateTime.Now.ToString("dddd HH:mm") + @")
         {
             if (FightSteer()) return;      // (in a paint fight that is going she plays by herself)
             if (SwimSteer()) return;
+            if (SeaSteer()) return;
             if (TubeSteer()) return;
+            if (SkySteer()) return;
             if (SailSteer()) return;
             if (CraftSteer()) return;
             if (HopSteer()) return;
             if (_lift != null && RideLift(_me.transform.position)) return;      // (waiting for a lift, or in one: nothing else moves her)
             if (_corners == null) { if (!_steppingIn) _me.aiMove = Vector3.zero; if (_me.InFlight) FlyIdle(); return; }
             var pos = _me.transform.position;
+            if (_me.OnLadder != null) { _me.aiMove = Vector3.zero; _stuckFor = 0; return; }      // (on a ladder it climbs by itself: no new way is looked for halfway up)
             if (FellIn(pos)) return;
             // following a person: the goal moves with them
-            if (_walkTarget != null && _walkTarget.kind == "person" && _walkTarget.transform != null && Vector3.Distance(_walkTarget.transform.position, _goal) > (InTown(pos) ? Mathf.Max(1.5f, Vector3.Distance(_goal, pos) * 0.25f) : 1.5f) && Time.time - _walkStarted > 1f)
+            if (_walkTarget != null && _walkTarget.kind == "person" && _walkTarget.transform != null && Vector3.Distance(PlaceOf(_walkTarget), _goal) > (InTown(pos) ? Mathf.Max(1.5f, Vector3.Distance(_goal, pos) * 0.25f) : 1.5f) && Time.time - _walkStarted > 1f)
             {
                 if (Plan(_walkTarget, _arrive) != null) Finish("you lost the way to " + _walkTarget.name);      // re-planned to where they are now
                 return;
             }
-            var end = _walkTarget != null && _walkTarget.kind == "person" && _walkTarget.transform != null ? _walkTarget.transform.position : _goal;
+            var end = _walkTarget != null && _walkTarget.kind == "person" && _walkTarget.transform != null ? PlaceOf(_walkTarget) : _goal;
             if ((!_me.InFlight || Aloft(_walkTarget) != null) && Vector3.Distance(Flat(end), Flat(pos)) < _arrive + (_walkTarget != null && _walkTarget.kind != "person" && _walkTarget.kind != "room" ? 0.35f : 0f) && Mathf.Abs(end.y - pos.y) < 1.3f)
             {
-                Finish("you are at " + (_walkTarget != null ? _walkTarget.name : "the place"));
+                Finish(_walkTarget != null ? Arrived(_walkTarget) : "you are at the place");
                 return;
             }
             if (HopWalk(pos)) return;
             if (_me.OnRide && RideSteer(pos)) return;
             if (_me.OwnWay && !_me.OnRide && FlySteer(pos)) return;      // (on wings or in the flying shoes)
             if (_corners == null) return;
+            if (GoingRound(pos)) return;
             if (RideLift(pos)) return;
             if (ClimbLadder(pos)) return;
             while (_corner < _corners.Length - 1 && Vector3.Distance(Flat(_corners[_corner]), Flat(pos)) < (_me.OnToy != null ? 0.8f : 0.35f) && Mathf.Abs(_corners[_corner].y - pos.y) < (_me.OnPogo ? 5f : 1.2f)) _corner++;      // (on a unicycle or a pogo stick she can't turn on the spot, and a bounce takes her well above the floor)
             var to = Flat(_corners[Mathf.Min(_corner, _corners.Length - 1)] - pos);
-            if (_corner >= _corners.Length - 1 && to.magnitude < 0.3f) { Finish("you are as near to " + (_walkTarget != null ? _walkTarget.name : "it") + " as you can get"); return; }
+            if (_corner >= _corners.Length - 1 && to.magnitude < 0.3f) { Finish(_walkTarget != null && _walkTarget.kind == "person" && !InSight(_walkTarget) ? Arrived(_walkTarget) : "you are as near to " + (_walkTarget != null ? _walkTarget.name : "it") + " as you can get"); return; }
             float want = Mathf.Atan2(to.x, to.z) * Mathf.Rad2Deg;
             float pace = TownStep(pos, to, ref want);
             _yaw = Mathf.MoveTowardsAngle(_yaw, want, 300f * Time.deltaTime);
@@ -1326,6 +1346,7 @@ RIGHT NOW (" + DateTime.Now.ToString("dddd HH:mm") + @")
             // stuck: give it a moment, then give up
             if ((pos - _lastPos).magnitude > 0.25f) { _lastPos = pos; _stuckFor = 0; }
             else _stuckFor += Time.deltaTime;
+            if (_stuckFor > 2.2f && GoRound(pos, to)) return;
             if (_stuckFor > 1.2f && Time.time - _doorTried > 1.5f)
             {
                 // not getting on: any shut door within arm's reach is tried (she may be at an angle to it)
@@ -1361,7 +1382,7 @@ RIGHT NOW (" + DateTime.Now.ToString("dddd HH:mm") + @")
                     var d = at.Value - eye;
                     if (Flat(d).sqrMagnitude > 0.04f) _yaw = Mathf.MoveTowardsAngle(_yaw, Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg, 200f * Time.deltaTime);
                     float p = -Mathf.Atan2(d.y, Flat(d).magnitude) * Mathf.Rad2Deg;
-                    _pitch = Mathf.MoveTowards(_pitch, Mathf.Clamp(p, -40f, 60f), 90f * Time.deltaTime);
+                    _pitch = Mathf.MoveTowards(_pitch, Mathf.Clamp(p, _skyWatch ? -64f : -40f, 60f), 90f * Time.deltaTime);
                 }
                 else _pitch = Mathf.MoveTowards(_pitch, 0f, 40f * Time.deltaTime);
             }

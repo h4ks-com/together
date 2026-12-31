@@ -25,7 +25,7 @@ namespace Together.Games
         bool _wasGuest;
         static float _saveAt = -1;
 
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)] static void AheadOfBoot() => Together.GameScene.WhenIn(Boot);
         static void Boot()
         {
             if (Instance != null) return;
@@ -62,7 +62,7 @@ namespace Together.Games
         public static void Attach(GameObject go, string catalogueId)
         {
             string id = GunSpec.BaseId(catalogueId);
-            Glow.Attach(go, id);      // lamps and fires that light the room
+            Glow.Attach(go, id); Together.World.LampLights.Attach(go, id);      // lamps and fires that light the room
             if (id == "pool_table") { if (go.GetComponent<PoolTable>() == null) go.AddComponent<PoolTable>(); return; }
             if (Together.Animals.FishTank.Kinds.ContainsKey(id)) { Together.Animals.FishTank.Attach(go, id); return; }
             if (id == "fishing_rod") { if (go.GetComponent<Tool>() == null) go.AddComponent<Tool>().rod = true; return; }
@@ -76,8 +76,9 @@ namespace Together.Games
             if (id == "disco_ball") { if (go.GetComponent<DiscoBall>() == null) go.AddComponent<DiscoBall>(); return; }
             if (id == "smoke_machine") { if (go.GetComponent<SmokeMachine>() == null) go.AddComponent<SmokeMachine>(); return; }
             if (id == "laser_machine") { if (go.GetComponent<LaserMachine>() == null) go.AddComponent<LaserMachine>(); return; }
+            if (Together.Fireworks.FireThings.Attach(go, id)) return;
             if (id == "hot_tub") Together.World.Seats.TubBench(go);      // somewhere to sit, under the water
-            if (id == "bathtub_clawfoot" || id == "shower_cubicle" || id == "hot_tub") { if (go.GetComponent<Washer>() == null) go.AddComponent<Washer>(); return; }
+            if (id.StartsWith("bathtub") || id == "shower_cubicle" || id == "hot_tub") { if (go.GetComponent<Washer>() == null) go.AddComponent<Washer>(); return; }
         }
 
         /// <summary>The host has just built this (it's new to the house): a rack gets its cues or guns, a chess board its pieces.</summary>
@@ -105,6 +106,7 @@ namespace Together.Games
 
         void Update()
         {
+            using var tookHere = Hitches.Took("games");
             if (_net == null && NetGame.Instance != null)
             {
                 _net = NetGame.Instance;
@@ -344,7 +346,7 @@ namespace Together.Games
         static void Save()
         {
             if (!HouseLayout.SaveEnabled) return;
-            try
+            using var savingHere = Hitches.Took("saving", "the games"); try
             {
                 File.WriteAllBytes(MessPath, Mess.Pack(false));
                 File.WriteAllText(StatePath, Extras().ToString());

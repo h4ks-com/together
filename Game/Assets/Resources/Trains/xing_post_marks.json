@@ -1,0 +1,79 @@
+{
+ "name": "xing_post",
+ "axes": "Blender: +y along the tracks, +x right, +z up. Unity after import: (x, z, y), +z along the tracks.",
+ "origin": "on the ground under its hinge",
+ "triangles": 1328,
+ "triangles_mid": 496,
+ "bounds": [
+  [
+   -0.25,
+   -0.21,
+   -0.35
+  ],
+  [
+   0.25,
+   0.21,
+   1.062
+  ]
+ ],
+ "size": [
+  0.5,
+  0.42,
+  1.412
+ ],
+ "parts": {
+  "xing_post_body": {
+   "origin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "parent": null,
+   "triangles": 1328
+  }
+ },
+ "marks": {
+  "arm": {
+   "at": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "yaw": 0,
+   "parent": null
+  }
+ },
+ "materials": {
+  "station_iron": {
+   "color": "#3A2E3C",
+   "rough": 0.5,
+   "metal": 0,
+   "glow": 0
+  },
+  "station_stone": {
+   "color": "#C9B394",
+   "rough": 0.85,
+   "metal": 0,
+   "glow": 0
+  },
+  "station_white": {
+   "color": "#F7F1E4",
+   "rough": 0.6,
+   "metal": 0,
+   "glow": 0
+  }
+ },
+ "colliders": [
+  [
+   -0.152,
+   -0.112,
+   0,
+   0.152,
+   0.112,
+   1.06
+  ]
+ ],
+ "part_colliders": {},
+ "ramps": [],
+ "note": "mark arm: the hinge. Put xing_arm there; it turns about the line along y (Unity z)."
+}

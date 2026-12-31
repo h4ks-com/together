@@ -52,10 +52,11 @@ namespace Together.World
             float t0 = Time.realtimeSinceStartup; while ((!Town.Town.Ready || !Ground.HasBig || DeepRoad.One == null) && Time.realtimeSinceStartup - t0 < 300) yield return null; yield return new WaitForSeconds(2); var road = DeepRoad.One;
             if (road == null) { Say(false, "the line is not there"); Log("done: WRONG"); yield break; }
             Say(road.houses.Count == 11 && road.trains.Count == Deep.Services.Sum(v => v.trains), $"{road.houses.Count} stations, {road.trains.Count} trains, " + string.Join("; ", road.routes.Select(r => $"{r.id}: {string.Join(", ", r.stops.Select(q => q.name))} ({r.length / 1000:0.0} km in {r.Period / 60:0.0} min)")));
+            if (Has("-tg-cross") || !Has("-tg-seen") && !Has("-tg-pets") && !Has("-tg-ride")) yield return Cross(); if (Has("-tg-cross")) { Log($"done: {_good} right, {_bad} wrong"); yield break; }
             if (Has("-tg-pets")) { yield return PetsRide(); Log($"done: {_good} right, {_bad} wrong"); yield break; }
             if (!Has("-tg-seen")) { Timetable(road); yield return null; Off(road); yield return Way(road); } if (!Has("-tg-seen") && !Has("-tg-ride")) { yield return Halls(road); yield return LiftRide(road, "halfway"); yield return LiftRide(road, "kello"); }
             if (!Has("-tg-seen")) { yield return Journey(road); yield return OnTheRails(road); yield return Back(); }
-            else { if (!Has("-tg-sheet")) yield return Holes(road); yield return Sheet(road); }
+            else { if (Has("-tg-door")) ShrineLife.TestOn = true; if (!Has("-tg-sheet")) yield return Holes(road); yield return Sheet(road); }
             Log($"done: {_good} right, {_bad} wrong");
         }
 
@@ -95,7 +96,7 @@ namespace Together.World
             while (Time.time - t < 900 && !With(0, 5))
             {
                 string s = Animals.Pets.ShortOf(Animals.Pets.Mine[0]) ?? ""; if (said.Count == 0 || said[said.Count - 1] != s) said.Add(s);
-                if (Time.time > next) { next = Time.time + 3; if (s.StartsWith("Waiting for the train at ")) { var st = Deep.Named(s.Substring(25)); var n = st == null ? null : DeepRoad.Next(st, 20).Where(q => q.secs > 14).Select(q => (float?)q.secs).FirstOrDefault(); if (n.HasValue) { Clock(Craft.Now + n.Value - 9); skipped += n.Value - 9; next = Time.time + 16; } } else if (s.StartsWith("In the train")) { Clock(Craft.Now + 7); skipped += 7; } } yield return null;
+                if (Time.time > next) { next = Time.time + 3; if (s.StartsWith("Waiting for the train at ")) { var st = Deep.Named(s.Substring(25)); var n = st == null ? null : DeepRoad.Next(st, 20).Select(q => (float?)q.secs).FirstOrDefault(); if (n.HasValue && n.Value > 14) { Clock(Craft.Now + n.Value - 9); skipped += n.Value - 9; next = Time.time + 16; } } else if (s.StartsWith("In the train")) { Clock(Craft.Now + 7); skipped += 7; } } yield return null;
             }
             Say(With(0, 5) && said.Any(s => s.StartsWith("In the train")), $"called from Halfway to Dornhal, {(from - far).magnitude:0} m: there after {Time.time - t:0} s and {skipped:0} s skipped: {string.Join(" / ", said)}; the dog is {(Animals.Pets.Mine[0].pos - _me.transform.position).magnitude:0.0} m from me");
         }
@@ -109,7 +110,7 @@ namespace Together.World
         float _jump, _off, _backAt = -1, _strayed; Vector3 _looked0;
         IEnumerator Back()
         {
-            if (_who == null) yield break; float t = Time.time; while (_who.OnOuting && Time.time - t < 900) { yield return new WaitForSeconds(5); if (_trek.Count > 0 && _trek[_trek.Count - 1] == "Wait") { var s = Deep.StationAt(_who.Position + Vector3.up * 0.5f); if (s != null) { var n = DeepRoad.Next(s, 40).Where(q => q.secs > 25).OrderBy(q => q.secs).FirstOrDefault(); if (n.train != null) Clock(Craft.Now + Mathf.Min(60, n.secs - 20)); } } }
+            if (_who == null) yield break; float t = Time.time; while (_who.OnOuting && Time.time - t < 900) { yield return new WaitForSeconds(5); if (_trek.Count > 0 && _trek[_trek.Count - 1] == "Wait") { var s = Deep.StationAt(_who.Position + Vector3.up * 0.5f); if (s != null) { var n = DeepRoad.Next(s, 40).OrderBy(q => q.secs).FirstOrDefault(); if (n.train != null && n.secs > 25) Clock(Craft.Now + Mathf.Min(60, n.secs - 20)); } } }
             string said = string.Join(" ", _trek); Say(!_who.OnOuting && said.Contains("Away Walk Wait In Ride Out Walk Look Away Walk Wait In Ride Out Walk") && _jump < 0.8f && _off < 0.2f && _strayed > 6, $"{_who.Name} takes a ride by {_their.Words} and comes home after {_backAt:0} s: {said}; up there they went up to {_strayed:0} m about; {_jump:0.00} m in one step at most, {_off:0.00} m off their place in the train");
         }
 
@@ -169,6 +170,75 @@ namespace Together.World
             float t = Time.time; up.Use(_me); while (!(c.At == 1 && c.Open) && Time.time - t < 60) yield return null; float came = Time.time - t; yield return new WaitForSeconds(1.5f); yield return Go(c.InsidePoint(1), 6, 0.25f, 1.4f); bool inside = c.InCar(_me.transform.position); low.Use(_me); t = Time.time; float worst = 0;
             while (!(c.At == 0 && c.Open) && Time.time - t < 90) { if (inside && c.transform.position.y < 1e9f) worst = Mathf.Max(worst, c.InCar(_me.transform.position) ? 0 : 1); yield return null; } float took = Time.time - t; yield return new WaitForSeconds(1.5f); float at = s.L(_me.transform.position).z; yield return Go(s.W(30f, 1.6f, 0.95f), 8); string stuck = _stuck; if (stuck == null) yield return Go(s.W(20f, 0.5f, 0.95f), 10);
             Say(inside && worst == 0 && Mathf.Abs(at - Deep.Platform) < 0.12f && stuck == null && _stuck == null, $"{s.name}: the lift came in {came:0.0} s, {(inside ? "I went in" : "I could not get in, at " + s.L(_me.transform.position))}, down {s.Depth - Deep.Platform:0.0} m in {took:0.0} s, standing at {at:0.00} (platform {Deep.Platform:0.00}){(stuck ?? _stuck ?? "")}");
+        }
+
+        // ------------------------------------------------------------------ the great station
+
+        /// <summary>Valeyard Cross on foot from the street on one side to the ocean's side on the other: main hall, platform 1, the bridge over the underground,
+        /// platform 2, the bridge over the coast tracks, platform 3, the second lobby. Then its trains: the underground's doors on both sides, The Swift at
+        /// platform 2, The Valeyard at platform 3 on the ocean's side.</summary>
+        /// <summary>Is the underground's track open all the way, from one tunnel mouth to the other: does anything drawn or solid lie over it or through where its train goes?</summary>
+        IEnumerator Bare(Transform at)
+        {
+            const string Name = "Valeyard Cross"; yield return new WaitForSeconds(6); var tr = DeepRoad.One.trains.FirstOrDefault(q => q.route.stops.Any(p => p.name == Name)); if (tr == null) { Say(false, "no underground train comes to Valeyard Cross"); yield break; }
+            float mid = tr.route.stops.First(q => q.name == Name).s; var got = new List<MeshCollider>(); int unread = 0; var b = new Bounds(tr.route.At(mid), new Vector3(3, 12, 3)); for (float s = -290; s <= 290; s += 5) b.Encapsulate(tr.route.At(mid + s));
+            foreach (var mf in FindObjectsByType<MeshFilter>(FindObjectsSortMode.None))
+            {
+                var mr = mf.GetComponent<MeshRenderer>(); if (mr == null || !mr.enabled || mf.sharedMesh == null || !mr.bounds.Intersects(b) || mf.GetComponentInParent<Round>() != null) continue; if (!mf.sharedMesh.isReadable) { unread++; Log($"can't be read: {mf.name} {mf.sharedMesh.name}"); continue; }
+                var g = new GameObject(mf.transform.parent != null ? mf.transform.parent.name + "/" + mf.name : mf.name); g.layer = 31; g.transform.SetPositionAndRotation(mf.transform.position, mf.transform.rotation); g.transform.localScale = mf.transform.lossyScale; var c = g.AddComponent<MeshCollider>(); c.sharedMesh = mf.sharedMesh; got.Add(c);
+            }
+            Physics.SyncTransforms(); int tried = 0; var bad = new Dictionary<string, (int n, float lo, float hi, float up)>();
+            for (float s = -290; s <= 290; s += 0.5f)
+            {
+                var p = tr.route.At(mid + s); var d = tr.route.At(mid + s + 0.5f) - tr.route.At(mid + s - 0.5f); d.y = 0; var side = Vector3.Cross(Vector3.up, d.normalized); float z = at.InverseTransformPoint(p).z;
+                foreach (float x in new[] { -1.1f, -0.35f, 0.35f, 1.1f })
+                {
+                    tried++; if (!Physics.Raycast(p + side * x + Vector3.up * 3f, Vector3.down, out var h, 2.7f, 1 << 31, QueryTriggerInteraction.Ignore)) continue;
+                    string n = h.collider.name; float up = h.point.y - p.y; bad[n] = bad.TryGetValue(n, out var was) ? (was.n + 1, Mathf.Min(was.lo, z), Mathf.Max(was.hi, z), Mathf.Max(was.up, up)) : (1, z, z, up);
+                }
+            }
+            foreach (var c in got) Destroy(c.gameObject); Say(got.Count > 20 && bad.Count == 0, $"the underground's track lies open from mouth to mouth: {tried} spots over it, {got.Count} drawn things looked at ({unread} can't be), in the way: {(bad.Count == 0 ? "nothing" : string.Join("; ", bad.Select(q => $"{q.Key} {q.Value.n} spots, z {q.Value.lo:0} to {q.Value.hi:0}, up to {q.Value.up:0.0} m over the rails")))}");
+        }
+
+        IEnumerator Cross()
+        {
+            RailStations.Always = true; var home = Rail.Great + new Vector3(0, 2, 0); Ground.FirmNow(home); _me.Warp(home + new Vector3(8, 1, 0)); float t = Time.realtimeSinceStartup; while (RailStations.GreatNow == null && Time.realtimeSinceStartup - t < 120) yield return null; var at = RailStations.GreatNow; if (at == null) { Say(false, "Valeyard Cross does not stand"); yield break; }
+            yield return new WaitForSeconds(1); Vector3 W(float x, float z, float up) => at.TransformPoint(new Vector3(x, up, z)); Vector3 L() => at.InverseTransformPoint(_me.transform.position); Say(at.right.x > 0.99f, $"the main hall looks inland: its side is {at.right:0.00}");
+            yield return Bare(at);
+            if (Has("-tg-crossbare")) yield break;
+            if (Has("-tg-crosspic"))
+            {
+                // (one sheet of six pictures: the name over both street doors, the board in the hall, a ramp's mouth from outside and from inside, and on down the tunnel)
+                yield return new WaitForSeconds(12); var main = Camera.main; var cam = new GameObject("test camera").AddComponent<Camera>(); cam.CopyFrom(main); cam.enabled = false; cam.fieldOfView = 62; const int w = 800, h = 450; var rt = new RenderTexture(w, h, 24); cam.targetTexture = rt; var sheet = new Texture2D(w * 2, h * 3, TextureFormat.RGB24, false); int n = 0;
+                foreach (var (me, from, look) in new[] { (W(8, 0, 1.3f), W(76, 0, 3), W(50, 0, 13)), (W(8, 0, 1.3f), W(-33, 0, 2), W(-22, 0, 9)), (W(36, 0, 1.3f), W(46, 0, 5), W(31, 0, 8)), (W(13.6f, 215, -3.4f), W(13.6f, 255, -2.5f), W(13.6f, 300, -5)), (W(13.6f, 335, -8.2f), W(13.6f, 335, -6.4f), W(13.6f, 290, -4.6f)), (W(13.6f, 335, -8.2f), W(13.6f, 325, -6f), W(13.6f, 370, -8f)) })
+                { _me.Warp(me); yield return new WaitForSeconds(3); cam.transform.position = from; cam.transform.LookAt(look); for (int k = 0; k < 3; k++) { cam.Render(); yield return null; } RenderTexture.active = rt; sheet.ReadPixels(new Rect(0, 0, w, h), n % 2 * w, (2 - n / 2) * h); n++; }
+                sheet.Apply(); var file = System.IO.Path.Combine(Application.temporaryCachePath, "cross.png"); System.IO.File.WriteAllBytes(file, sheet.EncodeToPNG()); Log("pictures: " + file); yield break;
+            }
+            var way = new (string name, float x, float z, float up)[] { ("the street door", 47, 0, 1.25f), ("the hall", 36, 0, 1.25f), ("the door to platform 1", 29, 0, 1.25f), ("platform 1", 17.2f, 0, 1.25f), ("along platform 1", 17.2f, 44, 1.25f), ("the foot of the first bridge", 19.37f, 44, 1.25f), ("up the first bridge", 19.37f, 30, 6), ("over the underground", 7.83f, 30, 6), ("down on platform 2", 7.83f, 44, 1.25f), ("the foot of the second bridge", 7.3f, 47, 1.25f), ("up the second bridge", 7.3f, 60, 6), ("over the coast tracks", -7.3f, 60, 6), ("down on platform 3", -7.3f, 46.5f, 1.25f), ("along platform 3", -5.6f, 44, 1.25f), ("before the second lobby", -5.6f, 0, 1.25f), ("the second lobby", -16.7f, 0, 1.25f), ("its street door", -22, 0, 1.25f), ("the ocean's side", -29, 0, -0.3f) };
+            var start = W(60, 0, 0); Ground.FirmNow(start); _me.Warp(start + Vector3.up * 0.6f); yield return new WaitForSeconds(1.5f); string bad = null; float t0 = Time.time, worst = 0; Log($"at the main hall's street front I stand at {L():0.0}");
+            foreach (var (name, x, z, up) in way) { yield return Go(W(x, z, up), 25, 0.35f, 3f); var l = L(); float off = up == 6 ? (l.y > 5.5f && l.y < 8 ? 0 : 9) : Mathf.Abs(l.y - up); worst = Mathf.Max(worst, off); if (_stuck != null || off > 0.35f) { bad = $"at {name}: I am at {l:0.00}, wanted ({x}, {up}, {z}) {_stuck}"; break; } }
+            Say(bad == null, $"Valeyard Cross on foot, street, hall, platform 1, bridge, platform 2, bridge, platform 3, second lobby, out: {Time.time - t0:0} s, {worst:0.00} m off a floor at most{(bad != null ? "; " + bad : "")}");
+            // (the way back up from the ground on the ocean's side)
+            if (bad == null) { yield return Go(W(-16.7f, 0, 1.25f), 15); Say(_stuck == null && Mathf.Abs(L().y - 1.25f) < 0.2f, $"and in again from the ocean's side: {_stuck ?? "yes"}"); }
+            // ---- the underground: in from platform 1, out on platform 2
+            const string Name = "Valeyard Cross"; var deep = DeepRoad.One.trains.Where(r => r.route.stops.Any(q => q.name == Name)).Select(r => (r, stop: r.route.stops.FindIndex(q => q.name == Name))).OrderBy(q => q.r.Until(q.stop)).Where(q => q.r.Until(q.stop) > 10).ToList();
+            if (deep.Count == 0) Say(false, "no underground train comes to Valeyard Cross");
+            else
+            {
+                var (r, stop) = deep[0]; _me.Warp(W(16.6f, -3, 1.4f)); yield return new WaitForSeconds(1); float before = r.Until(stop); Clock(Craft.Now + before - 8); t = Time.time; while (r.AtStop != stop && Time.time - t < 25) yield return null; while (r.Doors < 0.95f && Time.time - t < 40) yield return null;
+                var mine = r.ToLocal(_me.transform.position); var door = r.DoorOut(mine); var l = at.InverseTransformPoint(door); Say(r.AtStop == stop && r.Doors > 0.9f && l.x > 15.2f && Mathf.Abs(l.x - 15.8f) < 0.6f, $"the underground stops here {Time.time - t:0} s after I was told, a door before me on platform 1 at {l:0.0}, its middle at {at.InverseTransformPoint(r.transform.position):0.0}");
+                yield return Go(door, 8, 0.3f, 3f); float dz = r.ToLocal(door).z; yield return Go(r.ToWorld(new Vector3(0, Deep.Platform, dz)), 4, 0.35f, 1.8f); bool aboard = _me.Aboard == r; float sd = -Mathf.Sign(mine.x);
+                float t1 = Time.time; while (Time.time - t1 < 6 && _me.Aboard == r) { var p = new Vector3(2.6f * sd, 0, dz); var d = p - new Vector3(_me.AboardAt.x, 0, _me.AboardAt.z); _me.SetLook(r.TurnAt(_me.AboardAt) + Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg, 0); _me.aiMove = new Vector3(0, 0, 1.8f); yield return null; }
+                yield return new WaitForSeconds(0.4f); _me.aiMove = Vector3.zero; yield return new WaitForSeconds(0.6f); var o = L(); Say(aboard && _me.Aboard == null && o.x > 9 && o.x < 12.05f && Mathf.Abs(o.y - 1.25f) < 0.15f, $"in from platform 1 ({(aboard ? "yes" : "no")}) and out by the other side onto platform 2: I stand at {o:0.00}"); if (_me.Aboard != null) _me.Disembark(out _);
+            }
+            // ---- the two coast trains
+            foreach (var (id, x, side) in new[] { ("swift", 2.1f, 1), ("steam", -2.1f, -1) })
+            {
+                var r = RailTrack.One.trains.FirstOrDefault(q => q.route.id.EndsWith(id)); if (r == null) { Say(false, "no " + id); continue; } int stop = r.route.stops.FindIndex(q => q.name == Name); _me.Warp(W(side * 5.2f, -10, 1.4f)); yield return new WaitForSeconds(1); Clock(Craft.Now + r.Until(stop) - 8); t = Time.time; while (r.AtStop != stop && Time.time - t < 30) yield return null; while (r.Doors < 0.95f && Time.time - t < 45) yield return null;
+                var mid = at.InverseTransformPoint(r.transform.position); var door = r.DoorOutRail(r.ToLocal(_me.transform.position)); var l = at.InverseTransformPoint(door); Say(r.AtStop == stop && Mathf.Abs(mid.x - x) < 0.1f && l.x * side > 3.65f && Mathf.Abs(l.y - 1.25f) < 0.15f, $"{r.route.name} stops on its track at {mid:0.0} with a door at {l:0.0} on platform {(side > 0 ? 2 : 3)}");
+                yield return Go(door, 12, 0.3f, 3f); var into = r.ToLocal(door); into.x = -0.6f; yield return Go(r.ToWorld(into), 4, 0.3f, 1.6f); Say(_me.Aboard == r, $"I walk in: {(_me.Aboard == r ? "yes" : $"no, I am at {L():0.00}, doors {r.Doors:0.0}, {_stuck}")}"); if (_me.Aboard != null) { t = Time.time; while (r.AtStop == stop && Time.time - t < 70) yield return null; yield return new WaitForSeconds(6); var now = at.InverseTransformPoint(r.transform.position); Say(_me.Aboard == r && (_me.transform.position - r.transform.position).magnitude < 80, $"and it leaves with me, toward {(now.z > mid.z ? "the north" : "the south")}, the ocean on its {(side < 0 ? "left, and nothing between" : "right, beyond the other track")}"); _me.Disembark(out _); }
+            }
+            _me.Warp(Deep.Of("canalside").Front + Vector3.up * 0.4f); yield return new WaitForSeconds(1);
         }
 
         // ------------------------------------------------------------------ a journey
@@ -245,13 +315,21 @@ namespace Together.World
         /// <summary>One sheet of small pictures: each hall, the stairs, a hood, a train at the platform, inside it, a tunnel. Beside the log.</summary>
         IEnumerator Sheet(DeepRoad road)
         {
-            var cam = Camera.main; _me.enabled = false; var cc = _me.GetComponent<CharacterController>(); if (cc != null) cc.enabled = false; cam.transform.SetParent(null, true); const int w = 480, h = 300, across = 4; var shots = new List<Color32[]>(); var rt = new RenderTexture(w, h, 24, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB); var tx = new Texture2D(w, h, TextureFormat.RGB24, false); float fov = cam.fieldOfView;
+            var cam = Camera.main; _me.enabled = false; var cc = _me.GetComponent<CharacterController>(); if (cc != null) cc.enabled = false; cam.transform.SetParent(null, true); bool door = Has("-tg-door"); int w = door ? 640 : 480, h = door ? 420 : 300, across = door ? 3 : 4; var shots = new List<Color32[]>(); var rt = new RenderTexture(w, h, 24, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB); var tx = new Texture2D(w, h, TextureFormat.RGB24, false); float fov = cam.fieldOfView;
             IEnumerator Shot(Vector3 at, Vector3 to, float wait, float wide = 70) { float t = Time.realtimeSinceStartup; while (Time.realtimeSinceStartup - t < wait) { _me.transform.position = at - Vector3.up * 1.5f; cam.transform.SetPositionAndRotation(at, Quaternion.LookRotation(to - at)); yield return null; } cam.fieldOfView = wide; cam.targetTexture = rt; cam.Render(); RenderTexture.active = rt; tx.ReadPixels(new Rect(0, 0, w, h), 0, 0); RenderTexture.active = null; cam.targetTexture = null; cam.fieldOfView = fov; shots.Add(tx.GetPixels32()); }
+            void Lay() { int rows = (shots.Count + across - 1) / across; var all = new Texture2D(w * across, h * rows, TextureFormat.RGB24, false); for (int i = 0; i < shots.Count; i++) all.SetPixels32(i % across * w, (rows - 1 - i / across) * h, w, h, shots[i]); string file = System.IO.Path.Combine(System.IO.Path.GetDirectoryName(Application.consoleLogPath), "deep_sheet.png"); System.IO.File.WriteAllBytes(file, all.EncodeToPNG()); Log("the sheet: " + file); }
+            if (door && DeepDoor.At is Deep.Station o)
+            {
+                // (the way to the Deep's Door, from the platform to the hall and back)
+                var seat = Shrines.All.Find(q => q.under); Vector3 K(int i, float up) { var q = DeepDoor.Walk[i]; return o.W(q.x, q.y, q.z + up); } Vector3 S(float u, float v, float z) => SeatLand.Out(seat, u, v, z); DeepRoad.Need(o.at, true); Shrines.StandNow(seat.at);
+                yield return Shot(o.W(-15.5f, 1.4f, 2.57f), o.W(-24, -0.4f, 2.65f), 4f, 62); yield return Shot(o.W(-22.2f, -0.9f, 2.57f), o.W(-25.4f, -0.6f, 2.2f), 1f, 66); yield return Shot(o.W(-27f, -0.6f, 2.57f), o.W(-34, 0, -2f), 1f, 66); yield return Shot(K(10, 1.65f), K(12, 1.6f), 1f, 66); yield return Shot(K(15, 1.65f), S(0, 0, 3), 1.5f, 60);
+                yield return Shot(S(2.2f, -8.5f, 1.7f), S(-0.1f, 6, 4), 2f, 64); yield return Shot(S(2.4f, -0.6f, 1.7f), S(-0.3f, 6, 2.2f), 1f, 58); yield return Shot(S(3.5f, 3.5f, 1.7f), S(-0.6f, -9, 2.6f), 1f, 64); yield return Shot(S(0, -6, 1.7f), S(0, 3, 10), 1f, 70); Lay(); yield break;
+            }
             foreach (var h0 in road.houses) { var s = h0.s; DeepRoad.Need(s.at, true); yield return Shot(s.W(-15, 1.6f, 2.7f), s.W(10, -1.2f, 2.6f), 2.5f); }
             var a = Deep.Of("halfway"); yield return Shot(a.W(29, -1.3f, 4.4f), a.W(20, -1.3f, 1.6f), 2f); Ground.FirmNow(a.Front); yield return Shot(a.W(24, -9, a.Depth + 2.2f), a.W(34, -1, a.Depth + 1.2f), 4f);
             var next = DeepRoad.Next(a, 20).First(n => n.secs > 20); Clock(Craft.Now + next.secs - 6); yield return Shot(a.W(-12, 0, 2.7f), a.W(0, next.left ? 4 : -4, 2.2f), 11f); var r = next.train; yield return Shot(r.ToWorld(new Vector3(0.2f, 2.5f, -5)), r.ToWorld(new Vector3(0, 2.2f, 6)), 0.5f);
             float t1 = Time.realtimeSinceStartup; while (r.AtStop >= 0 && Time.realtimeSinceStartup - t1 < 40) yield return null; for (float t = 0; t < 9; t += Time.unscaledDeltaTime) { var at = r.ToWorld(new Vector3(0, 2.4f, 3)); _me.transform.position = at - Vector3.up * 1.5f; cam.transform.SetPositionAndRotation(at, Quaternion.LookRotation(r.ToWorld(new Vector3(-1, 2.3f, 6)) - at)); yield return null; } yield return Shot(r.ToWorld(new Vector3(0, 2.4f, 3)), r.ToWorld(new Vector3(-1, 2.3f, 6)), 0);
-            int rows = (shots.Count + across - 1) / across; var all = new Texture2D(w * across, h * rows, TextureFormat.RGB24, false); for (int i = 0; i < shots.Count; i++) all.SetPixels32(i % across * w, (rows - 1 - i / across) * h, w, h, shots[i]); string file = System.IO.Path.Combine(System.IO.Path.GetDirectoryName(Application.consoleLogPath), "deep_sheet.png"); System.IO.File.WriteAllBytes(file, all.EncodeToPNG()); Log("the sheet: " + file);
+            Lay();
         }
 
         IEnumerator Holes(DeepRoad road)
@@ -267,15 +345,15 @@ namespace Together.World
             IEnumerator Stand(Vector3 at, float wait) { _me.transform.position = at - Vector3.up * 1.5f; cam.transform.position = at; float t = Time.realtimeSinceStartup; while (Time.realtimeSinceStartup - t < wait) { _me.transform.position = at - Vector3.up * 1.5f; cam.transform.position = at; yield return null; } }
             foreach (var h0 in road.houses)
             {
-                var s = h0.s; DeepRoad.Need(s.at, true); yield return Stand(s.W(0, 0, 2.6f), 3f); int bad = 0, black = 0, n = 0; string at = "";
-                foreach (var p in new[] { new Vector3(0, 0, 2.6f), new Vector3(-18, 1, 2.6f), new Vector3(18, -1, 2.6f), new Vector3(29, -1.3f, 4.6f), new Vector3(31, 1.6f, 2.6f), new Vector3(38, -5.4f, 6.8f), new Vector3(41.8f, -3.8f, 6.8f), new Vector3(33.2f, -3.8f, 10.2f) })
+                if (Has("-tg-door") && h0.s != DeepDoor.At) continue; var s = h0.s; DeepRoad.Need(s.at, true); yield return Stand(s.W(0, 0, 2.6f), 3f); int bad = 0, black = 0, n = 0; string at = ""; if (s == DeepDoor.At) Shrines.StandNow(DeepDoor.Place(s).at);
+                foreach (var p in (s == DeepDoor.At ? DeepDoor.Walk.SelectMany((q, i) => i + 1 < DeepDoor.Walk.Count ? new[] { q, (q + DeepDoor.Walk[i + 1]) / 2 } : new[] { q }).Select(q => q + new Vector3(0, 0, 1.6f)).ToArray() : new Vector3[0]).Concat(new[] { new Vector3(0, 0, 2.6f), new Vector3(-18, 1, 2.6f), new Vector3(18, -1, 2.6f), new Vector3(29, -1.3f, 4.6f), new Vector3(31, 1.6f, 2.6f), new Vector3(38, -5.4f, 6.8f), new Vector3(41.8f, -3.8f, 6.8f), new Vector3(33.2f, -3.8f, 10.2f) }))
                 {
                     yield return Stand(s.W(p.x, p.y, p.z), 0.4f); for (int k = 0; k < 6; k++) { var turn = k < 4 ? Quaternion.Euler(0, k * 90 + 20, 0) : Quaternion.Euler(k == 4 ? -80 : 80, 0, 0); looks++; n++; int seen = Through(s.W(p.x, p.y, p.z), turn, out bool dark); if (dark) black++; if (seen > Pin) { holes++; bad++; if (at.Length < 900) at += $" {p:0.0} look {k}: {seen} dots;"; } }
                 }
                 if (bad > 0 || black > 2) said.Add($"{s.name}: {bad} of {n} looks go through a wall, {black} nearly black:{at}");
             }
             Say(holes == 0 && said.Count == 0, $"halls and stairs: {looks} looks, {holes} through a wall{(said.Count > 0 ? "; " + string.Join(" | ", said) : "")}"); said.Clear(); looks = holes = 0; var rnd = new System.Random(5); int blacks = 0;
-            foreach (var tr in Deep.TrackNames)
+            foreach (var tr in Has("-tg-door") ? new string[0] : Deep.TrackNames)
             {
                 var pts = Deep.Tracks[tr]; foreach (float part in DeepTubes.One.Partings(tr).SelectMany(q => new[] { q - 1.2f, q + 1.2f }).Concat(new[] { 28f / 5, 60f / 5, 140f / 5, pts.Length * 0.5f, pts.Length - 1 - 140f / 5, pts.Length - 1 - 60f / 5, pts.Length - 1 - 28f / 5 }))
                 {

@@ -33,7 +33,7 @@ namespace Together.Restaurant
             yield return new WaitForSeconds(8f);
             var net = NetGame.Instance;
             me = net != null ? net.playerName : "Player";
-            NetGame.AutoWalkPaused = true;
+            NetGame.AutoWalkPaused = true; World.Door.Tell = true;
 
             // ---- a starter restaurant on an empty plot
             var doc = Street.Doc;

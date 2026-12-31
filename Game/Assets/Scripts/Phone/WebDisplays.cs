@@ -80,6 +80,7 @@ namespace Together.Phone
 
         void Update()
         {
+            using var tookHere = Hitches.Took("phone");
             if (_tvPath != null && _tv != null && _tv.Texture != null && !_tvShown && TvScreen.Main != null)
             {
                 TvScreen.Main.ShowTexture(_tv.Texture, true);

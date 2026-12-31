@@ -7,14 +7,14 @@ namespace Together.Fly
 {
     /// <summary>How a ball of light looks and sounds, in the colours of its maker's streak: the ball, the glow round it, arcs that
     /// crawl over it and leap to the ground and to the palms, sparks drawn in as it gathers and shed as it flies, its light on
-    /// what is near, a throbbing hum and crackling. It throbs slowly (never a strobe: at most two or three times a second).</summary>
+    /// what is near, a throbbing hum and crackling. It throbs slowly (never a strobe: once in a second at the most), and its arcs drift; nothing in it jumps.</summary>
     public class Starheart : MonoBehaviour
     {
         class Arc { public Vector3 a, axis; public float span, born, lasts, seed; public bool leap; public Vector3 to; }
         class Spark { public Vector3 at, v; public float born, lasts; public int c; }
         readonly List<Arc> _arcs = new List<Arc>(); readonly List<Spark> _sparks = new List<Spark>();
         readonly List<Vector3> _v = new List<Vector3>(), _n = new List<Vector3>(); readonly List<Vector2> _uv = new List<Vector2>(), _off = new List<Vector2>(); readonly List<Color> _c = new List<Color>(); readonly List<int> _t = new List<int>();
-        Transform _ball, _halo; Material _skin, _ring; Mesh _bolts; Light _lamp; AudioSource _hum, _crackle; StreakLook _look; float _across, _power, _throb, _phase, _jagAt, _sparkOwed, _born, _burst = -1f; Vector3 _at, _was; bool _flying, _quiet; int _jag;
+        Transform _ball, _halo; Material _skin, _ring; Mesh _bolts; Light _lamp; AudioSource _hum, _crackle; StreakLook _look; float _across, _power, _throb, _phase, _sparkOwed, _born, _burst = -1f; Vector3 _at, _was; bool _flying, _quiet;
         static Mesh _sphere, _quad; static Material _bolt; static AudioClip _humClip, _crackleClip, _boomClip, _whooshClip;
         public int Arcs => _arcs.Count; public int Sparks => _sparks.Count; public float Across => _across;
 
@@ -39,10 +39,10 @@ namespace Together.Fly
         public void Show(Vector3 at, float across, StreakLook look, float power, Vector3? palms, Vector3 v)
         {
             _look = look; _power = Mathf.Clamp01(power); _across = across; _was = _at; _at = at; float dt = Time.deltaTime, r = across / 2, now = Time.time; if (_quiet) { Think(r, palms, v, dt, now); return; }
-            transform.position = at; _phase += dt * Mathf.Lerp(1.3f, 2.5f, _power) * 2 * Mathf.PI; float beat = Mathf.Pow(0.5f + 0.5f * Mathf.Sin(_phase), 2f); _throb = beat;
+            transform.position = at; _phase += dt * Mathf.Lerp(0.5f, 0.9f, _power) * 2 * Mathf.PI; float beat = Mathf.Pow(0.5f + 0.5f * Mathf.Sin(_phase), 2f); _throb = beat;
             _ball.localScale = Vector3.one * (across * (1f + 0.07f * beat)); Dress(_skin, 1f); _skin.SetFloat("_Throb", 0.85f + 0.35f * beat); _skin.SetFloat("_Fine", 1f + Mathf.Log(1 + across, 2) * 0.35f); _skin.SetFloat("_Heave", 0.10f);
             _ring.SetColor("_Color", Col(0)); _ring.SetColor("_Second", Color.Lerp(Col(1), Color.white, 0.35f)); _ring.SetFloat("_Size", r * (2.5f + 0.35f * beat) + 0.12f); _ring.SetFloat("_Strength", 0.75f + 0.35f * beat); _ring.SetFloat("_Rays", 1f);
-            _lamp.color = Color.Lerp(Col(0), Color.white, 0.25f); _lamp.range = 3f + across * 2.6f; _lamp.intensity = (1.6f + 1.5f * r * r) * (0.8f + 0.4f * beat);
+            _lamp.color = Color.Lerp(Col(0), Color.white, 0.25f); _lamp.range = 3f + across * 2.6f; _lamp.intensity = (1.6f + 1.5f * r * r) * (0.94f + 0.12f * beat);
             float far = 24f + across * 7f; _hum.maxDistance = _crackle.maxDistance = far; _hum.minDistance = _crackle.minDistance = 1.5f + r; _hum.volume = Mathf.Lerp(0.10f, 0.5f, _power) * (0.7f + 0.3f * beat); _hum.pitch = Mathf.Lerp(0.8f, 1.5f, _flying ? 1f : _power); _crackle.volume = Mathf.Lerp(0.16f, 0.6f, _power); _crackle.pitch = Mathf.Lerp(1.25f, 0.8f, _power);
             Think(r, palms, v, dt, now); Draw(r, palms, now);
         }
@@ -51,14 +51,14 @@ namespace Together.Fly
         // arcs and sparks come and go
         void Think(float r, Vector3? palms, Vector3 v, float dt, float now)
         {
-            _arcs.RemoveAll(a => now - a.born > a.lasts); _sparks.RemoveAll(s => now - s.born > s.lasts); int want = Mathf.RoundToInt(Mathf.Lerp(5, 16, _power));
+            _arcs.RemoveAll(a => now - a.born > a.lasts); bool first = _arcs.Count == 0; _sparks.RemoveAll(s => now - s.born > s.lasts); int want = Mathf.RoundToInt(Mathf.Lerp(5, 16, _power));
             while (_arcs.Count < want)
             {
-                var a = new Arc { a = Random.onUnitSphere, axis = Random.onUnitSphere, span = Random.Range(0.5f, 1.7f), born = now - Random.Range(0, 0.05f), lasts = Random.Range(0.12f, 0.38f), seed = Random.value * 99f };
-                a.axis = Vector3.Cross(a.a, a.axis).normalized;
+                var a = new Arc { a = Random.onUnitSphere, axis = Random.onUnitSphere, span = Random.Range(0.5f, 1.7f), lasts = Random.Range(1.6f, 3.4f), seed = Random.value * 99f };
+                a.born = first ? now - Random.Range(0, 0.4f) * a.lasts : now; a.axis = Vector3.Cross(a.a, a.axis).normalized;
                 if (_arcs.Count % 4 == 0)
                 {      // one that leaps from its skin to whatever is near
-                    var d = (Random.onUnitSphere + Vector3.down * 0.9f).normalized; if (Physics.Raycast(_at, d, out var h, r * 2.1f + 1.4f, ~0, QueryTriggerInteraction.Ignore) && h.distance > r) { a.leap = true; a.a = d; a.to = h.point; a.lasts = Random.Range(0.1f, 0.24f); }
+                    var d = (Random.onUnitSphere + Vector3.down * 0.9f).normalized; if (Physics.Raycast(_at, d, out var h, r * 2.1f + 1.4f, ~0, QueryTriggerInteraction.Ignore) && h.distance > r) { a.leap = true; a.a = d; a.to = h.point; a.lasts = Random.Range(1.2f, 2.2f); }
                 }
                 _arcs.Add(a);
             }
@@ -76,10 +76,10 @@ namespace Together.Fly
 
         void Draw(float r, Vector3? palms, float now)
         {
-            _v.Clear(); _n.Clear(); _uv.Clear(); _off.Clear(); _c.Clear(); _t.Clear(); if (now > _jagAt) { _jagAt = now + 0.05f; _jag++; } float thick = 0.012f + r * 0.034f;
+            _v.Clear(); _n.Clear(); _uv.Clear(); _off.Clear(); _c.Clear(); _t.Clear(); float thick = 0.012f + r * 0.034f;
             foreach (var a in _arcs)
             {
-                float u = (now - a.born) / a.lasts, lit = Mathf.Clamp01(Mathf.Sin(Mathf.Clamp01(u) * Mathf.PI) * 1.6f); var c = Col((int)(a.seed * 7)); c.a = lit;
+                float u = (now - a.born) / a.lasts, lit = Mathf.Clamp01(Mathf.Sin(Mathf.Clamp01(u) * Mathf.PI)); var c = Col((int)(a.seed * 7)); if (a.leap && _burst < 0) lit *= Mathf.InverseLerp(r * 2.6f + 2.6f, r * 1.9f + 1.2f, (a.to - _at).magnitude); if (_burst >= 0) lit *= Mathf.Clamp01(1.4f - _burst); c.a = lit;      // (each comes and goes slowly; one that is left behind fades)
                 if (a.leap) { Bolt(a.a * r * 0.98f, a.to - _at, thick * 1.5f, c, a.seed, 18); continue; }
                 int k = 15; Vector3 last = default; float drift = u * 0.5f;
                 for (int i = 0; i < k; i++)
@@ -95,7 +95,8 @@ namespace Together.Fly
             }
             _bolts.Clear(); if (_v.Count == 0) return; _bolts.SetVertices(_v); _bolts.SetNormals(_n); _bolts.SetUVs(0, _uv); _bolts.SetUVs(1, _off); _bolts.SetColors(_c); _bolts.SetTriangles(_t, 0, false); _bolts.bounds = new Bounds(Vector3.zero, Vector3.one * (r * 9f + 8f));
         }
-        Vector3 Jag(float seed, int i) { float q = seed * 13.7f + i * 7.31f + _jag * 3.77f; return new Vector3(Mathf.PerlinNoise(q, 0.3f) - 0.5f, Mathf.PerlinNoise(q, 9.1f) - 0.5f, Mathf.PerlinNoise(q, 23.7f) - 0.5f) * 2f; }
+        /// <summary>How far out of the straight a bolt is at this joint: it drifts from one shape to another, slowly and always, and never jumps.</summary>
+        static Vector3 Jag(float seed, int i) { float q = seed * 13.7f + i * 7.31f, t = Time.time * 0.55f; return new Vector3(Mathf.PerlinNoise(q, 0.3f + t) - 0.5f, Mathf.PerlinNoise(q, 9.1f + t) - 0.5f, Mathf.PerlinNoise(q, 23.7f + t) - 0.5f) * 2f; }
         void Bolt(Vector3 a, Vector3 b, float w, Color c, float seed, int k)
         {
             float len = (b - a).magnitude; var last = a; for (int i = 1; i <= k; i++) { float f = i / (float)k; var p = Vector3.Lerp(a, b, f) + Jag(seed, i) * len * 0.17f * Mathf.Sin(f * Mathf.PI); Piece(last, p, w * Mathf.Lerp(1f, 0.55f, f), c); if (i == k / 2 && len > 0.5f) { var side = (b - a) * 0.3f + Jag(seed + 5, 3) * len * 0.4f; Piece(p, p + side * 0.5f, w * 0.5f, c); Piece(p + side * 0.5f, p + side + Jag(seed + 7, 4) * len * 0.1f, w * 0.35f, c); } last = p; }
@@ -115,11 +116,12 @@ namespace Together.Fly
             _look = look; _across = across; _at = at; if (_quiet) { Destroy(gameObject); return; } transform.position = at; _burst = 0; _flying = true; _sparks.Clear(); float r = across / 2;
             AirRing.Puff(at, Vector3.up, Col(0), r * 2.2f + 0.8f, 0.8f); AirRing.Puff(at, Random.onUnitSphere, Col(1), r * 1.7f + 0.6f, 0.65f);
             for (int i = 0; i < 90; i++) { var d = Random.onUnitSphere; _sparks.Add(new Spark { at = d * r * 0.5f, v = d * (3f + r * Random.Range(1.2f, 3.2f)), born = Time.time, lasts = Random.Range(0.5f, 1.3f), c = i }); }
-            for (int i = 0; i < 18; i++) { var d = Random.onUnitSphere; _arcs.Add(new Arc { leap = true, a = d * 0.2f, to = at + d * r * Random.Range(1.2f, 2f), born = Time.time, lasts = Random.Range(0.18f, 0.5f), seed = Random.value * 99f }); }
+            for (int i = 0; i < 18; i++) { var d = Random.onUnitSphere; _arcs.Add(new Arc { leap = true, a = d * 0.2f, to = at + d * r * Random.Range(1.2f, 2f), born = Time.time, lasts = Random.Range(0.8f, 1.3f), seed = Random.value * 99f }); }
             var s = Source(null); s.loop = false; s.volume = 1; s.minDistance = 4f + across; s.maxDistance = 60f + across * 12f; s.pitch = Mathf.Lerp(1.5f, 0.75f, Orb.Power(across)); s.PlayOneShot(_boomClip, Mathf.Lerp(0.35f, 0.95f, Orb.Power(across)));
         }
         void Update()
         {
+            using var tookHere = Hitches.Took("flying things");
             if (_burst < 0 || _quiet) return; _burst += Time.deltaTime; float u = _burst / 0.75f, r = _across / 2, left = Mathf.Clamp01(1 - u), now = Time.time;
             _ball.localScale = Vector3.one * (_across * (1f + 0.75f * (1f - left * left * left))); Dress(_skin, left * left); _skin.SetFloat("_Throb", 1.2f); _ring.SetFloat("_Size", r * 3.4f + 0.3f); _ring.SetFloat("_Strength", 1.1f * left * left); _lamp.intensity = (2f + 2f * r * r) * left * left; _hum.volume = _crackle.volume = Mathf.Min(_hum.volume, 0.5f * left);
             _arcs.RemoveAll(a => now - a.born > a.lasts); _sparks.RemoveAll(s => now - s.born > s.lasts); Draw(r, null, now); if (_burst > 4f) Destroy(gameObject);

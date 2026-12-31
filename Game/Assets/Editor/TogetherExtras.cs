@@ -150,7 +150,7 @@ public static partial class TogetherExtras
         PlayerSettings.SetScriptingBackend(UnityEditor.Build.NamedBuildTarget.Standalone, ScriptingImplementation.Mono2x);
         Stamp(); var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions
         {
-            scenes = new[] { "Assets/Scenes/Apartment.unity" },
+            scenes = TogetherMenu.Scenes,
             locationPathName = Path.Combine(dir, "Together.exe"),
             target = BuildTarget.StandaloneWindows64,
             options = System.Environment.GetEnvironmentVariable("TG_DEV") == "1" ? BuildOptions.Development : BuildOptions.None,
@@ -208,7 +208,7 @@ public static partial class TogetherExtras
             foreach (var need in new[] { "ffmpeg/ffmpeg", "node/node", "whisper/whisper-server" }) if (!File.Exists(Path.Combine(root, "Tools_linux", need))) throw new System.Exception("run tools/fetch_linux.sh first: no " + need);
             PlayerSettings.productName = "Together"; PlayerSettings.companyName = "Together"; PlayerSettings.fullScreenMode = FullScreenMode.Windowed; PlayerSettings.defaultScreenWidth = 1600; PlayerSettings.defaultScreenHeight = 900; PlayerSettings.resizableWindow = true;
             PlayerSettings.SetScriptingBackend(UnityEditor.Build.NamedBuildTarget.Standalone, ScriptingImplementation.Mono2x);
-            Stamp(); var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions { scenes = new[] { "Assets/Scenes/Apartment.unity" }, locationPathName = Path.Combine(dir, "Together.x86_64"), target = BuildTarget.StandaloneLinux64, options = BuildOptions.None });
+            Stamp(); var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions { scenes = TogetherMenu.Scenes, locationPathName = Path.Combine(dir, "Together.x86_64"), target = BuildTarget.StandaloneLinux64, options = BuildOptions.None });
             if (report.summary.result != BuildResult.Succeeded) throw new System.Exception("Linux build failed: " + report.summary.result + ", errors: " + report.summary.totalErrors);
             int CopyAll(string src, string to)
             {
@@ -270,7 +270,7 @@ public static partial class TogetherExtras
         EditorUserBuildSettings.SetPlatformSettings("Standalone", "OSXUniversal", "Architecture", arch);
         Stamp(); var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions
         {
-            scenes = new[] { "Assets/Scenes/Apartment.unity" },
+            scenes = TogetherMenu.Scenes,
             locationPathName = Path.Combine(dir, "Together.app"),
             target = BuildTarget.StandaloneOSX,
             options = BuildOptions.None,

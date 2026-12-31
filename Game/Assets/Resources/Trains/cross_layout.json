@@ -1,0 +1,2474 @@
+{
+ "axes": "station coordinates: x across, y along the main line, z up from its rail top; yaw counter-clockwise from above, 0 = looking to +y. unity: the same as (x, z, y) and Euler y.",
+ "tracks": {
+  "main": [
+   -2.1,
+   2.1
+  ],
+  "terminus_y": [
+   -5.1,
+   5.1
+  ],
+  "terminus_rail_top": 0.3,
+  "buffer_faces_x": 39.35
+ },
+ "pieces": [
+  {
+   "piece": "cross_platforms",
+   "at": [
+    0,
+    -60,
+    0
+   ],
+   "yaw": 0,
+   "unity": {
+    "position": [
+     0,
+     0,
+     -60
+    ],
+    "yaw": 0
+   }
+  },
+  {
+   "piece": "cross_platforms",
+   "at": [
+    0,
+    -40,
+    0
+   ],
+   "yaw": 0,
+   "unity": {
+    "position": [
+     0,
+     0,
+     -40
+    ],
+    "yaw": 0
+   }
+  },
+  {
+   "piece": "cross_platforms",
+   "at": [
+    0,
+    -20,
+    0
+   ],
+   "yaw": 0,
+   "unity": {
+    "position": [
+     0,
+     0,
+     -20
+    ],
+    "yaw": 0
+   }
+  },
+  {
+   "piece": "cross_platforms",
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "yaw": 0,
+   "unity": {
+    "position": [
+     0,
+     0,
+     0
+    ],
+    "yaw": 0
+   }
+  },
+  {
+   "piece": "cross_platforms",
+   "at": [
+    0,
+    20,
+    0
+   ],
+   "yaw": 0,
+   "unity": {
+    "position": [
+     0,
+     0,
+     20
+    ],
+    "yaw": 0
+   }
+  },
+  {
+   "piece": "cross_platforms",
+   "at": [
+    0,
+    40,
+    0
+   ],
+   "yaw": 0,
+   "unity": {
+    "position": [
+     0,
+     0,
+     40
+    ],
+    "yaw": 0
+   }
+  },
+  {
+   "piece": "cross_platforms",
+   "at": [
+    0,
+    60,
+    0
+   ],
+   "yaw": 0,
+   "unity": {
+    "position": [
+     0,
+     0,
+     60
+    ],
+    "yaw": 0
+   }
+  },
+  {
+   "piece": "cross_platforms_open",
+   "at": [
+    0,
+    -80,
+    0
+   ],
+   "yaw": 0,
+   "unity": {
+    "position": [
+     0,
+     0,
+     -80
+    ],
+    "yaw": 0
+   }
+  },
+  {
+   "piece": "cross_platforms_open",
+   "at": [
+    0,
+    80,
+    0
+   ],
+   "yaw": 0,
+   "unity": {
+    "position": [
+     0,
+     0,
+     80
+    ],
+    "yaw": 0
+   }
+  },
+  {
+   "piece": "cross_platform_end",
+   "at": [
+    0,
+    94,
+    0
+   ],
+   "yaw": 0,
+   "unity": {
+    "position": [
+     0,
+     0,
+     94
+    ],
+    "yaw": 0
+   }
+  },
+  {
+   "piece": "cross_platform_end_south",
+   "at": [
+    0,
+    -94,
+    0
+   ],
+   "yaw": 180,
+   "unity": {
+    "position": [
+     0,
+     0,
+     -94
+    ],
+    "yaw": 180
+   }
+  },
+  {
+   "piece": "cross_shed_open",
+   "at": [
+    0,
+    -20,
+    0
+   ],
+   "yaw": 0,
+   "unity": {
+    "position": [
+     0,
+     0,
+     -20
+    ],
+    "yaw": 0
+   }
+  },
+  {
+   "piece": "cross_shed_open",
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "yaw": 0,
+   "unity": {
+    "position": [
+     0,
+     0,
+     0
+    ],
+    "yaw": 0
+   }
+  },
+  {
+   "piece": "cross_shed_open",
+   "at": [
+    0,
+    20,
+    0
+   ],
+   "yaw": 0,
+   "unity": {
+    "position": [
+     0,
+     0,
+     20
+    ],
+    "yaw": 0
+   }
+  },
+  {
+   "piece": "cross_shed",
+   "at": [
+    0,
+    -60,
+    0
+   ],
+   "yaw": 0,
+   "unity": {
+    "position": [
+     0,
+     0,
+     -60
+    ],
+    "yaw": 0
+   }
+  },
+  {
+   "piece": "cross_shed",
+   "at": [
+    0,
+    -40,
+    0
+   ],
+   "yaw": 0,
+   "unity": {
+    "position": [
+     0,
+     0,
+     -40
+    ],
+    "yaw": 0
+   }
+  },
+  {
+   "piece": "cross_shed",
+   "at": [
+    0,
+    40,
+    0
+   ],
+   "yaw": 0,
+   "unity": {
+    "position": [
+     0,
+     0,
+     40
+    ],
+    "yaw": 0
+   }
+  },
+  {
+   "piece": "cross_shed",
+   "at": [
+    0,
+    60,
+    0
+   ],
+   "yaw": 0,
+   "unity": {
+    "position": [
+     0,
+     0,
+     60
+    ],
+    "yaw": 0
+   }
+  },
+  {
+   "piece": "cross_shed_end",
+   "at": [
+    0,
+    70,
+    0
+   ],
+   "yaw": 0,
+   "unity": {
+    "position": [
+     0,
+     0,
+     70
+    ],
+    "yaw": 0
+   }
+  },
+  {
+   "piece": "cross_shed_end",
+   "at": [
+    1,
+    -70,
+    0
+   ],
+   "yaw": 180,
+   "unity": {
+    "position": [
+     1,
+     0,
+     -70
+    ],
+    "yaw": 180
+   }
+  },
+  {
+   "piece": "cross_footbridge",
+   "at": [
+    0,
+    50,
+    0
+   ],
+   "yaw": 0,
+   "unity": {
+    "position": [
+     0,
+     0,
+     50
+    ],
+    "yaw": 0
+   }
+  },
+  {
+   "piece": "cross_concourse",
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "yaw": 0,
+   "unity": {
+    "position": [
+     0,
+     0,
+     0
+    ],
+    "yaw": 0
+   }
+  },
+  {
+   "piece": "cross_transept",
+   "at": [
+    26,
+    0,
+    0
+   ],
+   "yaw": 90,
+   "unity": {
+    "position": [
+     26,
+     0,
+     0
+    ],
+    "yaw": 270
+   }
+  },
+  {
+   "piece": "great_shed_end",
+   "at": [
+    16,
+    0,
+    0
+   ],
+   "yaw": 90,
+   "unity": {
+    "position": [
+     16,
+     0,
+     0
+    ],
+    "yaw": 270
+   }
+  },
+  {
+   "piece": "cross_transept_end",
+   "at": [
+    36,
+    0,
+    0
+   ],
+   "yaw": -90,
+   "unity": {
+    "position": [
+     36,
+     0,
+     0
+    ],
+    "yaw": 90
+   }
+  },
+  {
+   "piece": "cross_bay",
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "yaw": -90,
+   "unity": {
+    "position": [
+     0,
+     0,
+     0
+    ],
+    "yaw": 90
+   }
+  },
+  {
+   "piece": "cross_bay_canopy",
+   "at": [
+    46,
+    0,
+    0
+   ],
+   "yaw": -90,
+   "unity": {
+    "position": [
+     46,
+     0,
+     0
+    ],
+    "yaw": 90
+   }
+  },
+  {
+   "piece": "cross_bay_canopy",
+   "at": [
+    58,
+    0,
+    0
+   ],
+   "yaw": -90,
+   "unity": {
+    "position": [
+     58,
+     0,
+     0
+    ],
+    "yaw": 90
+   }
+  },
+  {
+   "piece": "cross_bay_canopy",
+   "at": [
+    70,
+    0,
+    0
+   ],
+   "yaw": -90,
+   "unity": {
+    "position": [
+     70,
+     0,
+     0
+    ],
+    "yaw": 90
+   }
+  },
+  {
+   "piece": "cross_bay_canopy",
+   "at": [
+    82,
+    0,
+    0
+   ],
+   "yaw": -90,
+   "unity": {
+    "position": [
+     82,
+     0,
+     0
+    ],
+    "yaw": 90
+   }
+  },
+  {
+   "piece": "cross_bay_canopy_end",
+   "at": [
+    88,
+    0,
+    0
+   ],
+   "yaw": -90,
+   "unity": {
+    "position": [
+     88,
+     0,
+     0
+    ],
+    "yaw": 90
+   }
+  },
+  {
+   "piece": "cross_bay_canopy_end",
+   "at": [
+    40,
+    0,
+    0
+   ],
+   "yaw": 90,
+   "unity": {
+    "position": [
+     40,
+     0,
+     0
+    ],
+    "yaw": 270
+   }
+  },
+  {
+   "piece": "cross_hall_link",
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "yaw": 0,
+   "unity": {
+    "position": [
+     0,
+     0,
+     0
+    ],
+    "yaw": 0
+   }
+  },
+  {
+   "piece": "great_hall",
+   "at": [
+    56,
+    0,
+    0
+   ],
+   "yaw": 90,
+   "unity": {
+    "position": [
+     56,
+     0,
+     0
+    ],
+    "yaw": 270
+   }
+  },
+  {
+   "piece": "great_hall_inlay",
+   "at": [
+    43,
+    -40.5,
+    1.25
+   ],
+   "yaw": 90,
+   "unity": {
+    "position": [
+     43,
+     1.25,
+     -40.5
+    ],
+    "yaw": 270
+   }
+  },
+  {
+   "piece": "great_lamp",
+   "at": [
+    -7.4,
+    -84,
+    1.25
+   ],
+   "yaw": 0,
+   "unity": {
+    "position": [
+     -7.4,
+     1.25,
+     -84
+    ],
+    "yaw": 0
+   },
+   "group": "lamps"
+  },
+  {
+   "piece": "great_lamp",
+   "at": [
+    -7.4,
+    -66,
+    1.25
+   ],
+   "yaw": 0,
+   "unity": {
+    "position": [
+     -7.4,
+     1.25,
+     -66
+    ],
+    "yaw": 0
+   },
+   "group": "lamps"
+  },
+  {
+   "piece": "great_lamp",
+   "at": [
+    -7.4,
+    -36,
+    1.25
+   ],
+   "yaw": 0,
+   "unity": {
+    "position": [
+     -7.4,
+     1.25,
+     -36
+    ],
+    "yaw": 0
+   },
+   "group": "lamps"
+  },
+  {
+   "piece": "great_lamp",
+   "at": [
+    -7.4,
+    -14,
+    1.25
+   ],
+   "yaw": 0,
+   "unity": {
+    "position": [
+     -7.4,
+     1.25,
+     -14
+    ],
+    "yaw": 0
+   },
+   "group": "lamps"
+  },
+  {
+   "piece": "great_lamp",
+   "at": [
+    -7.4,
+    14,
+    1.25
+   ],
+   "yaw": 0,
+   "unity": {
+    "position": [
+     -7.4,
+     1.25,
+     14
+    ],
+    "yaw": 0
+   },
+   "group": "lamps"
+  },
+  {
+   "piece": "great_lamp",
+   "at": [
+    -7.4,
+    36,
+    1.25
+   ],
+   "yaw": 0,
+   "unity": {
+    "position": [
+     -7.4,
+     1.25,
+     36
+    ],
+    "yaw": 0
+   },
+   "group": "lamps"
+  },
+  {
+   "piece": "great_lamp",
+   "at": [
+    -7.4,
+    76,
+    1.25
+   ],
+   "yaw": 0,
+   "unity": {
+    "position": [
+     -7.4,
+     1.25,
+     76
+    ],
+    "yaw": 0
+   },
+   "group": "lamps"
+  },
+  {
+   "piece": "great_lamp",
+   "at": [
+    7.9,
+    -84,
+    1.25
+   ],
+   "yaw": 0,
+   "unity": {
+    "position": [
+     7.9,
+     1.25,
+     -84
+    ],
+    "yaw": 0
+   },
+   "group": "lamps"
+  },
+  {
+   "piece": "great_lamp",
+   "at": [
+    7.9,
+    -66,
+    1.25
+   ],
+   "yaw": 0,
+   "unity": {
+    "position": [
+     7.9,
+     1.25,
+     -66
+    ],
+    "yaw": 0
+   },
+   "group": "lamps"
+  },
+  {
+   "piece": "great_lamp",
+   "at": [
+    7.9,
+    -36,
+    1.25
+   ],
+   "yaw": 0,
+   "unity": {
+    "position": [
+     7.9,
+     1.25,
+     -36
+    ],
+    "yaw": 0
+   },
+   "group": "lamps"
+  },
+  {
+   "piece": "great_lamp",
+   "at": [
+    7.9,
+    36,
+    1.25
+   ],
+   "yaw": 0,
+   "unity": {
+    "position": [
+     7.9,
+     1.25,
+     36
+    ],
+    "yaw": 0
+   },
+   "group": "lamps"
+  },
+  {
+   "piece": "great_lamp",
+   "at": [
+    7.9,
+    76,
+    1.25
+   ],
+   "yaw": 0,
+   "unity": {
+    "position": [
+     7.9,
+     1.25,
+     76
+    ],
+    "yaw": 0
+   },
+   "group": "lamps"
+  },
+  {
+   "piece": "great_bench",
+   "at": [
+    -7.4,
+    -72,
+    1.25
+   ],
+   "yaw": 0,
+   "unity": {
+    "position": [
+     -7.4,
+     1.25,
+     -72
+    ],
+    "yaw": 0
+   },
+   "group": "benches"
+  },
+  {
+   "piece": "great_bench",
+   "at": [
+    -7.4,
+    -42,
+    1.25
+   ],
+   "yaw": 0,
+   "unity": {
+    "position": [
+     -7.4,
+     1.25,
+     -42
+    ],
+    "yaw": 0
+   },
+   "group": "benches"
+  },
+  {
+   "piece": "great_bench",
+   "at": [
+    -7.4,
+    -22,
+    1.25
+   ],
+   "yaw": 0,
+   "unity": {
+    "position": [
+     -7.4,
+     1.25,
+     -22
+    ],
+    "yaw": 0
+   },
+   "group": "benches"
+  },
+  {
+   "piece": "great_bench",
+   "at": [
+    -7.4,
+    -6,
+    1.25
+   ],
+   "yaw": 0,
+   "unity": {
+    "position": [
+     -7.4,
+     1.25,
+     -6
+    ],
+    "yaw": 0
+   },
+   "group": "benches"
+  },
+  {
+   "piece": "great_bench",
+   "at": [
+    -7.4,
+    6,
+    1.25
+   ],
+   "yaw": 0,
+   "unity": {
+    "position": [
+     -7.4,
+     1.25,
+     6
+    ],
+    "yaw": 0
+   },
+   "group": "benches"
+  },
+  {
+   "piece": "great_bench",
+   "at": [
+    -7.4,
+    22,
+    1.25
+   ],
+   "yaw": 0,
+   "unity": {
+    "position": [
+     -7.4,
+     1.25,
+     22
+    ],
+    "yaw": 0
+   },
+   "group": "benches"
+  },
+  {
+   "piece": "great_bench",
+   "at": [
+    -7.4,
+    42,
+    1.25
+   ],
+   "yaw": 0,
+   "unity": {
+    "position": [
+     -7.4,
+     1.25,
+     42
+    ],
+    "yaw": 0
+   },
+   "group": "benches"
+  },
+  {
+   "piece": "great_bench",
+   "at": [
+    -7.4,
+    72,
+    1.25
+   ],
+   "yaw": 0,
+   "unity": {
+    "position": [
+     -7.4,
+     1.25,
+     72
+    ],
+    "yaw": 0
+   },
+   "group": "benches"
+  },
+  {
+   "piece": "great_bench",
+   "at": [
+    7.9,
+    -72,
+    1.25
+   ],
+   "yaw": 0,
+   "unity": {
+    "position": [
+     7.9,
+     1.25,
+     -72
+    ],
+    "yaw": 0
+   },
+   "group": "benches"
+  },
+  {
+   "piece": "great_bench",
+   "at": [
+    7.9,
+    -42,
+    1.25
+   ],
+   "yaw": 0,
+   "unity": {
+    "position": [
+     7.9,
+     1.25,
+     -42
+    ],
+    "yaw": 0
+   },
+   "group": "benches"
+  },
+  {
+   "piece": "great_bench",
+   "at": [
+    7.9,
+    42,
+    1.25
+   ],
+   "yaw": 0,
+   "unity": {
+    "position": [
+     7.9,
+     1.25,
+     42
+    ],
+    "yaw": 0
+   },
+   "group": "benches"
+  },
+  {
+   "piece": "great_bench",
+   "at": [
+    7.9,
+    72,
+    1.25
+   ],
+   "yaw": 0,
+   "unity": {
+    "position": [
+     7.9,
+     1.25,
+     72
+    ],
+    "yaw": 0
+   },
+   "group": "benches"
+  },
+  {
+   "piece": "great_nameboard",
+   "at": [
+    -7.4,
+    -50,
+    1.25
+   ],
+   "yaw": 90,
+   "unity": {
+    "position": [
+     -7.4,
+     1.25,
+     -50
+    ],
+    "yaw": 270
+   },
+   "group": "name boards"
+  },
+  {
+   "piece": "great_nameboard",
+   "at": [
+    -7.4,
+    0,
+    1.25
+   ],
+   "yaw": 90,
+   "unity": {
+    "position": [
+     -7.4,
+     1.25,
+     0
+    ],
+    "yaw": 270
+   },
+   "group": "name boards"
+  },
+  {
+   "piece": "great_nameboard",
+   "at": [
+    -7.4,
+    30,
+    1.25
+   ],
+   "yaw": 90,
+   "unity": {
+    "position": [
+     -7.4,
+     1.25,
+     30
+    ],
+    "yaw": 270
+   },
+   "group": "name boards"
+  },
+  {
+   "piece": "great_nameboard",
+   "at": [
+    -7.4,
+    66,
+    1.25
+   ],
+   "yaw": 90,
+   "unity": {
+    "position": [
+     -7.4,
+     1.25,
+     66
+    ],
+    "yaw": 270
+   },
+   "group": "name boards"
+  },
+  {
+   "piece": "great_nameboard",
+   "at": [
+    7.9,
+    -50,
+    1.25
+   ],
+   "yaw": 90,
+   "unity": {
+    "position": [
+     7.9,
+     1.25,
+     -50
+    ],
+    "yaw": 270
+   },
+   "group": "name boards"
+  },
+  {
+   "piece": "great_nameboard",
+   "at": [
+    7.9,
+    32,
+    1.25
+   ],
+   "yaw": 90,
+   "unity": {
+    "position": [
+     7.9,
+     1.25,
+     32
+    ],
+    "yaw": 270
+   },
+   "group": "name boards"
+  },
+  {
+   "piece": "great_nameboard",
+   "at": [
+    7.9,
+    66,
+    1.25
+   ],
+   "yaw": 90,
+   "unity": {
+    "position": [
+     7.9,
+     1.25,
+     66
+    ],
+    "yaw": 270
+   },
+   "group": "name boards"
+  },
+  {
+   "piece": "great_lamp",
+   "at": [
+    48,
+    0,
+    1.25
+   ],
+   "yaw": 0,
+   "unity": {
+    "position": [
+     48,
+     1.25,
+     0
+    ],
+    "yaw": 0
+   },
+   "group": "lamps"
+  },
+  {
+   "piece": "great_lamp",
+   "at": [
+    60,
+    0,
+    1.25
+   ],
+   "yaw": 0,
+   "unity": {
+    "position": [
+     60,
+     1.25,
+     0
+    ],
+    "yaw": 0
+   },
+   "group": "lamps"
+  },
+  {
+   "piece": "great_lamp",
+   "at": [
+    72,
+    0,
+    1.25
+   ],
+   "yaw": 0,
+   "unity": {
+    "position": [
+     72,
+     1.25,
+     0
+    ],
+    "yaw": 0
+   },
+   "group": "lamps"
+  },
+  {
+   "piece": "great_lamp",
+   "at": [
+    84,
+    0,
+    1.25
+   ],
+   "yaw": 0,
+   "unity": {
+    "position": [
+     84,
+     1.25,
+     0
+    ],
+    "yaw": 0
+   },
+   "group": "lamps"
+  },
+  {
+   "piece": "great_bench",
+   "at": [
+    52,
+    0,
+    1.25
+   ],
+   "yaw": -90,
+   "unity": {
+    "position": [
+     52,
+     1.25,
+     0
+    ],
+    "yaw": 90
+   },
+   "group": "benches"
+  },
+  {
+   "piece": "great_bench",
+   "at": [
+    64,
+    0,
+    1.25
+   ],
+   "yaw": -90,
+   "unity": {
+    "position": [
+     64,
+     1.25,
+     0
+    ],
+    "yaw": 90
+   },
+   "group": "benches"
+  },
+  {
+   "piece": "great_bench",
+   "at": [
+    76,
+    0,
+    1.25
+   ],
+   "yaw": -90,
+   "unity": {
+    "position": [
+     76,
+     1.25,
+     0
+    ],
+    "yaw": 90
+   },
+   "group": "benches"
+  },
+  {
+   "piece": "great_nameboard",
+   "at": [
+    44,
+    0,
+    1.25
+   ],
+   "yaw": 0,
+   "unity": {
+    "position": [
+     44,
+     1.25,
+     0
+    ],
+    "yaw": 0
+   },
+   "group": "name boards"
+  },
+  {
+   "piece": "great_nameboard",
+   "at": [
+    68,
+    0,
+    1.25
+   ],
+   "yaw": 0,
+   "unity": {
+    "position": [
+     68,
+     1.25,
+     0
+    ],
+    "yaw": 0
+   },
+   "group": "name boards"
+  },
+  {
+   "piece": "great_clock",
+   "at": [
+    25.0,
+    0.0,
+    5.82
+   ],
+   "yaw": 90,
+   "unity": {
+    "position": [
+     25.0,
+     5.82,
+     0.0
+    ],
+    "yaw": 270
+   },
+   "group": "clock"
+  },
+  {
+   "piece": "great_lamp",
+   "at": [
+    16.5,
+    -21.5,
+    1.25
+   ],
+   "yaw": 0,
+   "unity": {
+    "position": [
+     16.5,
+     1.25,
+     -21.5
+    ],
+    "yaw": 0
+   },
+   "group": "lamps"
+  },
+  {
+   "piece": "great_lamp",
+   "at": [
+    16.5,
+    21.5,
+    1.25
+   ],
+   "yaw": 0,
+   "unity": {
+    "position": [
+     16.5,
+     1.25,
+     21.5
+    ],
+    "yaw": 0
+   },
+   "group": "lamps"
+  },
+  {
+   "piece": "great_lamp",
+   "at": [
+    33.5,
+    -21.5,
+    1.25
+   ],
+   "yaw": 0,
+   "unity": {
+    "position": [
+     33.5,
+     1.25,
+     -21.5
+    ],
+    "yaw": 0
+   },
+   "group": "lamps"
+  },
+  {
+   "piece": "great_lamp",
+   "at": [
+    33.5,
+    21.5,
+    1.25
+   ],
+   "yaw": 0,
+   "unity": {
+    "position": [
+     33.5,
+     1.25,
+     21.5
+    ],
+    "yaw": 0
+   },
+   "group": "lamps"
+  },
+  {
+   "piece": "great_lamp",
+   "at": [
+    16.5,
+    -9.5,
+    1.25
+   ],
+   "yaw": 0,
+   "unity": {
+    "position": [
+     16.5,
+     1.25,
+     -9.5
+    ],
+    "yaw": 0
+   },
+   "group": "lamps"
+  },
+  {
+   "piece": "great_lamp",
+   "at": [
+    16.5,
+    9.5,
+    1.25
+   ],
+   "yaw": 0,
+   "unity": {
+    "position": [
+     16.5,
+     1.25,
+     9.5
+    ],
+    "yaw": 0
+   },
+   "group": "lamps"
+  },
+  {
+   "piece": "great_bench",
+   "at": [
+    25.0,
+    -12.5,
+    1.25
+   ],
+   "yaw": 90,
+   "unity": {
+    "position": [
+     25.0,
+     1.25,
+     -12.5
+    ],
+    "yaw": 270
+   },
+   "group": "benches"
+  },
+  {
+   "piece": "great_bench",
+   "at": [
+    25.0,
+    12.5,
+    1.25
+   ],
+   "yaw": 90,
+   "unity": {
+    "position": [
+     25.0,
+     1.25,
+     12.5
+    ],
+    "yaw": 270
+   },
+   "group": "benches"
+  },
+  {
+   "piece": "great_bench",
+   "at": [
+    20.5,
+    -21.5,
+    1.25
+   ],
+   "yaw": 0,
+   "unity": {
+    "position": [
+     20.5,
+     1.25,
+     -21.5
+    ],
+    "yaw": 0
+   },
+   "group": "benches"
+  },
+  {
+   "piece": "great_bench",
+   "at": [
+    29.5,
+    -21.5,
+    1.25
+   ],
+   "yaw": 0,
+   "unity": {
+    "position": [
+     29.5,
+     1.25,
+     -21.5
+    ],
+    "yaw": 0
+   },
+   "group": "benches"
+  },
+  {
+   "piece": "great_bench",
+   "at": [
+    20.5,
+    21.5,
+    1.25
+   ],
+   "yaw": 0,
+   "unity": {
+    "position": [
+     20.5,
+     1.25,
+     21.5
+    ],
+    "yaw": 0
+   },
+   "group": "benches"
+  },
+  {
+   "piece": "great_bench",
+   "at": [
+    29.5,
+    21.5,
+    1.25
+   ],
+   "yaw": 0,
+   "unity": {
+    "position": [
+     29.5,
+     1.25,
+     21.5
+    ],
+    "yaw": 0
+   },
+   "group": "benches"
+  },
+  {
+   "piece": "great_bench",
+   "at": [
+    25.0,
+    -25.5,
+    1.25
+   ],
+   "yaw": 90,
+   "unity": {
+    "position": [
+     25.0,
+     1.25,
+     -25.5
+    ],
+    "yaw": 270
+   },
+   "group": "benches"
+  },
+  {
+   "piece": "great_bench",
+   "at": [
+    25.0,
+    25.5,
+    1.25
+   ],
+   "yaw": 90,
+   "unity": {
+    "position": [
+     25.0,
+     1.25,
+     25.5
+    ],
+    "yaw": 270
+   },
+   "group": "benches"
+  },
+  {
+   "piece": "great_lamp",
+   "at": [
+    44.0,
+    -15.0,
+    1.25
+   ],
+   "yaw": 0,
+   "unity": {
+    "position": [
+     44.0,
+     1.25,
+     -15.0
+    ],
+    "yaw": 0
+   },
+   "group": "lamps"
+  },
+  {
+   "piece": "great_lamp",
+   "at": [
+    56.0,
+    -15.0,
+    1.25
+   ],
+   "yaw": 0,
+   "unity": {
+    "position": [
+     56.0,
+     1.25,
+     -15.0
+    ],
+    "yaw": 0
+   },
+   "group": "lamps"
+  },
+  {
+   "piece": "great_lamp",
+   "at": [
+    68.0,
+    -15.0,
+    1.25
+   ],
+   "yaw": 0,
+   "unity": {
+    "position": [
+     68.0,
+     1.25,
+     -15.0
+    ],
+    "yaw": 0
+   },
+   "group": "lamps"
+  },
+  {
+   "piece": "great_lamp",
+   "at": [
+    80.0,
+    -15.0,
+    1.25
+   ],
+   "yaw": 0,
+   "unity": {
+    "position": [
+     80.0,
+     1.25,
+     -15.0
+    ],
+    "yaw": 0
+   },
+   "group": "lamps"
+  },
+  {
+   "piece": "great_bench",
+   "at": [
+    50.0,
+    -15.0,
+    1.25
+   ],
+   "yaw": 90,
+   "unity": {
+    "position": [
+     50.0,
+     1.25,
+     -15.0
+    ],
+    "yaw": 270
+   },
+   "group": "benches"
+  },
+  {
+   "piece": "great_bench",
+   "at": [
+    62.0,
+    -15.0,
+    1.25
+   ],
+   "yaw": 90,
+   "unity": {
+    "position": [
+     62.0,
+     1.25,
+     -15.0
+    ],
+    "yaw": 270
+   },
+   "group": "benches"
+  },
+  {
+   "piece": "great_bench",
+   "at": [
+    74.0,
+    -15.0,
+    1.25
+   ],
+   "yaw": 90,
+   "unity": {
+    "position": [
+     74.0,
+     1.25,
+     -15.0
+    ],
+    "yaw": 270
+   },
+   "group": "benches"
+  },
+  {
+   "piece": "great_bench",
+   "at": [
+    50.0,
+    -11.2,
+    1.25
+   ],
+   "yaw": 90,
+   "unity": {
+    "position": [
+     50.0,
+     1.25,
+     -11.2
+    ],
+    "yaw": 270
+   },
+   "group": "benches"
+  },
+  {
+   "piece": "great_bench",
+   "at": [
+    62.0,
+    -11.2,
+    1.25
+   ],
+   "yaw": 90,
+   "unity": {
+    "position": [
+     62.0,
+     1.25,
+     -11.2
+    ],
+    "yaw": 270
+   },
+   "group": "benches"
+  },
+  {
+   "piece": "great_bench",
+   "at": [
+    74.0,
+    -11.2,
+    1.25
+   ],
+   "yaw": 90,
+   "unity": {
+    "position": [
+     74.0,
+     1.25,
+     -11.2
+    ],
+    "yaw": 270
+   },
+   "group": "benches"
+  }
+ ],
+ "standing": [
+  {
+   "face": 1,
+   "at": [
+    -5.0,
+    -62,
+    1.25
+   ],
+   "yaw": -90,
+   "track": [
+    -2.1,
+    null
+   ]
+  },
+  {
+   "face": 2,
+   "at": [
+    5.0,
+    -62,
+    1.25
+   ],
+   "yaw": 90,
+   "track": [
+    2.1,
+    null
+   ]
+  },
+  {
+   "face": 1,
+   "at": [
+    -5.0,
+    -46,
+    1.25
+   ],
+   "yaw": -90,
+   "track": [
+    -2.1,
+    null
+   ]
+  },
+  {
+   "face": 2,
+   "at": [
+    5.0,
+    -46,
+    1.25
+   ],
+   "yaw": 90,
+   "track": [
+    2.1,
+    null
+   ]
+  },
+  {
+   "face": 1,
+   "at": [
+    -5.0,
+    -30,
+    1.25
+   ],
+   "yaw": -90,
+   "track": [
+    -2.1,
+    null
+   ]
+  },
+  {
+   "face": 2,
+   "at": [
+    5.0,
+    -30,
+    1.25
+   ],
+   "yaw": 90,
+   "track": [
+    2.1,
+    null
+   ]
+  },
+  {
+   "face": 1,
+   "at": [
+    -5.0,
+    -10,
+    1.25
+   ],
+   "yaw": -90,
+   "track": [
+    -2.1,
+    null
+   ]
+  },
+  {
+   "face": 2,
+   "at": [
+    5.0,
+    -10,
+    1.25
+   ],
+   "yaw": 90,
+   "track": [
+    2.1,
+    null
+   ]
+  },
+  {
+   "face": 1,
+   "at": [
+    -5.0,
+    10,
+    1.25
+   ],
+   "yaw": -90,
+   "track": [
+    -2.1,
+    null
+   ]
+  },
+  {
+   "face": 2,
+   "at": [
+    5.0,
+    10,
+    1.25
+   ],
+   "yaw": 90,
+   "track": [
+    2.1,
+    null
+   ]
+  },
+  {
+   "face": 1,
+   "at": [
+    -5.0,
+    26,
+    1.25
+   ],
+   "yaw": -90,
+   "track": [
+    -2.1,
+    null
+   ]
+  },
+  {
+   "face": 2,
+   "at": [
+    5.0,
+    26,
+    1.25
+   ],
+   "yaw": 90,
+   "track": [
+    2.1,
+    null
+   ]
+  },
+  {
+   "face": 1,
+   "at": [
+    -5.0,
+    40,
+    1.25
+   ],
+   "yaw": -90,
+   "track": [
+    -2.1,
+    null
+   ]
+  },
+  {
+   "face": 2,
+   "at": [
+    5.0,
+    40,
+    1.25
+   ],
+   "yaw": 90,
+   "track": [
+    2.1,
+    null
+   ]
+  },
+  {
+   "face": 1,
+   "at": [
+    -5.0,
+    68,
+    1.25
+   ],
+   "yaw": -90,
+   "track": [
+    -2.1,
+    null
+   ]
+  },
+  {
+   "face": 2,
+   "at": [
+    5.0,
+    68,
+    1.25
+   ],
+   "yaw": 90,
+   "track": [
+    2.1,
+    null
+   ]
+  },
+  {
+   "face": 3,
+   "at": [
+    42.5,
+    2.15,
+    1.25
+   ],
+   "yaw": 0,
+   "track": [
+    null,
+    5.1
+   ]
+  },
+  {
+   "face": 4,
+   "at": [
+    42.5,
+    -2.15,
+    1.25
+   ],
+   "yaw": 180,
+   "track": [
+    null,
+    -5.1
+   ]
+  },
+  {
+   "face": 3,
+   "at": [
+    46,
+    2.15,
+    1.25
+   ],
+   "yaw": 0,
+   "track": [
+    null,
+    5.1
+   ]
+  },
+  {
+   "face": 4,
+   "at": [
+    46,
+    -2.15,
+    1.25
+   ],
+   "yaw": 180,
+   "track": [
+    null,
+    -5.1
+   ]
+  },
+  {
+   "face": 3,
+   "at": [
+    50,
+    2.15,
+    1.25
+   ],
+   "yaw": 0,
+   "track": [
+    null,
+    5.1
+   ]
+  },
+  {
+   "face": 4,
+   "at": [
+    50,
+    -2.15,
+    1.25
+   ],
+   "yaw": 180,
+   "track": [
+    null,
+    -5.1
+   ]
+  },
+  {
+   "face": 3,
+   "at": [
+    55,
+    2.15,
+    1.25
+   ],
+   "yaw": 0,
+   "track": [
+    null,
+    5.1
+   ]
+  },
+  {
+   "face": 4,
+   "at": [
+    55,
+    -2.15,
+    1.25
+   ],
+   "yaw": 180,
+   "track": [
+    null,
+    -5.1
+   ]
+  },
+  {
+   "face": 3,
+   "at": [
+    58,
+    2.15,
+    1.25
+   ],
+   "yaw": 0,
+   "track": [
+    null,
+    5.1
+   ]
+  },
+  {
+   "face": 4,
+   "at": [
+    58,
+    -2.15,
+    1.25
+   ],
+   "yaw": 180,
+   "track": [
+    null,
+    -5.1
+   ]
+  },
+  {
+   "face": 3,
+   "at": [
+    62,
+    2.15,
+    1.25
+   ],
+   "yaw": 0,
+   "track": [
+    null,
+    5.1
+   ]
+  },
+  {
+   "face": 4,
+   "at": [
+    62,
+    -2.15,
+    1.25
+   ],
+   "yaw": 180,
+   "track": [
+    null,
+    -5.1
+   ]
+  },
+  {
+   "face": 3,
+   "at": [
+    66.5,
+    2.15,
+    1.25
+   ],
+   "yaw": 0,
+   "track": [
+    null,
+    5.1
+   ]
+  },
+  {
+   "face": 4,
+   "at": [
+    66.5,
+    -2.15,
+    1.25
+   ],
+   "yaw": 180,
+   "track": [
+    null,
+    -5.1
+   ]
+  },
+  {
+   "face": 3,
+   "at": [
+    70,
+    2.15,
+    1.25
+   ],
+   "yaw": 0,
+   "track": [
+    null,
+    5.1
+   ]
+  },
+  {
+   "face": 4,
+   "at": [
+    70,
+    -2.15,
+    1.25
+   ],
+   "yaw": 180,
+   "track": [
+    null,
+    -5.1
+   ]
+  },
+  {
+   "face": 3,
+   "at": [
+    74,
+    2.15,
+    1.25
+   ],
+   "yaw": 0,
+   "track": [
+    null,
+    5.1
+   ]
+  },
+  {
+   "face": 4,
+   "at": [
+    74,
+    -2.15,
+    1.25
+   ],
+   "yaw": 180,
+   "track": [
+    null,
+    -5.1
+   ]
+  },
+  {
+   "face": 3,
+   "at": [
+    79,
+    2.15,
+    1.25
+   ],
+   "yaw": 0,
+   "track": [
+    null,
+    5.1
+   ]
+  },
+  {
+   "face": 4,
+   "at": [
+    79,
+    -2.15,
+    1.25
+   ],
+   "yaw": 180,
+   "track": [
+    null,
+    -5.1
+   ]
+  },
+  {
+   "face": 3,
+   "at": [
+    82,
+    2.15,
+    1.25
+   ],
+   "yaw": 0,
+   "track": [
+    null,
+    5.1
+   ]
+  },
+  {
+   "face": 4,
+   "at": [
+    82,
+    -2.15,
+    1.25
+   ],
+   "yaw": 180,
+   "track": [
+    null,
+    -5.1
+   ]
+  },
+  {
+   "face": 3,
+   "at": [
+    86,
+    2.15,
+    1.25
+   ],
+   "yaw": 0,
+   "track": [
+    null,
+    5.1
+   ]
+  },
+  {
+   "face": 4,
+   "at": [
+    86,
+    -2.15,
+    1.25
+   ],
+   "yaw": 180,
+   "track": [
+    null,
+    -5.1
+   ]
+  }
+ ],
+ "marks_in_station": {
+  "cross_concourse/clock_hang": {
+   "at": [
+    25.0,
+    0.0,
+    5.82
+   ],
+   "yaw": 90
+  },
+  "cross_concourse/board": {
+   "at": [
+    34.035,
+    0.0,
+    5.65
+   ],
+   "yaw": 90
+  },
+  "cross_concourse/board_back": {
+   "at": [
+    34.365,
+    0.0,
+    5.65
+   ],
+   "yaw": -90
+  },
+  "cross_bay/buffer_1": {
+   "at": [
+    39.35,
+    5.1,
+    1.36
+   ],
+   "yaw": -90
+  },
+  "cross_bay/buffer_2": {
+   "at": [
+    39.35,
+    -5.1,
+    1.36
+   ],
+   "yaw": -90
+  },
+  "great_hall/text_front": {
+   "at": [
+    56.0,
+    -51.285,
+    15.72
+   ],
+   "yaw": -180
+  },
+  "great_hall/board": {
+   "at": [
+    56.0,
+    -31.365,
+    9.3
+   ],
+   "yaw": -180
+  },
+  "great_hall/door_street_1": {
+   "at": [
+    62.667,
+    -51.0,
+    1.25
+   ],
+   "yaw": -180
+  },
+  "great_hall/door_street_2": {
+   "at": [
+    56.0,
+    -51.0,
+    1.25
+   ],
+   "yaw": -180
+  },
+  "great_hall/door_street_3": {
+   "at": [
+    49.333,
+    -51.0,
+    1.25
+   ],
+   "yaw": -180
+  },
+  "great_hall/door_platform_1": {
+   "at": [
+    76.0,
+    -29.0,
+    1.25
+   ],
+   "yaw": 0
+  },
+  "great_hall/door_platform_2": {
+   "at": [
+    66.0,
+    -29.0,
+    1.25
+   ],
+   "yaw": 0
+  },
+  "great_hall/door_platform_3": {
+   "at": [
+    56.0,
+    -29.0,
+    1.25
+   ],
+   "yaw": 0
+  },
+  "great_hall/door_platform_4": {
+   "at": [
+    46.0,
+    -29.0,
+    1.25
+   ],
+   "yaw": 0
+  },
+  "great_hall/door_platform_5": {
+   "at": [
+    36.0,
+    -29.0,
+    1.25
+   ],
+   "yaw": 0
+  },
+  "great_hall/lamp_tower": {
+   "at": [
+    21.5,
+    -46.5,
+    45.45
+   ],
+   "yaw": 90.0
+  },
+  "great_hall/clock_1": {
+   "at": [
+    21.5,
+    -51.45,
+    29.5
+   ],
+   "yaw": -180
+  },
+  "great_hall/clock_2": {
+   "at": [
+    16.55,
+    -46.5,
+    29.5
+   ],
+   "yaw": 90
+  },
+  "great_hall/clock_3": {
+   "at": [
+    21.5,
+    -41.55,
+    29.5
+   ],
+   "yaw": 0
+  },
+  "great_hall/clock_4": {
+   "at": [
+    26.45,
+    -46.5,
+    29.5
+   ],
+   "yaw": -90
+  },
+  "great_hall/underground": {
+   "at": [
+    43.0,
+    -40.5,
+    1.25
+   ],
+   "yaw": 90
+  }
+ }
+}

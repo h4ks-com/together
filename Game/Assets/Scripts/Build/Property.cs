@@ -42,7 +42,7 @@ namespace Together.Build
         static void Save()
         {
             if (!HouseLayout.SaveEnabled) return;
-            try { File.WriteAllText(FilePath, JsonConvert.SerializeObject(Owners, Formatting.Indented)); }
+            using var savingHere = Hitches.Took("saving", "the houses' owners"); try { File.WriteAllText(FilePath, JsonConvert.SerializeObject(Owners, Formatting.Indented)); }
             catch (Exception e) { Debug.LogWarning("[Property] couldn't save: " + e.Message); }
         }
 
@@ -74,8 +74,13 @@ namespace Together.Build
                 l.Add(("town:" + b.id, "All of " + what, what));
                 foreach (var r in HousePlan.RoomsOf("town:" + b.id)) l.Add(("room:" + r.id, $"{r.name} ({StoreyOf(r)})", what));
             }
+            // (the homes in the clouds, for whoever has been there)
+            var sky = World.Finds.All.Find(q => q.name == World.SkyTown.Name); if (sky != null && World.Finds.Has(sky)) foreach (var h in World.SkyTown.Homes()) l.Add((SkyMark + h.n, h.name.StartsWith("Could") ? $"Home {h.n}, empty" : $"Home {h.n}, \"{h.name}\"", World.SkyTown.Name));
+            // (and the shells under the sea that have a door one can get in by)
+            var sea = World.Finds.All.Find(q => q.name == World.SeaTown.Name); if (sea != null && World.Finds.Has(sea)) foreach (var h in World.SeaTown.Homes) if (h.wide >= 0.45f) l.Add((SeaMark + h.n, h.empty ? $"\"{h.Called}\", empty" : h.name != null ? $"\"{h.name}\"" : h.at, World.SeaTown.Name));
             return l;
         }
+        const string SkyMark = "town:sky-", SeaMark = "town:sea-";
         static IEnumerable<Together.Town.TownPlan.Building> TownOpen() { var t = Together.Town.Town.One; return t != null && t.Plan != null ? t.Plan.buildings.Where(b => b.Open) : Enumerable.Empty<Together.Town.TownPlan.Building>(); }
         static string StoreyOf(HousePlan.Room r) { var t = Together.Town.Town.One; foreach (var b in TownOpen()) if (r.house == "town:" + b.id) { var d = Together.Town.Opened.SiteDoc("town:" + b.id); var s = d?.StoreyOf(r.storey); if (s != null) return s.name.ToLowerInvariant(); } return r.storey; }
 
@@ -146,6 +151,8 @@ namespace Together.Build
         {
             var o = Of(print);
             if (o == null) return false;
+            if (o.towns != null && o.towns.Any(x => x.StartsWith("sky-"))) { int h = World.SkyTown.HomeAt(at); if (h > 0) return o.towns.Contains("sky-" + h); }
+            if (o.towns != null && o.towns.Any(x => x.StartsWith("sea-"))) { var h = World.SeaTown.HomeAt(at); if (h != null) return o.towns.Contains("sea-" + h.n); }
             var room = HousePlan.At(at);
             if (room != null && o.rooms.Contains(room.id)) return true;
             // all of a town building: any room of it
@@ -168,7 +175,13 @@ namespace Together.Build
             {
                 // else their town building: on the step before its front
                 var b = o != null && o.towns != null ? TownOpen().FirstOrDefault(x => o.towns.Contains(x.id)) : null;
-                if (b == null) return false;
+                if (b == null)
+                {
+                    // else their home in the clouds: on its floor
+                    foreach (var q in World.SkyTown.Homes()) if (o != null && o.towns != null && o.towns.Contains("sky-" + q.n)) { at = q.at; return true; }
+                    foreach (var q in World.SeaTown.Homes) if (o != null && o.towns != null && o.towns.Contains("sea-" + q.n)) { at = Physics.Raycast(q.Room, Vector3.down, out var bottom, q.size, 1, QueryTriggerInteraction.Ignore) ? bottom.point + Vector3.up * 0.02f : q.Room; return true; }
+                    return false;
+                }
                 var step = b.Centre + b.Out * (b.D / 2 + 1.1f); var w = PlanDoc.World(step.x, step.y, 0); w.y = 400f;
                 at = Physics.Raycast(w, Vector3.down, out var th, 900f, ~0, QueryTriggerInteraction.Ignore) ? th.point : new Vector3(w.x, b.z, w.z);
                 rot = Quaternion.LookRotation(new Vector3(b.Out.x, 0, b.Out.y), Vector3.up);      // (facing in: the map's way out, turned round, in the world)
@@ -187,6 +200,7 @@ namespace Together.Build
         /// <summary>A guest's build-mode change goes to the host to be checked; true if it was sent (not done here).</summary>
         public static bool AskHost(HouseLayout.State s)
         {
+            if (Together.Ships.ShipRooms.Take(s)) return true;      // (the builder is at work aboard a ship)
             if (!InRoomAsGuest) return false;
             var j = new JObject { ["k"] = s.key, ["id"] = s.id ?? "", ["on"] = s.present, ["p"] = Flatpack.V(s.pos), ["r"] = new JArray(s.rot.x, s.rot.y, s.rot.z, s.rot.w) };
             NetGame.Instance.SendEnvelope(RelayProtocol.HostId, "wallet", new JObject { ["builddo"] = j }.ToString(Formatting.None));

@@ -135,7 +135,7 @@ namespace Together.Build
         static void Save()
         {
             if (!HouseLayout.SaveEnabled) return;
-            try
+            using var savingHere = Hitches.Took("saving", "the house"); try
             {
                 if (_doc == null) return;
                 var away = new JArray(_away.Select(s => new JObject { ["key"] = s.key, ["id"] = s.id, ["pos"] = new JArray(s.pos.x, s.pos.y, s.pos.z), ["rot"] = new JArray(s.rot.x, s.rot.y, s.rot.z, s.rot.w) }).ToArray());

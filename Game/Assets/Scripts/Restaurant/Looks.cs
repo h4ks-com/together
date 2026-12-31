@@ -125,7 +125,7 @@ namespace Together.Restaurant
             if ((!Shown && !force) || string.IsNullOrEmpty(hash)) return null;
             if (!_looks.TryGetValue(hash, out var look)) _looks[hash] = look = new Look { hash = hash };
             if (look.failed) return null;
-            if (look.pattern != null) return look.pattern.Copy(label);
+            if (look.pattern != null) return force ? look.pattern.Copy(label) : Made(look, label);
             if (look.loading) return null;
             if (look.bytes == null)
             {
@@ -135,11 +135,41 @@ namespace Together.Restaurant
             if (look.bytes == null)
             {
                 var net = NetGame.Instance;
-                if (!look.asked && net != null && net.InRoom && !net.IsHost) { look.asked = true; net.SendEnvelope(RelayProtocol.HostId, "rest.want", hash); }
+                if (!look.asked && net != null && net.InRoom && !net.IsHost && !net.AvatarsComing) { look.asked = true; net.SendEnvelope(RelayProtocol.HostId, "rest.want", hash); }
                 return null;
             }
             Load(look);
             return null;
+        }
+
+        // One body is made at a time, a step a frame, and waits asleep for whoever asked (they ask again till they have it).
+        sealed class Maker : MonoBehaviour { }
+        static Maker _maker; static string _making; static readonly List<(string hash, AvatarBody body, float at)> _ready = new List<(string, AvatarBody, float)>();
+        /// <summary>A body in this look is on its way (made, or being made): ask again next frame.</summary>
+        public static bool Coming(string hash) => hash != null && (_making != null || _ready.Any(r => r.hash == hash));
+
+        static AvatarBody Made(Look look, string label)
+        {
+            for (int i = _ready.Count - 1; i >= 0; i--)
+            {
+                var r = _ready[i]; if (r.body == null) { _ready.RemoveAt(i); continue; }
+                if (r.hash == look.hash) { _ready.RemoveAt(i); r.body.WakeCopy(label); return r.body; }
+            }
+            if (_making != null) return null;
+            if (_maker == null) { var g = new GameObject("Bodies being made"); UnityEngine.Object.DontDestroyOnLoad(g); _maker = g.AddComponent<Maker>(); }
+            _making = look.hash; _maker.StartCoroutine(Make(look)); return null;
+        }
+        static System.Collections.IEnumerator Make(Look look)
+        {
+            AvatarBody got = null; var work = look.pattern.CopySteps(b => got = b); int step = 0;
+            while (true)
+            {
+                bool more; using (Hitches.Took("a body being made", "step " + ++step)) { try { more = work.MoveNext(); } catch (Exception e) { Debug.LogWarning("[Restaurant] a body couldn't be made: " + e.Message); more = false; } }
+                if (!more) break; yield return null;
+            }
+            if (got != null) _ready.Add((look.hash, got, Time.unscaledTime)); else look.failed = true; _making = null;
+            // (nobody came for it after all)
+            yield return new WaitForSecondsRealtime(40f); for (int i = _ready.Count - 1; i >= 0; i--) if (_ready[i].body == null || Time.unscaledTime - _ready[i].at > 39f) { if (_ready[i].body != null) UnityEngine.Object.Destroy(_ready[i].body.gameObject); _ready.RemoveAt(i); }
         }
 
         static async void Load(Look look)
@@ -164,7 +194,7 @@ namespace Together.Restaurant
         {
             var net = NetGame.Instance;
             if (net == null || !net.IsHost || hash == null || !_looks.TryGetValue(hash, out var look) || look.bytes == null) return;
-            net.SendEnvelope(from, "rest.look", hash, look.bytes);
+            net.SendEnvelope(from, "rest.look", hash, look.bytes, big: true);
         }
 
         /// <summary>A guest: the host sent a look's file.</summary>

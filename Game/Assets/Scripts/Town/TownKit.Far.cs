@@ -68,7 +68,7 @@ namespace Together.Town
         /// <summary>The dress of one kit building (see above), into m (whose d is set).</summary>
         public static void Dress(TownMesh m, TownPlan.Building b, Matrix4x4 at, float[] hid)
         {
-            if (b.style == TownPlan.Style.canal || b.style == TownPlan.Style.church) return;
+            if (b.style == TownPlan.Style.canal || b.style == TownPlan.Style.church || b.style == TownPlan.Style.shore) return;
             hid ??= new float[4]; bool Gone(int side, float upTo) => hid[side & 3] >= upTo - 0.05f;
             var paint = PaintOf(b); var p = at.GetPosition(); m.at = new Vector4(p.x, p.z, b.Reach, p.y + b.Height);
             var f = new Dresser(m, at) { look = Look(b), u = b.seed % 97 * 8 + 500 }; float top = b.Height, In = 0.36f;

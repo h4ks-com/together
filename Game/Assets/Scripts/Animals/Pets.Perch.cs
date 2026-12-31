@@ -6,7 +6,7 @@ using UnityEngine;
 namespace Together.Animals
 {
     /// <summary>
-    /// A pet bird that perches (a crow, a raven, a pigeon...; not a duck or a heron) is never on the floor. Her words,
+    /// A pet bird that perches (a crow, a raven, a pigeon...; not a duck or a heron) is never on the floor. The wish,
     /// 2026-12-24: "I don't want the birds to be resting at my feet when I land, I want them to be flapping around like
     /// actual crows would be, landing on high things around me, never the floor."
     /// While I go somewhere they fly loosely round and above me, each on a way of its own. When I stop, each picks a high
@@ -21,7 +21,9 @@ namespace Together.Animals
     {
         public class Bird
         {
-            public int mode; public Vector3 perch, vel, via; public float until, lost, viaAt, checkAt, unseen, faces, tried; public bool hasVia;
+            public int mode; public Vector3 perch, vel, via; public float until, lost, viaAt, checkAt, unseen, faces, tried, with, along = -1; public bool hasVia;
+            /// <summary>What it is doing about the ship I am on (Pets.Ship.cs), and when I last left one.</summary>
+            public AtShip ship; public float offShip = -99f;
         }
         public const int Following = 0, ToPerch = 1, Perched = 2;
         public struct Spot { public Vector3 at; public float found; }
@@ -31,7 +33,7 @@ namespace Together.Animals
         {
             /// <summary>Their own body (rays don't count it); may be null.</summary>
             public Transform skip;
-            public Vector3 feet, head, vel; public float speed, stopped, ceil = float.PositiveInfinity, floorY, aloft; public bool inside, aboard;
+            public Vector3 feet, head, vel, step, sway; public float speed, stopped, ceil = float.PositiveInfinity, floorY, aloft; public bool inside, aboard;
             /// <summary>Somebody being watched, not me: the birds never go through a wall to get to them, and are never
             /// put beside them from far off.</summary>
             public bool strict;
@@ -63,6 +65,10 @@ namespace Together.Animals
         /// <summary>For tests: the head my birds gather round.</summary>
         public Vector3 GatherAt => _near.head;
 
+        /// <summary>How much of my own way what flies with me is taken along (0 to 1). On foot nothing is: it flies after me.
+        /// The faster I go, the more it goes with me as one flock does, and what is left to it is its own place in it.</summary>
+        static float With(float speed) => Mathf.SmoothStep(0f, 1f, (speed - 5f) / 7f);
+
         static bool Perches(Species sp) => sp.FliesItself && !sp.swims && !sp.wader;
 
         /// <summary>What is true of me this frame that every bird of mine with me goes by.</summary>
@@ -70,10 +76,10 @@ namespace Together.Animals
         {
             // (my own head: the camera may be anywhere round me, and the birds gather round ME)
             var f = _near; f.skip = me.transform; f.feet = me.transform.position; f.head = me.HeadPoint;
-            f.vel = _myVel; f.speed = _mySpeed; f.aloft = _aloft; f.aboard = me.Aboard != null; f.trail = _trail;
+            f.sway = _myVel - f.vel; f.step = _myStep; f.vel = _myVel; f.speed = _mySpeed; f.aloft = _aloft; f.aboard = me.Aboard != null; f.trail = _trail;
             f.bobbing = me.OnPogo || me.Swimming;
             bool any = false; foreach (var p in Mine) { var sp = Species.Get(p.species); if (sp != null && Perches(sp) && !p.stay && !p.home && p.scout == null) { any = true; break; } }
-            Look(f, any, dt);
+            Look(f, any && _ship == null, dt);      // (on a ship they go by her own places: Pets.Ship.cs)
         }
 
         /// <summary>How long they have stood, what is over their head, and the high places round them: forgotten as they
@@ -123,6 +129,8 @@ namespace Together.Animals
         static bool HighPlace(Vector3 around, float floorY, Vector3 eye, bool inside, float ceil, float room, Transform skip, float reach, out Vector3 at)
         {
             at = default;
+            // (a village's wires: nothing one can bump into, and just what a crow is looking for)
+            if (!inside && Random.value < 0.45f && Together.World.TownLays.OnWire(around, reach, out var wire)) { if (wire.y < floorY + 2.5f || Blocked(eye, wire + Vector3.up * 0.2f, skip, out _)) return false; at = wire; return true; }
             float ang = Random.value * Mathf.PI * 2f, far = Mathf.Lerp(1.1f, reach, Mathf.Sqrt(Random.value));
             float top = inside ? ceil - 0.05f : Mathf.Max(floorY, around.y) + 11f, least = floorY + 1f;
             if (top <= least) return false;
@@ -154,7 +162,7 @@ namespace Together.Animals
         }
 
         /// <summary>That high place is still there (what it was the top of has not gone or moved).</summary>
-        static bool StillThere(Vector3 perch) => FloorBelow(perch + Vector3.up * 0.25f, 0.4f, null, out var hit) && Mathf.Abs(hit.point.y - perch.y) < 0.06f;
+        static bool StillThere(Vector3 perch) => Together.World.TownLays.WireWay(perch) >= 0 || FloorBelow(perch + Vector3.up * 0.25f, 0.4f, null, out var hit) && Mathf.Abs(hit.point.y - perch.y) < 0.06f;
 
         bool Taken(Pet mine, Vector3 at, float apart)
         {
@@ -177,14 +185,19 @@ namespace Together.Animals
             return found;
         }
 
-        void Wing(Pet p, Bird b, Vector3 target, float top, float dt, bool landing, Vector3 carried)
+        void Wing(Pet p, Bird b, Vector3 target, float top, float dt, bool landing, Vector3 carried, Focus of = null)
         {
+            // (with somebody flying: carried along by just as far as they went this frame, however long the frame was; its
+            // own speed is then what it does against them. Neither coming into that nor leaving it changes how fast it goes)
+            float with = of == null ? 0f : of.strict || landing ? 0f : With(of.speed), had = b.with; var along = of != null ? of.vel : Vector3.zero;
+            b.with = Mathf.MoveTowards(b.with, with, 2.5f * dt); b.vel -= along * (b.with - had);
+            if (b.with > 0f) { p.pos += of != null ? of.step * b.with : Vector3.zero; b.vel -= Vector3.ClampMagnitude(of != null ? of.sway : Vector3.zero, 3f) * (0.3f * b.with); }      // (as they turn or speed up it swings out a little)
             var d = target - p.pos; float dist = d.magnitude;
             var want = dist > 1e-3f ? d / dist * Mathf.Min(top, landing ? dist * 3.2f + 0.3f : dist * 2.2f + 0.5f) : Vector3.zero;
-            if (!landing) want += carried * 0.9f;
+            if (!landing) want += carried * (0.9f * (1f - b.with));
             b.vel = Vector3.MoveTowards(b.vel, want, (landing ? 16f : 8f + top) * dt);
             p.pos += b.vel * dt;
-            var flat = new Vector3(b.vel.x, 0, b.vel.z);
+            var flat = new Vector3(b.vel.x + along.x * b.with, 0, b.vel.z + along.z * b.with);
             if (flat.sqrMagnitude > 0.25f * 0.25f) p.yaw = Mathf.MoveTowardsAngle(p.yaw, Mathf.Atan2(flat.x, flat.z) * Mathf.Rad2Deg, 400f * dt);
             p.state = Creature.Fly; p.still = 0;
         }
@@ -201,9 +214,11 @@ namespace Together.Animals
             // ---- sitting on its high place
             if (b.mode == Perched)
             {
-                p.pos = b.perch; p.state = Creature.Idle; p.still += dt; b.vel = Vector3.zero;
+                p.pos = b.perch; p.state = Creature.Idle; p.still += dt; b.vel = Vector3.zero; b.with = 0f;
                 var to = feet - p.pos; to.y = 0; float away = to.magnitude;
-                if (away > 0.3f && away < f.leave + 3f) p.yaw = Mathf.MoveTowardsAngle(p.yaw, Mathf.Atan2(to.x, to.z) * Mathf.Rad2Deg + b.faces, 90f * dt);
+                // (on a wire it sits across it, looking to their side of it)
+                if (b.along >= 0) { float over = Mathf.DeltaAngle(b.along, Mathf.Atan2(to.x, to.z) * Mathf.Rad2Deg) > 0 ? 90f : -90f; p.yaw = Mathf.MoveTowardsAngle(p.yaw, b.along + over + b.faces * 0.3f, 90f * dt); }
+                else if (away > 0.3f && away < f.leave + 3f) p.yaw = Mathf.MoveTowardsAngle(p.yaw, Mathf.Atan2(to.x, to.z) * Mathf.Rad2Deg + b.faces, 90f * dt);
                 if (away > f.leave + 1f) p.body.lookAt = null;
                 bool leave = false;
                 if (Time.time > b.checkAt)
@@ -230,19 +245,25 @@ namespace Together.Animals
                 // (it comes in over the place and drops onto it, not up at it from below)
                 var aim = b.perch + Vector3.up * (flat > 0.35f ? Mathf.Min(0.5f, 0.15f + flat * 0.25f) : 0.01f);
                 b.lost = Blocked(p.pos, aim, f.skip, out float free) && free < (aim - p.pos).magnitude - 0.12f ? b.lost + dt : 0f;
-                Wing(p, b, aim, Mathf.Min(top, sp.fly * 0.8f), dt, true, f.vel);
+                Wing(p, b, aim, Mathf.Min(top, sp.fly * 0.8f), dt, true, f.vel, f);
                 var d = feet - b.perch; d.y = 0;
                 if (b.lost > 1.2f || (!stay && (d.sqrMagnitude > (f.leave + 1f) * (f.leave + 1f) || f.FlownOver(b.perch, true))) || Taken(p, b.perch, 0.2f)) { b.mode = Following; b.until = Time.time + 1f; b.lost = 0; return; }
                 if ((b.perch - p.pos).sqrMagnitude < 0.07f * 0.07f)
                 {
                     b.mode = Perched; p.pos = b.perch; b.vel = Vector3.zero; b.until = Time.time + Random.Range(7f, 22f); b.checkAt = Time.time + 0.5f; b.unseen = 0;
-                    b.faces = Random.Range(-40f, 40f);
+                    b.faces = Random.Range(-40f, 40f); b.along = Together.World.TownLays.WireWay(b.perch);
                 }
                 return;
             }
 
             // ---- flying round them (or round where it was asked to wait)
-            if (!stay && !f.strict && (p.pos - head).sqrMagnitude > 35f * 35f) { p.pos = head + Quaternion.Euler(0, i * 51f, 0) * Vector3.forward * 1.5f + Vector3.up * 0.8f; b.vel = Vector3.zero; }
+            float lost = Time.time - b.offShip < 20f ? 140f : 35f;      // (I have just left a ship they were going round: they come after me from there)
+            if (!stay && !f.strict && (p.pos - head).sqrMagnitude > lost * lost)
+            {
+                // (left behind, it is simply there. With me flying, from a little way behind and above: it comes up to me)
+                float w = With(f.speed); var back = f.speed > 0.5f ? -f.vel / Mathf.Max(f.vel.magnitude, 0.1f) : Vector3.zero;
+                p.pos = head + Quaternion.Euler(0, i * 51f, 0) * Vector3.forward * (1.5f + 2f * w) + Vector3.up * (0.8f + 1.2f * w) + back * (14f * w); b.with = w; b.vel = Vector3.zero;
+            }
             float tt = Time.time * (0.55f + 0.07f * (i % 4)) * (i % 2 == 0 ? 1f : -1f) + i * 2.1f;
             bool inside = f.inside && !stay;
             // (round somebody being watched, or the garden's spot at home, they keep further off and higher than round
@@ -251,8 +272,10 @@ namespace Together.Animals
             float h = inside ? Mathf.Min(0.3f + 0.2f * (i % 3), f.ceil - head.y - 0.4f) : 0.9f + 0.5f * (i % 5) + (f.aboard ? 1.4f : 0f) + Mathf.Sin(Time.time * 0.9f + i * 1.7f) * 0.25f + f.upBy;
             var target = around + new Vector3(Mathf.Cos(tt) * r, h, Mathf.Sin(tt) * r);
             if (Blocked(around, target, f.skip, out float open)) target = around + (target - around).normalized * Mathf.Max(0.15f, open - 0.3f);      // (not the other side of a wall from them)
+            // (something passes between it and there as they fly: it draws in to where they went through)
+            if (b.with > 0.5f) { b.lost = 0; b.hasVia = false; if (Blocked(p.pos, target, f.skip, out _)) target = head - f.vel / Mathf.Max(f.vel.magnitude, 0.1f) * (1.2f + 0.3f * (i % 5)) + Vector3.up * 0.5f; }
             // (a wall between it and there: by the way they came)
-            if (Blocked(p.pos, target, f.skip, out _))
+            else if (Blocked(p.pos, target, f.skip, out _))
             {
                 b.lost += dt;
                 if (Time.time > b.viaAt)
@@ -265,7 +288,7 @@ namespace Together.Animals
                 else if (f.strict) target = p.pos + new Vector3(Mathf.Cos(tt), 0.1f, Mathf.Sin(tt)) * 0.6f;      // (no way to them that it can see: it stays this side)
             }
             else { b.lost = 0; b.hasVia = false; }
-            Wing(p, b, target, top, dt, false, f.vel);
+            Wing(p, b, target, top, dt, false, f.vel, f);
             // never down on the floor
             if (FloorBelow(p.pos + Vector3.up * 0.15f, 0.75f, f.skip, out var floor) && p.pos.y < floor.point.y + 0.6f) p.pos.y = Mathf.MoveTowards(p.pos.y, floor.point.y + 0.6f, 4f * dt);
             if (!settled || Time.time < b.until || Time.time < b.tried) return;

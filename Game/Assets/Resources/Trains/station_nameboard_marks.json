@@ -1,0 +1,118 @@
+{
+ "name": "station_nameboard",
+ "axes": "Blender: +y forward, +x right, +z up. Unity after import: (x, z, y), +z forward.",
+ "origin": "its own foot, on the surface it stands on",
+ "platform_top": 1.25,
+ "ground": -0.35,
+ "triangles": 1568,
+ "bounds": [
+  [
+   -1.39,
+   -0.075,
+   -0.35
+  ],
+  [
+   1.39,
+   0.075,
+   2.33
+  ]
+ ],
+ "size": [
+  2.78,
+  0.15,
+  2.68
+ ],
+ "parts": {
+  "station_nameboard_body": {
+   "origin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "parent": null,
+   "triangles": 1568
+  }
+ },
+ "marks": {
+  "text": {
+   "at": [
+    0.0,
+    0.024,
+    1.75
+   ],
+   "yaw": 0.0,
+   "parent": null
+  },
+  "text_back": {
+   "at": [
+    0.0,
+    -0.024,
+    1.75
+   ],
+   "yaw": 180.0,
+   "parent": null
+  }
+ },
+ "materials": {
+  "station_brass": {
+   "color": "#D9AE55",
+   "rough": 0.28,
+   "metal": 1,
+   "glow": 0
+  },
+  "station_cream": {
+   "color": "#F3E6C8",
+   "rough": 0.55,
+   "metal": 0,
+   "glow": 0
+  },
+  "station_plum": {
+   "color": "#5B2348",
+   "rough": 0.4,
+   "metal": 0,
+   "glow": 0
+  },
+  "station_stone": {
+   "color": "#C9B394",
+   "rough": 0.85,
+   "metal": 0,
+   "glow": 0
+  }
+ },
+ "colliders": [
+  [
+   -1.375,
+   -0.06,
+   0.0,
+   -1.255,
+   0.06,
+   2.3
+  ],
+  [
+   1.255,
+   -0.06,
+   0.0,
+   1.375,
+   0.06,
+   2.3
+  ],
+  [
+   -1.26,
+   -0.05,
+   1.44,
+   1.26,
+   0.05,
+   2.1
+  ]
+ ],
+ "panel": {
+  "width": 2.33,
+  "height": 0.43,
+  "whole": [
+   2.4,
+   0.5
+  ],
+  "faces": "+y (mark text) and -y (mark text_back); clear cream inside the brass line"
+ },
+ "triangles_mid": 648
+}

@@ -70,6 +70,9 @@ namespace Together.AI
                         if (floor.tills.Count > 0) Add("the registers", Grounded(floor.tills[0].customer), "register registers checkout pay");
                         if (floor.counterCustomer != Vector3.zero) Add("the deli counter", Grounded(floor.counterCustomer), "deli counter");
                         Add("the fruit and veg", Grounded(floor.door + floor.inward * 4.5f), "fruit veg vegetables produce");
+                        // (asked for by name they were not to be found, and "the drinks fridge" was taken for the fridge in the kitchen at home)
+                        if (floor.drinksAt != Vector3.zero) Add("the drinks fridges", Grounded(floor.drinksAt), "drinks fridge fridges cold drinks cooler soda pop juice chilled");
+                        if (floor.freezersAt != Vector3.zero) Add("the freezers", Grounded(floor.freezersAt), "freezer freezers frozen ice cream");
                     }
                     continue;
                 }
@@ -84,6 +87,7 @@ namespace Together.AI
         /// <summary>Where a point out of doors is, in words: "on the street", "in the supermarket", "by Rose Cottage".</summary>
         static string StreetWhere(Vector3 world)
         {
+            if (Together.World.SkyTown.There && Together.World.SkyTown.Holds(world)) return SkyWhere(world); var under = Together.World.SeaTown.Where(world); if (under != null) return under;
             var doc = Street.Doc;
             if (doc == null) return "outside";
             var plot = Street.PlotAt(world);
@@ -168,7 +172,7 @@ namespace Together.AI
         {
             var me = _me.transform.position;
             var sb = new StringBuilder("You are " + StreetWhere(me) + ".");
-            var near = People().Where(p => p.transform != null && Vector3.Distance(p.transform.position, me) < 18f).Select(p => p.name).ToList();
+            LookAbout(); var near = People().Where(InSight).Select(p => p.name).ToList();
             foreach (var n in Npc.All)
             {
                 if (n == null || !n.Present || Vector3.Distance(n.Position, me) > 18f || near.Contains(n.Name)) continue;

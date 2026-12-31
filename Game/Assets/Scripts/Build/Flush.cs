@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
+using System.Threading.Tasks;
 using UnityEngine;
 
 namespace Together.Build
@@ -41,6 +42,7 @@ namespace Together.Build
 
         void LateUpdate()
         {
+            using var tookHere = Hitches.Took("toilets");
             if (_again.Count == 0 || Time.frameCount % 20 != 0) return;
             // (not while it is in someone's hand or in the air)
             var done = new List<string>();
@@ -107,14 +109,48 @@ namespace Together.Build
         /// is raised a millimetre over the one it lies on (a third, two). True if anything was moved.</summary>
         public static bool Layers(Mesh mesh, Vector3 scale)
         {
-            if (mesh == null || !_meshDone.Add(mesh.GetInstanceID()) || !mesh.isReadable || mesh.subMeshCount < 2 || mesh.vertexCount > 40000) return false;
-            float k = Mathf.Max(1e-4f, (Mathf.Abs(scale.x) + Mathf.Abs(scale.y) + Mathf.Abs(scale.z)) / 3f);
-            var v = mesh.vertices;
-            var tris = new List<(int s, int a, int b, int c, Vector3 n, float d, float area)>();
-            for (int s = 0; s < mesh.subMeshCount; s++)
+            if (mesh == null) return false;
+            if (_working.TryGetValue(mesh.GetInstanceID(), out var w)) return Finish(w);      // (it is being worked out already: waited for)
+            var p = Read(mesh, scale); return p != null && Raise(p, Lifts(p));
+        }
+
+        static readonly Dictionary<int, Paints> _working = new Dictionary<int, Paints>(); static readonly HashSet<int> _modelDone = new HashSet<int>(); static readonly List<MeshFilter> _parts = new List<MeshFilter>();
+        /// <summary>The same for all of a model that is not put up yet, without holding up the picture (for a station's hall it takes a third of
+        /// a second and more): worked out on other threads from the first time it is asked, one part put in each time after that. True once all is
+        /// done: only then is the model put up, so nothing else has hold of its shapes while they change.</summary>
+        public static bool Ready(GameObject model)
+        {
+            if (model == null || _modelDone.Contains(model.GetInstanceID())) return true; bool all = true, one = false; model.GetComponentsInChildren(true, _parts);
+            foreach (var f in _parts)
             {
-                if (mesh.GetTopology(s) != MeshTopology.Triangles) continue;
-                var t = mesh.GetTriangles(s);
+                var m = f.sharedMesh; if (m == null) continue;
+                if (_working.TryGetValue(m.GetInstanceID(), out var w)) { if (one || !w.work.IsCompleted) all = false; else { Finish(w); one = true; } continue; }
+                var p = Read(m, f.transform.lossyScale); if (p == null) continue; p.work = Task.Run(() => Lifts(p)); _working[m.GetInstanceID()] = p; all = false;
+            }
+            _parts.Clear(); if (all) _modelDone.Add(model.GetInstanceID()); return all;
+        }
+        static bool Finish(Paints p)
+        {
+            _working.Remove(p.id); try { return Raise(p, p.work.Result); } catch (System.Exception e) { Debug.LogException(e); return false; }
+        }
+
+        /// <summary>A model's shape as it is worked on: its points and its triangles, paint by paint.</summary>
+        sealed class Paints { public Mesh mesh; public int id; public float k; public Vector3[] v; public int[][] t; public Task<Dictionary<(int, int), (float by, Vector3 n)>> work; }
+        static Paints Read(Mesh mesh, Vector3 scale)
+        {
+            if (!_meshDone.Add(mesh.GetInstanceID()) || !mesh.isReadable || mesh.subMeshCount < 2 || mesh.vertexCount > 40000) return null;
+            var p = new Paints { mesh = mesh, id = mesh.GetInstanceID(), k = Mathf.Max(1e-4f, (Mathf.Abs(scale.x) + Mathf.Abs(scale.y) + Mathf.Abs(scale.z)) / 3f), v = mesh.vertices, t = new int[mesh.subMeshCount][] };
+            for (int s = 0; s < p.t.Length; s++) if (mesh.GetTopology(s) == MeshTopology.Triangles) p.t[s] = mesh.GetTriangles(s); return p;
+        }
+
+        /// <summary>Which corner points of which paint are to be raised, how far and which way (on any thread).</summary>
+        static Dictionary<(int, int), (float by, Vector3 n)> Lifts(Paints p)
+        {
+            float k = p.k; var v = p.v;
+            var tris = new List<(int s, int a, int b, int c, Vector3 n, float d, float area)>();
+            for (int s = 0; s < p.t.Length; s++)
+            {
+                var t = p.t[s]; if (t == null) continue;
                 for (int i = 0; i + 2 < t.Length; i += 3)
                 {
                     var n = Vector3.Cross(v[t[i + 1]] - v[t[i]], v[t[i + 2]] - v[t[i]]);
@@ -172,7 +208,12 @@ namespace Together.Build
                     }
                 }
             }
-            if (lift.Count == 0 || mesh.blendShapeCount > 0) return false;
+            return lift;
+        }
+
+        static bool Raise(Paints p, Dictionary<(int, int), (float by, Vector3 n)> lift)
+        {
+            var mesh = p.mesh; var v = p.v; if (mesh == null || lift.Count == 0 || mesh.blendShapeCount > 0) return false;
             // the raised paint gets corner points of its own (layers often share the very same points, and would rise together)
             int n0 = v.Length;
             var verts = new List<Vector3>(v);
@@ -183,8 +224,7 @@ namespace Together.Build
             for (int c = 0; c < 4; c++) { uvs[c] = new List<Vector4>(); mesh.GetUVs(c, uvs[c]); }
             bool hasN = normals.Count == n0, hasT = tangents.Count == n0, hasC = colours.Count == n0;
             var hasUv = new bool[4]; for (int c = 0; c < 4; c++) hasUv[c] = uvs[c].Count == n0;
-            var tri = new int[mesh.subMeshCount][];
-            for (int s = 0; s < tri.Length; s++) tri[s] = mesh.GetTopology(s) == MeshTopology.Triangles ? mesh.GetTriangles(s) : null;
+            var tri = p.t;
             var map = new Dictionary<(int, int), int>();
             foreach (var kv in lift)
             {

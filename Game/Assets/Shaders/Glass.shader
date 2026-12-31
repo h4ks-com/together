@@ -6,6 +6,7 @@ Shader "Together/Glass"
         _Tint ("Tint", Color) = (0.85, 0.95, 1.0, 0.025)
         _Streak ("Streak strength", Range(0, 0.4)) = 0.018
         _Edge ("Edge-on opacity", Range(0, 0.6)) = 0.05
+        [Toggle] _Plain ("Plain: no drawn bands of light (the windows of trains, which move)", Float) = 0
         _VertexPaint ("Painted by its points (wings somebody designed)", Float) = 0
         [HDR] _Glow ("Glow (a: how much less see-through it makes it)", Color) = (0, 0, 0, 0)
     }
@@ -28,13 +29,14 @@ Shader "Together/Glass"
             #pragma multi_compile_instancing
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Assets/Resources/Shaders/SkyCommon.hlsl"
-            half4 _TgLook2;     // the look on this computer (World/Looks.cs): y, real glass mirroring the sky of the moment
+            #include "Assets/Resources/Shaders/Air.hlsl"      // (the rooms, the look on this computer, and the air between here and far away)
 
             CBUFFER_START(UnityPerMaterial)
                 half4 _Tint;
                 half _Streak;
                 half _Edge;
                 half _VertexPaint;
+                half _Plain;
                 half4 _Glow;
             CBUFFER_END
 
@@ -73,15 +75,17 @@ Shader "Together/Glass"
                     half k = 1.0 - saturate(dot(n, v)); half f = 0.04 + 0.96 * k * k * k * k * k;
                     half3 sky = tgSkyMirrored(reflect(-v, n), 0.0h);
                     half ra = saturate(_Tint.a + f);
-                    return half4((sky * f + tint * _Tint.a) / max(ra, 1e-3) + glow, saturate(ra + _Glow.a));
+                    float far = distance(_WorldSpaceCameraPos, input.positionWS); half3 day = tgSkyMirrored(normalize(half3(-v.x, max(-v.y, 0.12), -v.z)), 0.0h) * (_TgRoom.x * lerp(0.0, 0.95, smoothstep(2.2, 5.0, far)) * (1.0 - smoothstep(9.0, 16.0, far)));      // (from across the room a window is a field of light; close to it one looks out)
+                    return half4(tgAir((sky * f + tint * _Tint.a + day) / max(ra, 1e-3) + glow, input.positionWS), saturate(ra + _Glow.a));
                 }
+                if (_Plain > 0.5) return half4(tgAir(tint + glow, input.positionWS), saturate(_Tint.a + fres * _Edge + _Glow.a));
                 // two soft diagonal bands, as glass is drawn in animation
                 float t = (input.positionWS.x + input.positionWS.z) * 0.9 + input.positionWS.y * 1.4;
                 float band = smoothstep(0.42, 0.5, frac(t * 0.35)) * smoothstep(0.62, 0.54, frac(t * 0.35));
                 band += 0.5 * smoothstep(0.72, 0.76, frac(t * 0.35)) * smoothstep(0.82, 0.78, frac(t * 0.35));
                 half a = _Tint.a + fres * _Edge + band * _Streak;
                 half3 c = lerp(tint, half3(1, 1, 1), saturate(band + fres * 0.5));
-                return half4(c + glow, saturate(a + _Glow.a));
+                return half4(tgAir(c + glow, input.positionWS), saturate(a + _Glow.a));
             }
             ENDHLSL
         }

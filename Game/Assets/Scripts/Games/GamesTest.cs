@@ -168,7 +168,7 @@ namespace Together.Games
             _net.SendEnvelope(NetGame.Everyone, "gametest", new Newtonsoft.Json.Linq.JObject { ["s"] = step }.ToString(Newtonsoft.Json.Formatting.None));
         }
 
-        /// <summary>The table this test plays on (the house the test copies load may have tables of its own: Valerie's).</summary>
+        /// <summary>The table this test plays on (the house the test copies load may have tables of its own: the host's).</summary>
         string _tableKey;
 
         PoolTable TestTable()

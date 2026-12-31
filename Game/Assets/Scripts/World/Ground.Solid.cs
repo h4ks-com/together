@@ -184,7 +184,7 @@ namespace Together.World
             return Islands(w, i, j) || !w.F.Covers(at.x, at.z) || _fine.ContainsKey((i / FineN, j / FineN));
         }
         /// <summary>The ground at a spot made firm at once (someone is put down there from far away: no falling through the difference).</summary>
-        public static void FirmNow(Vector3 at) { var w = _w; if (w == null || w.Big == null || Firm(at)) return; Put(w, (w.F.I(at.x) / FineN, w.F.J(at.z) / FineN)); Physics.SyncTransforms(); }
+        public static void FirmNow(Vector3 at) { Shrines.StandNow(at); if (Deep.There && Deep.StationAt(at + Vector3.up * 0.5f) != null) DeepRoad.Need(at, true); var w = _w; if (w == null || w.Big == null || Firm(at)) return; Put(w, (w.F.I(at.x) / FineN, w.F.J(at.z) / FineN)); Physics.SyncTransforms(); }
 
         static void Put(W w, (int a, int b) k)
         {

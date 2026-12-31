@@ -329,8 +329,37 @@ namespace Together.Cooking
             return best;
         }
 
-        public void StirShow() { _stirUntil = Time.time + 0.9f; }
-        public void ScrubShow() { _scrubUntil = Time.time + 0.5f; }
+        Avatars.AvatarBody _stirs; bool _stirRight; float _stirUp, _stirAt, _slide, _slideAt; Together.Moving.Spring _stirGo;
+        /// <summary>Somebody stirs it: the spoon comes with their hand, goes round unhurried, and goes away with it.</summary>
+        public void StirShow(Avatars.AvatarBody by = null)
+        {
+            bool on = Time.time < _stirUntil && _stirs != null && by == _stirs;
+            if (!on)
+            {
+                _stirs = null;
+                if (by != null && by.CanReach(FloorPoint)) { var free = by.FreeHand(true); if (free != null) { _stirs = by; _stirRight = free.Value; } }
+            }
+            _stirUntil = Time.time + (on ? 1.2f : 1.5f);
+        }
+        public void ScrubShow() { _scrubUntil = Time.time + 0.7f; }
+
+        void Stirring(float dt)
+        {
+            if (_stirs != null && (_stirs.HandsBusy || !_stirs.CanReach(FloorPoint))) _stirs = null;
+            bool on = Time.time < _stirUntil, held = _stirs != null;
+            _stirUp = Mathf.MoveTowards(_stirUp, on && (!held || _stirs.Sent(_stirRight) > 0.35f) ? 1f : 0f, dt / 0.2f);
+            _stirGo.To(on && _stirUp > 0.6f ? 4.4f : 0f, 1.6f, 1f, dt); _stirAt += _stirGo.x * dt;
+            if (_spoon == null) return;
+            bool seen = _stirUp > 0.01f; if (_spoon.gameObject.activeSelf != seen) _spoon.gameObject.SetActive(seen);
+            if (!on && !seen) { _stirs = null; return; }
+            // its end goes round on the floor of the pan, its handle leans towards whoever stirs and goes round less
+            var q = held ? _stirs.Stands : transform.rotation; float sg = !held || _stirRight ? 1f : -1f, r = _radius * Mathf.Abs(transform.lossyScale.x);
+            var round = new Vector3(Mathf.Cos(_stirAt), 0f, Mathf.Sin(_stirAt)); float k = Mathf.SmoothStep(0f, 1f, _stirUp);
+            Vector3 low = FloorPoint + Vector3.up * (0.004f + 0.05f * (1f - k)) + round * (r * 0.45f), top = FloorPoint + q * new Vector3(0.07f * sg, 0.225f, -0.09f) + round * (r * 0.16f);
+            var dir = (top - low).normalized;
+            _spoon.SetPositionAndRotation(low, Quaternion.FromToRotation(Vector3.up, dir)); _spoon.localScale = Vector3.one * Mathf.Max(0.01f, k);
+            if (held) { _stirs.Send(_stirRight, low + dir * 0.215f, 0.85f, null, dir); _stirs.Watch(FloorPoint); }
+        }
 
         // ------------------------------------------------------------------ what is in it, shown
 
@@ -348,24 +377,19 @@ namespace Together.Cooking
 
         void Update()
         {
+            using var tookHere = Hitches.Took("pots and cups");
             if (NetGame.Headless) return;
             var s = S;
             string sig = Signature(s);
             if (sig != _shown) { _shown = sig; Rebuild(s); _tintAt = 0; }
             if (_food != null && Time.time > _tintAt) { _tintAt = Time.time + 0.3f; Tint(s); }
-            // the spoon goes round while it is stirred; a scrubbed plate shakes a little
-            if (_spoon != null)
+            Stirring(Time.deltaTime);
+            // what is on a plate being scrubbed slides about a little under the hand, slowly
+            if (_food != null && (Time.time < _scrubUntil || _slide > 0f))
             {
-                bool on = Time.time < _stirUntil;
-                if (_spoon.gameObject.activeSelf != on) _spoon.gameObject.SetActive(on);
-                if (on)
-                {
-                    float a = (_stirUntil - Time.time) * 9f;
-                    _spoon.localPosition = _floor + new Vector3(Mathf.Cos(a), 0, Mathf.Sin(a)) * _radius * 0.45f + Vector3.up * 0.004f;
-                    _spoon.localRotation = Quaternion.Euler(-58f, -a * Mathf.Rad2Deg + 90f, 0);
-                }
+                _slide = Mathf.MoveTowards(_slide, Time.time < _scrubUntil ? 1f : 0f, Time.deltaTime / 0.35f); _slideAt += Time.deltaTime * 5.2f;
+                _food.localPosition = new Vector3(Mathf.Sin(_slideAt), 0f, Mathf.Cos(_slideAt) * 0.7f) * (0.005f * Mathf.SmoothStep(0f, 1f, _slide));
             }
-            if (_food != null) _food.localPosition = Time.time < _scrubUntil ? new Vector3(Mathf.Sin(Time.time * 60f), 0, Mathf.Cos(Time.time * 47f)) * 0.004f : Vector3.zero;
             if (Appliance) Animate(s);
             // steam off what is hot, smoke off what burns, and the sound of the pan (not shut in the microwave)
             if (Hot && (s.bits.Count > 0 || s.water > 0.02f) && !InMicrowave)
@@ -409,7 +433,7 @@ namespace Together.Cooking
         {
             if (!_measured) Measure();
             if (_food != null) Destroy(_food.gameObject);
-            _pieces.Clear(); _liquids.Clear(); _cakes.Clear(); _blends.Clear(); _spoon = null;
+            _pieces.Clear(); _liquids.Clear(); _cakes.Clear(); _blends.Clear(); _spoon = null; EatWith = null;
             var holder = new GameObject("Food");
             _food = holder.transform;
             _food.SetParent(transform, false);

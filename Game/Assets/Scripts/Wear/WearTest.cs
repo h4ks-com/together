@@ -113,6 +113,7 @@ namespace Together.Wear
                     if (!Physics.Raycast(p + Vector3.up * 1.0f, to, out var a, 30f, ~0, QueryTriggerInteraction.Ignore) || !Physics.Raycast(p + Vector3.up * 1.5f, to, out var b, 30f, ~0, QueryTriggerInteraction.Ignore) || !Physics.Raycast(p + Vector3.up * 2.6f, to, out var c, 30f, ~0, QueryTriggerInteraction.Ignore)) continue;
                     if (Mathf.Abs(a.distance - b.distance) > 0.05f || Mathf.Abs(a.distance - c.distance) > 0.05f || Mathf.Abs(a.normal.y) > 0.2f || a.collider.GetComponentInParent<World.Door>() != null || a.collider.GetComponentInParent<Placed>() != null) continue;
                     var foot = a.point + a.normal * 0.7f; if (!Physics.Raycast(foot, Vector3.down, out var g, 3f, ~0, QueryTriggerInteraction.Ignore)) continue;
+                    if (Physics.SphereCast(a.point + a.normal * 0.35f + Vector3.up * 0.4f, 0.3f, Vector3.up, out _, 2.8f, ~0, QueryTriggerInteraction.Ignore)) continue;      // (a porch, a sill: measured below, on a wall of its own)
                     wall = true; wallAt = g.point; wallN = Flat(a.normal).normalized;
                 }
             }
@@ -137,9 +138,24 @@ namespace Together.Wear
                 }
             }
 
+            // over what sticks out of a wall: a sill, a gutter; and not through a roof (a wall of my own for it, 5 m high, far from everything)
+            yield return Home();
+            foreach (var (deep, over) in new[] { (0.08f, true), (0.25f, true), (0.6f, true), (2.4f, false) })
+            {
+                var mine = new GameObject("a wall to climb"); var foot = spot + Vector3.up * 60f; void Box(Vector3 at, Vector3 size) { var g = GameObject.CreatePrimitive(PrimitiveType.Cube); g.transform.SetParent(mine.transform, false); g.transform.position = foot + at; g.transform.localScale = size; }
+                Box(new Vector3(0, -0.1f, 0), new Vector3(6, 0.2f, 6)); Box(new Vector3(0, 2.5f, 1.2f), new Vector3(4, 5, 0.4f)); Box(new Vector3(0, 2.3f, 1f - deep / 2), new Vector3(4, 0.14f, deep)); Physics.SyncTransforms();
+                me.Warp(foot + new Vector3(0, 0.05f, 0.5f - (deep > 1 ? 0 : 0.1f))); yield return Put(Wearables.Gecko);
+                if (_w != null)
+                {
+                    me.Warp(foot + new Vector3(0, 0.05f, 0.4f)); me.SetLook(0, 0); float best = 0, t1 = Time.time; me.aiMove = new Vector3(0, 0, me.walkSpeed); while (Time.time - t1 < 7f && best < 4.6f) { best = Mathf.Max(best, me.transform.position.y - foot.y); yield return null; } me.aiMove = Vector3.zero;
+                    Say(over ? best > 4.5f : best < 1.2f, $"{deep:0.00} m sticks out of the wall over my head: {(over ? "I climb past it" : "that is a roof, I stay under it")} ({best:0.0} m up in {Time.time - t1:0.0} s)"); me.Warp(foot + new Vector3(0, 0.05f, -1f)); yield return Off();
+                }
+                Destroy(mine); yield return Home();
+            }
+
             // ---- water: pond-skater sandals, mermaid's pearl
             yield return Home(); Vector3 water = Vector3.zero; float top = 0; bool wet = false;
-            for (int round = 1; round <= 60 && !wet; round++)
+            for (int round = 1; round <= 220 && !wet; round++)
                 for (int k = 0; k < 16 && !wet; k++)
                 {
                     float a = k * Mathf.PI / 8f; var p = spot + new Vector3(Mathf.Cos(a), 0, Mathf.Sin(a)) * (round * 8f);
@@ -151,7 +167,7 @@ namespace Together.Wear
                         wet = true; water = new Vector3(p.x, s, p.z); top = s; break;
                     }
                 }
-            if (!wet) Say(false, "found no open water 2 m deep within 480 m: the sandals and the pearl are not measured");
+            if (!wet) Say(false, "found no open water 2 m deep within 1760 m: the sandals and the pearl are not measured");
             else
             {
                 Debug.Log($"[WearTest] host: water at {water}, {Flat(water - spot).magnitude:0} m from the house");

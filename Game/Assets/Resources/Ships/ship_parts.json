@@ -1,0 +1,212 @@
+{
+ "figurehead": [
+  {
+   "id": "mermaid",
+   "name": "Mermaid",
+   "file": "Ships/parts/figurehead_mermaid",
+   "triangles": 14376
+  },
+  {
+   "id": "raven",
+   "name": "Raven",
+   "file": "Ships/parts/figurehead_raven",
+   "triangles": 8724
+  },
+  {
+   "id": "dragon",
+   "name": "Dragon",
+   "file": "Ships/parts/figurehead_dragon",
+   "triangles": 10196
+  },
+  {
+   "id": "lion",
+   "name": "Lion",
+   "file": "Ships/parts/figurehead_lion",
+   "triangles": 12364
+  },
+  {
+   "id": "kraken",
+   "name": "Kraken",
+   "file": "Ships/parts/figurehead_kraken",
+   "triangles": 10120
+  },
+  {
+   "id": "keeper",
+   "name": "Lamp keeper",
+   "file": "Ships/parts/figurehead_keeper",
+   "triangles": 11150
+  },
+  {
+   "id": "skeleton",
+   "name": "Skeleton captain",
+   "file": "Ships/parts/figurehead_skeleton",
+   "triangles": 10832
+  },
+  {
+   "id": "swan",
+   "name": "Swan",
+   "file": "Ships/parts/figurehead_swan",
+   "triangles": 8588
+  }
+ ],
+ "stern": [
+  {
+   "id": "windows",
+   "name": "Scrollwork",
+   "file": "Ships/parts/stern_windows",
+   "triangles": 3462
+  },
+  {
+   "id": "sun",
+   "name": "Sun and waves",
+   "file": "Ships/parts/stern_sun",
+   "triangles": 5514
+  },
+  {
+   "id": "skull",
+   "name": "Skull and swords",
+   "file": "Ships/parts/stern_skull",
+   "triangles": 6308
+  },
+  {
+   "id": "dolphins",
+   "name": "Dolphins and shell",
+   "file": "Ships/parts/stern_dolphins",
+   "triangles": 7722
+  },
+  {
+   "id": "raven",
+   "name": "Raven wings and moon",
+   "file": "Ships/parts/stern_raven",
+   "triangles": 3214
+  }
+ ],
+ "lantern": [
+  {
+   "id": "brass",
+   "name": "Brass",
+   "file": "Ships/parts/lantern_brass",
+   "triangles": 828
+  },
+  {
+   "id": "iron",
+   "name": "Black iron",
+   "file": "Ships/parts/lantern_iron",
+   "triangles": 904
+  },
+  {
+   "id": "moon",
+   "name": "Moon globe",
+   "file": "Ships/parts/lantern_moon",
+   "triangles": 1194
+  },
+  {
+   "id": "shell",
+   "name": "Sea shell",
+   "file": "Ships/parts/lantern_shell",
+   "triangles": 1724
+  }
+ ],
+ "wheel": [
+  {
+   "id": "classic",
+   "name": "Classic",
+   "file": "Ships/parts/wheel_classic",
+   "triangles": 2368
+  },
+  {
+   "id": "gilded",
+   "name": "Gilded",
+   "file": "Ships/parts/wheel_gilded",
+   "triangles": 7332
+  },
+  {
+   "id": "iron",
+   "name": "Iron and leather",
+   "file": "Ships/parts/wheel_iron",
+   "triangles": 3502
+  },
+  {
+   "id": "star",
+   "name": "Compass star",
+   "file": "Ships/parts/wheel_star",
+   "triangles": 2816
+  },
+  {
+   "id": "driftwood",
+   "name": "Driftwood and rope",
+   "file": "Ships/parts/wheel_driftwood",
+   "triangles": 3978
+  }
+ ],
+ "cannon": [
+  {
+   "id": "iron",
+   "name": "Iron nine-pounder",
+   "reach": 1.0,
+   "weight": 1.0,
+   "file": "Ships/parts/cannon_iron",
+   "triangles": 3740
+  },
+  {
+   "id": "bronze",
+   "name": "Long bronze",
+   "reach": 1.25,
+   "weight": 1.1,
+   "file": "Ships/parts/cannon_bronze",
+   "triangles": 4324
+  },
+  {
+   "id": "long",
+   "name": "Long eighteen",
+   "reach": 1.4,
+   "weight": 2.3,
+   "file": "Ships/parts/cannon_long",
+   "triangles": 3892
+  },
+  {
+   "id": "carronade",
+   "name": "Carronade",
+   "reach": 0.6,
+   "weight": 1.5,
+   "file": "Ships/parts/cannon_carronade",
+   "triangles": 1644
+  },
+  {
+   "id": "swivel",
+   "name": "Swivel gun",
+   "reach": 0.7,
+   "weight": 0.3,
+   "file": "Ships/parts/cannon_swivel",
+   "triangles": 1406
+  },
+  {
+   "id": "dragon",
+   "name": "Dragon mouth",
+   "reach": 1.1,
+   "weight": 1.2,
+   "file": "Ships/parts/cannon_dragon",
+   "triangles": 7952
+  }
+ ],
+ "nest": [
+  {
+   "id": "barrel",
+   "name": "Barrel",
+   "file": "Ships/parts/nest_barrel",
+   "triangles": 3102
+  },
+  {
+   "id": "basket",
+   "name": "Rope basket",
+   "file": "Ships/parts/nest_basket",
+   "triangles": 5428
+  },
+  {
+   "id": "royal",
+   "name": "Gilded",
+   "file": "Ships/parts/nest_royal",
+   "triangles": 4660
+  }
+ ]
+}

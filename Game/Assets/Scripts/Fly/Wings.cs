@@ -121,6 +121,7 @@ namespace Together.Fly
         /// <summary>Plane wings: how far they are banked over (degrees, + the right wing down).</summary>
         public float Bank { get; private set; }
 
+        Moving.Ease01 _spread; Moving.Spring _bank, _load; float _upWas;      // (opening; how far over; how hard the air pushes the tips up)
         void OnEnable() { if (!All.Contains(this)) All.Add(this); }
         void OnDisable() { All.Remove(this); var me = Media.Radio.LocalPlayer(); if (me != null && me.Worn == this) me.WingsGone(); Let(); }
 
@@ -166,7 +167,7 @@ namespace Together.Fly
         {
             if (!_worn) return; _worn = false; Out = Effort = Flat = Gap = 0; InAir = false; _v = Vector3.zero; transform.localScale = _scale;
             if (_l != null) { _l.Wear(null); _r.Wear(null); _l.Reshape(null); _r.Reshape(null); }
-            _dressed = null; _held = 0; Bank = 0; if (_sl != null) { _sl.To(0); _sr.To(0); }
+            _dressed = null; _held = 0; Bank = 0; _spread.Set(0); _bank.Set(0); _load.Set(0); _upWas = 0; if (_sl != null) { _sl.To(0); _sr.To(0); }
             _spin = 0; if (_rotor != null) _rotor.rotation = transform.rotation * _rotorRel;
             if (_jet != null) _jet.Stop();
             if (_tl != null) Destroy(_tl.gameObject); if (_tr != null) Destroy(_tr.gameObject); if (_flurry != null) Destroy(_flurry.gameObject); _tl = _tr = null; _flurry = null;
@@ -179,17 +180,18 @@ namespace Together.Fly
         static readonly RaycastHit[] _hits = new RaycastHit[32];
         public static float Under(Vector3 at, out bool water)
         {
-            int n = Physics.RaycastNonAlloc(at + Vector3.up * 0.7f, Vector3.down, _hits, 400f, ~0, QueryTriggerInteraction.Ignore); float y = float.MinValue; water = false;
+            int n = Physics.RaycastNonAlloc(at + Vector3.up * 0.7f, Vector3.down, _hits, Heights.Look, ~0, QueryTriggerInteraction.Ignore); float y = float.MinValue; water = false;
             for (int i = 0; i < n; i++) { var c = _hits[i].collider; if (_hits[i].point.y > y && _hits[i].point.y < at.y + 0.3f && !(c is CharacterController) && c.GetComponentInParent<AvatarBody>() == null && c.GetComponentInParent<FirstPersonController>() == null && c.GetComponentInParent<RemotePlayer>() == null) y = _hits[i].point.y; }
             var p = at; if (y > float.MinValue && p.y - y > 3.5f) p.y = y + 1f;
             if (World.Water.Over(p, out float s, out _) && s > y && s < at.y + 1.6f) { y = s; water = true; }
-            return y > float.MinValue ? y : at.y;
+            return y > float.MinValue ? y : Heights.Land(at);
         }
 
         // ------------------------------------------------------------------ every frame
 
         void LateUpdate()
         {
+            using var tookHere = Hitches.Took("worn things");
             if (kind == null || placed == null) return;
             float dt = Mathf.Max(Time.deltaTime, 1e-4f);
             if (!Who(out var root, out var body, out bool mine, out bool flying))
@@ -220,9 +222,11 @@ namespace Together.Fly
             float yaw = root.eulerAngles.y; _turn = Mathf.Lerp(_turn, Mathf.DeltaAngle(_lastYaw, yaw) / dt, 1f - Mathf.Exp(-5f * dt)); _lastYaw = yaw;
             float across = new Vector2(_v.x, _v.z).magnitude;
             InAir = flying; Gap = flying || mine ? Mathf.Max(0, root.position.y - Under(root.position, out _)) : 0;
-            Out = Mathf.MoveTowards(Out, flying ? 1f : 0f, dt / (flying ? 0.38f : 0.9f));
+            Out = _spread.To(flying ? 1f : 0f, flying ? 0.48f : 0.95f, dt);
             float flat = flying ? Mathf.SmoothStep(0, 1, Mathf.InverseLerp(3.6f, 8f, across + Mathf.Max(0, -_v.y) * 0.3f)) * (_v.y < -0.4f ? Mathf.InverseLerp(0.6f, 3f, Gap) : 1f) : 0f;
             Flat = Mathf.Lerp(Flat, flat, 1f - Mathf.Exp(-3.2f * dt));
+            float over = Mathf.Atan(_turn * Mathf.Deg2Rad * across / 9.81f) * Mathf.Rad2Deg * Flat; Bank = _bank.To(flying ? Moving.Springs.Soft(over, 40f) : 0, 1.7f, 0.7f, dt);
+            float pull = Mathf.Clamp((_v.y - _upWas) / dt, -14f, 14f) * 0.6f + (1f / Mathf.Max(0.6f, Mathf.Cos(Bank * Mathf.Deg2Rad)) - 1f) * 9.81f; _upWas = _v.y; _load.To(flying ? pull : 0, 1.9f, 0.6f, dt);
             // level and fast, they go as big birds do: a few deep beats, then a glide on spread wings
             _bout = flying && Flat > 0.6f && Mathf.Abs(_v.y) < 1.5f ? Mathf.Repeat(_bout + dt, 5.6f) : 0; float cruise = _flutter || _steady || _bout <= 0 ? 0 : _bout < 3.1f ? 0.42f : -0.2f;
             float effort = !flying ? 0 : Mathf.Clamp(0.22f + (1f - Flat) * 0.6f + _v.y * 0.28f + cruise, _flutter ? 0.5f : 0.05f, 1.35f);
@@ -255,19 +259,19 @@ namespace Together.Fly
             float yaw = root.eulerAngles.y; _turn = Mathf.Lerp(_turn, Mathf.DeltaAngle(_lastYaw, yaw) / dt, 1f - Mathf.Exp(-5f * dt)); _lastYaw = yaw;
             float across = new Vector2(_v.x, _v.z).magnitude;
             InAir = flying; Gap = flying || mine ? Mathf.Max(0, root.position.y - Under(root.position, out _)) : 0;
-            Out = Mathf.MoveTowards(Out, flying ? 1f : 0f, dt / (flying ? 0.3f : 0.7f)); Effort = 0;
+            Out = _spread.To(flying ? 1f : 0f, flying ? 0.38f : 0.75f, dt); Effort = 0;
             Flat = Mathf.Lerp(Flat, flying ? 1f : 0f, 1f - Mathf.Exp(-4f * dt));
             // mine: as I have banked them. Someone else's: as a plane going round that bend at that speed is banked
             var me = mine ? Media.Radio.LocalPlayer() : null;
             float bank = !flying ? 0 : me != null && !me.aiDriven ? me.PlaneBank : Mathf.Clamp(Mathf.Atan(_turn * Mathf.Deg2Rad * Mathf.Max(across, 3f) / 9.81f) * Mathf.Rad2Deg, -65f, 65f);
-            Bank = Mathf.Lerp(Bank, bank, 1f - Mathf.Exp(-(mine ? 14f : 5f) * dt));
+            Bank = _bank.To(bank, mine ? 3.4f : 1.5f, mine ? 0.85f : 0.8f, dt);
             if (body != null)
             {
                 body.flying = flying || Out > 0.6f; body.flyVelocity = _v; body.flyFlat = Flat; body.flyTurn = _turn; body.flySoar = 0; body.flyBeat = 0;
                 body.flyBank = Bank; body.flyBankFrame = Time.frameCount;
             }
             Sit(root, body);
-            float k = Mathf.SmoothStep(0, 1, Out); _sl.To(k); _sr.To(k);
+            float k = Out; _sl.To(k); _sr.To(k);
             Air(flying, dt); Jet(flying, across, dt);
             // a thin white line from each tip when going fast
             bool lines = flying && Out > 0.9f && _v.magnitude > 15f;
@@ -286,14 +290,16 @@ namespace Together.Fly
             float across = new Vector2(_v.x, _v.z).magnitude;
             InAir = flying; Gap = flying || mine ? Mathf.Max(0, root.position.y - Under(root.position, out _)) : 0;
             Out = Mathf.MoveTowards(Out, flying ? 1f : 0f, dt / 0.5f); Effort = 0; Flat = 0;
-            Bank = Mathf.Lerp(Bank, flying ? Mathf.Clamp(Vector3.Dot(_v, root.right) * 2.5f, -14f, 14f) : 0f, 1f - Mathf.Exp(-5f * dt));
+            // (it hangs from its rotor: over the way it goes, further while it gathers speed, and a little the other way to stop)
+            float side = Vector3.Dot(_v, root.right), pull = Mathf.Clamp((side - _upWas) / dt, -8f, 8f); _upWas = side; _load.To(flying ? pull : 0, 2f, 1f, dt);
+            Bank = _bank.To(flying ? Moving.Springs.Soft(side * 2.1f + _load.x * 1.2f, 16f) : 0f, 1.4f, 0.65f, dt);
             if (body != null)
             {
                 body.flying = flying || Out > 0.6f; body.flyVelocity = _v; body.flyFlat = 0; body.flyTurn = _turn; body.flySoar = 0; body.flyBeat = 0;
                 body.flyBank = Bank; body.flyBankFrame = Time.frameCount;
             }
             SitOnHead(root, body);
-            _spin = Mathf.MoveTowards(_spin, flying ? 11f : Mathf.Clamp(across * 0.7f, 0.2f, 3f), dt * (flying ? 14f : 6f));
+            _spin = Mathf.MoveTowards(Mathf.Lerp(_spin, flying ? 11f : Mathf.Clamp(across * 0.7f, 0.2f, 3f), 1f - Mathf.Exp(-(flying ? 2.6f : 1.3f) * dt)), flying ? 11f : Mathf.Clamp(across * 0.7f, 0.2f, 3f), dt * 0.6f);
             _spun = Mathf.Repeat(_spun + _spin * 360f * dt, 360f);
             _rotor.rotation = transform.rotation * Quaternion.AngleAxis(_spun, _u) * _rotorRel;
             Air(flying, dt);
@@ -330,7 +336,7 @@ namespace Together.Fly
                 if (_crownOf != body) { _crownOf = body; _crown = -1f; }
                 rot = body.HeadFrame;
                 // how far the top of the head is above its bone: measured once, standing upright, from the body's own shape
-                if (_crown < 0 && Vector3.Angle(rot * Vector3.up, Vector3.up) < 12f && !body.flying)
+                if (_crown < 0 && Vector3.Angle(rot * Vector3.up, Vector3.up) < 12f && !body.flying && body.Exact())
                 {
                     float top = float.MinValue; foreach (var r in body.GetComponentsInChildren<SkinnedMeshRenderer>()) if (r.enabled && r.gameObject.activeInHierarchy) top = Mathf.Max(top, r.bounds.max.y);
                     if (top > head.position.y) _crown = Mathf.Clamp(top - head.position.y, 0.1f * tall, 0.42f * tall);
@@ -409,7 +415,7 @@ namespace Together.Fly
             _idle += dt; _walk += dt * Mathf.Clamp(across, 0, 4f) * 2.6f;
             float p = _phase / (2 * Mathf.PI), e = Mathf.Clamp01(Effort), hover = 1f - Flat;
             var h = new WingRig.Hold();
-            float open = Mathf.SmoothStep(0, 1, Mathf.Max(Out, _held)), breath = Mathf.Sin(_idle * 1.5f), stir = Mathf.PerlinNoise(_idle * 1.7f, 3f) * 2 - 1;
+            float open = Mathf.Max(Out, Mathf.SmoothStep(0, 1, _held)), breath = Mathf.Sin(_idle * 1.5f), stir = Mathf.PerlinNoise(_idle * 1.7f, 3f) * 2 - 1;
             if (_flutter)
             {
                 float s = Mathf.Cos(_phase), v = -Mathf.Sin(_phase), amp = _swing * Effort;
@@ -428,11 +434,11 @@ namespace Together.Fly
                 h.raise = open * Mathf.Lerp(12f + s * amp * 0.78f, 4f + s * amp * 0.12f, Flat) + rest * (breath * 0.8f + shake * 5f + Mathf.Sin(_walk) * Mathf.Clamp01(across / 2f) * 2f);
                 h.back = open * (Mathf.Lerp(10f + s * amp * 0.6f, 7f + s * amp, Flat) + up * e * 5f) + rest * (Mathf.Abs(Mathf.Sin(_walk * 0.5f)) * Mathf.Clamp01(across / 3f) * 5f + shake * 4f);
                 h.twist = open * (-38f * hover + (up * 15f - down * 8f) * e);
-                h.lagBack = open * (-v * 15f * e + (1f - e) * 5f); h.bend = open * ((down * 30f - up * 24f) * e + (1f - e) * (9f + stir * 5f)) + rest * (breath * 1.5f + shake * Mathf.Sin(_idle * 38f) * 5f);
-                h.splay = open * up * e * 34f + rest * shake * Mathf.Sin(_idle * 38f) * 8f;
+                h.lagBack = open * (-v * 15f * e + (1f - e) * 5f); h.bend = open * ((down * 30f - up * 24f) * e + (1f - e) * (9f + stir * 5f)) + rest * (breath * 1.5f + shake * Mathf.Sin(_idle * 24f) * 4f) + open * Moving.Springs.Soft(_load.x * 1.7f, 16f);      // (pulled up, or round a bend, the tips go up and come back)
+                h.splay = open * up * e * 34f + rest * shake * Mathf.Sin(_idle * 24f) * 6f;
                 h.belly = open * (down * e * 0.9f - up * e * 0.35f + (1f - e) * (0.4f + stir * 0.15f));
             }
-            float lean = Mathf.Clamp(_turn * 0.05f, -9f, 9f) * open * Flat;      // (the wing on the inside of a bend dips)
+            float lean = Mathf.Clamp(_bank.x * 0.16f + _bank.v * 0.05f, -11f, 11f) * open;      // (the wing on the inside of a bend dips)
             var left = h; var right = h; left.back -= lean; right.back += lean;
             _l.Pose(left); _r.Pose(right);
         }
@@ -455,8 +461,8 @@ namespace Together.Fly
             var look = _look;
             if (look.glow > 0.004f && far < 200f * 200f)
             {
-                float t = Time.time, k = look.pulse == "breathe" ? 0.62f + 0.38f * Mathf.Sin(t * 1.7f) : look.pulse == "twinkle" ? 0.55f + 0.9f * Mathf.Pow(Mathf.PerlinNoise(t * 5f, 7f), 2f)
-                    : look.pulse == "beat" ? flying ? 0.45f + 0.75f * Mathf.Max(0, -Going) : 0.62f + 0.38f * Mathf.Sin(t * 1.7f) : 1f;
+                float t = Time.time, k = look.pulse == "breathe" ? 0.62f + 0.38f * Mathf.Sin(t * 1.7f) : look.pulse == "twinkle" ? 0.55f + 0.9f * Mathf.Pow(Mathf.PerlinNoise(t * 0.8f, 7f), 2f)
+                    : look.pulse == "beat" ? flying && !_flutter ? 0.45f + 0.75f * Mathf.Max(0, -Going) : 0.62f + 0.38f * Mathf.Sin(t * 1.7f) : 1f;
                 if (Mathf.Abs(k - _pulse) > 0.01f || k == 1f) { _pulse = k; _l.Glow(look, k); _r.Glow(look, k); }
             }
             bool ribbons = look.trail && flying && Out > 0.5f;

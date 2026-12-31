@@ -179,6 +179,7 @@ namespace Together.Games
 
         void Update()
         {
+            using var tookHere = Hitches.Took("games");
             var s = S;
             _show = Mathf.MoveTowards(_show, s.on ? 1f : 0f, Time.deltaTime * 3f);
             _clock += Time.deltaTime * Mathf.Lerp(0.3f, 2f, s.speed);

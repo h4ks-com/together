@@ -314,6 +314,7 @@ namespace Together.Talk
 
         void Update()
         {
+            using var tookHere = Hitches.Took("words over heads");
             if (!_going)
             {
                 if (_from == null) { Destroy(gameObject); return; }

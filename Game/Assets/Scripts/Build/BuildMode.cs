@@ -113,7 +113,7 @@ namespace Together.Build
                 foreach (var it in (JArray)JObject.Parse(cat.text)["items"])
                 {
                     string cid = (string)it["id"];
-                    if (cid == "cook_kit" || cid == "food_bits" || cid.StartsWith("trade_") || cid.StartsWith("lift_") || cid.StartsWith("animal_") || cid.StartsWith("pond_lily") || (cid.StartsWith("wild_") && (cid.EndsWith("_mid") || cid.StartsWith("wild_bridge") || cid == "wild_vines"))) continue;      // the shapes cooked food is drawn with, a pile of chopped nothing, the parts lifts are built from, water lilies (a pond puts its own out): not things to place
+                    if ((string)it["cat"] == "landmarks" || cid == "cook_kit" || cid == "food_bits" || cid.StartsWith("trade_") || cid.StartsWith("lift_") || cid.StartsWith("animal_") || cid.StartsWith("pond_lily") || (cid.StartsWith("wild_") && (cid.EndsWith("_mid") || cid.StartsWith("wild_bridge") || cid == "wild_vines"))) continue;      // the shapes cooked food is drawn with, a pile of chopped nothing, the parts lifts are built from, water lilies (a pond puts its own out): not things to place
                     _catalogue.Add(((string)it["id"], (string)it["cat"], (string)it["name"]));
                     ReadMeta(it);
                     if ((bool?)it["recolour"] == true) _recolourable.Add((string)it["id"]);
@@ -127,7 +127,7 @@ namespace Together.Build
         {
             if (_active) { Leave(); return; }
             var net = Net.NetGame.Instance;
-            if (net != null && net.InRoom && !net.IsHost)
+            if (net != null && net.InRoom && !net.IsHost && !Together.Ships.ShipRooms.MayHere(FindFirstObjectByType<FirstPersonController>()))
             {
                 // a friend the host has given rooms to: build mode in those (the host checks every change)
                 if (!Property.Mine) { net.Notice("Only the host can change the house."); return; }
@@ -148,7 +148,7 @@ namespace Together.Build
             _camLocalRot = _cam.transform.localRotation;
             _cam.transform.SetParent(null, true);
             var at = _me != null ? _me.transform.position : Vector3.zero;
-            _pivot = at;
+            _pivot = at; ArriveElsewhere();
             _yaw = _me != null ? _me.transform.eulerAngles.y : 30f;
             _storey = 0;
             for (int i = 0; i < _storeys.Count; i++) if (at.y >= _storeys[i].z - 0.5f) _storey = i;
@@ -170,7 +170,7 @@ namespace Together.Build
             if (_mode == "pools") PoolsLeave();
             if (YourHouse.Site != null) { YourHouse.Work(null); _plan = null; _storeys = HousePlan.Storeys; _storey = Mathf.Clamp(_storey, 0, _storeys.Count - 1); }
             _plan = null;
-            _active = false;
+            _active = false; OpenUp(); Together.Ships.ShipRooms.Shut();
             RestoreCutaway();
             if (_canvas != null) Destroy(_canvas.gameObject);
             _box.positionCount = 0;
@@ -191,7 +191,7 @@ namespace Together.Build
 
         void Cutaway()
         {
-            RestoreCutaway();
+            RestoreCutaway(); if (Elsewhere) return;      // (BuildMode.Open.cs)
             // (a town building's plan is in its own frame, standing where the building stands; its outside is the town's)
             var tb = YourHouse.TownSite ? Together.Town.Opened.SiteBuilding(YourHouse.Site) : null; string shell = tb != null ? "Building " + tb.id : null;
             float cut = (tb != null ? YourHouse.Frame.m13 : 0f) + _storeys[_storey].z + _storeys[_storey].h - 0.05f;
@@ -205,6 +205,8 @@ namespace Together.Build
                 _hiddenRenderers.Add(r);
                 foreach (var c in r.GetComponents<Collider>()) if (c.enabled) { c.enabled = false; _hiddenColliders.Add(c); }
             }
+            // (what stands upstairs is often solid as a whole, apart from its pictures: unseen, it mustn't catch the pointer either)
+            foreach (var p in Placed.All.Values) if (p != null && p.Bounds.min.y > cut) foreach (var c in p.GetComponentsInChildren<Collider>()) if (c.enabled) { c.enabled = false; _hiddenColliders.Add(c); }
         }
 
         /// <summary>Test: what is above the ground floor hidden, and shown again.</summary>
@@ -222,6 +224,7 @@ namespace Together.Build
 
         void Update()
         {
+            using var tookHere = Hitches.Took("build mode");
             HouseLayout.Tick();
             if (!_active)
             {
@@ -261,8 +264,7 @@ namespace Together.Build
             if (ctrl && kb.zKey.wasPressedThisFrame && !kb.leftShiftKey.isPressed) { CancelCarry(); Say(HouseLayout.Undo() ? "Undone." : "Nothing to undo."); }
             if (ctrl && (kb.yKey.wasPressedThisFrame || (kb.zKey.wasPressedThisFrame && kb.leftShiftKey.isPressed))) { CancelCarry(); Say(HouseLayout.Redo() ? "Redone." : "Nothing to redo."); }
             if (kb.gKey.wasPressedThisFrame) { _grid = !_grid; Say(_grid ? "Snapping to the grid." : "Free placing."); }
-            if (kb.pageUpKey.wasPressedThisFrame && _storey < _storeys.Count - 1) { _storey++; _pivot.y = _storeys[_storey].z; Cutaway(); }
-            if (kb.pageDownKey.wasPressedThisFrame && _storey > 0) { _storey--; _pivot.y = _storeys[_storey].z; Cutaway(); }
+            StoreyKeys(kb);
             float step = kb.leftShiftKey.isPressed ? 15f : 45f;
             if (kb.qKey.wasPressedThisFrame) _turn -= step;
             if (kb.eKey.wasPressedThisFrame) _turn += step;
@@ -300,8 +302,7 @@ namespace Together.Build
         {
             if (ctrl && kb.zKey.wasPressedThisFrame && !kb.leftShiftKey.isPressed) Say(Coverings.Undo() ? "Undone." : "Nothing to undo.");
             if (ctrl && (kb.yKey.wasPressedThisFrame || (kb.zKey.wasPressedThisFrame && kb.leftShiftKey.isPressed))) Say(Coverings.Redo() ? "Redone." : "Nothing to redo.");
-            if (kb.pageUpKey.wasPressedThisFrame && _storey < _storeys.Count - 1) { _storey++; _pivot.y = _storeys[_storey].z; Cutaway(); }
-            if (kb.pageDownKey.wasPressedThisFrame && _storey > 0) { _storey--; _pivot.y = _storeys[_storey].z; Cutaway(); }
+            StoreyKeys(kb);
             var kind = _paintGroup == "Floors" ? Coverings.Kind.Floor : _paintGroup == "Ceilings" ? Coverings.Kind.Ceiling : Coverings.Kind.Wall;
             _surface = overPanel ? null : PickSurface(_cam.ScreenPointToRay(mouse.position.ReadValue()), kind);
             DrawBox(_surface != null ? _surface.Bounds : (Bounds?)null, new Color(1f, 0.75f, 0.95f));
@@ -334,9 +335,9 @@ namespace Together.Build
         /// room behind them). For ceilings, point at the room: its ceiling is hidden so you can see in.</summary>
         Coverings.Surface PickSurface(Ray ray, Coverings.Kind kind)
         {
-            foreach (var h in Physics.RaycastAll(ray, 200f, ~0, QueryTriggerInteraction.Ignore).OrderBy(h => h.distance))
+            foreach (var h in Along(ray))
             {
-                if (h.collider.GetComponentInParent<Placed>() != null || h.collider.GetComponent<CharacterController>() != null) continue;
+                if (h.collider.GetComponentInParent<Placed>() != null || h.collider.GetComponent<CharacterController>() != null || Gone(h)) continue;
                 var s = Coverings.SurfaceOf(h.collider);
                 if (s == null) continue;
                 if (s.kind == Coverings.Kind.Wall)
@@ -548,20 +549,19 @@ namespace Together.Build
             bool overPanel = EventSystem.current != null && EventSystem.current.IsPointerOverGameObject();
             float wheel = mouse.scroll.ReadValue().y;
             if (!overPanel && Mathf.Abs(wheel) > 0.1f) _dist = Mathf.Clamp(_dist * (wheel > 0 ? 0.88f : 1.13f), 2.5f, 45f);
-            var rot = Quaternion.Euler(_pitch, _yaw, 0);
-            _cam.transform.SetPositionAndRotation(_pivot + rot * new Vector3(0, 0, -_dist), rot);
+            Stand();
         }
 
         // ------------------------------------------------------------------ picking things
 
         Placed Pick(Ray ray)
         {
-            foreach (var h in Physics.RaycastAll(ray, 200f, ~0, QueryTriggerInteraction.Ignore).OrderBy(h => h.distance))
+            foreach (var h in Along(ray))
             {
                 var p = h.collider.GetComponentInParent<Placed>();
                 if (p != null && PoolSpec.Is(p.catalogueId)) return null;      // (pools are changed with the Pools tools)
                 if (p != null && p != _carrying) return p;
-                if (h.collider.GetComponent<CharacterController>() != null) continue;
+                if (h.collider.GetComponent<CharacterController>() != null || Gone(h)) continue;
                 return null;        // a wall or floor is in front
             }
             return null;
@@ -741,9 +741,9 @@ namespace Together.Build
             ShowSwatches(null);
         }
 
-        static readonly string[] WallThings = { "frame_wall", "clock_wall", "mirror_sunburst", "wall_tapestry", "dreamcatcher", "corkboard", "wall_shelf", "lamp_neon", "frame_polaroid",
+        static readonly string[] WallThings = { "barber_pole", "frame_wall", "clock_wall", "mirror_sunburst", "wall_tapestry", "dreamcatcher", "corkboard", "wall_shelf", "lamp_neon", "frame_polaroid",
             "hanging_picture_frame", "fancy_picture_frame", "ornate_mirror", "dartboard", "wall_clock", "vintage_telephone_wall_clock", "lifebuoy", "garden_hose_wall", "industrial_wall",
-            "curtains", "monitor_ultrawide_wall", "monitor_wall_arm", "cinema_screen", "tv_wall",
+            "curtains", "monitor_ultrawide_wall", "monitor_wall_arm", "cinema_screen", "tv_wall", "wall_light", "phone_wall", "phone_corded",
             // the China, Brazil and Russia collections' things that hang on a wall
             "kovyor", "scroll_landscape", "spring_couplets", "azulejo_panel", "rushnyk", "khodiki_clock", "nalichnik", "krasny_ugol", "fitas_bonfim" };
 
@@ -814,9 +814,9 @@ namespace Together.Build
         {
             RaycastHit hit = default;
             bool got = false;
-            foreach (var h in Physics.RaycastAll(ray, 200f, ~0, QueryTriggerInteraction.Ignore).OrderBy(h => h.distance))
+            foreach (var h in Along(ray))
             {
-                if (h.collider.transform.IsChildOf(_carrying.transform) || h.collider.GetComponent<CharacterController>() != null) continue;
+                if (h.collider.transform.IsChildOf(_carrying.transform) || h.collider.GetComponent<CharacterController>() != null || Gone(h)) continue;
                 hit = h;
                 got = true;
                 break;
@@ -886,6 +886,7 @@ namespace Together.Build
                 .Where(c => !(onWall && (c == hit.collider || c.GetComponentInParent<Placed>() == null)))   // and the wall it hangs on (with its window, sill and trim)
                 .Where(c => !(onCeiling && c.GetComponentInParent<Placed>() == null))                       // and the ceiling it hangs from
                 .Where(c => !(park && Together.Park.ParkPiece.Of(c) != null))                               // and a ramp may run into a ramp (a rail on a box, two banks sharing a corner)
+                .Where(c => !OnlyFeet(c, bounds))                                          // and a shell's floor is a bowl
                 .FirstOrDefault();
             _valid = inTheWay == null;
             _blocker = inTheWay != null ? Nice(inTheWay) : null;

@@ -1,0 +1,254 @@
+{
+ "ship_hull_wood": {
+  "role": "hull_wood",
+  "color": "#6B4A34",
+  "glow": 0,
+  "tex": "Ships/tex/ship_planks",
+  "texLum": 0.31,
+  "twoSided": false,
+  "clear": false
+ },
+ "ship_hull_paint": {
+  "role": "hull_paint",
+  "color": "#2A2730",
+  "glow": 0,
+  "tex": "Ships/tex/ship_planks",
+  "texLum": 0.31,
+  "twoSided": false,
+  "clear": false
+ },
+ "ship_hull_bottom": {
+  "role": "hull_bottom",
+  "color": "#4A3A34",
+  "glow": 0,
+  "tex": "Ships/tex/ship_planks",
+  "texLum": 0.31,
+  "twoSided": false,
+  "clear": false
+ },
+ "ship_hull_trim": {
+  "role": "hull_trim",
+  "color": "#D2A24C",
+  "glow": 0,
+  "tex": null,
+  "texLum": null,
+  "twoSided": false,
+  "clear": false
+ },
+ "ship_carving": {
+  "role": "hull_trim",
+  "color": "#D2A24C",
+  "glow": 0,
+  "tex": null,
+  "texLum": null,
+  "twoSided": false,
+  "clear": false
+ },
+ "ship_deck": {
+  "role": "deck",
+  "color": "#C49A6C",
+  "glow": 0,
+  "tex": "Ships/tex/ship_deck",
+  "texLum": 0.315,
+  "twoSided": false,
+  "clear": false
+ },
+ "ship_inner": {
+  "role": "inner_wood",
+  "color": "#8A6446",
+  "glow": 0,
+  "tex": "Ships/tex/ship_planks",
+  "texLum": 0.31,
+  "twoSided": false,
+  "clear": false
+ },
+ "ship_beam": {
+  "role": "beam_wood",
+  "color": "#6E4B33",
+  "glow": 0,
+  "tex": "Ships/tex/ship_grain",
+  "texLum": 0.352,
+  "twoSided": false,
+  "clear": false
+ },
+ "ship_furniture": {
+  "role": "furniture_wood",
+  "color": "#96663F",
+  "glow": 0,
+  "tex": "Ships/tex/ship_grain",
+  "texLum": 0.352,
+  "twoSided": false,
+  "clear": false
+ },
+ "ship_furniture_dark": {
+  "role": "furniture_wood",
+  "color": "#5A3B2A",
+  "glow": 0,
+  "tex": "Ships/tex/ship_grain",
+  "texLum": 0.352,
+  "twoSided": false,
+  "clear": false
+ },
+ "ship_mast": {
+  "role": "mast_wood",
+  "color": "#A9784A",
+  "glow": 0,
+  "tex": "Ships/tex/ship_grain",
+  "texLum": 0.352,
+  "twoSided": false,
+  "clear": false
+ },
+ "ship_sail": {
+  "role": "sail",
+  "color": "#EFE4CC",
+  "glow": 0,
+  "tex": "Ships/tex/ship_sailcloth",
+  "texLum": 0.576,
+  "twoSided": true,
+  "clear": false
+ },
+ "ship_flag": {
+  "role": "flag_picture",
+  "color": "#FFFFFF",
+  "glow": 0,
+  "tex": null,
+  "texLum": null,
+  "twoSided": true,
+  "clear": false
+ },
+ "ship_glass": {
+  "role": "glass",
+  "color": "#CFE3E2",
+  "glow": 0,
+  "tex": null,
+  "texLum": null,
+  "twoSided": false,
+  "clear": true
+ },
+ "ship_window_glow": {
+  "role": "window_glow",
+  "color": "#F2C27A",
+  "glow": 0.8,
+  "tex": null,
+  "texLum": null,
+  "twoSided": false,
+  "clear": false
+ },
+ "ship_glow": {
+  "role": "lantern_glow",
+  "color": "#FFD794",
+  "glow": 1.6,
+  "tex": null,
+  "texLum": null,
+  "twoSided": false,
+  "clear": false
+ },
+ "ship_rope": {
+  "role": "rope",
+  "color": "#B99B6B",
+  "glow": 0,
+  "tex": null,
+  "texLum": null,
+  "twoSided": false,
+  "clear": false
+ },
+ "ship_rope_dark": {
+  "role": "rope",
+  "color": "#3A322E",
+  "glow": 0,
+  "tex": null,
+  "texLum": null,
+  "twoSided": false,
+  "clear": false
+ },
+ "ship_iron": {
+  "role": "iron",
+  "color": "#3B3A42",
+  "glow": 0,
+  "tex": null,
+  "texLum": null,
+  "twoSided": false,
+  "clear": false
+ },
+ "ship_brass": {
+  "role": "brass",
+  "color": "#D8A94F",
+  "glow": 0,
+  "tex": null,
+  "texLum": null,
+  "twoSided": false,
+  "clear": false
+ },
+ "ship_bronze": {
+  "role": "bronze",
+  "color": "#A9713F",
+  "glow": 0,
+  "tex": null,
+  "texLum": null,
+  "twoSided": false,
+  "clear": false
+ },
+ "ship_brick": {
+  "role": "brick",
+  "color": "#A8553F",
+  "glow": 0,
+  "tex": "Ships/tex/ship_brick",
+  "texLum": 0.363,
+  "twoSided": false,
+  "clear": false
+ },
+ "ship_stone": {
+  "role": "stone",
+  "color": "#8F8A8C",
+  "glow": 0,
+  "tex": null,
+  "texLum": null,
+  "twoSided": false,
+  "clear": false
+ },
+ "ship_cloth": {
+  "role": "cloth",
+  "color": "#E9DDC4",
+  "glow": 0,
+  "tex": null,
+  "texLum": null,
+  "twoSided": true,
+  "clear": false
+ },
+ "ship_cloth_red": {
+  "role": "cloth",
+  "color": "#8E2F3C",
+  "glow": 0,
+  "tex": null,
+  "texLum": null,
+  "twoSided": false,
+  "clear": false
+ },
+ "ship_leather": {
+  "role": "leather",
+  "color": "#7A3F2B",
+  "glow": 0,
+  "tex": null,
+  "texLum": null,
+  "twoSided": false,
+  "clear": false
+ },
+ "ship_paper": {
+  "role": "paper",
+  "color": "#E8D6A8",
+  "glow": 0,
+  "tex": null,
+  "texLum": null,
+  "twoSided": false,
+  "clear": false
+ },
+ "ship_dark": {
+  "role": "dark",
+  "color": "#17141A",
+  "glow": 0,
+  "tex": null,
+  "texLum": null,
+  "twoSided": false,
+  "clear": false
+ }
+}

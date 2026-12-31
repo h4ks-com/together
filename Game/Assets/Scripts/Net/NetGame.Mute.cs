@@ -7,7 +7,7 @@ using UnityEngine;
 
 namespace Together.Net
 {
-    /// <summary>The host mutes someone (her words of 2026-12-04: "admin actions like kicking or banning someone or muting
+    /// <summary>The host mutes someone (the wish of 2026-12-04: "admin actions like kicking or banning someone or muting
     /// them"): from then on nobody hears their voice or reads what they type, and their phone messages and calls don't
     /// arrive, until the host unmutes them. The host tells every game who is muted and each game does the dropping
     /// itself, so a game that keeps sending is still not heard. It goes by the computer: leaving and coming back in,

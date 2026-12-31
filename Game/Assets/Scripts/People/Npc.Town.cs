@@ -71,6 +71,7 @@ namespace Together.Build
             if (!_townHooked)
             {
                 _townHooked = true;
+                TownHub.RoomsCame += id => { if (_townMaps.TryGetValue(id, out var m)) { m.stale = true; m.staleAt = Time.time; } };
                 TownHub.OpenedChanged += () => { foreach (var m in _townMaps.Values) { m.stale = true; m.staleAt = Time.time + 2.5f; } };
             }
             foreach (var m in _townMaps.Values)
@@ -109,6 +110,7 @@ namespace Together.Build
                 if (!m.inst.valid) m.inst = NavMesh.AddNavMeshData(m.data);
                 m.stale = false; m.asked = Time.realtimeSinceStartup; m.shapes = sources.Count;
                 m.op = NavMeshBuilder.UpdateNavMeshDataAsync(m.data, settings, sources, round);
+                _townMapsAt = 0; break;      // (one building a frame)
             }
         }
 
@@ -282,6 +284,7 @@ namespace Together.Build
                     if (NavMesh.SamplePosition(RoomMiddle(r), out var inside, 1.6f, NavMesh.AllAreas)) { at = inside.position; break; }
             if (!at.HasValue) return false;
             bool first = _townFirst; _townFirst = false;
+            _farHoldAt = -100f;
             _pos = at.Value; _offStreet = false; _town = b; _route = null; _leaving = false; _townLeaving = false; _station = null; _following = null;
             var mid = PlanDoc.World(b.x, b.y, _pos.y);
             if (FlatDistance(mid, _pos) > 0.1f) _yaw = Quaternion.LookRotation(Flat(mid - _pos)).eulerAngles.y;
@@ -303,7 +306,7 @@ namespace Together.Build
         {
             if (Testing || Engaged) Debug.Log($"[People] {Name} has left {(_town != null ? Opened.NameOf(_town) : "the town")}");
             _route = null; _townLeaving = false; _town = null; _offStreet = true;
-            _townDueAt = Time.time + TownJourney;
+            _townDueAt = 0; FarHold();      // (and on from the doorstep on foot, wherever the day has them next)
         }
 
         /// <summary>The part of the day that is in the town. True: the day is seen to (they are there, on the way there,
@@ -324,6 +327,9 @@ namespace Together.Build
             }
             if (want == null || !_offStreet) return false;      // (on the street: the day walks them off it first)
             if (Time.time < _townDueAt) return true;
+            // on foot over the land to its doorstep, from wherever they are (the street's end, another doorstep, a station)
+            var door = TownStep(want);
+            if (!_townFirst && !FarFailed && door.HasValue && FlatDistance(door.Value, _pos) > 3f && FarBegin(door.Value, Opened.NameOf(want), () => { _offStreet = true; FarHold(); })) return true;
             TownArrive(want, work, t, h);
             return true;
         }
@@ -344,6 +350,7 @@ namespace Together.Build
             if (Testing && !PeopleTesting) return;
             if (_potterAt <= 0) _potterAt = Time.time + UnityEngine.Random.Range(20f, 60f) / Hurry;
             if (Time.time < _potterAt) return;
+            if (!work && UnityEngine.Random.value < 0.06f && CoastDue(t, h)) { CoastOut(); return; }
             if (!work && UnityEngine.Random.value < 0.14f && RideDue(t, h, out var trip)) { RideOut(trip); return; }
             var at = TownSpot(_town, work, false);
             if (!at.HasValue || !RouteWhole(at.Value, out float len)) { _potterAt = Time.time + 20f / Hurry; return; }

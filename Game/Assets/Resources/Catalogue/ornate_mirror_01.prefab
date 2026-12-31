@@ -11,6 +11,7 @@ GameObject:
   - component: {fileID: 4273734375173427603}
   - component: {fileID: 1258752356409033101}
   - component: {fileID: 1633294579663151499}
+  - component: {fileID: 694724234083293172}
   m_Layer: 0
   m_Name: ornate_mirror_01
   m_TagString: Untagged
@@ -90,6 +91,18 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!114 &694724234083293172
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 891635662906805318}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 226b9044d53980c4db0d1ae313469304, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Together::Together.World.MirrorGlass
 --- !u!1 &8595312600478932416
 GameObject:
   m_ObjectHideFlags: 0

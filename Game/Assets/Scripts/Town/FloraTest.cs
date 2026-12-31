@@ -23,14 +23,14 @@ namespace Together.Town
             if (!Town.Ready || !Ground.HasBig) { Log("done: WRONG: no big land"); yield break; } while ((!Flora.Ready || Forest.One == null || !Forest.One.Baked) && Time.realtimeSinceStartup - t0 < 300) yield return null;
             Say(Flora.Ready, $"{Flora.Count} stand on the land, placed in {Flora.Took:0} ms; {(Forest.One != null ? Forest.One.Shown() : "")}"); if (!Flora.Ready) { Log("done: WRONG"); yield break; }
             var me = Media.Radio.LocalPlayer(); NetGame.AutoWalkPaused = true; me.aiDriven = true; var F = Ground.Field; var rnd = new System.Random(3);
-            var by = new Dictionary<int, int>(); int wet = 0, road = 0, town = 0, own = 0, air = 0, cliff = 0, abroad = 0, all = 0; float offMost = 0; var said = new List<string>(); var by2 = new Dictionary<string, int>();
+            var by = new Dictionary<int, int>(); int wet = 0, road = 0, town = 0, planted = 0, astray = 0, own = 0, air = 0, cliff = 0, abroad = 0, all = 0; float offMost = 0; var said = new List<string>(); var by2 = new Dictionary<string, int>();
             for (int j = 0; j < Flora.Cells; j++) for (int i = 0; i < Flora.Cells; i++) foreach (var it in Flora.In(i, j))
             {
                 by.TryGetValue(it.kind, out int c); by[it.kind] = c + 1; if (rnd.Next(12) != 0) continue; all++; var sp = Flora.All[it.kind]; float x = it.at.x, z = it.at.z, y = BigLand.At(x, z); var k = BigLand.KindOf(x, z); string key = k + ""; by2.TryGetValue(key, out int c2); by2[key] = c2 + 1;
-                if (y < TownPlan.Sea + 0.5f || BigLand.RiverAt(x, z, out _, out _, out _) || BigLand.LakeAt(x, z) != null && BigLand.LakeAt(x, z).y > y) wet++; if (BigLand.RoadOut(x, z) < 0.5f) road++; if (BigLand.TownAt(x, z) != null) town++; if (BigLand.Own(x, z) > 0.5f) own++;
-                float off = Mathf.Abs(y - sp.sink - it.at.y); if (off > 0.05f) air++; offMost = Mathf.Max(offMost, off); if (F.Normal(F.I(x), F.J(z), 3).y < 0.42f) cliff++; if (sp.open[(int)k] <= 0 && sp.thick[(int)k] <= 0) abroad++;
+                if (y < TownPlan.Sea + 0.5f || BigLand.RiverAt(x, z, out _, out _, out _) || BigLand.LakeAt(x, z) != null && BigLand.LakeAt(x, z).y > y) wet++; if (it.own > 0) { planted++; var its = TownLays.At(x, z); if (its == null || its.LaneOut(x, z) < 0.05f) { if (++astray < 9) Log($"{sp.id} in the way at {(its != null ? $"{its.name} {x - its.at.x:0.0} {z - its.at.y:0.0}, {its.LaneOut(x, z):0.0} m off its lane" : $"{x:0} {z:0}, no town")}, {BigLand.RoadOut(x, z):0.0} m off the road"); } } else { if (BigLand.RoadOut(x, z) < 0.5f) road++; if (BigLand.TownAt(x, z) != null) town++; } if (BigLand.Own(x, z) > 0.5f) own++;
+                float off = Mathf.Abs(y - sp.sink - (it.own > 0 ? 0.05f : 0f) - it.at.y); if (off > 0.05f) air++; offMost = Mathf.Max(offMost, off); if (F.Normal(F.I(x), F.J(z), 3).y < 0.42f) cliff++; if (sp.open[(int)k] <= 0 && sp.thick[(int)k] <= 0) abroad++;
             }
-            Say(all > 2000 && wet == 0, $"none stands in water: {wet} of {all}"); Say(road == 0, $"none on a road: {road}"); Say(town == 0, $"none in a town: {town}"); Say(own == 0, $"none on the island's own ground: {own}"); Say(air == 0, $"every foot is in the ground: {air} off it, {offMost * 100:0.0} cm at most"); Say(cliff < all / 200, $"none hang on a cliff: {cliff}"); Say(abroad < all / 12, $"each kind keeps to its own country: {abroad} of {all} just over a border");
+            Say(all > 2000 && wet == 0, $"none stands in water: {wet} of {all}"); Say(astray == 0, $"what the towns planted keeps off lanes and roads: {astray} of {planted} do not"); Say(road == 0, $"none on a road: {road}"); Say(town == 0, $"none in a town: {town}"); Say(own == 0, $"none on the island's own ground: {own}"); Say(air == 0, $"every foot is in the ground: {air} off it, {offMost * 100:0.0} cm at most"); Say(cliff < all / 200, $"none hang on a cliff: {cliff}"); Say(abroad < all / 12, $"each kind keeps to its own country: {abroad} of {all} just over a border");
             Log("by kind: " + string.Join(", ", by.OrderByDescending(q => q.Value).Select(q => $"{q.Value} {Flora.All[q.Key].id.Substring(5)}"))); Log("by country (one in twelve): " + string.Join(", ", by2.OrderByDescending(q => q.Value).Select(q => $"{q.Value} {q.Key}")));
             // ---- the same every time
             // ---- a trunk is solid
@@ -84,7 +84,7 @@ namespace Together.Town
 
         /// <summary>Flying over the land, the trees and the small things far off are all there at every moment. From each place the same
         /// picture is taken four times: with neither, with only the trees, with only the bushes and rocks, and with both; what
-        /// either shows by itself it must show beside the other as well (bushes only where no thick wood stands before them). (Her words of 2026-12-25: "the trees randomly disappear
+        /// either shows by itself it must show beside the other as well (bushes only where no thick wood stands before them). (The wish of 2026-12-25: "the trees randomly disappear
         /// and reappear": the two shared one table on the graphics card, and whichever was drawn first won.)</summary>
         IEnumerator AlwaysThere()
         {

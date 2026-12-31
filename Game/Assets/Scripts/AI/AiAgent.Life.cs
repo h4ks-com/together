@@ -35,7 +35,7 @@ namespace Together.AI
             string mood = _net.MoodNow;
             parts.Add(_energy > 0.6f ? "rested" : _energy > 0.3f ? "a bit tired" : _energy > 0.14f ? "sleepy: you would like your bed soon" : "exhausted: you can hardly keep your eyes open and want to go to sleep right now (use sleep)");
             if (_lonely > 0.7f) parts.Add("lonely, wanting company");
-            else if (_lonely < 0.25f && People().Any(p => p.dist < 8f)) parts.Add("glad of the company");
+            else if (_lonely < 0.25f && People().Any(p => p.dist < 8f && InSight(p))) parts.Add("glad of the company");
             if (_bored > 0.7f) parts.Add("bored, wanting something to do");
             else if (_bored < 0.3f) parts.Add("content");
             if ((mood == "night" || mood == "eerie") && _energy < 0.45f) parts.Add("it is night and your bed (in Her bedroom) is calling");
@@ -48,7 +48,7 @@ namespace Together.AI
 
         class Seen
         {
-            public bool known, seated, near; public float size = 1f;
+            public bool known, seated, near, seen; public float size = 1f;
             public string room, carrying;
             public float lookT, lookSaidAt = -99f, nearSaidAt = -99f, movedAt = -99f;
             public Vector3 pos;
@@ -95,17 +95,19 @@ namespace Together.AI
         /// <summary>A player did something (from the game): she notices if she could see or hear it.</summary>
         public void Saw(string who, Transform from, string what, int matters)
         {
-            if (from == null || !CanSee(from.position)) return;
-            Observe($"{who} {what}", matters);
-            if (matters >= 2 && _corners == null) _lookAt = from;
+            if (from == null) return;
+            bool sees = from.GetComponent<RemotePlayer>() is RemotePlayer rp ? InSight(rp.id) && Vector3.Distance(from.position, _me.transform.position) < 40f : CanSee(from.position);
+            if (!sees && !System.Text.RegularExpressions.Regex.IsMatch(what, @"\byou\b")) return;      // (what is done to her she notices, whoever it was)
+            Observe(sees ? $"{who} {what}" : $"Somebody you didn't see {what}", matters);
+            if (sees && matters >= 2 && _corners == null) _lookAt = from;
         }
 
-        bool CanSee(Vector3 where)
+        /// <summary>Would she notice something there (it: the thing itself, which is not in its own way)?</summary>
+        bool CanSee(Vector3 where, Transform it = null)
         {
             var me = _me.transform.position;
-            if (Mathf.Abs(where.y - me.y) > 2.4f) return false;
-            float d = Vector3.Distance(where, me);
-            return d < 5f || (d < 16f && RoomOf(where) == RoomOf(me));
+            if (Mathf.Abs(where.y - me.y) > 2.4f || Vector3.Distance(where, me) > 16f) return false;
+            return Indoors(me) && RoomOf(where) == RoomOf(me) || Clear(_me.EyePoint, where + Vector3.up * 0.3f, null, it);
         }
 
         bool CanHear(Vector3 where) => Mathf.Abs(where.y - _me.transform.position.y) < 2.6f && Vector3.Distance(where, _me.transform.position) < 13f;
@@ -120,24 +122,26 @@ namespace Together.AI
                 _myRoom = room;
                 _roomVisited[room] = Time.time;
                 _bored = Mathf.Max(0f, _bored - 0.12f);
-                var here = new HashSet<string>(ThingsIn(room).Where(t => t.placed != null && !t.placed.IsHouseFurniture).Select(t => t.placed.key));
+                var here = new HashSet<string>(ThingsIn(room).Where(t => t.placed != null && !t.placed.CameWith).Select(t => t.placed.key));
                 if (_roomHad.TryGetValue(room, out var before))
                 {
-                    var fresh = ThingsIn(room).Where(t => t.placed != null && !t.placed.IsHouseFurniture && !before.Contains(t.placed.key) && t.placed.key != _myLastHeld).Select(t => t.name).Take(4).ToList();
+                    var fresh = ThingsIn(room).Where(t => t.placed != null && !t.placed.CameWith && !before.Contains(t.placed.key) && t.placed.key != _myLastHeld).Select(t => t.name).Take(4).ToList();
                     if (fresh.Count > 0) Observe($"Since you were last in the {room}, there is something new here: {string.Join(", ", fresh)}", 1);
                 }
                 _roomHad[room] = here;
                 _curious.RemoveAll(c => c.Contains(room));
             }
 
+            LookAbout();
             foreach (var rp in _net.Others)
             {
                 if (rp == null) continue;
                 if (!_seen.TryGetValue(rp.id, out var s)) _seen[rp.id] = s = new Seen();
                 string name = _net.NameOf(rp.id) ?? rp.playerName;
                 var pos = rp.transform.position;
-                string theirRoom = RoomOf(pos);
-                bool see = CanSee(pos);
+                bool see = InSight(rp.id), saw = s.seen;
+                string theirRoom = see ? RoomOf(pos) : s.room;      // (where somebody goes whom she doesn't see, she doesn't know)
+                s.seen = see;
                 float dist = Vector3.Distance(pos, me);
                 if (s.known)
                 {
@@ -145,8 +149,9 @@ namespace Together.AI
                         Observe(rp.Seated ? $"{name} sat down{SeatUnder(pos)}" : $"{name} stood up", 1);
                     if (theirRoom != s.room)
                     {
-                        if (theirRoom == _myRoom) Observe($"{name} came into the {theirRoom}", 2);
-                        else if (s.room == _myRoom) Observe($"{name} left the {s.room}, into the {theirRoom}", _follow != null && _follow.transform == rp.transform ? 1 : 2);
+                        // (rooms only: out of doors somebody comes into sight, LookAbout)
+                        if (theirRoom == _myRoom) { if (Indoors(pos)) Observe($"{name} came into the {theirRoom}", 2); }
+                        else if (s.room == _myRoom && saw && Indoors(me)) Observe($"{name} left the {s.room}, and is {WhereIs(pos)} now", _follow != null && _follow.transform == rp.transform ? 1 : 2);
                     }
                     if (rp.carrying != s.carrying && see)
                     {
@@ -154,7 +159,7 @@ namespace Together.AI
                         else if (!string.IsNullOrEmpty(s.carrying)) Observe($"{name} put down {LabelOf(s.carrying)}", 1);
                     }
                     if ((pos - s.pos).magnitude > 0.12f) s.movedAt = Time.time;
-                    bool near = dist < 1.5f && Mathf.Abs(pos.y - me.y) < 1.5f;
+                    bool near = see && dist < 1.5f && Mathf.Abs(pos.y - me.y) < 1.5f;
                     // (only when it is they who walked up: not when she has just walked over to them)
                     if (near && !s.near && _corners == null && Time.time - _lastWalkedAt > 3f && Time.time - s.movedAt < 1.5f && Time.time - s.nearSaidAt > 30f) { s.nearSaidAt = Time.time; Observe($"{name} came right up to you", 2); }
                     s.near = near;
@@ -274,17 +279,17 @@ namespace Together.AI
             if (by == MyNetId) { _knownKeys.Add(s.key); return; }      // her own doing
             Placed.All.TryGetValue(s.key, out var p);
             string label = p != null ? Nice(p.label ?? p.catalogueId ?? "thing") : Nice((s.id ?? "thing").Replace("clone:F:", ""));
-            string room = RoomOf(s.pos);
-            bool here = s.present ? CanSee(s.pos) : (p != null && CanSee(p.transform.position));
-            bool isNew = s.present && !_knownKeys.Contains(s.key) && !s.key.StartsWith("F:");
+            string room = WhereIs(s.pos);
+            bool here = s.present ? CanSee(s.pos, p != null ? p.transform : null) : (p != null && CanSee(p.transform.position, p.transform));
+            bool isNew = s.present && !_knownKeys.Contains(s.key) && !Placed.CameWithAHouse(s.key);
             _knownKeys.Add(s.key);
             // gathered up and told in one go once the rearranging pauses (moving a room's worth of things is one
             // piece of news, not twenty)
             if (!s.present) { if (here) Gather(by, $"took the {label} away", $"the {label} has gone"); return; }
-            if (here) Gather(by, isNew ? $"put a {label} in the {room}" : $"moved the {label}", isNew ? $"there is now a {label} in the {room}" : $"the {label} has moved");
+            if (here) Gather(by, isNew ? $"put a {label} {room}" : $"moved the {label}", isNew ? $"there is now a {label} {room}" : $"the {label} has moved");
             else if (isNew)
             {
-                string c = $"a new {label} in the {room}";
+                string c = $"a new {label} {room}";
                 if (!_curious.Contains(c)) { _curious.Add(c); if (_curious.Count > 6) _curious.RemoveAt(0); }
             }
         }
@@ -328,7 +333,7 @@ namespace Together.AI
         {
             float dt = Time.deltaTime;
             var people = People();
-            bool company = people.Any(p => p.dist < 8f && Mathf.Abs(p.transform.position.y - _me.transform.position.y) < 2.4f);
+            bool company = people.Any(p => p.dist < 8f && Mathf.Abs(p.transform.position.y - _me.transform.position.y) < 2.4f && InSight(p));
             string mood = _net.MoodNow;
             bool night = mood == "night" || mood == "eerie";
             // tiredness is only for a house with nobody at home: while any person is at their game she is wide awake
@@ -366,6 +371,7 @@ namespace Together.AI
                 _fpsAt = Time.unscaledTime + 30f; _fpsFrames = 0; _fpsWorst = 0;
             }
             FollowTick();
+            FireTick();
 
             if (_asleep)
             {
@@ -413,6 +419,7 @@ namespace Together.AI
             var me = _me.transform.position;
             var ideas = new List<string>();
             if (night && _energy < 0.3f) return "[You are very sleepy and it is night. Time for bed, unless something better is going on.]";
+            var everybody = people; people = everybody.Where(InSight).ToList();      // (what people are doing she knows of those she sees)
             if (_follow != null) return $"[You are still keeping {_follow.name} company. Anything you want to do or ask, seeing what they are doing?]";
             if (company)
             {
@@ -420,10 +427,11 @@ namespace Together.AI
                 var rp = nearest.transform.GetComponent<RemotePlayer>();
                 ideas.Add($"{nearest.name} is near ({(rp != null ? Activity(rp) : "there")}): you could take an interest in what they're doing, join in, or leave them to it");
             }
-            else if (people.Count > 0 && _lonely > 0.5f)
+            else if (everybody.Count > 0 && _lonely > 0.5f)
             {
-                var someone = people.OrderBy(p => p.dist).First();
-                ideas.Add($"you haven't seen anyone for a while: {someone.name} is in the {RoomOf(someone.transform.position)}; you could go and find them");
+                var someone = everybody.OrderByDescending(p => InSight(p)).ThenByDescending(p => Of(p.id).knownAt).First();
+                ideas.Add(InSight(someone) ? $"you have been on your own for a while, and you can see {someone.name}, {Off(someone.dist)} away: you could go over"
+                    : $"you haven't seen anyone for a while: {someone.name} is about somewhere ({LastKnown(someone)}); you could go and look for them, or text them");
             }
             var rideIdea = RideIdea(people);
             if (rideIdea != null) ideas.Add(rideIdea);
@@ -443,7 +451,7 @@ namespace Together.AI
                 ideas.Add(r != null && r.Station >= 0 ? $"the {radio.name} is playing: you could dance" : $"put some music on the {radio.name}");
             }
             var weight = AllThings().FirstOrDefault(t => t.placed != null && IsWeight(t.placed.key));
-            if (weight != null && _energy > 0.5f) ideas.Add($"try the weights ({weight.name}, in the {RoomOf(weight.point)})");
+            if (weight != null && _energy > 0.5f) ideas.Add($"try the weights ({weight.name}, {WhereIs(weight.point)})");
             var stale = _rooms.Where(r => r.storey != "*" && r.id != "B_Locked" && r.kind != "hall")
                 .Select(r => r.name).Distinct().OrderBy(n => _roomVisited.TryGetValue(RoomNameWithStorey(n), out var t) ? t : -UnityEngine.Random.value).FirstOrDefault();
             if (stale != null) ideas.Add($"wander to the {stale}, where you haven't been for a while");
@@ -467,7 +475,7 @@ namespace Together.AI
             if (_walk != null || _steppingIn || _busy || Time.time < _followPlanAt) return;
             if (FollowAboard()) return;
             var me = _me.transform.position;
-            var them = _follow.transform.position;
+            var them = PlaceOf(_follow);
             float d = Vector3.Distance(Flat(them), Flat(me));
             bool otherFloor = Mathf.Abs(them.y - me.y) > 1.4f;
             if (_corners != null) return;      // on her way
@@ -475,9 +483,9 @@ namespace Together.AI
             if (_me.Seated) { if (d < 4.5f && !otherFloor) return; _me.StandUp(); }
             _followPlanAt = Time.time + 0.6f;
             if (_me.OnRide && !_me.Steering) { _lookAt = _follow.transform; return; }      // (on behind them already)
-            if (Plan(_follow, _me.OnRide ? 3f : 1.7f) != null)
+            var why = Plan(_follow, _me.OnRide ? 3f : 1.7f); if (why != null)
             {
-                if (++_followFails >= 4) { Observe($"You have lost track of {_follow.name} and stopped following", 1); _follow = null; _followFails = 0; }
+                if (++_followFails >= 4) { Observe(why.Contains("up in the sky") ? $"You have stopped following {_follow.name}: {why}" : $"You have lost track of {_follow.name} and stopped following", 1); _follow = null; _followFails = 0; }
             }
             else _followFails = 0;
         }
@@ -581,7 +589,7 @@ namespace Together.AI
 
         void SaveMemory()
         {
-            try
+            using var savingHere = Hitches.Took("saving", "a companion's memory"); try
             {
                 Directory.CreateDirectory(AiSpawner.Folder);
                 File.WriteAllText(MemoryPath, _memory.ToString(Formatting.Indented));

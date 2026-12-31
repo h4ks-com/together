@@ -27,17 +27,22 @@ namespace Together.World
         public static bool At(Vector3 p, out float surface, out float bed) => At(p, out surface, out bed, out _);
         public static bool At(Vector3 p, out float surface, out float bed, out IBody body)
         {
+            if (SeaTown.InBell(p)) { surface = bed = 0; body = null; return false; }      // (the air under the Bell is dry)
+            if (Together.Ships.Ship.Dry(p)) { surface = bed = 0; body = null; return false; }      // (inside a ship's hull)
             if (!Deep.There || !Deep.Under(p)) foreach (var b in Bodies)      // (the underground line goes under brooks and the bay)
-                if (b.At(p, out surface, out bed) && p.y < surface + 0.02f && p.y > bed - 1.7f) { body = b; return true; }
+                if (b.At(p, out surface, out bed) && p.y < surface + 0.02f && p.y > bed - 1.7f && !Dry(b, p)) { body = b; return true; }
             surface = bed = 0; body = null;
             return false;
         }
+
+        /// <summary>The sea doesn't stand in the hollows of the home street's lawns, low as some of them lie.</summary>
+        static bool Dry(IBody b, Vector3 p) => b is Town.Town && Town.TownPlan.Inland(Together.Build.PlanDoc.Plan(p));
 
         /// <summary>The water on this spot of the map whatever the height (the uppermost): for things that float.</summary>
         public static bool Over(Vector3 p, out float surface, out float bed)
         {
             surface = float.MinValue; bed = 0; if (Deep.There && Deep.Under(p)) return false;
-            foreach (var b in Bodies) if (b.At(p, out float s, out float d) && s > surface && Mathf.Abs(s - p.y) < 4f) { surface = s; bed = d; }
+            foreach (var b in Bodies) if (b.At(p, out float s, out float d) && s > surface && Mathf.Abs(s - p.y) < 4f && !Dry(b, p)) { surface = s; bed = d; }
             return surface > float.MinValue;
         }
 
@@ -85,9 +90,21 @@ namespace Together.World
 
         public static readonly bool Testing = System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-tg-pooltest") >= 0;
 
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)] static void AheadOfBegin() => Together.GameScene.WhenIn(Begin);
+        /// <summary>The water bends what lies under it and mirrors what stands round it: for that a camera makes a picture of all that is solid just before
+        /// the water is drawn. The player's own view has one, and any other that fills the screen; small ones (the phone, mirrors, pictures of things) go without, and
+        /// there the water is laid over what is there, as glass is. Told to the shader camera by camera.</summary>
+        static void Before(UnityEngine.Rendering.ScriptableRenderContext _, Camera cam)
+        {
+            bool has = false;
+            if (cam.cameraType == CameraType.Game && cam.TryGetComponent<UnityEngine.Rendering.Universal.UniversalAdditionalCameraData>(out var data)) { if (!data.requiresColorTexture && (cam.targetTexture == null || cam.CompareTag("MainCamera"))) data.requiresColorTexture = true; has = data.requiresColorTexture; }
+            Shader.SetGlobalFloat(SceneId, has ? 1f : 0f);
+        }
+        static readonly int SceneId = Shader.PropertyToID("_TgWaterScene");
+
         static void Begin()
         {
+            if (!NetGame.Headless) { UnityEngine.Rendering.RenderPipelineManager.beginCameraRendering -= Before; UnityEngine.Rendering.RenderPipelineManager.beginCameraRendering += Before; }
             Shader.SetGlobalVectorArray("_TgRip", Rips);
             Together.Media.Footsteps.Wet = foot => At(foot, out _, out _);
             var go = new GameObject("Water eyes");
@@ -110,18 +127,27 @@ namespace Together.World
 
         /// <summary>My eyes are under the surface.</summary>
         public static bool Under { get; private set; }
+        /// <summary>My eyes are in the dry air under the Bell, deep down.</summary>
+        public static bool InDry;
+        /// <summary>What gets down to where my eyes are of the light of the sky and of the sun itself (all of it, but for the deep water round Undertow).</summary>
+        public static Color Shade { get; private set; } = Color.white; public static float SunShare { get; private set; } = 1;
+        static float _deepened; public static float Deepened => _deepened;
+        public static void Deepen(float k) { if (Mathf.Abs(k - _deepened) < 0.004f && (k > 0 || _deepened == 0)) return; _deepened = k; Shade = Color.Lerp(Color.white, new Color(0.22f, 0.40f, 0.52f), k); SunShare = Mathf.Lerp(1, 0.06f, k); if (_moods == null) _moods = Object.FindFirstObjectByType<MoodController>(); if (_moods != null) _moods.Again(); }
+        static MoodController _moods;
 
         void Awake() => _me = this;
 
-        void LateUpdate()
+        void LateUpdate() { using (Hitches.Took("water")) After(); }
+        void After()
         {
             Shader.SetGlobalFloat("_TgWaterTime", Water.Clock);
             if (NetGame.Headless) return;
             var cam = Camera.main;
             if (cam == null) return;
-            var eye = cam.transform.position;
+            var eye = cam.transform.position; Pace(eye);
             bool near = Water.At(eye + Vector3.down * 0.12f, out float surface, out _, out var body);
             Under = near && eye.y < surface;
+            if (InDry && !near) { near = Water.At(new Vector3(eye.x, SeaTown.BellNow.y - 3f, eye.z), out surface, out _, out body); }      // (from the Bell one looks out into the water)
             if (near)
             {
                 if (_sheet == null) Sheet();
@@ -140,6 +166,17 @@ namespace Together.World
             _dull.enabled = true;
             _dull.cutoffFrequency = Mathf.Lerp(16000f, 1100f, Mathf.Pow(_muffle, 0.4f));      // (a voice still carries its words)
         }
+
+        /// <summary>How fast my eyes go over the water, for the water itself: from a ship its short waves would beat under the rail, so they lie down there
+        /// (TogetherWater.hlsl). On foot it is nought; it comes and goes over about two seconds.</summary>
+        void Pace(Vector3 eye)
+        {
+            float dt = Time.deltaTime; var went = new Vector2(eye.x - _was.x, eye.z - _was.z); _was = eye; if (dt <= 0) return;
+            went /= Mathf.Max(dt, 0.002f); if (went.sqrMagnitude > 160000f) return;      // (that was no ride but being somewhere else at once)
+            float k = 1f - Mathf.Exp(-dt / 0.5f); _pace0 = Vector2.Lerp(_pace0, went, k); _pace = Vector2.Lerp(_pace, _pace0, k);
+            float v = _pace.magnitude; var p = _pace * Mathf.SmoothStep(0, 1, Mathf.InverseLerp(2f, 4.5f, v)); Shader.SetGlobalVector(PaceId, new Vector4(p.x, p.y, Mathf.SmoothStep(0, 1, Mathf.InverseLerp(2f, 5.5f, v)), v));
+        }
+        Vector3 _was; Vector2 _pace0, _pace; static readonly int PaceId = Shader.PropertyToID("_TgWaterPace");
 
         void Sheet()
         {

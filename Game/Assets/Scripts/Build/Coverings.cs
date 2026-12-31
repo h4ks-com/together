@@ -211,6 +211,11 @@ namespace Together.Build
             if (_worn.TryGetValue(r.name, out var id)) Dress(s, id);
         }
 
+        /// <summary>What was part of a house that is taken down again is no surface any more.</summary>
+        public static void Forget(IEnumerable<Renderer> gone)
+        {
+            foreach (var r in gone) if (r != null && ByRenderer.TryGetValue(r, out var s)) { ByRenderer.Remove(r); int i = s.renderers.IndexOf(r); if (i >= 0) { s.renderers.RemoveAt(i); s.built.RemoveAt(i); } if (s.renderers.Count == 0) Surfaces.Remove(s.name); }
+        }
         public static Surface SurfaceOf(Collider c)
         {
             FindSurfaces();
@@ -263,12 +268,14 @@ namespace Together.Build
             return true;
         }
 
+        /// <summary>Is it measured from the floor up (a rail, paneling below)?</summary>
+        public static bool FromFloor(string id) { if (!Split(id, out var c, out _)) return false; var p = CoverPatterns.Get(c.pattern); return p != null && p.h > 1.9f; }
         /// <summary>The material for a covering in a colourway ("hearts@red_on_cream"), for a wall standing on a floor
         /// at this height.</summary>
-        public static Material MaterialFor(string id, float floorY)
+        public static Material MaterialFor(string id, float floorY, bool turned = false)
         {
             if (!Split(id, out var c, out var w)) return null;
-            string key = c.id + "@" + w.id + "@" + Mathf.RoundToInt(floorY * 100);
+            string key = c.id + "@" + w.id + "@" + Mathf.RoundToInt(floorY * 100) + (turned ? "@t" : "");
             if (Mats.TryGetValue(key, out var m) && m != null) return m;
             if (_painted == null) _painted = Shader.Find("Together/Painted");
             // (named after what it covers, so it is still found as a wall, floor or ceiling)
@@ -289,10 +296,14 @@ namespace Together.Build
                 m.SetColor("_Ink", w.ink);
                 m.SetColor("_Ink2", w.ink2);
             }
-            m.enableInstancing = false;
+            Matters.Cover(m, c.id);      // (what it is made of: grain, glaze, plaster, paper)
+            m.enableInstancing = false; if (turned) m.SetFloat("_Turned", 1f);
             Mats[key] = m;
             return m;
         }
+
+        /// <summary>Draws the pattern of a covering ahead of time, on whichever thread asks (Material shows it at once then).</summary>
+        public static void Ahead(string id) { if (Split(id, out var c, out _)) CoverPatterns.Get(c.pattern)?.Drawn(); }
 
         /// <summary>A little picture of a covering in a colourway, for the builder's lists.</summary>
         public static Texture2D Thumb(Covering c, Way w, int size = 96)
@@ -343,13 +354,15 @@ namespace Together.Build
                 if (string.IsNullOrEmpty(id) || !Split(id, out var c, out _) || c.kind != s.kind) { r.sharedMaterials = built; continue; }
                 // a wall stands on its room's floor: the lowest point of the piece (the builder's walls start at the floor)
                 float floorY = s.kind == Kind.Wall ? FloorUnder(r) : 0f;
-                var mat = MaterialFor(id, floorY);
+                var mat = MaterialFor(id, floorY, Turned(r.transform));
                 var mats = (Material[])built.Clone();
                 for (int k = 0; k < mats.Length; k++) if (SlotKind(built[k], out var kind) && kind == s.kind) mats[k] = mat;
                 r.sharedMaterials = mats;
             }
         }
 
+        /// <summary>Does it stand at an angle to the map (a house of a town, turned to its lane)?</summary>
+        static bool Turned(Transform t) { var f = t.forward; return Mathf.Min(Mathf.Abs(f.x), Mathf.Abs(f.z)) > 0.002f && Mathf.Abs(t.up.y) > 0.999f; }
         static float FloorUnder(Renderer r)
         {
             var b = r.bounds;

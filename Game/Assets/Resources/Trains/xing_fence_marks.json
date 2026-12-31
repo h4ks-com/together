@@ -1,0 +1,57 @@
+{
+ "name": "xing_fence",
+ "axes": "Blender: +y along the tracks, +x right, +z up. Unity after import: (x, z, y), +z along the tracks.",
+ "origin": "on the ground, the middle of its length, which runs along x",
+ "triangles": 764,
+ "triangles_mid": 400,
+ "bounds": [
+  [
+   -1.0,
+   -0.06,
+   -0.35
+  ],
+  [
+   1.0,
+   0.06,
+   1.05
+  ]
+ ],
+ "size": [
+  2.0,
+  0.12,
+  1.4
+ ],
+ "parts": {
+  "xing_fence_body": {
+   "origin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "parent": null,
+   "triangles": 764
+  }
+ },
+ "marks": {},
+ "materials": {
+  "station_white": {
+   "color": "#F7F1E4",
+   "rough": 0.6,
+   "metal": 0,
+   "glow": 0
+  }
+ },
+ "colliders": [
+  [
+   -1,
+   -0.045,
+   0,
+   1,
+   0.045,
+   1.0
+  ]
+ ],
+ "part_colliders": {},
+ "ramps": [],
+ "note": "runs along x from -1 to +1, pales on the -y side. Half a post at each end: two lengths make a whole one; close a run (or turn a corner) with xing_fence_end set on the join."
+}

@@ -13,7 +13,7 @@ namespace Together.World
     /// </summary>
     public class Air : MonoBehaviour
     {
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)] static void AheadOfBoot() => Together.GameScene.WhenIn(Boot);
         static void Boot()
         {
             if (NetGame.Headless) return;
@@ -32,6 +32,7 @@ namespace Together.World
 
         void Update()
         {
+            using var tookHere = Hitches.Took("air and rays");
             if (_moods == null) { _moods = FindFirstObjectByType<MoodController>(); if (_moods == null) return; }
             if (!_tidied) Tidy();
             if (!_hooked) { _hooked = true; Together.Build.HouseBuilder.Changed += () => { if (this != null && _sheets != null) Build(); }; }
@@ -49,6 +50,7 @@ namespace Together.World
             float want = _moods.Cycling ? _target * Mathf.Clamp01(_moods.LightPower * 1.5f) : _target;
             _strength = Mathf.MoveTowards(_strength, want, Time.deltaTime * 0.6f);
             var cam = Camera.main;
+            if (cam != null) Dust(cam.transform.position);
             float haze = cam != null ? Together.Games.SmokeMachine.HazeAt(cam.transform.position) : 0f;
             Shader.SetGlobalColor("_TgRay", new Color(_colour.r, _colour.g, _colour.b, _strength));
             Shader.SetGlobalFloat("_TgRayBoost", 1f + 2.2f * haze);
@@ -69,6 +71,21 @@ namespace Together.World
             return true;
         }
 
+        // Every room of the house has its dust, and all of it was reckoned and sent to the graphics card on every frame, from the street and the
+        // hills too. A mote is a dot of the picture at nine metres: rooms further off than that rest. Their dust comes back as it always comes, each mote fading in.
+        readonly List<(ParticleSystem ps, Bounds room, bool on)> _dust = new List<(ParticleSystem, Bounds, bool)>(); float _dustAt;
+        void Dust(Vector3 eye)
+        {
+            if (Time.unscaledTime < _dustAt) return; _dustAt = Time.unscaledTime + 0.2f;
+            for (int i = _dust.Count - 1; i >= 0; i--)
+            {
+                var (ps, room, on) = _dust[i]; if (ps == null) { _dust.RemoveAt(i); continue; } float d = room.SqrDistance(eye); bool want = d < (on ? 12f * 12f : 9f * 9f); if (want == on) continue; _dust[i] = (ps, room, want);
+                if (!want) { ps.Stop(true, d > 30f * 30f ? ParticleSystemStopBehavior.StopEmittingAndClear : ParticleSystemStopBehavior.StopEmitting); continue; }
+                if (d < 4f * 4f) ps.Simulate(6f, true, true);      // (somebody is there all at once: it has always hung here)
+                ps.Play();
+            }
+        }
+
         /// <summary>The scene's own air, put right once: half the dust it was built with, and the old sprite shafts
         /// (these replace them) taken away.</summary>
         void Tidy()
@@ -83,7 +100,8 @@ namespace Together.World
                 if (!t.name.StartsWith("Dust_")) continue;
                 var ps = t.GetComponent<ParticleSystem>();
                 if (ps == null) continue;
-                var shape = ps.shape;
+                var shape = ps.shape; _dust.Add((ps, new Bounds(t.position, shape.scale), true));
+                { var fine = ps.main; fine.startSize = 0.011f; fine.startColor = new Color(1f, 0.93f, 0.80f, 0.16f); if (ps.TryGetComponent<ParticleSystemRenderer>(out var pr)) pr.maxParticleSize = 0.0045f; }      // (motes, not snow: none ever looms before the eyes)
                 float area = (shape.scale.x / 0.95f) * (shape.scale.z / 0.95f);
                 float rate = Mathf.Clamp(50f * area / 60f, 10f, 150f);      // (half of what it was; TogetherAtmosphere builds the same)
                 var em = ps.emission;
@@ -118,8 +136,8 @@ namespace Together.World
             float amount;
             switch (_mood)
             {
-                case "day": _colour = new Color(1f, 0.95f, 0.8f); amount = 0.55f; break;
-                case "dusk": _colour = new Color(1f, 0.7f, 0.33f); amount = 1f; break;
+                case "day": _colour = new Color(1f, 0.90f, 0.70f); amount = 0.7f; break;
+                case "dusk": _colour = new Color(1f, 0.56f, 0.30f); amount = 0.5f; break;      // (peach, and thin: a stronger yellow one hung before the walls like an olive fog)
                 case "night": _colour = new Color(0.55f, 0.68f, 1f); amount = 0.3f; break;
                 default: amount = 0f; break;      // eerie: none
             }

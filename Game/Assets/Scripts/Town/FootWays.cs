@@ -59,7 +59,7 @@ namespace Together.Town
                 HouseBuilder.Changed += Dirty;
                 HouseLayout.Applied += _ => Later(6f);      // (things put down, moved or taken away in the house: once it has been quiet a while)
             }
-            if (!_drawn && _op == null && _dirtyAt < 0) _dirtyAt = Time.unscaledTime;
+            if (!_drawn && _op == null && _gathering == null && _dirtyAt < 0) _dirtyAt = Time.unscaledTime;
             Tick();
         }
 
@@ -67,8 +67,16 @@ namespace Together.Town
         public static void Dirty() => Later(1.5f);
         static void Later(float s) => _dirtyAt = Mathf.Max(_dirtyAt, Time.unscaledTime + s);
 
-        static void Tick()
+        static Npc.Shapes _gathering;
+        static void Tick() { using (Hitches.Took("the map for the way on foot")) Ticks(); }
+        static void Ticks()
         {
+            if (_gathering != null)      // (a little a frame)
+            {
+                if (_dirtyAt >= 0 || Street.Doc == null || Street.Root == null || BuildMode.Active) { _gathering = null; if (_dirtyAt < 0) _dirtyAt = Time.unscaledTime; }
+                else if (_gathering.Go(2f)) { var g = _gathering; _gathering = null; Draw(g); }
+                return;
+            }
             if (_op != null)
             {
                 if (!_op.isDone) return;
@@ -80,13 +88,12 @@ namespace Together.Town
             if (BuildMode.Active) return;      // (building: the maps are put away and every change would have it drawn again; once, on coming out)
             if (!Together.World.Ground.NavReady(Npc.StreetBounds())) return;      // (the lawns' shape is being worked out, off to one side: a frame or two more)
             _dirtyAt = -1f;
-            Draw();
+            _gathering = new Npc.Shapes(true);
         }
 
-        static void Draw()
+        static void Draw(Npc.Shapes g)
         {
-            float t0 = Time.realtimeSinceStartup;
-            var sources = Npc.StreetShapes(true, out var bounds, out int house, out int yard);
+            var sources = g.sources; var bounds = g.bounds; int house = g.house, yard = g.yard;
             // indoors in the houses on the plots
             int rooms = 0;
             foreach (var p in Street.Doc.plots)
@@ -121,10 +128,10 @@ namespace Together.Town
             settings.minRegionArea = 5f;      // (no tops of beds and tables, which lead nowhere: only ground and floors)
             if (_data == null) _data = new NavMeshData(settings.agentTypeID);
             if (!_inst.valid) _inst = NavMesh.AddNavMeshData(_data, Away, Quaternion.identity);
-            Shapes = sources.Count; GatherMs = (Time.realtimeSinceStartup - t0) * 1000f;
+            Shapes = sources.Count; GatherMs = g.Longest;
             _asked = Time.realtimeSinceStartup;
             _op = NavMeshBuilder.UpdateNavMeshDataAsync(_data, settings, sources, bounds);
-            Debug.Log($"[Ways] drawing the map for the way on foot: {sources.Count} shapes ({house} of the big house, {yard} of its yard, {rooms} rooms of the plots' houses marked indoors), gathered in {GatherMs:0} ms ({Npc.ShapesTook})");
+            Debug.Log($"[Ways] drawing the map for the way on foot: {sources.Count} shapes ({house} of the big house, {yard} of its yard, {rooms} rooms of the plots' houses marked indoors), gathered in {g.Whole:0} ms ({g.took}), {GatherMs:0.0} of them in one frame at most");
         }
 
         // ------------------------------------------------------------------ the street's land

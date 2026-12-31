@@ -21,8 +21,8 @@ namespace Together.Build
         enum Trek { Leaving, Away, Walk, Wait, In, Ride, Out, Look }
         sealed class Outing
         {
-            public Deep.Station from, to; public Deep.Trip trip; public Trek step; public int leg, i; public bool back, up; public List<Vector3> way; public Round train; public Vector3 seat, on; public float yaw, until, since; public int spot = -1;
-            public Task<List<Vector2>> asked; public bool home;
+            public Deep.Station from, to; public Deep.Trip trip; public Trek step; public int leg, i; public bool back, up; public string via; public List<Vector3> way; public Round train; public Vector3 seat, on; public float yaw, until, since; public int spot = -1;
+            public Task<List<Vector2>> asked; public bool home, far, jump;
             public Deep.Ride Now => trip != null && leg < trip.rides.Count ? trip.rides[leg] : null;
         }
         Outing _outing;
@@ -73,10 +73,16 @@ namespace Together.Build
             switch (o.step)
             {
                 case Trek.Leaving:
-                    if (!_offStreet) { if (Time.time - o.since > 400f) _outing = null; return false; } o.step = Trek.Away; o.until = Time.time + TownJourney; _town = null; return true;
+                    if (!_offStreet) { if (Time.time - o.since > 400f) _outing = null; return false; } o.step = Trek.Away; o.until = 0; o.far = o.jump = false; _town = null; return true;
                 case Trek.Away:
                 {
-                    if (Time.time < o.until) return true; var s = o.trip.On; o.leg = 0; _pos = s.Front; _offStreet = false; o.up = true; _route = null; _leaving = _townLeaving = false; _station = null; _following = null; o.way = Deep.Inside(s, _pos, o.Now.Wait(who.num)); o.i = 0; o.step = Trek.Walk; return true;
+                    var s = o.trip.On;
+                    // on foot over the land to the way down, all the way, in plain sight (only with no way over the land
+                    // are they there a journey later, unseen, as it used to be)
+                    if (!o.far && !o.jump) { o.far = true; if (FlatDistance(_pos, s.Front) < 3f) o.jump = true; else if (FarBegin(s.Front, "the way down to " + s.name + " station")) o.up = true; else { o.jump = true; o.until = Time.time + TownJourney; } }
+                    if (_far != null) { int f = FarStep(dt, out speed); if (f == 0) break; if (f < 0) { o.jump = true; o.up = false; _offStreet = true; o.until = Time.time + TownJourney; return true; } }
+                    else if (Time.time < o.until) return true;
+                    o.leg = 0; _pos = s.Front; _offStreet = false; o.up = true; _route = null; _leaving = _townLeaving = false; _station = null; _following = null; o.way = Within(s, _pos, WaitAt(o.Now)); o.i = 0; o.step = Trek.Walk; return true;
                 }
                 case Trek.Walk:
                 {
@@ -84,33 +90,33 @@ namespace Together.Build
                     if (o.i < o.way.Count) { speed = StepTo(o.way[o.i], dt, false, out bool there); if (there) o.i++; break; }
                     if (o.Now != null) { o.step = Trek.Wait; o.since = Time.time; break; }
                     // (up in the street: home, or a look around)
-                    if (o.back) { Debug.Log($"[People] {Name} is back from {o.trip.On.name}"); Note("[You are back from your ride.]"); _outing = null; _offStreet = true; _townDueAt = Time.time + TownJourney; return true; }
+                    if (o.back) { if (o.via != null) Debug.Log($"[People] {Name} has come by train to {o.trip.Off.name}, for {o.via}"); else { Debug.Log($"[People] {Name} is back from {o.trip.On.name}"); Note("[You are back from your ride.]"); } _outing = null; _offStreet = true; _townDueAt = 0; FarHold(); return true; }      // (and home on foot from here: the day sees to it)
                     o.step = Trek.Look; o.until = Time.time + UnityEngine.Random.Range(150f, 260f) / Hurry; o.way = null; Note($"[You have come up into the street at {o.trip.Off.name} and take a look around.]"); Debug.Log($"[People] {Name} is at {o.trip.Off.name}"); break;
                 }
                 case Trek.Wait:
                 {
                     Face(dt); var r = o.Now; var way = DeepRoad.One?.routes.FirstOrDefault(q => q.id == "deep-" + r.line.id); if (way == null || Time.time - o.since > 1500f) { RideOff(); return true; } if (Engaged || _thinking) break;
                     o.train = Round.All.FirstOrDefault(q => q != null && q.route == way && q.AtStop == r.onStop && q.Doors > 0.8f && q.LeavesIn > 4.5f); if (o.train == null) { if (!Near(6f)) { var to = Flat(way.At(way.stops[r.onStop].s) - _pos); if (to.sqrMagnitude > 0.1f) _yaw = Mathf.MoveTowardsAngle(_yaw, Quaternion.LookRotation(to).eulerAngles.y, 90f * dt); } break; }
-                    var d = o.train.ToLocal(o.train.DoorOut(o.train.ToLocal(_pos))); float best = 9f; o.spot = -1; for (int i = 0; i < o.train.spots.Count; i++) { var p = o.train.spots[i]; if (!p.seat || o.train.Taken(i)) continue; float f = Mathf.Abs(p.at.z - d.z); if (f < best) { best = f; o.spot = i; } }
-                    float z = o.spot >= 0 ? o.train.spots[o.spot].at.z : d.z + (d.z > 0 ? -1 : 1) * 1.3f; o.way = new List<Vector3> { new Vector3(-2.3f, d.y, d.z), new Vector3(0, d.y, d.z), new Vector3(0, d.y, z) }; o.i = 0; o.on = o.train.ToLocal(_pos); o.step = Trek.In; break;
+                    var d = o.train.ToLocal(o.train.DoorOut(o.train.ToLocal(_pos))); float sd = Mathf.Sign(d.x), best = 9f; o.spot = -1; for (int i = 0; i < o.train.spots.Count; i++) { var p = o.train.spots[i]; if (!p.seat || o.train.Taken(i)) continue; float f = Mathf.Abs(p.at.z - d.z); if (f < best) { best = f; o.spot = i; } }
+                    float z = o.spot >= 0 ? o.train.spots[o.spot].at.z : d.z + (d.z > 0 ? -1 : 1) * 1.3f; o.way = new List<Vector3> { new Vector3(2.3f * sd, d.y, d.z), new Vector3(0, d.y, d.z), new Vector3(0, d.y, z) }; o.i = 0; o.on = o.train.ToLocal(_pos); o.step = Trek.In; break;
                 }
                 case Trek.In: case Trek.Out:
                 {
-                    if (o.train == null) { RideOff(); return true; } if (o.step == Trek.In && o.i < 2 && o.on.x < -1.4f && o.train.Doors < 0.6f) { _in = null; o.way = Deep.Inside(o.Now.on, _pos, o.Now.Wait(who.num)); o.i = 0; o.step = Trek.Walk; break; }
-                    if (o.step == Trek.Out && o.i == 1 && o.on.x > -1f && o.train.Doors < 0.5f) { if (o.train.AtStop < 0) { RideOff(); return true; } break; }      // (shut in: they come home another way)
+                    if (o.train == null) { RideOff(); return true; } if (o.step == Trek.In && o.i < 2 && Mathf.Abs(o.on.x) > 1.4f && o.train.Doors < 0.6f) { _in = null; o.way = Within(o.Now.on, _pos, WaitAt(o.Now)); o.i = 0; o.step = Trek.Walk; break; }
+                    if (o.step == Trek.Out && o.i == 1 && Mathf.Abs(o.on.x) < 1f && o.train.Doors < 0.5f) { if (o.train.AtStop < 0) { RideOff(); return true; } break; }      // (shut in: they come home another way)
                     speed = StepIn(o, dt); if (o.i < o.way.Count) break;
                     if (o.step == Trek.In) { o.step = Trek.Ride; _seated = o.spot >= 0 && !o.train.Taken(o.spot); if (_seated) { _inAt = o.on = o.train.spots[o.spot].at; _inYaw = o.train.spots[o.spot].yaw; } Debug.Log($"[People] {Name} is in the train at {o.Now.on.name}"); break; }
-                    Debug.Log($"[People] {Name} is out of the train at {o.Now.off.name}"); var s = o.Now.off; o.leg++; _in = null; o.way = Deep.Inside(s, _pos, o.Now != null ? o.Now.Wait(who.num) : s.Front); o.i = 0; o.step = Trek.Walk; break;
+                    Debug.Log($"[People] {Name} is out of the train at {o.Now.off.name}"); var s = o.Now.off; o.leg++; _in = null; o.way = Within(s, _pos, o.Now != null ? WaitAt(o.Now) : s.Front); o.i = 0; o.step = Trek.Walk; break;
                 }
                 case Trek.Ride:
                     if (o.train == null) { RideOff(); return true; }
-                    if (o.train.AtStop == o.Now.offStop && o.train.Doors > 0.7f) { _seated = false; var d = o.train.ToLocal(o.train.DoorOut(o.on)); o.on = new Vector3(0, d.y, o.on.z); o.way = new List<Vector3> { new Vector3(0, d.y, d.z), new Vector3(-2.4f, d.y, d.z) }; o.i = 0; o.step = Trek.Out; }
+                    if (o.train.AtStop == o.Now.offStop && o.train.Doors > 0.7f) { _seated = false; float sd = o.Now.off.open ? Mathf.Sign(o.train.ToLocal(WaitAt(o.Now, true)).x) : -1f; var d = o.train.ToLocal(o.train.DoorOut(new Vector3(sd * 0.5f, 0, o.on.z))); o.on = new Vector3(0, d.y, o.on.z); o.way = new List<Vector3> { new Vector3(0, d.y, d.z), new Vector3(2.4f * sd, d.y, d.z) }; o.i = 0; o.step = Trek.Out; }
                     break;
                 case Trek.Look:
                 {
                     if (_shouldWork && !_rideTest) o.until = 0; if (Engaged || _thinking) { Face(dt); break; }
                     if (o.way != null && o.i < o.way.Count) { speed = StepTo(o.way[o.i], dt, true, out bool there); if (there && ++o.i >= o.way.Count) o.since = Time.time + UnityEngine.Random.Range(12f, 35f) / Hurry; break; }
-                    if (o.back) { o.trip = Deep.Between(o.to, o.from); if (o.trip == null) { RideOff(); return true; } o.step = Trek.Away; o.until = 0; break; }
+                    if (o.back) { o.trip = Deep.Between(o.to, o.from); if (o.trip == null) { RideOff(); return true; } o.step = Trek.Away; o.until = 0; o.far = o.jump = false; break; }
                     if (o.asked != null) { if (!o.asked.IsCompleted) break; var got = o.asked.IsFaulted ? null : o.asked.Result; o.asked = null; if (got == null || got.Count < 2) { o.since = Time.time + 3f; if (o.home) { o.way = new List<Vector3> { o.to.Front }; o.i = 0; o.back = true; } break; } o.way = got.Skip(1).Select(p => PlanDoc.World(p.x, p.y, 0)).ToList(); o.i = 0; o.back = o.home; break; }
                     Face(dt); if (Time.time < o.since && Time.time < o.until) break; var land = TownHub.One?.Land; if (land == null) break;
                     // (somewhere else near by; and when it is time, back to the way down)
@@ -124,10 +130,17 @@ namespace Together.Build
             _speedNow = Mathf.Lerp(_speedNow, speed, 1f - Mathf.Exp(-12f * dt)); return true;
         }
 
-        /// <summary>A step toward a spot (over open ground at the ground's own height). What it answers is how fast.</summary>
-        float StepTo(Vector3 to, float dt, bool ground, out bool there)
+        // Valeyard Cross is a station like no other of the line, in the open: in by the main hall, onto platform 1, where the underground stops
+        Vector3 WaitAt(Deep.Ride r, bool off = false) { var s = off ? r.off : r.on; if (!s.open) return r.Wait(who.num); var (at, rot, _) = StationOf(s.name); return at + rot * new Vector3(16.9f, Rail.Platform, -13f + who.num % 7 * 3.4f); }
+        static List<Vector3> Within(Deep.Station s, Vector3 a, Vector3 b)
         {
-            var d = Flat(to - _pos); there = d.magnitude < 0.12f; if (there) { if (!ground) _pos.y = to.y; return WalkSpeed; } float step = Mathf.Min(Pace * dt, d.magnitude), was = d.magnitude; _pos += d / was * step;
+            if (!s.open) return Deep.Inside(s, a, b); var (at, rot, _) = StationOf(s.name); var back = Quaternion.Inverse(rot); Vector3 p = back * (a - at), q = back * (b - at); const float F = Rail.Platform; const float lane = 18.6f; var l = new List<Vector3>();
+            if (p.x > 30) { l.Add(new Vector3(47, F, 0)); l.Add(new Vector3(29, F, 0)); l.Add(new Vector3(lane, F, 0)); } else l.Add(new Vector3(lane, F, p.z)); if (q.x > 30) { l.Add(new Vector3(lane, F, 0)); l.Add(new Vector3(29, F, 0)); l.Add(new Vector3(47, F, 0)); } else l.Add(new Vector3(lane, F, q.z)); l.Add(q); return l.Select(v => at + rot * v).ToList();
+        }
+        /// <summary>A step toward a spot (over open ground at the ground's own height). What it answers is how fast.</summary>
+        float StepTo(Vector3 to, float dt, bool ground, out bool there, float quick = 1f)
+        {
+            var d = Flat(to - _pos); there = d.magnitude < 0.12f; if (there) { if (!ground) _pos.y = to.y; return WalkSpeed; } if (ground && RailCross.Waits(_pos, d)) return 0; float step = Mathf.Min(Pace * quick * dt, d.magnitude), was = d.magnitude; _pos += d / was * step;
             if (ground) { var land = TownHub.One?.Land; if (land != null) _pos.y = land.At(PlanDoc.Plan(_pos)); } else _pos.y += (to.y - _pos.y) * step / was;
             _yaw = Mathf.LerpAngle(_yaw, Quaternion.LookRotation(d).eulerAngles.y, 1f - Mathf.Exp(-8f * dt)); return WalkSpeed;
         }

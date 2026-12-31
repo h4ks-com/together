@@ -65,6 +65,7 @@ namespace Together.World
 
         void LateUpdate()
         {
+            using var tookHere = Hitches.Took("cloth and cushions");
             float dt = Time.deltaTime;
             for (int i = _imprints.Count - 1; i >= 0; i--)
             {

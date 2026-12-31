@@ -32,6 +32,21 @@ namespace Together.Net
         }
         readonly HashSet<byte> _showing = new HashSet<byte>();
 
+        /// <summary>On the way into the room that was asked for at the start menu: not in it yet, not turned away either.</summary>
+        public bool Going { get; private set; }
+        /// <summary>Why that came to nothing, or null.</summary>
+        public string Refused { get; private set; }
+        string _goneWhy;
+        /// <summary>Host or Join was pressed at the start menu, where there is no game yet: done now, as soon as my avatar is in.</summary>
+        System.Collections.IEnumerator AskedFor(string what, string code)
+        {
+            if (what != "host" && what != "join") yield break; Going = true;
+            while (AvatarLoading) yield return null;
+            _goneWhy = null; if (what == "join") { joinCode = code; Join(); } else Host(); float t = Time.unscaledTime;
+            while (!InRoom && _goneWhy == null && Time.unscaledTime - t < 40f) yield return null;
+            Going = false; if (!InRoom) { Refused = _goneWhy ?? "The relay doesn't answer."; Debug.Log("[Net] not in: " + Refused); }
+        }
+
         /// <summary>For checking (-tg-loading, silent): the loading screen as Play brings it up, or as coming into someone's house
         /// does (and then, with -tg-loading-home, going back home from it), each timed, and what stood when it went.</summary>
         System.Collections.IEnumerator LoadingForTest()

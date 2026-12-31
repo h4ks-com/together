@@ -50,7 +50,7 @@ namespace Together.AI
             if (hub == null) return;
             _phoneHooked = true;
             // a ringing phone can't wait (it rings off after 35 s); texts can
-            hub.Notice += what => Observe(what, what.Contains("is calling you") ? 3 : 2);
+            hub.Notice += what => { ToldInWriting(what); Observe(what, what.Contains("is calling you") ? 3 : 2); };
             hub.MessageArrived += SeeMessage;      // photos: she sees them
         }
 

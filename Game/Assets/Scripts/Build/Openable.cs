@@ -3,6 +3,7 @@ using System.Linq;
 using Newtonsoft.Json.Linq;
 using Together.Net;
 using Together.Player;
+using Together.Moving;
 using UnityEngine;
 
 namespace Together.Build
@@ -27,6 +28,7 @@ namespace Together.Build
             public Quaternion shutRot, openRot;
             public bool open;
             public float at;                 // 0 shut .. 1 open
+            public Spring seen;              // where it is drawn: carried after that, with some weight
             public List<Bounds> insides = new List<Bounds>();      // in the part's own space
             public List<Collider> colliders = new List<Collider>();
             public List<(Placed p, Transform parent)> riders = new List<(Placed, Transform)>();
@@ -179,7 +181,7 @@ namespace Together.Build
                 var p = Parts[i];
                 if (p.open == open) continue;
                 p.open = open;
-                if (atOnce) { p.at = open ? 1f : 0f; Pose(p); }
+                if (atOnce) { p.at = open ? 1f : 0f; p.seen.Set(p.at); Pose(p); }
             }
             enabled = true;
         }
@@ -235,30 +237,33 @@ namespace Together.Build
 
         void Pose(Part p)
         {
-            float s = Mathf.SmoothStep(0f, 1f, p.at);
-            p.t.localPosition = Vector3.Lerp(p.shutPos, p.openPos, s);
-            p.t.localRotation = Quaternion.Slerp(p.shutRot, p.openRot, s);
+            p.t.localPosition = Vector3.Lerp(p.shutPos, p.openPos, p.seen.x);
+            p.t.localRotation = Quaternion.SlerpUnclamped(p.shutRot, p.openRot, p.seen.x);
         }
 
         void Update()
         {
+            using var tookHere = Hitches.Took("things that open");
             bool busy = false;
             var me = Together.Media.Radio.LocalPlayer();
             var mine = me != null ? me.GetComponent<CharacterController>() : null;
             foreach (var p in Parts)
             {
                 float want = p.open ? 1f : 0f;
-                if (!Mathf.Approximately(p.at, want))
+                if (!Mathf.Approximately(p.at, want) || Mathf.Abs(p.seen.x - p.at) > 0.0006f || Mathf.Abs(p.seen.v) > 0.01f)
                 {
                     if (!p.moving) { p.moving = true; TakeRiders(p); if (p.open) Sound(p, true); }
                     float time = p.kind == "drawer" ? 0.45f : 0.6f;
                     p.at = Mathf.MoveTowards(p.at, want, Time.deltaTime / time);
+                    // (a door or a lid goes a little past as it comes open and back once; a drawer just runs out softly; shut is shut)
+                    bool slides = p.kind == "drawer"; p.seen.To(Mathf.SmoothStep(0f, 1f, p.at), slides ? 3.6f : 2.9f, slides ? 0.95f : 0.6f, Mathf.Min(Time.deltaTime, 0.1f));
+                    if (p.seen.x < 0f) p.seen.Set(0f); else if (p.seen.x > 1.02f) p.seen.Set(1.02f);
                     Pose(p);
                     busy = true;
                 }
                 else if (p.moving)
                 {
-                    p.moving = false;
+                    p.moving = false; p.seen.Set(p.at);
                     Pose(p);
                     DropRiders(p);
                     if (!p.open) Sound(p, false);
@@ -317,6 +322,11 @@ namespace Together.Build
 
         /// <summary>Is this point in one of the piece's spaces (a shelf bay, a drawer, a rack)? For the cooking and the
         /// AI: "it is in the fridge".</summary>
+        /// <summary>Is this point in one of the spaces called so ("oven": not the warming closet over it)?</summary>
+        public bool HoldsIn(string what, Vector3 world)
+        {
+            foreach (var s in Spaces) { if (!s.name.Contains(what)) continue; var b = s.box; b.Expand(0.04f); if (b.Contains((s.part != null ? s.part.t : transform).InverseTransformPoint(world))) return true; } return false;
+        }
         public bool Holds(Vector3 world)
         {
             Vector3 local = transform.InverseTransformPoint(world);

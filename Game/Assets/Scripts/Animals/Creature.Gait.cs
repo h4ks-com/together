@@ -4,7 +4,7 @@ using UnityEngine;
 namespace Together.Animals
 {
     /// <summary>
-    /// How an animal goes on its feet. Her words, 2026-12-24: "your animals running animation is just flicking legs back
+    /// How an animal goes on its feet. The wish, 2026-12-24: "your animals running animation is just flicking legs back
     /// and forth on a still and unnaturally consistent speeds... ducks don't peck at the floor, they tilt completely and
     /// headsmack into the floor, with their legs straight the whole time", "the birds walking animation seems to consist
     /// of two legged jumping vibration, that is not how birds walk. deer seem to have flicking legs while their bodies
@@ -24,6 +24,7 @@ namespace Together.Animals
     /// </summary>
     public partial class Creature
     {
+        bool _away;
         class Leg
         {
             public string name; public Limb limb; public bool front; public float side, off;
@@ -106,9 +107,9 @@ namespace Together.Animals
         }
         void TailPose(Quaternion root, float dt, float t, float yawRate, float pace)
         {
-            _tailYaw = Ease(_tailYaw, Mathf.Clamp(-yawRate * 0.08f, -30f, 30f), 5f, dt);
+            _tailYaw = _tailY.To(Mathf.Clamp(-yawRate * 0.08f, -30f, 30f), 1.5f, 0.5f, dt);
             float ph = _gaitPhase * 2f * Mathf.PI;
-            _tailPitch = Ease(_tailPitch, -Mathf.Clamp(_accel * 2f, -12f, 12f) + 7f * Mathf.Sin(ph - 1.2f) * _gallop * pace, 8f, dt);
+            _tailPitch = _tailP.To(-Mathf.Clamp(_accel * 2f, -12f, 12f) + 7f * Mathf.Sin(ph - 1.2f) * _gallop * pace - Mathf.Clamp(_nod.x, -10f, 10f), 2.2f, 0.55f, dt);
             float wag = species.dog ? Mathf.Max(_happy, 0.25f * (state == Sit ? 1 : 0)) : 0f, cat = species.cat ? 1f : 0f, curl = 28f * _lie + 16f * _sit;
             float y1 = _tailYaw + Mathf.Sin(ph - 0.8f) * 6f * pace + Mathf.Sin(t * 15f - 0.9f) * 16f * wag + Mathf.Sin(t * 1.6f - 0.9f) * 12f * cat + curl;
             float y2 = _tailYaw * 1.3f + Mathf.Sin(ph - 1.6f) * 8f * pace + Mathf.Sin(t * 15f - 1.8f) * 20f * wag + (Mathf.Sin(t * 1.6f - 1.8f) * 16f + Mathf.Sin(t * 7f) * 7f * Mathf.Clamp01(Mathf.PerlinNoise(t * 0.4f, 5f) * 3f - 1.7f)) * cat + curl * 1.3f;
@@ -242,16 +243,18 @@ namespace Together.Animals
         /// <summary>After the body is placed: each foot where it belongs, and the leg bent to reach it.</summary>
         void LegsPose(float dt)
         {
-            float S = size, L = _legL * S; var root = transform; float groundY = root.position.y;
+            float S = size, L = _legL * S; var root = transform;
             bool four = _legs.Length == 4, standing = _stoodFor > 0.12f;
             float free = Mathf.Max(species.bird ? Smooth(_air) : _air, _swim);
             var heading = root.forward;
             _slid.Clear();
+            // (high up and small, its feet drawn up in its feathers: there is nothing of them to see)
+            bool away = species.bird && !Always && _tall < (_away ? 0.022f : 0.018f) && _air > 0.99f && _reach < 0.02f && !(species.wader || _legL > species.body * 0.75f); if (away != _away) { _away = away; foreach (var leg in _legs) { leg.limb.Away(away); leg.placed = false; } } if (away) { LegSwing = 0; return; }
             foreach (var leg in _legs)
             {
                 if (_p.TryGetValue(leg.name, out var pc)) { pc.t.rotation = _rig.rotation * pc.rest; pc.t.localScale = pc.scale * Mathf.Max(0.02f, 1f - _curl); }
                 if (_curl > 0.5f) { leg.limb.Rest(); leg.placed = false; continue; }
-                var neutral = root.TransformPoint(new Vector3(leg.home.x, 0, leg.home.z) * S);
+                var neutral = root.TransformPoint(new Vector3(leg.home.x, 0, leg.home.z) * S); neutral.y = Lay(neutral);
                 if (!leg.placed || free > 0.6f || (leg.at - neutral).sqrMagnitude > L * L * 9f + 0.01f) { leg.placed = true; leg.at = neutral; leg.down = true; leg.step = -1f; leg.lift = 0; leg.u = 0; }
                 else if (standing)
                 {
@@ -264,18 +267,19 @@ namespace Together.Animals
                         leg.at = Vector3.Lerp(leg.from, neutral, Smooth(leg.step)); leg.lift = Mathf.Sin(Mathf.PI * leg.u) * L * 0.16f;
                         if (leg.step >= 1f) { leg.step = -1f; leg.down = true; leg.at = neutral; leg.lift = 0; leg.u = 0; }
                     }
+                    if (leg.step < 0) leg.at.y = Ease(leg.at.y, Lay(leg.at), 14f, dt);
                 }
                 else
                 {
                     leg.step = -1f;
                     float f = Mathf.Repeat(_gaitPhase + leg.off, 1f);
-                    if (f < _duty) { if (!leg.down) { leg.down = true; leg.at.y = groundY; } leg.lift = 0; leg.u = 0; }
+                    if (f < _duty) { if (!leg.down) { leg.down = true; leg.at.y = Lay(leg.at); } leg.at.y = Ease(leg.at.y, Lay(leg.at), 14f, dt); leg.lift = 0; leg.u = 0; }
                     else
                     {
                         if (leg.down) { leg.down = false; leg.from = leg.at; }
                         float u = (f - _duty) / (1f - _duty); leg.u = u;
                         // (down again ahead of where it will be standing then, by half of what the body goes over it)
-                        var to = neutral + heading * ((1f - u) * (1f - _duty) * _cycle + (_hopping ? _hopShare : _duty) * _cycle * 0.5f);
+                        var to = neutral + heading * ((1f - u) * (1f - _duty) * _cycle + (_hopping ? _hopShare : _duty) * _cycle * 0.5f); to.y = Lay(to);
                         leg.at = Vector3.Lerp(leg.from, to, Smooth(u));
                         leg.lift = Mathf.Sin(Mathf.PI * u) * L * (_hopping ? 0.3f : Mathf.Lerp(0.14f, 0.3f, Mathf.Max(_trot * 0.6f, _gallop)));
                     }
@@ -289,7 +293,7 @@ namespace Together.Animals
                     if (species.bird && _swim < 0.5f)
                     {
                         // flying: folded right up, the knee in among the belly feathers and the toes lying back under the tail
-                        // (her words, 2026-12-24: "birds don't fly with their feet stuck out"); a long-legged wader trails
+                        // (the wish, 2026-12-24: "birds don't fly with their feet stuck out"); a long-legged wader trails
                         // them straight out behind instead. Only as it comes down to land do they reach down and forward.
                         bool longLegs = species.wader || _legL > species.body * 0.75f;
                         var tuck = leg.hip + (longLegs ? new Vector3(0, -0.04f * _legL, -0.93f * _legL) : new Vector3(0, -0.05f * _legL, -0.34f * _legL));
@@ -309,7 +313,7 @@ namespace Together.Animals
                 leg.limb.Reach(target, pole, free > 0.5f ? 1f : 1.12f);
                 // its foot: flat on the ground while it is down, toes hanging as it is carried
                 float toe = leg.down ? 0f : Mathf.Sin(Mathf.PI * leg.u) * (species.bird ? 30f : 48f);
-                var flat = Quaternion.Inverse(_rig.localRotation) * Quaternion.AngleAxis(toe, Vector3.right);
+                var flat = Quaternion.Inverse(_rig.localRotation) * _lies * Quaternion.AngleAxis(toe, Vector3.right);
                 leg.limb.Turn(2, free > 0.01f ? Quaternion.Slerp(flat, leg.limb.Lower * Quaternion.AngleAxis(species.bird ? Mathf.Lerp(25f, 60f, trailing) : 30f, Vector3.right), free) : flat);
                 // (for checking: how far a foot that is down has moved over the ground)
                 var now = leg.limb.bones[2].position; bool isDown = leg.down && leg.step < 0 && free < 0.01f;

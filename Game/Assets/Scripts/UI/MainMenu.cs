@@ -63,7 +63,7 @@ namespace Together.UI
         RenderTexture _previewTex;
         AvatarBody _previewBody;
         string _previewPath, _previewLoading;
-        Text _previewNote;
+        Text _previewNote; Accessibility _words;
         /// <summary>Play (alone, hosting or joining) pressed while my avatar was still loading: done when it is in.</summary>
         Action _whenAvatarReady;
         Light _previewLight;
@@ -106,7 +106,7 @@ namespace Together.UI
 
             if (FindFirstObjectByType<EventSystem>() == null)
             {
-                var es = new GameObject("EventSystem");
+                var es = new GameObject("EventSystem"); es.transform.SetParent(transform, false);      // (it goes along from the start menu's scene into the game's)
                 es.AddComponent<EventSystem>();
                 es.AddComponent<InputSystemUIInputModule>();
             }
@@ -168,6 +168,7 @@ namespace Together.UI
             _help = new HelpPage(_canvas.transform, () => Show("main"));
             Updater.Changed += UpdaterChanged;
             gameObject.AddComponent<Hints.Watcher>();
+            GameScene.WhenIn(() => { if (this != null) HideCorner(); });
 
             _status = MakeText(_canvas.transform, "", 24, TextAnchor.UpperLeft, Look.Ink);
             var srt = _status.rectTransform;
@@ -219,6 +220,8 @@ namespace Together.UI
         {
             _inGame = inGame;
             if (_net == null) _net = NetGame.Instance;
+            // the start menu has no game behind it: what the captions and the spoken typing are set to is read here, and nothing of theirs runs
+            if (_net == null && Accessibility.Instance == null) (_words = gameObject.AddComponent<Accessibility>()).enabled = false;
             IsOpen = true;
             _canvas.gameObject.SetActive(true);
             _backdrop.gameObject.SetActive(!inGame);
@@ -363,14 +366,14 @@ namespace Together.UI
                     }
                     else
                     {
-                        Button("HOST A ROOM", HostNow, AvatarWait);
+                        Button("HOST A ROOM", HostNow, AvatarWait);      // (from here on the game loads, behind the loading screen, and not before: GameScene.Play)
                         Button("JOIN A ROOM", () => Show("join"));
-                        Button("PLAY ALONE", () => { Close(); LoadingScreen.Begin("start"); });      // (the loading screen waits for my avatar too)
+                        Button("PLAY ALONE", PlayNow);
                     }
                     Divider();
                     Button("HELP", () => Show("help"), () => "How everything works");
                     // three kinds of settings: about you, about the world everyone shares, about the game on this computer
-                    Button("PLAYER SETTINGS", () => Show("player"), () => n.playerName);
+                    Button("PLAYER SETTINGS", () => Show("player"), () => Mine.Name);
                     Button("WORLD SETTINGS", () => Show("world"), () => CompanionsSummary());
                     Button("GAME SETTINGS", () => Show("settings"));
                     Button("UPDATE", () => Show("update"), () => Updater.Instance != null ? Updater.Instance.Summary() : Updater.MineWords());
@@ -379,16 +382,16 @@ namespace Together.UI
                     break;
 
                 case "join":
-                    Edit("INVITE CODE", () => n.joinCode, v => n.joinCode = v.Trim().ToUpperInvariant());
+                    Edit("INVITE CODE", () => Mine.Code, v => Mine.Code = v.Trim().ToUpperInvariant());
                     Button("JOIN", JoinNow);
                     Divider();
                     Button("BACK", () => Show("main"));
                     break;
 
                 case "relay":
-                    Edit("ADDRESS", () => n.relayAddress, v => { n.relayAddress = v.Trim(); Remember(); });
-                    Edit("PORT", () => n.relayPort.ToString(), v => { if (int.TryParse(v.Trim(), out var p) && p > 0 && p < 65536) n.relayPort = p; Remember(); });
-                    Edit("KEY", () => n.relayKey, v => { n.relayKey = v; Remember(); }, secret: true);
+                    Edit("ADDRESS", () => Mine.Relay, v => { Mine.Relay = v.Trim(); Remember(); });
+                    Edit("PORT", () => Mine.Port.ToString(), v => { if (int.TryParse(v.Trim(), out var p) && p > 0 && p < 65536) Mine.Port = p; Remember(); });
+                    Edit("KEY", () => Mine.Key, v => { Mine.Key = v; Remember(); }, secret: true);
                     Divider();
                     Button("BACK", () => Show("settings"));
                     break;
@@ -396,12 +399,14 @@ namespace Together.UI
                 case "access":
                     Toggle("CAPTIONS", () => a.captions, v => { a.captions = v; a.Save(); });
                     Toggle("SPEAK MY TYPING", () => a.voiceMyTyping, v => { a.voiceMyTyping = v; a.Save(); });
+                    Toggle("SPOKEN WORDS APPEAR AS THEY ARE SAID", () => SpeechText.ByWord, v => SpeechText.ByWord = v);
                     if (a.voiceMyTyping)
                     {
                         Choice("VOICE SERVICE", () => Accessibility.TtsName(a.ttsKind),
                             () => { StepTts(-1); }, () => { StepTts(1); }, () => StepTts(1));
                         Edit("SPEECH ADDRESS", () => a.ttsUrl, v => { a.ttsUrl = v.Trim(); a.Save(); });
                         Edit("VOICE", () => a.ttsVoice, v => { a.ttsVoice = v.Trim().Trim('"'); a.Save(); });
+                        if (a.ttsKind != Accessibility.TtsKind.Drama3) Toggle("A SENTENCE AT A TIME", () => a.ttsParts, v => { a.ttsParts = v; a.Save(); });
                         if (a.TtsCopiesVoice)
                             Button("CHOOSE A RECORDING", () =>
                             {
@@ -424,17 +429,18 @@ namespace Together.UI
 
                 case "player":
                     // you: who you are, how you look and move, how you see and are heard
-                    Edit("NAME", () => n.playerName, v => { n.playerName = v.Trim().Length > 0 ? v.Trim() : "Player"; Remember(); });
+                    Edit("NAME", () => Mine.Name, v => { Mine.Name = v.Trim().Length > 0 ? v.Trim() : "Player"; Remember(); });
                     Choice("AVATAR", AvatarName, () => StepAvatar(-1), () => StepAvatar(1), PickAvatarFile);
                     Choice("WALK", () => Together.Avatars.AvatarBody.Walks[Settings.Walk], () => Settings.Walk = Settings.Walk - 1, () => Settings.Walk = Settings.Walk + 1, () => Settings.Walk = Settings.Walk + 1);
-                    Choice("CAMERA VIEW", () => _me != null && _me.ThirdPerson ? "Behind the head" : "First person",
+                    Choice("CAMERA VIEW", () => (_me != null ? _me.ThirdPerson : Mine.ThirdPerson) ? "Behind the head" : "First person",
                         ToggleCamera, ToggleCamera, ToggleCamera);
                     Choice("CINEMATIC CAMERA ON AUTOPILOT", () => Settings.CineAuto ? "Comes on by itself" : "Only with " + Controls.Name("cine"), CineFlips, CineFlips, CineFlips);
                     Choice("MEASUREMENTS", () => Units.ChoiceName, () => Units.Step(-1), () => Units.Step(1), () => Units.Step(1));
                     Choice("MINIMAP", () => MiniMap.ModeName, () => MiniMap.Mode = MiniMap.Mode - 1, () => MiniMap.Mode = MiniMap.Mode + 1, () => MiniMap.Mode = MiniMap.Mode + 1);
                     Choice("MINIMAP SHAPE", () => MiniMap.Round ? "Round" : "Rounded rectangle", () => MiniMap.Round = !MiniMap.Round, () => MiniMap.Round = !MiniMap.Round, () => MiniMap.Round = !MiniMap.Round);
                     Choice("VIEW WHEN YOU FLIP", () => Settings.FlipView ? "Turns over with you" : "Stays level", FlipFlips, FlipFlips, FlipFlips);
-                    Choice("MICROPHONE", () => n.openMic ? "Open" : "Hold " + Controls.Describe(Controls.Get("talk")[0]), () => SetMic(!n.openMic), () => SetMic(!n.openMic), () => SetMic(!n.openMic));
+                    Choice("CAMERA LEAN", () => Settings.CameraLean ? "Gentle" : "Off", LeanFlips, LeanFlips, LeanFlips);
+                    Choice("MICROPHONE", () => Mine.OpenMic ? "Open" : "Hold " + Controls.Describe(Controls.Get("talk")[0]), () => SetMic(!Mine.OpenMic), () => SetMic(!Mine.OpenMic), () => SetMic(!Mine.OpenMic));
                     Button("ACCESSIBILITY", () => Show("access"), () => (a.captions ? "Captions on" : "Captions off") + (a.voiceMyTyping ? ", typing spoken" : ""));
                     Button("MY OWN ACTIONS", () => { _customFrom = "player"; Show("custom"); }, () => Controls.CustomActions.Count == 0 ? "None yet" : Controls.CustomActions.Count.ToString());
                     Divider();
@@ -444,6 +450,8 @@ namespace Together.UI
                 case "world":
                     // the world everyone in the room shares: who lives in it, its shop, what is playing
                     Button("AI COMPANIONS", () => Show("ais"), () => CompanionsSummary());
+                    // (the rest is about things that stand in the world, and before anybody plays there is no world)
+                    if (n == null) { DayRow(n); Divider(); Button("BACK", () => Show("main")); break; }
                     Button("PEOPLE", () => PeopleScreen.Open(null), () => PeopleSummary());
                     Button("PEOPLE'S DAY", () =>
                     {
@@ -464,20 +472,7 @@ namespace Together.UI
                         Show("world");
                     }, () => Together.Cooking.Kitchen.Decides ? char.ToUpperInvariant(Together.Cooking.Kitchen.BinDaySaid[0]) + Together.Cooking.Kitchen.BinDaySaid.Substring(1) : "Set by the host");
                     // the clock turns the day (one in each real hour), or the light stays as it is set (the host's to choose)
-                    Button("DAY AND NIGHT", () =>
-                    {
-                        if (n.InRoom && !n.IsHost) return;
-                        var moods = FindFirstObjectByType<Together.World.MoodController>();
-                        Together.World.DayCycle.On = !Together.World.DayCycle.On;
-                        if (moods != null) moods.Pick(Together.World.DayCycle.On ? "auto" : moods.Current ?? "day");
-                        Show("world");
-                    }, () =>
-                    {
-                        if (n.InRoom && !n.IsHost) return "Set by the host";
-                        var moods = FindFirstObjectByType<Together.World.MoodController>();
-                        if (!Together.World.DayCycle.On) return "Off: it stays " + (moods != null && moods.Current != null ? moods.Current : "day");
-                        return moods != null && moods.Held != null ? "Held at " + moods.Held : "A day in each hour";
-                    });
+                    DayRow(n);
                     Divider();
                     Button("BACK", () => Show("main"));
                     break;
@@ -590,23 +585,35 @@ namespace Together.UI
                     Choice("HER VOICE'S TONE", () => new[] { "As it comes", "A little warmer", "Warmer", "Warmest" }[Mathf.Clamp(ai.warmth, 0, 3)],
                         () => { ai.warmth = Mathf.Max(0, ai.warmth - 1); Together.AI.AiSpawner.Save(); },
                         () => { ai.warmth = Mathf.Min(3, ai.warmth + 1); Together.AI.AiSpawner.Save(); }, null);
-                    Choice("HER MIND", () => ai.mind == "claude" ? "Claude Code (your login)" : "Ollama",
-                        () => ToggleMind(ai), () => ToggleMind(ai), () => ToggleMind(ai));
-                    if (ai.mind == "claude") Edit("MODEL", () => ai.model, v => { ai.model = v.Trim(); Together.AI.AiSpawner.Save(); });
-                    else OllamaRows(ai);
-                    if (ai.mind != "claude") Edit("OLLAMA ADDRESS", () => ai.ollama, v => { ai.ollama = v.Trim(); _ollamaFor = null; Together.AI.AiSpawner.Save(); Show("ai"); });
-                    Divider();
-                    if (Together.AI.AiSpawner.RunningSlot(mySlot)) Button("SEND HER AWAY", () => { Together.AI.AiSpawner.Stop(mySlot); Show("ai"); });
-                    else Button("BRING HER IN", () => { n.InviteAi(mySlot); Show("ai"); }, () => Together.AI.AiSpawner.StatusOf(mySlot));
-                    Button(_confirmForget == mySlot ? "CLICK AGAIN: SHE FORGETS EVERYTHING" : "WIPE HER MEMORY", () =>
+                    Choice("HER MIND", () => ai.mind == "api" ? "Claude (Anthropic API key)" : ai.mind == "claude" ? "Claude Code (your login)" : "Ollama",
+                        () => ToggleMind(ai, -1), () => ToggleMind(ai, 1), () => ToggleMind(ai, 1));
+                    if (ai.mind == "api")
                     {
-                        if (_confirmForget != mySlot) { _confirmForget = mySlot; Show("ai"); return; }
-                        _confirmForget = -1;
-                        Together.AI.AiSpawner.Forget(n, mySlot);
-                        Toasts.Say("sparkle", ai.name + " remembers nothing now: no people, no notes, no story, none of the talk so far.", "memory");
-                        Show("ai");
-                    }, () => _confirmForget == mySlot ? "For good: it can't be undone" : "Everyone she knows, everything kept, the talk so far");
+                        // (the key is this computer's secret: shown as dots, kept in one file, sent only to Anthropic; one key for all who think this way)
+                        Edit("API KEY", () => Together.AI.AiAgent.ApiKey() ?? "", v => Together.AI.AiAgent.SetApiKey(v), secret: true);
+                        Edit("MODEL", () => ai.model, v => { ai.model = v.Trim(); Together.AI.AiSpawner.Save(); });
+                        Choice("HOW HARD SHE THINKS", () => ai.effort == "high" ? "Hard (slowest, costs most)" : ai.effort == "medium" ? "Some" : "Lightly (quickest, costs least)",
+                            () => { ai.effort = ai.effort == "high" ? "medium" : "low"; Together.AI.AiSpawner.Save(); },
+                            () => { ai.effort = ai.effort == "medium" || ai.effort == "high" ? "high" : "medium"; Together.AI.AiSpawner.Save(); }, null);
+                    }
+                    else if (ai.mind == "claude") Edit("MODEL", () => ai.model, v => { ai.model = v.Trim(); Together.AI.AiSpawner.Save(); });
+                    else OllamaRows(ai);
+                    if (ai.mind != "claude" && ai.mind != "api") Edit("OLLAMA ADDRESS", () => ai.ollama, v => { ai.ollama = v.Trim(); _ollamaFor = null; Together.AI.AiSpawner.Save(); Show("ai"); });
                     Divider();
+                    if (n != null)      // (before anybody plays there is no room to bring her into)
+                    {
+                        if (Together.AI.AiSpawner.RunningSlot(mySlot)) Button("SEND HER AWAY", () => { Together.AI.AiSpawner.Stop(mySlot); Show("ai"); });
+                        else Button("BRING HER IN", () => { n.InviteAi(mySlot); Show("ai"); }, () => Together.AI.AiSpawner.StatusOf(mySlot));
+                        Button(_confirmForget == mySlot ? "CLICK AGAIN: SHE FORGETS EVERYTHING" : "WIPE HER MEMORY", () =>
+                        {
+                            if (_confirmForget != mySlot) { _confirmForget = mySlot; Show("ai"); return; }
+                            _confirmForget = -1;
+                            Together.AI.AiSpawner.Forget(n, mySlot);
+                            Toasts.Say("sparkle", ai.name + " remembers nothing now: no people, no notes, no story, none of the talk so far.", "memory");
+                            Show("ai");
+                        }, () => _confirmForget == mySlot ? "For good: it can't be undone" : "Everyone she knows, everything kept, the talk so far");
+                        Divider();
+                    }
                     Button("BACK", () => { _confirmForget = -1; Show("ais"); });
                     break;
                 }
@@ -671,7 +678,7 @@ namespace Together.UI
         void ToggleCamera()
         {
             if (_me == null) _me = FindFirstObjectByType<FirstPersonController>();
-            if (_me != null) _me.SetThirdPerson(!_me.ThirdPerson);
+            if (_me != null) _me.SetThirdPerson(!_me.ThirdPerson); else Mine.ThirdPerson = !Mine.ThirdPerson;
         }
 
         void StartCapture(string id, Controls.Custom custom, int slot)
@@ -740,12 +747,12 @@ namespace Together.UI
             Button("+ DO AN EMOTE", () => AddStep(c, index, new Controls.Step { kind = "emote", text = Controls.Emotes[0] }));
             Button("+ PRESS A CONTROL", () => AddStep(c, index, new Controls.Step { kind = "do", text = "use" }));
             Button("+ WAIT", () => AddStep(c, index, new Controls.Step { kind = "wait", seconds = 1f }));
-            // the host's tools (her words: 'admin actions like kicking or banning someone or muting them'): a name, or left empty for whoever I am looking at
+            // the host's tools (the wish: 'admin actions like kicking or banning someone or muting them'): a name, or left empty for whoever I am looking at
             Button("+ MUTE OR UNMUTE SOMEONE", () => AddStep(c, index, new Controls.Step { kind = "mute", text = "" }), () => "Host");
             Button("+ SEND SOMEONE OUT", () => AddStep(c, index, new Controls.Step { kind = "kick", text = "" }), () => "Host");
             Button("+ BAN SOMEONE", () => AddStep(c, index, new Controls.Step { kind = "ban", text = "" }), () => "Host");
             if (c.steps.Count > 0) Button("REMOVE THE LAST STEP", () => { c.steps.RemoveAt(c.steps.Count - 1); Controls.Save(); Show("custom:" + index); });
-            Button("TRY IT", () => { Close(); _net.Run(c); });
+            if (_net != null) Button("TRY IT", () => { Close(); _net.Run(c); });
             Button(_confirmDelete == c ? "CLICK AGAIN TO DELETE" : "DELETE THIS ACTION", () =>
             {
                 if (_confirmDelete != c) { _confirmDelete = c; Show("custom:" + index); return; }
@@ -881,15 +888,16 @@ namespace Together.UI
         }
 
         /// <summary>Ollama or Claude Code, with a sensible model for each.</summary>
-        void ToggleMind(Together.AI.AiSpawner.Settings ai)
+        void ToggleMind(Together.AI.AiSpawner.Settings ai, int step = 1)
         {
-            if (ai.mind == "claude") { ai.mind = "ollama"; if (!ai.model.Contains(':')) ai.model = "qwen3.5:4b"; }
-            else
-            {
-                if (Together.AI.AiAgent.ClaudeExe() == null) { Say("Claude Code isn't installed on this computer."); return; }
-                ai.mind = "claude";
-                if (ai.model.Contains(':')) ai.model = "sonnet";
-            }
+            // Ollama, Claude through the Anthropic API, Claude Code (only where it is installed), round and round
+            var order = new List<string> { "ollama", "api" };
+            if (Together.AI.AiAgent.ClaudeExe() != null) order.Add("claude");
+            int at = Mathf.Max(0, order.IndexOf(ai.mind));
+            ai.mind = order[((at + step) % order.Count + order.Count) % order.Count];
+            if (ai.mind == "ollama") { if (!ai.model.Contains(':')) ai.model = "qwen3.5:4b"; }
+            else if (ai.mind == "api") { if (!ai.model.StartsWith("claude-")) ai.model = Together.AI.AiAgent.ApiDefaultModel; }
+            else if (ai.model.Contains(':') || ai.model.StartsWith("claude-")) ai.model = "sonnet";
             Together.AI.AiSpawner.Save();
             Show("ai");
         }
@@ -925,6 +933,25 @@ namespace Together.UI
         }
 
         static Together.Build.StreetDoc.Plot ShopPlot() => Together.Build.Street.Doc?.plots.FirstOrDefault(p => p.shop);
+
+        /// <summary>The clock turns the day, or the light stays as it is set.</summary>
+        void DayRow(NetGame n)
+        {
+            Button("DAY AND NIGHT", () =>
+            {
+                if (n != null && n.InRoom && !n.IsHost) return;
+                var moods = FindFirstObjectByType<Together.World.MoodController>();
+                Together.World.DayCycle.On = !Together.World.DayCycle.On;
+                if (moods != null) moods.Pick(Together.World.DayCycle.On ? "auto" : moods.Current ?? "day");
+                Show("world");
+            }, () =>
+            {
+                if (n != null && n.InRoom && !n.IsHost) return "Set by the host";
+                var moods = FindFirstObjectByType<Together.World.MoodController>();
+                if (!Together.World.DayCycle.On) return "Off: it stays " + (moods != null && moods.Current != null ? moods.Current : "day");
+                return moods != null && moods.Held != null ? "Held at " + moods.Held : "A day in each hour";
+            });
+        }
 
         int _confirmForget = -1;      // (whose memory is one click from being wiped: a companion's slot, or 99 for the shopkeeper)
 
@@ -972,6 +999,7 @@ namespace Together.UI
             if (_page == "update") return Updater.Instance != null ? Updater.Instance.PageWords() : null;
             if (_page == "help") return "Type a word to search. The up and down arrows change the page; the wheel scrolls the list or the page.";
             if (_page == "player") return "About you: your name and body, how you move, see and are heard.";
+            if (_page == "world" && _net == null) return "The people, the store, the TV and the radio are set while you play: press " + Controls.Describe(Controls.Get("menu")[0]) + ", then World Settings.";
             if (_page == "world") return "The world everyone in the room shares: who lives in it, its store, what is playing.";
             if (_page == "settings") return "The game on this computer: sound, screen, mouse, keys, and where rooms are found.";
             if (_page == "ais") return "Up to " + Together.AI.AiSpawner.Slots + " companions can be here at once, each with her own name, body, voice, mind and personality. Memory: everything they and the shopkeeper keep is kept for good, and what bears on the moment comes back to them.";
@@ -989,8 +1017,7 @@ namespace Together.UI
 
         void SetMic(bool open)
         {
-            _net.openMic = open;
-            PlayerPrefs.SetInt("tg.openmic", open ? 1 : 0);
+            Mine.OpenMic = open;
         }
 
         void StepTts(int dir)
@@ -1007,12 +1034,12 @@ namespace Together.UI
 
         string RelaySummary()
         {
-            var n = _net;
-            return string.IsNullOrWhiteSpace(n.relayAddress) ? "Not set" : (n.relayAddress == "127.0.0.1" ? "This PC" : n.relayAddress) + ":" + n.relayPort;
+            return string.IsNullOrWhiteSpace(Mine.Relay) ? "Not set" : (Mine.Relay == "127.0.0.1" ? "This PC" : Mine.Relay) + ":" + Mine.Port;
         }
 
         void Remember()
         {
+            if (_net == null) return;      // (at the start menu Mine keeps each as it is changed)
             PlayerPrefs.SetString("tg.relay", _net.relayAddress);
             PlayerPrefs.SetInt("tg.port", _net.relayPort);
             PlayerPrefs.SetString("tg.key", _net.relayKey);
@@ -1031,9 +1058,26 @@ namespace Together.UI
             Say("Your avatar is still loading: the game starts the moment it's in.");
         }
 
+        void PlayNow()
+        {
+            Close();
+            if (_net == null) GameScene.Play(""); else LoadingScreen.Begin("start");      // (the loading screen waits for my avatar too)
+        }
+
+        /// <summary>Coming in from the start menu didn't work out (a code nobody has, a relay that doesn't answer): the menu over my own house, saying why.</summary>
+        public void CouldNot(bool join, string why) { Open(true); Show(join ? "join" : "main"); Say(why, 14f); }
+        /// <summary>For the test: what the menu says at the bottom; a press of Play, Host or Join.</summary>
+        public string Said => _said;
+        public void TestPlay(string what) { if (what == "host") HostNow(); else if (what == "join" || what == "wrong") JoinNow(); else PlayNow(); }
+        /// <summary>The game's scene is about to come: it has captions of its own.</summary>
+        public void Leaving() { if (_words != null) Destroy(_words); _words = null; }
+        /// <summary>My avatar is on its way onto the menu.</summary>
+        public bool PreviewBusy => _previewLoading != null;
+
         void HostNow()
         {
-            if (string.IsNullOrWhiteSpace(_net.relayKey) || string.IsNullOrWhiteSpace(_net.relayAddress)) { Show("relay"); Say("Set the relay address and key first."); return; }
+            if (string.IsNullOrWhiteSpace(Mine.Key) || string.IsNullOrWhiteSpace(Mine.Relay)) { Show("relay"); Say("Set the relay address and key first."); return; }
+            if (_net == null) { Close(); GameScene.Play("host"); return; }
             if (_net.AvatarLoading) { WhenAvatarReady(HostNow); return; }
             _net.Host();
             _waitingFor = "host";
@@ -1041,8 +1085,9 @@ namespace Together.UI
 
         void JoinNow()
         {
-            if (string.IsNullOrWhiteSpace(_net.relayKey) || string.IsNullOrWhiteSpace(_net.relayAddress)) { Show("relay"); Say("Set the relay address and key first."); return; }
-            if (_net.joinCode.Trim().Length < 4) { Say("Type the invite code you were given."); return; }
+            if (string.IsNullOrWhiteSpace(Mine.Key) || string.IsNullOrWhiteSpace(Mine.Relay)) { Show("relay"); Say("Set the relay address and key first."); return; }
+            if (Mine.Code.Trim().Length < 4) { Say("Type the invite code you were given."); return; }
+            if (_net == null) { Close(); GameScene.Play("join", Mine.Code.Trim()); return; }
             if (_net.AvatarLoading) { WhenAvatarReady(JoinNow); return; }
             _net.Join();
             _waitingFor = "join";
@@ -1052,10 +1097,10 @@ namespace Together.UI
         float _sayUntil;
         string _said;
 
-        void Say(string s)
+        void Say(string s, float secs = 5f)
         {
             _said = s;
-            _sayUntil = Time.unscaledTime + 5f;
+            _sayUntil = Time.unscaledTime + secs;
         }
 
         static void Quit()
@@ -1069,14 +1114,14 @@ namespace Together.UI
 
         // ------------------------------------------------------------------ avatar choice
 
-        string AvatarName() => string.IsNullOrWhiteSpace(_net.avatarPath) ? "None" : Path.GetFileNameWithoutExtension(_net.avatarPath);
+        string AvatarName() => string.IsNullOrWhiteSpace(Mine.Avatar) ? "None" : Path.GetFileNameWithoutExtension(Mine.Avatar);
 
         void StepAvatar(int dir)
         {
-            var list = _net.AvatarChoices();
-            if (!string.IsNullOrWhiteSpace(_net.avatarPath) && !list.Contains(_net.avatarPath)) list.Insert(0, _net.avatarPath);
+            var list = NetGame.AvatarChoices(); string now = Mine.Avatar;
+            if (!string.IsNullOrWhiteSpace(now) && !list.Contains(now)) list.Insert(0, now);
             if (list.Count == 0) { Say("Put .vrm files in " + NetGame.AvatarFolder + ", or click to pick a file."); return; }
-            int i = list.IndexOf(_net.avatarPath);
+            int i = list.IndexOf(now);
             i = (i + dir + list.Count) % list.Count;
             UseAvatar(list[i]);
         }
@@ -1089,8 +1134,7 @@ namespace Together.UI
 
         void UseAvatar(string path)
         {
-            _net.avatarPath = path;
-            _net.LoadMyAvatar();
+            Mine.Avatar = path;
             Refresh();
             RefreshPreview();
         }
@@ -1099,17 +1143,18 @@ namespace Together.UI
         {
             EnsurePreviewStage();
             _previewCam.enabled = IsOpen;
-            string path = _net.avatarPath;
+            string path = Mine.Avatar;
             if (path == _previewPath && _previewBody != null) return;
             if (_previewLoading == path) return;
             _previewPath = path;
             _previewLoading = path;
             if (_previewBody != null) { Destroy(_previewBody.gameObject); _previewBody = null; }
-            if (string.IsNullOrWhiteSpace(path) || !File.Exists(path)) { _preview.enabled = false; Debug.Log("[Menu] no avatar to preview: " + path); return; }
-            var body = await AvatarBody.LoadAsync(File.ReadAllBytes(path), "preview", mine: true);
-            _previewLoading = null;
+            if (string.IsNullOrWhiteSpace(path) || !File.Exists(path)) { _preview.enabled = false; _previewLoading = null; Debug.Log("[Menu] no avatar to preview: " + path); return; }
+            var body = await AvatarBody.LoadAsync(File.ReadAllBytes(path), "preview", AvatarBody.Whose.Mine);
+            if (_previewLoading == path) _previewLoading = null;
+            if (this == null) { if (body != null) Destroy(body.gameObject); return; }
             if (body == null || _previewPath != path) { if (body != null) Destroy(body.gameObject); return; }
-            _previewBody = body;
+            _previewBody = body; body.transform.SetParent(transform, true);      // (it goes along into the game: there it stands by for the menu on Esc)
             Debug.Log("[Menu] preview avatar loaded, eye height " + body.EyeHeight);
             body.transform.position = PreviewSpot;
             body.transform.rotation = Quaternion.Euler(0, 200f, 0);
@@ -1145,9 +1190,10 @@ namespace Together.UI
             _previewLight.color = new Color(1f, 0.93f, 0.95f);
             _previewLight.intensity = 1.4f;
             _previewLight.cullingMask = 1 << PreviewLayer;
-            foreach (var cam in Camera.allCameras)        // the room's cameras never see the preview corner
-                if (cam != _previewCam) cam.cullingMask &= ~(1 << PreviewLayer);
+            HideCorner();
         }
+        /// <summary>The room's cameras never see the preview corner (called again when the game's scene, and its cameras, come).</summary>
+        void HideCorner() { foreach (var cam in Camera.allCameras) if (cam != _previewCam) cam.cullingMask &= ~(1 << PreviewLayer); }
 
         // ------------------------------------------------------------------ row building
 
@@ -1389,6 +1435,7 @@ namespace Together.UI
 
         void Update()
         {
+            using var tookHere = Hitches.Took("screens on top");
             var kb = Keyboard.current;
             if (PeopleScreen.IsOpen || BigMap.IsOpen) return;      // (the People screen, or the map, has the keys while it is up)
             if (IsOpen && Capturing) { UpdateCapture(); return; }
@@ -1442,7 +1489,7 @@ namespace Together.UI
             }
 
             // finish hosting / joining
-            if (_waitingFor != null && _net.InRoom)
+            if (_waitingFor != null && _net != null && _net.InRoom)
             {
                 bool start = !_inGame, join = _waitingFor == "join";
                 _waitingFor = null;
@@ -1450,7 +1497,7 @@ namespace Together.UI
                 if (join) LoadingScreen.Begin("join");      // (their house comes over)
                 else if (start) LoadingScreen.Begin("start");
             }
-            string status = Time.unscaledTime < _sayUntil ? _said : PageHint() ?? _net.Status;
+            string status = Time.unscaledTime < _sayUntil ? _said : PageHint() ?? (_net != null ? _net.Status : null);
             var a = Accessibility.Instance;
             if (a != null && !string.IsNullOrEmpty(a.Status) && _page == "access") status = a.Status;
             _status.text = status ?? "";
@@ -1521,6 +1568,7 @@ namespace Together.UI
         }
 
         static void FlipFlips() => Settings.FlipView = !Settings.FlipView;
+        static void LeanFlips() => Settings.CameraLean = !Settings.CameraLean;
         static void CineFlips() => Settings.CineAuto = !Settings.CineAuto;
 
         void Move(int dir)
@@ -1550,6 +1598,14 @@ namespace Together.UI
         {
             get => PlayerPrefs.GetInt("tg.flipview", 1) == 1;
             set => PlayerPrefs.SetInt("tg.flipview", value ? 1 : 0);
+        }
+
+        /// <summary>The view leans a little with what I ride or fly (off: it stays level). Read every frame, so it is kept here.</summary>
+        static int _cameraLean = -1;
+        public static bool CameraLean
+        {
+            get { if (_cameraLean < 0) _cameraLean = PlayerPrefs.GetInt("tg.cameralean", 1); return _cameraLean == 1; }
+            set => PlayerPrefs.SetInt("tg.cameralean", _cameraLean = value ? 1 : 0);
         }
 
         /// <summary>The cinematic camera comes on by itself when the autopilot has held a course for a while (her answer of 2026-12-24); off: only with its key.</summary>

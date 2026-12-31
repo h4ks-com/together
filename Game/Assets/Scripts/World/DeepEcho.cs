@@ -28,6 +28,7 @@ namespace Together.World
 
         void Update()
         {
+            using var tookHere = Hitches.Took("underground line");
             if (NetGame.Headless) return; if (_ear == null || !_ear.isActiveAndEnabled) { if (Time.unscaledTime < _look) return; _look = Time.unscaledTime + 1; _ear = FindFirstObjectByType<AudioListener>(); if (_ear == null) return; }
             var p = _ear.transform.position; var s = Deep.StationAt(p); float want = 0; if (s != null) { want = Mathf.SmoothStep(0, 1, (s.ground - p.y - 0.5f) / 7f); (_long, _bright) = Of(s.id); } else if (Deep.TunnelAt(p, out _, out _)) { want = 1; _long = Mathf.MoveTowards(_long, 2.4f, Time.unscaledDeltaTime); _bright = 0.4f; }
             if (want <= 0 && _much <= 0) { if (_zone.enabled) _zone.enabled = false; Much = 0; return; }

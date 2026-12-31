@@ -95,7 +95,7 @@ namespace Together.Love
             if (!now) { _unsaved = true; return; }
             _unsaved = false;
             if (!HouseLayout.SaveEnabled || Testing) return;
-            try { File.WriteAllText(FilePath, JsonUtility.ToJson(Book, true)); }
+            using var savingHere = Hitches.Took("saving", "the hearts"); try { File.WriteAllText(FilePath, JsonUtility.ToJson(Book, true)); }
             catch (Exception e) { Debug.LogWarning("[Hearts] couldn't save the book: " + e.Message); }
         }
         /// <summary>For tests: an empty book.</summary>

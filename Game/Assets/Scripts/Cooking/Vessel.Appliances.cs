@@ -25,7 +25,7 @@ namespace Together.Cooking
         Transform _lever, _beater, _pestle;
         Vector3 _leverRest, _pestleRest;
         Quaternion _beaterRest = Quaternion.identity;
-        float _leverAt, _beaterAngle, _poundAt = -10f, _microAt = -10f, _humAt;
+        float _leverAt, _beaterAngle, _spin, _poundAt = -10f, _poundTill = -10f, _microAt = -10f, _humAt;
 
         int Using(string what) { Kitchen.Used.TryGetValue(what + ":" + Key, out int n); return n; }
         public bool Toasting => kind == Kind.Toaster && Key != null && Using("toast") > 0;
@@ -262,7 +262,25 @@ namespace Together.Cooking
         }
 
         /// <summary>Someone pounded once with the pestle (everyone sees it).</summary>
-        public void PoundShow() { _poundAt = Time.time; }
+        public bool PoundShow(Avatars.AvatarBody by = null)
+        {
+            if (!_measured) Measure();
+            if (_pestle == null) return false;
+            float now = Time.time; bool going = now < _poundTill && by == _pounds;
+            if (!going)
+            {
+                _pounds = null; _poundMore = 0;
+                if (by != null && by.CanReach(_pestle.position)) { var free = by.FreeHand(true); if (free != null) { _pounds = by; _poundRight = free.Value; } }
+                if (_pestleSkin == null) { _pestleSkin = _pestle.GetComponentInChildren<Renderer>(); if (_pestleSkin != null) { var b = _pestleSkin.bounds; _pestleGrip = _pestle.InverseTransformPoint(b.center + transform.up * (b.extents.y * 0.34f)); _pestleLow = _pestle.InverseTransformPoint(b.center - transform.up * (b.extents.y * 0.02f)); } }
+                _poundAt = now + (_pounds != null ? 0.2f : 0f); _poundHit = false;      // (once the hands are on it)
+            }
+            else if (now < _poundAt + PoundTime) _poundMore = Mathf.Min(_poundMore + 1, 2);
+            else { _poundAt = now; _poundHit = false; }
+            _poundTill = Mathf.Max(now, _poundAt) + PoundTime * (1 + _poundMore) + 0.6f;
+            return true;
+        }
+        const float PoundTime = 0.45f;
+        Avatars.AvatarBody _pounds; bool _poundRight, _poundHit = true; int _poundMore; Renderer _pestleSkin; Vector3 _pestleGrip, _pestleLow;
 
         void Animate(VesselState s)
         {
@@ -276,17 +294,34 @@ namespace Together.Cooking
                     _lever.localPosition = _leverRest + _lever.parent.InverseTransformVector(-transform.up * 0.075f * _leverAt);
                 }
             }
-            if (_beater != null && (Mixing || _beaterAngle != 0f))
+            if (_beater != null && (Mixing || _spin > 0f))
             {
-                _beaterAngle = Mixing ? _beaterAngle + Time.deltaTime * 900f : 0f;
+                _spin = Mathf.MoveTowards(_spin, Mixing ? 900f : 0f, Time.deltaTime * 1600f);      // (it runs up and down)
+                _beaterAngle = Mathf.Repeat(_beaterAngle + Time.deltaTime * _spin, 360f);
                 _beater.localRotation = Quaternion.AngleAxis(_beaterAngle, _beater.parent.InverseTransformDirection(transform.up)) * _beaterRest;
                 if (Mixing && Time.time > _humAt) { _humAt = Time.time + 0.9f; Games.Sounds.Play("whirr", TopPoint(), 0.3f, 1.4f); }
             }
             if (_pestle != null)
             {
-                float t = (Time.time - _poundAt) / 0.45f;
-                float lift = t < 0f || t > 1f ? 0f : t < 0.55f ? Mathf.SmoothStep(0f, 1f, t / 0.55f) : Mathf.SmoothStep(1f, 0f, (t - 0.55f) / 0.45f);
+                float t = (Time.time - _poundAt) / PoundTime;
+                if (t >= 1f && !_poundHit)
+                {
+                    _poundHit = true; Games.Sounds.Play("thud", FloorPoint, 0.6f, 0.8f);
+                    if (_poundMore > 0) { _poundMore--; _poundAt = Time.time; _poundHit = false; t = 0f; }
+                }
+                // up, and then it falls: slow at the top, quick at the bottom
+                float fall = Mathf.InverseLerp(0.6f, 1f, t), lift = t < 0f || t > 1f ? 0f : t < 0.6f ? Mathf.SmoothStep(0f, 1f, t / 0.6f) : 1f - fall * fall;
                 _pestle.localPosition = _pestleRest + _pestle.parent.InverseTransformVector(transform.up * 0.16f * lift);
+                if (_pounds != null)
+                {
+                    if (Time.time > _poundTill || _pounds.HandsBusy || !_pounds.CanReach(_pestle.position)) _pounds = null;
+                    else
+                    {
+                        _pounds.Send(_poundRight, _pestle.TransformPoint(_pestleGrip), 0.95f, null, transform.up);
+                        if (!_pounds.Holding(!_poundRight)) _pounds.Send(!_poundRight, _pestle.TransformPoint(_pestleLow), 0.95f, null, transform.up);
+                        _pounds.Watch(FloorPoint);
+                    }
+                }
             }
         }
     }

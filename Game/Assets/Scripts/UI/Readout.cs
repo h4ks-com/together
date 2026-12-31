@@ -38,6 +38,7 @@ namespace Together.UI
 
         void LateUpdate()
         {
+            using var tookHere = Hitches.Took("screens on top");
             if (Time.frameCount - _frame > 1 && _line != null && _line.Shown) _line.Hide();
         }
     }

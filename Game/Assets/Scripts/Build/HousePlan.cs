@@ -18,15 +18,21 @@ namespace Together.Build
             public string house;
             /// <summary>A room of a house that stands turned (a town building): its box where the house stands, and from the world into there.</summary>
             public bool turned; public Bounds local; public Matrix4x4 toLocal = Matrix4x4.identity;
+            /// <summary>A room of a round building: nothing of it lies further than this from the building's middle.</summary>
+            public float round;
             /// <summary>Is this point in the room (from a little under its floor to just under its ceiling)?</summary>
             public bool Holds(Vector3 world, float under = 0.4f)
             {
                 if (turned && (world.x < box.min.x || world.x > box.max.x || world.z < box.min.z || world.z > box.max.z)) return false;
-                var b = turned ? local : box; var p = turned ? toLocal.MultiplyPoint3x4(world) : world;
+                var b = turned ? local : box; var p = turned ? toLocal.MultiplyPoint3x4(world) : world; if (round > 0 && p.x * p.x + p.z * p.z > round * round) return false;
                 return p.x >= b.min.x && p.x <= b.max.x && p.z >= b.min.z && p.z <= b.max.z && p.y >= b.min.y - under && p.y < b.max.y - 0.02f;
             }
             /// <summary>A point of the room's floor plan (its own x and z, in the room's box) in the world.</summary>
             public Vector3 Point(float fx, float y, float fz) { var b = turned ? local : box; var p = new Vector3(Mathf.Lerp(b.min.x, b.max.x, fx), y, Mathf.Lerp(b.min.z, b.max.z, fz)); return turned ? toLocal.inverse.MultiplyPoint3x4(p) : p; }
+            /// <summary>How much of a wall stands on each side of it (0: wide open to the next room), by its own box: x low, x high, z low, z high; and whether it has a ceiling of its own.</summary>
+            public Vector4 walls = Vector4.one; public bool lid = true;
+            /// <summary>How well its windows light it: 0 none, 1 as many as a room should have.</summary>
+            public float glass;
             public float Floor => box.min.y;
             public float Ceiling => box.max.y;
             /// <summary>"Her bedroom (upstairs)", or a name of its own for rooms that run through every storey.</summary>
@@ -54,7 +60,7 @@ namespace Together.Build
         /// <summary>The house is now this plan (your house, built from its floor plan); null: the house as it was built.</summary>
         public static void Use(PlanDoc d)
         {
-            _rooms = null; _windows = null; _storeys = null;
+            _rooms = null; _windows = null; _storeys = null; _roomsNow = null; _windowsNow = null;
             if (d == null) return;
             _storeys = new List<(string, float, float)>();
             _rooms = new List<Room>();
@@ -66,7 +72,7 @@ namespace Together.Build
                 {
                     var min = new Vector3(-r.x1, s.z, -r.y1);
                     var max = new Vector3(-r.x0, s.z + (r.Outdoor ? 2.6f : s.h), -r.y0);
-                    _rooms.Add(new Room { id = r.id, name = r.name, storey = s.id, storeyName = s.name, kind = r.kind, box = new Bounds((min + max) * 0.5f, max - min) });
+                    _rooms.Add(new Room { id = r.id, name = r.name, storey = s.id, storeyName = s.name, kind = r.kind, box = new Bounds((min + max) * 0.5f, max - min), walls = Walls(d, r, s), lid = !r.Bare });
                 }
             }
             if (d.shaftStoreys > 0 && d.storeys.Count > 0)
@@ -75,7 +81,7 @@ namespace Together.Build
                 int top = Mathf.Min(d.shaftFrom + d.shaftStoreys, d.storeys.Count) - 1;
                 var min = new Vector3(-d.shaft[2], d.storeys[low].z, -d.shaft[3]);
                 var max = new Vector3(-d.shaft[0], d.storeys[top].z + 1.2f, -d.shaft[1]);
-                _rooms.Add(new Room { id = "Stair", name = "Stairs", storey = "*", storeyName = "*", kind = "stair", box = new Bounds((min + max) * 0.5f, max - min) });
+                _rooms.Add(new Room { id = "Stair", name = "Stairs", storey = "*", storeyName = "*", kind = "stair", walls = Vector4.zero, lid = false, box = new Bounds((min + max) * 0.5f, max - min) });
             }
             foreach (var o in d.openings)
             {
@@ -210,7 +216,7 @@ namespace Together.Build
         /// <summary>The rooms of another house (one on a plot of the street), so a point in it has a room too. null takes them away.</summary>
         public static void Also(string key, PlanDoc d, string houseName)
         {
-            _also.Remove(key);
+            _also.Remove(key); _around.Remove(key); _alsoWindows.Remove(key); _roomsNow = null; _windowsNow = null;
             if (d == null) return;
             var list = new List<Room>();
             bool turned = d.frame != Matrix4x4.identity; var inv = d.frame.inverse;
@@ -220,7 +226,7 @@ namespace Together.Build
                     var min = new Vector3(-r.x1, s.z, -r.y1);
                     var max = new Vector3(-r.x0, s.z + (r.Outdoor ? 2.6f : s.h), -r.y0);
                     var lb = new Bounds((min + max) * 0.5f, max - min);
-                    var room = new Room { id = r.id, name = r.name, storey = s.id, storeyName = houseName, kind = r.kind, house = key, box = lb };
+                    var room = new Room { id = r.id, name = r.name, storey = s.id, storeyName = houseName, kind = r.kind, house = key, box = lb, round = r.round, walls = r.round > 0 ? Vector4.zero : Walls(d, r, s), lid = !r.Bare };
                     if (turned)
                     {
                         room.turned = true; room.local = lb; room.toLocal = inv;
@@ -230,7 +236,40 @@ namespace Together.Build
                     }
                     list.Add(room);
                 }
-            _also[key] = list;
+            _also[key] = list; if (list.Count > 0) { var all = list[0].box; foreach (var r in list) all.Encapsulate(r.box); all.Expand(0.02f); _around[key] = all; } _alsoWindows[key] = Lights(d, list);
+        }
+
+        static readonly Dictionary<string, List<Window>> _alsoWindows = new Dictionary<string, List<Window>>(); static List<Room> _roomsNow; static List<Window> _windowsNow;
+        /// <summary>Every room, and every window, of every house that is up: one list each, made anew only when a house comes or goes.</summary>
+        public static List<Room> RoomsNow { get { if (_roomsNow == null) { _roomsNow = new List<Room>(Rooms); foreach (var l in _also.Values) _roomsNow.AddRange(l); } return _roomsNow; } }
+        public static List<Window> WindowsNow { get { if (_windowsNow == null) { _windowsNow = new List<Window>(Windows); foreach (var l in _alsoWindows.Values) _windowsNow.AddRange(l); foreach (var r in RoomsNow) r.glass = 0; foreach (var w in _windowsNow) if (w.room != null) { var b = w.room.turned ? w.room.local : w.room.box; w.room.glass = Mathf.Min(1f, w.room.glass + w.w * w.h / Mathf.Max(1f, b.size.x * b.size.z * 0.06f)); } } return _windowsNow; } }
+
+        /// <summary>The windows of a house that has a room on one side of them and none on the other, where the house stands.</summary>
+        static List<Window> Lights(PlanDoc d, List<Room> rooms)
+        {
+            var to = new List<Window>(); var f = d.frame;
+            foreach (var o in d.openings)
+            {
+                if (!o.IsWindow) continue; var st = d.StoreyOf(o.storey); if (st == null) continue; bool x = o.axis == 'x';
+                PlanDoc.Room On(float by) { foreach (var r in d.rooms) if (r.storey == o.storey && !r.Outdoor && (x ? r.Contains(o.pos + by, o.at) : r.Contains(o.at, o.pos + by))) return r; return null; }
+                var up = On(0.3f); var down = On(-0.3f); if ((up == null) == (down == null)) continue; var of = up ?? down; float way = up != null ? 1f : -1f;
+                var room = rooms.Find(q => q.id == of.id && q.storey == of.storey); if (room == null) continue; float z = st.z + (o.zb + o.zt) / 2f;
+                var into = x ? PlanDoc.World(way, 0, 0) : PlanDoc.World(0, way, 0);
+                to.Add(new Window { name = "Win_" + o.id, room = room, centre = f.MultiplyPoint3x4(x ? PlanDoc.World(o.pos, o.at, z) : PlanDoc.World(o.at, o.pos, z)), inward = f.MultiplyVector(into).normalized, right = f.MultiplyVector(x ? Vector3.forward : Vector3.right).normalized, up = Vector3.up, w = o.w, h = o.zt - o.zb, panes = o.mullions + 1 });
+            }
+            return to;
+        }
+
+        /// <summary>How much of a wall each side of a room has: what is left of it by its wide openings up to the ceiling. (In the world x and z run the other way from the plan's.)</summary>
+        static Vector4 Walls(PlanDoc d, PlanDoc.Room r, PlanDoc.Storey s)
+        {
+            float On(char side)
+            {
+                float pos = r.Side(side), gone = 0; var (a, b) = r.Span(side); char axis = side == 'E' || side == 'W' ? 'x' : 'y';
+                foreach (var o in d.openings) if (o.storey == r.storey && o.axis == axis && !o.IsWindow && (o.kind == "open" || o.kind == "arch") && o.zt > s.h - 0.45f && Mathf.Abs(o.pos - pos) < 0.05f) gone += Mathf.Max(0, Mathf.Min(b, o.at + o.w / 2) - Mathf.Max(a, o.at - o.w / 2));
+                float share = gone / Mathf.Max(0.1f, b - a); return 1f - Mathf.SmoothStep(0, 1, Mathf.InverseLerp(0.25f, 0.7f, share));
+            }
+            return new Vector4(On('E'), On('W'), On('N'), On('S'));
         }
 
         /// <summary>Every room of every house.</summary>
@@ -245,15 +284,19 @@ namespace Together.Build
         /// <summary>The room a point is in (rooms of a single storey first), or null outside.</summary>
         public static Room At(Vector3 world)
         {
-            Room any = null;
-            foreach (var r in Everywhere())
-            {
-                if (!r.Holds(world)) continue;
-                if (r.storey != "*") return r;
-                any = any ?? r;
-            }
+            // (asked hundreds of times a frame, mostly out of doors: a house that isn't round here is passed over whole)
+            Room any = null; if (InOne(Rooms, world, ref any) is Room mine) return mine;
+            foreach (var kv in _also) if (_around.TryGetValue(kv.Key, out var b) && world.x >= b.min.x && world.x <= b.max.x && world.z >= b.min.z && world.z <= b.max.z && InOne(kv.Value, world, ref any) is Room r) return r;
             return any;
         }
+
+        static Room InOne(List<Room> l, Vector3 world, ref Room any)
+        {
+            for (int i = 0; i < l.Count; i++) { var r = l[i]; if (!r.Holds(world)) continue; if (r.storey != "*") return r; any = any ?? r; }
+            return null;
+        }
+        /// <summary>Round all the rooms of each of the other houses, seen from above.</summary>
+        static readonly Dictionary<string, Bounds> _around = new Dictionary<string, Bounds>();
 
         public static string NameAt(Vector3 world) => At(world)?.FullName ?? "Outside";
     }

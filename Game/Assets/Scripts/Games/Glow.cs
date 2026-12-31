@@ -10,7 +10,7 @@ namespace Together.Games
     /// <summary>
     /// A lamp or a fire that really lights the room round it: the lampião, the red silk and palace lanterns, the
     /// lampada in the krasny ugol, the fire in the kamenka. Its flame, shade or embers glow, a warm light shines
-    /// from it (and flickers, as a flame does), and E turns it out or lights it again. Whether each is lit is the
+    /// from it (steady, or swelling slowly by a hair as a calm flame does), and E turns it out or lights it again. Whether each is lit is the
     /// host's to keep: everyone sees the same, and the house remembers.
     /// </summary>
     public class Glow : MonoBehaviour, IUsable
@@ -28,6 +28,8 @@ namespace Together.Games
             ["lantern_palace"] = new Kind { colour = new Color(1f, 0.8f, 0.55f), range = 4.5f, intensity = 1.4f, flicker = 0.04f, what = "the palace lantern" },
             ["krasny_ugol"] = new Kind { mark = "light", colour = new Color(1f, 0.38f, 0.3f), range = 1.8f, intensity = 0.6f, flicker = 0.15f, what = "the lampada" },
             ["kamenka"] = new Kind { mark = "fire", colour = new Color(1f, 0.5f, 0.22f), range = 2.6f, intensity = 1.5f, flicker = 0.22f, what = "the fire in the kamenka" },
+            ["wall_light_brass"] = new Kind { colour = new Color(1f, 0.80f, 0.55f), range = 4f, intensity = 0.9f, what = "the wall light" },
+            ["wall_light_globe"] = new Kind { colour = new Color(1f, 0.88f, 0.72f), range = 4f, intensity = 0.9f, what = "the wall light" },
         };
 
         public static bool Has(string id) => id != null && Kinds.ContainsKey(id);
@@ -50,7 +52,7 @@ namespace Together.Games
         Light _light;
         readonly List<(Material m, Color e)> _glowing = new List<(Material, Color)>();
         bool _shown = true;
-        float _seed;
+        float _seed, _asked; RoomLamp _room; bool _town;      // (in a town's house: the light of the room it is in, which it goes on and out with)
 
         public string Key => (_placed != null || (_placed = GetComponent<Placed>()) != null) ? _placed.key : name;
         public bool Lit => !States.TryGetValue(Key, out var off) || !off;
@@ -91,13 +93,15 @@ namespace Together.Games
                 }
                 if (any) r.materials = mats;
             }
-            _shown = !Lit;      // (so the first Update sets everything)
+            _shown = !Lit; _town = Key != null && Key.StartsWith(Together.Town.Town.Fitted, System.StringComparison.Ordinal);      // (so the first Update sets everything)
         }
 
         void Update()
         {
+            using var tookHere = Hitches.Took("games");
             if (_light == null) return;
-            bool lit = Lit;
+            if (_town && _room == null && Time.time > _asked) { _asked = Time.time + 1f; _room = Together.Town.Town.LampOver(transform.position); }
+            bool lit = Lit && (_room == null || _room.share > 0.5f);
             if (lit != _shown)
             {
                 _shown = lit;
@@ -110,9 +114,8 @@ namespace Together.Games
             }
             if (lit && _kind.flicker > 0)
             {
-                float t = Time.time * 7f + _seed;
-                float n = Mathf.PerlinNoise(t, _seed) * 0.7f + Mathf.PerlinNoise(t * 2.3f, _seed + 5f) * 0.3f;
-                _light.intensity = _kind.intensity * (1f - _kind.flicker + 2f * _kind.flicker * n);
+                float a = Mathf.Min(_kind.flicker, 0.04f);      // (one swell in ten seconds, four parts in a hundred: light in a room is calm)
+                _light.intensity = _kind.intensity * (1f + a * Mathf.Sin(Time.time * 0.63f + _seed));
             }
         }
 

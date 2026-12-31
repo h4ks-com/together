@@ -42,7 +42,7 @@ namespace Together.World
             {
                 var p = Deep.Points(t); for (int i = 0; i < p.Length; i++)
                 {
-                    if (Mathf.Min(i, p.Length - 1 - i) > 70) continue;      // (they part within some 200 m of a station)
+                    if (Mathf.Min(i, p.Length - 1 - i) > 125) continue;      // (they part within some 200 m of a station)
                     var a = p[Mathf.Max(0, i - 1)]; var b = p[Mathf.Min(p.Length - 1, i + 1)]; var f = (b - a); f.y = 0; f.Normalize(); var right = new Vector3(f.z, 0, -f.x); float best = 2 * R + 1.6f;      // (a little further than they touch: from that the exact spot where they part is worked out)
                    
                     foreach (var (o, j) in Deep.Near(p[i])) { if (o == t) continue; var q = Deep.Points(o); if (Mathf.Abs(q[j].y - p[i].y) > 1.2f) continue; for (int s = -1; s <= 0; s++) { int j0 = j + s; if (j0 < 0 || j0 + 1 >= q.Length) continue; Vector3 u = q[j0], d = q[j0 + 1] - u; float w = Mathf.Clamp01(((p[i].x - u.x) * d.x + (p[i].z - u.z) * d.z) / Mathf.Max(1e-4f, d.x * d.x + d.z * d.z)); var c = u + d * w - p[i]; float side = c.x * right.x + c.z * right.z, ahead = c.x * f.x + c.z * f.z; if (Mathf.Abs(ahead) > 1.5f) continue; float off = new Vector2(c.x, c.z).magnitude; if (off < best) { best = off; _beside[t][i] = side; _first[t][i] = t < o; _other[t][i] = (o, j); } } }
@@ -62,12 +62,14 @@ namespace Together.World
         static int Chunks(int t) => Mathf.CeilToInt((Deep.Points(t).Length - 1) * 5f / Long);
         void Update()
         {
+            using var tookHere = Hitches.Took("underground line");
             float now = Time.unscaledTime; if (now >= _next)
             {
                 _next = now + 0.15f; _want.Clear(); var eye = Drone.Eye;
-                if (Down.EyeUnder)
+                bool byDay = !Down.EyeUnder && Deep.InOpen(eye);      // (from a cutting one looks into the tunnel mouths)
+                if (Down.EyeUnder || byDay)
                 {
-                    bool hall = Deep.StationAt(eye) != null; float near = hall ? 150f : 45f; void Take(int t, int i, int span) { int c = Chunks(t), k0 = Mathf.FloorToInt((i * 5f - span) / Long), k1 = Mathf.FloorToInt((i * 5f + span) / Long); for (int k = Mathf.Max(0, k0); k <= Mathf.Min(c - 1, k1); k++) _want.Add(Key(t, k)); }
+                    bool hall = byDay || Deep.StationAt(eye) != null; float near = hall ? 150f : 45f; void Take(int t, int i, int span) { int c = Chunks(t), k0 = Mathf.FloorToInt((i * 5f - span) / Long), k1 = Mathf.FloorToInt((i * 5f + span) / Long); for (int k = Mathf.Max(0, k0); k <= Mathf.Min(c - 1, k1); k++) _want.Add(Key(t, k)); }
                     foreach (var (t, i) in Deep.Near(eye, hall ? 7 : 2)) if ((Deep.Points(t)[i] - eye).sqrMagnitude < near * near) Take(t, i, 5);
                     // (along one's own, as far as one sees, and into the next one where it ends in a station)
                     if (Deep.TunnelAt(eye, out int own, out float at))
@@ -79,7 +81,7 @@ namespace Together.World
                         foreach (bool end in new[] { false, true }) { float left = (end ? n - 1 - at : at) * 5f; if (left > 270f) continue; var p = Deep.Points(own)[end ? n - 1 : 0]; foreach (var (t, i) in Deep.Near(p, 7)) if ((Deep.Points(t)[i] - p).sqrMagnitude < (290f - left) * (290f - left)) Take(t, i, 5); }
                     }
                 }
-                foreach (long k in _want) if (!_bits.ContainsKey(k)) _bits[k] = Start((int)(k >> 32), (int)(k & 0xffffffff)); List<long> gone = null; foreach (var q in _bits) { if (_want.Contains(q.Key)) q.Value.used = now; else if (now - q.Value.used > 6f && (q.Value.making == null || q.Value.making.IsCompleted)) (gone ??= new List<long>()).Add(q.Key); }
+                foreach (long k in _want) if (!_bits.ContainsKey(k)) _bits[k] = Begin((int)(k >> 32), (int)(k & 0xffffffff)); List<long> gone = null; foreach (var q in _bits) { if (_want.Contains(q.Key)) q.Value.used = now; else if (now - q.Value.used > 6f && (q.Value.making == null || q.Value.making.IsCompleted)) (gone ??= new List<long>()).Add(q.Key); }
                 if (gone != null) foreach (long k in gone) { var b = _bits[k]; if (b.go != null) Destroy(b.go); if (b.mesh != null) Destroy(b.mesh); if (b.solid != null) Destroy(b.solid); _bits.Remove(k); }
             }
             // what is ready is put up, two a frame; solid only round somebody on foot down there
@@ -90,7 +92,7 @@ namespace Together.World
                 if (walks && b.stand == null && b.solid != null && (AllSolid || (b.mid - me.transform.position).sqrMagnitude < 60f * 60f)) { b.stand = b.go.AddComponent<MeshCollider>(); b.stand.sharedMesh = b.solid; }
             }
         }
-        Bit Start(int t, int k) { var p = Deep.Points(t); var b = new Bit { used = Time.unscaledTime, mid = p[Mathf.Clamp((int)((k + 0.5f) * Long / 5f), 0, p.Length - 1)] }; b.making = Task.Run(() => Make(t, k)); return b; }
+        Bit Begin(int t, int k) { var p = Deep.Points(t); var b = new Bit { used = Time.unscaledTime, mid = p[Mathf.Clamp((int)((k + 0.5f) * Long / 5f), 0, p.Length - 1)] }; b.making = Task.Run(() => Make(t, k)); return b; }
         void Raise(Bit b)
         {
             var made = b.making; b.making = null; if (made.IsFaulted) { Debug.LogError("[Deep] a tunnel could not be made: " + made.Exception?.InnerException); return; } var m = made.Result; if (m.v.Count == 0) return;
@@ -145,7 +147,7 @@ namespace Together.World
 
         Made Make(int t, int k)
         {
-            var o = new Made(); float whole = (Deep.Points(t).Length - 1) * 5f, s0 = k * Long, s1 = Mathf.Min(whole, s0 + Long); const float Wall = 24.55f; s0 = Mathf.Max(s0, Wall); s1 = Mathf.Min(s1, whole - Wall); if (s1 - s0 < 0.05f) return o;
+            var o = new Made(); float whole = (Deep.Points(t).Length - 1) * 5f, s0 = k * Long, s1 = Mathf.Min(whole, s0 + Long); const float Wall = 24.55f; s0 = Mathf.Max(s0, Mathf.Max(Wall, Deep.OpenStart(t))); s1 = Mathf.Min(s1, whole - Mathf.Max(Wall, Deep.OpenEnd(t))); if (s1 - s0 < 0.05f) return o;
             int n = Mathf.Max(1, Mathf.RoundToInt((s1 - s0) / Ring)); float step = (s1 - s0) / n; var shape = Shape(); int m = shape.Length; var along = new List<float>(); for (int i = 0; i <= n; i++) along.Add(s0 + i * step);
             // (and one frame exactly where another tunnel parts from this one: there the wall between them begins, for both of them)
             for (int i = 0; i + 1 < along.Count; i++)

@@ -112,6 +112,13 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #000; font-f
 .pill.bad { background: var(--bad); color: #fff; }
 .pill svg { width: 26px; height: 26px; }
 .pills { display: flex; flex-wrap: wrap; gap: 12px; }
+/* fireworks */
+.firenow { display: flex; flex-direction: column; gap: 10px; } .firenow b { font-size: 32px; } .firenow span, .firenote { color: var(--muted); font-size: 23px; line-height: 1.4; }
+.firebar { height: 10px; border-radius: 6px; background: var(--panel-2); overflow: hidden; } .firebar i { display: block; height: 100%; width: 0; border-radius: 6px; background: var(--accent); transition: width 1s linear; }
+.firerow { display: flex; justify-content: space-between; align-items: center; gap: 16px; width: 100%; text-align: left; background: var(--panel); color: var(--text); border: none; border-radius: 22px; padding: 20px 24px; margin: 0 0 8px; font: 400 25px var(--font); cursor: pointer; }
+.firerow b { font-weight: 600; } .firerow span { color: var(--muted); flex: none; } .firerow[disabled] { opacity: .5; pointer-events: none; } .firerow:focus-visible { outline: 3px solid var(--accent); }
+/* (fireworks) */
+
 .guiderow { display: block; width: 100%; text-align: left; background: var(--panel); color: var(--text); border: none; border-radius: 22px; padding: 20px 24px; margin: 0 0 8px; font: 600 26px var(--font); cursor: pointer; }
 .guiderow:focus-visible { outline: 3px solid var(--accent); }
 .guideh { font-size: 28px; font-weight: 700; margin: 26px 0 8px; }
@@ -431,3 +438,9 @@ input.field:focus, textarea.field:focus { border-color: var(--accent); }
 .pone { display: flex; align-items: center; gap: 22px; margin-bottom: 18px; } .pone .meta { min-width: 0; } .sheet .pone .meta h2 { margin: 0; font-size: 34px; font-weight: 700; overflow-wrap: anywhere; }
 .pone .meta span { display: block; font-size: 23px; color: var(--muted); margin-top: 4px; }
 .pill.pbig { flex: 1; justify-content: center; padding: 22px; font-size: 28px; }
+
+/* my ships */
+.shcard h2 { margin: 0; font-size: 34px; } .shkind { color: var(--muted); font-size: 23px; margin: 4px 0 16px; } .shnote { color: var(--muted); font-size: 23px; line-height: 1.4; }
+.shline { display: flex; justify-content: space-between; gap: 20px; padding: 9px 0; font-size: 24px; } .shline span { color: var(--muted); } .shline b { font-weight: 650; text-align: right; }
+.shsub { margin-top: 16px; font: 650 24px var(--font); } .shmeter { display: flex; align-items: center; gap: 18px; padding: 8px 0; font-size: 23px; } .shmeter span { flex: 0 0 170px; color: var(--muted); }
+.shmeter i { flex: 1; height: 14px; border-radius: 8px; background: var(--panel-2); overflow: hidden; } .shmeter u { display: block; height: 100%; border-radius: 8px; background: var(--accent); } .shmeter u.bad { background: #e8a13c; }

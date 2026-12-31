@@ -181,12 +181,13 @@ Pools, ponds, canals and the sea can be swum in. Walk in. {k:jump} rises, {k:div
 # Getting through the house
 Unlocked doors push open as you walk or run into them, from any angle. Stairs are walked up. Elevators are called with {k:use} (see Elevators).",
                 "camera", "doors", "toys");
-            T("camera", "Start here", "The camera and how the game looks", "camera view first third person behind zoom wheel look around shoulder looks painted realistic stylized anime day night dusk eerie mood time cinematic cinema film movie filmed racetrack race bars letterbox shot cut",
+            T("camera", "Start here", "The camera and how the game looks", "camera view first third person behind zoom wheel lean tilt level bank look around shoulder looks painted realistic stylized anime day night dusk eerie mood time cinematic cinema film movie filmed racetrack race bars letterbox shot cut",
 @"# Your view
 - {k:camera} switches between your own eyes and a camera behind your head. The mouse wheel does it too: nearer and further, all the way in to your eyes.
 - Hold {k:look} to look over your shoulder while your body walks on the way it faces.
 - The camera is only where you look from. Your pets gather round you and look at you, people take you to be looking the way your face is turned, and you hear from your own head, however far out or round you the camera is.
 - Pause, Player settings: which view you start in, and whether the view turns with you when you flip.
+- On a bike, with wings or in flying shoes, your view tips a little as you lean into a turn, and dips a little when you land hard. Pause, Player settings, Camera lean: set it to Off and your view stays level. Aim and steering are the same either way.
 
 # The cinematic camera
 {k:cine} has you filmed the way a race is. Cameras stand at fixed spots along your way: each one stands still and only turns to keep you in its picture, and when you are past it the next one ahead takes over. Indoors they are in the room with you; when you fly they stand in the air beside your flight, and on the ground and the roofs under it.
@@ -322,20 +323,24 @@ You hear, and read, only people near enough to be heard. Walls and floors muffle
             T("emotes", "People", "Emotes", "emote wave nod dance crouch kneel faint bonk roll punch magic gesture",
 @"Each emote has a key of its own, shown here as you have them set:
 - {k:emote_0} wave, {k:emote_1} nod, {k:emote_2} shake head, {k:emote_3} dance, {k:emote_4} chat away
+- Crouch, then walk: you stay crouched until you run, jump, sit or crouch again. {k:use} on a bed's pillow end, or on a hammock, lies you down; on the edge of the bed you sit.
 - {k:emote_5} crouch, {k:emote_6} kneel, {k:emote_7} faint, {k:emote_8} bonk, {k:emote_9} jump
 - {k:emote_10} roll, {k:emote_11} playful punch, {k:emote_12} magic, {k:emote_13} pick up
 
 Everyone near you sees them. Change the keys under Game settings, Controls.",
                 "talking", "settings");
-            T("companions", "People", "AI companions", "ai companion cappie npc friend bring her in mind ollama claude voice personality memory sleep bed",
+            T("companions", "People", "AI companions", "ai companion cappie npc friend bring her in mind ollama claude voice personality memory sleep bed see eyes find hide seek hiding map where come here",
 @"A companion is a person in the house who thinks for herself: she walks about, talks, cooks, plays games, rides, flies and remembers.
 
 # Bringing one in (the host)
-Menu, World settings, AI companions. Up to three, each with her own name, avatar, voice, personality (a text file you can edit) and mind (Ollama on your computer, or Claude Code with your login). Bring her in starts her; Send her away stops her.
+Menu, World settings, AI companions. Up to three, each with her own name, avatar, voice, personality (a text file you can edit) and mind (Ollama on your computer, Claude with your own Anthropic API key, or Claude Code with your login). With an API key you also choose the model and how hard she thinks; lighter is quicker and costs less. Bring her in starts her; Send her away stops her.
 
 # Living with her
 - Talk to her by voice or by typing. She hears as far as sound goes, like anyone.
 - She only knows what she sees and hears. Show her things; hand her things.
+- Her eyes are like yours: walls, hills, thick cloud, the dark and distance hide you from her. When she can't see you, she only knows where she last saw or heard you.
+- Ask her to come to you, and she looks you up on the map and comes, wherever you are.
+- Tell her you are hiding and she has to find you without the map: hide and seek. Say ""I give up"" or ""come here"" and she may look again.
 - She remembers people and what happened, from day to day.
 - She goes to bed only when every player has been away a while.
 - Ask her how something is done: she can look it up in this guide.
@@ -428,7 +433,7 @@ They are put in from the floor plan in build mode. In the house:
 - Bookcase door: look right at the one red book and press {k:use}.
 - Hidden panel (it wears whatever the wall wears): look right at its top corner, the far one from the hinge, and press {k:use}.
 - Mirror or picture door: look right at the bottom corner of its frame and press {k:use}.
-- Floor hatch: lift the brass ring in the boards with {k:use}; a ladder goes down ({k:use} on the ladder climbs it). To shut it: from above, {k:use} on the rim where the ring was; from underneath, {k:use} on the ladder's top rungs.
+- Floor hatch: lift the brass ring in the boards with {k:use}; a ladder goes down ({k:use} takes hold of the ladder; {k:forward} climbs, {k:back} goes down, {k:jump} lets go). To shut it: from above, {k:use} on the rim where the ring was; from underneath, {k:use} on the ladder's top rungs.
 - From the room behind, a bookcase or mirror door is plainly a door: {k:use} on its back pushes it open and pulls it shut.
 - Walk-through wall: it looks like wall, and you walk straight through.
 
@@ -659,6 +664,32 @@ Winning a frame pays a little.",
 - There are no rules kept: play as you both agree.
 - {k:use} on the board, then again, sets every piece back on its square.",
                 "pool", "mahjong");
+            T("fireworks", "Games", "Fireworks", "firework fireworks rocket box crate show display night sky stars picture draw frame new year sparkler sky lantern fuse fountain wheel studio timeline finale midnight",
+@"Fireworks come in boxes. They are in the build menu under Games, and the smaller ones are on the shelves of the supermarket. Put one outside: it needs open sky above it.
+
+# Light one
+- Look at a box and press {k:fire}. Its fuse burns down, night comes for everybody, and it plays the show it was last in. A new box plays one of the ready shows.
+- Whoever started a show can end it, and so can the host: {k:fire} at the box twice, or the Fireworks app on your phone.
+- Everybody in the world sees the same show at the same moment. People come out to watch, and so do your companions when they are free.
+
+# Make a show
+{k:use} on a box opens the studio.
+- Pictures: draw them, paste them or pick them from your computer. Stack them up and press Go: each one goes up and opens as stars, in its own colors.
+- The timeline: put any firework at any second, from any box, with music of your own.
+- What you make is kept on your computer. You can use it again in anybody's world.
+- Several boxes can play one show together. Put them well apart.
+
+# Smaller things
+- A sparkler: {k:use} takes it, {k:use} again lights it. Look about to write in the air: the line stays for some four seconds, and your friends can read it. It burns a minute and a half; then it is a wire.
+- A sky lantern: {k:use} lets it rise. It drifts off with the wind, glowing, for about five minutes.
+- A single tube, a wheel on a post and a fountain play one small thing each. They can stand in a bigger show too.
+
+# On your phone
+The Fireworks app starts and ends shows, makes the sky calmer (softer and dimmer, only for you), and sets how loud it is.
+
+# On a ship
+Stand boxes on the deck, not below it. If the ship sails, the fireworks go up from where she is.",
+                "lights", "phone", "building", "companions");
             T("mahjong", "Games", "Mahjong", "mahjong tiles table hong kong wind pung chow kong deal discard hand",
 @"Hong Kong mahjong, for one to four people; the table plays any empty side.
 - {k:use} at a free side of the table sits you there.
@@ -750,7 +781,7 @@ Around our street, the canals, the beach, the old town, the towers, the harbor, 
 - The hunters win by finding everyone. The hiders win if any of them is still hidden when time is up, or when every hunter is out of paint.",
                 "paintfight", "fightgames");
             // ============================================================== Animals
-            T("wild", "Animals", "Wild animals: making friends", "animal wild befriend friend tame feed food trust pigeon crow raven hedgehog fox dog chihuahua stroke pet bird duck duckling swan cygnet goose geese heron frog turtle kingfisher robin blackbird blue tit starling sparrow rabbit squirrel cat deer fawn stag badger owl gull seagull crab seal pond canal beach night",
+            T("wild", "Animals", "Wild animals: making friends", "animal wild befriend friend tame feed food trust pigeon crow raven hedgehog fox dog chihuahua stroke pet bird duck duckling swan cygnet goose geese heron frog turtle kingfisher robin blackbird blue tit starling sparrow rabbit squirrel cat deer fawn stag badger owl gull seagull crab seal pond canal beach night farm village sheep lamb ewe cow calf donkey pig piglet hen chicken rooster cock chick sheepdog flock herd",
 @"Wild animals live on the street and all over the island, each kind where it belongs: ducks, swans and geese on the ponds and canals (a mother with her young in a line behind her), herons, frogs and pond turtles at the water's edge, robins, blackbirds and rabbits in the yards, sparrows and cats in the town, deer and squirrels out in the wild country, gulls, crabs and seals on the beach. Badgers and owls only come out after dark, and the small birds sleep then. Nearly all of them can become your friend, and most of them your pet. It takes food and patience.
 
 # How
@@ -764,6 +795,10 @@ Around our street, the canals, the beach, the old town, the towers, the harbor, 
 - 50%: it eats from your hand. Hold the food and press {k:use} on the animal.
 - 70%: it lets you stroke it ({k:use} with empty hands).
 - 100%: it is your pet and comes home with you. (Swans, herons, deer and seals, and any mother with young, become friends for life instead: they won't leave where they live.)
+
+# Animals people keep
+- Sheep, cows, pigs, a donkey, hens and the village's own dogs and cats live in the towns of the big land, each in its field or yard. You needn't win their trust first: {k:use} with empty hands strokes one.
+- Fed often enough, one of them knows you for life and comes to its fence to meet you, but it stays with the people it belongs to.
 
 # On the water
 - Ducks, swans and geese swim, and tip up to feed off the bottom. Food put at the water's edge, or dropped in, they find.
@@ -822,7 +857,8 @@ Everyone playing hears the same animal call at the same moment. How loud it all 
 - It goes with you in whatever you ride: a bicycle's basket or second seat, the deck of a board or scooter, a balloon's basket, trams, boats, cable cars, the big wheel and lifts. It bounces along beside a pogo stick and paddles after you when you swim.
 - It wears what you wear: your flying or running shoes, your wings or helicopter hat, your comet gloves (on its front paws). In flying shoes or wings it flies with you.
 - A bird flies with you on its own wings: a pigeon, a crow or a raven wears none of the flying gear (no wings, no helicopter hat, no flying shoes).
-- A bird of yours is never down on the floor. While you go somewhere it flies round you; when you stand still it picks something high near you to sit on (a roof, a fence, a lamp post, the top of a wardrobe, a chair's back), and after a while flaps on to another. Asked to wait, it waits up on the nearest high thing. On your bike it sits on the handlebars.
+- Aboard a sailing ship, crows, ravens and pigeons circle the whole ship, each on its own path. Go into a cabin or below, and they come down on the railings, the yards and the mast tops until you are back on deck.
+- A bird of yours is never down on the floor. While you go somewhere it flies round you; when you stand still it picks something high near you to sit on (a roof, a fence, a lamp post, a wire over a village lane, the top of a wardrobe, a chair's back), and after a while flaps on to another. Asked to wait, it waits up on the nearest high thing. On your bike it sits on the handlebars.
 - {k:use} on it strokes it, and it tells you it is glad (a cat purrs).
 - Other people can stroke your pet, and it looks around for you.
 
@@ -891,7 +927,8 @@ Tanks and bowls come from the Home store. The Wild page of the Pets app lists yo
 # Rides in the town
 - Trams, boats and cable cars go around by themselves and stop at their stops. Walk on; {k:use} takes a seat.
 - At the driver's place, {k:use} takes the controls: {k:forward} goes, {k:back} brakes and backs up, {k:run} is quicker, {k:jump} rings the bell, and a boat is steered with {k:left} and {k:right}. {k:use} lets go and it finds its own way again.
-- The big wheel: wait for a cabin to come down to the platform and get in with {k:use}.
+- The big wheel: wait for a cabin to come down to the platform and get in with {k:use}, or fly up to one.
+- Boats, trams, trains and balloons: if you can reach it, you can get in with {k:use}, even while it is moving.
 - Rowing boats are for taking out yourself.
 
 - Sea ferries leave from the piers at Harbor Mouth, just outside the channel bridge, and from the Beach: see Sea ferries.
@@ -899,7 +936,7 @@ Tanks and bowls come from the Home store. The Wild page of the Pets app lists yo
 
 Town buildings can be opened up and lived in (see Town buildings). It is a long walk: a bicycle, wings or flying shoes make it short.",
                 "bikes", "wings", "balloon", "townbuildings", "map", "ferries", "underground", "bigland");
-            T("bigland", "Getting around", "The land beyond the city", "big land world wild country mountains snow desert dunes jungle volcano forest woods moor marsh fen canyon river lake road explore far hike climb weather snow rain kiln teeth downs isles",
+            T("bigland", "Getting around", "The land beyond the city", "big land world wild country mountains snow desert dunes jungle volcano forest woods moor marsh fen canyon river lake road explore far hike climb weather snow rain kiln teeth downs isles town towns village stillmere lake market inn windmill",
 @"The city stands on one corner of a great land: about ten kilometers from end to end, all of it open from the start and all of it one ground. You can walk from your front door to the top of the highest mountain, and nothing loads on the way.
 
 # What lies where
@@ -921,6 +958,27 @@ Town buildings can be opened up and lived in (see Town buildings). It is a long 
 - The underground goes out under all of it, from Canalside to Dornhal (see The underground).
 - Steep rock is too steep to walk up: go around, or fly.
 
+# Towns
+- Five towns and villages of the Shorefolk stand out in the land, each with a shape of its own, and each living in a time of its own. The underground stops at two of them; roads lead to all.
+- Stillmere, about 1995: a lakeside town people go to on vacation. A market with its hall, an inn, a repair shop, a windmill, a landing with boats.
+- Halfway, today: the market town where the roads meet. Brick and tile, a long crooked market, an inn, a bike shop and more shops than anywhere else out there.
+- Mill Hollow, about 1905: it lies out of the wind in a bowl, with its three windmills up on the hill, and a bowling green behind the bakehouse.
+- Goosegreen, about 1975: a few white cottages round a common that geese keep short, at the end of its road, on top of a cliff.
+- Orchard Rise, about 1955: fruit trees with a village among them, a cider house, a press barn, and a brook with a bridge.
+- Every one of them has its orchards: apple, pear and plum trees full of fruit, and cherries in blossom. Where a bough hangs low, point at it and {k:take} picks from it. Nobody minds, and it is full again in a day or two.
+- None of them has a wall or a gate: walk, ride or fly in from any side. Once you have been to one, its houses and its name are on your map.
+- In build mode they can be changed like the city: houses, stalls, carts and boats can be moved, altered and taken away, and Lakeside house puts up a new one. Each has a button under Sights once you have found it.
+- Every house can be gone into, and there is no loading: open the door and walk in. Upstairs is by the stairs, or by a ladder through the hole in the floor: walk up to it. The fires are lit.
+- What stands in the houses is like everything else: sit on it, open it, cook on it, carry it off. What nobody has touched is there again the next time; what somebody moved stays where it was put. Some houses stand empty.
+- The windmills are open too. The stair winds up along the wall to the floor where the millstones turn; a ladder goes on up into the cap, among the wheels that the sails drive. A door by the stones leads out onto the gallery. While anybody is out there the sails wait.
+- The round barns stand open: stalls and mangers around a threshing floor, and a ladder up into the hay. Each keeps something of its own, like the press in Orchard Rise and the nests in Goosegreen.
+- In build mode a house of the town has Design inside, for its rooms and doors, and its furniture can be moved, added to and taken away. (Mills and round barns keep the rooms they have; what stands in them can be moved.)
+- What stands along the lanes is from that town's year as well: iron lamps and hand carts in Mill Hollow, a phone booth in Orchard Rise, a playground in Goosegreen, pay phones in Stillmere, scooters and parcel lockers in Halfway. The wires for all that light run over the lanes from pole to pole; only Halfway has them in the ground.
+- Some of it sells something. Point at a chocolate machine, a soda chest or soda machine, an ice cream freezer, an egg stall or a fruit stand, and {k:use} buys one of what is in it.
+- The village keeps animals: sheep and lambs, cows and calves, pigs, a donkey, hens with their chicks, geese on Goose Green, and its own cats and dogs. They are used to people, so any of them lets you stroke it ({k:use} with empty hands), and you can feed them. They belong to the village and stay on their own ground. At dusk the hens go up into their hen houses, and in the morning they come out again.
+- The chimneys smoke when somebody would be up and cooking: most in the morning and the evening, hardly any at night.
+- Nobody lives in them yet. The towns of the other peoples are still to come, all but two, and neither of those stands on the ground (see The town in the clouds and The town under the sea).
+
 # The weather
 - Every land has its own, and it is the same for everybody in the room: snow in the Teeth, now and then so thick that you can't see the mountains; warm rain and mist in the Steam; blowing sand in the Singing Sands; embers over the Kiln; showers on the High Moor, in the Great Wood and on the Fen, and fireflies there at night.
 - The land has its own sounds: a brook where it runs, a waterfall long before you see it, waves along the shore, leaves in the wood, crickets on a warm night, the fire mountain grumbling. A roof over your head makes them softer.
@@ -928,8 +986,139 @@ Town buildings can be opened up and lived in (see Town buildings). It is a long 
 - {k:map} shows all of it.
 
 Different animals live in different country: deer in the woods and on the moor, seals off the cold coasts, ravens in the mountains.",
-                "map", "ferries", "underground", "wings", "bikes", "wild", "moving", "gather", "shrines");
-            T("ferries", "Getting around", "Sea ferries", "ferry ferries sea boat ship pier harbor isles island out isles timetable coast sail deck captain helm corrie rock isel low marlo gull stack suvi pepa otter cove dornhal cinder tessel",
+                "map", "ferries", "underground", "wings", "bikes", "wild", "moving", "gather", "shrines", "skytown", "seatown");
+            T("seatown", "Getting around", "The town under the sea", "undertow sea town under water underwater mermaid mermaids merfolk merrow shell shells bell jelly jellyfish red cap breathe breath air bubbles tail tails swim dive deep market clam clams leaf sheep lamp",
+@"Out in a bay the sea floor breaks off, and a town has grown on the edge. Nothing in it was built: its homes are giant living shells, so thin that the light inside shines through them. It is called Undertow. Once you have been there it is on your map.
+
+# Getting down there
+- Swim out and dive: {k:dive}, or look down and swim. Down there you hold your breath, for about half a minute; the row of bubbles is what is left of it. When it is gone nothing bad happens: the water carries you up.
+- Or ride the Bell, a moon jelly as big as a house. At dusk it comes up, and its light lies on the water; at dawn it sinks back down in front of the town. The air under it is dry. Dive under its rim, come up inside it, and you stand on its floor.
+- Out of the Bell: walk on over the edge of its floor. {k:jump} takes you out and up, {k:dive} out and down.
+- From its rim a string of lamp jellies hangs down to the market. It shows the way, by night all the way from under the surface.
+- Red caps hang round the pillar in the middle of the Bell. Look at one, and {k:use} borrows it: with a red cap on you breathe under water, see further, and stay where you stop. It goes back to its hook by itself when you have swum away from the town. {k:hang} takes it off sooner.
+
+# About in the town
+- There are no streets and no stairs. Up and down are as easy as left and right, and a door is a round hole on any side of a house.
+- Little lamp jellies mark the ways the current runs.
+- The market is five open clams, each with a light in it. Look at what lies in them: {k:use} buys it, and it goes into your inventory.
+- The clam in the middle sells tails. The one you buy is on you at once: in the water it takes the place of your legs, and you swim more than three times as fast. On dry ground you have your own legs again. {k:hang} takes it off.
+- What grazes on the ledge are leaf sheep. They are sea slugs, really, and they light up when you stroke them.
+- Five homes have nobody in them. Go inside one and press {k:build}: the side of the shell that is toward you opens, and you put your own things in. Page Up and Page Down raise and lower the view. You can give one to a friend like any other house.
+- Where somebody swims, the water lights up: down there always, and at night all over the bay.
+
+- Your companions swim down with you. They borrow a red cap by themselves, and they know the market, the Bell and the homes by name.");
+            T("skytown", "Getting around", "The town in the clouds", "sky town cloud clouds overmorrow martlet martlets bird people stream streams wind carried carry fall falling hall sock socks landing egg eggs wanderday high fly up float",
+@"Of all the clouds over the land one never moves. Fly into it: its wall is thick and white, and then it opens. What hangs in there is Overmorrow, the town of the bird people. Once you have been there it is on your map.
+
+# Getting up there
+- With anything that flies: flying shoes, wings, the helicopter hat, the plane wings, the flying bicycle.
+- On Wanderday the wind goes up to it by itself from the highest top of the land. Stand in the light up there and it takes you along. Which day it is stands over the small map.
+
+# Streams of air
+- Fine lines of light, all going one way, are air that carries. Step in where one begins: by the Landing for the way round the homes, at the end of the market for the far ones.
+- The mouse looks round, your movement keys shift you about in the stream.
+- {k:use} steps out at the next door; you are told whose turn it is. {k:jump} lets go.
+- One stream leaves from the Landing's other side and sets you down on the mountain.
+
+# What blows up there
+- Everything anybody ever let go of ends up in Overmorrow: umbrellas, balloons, hats, letters. Umbrella Lane goes down from the Landing under hundreds of them, past eight shops you can walk into, to the market.
+- The counter by the Landing asks what you have lost. What you left lying out in the land, and what tidied itself away there, waits for you at it: {k:use} brings back one thing at a time.
+- At night the paper lanterns are the street lights. What is written on them are wishes.
+- The shops sell what lies on their counters and stands on their floors: look at it, and {k:use} buys it.
+- The bank of cloud beside the garden holds you, and throws you back up. {k:jump} on it goes higher.
+- The ball of water holds together by itself: swim in it. {k:jump} at its skin throws you out again.
+- A home there washes under a rain cloud and keeps its milk in a drawer of snow. {k:use} on that cloud has it breathe on the window: it mists over, and nobody sees in. Five have nobody in them: put your own things in with build mode, or give one to a friend like any other house.
+- Now and then one single sock slips off a washing line in a village, and floats up. It knows the way.
+
+# On foot
+- Footways join the Landing, the market, the Hall, the garden and the nearest home, so nobody needs wings.
+- If you fall, the cloud catches you and brings you back to the Landing. With wings or flying shoes on you are left to catch yourself.
+
+# The Hall
+- The glass tower in the middle is full of lost socks. This is where they go.
+- Its air rises along the glass and sinks in the middle. Step off the floor's edge to go up, drift to the middle to come down.
+
+- Your companions find their own way about up there: on foot, by the streams, through the Hall. To come up from the ground they need something to fly with, flying shoes for one.
+
+The bird people are not home yet, the market's stalls don't sell anything so far, and apart from what you put into a home of your own nothing up there can be changed in build mode.",
+                "bigland", "shoes", "wings", "shrines", "map");
+            T("ships", "Getting around", "Sailing a ship", "ship ships sail sails sailing wheel helm steer wind tack anchor gangway plank rope yard yards brace capstan crow nest overboard swim galleon brig captain deck tie berth aground heel crew order orders buy shipyard dock where",
+@"# Where to get a ship
+- Leftover Dock has a shipyard. It lies on the north shore, northeast of your own street: go over the channel bridge, then north, past the last houses and under the high railway bridge. An anchor marks it on the map, and the phone's Ships app shows the way.
+- {k:use} at the shipyard's board by the shore. The new ship lies at the end of the pier; a ramp comes down to it.
+
+# Aboard
+- Walk up the ramp where a ship lies at a pier. All her decks are yours to walk around while she sails, the stairs below and the ladder to the crow's nest too. Doors open by themselves.
+- {k:jump} at the rail jumps overboard. To get back aboard, swim to her side and keep holding {k:forward}: you climb up. Landing on her out of the air works on any deck.
+
+# At the wheel
+- {k:use} at the wheel takes it, and lets it go again.
+- {k:forward} opens the sails and {k:back} closes them, in steps: closed, half open, fully open. {k:left} and {k:right} turn the wheel; she needs some speed before she answers.
+- {k:power} opens the orders: every mast by itself, the anchor, the plank, tying her to the pier and untying her, and more. A hired crew carries them out quicker; without one it takes a little longer.
+- The small panel shows where the wind comes from, how the sails are turned, your speed and your direction.
+- The camera follows the whole ship from behind. The mouse looks around, the mouse wheel goes closer or farther, and all the way in is through your own eyes.
+
+# The wind
+- Straight into it no ship can sail. Turn until it comes from the side or from behind, and she goes. She is fastest with it from the side and a little behind.
+- To get to a place the wind comes from, go zigzag: first with the wind on one side, then turn through it with some speed on and take it on the other.
+- If she points into the wind and stops, hold {k:left} or {k:right} until it comes from the side again.
+- The sails are turned to the wind for you. To do it yourself, hold {k:run} with {k:left} or {k:right} at the wheel. They then stay that way until you pick 'Turn the sails for me' in the orders.
+- She leans over, slides a little sideways, and takes her time to stop: close the sails early.
+
+# Anchor and harbor
+- The anchor holds where the water isn't too deep. In very shallow water she touches the bottom: turn her toward deeper water. If she stays stuck, your crew or the rising tide gets her loose within a minute or so.
+- In a harbor, close the sails and pick 'Tie to the pier' in the orders: she is pulled in to her place, and a ramp goes down to the pier.
+
+# By hand
+You never have to, but everything on deck works: the big winch pulls up the anchor, some ropes at each mast open and close its sails, others turn the sails left and right, and there is a bell to ring. {k:use} at any of them. The beds and hammocks below are furniture: sit on them, move them, or swap them for others with the house builder. Companions can do these too, and take the wheel when you ask.",
+                "shippilot", "shipfly", "shipboat", "cannons");
+            T("shippilot", "Getting around", "A ship that sails by herself", "ship autopilot pilot course heading hold harbor waypoint by herself automatic sail steer route north south east west compass tack",
+@"# Holding a course
+- At the wheel, {k:autopilot} makes her hold the heading she is on. Once more, or a turn of the wheel, and she is yours again.
+- In the orders ({k:power}) you can give her a heading, from N round to NW.
+
+# Going somewhere
+- In the orders, pick a harbor under 'Autopilot: sail to', or 'To my waypoint' when you have one on the map.
+- She finds her way around the land and through water that is deep enough, zigzags when the wind is against her, lets her own boats tow her where it is too narrow to sail, keeps clear of ferries and other ships, and ties up or anchors when she gets there.
+- You don't have to stay at the wheel. Walk about, go below, or go below.
+- A mast more or less, or a hold full of crates, only changes how long it takes.
+
+In the air she holds her course and her height the same way, and comes down on open water before the harbor you picked.",
+                "ships", "shipfly", "map");
+            T("shipfly", "Getting around", "Flying a ship with Fairy Dust", "ship fly flying fairy dust canister socket sockets air sky take off lift land landing glide height canisters pirate altitude stall",
+@"# Fairy Dust
+- A canister goes into one of the three sockets on the deck near the wheel: {k:use} at a socket. One canister is five minutes in the air, three are fifteen. On the water nothing of it is used up.
+- Crook Harbor, the pirate harbor on Nobody's Isle far to the west, sells it. It is also in many treasure chests, and about one merchant ship in three carries a canister.
+
+# Up
+- Find open water ahead of you, untie her, get the anchor up and hold {k:jump} at the wheel. She gathers speed and lifts after about ten seconds.
+- {k:jump} climbs and {k:dive} goes down. {k:left} and {k:right} turn her. {k:forward} keeps her going, {k:run} with it is full speed, and {k:back} slows her.
+- She flies as the plane wings do, only bigger: speed carries her, climbing costs it, and coming down gives it back. Too slow, and she sinks until she has speed again.
+- {k:autopilot} holds her course.
+
+# Down
+- Go down over open water, as steeply as you like: close to the surface she slows her fall and settles softly.
+- Over land she keeps above the trees and the roofs. She never comes down there.
+- You are told when a minute of dust is left, and again at the end. With none left she glides on, and always reaches water.",
+                "ships", "shippilot", "wings");
+            T("shipboat", "Getting around", "The boat pool", "ship boat pool gate speedboat waterbike motor boat pedal small craft stern lever dock yard buy",
+@"At the back every ship has a pool the sea comes into, with a gate. A small boat lies in it and goes wherever she goes.
+- A shipyard sells them: tie up at its berth, take the wheel, and they stand in the orders ({k:power}). One fits in the pool; the yard takes an old one back for half its price.
+- The speedboat takes four. The waterbike takes one, and you pedal.
+- Or set the swan pedal boat from the house builder down in the empty pool: two sit in it.
+
+# Out
+- Go down to the pool and press {k:use} at the boat. In the driver's seat, {k:forward} opens the gate and takes you out.
+- The ship has to lie still or go slowly for that. The lever beside the pool, or the orders, work the gate too.
+
+# On the water
+- {k:forward} goes, {k:run} with it goes faster, {k:left} and {k:right} steer, {k:back} slows and then backs.
+- Both need only a little water under them, so they get to beaches a ship can't.
+
+# Back in
+Come up to the back of the ship slowly while she lies still. The gate opens, and the boat goes in and lies where it was. Left far behind with nobody in it, it is brought back to her pool.",
+                "ships", "shippilot", "moving");
+            T("ferries", "Getting around", "Sea ferries", "ferry ferries sea boat ship pier board clock harbor isles island out isles timetable coast sail deck captain helm corrie rock isel low marlo gull stack suvi pepa otter cove dornhal cinder tessel",
 @"Four lines of sea ferries go around the coast of the big land and out to its isles, all day and all night, by themselves.
 - The Out Isles boat: Harbor Mouth, Corrie Rock, Isel, Low Marlo, the Beach, and back the same way.
 - The North boat: Harbor Mouth, Gull Stack, Suvi.
@@ -937,6 +1126,7 @@ Different animals live in different country: deer in the woods and on the moor, 
 - The Fire boat: Dornhal, the Cinder, Tessel.
 
 # On board
+- At the shore end of every pier stands a board with a clock and the next ferries: when they leave and where they go. {k:use} reads it.
 - Wait on the pier; a ferry comes about every ten minutes or sooner and lies there for a minute or so. Walk up to it and press {k:use}.
 - The deck is yours to walk around while it goes, and {k:use} at a bench sits down. A line of text tells you the next stop, and you are told when you are there.
 - It sails faster than anybody runs, with a view of the coast all the way.
@@ -946,19 +1136,45 @@ Different animals live in different country: deer in the woods and on the moor, 
 
 The map shows the ferries' ways as dotted lines over the sea. Where they lead has no name on it until you have been there.",
                 "bigland", "town", "moving", "map");
+            T("railway", "Getting around", "The railway", "railway rail train trains conductor ticket tickets crossing level crossing barrier timetable departures board seven stations station walk steam engine locomotive valeyard swift bullet express fast station stations platform great station valeyard cross long circle island circle viaduct coach coaches carriage whistle footbridge",
+@"Two tracks side by side run all the way around the coast of the island, city and all: The Valeyard's on the ocean's side, The Swift's on the land's.
+- The Valeyard is a steam train with four coaches. It goes one way around the circle and stops at every station. Three of them are out at a time, a third of the way apart.
+- The Swift goes the other way around, through the same stations, at up to 375 miles an hour (603 km/h). There are two, half the circle apart. No train comes close behind another: one that catches up slows down and waits.
+- Both run all day and all night by themselves, on the room's clock: the same trains for everybody.
+
+# Stations
+- A station has two platforms, one for each way around, a station house, and a footbridge to cross the tracks. The name is on boards along the platforms.
+- There are seven: Valeyard Cross, Otter Cove, Pepa Landing, Simmer, Tessel, Suvi and Goosegreen. From each of them a path leads on to its village.
+- A board on every platform says which trains come next, where they go and in how many minutes.
+- Valeyard Cross, in the city west of Canalside, is the great station, with a lobby at either side and three platforms. From the main hall you come to platform 1, for the underground. A bridge leads to platform 2, for The Swift, and another from there to platform 3, for The Valeyard. Beyond it is the second lobby.
+- The Station Walk leads there from your own street: a lantern-lit path with benches, about a mile long.
+
+# Crossings
+- Where a road in the city meets the tracks there is a crossing for people on foot, with an arm on either side. The arms come down before a train and go up when it has passed. While the lamp is red, wait.
+- Everybody waits there, neighbors and companions too. If the arms come down while you are between them, walk on out.
+
+# On the train
+- When the doors are open, walk in. {k:use} at a seat sits down. You can walk through the coaches.
+- The doors open at every stop, on the platform's side: walk out.
+- In the cab, {k:use} takes the controls: {k:forward} goes, {k:back} brakes, {k:jump} blows the whistle on The Valeyard and sounds the horn on The Swift. Let go and the train finds its own time again.
+- A neighbor can work on the trains: choose ""Works on the trains"" for them in the People screen, and The Valeyard or The Swift. They check tickets, call out the stops and see to the doors.
+- Neighbors with a long way to work take the underground there, and on a day off somebody may ride around the coast on The Swift.
+- Mind the tracks: trains come from both ways, and The Swift comes quickly.",
+                "underground", "map", "bigland", "ferries");
             T("underground", "Getting around", "The underground", "underground deep road train trains subway metro tube railway rail line station stations platform stairs lift hood canalside leftover central halfway kello mirra dornhal tolo alderhall old town stillmere tockhollow driver cab",
-@"The Deep Road is an underground line with eleven stations, from the city out under the whole land. Its trains go all day and all night, by themselves, on the room's clock: the same trains for everybody.
-- The outer line goes around, both ways: Canalside, Leftover Central, Halfway, Kello, Mirra, Dornhal, Tolo, Alderhall, Old Town, and back to Leftover Central.
+@"The Deep Road is an underground line with twelve stations, from the city out under the whole land. One stop, Valeyard Cross, is in the open: beyond Canalside the line climbs out of the ground into the railway's great station (see The railway), and goes down again on the other side. Its trains go all day and all night, by themselves, on the room's clock: the same trains for everybody.
+- The outer line goes around, both ways: Canalside, Leftover Central, Halfway, Kello, Mirra, Dornhal, Tolo, Alderhall, Old Town, back to Leftover Central and Canalside, and around by Valeyard Cross to Canalside again.
 - The cross line: Halfway, Stillmere, Tockhollow, Mirra, Kello, both ways.
 - Change at Halfway, Kello or Mirra.
 
 # Down
 - A station is two round hoods beside the road. Under the big one are the stairs, under the small one the lift. Some stations lie deep: at Kello, Dornhal and Tockhollow the lift saves you a long climb.
+- Have a look around while you wait. Every station was built by other hands, and not every door in them has a sign.
 - One long platform has a track on each side. The boards over it tell which trains come next, from which side, and where they go. A train comes about every four minutes each way.
 
 # On the train
 - When the doors are open, walk in. {k:use} at a seat sits down. You can walk from car to car and look out of the round windows.
-- The board in the car says the next stop. The doors open at every stop, on the platform's side: walk out.
+- The board in the car says the next stop. The doors open at every stop, on the platform's side (at Valeyard Cross on both sides): walk out.
 - The train really goes from one place to the other, so a long way takes a few minutes.
 - In the cab at the front, {k:use} takes the controls: {k:forward} goes, {k:back} brakes, {k:jump} sounds the horn. Let go and the train finds its own time again.
 - Fell off the platform? Trains stop for you. Walk against the platform's edge to climb back up.
@@ -972,6 +1188,7 @@ The map shows the ferries' ways as dotted lines over the sea. Where they lead ha
 @"Out in the land beyond the city there are things to pick: point at one and it lights up a little, and {k:take} takes it into your hand. From then on it is a thing like any other: eat it, cook with it, put it in your inventory, give it to somebody, take it home.
 
 # What grows where
+- In the orchards of the towns, and from a tree here and there on the Downs that has gone wild: apples, pears and plums, from a low bough.
 - On the Downs: blackberries, hazelnuts, wild strawberries, field mushrooms, wild thyme, poppies and daisies; watercress in the brooks.
 - In the Great Wood: chanterelles, penny buns, sweet chestnuts, wild garlic, bluebells, acorns, owl feathers, now and then wild honeycomb or a shed antler.
 - On the High Moor: wild blueberries, cloudberries, heather, tufts of wool.
@@ -996,12 +1213,17 @@ The map shows the ferries' ways as dotted lines over the sea. Where they lead ha
 - Many animals like it too.",
                 "bigland", "shrines", "cooking", "wild", "inventory");
             T("shrines", "Getting around", "The Makers and their shrines", "sock tree trees warm way border stone stones watchtower tower signpost sign maker makers shrine shrines seat seats offering gift gifts god gods lore week day hoar lamp rain kiln tide root deep wanderer hoarday lampday rainday kilnday tideday rootday deepday wanderday song snow feet",
-@"The land has eight Makers, and the people out there still leave them things. Their wayside shrines stand by the roads; seven of the Makers have a Seat as well, a great place of their own. Each one you come to goes on your map. A trodden trail leaves the road for every Seat: it isn't on the map, but follow it and you get there.
+@"The land has eight Makers, and the people out there still leave them things. Their wayside shrines stand by the roads; seven of the Makers have a Seat as well, a great place of their own. Each one you come to goes on your map. A trodden trail leaves the road for every Seat but one: it isn't on the map, but follow it and you get there. The Seat without a trail lies under the ground, at the end of a way that is older than the trains.
 
 # Leaving something
 - Hold something that Maker likes, look at the shrine and press {k:use}. It lies on the shelf for everybody to see until the day turns, and you carry that Maker's gift for an hour (two hours from a Seat). You carry one gift at a time: a new one takes the place of the old.
 - With empty hands {k:use} reads what is cut into the stone, a line of the land's story, and tells you what is liked there. What you have read is kept in its place on the page The Telling.
 - What you left you can take back the same day in the same way, and the gift goes with it.
+
+# The Seats
+- A Seat is a place to walk about in, as big as a house or bigger, and each is the only one of its kind. Its shelf is where you leave things and read; the rest is there to look at.
+- One of them lies lower than the ground round it. There are steps down along its wall, and you come up again the same way.
+- Come back at another hour of the day, and stay a while: some of them do things by daylight, some at night, and some you hear before you see them.
 
 # What they like, and what they give
 - Hoar likes wool, or something knitted: warm feet. Deep snow doesn't slow you. (A pair of wedding socks does the same.)
@@ -1023,8 +1245,8 @@ The map shows the ferries' ways as dotted lines over the sea. Where they lead ha
 
 # The week
 - A week has eight days, each an hour long, one for each Maker: Hoarday, Lampday, Rainday, Kilnday, Tideday, Rootday, Deepday and Wanderday. Out in the land the day's name stands over the small map, beside the gift you carry.
-- You can see whose day it is: the snow comes lower down the mountains on Hoarday, the sky clears on Lampday, it rains more on Rainday, embers drift further on Kilnday, the sea sends mist on Tideday, the woods glow on Rootday, the Fen lies in mist on Deepday, and on Wanderday the wind helps everybody a little.",
-                "telling", "bigland", "gather", "marriage", "map");
+- You can see whose day it is: the snow comes lower down the mountains on Hoarday, the sky clears on Lampday, it rains more on Rainday, embers drift further on Kilnday, the sea sends mist on Tideday, the woods glow on Rootday, the Fen lies in mist on Deepday, and on Wanderday the wind helps everybody a little, and on the highest top of the land it does more than that.",
+                "telling", "bigland", "gather", "marriage", "map", "skytown");
             T("telling", "Getting around", "The Telling", "telling story lore legend history makers shrine read verse verses line lines words ilva tarin lumi zerda ara brasa cerva lutra talpa shorefolk wanderer long apart mending leftover", "The land's story is cut into the wayside shrines, a line or two at each.",
                 "shrines", "bigland");
             T("map", "Getting around", "The map and waypoints", "map minimap mini radar compass north waypoint way point marker mark pin find where lost locate person people friend npc route path direction beam far distance share",
@@ -1057,6 +1279,7 @@ One of the street's people who is away between the street and the town is on no 
 @"Rides are for outdoors.
 - {k:use} on one outside gets on. Indoors, {k:use} takes it by the bars to wheel it out.
 - {k:forward} goes, {k:back} brakes, and you turn by looking. {k:fire} rings a bicycle's bell.
+- A hoverboard has no wheels. It rides and does tricks like a skateboard, and it goes over water as well. Only one shop in the whole land has them.
 - {k:use} gets off. {k:jump} hops a board, a scooter or a bicycle (see Skate park and tricks); on a tandem or a cargo bike it jumps you off.
 - A bicycle with a second seat takes a friend: they press {k:use} on it while you are on. They go where you go.
 
@@ -1119,7 +1342,7 @@ In the air, {k:autopilot} holds the speed and direction you have at that moment:
 @"All are worn: {k:use} on them, or Put on from your inventory. {k:hang} takes them off.
 
 # Wings (four kinds)
-Outdoors, jump and press {k:jump} again in the air to spread them. {k:forward} flies where you look, {k:jump} climbs, {k:run} is faster, and letting go glides you down. Too wide for indoors. The Wings app on your phone sets their size, colors and pattern.
+Outdoors, jump and press {k:jump} again in the air to spread them. {k:forward} flies where you look, {k:jump} climbs, {k:run} is faster, and letting go glides you down. How high you can go doesn't depend on the ground under you: wings, flying shoes, the helicopter hat and the flying bicycle all go as high as a balloon does, 2,400 meters above the sea. Too wide for indoors. The Wings app on your phone sets their size, colors and pattern.
 
 # Plane wings
 They fly as a plane does: they need speed. Run, jump, and press {k:jump} again in the air, or step off somewhere high. You fly where you look, banking round. {k:forward} is the engines, {k:run} full power, {k:back} the air brake. Climb too slowly and you stall and drop: nose down and power until the speed is back. Come down gently to land.
@@ -1174,7 +1397,7 @@ Some work by themselves while worn. The others are used with {k:power}; {k:next_
 - Springheel boots (feet): you jump about five times as high.
 - Cloudstep anklets (ankle): {k:jump} again in the air, twice over.
 - Featherfall cloak (back): you come down slowly from any height, steer as you fall, and land on your feet.
-- Gecko gloves (hands): walk into a wall and keep {k:forward} held to climb it. {k:back} goes down, {k:left} and {k:right} sideways, {k:jump} pushes off, {k:dive} lets go. Your hands must be empty.
+- Gecko gloves (hands): walk into a wall and keep {k:forward} held to climb it. {k:back} goes down, {k:left} and {k:right} sideways, {k:jump} pushes off, {k:dive} lets go. Window sills and gutters are no trouble, you lean out and go over them; only a whole roof over your head stops you. Your hands must be empty.
 - Pond-skater sandals (feet): water holds you up. Hold {k:dive} to sink in; {k:jump} at the surface stands you up on it again.
 - Mermaid's pearl (neck): you swim three times as fast and the water is clear to your eyes.
 - Blink ring (ring): {k:power} and you are where you look, up to 40 m. Never through a wall or a window. It rests 4 seconds.
@@ -1196,6 +1419,30 @@ Some work by themselves while worn. The others are used with {k:power}; {k:next_
 - Titan belt (waist): what you would drag you lift, and what you throw goes about four times as far.
 - Thunder torc (neck): {k:power} is a shout that knocks whoever stands in front of you, within 9 m, off their feet, and pushes loose things away. Nobody is hurt. It rests 12 seconds.",
                 "shoes", "gloves", "wings", "homestore", "inventory");      // (Together.Wear.Wearables)
+            T("cannons", "Getting around", "Cannons, holes and merchants", "ship cannon gun fire broadside black flag pirate fight harm hole leak patch plank pump sink mast merchant grapple board loot strongbox crew powder ball chain salute",
+@"# Who may be fired on
+- Friends only when both ships fly the black flag. It hangs at the foremast: going up takes a few seconds, and it comes down slowly. As long as you can see any of it up there, it counts.
+- Merchant ships only from a ship that flies the black flag. Nobody ever comes after you by themselves.
+- Never in or near a harbor. A shot that isn't fair does nothing at all, and houses, animals and people are never harmed.
+
+# At a cannon
+- Step up to it and press {k:use}. Where you look is where it aims, as far as its port allows. Hold {k:aim} to look along the barrel.
+- Hold {k:fire} for the powder, let go, hold it for the ball, let go, hold it to ram. She runs out, and {k:fire} fires. A second pair of hands, or your crew, makes it quicker.
+- The mouse wheel changes the shot before the ball is in. Round shot goes far and makes holes, chain shot is for sails and masts up close, and a salute is only smoke and thunder: that one is fine in a harbor.
+- The ball drops on its way and your own ship moves, so aim high and a little ahead.
+
+# A hired crew
+They do what you say from the wheel: fire left side, fire right side, stop firing, load round, chain or salute, patch, pump, black flag up or down, grapple. The guns of a side go one after another.
+
+# When she is hit
+- Holes low in her side let the sea in: she lies deeper and goes slower. Go down to a hole and hold {k:use} to nail planks over it.
+- At a pump, {k:use}, then hold {k:forward}.
+- Torn sails and a lost mast cost speed. A shipyard mends everything.
+- With too much water in her she goes down, slowly, with plenty of time to jump. Everybody swims, her small boat stays behind, and she lies in the harbor again as she was, with your things in her. Only the cargo is gone, and some of its crates float: fish them out.
+
+# Merchants
+They sail from harbor to harbor with goods. Fired on, one turns away and answers a little; hurt enough, she gives up. Lay your ship alongside, grapple, and step across the planks: her hold and her strongbox are yours. She sails on afterwards, and keeps clear of you for a while.",
+                "map", "money");
             // ============================================================== Building
             T("building", "Building", "Build mode: furniture and things", "build mode furniture place move rotate delete copy undo grid catalog item decorate arrange house editor",
 @"{k:build} opens build mode (the host, or a friend in rooms given to them). The tabs along the top are its parts: Things, Decorate, Floor plan, Street, Pools.

@@ -11,6 +11,7 @@ GameObject:
   - component: {fileID: 2273166680075094704}
   - component: {fileID: 9043722987493163773}
   - component: {fileID: 8364247612276897307}
+  - component: {fileID: 8848530644839024943}
   m_Layer: 0
   m_Name: sink_pedestal
   m_TagString: Untagged
@@ -93,6 +94,18 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!114 &8848530644839024943
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6052270744298584046}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 226b9044d53980c4db0d1ae313469304, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Together::Together.World.MirrorGlass
 --- !u!1 &6283678804162488606
 GameObject:
   m_ObjectHideFlags: 0

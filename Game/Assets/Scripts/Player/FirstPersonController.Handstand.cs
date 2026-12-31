@@ -3,7 +3,7 @@ using UnityEngine;
 namespace Together.Player
 {
     /// <summary>
-    /// Standing on my hands (her ask of 2026-12-21: "handstands requiring real balance... like handstand competition...
+    /// Standing on my hands (asked for on 2026-12-21: "handstands requiring real balance... like handstand competition...
     /// masters walk on their hands"). The handstand key kicks me up; then the balance is mine to keep, with the mouse: I
     /// lean over forward or back and to the sides, by myself and more the further I have gone, and moving the mouse leans
     /// me back. The walking keys walk me on my hands, slowly, and that is harder to hold. The key again (or Use, or
@@ -28,6 +28,7 @@ namespace Together.Player
         public float HandWalked { get; private set; }
         public float HandBest { get; private set; }
         public string LastHand { get; private set; } = "";
+        Moving.Spring _handSway, _handSide; Vector3 _handGo;      // (only seen: the legs go a touch too far as they arrive over my hands, and come back)
         int _hand; float _handK, _handFor, _handYaw, _handSeed, _handDrop;
 
         /// <summary>The handstand key: up, or down again.</summary>
@@ -38,7 +39,7 @@ namespace Together.Player
             if (Seated || OnRide || OnToy != null || Aboard != null || Swimming || Down || Airborne || Winging || Soaring || GettingUp || !_cc.isGrounded) return;
             var hands = Hands.Instance; if (!aiDriven && hands != null && hands.Held != null) { UI.Toasts.Say("coin", "Not with something in your hand: put it down first.", "handstand"); return; }
             _hand = 1; _handK = 0; _handFor = 0; HandPitch = HandRoll = 0; HandTime = HandWalked = 0; AiBalanceNew(); _handYaw = transform.eulerAngles.y; _handSeed = Random.value * 50f; _handDrop = -1f; _balance = Vector2.zero;
-            _velocity = Vector3.zero;
+            _velocity = Vector3.zero; _handGo = Vector3.zero; _handSway.Set(0); _handSide.Set(0);
             Debug.Log("[Handstand] kicking up");
             if (!aiDriven && !scripted) UI.Toasts.Say("coin", $"Up on your hands. Balance with the mouse: move it against the lean. The walking keys walk you on your hands (harder). {Controls.Name("handstand")} again brings your feet down.", "handstand");
         }
@@ -50,7 +51,7 @@ namespace Together.Player
             float dt = Time.deltaTime; bool keys = active && !aiDriven;
             if (Seated || OnRide || Aboard != null || Swimming || Down || Winging || Soaring) { _hand = 0; Tumble = Quaternion.identity; return false; }
             var face = Quaternion.Euler(0, _handYaw, 0); Vector3 go = Vector3.zero;
-            if (_hand == 1) { _handK = Mathf.MoveTowards(_handK, 1f, dt / HandKick); if (_handK >= 1f) { _hand = 2; _handFor = 0; Debug.Log("[Handstand] up"); } }
+            if (_hand == 1) { _handK = Mathf.MoveTowards(_handK, 1f, dt / HandKick); if (_handK >= 1f) { _hand = 2; _handFor = 0; _handSway.Push(26f); Debug.Log("[Handstand] up"); } }
             else if (_hand == 3)
             {
                 _handK = Mathf.MoveTowards(_handK, 0f, dt / HandDownFor); HandPitch = Mathf.Lerp(HandPitch, 0, 1f - Mathf.Exp(-8f * dt)); HandRoll = Mathf.Lerp(HandRoll, 0, 1f - Mathf.Exp(-8f * dt));
@@ -87,7 +88,10 @@ namespace Together.Player
             }
             // over onto my hands, and leaning as I lean
             float w = Mathf.SmoothStep(0, 1, _handK);
-            Tumble = Quaternion.AngleAxis(HandPitch * w, Vector3.right) * Quaternion.AngleAxis(-HandRoll * w, Vector3.forward) * Quaternion.AngleAxis(180f * w, Vector3.right);
+            _handGo = Vector3.Lerp(_handGo, go, 1f - Mathf.Exp(-7f * dt)); go = _handGo; var along = Quaternion.Inverse(face) * go;
+            // walking, the weight goes over from hand to hand, and the legs hang a little back from the way I go
+            float walks = Mathf.Clamp01(go.magnitude / 0.6f); _handSway.To(-along.z * 3f, 1.1f, 0.55f, dt); _handSide.To(Mathf.Sin(HandWalked * 9f) * 2f * walks - along.x * 3f, 1.6f, 0.7f, dt);
+            Tumble = Quaternion.AngleAxis((HandPitch + _handSway.x) * w, Vector3.right) * Quaternion.AngleAxis(-(HandRoll + _handSide.x) * w, Vector3.forward) * Quaternion.AngleAxis(180f * w, Vector3.right);
             transform.rotation = face;
             _eye = Mathf.Lerp(_eye, eyeHeight, 1f - Mathf.Exp(-9f * dt)); PlaceHead(Mathf.DeltaAngle(_handYaw, _yaw));
             _handDrop = _cc.isGrounded ? -1f : _handDrop - Gravity * dt;

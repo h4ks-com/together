@@ -19,7 +19,11 @@ namespace Together.World
 
         public sealed class Station
         {
-            public string id, name; public Vector3 at, x, y; public float ground; public int turns, index; public Quaternion rot; /// <summary>How long the big hand of each clock in its hall is, by the clock's mark.</summary>
+            public string id, name; public Vector3 at, x, y; public float ground; public int turns, index; public Quaternion rot;
+            /// <summary>A station in the open (Valeyard Cross, at the railway's great station): no hall, no stairs; its platforms are outside its two tracks and trains keep left there. level: so far either way from its middle the rails are level; then they go down, `ramp` in one, through a tunnel mouth `mouthA` meters out toward +x (`mouthB` toward -x) and `barrel` meters of built mouth; from `cutA`/`cutB` meters out the bed lies under the ground (a cutting).</summary>
+            public bool open; public float level, ramp, barrel, mouthA, cutA, mouthB, cutB;
+            /// <summary>How high the rails are, so far along x from an open station's middle.</summary>
+            public float Rails(float along) => at.y - ramp * Mathf.Max(0, Mathf.Abs(along) - level); /// <summary>How long the big hand of each clock in its hall is, by the clock's mark.</summary>
             public Dictionary<string, float> clocks = new Dictionary<string, float>();
             /// <summary>How far its rails lie under the ground outside.</summary>
             public float Depth => ground - at.y;
@@ -28,20 +32,33 @@ namespace Together.World
             /// <summary>A place of the world in its frame: x along, y to the left, z up from the rails.</summary>
             public Vector3 L(Vector3 w) { var d = w - at; return new Vector3(d.x * x.x + d.z * x.z, d.x * y.x + d.z * y.z, d.y); }
             /// <summary>Outside, before the two hoods: where to walk to when going down.</summary>
-            public Vector3 Front => W(31.2f, -1.1f, Depth + 0.03f);
+            public Vector3 Front => open ? RailStations.StreetOf(name) : W(31.2f, -1.1f, Depth + 0.03f);
         }
         /// <summary>One way of going round: which stations, over which tracks, how long a train waits, how many go on it, how its clock is set.</summary>
         public sealed class Service { public string id, name; public string[] stops, legs; public float wait; public int trains; public double phase; }
 
         public static bool There { get; private set; }
         public static Station[] Stations { get; private set; } = new Station[0];
+        /// <summary>The stations in the open: trains call there, but nothing that is about halls, stairs or ways down knows of them.</summary>
+        public static Station[] OpenStations { get; private set; } = new Station[0];
         public static Service[] Services { get; private set; } = new Service[0];
         /// <summary>Every track, points five meters apart along the top of its rails, the way its trains go.</summary>
         public static readonly Dictionary<string, Vector3[]> Tracks = new Dictionary<string, Vector3[]>();
         public static string[] TrackNames { get; private set; } = new string[0];
         public static float Every, Speed = 27f, Pull = 1f;
-        public static Station Named(string name) { foreach (var s in Stations) if (s.name == name) return s; return null; }
-        public static Station Of(string id) { foreach (var s in Stations) if (s.id == id) return s; return null; }
+        public static Station Named(string name) { foreach (var s in Stations) if (s.name == name) return s; foreach (var s in OpenStations) if (s.name == name) return s; return null; }
+        public static Station Of(string id) { foreach (var s in Stations) if (s.id == id) return s; foreach (var s in OpenStations) if (s.id == id) return s; return null; }
+
+        // how many points of each track, from its start and to its end, lie in the open
+        static int[] _openStart = new int[0], _openEnd = new int[0];
+        /// <summary>How many meters of a track, from its start (to its end), lie in the open: no tunnel is made there, and who is there is not under the ground.</summary>
+        public static float OpenStart(int t) => t < _openStart.Length ? _openStart[t] * 5f : 0;
+        public static float OpenEnd(int t) => t < _openEnd.Length ? _openEnd[t] * 5f : 0;
+        public static bool OpenPoint(int t, int i) => t < _openStart.Length && (i < _openStart[t] || i >= _pts[t].Length - _openEnd[t]);
+        /// <summary>How far into its tunnel from a mouth in the open a spot of a track is (so many points along it); very far when the track has no such mouth.</summary>
+        public static float FromMouth(int t, float along) { float best = 1e9f; if (t < 0 || t >= _openStart.Length) return best; if (_openStart[t] > 0) best = Mathf.Min(best, (along - _openStart[t]) * 5f); if (_openEnd[t] > 0) best = Mathf.Min(best, (_pts[t].Length - _openEnd[t] - along) * 5f); return Mathf.Max(0, best); }
+        /// <summary>Is a spot at an open station, on its ramps or in its cuttings (near enough: for what should be drawn there by daylight)?</summary>
+        public static bool InOpen(Vector3 p) { foreach (var s in OpenStations) { float dx = p.x - s.at.x, dz = p.z - s.at.z, far = Mathf.Max(s.mouthA, s.mouthB) + 60f; if (dx * dx + dz * dz < far * far && p.y > s.at.y - 16f) return true; } return false; }
 
         // the squares of 24 m that have any of it in or next to them: which points of which tracks
         const float Sq = 24f; static readonly Dictionary<long, List<(int t, int i)>> _near = new Dictionary<long, List<(int, int)>>(); static Vector3[][] _pts = new Vector3[0][];
@@ -56,10 +73,12 @@ namespace Together.World
                 float a = F(s["yaw"]) * Mathf.Deg2Rad; var x = new Vector3(Mathf.Cos(a), 0, Mathf.Sin(a)); var y = new Vector3(-Mathf.Sin(a), 0, Mathf.Cos(a));
                 // (a model's own x runs the other way, as with everything that comes from the modeling tool)
                 l.Add(new Station { id = (string)s["id"], name = (string)s["name"], at = new Vector3(F(s["x"]), F(s["rails"]), F(s["z"])), x = x, y = y, ground = F(s["y"]), turns = (int)s["turns"], index = l.Count, rot = Quaternion.LookRotation(-y, Vector3.up) }); if (s["clocks"] is JObject c) foreach (var q in c) l[l.Count - 1].clocks[q.Key] = F(q.Value);
+                if ((bool?)s["open"] == true) { var o = l[l.Count - 1]; o.open = true; o.level = F(s["level"]); o.ramp = F(s["ramp"]); o.barrel = F(s["barrel"]); o.mouthA = F(s["mouths"]["north"][0]); o.cutA = F(s["mouths"]["north"][1]); o.mouthB = F(s["mouths"]["south"][0]); o.cutB = F(s["mouths"]["south"][1]); }
             }
-            Stations = l.ToArray(); Tracks.Clear(); _near.Clear();
+            Stations = l.Where(s => !s.open).ToArray(); OpenStations = l.Where(s => s.open).ToArray(); for (int i = 0; i < Stations.Length; i++) Stations[i].index = i; for (int i = 0; i < OpenStations.Length; i++) OpenStations[i].index = Stations.Length + i; Tracks.Clear(); _near.Clear();
             foreach (var p in (JObject)j["tracks"]) Tracks[p.Key] = ((JArray)p.Value).Select(q => new Vector3(F(q[0]), F(q[2]), F(q[1]))).ToArray();
-            TrackNames = Tracks.Keys.ToArray(); _pts = TrackNames.Select(n => Tracks[n]).ToArray();
+            TrackNames = Tracks.Keys.ToArray(); _pts = TrackNames.Select(n => Tracks[n]).ToArray(); _openStart = new int[_pts.Length]; _openEnd = new int[_pts.Length];
+            if (j["open"] is JObject op) foreach (var kv in op) { int t = System.Array.IndexOf(TrackNames, kv.Key); if (t < 0) continue; foreach (var r in kv.Value) { int a = (int)r[0], b = (int)r[1]; if (a == 0) _openStart[t] = b + 1; else _openEnd[t] = _pts[t].Length - a; } }
             for (int t = 0; t < _pts.Length; t++) for (int i = 0; i < _pts[t].Length; i++) { var p = _pts[t][i]; long k = Key(Mathf.FloorToInt(p.x / Sq), Mathf.FloorToInt(p.z / Sq)); if (!_near.TryGetValue(k, out var q)) _near[k] = q = new List<(int, int)>(); q.Add((t, i)); }
             Services = j["services"].Select(s => new Service { id = (string)s["id"], name = (string)s["name"], stops = s["stops"].Select(q => (string)q).ToArray(), legs = s["legs"].Select(q => (string)q).ToArray(), wait = F(s["wait"]), trains = (int)s["trains"], phase = (double)s["phase"] }).ToArray();
             There = Stations.Length > 0;
@@ -97,12 +116,12 @@ namespace Together.World
 
         // ------------------------------------------------------------------ is this under the ground
 
-        /// <summary>The station whose hall or stairs a spot is in (under the ground), or null.</summary>
+        /// <summary>The station whose hall or stairs a spot is in (under the ground), or the old way that begins in one of them; or null.</summary>
         public static Station StationAt(Vector3 p)
         {
             foreach (var s in Stations)
             {
-                float dx = p.x - s.at.x, dz = p.z - s.at.z; if (dx * dx + dz * dz > 48f * 48f || p.y > s.ground + 0.5f || p.y < s.at.y - 3f) continue; var l = s.L(p);
+                float dx = p.x - s.at.x, dz = p.z - s.at.z, far = dx * dx + dz * dz; if (s == DeepDoor.At && far < DeepDoor.Far * DeepDoor.Far && p.y < s.at.y + 6f && DeepDoor.In(s.L(p))) return s; if (far > 48f * 48f || p.y > s.ground + 0.5f || p.y < s.at.y - 3f) continue; var l = s.L(p);
                 if (Mathf.Abs(l.x) < 24.8f && Mathf.Abs(l.y) < 11f && l.z < 14f) return s;
                 if (l.x > 24f && l.x < 44f && l.y > -7.3f && l.y < 3.2f && l.z > 0.4f && l.z < s.Depth - 0.06f) return s;
             }
@@ -117,7 +136,7 @@ namespace Together.World
                 if (!_near.TryGetValue(Key(ci + a, cj + b), out var l)) continue;
                 foreach (var (t, i) in l)
                 {
-                    var q = _pts[t]; if (Mathf.Abs(q[i].y - p.y) > 9f || i + 1 >= q.Length) continue; Vector3 u = q[i], d = q[i + 1] - u; float k = Mathf.Clamp01(((p.x - u.x) * d.x + (p.z - u.z) * d.z) / Mathf.Max(1e-4f, d.x * d.x + d.z * d.z)); var c = u + d * k; float up = p.y - c.y; if (up < -1.6f || up > Crown + 0.5f) continue;
+                    var q = _pts[t]; if (Mathf.Abs(q[i].y - p.y) > 9f || i + 1 >= q.Length || OpenPoint(t, i)) continue; Vector3 u = q[i], d = q[i + 1] - u; float k = Mathf.Clamp01(((p.x - u.x) * d.x + (p.z - u.z) * d.z) / Mathf.Max(1e-4f, d.x * d.x + d.z * d.z)); var c = u + d * k; float up = p.y - c.y; if (up < -1.6f || up > Crown + 0.5f) continue;
                     float o = (p.x - c.x) * (p.x - c.x) + (p.z - c.z) * (p.z - c.z); if (o < best) { best = o; track = t; along = i + k; }
                 }
             }
@@ -157,16 +176,16 @@ namespace Together.World
             public string Words => "the underground from " + On.name + (rides.Count > 1 ? ", change at " + string.Join(" and ", rides.Skip(1).Select(r => r.on.name)) + "," : "") + " to " + Off.name;
         }
         static float Takes(Service s, int leg) { float d = 0; var p = Tracks[s.legs[leg]]; for (int i = 1; i < p.Length; i++) d += (p[i] - p[i - 1]).magnitude; float up = Speed * Speed / Pull; return (d < up ? 2 * Mathf.Sqrt(d / Pull) : 2 * Speed / Pull + (d - up) / Speed) + s.wait; }
-        static readonly Dictionary<(int, int), Trip> _trips = new Dictionary<(int, int), Trip>();
+        static readonly Dictionary<(int, int), Trip> _trips = new Dictionary<(int, int), Trip>();      // (with the station in the open, asked for as such: its number is one of its own)
         /// <summary>The quickest way from one station to another, with a change of trains if it takes one.</summary>
-        public static Trip Between(Station a, Station b)
+        public static Trip Between(Station a, Station b, bool cross = false)
         {
-            if (a == null || b == null || a == b) return null; lock (_trips) if (_trips.TryGetValue((a.index, b.index), out var had)) return had; Trip best = null;
+            if (a == null || b == null || a == b || !cross && (a.open || b.open)) return null; lock (_trips) if (_trips.TryGetValue((a.index, b.index), out var had)) return had; Trip best = null;
             var rides = new List<Ride>();
             foreach (var s in Services)
             {
                 int n = s.stops.Length;
-                for (int i = 0; i < n; i++) { float t = 0; var on = Of(s.stops[i]); for (int k = 0; k < n; k++) { int leg = (i + k) % n; if (leg == 0 && k > 0 && s.id.StartsWith("outer")) break; t += Takes(s, leg); var off = Of(s.stops[(leg + 1) % n]); if (off == on) break; rides.Add(new Ride { line = s, on = on, off = off, takes = t, onStop = i, offStop = (leg + 1) % n }); } }
+                for (int i = 0; i < n; i++) { float t = 0; var on = Of(s.stops[i]); for (int k = 0; k < n; k++) { int leg = (i + k) % n; if (leg == 0 && k > 0 && s.id.StartsWith("outer") && !on.open) break; t += Takes(s, leg); var off = Of(s.stops[(leg + 1) % n]); if (off == on) break; if (on.open && on != a || off.open && off != b) continue; rides.Add(new Ride { line = s, on = on, off = off, takes = t, onStop = i, offStop = (leg + 1) % n }); } }
             }
             foreach (var r in rides.Where(r => r.on == a && r.off == b)) if (best == null || r.takes + Every / 2 < best.takes) { best = new Trip { takes = r.takes + Every / 2 }; best.rides.Add(r); }
             foreach (var r in rides.Where(r => r.on == a && r.off != b)) foreach (var q in rides.Where(q => q.on == r.off && q.off == b && q.line != r.line)) { float t = r.takes + q.takes + Every; if (best == null || t < best.takes - 20f) { best = new Trip { takes = t }; best.rides.Add(r); best.rides.Add(q); } }
@@ -174,19 +193,19 @@ namespace Together.World
         }
         /// <summary>The quickest trip from near one spot of the map to near another, and how long it takes door to door for somebody
         /// who walks so fast (meters a second); null when walking there (so many meters) is as quick or not much slower.</summary>
-        public static Trip Quicker(Vector3 from, Vector3 to, float walk, float pace, out float secs)
+        public static Trip Quicker(Vector3 from, Vector3 to, float walk, float pace, out float secs, bool cross = false)
         {
-            secs = walk / pace; if (!There || walk < 700f) return null; Trip best = null; float least = secs * 0.62f;
+            secs = walk / pace; if (!There || walk < 700f) return null; Trip best = null; float least = secs * (cross ? 0.97f : 0.62f);      // (the people who live here ride whenever it saves them anything)
             float Off(Station s, Vector3 p) { var f = s.Front; return Mathf.Sqrt((f.x - p.x) * (f.x - p.x) + (f.z - p.z) * (f.z - p.z)) * 1.3f; }
-            var near = Stations.OrderBy(s => Off(s, from)).Take(3).ToArray(); var there = Stations.OrderBy(s => Off(s, to)).Take(3).ToArray();
-            foreach (var a in near) foreach (var b in there) { if (a == b) continue; var t = Between(a, b); if (t == null) continue; float all = (Off(a, from) + Off(b, to) + StairsLong(a) + StairsLong(b)) / pace + t.takes; if (all < least) { least = all; best = t; } }
+            var all0 = cross ? Stations.Concat(OpenStations).ToArray() : Stations; var near = all0.OrderBy(s => Off(s, from)).Take(3).ToArray(); var there = all0.OrderBy(s => Off(s, to)).Take(3).ToArray();
+            foreach (var a in near) foreach (var b in there) { if (a == b) continue; var t = Between(a, b, cross); if (t == null) continue; float all = (Off(a, from) + Off(b, to) + StairsLong(a) + StairsLong(b)) / pace + t.takes; if (all < least) { least = all; best = t; } }
             if (best != null) secs = least; return best;
         }
 
         // ------------------------------------------------------------------ on foot in a station
 
         /// <summary>How long the way from its platform to the street is.</summary>
-        public static float StairsLong(Station s) => 62f + s.turns * 26f;
+        public static float StairsLong(Station s) => s.open ? 58f : 62f + s.turns * 26f;
         /// <summary>The way up its stairs in its own frame, from the platform (first) to the street before the hoods (last).</summary>
         public static List<Vector3> Stairs(Station s)
         {
@@ -200,15 +219,16 @@ namespace Together.World
             if (l.z < 1.7f && l.x < 24.8f) return 0; if (l.z > n[n.Count - 1].z - 0.6f && (l.x < 34.4f || l.z > n[n.Count - 1].z + 0.4f)) return n.Count - 1; float best = 1e9f, at = 0;
             for (int i = 0; i + 1 < n.Count; i++) { Vector3 a = n[i], d = n[i + 1] - a, w = l - a; float t = Mathf.Clamp01(Vector3.Dot(w, d) / Mathf.Max(0.01f, d.sqrMagnitude)); var o = w - d * t; o.z *= 2.5f; if (o.sqrMagnitude < best) { best = o.sqrMagnitude; at = i + t; } } return Mathf.Max(0.01f, at);
         }
-        /// <summary>The way on foot inside a station from one spot of the world to another: round the benches of the platform,
+        /// <summary>The way on foot inside a station from one spot of the world to another: round the benches of the platform
+        /// (across it only at the foot of the stairs: the one line where nothing stands in any of the eleven halls),
         /// up or down the stairs (a spot outside is taken for the street before its hoods). Spots on the floor, first to last.</summary>
         public static List<Vector3> Inside(Station s, Vector3 a, Vector3 b)
         {
-            var n = Stairs(s); Vector3 p = s.L(a), q = s.L(b); float u = Up(n, p), v = Up(n, q); var l = new List<Vector3> { p }; const float lane = 2.5f, over = 17f, mid = 1.6f; float Sgn(float y) => y < 0 ? -1 : 1;
+            if (DeepDoor.Inside(s, a, b) is List<Vector3> old) return old; var n = Stairs(s); Vector3 p = s.L(a), q = s.L(b); float u = Up(n, p), v = Up(n, q); var l = new List<Vector3> { p }; const float lane = 2.5f, over = 20f, mid = 1.6f; float Sgn(float y) => y < 0 ? -1 : 1;
             void Down(Vector3 from, Vector3 to)      // (both on the platform)
             {
                 if ((from - to).magnitude < 2.2f || Mathf.Abs(from.y) > mid && Mathf.Abs(to.y) > mid && Sgn(from.y) == Sgn(to.y)) return; if (Mathf.Abs(from.y) < mid && from.x < over) l.Add(new Vector3(from.x, Sgn(from.y) * lane, Platform));
-                float s0 = Sgn(from.y), s1 = Sgn(to.y); if (to.x > over + 1) { if (from.x < over) l.Add(new Vector3(over, s0 * lane, Platform)); return; } if (from.x > over + 1) l.Add(new Vector3(over, s1 * lane, Platform)); else if (s0 != s1) { l.Add(new Vector3(over, s0 * lane, Platform)); l.Add(new Vector3(over, s1 * lane, Platform)); } if (Mathf.Abs(to.y) < mid) l.Add(new Vector3(to.x, s1 * lane, Platform));
+                float s0 = Sgn(from.y), s1 = Sgn(to.y); if (to.x > over - 1) { if (from.x < over) l.Add(new Vector3(over, s0 * lane, Platform)); return; } if (from.x > over - 1) l.Add(new Vector3(over, s1 * lane, Platform)); else if (s0 != s1) { l.Add(new Vector3(over, s0 * lane, Platform)); l.Add(new Vector3(over, s1 * lane, Platform)); } if (Mathf.Abs(to.y) < mid) l.Add(new Vector3(to.x, s1 * lane, Platform));
             }
             if (u == 0 && v == 0) Down(p, q); else if (u <= v) { if (u == 0) { Down(p, n[0]); l.Add(n[0]); } for (int i = Mathf.FloorToInt(u) + 1; i < n.Count && i < v; i++) l.Add(n[i]); if (v >= n.Count - 1) l.Add(n[n.Count - 1]); }
             else { for (int i = Mathf.CeilToInt(u) - 1; i > v || i == 0; i--) l.Add(n[i]); if (v == 0) Down(n[0], q); }

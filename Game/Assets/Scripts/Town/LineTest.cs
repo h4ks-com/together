@@ -13,7 +13,7 @@ namespace Together.Town
     public class LineTest : MonoBehaviour
     {
         int _bad; void Say(bool ok, string what) { if (!ok) _bad++; Debug.Log("[LineTest] " + (ok ? "ok: " : "WRONG: ") + what); }
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)] static void AheadOfBegin() => Together.GameScene.WhenIn(Begin);
         static void Begin() { if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-tg-linetest") >= 0) new GameObject("Line test").AddComponent<LineTest>(); }
         static void Jump(double by) { if (System.Math.Abs(by) < 1.1) by += 0; Craft.ClockHeard(Craft.Now + by - 0.04); }
         static void To(Round r, int stop, double into) { double T = r.route.Period, want = r.route.Arrives(stop) + into, d = (want - r.Clock) % T; if (d < 2) d += T; Jump(d); }
@@ -58,7 +58,7 @@ namespace Together.Town
                 for (int i = 0; i < r.stops.Count; i++)
                 {
                     var v = rounds.First(x => x.route == r); To(v, i, 3); yield return null; yield return null; me.Warp(v.transform.position + Vector3.up * (r.kind == "cable" ? -3.5f : 1f)); yield return new WaitForSeconds(0.6f); if (v.AtStop != i) { Say(false, $"{v.label} isn't at {r.stops[i].name} but {v.AtStop}"); continue; }
-                    bool on = me.Board(v, v.First(me.transform.position)); yield return new WaitForSeconds(0.4f); string no = v.NotIn(); bool off = me.Disembark(out var why); yield return new WaitForSeconds(1f); float y = me.transform.position.y, g = t.Land.At(PlanDoc.Plan(me.transform.position));
+                    bool on = me.Board(v, v.First(me.transform.position)); yield return new WaitForSeconds(0.4f); string no = v.Wait(); bool off = me.Disembark(out var why); yield return new WaitForSeconds(1f); float y = me.transform.position.y, g = t.Land.At(PlanDoc.Plan(me.transform.position));
                     Say(on && off && no == null && !me.Swimming && y > -0.9f, $"{v.label} at {r.stops[i].name}: in, and off at {PlanDoc.Plan(me.transform.position):0} {y:0.0} (ground {g:0.0}){(me.Swimming ? " SWIMMING" : "")} {no} {why}"); if (me.Aboard != null) { To(v, i, 3); yield return null; me.Disembark(out _); }
                 }
             // a tram: ride, take over, stop, back up, let go, and it makes up its time

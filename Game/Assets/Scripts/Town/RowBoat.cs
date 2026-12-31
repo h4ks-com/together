@@ -3,6 +3,7 @@ using LiteNetLib.Utils;
 using Together.Build;
 using Together.Fly;
 using Together.Media;
+using Together.Moving;
 using Together.Net;
 using UnityEngine;
 
@@ -13,7 +14,8 @@ namespace Together.Town
     public class RowBoat : Craft
     {
         public static readonly List<RowBoat> All = new List<RowBoat>();
-        float _v, _yaw, _turn, _stroke, _pull; Vector3 _want; float _wantYaw; bool _heard; Transform _l, _r; AudioSource _wash; bool _splashed;
+        float _v, _yaw, _turn, _stroke, _pull; Vector3 _want; float _wantYaw; bool _heard; Transform _l, _r; AudioSource _wash; bool _splashed; Floats _lies; Spring _heel, _trim, _pulls; Vector3 _netV, _oarL, _oarR; Spring _rows; float _pace = 1f;      // (_rows: the oars held out before whoever rows)
+        float _netTurn, _weighAt, _low;
 
         public static void Make(string key, Vector2 at, float rot, Transform parent)
         {
@@ -30,7 +32,7 @@ namespace Together.Town
                 var o = Instantiate(f, p).transform; o.localPosition = Vector3.zero; o.localRotation = Quaternion.Euler(0, s > 0 ? 180 : 0, 0); foreach (var c in o.GetComponentsInChildren<Collider>()) Destroy(c); return p;
             }
             _l = Oar(-1); _r = Oar(1);
-            if (!NetGame.Headless && !Application.isBatchMode) { _wash = gameObject.AddComponent<AudioSource>(); _wash.clip = Balloon.Hiss(0.3f); _wash.loop = true; _wash.spatialBlend = 1; _wash.minDistance = 1.5f; _wash.maxDistance = 18; _wash.rolloffMode = AudioRolloffMode.Linear; _wash.volume = 0; _wash.pitch = 0.6f; }
+            if (!NetGame.Headless && !Application.isBatchMode) { _wash = gameObject.AddComponent<AudioSource>(); _wash.clip = World.LandSounds.Recorded("wash"); _wash.loop = true; _wash.spatialBlend = 1; _wash.minDistance = 1.5f; _wash.maxDistance = 18; _wash.rolloffMode = AudioRolloffMode.Linear; _wash.volume = 0; _wash.pitch = 0.6f; }
             All.Add(this); Register(key);
         }
         protected override void OnDestroy() { All.Remove(this); base.OnDestroy(); }
@@ -67,16 +69,22 @@ namespace Together.Town
         }
         void Update()
         {
+            using var tookHere = Hitches.Took("small boats");
             float dt = Mathf.Min(Time.deltaTime, 0.05f); var was = transform.position;
-            if (Mine) { Row(dt); Share(); _heard = false; }
-            else if (_heard) { _want += Quaternion.Euler(0, _wantYaw, 0) * Vector3.forward * _v * dt; transform.position = (transform.position - _want).magnitude > 15 ? _want : Vector3.Lerp(transform.position, _want, 1 - Mathf.Exp(-7 * dt)); _yaw = Mathf.LerpAngle(_yaw, _wantYaw, 1 - Mathf.Exp(-7 * dt)); }
+            if (Mine) { Row(dt); Share(); _heard = false; _netV = Quaternion.Euler(0, _yaw, 0) * Vector3.forward * _v; _netTurn = _turn; }
+            else if (_heard) { _wantYaw += _turn * dt; var go = Quaternion.Euler(0, _wantYaw, 0) * Vector3.forward * _v; _want += go * dt; var h = transform.position; _want.y = h.y; if ((h - _want).sqrMagnitude > 225) { h = _want; _netV = go; _yaw = _wantYaw; _netTurn = 0; } else { h = Follow.To(h, _want, go, ref _netV, 0.9f, 0.9f, dt); _yaw = Follow.ToAngle(_yaw, _wantYaw, _turn, ref _netTurn, 0.9f, 0.9f, dt); } transform.position = h; }
             Velocity = (transform.position - was) / Mathf.Max(Time.deltaTime, 1e-4f);
-            var p = transform.position; float t = Time.time + p.x; if (World.Water.Over(p + Vector3.up * 0.3f, out float y, out _)) p.y = Mathf.Lerp(p.y, y, 1 - Mathf.Exp(-5 * dt)); transform.position = p; transform.rotation = Quaternion.Euler(Mathf.Sin(t * 0.9f) * 0.8f, _yaw, Mathf.Sin(t * 1.1f) * 1.3f - _turn * 0.06f);
+            // (how she lies: the bow up a little at each pull, over a little in a turn, down by whoever sits at an end)
+            var p = transform.position; if (!World.Water.Over(p + Vector3.up * 0.3f, out float y, out _)) y = p.y; float hard = Mathf.Clamp01(_pulls.To(_pull, 1.2f, 1f, dt)), beat01 = Mathf.Sin(_stroke);
+            if (Time.time > _weighAt) { _weighAt = Time.time + 0.2f; int n = 0; float ends = 0; foreach (var a in Aboard()) { n++; ends += a.local.z; } _low = ends; _lies.Weights(n, ends, 0, 1f); }
+            float nose = _trim.To(hard * beat01 * 0.9f - _low * 0.7f, 0.9f, 0.8f, dt), heel = _heel.To(_turn * 0.07f, 0.8f, 0.8f, dt); var lies = _lies.Step(ref p, _yaw, y, 1.6f, 0.6f, nose, heel, 0.9f, dt); transform.SetPositionAndRotation(p, lies);
             // the oars: in the water going back, out of it coming forward
-            if (_pull > 0.05f) _stroke += dt * (Fast ? 4.2f : 3f); float c = Mathf.Cos(_stroke), s = Mathf.Sin(_stroke), k = Mathf.Clamp01(_pull); float dip = Mathf.Lerp(-7, s > 0 ? 13 : -9, k), sweep = c * 32 * k; bool back = _v < -0.1f;
+            if (_pull > 0.05f) { if (Mathf.Sin(_stroke) < 0 && Mathf.Sin(_stroke + dt * 3f) >= 0) _pace = 0.9f + 0.2f * Random.value; _stroke += dt * (Fast ? 4.2f : 3f) * _pace; } float c = Mathf.Cos(_stroke), s = Mathf.Sin(_stroke), k = hard; float dip = Mathf.Lerp(-7, s > 0 ? 13 : -9, k), sweep = c * 25 * k, fore = 31f * _rows.To(Steered ? 1f : 0f, 0.9f, 1f, dt); bool back = _v < -0.1f;
             float L = back ? -1 : 1, Rr = L; if (Mathf.Abs(_v) < 0.4f && Mathf.Abs(_turn) > 8) { if (_turn > 0) Rr = -1; else L = -1; }      // (turning on the spot: one pulls, the other pushes)
-            _r.localRotation = Quaternion.Slerp(_r.localRotation, Quaternion.Euler(0, -sweep * Rr, -dip), dt * 9); _l.localRotation = Quaternion.Slerp(_l.localRotation, Quaternion.Euler(0, sweep * L, dip), dt * 9);
-            bool wet = s > 0 && k > 0.3f; if (wet && !_splashed && (p - Drone.Eye).sqrMagnitude < 1600) foreach (int q in new[] { -1, 1 }) World.Water.Ring(transform.TransformPoint(new Vector3(q * 2.5f, 0, 0.8f)), 0.35f); _splashed = wet;
+            _r.localRotation = Springs.To(_r.localRotation, Quaternion.Euler(0, fore - sweep * Rr, -dip), ref _oarR, 2.6f, 0.9f, dt); _l.localRotation = Springs.To(_l.localRotation, Quaternion.Euler(0, sweep * L - fore, dip), ref _oarL, 2.6f, 0.9f, dt);
+            bool wet = s > 0 && k > 0.3f; if (wet && !_splashed && (p - Drone.Eye).sqrMagnitude < 1600) foreach (int q in new[] { -1, 1 }) World.Water.Ring(transform.TransformPoint(new Vector3(q * 2.5f, 0, -0.2f)), 0.35f); _splashed = wet;
+            // whoever rows has a hand on each oar, and their back goes with them (the oars reach in before them: they sit facing the way they go)
+            if (Steered && (p - Drone.Eye).sqrMagnitude < 3600f) { var body = WhoSits.In(this, 0); if (body != null) { Vector3 hl = _l.TransformPoint(new Vector3(0.58f, 0, 0)), hr = _r.TransformPoint(new Vector3(-0.58f, 0, 0)); float z = (transform.InverseTransformPoint(hl).z + transform.InverseTransformPoint(hr).z) * 0.5f; body.Oars(hl, hr, Mathf.InverseLerp(0.05f, 0.48f, z), k); } }
             if (_wash != null) { float v = Mathf.Clamp01(Mathf.Abs(_v) * 0.12f + (wet ? 0.1f : 0)) * UI.Settings.Volume; _wash.volume = Mathf.MoveTowards(_wash.volume, v, dt * 0.6f); if (_wash.volume > 0.004f && !_wash.isPlaying) _wash.Play(); else if (_wash.volume <= 0.004f && _wash.isPlaying) _wash.Stop(); }
         }
         protected override bool Changed => Steered || Mathf.Abs(_v) > 0.02f;
@@ -105,6 +113,7 @@ namespace Together.Town
         }
         void Update()
         {
+            using var tookHere = Hitches.Took("small boats");
             if (Town.One == null) return; if (Time.unscaledTime > _next) { _next = Time.unscaledTime + 0.5f; Place(); } if (_p == null) return;
             double a = Craft.Now / Turn * 360 % 360; _rim.localRotation = Quaternion.Euler(0, 0, (float)a);
             for (int i = 0; i < cabins.Count; i++) { float t = ((float)a + i * 360f / Cabins) * Mathf.Deg2Rad; cabins[i].Go(new Vector3(-Mathf.Cos(t), -Mathf.Sin(t), 0) * Radius, t); }
@@ -113,7 +122,7 @@ namespace Together.Town
 
     public class WheelCabin : Craft
     {
-        BigWheel _wheel; int _i; float _high, _sway; Vector3 _was; Light _light;
+        BigWheel _wheel; int _i; float _high; Spring _swing; Felt _felt; Vector3 _was; float _weighAt; int _in; Light _light;
         public void Set(BigWheel w, int i)
         {
             _wheel = w; _i = i; label = "big wheel"; floor = -2.51f; deck = new Rect(-0.35f, -0.1f, 0.7f, 0.8f); TownRounds.Dress(gameObject, "city_ferris_cabin", 0.05f, 0.0025f, false);
@@ -122,14 +131,19 @@ namespace Together.Town
         }
         public void Go(Vector3 at, float t)
         {
-            _high = at.y + BigWheel.Radius; transform.localPosition = at; transform.localRotation = Quaternion.Euler(0, 0, Mathf.Sin(Time.time * 0.8f + _i) * 0.6f);
+            // (it hangs from its axle: a breath of wind, the slow turning, and one swing when somebody steps in or out)
+            float dt = Mathf.Min(Time.deltaTime, 0.05f); _high = at.y + BigWheel.Radius; transform.localPosition = at; if (Time.time > _weighAt) { _weighAt = Time.time + 0.25f; int n = 0; float side = 0; foreach (var a in Aboard()) { n++; side += a.local.x; } if (n != _in) { _swing.Push(side >= 0 ? 6f : -6f); _in = n; } _lean = Mathf.Clamp(side * 0.8f, -1.2f, 1.2f); }
+            float up = Mathf.Clamp01(_high / (2 * BigWheel.Radius)), wind = (Mathf.Sin(Time.time * 0.8f + _i) * 0.5f + Mathf.Sin(Time.time * 0.47f + _i * 2.3f) * 0.5f) * (0.5f + 0.7f * up), acc = Vector3.Dot(_felt.Step(transform.position, dt, 3f), transform.parent.right);
+            _swing.To(wind - _lean * up - Mathf.Clamp(acc * 4f, -2.5f, 2.5f), 0.45f, 0.5f, dt); transform.localRotation = Quaternion.Euler(0, 0, Mathf.Clamp(_swing.x, -4f, 4f));
             Velocity = (transform.position - _was) / Mathf.Max(Time.deltaTime, 1e-4f); if (Velocity.sqrMagnitude > 25) Velocity = Vector3.zero; _was = transform.position;
         }
+        float _lean;
         public float High => _high;
         public override int First(Vector3 from) => 1;
         /// <summary>Seconds till this cabin is at the bottom again.</summary>
         float Till { get { double a = (Now / BigWheel.Turn + _i / (double)BigWheel.Cabins) % 1; double d = 0.25 - a; if (d < 0) d += 1; return (float)(d * BigWheel.Turn); } }
-        public override string NotIn() => _high > 0.5f ? "That cabin is too high up. Wait for one to come down to the platform." : Taken(0) && Taken(1) && Taken(2) && Taken(3) ? "That cabin is full." : null;
+        public override string NotIn() => Taken(0) && Taken(1) && Taken(2) && Taken(3) ? "That cabin is full." : null;
+        public override string Wait() => _high > 0.5f ? "That cabin is too high up. Wait for one to come down to the platform." : NotIn();
         public override string NotOff() => _high > 0.5f ? $"You're {_high:0} m up. It comes around to the platform in {Till:0} seconds." : null;
         public override string Help(bool helm) => $"Once round takes {BigWheel.Turn / 60:0.0} minutes. {Key("use")} gets out when it's down at the platform.";
         public override string Whereabouts() => _high > 1 ? $"{_high:0} m up" + (_high > 22 ? ", at the very top, the whole lagoon below" : "") : "down at the platform";

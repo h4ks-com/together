@@ -39,7 +39,7 @@ namespace Together.World
 
         void Build()
         {
-            foreach (var s in Deep.Stations)
+            DeepDoor.Begin(); foreach (var s in Deep.Stations)
             {
                 var h = new House { s = s, root = new GameObject("Deep station " + s.name).transform }; h.root.SetParent(transform, false); h.root.SetPositionAndRotation(s.at, s.rot); houses.Add(h); Lift(h);
             }
@@ -76,7 +76,7 @@ namespace Together.World
             if (t.name.Contains("gate_a") || t.name.Contains("gate_b")) { if (t.GetComponentInChildren<Renderer>() != null) HouseBuilder.DeepGate(h.doors[id == "deep_stairs_low" ? 0 : 1], t); }
             else if (Is(t, "lamp"))
             {
-                bool hall = id.StartsWith("deep_hall"), hood = id.StartsWith("deep_hood"); var g = new GameObject("lamp light").AddComponent<Light>(); g.transform.SetParent(t, false); g.transform.position = t.position + Vector3.down * 0.12f; g.type = LightType.Point; float high = Mathf.Clamp(l.y - Deep.Platform, 2.4f, 6f); /* (as bright on the platform however high it hangs, and the walls beyond the tracks still in its light) */ g.range = hall ? 20f : hood ? 6f : 7f; g.intensity = hall ? 0.42f * high * high : 1.7f; g.color = Glow(h.s.id); g.shadows = LightShadows.None; g.enabled = false; h.lamps.Add(g);
+                bool hall = id.StartsWith("deep_hall"), hood = id.StartsWith("deep_hood"); var g = new GameObject("lamp light").AddComponent<Light>(); g.transform.SetParent(t, false); g.transform.position = t.position + Vector3.down * 0.12f; g.type = LightType.Point; float high = Mathf.Clamp(l.y - Deep.Platform, 2.4f, 6f); /* (as bright on the platform however high it hangs, and the walls beyond the tracks still in its light) */ g.range = hall ? 20f : hood ? 6f : 7f; g.intensity = hall ? 0.42f * high * high : 1.7f; if (id == DeepDoor.Way && l.y < -3f && l.y > DeepDoor.Floor + 3f && x < -47f) { g.transform.position += Vector3.down * DeepDoor.LampLow; g.range = 15f; g.intensity = DeepDoor.LampLight; } g.color = Glow(h.s.id); g.shadows = LightShadows.None; g.enabled = false; h.lamps.Add(g);
             }
             else if (Is(t, "name"))
             {
@@ -107,7 +107,7 @@ namespace Together.World
         void Raise(House h)
         {
             if (h.under != null) return; h.under = new GameObject("under the ground"); h.under.transform.SetParent(h.root, false); var u = h.under.transform; float top = h.s.Depth; string hall = "deep_hall_" + h.s.id;
-            void Due(string id, float up) => _due.Add(new Piece { h = h, id = id, under = u, at = new Vector3(0, up, 0) }); Due(hall, 0); Due("deep_stairs_low", 0); for (int k = 0; k < h.s.turns; k++) Due("deep_stairs_turn", Deep.Low + Deep.Turn * k); Due("deep_stairs_cap", top);
+            void Due(string id, float up) => _due.Add(new Piece { h = h, id = id, under = u, at = new Vector3(0, up, 0) }); Due(hall, 0); Due("deep_stairs_low", 0); for (int k = 0; k < h.s.turns; k++) Due("deep_stairs_turn", Deep.Low + Deep.Turn * k); Due("deep_stairs_cap", top); if (h.s == DeepDoor.At) Due(DeepDoor.Way, 0);
             HoodOf(h); h.shown = true; h.seen = true;
         }
         void HoodOf(House h) { if (h.hoodDue) return; h.hoodDue = true; _due.Add(new Piece { h = h, id = "deep_hood_" + h.s.id, under = h.root, at = new Vector3(0, h.s.Depth, 0), hood = true }); }
@@ -115,15 +115,12 @@ namespace Together.World
         // Its pieces are read from the disk in the background and put up one to a picture, long before a train is there: a
         // hall is a hundred thousand corners, and read in one go it holds up the picture for whoever rides toward it.
         sealed class Piece { public House h; public string id; public Transform under; public Vector3 at; public bool hood; }
-        readonly List<Piece> _due = new List<Piece>(); static readonly Dictionary<string, ResourceRequest> _coming = new Dictionary<string, ResourceRequest>();
+        readonly List<Piece> _due = new List<Piece>();
         /// <summary>The longest that putting up one piece has taken so far, and which (for the tests).</summary>
         public static float Longest; public static string LongestWas = "";
         public static void Took(string what, System.Diagnostics.Stopwatch w) { float ms = (float)w.Elapsed.TotalMilliseconds; if (ms > Longest) { Longest = ms; LongestWas = what; } }
         static readonly string[] Cars = { "deep_car_head", "deep_car_mid", "deep_car_head_mid", "deep_car_mid_mid" };
-        static bool Here(string id)
-        {
-            if (StreetBuilder.Known(id)) return true; if (!_coming.TryGetValue(id, out var q)) _coming[id] = q = Resources.LoadAsync<GameObject>("Catalogue/" + id); if (!q.isDone) return false; StreetBuilder.Keep(id, q.asset as GameObject); _coming.Remove(id); return true;
-        }
+        static bool Here(string id) => StreetBuilder.Here(id) && Flush.Ready(StreetBuilder.Prefab(id));
         /// <summary>All of this station now, whatever it takes (somebody stands there already).</summary>
         void All(House h) { for (int i = 0; i < _due.Count; i++) if (_due[i].h == h) { var p = _due[i]; _due.RemoveAt(i--); PutUp(p); } }
         bool Whole(House h) { foreach (var p in _due) if (p.h == h) return false; return true; }
@@ -141,25 +138,28 @@ namespace Together.World
         void Firm(House h, bool now)
         {
             if (h.solid) return; if (now) All(h); else if (!Whole(h)) return; var f = h.under.GetComponentsInChildren<MeshFilter>(true).Concat(h.hood != null ? h.hood.GetComponentsInChildren<MeshFilter>(true) : new MeshFilter[0]).Where(q => q.sharedMesh != null && q.GetComponent<TextMesh>() == null && !q.name.Contains("gate_") && !q.name.StartsWith("hand") && q.sharedMesh.vertexCount > 3).ToList();
-            if (!now) { if (h.baking == null) { var ids = f.Select(q => q.sharedMesh.GetInstanceID()).Distinct().ToArray(); h.baking = Task.Run(() => { foreach (int id in ids) Physics.BakeMesh(id, false); }); } if (!h.baking.IsCompleted) return; } var watch = System.Diagnostics.Stopwatch.StartNew();
-            foreach (var q in f) q.gameObject.AddComponent<MeshCollider>().sharedMesh = q.sharedMesh; float d = Deep.Low;
+            if (!now) { if (h.baking == null) h.baking = Solids.Ready(f.Select(q => q.sharedMesh)); if (!h.baking.IsCompleted) return; } var watch = System.Diagnostics.Stopwatch.StartNew();
+            foreach (var q in f) { Solids.Now(q.sharedMesh); q.gameObject.AddComponent<MeshCollider>().sharedMesh = q.sharedMesh; } float d = Deep.Low;
             // one walks up a smooth slope at the steps' noses
             Slope(h, 26.0f, Deep.Platform, 33.5f, 5.2f, -2.8f, 0.2f); Slope(h, 40.5f, 5.2f, 34.5f, 8.6f, -3.7f, -0.7f);
             for (int k = 0; k < h.s.turns; k++, d += Deep.Turn) { Slope(h, 34.5f, d, 40.5f, d + 3.4f, -6.9f, -3.9f); Slope(h, 40.5f, d + 3.4f, 34.5f, d + 6.8f, -3.7f, -0.7f); }
+            if (h.s == DeepDoor.At) { Slope(h, -35.2f, -3.37f, -28f, Deep.Platform, -1.32f, 0.88f, 0.012f); Slope(h, -44.6f, DeepDoor.Floor, -36.8f, -3.37f, -1.1f, 1.1f, 0.012f); }      // (the old way's two flights)
             h.solid = true; Physics.SyncTransforms(); if (!now) Took("making " + h.s.name + " solid", watch);
         }
-        static void Slope(House h, float x0, float z0, float x1, float z1, float y0, float y1)
+        static void Slope(House h, float x0, float z0, float x1, float z1, float y0, float y1, float first = 0.085f)
         {
-            var c = new GameObject("Stairs_deep_Ramp").AddComponent<BoxCollider>(); c.transform.SetParent(h.under.transform, false); Vector3 a = M(x0, (y0 + y1) / 2, z0 + 0.17f * 0.5f), b = M(x1, (y0 + y1) / 2, z1 + 0.012f); var way = (b - a).normalized; var up = Vector3.Cross(way, Vector3.Cross(Vector3.up, way)).normalized;
+            var c = new GameObject("Stairs_deep_Ramp").AddComponent<BoxCollider>(); c.transform.SetParent(h.under.transform, false); Vector3 a = M(x0, (y0 + y1) / 2, z0 + first), b = M(x1, (y0 + y1) / 2, z1 + 0.012f); var way = (b - a).normalized; var up = Vector3.Cross(way, Vector3.Cross(Vector3.up, way)).normalized;
             c.transform.localRotation = Quaternion.LookRotation(way, up); c.transform.localPosition = (a + b) / 2 - up * 0.1f; c.size = new Vector3(Mathf.Abs(y1 - y0) + 0.04f, 0.2f, (b - a).magnitude);
         }
 
         // ------------------------------------------------------------------ who is near
 
+        /// <summary>From so high above its street nobody sees into a station, and it takes them longer to fall to it than it takes to be made.</summary>
+        const float High = 170f;
         /// <summary>Somebody this computer moves is here: is there a station (or will there be one soon) to stand on?</summary>
         public static void Need(Vector3 p, bool now = false)
         {
-            if (One == null) return; foreach (var h in One.houses) { float dx = p.x - h.s.at.x, dz = p.z - h.s.at.z; if (dx * dx + dz * dz > 110f * 110f) continue; h.needed = Time.unscaledTime; if (now) { One.Raise(h); One.Firm(h, true); } }
+            if (One == null) return; foreach (var h in One.houses) { float dx = p.x - h.s.at.x, dz = p.z - h.s.at.z; if (dx * dx + dz * dz > 110f * 110f || p.y - h.s.ground > High) continue; h.needed = Time.unscaledTime; if (now) { One.Raise(h); One.Firm(h, true); } }
         }
         void Everybody()
         {
@@ -167,7 +167,8 @@ namespace Together.World
             var net = NetGame.Instance; if (net != null) foreach (var p in net.Others) if (p != null) Say(p.transform.position); foreach (var n in Npc.All) if (n != null && n.Present) Say(n.transform.position); foreach (var p in Animals.Pets.Mine) if (p.body != null) Say(p.body.transform.position);
         }
 
-        void Update()
+        void Update() { using (Hitches.Took("underground line")) Every(); }
+        void Every()
         {
             var eye = Drone.Eye; float t = Time.unscaledTime; NextPiece();
             if (t >= _next)
@@ -175,8 +176,8 @@ namespace Together.World
                 _next = t + 0.2f; Everybody();
                 foreach (var h in houses)
                 {
-                    float dx = eye.x - h.s.at.x, dz = eye.z - h.s.at.z, flat = Mathf.Sqrt(dx * dx + dz * dz); bool near = flat < 110f || Down.EyeUnder && flat < 420f;
-                    if (flat < 900f) { HoodOf(h); foreach (var id in Cars) Here(id); } if ((near || t - h.needed < 5f) && h.under == null) Raise(h); if (h.under == null) continue;
+                    float dx = eye.x - h.s.at.x, dz = eye.z - h.s.at.z, flat = Mathf.Sqrt(dx * dx + dz * dz), up = Mathf.Max(0, eye.y - h.s.ground); bool near = flat < 110f && up < High || Down.EyeUnder && flat < 420f;
+                    if (flat * flat + up * up < 900f * 900f) { HoodOf(h); foreach (var id in Cars) Here(id); } if ((near || t - h.needed < 5f) && h.under == null) Raise(h); if (h.under == null) continue;
                     if (!h.solid && t - h.needed < 5f) Firm(h, false);
                     if (near != h.shown) { h.shown = near; foreach (var r in h.under.GetComponentsInChildren<Renderer>(true)) r.enabled = near; }
                     if (h.liftSeen != null && near != h.seen) { h.seen = near; foreach (var r in h.liftSeen) if (r != null) r.enabled = near; }
@@ -251,9 +252,10 @@ namespace Together.World
         const float Dim = 0.40f;
 
         void OnDestroy() { EyeUnder = Shut = false; Fill = 1f; }
-        void Update()
+        void Update() { using (Hitches.Took("underground line")) Every(); }
+        void Every()
         {
-            var eye = Drone.Eye; var s = Deep.StationAt(eye); EyeUnder = s != null || Deep.TunnelAt(eye, out _, out _); float deep = !EyeUnder ? 0 : s != null ? s.ground - eye.y : 99f; Shut = EyeUnder && deep > 3.6f;
+            var eye = Drone.Eye; var s = Deep.StationAt(eye); int tr = -1; float al = 0; EyeUnder = s != null || Deep.TunnelAt(eye, out tr, out al); float deep = !EyeUnder ? 0 : s != null ? s.ground - eye.y : Mathf.Min(99f, Deep.FromMouth(tr, al) / 30f);      // (daylight reaches some 100 m into a tunnel from its mouth) Shut = EyeUnder && deep > 3.6f;
             float want = Mathf.Lerp(1f, Dim, Mathf.SmoothStep(0, 1, (deep + 0.6f) / 4f)); if (!EyeUnder) want = 1; Fill = Mathf.MoveTowards(Fill, want, Time.unscaledDeltaTime * 1.4f);
             if (Mathf.Abs(Fill - _said) > 0.015f || Fill == want && _said != want) { _said = Fill; if (_moods == null) _moods = FindFirstObjectByType<MoodController>(); if (_moods != null) _moods.Relight(); }
             if (Shut != _was) { _was = Shut; var sun = RenderSettings.sun; if (sun != null) sun.enabled = !Shut; }

@@ -105,15 +105,15 @@ namespace Together.Build
                 var mesh = new Mesh { name = name };
                 if (v.Count > 65000) mesh.indexFormat = IndexFormat.UInt32;
                 mesh.SetVertices(v); mesh.SetUVs(0, uv); mesh.SetColors(c);
-                mesh.subMeshCount = 3;
-                for (int i = 0; i < 3; i++) mesh.SetTriangles(t[i], i);
+                int subs = t[1].Count + t[2].Count == 0 ? 1 : 3; mesh.subMeshCount = subs;
+                for (int i = 0; i < subs; i++) mesh.SetTriangles(t[i], i);
                 mesh.RecalculateNormals(); mesh.RecalculateBounds();
                 return mesh;
             }
         }
 
         /// <summary>A length of hedge body from p0 to p1 (plan), width across, its bottom and top given along it (0..1).</summary>
-        static void Body(Acc acc, int sub, Vector2 p0, Vector2 p1, float width, Func<float, Vector2> zr, bool round0, bool round1, float noiseAmp)
+        internal static void Body(Acc acc, int sub, Vector2 p0, Vector2 p1, float width, Func<float, Vector2> zr, bool round0, bool round1, float noiseAmp)
         {
             float len = Vector2.Distance(p0, p1);
             if (len < 0.04f) return;
@@ -272,6 +272,8 @@ namespace Together.Build
             float t0 = Time.realtimeSinceStartup;
             var holder = new GameObject("Hedges").transform;
             holder.SetParent(parent, false);
+            // (with real leaves over it the body lies a little under them, all of one color: World/Hedges.cs)
+            bool leafy = Together.World.Hedges.Body != null; float under = leafy ? Together.World.Hedges.Under : 0; var row = new List<Together.World.Hedges.Line>();
             var chunks = new Dictionary<(int, int), Chunk>();
             var solids = new Dictionary<(int, int), GameObject>();
             var fixedAcc = new Acc();
@@ -299,6 +301,7 @@ namespace Together.Build
             {
                 float len = p.Length; var dir = (p.b - p.a) / len;
                 float H = HedgeDoc.Heights[p.h];
+                if (leafy) { var pc = p; row.Add(new Together.World.Hedges.Line { a = p.a, b = p.b, wide = T, z = t => { float g = land.Z(Vector2.Lerp(pc.a, pc.b, t)); return new Vector2(g, g + H); }, endA = p.roundA, endB = p.roundB }); }
                 int n = Mathf.Max(1, Mathf.RoundToInt(len / ModuleLength));
                 float each = len / n;
                 int seedA = Mathf.RoundToInt(p.a.x * 2), seedB = Mathf.RoundToInt(p.a.y * 2);
@@ -308,8 +311,8 @@ namespace Together.Build
                     float r1 = Rand(seedA, seedB, k, 1), r2 = Rand(seedA, seedB, k, 2), r3 = Rand(seedA, seedB, k, 3), r4 = Rand(seedA, seedB, k, 4);
                     var ch = ChunkOf(mid);
                     // far: a lumpy body, its own green
-                    Func<float, Vector2> zr = t => { float g = land.Z(Vector2.Lerp(q0, q1, t)); return new Vector2(g - 0.12f, g + H * (0.97f + 0.05f * r2)); };
-                    Body(ch.acc, LeafFor(r1), q0, q1, T * (1.02f + 0.06f * r3), zr, k == 0 && p.roundA, k == n - 1 && p.roundB, 1f);
+                    Func<float, Vector2> zr = t => { float g = land.Z(Vector2.Lerp(q0, q1, t)); return new Vector2(g - 0.12f, leafy ? g + H - under : g + H * (0.97f + 0.05f * r2)); };
+                    Body(ch.acc, leafy ? 0 : LeafFor(r1), q0, q1, leafy ? T - under * 2 : T * (1.02f + 0.06f * r3), zr, k == 0 && p.roundA, k == n - 1 && p.roundB, leafy ? 0.45f : 1f);
                     // near: the street's model, this way or that, a little taller or thinner
                     float left = k > 0 ? 0.08f : 0, right = k < n - 1 ? 0.08f : 0;
                     var c = mid + dir * ((right - left) / 2);
@@ -346,19 +349,22 @@ namespace Together.Build
                 // an arch: a lintel curving over the opening, springing from the hedge ends (columns first, if the hedge is low)
                 var lo = a - dir * 0.3f; var hi = b + dir * 0.3f;
                 Func<float, Vector2> arch = t => { float u = t * 2 - 1; float zb = g + ArchRise + 0.32f * (1 - u * u); return new Vector2(zb, zb + 0.5f); };
-                Body(fixedAcc, 1, lo, hi, T, arch, false, false, 0.8f);
+                if (leafy) row.Add(new Together.World.Hedges.Line { a = lo, b = hi, wide = T, z = arch, endA = false, endB = false });
+                Body(fixedAcc, leafy ? 0 : 1, lo, hi, T - under * 2, t => { var z = arch(t); z.y -= under; return z; }, false, false, leafy ? 0.45f : 0.8f);
                 float top = g + ArchRise + 0.85f;
                 Solid(lo, hi, g + ArchRise, top, T);
                 if (r.h < 2)
                     foreach (var node in new[] { a, b })
                     {
-                        Body(fixedAcc, 1, node - dir * 0.3f, node + dir * 0.3f, T, t => new Vector2(g - 0.12f, g + ArchRise + 0.4f), true, true, 0.8f);
+                        if (leafy) row.Add(new Together.World.Hedges.Line { a = node - dir * 0.3f, b = node + dir * 0.3f, wide = T, z = t => new Vector2(g, g + ArchRise + 0.4f), endA = true, endB = true });
+                        Body(fixedAcc, leafy ? 0 : 1, node - dir * 0.3f, node + dir * 0.3f, T - under * 2, t => new Vector2(g - 0.12f, g + ArchRise + 0.4f - under), true, true, leafy ? 0.45f : 0.8f);
                         Solid(node - dir * 0.3f, node + dir * 0.3f, g - 0.3f, g + ArchRise + 0.4f, T);
                     }
                 archs++;
             }
             // the meshes
-            var leaves = Leaves();
+            var leaves = leafy ? new[] { Together.World.Hedges.Body } : Leaves();
+            if (leafy && row.Count > 0) { var hr = holder.gameObject.AddComponent<Together.World.Hedgerow>(); hr.leavesOnly = true; hr.lines.AddRange(row); }
             foreach (var kv in chunks)
             {
                 var ch = kv.Value;
@@ -433,6 +439,7 @@ namespace Together.Build
 
         void Update()
         {
+            using var tookHere = Hitches.Took("gardens and pools");
             if (Time.unscaledTime < _next) return;
             _next = Time.unscaledTime + 0.25f;
             var cam = Camera.main;
@@ -443,7 +450,7 @@ namespace Together.Build
             {
                 float d = allNear ? 0 : Vector3.Distance(eye, ch.centre);
                 bool has = ch.near != null && ch.near.activeSelf;
-                if (!has && d < HedgeBuilder.NearIn && (built < 1 || allNear)) { HedgeBuilder.MakeNear(transform, ch); built++; }
+                if (!has && (allNear || Together.World.Hedges.Body == null) && d < HedgeBuilder.NearIn && (built < 1 || allNear)) { HedgeBuilder.MakeNear(transform, ch); built++; }
                 else if (has && d > HedgeBuilder.NearOut && !allNear) HedgeBuilder.DropNear(ch);
             }
         }

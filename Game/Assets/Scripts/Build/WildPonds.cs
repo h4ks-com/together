@@ -36,6 +36,7 @@ namespace Together.Build
 
         void Update()
         {
+            using var tookHere = Hitches.Took("gardens and pools");
             if (Time.unscaledTime < _next) return;
             _next = Time.unscaledTime + 1f;
             var net = NetGame.Instance;
@@ -50,7 +51,7 @@ namespace Together.Build
         void Clear()
         {
             foreach (var g in _made) if (g != null) { g.SetActive(false); Destroy(g); }
-            _made.Clear(); Sites.Clear(); _chosen = false;
+            _made.Clear(); Sites.Clear(); _chosen = false; _rounds = new Vector2[0];
             if (Town.Town.One != null && Town.Town.One.Plan != null) foreach (var p in _places) Town.Town.One.Plan.places.Remove(p);
             _places.Clear();
             PoolDigger.Dirty();
@@ -103,11 +104,12 @@ namespace Together.Build
 
         static float Hash(int a, int b, int salt) { unchecked { uint h = (uint)(a * 73856093) ^ (uint)(b * 19349663) ^ (uint)(salt * 83492791); h ^= h >> 13; h *= 0x5bd1e995; h ^= h >> 15; return (h & 0xFFFFFF) / (float)0x1000000; } }
 
-        void Choose()
+        /// <summary>Where the ponds will lie (map), before there are any: what is planted leaves them room.</summary>
+        public static List<Vector2> Ahead() => Sites.Count > 0 ? Sites.Select(s => PlanDoc.Plan(s.at)).ToList() : Picks(out _, out _).Select(p => p.p).ToList();
+        /// <summary>The spots for them, the nearest good ones by the street first and then across the island.</summary>
+        static List<(Vector2 p, float lift)> Picks(out int nearBy, out int tried)
         {
-            Sites.Clear();
-            var watch = System.Diagnostics.Stopwatch.StartNew();
-            var plan = Town.Town.One.Plan; var keep = TownPlan.Keep; int tried = 0;
+            var plan = Town.Town.One.Plan; var keep = TownPlan.Keep; tried = 0;
             var picked = new List<(Vector2 p, float lift)>();
             const float R = 5.2f;      // (room for the biggest of them)
             // near the street first: the nearest good spots outside it, apart from one another
@@ -128,7 +130,7 @@ namespace Together.Build
                 tried++;
                 if (Fits(p, R, out float lift, out _)) picked.Add((p, lift));
             }
-            int nearBy = picked.Count;
+            nearBy = picked.Count;
             // then across the island: by the places people go, well apart
             var far = new List<(Vector2 p, float d)>();
             for (float x = TownPlan.X0 + 60; x < TownPlan.X1 - 60; x += 64)
@@ -146,6 +148,12 @@ namespace Together.Build
                 tried++;
                 if (Fits(p, R, out float lift, out _)) picked.Add((p, lift));
             }
+            return picked;
+        }
+
+        void Choose()
+        {
+            Sites.Clear(); var watch = System.Diagnostics.Stopwatch.StartNew(); var picked = Picks(out int nearBy, out int tried);
             for (int k = 0; k < picked.Count; k++)
             {
                 var (p, lift) = picked[k];
@@ -162,6 +170,7 @@ namespace Together.Build
 
         void Make()
         {
+            Remember();
             foreach (var s in Sites)
             {
                 var go = Pool.Make(s.id);
@@ -176,8 +185,17 @@ namespace Together.Build
                     Town.Town.One.Plan.places.Add(place); _places.Add(place);
                 }
             }
-            PoolDigger.Dirty();
+            PoolDigger.Dirty(); Together.World.Vistas.CityEdited();      // (the city's gardens make room for them)
         }
+
+        /// <summary>The middle of each (the world's x and z).</summary>
+        public static Vector2[] Rounds => _rounds;
+        static Vector2[] _rounds = new Vector2[0];      // (x, z of each: a new list every time, so that it can be asked from any thread)
+        /// <summary>Does this spot (the world's x and z) lie in one of the island's ponds or on its earth lip? For what grows: no grass there.</summary>
+        public static bool On(float x, float z) { var r = _rounds; for (int i = 0; i < r.Length; i++) { float dx = x - r[i].x, dz = z - r[i].y; if (dx * dx + dz * dz < 49f && _shapes[i].EdgeDistance(Turn(new Vector2(dx, dz), _yaws[i])) > -PoolBuilder.PondLip) return true; } return false; }
+        static PoolSpec[] _shapes = new PoolSpec[0]; static float[] _yaws = new float[0];
+        static Vector2 Turn(Vector2 d, float yaw) { float a = yaw * Mathf.Deg2Rad, c = Mathf.Cos(a), s = Mathf.Sin(a); return new Vector2(d.x * c - d.y * s, d.x * s + d.y * c); }      // (from the world into the pond's own space)
+        static void Remember() { _rounds = new Vector2[0]; _shapes = Sites.Select(s => PoolSpec.Read(s.id)).ToArray(); _yaws = Sites.Select(s => s.yaw).ToArray(); if (_shapes.All(s => s != null && s.Outline.Count > 2)) _rounds = Sites.Select(s => new Vector2(s.at.x, s.at.z)).ToArray(); }
 
         /// <summary>Is this pool one of the island's ponds (not anybody's to change)?</summary>
         public static bool Is(Pool p) => p != null && One != null && One._made.Contains(p.gameObject);

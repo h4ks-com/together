@@ -15,9 +15,14 @@ Shader "Together/Painted"
         _PatternScale ("Pattern size (m)", Float) = 0.14
         _PatternStrength ("Pattern strength", Range(0, 2)) = 1
         _Checker ("Tile checker contrast", Range(0, 0.4)) = 0
+        _Matter ("What it is made of (Matters.cs; 0: by its pattern)", Float) = 0
+        _MatterSize ("Its grain, thread or grit: 1 as in life", Float) = 1
+        _MatterDepth ("How much of it", Range(0, 1.5)) = 1
+        _MatterGloss ("How glossy, times", Range(0, 2)) = 1
+        _CoverLay ("Covering's boards: 1 herringbone, 2 chevron, 3 basket, 4 upright, 5 lying", Float) = 0
         [Toggle] _Cover ("Wall or floor covering (Coverings.cs)", Float) = 0
         _CoverMap ("Covering: R first ink, G second ink, B light and shade", 2D) = "black" {}
-        _CoverSize ("Covering: one repeat in metres (x, y), floor height (z)", Vector) = (1, 1, 0, 0)
+        _CoverSize ("Covering: one repeat in metres (x, y), floor height (z), how far its first ink stands up (w)", Vector) = (1, 1, 0, 0)
         _Ink ("Covering: first ink", Color) = (1, 1, 1, 1)
         _Ink2 ("Covering: second ink", Color) = (1, 1, 1, 1)
         [HDR] _EmissionColor ("Emission", Color) = (0, 0, 0, 0)
@@ -26,6 +31,8 @@ Shader "Together/Painted"
         _Bands ("Painted light bands", Range(0, 1)) = 0.15
         _SelfLight ("Cloth light floor", Range(0, 1)) = 0
         [Toggle] _Soft ("Soft: sinks under weight", Float) = 0
+        [Toggle] _Sway ("The wind moves it, by the corners' alpha (1: stands still)", Float) = 0
+        [Toggle] _Turned ("Part of a house that stands at an angle: patterns run along its own walls", Float) = 0
         _VertexPaint ("Painted by its points (wings somebody designed): 1, its glow in those colours too; 2, the glow its own", Float) = 0
         [Enum(UnityEngine.Rendering.CullMode)] _Cull ("Cull", Float) = 2
         _OffsetF ("Depth offset, slope (paving drawn over the ground it lies on)", Float) = 0
@@ -61,8 +68,15 @@ Shader "Together/Painted"
             half _Bands;
             half _SelfLight;
             half _Soft;
+            half _Sway;
             half _Cull;
             half _VertexPaint;
+            half _Turned;
+            half _Matter;
+            half _MatterSize;
+            half _MatterDepth;
+            half _MatterGloss;
+            half _CoverLay;
         CBUFFER_END
         TEXTURE2D(_BaseMap); SAMPLER(sampler_BaseMap);
         TEXTURE2D(_CoverMap); SAMPLER(sampler_CoverMap);
@@ -70,20 +84,15 @@ Shader "Together/Painted"
         half4 _TgAmbient;       // the mood's flat fill: reaches every surface, so shadows are soft, never black
         // the look on this computer (_TgLook, _TgLook2, _TgCel: World/Looks.cs), all nought in Painted
         #include "Assets/Resources/Shaders/LookCommon.hlsl"
+        #include "Assets/Resources/Shaders/Wind.hlsl"
         half3 tg_lookTint(half3 painted) { return lookShadeTint(painted); }
 
         // The island's air (Town.Air sets it; TownLight.hlsl townAir is the same sum): the further off, the more a thing
         // is lost toward the colour of the distance, thinner up high. The island has always had it; her street and house
         // had none, so from above or far off they stood out from the island as a sharper square. Across a room it is
         // under 1%; with no island (or the map open) the haze is nought and nothing changes.
-        half4 _TgTownFar; float _TgTownHaze;
-        half3 tg_air(half3 c, float3 ws)
-        {
-            if (_TgTownHaze <= 0) return c;
-            float d = distance(_WorldSpaceCameraPos, ws);
-            float low = exp(-max(0, (ws.y + _WorldSpaceCameraPos.y) * 0.5) * 0.004);
-            return lerp(c, _TgTownFar.rgb, (1 - exp(-d * _TgTownHaze * low)) * (0.9 + _TgLook.w));
-        }
+        #include "Assets/Resources/Shaders/Air.hlsl"
+        half3 tg_air(half3 c, float3 ws) { return tgAir(c, ws); }
 
         // Rooms dimmed for a mirror ball (DiscoBall.TickRooms): up to four boxes; min.w = how much the light goes down.
         float4 _TgDimMin[4];
@@ -125,6 +134,14 @@ Shader "Together/Painted"
         // Soft furnishings: up to eight places where something is pressing into a cushion (set by SoftSeats).
         float4 _TgImprints[8];      // xyz = where (world), w = radius
         float4 _TgImprintDepth[8];  // x = how deep right now (metres)
+
+        // What hangs or grows on a model of the land: 1 - alpha is how many metres a point is from where it is held.
+        float3 tg_sway(float3 ws, half held)
+        {
+            if (_Sway < 0.5 || held > 0.996) return ws;
+            float w = 1 - held;
+            return ws + tgWind(ws, w * 0.32, w * 0.10, dot(ws.xz, float2(0.31, 0.23)) - w * 0.25);
+        }
 
         float3 tg_soften(float3 positionWS, inout float3 normalWS)
         {
@@ -188,110 +205,8 @@ Shader "Together/Painted"
             return (a + b) * 0.5;
         }
 
-        half3 tg_albedo(float3 positionWS, float3 normalWS, float2 uv0)
-        {
-            // a painted picture, if the thing has one; it can be recoloured (same light and dark, a new colour)
-            half3 pic = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, uv0).rgb;
-            half ratio = dot(pic, half3(0.2126, 0.7152, 0.0722)) / max(_TexLum, 0.02);
-            half shade = ratio < 1.0 ? pow(max(ratio, 0.0001), 0.8) : 1.0 + (ratio - 1.0) * 0.3;
-            half3 base = _BaseColor.rgb * lerp(pic, _RecolourTo.rgb * shade, _Recolour);
-            float value = lerp(1.0 - _Paint * 1.2, 1.0 + _Paint, tg_brush(positionWS));
-            value = lerp(value, 1.0, _TgCel.w);      // (the anime look: flat colour fields)
-            float2 uv = tg_planar(positionWS, normalWS);
-            float s = _PatternStrength;
-
-            if (_Cover > 0.5)      // a wallpaper, panelling or floor from the builder: a repeating tile of two inks and shading
-            {
-                float2 cuv = uv;
-                if (abs(normalWS.y) < 0.5) cuv.y -= _CoverSize.z;      // up a wall is measured from its floor (rails and panels sit at their heights)
-                half4 m = SAMPLE_TEXTURE2D(_CoverMap, sampler_CoverMap, cuv / _CoverSize.xy);
-                base = lerp(lerp(base, _Ink.rgb, m.r * _Ink.a), _Ink2.rgb, m.g * _Ink2.a);
-                value *= m.b * 2.0;
-            }
-
-            if (_Pattern > 0.5 && _Pattern < 1.5)          // 1: floorboards
-            {
-                float2 q = float2(uv.x / 1.7, uv.y / _PatternScale);
-                float row = floor(q.y);
-                q.x += tg_hash2(float2(row, 3.0)) * 7.0;                       // stagger the end joints
-                float board = tg_hash2(float2(row, floor(q.x)));
-                float seam = smoothstep(0.0, 0.035, frac(q.y)) * smoothstep(1.0, 0.965, frac(q.y));
-                float joint = smoothstep(0.0, 0.004, frac(q.x)) * smoothstep(1.0, 0.996, frac(q.x));
-                float grain = tg_noise(float3(uv.x * 2.2, uv.y * 46.0, row)) - 0.5;
-                value *= (1.0 + (board - 0.5) * 0.16 * s + grain * 0.07 * s) * lerp(1.0 - 0.28 * s, 1.0, seam * joint);
-            }
-            else if (_Pattern > 1.5 && _Pattern < 2.5)     // 2: tiles
-            {
-                float2 q = uv / _PatternScale;
-                float2 f = frac(q);
-                float grout = smoothstep(0.0, 0.04, f.x) * smoothstep(1.0, 0.96, f.x) * smoothstep(0.0, 0.04, f.y) * smoothstep(1.0, 0.96, f.y);
-                float tile = tg_hash2(floor(q));
-                float glaze = smoothstep(0.75, 0.2, f.y) * 0.05;                // lighter toward each tile's top edge
-                float checker = (fmod(abs(floor(q.x) + floor(q.y)), 2.0) - 0.5) * _Checker;
-                value *= (1.0 + (tile - 0.5) * 0.10 * s + glaze * s + checker) * lerp(1.0 - 0.22 * s, 1.0, grout);
-            }
-            else if (_Pattern > 2.5 && _Pattern < 3.5)     // 3: woven fabric
-            {
-                float w = sin(uv.x * 190.0 / _PatternScale) * sin(uv.y * 190.0 / _PatternScale);
-                float slub = tg_noise(float3(uv.x * 9.0, uv.y * 90.0, 0)) - 0.5;
-                value *= 1.0 + w * 0.035 * s + slub * 0.05 * s;
-            }
-            else if (_Pattern > 3.5 && _Pattern < 4.5)     // 4: striped wallpaper with a small dot motif
-            {
-                float q = uv.x / _PatternScale;
-                float stripe = smoothstep(0.46, 0.5, abs(frac(q) - 0.5) * 2.0 * 0.5 + 0.25);
-                float2 d = float2(frac(q + 0.5) - 0.5, frac(uv.y / _PatternScale * 0.5 + floor(q + 0.5) * 0.5) - 0.5);
-                float dot_ = smoothstep(0.09, 0.07, length(d * float2(1.0, 2.0)));
-                value *= 1.0 - stripe * 0.05 * s + dot_ * 0.07 * s;
-            }
-            else if (_Pattern > 5.5 && _Pattern < 6.5)     // 6: brickwork, stretcher bond: courses level and at one height on every wall
-            {
-                // (_PatternScale: one course, brick and joint; a brick is three courses long)
-                float2 q = uv / float2(_PatternScale * 3.0, _PatternScale);
-                float row = floor(q.y);
-                q.x += 0.5 * fmod(abs(row), 2.0);
-                float2 f = frac(q), id = float2(floor(q.x), row), px = fwidth(uv / float2(_PatternScale * 3.0, _PatternScale));
-                const float jx = 0.045, jy = 0.15;                             // the joint's share of a brick's length and of a course
-                float bx = saturate((min(f.x, 1.0 - f.x) - jx * 0.5) / max(px.x, 1e-4) + 0.5);
-                float by = saturate((min(f.y, 1.0 - f.y) - jy * 0.5) / max(px.y, 1e-4) + 0.5);
-                float brick = bx * by;                                         // 1 on a brick, 0 in the joint
-                float fade = saturate(1.6 - max(px.x * 0.5, px.y) * 2.2);      // far off, where a course is less than a pixel, it melts into the wall's color
-                float tone = tg_hash2(id);
-                float vary = (tone - 0.5) * 0.15 - step(0.9, tone) * 0.09;     // every brick its own shade; one in ten fired darker
-                // light from above catches each brick's top edge, and its bottom edge is in its own shade
-                float lit = smoothstep(1.0 - jy * 0.5 - 0.16, 1.0 - jy * 0.5, f.y) * 0.05 - smoothstep(jy * 0.5 + 0.16, jy * 0.5, f.y) * 0.07;
-                half lum = dot(base, half3(0.2126, 0.7152, 0.0722));
-                // painted brick (a pale wall): the joint is the wall's own color in shade; bare brick: pale lime mortar
-                half3 mortar = lerp(lerp(base, half3(0.80, 0.77, 0.70), 0.72), base * half3(0.72, 0.70, 0.71), smoothstep(0.42, 0.62, lum));
-                half3 laid = lerp(mortar, base * (1.0 + (vary + lit) * s), brick);
-                base = lerp(lerp(mortar, base, 0.84), laid, fade);
-            }
-            else if (_Pattern > 6.5 && _Pattern < 7.5)     // 7: roof tiles in courses, by the roof's own measure (uv0: x across in metres, y in courses)
-            {
-                if (abs(uv0.x) + abs(uv0.y) > 1e-5)        // (a flat slab has no courses: it stays plain)
-                {
-                    float row = floor(uv0.y), fy = frac(uv0.y);
-                    float qx = uv0.x / _PatternScale + 0.5 * fmod(abs(row), 2.0);
-                    float fx = frac(qx);
-                    float2 px = float2(fwidth(uv0.x / _PatternScale), fwidth(uv0.y));
-                    float joint = saturate((min(fx, 1.0 - fx) - 0.03) / max(px.x, 1e-4) + 0.5);       // the gap between two tiles of a course
-                    float fade = saturate(1.6 - max(px.x, min(px.y, 1.0)) * 2.2);
-                    float tone = tg_hash2(float2(floor(qx), row));
-                    float vary = (tone - 0.5) * 0.17 + step(0.93, tone) * 0.09 - step(tone, 0.07) * 0.12;   // weathered, a new one, a mossy one
-                    // each tile's lower edge catches the light; its top lies in the shade of the course above; its lower corners are rounded off
-                    float shade = smoothstep(0.5, 1.0, fy) * -0.15 + smoothstep(0.14, 0.0, fy) * 0.06;
-                    float corner = smoothstep(0.10, 0.0, fy) * smoothstep(0.10, 0.03, min(fx, 1.0 - fx)) * 0.2;
-                    value *= lerp(1.0, (1.0 + (vary + shade) * s) * lerp(0.62, 1.0, joint) * (1.0 - corner), fade);
-                }
-            }
-            else if (_Pattern > 4.5)                       // 5: furniture wood grain
-            {
-                float2 g = abs(normalWS.y) < 0.5 ? uv.yx : uv;   // on upright faces the grain runs up the piece
-                float grain = tg_noise(float3(g.x * 3.0, g.y * 60.0, 1.7)) * 0.6 + tg_noise(float3(g.x * 1.2, g.y * 14.0, 4.1)) * 0.4;
-                value *= 1.0 + (smoothstep(0.35, 0.65, grain) - 0.5) * 0.12 * s;
-            }
-            return base * value;
-        }
+        // its color, relief and shine by what it is made of: tg_albedo, tg_relief, tg_shine
+        #include "Assets/Shaders/Matter.hlsl"
         ENDHLSL
 
         Pass
@@ -315,6 +230,7 @@ Shader "Together/Painted"
             #pragma multi_compile _ SHADOWS_SHADOWMASK
             #pragma multi_compile_instancing
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
+            #include "Assets/Resources/Shaders/RoomSun.hlsl"
 
             struct Attributes
             {
@@ -322,6 +238,7 @@ Shader "Together/Painted"
                 float3 normalOS : NORMAL;
                 float2 uv0 : TEXCOORD0;
                 float2 lightmapUV : TEXCOORD1;
+                float4 piece : TEXCOORD3;       // which board or panel of the thing this is (Editor/TogetherPieces.cs)
                 half4 color : COLOR;            // painted-in fold shading from Blender (white where there is none)
                 UNITY_VERTEX_INPUT_INSTANCE_ID
             };
@@ -330,10 +247,12 @@ Shader "Together/Painted"
             {
                 float4 positionCS : SV_POSITION;
                 float3 positionWS : TEXCOORD0;
-                half3 normalWS : TEXCOORD1;
+                centroid half3 normalWS : TEXCOORD1;
                 float2 lightmapUV : TEXCOORD2;
                 float2 uv0 : TEXCOORD3;
-                half4 color : COLOR;
+                float3 inside : TEXCOORD4;
+                float4 piece : TEXCOORD5;
+                centroid half4 color : COLOR;
                 UNITY_VERTEX_INPUT_INSTANCE_ID
                 UNITY_VERTEX_OUTPUT_STEREO
             };
@@ -345,11 +264,12 @@ Shader "Together/Painted"
                 UNITY_TRANSFER_INSTANCE_ID(input, o);
                 UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO(o);
                 float3 nws = TransformObjectToWorldNormal(input.normalOS);
-                o.positionWS = tg_soften(TransformObjectToWorld(input.positionOS.xyz), nws);
+                o.positionWS = tg_sway(tg_soften(TransformObjectToWorld(input.positionOS.xyz), nws), input.color.a);
                 o.positionCS = TransformWorldToHClip(o.positionWS);
                 o.normalWS = nws;
                 o.lightmapUV = input.lightmapUV * unity_LightmapST.xy + unity_LightmapST.zw;
                 o.color = input.color;
+                o.inside = tg_inside(input.positionOS.xyz); o.piece = input.piece;
                 o.uv0 = input.uv0 * _BaseMap_ST.xy + _BaseMap_ST.zw;
                 return o;
             }
@@ -361,14 +281,26 @@ Shader "Together/Painted"
                 return l.color * (l.distanceAttenuation * tgCelReach(nl, l.shadowAttenuation));
             }
 
+            // the light a smooth thing throws back: broad and soft on satin, small on glaze, in the metal's own color on metal. It is held under a measure, so that
+            // nothing small sparkles as one walks by
+            half3 tg_gleam(Light l, half3 n, half3 v, half2 shine, half3 f0)
+            {
+                float3 h = normalize((float3)l.direction + v); float p = exp2(2.0 + shine.x * 6.0);
+                float s = pow(saturate(dot((float3)n, h)), p) * (p + 8.0) * 0.04 * smoothstep(0.02, 0.3, shine.x) * saturate(dot(n, l.direction) * 4.0);
+                return l.color * (l.distanceAttenuation * l.shadowAttenuation) * min(s, 4.0) * f0;
+            }
+
             half4 frag(Varyings input, half facing : VFACE) : SV_Target
             {
                 UNITY_SETUP_INSTANCE_ID(input);
                 UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(input);
                 half3 n = normalize(input.normalWS) * (facing >= 0 ? 1 : -1);
+                tg_at(input.inside, input.piece, input.color.rgb);
                 half3 albedo = tg_albedo(input.positionWS, n, input.uv0);
+                half3 smoothN = n; n = tg_relief(n); half2 shine = tg_shine();
+                half room = tgRoomAt(input.positionWS);
                 if (_VertexPaint > 0.5) albedo *= input.color.rgb;      // (wings somebody designed: each point carries its colour)
-                else albedo *= lerp(tg_lookTint(half3(0.60, 0.50, 0.72)), half3(1, 1, 1), saturate(input.color.r));   // folds and creases, tinted violet
+                else albedo *= tgPaintedOn(input.color.rgb, albedo, room) * tg_foot(input.color.rgb, room);      // folds and creases, light on edges, shade low down
                 float2 screenUV = GetNormalizedScreenSpaceUV(input.positionCS);
 
             #if defined(LIGHTMAP_ON)
@@ -376,18 +308,21 @@ Shader "Together/Painted"
                 half4 shadowMask = SAMPLE_SHADOWMASK(input.lightmapUV);
             #else
                 half3 gi = SampleSH(n);
-                UNITY_BRANCH if (_TgCel.z > 0) gi = lerp(gi, SampleSH(normalize(half3(0, 1, 0) + n * 0.35)), _TgCel.z);      // (the anime look: one flat shade)
+                UNITY_BRANCH if (_TgCel.z > 0) gi = lerp(gi, SampleSH(normalize(half3(0, 1, 0) + n * 0.35)), _TgCel.z * (1.0 - 0.65 * room));      // (the anime look: one flat shade; in a room things keep their roundness)
                 half4 shadowMask = unity_ProbesOcclusion;
             #endif
 
                 float4 shadowCoord = TransformWorldToShadowCoord(input.positionWS);
                 Light mainLight = GetMainLight(shadowCoord, input.positionWS, shadowMask);
+                mainLight.color *= tgCloud(input.positionWS);      // (the clouds' shade goes over it as over the land)
+                mainLight.shadowAttenuation = tgRoomShadow(input.positionWS, mainLight.shadowAttenuation); half inRoom = tgr_in * _TgDaz.w;
                 half3 direct = 0;
                 half3 extra = 0;        // the additional (real-time) lights alone
+                half3 toEye = normalize(_WorldSpaceCameraPos - input.positionWS), f0 = lerp(half3(0.045, 0.045, 0.045), albedo, shine.y), gleam = tg_gleam(mainLight, n, toEye, shine, f0);
             #if defined(LIGHTMAP_ON) && !defined(LIGHTMAP_SHADOW_MIXING) && !defined(SHADOWS_SHADOWMASK)
                 // fully baked lighting: the lightmap already holds every baked light
             #else
-                direct += tg_diffuse(mainLight, n);
+                { half w_ = max(0, _Wrap + _TgLook.x), f_ = saturate((dot(n, mainLight.direction) + w_) / (1.0 + w_)); direct += lerp(tg_diffuse(mainLight, n) * tgTurn(f_, mainLight.shadowAttenuation), mainLight.color * tgRoomSun(f_, mainLight.shadowAttenuation), inRoom); }
             #endif
 
             #if defined(_ADDITIONAL_LIGHTS)
@@ -400,16 +335,18 @@ Shader "Together/Painted"
                 for (uint lightIndex = 0; lightIndex < min(URP_FP_DIRECTIONAL_LIGHTS_COUNT, MAX_VISIBLE_LIGHTS); lightIndex++)
                 {
                     Light l = GetAdditionalLight(lightIndex, input.positionWS, shadowMask);
-                    { half3 add = tg_diffuse(l, n); direct += add; extra += add; }
+                    { half3 add = tg_diffuse(l, n); direct += add; extra += add; gleam += tg_gleam(l, n, toEye, shine, f0); }
                 }
                 #endif
                 LIGHT_LOOP_BEGIN(count)
                     Light l = GetAdditionalLight(lightIndex, input.positionWS, shadowMask);
-                    { half3 add = tg_diffuse(l, n); direct += add; extra += add; }
+                    { half3 add = tg_diffuse(l, n); direct += add; extra += add; gleam += tg_gleam(l, n, toEye, shine, f0); }
                 LIGHT_LOOP_END
             #endif
 
-                half3 light = (gi + _TgAmbient.rgb) * tgCelShade() + direct;
+                tgRoomOpen(input.positionWS, smoothN);
+                half3 light = (gi + lerp(_TgAmbient.rgb, _TgRoomFill.rgb, room) * (1.0 + room * (n.y * 0.14 - 0.02))) * tgCelShade(room) * tgFillFrom(n, room) + tgRoomLight(input.positionWS, n, room) + direct - extra + tgRoomLamps(extra) + tgFire(input.positionWS, n);
+                gleam += tgRoomSheen(input.positionWS, smoothN, toEye, shine.x) * shine.x;
                 // cloth hung at windows has no baked light of its own; the mood gives it a floor so it never goes black
                 light = max(light, _TgClothLight.rgb * _SelfLight);
 
@@ -419,19 +356,30 @@ Shader "Together/Painted"
                 light = lerp(light, light * half3(0.86, 0.80, 1.06), shadeAmount);
                 // whites stay a warm cream instead of clipping
                 light = min(light, half3(1.55, 1.5, 1.42) * (1 + _TgLook.z));
+                float3 toEyes = _WorldSpaceCameraPos - input.positionWS; float away = max(length(toEyes), 0.01);
+                light += tgEdge(smoothN, toEyes / away, mainLight.direction, mainLight.color * mainLight.shadowAttenuation, away);
                 // a mirror ball's room, dimmed so its dots stand out (a cool, dark-violet night rather than plain grey)
                 half dim = tg_dim(input.positionWS);
                 light = lerp(light, light * half3(0.10, 0.08, 0.16), dim) + extra * dim * 0.9;      // (real lights in the room, like the ball's own wash, still shine)
 
-                half3 color = albedo * light;
+                half3 color = albedo * light * (1.0 - 0.45 * shine.y) + min(gleam, 1.6) * (1.0 - 0.8 * dim);
 
             #if defined(_SCREEN_SPACE_OCCLUSION)
                 half ao = SampleAmbientOcclusion(screenUV);
                 ao = smoothstep(0.25, 0.8, ao);                 // tighter, crisper contact shadow, no wide halo
-                color *= lerp(tg_lookTint(_AOTint.rgb), half3(1, 1, 1), ao);
+                half3 deep = tg_lookTint(_AOTint.rgb); deep = lerp(deep, lerp(deep * deep, half3(0.60, 0.46, 0.42), room), _TgDaz.x);      // (the richer light: deeper, and warm in a room)
+                color *= lerp(lerp(deep, half3(1, 1, 1), room * 0.5 * (1.0 - _TgDaz.w)), half3(1, 1, 1), ao);      // (in a room the corners are painted dark already)
             #endif
 
-                color += _EmissionColor.rgb * (abs(_VertexPaint - 1.0) < 0.5 ? input.color.rgb : half3(1, 1, 1));
+                half3 glow = _EmissionColor.rgb * (abs(_VertexPaint - 1.0) < 0.5 ? input.color.rgb : half3(1, 1, 1));
+                // a paper shade with a lamp in it: brightest where one looks straight through to the bulb, deeper and warmer round its edge and in the dips between its
+                // hoops. (The glow alone, the same all over and far over white, made a flat yellow disc of a round lantern.) Unlit, it is as it was
+                UNITY_BRANCH if (abs(_Matter - TGM_PAPER) < 0.5)
+                {
+                    half through = saturate(dot(smoothN, toEye)); through *= through; half lit = saturate(max(glow.r, max(glow.g, glow.b)) * 1.5);
+                    color *= lerp(1.0, lerp(0.45, 0.80, through), lit); glow *= lerp(half3(1, 1, 1), lerp(half3(0.16, 0.12, 0.07), half3(0.42, 0.52, 0.72), through), lit);
+                }
+                color += glow;
                 // a smoke machine's haze: the further away, the more it's lost in a soft glow (darker where the room's dimmed)
                 half haze = tg_haze(input.positionWS);
                 if (haze > 0.001)
@@ -442,7 +390,7 @@ Shader "Together/Painted"
                     color = lerp(color, hazeLit, veil);
                 }
                 color = tg_air(color, input.positionWS);      // (the island's air over distance, as on every island thing)
-                return half4(color, 1);
+                return half4(tgSafe(color), 1);
             }
             ENDHLSL
         }
@@ -466,7 +414,7 @@ Shader "Together/Painted"
             float3 _LightDirection;
             float3 _LightPosition;
 
-            struct Attributes { float4 positionOS : POSITION; float3 normalOS : NORMAL; UNITY_VERTEX_INPUT_INSTANCE_ID };
+            struct Attributes { float4 positionOS : POSITION; float3 normalOS : NORMAL; half4 color : COLOR; UNITY_VERTEX_INPUT_INSTANCE_ID };
             struct Varyings { float4 positionCS : SV_POSITION; };
 
             Varyings vert(Attributes input)
@@ -474,7 +422,7 @@ Shader "Together/Painted"
                 Varyings o;
                 UNITY_SETUP_INSTANCE_ID(input);
                 float3 normalWS = TransformObjectToWorldNormal(input.normalOS);
-                float3 positionWS = tg_soften(TransformObjectToWorld(input.positionOS.xyz), normalWS);
+                float3 positionWS = tg_sway(tg_soften(TransformObjectToWorld(input.positionOS.xyz), normalWS), input.color.a);
             #if _CASTING_PUNCTUAL_LIGHT_SHADOW
                 float3 lightDirectionWS = normalize(_LightPosition - positionWS);
             #else
@@ -508,7 +456,7 @@ Shader "Together/Painted"
             #pragma fragment frag
             #pragma multi_compile_instancing
 
-            struct Attributes { float4 positionOS : POSITION; UNITY_VERTEX_INPUT_INSTANCE_ID };
+            struct Attributes { float4 positionOS : POSITION; half4 color : COLOR; UNITY_VERTEX_INPUT_INSTANCE_ID };
             struct Varyings { float4 positionCS : SV_POSITION; };
 
             Varyings vert(Attributes input)
@@ -516,7 +464,7 @@ Shader "Together/Painted"
                 Varyings o;
                 UNITY_SETUP_INSTANCE_ID(input);
                 float3 nws = float3(0, 1, 0);
-                o.positionCS = TransformWorldToHClip(tg_soften(TransformObjectToWorld(input.positionOS.xyz), nws));
+                o.positionCS = TransformWorldToHClip(tg_sway(tg_soften(TransformObjectToWorld(input.positionOS.xyz), nws), input.color.a));
                 return o;
             }
 
@@ -537,22 +485,46 @@ Shader "Together/Painted"
             #pragma fragment frag
             #pragma multi_compile_instancing
 
-            struct Attributes { float4 positionOS : POSITION; float3 normalOS : NORMAL; UNITY_VERTEX_INPUT_INSTANCE_ID };
-            struct Varyings { float4 positionCS : SV_POSITION; half3 normalWS : TEXCOORD0; };
+            struct Attributes { float4 positionOS : POSITION; float3 normalOS : NORMAL; half4 color : COLOR; UNITY_VERTEX_INPUT_INSTANCE_ID };
+            struct Varyings { float4 positionCS : SV_POSITION; half3 normalWS : TEXCOORD0; float3 positionWS : TEXCOORD1; };
 
             Varyings vert(Attributes input)
             {
                 Varyings o;
                 UNITY_SETUP_INSTANCE_ID(input);
                 float3 nws = TransformObjectToWorldNormal(input.normalOS);
-                o.positionCS = TransformWorldToHClip(tg_soften(TransformObjectToWorld(input.positionOS.xyz), nws));
+                o.positionWS = tg_sway(tg_soften(TransformObjectToWorld(input.positionOS.xyz), nws), input.color.a);
+                o.positionCS = TransformWorldToHClip(o.positionWS);
                 o.normalWS = nws;
                 return o;
             }
 
+            // How smooth it is, for the soft reflections (Resources/Shaders/Reflections.hlsl): 0 dull .. 1 a mirror. The same all over
+            // a surface: no joints or grain in it, which would sparkle. Out of doors boards and paving are dry and all but dull.
+            float _TgGloss;
+            half tg_smooth(float3 ws, half3 n)
+            {
+                half up = smoothstep(0.90, 0.98, n.y), upright = 1.0 - smoothstep(0.05, 0.20, abs(n.y)), s = 0;      // (a roof's slope is neither)
+                if (_Pattern > 0.5 && _Pattern < 1.5) s = 0.55 * up;                                   // floorboards, polished
+                else if (_Pattern > 1.5 && _Pattern < 2.5) s = 0.65 * up + 0.38 * upright;             // tiles, glazed
+                else if (_Pattern > 4.5 && _Pattern < 5.5) s = lerp(0.14, 0.42, up);                   // furniture, varnished: its tops most
+                else if (_Pattern < 0.5 && _Cover > 0.5) s = 0.52 * up;                                // the builder's parquets, marbles and patterned tiles (its carpets are fabric)
+                int matter = (int)(_Matter + 0.5);      // (Matters.cs: what it is made of, by its name)
+                if (matter == TGM_STONE) s *= 0.3;                                                     // unglazed
+                else if (_Pattern < 0.5 && _Cover < 0.5)
+                    s = matter == TGM_WOOD ? lerp(0.14, 0.42, up) : matter == TGM_PAINTEDWOOD ? 0.12 : matter == TGM_GLAZE ? 0.30 : matter == TGM_ENAMEL ? 0.28 : matter == 10 ? 0.45 : matter == 8 || matter == 9 ? 0.20 : 0.0;      // (10 polished, 8 brushed, 9 beaten metal)
+                s = min(s * _MatterGloss, 0.8);
+                if (_Soft + _Sway + _VertexPaint > 0.5 || _SelfLight > 0.01) s = 0;                    // cushions, leaves, cloth
+                s *= saturate(1.0 - 4.0 * max(_EmissionColor.r, max(_EmissionColor.g, _EmissionColor.b)));      // (what glows shows its own light)
+                return s * lerp(0.12, 1.0, tgRoomAt(ws));
+            }
+
             half4 frag(Varyings input, half facing : VFACE) : SV_Target
             {
-                return half4(normalize(input.normalWS) * (facing >= 0 ? 1 : -1), 0);
+                half3 n = normalize(input.normalWS) * (facing >= 0 ? 1 : -1); half smooth_ = 0;
+                half3 bend = fwidth(input.normalWS);      // (what turns within a dot or two, a rim, a knob, a cup far off, would only glint)
+                UNITY_BRANCH if (_TgGloss > 0.001) smooth_ = tg_smooth(input.positionWS, n) * saturate(1.0 - 20.0 * length(bend));
+                return half4(n, -smooth_);      // (less than nought: smooth; more is the ink lines' mark, which nothing here has)
             }
             ENDHLSL
         }

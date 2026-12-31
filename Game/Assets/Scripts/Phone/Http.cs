@@ -230,8 +230,9 @@ namespace Together.Phone
         /// <summary>Called once a frame by the phone (on the main thread).</summary>
         public static void Pump()
         {
-            int n = 0;
-            while (n++ < 200 && Queue.TryDequeue(out var a))
+            // (what the pages ask for in one breath, a shop's fifty pictures, goes over as many frames as it takes: always one, and more while there is time)
+            int n = 0; long until = System.Diagnostics.Stopwatch.GetTimestamp() + System.Diagnostics.Stopwatch.Frequency / 500;
+            while (n++ < 200 && (n == 1 || System.Diagnostics.Stopwatch.GetTimestamp() < until) && Queue.TryDequeue(out var a))
             {
                 try { a(); } catch (Exception e) { Debug.LogException(e); }
             }

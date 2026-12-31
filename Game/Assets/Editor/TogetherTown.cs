@@ -32,13 +32,15 @@ public static class TogetherTown
 
     // ------------------------------------------------------------------ surfaces
 
+    /// <summary>How many surfaces Art/town/skins.js paints.</summary>
+    const int Sheets = 19;
     static void Skins(bool again)
     {
         string from = Path.Combine(Root, "Art/town/skins"); string[] Files(string k) => Directory.Exists(from) ? Directory.GetFiles(from, "*_" + k + ".png").OrderBy(f => f, StringComparer.Ordinal).ToArray() : new string[0];
-        if (Files("a").Length < 14) { Debug.Log("[Together] painting the town's surfaces"); string node = File.Exists(@"C:\Program Files\nodejs\node.exe") ? @"C:\Program Files\nodejs\node.exe" : "node"; using (var p = System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(node, "Art/town/skins.js") { WorkingDirectory = Root, UseShellExecute = false, CreateNoWindow = true })) p.WaitForExit(); }
+        if (Files("a").Length < Sheets) { Debug.Log("[Together] painting the town's surfaces"); string node = File.Exists(@"C:\Program Files\nodejs\node.exe") ? @"C:\Program Files\nodejs\node.exe" : "node"; using (var p = System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(node, "Art/town/skins.js") { WorkingDirectory = Root, UseShellExecute = false, CreateNoWindow = true })) p.WaitForExit(); }
         foreach (var k in new[] { "a", "b" })
         {
-            var f = Files(k); if (f.Length < 14) throw new Exception("the town's surfaces are missing (Art/town/skins.js needs Node)"); string to = $"{Dir}/skins_{k}.asset"; if (!again && File.Exists(to) && f.All(x => File.GetLastWriteTimeUtc(x) < File.GetLastWriteTimeUtc(to))) continue;
+            var f = Files(k); if (f.Length < Sheets) throw new Exception("the town's surfaces are missing (Art/town/skins.js needs Node)"); string to = $"{Dir}/skins_{k}.asset"; if (!again && File.Exists(to) && f.All(x => File.GetLastWriteTimeUtc(x) < File.GetLastWriteTimeUtc(to))) continue;
             Texture2DArray all = null; for (int i = 0; i < f.Length; i++)
             {
                 var t = new Texture2D(4, 4, TextureFormat.RGBA32, true, true); t.LoadImage(File.ReadAllBytes(f[i])); if (t.format != TextureFormat.RGBA32) { var q = new Texture2D(t.width, t.height, TextureFormat.RGBA32, true, true); q.SetPixels32(t.GetPixels32()); q.Apply(true); UnityEngine.Object.DestroyImmediate(t); t = q; }

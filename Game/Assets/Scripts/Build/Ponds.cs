@@ -31,6 +31,7 @@ namespace Together.Build
                 _mud.SetColor("_Ink", new Color(0.30f, 0.26f, 0.19f, 0.55f));
                 _mud.SetColor("_Ink2", new Color(0.56f, 0.50f, 0.38f, 0.5f));
                 _mud.SetVector("_CoverSize", new Vector4(0.7f, 0.7f, 0, 0));
+                _mud.SetFloat("_VertexPaint", 1);      // (dry on the lip, wet, then dark with depth: BedColor)
                 _mud.SetFloat("_Paint", 0.09f); _mud.SetFloat("_PaintScale", 0.9f);
                 return _mud;
             }
@@ -42,6 +43,13 @@ namespace Together.Build
             if (d >= 0) return -s.DepthIn(d);
             float t = Mathf.Clamp01(-d / PondLip);
             return 0.012f + 0.02f * Mathf.Sin(t * Mathf.PI) - 0.012f * (1 - t) * (1 - t);      // (0 at the edge, a low hump, a finger's step down to the grass)
+        }
+
+        /// <summary>How the earth looks there: dry and pale on top of the lip, dark and wet from a hand's breadth over the water down, then mud that goes darker and greener with depth.</summary>
+        static Color BedColor(PoolSpec s, Vector3 p)
+        {
+            float over = p.y - s.Level, mottled = Mathf.PerlinNoise(p.x * 1.7f + 31.3f, p.z * 1.7f + 12.9f) - 0.5f; float wet = Mathf.SmoothStep(0, 1, Mathf.InverseLerp(0.085f, 0.02f, over + mottled * 0.05f)), down = Mathf.SmoothStep(0, 1, Mathf.InverseLerp(0f, 0.75f, -over + mottled * 0.15f));
+            var c = Color.Lerp(Color.white, new Color(0.56f, 0.52f, 0.47f), wet); c = Color.Lerp(c, new Color(0.26f, 0.30f, 0.21f), down); c *= 1 + mottled * 0.25f * wet; c.a = 1; return c;
         }
 
         static int Stable(string s) { unchecked { int h = 23; foreach (char c in s) h = h * 31 + c; return h; } }
@@ -88,6 +96,7 @@ namespace Together.Build
             var bed = new Mesh { name = "pond bed", indexFormat = v.Count > 60000 ? UnityEngine.Rendering.IndexFormat.UInt32 : UnityEngine.Rendering.IndexFormat.UInt16 };
             bed.SetVertices(v); bed.SetTriangles(t, 0);
             bed.SetUVs(0, v.Select(p => new Vector2(p.x + p.y, p.z)).ToList());
+            bed.SetColors(v.Select(p => BedColor(s, p)).ToList());
             bed.RecalculateNormals(); bed.RecalculateTangents(); bed.RecalculateBounds();
             // (should the skin have come out facing down, it is turned over: the first triangle tells)
             if (t.Count >= 3 && Vector3.Cross(v[t[1]] - v[t[0]], v[t[2]] - v[t[0]]).y < 0) { for (int i = 0; i < t.Count; i += 3) { int x = t[i + 1]; t[i + 1] = t[i + 2]; t[i + 2] = x; } bed.SetTriangles(t, 0); bed.RecalculateNormals(); bed.RecalculateTangents(); }
@@ -167,10 +176,10 @@ namespace Together.Build
                 if (Put(root, id, new Vector3(q.x, PondY(s, -outBy) - 0.01f, q.y), R(0, 360), size, true) != null) stones++;
             }
             // ---- pebbles at the water's edge, mostly where the bank is open
-            for (int k = 0; k < Mathf.Clamp(Mathf.RoundToInt(round / 5f), 2, 6); k++)
+            for (int k = 0; k < Mathf.Clamp(Mathf.RoundToInt(round / 1.6f), 5, 16); k++)
             {
-                float at = k < 2 ? beach + R(-beachLong / 2, beachLong / 2) : R(0, round);
-                var (p, n) = Along(at); float inFrom = R(0.1f, 0.3f); var q = p + n * inFrom;
+                float at = k < 3 ? beach + R(-beachLong / 2, beachLong / 2) : R(0, round);
+                var (p, n) = Along(at); float inFrom = R(0.08f, 0.5f); var q = p + n * inFrom;
                 if (s.EdgeDistance(q) < 0.04f) continue;
                 if (Put(root, "pond_pebbles", new Vector3(q.x, PondY(s, s.EdgeDistance(q)) - 0.012f, q.y), R(0, 360), R(0.7f, 1.1f), false) != null) pebbles++;
             }
@@ -235,6 +244,7 @@ namespace Together.Build
 
         void Update()
         {
+            using var tookHere = Hitches.Took("gardens and pools");
             if (dressing == null || _swayRest == null) return;
             var cam = Camera.main; if (cam == null) return;
             float away = (cam.transform.position - transform.position).sqrMagnitude;

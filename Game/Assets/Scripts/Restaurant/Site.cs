@@ -195,7 +195,7 @@ namespace Together.Restaurant
             foreach (var o in Openable.All)
             {
                 if (o == null || !o.gameObject.activeInHierarchy || o.Model == null || !OnLand(o.transform.position)) continue;
-                if (o.Model.Contains("fridge")) fridges.Add(o);
+                if (o.Model.Contains("fridge") || o.Model.Contains("icebox")) fridges.Add(o);
                 else if (o.Model.Contains("pantry") || o.Model.StartsWith("kitchen_")) cupboards.Add(o);
             }
             // the sink and cooker nearest the pass first

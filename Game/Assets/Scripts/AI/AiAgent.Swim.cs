@@ -31,6 +31,7 @@ namespace Together.AI
             if (name == "get_out_of_water")
             {
                 if (!_me.Swimming && !InWater) return "you aren't in the water";
+                if (SeaTown.There && SeaTown.Holds(_me.transform.position)) return await WalkTo(new Target { name = "the beach", kind = "place", point = SeaBeach() }, 2.5f);
                 return await OutOfWater() ? "you climbed out of the water, dripping" : "you couldn't find a way out of the water just then";
             }
             string how = ((string)a["how"] ?? "").ToLowerInvariant();
@@ -141,6 +142,7 @@ namespace Together.AI
         /// <summary>For her picture of things: that she is in the water, what pools there are.</summary>
         string SwimLine()
         {
+            if (_me.Swimming && SeaTown.Where(_me.transform.position) is string down) return $"You are under water, {down}. The red cap on your head lets you breathe down here (walk_to takes you anywhere in the town, or to the beach; get_out_of_water: back to the beach).\n";
             if (AtSea) return (_me.Swimming ? "You are swimming, out of your depth, " : "You are standing in the water, ") + (Quarter(PlanDoc.Plan(_me.transform.position))) + " (swim, get_out_of_water).\n";
             if (SeaNear(60)) return "There is open water near you: you can swim in it.\n";
             if (InWater) return _me.Swimming ? "You are in the swimming pool, out of your depth, treading water (swim, get_out_of_water).\n" : "You are standing in the swimming pool (swim, get_out_of_water).\n";

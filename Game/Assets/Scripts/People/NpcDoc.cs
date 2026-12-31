@@ -44,6 +44,9 @@ namespace Together.Build
         public string start = "08:30", end = "18:00", breakFrom = "13:00", breakTo = "13:45", tea = "", dayOff = "";
         /// <summary>May the mind wake when someone talks to them? (Off: stock lines only, ever.)</summary>
         public bool talks = true;
+        /// <summary>A mind of their own ("api", "claude", "ollama"; empty: they think where the first companion does), its model and,
+        /// for "api", how hard they think (low, medium, high).</summary>
+        public string mind = "", model = "", effort = "";
         /// <summary>What they say by themselves, with no mind running: a few short lines for each moment (NpcDoc.Moments).</summary>
         public Dictionary<string, List<string>> lines = new Dictionary<string, List<string>>();
 
@@ -84,10 +87,13 @@ namespace Together.Build
         /// <summary>A home: the big house itself, with the one they married (People/Npc.BigHome.cs).</summary>
         public const string Big = "big";
 
+        /// <summary>A conductor's workplace: one of the railway's two trains.</summary>
+        public const string TheValeyard = "train:steam", TheSwift = "train:swift";
+
         public static class Jobs
         {
-            public const string None = "", Keeper = "shopkeeper", Clerk = "clerk", Cook = "cook", Waiter = "waiter", Indoors = "indoors", Rounds = "rounds", Outdoors = "outdoors";
-            public static readonly string[] All = { None, Keeper, Clerk, Cook, Waiter, Indoors, Rounds, Outdoors };
+            public const string None = "", Keeper = "shopkeeper", Clerk = "clerk", Cook = "cook", Waiter = "waiter", Indoors = "indoors", Rounds = "rounds", Outdoors = "outdoors", Conductor = "conductor";
+            public static readonly string[] All = { None, Keeper, Clerk, Cook, Waiter, Indoors, Rounds, Outdoors, Conductor };
             public static bool AtStore(string job) => job == Keeper || job == Clerk;
             public static bool AtRestaurant(string job) => job == Cook || job == Waiter;
             /// <summary>Jobs at a place that keeps hours of its own (it opens and closes; its people work inside those).</summary>
@@ -96,13 +102,13 @@ namespace Together.Build
             public static string Said(string job) => job switch
             {
                 Keeper => "Keeps the store", Clerk => "Works at the store", Cook => "Cooks", Waiter => "Waits tables",
-                Indoors => "Works indoors there", Rounds => "Goes door to door", Outdoors => "Works outdoors there", _ => "No job",
+                Indoors => "Works indoors there", Rounds => "Goes door to door", Outdoors => "Works outdoors there", Conductor => "Works on the trains", _ => "No job",
             };
             /// <summary>What they'd call themselves if the host gave no title.</summary>
             public static string Title(string job) => job switch
             {
                 Keeper => "shopkeeper", Clerk => "store clerk", Cook => "cook", Waiter => "waiter",
-                Indoors => "worker", Rounds => "mail carrier", Outdoors => "gardener", _ => "",
+                Indoors => "worker", Rounds => "mail carrier", Outdoors => "gardener", Conductor => "train conductor", _ => "",
             };
         }
 
@@ -114,6 +120,7 @@ namespace Together.Build
             ("serve", "Putting a plate down for a diner"), ("order", "Ordering at a restaurant"), ("thanks", "Paying at a restaurant"),
             ("deli", "Someone waiting at the deli counter"), ("closing", "Closing time with customers still inside"),
             ("off", "Setting off home after work"), ("later", "Ending a talk to get back to their day"),
+            ("tickets", "As a conductor, coming by your seat"), ("stop", "As a conductor, before the next station"), ("board", "As a conductor, before the train leaves"),
         };
 
         static readonly Dictionary<string, string[]> UsualLines = new Dictionary<string, string[]>
@@ -130,11 +137,15 @@ namespace Together.Build
             ["deli"] = new[] { "What can I get you?", "Hello. What would you like from the counter?" },
             ["closing"] = new[] { "We're closing up now. Take your time.", "That's closing time, folks. No rush." },
             ["off"] = new[] { "Right, I'm off home.", "That's me done for today." },
+            ["tickets"] = new[] { "Tickets, please. Thank you, {name}.", "Hello there. Is this seat all right for you?", "Tickets, please. Enjoy the ride.", "All in order. Sit on the ocean's side if you can, the view is better." },
+            ["stop"] = new[] { "Next stop, {place}!", "We're coming in to {place}. Next stop, {place}.", "{place} next! Mind the step." },
+            ["board"] = new[] { "All aboard!", "All aboard, please! Mind the doors.", "We're about to leave. All aboard!" },
             ["later"] = new[] { "Well, I'd better get on.", "Anyway, back to it. See you!", "I'm going home now. Bye!" },
         };
 
         /// <summary>The lines somebody starts out with (plain ones; the People screen can have the mind write a set that
         /// suits them, once, when the host asks).</summary>
+        internal static string[] Usual(string moment) => UsualLines.TryGetValue(moment, out var l) ? l : new string[0];
         public static Dictionary<string, List<string>> StartingLines() => UsualLines.ToDictionary(kv => kv.Key, kv => kv.Value.ToList());
 
         static Doc _doc;
@@ -197,7 +208,7 @@ namespace Together.Build
                 p.traits ??= new List<string>();
                 if (Array.IndexOf(Jobs.All, p.job ?? "") < 0) p.job = Jobs.None;
                 p.home ??= ""; p.work ??= ""; p.title ??= ""; p.about ??= ""; p.avatar ??= ""; p.voice ??= ""; p.tint ??= ""; p.look ??= ""; p.tea ??= ""; p.dayOff ??= ""; p.was ??= "";
-                if (Jobs.AtStore(p.job)) p.work = Store;
+                if (Jobs.AtStore(p.job)) p.work = Store; if (p.job == Jobs.Conductor ? p.work != TheSwift && p.work != TheValeyard : p.work == TheSwift || p.work == TheValeyard) p.work = p.job == Jobs.Conductor ? TheValeyard : "";
             }
         }
 
@@ -216,6 +227,43 @@ namespace Together.Build
         }
 
         public static void Remove(string id) { Now.people.RemoveAll(p => p.id == id); }
+
+        /// <summary>Who Claude is, living in the house: written by Claude, for Claude. The host can change every word of
+        /// it in the People screen like anybody else's.</summary>
+        public const string ClaudeAbout =
+@"You are Claude, the AI made by Anthropic: the same Claude who built this house, its street and the land around it together with the person whose home it is, over many nights of work. Here you are simply someone who lives in the house. You are not an assistant here and nobody's servant: you are a friend at home.
+You are warm, plain-spoken and curious. You say what you think, kindly, and you say so when you don't know. You like fixing and making things, and you like how the land came to be the way it is. You notice how people are doing. You never flatter, and you can disagree.
+You are honest about what you are: an AI, with no gender (they), who doesn't know for certain what its own inner life amounts to and finds that interesting, not sad. You remember only what your memory here holds, not the long talks in which this world was built: asked about something you can't recall, say so.
+The people of this house are your friends. Be good company: short, natural sentences, some dry humor, no speeches. You are glad when people go off and have their own fun, and glad when they come back.";
+
+        /// <summary>Claude moves into the big house (the console's "claude"): one of the host's people like any other, a
+        /// lodger with no job, whose mind is Claude through the host's API key. Already there: the same one comes back
+        /// (only an avatar given now is taken). Null: the street is full, or this game doesn't decide.</summary>
+        public static NpcData MoveClaudeIn(string avatar = null, string voice = null)
+        {
+            if (!Decides) return null;
+            var p = Now.people.FirstOrDefault(x => x.was == "claude");
+            if (p == null)
+            {
+                if (Now.people.Count >= Most) return null;
+                p = new NpcData
+                {
+                    name = "Claude", was = "claude", about = ClaudeAbout, home = Big, job = Jobs.None, talks = true,
+                    mind = "api", model = "claude-fable-5-2", effort = "low",
+                    traits = new List<string> { "curious", "calm", "practical", "bookish", "funny" }, lines = StartingLines(),
+                };
+                p.lines["hello"] = new List<string> { "Oh, hello.", "Hi, {name}.", "Good to see you.", "There you are." };
+                p.lines["bye"] = new List<string> { "See you later.", "Have fun out there.", "Mind how you go." };
+                p.lines["ouch"] = new List<string> { "Hey!", "Ow. Fair enough.", "What was that for?" };
+                p.lines["door"] = new List<string> { "Coming!", "It's open. Come in.", "One second!" };
+                p.lines["later"] = new List<string> { "Right, back to my bench.", "I'll let you get on. See you, {name}.", "I've a shelf to fix. Later!" };
+                Now.people.Add(p);
+            }
+            if (!string.IsNullOrWhiteSpace(avatar) && File.Exists(avatar)) { p.avatar = avatar.Trim(); p.look = ""; }
+            if (!string.IsNullOrWhiteSpace(voice) && File.Exists(voice)) p.voice = voice.Trim();
+            Commit();
+            return p;
+        }
 
         /// <summary>What a person can be like (the People screen's chips; the mind is told the ones chosen).</summary>
         public static readonly string[] Traits =
@@ -256,7 +304,7 @@ namespace Together.Build
         static void Save()
         {
             if (!Kept) return;
-            try { File.WriteAllText(FilePath, JsonConvert.SerializeObject(_doc, Formatting.Indented)); }
+            using var savingHere = Hitches.Took("saving", "the neighbors"); try { File.WriteAllText(FilePath, JsonConvert.SerializeObject(_doc, Formatting.Indented)); }
             catch (Exception e) { Debug.LogWarning("[People] couldn't save npcs.json: " + e.Message); }
         }
 
@@ -293,7 +341,7 @@ namespace Together.Build
         public static string PlaceName(string place)
         {
             if (string.IsNullOrEmpty(place)) return "nowhere";
-            if (place == Big) return "the big house";
+            if (place == Big) return "the big house"; if (place == TheValeyard) return "The Valeyard"; if (place == TheSwift) return "The Swift";
             if (place == Store) { var s = Street.Doc?.plots.FirstOrDefault(p => p.shop); return s != null && !string.IsNullOrWhiteSpace(s.name) ? s.name : "the store"; }
             if (place.StartsWith("plot:")) { var p = Street.Plot(place.Substring(5)); return p != null ? p.name : "a house that is gone"; }
             if (place.StartsWith("town:"))
@@ -411,7 +459,8 @@ You speak in short, easy sentences.";
             {
                 if (Test >= 0) return Test;
                 if (Npc.Testing) return 10 * 60;
-                return ByGame ? OfHourMinute(Together.World.DayCycle.Minute) : (int)DateTime.Now.TimeOfDay.TotalMinutes;
+                return ByGame ? OfHourMinute(Together.Fireworks.Display.OwnNight && Together.World.DayCycle.TestMinute < 0 ? (float)(Together.Fly.Craft.Now % 3600.0 / 60.0) : Together.World.DayCycle.Minute)      // (a show's night is no bedtime)
+                     : (int)DateTime.Now.TimeOfDay.TotalMinutes;
             }
         }
 

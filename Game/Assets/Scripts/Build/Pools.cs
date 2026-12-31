@@ -286,8 +286,8 @@ namespace Together.Build
                 // pond water: green and soft, not seen far into
                 var green = new Color(0.20f, 0.36f, 0.27f);
                 _tint = green * 0.8f; _tint.a = 1;
-                _water = Water.Make(new Color(0.56f, 0.72f, 0.56f), green, 1.5f, 0.16f);
-                _water.SetFloat("_Max", 0.86f);
+                _water = Water.Make(new Color(0.56f, 0.72f, 0.56f), green, 1.1f, 0.13f);
+                _water.SetFloat("_Max", 0.93f);
                 Glow = Color.black; _water.SetColor("_Glow", Glow);
                 transform.Find("Water").GetComponent<MeshRenderer>().sharedMaterial = _water;
                 PoolDigger.Dirty();
@@ -563,7 +563,7 @@ namespace Together.Build
             Street.Changed += () => _dirty = true;
         }
 
-        void LateUpdate() { if (_dirty) { _dirty = false; Dig(); } }
+        void LateUpdate() { using var tookHere = Hitches.Took("gardens and pools"); if (_dirty) { _dirty = false; Dig(); } }
 
         /// <summary>The ground as it is without any pools, then every pool's hole in it.</summary>
         public static void Dig()

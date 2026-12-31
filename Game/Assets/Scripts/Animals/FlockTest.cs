@@ -35,8 +35,8 @@ namespace Together.Animals
             var shapes = new List<string>(); bool shaped = true;
             foreach (var k in Flocks.Kinds)
             {
-                for (int i = 0; i < 12 && !k.Made; i++) { fl.MakeNext(k); yield return null; }
-                var near = fl.ShapeOf(k, 3, false); var far = fl.ShapeOf(k, 3, true); var glide = fl.ShapeOf(k, 0, false); var up = fl.ShapeOf(k, 3, false); var down = fl.ShapeOf(k, 7, false);
+                for (int i = 0; i < 40 && !k.Made; i++) { fl.MakeNext(k); yield return null; }
+                var near = fl.ShapeOf(k, 4, false); var far = fl.ShapeOf(k, 4, true); var glide = fl.ShapeOf(k, 0, false); var up = fl.ShapeOf(k, 4, false); var down = fl.ShapeOf(k, 10, false);
                 bool ok = k.Made && near != null && far != null && near.vertexCount > 200 && far.triangles.Length / 3 >= 16 && near.colors.Length == near.vertexCount && glide != null
                     && up.bounds.max.y - glide.bounds.max.y > 0.1f * glide.bounds.size.x && down.bounds.size.x > glide.bounds.size.x * 0.75f && up.bounds.size.x < glide.bounds.size.x * 0.75f
                     && glide.bounds.size.y < glide.bounds.size.z * 1.1f;      // (wings up are narrower across and taller; and nobody flies standing up: a goose's neck is out in front)

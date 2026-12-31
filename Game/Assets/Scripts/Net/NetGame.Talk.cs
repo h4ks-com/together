@@ -90,6 +90,9 @@ namespace Together.Net
             _speech.Remove(id);
             _captioners.Remove(id);
             _typedVoiceUntil.Remove(id);
+            _partsOf.Remove(id);
+            _heardUntil.Remove(id);
+            _aheadAt.Remove(id);
         }
 
         // ------------------------------------------------------------------ typing
@@ -101,27 +104,18 @@ namespace Together.Net
             if (text.Length == 0) return;
             if (IAmMuted) { Together.UI.Toasts.Say("person", "The host has muted you: nobody can hear or read you just now.", "muted"); return; }
             Say($"{playerName}: {text}");
-            MySpeech()?.Say(text);
-            Spoke?.Invoke((byte)MyId, text, true);
             var a = Accessibility.Instance;
-            if (a != null && a.voiceMyTyping && a.Aloud(text).Length > 0)      // (a voice says the words, not the pictures; Drama 3 acts the faces)
+            bool aloud = a != null && a.voiceMyTyping && a.Aloud(text).Length > 0;
+            if (!aloud) MySpeech()?.Say(text);      // (said aloud, the words float when the voice says them: see SayPart)
+            Spoke?.Invoke((byte)MyId, text, true);
+            if (aloud)      // (a voice says the words, not the pictures; Drama 3 acts the faces)
             {
-                if (Headless)
-                {
-                    // a companion's line can still be taken back until it is spoken
-                    var line = new Unspoken { text = text, id = Guid.NewGuid().ToString("N") };
-                    _unsaid.Add(line);
-                    a.Speak(text, samples => { if (!line.dropped) StartCoroutine(SayWhenReady(line, samples)); }, turn, line.id);
-                    return;
-                }
-                SendAhead(text);
-                a.Speak(text, samples =>
-                {
-                    if (samples == null) { SendChat(text, 0f); Say(a.Status); return; }
-                    foreach (var s in samples) _ttsOut.Enqueue(s);
-                    HearMyself(samples);
-                    SendChat(text, samples.Length / (float)VoiceRate);
-                }, turn);
+                // (a companion's line can still be taken back until it is spoken)
+                var line = new Unspoken { text = text, id = Guid.NewGuid().ToString("N") };
+                _unsaid.Add(line);
+                if (!Headless) SendAhead(text);
+                // a sentence at a time: the first is heard while the next is being made
+                a.SpeakParts(text, (samples, words, i, n) => { if (!line.dropped) StartCoroutine(SayPart(line, samples, words, i, n)); }, turn, line.id);
             }
             else SendChat(text, 0f);
         }
@@ -129,9 +123,35 @@ namespace Together.Net
         const byte MsgAhead = 40;
         readonly Dictionary<byte, List<string>> _ahead = new Dictionary<byte, List<string>>();
 
-        class Unspoken { public string text, id; public bool ready, dropped; }
+        class Unspoken { public string text, id; public bool ready, dropped; public int next; public float at; }
         readonly List<Unspoken> _unsaid = new List<Unspoken>();
         float _holdLinesUntil;
+        Unspoken _speaking;      // the line whose sentences are going out now: no other line cuts in between them
+        /// <summary>(A line whose next sentence hasn't come for a minute and a half is taken for lost: it holds nobody up.)</summary>
+        Unspoken SpeakingNow => _speaking != null && Time.unscaledTime - _speaking.at < 90f ? _speaking : null;
+        readonly Dictionary<byte, float> _heardUntil = new Dictionary<byte, float>();      // whose typed voice is heard here now, and until when
+        readonly Dictionary<byte, float> _aheadAt = new Dictionary<byte, float>();          // when somebody last said what they are about to say
+
+        /// <summary>Is somebody else's typed line still being spoken within earshot, or its voice still being made?</summary>
+        bool OthersStillSaying
+        {
+            get
+            {
+                float now = Time.unscaledTime;
+                foreach (var kv in _heardUntil) if (now < kv.Value) return true;
+                foreach (var kv in _ahead) if (kv.Value.Count > 0 && _aheadAt.TryGetValue(kv.Key, out var at) && now - at < 45f) return true;
+                return false;
+            }
+        }
+
+        /// <summary>Is a typed line still on its way to being heard: this player's own (its voice being made, or going
+        /// out), or somebody's heard here? Whoever answers waits for this to be over: nobody talks into a line that
+        /// is still being said.</summary>
+        public bool StillSaying => _unsaid.Count > 0 || SpeakingNow != null || _ttsOut.Count > 0 || Time.unscaledTime < _hearFreeAt || OthersStillSaying;
+
+        /// <summary>The breath between two sentences of one line, in seconds.</summary>
+        const float Breath = 0.25f;
+        readonly Dictionary<byte, System.Text.StringBuilder> _partsOf = new Dictionary<byte, System.Text.StringBuilder>();      // somebody's line so far, of which more is coming
 
         /// <summary>My lines that nobody has heard yet (their voice is being made, or another line is being spoken).</summary>
         public List<string> Unsaid => _unsaid.ConvertAll(x => x.text);
@@ -151,17 +171,35 @@ namespace Together.Net
             return true;
         }
 
-        System.Collections.IEnumerator SayWhenReady(Unspoken line, float[] samples)
+        /// <summary>One sentence of a line (i of n) has its voice (null: none could be made, and words is all that is
+        /// left of the line). It is said when its turn comes: lines one at a time in the order they were thought of, a
+        /// line's sentences one after another with a breath between, and nothing of another line in between them.</summary>
+        System.Collections.IEnumerator SayPart(Unspoken line, float[] samples, string words, int i, int n)
         {
-            line.ready = true;
-            // one at a time, in the order they were thought of, and not while she is making up her mind about them
-            float since = Time.time;
-            while (!line.dropped && ((Time.time < _holdLinesUntil && Time.time - since < 10f) || _ttsOut.Count > 0 || _unsaid.Find(x => x.ready) != line)) yield return null;
-            if (line.dropped) yield break;
-            _unsaid.Remove(line);
-            if (samples == null) { SendChat(line.text, 0f); Say(Accessibility.Instance != null ? Accessibility.Instance.Status : ""); yield break; }
+            if (i == 0)
+            {
+                line.ready = true;
+                // (and not while a companion is making up her mind about them)
+                float since = Time.time;
+                while (!line.dropped && ((Time.time < _holdLinesUntil && Time.time - since < 10f) || (OthersStillSaying && Time.time - since < 30f) || _ttsOut.Count > 0 || SpeakingNow != null || _unsaid.Find(x => x.ready) != line)) yield return null;
+                if (line.dropped) yield break;
+                _unsaid.Remove(line);
+                _speaking = line;
+            }
+            else while (line.next != i || _ttsOut.Count > 0) yield return null;
+            line.next = i + 1;
+            line.at = Time.unscaledTime;
+            bool last = samples == null || i >= n - 1;
+            if (last && _speaking == line) _speaking = null;
+            byte part = (byte)(n <= 1 ? 0 : last ? 2 : 1);
+            if (samples == null) { MySpeech()?.Say(words); SendChat(words, 0f, part); Say(Accessibility.Instance != null ? Accessibility.Instance.Status : ""); yield break; }
+            int breath = i > 0 ? Mathf.RoundToInt(Breath * VoiceRate) : 0;
+            // my own words float in front of me a word at a time, in step with my voice as I hear it
+            MySpeech()?.SayTimed(words, samples.Length / (float)VoiceRate, false, Mathf.Max(0f, _hearFreeAt - Time.unscaledTime) + breath / (float)VoiceRate);
+            for (int k = 0; k < breath; k++) _ttsOut.Enqueue(0f);
             foreach (var s in samples) _ttsOut.Enqueue(s);
-            SendChat(line.text, samples.Length / (float)VoiceRate);
+            if (!Headless) HearMyself(samples, breath / (float)VoiceRate);
+            SendChat(words, (samples.Length + breath) / (float)VoiceRate, part);
         }
 
         /// <summary>A voice can take many seconds to make. The companions are told what a person typed straight away, so
@@ -185,24 +223,35 @@ namespace Together.Net
             if (level < Together.Media.Hearing.Faint) return true;
             if (!_ahead.TryGetValue(from, out var list)) _ahead[from] = list = new List<string>();
             list.Add(text);
+            _aheadAt[from] = Time.unscaledTime;
             if (list.Count > 8) list.RemoveAt(0);
             Debug.Log($"[Talk] {from} is about to say \"{text}\"; heard here at {level:0.00}");
             AiHeard(from, text, true);
             return true;
         }
 
-        void SendChat(string text, float voicedSeconds)
+        /// <summary>part: 0 a whole line; 1 a sentence of a line with more to come; 2 the last of such a line.</summary>
+        void SendChat(string text, float voicedSeconds, byte part = 0)
         {
             if (!InRoom) return;
             _w.Reset();
             _w.Put(MsgChat);
             _w.Put(text, 300);
             _w.Put(voicedSeconds);
+            _w.Put(part);
             _client.SendToOthers(_w, DeliveryMethod.ReliableOrdered);
         }
 
-        void HearMyself(float[] samples)
+        float _hearFreeAt;      // when what I am hearing of my own voice ends
+
+        void HearMyself(float[] samples, float after = 0f) => StartCoroutine(HearMyselfRoutine(samples, after));
+
+        /// <summary>My own typed voice, as the others get it: one sentence after another, never two at once.</summary>
+        System.Collections.IEnumerator HearMyselfRoutine(float[] samples, float after)
         {
+            float start = Mathf.Max(Time.unscaledTime, _hearFreeAt) + after;
+            _hearFreeAt = start + samples.Length / (float)VoiceRate;
+            while (Time.unscaledTime < start) yield return null;
             if (_ttsHear == null)
             {
                 _ttsHear = gameObject.AddComponent<AudioSource>(); Together.World.DeepEcho.Dry(_ttsHear);
@@ -219,20 +268,42 @@ namespace Together.Net
         {
             string text = r.GetString(300);
             float voiced = r.AvailableBytes >= 4 ? r.GetFloat() : 0f;
+            byte part = r.AvailableBytes >= 1 ? r.GetByte() : (byte)0;      // (a sentence of a line: see SendChat)
             // words go as far as sound does: not heard, not shown; only just heard, shown small
             float level = _players.TryGetValue(from, out var speaker) && speaker != null ? HearingOf(speaker.HeadAnchor.position) : 1f;
+            // on a phone call with them their voice is in my ear, wherever they are: so are their words
+            if (Together.Phone.PhoneHub.Instance != null && _names.TryGetValue(from, out var onPhone) && Together.Phone.PhoneHub.Instance.InCallWith(onPhone)) level = 1f;
             if (level >= Together.Media.Hearing.Faint && !Headless)
             {
                 bool faint = level < Together.Media.Hearing.Clear;
                 Say($"{(_names.TryGetValue(from, out var who) ? who : "Player")}: {text}", faint);
-                SpeechOf(from)?.Say(text, faint);
+                // said aloud: a word at a time, in step with the voice (a later sentence of a line starts with a breath)
+                bool later = part != 0 && _partsOf.TryGetValue(from, out var had) && had.Length > 0;
+                if (voiced > 0) SpeechOf(from)?.SayTimed(text, voiced - (later ? Breath : 0f), faint, later ? Breath : 0f);
+                else SpeechOf(from)?.Say(text, faint);
             }
+            // (heard here until it is over; after a sentence with more to come, a while longer: the next is still being made)
+            if (voiced > 0 && level >= Together.Media.Hearing.Faint) _heardUntil[from] = Time.unscaledTime + voiced + (part == 1 ? 6f : 0.7f);
             if (voiced > 0)      // their voice is about to say this line: don't caption it a second time
                 _typedVoiceUntil[from] = Time.unscaledTime + voiced + 1.5f;
             Debug.Log($"[Talk] {from} typed \"{text}\"{(voiced > 0 ? $" (voiced, {voiced:0.0}s)" : "")}; heard here at {level:0.00}{(level < Together.Media.Hearing.Faint ? " (not heard: not shown)" : level < Together.Media.Hearing.Clear ? " (faint)" : "")}");
-            if (!_ahead.TryGetValue(from, out var known) || !known.Remove(text)) AiHeard(from, text, true);      // (she has it already)
+            // People read and hear a line sentence by sentence; a companion is given it whole, once, with its last one
+            // (answering the first sentence of three would be answering half a thought)
+            if (part != 0)
+            {
+                if (!_partsOf.TryGetValue(from, out var sofar)) _partsOf[from] = sofar = new System.Text.StringBuilder();
+                if (sofar.Length > 0) sofar.Append(' ');
+                sofar.Append(text);
+                if (part == 1) return;
+                text = sofar.ToString();
+                _partsOf.Remove(from);
+            }
+            string plain = OneSpaced(text);
+            if (!_ahead.TryGetValue(from, out var known) || known.RemoveAll(k => OneSpaced(k) == plain) == 0) AiHeard(from, text, true);      // (she has it already)
             Spoke?.Invoke(from, text, true);
         }
+
+        static string OneSpaced(string s) => System.Text.RegularExpressions.Regex.Replace(s ?? "", @"\s+", " ").Trim();
 
         // ------------------------------------------------------------------ voice frames in and out
 

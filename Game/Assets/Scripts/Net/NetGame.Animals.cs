@@ -84,6 +84,12 @@ namespace Together.Net
             // (after them, a bit each: told to make all the noise it can. A game from before this reads the pets and no further)
             int n = Mathf.Min(mine.Count, 40);
             for (int k = 0; k < n; k += 8) { int bits = 0; for (int b = 0; b < 8 && k + b < n; b++) if (mine[k + b].rowdy) bits |= 1 << b; _w.Put((byte)bits); }
+            // (and after those, while I am on a sailing ship: where each is in her own space, in centimeters. A game from before this reads no further)
+            if (Media.Radio.LocalPlayer()?.Aboard is Ships.Ship)
+            {
+                _w.Put((byte)1);
+                for (int i = 0; i < n; i++) { bool on = Pets.ShipPlace(mine[i], out var l); _w.Put(on ? (short)Mathf.RoundToInt(l.x * 100f) : short.MinValue); _w.Put((short)(on ? Mathf.RoundToInt(l.y * 100f) : 0)); _w.Put((short)(on ? Mathf.RoundToInt(l.z * 100f) : 0)); }
+            }
             _client.SendToOthers(_w, DeliveryMethod.Unreliable);
         }
         public void PetHearts(int i)
@@ -139,6 +145,7 @@ namespace Together.Net
                     // (a bit each after them, from a game that sends it: which have been told to make all the noise they can)
                     bool flags = r.AvailableBytes >= (n + 7) / 8;
                     for (int k = 0; k < n; k += 8) { int bits = flags ? r.GetByte() : 0; for (int b = 0; b < 8 && k + b < n; b++) if (pets != null) pets.HeardPetFlags(from, k + b, (bits & (1 << b)) != 0); }
+                    if (flags && r.AvailableBytes >= 1 + n * 6 && r.GetByte() == 1) for (int i = 0; i < n; i++) { short x = r.GetShort(), y = r.GetShort(), z = r.GetShort(); if (pets != null && x != short.MinValue) pets.HeardPetAboard(from, i, new Vector3(x, y, z) / 100f); }
                     break;
                 }
                 case AnPetHearts: { int i = r.GetByte(); if (pets != null) pets.HeardPetHearts(from, i); break; }

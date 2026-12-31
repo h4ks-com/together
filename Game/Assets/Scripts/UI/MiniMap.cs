@@ -70,14 +70,14 @@ namespace Together.UI
             foreach (var d in Seen) Put(v, d.key, MapPaint.XZ(d.at), d.shape, d.colour, d.shape == "paw" || d.shape == "heart" ? size * 1.15f : size, 0, names ? d.name : null);
         }
 
-        public struct Spot { public string name, shape, key; public Vector2 xz; public bool small, far; }
-        static List<Spot> _spots; static int _spotsStamp, _spotsFound = -1;
+        public struct Spot { public string name, shape, key; public Vector2 xz; public bool small, far; public float lift; }
+        static List<Spot> _spots; static int _spotsStamp, _spotsFound = -1, _spotsShips;
         /// <summary>The places with names: home, the stores of the street, the island's quarters, squares, stops and landings.</summary>
         public static List<Spot> Spots
         {
             get
             {
-                if (_spots != null && _spotsStamp == MapPictures.Stamp && _spotsFound == Together.World.Finds.Version) return _spots; _spotsFound = Together.World.Finds.Version;
+                if (_spots != null && _spotsStamp == MapPictures.Stamp && _spotsFound == Together.World.Finds.Version && _spotsShips == Together.Ships.ShipPhone.Stamp) return _spots; _spotsFound = Together.World.Finds.Version; _spotsShips = Together.Ships.ShipPhone.Stamp;
                 var l = new List<Spot>(); _spotsStamp = MapPictures.Stamp;
                 var h = StreetDoc.Home; l.Add(new Spot { name = "Home", shape = "home", xz = MapPaint.XZ(new Vector2((h.x0 + h.x1) / 2, (h.y0 + h.y1) / 2)) });
                 if (Street.Doc != null) foreach (var p in Street.Doc.plots) if (p.shop) l.Add(new Spot { name = string.IsNullOrWhiteSpace(p.name) || p.name == "Plot" ? "The supermarket" : p.name, shape = "coin", xz = MapPaint.XZ(p.Centre) });
@@ -89,7 +89,9 @@ namespace Together.UI
                         l.Add(new Spot { name = Cap(q.name), shape = small ? "stop" : "dot", xz = MapPaint.XZ(q.at), small = small });
                     }
                 // (the big land: only what I have found)
-                foreach (var f in Together.World.Finds.Found) if (f.kind == Together.World.Finds.Kind.Station) l.Add(new Spot { name = Cap(f.name), shape = "station", xz = new Vector2(f.at.x, f.at.z), far = true, small = true }); else l.Add(new Spot { name = Cap(f.name), shape = f.kind == Together.World.Finds.Kind.Top ? "diamond" : f.kind == Together.World.Finds.Kind.Seat ? "star" : "dot", xz = new Vector2(f.at.x, f.at.z), far = true, small = f.kind == Together.World.Finds.Kind.Shrine || f.kind == Together.World.Finds.Kind.Stone });
+                foreach (var f in Together.World.Finds.Found) if (f.kind == Together.World.Finds.Kind.Station) l.Add(new Spot { name = Cap(f.name), shape = "station", xz = new Vector2(f.at.x, f.at.z), far = true, small = true }); else if (f.name == Together.World.SkyTown.Name) l.Add(new Spot { name = f.name, shape = "cloud", xz = new Vector2(f.at.x, f.at.z), far = true, lift = 50 }); else if (f.name == Together.World.SeaTown.Name) l.Add(new Spot { name = f.name, shape = "shell", xz = new Vector2(f.at.x, f.at.z), far = true });      // (right over a mountain, whose own name stands under it)
+                    else l.Add(new Spot { name = Cap(f.name), shape = f.kind == Together.World.Finds.Kind.Top ? "diamond" : f.kind == Together.World.Finds.Kind.Seat ? "star" : "dot", xz = new Vector2(f.at.x, f.at.z), far = true, small = f.kind == Together.World.Finds.Kind.Shrine || f.kind == Together.World.Finds.Kind.Stone });
+                foreach (var d in Together.Ships.ShipPhone.Marked) l.Add(new Spot { name = d.name, shape = "anchor", xz = new Vector2(d.Shop.x, d.Shop.z), far = d.kind != "town" });
                 for (int i = 0; i < l.Count; i++) { var q = l[i]; q.key = "sp" + i; l[i] = q; }
                 return _spots = l;
             }
@@ -106,6 +108,7 @@ namespace Together.UI
                 if (names && !home && !s.far && v.zoom < 0.16f) continue;         // (and from farther still, with the whole land in view, only the lands themselves)
                 if (home) Put(v, s.key, s.xz, s.shape, MapPaint.Mine, names ? 26 : 22, 0, names ? s.name : null);
                 else if (s.shape == "station") Put(v, s.key, s.xz, s.shape, MapPaint.Below, names ? 24 : 20, 0, names ? s.name : null);
+                else if (s.lift > 0) Put(v, s.key, s.xz, s.shape, Color.white, names ? 26 : 20, 0, names ? s.name : null, false, names ? s.lift : 0);
                 else v.Put(s.key, s.xz, s.shape, s.small ? MapMarks.Rim : (Color)MapPaint.Edge, s.small ? 13 : 12, 0, names ? s.name : null, false, s.small ? 17 : 20);
             }
         }
@@ -146,7 +149,7 @@ namespace Together.UI
     }
 
     /// <summary>
-    /// The small map at the bottom left of the screen (her ask of 2026-12-24: "a nice GTA style small map on the left
+    /// The small map at the bottom left of the screen (asked for on 2026-12-24: "a nice GTA style small map on the left
     /// bottom", "not phone map ... a proper on-screen HUD style minimap", "it should also show NPCs"). It shows the
     /// ground round you, everybody whose name you may see, your waypoints and the way to the newest. It draws back as
     /// you go faster. Settings: turns with you / north stays up / off, and round or a rounded rectangle.
@@ -175,11 +178,12 @@ namespace Together.UI
         /// <summary>How far the chat is lifted to stand over the minimap (in the chat's own units: 720 to the screen's height).</summary>
         public static float ChatLift => _it != null && _it._shown ? (_it._frame.sizeDelta.y + 26f + 46f + (_it._giftSaid.Length > 0 && _it.Says.Length > 0 ? 46f : 0f)) * 720f / 1080f : 0f;
 
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)] static void AheadOfBoot() => Together.GameScene.WhenIn(Boot);
         static void Boot()
         {
             if (NetGame.Headless || _it != null) return;
             var go = new GameObject("Map"); DontDestroyOnLoad(go); _it = go.AddComponent<MiniMap>();
+            ToastArt.Ahead("disc", "arrow", "heart", "diamond", "paw", "station", "pin", "home", "coin", "stop", "dot", "cloud", "star", "anchor");
         }
 
         Canvas _canvas; RectTransform _frame, _north; Image _frameImg; MapView _mini; Look.Line _under, _gift; string _giftSaid = ""; float _giftNext; bool _shown, _round;
@@ -233,7 +237,8 @@ namespace Together.UI
 
         static bool Busy => (MainMenu.Instance != null && MainMenu.Instance.IsOpen) || BuildMode.Active || InventoryMenu.IsOpen || PeopleScreen.IsOpen || LoadingScreen.Up || FramePicker.IsOpen;
 
-        void Update()
+        void Update() { using (Hitches.Took("map on the screen")) Every(); }
+        void Every()
         {
             if (!Wanted) return;
             var me = Together.Media.Radio.LocalPlayer(); var town = Together.Town.Town.One;
@@ -370,8 +375,10 @@ namespace Together.UI
         public static bool IsOpen => _open != null || Time.frameCount - _shut <= 1;
         public static BigMap Now => _open;
 
-        FirstPersonController _me; MapView _v; RectTransform _content, _mapBox; Canvas _canvas; int _born; string _listed; float _tailsAt; Text _where; Look.Line _hint;
-        readonly List<(Text t, Func<string> says)> _tails = new List<(Text, Func<string>)>();
+        FirstPersonController _me; MapView _v; RectTransform _content, _mapBox; Canvas _canvas; int _born; string _listed; float _tailsAt, _lookedAt; Text _where; Look.Line _hint;
+        // a line of the list: known at once, made when it is to be seen (the whole land has more places than a frame can make lines for)
+        class Item { public string key, head, icon, name, said; public Color tint; public Func<string> tail; public Action click; public List<(string word, Action act)> acts; public float y, tall, right, x; public RectTransform rt; public Text far, words; }
+        List<Item> _items = new List<Item>();
         public MapView View => _v;
         /// <summary>For checking: the names down the left, in order.</summary>
         public readonly List<string> Rows = new List<string>();
@@ -453,14 +460,15 @@ namespace Together.UI
             Waypoints.OnSpot(new Vector3(xz.x, h, xz.y));
         }
 
-        void Update()
+        void Update() { using (Hitches.Took("map on the screen")) Every(); }
+        void Every()
         {
-            var kb = Keyboard.current;
+            var kb = Together.Console.HasKeys ? null : Keyboard.current;      // (while something is typed in the console its letters are not the map's)
             if (kb != null && Time.frameCount > _born + 1 && (kb.escapeKey.wasPressedThisFrame || Controls.DownAlways("map"))) { Close(); return; }
             if (_me == null) { Close(); return; }
             var pos = _me.transform.position; float dt = Time.unscaledDeltaTime;
             if (kb != null && kb.spaceKey.wasPressedThisFrame) LookAt(MapPaint.XZ(pos));
-            var push = new Vector2((Controls.HeldEvenInMenu("right") ? 1 : 0) - (Controls.HeldEvenInMenu("left") ? 1 : 0), (Controls.HeldEvenInMenu("forward") ? 1 : 0) - (Controls.HeldEvenInMenu("back") ? 1 : 0));
+            var push = Together.Console.HasKeys ? Vector2.zero : new Vector2((Controls.HeldEvenInMenu("right") ? 1 : 0) - (Controls.HeldEvenInMenu("left") ? 1 : 0), (Controls.HeldEvenInMenu("forward") ? 1 : 0) - (Controls.HeldEvenInMenu("back") ? 1 : 0));
             if (push != Vector2.zero) { _v.centre += push.normalized * (620f / _v.zoom) * dt; Clamp(); }
             if (_v.zoom < Least) _v.zoom = Least;
             var cam = Camera.main; float yaw = cam != null ? cam.transform.eulerAngles.y : _me.transform.eulerAngles.y;
@@ -481,17 +489,21 @@ namespace Together.UI
         void Fill()
         {
             var pos = _me.transform.position; var net = NetGame.Instance;
+            if (_listed != null && Time.unscaledTime - _lookedAt < 0.1f) { Lines(false); return; } _lookedAt = Time.unscaledTime;
             string now = string.Join(",", Waypoints.All.Select(w => w.Key + (w.quiet ? "q" : ""))) + "|" + string.Join(",", MapMarks.Seen.Select(d => d.key + (Waypoints.Of(d.t) != null ? "*" : ""))) + "|" + MapMarks.Spots.Count + "|" + (net != null && net.InRoom);
             if (now == _listed)
             {
-                if (Time.unscaledTime - _tailsAt > 0.5f) { _tailsAt = Time.unscaledTime; foreach (var (t, says) in _tails) { if (t == null) continue; string s = says(); if (t.text != s) t.text = s; } }
-                return;
+                if (Time.unscaledTime - _tailsAt > 0.5f) { _tailsAt = Time.unscaledTime; foreach (var i in _items) if (i.far != null && InView(i, 60f)) Tail(i); }
+                Lines(false); return;
             }
-            var m = Mouse.current; if (_listed != null && m != null && m.leftButton.isPressed) return;      // (not from under a click)
-            _listed = now; _tails.Clear(); Rows.Clear();
-            foreach (Transform c in _content) Destroy(c.gameObject);
+            var m = Mouse.current; if (_listed != null && m != null && m.leftButton.isPressed) { Lines(false); return; }      // (not from under a click)
+            bool first = _items.Count == 0; _listed = now; Rows.Clear(); var had = new Dictionary<string, Item>(); foreach (var i in _items) had[i.key] = i; _items = new List<Item>();
+            string room = net != null && net.InRoom ? "r" : ""; var used = new HashSet<string>();
+            // (a line that says and does the same as one there already is that one, moved)
+            void Add(ref float at, Item i, float step) { while (!used.Add(i.key)) i.key += "+"; if (had.TryGetValue(i.key, out var old)) { had.Remove(i.key); i = old; } i.y = at; i.tall = step; if (i.rt != null) i.rt.anchoredPosition = new Vector2(i.rt.anchoredPosition.x, -at - (i.head != null ? 6 : 0)); _items.Add(i); at += step; }
+            void Row(ref float at, string key, string icon, Color tint, string name, Func<string> tail, Action click, List<(string, Action)> acts) { Rows.Add(name); Add(ref at, new Item { key = key + "|" + name + "|" + icon + "|" + tint, icon = icon, tint = tint, name = name, tail = tail, click = click, acts = acts }, 48); }
             float y = 0;
-            void Head(string words) { var t = Look.Words(_content, "Head", 19, Look.Faint, TextAnchor.MiddleLeft); t.text = words; Top(t.rectTransform, 8, y + 6, 380, 26); y += 36; }
+            void Head(string words) => Add(ref y, new Item { key = "h|" + words, head = words }, 36);
             if (Waypoints.All.Count > 0)
             {
                 Head("WAYPOINTS");
@@ -500,26 +512,48 @@ namespace Together.UI
                     var wp = w; var acts = new List<(string, Action)>();
                     if (!wp.quiet && net != null && net.InRoom) acts.Add(("Share", () => Waypoints.Share(wp)));
                     acts.Add(("Remove", () => Waypoints.Remove(wp)));
-                    Row(ref y, "pin", wp.colour, Cap(wp.name) + (wp.from != null ? " (from " + wp.from + ")" : ""), () => wp.quiet ? "quiet: " + wp.why : Units.Distance(Waypoints.Far(wp, _me.transform.position)), wp.quiet ? (Action)null : () => LookAt(MapPaint.XZ(wp.spot)), acts);
+                    Row(ref y, "w" + room + (wp.quiet ? "q" : "") + System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(wp), "pin", wp.colour, Cap(wp.name) + (wp.from != null ? " (from " + wp.from + ")" : ""), () => wp.quiet ? "quiet: " + wp.why : Units.Distance(Waypoints.Far(wp, _me.transform.position)), wp.quiet ? (Action)null : () => LookAt(MapPaint.XZ(wp.spot)), acts);
                 }
-                Row(ref y, null, Color.clear, "Clear them all", () => "", () => Waypoints.Clear(), null); y += 10;
+                Row(ref y, "clear", null, Color.clear, "Clear them all", () => "", () => Waypoints.Clear(), null); y += 10;
             }
             Head("PEOPLE");
-            if (MapMarks.Seen.Count == 0) { var t = Look.Words(_content, "Nobody", 20, Look.Ink, TextAnchor.MiddleLeft); t.text = "Nobody else is on the map just now."; Top(t.rectTransform, 10, y, 390, 30); y += 40; }
+            if (MapMarks.Seen.Count == 0) Add(ref y, new Item { key = "nobody", name = "Nobody else is on the map just now." }, 40);
             foreach (var d0 in MapMarks.Seen.OrderBy(d => (d.at - pos).sqrMagnitude))
             {
                 var d = d0; bool marked = Waypoints.Of(d.t) != null;
-                Row(ref y, d.shape, d.colour, d.name, () => d.t != null ? Units.Distance((d.t.position - _me.transform.position).magnitude) : "", () => { if (d.t != null) LookAt(MapPaint.XZ(d.t.position)); },
+                Row(ref y, "p" + (marked ? "*" : "") + d.key + (d.t != null ? d.t.GetInstanceID() : 0), d.shape, d.colour, d.name, () => d.t != null ? Units.Distance((d.t.position - _me.transform.position).magnitude) : "", () => { if (d.t != null) LookAt(MapPaint.XZ(d.t.position)); },
                     new List<(string, Action)> { (marked ? "Unmark" : "Mark", () => { var had = Waypoints.Of(d.t); if (had != null) Waypoints.Remove(had); else Waypoints.On(d.t, d.name, d.person); }) });
             }
             y += 10; Head("PLACES");
             foreach (var s0 in MapMarks.Spots.OrderBy(s => s.shape == "home" ? 0 : s.small ? 2 : 1).ThenBy(s => s.name))
             {
                 var s = s0;
-                Row(ref y, s.shape, s.shape == "home" ? (Color)MapPaint.Mine : Look.Ink, s.name, () => Units.Distance((MapPaint.XZ(_me.transform.position) - s.xz).magnitude), () => LookAt(s.xz),
+                Row(ref y, "s" + s.xz.x + "," + s.xz.y, s.shape, s.shape == "home" ? (Color)MapPaint.Mine : Look.Ink, s.name, () => Units.Distance((MapPaint.XZ(_me.transform.position) - s.xz).magnitude), () => LookAt(s.xz),
                     new List<(string, Action)> { ("Mark", () => { var land = Together.Town.Town.One.Land; Waypoints.OnSpot(new Vector3(s.xz.x, Mathf.Max(land.At(new Vector2(-s.xz.x, -s.xz.y)), TownPlan.Sea), s.xz.y), s.name); }) });
             }
             _content.sizeDelta = new Vector2(0, y + 8);
+            Lines(!first); foreach (var i in had.Values) if (i.rt != null) Destroy(i.rt.gameObject);      // (what comes new in sight is there before what it stands for goes: no gap to see)
+        }
+
+        bool InView(Item i, float more)
+        {
+            float top = _content.anchoredPosition.y, h = Mathf.Max(((RectTransform)_content.parent).rect.height, 100f); return i.y + i.tall > top - more && i.y < top + h + more;
+        }
+        /// <summary>Makes the lines that are to be seen: from the top, two milliseconds a frame (atOnce: all of them now), then those just outside.</summary>
+        void Lines(bool atOnce)
+        {
+            long until = System.Diagnostics.Stopwatch.GetTimestamp() + System.Diagnostics.Stopwatch.Frequency / 500;
+            for (int pass = 0; pass < 2; pass++)
+                foreach (var i in _items)
+                {
+                    if (i.rt != null || !InView(i, pass == 0 ? 0f : 400f)) continue;
+                    MakeLine(i); if (!(atOnce && pass == 0) && System.Diagnostics.Stopwatch.GetTimestamp() > until) return;
+                }
+        }
+        void Tail(Item i)
+        {
+            string s = i.tail(); if (s == i.said) return; bool other = i.said == null || i.said.Length != s.Length; i.said = s; i.far.text = s;
+            if (other) i.words.rectTransform.offsetMax = new Vector2(-i.right - Mathf.Min(150f, i.far.preferredWidth + 6f) - 10, -4);
         }
         static string Cap(string s) => string.IsNullOrEmpty(s) ? s : char.ToUpperInvariant(s[0]) + s.Substring(1);
 
@@ -529,28 +563,29 @@ namespace Together.UI
             var h = img.gameObject.AddComponent<MapHover>(); h.g = img; h.rest = rest; h.hot = Look.Hot;
         }
 
-        void Row(ref float y, string icon, Color tint, string name, Func<string> tail, Action click, List<(string word, Action act)> acts)
+        void MakeLine(Item i)
         {
-            Rows.Add(name);
-            var p = Look.Panel(_content, "Row", Look.Row); var r = p.rectTransform; r.anchorMin = new Vector2(0, 1); r.anchorMax = new Vector2(1, 1); r.pivot = new Vector2(0.5f, 1); r.anchoredPosition = new Vector2(0, -y); r.sizeDelta = new Vector2(0, 44);
-            if (click != null) Press(p, Look.Row, click);
-            float x = 12;
-            if (icon != null) { var im = new GameObject("Mark", typeof(RectTransform)).AddComponent<Image>(); im.transform.SetParent(r, false); im.sprite = ToastArt.Get(icon); im.color = tint; im.raycastTarget = false; Top(im.rectTransform, 11, 10, 24, 24); x = 44; }
+            if (i.head != null) { var t = Look.Words(_content, "Head", 19, Look.Faint, TextAnchor.MiddleLeft); t.text = i.head; Top(t.rectTransform, 8, i.y + 6, 380, 26); i.rt = t.rectTransform; return; }
+            if (i.tail == null) { var t = Look.Words(_content, "Nobody", 20, Look.Ink, TextAnchor.MiddleLeft); t.text = i.name; Top(t.rectTransform, 10, i.y, 390, 30); i.rt = t.rectTransform; return; }
+            var p = Look.Panel(_content, "Row", Look.Row); var r = i.rt = p.rectTransform; r.anchorMin = new Vector2(0, 1); r.anchorMax = new Vector2(1, 1); r.pivot = new Vector2(0.5f, 1); r.anchoredPosition = new Vector2(0, -i.y); r.sizeDelta = new Vector2(0, 44);
+            if (i.click != null) Press(p, Look.Row, i.click);
+            i.x = 12;
+            if (i.icon != null) { var im = new GameObject("Mark", typeof(RectTransform)).AddComponent<Image>(); im.transform.SetParent(r, false); im.sprite = ToastArt.Get(i.icon); im.color = i.tint; im.raycastTarget = false; Top(im.rectTransform, 11, 10, 24, 24); i.x = 44; }
             float right = 6;
-            if (acts != null)
-                for (int i = acts.Count - 1; i >= 0; i--)
+            if (i.acts != null)
+                for (int k = i.acts.Count - 1; k >= 0; k--)
                 {
-                    var (word, act) = acts[i]; float w = 26 + word.Length * 11.5f;
+                    var (word, act) = i.acts[k]; float w = 26 + word.Length * 11.5f;
                     var bp = Look.Panel(r, word, Look.Tile); var br = bp.rectTransform; br.anchorMin = br.anchorMax = new Vector2(1, 0.5f); br.pivot = new Vector2(1, 0.5f); br.anchoredPosition = new Vector2(-right, 0); br.sizeDelta = new Vector2(w, 34);
                     var bt = Look.Words(br, "Word", 19, Look.Bright); bt.text = word; bt.rectTransform.anchorMin = Vector2.zero; bt.rectTransform.anchorMax = Vector2.one; bt.rectTransform.offsetMin = bt.rectTransform.offsetMax = Vector2.zero;
                     Press(bp, Look.Tile, act); right += w + 6;
                 }
-            var tt = Look.Words(r, "Far", 19, Look.Faint, TextAnchor.MiddleRight); tt.rectTransform.anchorMin = tt.rectTransform.anchorMax = new Vector2(1, 0.5f); tt.rectTransform.pivot = new Vector2(1, 0.5f); tt.rectTransform.anchoredPosition = new Vector2(-right - 4, 0); tt.rectTransform.sizeDelta = new Vector2(150, 30);
-            tt.horizontalOverflow = HorizontalWrapMode.Overflow; tt.text = tail(); _tails.Add((tt, tail));
-            float tw = Mathf.Min(150f, tt.preferredWidth + 6f);
-            var nt = Look.Words(r, "Name", 21, Look.Bright, TextAnchor.MiddleLeft); nt.text = name; nt.horizontalOverflow = HorizontalWrapMode.Wrap; nt.verticalOverflow = VerticalWrapMode.Truncate;
-            nt.rectTransform.anchorMin = new Vector2(0, 0); nt.rectTransform.anchorMax = new Vector2(1, 1); nt.rectTransform.offsetMin = new Vector2(x, 4); nt.rectTransform.offsetMax = new Vector2(-right - tw - 10, -4); nt.resizeTextForBestFit = true; nt.resizeTextMinSize = 14; nt.resizeTextMaxSize = 21;
-            y += 48;
+            i.right = right;
+            var tt = i.far = Look.Words(r, "Far", 19, Look.Faint, TextAnchor.MiddleRight); tt.rectTransform.anchorMin = tt.rectTransform.anchorMax = new Vector2(1, 0.5f); tt.rectTransform.pivot = new Vector2(1, 0.5f); tt.rectTransform.anchoredPosition = new Vector2(-right - 4, 0); tt.rectTransform.sizeDelta = new Vector2(150, 30);
+            tt.horizontalOverflow = HorizontalWrapMode.Overflow;
+            var nt = i.words = Look.Words(r, "Name", 21, Look.Bright, TextAnchor.MiddleLeft); nt.text = i.name; nt.horizontalOverflow = HorizontalWrapMode.Wrap; nt.verticalOverflow = VerticalWrapMode.Truncate;
+            nt.rectTransform.anchorMin = new Vector2(0, 0); nt.rectTransform.anchorMax = new Vector2(1, 1); nt.rectTransform.offsetMin = new Vector2(i.x, 4); nt.resizeTextForBestFit = true; nt.resizeTextMinSize = 14; nt.resizeTextMaxSize = 21;
+            i.said = null; Tail(i);
         }
 
         void Close()

@@ -35,6 +35,7 @@ namespace Together.AI
                 if (((string)a["at"] ?? "").Trim().Length > 0 && _me.Aboard is Together.Town.Round) return GetOffAt((string)a["at"]);
                 if (_me.Aboard is Together.Town.Round && _me.Aboard.NotOff() != null) return GetOffAt("next");
                 _offAt = -1;
+                if (_me.Aboard is Together.Ships.Ship offShip) await ShipToGangway(offShip); if (_me.Aboard == null) return "you are off her";
                 string was = _me.Aboard.label;
                 if (!_me.Disembark(out var why)) return why;
                 _yaw = _me.Yaw; _helmHigh = -1;
@@ -74,6 +75,7 @@ namespace Together.AI
 
         async Task<string> GetAboard(Craft c)
         {
+            if (c is Together.Ships.Ship toShip) return await ShipAboard(toShip);
             var keep = _follow;
             var (one, none) = await WaitForOne(c); if (one == null) return none; c = one;
             if (!(c is Together.Town.WheelCabin) && FlatTo(c, _me.transform.position) > 3.2f)
@@ -81,7 +83,7 @@ namespace Together.AI
                 var went = await WalkTo(new Target { name = "the " + c.label, kind = "thing", transform = c.transform, point = Grounded(c.transform.position), col = c.GetComponentInChildren<Collider>() }, 2.2f);
                 if (!went.StartsWith("you are")) return went;
             }
-            string no = c.NotIn(); if (no != null) return no;
+            string no = c.Wait(); if (no != null) return no;
             if (_me.Seated) _me.StandUp();
             if (!_me.Board(c, c.helmFirst && !c.Steered ? c.HelmSpot : c.First(_me.transform.position))) return $"you couldn't get into the {c.label}";
             _follow = keep; _helmHigh = -1;
@@ -91,16 +93,17 @@ namespace Together.AI
         /// <summary>Each frame: at the burner, what it takes to get where she said. True while she is aboard.</summary>
         bool CraftSteer()
         {
-            var c = _me.Aboard; if (c == null) return false;
+            var c = _me.Aboard; if (c == null) return false; if (c is Together.Ships.Ship outShip && ShipOut(outShip)) return true;
             if (_corners != null)      // (told to walk somewhere: out first, if that can be)
             {
                 if (!_me.Disembark(out var why)) { Finish(why + " You are still in the " + c.label); return true; }
                 return false;
             }
             _me.aiMove = Vector3.zero; _me.aiHelm = Vector3.zero;
-            if (c is Together.Town.Round rd) RoundTick(rd); if (_me.aiMove != Vector3.zero) return true;
+            if (c is Together.Ships.Ship helmShip) ShipHelm(helmShip); if (c is Together.Town.Round rd) RoundTick(rd); if (_me.aiMove != Vector3.zero) return true;
+            if (c is Together.Ships.Ship gunShip && GunnerSteps(gunShip)) return true;
             if (!_me.AtHelm || _me.Aboard == null) return true;
-            if (!(c is Balloon)) SteerTick(c);
+            if (!(c is Balloon) && !(c is Together.Ships.Ship)) SteerTick(c);
             if (c is Balloon b)
             {
                 if (_helmHigh < 0) return true;
@@ -117,7 +120,7 @@ namespace Together.AI
         bool FollowAboard()
         {
             var rp = _follow.transform.GetComponent<RemotePlayer>(); if (rp == null) return false;
-            var theirs = Craft.Find(rp.aboard); if (DeepFollow(rp, theirs) || SailFollow(rp, theirs)) return true;
+            var theirs = Craft.Find(rp.aboard); if (ShipFollow(rp, theirs) || DeepFollow(rp, theirs) || SailFollow(rp, theirs)) return true;
             if (_me.Aboard != null)
             {
                 _lookAt = _follow.transform;
@@ -125,10 +128,10 @@ namespace Together.AI
                 return true;
             }
             if (theirs == null) return false;
-            if (theirs.NotIn() != null && theirs.Velocity.magnitude > 1.2f) { _lookAt = _follow.transform; return true; }      // (gone without her: she waits where she is till they get off)
+            if (theirs.Wait() != null && theirs.Velocity.magnitude > 1.2f) { _lookAt = _follow.transform; return true; }      // (gone without her: she waits where she is till they get off)
             if (FlatTo(theirs, _me.transform.position) > 5f) return false;      // (walk there first)
             _followPlanAt = Time.time + 0.8f;
-            if (theirs.NotIn() != null) return true;
+            if (theirs.Wait() != null) return true;
             if (_me.Seated) _me.StandUp();
             if (_me.Board(theirs, theirs.First(_me.transform.position))) Observe($"You got into the {theirs.label} with {_follow.name}", 1);
             return true;
@@ -151,7 +154,7 @@ namespace Together.AI
             bool helm = rp.aboardSpot >= 0 && rp.aboardSpot < c.spots.Count && c.spots[rp.aboardSpot].helm;
             string s = (helm ? c is Balloon ? "flying the " : "steering the " : "in the ") + c.label;
             if (c is Balloon b && !b.Landed) return s + $", {b.Height():0} m up";
-            return s + (c.NotIn() == null ? " (you could get in too: get_aboard)" : "");
+            return s + (c.Wait() == null ? " (you could get in too: get_aboard)" : "");
         }
 
         static IEnumerable<Target> CraftTargets(Vector3 me) => Craft.ByKey.Values.Where(c => c != null && c.GetComponent<Build.Placed>() == null && FlatTo(c, me) < 150f && Mathf.Abs(c.transform.position.y - me.y) < 12f)

@@ -1,0 +1,116 @@
+{
+ "name": "great_lamp",
+ "axes": "Blender: +y along the tracks, +x right, +z up, rail top z = 0. Unity after import: (x, z, y), +z along the tracks.",
+ "platform_top": 1.25,
+ "ground": -0.35,
+ "triangles": 7078,
+ "triangles_mid": 2682,
+ "box": [
+  [
+   -0.811,
+   -0.811,
+   0.0
+  ],
+  [
+   0.811,
+   0.811,
+   5.824
+  ]
+ ],
+ "parts": {
+  "great_lamp_body": {
+   "origin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "parent": null,
+   "triangles": 7078
+  }
+ },
+ "marks": {
+  "light_1": {
+   "at": [
+    0.66,
+    0.0,
+    4.98
+   ],
+   "yaw": 0.0,
+   "parent": null
+  },
+  "light_2": {
+   "at": [
+    0.0,
+    0.66,
+    4.98
+   ],
+   "yaw": 0.0,
+   "parent": null
+  },
+  "light_3": {
+   "at": [
+    -0.66,
+    0.0,
+    4.98
+   ],
+   "yaw": 0.0,
+   "parent": null
+  },
+  "light_4": {
+   "at": [
+    0.0,
+    -0.66,
+    4.98
+   ],
+   "yaw": 0.0,
+   "parent": null
+  },
+  "light_5": {
+   "at": [
+    0.0,
+    0.0,
+    5.54
+   ],
+   "yaw": 0.0,
+   "parent": null
+  }
+ },
+ "materials": {
+  "great_iron": {
+   "color": "#5B2348",
+   "rough": 0.5,
+   "metal": 0,
+   "glow": 0
+  },
+  "great_brass": {
+   "color": "#D9AE55",
+   "rough": 0.42,
+   "metal": 1,
+   "glow": 0
+  },
+  "great_lamp": {
+   "color": "#FFF1C2",
+   "rough": 0.5,
+   "metal": 0,
+   "glow": 2.5
+  }
+ },
+ "colliders": [
+  [
+   -0.2013,
+   -0.2013,
+   0.0,
+   0.2013,
+   0.2013,
+   0.85
+  ],
+  [
+   -0.115,
+   -0.115,
+   0.85,
+   0.115,
+   0.115,
+   4.4
+  ]
+ ]
+}

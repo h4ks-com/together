@@ -1,0 +1,220 @@
+{
+ "name": "xing_arm",
+ "axes": "Blender: +y along the tracks, +x right, +z up. Unity after import: (x, z, y), +z along the tracks.",
+ "origin": "its hinge; the arm reaches along +x",
+ "triangles": 2952,
+ "triangles_mid": 1276,
+ "bounds": [
+  [
+   -0.551,
+   -0.232,
+   -0.557
+  ],
+  [
+   2.9,
+   0.232,
+   0.112
+  ]
+ ],
+ "size": [
+  3.451,
+  0.464,
+  0.669
+ ],
+ "parts": {
+  "xing_arm_body": {
+   "origin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "parent": null,
+   "triangles": 2720
+  },
+  "skirt_bar_01": {
+   "origin": [
+    0.45,
+    0.0,
+    -0.082
+   ],
+   "parent": "xing_arm_body",
+   "triangles": 12
+  },
+  "skirt_bar_02": {
+   "origin": [
+    0.6636,
+    0.0,
+    -0.082
+   ],
+   "parent": "xing_arm_body",
+   "triangles": 12
+  },
+  "skirt_bar_03": {
+   "origin": [
+    0.8773,
+    0.0,
+    -0.082
+   ],
+   "parent": "xing_arm_body",
+   "triangles": 12
+  },
+  "skirt_bar_04": {
+   "origin": [
+    1.0909,
+    0.0,
+    -0.082
+   ],
+   "parent": "xing_arm_body",
+   "triangles": 12
+  },
+  "skirt_bar_05": {
+   "origin": [
+    1.3045,
+    0.0,
+    -0.082
+   ],
+   "parent": "xing_arm_body",
+   "triangles": 12
+  },
+  "skirt_bar_06": {
+   "origin": [
+    1.5182,
+    0.0,
+    -0.082
+   ],
+   "parent": "xing_arm_body",
+   "triangles": 12
+  },
+  "skirt_bar_07": {
+   "origin": [
+    1.7318,
+    0.0,
+    -0.082
+   ],
+   "parent": "xing_arm_body",
+   "triangles": 12
+  },
+  "skirt_bar_08": {
+   "origin": [
+    1.9455,
+    0.0,
+    -0.082
+   ],
+   "parent": "xing_arm_body",
+   "triangles": 12
+  },
+  "skirt_bar_09": {
+   "origin": [
+    2.1591,
+    0.0,
+    -0.082
+   ],
+   "parent": "xing_arm_body",
+   "triangles": 12
+  },
+  "skirt_bar_10": {
+   "origin": [
+    2.3727,
+    0.0,
+    -0.082
+   ],
+   "parent": "xing_arm_body",
+   "triangles": 12
+  },
+  "skirt_bar_11": {
+   "origin": [
+    2.5864,
+    0.0,
+    -0.082
+   ],
+   "parent": "xing_arm_body",
+   "triangles": 12
+  },
+  "skirt_bar_12": {
+   "origin": [
+    2.8,
+    0.0,
+    -0.082
+   ],
+   "parent": "xing_arm_body",
+   "triangles": 12
+  },
+  "skirt_rail_mid": {
+   "origin": [
+    0.45,
+    0.0,
+    -0.312
+   ],
+   "parent": "skirt_bar_01",
+   "triangles": 44
+  },
+  "skirt_rail_low": {
+   "origin": [
+    0.45,
+    0.0,
+    -0.542
+   ],
+   "parent": "skirt_bar_01",
+   "triangles": 44
+  }
+ },
+ "marks": {},
+ "materials": {
+  "station_black": {
+   "color": "#26232B",
+   "rough": 0.6,
+   "metal": 0,
+   "glow": 0
+  },
+  "station_iron": {
+   "color": "#3A2E3C",
+   "rough": 0.5,
+   "metal": 0,
+   "glow": 0
+  },
+  "station_red": {
+   "color": "#C23A3A",
+   "rough": 0.45,
+   "metal": 0,
+   "glow": 0
+  },
+  "station_white": {
+   "color": "#F7F1E4",
+   "rough": 0.6,
+   "metal": 0,
+   "glow": 0
+  }
+ },
+ "colliders": [
+  [
+   0.0,
+   -0.035,
+   -0.055,
+   2.9,
+   0.035,
+   0.055
+  ]
+ ],
+ "part_colliders": {},
+ "ramps": [],
+ "moving": "The whole piece: Unity local euler z from 0 (shut) to 82 (open). The skirt folds against the arm if, for an arm angle a, every part skirt_bar_NN is given local euler z = -a and the two parts skirt_rail_mid / skirt_rail_low (children of skirt_bar_01) local euler z = +a; left alone it turns stiffly with the arm. The counterweights are on this piece, behind the hinge, so they move the right way by themselves.",
+ "skirt": {
+  "bars": 12,
+  "pivots_x": [
+   0.45,
+   0.6636,
+   0.8773,
+   1.0909,
+   1.3045,
+   1.5182,
+   1.7318,
+   1.9455,
+   2.1591,
+   2.3727,
+   2.5864,
+   2.8
+  ],
+  "pivot_z": -0.082,
+  "drop": 0.46
+ }
+}

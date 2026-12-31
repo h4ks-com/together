@@ -44,7 +44,7 @@ namespace Together.Player
             var was = Aboard.ToWorld(AboardAt) + _abEase;
             AboardSpot = spot; AboardAt = s.at;
             _abEase = was - Aboard.ToWorld(s.at); _abYaw = Aboard.TurnAt(s.at);
-            if (s.seat) _yaw = _abYaw + s.yaw;
+            if (s.seat) _yaw = _abYaw + s.yaw; else if (Aboard is Together.Ships.Ship || Aboard is Together.Town.Round) _turnTo = _abYaw + s.yaw;      // (my body to the wheel, my view left alone)
             string help = Aboard.Help(s.helm); if (help != null) Craft.Tell(this, help);
         }
 
@@ -62,6 +62,7 @@ namespace Together.Player
         {
             why = null;
             if (Aboard == null) return true;
+            if (Aboard is World.SeaBell bell) { SlipOut(bell, 0, _yaw); return true; }
             why = Aboard.NotOff(); if (why != null) return false;
             var to = Aboard.Off(AboardAt, _yaw);
             if (to == null) { why = "There's nowhere to step off here."; return false; }
@@ -105,17 +106,22 @@ namespace Together.Player
         void UseAboard()
         {
             // at the steering: let go of it. Else the place I look at; else off
+            if (AboardSpot < 0 && Together.Ships.ShipTreasure.ReadHeld(this)) return;      // (a treasure map in my hand)
+            if (AboardSpot < 0 && !AtHelm && Together.Ships.ShipRooms.UseSeen(this)) return;      // (a pan, a stove: before the chair beside it)
             if (AboardSpot >= 0) { LeaveSpot(); Craft.Tell(this, Aboard.Help(false)); return; }
+            if (Aboard.UseIn(this)) return;
             int best = -1; float score = 0.8f;
             for (int i = 0; i < Aboard.spots.Count; i++)
             {
-                if (Aboard.Taken(i)) continue;
+                if (Aboard.Taken(i) || Aboard is Together.Ships.Ship) continue;      // (a ship has said already what is meant, by deck and room)
                 var to = Aboard.ToWorld(Aboard.spots[i].at) + Vector3.up * (Aboard.spots[i].seat ? 0.5f : 0.9f) - EyePoint;
                 if (new Vector2(to.x, to.z).magnitude > 1.7f) continue;
                 float s = Vector3.Dot(to.normalized, Quaternion.Euler(_pitch, _yaw, 0) * Vector3.forward);
                 if (s > score) { score = s; best = i; }
             }
             if (best >= 0) { TakeSpot(best); return; }
+            // (something that hangs or stands in it and has a use of its own: a red cap in the Bell)
+            if (LookingToUse(out var seen) && seen.collider.transform.IsChildOf(Aboard.transform) && seen.collider.GetComponentInParent<IUsable>() is IUsable own && !(own is Craft)) { _meant = seen; try { own.Use(this); } finally { _meant = null; } return; }
             if (!Disembark(out var why)) Craft.Tell(this, why);
         }
 
@@ -125,7 +131,8 @@ namespace Together.Player
             if (!Aboard.gameObject.activeInHierarchy) { Fallen(); return false; }
             if (active && !aiDriven && !AtHelm && !Together.Fly.Drone.Steering && Controls.Down("jump") && JumpOut()) return false;
             var c = Aboard; float dt = Time.deltaTime;
-            float turn = c.TurnAt(AboardAt); _yaw += Mathf.DeltaAngle(_abYaw, turn); _abYaw = turn;
+            if (c is World.SeaBell bell && active && !aiDriven && !Together.Fly.Drone.Steering && LeavesBell(bell, wish)) return SlipStep();
+            float turn = c.TurnAt(AboardAt), round = Mathf.DeltaAngle(_abYaw, turn); _yaw += round; _bodyYaw += round; if (_turnTo.HasValue) _turnTo += round; _abYaw = turn;      // (what carries me takes my view and my body round with it)
             float speed = 0;
             if (AtHelm)
             {
@@ -144,14 +151,14 @@ namespace Together.Player
             else
             {
                 var before = AboardAt;
-                _velocity = Vector3.Lerp(_velocity, Quaternion.Euler(0, _yaw, 0) * wish, 1f - Mathf.Exp(-12f * dt));
+                _velocity = Vector3.Lerp(_velocity, Quaternion.Euler(0, MoveYaw, 0) * wish, 1f - Mathf.Exp(-12f * dt));
                 var step = Quaternion.Inverse(Quaternion.Euler(0, turn, 0)) * _velocity * dt; step.y = 0;
                 AboardAt = c.Walkable(before + step, true);
                 if (c.WalkedOut(AboardAt)) { WalkOut(); return false; }
                 speed = (AboardAt - before).magnitude / Mathf.Max(dt, 1e-4f);
             }
             AboardSpeed = Mathf.Lerp(AboardSpeed, speed, 1f - Mathf.Exp(-12f * dt));
-            _abEase *= Mathf.Exp(-7f * dt);
+            _abEase *= Mathf.Max(Mathf.Exp(-7f * dt), 1f - 9f * dt / Mathf.Max(0.01f, _abEase.magnitude));      // (into the Bell from above it is a fall of ten meters, not a jump of the picture)
             transform.position = c.ToWorld(AboardAt) + _abEase;
             float head = 0;
             if (AboardSeated)
@@ -160,7 +167,7 @@ namespace Together.Player
                 head = Mathf.Clamp(Mathf.DeltaAngle(seat, _yaw), -115f, 115f); _yaw = seat + head;
                 transform.rotation = Quaternion.Euler(0, seat, 0);
             }
-            else transform.rotation = Quaternion.Euler(0, _yaw, 0);
+            else head = FaceBody(wish, active);      // (as on the ground)
             _eye = Mathf.Lerp(_eye, AboardSeated ? seatedEyeHeight : eyeHeight, 1f - Mathf.Exp(-9f * dt));
             PlaceHead(head);
             return true;

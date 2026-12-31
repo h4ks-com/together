@@ -10,7 +10,7 @@ namespace Together.Net
     /// <summary>
     /// Who is who in the room. Someone coming in is asked by the host to show their computer's key (Identity): the host
     /// sends a fresh number, their game signs it with their name. The host's book (People) ties each name to the first
-    /// computer that used it, so a second "Valerie" from another computer is turned away, and so is anyone using the
+    /// computer that used it, so a second "Ann" from another computer is turned away, and so is anyone using the
     /// host's own name. Until the host vouches for someone, nothing they send is acted on (it is kept, and acted on
     /// the moment they are vouched for; live movement and voice are just dropped); someone turned away is ignored by
     /// every game in the room, even if theirs doesn't leave. The host tells everyone who it vouches for.
@@ -41,6 +41,8 @@ namespace Together.Net
         readonly Dictionary<byte, int> _heldBytes = new Dictionary<byte, int>();
         /// <summary>Banned computers (by key) and the name each was banned under.</summary>
         readonly Dictionary<string, string> _bannedNames = new Dictionary<string, string>();
+        /// <summary>Guest: let in before the host was known to check people, and not yet named by the host.</summary>
+        readonly HashSet<byte> _atTheirWord = new HashSet<byte>();
         bool _askedWhoIAm, _oldHost, _knownToHost, _hostNoted;
         /// <summary>Tests only: play an older game (-tg-noproof: never show my key; -tg-noask: as host, never ask).</summary>
         static readonly bool NoProofForTest = Array.IndexOf(Environment.GetCommandLineArgs(), "-tg-noproof") >= 0;
@@ -68,7 +70,7 @@ namespace Together.Net
         void IdentityReset()
         {
             MuteForget();
-            _vouched.Clear(); _turnedAway.Clear(); _waiting.Clear(); _askedToSign.Clear(); _printOf.Clear(); _held.Clear(); _heldBytes.Clear();
+            _vouched.Clear(); _atTheirWord.Clear(); _turnedAway.Clear(); _waiting.Clear(); _askedToSign.Clear(); _printOf.Clear(); _held.Clear(); _heldBytes.Clear();
             _askedWhoIAm = _oldHost = _knownToHost = _hostNoted = false;
             _joinedAt = Time.unscaledTime;
         }
@@ -90,7 +92,7 @@ namespace Together.Net
         bool IdGone(byte id)
         {
             bool turnedAway = _turnedAway.Remove(id);
-            _vouched.Remove(id); _printOf.Remove(id); _askedToSign.Remove(id); _held.Remove(id); _heldBytes.Remove(id);
+            _vouched.Remove(id); _atTheirWord.Remove(id); _printOf.Remove(id); _askedToSign.Remove(id); _held.Remove(id); _heldBytes.Remove(id);
             if (_waiting.Remove(id)) return true;
             return turnedAway && !_names.ContainsKey(id);
         }
@@ -105,10 +107,22 @@ namespace Together.Net
             _client.SendToPeer(id, w, DeliveryMethod.ReliableOrdered);
         }
 
+        /// <summary>The host checks who people are after all: its question came late (this game stood still while it loaded, and
+        /// took the host for an older one). Whoever was taken at their word meanwhile stays until the host says otherwise (what they
+        /// sent has been acted on); anyone who comes in from now on waits for the host's word.</summary>
+        void HostDoesCheck()
+        {
+            _askedWhoIAm = true;
+            if (!_oldHost) return;
+            _oldHost = false;
+            Debug.Log("[Identity] the host does check who people are: its question came late");
+            foreach (var id in _names.Keys) if (id != RelayProtocol.HostId && id != MyId) { _atTheirWord.Add(id); _vouched.Add(id); }
+        }
+
         /// <summary>The host asked who I am: sign its number with my computer's key.</summary>
         async void ShowWhoIAm(byte[] nonce)
         {
-            _askedWhoIAm = true;
+            HostDoesCheck();
             var client = _client;
             byte[] sig;
             try { sig = await Identity.Sign(playerName, nonce); }
@@ -211,9 +225,11 @@ namespace Together.Net
             for (int n = r.GetByte(); n > 0; n--) now.Add(r.GetByte());
             var away = new List<byte>();
             for (int n = r.GetByte(); n > 0; n--) away.Add(r.GetByte());
-            _askedWhoIAm = true;      // (a host that vouches is one that checks)
+            HostDoesCheck();      // (a host that vouches is one that checks)
             _vouched.Clear();
             foreach (var id in now) _vouched.Add(id);
+            _atTheirWord.RemoveWhere(id => now.Contains(id) || away.Contains(id));
+            _vouched.UnionWith(_atTheirWord);
             if (!_knownToHost && now.Contains((byte)MyId)) { _knownToHost = true; Debug.Log("[Identity] the host knows who I am"); }
             foreach (var id in away)
             {

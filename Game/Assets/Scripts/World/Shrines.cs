@@ -21,7 +21,12 @@ namespace Together.World
     /// </summary>
     public sealed class Shrines : MonoBehaviour
     {
-        public sealed class Shrine { public int id; public Makers.Maker maker; public Vector3 at; public float yaw; public string name; public bool seat, /* a sock tree of the Warm Way: the Wanderer's, with pegs for a shelf */ tree; }
+        public sealed class Shrine
+        {
+            public int id; public Makers.Maker maker; public Vector3 at; public float yaw; public string name; public bool seat, /* under the ground */ under, /* a sock tree of the Warm Way: the Wanderer's, with pegs for a shelf */ tree;
+            /// <summary>Where one stands in front of its shelf (at a Seat that may be a good way below its place on the map).</summary>
+            public Vector3 Foot => _foot ?? (_foot = seat ? SeatLand.Foot(this) : at).Value; Vector3? _foot;
+        }
 
         // ------------------------------------------------------------------ where they are
 
@@ -52,25 +57,25 @@ namespace Together.World
             return l;
         }
         /// <summary>On the ground one stands on: nothing grows there.</summary>
-        public static bool On(float x, float z, float room = 0) { if (Deep.There && Deep.Slab(x, z, room) || Landmarks.On(x, z, room)) return true; if (!BigLand.There || !_cells.Value.Contains(Cell(x, z))) return false; foreach (var s in All) { if (s.seat) continue; float dx = x - s.at.x, dz = z - s.at.z, r = 1.7f + room; if (dx * dx + dz * dz < r * r) return true; } foreach (var s in Trees) { float dx = x - s.at.x, dz = z - s.at.z, r = 2.6f + room; if (dx * dx + dz * dz < r * r) return true; } return false; }
+        public static bool On(float x, float z, float room = 0) { if (Deep.There && Deep.Slab(x, z, room) || Landmarks.On(x, z, room) || Together.Ships.IslesThings.On(x, z, room) || Vistas.Holds(x, z, room)) return true; if (!BigLand.There || !_cells.Value.Contains(Cell(x, z))) return false; foreach (var s in All) { if (s.seat) { if (SeatLand.On(s, x, z, room)) return true; continue; } float dx = x - s.at.x, dz = z - s.at.z, r = 1.7f + room; if (dx * dx + dz * dz < r * r) return true; } foreach (var s in Trees) { float dx = x - s.at.x, dz = z - s.at.z, r = 2.6f + room; if (dx * dx + dz * dz < r * r) return true; } return false; }
 
         // (the squares of 16 m any of them is in or next to: asked for every blade and every tree)
-        static readonly Lazy<HashSet<long>> _cells = new Lazy<HashSet<long>>(() => { var h = new HashSet<long>(); foreach (var s in All.Concat(Trees)) for (int i = -1; i <= 1; i++) for (int j = -1; j <= 1; j++) h.Add(Cell(s.at.x + i * 16f, s.at.z + j * 16f)); return h; });
+        static readonly Lazy<HashSet<long>> _cells = new Lazy<HashSet<long>>(() => { var h = new HashSet<long>(); foreach (var s in All.Concat(Trees)) { int m = s.seat ? 3 : 1; for (int i = -m; i <= m; i++) for (int j = -m; j <= m; j++) h.Add(Cell(s.at.x + i * 16f, s.at.z + j * 16f)); } return h; });
         static long Cell(float x, float z) => ((long)Mathf.FloorToInt(x / 16f) << 32) ^ (uint)Mathf.FloorToInt(z / 16f);
 
         static List<Shrine> Place()
         {
             BigLand.Warm(); var l = new List<Shrine>(); var said = new HashSet<string>();
-            foreach (var s in BigLand.Seats) { var m = Makers.Called(s.name.Split('\'')[0]); if (m != null && said.Add(s.name)) l.Add(new Shrine { id = m.index, maker = m, at = s.at, yaw = s.yaw, name = s.name, seat = true }); }
+            foreach (var s in BigLand.Seats) { var m = Makers.Called(s.name.Split('\'')[0]); if (m != null && said.Add(s.name)) l.Add(new Shrine { id = m.index, maker = m, at = s.at, yaw = s.yaw, name = s.name, seat = true, under = s.under }); }
             int n = 0; const float Apart = 620f;
-            foreach (var road in BigLand.Roads)
+            foreach (var road in BigLand.OldRoads)
             {
                 float along = 0, next = 90f;
                 for (int i = 1; i < road.x.Length - 1; i++)
                 {
                     var step = new Vector2(road.x[i] - road.x[i - 1], road.z[i] - road.z[i - 1]); along += step.magnitude; if (along < next || step.sqrMagnitude < 1e-4f) continue; next = along + 12f; var way = step.normalized;
                     float px = road.x[i], pz = road.z[i]; if (BigLand.Own(px, pz) > 0.02f || BigLand.InTown(px, pz, 45f) || BigLand.UnderBridge(px, pz, 14f)) continue;
-                    if (l.Any(s => (new Vector2(s.at.x - px, s.at.z - pz)).sqrMagnitude < (s.seat ? 300f * 300f : Apart * Apart))) continue;
+                    if (l.Any(s => (new Vector2(s.at.x - px, s.at.z - pz)).sqrMagnitude < (s.seat && !s.under ? 300f * 300f : s.seat ? 0 : Apart * Apart))) continue;
                     foreach (int side in new[] { 1, -1 })
                     {
                         var off = new Vector2(way.y, -way.x) * side; float x = px + off.x * (road.half + 3.1f), z = pz + off.y * (road.half + 3.1f), y = BigLand.At(x, z), least = y; bool ok = Mathf.Abs(y - road.y[i]) < 0.7f && y > Town.TownPlan.Sea + 0.8f && BigLand.LakeAt(x, z) == null;
@@ -80,16 +85,16 @@ namespace Together.World
                 }
             }
             // (a Maker whose country has hardly a road through it still has its three: a little way off the nearest one)
-            var ways = new List<Vector2>(); foreach (var road in BigLand.Roads) { float since = 99; for (int i = 0; i < road.x.Length; i++) { if (i > 0) since += Mathf.Abs(road.x[i] - road.x[i - 1]) + Mathf.Abs(road.z[i] - road.z[i - 1]); if (since < 40f) continue; since = 0; ways.Add(new Vector2(road.x[i], road.z[i])); } }
+            var ways = new List<Vector2>(); foreach (var road in BigLand.OldRoads) { float since = 99; for (int i = 0; i < road.x.Length; i++) { if (i > 0) since += Mathf.Abs(road.x[i] - road.x[i - 1]) + Mathf.Abs(road.z[i] - road.z[i - 1]); if (since < 40f) continue; since = 0; ways.Add(new Vector2(road.x[i], road.z[i])); } }
             foreach (var m in Makers.All)
             {
                 int has = l.Count(s => !s.seat && s.maker == m); if (has >= 3 || m == Makers.Wanderer) continue; var may = new List<(float far, Vector3 at, float yaw)>();
-                for (float z = BigLand.Z0 + 60; z < BigLand.Z0 + BigLand.Size - 60; z += 48f) for (float x = BigLand.X0 + 60; x < BigLand.X0 + BigLand.Size - 60; x += 48f)
+                for (float z = BigLand.OldZ + 60; z < BigLand.OldZ + BigLand.OldSize - 60; z += 48f) for (float x = BigLand.OldX + 60; x < BigLand.OldX + BigLand.OldSize - 60; x += 48f)
                 {
                     if (BigLand.Own(x, z) > 0.02f) continue; float y = BigLand.At(x, z); if (y < Town.TownPlan.Sea + 0.8f || Whose(x, z, y) != m || BigLand.InTown(x, z, 45f) || BigLand.LakeAt(x, z) != null || BigLand.Lined(x, z) && (BigLand.RiverOut(x, z) < 4f || BigLand.RoadOut(x, z) < 1.6f) || !Level(x, z, out float least)) continue;
                     float near = 1e9f; var to = Vector2.zero; foreach (var w in ways) { float d = (w.x - x) * (w.x - x) + (w.y - z) * (w.y - z); if (d < near) { near = d; to = w; } } may.Add((Mathf.Sqrt(near), new Vector3(x, least + 0.04f, z), Mathf.Atan2(to.x - x, to.y - z) * Mathf.Rad2Deg));
                 }
-                foreach (var c in may.OrderBy(c => c.far)) { if (has >= 3) break; if (l.Any(s => new Vector2(s.at.x - c.at.x, s.at.z - c.at.z).sqrMagnitude < 420f * 420f)) continue; has++; n++; l.Add(new Shrine { id = 100 + n, maker = m, at = c.at, yaw = c.yaw, name = Name(m, c.at.x, c.at.z, null, said) }); }
+                foreach (var c in may.OrderBy(c => c.far)) { if (has >= 3) break; if (l.Any(s => !s.under && new Vector2(s.at.x - c.at.x, s.at.z - c.at.z).sqrMagnitude < 420f * 420f)) continue; has++; n++; l.Add(new Shrine { id = 100 + n, maker = m, at = c.at, yaw = c.yaw, name = Name(m, c.at.x, c.at.z, null, said) }); }
             }
             return l;
         }
@@ -116,7 +121,7 @@ namespace Together.World
         }
         static string Nth(int k) => k == 1 ? "first" : k == 2 ? "second" : k == 3 ? "third" : k == 4 ? "fourth" : k + "th";
         public static Shrine Get(int id) => (id >= 500 ? Trees : All).FirstOrDefault(s => s.id == id);
-        public static Shrine Near(Vector3 p, float within, Makers.Maker of = null) { Shrine best = null; float d = within; foreach (var s in All) { if (of != null && s.maker != of) continue; float q = Vector3.Distance(s.at, p); if (q < d) { d = q; best = s; } } return best; }
+        public static Shrine Near(Vector3 p, float within, Makers.Maker of = null) { Shrine best = null; float d = within; foreach (var s in All) { if (of != null && s.maker != of) continue; float q = Vector3.Distance(s.Foot, p); if (q < d) { d = q; best = s; } } return best; }
 
         // ------------------------------------------------------------------ what lies there
 
@@ -166,6 +171,8 @@ namespace Together.World
 
         // ------------------------------------------------------------------ leaving something
 
+        /// <summary>"a shell" is "the shell" once it is this one.</summary>
+        static string The(string name) { foreach (var a in new[] { "a ", "an ", "the ", "some " }) if (name.StartsWith(a, System.StringComparison.OrdinalIgnoreCase)) return "the " + name.Substring(a.Length); return "the " + name; }
         static string Thing(Placed p) => p == null ? "" : Inventory.NameOf(p.catalogueId, p.label);
         /// <summary>The thing in my hand, left at a shrine. What happened, in words; `did` says whether it was taken.</summary>
         public static string Leave(Shrine s, out bool did)
@@ -174,8 +181,8 @@ namespace Together.World
             string name = Thing(held); if (!m.takes(held.catalogueId ?? "")) return $"That isn't something for {m.name}: {m.name} likes {m.likes}.";
             var e = Inventory.Part(held, out string no); if (e == null) return Inventory.Cap(no) + ".";
             var left = new Left { shrine = s.id, day = Makers.DayNow, who = Me, thing = e.Write() }; _left.Add(left); Version++; Save(); NetGame.Instance?.SendEnvelope(NetGame.Everyone, GiveKind, Line(left)); did = true; Give(s); if (One != null) One._next = 0; Debug.Log($"[Shrines] {Me} left {name} ({e.id}) at {s.name}");
-            if (s.tree) return $"You hung the {name} on the tree, for luck in love. The Wanderer sees it too: {char.ToLowerInvariant(m.does[0]) + m.does.Substring(1)}";
-            return $"You left the {name} for {m.name}. {m.gift}: {char.ToLowerInvariant(m.does[0]) + m.does.Substring(1)}";
+            if (s.tree) return $"You hung {The(name)} on the tree, for luck in love. The Wanderer sees it too: {char.ToLowerInvariant(m.does[0]) + m.does.Substring(1)}";
+            return $"You left {The(name)} for {m.name}. {m.gift}: {char.ToLowerInvariant(m.does[0]) + m.does.Substring(1)}";
         }
         static void Give(Shrine s) { Gifts.Give(s.maker, s.seat ? 2 : 1); Chime(s.id); Finds.Came(s.name); if (!NetGame.Headless && !Application.isBatchMode) UI.Toasts.Tell("star", $"{Gifts.Cap(s.maker.Of)} gift: {s.maker.gift.ToLowerInvariant()}", s.maker.does + (s.seat ? " For two hours: this is a Seat." : " For an hour."), "gift", 8f); }
         static void Chime(int id) { var s = Get(id); if (s != null) Games.Sounds.Play("shrine_" + s.maker.id, s.at + Vector3.up, 0.7f, 1f, 45f); }
@@ -200,7 +207,7 @@ namespace Together.World
         public static void Sing() => Song();
         static void Song()
         {
-            var me = Media.Radio.LocalPlayer(); if (me == null) return; var s = Near(me.transform.position, 6f, Makers.Rain) ?? Near(me.transform.position, 30f, Makers.Rain); if (s == null || !s.seat && Vector3.Distance(s.at, me.transform.position) > 6f || Gather.Now - _lastSong < 60) return;
+            var me = Media.Radio.LocalPlayer(); if (me == null) return; var s = Near(me.transform.position, 6f, Makers.Rain) ?? Near(me.transform.position, 30f, Makers.Rain); if (s == null || !s.seat && Vector3.Distance(s.Foot, me.transform.position) > 6f || Gather.Now - _lastSong < 60) return;
             _lastSong = Gather.Now; _sung = 0; Give(s); Debug.Log($"[Shrines] {Me} sang at {s.name}");
         }
         void Listening(Vector3 me, float dt)
@@ -218,38 +225,50 @@ namespace Together.World
         /// <summary>The way the Deep hums, while its gift is mine and something near is not found yet.</summary>
         public static Vector3? HumAt { get; private set; }
 
-        void Update()
+        void Update() { using (Hitches.Took("shrines")) Every(); }
+        void Every()
         {
             Listen(); Gifts.Tick(); var body = Media.Radio.LocalPlayer(); if (body == null || !Town.Town.Ready) return; var me = body.transform.position; Listening(me, Time.deltaTime);
             if (Time.unscaledTime < _next) return; _next = Time.unscaledTime + 0.4f; int today = Makers.DayNow;
-            foreach (var s in All.Concat(Trees)) { float d = (s.at - me).sqrMagnitude; bool has = _here.TryGetValue(s.id, out var spot); if (!has && d < 260f * 260f) _here[s.id] = ShrineSpot.Make(s, transform); else if (has && d > 320f * 320f) { Destroy(spot.gameObject); _here.Remove(s.id); } }
+            foreach (var s in All.Concat(Trees)) { float d = (s.at - me).sqrMagnitude; bool has = _here.TryGetValue(s.id, out var spot); float far = s.under ? 150f : s.seat ? 3000f : 260f, off = s.under ? 200f : s.seat ? 3400f : 320f; if (!has && d < far * far) { if (s.seat && !StreetBuilder.Known(ShrineSpot.Model(s)) && d > 400f * 400f) continue; _here[s.id] = ShrineSpot.Make(s, transform); } else if (has && d > off * off) { Destroy(spot.gameObject); _here.Remove(s.id); } }
             if (_shown != Version || _shownDay != today) { _shown = Version; _shownDay = today; foreach (var q in _here.Values) q.Lay(); }
             bool wild = BigLand.Own(me.x, me.z) < 0.3f;
             // (the day's name, told quietly as it begins to somebody who is out in the land)
             if (_saidDay != today) { bool first = _saidDay == int.MinValue; if (!first && wild && !NetGame.Headless) UI.Toasts.Say("star", $"{Makers.Today.day}: the day of {Makers.Today.name}.", "makerday"); _saidDay = today; }
             Hum(me, wild);
         }
+        /// <summary>Somebody is put down near a Seat from far away: it stands there before their feet touch it (two of them are holes in the ground without it).</summary>
+        public static void StandNow(Vector3 at)
+        {
+            if (One == null || !BigLand.There) return; foreach (var s in All) if (s.seat && !One._here.ContainsKey(s.id) && (s.at - at).sqrMagnitude < 80f * 80f) { One._here[s.id] = ShrineSpot.Make(s, One.transform); Physics.SyncTransforms(); }
+        }
         void Hum(Vector3 me, bool wild)
         {
             HumAt = null; if (!wild || !Gifts.Mine(Makers.Deep)) return; Finds.Place best = null; float far = 1100f; foreach (var p in Finds.All) if (p.kind != Finds.Kind.Country && !Finds.Has(p)) { float d = new Vector2(p.at.x - me.x, p.at.z - me.z).magnitude; if (d < far) { far = d; best = p; } }
-            if (best == null) return; HumAt = best.at; if (Time.unscaledTime < _hum) return; _hum = Time.unscaledTime + Mathf.Lerp(3.5f, 11f, far / 1100f); var way = (best.at - me); way.y = Mathf.Clamp(way.y, -8, 8); Games.Sounds.Play("deep_hum", me + Vector3.up * 1.4f + way.normalized * 9f, Mathf.Lerp(0.55f, 0.2f, far / 1100f), 1f, 40f);
+            if (best == null) return; var to = DeepDoor.Toward(best.at, me); HumAt = to; if (Time.unscaledTime < _hum) return; _hum = Time.unscaledTime + Mathf.Lerp(3.5f, 11f, far / 1100f); var way = to - me; way.y = Mathf.Clamp(way.y, -8, 8); Games.Sounds.Play("deep_hum", me + Vector3.up * 1.4f + way.normalized * 9f, Mathf.Lerp(0.55f, 0.2f, far / 1100f), 1f, 40f);
         }
     }
 
     /// <summary>One shrine standing there: its model, and on its shelf what has been left today.</summary>
     public sealed class ShrineSpot : MonoBehaviour, IUsable, IWorded
     {
-        public Shrines.Shrine shrine; Transform _shelf; readonly List<Transform> _pegs = new List<Transform>(); readonly List<GameObject> _things = new List<GameObject>(); static readonly HashSet<string> _missing = new HashSet<string>();
+        public Shrines.Shrine shrine; GameObject _body; Transform _shelf; readonly List<Transform> _pegs = new List<Transform>(); readonly List<GameObject> _things = new List<GameObject>(); static readonly HashSet<string> _missing = new HashSet<string>();
         public int Shown => _things.Count;
 
         public static ShrineSpot Make(Shrines.Shrine s, Transform under)
         {
-            var go = new GameObject(s.name); go.transform.SetParent(under, false); go.transform.SetPositionAndRotation(s.at, Quaternion.Euler(0, s.yaw, 0)); var q = go.AddComponent<ShrineSpot>(); q.shrine = s; string id = s.tree ? "sock_tree" : (s.seat ? "seat_" : "shrine_") + s.maker.id; var model = StreetBuilder.Prefab(id);
-            if (model != null) { var m = Instantiate(model, go.transform); m.name = id; m.transform.localPosition = Vector3.zero; m.transform.localRotation = Quaternion.identity; foreach (var t in m.GetComponentsInChildren<Transform>()) if (t.name.EndsWith("at_shelf")) q._shelf = t; else if (t.name.Contains("at_sock")) q._pegs.Add(t); if (m.GetComponentInChildren<Collider>() == null) Solid(m); }
-            else { if (_missing.Add(id)) Debug.LogWarning("[Shrines] no model yet: " + id); if (!s.seat) { var b = go.AddComponent<BoxCollider>(); b.center = new Vector3(0, 0.6f, 0); b.size = new Vector3(0.9f, 1.2f, 0.7f); } }
+            var go = new GameObject(s.name); go.transform.SetParent(under, false); go.transform.SetPositionAndRotation(s.at, Quaternion.Euler(0, s.yaw, 0)); var q = go.AddComponent<ShrineSpot>(); q.shrine = s; string id = Model(s);
+            var on = go.transform;
+            // (a Seat is as big as a house: only its shelf is a thing to use, the rest is a place one walks about in)
+            if (s.seat) { q._body = new GameObject(s.name + ", itself"); q._body.transform.SetParent(under, false); q._body.transform.SetPositionAndRotation(s.at, go.transform.rotation); on = q._body.transform; if (Standing.Has(id) && SeatLand.Shelf(s.maker.id) is (Vector3 at, float wide, float deep) sh) { var box = go.AddComponent<BoxCollider>(); box.center = new Vector3(-sh.at.x, sh.at.z - 0.42f, -sh.at.y); box.size = new Vector3(sh.wide, 0.90f, sh.deep); } }
+            var m = Standing.Put(id, on, s.tree ? 0.13f : s.seat ? 0.42f : 0.10f, 0.004f); if (m == null) { if (_missing.Add(id)) Debug.LogWarning("[Shrines] no model yet: " + id); return q; }
+            foreach (var t in m.GetComponentsInChildren<Transform>()) if (t.name.EndsWith("at_shelf")) { if (q._shelf == null) q._shelf = t; } else if (t.name.Contains("at_sock") && q._pegs.All(p => p.name != t.name)) q._pegs.Add(t);
+            if (s.under) foreach (var r in m.GetComponentsInChildren<Renderer>()) r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; if (s.seat) SeatLife.Begin(m, s); else if (!s.tree) ShrineLife.Begin(m, s.maker.id);
             q.Lay(); return q;
         }
-        static void Solid(GameObject m) { foreach (var f in m.GetComponentsInChildren<MeshFilter>()) if (f.sharedMesh != null && f.sharedMesh.vertexCount > 3) f.gameObject.AddComponent<MeshCollider>().sharedMesh = f.sharedMesh; }
+        void OnDestroy() { if (_body != null) Destroy(_body); }
+        /// <summary>The model a shrine stands there as.</summary>
+        public static string Model(Shrines.Shrine s) => s.tree ? "sock_tree" : (s.seat ? "seat_" : "shrine_") + s.maker.id;
 
         /// <summary>What lies there today, side by side.</summary>
         public void Lay()

@@ -4,7 +4,7 @@ using UnityEngine;
 namespace Together.Player
 {
     /// <summary>
-    /// Flying in the helicopter hat (her ask of 2026-12-21: "fly like a helicopter"). Jump again in the air starts the
+    /// Flying in the helicopter hat (asked for on 2026-12-21: "fly like a helicopter"). Jump again in the air starts the
     /// rotor. Jump goes straight up and Swim down straight down; with nothing held it hovers where it is. The walking
     /// keys tilt me along, level, whatever I am looking at; Run is faster. Indoors too, gently. Coming down onto the
     /// ground lands me and the rotor runs down.
@@ -28,7 +28,7 @@ namespace Together.Player
             }
             if (outside && World.Gifts.Wind > 1f) { want.x *= World.Gifts.Wind; want.z *= World.Gifts.Wind; }      // (the Wanderer's wind behind me)
             if (AutoOn) { want = !outside ? Vector3.ClampMagnitude(_autoV, 3.2f) : _autoV; along = new Vector2(want.x, want.z).sqrMagnitude > 0.01f; climb = sink = false; }      // (the autopilot holds what it was given)
-            if (gap > WingCeiling - 12f) want.y = Mathf.Min(want.y, (WingCeiling - gap) * 0.4f);
+            want.y = Fly.Heights.Climb(transform.position.y, want.y);
             if (want.y < 0) want.y = Mathf.Max(want.y, -(0.7f + gap * 1.1f));                        // (it sets me down, it does not drop me)
             bool water = World.Water.Over(transform.position, out float top, out _) && Mathf.Abs(transform.position.y - gap - top) < 0.3f;
             if (water && gap < 1.2f && !sink) want.y = Mathf.Max(want.y, (0.6f - gap) * 2.5f);
@@ -40,7 +40,7 @@ namespace Together.Player
             // indoors: through a doorway at the height that fits it, as in the flying shoes
             if (!outside && _wingV.magnitude > 4.5f) _wingV = Vector3.Lerp(_wingV, Vector3.ClampMagnitude(_wingV, 4.5f), 1f - Mathf.Exp(-14f * dt));
             if (!outside && along) { float fit = FitThrough(new Vector3(want.x, 0, want.z)); if (fit != 0) { _fitUntil = Time.time + 0.35f; _wingV.y = fit < 0 ? Mathf.Min(_wingV.y, Mathf.Max(fit * 5f, -3f)) : Mathf.Max(_wingV.y, Mathf.Min(fit * 5f, 3f)); } }
-            float turned = FaceAir(dt);      // (my body the way I look; locked, with only the view turning, while the autopilot has it)
+            float turned = FaceAir(dt, !along);      // (my body the way I look; locked, with only the view turning, while the autopilot has it)
             _eye = Mathf.Lerp(_eye, eyeHeight, 1f - Mathf.Exp(-9f * dt)); PlaceHead(turned);
             var before = transform.position; var touched = _cc.Move(_wingV * dt); var did = (transform.position - before) / Mathf.Max(dt, 1e-4f);
             if (did.magnitude < _wingV.magnitude * 0.6f) _wingV = Vector3.Lerp(_wingV, did, 1f - Mathf.Exp(-12f * dt));      // up against something (a ceiling, a wall)

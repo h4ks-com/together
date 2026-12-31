@@ -7,7 +7,7 @@ using UnityEngine;
 namespace Together.Tricks
 {
     /// <summary>
-    /// The handstand competition (her words: "like handstand competition"; whoever stays up longest wins, times shown to
+    /// The handstand competition (the wish: "like handstand competition"; whoever stays up longest wins, times shown to
     /// everyone). Every game watches everybody's handstands itself: a clock floats over each pair of feet while they are
     /// up, and when they come down the time is told. When two or more were up at once, it is a contest: when the last
     /// one is down, the times are told in order and the winner named.
@@ -25,6 +25,7 @@ namespace Together.Tricks
 
         void LateUpdate()
         {
+            using var tookHere = Hitches.Took("tricks");
             var net = NetGame.Instance; var me = Media.Radio.LocalPlayer(); if (me == null) return;
             See("me", net != null ? net.playerName : "You", true, me.HandUp, me.transform, me.BodyHeight * Mathf.Max(me.transform.lossyScale.y, 0.01f));
             if (net != null) foreach (var o in net.Others) if (o != null) See("p" + o.GetInstanceID(), o.playerName, false, o.trick == Toy.Handstand && o.trickA > 0.5f, o.transform, o.body != null ? o.body.EyeHeight * 1.1f : 1.6f);

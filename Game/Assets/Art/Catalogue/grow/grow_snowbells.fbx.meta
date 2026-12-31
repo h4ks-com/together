@@ -7,6 +7,16 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: plant_flora
+    second: {fileID: 2100000, guid: 42a26d8f271df55f2fdd1d5029def3a1, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: plant_flora_ripe
+    second: {fileID: 2100000, guid: 785b0774ccbc419dc5a23f09babc9b0f, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: grow_ripe_snowbell1
     second: {fileID: 2100000, guid: af4f2d304f686d8429359de0310b1478, type: 2}
   - first:

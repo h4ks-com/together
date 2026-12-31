@@ -1,0 +1,123 @@
+{
+ "name": "xing_lamp",
+ "axes": "Blender: +y along the tracks, +x right, +z up. Unity after import: (x, z, y), +z along the tracks.",
+ "origin": "on the ground, the middle of its post; the lamps look to -y",
+ "triangles": 5786,
+ "triangles_mid": 2000,
+ "bounds": [
+  [
+   -0.385,
+   -0.23,
+   -0.02
+  ],
+  [
+   0.385,
+   0.123,
+   2.446
+  ]
+ ],
+ "size": [
+  0.77,
+  0.353,
+  2.466
+ ],
+ "parts": {
+  "xing_lamp_body": {
+   "origin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "parent": null,
+   "triangles": 5786
+  }
+ },
+ "marks": {
+  "text": {
+   "at": [
+    0.0,
+    -0.083,
+    1.32
+   ],
+   "yaw": 180,
+   "parent": null
+  }
+ },
+ "materials": {
+  "station_black": {
+   "color": "#26232B",
+   "rough": 0.6,
+   "metal": 0,
+   "glow": 0
+  },
+  "station_iron": {
+   "color": "#3A2E3C",
+   "rough": 0.5,
+   "metal": 0,
+   "glow": 0
+  },
+  "station_red": {
+   "color": "#C23A3A",
+   "rough": 0.45,
+   "metal": 0,
+   "glow": 0
+  },
+  "station_white": {
+   "color": "#F7F1E4",
+   "rough": 0.6,
+   "metal": 0,
+   "glow": 0
+  },
+  "xing_lamp_go": {
+   "color": "#CFF5DA",
+   "rough": 0.3,
+   "metal": 0,
+   "glow": 0
+  },
+  "xing_lamp_red": {
+   "color": "#C4281F",
+   "rough": 0.3,
+   "metal": 0,
+   "glow": 0
+  }
+ },
+ "colliders": [
+  [
+   -0.06,
+   -0.06,
+   0,
+   0.06,
+   0.06,
+   2.4
+  ]
+ ],
+ "part_colliders": {},
+ "ramps": [],
+ "text": {
+  "size": [
+   0.44,
+   0.21
+  ],
+  "note": "black field inside the white rim, looking to -y, as the lamps do"
+ },
+ "lamps": {
+  "red": [
+   [
+    -0.165,
+    -0.122,
+    2.02
+   ],
+   [
+    0.165,
+    -0.122,
+    2.02
+   ]
+  ],
+  "go": [
+   0,
+   -0.112,
+   1.625
+  ],
+  "note": "xing_lamp_red and xing_lamp_go are the glasses only; both are written without glow. Steady light or none, never blinking."
+ }
+}

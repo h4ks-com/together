@@ -1,3 +1,4 @@
+using Together.Moving;
 using UnityEngine;
 
 namespace Together.Net
@@ -18,6 +19,8 @@ namespace Together.Net
 
         Transform _head, _label; TextMesh _labelText; int _bondStamp = -1;
         Vector3 _targetPos;
+        /// <summary>Where their own game last said they are (they are drawn a little behind that, or ahead of it).</summary>
+        public Vector3 HeardAt => _hasTarget ? _targetPos : transform.position;
         float _targetYaw, _targetPitch;
         /// <summary>How far their head is turned from the way their body faces (degrees, + to their right).</summary>
         [System.NonSerialized] public float headTurn;
@@ -130,7 +133,7 @@ namespace Together.Net
         {
             float since = Time.time - _heardAt; _heardAt = Time.time; var went = pos - _targetPos;
             _goes = !_hasTarget || since > 0.4f || went.magnitude > 12f ? Vector3.zero : Vector3.Lerp(_goes, went / Mathf.Max(since, 0.02f), 0.45f);
-            Heard(pos, yaw, since, went.magnitude);
+            Heard(pos, yaw, since, went.magnitude); _fast.Hear(pos, yaw, Time.time, 14f); if (_fast.Heard > 2 && _goes != Vector3.zero) _goes = _fast.Goes;
             _targetPos = pos;
             _targetYaw = yaw;
             _targetPitch = pitch;
@@ -167,7 +170,7 @@ namespace Together.Net
         public bool HandsOut => _rightOn || _leftOn;
         public float LookPitch => _targetPitch;
         /// <summary>Off the ground, and how they are turned in the air; their feet when they kick.</summary>
-        bool _swam; float _strokeAt;
+        bool _swam; float _strokeAt, _handV; Vector3 _tumbleV;
         /// <summary>Their splashes, made here from what they do (going in, strokes, climbing out).</summary>
         void SplashAbout(Vector3 before)
         {
@@ -183,7 +186,7 @@ namespace Together.Net
             { _strokeAt = Time.time; Together.World.Water.Splash(at + transform.forward * 0.4f, Mathf.Lerp(0.06f, 0.2f, flat / 2.7f)); }
         }
 
-        [System.NonSerialized] public bool airborne, footL, footR, swimming;
+        [System.NonSerialized] public bool airborne, footL, footR, swimming, carried;
         [System.NonSerialized] public Quaternion tumble = Quaternion.identity;
         [System.NonSerialized] public float tuck;
         [System.NonSerialized] public Vector2 footLAt, footRAt;
@@ -198,6 +201,19 @@ namespace Together.Net
             else _gap = since > _gap ? Mathf.Lerp(_gap, since, 0.6f) : Mathf.Lerp(_gap, since, 0.04f);
             _been.Add((Time.time, pos, yaw));
             if (_been.Count > 24) _been.RemoveAt(0);
+        }
+        // Riding or flying they are shown where they are by now, at the speed they go, and what was guessed wrong is made good
+        // softly: neither trailing behind nor surging along with every message.
+        readonly NetGlide _fast = new NetGlide(); string _wasOn; int _wasOnSeat; bool _wasFast;
+        /// <summary>Just on a ride, or off it: they are there at once (or the ride would come over to them), and are seen to step over.</summary>
+        void OnAndOff(bool craft)
+        {
+            string on = rideKey != null && rideSeat != Together.Build.Ride.Wheeled ? rideKey : null;
+            if (on == _wasOn && (on == null || rideSeat == _wasOnSeat)) return;
+            bool leapt = on == null && airborne; _wasOn = on; _wasOnSeat = rideSeat; if (craft || leapt || (transform.position - _targetPos).sqrMagnitude > 9f) return;
+            var was = transform.position; float yaw = transform.eulerAngles.y;
+            transform.SetPositionAndRotation(_targetPos, Quaternion.Euler(0, _targetYaw, 0)); _been.Clear(); _been.Add((Time.time, _targetPos, _targetYaw)); _fast.Forget(); _fast.Hear(_targetPos, _targetYaw, Time.time);
+            Slide.From(gameObject, was, yaw);
         }
         bool Glide(out Vector3 pos, out float yaw)
         {
@@ -236,7 +252,8 @@ namespace Together.Net
             _grip = grip;
         }
 
-        void Update()
+        void Update() { using (Hitches.Took("the others")) Every(); }
+        void Every()
         {
             if (body != null)
             {
@@ -258,10 +275,13 @@ namespace Together.Net
             _upFor = 0f;
             if (body != null)
             {
-                body.swimming = swimming;
+                body.swimming = swimming; body.carried = carried; body.carriedV = _goes;
                 body.airborne = airborne; body.tuck = tuck; body.easeFeet = true;
-                body.tumble = Quaternion.Slerp(body.tumble, tumble, 1f - Mathf.Exp(-24f * Time.deltaTime));
-                body.handstand = Mathf.MoveTowards(body.handstand, trick == Together.Tricks.Toy.Handstand ? 1f : 0f, Time.deltaTime / 0.4f);
+                body.tumble = Springs.To(body.tumble, tumble, ref _tumbleV, 5f, 1f, Time.deltaTime);
+                // (how far they are over onto their hands is theirs to say, as the turning is, and both ease the same: a guess of
+                // how long coming down takes had them upright with their hands still held to the ground, neck-deep in it)
+                body.handstand = Mathf.Clamp01(Springs.To(body.handstand, trick == Together.Tricks.Toy.Handstand ? Mathf.Clamp01(trickA > 0.5f ? 1f : trickB) : 0f, ref _handV, 5f, 1f, Time.deltaTime));
+                if (trick == 0 && body.handstand < 0.002f) body.handstand = _handV = 0f;
                 if (trick == Together.Tricks.Toy.Handstand) { var hs = transform.position - _handAt; hs.y = 0; if (hs.magnitude < 1f) body.handWalk += hs.magnitude; }
                 _handAt = transform.position;
                 body.leftFoot.on = footL; body.leftFoot.swing = footLAt.x; body.leftFoot.side = footLAt.y;
@@ -272,6 +292,7 @@ namespace Together.Net
             var before = transform.position;
             var craft = aboard != null ? Together.Fly.Craft.Find(aboard) : null;
             float walked = -1f, turnTo = _targetYaw, turnK = k;
+            OnAndOff(craft != null); before = transform.position; bool fast = craft == null && (soaring || winging || carried || rideKey != null);
             if (craft != null)
             {
                 if (_inIt != aboard) aboardAt = craft.ToLocal(transform.position);
@@ -281,7 +302,11 @@ namespace Together.Net
                 transform.position = craft.ToWorld(aboardAt);
             }
             // (fast through the air they are drawn where they will be by now, or they would come in jerks)
-            else if (soaring || winging) transform.position = Vector3.Lerp(transform.position, _targetPos + _goes * Mathf.Min(Time.time - _heardAt, 0.12f), k);
+            else if (fast)
+            {
+                if (!_wasFast) _fast.Place(transform.position, transform.eulerAngles.y);
+                transform.position = _fast.Ahead(Time.time, Time.deltaTime, out turnTo, soaring ? 2.2f : 1.7f); turnK = 1f;
+            }
             else if (rideKey == null && Glide(out var here, out float facing))
             {
                 // (a soft hand on it, for the change from flying, riding or lying down to walking)
@@ -289,7 +314,7 @@ namespace Together.Net
                 turnTo = facing; turnK = 1f - Mathf.Exp(-30f * Time.deltaTime);
             }
             else transform.position = Vector3.Lerp(transform.position, _targetPos, k);
-            _inIt = craft != null ? aboard : null;
+            _wasFast = fast; _inIt = craft != null ? aboard : null;
             SplashAbout(before);
             if (body != null)
             {
@@ -303,7 +328,8 @@ namespace Together.Net
                 body.seated = Seated;
                 body.walk = Walk;
                 body.headYaw = headTurn;
-                body.stepTurns = craft == null && rideKey == null && trick == 0;
+                body.ground = craft != null ? craft.transform : null;
+                body.stepTurns = rideKey == null && trick == 0;
             }
             transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.Euler(0, turnTo, 0), turnK);
             if (_head != null) _head.localRotation = Quaternion.Slerp(_head.localRotation, Quaternion.Euler(_targetPitch, headTurn, 0), k);

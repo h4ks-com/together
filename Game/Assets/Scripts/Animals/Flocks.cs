@@ -48,7 +48,7 @@ namespace Together.Animals
             public int Said { get; internal set; }
         }
 
-        const int Poses = 9;                         // 0: wings held out, gliding; 1 to 8: round one beat
+        const int Poses = 13;                        // 0: wings held out, gliding; 1 to 12: round one beat
         const float Span = 2048f, W = 2f * Mathf.PI / Span;      // every turning here comes round in a whole number of these: the clock can wrap
         public static readonly List<Kind> Kinds = new List<Kind>
         {
@@ -147,8 +147,8 @@ namespace Together.Animals
             if (Together.World.BigLand.There)
             {
                 var far = new System.Random(20261225);
-                for (float gx = Together.World.BigLand.X0 + 240f; gx < Together.World.BigLand.X0 + Together.World.BigLand.Size; gx += 480f)
-                    for (float gz = Together.World.BigLand.Z0 + 240f; gz < Together.World.BigLand.Z0 + Together.World.BigLand.Size; gz += 480f)
+                for (float gx = Together.World.BigLand.OldX + 240f; gx < Together.World.BigLand.OldX + Together.World.BigLand.OldSize; gx += 480f)
+                    for (float gz = Together.World.BigLand.OldZ + 240f; gz < Together.World.BigLand.OldZ + Together.World.BigLand.OldSize; gz += 480f)
                     {
                         var p = new Vector2(-(gx + ((float)far.NextDouble() - 0.5f) * 300f), -(gz + ((float)far.NextDouble() - 0.5f) * 300f)); double a = far.NextDouble(), b = far.NextDouble(), c = far.NextDouble();
                         if (!Together.World.Lie.Wild(p)) continue; float shore = Together.World.Lie.Shore(p); if (shore < -350f) continue; var k = Together.World.Lie.Kind(p);
@@ -165,6 +165,7 @@ namespace Together.Animals
                         }
                     }
             }
+            foreach (var s in Together.World.BigLand.Isles) { var c = -s.land.center; Add("gulls", c + new Vector2(s.land.width * 0.42f, 0), "over the shore"); Add("gulls", c - new Vector2(0, s.land.height * 0.42f), "over the shore"); Add("gulls", c, "over " + s.name); }
             // swallows over every pond, low over the water
             foreach (var s in Together.Build.WildPonds.Sites) Add("swallows", PlanDoc.Plan(s.at), "over " + s.name);
             // geese: three skeins that go the round of the island
@@ -263,8 +264,9 @@ namespace Together.Animals
             rot = Quaternion.LookRotation(v0, Vector3.up) * Quaternion.AngleAxis(-bank, Vector3.forward);
             pos = _bodies.Count > 0 ? Parted(p0, Room(k)) : p0;
             float h = H(f.seed, i, 21), g = H(f.seed, i, 22);
-            bool gliding = k.glide > 0f && 0.5f + 0.5f * Mathf.Sin(Q(0.9f) * t + g * 6.2832f) < k.glide;
-            float beat = t * k.flap * (0.92f + 0.16f * h) + h * 7f;
+            // (it stops beating, and begins again, only as its wings come by level in the push: they are never seen to jump)
+            float pace = k.flap * (0.92f + 0.16f * h), beat = t * pace + h * 7f, level = (Mathf.Floor(beat - 0.53f) + 0.53f - h * 7f) / Mathf.Max(0.1f, pace);
+            bool gliding = k.glide > 0f && 0.5f + 0.5f * Mathf.Sin(Q(0.9f) * level + g * 6.2832f) < k.glide;
             pose = gliding ? 0 : 1 + (int)((beat - Mathf.Floor(beat)) * (Poses - 1)) % (Poses - 1);
         }
 
@@ -306,14 +308,14 @@ namespace Together.Animals
             }
             int n = k.baked; float wing = n == 0 ? 7f : 14f + 46f * Mathf.Sin((n - 1) / (float)(Poses - 1) * 2f * Mathf.PI);
             // (round a beat as a bird near by beats its wings: pushed down wide open, drawn in on the way up)
-            var m = Creature.Baked(k.like, k.model, wing, n == 0 ? -1f : Mathf.Repeat((n - 3) / (float)(Poses - 1), 1f));      // (wings at the top of the beat in shape 3, as they always were)
+            var m = Creature.Baked(k.like, k.model, wing, n == 0 ? -1f : Mathf.Repeat((n - 1) / (float)(Poses - 1) - 0.25f, 1f));      // (wings at the top of the beat a quarter of the way round, as they always were)
             if (!float.IsNaN(Creature.BakedWing)) wing = Creature.BakedWing;
             if (m == null) { k.baked = Poses; Debug.LogWarning("[Flocks] no shape for " + k.id); return; }
             if (n == 0) { var b = m.bounds; k.mid = b.center; k.span = Mathf.Max(0.1f, b.size.x); k.length = Mathf.Max(0.05f, b.size.z); Colours(k, m); }
             k.near[n] = m; k.low[n] = Low(k, wing); k.baked++;
         }
 
-        /// <summary>For a test: one of a kind's shapes (0 gliding, 1 to 8 round a beat), near or far off.</summary>
+        /// <summary>For a test: one of a kind's shapes (0 gliding, the rest round a beat), near or far off.</summary>
         public Mesh ShapeOf(Kind k, int pose, bool farOff) => farOff ? k.low[pose] : k.near[pose];
 
         Color _body, _wing;
@@ -360,7 +362,8 @@ namespace Together.Animals
 
         // ------------------------------------------------------------------ every frame
 
-        void Update()
+        void Update() { using (Hitches.Took("flocks")) Every(); }
+        void Every()
         {
             if (!Together.Town.Town.Ready) return;
             if (!Laid)

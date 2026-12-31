@@ -1,0 +1,48 @@
+// Together: the graphics card's own half of the grass (World/Grass.cs). Grow: for every place round the eye where a blade might stand, is one
+// there, and can it be seen? Those that can go into one of four lists, by how finely they need be drawn. Tread: the picture of what has been
+// trodden down, a square of land round the eye rolled up like the others: whoever walks lays the blades aside, and they slowly stand up again.
+#pragma kernel Grow
+#pragma kernel Tread
+#include "Packages/com.unity.render-pipelines.core/ShaderLibrary/Common.hlsl"
+float4 _Time;
+#include "Wind.hlsl"
+#include "GrassBlade.hlsl"
+
+AppendStructuredBuffer<GrPacked> _Close, _Middle, _Far, _Tufts;
+int4 _From;                 // this lot's first place (x, z), which lot, how many cameras
+float4 _Steps;              // up to where a blade is drawn finest, and up to where middling (m); how much nearer things look than on a plain view
+float4 _Views[16];          // four planes to a camera, looking inward
+
+bool Seen(float3 p, float r)
+{
+    for (int c = 0; c < _From.w; c++) { bool in_ = true; for (int q = 0; q < 4 && in_; q++) { float4 f = _Views[c * 4 + q]; in_ = dot(f.xyz, p) + f.w > -r; } if (in_) return true; }
+    return false;
+}
+
+[numthreads(8, 8, 1)]
+void Grow(uint3 id : SV_DispatchThreadID, uint3 group : SV_GroupID)
+{
+    // (eight by eight places first, all at once: most of the land lies behind one's back)
+    float4 L = _GrLots[_From.z]; float2 mid = (_From.xy + (int2)group.xy * 8 + 4.0) * L.x; float half_ = 5.5 * L.x;
+    if (distance(mid, _GrEye.xz) > L.y + half_ * 1.5) return; if (!Seen(float3(mid.x, grHigh(mid) + 0.4, mid.y), half_ * 2.0 + 1.0)) return;
+    GrBlade b; if (!grGrow(_From.xy + (int2)id.xy, _From.z, b)) return; if (!Seen(b.foot + float3(0, b.high * 0.5, 0), b.high * 0.6 + 0.08)) return;
+    float d = distance(b.foot, _GrEye.xyz) * _Steps.z; GrPacked p = grClose(b); if (d < _Steps.x) _Close.Append(p); else if (d < _Steps.y) _Middle.Append(p); else if (_From.z == 4 || _From.z > 5) _Tufts.Append(p); else _Far.Append(p);
+}
+
+RWTexture2D<float4> _TreadTo; Texture2D<float4> _TreadFrom;
+float4 _TreadWas;           // the middle it had before, half as wide as it is, was there one
+float4 _TreadAge;           // how much is left of what was, how fast a foot comes down (0 to 1), how many go about
+float4 _FeetA[24], _FeetB[24];      // A: where each came from (x, z), how wide it treads, how hard; B: where it is now, and the way it goes
+
+[numthreads(8, 8, 1)]
+void Tread(uint3 id : SV_DispatchThreadID)
+{
+    float s = _GrTreadAt.z * 2 / GR_TREAD_SIZE; int2 c = (int2)round(_GrTreadAt.xy / s) - GR_TREAD_SIZE / 2; int2 k = (((int2)id.xy - c) % GR_TREAD_SIZE + GR_TREAD_SIZE) % GR_TREAD_SIZE + c;      // (the spot of the land that has its place here)
+    float2 at = (k + 0.5) * s, q = abs(at - _TreadWas.xy), was = _TreadWas.w > 0.5 && max(q.x, q.y) < _TreadWas.z - s ? _TreadFrom.Load(int3(id.xy, 0)).xy * _TreadAge.x : 0;
+    for (int i = 0; i < (int)_TreadAge.z; i++)
+    {
+        float4 a = _FeetA[i], b = _FeetB[i]; float2 to = b.xy - a.xy, o = at - a.xy; o -= to * saturate(dot(o, to) / max(dot(to, to), 1e-6)); float l = length(o), much = a.w * (1 - smoothstep(0.30, 1.0, l / a.z)); if (much <= 0.004) continue;
+        float2 way = o / max(l, 0.04) * saturate(l / (a.z * 0.35)) + b.zw * 0.55; way *= much / max(length(way), 1e-3); if (much > length(was) - 0.02) was = lerp(was, way, _TreadAge.y);
+    }
+    _TreadTo[id.xy] = float4(was, 0, 0);
+}

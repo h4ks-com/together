@@ -165,6 +165,7 @@ namespace Together.UI
             void Awake() { _img = GetComponent<Image>(); _rt = (RectTransform)transform; _rt.anchorMin = _rt.anchorMax = _rt.pivot = new Vector2(0.5f, 0.5f); }
             void LateUpdate()
             {
+                using var tookHere = Hitches.Took("screens on top");
                 bool on = words != null && words.enabled && words.gameObject.activeInHierarchy && !string.IsNullOrWhiteSpace(words.text) && words.color.a > 0.02f;
                 if (_img.enabled != on) _img.enabled = on;
                 if (!on) { _was = null; return; }

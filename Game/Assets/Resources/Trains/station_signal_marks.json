@@ -1,0 +1,138 @@
+{
+ "name": "station_signal",
+ "axes": "Blender: +y forward, +x right, +z up. Unity after import: (x, z, y), +z forward.",
+ "origin": "the middle of the post at rail height; the driver it speaks to looks towards +y; the arm points to -x",
+ "platform_top": 1.25,
+ "ground": -0.35,
+ "triangles": 3856,
+ "bounds": [
+  [
+   -1.283,
+   -0.22,
+   -0.75
+  ],
+  [
+   0.393,
+   0.966,
+   7.75
+  ]
+ ],
+ "size": [
+  1.676,
+  1.186,
+  8.5
+ ],
+ "parts": {
+  "station_signal_body": {
+   "origin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "parent": null,
+   "triangles": 2500
+  },
+  "arm": {
+   "origin": [
+    0.0,
+    -0.165,
+    6.35
+   ],
+   "parent": null,
+   "triangles": 1356
+  }
+ },
+ "marks": {
+  "lamp": {
+   "at": [
+    0.285,
+    -0.09,
+    6.395
+   ],
+   "yaw": 180.0,
+   "parent": null
+  }
+ },
+ "materials": {
+  "station_black": {
+   "color": "#26232B",
+   "rough": 0.6,
+   "metal": 0,
+   "glow": 0
+  },
+  "station_iron": {
+   "color": "#3A2E3C",
+   "rough": 0.5,
+   "metal": 0,
+   "glow": 0
+  },
+  "station_lamp": {
+   "color": "#FFF1C2",
+   "rough": 0.5,
+   "metal": 0,
+   "glow": 2.5
+  },
+  "station_lens_green": {
+   "color": "#2FBF83",
+   "rough": 0.15,
+   "metal": 0,
+   "glow": 0.6
+  },
+  "station_lens_red": {
+   "color": "#E0372F",
+   "rough": 0.15,
+   "metal": 0,
+   "glow": 0.6
+  },
+  "station_plum": {
+   "color": "#5B2348",
+   "rough": 0.4,
+   "metal": 0,
+   "glow": 0
+  },
+  "station_red": {
+   "color": "#C23A3A",
+   "rough": 0.45,
+   "metal": 0,
+   "glow": 0
+  },
+  "station_steel": {
+   "color": "#AEB4BE",
+   "rough": 0.35,
+   "metal": 1,
+   "glow": 0
+  },
+  "station_stone": {
+   "color": "#C9B394",
+   "rough": 0.85,
+   "metal": 0,
+   "glow": 0
+  },
+  "station_white": {
+   "color": "#F7F1E4",
+   "rough": 0.6,
+   "metal": 0,
+   "glow": 0
+  }
+ },
+ "colliders": [
+  [
+   -0.14,
+   -0.14,
+   -0.6,
+   0.14,
+   0.14,
+   7.0
+  ],
+  [
+   -0.2,
+   0.25,
+   -0.35,
+   0.2,
+   1.0,
+   5.3
+  ]
+ ],
+ "moving": "arm: pivot at its spindle, axis along y. As built it is level (danger). Clear = the tip (at -x) down by 45 degrees; green then lies before the lamp. In Blender: rotation_euler.y = -45 degrees.",
+ "triangles_mid": 1408
+}

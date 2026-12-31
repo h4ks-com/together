@@ -354,6 +354,35 @@ namespace Together.Cooking
             return _png[cid] = b;
         }
 
+        /// <summary>The same two for the phone's pages, which ask for fifty at a stroke: only the reading of the picture is done on the main thread, the packing on another.</summary>
+        public static async System.Threading.Tasks.Task<byte[]> PngSoon(string cid, bool trim)
+        {
+            if (string.IsNullOrEmpty(cid)) return null; var kept = trim ? _trim : _png; byte[] b = null;
+            var (raw, size, done) = await Together.Phone.MainThread.Run(() =>
+            {
+                if (kept.TryGetValue(cid, out var had)) return (null, 0, had);
+                var t = Read(cid, trim ? 256 : 128); if (t == null) return ((byte[])null, 0, kept[cid] = null);
+                var bytes = t.GetRawTextureData(); int w = t.width; Object.Destroy(t); return (bytes, w, (byte[])null);
+            });
+            if (raw == null) return done;
+            b = await System.Threading.Tasks.Task.Run(() =>
+            {
+                if (trim) raw = Trim(raw, ref size);
+                return raw == null ? null : ImageConversion.EncodeArrayToPNG(raw, UnityEngine.Experimental.Rendering.GraphicsFormat.R8G8B8A8_SRGB, (uint)size, (uint)size);
+            });
+            await Together.Phone.MainThread.Run(() => kept[cid] = b); return b;
+        }
+        // (the square round what is in the picture, with a little air; null: nothing in it)
+        static byte[] Trim(byte[] px, ref int size)
+        {
+            int w = size, h = size, x0 = w, x1 = -1, y0 = h, y1 = -1;
+            for (int y = 0; y < h; y++) for (int x = 0; x < w; x++) if (px[(y * w + x) * 4 + 3] > 24) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+            if (x1 < x0) return null;
+            int side = Mathf.Max(x1 - x0 + 1, y1 - y0 + 1); side += Mathf.Max(4, side / 10) * 2; int ox = (x0 + x1 + 1 - side) / 2, oy = (y0 + y1 + 1 - side) / 2; var cut = new byte[side * side * 4];
+            for (int y = 0; y < side; y++) for (int x = 0; x < side; x++) { int sx = ox + x, sy = oy + y; if (sx >= 0 && sx < w && sy >= 0 && sy < h) System.Array.Copy(px, (sy * w + sx) * 4, cut, (y * side + x) * 4, 4); }
+            size = side; return cut;
+        }
+
         static readonly Dictionary<string, byte[]> _trim = new Dictionary<string, byte[]>();
         /// <summary>The picture cut down to the thing in it, square, with a little air round it: an animal's is small
         /// in the middle of its picture (a crow fills a fifth of it), too small to know it by on a pet's tile in the

@@ -39,6 +39,19 @@ namespace Together.World
             switch (BigLand.KindOf(x, z)) { case BigLand.Kind.frost: return "the Teeth"; case BigLand.Kind.canyon: case BigLand.Kind.savanna: return "the Red Land"; case BigLand.Kind.dunes: return "the Singing Sands"; case BigLand.Kind.jungle: return "the Steam"; case BigLand.Kind.fire: return "the Kiln"; case BigLand.Kind.wood: return "the Great Wood"; case BigLand.Kind.isle: return "the Out Isles"; case BigLand.Kind.marsh: return "the Fen"; case BigLand.Kind.moor: return "the High Moor"; case BigLand.Kind.farm: return "the Downs"; default: return "Leftover"; }
         }
         static bool Level(float x, float z, float r, float most, out float least) { float hi = least = BigLand.At(x, z); for (int a = 0; a < 12; a++) { float h = BigLand.At(x + Mathf.Cos(a * 0.5236f) * r, z + Mathf.Sin(a * 0.5236f) * r); least = Mathf.Min(least, h); hi = Mathf.Max(hi, h); } return hi - least <= most; }
+        /// <summary>How high a tower's floor lies, and which way its door (+z) looks: as high as the highest ground under it (its foot goes on down where the hill falls away), and the door
+        /// where one comes to it over the most level ground. Set on the lowest, with its door anywhere, up to a man's height of hillside stood in the doorway.</summary>
+        static (float y, float yaw) Set(float x, float z)
+        {
+            float floor = BigLand.At(x, z); foreach (float r in new[] { 1.5f, 2.9f }) for (int a = 0; a < 16; a++) floor = Mathf.Max(floor, BigLand.At(x + Mathf.Sin(a * 0.3927f) * r, z + Mathf.Cos(a * 0.3927f) * r)); float yaw = 0, best = float.MaxValue;
+            for (int k = 0; k < 48; k++)
+            {
+                float g = k * 7.5f * Mathf.Deg2Rad, ux = Mathf.Sin(g), uz = Mathf.Cos(g), bad = 0;
+                foreach (float r in new[] { 3.2f, 3.8f, 4.6f, 5.4f, 6.4f, 7.6f }) foreach (float s in new[] { -0.7f, 0, 0.7f }) { float h = BigLand.At(x + ux * r + uz * s, z + uz * r - ux * s) - floor; bad = Mathf.Max(bad, (h > 0 ? h * 1.6f : -h) * (r < 5.5f ? 1 : 0.6f)); }      // (higher ground before a door is worse than lower)
+                if (bad < best) { best = bad; yaw = k * 7.5f; }
+            }
+            return (floor + 0.02f, yaw);
+        }
         static bool Free(float x, float z, float road) => BigLand.Own(x, z) < 0.02f && !BigLand.InTown(x, z, 30f) && BigLand.At(x, z) > TownPlan.Sea + 1f && BigLand.LakeAt(x, z) == null && (!BigLand.Lined(x, z) || BigLand.RiverOut(x, z) > 4f && BigLand.RoadOut(x, z) > road) && !BigLand.UnderBridge(x, z, 6f);
 
         static List<Mark> Place()
@@ -48,7 +61,7 @@ namespace Together.World
             string Name(string a) { if (said.Add(a)) return a; for (int k = 2; ; k++) if (said.Add($"{a}, the {(k == 2 ? "second" : k == 3 ? "third" : k == 4 ? "fourth" : k + "th")}")) return $"{a}, the {(k == 2 ? "second" : k == 3 ? "third" : k == 4 ? "fourth" : k + "th")}"; }
             string Between(Vector2 p, Vector2 u) { string a = Land(p.x - u.x * 40, p.y - u.y * 40), b = Land(p.x + u.x * 40, p.y + u.y * 40); return a == b ? $"the border stone in {a}" : $"the border stone between {a} and {b}"; }
             // ---- stones by the roads, where the land changes hands
-            foreach (var r in BigLand.Roads)
+            foreach (var r in BigLand.OldRoads)
             {
                 int was = -1; float since = 0; for (int i = 1; i + 1 < r.x.Length; i++)
                 {
@@ -57,17 +70,17 @@ namespace Together.World
                 }
             }
             // ---- and out in the open, along the same borders
-            for (float z = BigLand.Z0 + 100; z < BigLand.Z0 + BigLand.Size - 100; z += 40f) for (float x = BigLand.X0 + 100; x < BigLand.X0 + BigLand.Size - 100; x += 40f)
+            for (float z = BigLand.OldZ + 100; z < BigLand.OldZ + BigLand.OldSize - 100; z += 40f) for (float x = BigLand.OldX + 100; x < BigLand.OldX + BigLand.OldSize - 100; x += 40f)
             {
                 int o = Owner(x, z); var u = Owner(x + 40f, z) != o ? Vector2.right : Owner(x, z + 40f) != o ? Vector2.up : Vector2.zero; if (u == Vector2.zero || !Free(x, z, 30f) || !Free(x + u.x * 40, z + u.y * 40, 5f) || !Room(x, z, 820f) || !Level(x, z, 1.1f, 0.5f, out float least)) continue; l.Add(new Mark { id = 200 + n++, at = new Vector3(x, least, z), yaw = Flora.Rnd((int)x, (int)z, 77) * 360f, name = Name(Between(new Vector2(x, z), u)) });
             }
             // ---- the towers: the highest places near a border, well apart
             var high = new List<(float y, float x, float z)>();
-            for (float z = BigLand.Z0 + 200; z < BigLand.Z0 + BigLand.Size - 200; z += 48f) for (float x = BigLand.X0 + 200; x < BigLand.X0 + BigLand.Size - 200; x += 48f)
+            for (float z = BigLand.OldZ + 200; z < BigLand.OldZ + BigLand.OldSize - 200; z += 48f) for (float x = BigLand.OldX + 200; x < BigLand.OldX + BigLand.OldSize - 200; x += 48f)
             {
                 if (!Free(x, z, 12f)) continue; int o = Owner(x, z); bool near = false; for (int a = 0; a < 8 && !near; a++) near = Owner(x + Mathf.Cos(a * 0.785f) * 260f, z + Mathf.Sin(a * 0.785f) * 260f) != o; if (!near) continue; float y = BigLand.At(x, z), round = 0; for (int a = 0; a < 8; a++) round += BigLand.At(x + Mathf.Cos(a * 0.785f) * 170f, z + Mathf.Sin(a * 0.785f) * 170f) / 8; if (y - round < 7f || !Level(x, z, 5f, 1.5f, out _)) continue; high.Add((y - round, x, z));
             }
-            int t = 0; foreach (var (_, x, z) in high.OrderByDescending(h => h.y)) { if (t >= 9) break; if (l.Any(m => m.tower && (new Vector2(m.at.x - x, m.at.z - z)).sqrMagnitude < 1500f * 1500f) || !Room(x, z, 60f)) continue; Level(x, z, 5f, 9f, out float least); var town = BigLand.Towns.OrderBy(q => (new Vector2(q.at.x - x, q.at.z - z)).sqrMagnitude).First(); l.Add(new Mark { id = 300 + t++, tower = true, at = new Vector3(x, least, z), yaw = Flora.Rnd((int)x, (int)z, 78) * 360f, name = Name($"the old watchtower {Shrines.Wind(x - town.at.x, z - town.at.z)} of {town.name}") }); }
+            int t = 0; foreach (var (_, x, z) in high.OrderByDescending(h => h.y)) { if (t >= 9) break; if (l.Any(m => m.tower && (new Vector2(m.at.x - x, m.at.z - z)).sqrMagnitude < 1500f * 1500f) || !Room(x, z, 60f)) continue; var (floor, door) = Set(x, z); var town = BigLand.Towns.OrderBy(q => (new Vector2(q.at.x - x, q.at.z - z)).sqrMagnitude).First(); l.Add(new Mark { id = 300 + t++, tower = true, at = new Vector3(x, floor, z), yaw = door, name = Name($"the old watchtower {Shrines.Wind(x - town.at.x, z - town.at.z)} of {town.name}") }); }
             return l;
         }
 
@@ -78,7 +91,8 @@ namespace Together.World
         /// <summary>The sun is low, whatever hour is held or goes by.</summary>
         public static bool LowSun { get { if (_moods == null) _moods = FindFirstObjectByType<MoodController>(); return TestLow || _moods != null && _moods.Share("dusk") > 0.5f; } } static MoodController _moods; public static bool TestLow;
 
-        void Update()
+        void Update() { using (Hitches.Took("landmarks")) Every(); }
+        void Every()
         {
             if (Time.unscaledTime < _next) return; _next = Time.unscaledTime + 0.5f; var body = Media.Radio.LocalPlayer(); if (body == null || !Town.Town.Ready) return; var me = body.transform.position;
             foreach (var m in All)
@@ -87,10 +101,11 @@ namespace Together.World
                 if (m.tower && d < 40f * 40f && me.y > m.at.y + m.top - 2.2f && new Vector2(me.x - m.at.x, me.z - m.at.z).magnitude < 4.6f && (!_told.TryGetValue(m.id, out float t) || Time.unscaledTime - t > 600f) && body.OnFoot) { _told[m.id] = Time.unscaledTime; Finds.Came(m.name); if (!Net.NetGame.Headless) UI.Toasts.Tell("star", "From up here", View(m), "view" + m.id, 12f); }
             }
         }
+        public static string Model(Mark m) => m.tower ? "watchtower" : "border_stone";
         GameObject Make(Mark m)
         {
-            string id = m.tower ? "watchtower" : "border_stone"; var model = StreetBuilder.Prefab(id); if (model == null) { if (_missing.Add(id)) Debug.LogWarning("[Landmarks] no model yet: " + id); return null; }
-            var go = new GameObject(m.name); go.transform.SetParent(transform, false); go.transform.SetPositionAndRotation(m.at, Quaternion.Euler(0, m.yaw, 0)); var q = Instantiate(model, go.transform); q.name = id; q.transform.localPosition = Vector3.zero; q.transform.localRotation = Quaternion.identity; if (q.GetComponentInChildren<Collider>() == null) foreach (var f in q.GetComponentsInChildren<MeshFilter>()) if (f.sharedMesh != null && f.sharedMesh.vertexCount > 3) f.gameObject.AddComponent<MeshCollider>().sharedMesh = f.sharedMesh;
+            string id = Model(m); if (!Standing.Has(id)) { if (_missing.Add(id)) Debug.LogWarning("[Landmarks] no model yet: " + id); return null; }
+            var go = new GameObject(m.name); go.transform.SetParent(transform, false); go.transform.SetPositionAndRotation(m.at, Quaternion.Euler(0, m.yaw, 0)); var q = Standing.Put(id, go.transform, m.tower ? 0.17f : 0.10f, 0.003f); if (q == null) { Destroy(go); return null; }
             if (!m.tower) go.AddComponent<BorderStone>().Set(m, q.transform); return go;
         }
 
@@ -118,6 +133,7 @@ namespace Together.World
         // (the lines I have found so far, faintly alight in the scar while the sun is low)
         void Update()
         {
+            using var tookHere = Hitches.Took("places");
             if (Time.unscaledTime < _next && _glow <= 0.001f || _scar == null || Net.NetGame.Headless) return; _next = Time.unscaledTime + 0.7f; int have = Telling.Lines; bool on = have > 0 && Landmarks.LowSun; _glow = Mathf.MoveTowards(_glow, on ? 1 : 0, Time.deltaTime * 0.5f); if (_glow <= 0.001f && !on) { if (_lines != null) foreach (var l in _lines) if (l != null) l.enabled = false; return; }
             if (_lines == null) { if (_ink == null) { var sh = Shader.Find("Universal Render Pipeline/Unlit"); if (sh == null) return; _ink = new Material(sh); _ink.SetColor("_BaseColor", new Color(1f, 0.80f, 0.42f) * 1.5f); } _lines = new LineRenderer[Telling.Strokes]; for (int i = 0; i < _lines.Length; i++) { var g = new GameObject("line " + (i + 1)); g.transform.SetParent(_scar, false); var l = g.AddComponent<LineRenderer>(); l.useWorldSpace = false; l.sharedMaterial = _ink; l.widthMultiplier = 0; l.numCapVertices = 4; l.numCornerVertices = 3; l.alignment = LineAlignment.View; l.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; var p = Telling.Stroke(i); l.positionCount = p.Length; for (int k = 0; k < p.Length; k++) l.SetPosition(k, new Vector3(p[k].x * 0.17f, p[k].y * 0.17f, -0.012f)); _lines[i] = l; } }
             for (int i = 0; i < _lines.Length; i++) { _lines[i].enabled = i < have; _lines[i].widthMultiplier = 0.016f * _glow; }

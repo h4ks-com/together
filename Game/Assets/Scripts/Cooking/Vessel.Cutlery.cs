@@ -61,7 +61,7 @@ namespace Together.Cooking
         /// <summary>Which way along its length a piece of cutlery's tip lies in its model (+1: +x). The knife's blade is
         /// much thinner than its handle, which tells us; all the cutlery is modelled the same way.</summary>
         static int _tipSign;
-        static int TipSign
+        internal static int TipSign
         {
             get
             {
@@ -82,6 +82,13 @@ namespace Together.Cooking
                 return _tipSign;
             }
         }
+
+        /// <summary>What this is eaten with (the fork, else the chopsticks or the spoon), and how it lies when nobody has it.</summary>
+        internal Transform EatWith { get; private set; }
+        internal Vector3 EatRestAt; internal Quaternion EatRestRot;
+        void ToEatWith(string id, Transform t) { if (id == "table_knife" || EatWith != null) return; EatWith = t; EatRestAt = t.localPosition; EatRestRot = t.localRotation; }
+        /// <summary>How wide its hollow is.</summary>
+        internal float Wide => Radius * Mathf.Abs(transform.lossyScale.x);
 
         /// <summary>The cutlery beside (or on) this plate or bowl, drawn as part of it.</summary>
         void LayCutlery(VesselState s)
@@ -104,6 +111,7 @@ namespace Together.Cooking
                     if (go == null) continue;
                     go.transform.localPosition = _floor + new Vector3(_radius * 0.2f + i * 0.018f, 0.006f + i * 0.003f, -_radius * 0.15f + i * 0.01f);
                     go.transform.localRotation = Quaternion.Euler(0, (TipSign > 0 ? 180f : 0f) + 35f, kind == Kind.Bowl ? 30f : 0f);      // (a spoon leans in a bowl)
+                    ToEatWith(ids[i], go.transform);
                 }
                 return;
             }
@@ -143,6 +151,7 @@ namespace Together.Cooking
                     go.transform.localPosition = _floor + new Vector3(_radius * (side.x < 0 ? -0.35f : 0.35f), 0.012f, -_radius * 0.1f);
                     go.transform.localRotation = Quaternion.Euler(0, yaw + (side.x < 0 ? -25f : 25f), 0);
                 }
+                ToEatWith(id, go.transform);
             }
         }
     }

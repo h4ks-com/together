@@ -38,6 +38,9 @@ namespace Together.Fly
         public Placed placed { get; private set; }
         public float Flat { get; private set; }
         public float Gap { get; private set; }
+        /// <summary>How far over they fly into a bend (degrees, + to the right): for the view.</summary>
+        public float Bank => _bank.x;
+        Moving.Spring _bank;
         public float Speed => _v.magnitude;
         public Streak Trail { get; private set; }
         public int Rings { get; private set; }
@@ -99,6 +102,7 @@ namespace Together.Fly
 
         void LateUpdate()
         {
+            using var tookHere = Hitches.Took("worn things");
             if (kind == null || placed == null) return;
             float dt = Mathf.Max(Time.deltaTime, 1e-4f);
             if (!Who(out var root, out var body, out bool mine, out bool flying, out string look))
@@ -120,6 +124,7 @@ namespace Together.Fly
 
             float yaw = root.eulerAngles.y; _turn = Mathf.Lerp(_turn, Mathf.DeltaAngle(_lastYaw, yaw) / dt, 1f - Mathf.Exp(-5f * dt)); _lastYaw = yaw; float speed = _v.magnitude;
             Gap = flying || mine ? Mathf.Max(0, root.position.y - Wings.Under(root.position, out _)) : 0;
+            _bank.To(flying ? Moving.Springs.Soft(Mathf.Atan(_turn * Mathf.Deg2Rad * speed / 9.81f) * Mathf.Rad2Deg, 45f) : 0, 1.6f, 0.8f, dt);
             Flat = Mathf.Lerp(Flat, flying ? Mathf.SmoothStep(0, 1, Mathf.InverseLerp(5f, 15f, speed)) : 0f, 1f - Mathf.Exp(-5f * dt));
             if (body != null && (flying || _flew))
             {

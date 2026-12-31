@@ -64,29 +64,41 @@ namespace Together
                     foreach (var it in (JArray)JObject.Parse(text.text)["items"])
                     {
                         string id = (string)it["id"];
-                        if (string.IsNullOrEmpty(id) || id == "cook_kit" || id == "food_bits" || id.StartsWith("trade_") || id.StartsWith("lift_") || id.StartsWith("animal_") || id.StartsWith("pond_lily")) continue;      // (shapes other things are drawn with: nothing to put down)
+                        if (string.IsNullOrEmpty(id) || id == "cook_kit" || id == "food_bits" || id.EndsWith("_mid") || id.StartsWith("lift_") || id.StartsWith("animal_")) continue;      // (shapes other things are drawn with: nothing to put down)
                         _items.Add((id, (string)it["name"] ?? id, (string)it["cat"] ?? ""));
                     }
                 }
                 catch (Exception e) { Debug.LogWarning("[Console] couldn't read the catalogue: " + e.Message); }
+                foreach (var i in Food.All.Where(i => i.chops).OrderBy(i => i.name)) _items.Add(("food_bits~" + i.id, "chopped " + i.name, "chopped"));
                 return _items;
             }
         }
-        static readonly Completer ItemWords = (a, t) => Items.Select(i => i.id);
+        /// <summary>Everything there is to give and put down: the catalogue's things, chopped food, and the ships' (Console.World.cs).</summary>
+        public static IEnumerable<(string id, string name, string cat)> AllItems => ShipItems.Concat(Items);
+        static readonly Completer ItemWords = (a, t) => AllItems.Select(i => Short(i.id));
 
         /// <summary>The thing a word means: its id, or its name, or the only one that begins so.</summary>
         static string ItemOf(string word, out string why)
         {
-            why = null; string w = (word ?? "").ToLowerInvariant();
-            string baseId = GunSpec.BaseId(w);
-            foreach (var i in Items) if (i.id == baseId) return word;
-            foreach (var i in Items) if (i.name.ToLowerInvariant() == w.Replace('_', ' ')) return i.id;
-            var begins = Items.Where(i => i.id.StartsWith(w) || i.name.ToLowerInvariant().StartsWith(w.Replace('_', ' '))).ToList();
+            why = null; string w = (word ?? "").Trim().Trim('"').ToLowerInvariant(), spaced = w.Replace('_', ' '), under = w.Replace(' ', '_');
+            string baseId = GunSpec.BaseId(under); var all = AllItems.ToList();
+            foreach (var i in all) if (i.id == baseId) return under;
+            foreach (var i in all) if (i.id == under || Short(i.id) == under) return i.id;
+            foreach (var i in all) if (i.name.ToLowerInvariant() == spaced) return i.id;
+            var begins = all.Where(i => Short(i.id).StartsWith(under) || i.name.ToLowerInvariant().StartsWith(spaced)).ToList();
             if (begins.Count == 1) return begins[0].id;
-            var has = begins.Count > 0 ? begins : Items.Where(i => i.id.Contains(w) || i.name.ToLowerInvariant().Contains(w.Replace('_', ' '))).ToList();
+            var parts = spaced.Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
+            var has = begins.Count > 0 ? begins : all.Where(i => { string of = Short(i.id).Replace('_', ' ') + " " + i.name.ToLowerInvariant(); return parts.Length > 0 && parts.All(x => of.Contains(x)); }).ToList();
             if (has.Count == 1) return has[0].id;
-            why = has.Count == 0 ? $"There is no thing called '{word}'. Type items and a word to look for one." : $"'{word}' could be: {List(has.Select(i => i.id), 14)}.";
+            why = has.Count == 0 ? $"There is no thing called '{word}'. Type items and a word to look for one." : $"'{word}' could be: {List(has.Select(i => Short(i.id)), 14)}.";
             return null;
+        }
+
+        /// <summary>A thing's name from this word on (it may be several words), and the number after it.</summary>
+        static string ThingWords(Call c, int from, out int n)
+        {
+            n = 1; int to = c.Count; if (to - from > 1 && c.Int(to - 1, out int k)) { n = Mathf.Clamp(k, 1, 20); to--; }
+            return from < to ? string.Join(" ", c.args, from, to - from) : "";
         }
 
         // ------------------------------------------------------------------ places
@@ -101,7 +113,7 @@ namespace Together
             return Physics.Raycast(new Vector3(x, 900f, z), Vector3.down, out var hit, 2000f, ~0, QueryTriggerInteraction.Ignore) ? hit.point.y : fallback;
         }
 
-        /// <summary>Every place with a name: where the host first stood, the island's places, every room of every house.</summary>
+        /// <summary>Every place with a name: where the host first stood, the island's places, everything beyond it (Console.World.cs), every room of every house.</summary>
         public static List<(string name, string kind, Func<Vector3> at)> Places()
         {
             var l = new List<(string, string, Func<Vector3>)>();
@@ -115,6 +127,7 @@ namespace Together
                     l.Add((q.name, "place", at));
                     if (!string.IsNullOrEmpty(q.alias) && q.alias != q.name) l.Add((q.alias, "place", at));
                 }
+            foreach (var p in FarPlaces()) l.Add((p.name, p.kind, p.at));
             foreach (var r in HousePlan.Every)
             {
                 if (r == null || string.IsNullOrEmpty(r.name) || r.kind == "locked") continue;
@@ -123,26 +136,26 @@ namespace Together
             }
             return l;
         }
-        static readonly Completer PlaceWords = (a, t) => Places().Select(p => Tidy(p.name)).Concat(PlayerWords());
+        static readonly Completer PlaceWords = (a, t) => Places().Select(p => Tidy(p.name)).Concat(PlayerWords()).Concat(StreetNames());
 
         static bool PlaceOf(string word, out Vector3 at, out string name, out string why)
         {
             at = default; name = null; why = null;
-            string w = (word ?? "").Trim().ToLowerInvariant();
+            string w = Plain((word ?? "").Replace("\"", "")); if (w.Length == 0) { why = "Which place? Type places to see them."; return false; }
             var all = Places();
-            var found = all.Where(p => p.name.ToLowerInvariant() == w).ToList();
-            if (found.Count == 0) found = all.Where(p => p.name.ToLowerInvariant().StartsWith(w)).ToList();
-            if (found.Count == 0 && w.Length >= 3) found = all.Where(p => p.name.ToLowerInvariant().Contains(w)).ToList();
+            var found = all.Where(p => Plain(p.name) == w).ToList();
+            if (found.Count == 0) found = all.Where(p => Plain(p.name).StartsWith(w)).ToList();
+            if (found.Count == 0 && w.Length >= 3) found = all.Where(p => Plain(p.name).Contains(w)).ToList();
             if (found.Count == 0) { why = $"There is no place called '{word}'. Type places to see them."; return false; }
-            if (found.Select(p => p.name).Distinct().Count() > 1 && found[0].name.ToLowerInvariant() != w) { why = $"'{word}' could be: {List(found.Select(p => p.name).Distinct(), 12)}."; return false; }
+            if (found.Select(p => p.name).Distinct().Count() > 1 && Plain(found[0].name) != w) { why = $"'{word}' could be: {List(found.Select(p => p.name).Distinct(), 12)}."; return false; }
             at = found[0].at(); name = found[0].name;
             return true;
         }
 
-        /// <summary>Where to: three numbers (~ before one counts from where that player is now), a player, or a place by name.</summary>
-        static bool Dest(Call c, int i, byte forWho, out Vector3 at, out float? yaw, out string name)
+        /// <summary>Where to: three numbers (~ before one counts from where that player is now), a player, one of the street's people, a ship (then ship is set: aboard her), or a place by name.</summary>
+        static bool Dest(Call c, int i, byte forWho, out Vector3 at, out float? yaw, out string name, out Together.Ships.Ship ship)
         {
-            at = default; yaw = null; name = null;
+            at = default; yaw = null; name = null; ship = null;
             if (i >= c.Count) { c.Fail("Where to? A player, a place (type places), or three numbers."); return false; }
             var body = BodyOf(forWho);
             if (c.Count - i >= 3 && Coord(c.args[i], body != null ? body.position.x : 0, out float x) && Coord(c.args[i + 1], body != null ? body.position.y : 0, out float y) && Coord(c.args[i + 2], body != null ? body.position.z : 0, out float z))
@@ -161,12 +174,19 @@ namespace Together
                     if (t == null) { c.Fail($"{NameOf(who[0])} isn't anywhere yet."); return false; }
                     // beside them, looking at them
                     var side = who[0] == forWho ? Vector3.zero : t.forward * 0.9f;
-                    at = t.position + side + Vector3.up * 0.05f; name = NameOf(who[0]);
+                    at = t.position + side + Vector3.up * 0.05f; name = NameOf(who[0]); if (who[0] != forWho) ship = ShipAt(t.position);      // (they are aboard: onto the same deck)
                     if (who[0] != forWho) yaw = t.eulerAngles.y + 180f;
                     return true;
                 }
             }
-            if (PlaceOf(word, out at, out name, out string why)) return true;
+            string why = null; string plain = Plain(word);
+            var hers = Together.Ships.ShipBook.All.FirstOrDefault(s => !string.IsNullOrEmpty(s.name) && Plain(s.name) == plain); if (hers == null && plain.StartsWith("#")) hers = ShipNamed(plain, out why);
+            if (hers == null && (plain == "ship" || plain == "my ship")) hers = Together.Ships.ShipBook.Mine(NameOf(forWho)).FirstOrDefault();
+            if (hers != null) { ship = Together.Ships.Ship.Of(hers.key); if (ship == null || hers.sunk) { ship = null; c.Fail($"{ShipName(hers)} is under water."); return false; } at = ship.ToWorld(DeckSpot(ship)); name = ShipName(hers); return true; }
+            var person = Npc.Named(word);
+            if (person == null && !PlaceOf(word, out _, out _, out _)) person = PersonNamed(word);
+            if (person != null) { if (!person.Present) { c.Fail($"{person.Name} isn't anywhere to be found just now."); return false; } at = person.Position + person.transform.forward * 1.1f + Vector3.up * 0.1f; yaw = person.transform.eulerAngles.y + 180f; name = person.Name; return true; }
+            if (PlaceOf(word, out at, out name, out why)) return true;
             c.Fail(why);
             return false;
         }
@@ -181,12 +201,19 @@ namespace Together
             return true;
         }
 
-        static void Send(byte who, Vector3 at, float? yaw, byte by)
+        static void Send(byte who, Vector3 at, float? yaw, byte by, Together.Ships.Ship ship = null)
         {
+            if (ship != null) { var on = new JObject { ["op"] = "board", ["k"] = ship.key }; if (who != by) on["say"] = "The host moved you."; Act(who, on); return; }
             var op = new JObject { ["op"] = "tp", ["x"] = at.x, ["y"] = at.y, ["z"] = at.z };
             if (yaw.HasValue) op["yaw"] = yaw.Value;
             if (who != by) op["say"] = "The host moved you.";
             Act(who, op);
+        }
+
+        /// <summary>The same, to a place: held there until there is something underfoot (a town far off isn't standing yet when they come).</summary>
+        static void SendTo(byte who, Vector3 at, float? yaw, byte by)
+        {
+            var op = new JObject { ["op"] = "tp", ["x"] = at.x, ["y"] = at.y, ["z"] = at.z, ["land"] = true }; if (yaw.HasValue) op["yaw"] = yaw.Value; if (who != by) op["say"] = "The host moved you."; Act(who, op);
         }
 
         /// <summary>The spot a command is about: where whoever typed it is looking (the host, here), or the ground just in front of them.</summary>
@@ -230,11 +257,11 @@ namespace Together
             {
                 case "tp":
                     if (me == null) break;
-                    me.ConsoleWarp(new Vector3((float)h["x"], (float)h["y"], (float)h["z"]), (float?)h["yaw"]);
+                    { var to = new Vector3((float)h["x"], (float)h["y"], (float)h["z"]); Ground.FirmNow(to); me.ConsoleWarp(to, (float?)h["yaw"]); if (h["land"] != null) HoldAt(to); else _hold = null; }
                     if (h["say"] != null && !NetGame.Headless) Toasts.Say("star", (string)h["say"], "console");
                     break;
                 case "back":
-                    if (me != null && me.ConsoleBack.HasValue) me.ConsoleWarp(me.ConsoleBack.Value);
+                    if (me != null && me.ConsoleBack.HasValue) { var was = me.ConsoleBack.Value; Ground.FirmNow(was); me.ConsoleWarp(was); _hold = null; }
                     break;
                 case "size":
                     if (me == null) break;
@@ -289,6 +316,7 @@ namespace Together
                     ShowPeople();
                     break;
                 }
+                case "board": case "gift": ObeyWorld(op, h); break;
                 case "result": Print((string)h["t"] ?? "", (Kind)Mathf.Clamp((int?)h["k"] ?? 0, 0, 3)); break;
             }
         }
@@ -500,7 +528,7 @@ namespace Together
                 if (!c.Need(1)) return;
                 string w = c.Rest(0).ToLowerInvariant(); int n = 0;
                 void Show(string what, IEnumerable<string> l) { var f = l.Where(x => x.ToLowerInvariant().Contains(w)).ToList(); if (f.Count > 0) { n += f.Count; c.Say($"{what}: {List(f, 30)}"); } }
-                Show("Commands", _commands.Select(x => x.name)); Show("Variables", _vars.Keys); Show("Things", Items.Select(i => i.id)); Show("Places", Places().Select(p => p.name)); Show("People", People().Select(p => p.name)); Show("Animals", Species.All.Select(s => s.id));
+                Show("Commands", _commands.Select(x => x.name)); Show("Variables", _vars.Keys); Show("Things", AllItems.Select(i => Short(i.id))); Show("Places", Places().Select(p => p.name)); Show("People", People().Select(p => p.name).Concat(Npc.All.Where(q => q != null && q.who != null).Select(q => q.Name))); Show("Animals", Species.All.Select(s => s.id));
                 if (n == 0) c.Fail($"Nothing with '{c.Rest(0)}' in it.");
             }, Where.Here, NoWords);
 
@@ -567,26 +595,19 @@ namespace Together
                 foreach (var (id, name) in People())
                 {
                     var t = BodyOf(id);
-                    string where = t != null ? HousePlan.NameAt(t.position) : "not here yet";
+                    string where = t != null ? Whereabouts(t.position) : "not here yet";
                     string tags = (id == 0 ? " (host)" : "") + (IsCompanion(name) ? " (companion)" : "") + (_ops.Contains(id) ? " (has the console)" : "") + (Net != null && Net.IsMuted(id) ? " (muted)" : "") + (Ghosts.Contains(id) ? " (unseen)" : "");
                     c.Say($"  #{id} {name}{tags}: {where}{(t != null ? $" at {t.position.x:0}, {t.position.y:0}, {t.position.z:0}" : "")}");
                 }
             }, Where.Host, NoWords).Also("list", "who");
-            Register("where", "where [who]", "Where somebody is: the room, the nearest place, and the three numbers tp takes.", c =>
+            Register("where", "where [who]", "Where somebody is (one of the street's people, too): the room, the ship, the town or the country, the place nearest to it, and the three numbers tp takes.", c =>
             {
+                if (c.Count > 0 && Targets(c.Rest(0), c.by).Count == 0 && PersonNamed(c.Rest(0)) is Npc p) { c.Say($"{p.Name}: {(p.Here ? p.WhereNow.Replace("your ", "their ") : "has no body yet")}.{(p.Present ? $" At {p.Position.x:0.0} {p.Position.y:0.0} {p.Position.z:0.0}." : "")}"); return; }
                 foreach (var id in c.Who(0))
                 {
                     var t = BodyOf(id);
                     if (t == null) { c.Say($"{NameOf(id)} isn't anywhere yet."); continue; }
-                    string near = "";
-                    var town = Together.Town.Town.One;
-                    if (town != null && town.Plan != null && town.Plan.places.Count > 0)
-                    {
-                        var plan = PlanDoc.Plan(t.position);
-                        var p = town.Plan.places.OrderBy(q => (q.at - plan).sqrMagnitude).First();
-                        near = $", {Units.Distance((p.at - plan).magnitude)} from {p.name}";
-                    }
-                    c.Say($"{NameOf(id)}: {HousePlan.NameAt(t.position)}{near}. At {t.position.x:0.0} {t.position.y:0.0} {t.position.z:0.0}, facing {Mathf.Repeat(t.eulerAngles.y, 360f):0}.");
+                    c.Say($"{NameOf(id)}: {Whereabouts(t.position, true)}. At {t.position.x:0.0} {t.position.y:0.0} {t.position.z:0.0}, facing {Mathf.Repeat(t.eulerAngles.y, 360f):0}.");
                 }
             }, Where.Host, Players).Also("pos", "whereis");
             Register("room", "room", "The room that is open: its invite code, who hosts, how many are in.", c =>
@@ -674,22 +695,22 @@ namespace Together
 
             // ============================================================== getting about
             _group = "Moving people";
-            Register("tp", "tp [who] where", "Puts somebody (you, if nobody is named) somewhere: beside a player, at a place (type places), or at three numbers, where ~ before one counts from where they are (tp me ~ ~10 ~).", c =>
+            Register("tp", "tp [who] where", "Puts somebody (you, if nobody is named) somewhere: beside a player or one of the street's people, at a place (tp Hollin; type places), aboard a ship (by its name, or tp my ship), or at three numbers, where ~ before one counts from where they are (tp me ~ ~10 ~).", c =>
             {
                 if (!c.Need(1)) return;
                 // one word, or a place of several words: me, to there. Else the first word is who.
                 List<byte> who; int from;
                 bool numbers = c.Count >= 3 && Coord(c.args[0], 0, out _) && Coord(c.args[1], 0, out _) && Coord(c.args[2], 0, out _);
-                if (c.Count == 1 || numbers || (Targets(c.args[0], c.by).Count == 0 && PlaceOf(c.Rest(0), out _, out _, out _))) { who = new List<byte> { c.by }; from = 0; }
+                if (c.Count == 1 || numbers || (Targets(c.args[0], c.by).Count == 0)) { who = new List<byte> { c.by }; from = 0; }
                 else { who = c.Who(0, false); from = 1; if (who.Count == 0) return; }
                 int n = 0; string name = null;
                 foreach (var id in who)
                 {
-                    if (!Dest(c, from, id, out var at, out var yaw, out name)) return;
+                    if (!Dest(c, from, id, out var at, out var yaw, out name, out var ship)) return;
                     if (who.Count > 1) at += Quaternion.Euler(0, n * 137.5f, 0) * Vector3.forward * (0.5f * Mathf.Sqrt(n));      // (not all on one spot)
-                    Send(id, at, yaw, c.by); n++;
+                    if (ship == null && !(c.Count - from >= 3 && Coord(c.args[from], 0, out _))) SendTo(id, at, yaw, c.by); else Send(id, at, yaw, c.by, ship); n++;
                 }
-                c.Say($"{Names(who)} to {name}.");
+                c.Say($"{Names(who)} to {name}.{(SeaTown.There && Plain(name) == Plain(SeaTown.Name) ? " It is under the sea: without the red cap from the Bell you have breath for half a minute." : "")}");
             }, Where.Host, PlaceWords).Also("teleport", "goto");
             Register("bring", "bring who", "Brings somebody to you.", c =>
             {
@@ -724,10 +745,10 @@ namespace Together
                     else c.Say($"Nothing is over {NameOf(id)}.");
                 }
             }, Where.Host, Players);
-            Register("places", "places [word]", "Every place tp knows by name: the island's places and every room.", c =>
+            Register("places", "places [word]", "Every place tp knows by name, by kind: the isles, towns, harbors, stations, countries, mountains, shrines and ships, the first island's places, and every room. With a word: the ones with it in their name or of that kind.", c =>
             {
                 string w = c.Rest(0).ToLowerInvariant();
-                var all = Places().Where(p => w == "" || p.name.ToLowerInvariant().Contains(w)).ToList();
+                var all = Places().Where(p => w == "" || p.name.ToLowerInvariant().Contains(w) || p.kind == w || p.kind + "s" == w).ToList();
                 if (all.Count == 0) { c.Fail($"No place has '{c.Rest(0)}' in its name."); return; }
                 foreach (var g in all.GroupBy(p => p.kind)) c.Say($"{char.ToUpperInvariant(g.Key[0]) + g.Key.Substring(1)}: {List(g.Select(p => p.name).Distinct(), 80)}");
             }, Where.Host, NoWords).Also("rooms");
@@ -781,6 +802,18 @@ namespace Together
                 foreach (var id in who) Act(id, new JObject { ["op"] = "flyspeed", ["v"] = v });
                 c.Say($"{Names(who)}: flying at {Units.Speed(v)}.");
             }, Where.Host, Then(Players, Words("6", "12", "30", "100")));
+            Register("claude", "claude [path to a .vrm] [path to a voice recording]", "Claude, who built this place with you, moves into the big house as one of your people (People screen: change anything about them there). With a .vrm file: that becomes their body. With a recording after it, or alone: that becomes their voice.", c =>
+            {
+                string all = c.Rest(0).Replace("\"", " ").Trim(), file = all, voice = ""; int cut = all.IndexOf(".vrm", StringComparison.OrdinalIgnoreCase); // either file or both, body first, quoted or not: the body's path ends at ".vrm"
+                if (cut >= 0) { file = all.Substring(0, cut + 4).Trim(); voice = all.Substring(cut + 4).Trim(); } else if (all.Length > 0) { file = ""; voice = all; }
+                if (voice.Length > 0 && !System.IO.File.Exists(voice)) { c.Fail("There is no file at " + voice + "."); return; }
+                if (file.Length > 0 && !System.IO.File.Exists(file)) { c.Fail("There is no file at " + file + "."); return; }
+                bool was = Together.Build.NpcDoc.All.Any(x => x.was == "claude");
+                var p = Together.Build.NpcDoc.MoveClaudeIn(file.Length > 0 ? file : null, voice.Length > 0 ? voice : null);
+                if (p == null) { c.Fail("Claude can't move in: the street is full, or this isn't your own game."); return; }
+                c.Say(string.IsNullOrWhiteSpace(p.avatar) ? p.name + " is on your list of people, but has no body yet: give them a .vrm (claude \"file\", or the People screen)."
+                    : (was ? p.name + " is already living in the big house." : p.name + " has moved into the big house.") + (Together.AI.AiAgent.ApiKey() == null ? " They need your API key to think (Menu, World settings, AI companions, Her mind)." : ""));
+            }, Where.Host);
             Register("freeze", "freeze who", "Holds somebody where they are: they can look about, and that is all. unfreeze lets them go.", c =>
             {
                 if (!c.Need(1)) return;
@@ -869,33 +902,35 @@ namespace Together
             Register("items", "items [word]", "The things there are to give and spawn (with a word: the ones with it in their name).", c =>
             {
                 string w = c.Rest(0).ToLowerInvariant().Replace('_', ' ');
-                if (w == "") { foreach (var g in Items.GroupBy(i => i.cat)) c.Say($"{g.Key}: {g.Count()} things"); c.Say("items and a word, or a kind, lists them."); return; }
-                var found = Items.Where(i => i.id.Replace('_', ' ').Contains(w) || i.name.ToLowerInvariant().Contains(w) || i.cat.ToLowerInvariant() == w).ToList();
+                if (w == "") { foreach (var g in AllItems.GroupBy(i => i.cat)) c.Say($"{g.Key}: {g.Count()} things"); c.Say("items and a word, or a kind, lists them."); return; }
+                var found = AllItems.Where(i => i.id.Replace('_', ' ').Contains(w) || i.name.ToLowerInvariant().Contains(w) || i.cat.ToLowerInvariant() == w).ToList();
                 if (found.Count == 0) { c.Fail($"Nothing with '{c.Rest(0)}' in its name."); return; }
-                c.Say(List(found.Select(i => i.id), 120));
-            }, Where.Here, (a, t) => Items.Select(i => i.cat).Distinct());
-            Register("spawn", "spawn thing [how many]", "Puts a thing from the catalog where you are looking (in front of you, for a guest). undo takes it away again.", c =>
+                c.Say(List(found.Select(i => Short(i.id)), 120));
+            }, Where.Here, (a, t) => AllItems.Select(i => i.cat).Distinct());
+            Register("spawn", "spawn thing [how many]", "Puts a thing where you are looking, on land or aboard a ship (in front of you, for a guest). undo takes it away again on land.", c =>
             {
                 if (!c.Need(1)) return;
-                string id = ItemOf(c.Arg(0), out string why); if (id == null) { c.Fail(why); return; }
-                int n = c.Int(1, out int k) ? Mathf.Clamp(k, 1, 20) : 1, made = 0;
+                string id = ItemOf(ThingWords(c, 0, out int n), out string why); if (id == null) { c.Fail(why); return; }
+                int made = 0, aboard = 0;
                 var spot = Spot(c.by, out float yaw);
                 for (int i = 0; i < n; i++)
                 {
                     var at = spot + (i == 0 ? Vector3.zero : Quaternion.Euler(0, i * 137.5f, 0) * Vector3.forward * (0.35f * Mathf.Sqrt(i)));
-                    if (PutDown(id, at, yaw + 180f) != null) made++;
+                    if (Stow(c.by, id, at, yaw + 180f)) aboard++; else if (PutDown(id, at, yaw + 180f) != null) made++;
                 }
-                if (made == 0) c.Fail($"{id} couldn't be made."); else c.Say($"{made} {id} put down. undo takes {(made == 1 ? "it" : "them one at a time")} away.");
+                if (aboard > 0) { c.Say($"{aboard} {Short(id)} put down aboard. (undo doesn't reach things on a ship: take them away with build mode.)"); return; }
+                if (made == 0) c.Fail($"{Short(id)} couldn't be made."); else c.Say($"{made} {Short(id)} put down. undo takes {(made == 1 ? "it" : "them one at a time")} away.");
             }, Where.Host, ItemWords).Also("place");
-            Register("give", "give who thing [how many]", "Puts a thing from the catalog down in front of somebody (into your own hand, if it is for you and your hand is free).", c =>
+            Register("give", "give who thing [how many]", "Puts a thing down in front of somebody (into your own hand, if it is for you and your hand is free). Ships' things (fairy_dust, shovel), and anything for somebody aboard a ship, go into their inventory.", c =>
             {
                 if (!c.Need(2)) return;
                 var who = c.Who(0, false); if (who.Count == 0) return;
-                string id = ItemOf(c.Arg(1), out string why); if (id == null) { c.Fail(why); return; }
-                int n = c.Int(2, out int k) ? Mathf.Clamp(k, 1, 20) : 1;
+                string id = ItemOf(ThingWords(c, 1, out int n), out string why); if (id == null) { c.Fail(why); return; }
                 foreach (var p in who)
                 {
                     var t = BodyOf(p); if (t == null) continue;
+                    // (a canister, a shovel, a map; and anything at all for somebody aboard a ship: into their inventory, or at their feet when that is full)
+                    if (id.StartsWith("ship:") || ShipAt(t.position) != null) { for (int i = 0; i < n; i++) Together.Ships.ShipTreasure.Give(NameOf(p), id); continue; }
                     var ahead = t.position + t.forward * 0.9f + Vector3.up * 1.2f;
                     var floor = Physics.Raycast(ahead, Vector3.down, out var hit, 6f, ~0, QueryTriggerInteraction.Ignore) ? hit.point : t.position + t.forward * 0.9f;
                     for (int i = 0; i < n; i++)
@@ -907,7 +942,7 @@ namespace Together
                     }
                     if (p != c.by) Toast(p, $"The host gave you {(n == 1 ? "a " + Inventory.NameOf(id) : n + " of " + Inventory.NameOf(id))}: in front of you.");
                 }
-                c.Say($"{Names(who)}: {n} {id}.");
+                c.Say($"{Names(who)}: {n} {Short(id)}.");
             }, Where.Host, Then(Players, ItemWords));
             Register("remove", "remove [confirm]", "Takes away the thing you are looking at. It asks first: remove confirm does it. undo brings it back.", c =>
             {
@@ -1027,6 +1062,8 @@ namespace Together
                 foreach (var (id, _) in People()) Act(id, Op("wash"));
                 c.Say("All clean.");
             }, Where.Host, NoWords);
+
+            WorldCommands();
 
             // ============================================================== your own view
             _group = "Your own view";

@@ -9,7 +9,7 @@ using UnityEngine;
 namespace Together.Animals
 {
     /// <summary>
-    /// Orders for my pets, from the Pets app. Her words, 2026-12-24: "also the pets app sucks, a massive list of something
+    /// Orders for my pets, from the Pets app. The wish, 2026-12-24: "also the pets app sucks, a massive list of something
     /// to painstakingly scroll through, and what a lack of options. how can I send one or more pets home? how can I select
     /// all dogs? how can I select all who are already at home? how can I do anything, options to follow/stalk, keep
     /// waypoint updated, options to make lots of noise around them."
@@ -45,7 +45,7 @@ namespace Together.Animals
         /// <summary>The orders the app offers for the pets picked (their names in the bridge's "order"), in the order
         /// they are shown. The app draws what is here: it has no list of its own.</summary>
         public static readonly (string id, string name)[] Orders = { ("come", "Come to me"), ("home", "Go home"), ("wait", "Wait here") };
-        /// <summary>What pets sent after somebody can do when they have found them, in her words: Follow, "right
+        /// <summary>What pets sent after somebody can do when they have found them, in the wish: Follow, "right
         /// beside them in plain view"; Stalk, "hanging back, up high, out of the way". Come back is my own.</summary>
         public static readonly (int v, string name, string line)[] Afters =
         {
@@ -81,7 +81,7 @@ namespace Together.Animals
         static string Family(Species sp) => sp == null ? "animal" : sp.dog ? "dog" : sp.cat ? "cat" : sp.bird ? "bird" : sp.id;
         static string FamilyWord(string family) => family == "dog" ? "dogs" : family == "cat" ? "cats" : family == "bird" ? "birds" : null;
 
-        /// <summary>The pick buttons of the Pets app, made from the pets I have and where they are just now. Her words:
+        /// <summary>The pick buttons of the Pets app, made from the pets I have and where they are just now. The wish:
         /// "how can I select all dogs? how can I select all who are already at home?" Row 0, what they are: all of
         /// them; each family (dogs, cats, birds; any other kind is a family of its own) when there is more than one
         /// family; and each kind in a family that has several. Row 1, where they are: with me, at home, waiting, out

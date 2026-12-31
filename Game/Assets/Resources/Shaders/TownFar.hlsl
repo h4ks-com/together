@@ -120,7 +120,7 @@ void farWall(float2 uvIn, float code, half3 wall, out half3 c, out half g, out h
         }
     }
     // windows lit tonight: each its own when they can be told apart, their share when they cannot
-    lit = lerp(step(1 - _TgTownLit, r) * (0.6 + 0.5 * frac(r * 37.0)), _TgTownLit * 0.8, far);
+    half most = min(0.82, _TgTownLit * 2.5); lit = lerp(smoothstep(0, 0.03, most * 1.03 - 1 + r) * (0.6 + 0.5 * frac(r * 37.0)), most * 0.8, far);      // (_TgTownLit is a third at the height of the evening: the houses' own numbers are dealt out for that)
 }
 #endif
 #endif

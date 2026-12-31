@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using Together.Love;
@@ -92,9 +93,24 @@ namespace Together.Build
             bool mapped = _mapReady && _mapHasBig;
             int key = mapped ? _mapVersion : -1;
             if (_bigSpotsFor == key && _bigSpotsDoc == doc) return _bigSpots;
-            _bigSpotsFor = key; _bigSpotsDoc = doc;
-            _bigSpots.Clear();
-            if (doc == null || doc.storeys.Count == 0) return _bigSpots;
+            if (_spotsWork == null || _spotsKey != key || _spotsDoc != doc)
+            {
+                _spotsKey = key; _spotsDoc = doc; _spotsWork = FindSpots(doc, mapped, _spotsNew = new List<BigSpot>());
+                // (not in the map: no ways to look for, done at once. In it: some fifty ways through the whole house, a few a frame; till then
+                // they go by the places they knew, or by the middle of each room when it is another house)
+                if (!mapped) SpotsGo(1e9f); else if (_bigSpotsDoc != doc) { _bigSpots.Clear(); var w = FindSpots(doc, false, _bigSpots); while (w.MoveNext()) { } _bigSpotsDoc = doc; _bigSpotsFor = -3; }
+            }
+            return _bigSpots;
+        }
+        static IEnumerator _spotsWork; static int _spotsKey; static PlanDoc _spotsDoc; static List<BigSpot> _spotsNew;
+        /// <summary>Goes on looking for them for so many milliseconds (each frame, from the one that stands for them all).</summary>
+        static void SpotsGo(float ms)
+        {
+            if (_spotsWork == null) return; var sw = System.Diagnostics.Stopwatch.StartNew(); do if (!_spotsWork.MoveNext()) { _spotsWork = null; _bigSpots.Clear(); _bigSpots.AddRange(_spotsNew); _bigSpotsFor = _spotsKey; _bigSpotsDoc = _spotsDoc; return; } while (sw.Elapsed.TotalMilliseconds < ms);
+        }
+        static IEnumerator FindSpots(PlanDoc doc, bool mapped, List<BigSpot> _bigSpots)
+        {
+            if (doc == null || doc.storeys.Count == 0) yield break;
             var groundS = doc.storeys.OrderBy(s => Mathf.Abs(s.z)).First();
             Vector3 from = OnGround(StreetBuilder.HomeGate + Vector2.down * 1.0f);
             NavMeshHit fromHit = default;
@@ -114,6 +130,7 @@ namespace Together.Build
                         float cx = (r.x0 + r.x1) / 2, cy = (r.y0 + r.y1) / 2, hx = r.W / 2, hy = r.D / 2;
                         foreach (var (fx, fy) in SpotTries)
                         {
+                            yield return null;
                             var w = PlanDoc.World(cx + fx * hx, cy + fy * hy, s.z + 0.1f);
                             if (!NavMesh.SamplePosition(w, out var hit, 0.45f, NavMesh.AllAreas) || Mathf.Abs(hit.position.y - s.z) > 0.3f) continue;
                             if (BigRoomAt(hit.position) != r) continue;
@@ -127,7 +144,6 @@ namespace Together.Build
                 }
             }
             if (mapped) Debug.Log($"[People] the big house: a way from the gate to {found} room(s){(missed > 0 ? $", none to {missed}" : "")}{(haveFrom ? "" : " (the gate itself isn't on the map)")}");
-            return _bigSpots;
         }
         static readonly (float, float)[] SpotTries =
         {
@@ -189,20 +205,22 @@ namespace Together.Build
 
         /// <summary>The big house as it stands, for the map: everything solid in and around it (its shell, its stairs,
         /// the furniture, the yard), but nothing that moves or opens.</summary>
-        static int TakeBig(List<NavMeshBuildSource> sources)
+        static IEnumerator TakeBig(List<NavMeshBuildSource> sources)
         {
             var doc = BigDoc;
-            if (doc == null || doc.rooms.Count == 0) return 0;
+            if (doc == null || doc.rooms.Count == 0) yield break;
             float x0 = 1e9f, y0 = 1e9f, x1 = -1e9f, y1 = -1e9f;
             foreach (var r in doc.rooms) { x0 = Mathf.Min(x0, r.x0); y0 = Mathf.Min(y0, r.y0); x1 = Mathf.Max(x1, r.x1); y1 = Mathf.Max(y1, r.y1); }
             var big = StreetDoc.Home;
             x0 = Mathf.Max(x0 - 1.5f, big.x0); y0 = Mathf.Max(y0 - 1.5f, big.y0); x1 = Mathf.Min(x1 + 1.5f, big.x1); y1 = Mathf.Min(y1 + 1.5f, big.y1);
             var streetRoot = Street.Root != null ? Street.Root.transform : null;
             var outside = GameObject.Find("House_Outside");
-            int n = 0, skipped = 0;
+            int looked = 0, skipped = 0;
             var cols = Physics.OverlapBox(PlanDoc.World((x0 + x1) / 2, (y0 + y1) / 2, 2.25f), new Vector3((x1 - x0) / 2, 6.75f, (y1 - y0) / 2), Quaternion.identity, ~0, QueryTriggerInteraction.Ignore);
+            yield return null;
             foreach (var c in cols)
             {
+                if (++looked % 8 == 0) yield return null;
                 if (c == null || c.isTrigger || !c.enabled) continue;
                 if (!(c is MeshCollider) && !(c is BoxCollider)) continue;                                       // (people, balls and the like)
                 if (streetRoot != null && c.transform.IsChildOf(streetRoot)) continue;                            // (the street's own: taken already)
@@ -226,10 +244,9 @@ namespace Together.Build
                     }
                 }
                 else { var bc = (BoxCollider)c; s.shape = NavMeshBuildSourceShape.Box; s.size = bc.size; s.transform = c.transform.localToWorldMatrix * Matrix4x4.Translate(bc.center); }
-                sources.Add(s); n++;
+                sources.Add(s);
             }
             if (skipped > 0) Debug.Log($"[People] the big house: {skipped} big shape(s) that can't be read are left out of the map");
-            return n;
         }
 
         static bool _bigHooked;
@@ -258,7 +275,7 @@ namespace Together.Build
                 Net.SetDoorLock(d, true);
                 _bigUnlocked.RemoveAt(i);
             }
-            if (LivesBig && _mapReady && _mapHasBig && Time.time - _bigWarnedAt > 600f && !BigSpots().Any(s => s.sure))
+            if (LivesBig && _mapReady && _mapHasBig && Time.time - _bigWarnedAt > 600f && !BigSpots().Any(s => s.sure) && _spotsWork == null)
             {
                 _bigWarnedAt = Time.time;
                 Debug.LogWarning($"[People] {Name} lives at the big house but there is no way on foot from its gate to any room of it");
@@ -266,6 +283,6 @@ namespace Together.Build
         }
 
         /// <summary>For a test: how the map of the big house came out.</summary>
-        internal static (int rooms, int sure) BigMapped { get { var s = BigSpots(); return (s.Count, s.Count(x => x.sure)); } }
+        internal static (int rooms, int sure) BigMapped { get { BigSpots(); SpotsGo(1e9f); var s = BigSpots(); return (s.Count, s.Count(x => x.sure)); } }
     }
 }

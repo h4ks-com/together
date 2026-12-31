@@ -60,6 +60,7 @@ namespace Together.Player
         public static string NameOf(string id, string label = null)
         {
             if (string.IsNullOrEmpty(id)) return string.IsNullOrEmpty(label) ? "thing" : label.Replace('_', ' ').Trim();
+            if (Together.Ships.ShipSmall.Is(id)) return Together.Ships.ShipSmall.Label(id);
             var shoes = Shoes.KindOf(id); if (shoes != null) return shoes.name;
             var wings = Wings.KindOf(id); if (wings != null) return wings.name;
             if (Gloves.Is(id)) return Gloves.Name; if (Together.Wear.Wearables.KindOf(id) is Together.Wear.Wearables.Kind worn) return worn.name;
@@ -165,7 +166,9 @@ namespace Together.Player
             var e = Entry.Read(Raw[i]);
             string key = e.OfTheHouse ? e.key : HouseLayout.NewKey(e.wild);
             if (e.OfTheHouse && !Placed.All.ContainsKey(key)) return null;      // (a piece of another house)
-            Put(new HouseLayout.State { key = key, id = e.id, present = true, pos = at, rot = rot });
+            Together.Ships.ShipRooms.ToHand = !e.OfTheHouse;
+            try { var made = new HouseLayout.State { key = key, id = e.id, present = true, pos = at, rot = rot }; if (NetGame.Instance != null) NetGame.Instance.SendHandPlace(made, false); else HouseLayout.Apply(made, true); }
+            finally { Together.Ships.ShipRooms.ToHand = false; }
             if (!Placed.All.TryGetValue(key, out var p) || p == null) return null;
             Raw.RemoveAt(i);
             Save();
@@ -299,6 +302,7 @@ namespace Together.Player
                 from.gameObject.SetActive(on);
             }
             else if (Items.UserItems.Is(id)) go = Items.UserItems.Make(id);
+            else if (Together.Ships.ShipSmall.Is(id)) go = Together.Ships.ShipSmall.Model(Together.Ships.ShipSmall.ModelOf(id));
             else
             {
                 string bare = Phone.PhotoPrints.Split(id, out string photo); int at = bare.IndexOf('@');

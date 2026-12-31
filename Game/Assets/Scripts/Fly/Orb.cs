@@ -63,6 +63,7 @@ namespace Together.Fly
 
         void Update()
         {
+            using var tookHere = Hitches.Took("flying things");
             if (_done) return; float dt = Mathf.Min(Time.deltaTime, 0.1f), r = _across / 2, step = Speed * dt; var from = transform.position; bool stop = false; _t += dt;
             foreach (var h in Physics.RaycastAll(from, _way, step, ~0, QueryTriggerInteraction.Ignore).OrderBy(h => h.distance))
             {

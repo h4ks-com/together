@@ -27,7 +27,7 @@ namespace Together.Wear
         /// <summary>I was knocked over by this player's thunder.</summary>
         public static event System.Action<string> Struck;
 
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)] static void AheadOfBoot() => Together.GameScene.WhenIn(Boot);
         static void Boot() { if (One != null) return; var go = new GameObject("Wearables"); DontDestroyOnLoad(go); One = go.AddComponent<WearHub>(); }
         void Awake() { One = this; }
 
@@ -58,9 +58,9 @@ namespace Together.Wear
         {
             var me = Me; if (_net == null || me == null || !_net.InRoom) return;
             bool changed = me.WearChanges != _sentChanges; if (!changed && Time.time < _sendAt) return;
-            if (!changed && me.Wearing.Count == 0 && !_sentAny) return;      // (nothing on and nothing ever said: nothing to say)
-            _sentChanges = me.WearChanges; _sendAt = Time.time + 4f; _sentAny = me.Wearing.Count > 0 || changed;
-            _net.SendEnvelope(NetGame.Everyone, "wear", string.Join(",", me.Wearing.Where(w => w != null && w.placed != null && w.kind != null).Select(w => w.placed.key + "=" + w.kind.id)));
+            bool any = me.Wearing.Count > 0 || me.RedCap; if (!changed && !any && !_sentAny) return;      // (nothing on and nothing ever said: nothing to say)
+            _sentChanges = me.WearChanges; _sendAt = Time.time + 4f; _sentAny = any || changed;
+            _net.SendEnvelope(NetGame.Everyone, "wear", string.Join(",", me.Wearing.Where(w => w != null && w.placed != null && w.kind != null).Select(w => w.placed.key + "=" + w.kind.id).Concat(me.RedCap ? new[] { "cap=" + Wearables.RedCap } : new string[0])));
         }
 
         void Got(byte from, string kind, string header, byte[] data)
@@ -217,7 +217,7 @@ namespace Together.Wear
                 _lanterns[who] = l;
             }
             if (!l.enabled) l.enabled = true;
-            l.transform.position = head; l.intensity = 2.6f + Mathf.Sin(Time.time * 7.3f + who) * 0.07f + Mathf.Sin(Time.time * 2.1f + who * 3) * 0.1f;      // (a flame, not a bulb)
+            l.transform.position = head; l.intensity = 2.6f + Mathf.Sin(Time.time * 0.7f + who * 3) * 0.08f;      // (a flame, not a bulb)
         }
         void Lanterns()
         {
@@ -398,8 +398,9 @@ namespace Together.Wear
 
         void LateUpdate()
         {
+            using var tookHere = Hitches.Took("worn things");
             Hook(); float dt = Time.deltaTime;
-            Tell(); Foxes(dt); Lanterns(); Moon(); Seer(); Pearl(); Trail(); PowerLine();
+            Tell(); Foxes(dt); Lanterns(); Moon(); Seer(); Pearl(); Trail(); PowerLine(); SeaWear.Tick(transform);
         }
         void OnDestroy()
         {

@@ -524,6 +524,7 @@ namespace Together.Build
             {
                 var f = Fit("sm_drinks_fridge", fridgeU, fridgeV0 + (i + 0.5f) * (fridgeSize.x + 0.02f), -U, "Drinks fridge");
                 if (f == null) continue;
+                if (shop.drinksAt == Vector3.zero || i == fridges / 2) shop.drinksAt = f.transform.position - u3 * 0.95f;
                 Openable.Attach(f, "sm_drinks_fridge");
                 Stock(f, Spaces(f).Where(s => s.name.StartsWith("shelf")).OrderBy(s => Mathf.Abs(s.box.center.y - 1.2f)).ToList(), cold.Where((g, k) => k % fridges == i).ToList(), shop, "drinks", 5);
             }
@@ -623,6 +624,7 @@ namespace Together.Build
             {
                 var f = Fit("sm_freezer_upright", upU, backV + 0.6f + (i + 0.5f) * (uprightSize.x + 0.02f), -U, "Freezer");
                 if (f == null) continue;
+                if (shop.freezersAt == Vector3.zero) shop.freezersAt = f.transform.position - u3 * 0.95f;
                 Openable.Attach(f, "sm_freezer_upright");
                 Stock(f, Spaces(f).Where(s => s.name.StartsWith("shelf")).OrderBy(s => Mathf.Abs(s.box.center.y - 1.2f)).ToList(), frozen.Where((g, k) => k % uprights == i).ToList(), shop, "the freezers (back right)", 4);
             }
@@ -1031,6 +1033,8 @@ namespace Together.Build
         /// <summary>The shop as it stands now (it is built again whenever the street changes).</summary>
         public static ShopFloor Current;
         public Vector3 centre, keeperAt, keeperFaces, door, inward, counter, counterFaces, counterCustomer, stockroom, trolleyBay;
+        /// <summary>Where a customer stands at the drinks fridges, and at the freezers (zero: the store has none).</summary>
+        public Vector3 drinksAt, freezersAt;
         public Vector3[] corners;
         public Transform goodsRoot;
         public int kinds;

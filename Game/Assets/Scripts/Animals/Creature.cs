@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Together.Moving;
 using Together.Player;
 using UnityEngine;
 
@@ -43,8 +44,12 @@ namespace Together.Animals
         /// <summary>How deep in the water it sits, how far tipped up it is (for tests).</summary>
         public float Afloat => _swim; public float TippedUp { get; private set; }
         Vector3 _last; bool _has; int _eyeAxis = 1; readonly int[] _wingAxis = new int[2]; readonly int[] _chordAxis = new int[2]; readonly float[] _wingSide = new float[2];
+        // (how fast each of its ways of being is coming or going; what its body gives when it lands or steps up; the lean of it, the turn of its head)
+        float _airV, _sitV, _lieV, _eatV, _curlV, _happyV, _swimV, _dabV, _yawRate; bool _flew; Spring _give, _nod, _lean, _hy, _hp, _tailY, _tailP;
         public Transform Rig => _rig;
         public float Speed => _speed;
+        /// <summary>About how long it is, or how high if it is higher than long, in meters.</summary>
+        public float Long => _long * size;
         public float Air => _air;
         /// <summary>How far its legs have swung, its wings beaten (for tests).</summary>
         public float LegSwing { get; private set; } public float WingBeat { get; private set; } public float HeadDown { get; private set; } public float EyesOpen { get; private set; } = 1f;
@@ -54,11 +59,12 @@ namespace Together.Animals
         /// <summary>Every one moves its parts whether it is looked at or not (for a test with a window).</summary>
         public static bool Always;
         Renderer[] _rends; float _long = 0.3f; bool _far, _dressed;
+        float _owed, _tall = 1f; static int _eyeFrame = -1; static Transform _eye; static float _eyeWide = 1f;
 
-        public static Creature Make(Species s, int seed, float size = 1f)
+        public static Creature Make(Species s, int seed, float size = 1f) { using (Hitches.Took("an animal made", s.id)) return Made(s, seed, size); }
+        static Creature Made(Species s, int seed, float size)
         {
-            var prefab = Resources.Load<GameObject>("Catalogue/" + s.ModelFor(seed));
-            if (prefab == null) { Debug.LogWarning("[Animals] no model called " + s.ModelFor(seed)); return null; }
+            var prefab = Build.StreetBuilder.Prefab(s.ModelFor(seed)); if (prefab == null) return null;
             var go = new GameObject(s.name);
             var c = go.AddComponent<Creature>(); c.species = s; c.seed = seed; c.model = s.ModelFor(seed);
             var rnd = new System.Random(seed); c.size = size * (0.93f + 0.14f * (float)rnd.NextDouble());
@@ -77,11 +83,11 @@ namespace Together.Animals
         public static float BakedWing = float.NaN;
         /// <param name="beat">with wings that have joints: the point of a beat to lay them at (0 to 1; below 0 gliding), as a
         /// bird near by beats them; NaN, or wings with no joints: stiff, at <paramref name="wing"/> degrees</param>
-        public static Mesh Baked(Species like, string model, float wing, float beat = float.NaN)
+        public static Mesh Baked(Species like, string model, float wing, float beat = float.NaN) { using (Hitches.Took("a bird's shape", model)) return Bake(like, model, wing, beat); }
+        static Mesh Bake(Species like, string model, float wing, float beat)
         {
             BakedWing = float.NaN;
-            var prefab = Resources.Load<GameObject>("Catalogue/" + model);
-            if (prefab == null) { Debug.LogWarning("[Animals] no model called " + model); return null; }
+            var prefab = Build.StreetBuilder.Prefab(model); if (prefab == null) return null;
             var go = new GameObject("bake " + model);
             var c = go.AddComponent<Creature>(); c.species = like; c.model = model; c.size = 1f; c.enabled = false;
             c._rig = new GameObject("rig").transform; c._rig.SetParent(go.transform, false);
@@ -205,15 +211,19 @@ namespace Together.Animals
         static Quaternion Swing(float forward) => Quaternion.AngleAxis(-forward, Vector3.right);
         void Turn(string piece, Quaternion r) { if (_p.TryGetValue(piece, out var p)) p.t.rotation = _rig.rotation * r * p.rest; }
         static float Ease(float from, float to, float rate, float dt) => Mathf.Lerp(from, to, 1f - Mathf.Exp(-rate * dt));
+        /// <summary>From one way of being to another and back: gathering speed and losing it, there in this long.</summary>
+        static void Into(ref float x, ref float v, bool on, float time, float dt) { var e = new Ease01 { x = x, v = v }; e.To(on ? 1f : 0f, time, dt); x = e.x; v = e.v; }
 
-        void LateUpdate()
+        void LateUpdate() { using (Hitches.Took("animals")) After(); }
+        static readonly string[] FourLegs = { "leg_fl", "leg_fr", "leg_bl", "leg_br" }, TwoWings = { "wing_l", "wing_r" };
+        void After()
         {
             float dt = Mathf.Max(Time.deltaTime, 1e-4f), t = Time.time + (seed & 255) * 0.37f;
             var here = transform.position;
             Voice();
             if (!_has) { _last = here; _lastYaw = transform.eulerAngles.y; _has = true; }
             var step = here - _last; _last = here;
-            float went = new Vector2(step.x, step.z).magnitude; if (went > 3f) went = 0;      // (put somewhere else)
+            float went = new Vector2(step.x, step.z).magnitude; if (went > 3f && went > 130f * (dt + _owed)) went = 0;      // (put somewhere else)
             // far from the eye, or behind it, there is nothing to move: its blends go straight to where they are heading,
             // so it is right the moment it is looked at again
             // (too small to see from here: not drawn at all. Otherwise by what is drawn, so one in a mirror, in the drone's eye
@@ -227,18 +237,19 @@ namespace Together.Animals
             }
             if (!Application.isBatchMode && !Always)
             {
-                var eye = Camera.main;
+                if (_eyeFrame != Time.frameCount) { _eyeFrame = Time.frameCount; var cam = Camera.main; _eye = cam != null ? cam.transform : null; if (cam != null) _eyeWide = 2f * Mathf.Tan(cam.fieldOfView * 0.5f * Mathf.Deg2Rad); }
+                var eye = _eye; _tall = 1f;
                 if (eye != null)
                 {
                     float reach = Mathf.Clamp(_long * size * 420f, 60f, 400f);
-                    bool far = (here - eye.transform.position).sqrMagnitude > reach * reach;
+                    float off = (here - eye.position).magnitude; bool far = off > reach; _tall = _long * size / Mathf.Max(0.05f, off * _eyeWide);      // (how much of the picture it takes, top to bottom)
                     if (far != _far || _dressed) { _far = far; _dressed = false; foreach (var r in _rig.GetComponentsInChildren<Renderer>(true)) r.forceRenderingOff = far; }
                 }
                 bool seen = false;
                 if (!_far) foreach (var r in _rends) if (r != null && r.isVisible) { seen = true; break; }
                 if (!seen)
                 {
-                    _lastYaw = transform.eulerAngles.y; _speed = 0; Unseen = true;
+                    _lastYaw = transform.eulerAngles.y; _speed = 0; Unseen = true; _slopeAt = 0; _slopeSeen = false; _owed = 0;
                     _air = state == Fly || state == Float ? 1f : 0f; _swim = state == Swim || state == Dabble || state == Doze ? 1f : 0f; _dab = state == Dabble ? 1f : 0f;
                     _lie = state == Sleep || state == Doze ? 1f : 0f; _eat = state == Eat ? 1f : 0f; _happy = state == Happy ? 1f : 0f;
                     if (state != Sit) _sit = 0; if (state != Curl) _curl = 0;
@@ -247,26 +258,36 @@ namespace Together.Animals
                 }
             }
             Unseen = false;
+            // (it goes on in every frame; a few dots high, its wings and legs are bent anew every second or third. A little wing that whirrs is left as it is: it would seem to stutter)
+            _owed += dt; int every = Always || _tall > 0.022f || species.flap >= 6f && _tall > 0.007f ? 1 : _tall > 0.011f ? 2 : 3;
+            if (every > 1 && (Time.frameCount + seed) % every != 0 && _owed + dt < (every == 2 ? 0.037f : 0.055f)) { _last -= step; return; }
+            dt = Mathf.Min(_owed, 0.12f); _owed = 0;
             _speed = Ease(_speed, went / dt, 10f, dt);
-            _vy = Ease(_vy, Mathf.Abs(step.y) < 3f ? step.y / dt : 0f, 6f, dt);
-            float yawRate = Mathf.DeltaAngle(_lastYaw, transform.eulerAngles.y) / dt; _lastYaw = transform.eulerAngles.y;
+            _vy = Ease(_vy, Mathf.Abs(step.y) < Mathf.Max(3f, 130f * dt) ? step.y / dt : 0f, 6f, dt);
+            float turned = Mathf.DeltaAngle(_lastYaw, transform.eulerAngles.y) / dt; _lastYaw = transform.eulerAngles.y; if (Mathf.Abs(turned) > 1500f) turned = 0f;
+            float yawRate = _yawRate = Ease(_yawRate, turned, 14f, dt);
             bool flying = state == Fly, floating = state == Float, swimming = state == Swim || state == Dabble || state == Doze;
-            _air = Mathf.MoveTowards(_air, flying || floating ? 1f : 0f, dt * 3.5f);
+            Into(ref _air, ref _airV, flying || floating, 0.32f, dt);
             if (species.bird) Flight(dt, flying);
             bool low = species.frog || species.shell || species.crab || species.seal;      // (already on its belly: it doesn't sit up or lie down)
-            _sit = Mathf.MoveTowards(_sit, state == Sit && !species.bird && !species.hog && !low ? 1f : 0f, dt * 3f);
-            _lie = Mathf.MoveTowards(_lie, state == Sleep || state == Doze ? 1f : 0f, dt * 2f);
-            _eat = Mathf.MoveTowards(_eat, state == Eat ? 1f : 0f, dt * 4f);
-            _curl = Mathf.MoveTowards(_curl, state == Curl && (species.hog || species.shell) ? 1f : 0f, dt * 5f);
-            _swim = Mathf.MoveTowards(_swim, swimming ? 1f : 0f, dt * 3f);
-            _dab = Mathf.MoveTowards(_dab, state == Dabble ? 1f : 0f, dt * 2.2f);
-            _happy = Mathf.MoveTowards(_happy, state == Happy ? 1f : 0f, dt * 4f);
+            Into(ref _sit, ref _sitV, state == Sit && !species.bird && !species.hog && !low, 0.42f, dt);
+            Into(ref _lie, ref _lieV, state == Sleep || state == Doze, 0.65f, dt);
+            Into(ref _eat, ref _eatV, state == Eat, 0.32f, dt);
+            Into(ref _curl, ref _curlV, state == Curl && (species.hog || species.shell), 0.24f, dt);
+            Into(ref _swim, ref _swimV, swimming, 0.4f, dt);
+            Into(ref _dab, ref _dabV, state == Dabble, 0.55f, dt);
+            Into(ref _happy, ref _happyV, state == Happy, 0.32f, dt);
             float stride = Mathf.Max(0.05f, species.stride * size);
             _phase += (floating ? 2.2f * dt : went / stride) * Mathf.PI * 2f;
             float pace = Mathf.Clamp01(_speed / Mathf.Max(0.1f, species.walk * size)), fast = Mathf.Clamp01((_speed - species.walk * 1.5f) / Mathf.Max(0.2f, species.run - species.walk * 1.5f));
             if (floating) { pace = 1f; fast = 0.6f; }
             float ground = 1f - _air, land = ground * (1f - _swim);
             Gait(dt, went, yawRate, land);
+            // (what it weighs: its legs give as it comes down out of the air, once, and it stands; and up or down a step its body comes after its feet)
+            float legW = _legLen * size, rise = Mathf.Abs(step.y) < 0.45f && _air < 0.1f && _swim < 0.1f ? step.y - _vy * dt : 0f; rise -= Mathf.Clamp(rise, -went * 0.6f, went * 0.6f);
+            if (_flew && !flying && !floating && !swimming) { float hard = Mathf.Clamp01(0.45f + Mathf.Abs(_vy) * 0.25f); _give.Push(-11f * legW * hard); _nod.Push(130f * hard); } _flew = flying || floating;
+            if (Mathf.Abs(rise) > 0.004f) _give.x = Mathf.Clamp(_give.x - rise, -legW * 0.8f - 0.01f, legW * 0.5f + 0.01f);
+            _give.To(0f, 2.6f, 0.6f, dt); _nod.To(0f, 2.4f, 0.55f, dt);
             bool legs = _legs != null;
 
             // ---- the body as a whole
@@ -284,7 +305,7 @@ namespace Together.Animals
                 // (an owl stands up on its perch; a waddle rolls a duck from foot to foot)
                 if (species.upright > 0) About(new Vector3(0, _legLen, 0), Quaternion.AngleAxis(-species.upright * land, Vector3.right));
                 if (species.swims && !species.hops && !legs) rot = Quaternion.AngleAxis(s * 7f * pace * land, Vector3.forward) * rot;
-                _bank = Ease(_bank, Mathf.Clamp(yawRate * 0.35f, -40f, 40f) * _air, 4f, dt);
+                _bank = _lean.To(Mathf.Clamp(yawRate * 0.35f, -40f, 40f) * _air, 1.1f, 0.65f, dt);
                 // (in the air it lies level, whatever way its model stands on the ground)
                 // (and it noses up as it climbs and down as it drops; slow, working hard, it stands up in the air on its wings)
                 float nose = JointedWings ? Mathf.Clamp(-Mathf.Atan2(_vy, Mathf.Max(1.5f, _speed)) * Mathf.Rad2Deg * 0.6f, -28f, 28f) * (1f - _stand) - 24f * _stand * Mathf.Clamp01(_effort * 1.5f) : 0f;
@@ -318,8 +339,9 @@ namespace Together.Animals
                 // what its legs do to it: up and down, rocking, rolling from foot to foot, a hop's hold and leap
                 var mid = species.bird ? _peckPivot : new Vector3(0, _legL, (_shoulderZ + _hipZ) * 0.5f);
                 About(mid, Quaternion.AngleAxis(_gYaw, Vector3.up) * Quaternion.AngleAxis(_gRoll, Vector3.forward) * Quaternion.AngleAxis(_gPitch, Vector3.right));
-                pos += new Vector3(_gx, _gy, _gz);
+                pos += new Vector3(_gx, _gy, _gz); if (land > 0f && _lie < 0.9f) { pos.y += Mathf.Clamp(_give.x, -legW * 0.6f, legW * 0.3f) / size * land * (1f - _lie); About(mid, Quaternion.AngleAxis(Mathf.Clamp(_nod.x, -10f, 10f) * land, Vector3.right)); }
             }
+            Slope(dt); if (_lies != Quaternion.identity) { float with = land * (1f - _curl); if (with > 0f) { var tip = Quaternion.Slerp(Quaternion.identity, _bodyLies, with); pos = tip * pos; rot = tip * rot; } }
             _rig.localPosition = pos * size; _rig.localRotation = rot;
             _rig.localScale = Vector3.one * size * (1f + 0.05f * _curl);
 
@@ -349,7 +371,7 @@ namespace Together.Animals
                 if (species.seal) { fl *= 0.6f; fr *= 0.6f; }
                 Turn("leg_fl", Swing(fl * (1 - _sit) * (1 - _lie) + front)); Turn("leg_fr", Swing(fr * (1 - _sit) * (1 - _lie) + front));
                 Turn("leg_bl", Swing(bl * (1 - _sit) * (1 - _lie) + back)); Turn("leg_br", Swing(br * (1 - _sit) * (1 - _lie) + back));
-                foreach (string leg in new[] { "leg_fl", "leg_fr", "leg_bl", "leg_br" }) if (_p.TryGetValue(leg, out var lp)) lp.t.localScale = lp.scale * Mathf.Max(0.02f, 1f - _curl);
+                foreach (string leg in FourLegs) if (_p.TryGetValue(leg, out var lp)) lp.t.localScale = lp.scale * Mathf.Max(0.02f, 1f - _curl);
                 if (species.crab)
                 {
                     // its legs lift and set down in turn, each side's pairs opposite; its claws open a little when it is alarmed or eating
@@ -363,7 +385,7 @@ namespace Together.Animals
 
             // ---- wings: folded along the body on the ground, beating in the air
             int k = 0; float beat = Mathf.Sin(t * species.flap * Mathf.PI * 2f); WingBeat = (JointedWings ? _raise : 14f + 46f * beat) * _air;
-            foreach (string w in new[] { "wing_l", "wing_r" })
+            foreach (string w in TwoWings)
             {
                 if (!_p.TryGetValue(w, out var wing)) continue;
                 if (_wing[k] != null) { WingPose(k, wing, w); k++; continue; }
@@ -425,7 +447,7 @@ namespace Together.Animals
             }
             if (legs) { wantYaw += Mathf.Clamp(yawRate * 0.1f, -30f, 30f) * land; wantPitch -= _gPitch * 0.7f; }      // (it looks into a turn, and its head keeps level while its body rocks)
             float quick = species.bird && legs ? 26f : 7f;
-            _headYaw = Ease(_headYaw, wantYaw, quick, dt); _headPitch = Ease(_headPitch, wantPitch, species.bird && legs ? 24f : 9f, dt);
+            _headYaw = _hy.To(wantYaw, quick * 0.27f, 0.72f, dt); _headPitch = _hp.To(wantPitch, (species.bird && legs ? 24f : 9f) * 0.27f, 0.72f, dt);
             float bill = legs ? _peckHead * _depth * (species.bird ? land : 1f) : 0f;      // (down to what it eats: said by Gait, not eased: a jab is quick)
             HeadDown = legs ? _headPitch + bill + _peckBody * _depth : _headPitch + (species.bird ? 52f * _eat : 0f);
             // (sitting, the body leans back: the head stays level)
@@ -465,7 +487,7 @@ namespace Together.Animals
         {
             shoes = shoes ?? ""; wings = wings ?? ""; gloves = gloves ?? "";
             // one that flies by itself (a pigeon, a crow, a raven) wears none of my flying gear: its own wings do
-            // (her words, 2026-12-24: "strapping extra wings on crows is weird")
+            // (the wish, 2026-12-24: "strapping extra wings on crows is weird")
             if (species != null && species.FliesItself) { wings = ""; var kind = Together.Fly.Shoes.KindOf(shoes); if (kind != null && kind.flies) shoes = ""; }
             if (shoes == _shoes && wings == _wingsId && gloves == _glovesId) return;
             _shoes = shoes; _wingsId = wings; _glovesId = gloves;
@@ -551,7 +573,7 @@ namespace Together.Animals
         // calls at the same moment in every game, with nothing sent. Its kind's time between calls is a row of spans; in
         // each it has one moment of its own, and whether it calls then goes by what it is doing and the time of day.
         byte _wasState; bool _voiced, _calledNow; long _slot = long.MinValue; double _callAt; float _callP, _alarmAt = -99f;
-        /// <summary>Told to make all the noise it can (the Pets app's switch on a search; her words of 2026-12-24:
+        /// <summary>Told to make all the noise it can (the Pets app's switch on a search; the wish of 2026-12-24:
         /// "options to make lots of noise around them", and her answer: a switch, and while it is on they caw and bark
         /// round the person without stopping). It calls every second or two at the full strength of its voice. This is
         /// the one exception to her rule that animals are quiet and seldom heard (Calls.Quiet, Calls.Rare): it is
@@ -588,6 +610,7 @@ namespace Together.Animals
             bool dusk = mood == "dusk", night = mood == "night" || mood == "eerie";
             float p = sp.little ? 0.7f : 0.55f;
             if (dusk && sp.evensong) p = 0.95f;
+            if (sp.dawnsong) { float m = Together.World.DayCycle.Minute; return m >= 54f || m < 2f ? 0.8f : p * Calls.Rare; }      // (a rooster: as the light comes, and hardly ever after)
             if (night && !sp.night && !sp.nightVoice) p *= 0.25f;
             return p * Calls.Rare;      // (one in ten of what it was: Calls.Rare)
         }
@@ -673,6 +696,7 @@ namespace Together.Animals
             public void Set(Vector3 from, float big, float wait) { _from = from; _big = big; _wait = wait; _sway = Random.value * 6f; transform.position = from; transform.localScale = Vector3.zero; }
             void Update()
             {
+                using var tookHere = Hitches.Took("animals");
                 if ((_wait -= Time.deltaTime) > 0) return;
                 _t += Time.deltaTime; float k = _t / 1.5f;
                 if (k >= 1f) { Destroy(gameObject); return; }

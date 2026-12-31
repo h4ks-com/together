@@ -15,9 +15,11 @@ namespace Together.Town
         public int Struck { get; private set; }
         public static DateTime? TestTime; static DateTime Now => TestTime ?? DateTime.Now;
 
-        public void Begin(List<Spot> spots, Material mat)
+        bool _tune = true;
+        /// <summary>tune: the quarters too (a church); without, only the hours, on the small bell (a market hall).</summary>
+        public void Begin(List<Spot> spots, Material mat, bool tune = true)
         {
-            foreach (var s in spots) if (s.what == Spot.Is.Clock) { Transform Hand(bool big) { var g = new GameObject(big ? "Minute hand" : "Hour hand"); g.transform.SetParent(transform, false); g.transform.localPosition = s.at + Quaternion.Euler(0, s.yaw, 0) * Vector3.forward * (big ? 0.07f : 0.03f); g.AddComponent<MeshFilter>().sharedMesh = HandMesh(s.size.x, big); var r = g.AddComponent<MeshRenderer>(); r.sharedMaterial = mat; r.shadowCastingMode = ShadowCastingMode.Off; g.transform.localRotation = Quaternion.Euler(0, s.yaw, 0); return g.transform; } _hands.Add((Hand(false), Hand(true))); _yaw.Add(s.yaw); }
+            _tune = tune; foreach (var s in spots) if (s.what == Spot.Is.Clock) { Transform Hand(bool big) { var g = new GameObject(big ? "Minute hand" : "Hour hand"); g.transform.SetParent(transform, false); g.transform.localPosition = s.at + Quaternion.Euler(0, s.yaw, 0) * Vector3.forward * (big ? 0.07f : 0.03f); g.AddComponent<MeshFilter>().sharedMesh = HandMesh(s.size.x, big); var r = g.AddComponent<MeshRenderer>(); r.sharedMaterial = mat; r.shadowCastingMode = ShadowCastingMode.Off; g.transform.localRotation = Quaternion.Euler(0, s.yaw, 0); return g.transform; } _hands.Add((Hand(false), Hand(true))); _yaw.Add(s.yaw); }
             if (NetGame.Headless || Application.isBatchMode) return; var b = GetComponent<TownHouse>().b; for (int i = 0; i < 4; i++) { var a = gameObject.AddComponent<AudioSource>(); a.playOnAwake = false; a.spatialBlend = 1; a.dopplerLevel = 0; a.rolloffMode = AudioRolloffMode.Custom; a.SetCustomCurve(AudioSourceCurveType.CustomRolloff, new AnimationCurve(new Keyframe(0, 1), new Keyframe(0.12f, 0.62f), new Keyframe(0.35f, 0.26f), new Keyframe(0.7f, 0.07f), new Keyframe(1, 0))); a.minDistance = 10; a.maxDistance = 420; a.priority = 90; _src[i] = a; }
         }
         readonly List<float> _yaw = new List<float>();
@@ -27,6 +29,7 @@ namespace Together.Town
         }
         void Update()
         {
+            using var tookHere = Hitches.Took("towns");
             var t = Now; float min = t.Minute + t.Second / 60f; if (Mathf.Abs(min - _shown) > 0.08f) { _shown = min; for (int i = 0; i < _hands.Count; i++) { var q = Quaternion.Euler(0, _yaw[i], 0); _hands[i].m.localRotation = q * Quaternion.Euler(0, 0, min * 6); _hands[i].h.localRotation = q * Quaternion.Euler(0, 0, (t.Hour % 12 + min / 60f) * 30); } }
             int quarter = t.Hour * 4 + t.Minute / 15; if (_was < 0) _was = quarter; if (quarter == _was) return; _was = quarter; StopAllCoroutines(); StartCoroutine(Ring(t.Minute / 15, (t.Hour + 11) % 12 + 1));
         }
@@ -34,6 +37,7 @@ namespace Together.Town
         static readonly float[] Bell = { 415.3f, 369.99f, 329.63f, 246.94f }; static readonly string[] Changes = { "0123", "2013", "2103", "3102", "3120" }; static readonly int[][] Tune = { new[] { 2, 3, 4, 0 }, new[] { 0 }, new[] { 1, 2 }, new[] { 3, 4, 0 } };
         IEnumerator Ring(int q, int hour)
         {
+            if (!_tune) { if (q == 0) for (int i = 0; i < hour; i++) { Strike(false, 1.18f, 0.5f); Struck++; yield return new WaitForSeconds(1.9f); } yield break; }
             foreach (int c in Tune[q]) { for (int i = 0; i < 4; i++) { Strike(false, Bell[Changes[c][i] - '0'] / 329.63f, 0.42f); yield return new WaitForSeconds(i == 3 ? 1.5f : 0.75f); } } if (q != 0) yield break;
             yield return new WaitForSeconds(1.6f); Struck = 0; for (int i = 0; i < hour; i++) { Strike(true, 1, 0.75f); Struck++; yield return new WaitForSeconds(2.7f); }
         }

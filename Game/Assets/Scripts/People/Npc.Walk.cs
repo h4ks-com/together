@@ -2,6 +2,8 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
+using System.Collections;
+using System.Threading.Tasks;
 using System.Text;
 using Together.Cooking;
 using Together.Net;
@@ -149,7 +151,7 @@ namespace Together.Build
             return near != null ? "out on the street, near " + (near.shop ? store : near == home ? "your own house" : near.name) : "out on the street";
         }
 
-        string WhereAmI() => !_placed ? "nowhere yet" : _offStreet ? "away, off the street" : OutThere ? RideWhere() : WhereIs(_pos);
+        string WhereAmI() => !_placed ? "nowhere yet" : _rail != null && !_offStreet ? RailWhere() : _offStreet ? "away, off the street" : _far != null ? "out on the land, walking to " + _far.what : OutThere ? RideWhere() : WhereIs(_pos);
         /// <summary>For a test and the console: where they are, in words.</summary>
         public string WhereNow => WhereAmI();
 
@@ -175,6 +177,12 @@ namespace Together.Build
         static void MapUpdate()
         {
             BigHook();
+            if (_gathering != null)      // (the shapes for it are being gathered, a little a frame: with the big house in it there are thousands)
+            {
+                if (_mapDirtyAt >= 0 || Street.Doc == null || Street.Root == null) { _gathering = null; if (_mapDirtyAt < 0) _mapDirtyAt = Time.time; }      // (something has changed meanwhile: anew, shortly)
+                else if (_gathering.Go(UI.LoadingScreen.Up ? 40f : 2f)) { var g = _gathering; _gathering = null; HandOver(g); }
+                return;
+            }
             if (_mapOp != null)
             {
                 if (!_mapOp.isDone) return;
@@ -190,21 +198,37 @@ namespace Together.Build
             if (_mapDirtyAt < 0 || Time.time < _mapDirtyAt || Street.Doc == null || Street.Root == null) return;
             if (!Together.World.Ground.NavReady(StreetBounds())) return;      // (the lawns' shape is being worked out, off to one side: a frame or two more)
             _mapDirtyAt = -1f;
-            DrawMap();
+            _mapWantsBig = BigInUse; _gathering = new Shapes(_mapWantsBig);
         }
+        static Shapes _gathering;
 
         /// <summary>The shapes of the street for a map to walk by: the street's own, the houses on its plots and the
         /// lawns; and, asked for, the big house and its yard. The street's people walk by a map drawn from these, and
         /// the way shown to a waypoint is read off another (Town/FootWays.cs).</summary>
-        internal static List<NavMeshBuildSource> StreetShapes(bool big, out Bounds bounds, out int house, out int yard)
+        internal sealed class Shapes
         {
-            var sw = System.Diagnostics.Stopwatch.StartNew(); double tStreet, tBig;
-            var sources = new List<NavMeshBuildSource>();
-            void Take(GameObject root)
+            public readonly List<NavMeshBuildSource> sources = new List<NavMeshBuildSource>(); public Bounds bounds; public int house, yard; public string took = "";
+            /// <summary>How long it held a frame up at most, and all in all (milliseconds).</summary>
+            public float Longest, Whole; readonly IEnumerator _work;
+            public Shapes(bool big) { _work = StreetShapes(big, this); }
+            /// <summary>Goes on with it for so long. True: they are all there.</summary>
+            public bool Go(float ms)
             {
-                if (root == null) return;
-                foreach (var c in root.GetComponentsInChildren<Collider>(true))
+                var sw = System.Diagnostics.Stopwatch.StartNew(); bool more; do more = _work.MoveNext(); while (more && sw.Elapsed.TotalMilliseconds < ms);
+                float t = (float)sw.Elapsed.TotalMilliseconds; Longest = Mathf.Max(Longest, t); Whole += t; return !more;
+            }
+        }
+        static IEnumerator StreetShapes(bool big, Shapes got)
+        {
+            double tStreet, tBig; var sources = got.sources;
+            // (root by root in the order they hang there, a few things and then a look at the clock)
+            IEnumerator Take(GameObject root)
+            {
+                if (root == null) yield break; int n = 0;
+                var parts = new List<(Transform t, bool whole)> { (root.transform, false) }; foreach (Transform t in root.transform) { bool many = t.childCount > 40; parts.Add((t, !many)); if (many) foreach (Transform u in t) parts.Add((u, true)); }
+                foreach (var (part, whole) in parts) if (part != null) foreach (var c in whole ? part.GetComponentsInChildren<Collider>(true) : part.GetComponents<Collider>())
                 {
+                    if (++n % 8 == 0) yield return null;
                     if (c == null || c.isTrigger) continue;
                     if (c.GetComponentInParent<Door>() != null || c.GetComponentInParent<ShopGood>() != null) continue;      // doors open; goods are on shelves
                     // (the shop's sliding doors and the stock room's swing doors open too: their leaves are no wall)
@@ -233,22 +257,22 @@ namespace Together.Build
                     sources.Add(s);
                 }
             }
-            Take(Street.Root);
-            foreach (var p in Street.Doc.plots) Take(Street.HouseOf(p.id));
-            tStreet = sw.Elapsed.TotalMilliseconds;
-            house = yard = 0;
+            var w = Take(Street.Root); while (w.MoveNext()) yield return null;
+            foreach (var p in Street.Doc.plots.ToList()) { w = Take(Street.HouseOf(p.id)); while (w.MoveNext()) yield return null; }
+            tStreet = got.Whole;
             if (big)
             {
                 int before = sources.Count;
-                Take(GameObject.Find("House_Outside"));
-                yard = sources.Count - before;
-                house = TakeBig(sources);
+                w = Take(GameObject.Find("House_Outside")); while (w.MoveNext()) yield return null;
+                got.yard = sources.Count - before; before = sources.Count;
+                w = TakeBig(sources); while (w.MoveNext()) yield return null;
+                got.house = sources.Count - before;
             }
-            tBig = sw.Elapsed.TotalMilliseconds - tStreet;
-            bounds = StreetBounds();
-            Together.World.Ground.NavSources(sources, bounds);      // (the lawns: the ground's own, World/Ground.cs)
-            ShapesTook = $"the street {tStreet:0.0} ms, the big house {tBig:0.0} ms, the lawns {sw.Elapsed.TotalMilliseconds - tStreet - tBig:0.0} ms";
-            return sources;
+            tBig = got.Whole - tStreet;
+            got.bounds = StreetBounds();
+            while (!Together.World.Ground.NavReady(got.bounds)) yield return null;
+            Together.World.Ground.NavSources(sources, got.bounds);      // (the lawns: the ground's own, World/Ground.cs)
+            got.took = $"the street about {tStreet:0} ms, the big house {tBig:0} ms";
         }
 
         /// <summary>The box a map of the street is drawn in: the street's land, from under the ground to over the roofs.</summary>
@@ -257,14 +281,11 @@ namespace Together.Build
             var e = Street.Doc.Extent(4f);
             return new Bounds(PlanDoc.World((e.x0 + e.x1) / 2, (e.y0 + e.y1) / 2, 2f), new Vector3(e.x1 - e.x0, 14f, e.y1 - e.y0));
         }
-        /// <summary>For the log: how long the last gathering of the shapes took, part by part.</summary>
-        internal static string ShapesTook = "";
-        static void DrawMap()
+        static void HandOver(Shapes g)
         {
             // the big house itself is in it when one of them lives there (People/Npc.BigHome.cs)
-            _mapWantsBig = BigInUse;
-            var sources = StreetShapes(_mapWantsBig, out var bounds, out int house, out int yard);
-            if (_mapWantsBig) Debug.Log($"[People] the big house is in the map: {house} shapes of the house, {yard} of its yard");
+            var sources = g.sources; var bounds = g.bounds;
+            if (_mapWantsBig) Debug.Log($"[People] the big house is in the map: {g.house} shapes of the house, {g.yard} of its yard");
             var e = Street.Doc.Extent(4f);
             var settings = NavMesh.GetSettingsByID(0);
             settings.agentRadius = 0.22f;
@@ -275,7 +296,7 @@ namespace Together.Build
             if (!_mapInst.valid) _mapInst = NavMesh.AddNavMeshData(_mapData);
             _mapAsked = Time.realtimeSinceStartup;
             _mapOp = NavMeshBuilder.UpdateNavMeshDataAsync(_mapData, settings, sources, bounds);
-            Debug.Log($"[People] drawing the map of the street: {sources.Count} shapes over {e.x1 - e.x0:0} by {e.y1 - e.y0:0} m");
+            Debug.Log($"[People] drawing the map of the street: {sources.Count} shapes over {e.x1 - e.x0:0} by {e.y1 - e.y0:0} m, gathered in {g.Whole:0} ms, {g.Longest:0.0} of them in one frame at most");
         }
 
         static float SegDistance(Vector2 p, Vector2 a, Vector2 b)
@@ -562,6 +583,8 @@ namespace Together.Build
         {
             if (!_placed || _offStreet) return "you aren't anywhere just now: you are on your way";
             if (_atTable) return "you are a customer at a restaurant just now: you can go where you like once you have eaten and left";
+            if (_far != null) return $"you are out on the land, walking to {_far.what}: you can go elsewhere once you are there";
+            if (OnRailway) return $"you are {RailWhere()}: you can't walk off from here just now";
             if (OutThere) return $"you are out for a ride ({RideWhere()}): you are home again by and by";
             if (!_mapReady) return "you can't find your way just now (your map of the street is still being drawn); try again in a moment";
             var p = FindPlace(what);
@@ -579,6 +602,8 @@ namespace Together.Build
             var b = Everybody().FirstOrDefault(x => string.Equals(x.name, (w ?? "").Trim(), StringComparison.OrdinalIgnoreCase));
             if (b.at == null) return (w ?? "they") + " isn't anywhere you can see";
             if (!_mapReady || _offStreet) return "you can't find your way just now; try again in a moment";
+            if (_far != null) return $"you are out on the land, walking to {_far.what}: you can go elsewhere once you are there";
+            if (OnRailway) return $"you are {RailWhere()}: you can't walk off from here just now";
             if (OutThere) return $"you are out for a ride ({RideWhere()}): you go home by train by and by";
             _following = b.at; _followingName = b.name; _followUntil = Time.time + 180f; _followCheck = 0; _station = null;
             return $"you walk along with {b.name} (for a few minutes, or until you go somewhere else or stop)";
@@ -600,8 +625,9 @@ namespace Together.Build
             if (_leaving)
             {
                 // the end of the street: gone from it, until the day brings them back (from the town, a journey later)
+                // (whoever has somewhere to go out on the land walks on from here in plain sight: see FarBegin)
                 _leaving = false; _offStreet = true;
-                if (TownPerson) _townDueAt = Time.time + TownJourney;
+                if (TownPerson) { _townDueAt = 0; FarHold(); } else if (_outing != null || _coast || Conductor) FarHold();
                 if (Testing) Debug.Log($"[People] {Name} has gone off the street");
                 return;
             }
@@ -629,8 +655,86 @@ namespace Together.Build
             if (!_offStreet) return true;
             var end = StreetEnd(floor != null ? floor.door : _pos);
             if (!end.HasValue) return false;
+            // from somewhere out on the land (the town, a station): on foot, all the way, and on the street when they get there
+            if (!FarFailed && FlatDistance(_pos, end.Value) > 3f && FarBegin(end.Value, "the street")) return false;
             _pos = end.Value; _offStreet = false; _route = null; _leaving = false;
             return true;
+        }
+
+        // ------------------------------------------------------------------ on foot over the land
+        // Between the street, the town's buildings and the ways down to the underground lies open land, and they
+        // cross it on foot, seen all the way. (They used to be taken off the map at one end and put down at the
+        // other a while later.)
+
+        sealed class Far { public Task<List<Vector2>> asked; public List<Vector3> way; public int i; public Vector3 to; public string what; public float since; public Action then; }
+        Far _far;
+        float _farHoldAt = -100f, _farFailedAt = -100f;
+        /// <summary>Standing where one way ends and the next begins (the street's end, a doorstep, the top of the
+        /// station stairs), about to walk on: seen, though the street's day counts them as off it.</summary>
+        bool FarHeld => Time.time - _farHoldAt < 10f;
+        void FarHold() => _farHoldAt = Time.time;
+        /// <summary>No way over the land was found just now: the old way will have to do this once.</summary>
+        bool FarFailed => Time.time - _farFailedAt < 30f;
+
+        /// <summary>Sets off over the land to a spot. False: there is no land to ask.</summary>
+        bool FarBegin(Vector3 to, string what, Action then = null)
+        {
+            var land = Together.Town.Town.One?.Land;
+            if (land == null) { _farFailedAt = Time.time; Debug.Log($"[People] {Name} finds no way over the land to {what}: there is no land to ask"); return false; }
+            // (a long way, and a station of the underground near both ends: down there, through by train, and on on foot from where they come up)
+            if (_outing == null && Deep.There && DeepRoad.One != null && (!StoreStaff || _rideTest))
+            {
+                var trip = Deep.Quicker(_pos, to, FlatDistance(_pos, to) * 1.25f, WalkSpeed, out _, true);
+                if (trip != null) { _outing = new Outing { from = trip.On, to = trip.Off, trip = trip, step = Trek.Away, back = true, via = what, since = Time.time }; _offStreet = false; _town = null; _farHoldAt = -100f; _route = null; _leaving = _townLeaving = false; _station = null; _following = null; _goingTo = null; Note($"[On the way to {what} you take {trip.Words}.]"); Debug.Log($"[People] {Name} takes {trip.Words} to {what}"); return true; }
+            }
+            var a = PlanDoc.Plan(_pos); var b = PlanDoc.Plan(to);
+            _far = new Far { to = to, what = what, since = Time.time, then = then, asked = Trail(land, a, b) ?? Task.Run(() => land.Route(a, b, null)) };
+            _offStreet = false; _farHoldAt = -100f; _route = null; _leaving = false; _townLeaving = false; _station = null; _following = null; _goingTo = null;
+            Debug.Log($"[People] {Name} sets off on foot over the land to {what}, {FlatDistance(_pos, to):0} m off as the crow flies");
+            return true;
+        }
+
+        /// <summary>Between the street and Valeyard Cross they go by the Station Walk, as anybody would.</summary>
+        static Task<List<Vector2>> Trail(Together.Town.TownLand land, Vector2 a, Vector2 b)
+        {
+            var t = Together.Town.Town.One?.Plan?.trail; if (t == null || t.Count < 10) return null; Vector2 first = t[0], last = t[t.Count - 1]; bool out_ = (b - last).magnitude < 70f && (a - first).magnitude < 260f, home = (a - last).magnitude < 70f && (b - first).magnitude < 260f; if (!out_ && !home) return null;
+            var way = new List<Vector2>(t); if (home) way.Reverse(); int k = 0; float best = 1e9f; for (int i = 0; i < way.Count; i++) { float d = ((home ? b : a) - way[i]).sqrMagnitude; if (d < best) { best = d; k = i; } }
+            return Task.Run(() =>
+            {
+                if (out_) { var to = land.Route(a, way[k], null); if (to == null) return land.Route(a, b, null); to.AddRange(way.Skip(k + 1)); to.Add(b); return to; }
+                var on = land.Route(way[k], b, null); if (on == null) return land.Route(a, b, null); var l = new List<Vector2> { a }; l.AddRange(way.Take(k)); l.AddRange(on); return l;
+            });
+        }
+        float _seenAt; bool _unseen;
+        /// <summary>Nobody anywhere near who could see them (then a long way over the land goes by quickly).</summary>
+        bool Unseen
+        {
+            get
+            {
+                if (Time.time < _seenAt) return _unseen; _seenAt = Time.time + 0.5f; _unseen = (Together.Fly.Drone.Eye - _pos).sqrMagnitude > 150f * 150f; if (_unseen) foreach (var b in Everybody()) if (b.at != null && FlatDistance(b.at.position, _pos) < 150f) { _unseen = false; break; } return _unseen;
+            }
+        }
+
+        /// <summary>A step of it. 0: on the way (or the way is still being found); 1: there; -1: no way.</summary>
+        int FarStep(float dt, out float speed)
+        {
+            speed = 0f; var f = _far; if (f == null) return -1;
+            if (f.asked != null)
+            {
+                if (!f.asked.IsCompleted) { if (Time.time - f.since < 30f) return 0; }
+                var got = f.asked.IsCompleted && !f.asked.IsFaulted ? f.asked.Result : null;
+                string why = !f.asked.IsCompleted ? "the way took too long to find" : f.asked.IsFaulted ? "finding it went wrong (" + f.asked.Exception?.GetBaseException().Message + ")" : got == null ? "none was found" : "it has no steps";
+                f.asked = null;
+                if (got == null || got.Count < 2) { _far = null; _farFailedAt = Time.time; Debug.Log($"[People] {Name} finds no way over the land to {f.what}: {why}"); return -1; }
+                f.way = got.Skip(1).Select(p => PlanDoc.World(p.x, p.y, 0)).ToList();
+                if (FlatDistance(f.way[f.way.Count - 1], f.to) > 0.3f) f.way.Add(f.to);
+                Debug.Log($"[People] {Name} has a way over the land to {f.what}: {f.way.Count} corners");
+            }
+            if (Engaged || _thinking) { Face(dt); return 0; }
+            if (f.i < f.way.Count) { speed = StepTo(f.way[f.i], dt, true, out bool there, Unseen ? 10f : 1f); if (there) f.i++; return 0; }
+            Debug.Log($"[People] {Name} has walked over the land to {f.what} in {Time.time - f.since:0} s");
+            _far = null;
+            return 1;
         }
 
         void Walk()
@@ -640,7 +744,14 @@ namespace Together.Build
                 PlaceAtStart();
                 if (!_placed) return;
             }
-            float dt = Time.deltaTime; if (Riding(dt)) return;      // (out by the underground: Npc.Deep.cs)
+            float dt = Time.deltaTime; if (Railed(dt)) return; if (Riding(dt)) return;      // (out by the underground: Npc.Deep.cs)
+            if (_far != null)      // (on foot over the land)
+            {
+                var then = _far.then; int f = FarStep(dt, out float pace);
+                _speedNow = Mathf.Lerp(_speedNow, pace, 1f - Mathf.Exp(-12f * dt));
+                if (f > 0) then?.Invoke(); else if (f < 0) _offStreet = true;
+                return;
+            }
             if (_offStreet) { _route = null; _speedNow = 0f; return; }
             // (the shop was built again a little way off: whoever is at the counter is at the counter)
             if (_station == "counter" && floor != null && !Walking && FlatDistance(_pos, floor.keeperAt) > 0.02f) _pos = floor.keeperAt;
@@ -675,11 +786,11 @@ namespace Together.Build
                 {
                     var dir = flat.normalized;
                     var want = dir * WalkSpeed;
-                    bool hold = false;
+                    bool hold = false, back = false;
                     foreach (var d in Door.All)
                     {
                         if (d == null || d.worksAnother != null || !d.InTheWay(_pos, want)) continue;
-                        if (d.State != 0) { if (d.Moving) hold = true; continue; }
+                        if (d.State != 0) { if (d.WaitFor(_pos, out bool b)) { hold = true; back |= b; } continue; }
                         if (d.locked && HasKey(d))      // their own door: they have the key
                         {
                             Net.SetDoorLock(d, false);
@@ -696,6 +807,7 @@ namespace Together.Build
                         if (Time.time - d.askedAt > 0.6f) { Net.RequestDoor(d, d.StateWanted(_pos)); _doorsOpened++; }
                         hold = true;
                     }
+                    if (_route != null && hold && back) { _pos -= dir * (WalkSpeed * 0.6f * dt); speed = WalkSpeed * 0.6f; }      // (a step back, out of the way of a door that opens towards them)
                     if (_route != null && !hold)
                     {
                         float step = Mathf.Min(Pace * dt, flat.magnitude);
@@ -728,6 +840,7 @@ namespace Together.Build
                 if (d < best) { best = d; to = t.at; }
             }
             Vector3? look = to != null ? to.position : _lookAfter;
+            if (Time.time < _workUntil && best > -10f) look = _workAt;      // (their work, unless somebody is talking with them)
             if (look.HasValue)
             {
                 var d = Flat(look.Value - _pos);
@@ -743,7 +856,7 @@ namespace Together.Build
         static float _sentAt = -9f, _sentSure = -9f;
         Vector3 _tPos; float _tYaw, _tSpeed; bool _tHave;
 
-        int Flags => (_offStreet ? 1 : 0) | (_seated ? 2 : 0) | (_in != null ? 4 : 0);
+        int Flags => (_offStreet && !FarHeld ? 1 : 0) | (_seated ? 2 : 0) | (_in != null ? 4 : 0);
         // (in a train: where in it)
         Vector3 ToldAt => _in != null ? _inAt : _pos; float ToldYaw => _in != null ? _inYaw : _yaw;
 

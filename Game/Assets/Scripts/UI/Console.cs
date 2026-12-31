@@ -418,7 +418,7 @@ namespace Together
         static bool _booted, _autoexec, _settled;
         static float _tagsAt;
 
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)] static void AheadOfStart() => Together.GameScene.WhenIn(Start);
         static void Start()
         {
             Boot();
@@ -467,6 +467,7 @@ namespace Together
             }
             if (Time.unscaledTime > _tagsAt) { _tagsAt = Time.unscaledTime + 0.5f; ShowPeople(); }
             if (Shot.pending) Shot.Step();
+            HoldStep();
         }
 
         /// <summary>Out of somebody's room: everything their console did to me and to the game's numbers is undone.</summary>

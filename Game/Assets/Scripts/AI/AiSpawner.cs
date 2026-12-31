@@ -24,6 +24,8 @@ namespace Together.AI
             public string ollama = "http://127.0.0.1:11434";
             /// <summary>Where she thinks: "ollama", or "claude" (Claude Code, with this computer's own login).</summary>
             public string mind = "ollama";
+            /// <summary>"api" only (Claude through the Anthropic API, with the host's key): how hard she thinks, low, medium or high.</summary>
+            public string effort = "low";
             /// <summary>A recording of the voice she should have (10 to 30 seconds of clear speech; any sound file).
             /// Empty: the speech service's usual voice.</summary>
             public string voice = "";
@@ -86,7 +88,7 @@ You speak casually, the way a young woman talks to friends at home, in short sen
             {
                 // a new companion thinks where the first one does, until told otherwise
                 got = new Settings { name = FirstNames[slot] };
-                if (slot > 0) { var first = Slot(0); got.mind = first.mind; got.model = first.model; got.ollama = first.ollama; got.eyes = first.eyes; }
+                if (slot > 0) { var first = Slot(0); got.mind = first.mind; got.effort = first.effort; got.model = first.model; got.ollama = first.ollama; got.eyes = first.eyes; }
             }
             return _settings[slot] = got;
         }
@@ -191,7 +193,7 @@ You speak casually, the way a young woman talks to friends at home, in short sen
                 "-tg-name", Q(s.name), "-tg-avatar", Q(s.avatar),
                 // her own key, made and kept here: the host knows her by it, and nobody else can come in as her
                 "-tg-idfile", Q(Together.Net.Identity.CompanionFile(s.name)),
-                "-tg-ai-mind", s.mind == "claude" ? "claude" : "ollama", "-tg-ai-model", Q(s.model), "-tg-ai-url", Q(s.ollama), "-tg-ai-prompt", Q(PersonalityPathOf(slot)),
+                "-tg-ai-mind", s.mind == "claude" ? "claude" : s.mind == "api" ? "api" : "ollama", "-tg-ai-effort", string.IsNullOrWhiteSpace(s.effort) ? "low" : s.effort.Trim(), "-tg-ai-model", Q(s.model), "-tg-ai-url", Q(s.ollama), "-tg-ai-prompt", Q(PersonalityPathOf(slot)),
                 string.IsNullOrWhiteSpace(s.eyes) ? "" : "-tg-ai-eyes " + Q(s.eyes),
                 "-tg-captions", "-tg-voicetyping",
                 "-logFile", Q(Path.Combine(Folder, "her-game" + Tail(slot) + ".log")));

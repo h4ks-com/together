@@ -101,7 +101,7 @@ Shader "Together/SunRay"
                 }
                 float r = length(i.uv);
                 float seed = i.info.y;
-                float tw = 0.35 + 0.65 * pow(saturate(sin(_Time.y * (0.7 + seed) + seed * 40.0) * 0.5 + 0.5), 3.0);
+                float tw = 0.8 + 0.2 * sin(_Time.y * 0.35 + seed * 40.0);
                 float dotv = saturate(1.0 - r); dotv *= dotv;
                 float soft = saturate((scene - i.eye) / 0.1);
                 return half4(c * k * _TgRayBoost * dotv * tw * soft * 2.2, 1);

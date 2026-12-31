@@ -52,7 +52,7 @@ namespace Together.Cooking
         public static bool Decides { get { var n = NetGame.Instance; return n == null || !n.InRoom || n.IsHost; } }
         static string FilePath => Path.Combine(Application.persistentDataPath, "kitchen.json");
 
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)] static void AheadOfBoot() => Together.GameScene.WhenIn(Boot);
         static void Boot()
         {
             if (Instance != null) return;
@@ -68,6 +68,7 @@ namespace Together.Cooking
             HouseSink.Find();
             _stockAt = Time.unscaledTime + 4f;
             if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-tg-cooktest") >= 0) gameObject.AddComponent<KitchenTest>();
+            if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-tg-stovetest") >= 0) gameObject.AddComponent<StoveTest>();
             if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-tg-sinktest") >= 0) gameObject.AddComponent<SinkTest>();
             if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-tg-drinktest") >= 0) gameObject.AddComponent<DrinksTest>();
             if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-tg-appliancetest") >= 0) gameObject.AddComponent<AppliancesTest>();
@@ -95,6 +96,7 @@ namespace Together.Cooking
             if (Together.Town.EditCostTest.Role() != null) gameObject.AddComponent<Together.Town.EditCostTest>();
             if (Together.Player.RoofTest.Role() != null) gameObject.AddComponent<Together.Player.RoofTest>();
             if (Together.Build.SecretTest.Role() != null) gameObject.AddComponent<Together.Build.SecretTest>();
+            if (Together.Ships.ShipSailTest.On) gameObject.AddComponent<Together.Ships.ShipSailTest>();
             if (Together.Player.CameraTest.Role() != null) gameObject.AddComponent<Together.Player.CameraTest>();
             if (Together.Player.CineTest.Role() != null) gameObject.AddComponent<Together.Player.CineTest>();
             if (Together.Media.RadioTest.Role() != null) gameObject.AddComponent<Together.Media.RadioTest>();
@@ -104,9 +106,19 @@ namespace Together.Cooking
             if (Together.Animals.AnimalTest.Role() != null) gameObject.AddComponent<Together.Animals.AnimalTest>();
             if (Together.Animals.FindTest.Role() != null) gameObject.AddComponent<Together.Animals.FindTest>();
             if (Together.World.GatherTest.Role() != null) gameObject.AddComponent<Together.World.GatherTest>();
+            if (Together.World.SeatTest.Asked) gameObject.AddComponent<Together.World.SeatTest>();
             if (Together.World.ShrineTest.Role() != null) gameObject.AddComponent<Together.World.ShrineTest>();
+            if (Together.World.LayTest.Asked) gameObject.AddComponent<Together.World.LayTest>();
+            if (Together.World.TowerTest.Asked) gameObject.AddComponent<Together.World.TowerTest>();
+            if (Together.World.SkyTest.Asked) gameObject.AddComponent<Together.World.SkyTest>();
+            if (Together.World.FlyTest.Asked) gameObject.AddComponent<Together.World.FlyTest>();
+            if (Together.AI.SightTest.Asked) gameObject.AddComponent<Together.AI.SightTest>();
+            if (Together.World.InsideTest.Asked) gameObject.AddComponent<Together.World.InsideTest>();
+            if (Together.World.FacesTest.Asked) gameObject.AddComponent<Together.World.FacesTest>();
+            if (Together.Animals.KeptTest.Asked) gameObject.AddComponent<Together.Animals.KeptTest>();
             if (Together.World.SeaLineTest.Asked()) gameObject.AddComponent<Together.World.SeaLineTest>();
             if (Together.World.DeepTest.Asked()) gameObject.AddComponent<Together.World.DeepTest>();
+            if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-tg-raillife") >= 0) gameObject.AddComponent<Together.World.RailLifeTest>();
             if (Together.Animals.PondLifeTest.Role() != null) gameObject.AddComponent<Together.Animals.PondLifeTest>();
             if (Together.Animals.FlockTest.Asked()) gameObject.AddComponent<Together.Animals.FlockTest>();
             if (Together.Animals.CallTest.Asked()) gameObject.AddComponent<Together.Animals.CallTest>();
@@ -123,6 +135,7 @@ if (Together.Wear.WearTest.Role() != null) gameObject.AddComponent<Together.Wear
             if (Together.Love.HeartsNetTest.On) gameObject.AddComponent<Together.Love.HeartsNetTest>();
             if (Together.Love.SocksTest.Role() != null) gameObject.AddComponent<Together.Love.SocksTest>();
             if (Together.UI.UpdateTest.Asked()) gameObject.AddComponent<Together.UI.UpdateTest>();
+            if (Together.AI.ApiTest.Asked()) gameObject.AddComponent<Together.AI.ApiTest>();
             if (Together.World.DayNightTest.Role() != null) gameObject.AddComponent<Together.World.DayNightTest>();
             if (Together.Animals.AnimalShots.Asked()) gameObject.AddComponent<Together.Animals.AnimalShots>();
             if (Together.Animals.MotionShots.Asked()) gameObject.AddComponent<Together.Animals.MotionShots>();
@@ -131,6 +144,7 @@ if (Together.Wear.WearTest.Role() != null) gameObject.AddComponent<Together.Wear
             if (RideThree.Role() != null) gameObject.AddComponent<RideThree>();
             if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-tg-ridetest") >= 0) gameObject.AddComponent<RideTest>();
             if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-tg-pooltest") >= 0) gameObject.AddComponent<PoolTest>();
+            if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-tg-bodycost") >= 0) gameObject.AddComponent<Together.Avatars.BodyCost>();
             if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-tg-movetest") >= 0) gameObject.AddComponent<Together.Avatars.MovesTest>();
         }
 
@@ -163,7 +177,7 @@ if (Together.Wear.WearTest.Role() != null) gameObject.AddComponent<Together.Wear
             if (id == "cracker") { if (go.GetComponent<Cracker>() == null) go.AddComponent<Cracker>(); return; }
             if (id == "paper_crown") { if (go.GetComponent<Crown>() == null) go.AddComponent<Crown>(); return; }
             if (id == "sm_trolley") { if (go.GetComponent<Together.Build.ShopTrolley>() == null) go.AddComponent<Together.Build.ShopTrolley>(); return; }
-            if (id == "cooker_house" || id == "stove_retro" || id == "bbq_grill" || id == "fogao_lenha" || id == "pechka") { if (go.GetComponent<Cooker>() == null) go.AddComponent<Cooker>(); return; }
+            if (Cooker.Is(id)) { Cooker.Attach(go, id); return; }
             if (IsBin(id)) { if (go.GetComponent<Bin>() == null) go.AddComponent<Bin>(); return; }
             if (id.Contains("sink")) { if (go.GetComponent<Sink>() == null) go.AddComponent<Sink>(); return; }
         }
@@ -242,7 +256,7 @@ if (Together.Wear.WearTest.Role() != null) gameObject.AddComponent<Together.Wear
             a["by"] = net != null ? net.MyId : 0;
             a["who"] = net != null ? net.playerName : "Player";
             if (Decides) { if (Instance != null) Instance.Execute(a); }
-            else net.SendEnvelope(RelayProtocol.HostId, "cookdo", a.ToString(Formatting.None));
+            else { net.SendEnvelope(RelayProtocol.HostId, "cookdo", a.ToString(Formatting.None)); Ahead(act, a); }
         }
 
         /// <summary>The same, done by somebody who is not a player with a game of their own (the shopkeeper): only where the kitchen is decided.</summary>
@@ -637,6 +651,7 @@ if (Together.Wear.WearTest.Role() != null) gameObject.AddComponent<Together.Wear
 
         void OnApplied(HouseLayout.State st)
         {
+            if (st.present && Food.IsChopped(st.id) && Thing(st.key, out var cut)) Doing.Appeared(cut);
             if (!Decides || !st.present || st.key == null || !st.key.StartsWith("P:")) return;
             if (!Placed.All.TryGetValue(st.key, out var p) || p == null) return;
             if (IntoBin(p, st)) return;
@@ -674,6 +689,7 @@ if (Together.Wear.WearTest.Role() != null) gameObject.AddComponent<Together.Wear
 
         void Update()
         {
+            using var tookHere = Hitches.Took("kitchen");
             if (_net == null && NetGame.Instance != null)
             {
                 _net = NetGame.Instance;
@@ -866,29 +882,24 @@ if (Together.Wear.WearTest.Role() != null) gameObject.AddComponent<Together.Wear
             int by = (int?)fx["by"] ?? -1;
             var net = NetGame.Instance;
             bool mine = by >= 0 && by == (net != null ? net.MyId : 0);
-            Vector3 at = Vector3.zero;
-            Placed p = null;
-            if (k != null && Placed.All.TryGetValue(k, out p) && p != null) at = p.Bounds.center;
-            else
-            {
-                foreach (var c in Cooker.All) if (c != null && c.Key == k) at = c.transform.position + Vector3.up * 0.9f;
-                foreach (var s in Sink.All) if (s != null && s.Key == k) at = s.Spout;
-            }
+            var p = Where(k, out var at);
             var vessel = p != null ? p.GetComponent<Vessel>() : null;
+            // the hands that do it, and the tool in them (a guest's own have done it already)
+            bool ahead = mine && !Decides && Foreseen(t);
+            bool tool = ahead ? (t == "chop" && vessel == null || t == "pound") && p != null : Tools(t, at, p, vessel, Shown(t, k, text, by, mine, at, p, vessel));
             switch (t)
             {
                 case "chop":
-                    Games.Sounds.Play("chop", at, 0.5f);
-                    foreach (var b in ChopBoard.All) if (b != null && p != null && b.Holds(p)) b.Stroke(at);
+                    if (!tool) Games.Sounds.Play("chop", at, 0.5f);      // (the knife makes it as it comes down)
                     break;
-                case "stir": Games.Sounds.Play("stir", at, 0.4f); if (vessel != null) vessel.StirShow(); break;
+                case "stir": Games.Sounds.Play("stir", at, 0.4f); break;
                 case "add": Games.Sounds.Play(vessel != null && vessel.Hot ? "sizzle" : "plop", at, 0.45f); break;
                 case "serve": Games.Sounds.Play("plate", at, 0.4f); break;
                 case "bite": Games.Sounds.Play("bite", at, 0.5f); break;
                 case "ate": Games.Sounds.Play("bite", at, 0.5f); if (mine && text != null) Games.GamesHub.Hint("That was " + text, 4f); break;
-                case "scrub": Games.Sounds.Play("wash", at, 0.5f, 1.3f); if (vessel != null) vessel.ScrubShow(); break;
+                case "scrub": Games.Sounds.Play("wash", at, 0.5f, 1.3f); break;
                 case "clean": Games.Sounds.Play("plate", at, 0.5f, 1.2f); if (mine) Games.GamesHub.Hint("Sparkling.", 2f); break;
-                case "ringon": Games.Sounds.Play("ring", at, 0.4f); break;
+                case "ringon": { var stove = Cooker.All.Find(q => q != null && q.Key == k); var heat = stove != null ? stove.by : Cooker.Heats.Gas; if (heat == Cooker.Heats.Coil) Games.Sounds.Play("click", at, 0.28f, 0.9f); else Games.Sounds.Play("ring", at, 0.4f, heat == Cooker.Heats.Gas ? 1f : 0.62f); break; }
                 case "ringoff": Games.Sounds.Play("click", at, 0.25f, 0.6f); break;
                 case "tap": Games.Sounds.Play("click", at, 0.2f, 0.7f); break;
                 case "full": if (mine) Games.GamesHub.Hint("There's no more room in that.", 2.5f); break;
@@ -911,7 +922,7 @@ if (Together.Wear.WearTest.Role() != null) gameObject.AddComponent<Together.Wear
                 case "rice": Games.Sounds.Play("click", at, 0.35f, text == "done" ? 0.8f : 1.1f); break;
                 case "mix": Games.Sounds.Play("whirr", at, 0.35f, 1.2f); break;
                 case "mixed": case "pounded": if (mine && text != null) Games.GamesHub.Hint(text, 3f); break;
-                case "pound": Games.Sounds.Play("thud", at, 0.6f, 0.8f); if (vessel != null) vessel.PoundShow(); break;
+                case "pound": if (!tool) Games.Sounds.Play("thud", at, 0.6f, 0.8f); break;
                 case "micro":
                     if (text == "spark") { Games.Sounds.Play("burst", at, 0.4f, 2.2f); Microwave.ByKey(k)?.Spark(); }
                     else if (text == "done" && Instance != null) Instance.StartCoroutine(Beeps(at));
@@ -950,7 +961,7 @@ if (Together.Wear.WearTest.Role() != null) gameObject.AddComponent<Together.Wear
             if (!HouseLayout.SaveEnabled || !Decides) return;
             var net = NetGame.Instance;
             if (net != null && net.InRoom && !net.IsHost) return;
-            try
+            using var savingHere = Hitches.Took("saving", "the kitchen"); try
             {
                 var s = new Saved { stocked = Stocked, tableware = StockedTable, appliances = StockedAppliances };
                 foreach (var kv in States) if (kv.Value.bits.Count > 0 || kv.Value.dirty || kv.Value.water > 0) s.vessels.Add(new SavedVessel { key = kv.Key, state = kv.Value });

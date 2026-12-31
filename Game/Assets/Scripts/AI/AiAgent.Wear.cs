@@ -84,7 +84,7 @@ namespace Together.AI
             {
                 if (t == null) return "say at whom or at what: you blink to where they are";
                 if (_me.Seated) _me.StandUp();
-                var spot = t.transform != null && t.kind == "person" ? t.transform.position : t.point; var from = _me.transform.position;
+                if (!KnowsWay(t, out var dont)) return dont; var spot = PlaceOf(t); var from = _me.transform.position;
                 string no = _me.UsePower(kind.id, spot); return no ?? $"you blinked {Vector3.Distance(from, _me.transform.position):0} meters: you are by {t.name} now. The ring rests {Wearables.BlinkRest:0} seconds";
             }
             if (kind.id == Wearables.Locket)
@@ -101,7 +101,7 @@ namespace Together.AI
             if (kind.id == Wearables.Torc)
             {
                 if (_me.Seated) _me.StandUp();
-                Vector3? to = t != null ? (t.transform != null && t.kind == "person" ? t.transform.position : t.point) : (Vector3?)null;
+                Vector3? to = t != null ? PlaceOf(t) : (Vector3?)null;
                 if (to.HasValue && Vector3.Distance(to.Value, _me.transform.position) > Wearables.ThunderFar) return $"{t.name} is {Vector3.Distance(to.Value, _me.transform.position):0} meters off: the shout reaches {Wearables.ThunderFar:0}";
                 string no = _me.UsePower(kind.id, to); return no ?? $"you shouted with the thunder torc{(t != null ? " at " + t.name : "")}: whoever stood in front of you within {Wearables.ThunderFar:0} meters is off their feet (nobody is hurt). It rests {Wearables.ThunderRest:0} seconds";
             }

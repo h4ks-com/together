@@ -68,6 +68,7 @@ namespace Together.Wear
 
         void LateUpdate()
         {
+            using var tookHere = Hitches.Took("worn things");
             if (placed == null || kind == null) return;
             if (!Who(out var root))
             {

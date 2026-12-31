@@ -56,7 +56,7 @@ namespace Together.Town
                 if (keep) foreach (var f in t.GetComponentsInChildren<MeshFilter>()) if (f.sharedMesh != null) Together.Build.Flush.Layers(f.sharedMesh, f.transform.lossyScale);
                 return t;
             }
-            var near = Part(id, true); var far = Resources.Load<GameObject>("Catalogue/" + id + "_far") != null ? Part(id + "_far", false) : null; if (near == null) return null;
+            var near = Part(id, true); var far = Resources.Load<GameObject>("Catalogue/" + id + "_far") != null ? Part(id + "_far", false) : Together.World.Standing.Has(id + "_mid") ? Part(id + "_mid", false) : null; if (near == null) return null;
             var lod = go.AddComponent<LODGroup>(); var a = near.GetComponentsInChildren<Renderer>();
             lod.SetLODs(far != null ? new[] { new LOD(nearTo, a), new LOD(gone, far.GetComponentsInChildren<Renderer>()) } : new[] { new LOD(gone * 3, a) }); lod.RecalculateBounds();
             return near;
@@ -91,7 +91,8 @@ namespace Together.Town
             var m = new Mesh { name = "rope", indexFormat = UnityEngine.Rendering.IndexFormat.UInt32 }; m.SetVertices(v); m.SetNormals(nn); m.SetTriangles(t, 0); m.RecalculateBounds(); Strip("Rope", m, mat, false);
         }
 
-        void Update()
+        void Update() { using (Hitches.Took("trams and ships")) Every(); }
+        void Every()
         {
             if (Time.unscaledTime < _next) return; _next = Time.unscaledTime + 0.5f; var eye = Drone.Eye;
             foreach (var (r, at) in _small) { bool on = (at - eye).sqrMagnitude < 260f * 260f; if (r.enabled != on) r.enabled = on; }
@@ -103,7 +104,7 @@ namespace Together.Town
         public static AudioClip Clip(string what)
         {
             if (Clips.TryGetValue(what, out var c) && c != null) return c;
-            const int R = 22050; bool loop = what != "tram bell" && what != "boat bell" && what != "ship horn" && what != "deep horn"; int n = loop ? R * 2 : (int)(R * 2.4f); var d = new float[n]; var rnd = new System.Random(what.Length * 7 + 3); float lp = 0, lp2 = 0; const float P = Mathf.PI * 2;
+            const int R = 22050; bool loop = what != "tram bell" && what != "boat bell" && what != "ship horn" && what != "deep horn" && what != "steam whistle"; int n = loop ? R * 2 : (int)(R * 2.4f); var d = new float[n]; var rnd = new System.Random(what.Length * 7 + 3); float lp = 0, lp2 = 0; const float P = Mathf.PI * 2;
             float Bell(float t, float f) => t < 0 ? 0 : (Mathf.Sin(P * f * t) * Mathf.Exp(-t * 3.2f) + 0.55f * Mathf.Sin(P * f * 2.01f * t) * Mathf.Exp(-t * 5f) + 0.4f * Mathf.Sin(P * f * 2.76f * t) * Mathf.Exp(-t * 7f) + 0.25f * Mathf.Sin(P * f * 5.4f * t) * Mathf.Exp(-t * 14f)) * 0.3f;
             for (int i = 0; i < n; i++)
             {
@@ -117,6 +118,9 @@ namespace Together.Town
                     // (steel wheels in a tunnel: a low roar with the motors' note in it, and the joints of the rails)
                     "deep" => lp * 1.5f + lp2 * 0.20f + Mathf.Sin(P * 58 * t) * 0.10f + Mathf.Sin(P * 116.5f * t) * 0.05f + Mathf.Sin(P * 233 * t) * 0.028f + lp2 * 0.35f * (Mathf.Exp(-Mathf.Repeat(t * 2f, 1f) * 26f) + 0.8f * Mathf.Exp(-Mathf.Repeat(t * 2f - 0.16f, 1f) * 26f)),
                     "deep horn" => (Mathf.Sin(P * 311 * t) + 0.7f * Mathf.Sin(P * 415.5f * t) + 0.3f * Mathf.Sin(P * 622 * t)) * 0.2f * Mathf.SmoothStep(0, 1, t / 0.05f) * Mathf.SmoothStep(1, 0, (t - 0.45f) / 0.5f),
+                    // (a steam engine: four beats of exhaust to a turn of her wheels over the low roll of the train, and her whistle of three notes with breath in it)
+                    "steam" => lp2 * 0.55f * Mathf.Exp(-Mathf.Repeat(t * 4f, 1f) * 5.5f) * (Mathf.Repeat(t * 4f, 4f) < 1f ? 1.25f : 1f) + lp * 1.1f + Mathf.Sin(P * 46 * t) * 0.05f + lp2 * 0.12f * Mathf.Exp(-Mathf.Repeat(t * 2f - 0.3f, 1f) * 22f),
+                    "steam whistle" => (Mathf.Sin(P * 523 * t + Mathf.Sin(P * 5.5f * t) * 0.6f) + 0.8f * Mathf.Sin(P * 659 * t) + 0.6f * Mathf.Sin(P * 784 * t) + 0.25f * Mathf.Sin(P * 1568 * t) + lp2 * 1.4f) * 0.15f * Mathf.SmoothStep(0, 1, t / 0.09f) * Mathf.SmoothStep(1, 0, (t - 1.5f) / 0.7f),
                     "tram bell" => Bell(t, 1180) + Bell(t - 0.22f, 1180),
                     _ => Bell(t, 640)
                 };

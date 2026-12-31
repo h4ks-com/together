@@ -1,0 +1,282 @@
+{
+ "name": "great_times",
+ "axes": "Blender: +y along the tracks, +x right, +z up. Unity after import: (x, z, y), +z along the tracks.",
+ "origin": "on the platform, between its feet",
+ "triangles": 3244,
+ "triangles_mid": 1274,
+ "bounds": [
+  [
+   -2.08,
+   -0.18,
+   0.0
+  ],
+  [
+   2.08,
+   0.18,
+   4.37
+  ]
+ ],
+ "size": [
+  4.16,
+  0.36,
+  4.37
+ ],
+ "parts": {
+  "great_times_body": {
+   "origin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "parent": null,
+   "triangles": 3244
+  }
+ },
+ "marks": {
+  "head_front": {
+   "at": [
+    0.0,
+    -0.039,
+    3.55
+   ],
+   "yaw": 180,
+   "parent": null
+  },
+  "line1_front": {
+   "at": [
+    -0.27,
+    -0.039,
+    3.315
+   ],
+   "yaw": 180,
+   "parent": null
+  },
+  "time1_front": {
+   "at": [
+    1.27,
+    -0.039,
+    3.315
+   ],
+   "yaw": 180,
+   "parent": null
+  },
+  "line2_front": {
+   "at": [
+    -0.27,
+    -0.039,
+    3.107
+   ],
+   "yaw": 180,
+   "parent": null
+  },
+  "time2_front": {
+   "at": [
+    1.27,
+    -0.039,
+    3.107
+   ],
+   "yaw": 180,
+   "parent": null
+  },
+  "line3_front": {
+   "at": [
+    -0.27,
+    -0.039,
+    2.899
+   ],
+   "yaw": 180,
+   "parent": null
+  },
+  "time3_front": {
+   "at": [
+    1.27,
+    -0.039,
+    2.899
+   ],
+   "yaw": 180,
+   "parent": null
+  },
+  "line4_front": {
+   "at": [
+    -0.27,
+    -0.039,
+    2.691
+   ],
+   "yaw": 180,
+   "parent": null
+  },
+  "time4_front": {
+   "at": [
+    1.27,
+    -0.039,
+    2.691
+   ],
+   "yaw": 180,
+   "parent": null
+  },
+  "head_back": {
+   "at": [
+    0.0,
+    0.039,
+    3.55
+   ],
+   "yaw": 0,
+   "parent": null
+  },
+  "line1_back": {
+   "at": [
+    0.27,
+    0.039,
+    3.315
+   ],
+   "yaw": 0,
+   "parent": null
+  },
+  "time1_back": {
+   "at": [
+    -1.27,
+    0.039,
+    3.315
+   ],
+   "yaw": 0,
+   "parent": null
+  },
+  "line2_back": {
+   "at": [
+    0.27,
+    0.039,
+    3.107
+   ],
+   "yaw": 0,
+   "parent": null
+  },
+  "time2_back": {
+   "at": [
+    -1.27,
+    0.039,
+    3.107
+   ],
+   "yaw": 0,
+   "parent": null
+  },
+  "line3_back": {
+   "at": [
+    0.27,
+    0.039,
+    2.899
+   ],
+   "yaw": 0,
+   "parent": null
+  },
+  "time3_back": {
+   "at": [
+    -1.27,
+    0.039,
+    2.899
+   ],
+   "yaw": 0,
+   "parent": null
+  },
+  "line4_back": {
+   "at": [
+    0.27,
+    0.039,
+    2.691
+   ],
+   "yaw": 0,
+   "parent": null
+  },
+  "time4_back": {
+   "at": [
+    -1.27,
+    0.039,
+    2.691
+   ],
+   "yaw": 0,
+   "parent": null
+  }
+ },
+ "materials": {
+  "great_board": {
+   "color": "#1E1A24",
+   "rough": 0.6,
+   "metal": 0,
+   "glow": 0
+  },
+  "great_brass": {
+   "color": "#D9AE55",
+   "rough": 0.42,
+   "metal": 1,
+   "glow": 0
+  },
+  "great_iron": {
+   "color": "#5B2348",
+   "rough": 0.5,
+   "metal": 0,
+   "glow": 0
+  },
+  "great_wood": {
+   "color": "#9A6238",
+   "rough": 0.6,
+   "metal": 0,
+   "glow": 0
+  }
+ },
+ "colliders": [
+  [
+   -2.08,
+   -0.18,
+   0,
+   -1.72,
+   0.18,
+   0.57
+  ],
+  [
+   -1.99,
+   -0.09,
+   0.57,
+   -1.81,
+   0.09,
+   4.22
+  ],
+  [
+   1.72,
+   -0.18,
+   0,
+   2.08,
+   0.18,
+   0.57
+  ],
+  [
+   1.81,
+   -0.09,
+   0.57,
+   1.99,
+   0.09,
+   4.22
+  ],
+  [
+   -1.9,
+   -0.08,
+   2.375,
+   1.9,
+   0.08,
+   3.93
+  ]
+ ],
+ "part_colliders": {},
+ "ramps": [],
+ "field": {
+  "size": [
+   3.17,
+   1.12
+  ],
+  "letters": 0.14,
+  "room": {
+   "head": 3.0,
+   "line": 2.46,
+   "time": 0.52
+  },
+  "note": "marks lie 4 mm before the dark field. front looks to -y, back to +y. line marks are the middle of the room left of the minutes (reader's left), time marks the middle of the room for the minutes."
+ }
+}

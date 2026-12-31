@@ -21,6 +21,9 @@ namespace Together.Build
         bool _lit;
 
         public bool IsHouseFurniture => key != null && key.StartsWith("F:");
+        /// <summary>Did it come with a house (hers as it was built, or one of the big land's towns), so that nobody put it there?</summary>
+        public bool CameWith => CameWithAHouse(key);
+        public static bool CameWithAHouse(string key) => key != null && key.Length > 1 && key[1] == ':' && (key[0] == 'F' || key[0] == 'V');
 
         void Awake()
         {

@@ -139,7 +139,7 @@ namespace Together.Animals
         }
 
         static float[] F(params float[] x) => x;
-        /// <summary>How much of each noise there is (her words of 2026-12-22, when she had heard them: 'those birds are
+        /// <summary>How much of each noise there is (the wish of 2026-12-22, when she had heard them: 'those birds are
         /// loud and annoying', and her choice: much quieter and rarer). Each is a quarter as loud as it was first made,
         /// carries about a quarter as far (never more than 60 m: a robin 15 m, a goose 60 m; the smallest noises keep up
         /// to 5 m so a cat being stroked is still heard), and an animal takes one in ten of the moments it used to call at
@@ -423,6 +423,64 @@ namespace Together.Animals
                     p.Voiced(t, dur, u => f * (1.1f - 0.2f * u), 1f, F(380, 3, 1f, 900, 4, 0.6f, 1800, 4, 0.15f), bright: 1f, rough: 0.7f, roughHz: 30f, breath: 0.35f, attack: 0.1f, release: 0.4f);
                     t += dur + p.R(0.1f, 0.25f);
                 }
+            });
+
+            // ---- on the farm
+            V("baa", 160f, 0.7f, 3, 400f, 3200f, p =>       // a ewe: a flat shaking baa, through the nose
+            {
+                float f = p.R(175f, 215f), dur = p.way == 2 ? 0.6f : p.R(0.8f, 1.1f);
+                p.Voiced(0f, dur, u => f * (1.04f - 0.1f * u + 0.05f * Mathf.Sin(Mathf.PI * u)), 1f, F(720, 5, 1f, 1650, 6, 0.75f, 2700, 6, 0.4f), bright: 0.95f, rough: 0.25f, roughHz: 45f, breath: 0.06f, attack: 0.12f, release: 0.4f, move: (u, k) => u < 0.12f ? 0.6f + u * 3.3f : 1f, vib: p.R(7.5f, 9f), vibDepth: 0.055f);
+            });
+            V("lamb", 90f, 0.5f, 3, 700f, 4200f, p =>       // a lamb: the same, high and thin, and in a hurry
+            {
+                float t = 0; for (int i = 0; i <= p.way; i++) { float f = p.R(400f, 480f), dur = p.R(0.35f, 0.55f); p.Voiced(t, dur, u => f * (0.96f + 0.1f * Mathf.Sin(Mathf.PI * u)), 1f, F(1150, 5, 1f, 2500, 6, 0.7f, 3600, 6, 0.3f), bright: 0.85f, rough: 0.12f, roughHz: 45f, attack: 0.12f, release: 0.4f, vib: p.R(9f, 11f), vibDepth: 0.06f); t += dur + p.R(0.15f, 0.4f); }
+            });
+            V("moo", 260f, 0.9f, 3, 110f, 1500f, p =>       // a cow: closed lips first, then it opens and carries, and falls
+            {
+                float f = p.R(98f, 122f), dur = p.way == 1 ? 1.1f : p.R(1.6f, 2.1f);
+                p.Voiced(0f, dur, u => f * (0.86f + 0.3f * Mathf.Sin(Mathf.PI * Mathf.Pow(u, 0.7f))), 1f, F(300, 4, 1f, 720, 5, 0.7f, 1500, 5, 0.18f), bright: 0.75f, rough: 0.16f, roughHz: 30f, breath: 0.08f, attack: 0.18f, release: 0.35f, move: (u, k) => 0.62f + 0.55f * Mathf.Sin(Mathf.PI * Mathf.Min(1f, u * 1.15f)));
+            });
+            V("calf", 120f, 0.6f, 2, 220f, 2400f, p =>      // a calf: shorter, and it cracks
+            {
+                float f = p.R(190f, 230f); p.Voiced(0f, p.R(0.7f, 0.95f), u => f * (0.9f + 0.25f * Mathf.Sin(Mathf.PI * u)) * (u > 0.62f && p.way == 1 ? 1.22f : 1f), 1f, F(480, 4, 1f, 1050, 5, 0.7f, 2200, 5, 0.25f), bright: 0.75f, rough: 0.12f, roughHz: 40f, breath: 0.06f, attack: 0.15f, release: 0.4f, move: (u, k) => 0.7f + 0.4f * Mathf.Sin(Mathf.PI * u));
+            });
+            V("heehaw", 320f, 0.9f, 2, 250f, 3600f, p =>    // a donkey: in with a squeak, out with a roar, in again, each a little less
+            {
+                int n = 3 + p.way; float t = 0;
+                for (int i = 0; i < n; i++)
+                {
+                    float less = Mathf.Lerp(1f, 0.55f, i / 4f), a = p.R(560f, 640f), b = p.R(190f, 225f);
+                    p.Voiced(t, 0.34f, u => a * (0.85f + 0.3f * u), 0.55f * less, F(1300, 4, 1f, 2500, 5, 0.8f, 3500, 5, 0.3f), bright: 0.8f, rough: 0.35f, roughHz: 60f, breath: 0.45f, attack: 0.2f, release: 0.25f); t += 0.37f;
+                    p.Voiced(t, 0.52f, u => b * (1.1f - 0.22f * u), less, F(620, 3, 1f, 1350, 4, 0.8f, 2600, 5, 0.3f), bright: 1f, rough: 0.6f, roughHz: 45f, breath: 0.16f, attack: 0.08f, release: 0.35f); t += 0.6f;
+                }
+            });
+            V("oink", 70f, 0.6f, 3, 150f, 2400f, p =>       // a pig: a run of grunts down its nose
+            {
+                int n = 2 + p.way; float t = 0, f = p.R(105f, 130f);
+                for (int i = 0; i < n; i++) { float dur = p.R(0.14f, 0.24f), g = f * p.R(0.92f, 1.12f); p.Voiced(t, dur, u => g * (0.9f + 0.3f * u), p.R(0.7f, 1f), F(420, 3, 1f, 1100, 4, 0.7f, 2100, 5, 0.2f), bright: 1f, rough: 0.8f, roughHz: 34f, breath: 0.25f, attack: 0.08f, release: 0.35f); t += dur + p.R(0.07f, 0.22f); }
+            });
+            V("piglet", 60f, 0.45f, 2, 600f, 4800f, p =>    // a piglet: small squeaky grunts, and now and then a squeal
+            {
+                int n = 3 + p.way * 2; float t = 0; for (int i = 0; i < n; i++) { float f = p.R(330f, 420f); p.Voiced(t, 0.07f, u => f * (0.9f + 0.35f * u), 0.8f, F(900, 3, 1f, 2300, 5, 0.6f), bright: 0.9f, rough: 0.4f, roughHz: 50f, attack: 0.1f, release: 0.4f); t += p.R(0.11f, 0.2f); }
+                if (p.way == 1) { float f = p.R(900f, 1050f); p.Voiced(t, 0.28f, u => f * (0.8f + 0.5f * Mathf.Sin(Mathf.PI * u)), 0.6f, F(1800, 4, 1f, 3400, 5, 0.8f), bright: 0.9f, rough: 0.2f, roughHz: 60f, attack: 0.15f, release: 0.4f); }
+            });
+            V("cluck", 40f, 0.5f, 4, 400f, 3000f, p =>      // a hen talking to herself: soft low clucks, uneven, one drawn out
+            {
+                int n = 3 + p.way * 2; float t = 0; for (int i = 0; i < n; i++) { bool last = i == n - 1 && p.way > 0; float f = p.R(360f, 430f), dur = last ? 0.36f : 0.055f; p.Voiced(t, dur, u => f * (last ? 0.9f + 0.45f * u : 1.12f - 0.3f * u), last ? 0.75f : p.R(0.6f, 1f), F(900, 4, 1f, 1900, 5, 0.5f), bright: 0.65f, rough: last ? 0.35f : 0.1f, roughHz: 45f, attack: 0.1f, release: 0.5f); t += dur + p.R(0.12f, 0.34f); }
+            });
+            V("cackle", 120f, 0.7f, 2, 600f, 3400f, p =>    // a hen put out: buk buk buk bu-KAWK
+            {
+                int n = 4 + p.way * 2; float t = 0; for (int i = 0; i < n; i++) { bool up = i == n - 1; float f = up ? p.R(620f, 700f) : p.R(430f, 480f); p.Voiced(t, up ? 0.4f : 0.075f, u => f * (up ? 0.8f + 0.5f * Mathf.Sin(Mathf.PI * u * 0.8f) : 1.1f - 0.25f * u), up ? 1f : 0.7f, F(1150, 4, 1f, 2300, 5, 0.7f, 3200, 6, 0.3f), bright: 0.85f, rough: 0.3f, roughHz: 60f, attack: 0.08f, release: 0.45f); t += up ? 0.5f : p.R(0.13f, 0.18f); }
+            });
+            V("cheep", 20f, 0.3f, 3, 2400f, 5600f, p =>     // chicks: quick falling cheeps
+            {
+                int n = 2 + p.way; float t = 0; for (int i = 0; i < n; i++) { float f = p.R(3900f, 4600f); p.Whistle(t, 0.07f, f, f * 0.72f, 1f - 0.12f * i, h2: 0.12f, attack: 0.18f, release: 0.45f); t += p.R(0.11f, 0.24f); }
+            });
+            V("crow", 420f, 0.95f, 2, 500f, 3600f, p =>     // a rooster: four notes, the third the highest, the last let down slowly
+            {
+                float f = p.R(520f, 580f); var fm = F(1100, 4, 1f, 2100, 5, 0.75f, 3100, 6, 0.35f);
+                p.Voiced(0f, 0.15f, u => f * (0.9f + 0.2f * u), 0.75f, fm, bright: 0.9f, rough: 0.12f, roughHz: 60f, attack: 0.12f, release: 0.25f); p.Voiced(0.18f, 0.15f, u => f * (1.15f + 0.1f * u), 0.8f, fm, bright: 0.9f, rough: 0.1f, roughHz: 60f, attack: 0.12f, release: 0.25f);
+                p.Voiced(0.36f, 0.42f, u => f * (1.42f + 0.22f * Mathf.Sin(Mathf.PI * u)), 1f, fm, bright: 0.95f, rough: 0.14f, roughHz: 70f, attack: 0.08f, release: 0.2f); p.Voiced(0.8f, p.way == 0 ? 0.95f : 0.7f, u => f * (1.5f - 0.65f * Mathf.Pow(u, 1.4f)), 0.95f, fm, bright: 0.95f, rough: 0.26f, roughHz: 55f, attack: 0.06f, release: 0.55f);
             });
 
             // ---- wings

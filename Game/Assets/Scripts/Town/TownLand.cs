@@ -47,6 +47,7 @@ namespace Together.Town
         /// <summary>How high a building stands: at its doorstep.</summary>
         public void Level(TownPlan.Building b)
         {
+            if (Together.World.TownLays.Level(b)) return;      // (in a town of the big land: World/TownLays.cs)
             var step = b.Centre + b.Out * (b.D / 2 + 1.2f);
             b.z = Mathf.Max(TownPlan.Street, Bare(step));
         }
@@ -178,6 +179,14 @@ namespace Together.Town
 
         byte[] _walk;      // 0 no, 1 yes, 2 a bridge (and the ground at each end of it)
         ushort[] _span;      // the bridge whose own length a square is part of (its number + 1; 0: none). A bridge has sides: it is walked along, not across
+        List<TownPlan.Bridge> _over = new List<TownPlan.Bridge>();      // (what is walked along and not across: the bridges, and the crossings over the rails)
+        void Rails(byte[] w)
+        {
+            if (!Together.World.Rail.Go) return; void Off(Vector3 p, float r) { float x = -p.x, y = -p.z; int i0 = Mathf.FloorToInt((x - r - TownPlan.X0) / C), i1 = Mathf.FloorToInt((x + r - TownPlan.X0) / C), j0 = Mathf.FloorToInt((y - r - TownPlan.Y0) / C), j1 = Mathf.FloorToInt((y + r - TownPlan.Y0) / C); for (int j = j0; j <= j1; j++) for (int i = i0; i <= i1; i++) if (In(i, j) && (P(i, j) + new Vector2(C / 2, C / 2) - new Vector2(x, y)).sqrMagnitude < r * r) w[j * nx + i] = 0; }
+            foreach (var l in Together.World.Rail.Loops) for (int k = 0; k < l.p.Length; k++) { Vector3 a = l.p[k], b = l.p[(k + 1) % l.p.Length]; if (!In(Mathf.FloorToInt((-a.x - TownPlan.X0) / C), Mathf.FloorToInt((-a.z - TownPlan.Y0) / C)) || a.y - l.ground[k] > 3.2f) continue; for (int m = 0; m < 5; m++) Off(Vector3.Lerp(a, b, m / 5f), 6.2f); }
+            foreach (var s in Together.World.Deep.OpenStations) for (float z = -Mathf.Max(s.mouthA, s.mouthB); z <= Mathf.Max(s.mouthA, s.mouthB); z += 2f) Off(s.at + s.x * z, 5.5f);
+            foreach (var (name, at) in Together.World.Rail.Crossings) { var l = Together.World.Rail.Loops[0]; var c = l.At(at); var d = l.Dir(at); var n = new Vector2(-d.z, d.x).normalized; var m = new Vector2(-c.x, -c.z); _over.Add(new TownPlan.Bridge { a = m - n * 9f, b = m + n * 9f, w = 2.6f, deck = c.y }); }
+        }
         public void Walks()
         {
             var w = new byte[nx * ny];
@@ -191,8 +200,10 @@ namespace Together.Town
                 float r = b.Reach + 3; int i0 = Mathf.FloorToInt((b.x - r - TownPlan.X0) / C), i1 = Mathf.CeilToInt((b.x + r - TownPlan.X0) / C), j0 = Mathf.FloorToInt((b.y - r - TownPlan.Y0) / C), j1 = Mathf.CeilToInt((b.y + r - TownPlan.Y0) / C);
                 for (int j = j0; j <= j1; j++) for (int i = i0; i <= i1; i++) if (In(i, j) && b.Contains(P(i, j) + new Vector2(C / 2, C / 2), 0.9f)) w[j * nx + i] = 0;
             }
+            // the railway where it lies along the ground: nobody walks over its rails, or into the cutting of the underground beside it, but at the crossings
+            _over = new List<TownPlan.Bridge>(plan.bridges); Rails(w);
             // (every square its middle line goes through, and where that line passes from one to the next by a corner one of the two beside it: a step over a corner needs both)
-            foreach (var b in plan.bridges)
+            foreach (var b in _over)
             {
                 float all = (b.b - b.a).magnitude; var d = (b.b - b.a).normalized; int i0 = -1, j0 = -1; for (float t = -2f; t < all + 3f; t += 0.5f)
                 {
@@ -201,14 +212,18 @@ namespace Together.Town
                 }
             }
             var sp = new ushort[nx * ny];
-            for (int bi = 0; bi < plan.bridges.Count && bi < ushort.MaxValue - 1; bi++)
+            for (int bi = 0; bi < _over.Count && bi < ushort.MaxValue - 1; bi++)
             {
-                var b = plan.bridges[bi]; float l = (b.b - b.a).magnitude; if (l < 2f) continue; var d = (b.b - b.a) / l;
+                var b = _over[bi]; float l = (b.b - b.a).magnitude; if (l < 2f) continue; var d = (b.b - b.a) / l;
                 var side = new Vector2(-d.y, d.x) * (b.w / 2 + 0.4f);      // (out to its sides: the walls or rails stand a little beyond the deck)
                 for (float t = 1f; t <= l - 0.99f; t += 1f) for (int e = -1; e <= 1; e++) { var p = b.a + d * t + side * e; int i = Mathf.FloorToInt((p.x - TownPlan.X0) / C), j = Mathf.FloorToInt((p.y - TownPlan.Y0) / C); if (In(i, j) && w[j * nx + i] != 0 && sp[j * nx + i] == 0) sp[j * nx + i] = (ushort)(bi + 1); }
             }
             _span = sp; _walk = w;
         }
+        /// <summary>What stands about in each square (the city's gardens: World/Vistas.City.cs), in tenths of a square's length that going through it counts for more: a wall, a shed or
+        /// a haycock 40, a tree 8. Nothing is shut by it: a way keeps to the lanes and the open grass where it can. Null: nothing stands anywhere.</summary>
+        public volatile byte[] rough;
+        bool Clear(Vector2 p) { var r = rough; int i = Mathf.FloorToInt((p.x - TownPlan.X0) / C), j = Mathf.FloorToInt((p.y - TownPlan.Y0) / C); return r == null || !In(i, j) || r[j * nx + i] < 24; }
         /// <summary>Not inside a building, nor right up against one (for a corner of a way put down close to something).</summary>
         bool Roomy(Vector2 p) { foreach (var b in plan.buildings) { float r = b.Reach + 1f; if ((p.x - b.x) * (p.x - b.x) + (p.y - b.y) * (p.y - b.y) < r * r && b.Contains(p, 0.3f)) return false; } return true; }
         /// <summary>Ground to walk on that is no part of a bridge's length (a straight line over such ground meets no bridge's side).</summary>
@@ -246,10 +261,10 @@ namespace Together.Town
             // counts as sixteen meters more: where its foot lies across a narrow quay that is still the way (round the end of
             // the foot, see the corners below), and where there is room to pass in front of it the way goes there instead
             const float Sideways = 4f;
-            bool InLine(int cell, int other) { int n = _span[cell]; if (n == 0) return true; var b = plan.bridges[n - 1]; var d = (b.b - b.a).normalized; var m = Mid(other) - b.a; var step = (Mid(other) - Mid(cell)).normalized; return Mathf.Abs(Vector2.Dot(step, d)) > 0.6f && Mathf.Abs(m.x * d.y - m.y * d.x) <= C * 0.75f; }
+            bool InLine(int cell, int other) { int n = _span[cell]; if (n == 0) return true; var b = _over[n - 1]; var d = (b.b - b.a).normalized; var m = Mid(other) - b.a; var step = (Mid(other) - Mid(cell)).normalized; return Mathf.Abs(Vector2.Dot(step, d)) > 0.6f && Mathf.Abs(m.x * d.y - m.y * d.x) <= C * 0.75f; }
             bool Beside(int corner, int k, int q) => _span[corner] != 0 && _span[corner] != _span[k] && _span[corner] != _span[q];      // (cutting the corner of a bridge's end)
             int s = NearOpen(from), g = NearOpen(to); if (s < 0 || g < 0) return null;
-            int N = nx * ny; var cost = new float[N]; var came = new int[N]; for (int k = 0; k < N; k++) cost[k] = float.MaxValue;
+            int N = nx * ny; var rough = this.rough; var cost = new float[N]; var came = new int[N]; for (int k = 0; k < N; k++) cost[k] = float.MaxValue;
             var heap = new List<(float f, int k)>();
             void Push(float f, int k) { heap.Add((f, k)); int c = heap.Count - 1; while (c > 0) { int q = (c - 1) / 2; if (heap[q].f <= heap[c].f) break; (heap[q], heap[c]) = (heap[c], heap[q]); c = q; } }
             int Pop() { int r = heap[0].k; heap[0] = heap[heap.Count - 1]; heap.RemoveAt(heap.Count - 1); int c = 0; while (true) { int l = c * 2 + 1; if (l >= heap.Count) break; if (l + 1 < heap.Count && heap[l + 1].f < heap[l].f) l++; if (heap[c].f <= heap[l].f) break; (heap[c], heap[l]) = (heap[l], heap[c]); c = l; } return r; }
@@ -262,7 +277,7 @@ namespace Together.Town
                 {
                     if ((a == 0 && b == 0) || !In(i + a, j + b)) continue; int q = k + b * nx + a; if (done[q] || !Open(q)) continue;
                     if (a != 0 && b != 0 && (!Open(k + a) || !Open(k + b * nx) || Beside(k + a, k, q) || Beside(k + b * nx, k, q))) continue;
-                    float c = cost[k] + (a != 0 && b != 0 ? 1.414f : 1f) + (InLine(k, q) && InLine(q, k) ? 0f : Sideways); if (c < cost[q]) { cost[q] = c; came[q] = k; Push(c + H(q), q); }
+                    float c = cost[k] + (a != 0 && b != 0 ? 1.414f : 1f) + (InLine(k, q) && InLine(q, k) ? 0f : Sideways) + (rough != null ? rough[q] * 0.1f : 0f); if (c < cost[q]) { cost[q] = c; came[q] = k; Push(c + H(q), q); }
                 }
             }
             if (cost[g] == float.MaxValue) return null;
@@ -277,20 +292,20 @@ namespace Together.Town
                     if (bridge || _walk[path[k]] == 2) break;
                     Vector2 p = Mid(path[at]), q = Mid(path[k]); int n = Mathf.CeilToInt((q - p).magnitude / 1.3f); bool ok = true;
                     var side = new Vector2(-(q - p).y, (q - p).x).normalized * 0.8f;
-                    for (int m = 0; m <= n && ok; m++) { var c = Vector2.Lerp(p, q, m / (float)n); ok = Plain(c + side) && Plain(c - side) && !Shut(c + side) && !Shut(c - side); }
+                    for (int m = 0; m <= n && ok; m++) { var c = Vector2.Lerp(p, q, m / (float)n); ok = Plain(c + side) && Plain(c - side) && Clear(c + side) && Clear(c - side) && !Shut(c + side) && !Shut(c - side); }
                     if (ok) far = k; else break;
                 }
                 at = far; var c2 = Mid(path[at]);
                 if (_walk[path[at]] == 2)
                 {      // (along the middle of the bridge; at its foot, a couple of steps out from its end and in line with it, to walk onto it between its sides)
                     float near = C * 0.73f; Vector2 on = c2;
-                    foreach (var b in plan.bridges) { float l = (b.b - b.a).magnitude; if (l < 0.5f) continue; var d = (b.b - b.a) / l; float t = Vector2.Dot(c2 - b.a, d), off = Mathf.Abs((c2 - b.a).x * d.y - (c2 - b.a).y * d.x); if (t > -4 && t < l + 4 && off < near) { near = off; on = b.a + d * Mathf.Clamp(t, -2.2f, l + 2.2f); } }
+                    foreach (var b in _over) { float l = (b.b - b.a).magnitude; if (l < 0.5f) continue; var d = (b.b - b.a) / l; float t = Vector2.Dot(c2 - b.a, d), off = Mathf.Abs((c2 - b.a).x * d.y - (c2 - b.a).y * d.x); if (t > -4 && t < l + 4 && off < near) { near = off; on = b.a + d * Mathf.Clamp(t, -2.2f, l + 2.2f); } }
                     // (its foot lying across the way, with no way in front of it: round the end of the foot, close by its two
                     // corners, as near as the houses there leave room for. With no room at all: its end, and over its sides)
                     int n = _span[path[at]];
                     if (n != 0 && at > 0 && at < path.Count - 1 && (!InLine(path[at], path[at - 1]) || !InLine(path[at], path[at + 1])))
                     {
-                        var b = plan.bridges[n - 1]; float l = (b.b - b.a).magnitude; var d = (b.b - b.a) / l; bool first = Vector2.Dot(c2 - b.a, d) < l / 2; var end = first ? b.a : b.b; var beyond = first ? -d : d; var across = new Vector2(-d.y, d.x);
+                        var b = _over[n - 1]; float l = (b.b - b.a).magnitude; var d = (b.b - b.a) / l; bool first = Vector2.Dot(c2 - b.a, d) < l / 2; var end = first ? b.a : b.b; var beyond = first ? -d : d; var across = new Vector2(-d.y, d.x);
                         float half = b.w / 2 + 1.15f; if (Vector2.Dot(Mid(path[at - 1]) - end, across) < 0) across = -across; on = end + beyond * 0.9f;
                         foreach (float e in new[] { 0.8f, 0.55f, 0.35f }) { Vector2 p1 = end + beyond * e + across * half, p2 = end + beyond * e - across * half; if (Roomy(p1) && Roomy(p2)) { outp.Add(p1); on = p2; break; } }
                     }

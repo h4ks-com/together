@@ -72,7 +72,8 @@ namespace Together.Avatars
                     yield return new WaitForSeconds(0.6f);
                     if (heap) { Note($"up again after {Time.time - up0 - 0.6f:0.0} s, {(me.transform.position - spot).magnitude:0.0} m from where I jumped"); }
                     if (me.Down || body.Flopped || Upright(body) > 2f) Say(false, $"didn't get up right: down {me.Down}, limp {body.Flopped}, {Upright(body):0} degrees off upright");
-                    if (heap && Mathf.Abs(body.FlopPlace.y - me.transform.position.y - body.HipHeight) > 0.16f * size) Say(false, $"hips are {body.FlopPlace.y - me.transform.position.y:0.00} m up after getting up, not {body.HipHeight:0.00}");
+                    // (the feet stand on the floor itself, and the player's own capsule floats 3 cm over it: that much is allowed besides)
+                    if (heap && Mathf.Abs(body.FlopPlace.y - me.transform.position.y - body.HipHeight) > 0.16f * size + 0.035f) Say(false, $"hips are {body.FlopPlace.y - me.transform.position.y:0.00} m up after getting up, not {body.HipHeight:0.00}");
                 }
             Say(landed >= 3 && heaps >= 6, $"{landed} landed, {heaps} in a heap: {marks}");
 

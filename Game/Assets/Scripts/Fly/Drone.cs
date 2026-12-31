@@ -38,6 +38,7 @@ namespace Together.Fly
 
         bool _steer, _full, _mine;
         string _owner; byte _ownerId;
+        Moving.SpringTurn _lie = new Moving.SpringTurn(Quaternion.identity); int _lay = -9; Vector3 _wasV, _feltV, _wantLie; readonly Moving.NetGlide _far = new Moving.NetGlide(0.08f); float _lookV;
         Vector3 _v, _spin, _tilt; float _yaw, _look = 8f, _crashFor, _stuck, _sendAt, _bump;
         Quaternion _rot = Quaternion.identity;      // how it lies in sport mode
         Vector3 _best; float _since, _heard;
@@ -147,7 +148,7 @@ namespace Together.Fly
         {
             if (State == Doing.Crashed) return;
             Sport = on; State = Doing.Flying; Follows = null; _spin = Vector3.zero;
-            _rot = Quaternion.Euler(0, _yaw, 0);
+            _rot = on && _body != null ? _body.rotation : Quaternion.Euler(0, _yaw, 0);      // (from how it lies)
         }
 
         // ------------------------------------------------------------------ the whole screen
@@ -206,6 +207,7 @@ namespace Together.Fly
 
         void Update()
         {
+            using var tookHere = Hitches.Took("flying things");
             float dt = Mathf.Min(Time.deltaTime, 0.05f);
             if (!_mine) { Heard(dt); Looks(dt); return; }
             if (State == Doing.Off) return;
@@ -219,6 +221,7 @@ namespace Together.Fly
 
         void LateUpdate()
         {
+            using var tookHere = Hitches.Took("flying things");
             if (_full && _cam != null) { Lens(out var at, out var way); _cam.transform.SetPositionAndRotation(at, way); }
         }
 
@@ -259,9 +262,13 @@ namespace Together.Fly
             _v = Vector3.MoveTowards(_v, want, (_v.magnitude > want.magnitude ? 11f : 8f) * dt);
             Move(dt, false);
             var local = Quaternion.Inverse(turn) * _v;
-            _tilt = Vector3.Lerp(_tilt, new Vector3(Mathf.Clamp(local.z * 2.3f, -24, 24), 0, Mathf.Clamp(-local.x * 2.3f, -24, 24)), 1 - Mathf.Exp(-6 * dt));
-            transform.rotation = turn; _rot = turn;
-            _body.localRotation = Quaternion.Euler(_tilt);
+            // it leans into the air it goes through, and further to gather speed; to stop it leans back, and then hangs level
+            _feltV = Vector3.Lerp(_feltV, (local - _wasV) / Mathf.Max(dt, 1e-3f), 1 - Mathf.Exp(-9 * dt)); _wasV = local;
+            var q = _body.rotation; transform.rotation = turn; _rot = turn; if (_lay != Time.frameCount - 1) { _lie.Set(Quaternion.Inverse(turn) * q); _wasV = local; _feltV = Vector3.zero; } _lay = Time.frameCount;
+            float t = Time.time, calm = Mathf.Clamp01(1 - _v.magnitude / 3f);      // (hanging in the air it is never quite still: a finger's breadth, slowly)
+            _tilt = new Vector3(Moving.Springs.Soft(local.z * 1.6f + _feltV.z * 1.3f, 26f) + (Mathf.PerlinNoise(t * 0.45f, 4f) - 0.5f) * 1.6f * calm, 0, -Moving.Springs.Soft(local.x * 1.6f + _feltV.x * 1.3f, 26f) + (Mathf.PerlinNoise(9f, t * 0.4f) - 0.5f) * 1.6f * calm);
+            _body.localRotation = _lie.To(Quaternion.Euler(_tilt), 2.3f, 0.65f, dt);
+            _body.localPosition = new Vector3(Mathf.PerlinNoise(t * 0.33f, 1f) - 0.5f, Mathf.PerlinNoise(t * 0.4f, 6f) - 0.5f, Mathf.PerlinNoise(3f, t * 0.3f) - 0.5f) * (0.05f * calm);
         }
 
         bool Move(float dt, bool crash)
@@ -408,18 +415,16 @@ namespace Together.Fly
             if (state == 0) { if (d != null) { Destroy(d.gameObject); } Others.Remove(from); return; }
             if (d == null) { d = Others[from] = Make(name, from, false); d.transform.position = d._wantPos = at; d._body.rotation = rot; }
             d.State = (Doing)((state & 15) - 1); d.Sport = (state & 16) != 0;
-            d._wantPos = at; d._wantRot = rot; d._wantLook = look; d._yaw = yaw; d._heard = Time.unscaledTime;
+            d._far.Hear(at, yaw, Time.time, 20f); d._wantPos = at; d._wantRot = rot; d._wantLook = look; d._yaw = yaw; d._heard = Time.unscaledTime;
         }
 
         void Heard(float dt)
         {
             if (Time.unscaledTime - _heard > 6f) { Others.Remove(_ownerId); Destroy(gameObject); return; }
             var was = transform.position;
-            float k = 1 - Mathf.Exp(-12 * dt);
-            transform.position = Vector3.Lerp(was, _wantPos, (was - _wantPos).sqrMagnitude > 400 ? 1 : k);
-            _v = Vector3.Lerp(_v, (transform.position - was) / Mathf.Max(dt, 1e-3f), k);
-            _body.rotation = Quaternion.Slerp(_body.rotation, _wantRot, k);
-            _look = Mathf.Lerp(_look, _wantLook, k);
+            transform.position = _far.Ahead(Time.time, dt, out _, 1.8f); _v = _far.Velocity;
+            _body.rotation = Moving.Springs.To(_body.rotation, _wantRot, ref _wantLie, 2.8f, 1f, dt);
+            _look = Moving.Springs.To(_look, _wantLook, ref _lookV, 2f, 1f, dt);
         }
 
         /// <summary>For companions: whose drones are about, in words.</summary>

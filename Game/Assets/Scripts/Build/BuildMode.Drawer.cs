@@ -54,7 +54,7 @@ namespace Together.Build
             return char.ToUpper(s[0]) + s.Substring(1);
         }
 
-        string CatLabel(string c) => c == null ? "" : c == "park" ? "Skate park" : c == "wild" ? "Wild trees" : c == "wildplants" ? "Wild plants and rocks" : char.ToUpper(c[0]) + c.Substring(1);
+        string CatLabel(string c) => c == null ? "" : c == "park" ? "Skate park" : c == "wild" ? "Wild trees" : c == "wildplants" ? "Wild plants and rocks" : RestCat(c) is string rest ? rest : char.ToUpper(c[0]) + c.Substring(1);
 
         void BuildDrawer()
         {

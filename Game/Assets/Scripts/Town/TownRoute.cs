@@ -74,6 +74,16 @@ namespace Together.Town
 
         /// <summary>A round of the underground line: its tracks one after another, a stop where each begins (the turning loop
         /// begins and ends at one station, where a train stands once each way), and its clock as it was worked out.</summary>
+        /// <summary>A train's round of one of the railway's circles (World/Rail.cs): on the left-hand track of the way it goes (so the one that goes
+        /// the other way has the other track), a point every meter, a stop in the middle of every station.</summary>
+        public static TownRoute Rail(Together.World.Rail.Loop lp, bool back, string id, string name, float speed, float pull, float wait, double phase)
+        {
+            var r = new TownRoute { id = id, kind = "rail", name = name, speed = speed, pull = pull, wait = wait, phase = phase }; var pts = new List<Vector3>(); int n = Mathf.CeilToInt(lp.length / 2f);
+            for (int i = 0; i < n; i++) { float s = (back ? n - i : i) * lp.length / n; var d = lp.Dir(s) * (back ? -1 : 1); var left = Vector3.Cross(new Vector3(d.x, 0, d.z).normalized, Vector3.up); pts.Add(lp.At(s) + left * Together.World.Rail.Apart); }
+            r.Lay(pts); foreach (var st in lp.stops) { var at = lp.At(st.s); var d = lp.Dir(st.s) * (back ? -1 : 1); var left = Vector3.Cross(new Vector3(d.x, 0, d.z).normalized, Vector3.up); r.stops.Add((st.name, r.Near(at + left * Together.World.Rail.Apart))); }
+            r.Times(); return r;
+        }
+
         public static TownRoute Under(Together.World.Deep.Service v)
         {
             var r = new TownRoute { id = "deep-" + v.id, kind = "deep", name = v.name, speed = Together.World.Deep.Speed, pull = Together.World.Deep.Pull, wait = v.wait, ships = v.trains, phase = -v.phase }; var pts = new List<Vector3>(); var at = new List<int>();

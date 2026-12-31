@@ -4,14 +4,14 @@ using UnityEngine;
 namespace Together.Player
 {
     /// <summary>
-    /// The autopilot (her ask of 2026-12-24: "some kind of autopilot toggle for flying, so I can lock a speed and
+    /// The autopilot (asked for on 2026-12-24: "some kind of autopilot toggle for flying, so I can lock a speed and
     /// direction while using my phone"). One key, in the air: whatever speed and direction I have at that moment is
     /// held, with my hands off the keys, the phone up, or typing on it. The same key again, or any flying key pressed
     /// afresh, takes it back; so does landing, and flying into something that stops me.
     /// In the flying shoes, on wings and under the helicopter hat it holds the very speed and way I was going. Plane
     /// wings keep their heading, their climb and their engines as they were (their speed is the air's affair). The flying
     /// bicycle pedals on the way it was pointed, as fast and as steeply as it was going.
-    /// While it holds, my body stays facing as it was and the mouse turns only the view (her words, 2026-12-24: "the
+    /// While it holds, my body stays facing as it was and the mouse turns only the view (the wish, 2026-12-24: "the
     /// camera being able to turn while in autopilot is expected... the character should LOCK when autopilot"): all the
     /// way round me with the camera behind my head, as far as a neck goes through my own eyes (FaceAir in
     /// FirstPersonController.Look.cs; RideView for the bicycle; PlaneStep for plane wings).

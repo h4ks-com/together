@@ -1,0 +1,94 @@
+{
+ "speedboat": {
+  "length": 4.2,
+  "beam": 1.76,
+  "draft": 0.3,
+  "seats": [
+   {
+    "at": [
+     -0.34,
+     0.4,
+     -0.28
+    ],
+    "yaw": 0,
+    "helm": true
+   },
+   {
+    "at": [
+     0.34,
+     0.4,
+     -0.28
+    ],
+    "yaw": 0
+   },
+   {
+    "at": [
+     -0.32,
+     0.4,
+     -1.16
+    ],
+    "yaw": 0
+   },
+   {
+    "at": [
+     0.32,
+     0.4,
+     -1.16
+    ],
+    "yaw": 0
+   }
+  ],
+  "nodes": {
+   "wheel": "wheel: turns about its own z after its tilt",
+   "motor": "steers about y, +-30",
+   "propeller": "turns about z"
+  },
+  "wake": [
+   0,
+   0,
+   -2.1
+  ]
+ },
+ "waterbike": {
+  "length": 3.05,
+  "beam": 1.33,
+  "draft": 0.13,
+  "seats": [
+   {
+    "at": [
+     0,
+     1.27,
+     -0.28
+    ],
+    "yaw": 0,
+    "helm": true,
+    "upright": true
+   }
+  ],
+  "nodes": {
+   "crank": "turns about x; the pedals hang on it and stay level: turn them back by as much",
+   "pedal_l": "",
+   "pedal_r": "",
+   "handlebar": "steers about y, +-35, with the rudder",
+   "rudder": "steers about y",
+   "propeller": "turns about z"
+  },
+  "grips": [
+   [
+    -0.28,
+    1.26,
+    0.21
+   ],
+   [
+    0.28,
+    1.26,
+    0.21
+   ]
+  ],
+  "wake": [
+   0,
+   0,
+   -1.6
+  ]
+ }
+}

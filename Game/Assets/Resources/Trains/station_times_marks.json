@@ -1,0 +1,298 @@
+{
+ "name": "station_times",
+ "axes": "Blender: +y along the tracks, +x right, +z up. Unity after import: (x, z, y), +z along the tracks.",
+ "origin": "on the platform, between its feet",
+ "triangles": 9344,
+ "triangles_mid": 2356,
+ "bounds": [
+  [
+   -1.663,
+   -0.4,
+   0.0
+  ],
+  [
+   1.664,
+   0.4,
+   4.06
+  ]
+ ],
+ "size": [
+  3.327,
+  0.8,
+  4.06
+ ],
+ "parts": {
+  "station_times_body": {
+   "origin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "parent": null,
+   "triangles": 9344
+  }
+ },
+ "marks": {
+  "head_front": {
+   "at": [
+    0.0,
+    -0.034,
+    3.252
+   ],
+   "yaw": 180,
+   "parent": null
+  },
+  "line1_front": {
+   "at": [
+    -0.2,
+    -0.034,
+    3.065
+   ],
+   "yaw": 180,
+   "parent": null
+  },
+  "time1_front": {
+   "at": [
+    0.96,
+    -0.034,
+    3.065
+   ],
+   "yaw": 180,
+   "parent": null
+  },
+  "line2_front": {
+   "at": [
+    -0.2,
+    -0.034,
+    2.892
+   ],
+   "yaw": 180,
+   "parent": null
+  },
+  "time2_front": {
+   "at": [
+    0.96,
+    -0.034,
+    2.892
+   ],
+   "yaw": 180,
+   "parent": null
+  },
+  "line3_front": {
+   "at": [
+    -0.2,
+    -0.034,
+    2.719
+   ],
+   "yaw": 180,
+   "parent": null
+  },
+  "time3_front": {
+   "at": [
+    0.96,
+    -0.034,
+    2.719
+   ],
+   "yaw": 180,
+   "parent": null
+  },
+  "line4_front": {
+   "at": [
+    -0.2,
+    -0.034,
+    2.546
+   ],
+   "yaw": 180,
+   "parent": null
+  },
+  "time4_front": {
+   "at": [
+    0.96,
+    -0.034,
+    2.546
+   ],
+   "yaw": 180,
+   "parent": null
+  },
+  "head_back": {
+   "at": [
+    0.0,
+    0.034,
+    3.252
+   ],
+   "yaw": 0,
+   "parent": null
+  },
+  "line1_back": {
+   "at": [
+    0.2,
+    0.034,
+    3.065
+   ],
+   "yaw": 0,
+   "parent": null
+  },
+  "time1_back": {
+   "at": [
+    -0.96,
+    0.034,
+    3.065
+   ],
+   "yaw": 0,
+   "parent": null
+  },
+  "line2_back": {
+   "at": [
+    0.2,
+    0.034,
+    2.892
+   ],
+   "yaw": 0,
+   "parent": null
+  },
+  "time2_back": {
+   "at": [
+    -0.96,
+    0.034,
+    2.892
+   ],
+   "yaw": 0,
+   "parent": null
+  },
+  "line3_back": {
+   "at": [
+    0.2,
+    0.034,
+    2.719
+   ],
+   "yaw": 0,
+   "parent": null
+  },
+  "time3_back": {
+   "at": [
+    -0.96,
+    0.034,
+    2.719
+   ],
+   "yaw": 0,
+   "parent": null
+  },
+  "line4_back": {
+   "at": [
+    0.2,
+    0.034,
+    2.546
+   ],
+   "yaw": 0,
+   "parent": null
+  },
+  "time4_back": {
+   "at": [
+    -0.96,
+    0.034,
+    2.546
+   ],
+   "yaw": 0,
+   "parent": null
+  }
+ },
+ "materials": {
+  "station_brass": {
+   "color": "#D9AE55",
+   "rough": 0.28,
+   "metal": 1,
+   "glow": 0
+  },
+  "station_cream": {
+   "color": "#F3E6C8",
+   "rough": 0.55,
+   "metal": 0,
+   "glow": 0
+  },
+  "station_iron": {
+   "color": "#3A2E3C",
+   "rough": 0.5,
+   "metal": 0,
+   "glow": 0
+  },
+  "station_plum": {
+   "color": "#5B2348",
+   "rough": 0.4,
+   "metal": 0,
+   "glow": 0
+  },
+  "station_plum_deep": {
+   "color": "#3C1631",
+   "rough": 0.5,
+   "metal": 0,
+   "glow": 0
+  },
+  "station_slate": {
+   "color": "#6A5C70",
+   "rough": 0.7,
+   "metal": 0,
+   "glow": 0
+  },
+  "station_slate_dark": {
+   "color": "#594C60",
+   "rough": 0.72,
+   "metal": 0,
+   "glow": 0
+  },
+  "station_wood": {
+   "color": "#9A6238",
+   "rough": 0.55,
+   "metal": 0,
+   "glow": 0
+  }
+ },
+ "colliders": [
+  [
+   -1.5,
+   -0.1,
+   0,
+   -1.3,
+   0.1,
+   3.5
+  ],
+  [
+   1.3,
+   -0.1,
+   0,
+   1.5,
+   0.1,
+   3.5
+  ],
+  [
+   -1.36,
+   -0.06,
+   2.31,
+   1.36,
+   0.06,
+   3.55
+  ],
+  [
+   -1.62,
+   -0.37,
+   3.55,
+   1.62,
+   0.37,
+   3.83
+  ]
+ ],
+ "part_colliders": {},
+ "ramps": [],
+ "field": {
+  "size": [
+   2.42,
+   0.92
+  ],
+  "letters": 0.11,
+  "room": {
+   "head": 2.32,
+   "line": 1.9,
+   "time": 0.38
+  },
+  "note": "marks lie 4 mm before the dark field. front looks to -y, back to +y. line marks are the middle of the room left of the minutes (reader's left), time marks the middle of the room for the minutes."
+ }
+}

@@ -35,6 +35,8 @@ namespace Together.UI
             public Action open; public string openWords;
             /// <summary>A one-line card with no heading (small feedback: "It's locked.").</summary>
             public bool small;
+            /// <summary>The same card with otthe wish on it (what it says has changed while it stays up): it doesn't count as more news.</summary>
+            public bool again;
         }
 
         static Toasts _inst;
@@ -47,7 +49,7 @@ namespace Together.UI
             var go = new GameObject("Toasts");
             DontDestroyOnLoad(go);
             _inst = go.AddComponent<Toasts>();
-            go.AddComponent<Reticle>();
+            Together.GameScene.WhenIn(() => { if (go != null) go.AddComponent<Reticle>(); });      // (what one looks at in the world: nothing at the start menu)
         }
 
         public static void Show(Toast t)
@@ -204,6 +206,7 @@ namespace Together.UI
             if (!string.IsNullOrEmpty(t.group))
             {
                 var same = _cards.FirstOrDefault(c => !c.leaving && c.t.group == t.group);
+                if (same != null && t.again) { t.seconds = Mathf.Max(t.seconds, same.t.seconds); same.t = t; Fill_(same); same.until = Time.unscaledTime + t.seconds; return; }
                 if (same != null)
                 {
                     same.n++;
@@ -442,6 +445,7 @@ namespace Together.UI
 
         void Update()
         {
+            using var tookHere = Hitches.Took("screens on top");
             float now = Time.unscaledTime;
             Welcome(now);
             if (Testing) Test(now);

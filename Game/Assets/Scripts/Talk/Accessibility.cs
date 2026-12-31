@@ -42,6 +42,9 @@ namespace Together.Talk
         public string ttsKey = "";
         public string ttsModel = "chatterbox";
         public string ttsVoice = "";
+        /// <summary>A line of several sentences is voiced a sentence at a time: the first is heard while the next is
+        /// being made, so a long line starts as soon as a short one. Off: the whole line is made first.</summary>
+        public bool ttsParts = true;
         /// <summary>How much the spoken voice is warmed up after it is made (0 as it comes, 3 warmest): more low end,
         /// less treble. For voices copied from thin-sounding recordings (a phone's or a camera's microphone).</summary>
         [NonSerialized] public int ttsWarmth;
@@ -63,6 +66,7 @@ namespace Together.Talk
             ttsKey = PlayerPrefs.GetString("tg.a11y.ttskey", "");
             ttsModel = PlayerPrefs.GetString("tg.a11y.ttsmodel", ttsModel);
             ttsVoice = PlayerPrefs.GetString("tg.a11y.ttsvoice", "");
+            ttsParts = PlayerPrefs.GetInt("tg.a11y.ttsparts", 1) == 1;
             var args = Environment.GetCommandLineArgs();
             if (Array.IndexOf(args, "-tg-captions") >= 0) captions = true;
             if (Array.IndexOf(args, "-tg-voicetyping") >= 0) voiceMyTyping = true;
@@ -110,6 +114,7 @@ namespace Together.Talk
             PlayerPrefs.SetString("tg.a11y.ttskey", ttsKey);
             PlayerPrefs.SetString("tg.a11y.ttsmodel", ttsModel);
             PlayerPrefs.SetString("tg.a11y.ttsvoice", ttsVoice);
+            PlayerPrefs.SetInt("tg.a11y.ttsparts", ttsParts ? 1 : 0);
             PlayerPrefs.Save();
         }
 
@@ -225,7 +230,114 @@ namespace Together.Talk
         }
 
         /// <summary>A line asked for with this id isn't wanted after all: if its turn hasn't come yet, the server skips it.</summary>
-        public void ForgetLine(string id) { if (ttsKind == TtsKind.Chatterbox) StartCoroutine(ForgetRoutine(id)); }
+        public void ForgetLine(string id)
+        {
+            if (id == null) return;
+            // of a line made in sentences: the sentence being made now is the one to skip, and no more are asked for
+            if (_partNow.TryGetValue(id, out var part)) { _forgotten.Add(id); id = part; }
+            if (ttsKind == TtsKind.Chatterbox) StartCoroutine(ForgetRoutine(id));
+        }
+
+        // ------------------------------------------------------------------ a line, a sentence at a time
+
+        static readonly HashSet<string> Shortenings = new HashSet<string> { "mr", "mrs", "ms", "dr", "st", "vs", "etc", "e.g", "i.e", "no", "approx", "prof", "sr", "jr" };
+
+        /// <summary>A line cut where its sentences end ("Hey there, I'm alright. What have you been up to?" is two).
+        /// Not cut: after "Mr." and the like, inside "1.49", where the words trail on ("Well... maybe"), and a single
+        /// word alone ("Oh."), which goes with what follows it. Nothing is lost or changed: joined by spaces, the
+        /// pieces are the line.</summary>
+        public static List<string> Sentences(string text)
+        {
+            var parts = new List<string>();
+            text = (text ?? "").Trim();
+            int from = 0;
+            for (int i = 0; i < text.Length; i++)
+            {
+                char c = text[i];
+                bool newLine = c == '\n';
+                if (!newLine && c != '.' && c != '!' && c != '?' && c != '\u2026') continue;
+                int end = i;
+                if (!newLine)
+                {
+                    while (end + 1 < text.Length && ".!?\u2026\"')]\u201d\u2019".IndexOf(text[end + 1]) >= 0) end++;
+                    if (end + 1 >= text.Length) break;                          // the line's own end
+                    if (!char.IsWhiteSpace(text[end + 1])) { i = end; continue; }      // 1.49, file.txt, e.g.
+                    int next = end + 1;
+                    while (next < text.Length && char.IsWhiteSpace(text[next])) next++;
+                    if (next >= text.Length) break;
+                    bool trailing = end > i || c == '\u2026';
+                    if (trailing && char.IsLower(text[next]) && text.IndexOf('?', i, end - i + 1) < 0 && text.IndexOf('!', i, end - i + 1) < 0) { i = end; continue; }      // "Well... maybe"
+                    if (c == '.' && end == i)
+                    {
+                        int w = i;
+                        while (w > from && !char.IsWhiteSpace(text[w - 1])) w--;
+                        string word = text.Substring(w, i - w).ToLowerInvariant();
+                        if (Shortenings.Contains(word) || (word.Length == 1 && char.IsLetter(word[0]) && word != "i" && word != "a")) continue;      // "Mr. Fox", "J. Smith"
+                    }
+                }
+                string piece = text.Substring(from, end - from + 1).Trim();
+                if (piece.Length > 0) parts.Add(piece);
+                from = end + 1;
+                i = end;
+            }
+            string rest = from < text.Length ? text.Substring(from).Trim() : "";
+            if (rest.Length > 0) parts.Add(rest);
+            // a word alone is no sentence to make a voice for by itself: it goes with its neighbour
+            for (int k = 0; k < parts.Count && parts.Count > 1; k++)
+            {
+                if (parts[k].IndexOf(' ') >= 0) continue;
+                if (k + 1 < parts.Count) { parts[k + 1] = parts[k] + " " + parts[k + 1]; parts.RemoveAt(k); k--; }
+                else { parts[k - 1] = parts[k - 1] + " " + parts[k]; parts.RemoveAt(k); }
+            }
+            if (parts.Count == 0 && text.Length > 0) parts.Add(text);
+            return parts;
+        }
+
+        readonly Dictionary<string, string> _partNow = new Dictionary<string, string>();      // a line's id -> the sentence of it being made now
+        readonly HashSet<string> _forgotten = new HashSet<string>();
+
+        /// <summary>Speaks a line a sentence at a time (this player's own voice, or with otherVoice somebody else's
+        /// recording, "" the service's usual voice). Each sentence is handed over the moment it is made, in order, while
+        /// the next is already being made: (samples at 16 kHz, its words, which one from 0, how many). Samples null: no
+        /// voice could be made from here on, and the words given are all that is left of the line.</summary>
+        public void SpeakParts(string text, Action<float[], string, int, int> part, int turn = 0, string id = null, string otherVoice = null)
+        {
+            StartCoroutine(PartsRoutine(text, part, otherVoice, turn, id));
+        }
+
+        IEnumerator PartsRoutine(string text, Action<float[], string, int, int> part, string otherVoice, int turn, string id)
+        {
+            // (Drama 3 acts a line out as a whole: its faces and tags belong to the line, not to one sentence of it)
+            var said = ttsParts && ttsKind != TtsKind.Drama3 ? Sentences(text) : new List<string> { (text ?? "").Trim() };
+            // a piece with nothing to say aloud (a face alone) is shown with its neighbour
+            for (int i = said.Count - 1; i >= 0 && said.Count > 1; i--)
+            {
+                if (Aloud(said[i]).Length > 0) continue;
+                if (i > 0) said[i - 1] += " " + said[i]; else said[1] = said[0] + " " + said[1];
+                said.RemoveAt(i);
+            }
+            for (int i = 0; i < said.Count; i++)
+            {
+                float[] got = null;
+                if (id == null || !_forgotten.Contains(id))
+                {
+                    // the sentences after the first go ahead of every other line waiting: a pause in the middle of
+                    // what somebody is saying is worse than a wait before somebody else starts
+                    string pid = id == null ? null : i == 0 ? id : id + "." + i;
+                    if (id != null) _partNow[id] = pid;
+                    yield return SpeakRoutine(said[i], s => got = s, otherVoice, i == 0 ? turn : -1, pid);
+                    if (id != null) _partNow.Remove(id);
+                }
+                if (got == null)
+                {
+                    if (id != null) _forgotten.Remove(id);
+                    part?.Invoke(null, string.Join(" ", said.GetRange(i, said.Count - i)), i, said.Count);
+                    yield break;
+                }
+                part?.Invoke(got, said[i], i, said.Count);
+            }
+            if (id != null) _forgotten.Remove(id);
+        }
 
         IEnumerator ForgetRoutine(string id)
         {

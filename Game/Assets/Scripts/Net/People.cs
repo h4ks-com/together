@@ -43,7 +43,7 @@ namespace Together.Net
         static void Save()
         {
             if (!Together.Build.HouseLayout.SaveEnabled) return;
-            try { File.WriteAllText(FilePath, JsonUtility.ToJson(Book, true)); }
+            using var savingHere = Hitches.Took("saving", "who is who"); try { File.WriteAllText(FilePath, JsonUtility.ToJson(Book, true)); }
             catch (Exception e) { Debug.LogWarning("[People] couldn't save the book of who is who: " + e.Message); }
         }
 
